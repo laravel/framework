@@ -11,9 +11,11 @@ use Illuminate\Container\EntryNotFoundException;
 use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Contracts\Container\ContextualAttribute;
 use Illuminate\Contracts\Container\SelfBuilding;
+use LogicException;
 use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
 use Psr\Container\ContainerExceptionInterface;
+use ReflectionProperty;
 use stdClass;
 use TypeError;
 
@@ -21,8 +23,6 @@ class ContainerTest extends TestCase
 {
     protected function setUp(): void
     {
-        parent::setUp();
-
         if (version_compare(PHP_VERSION, '8.5.0', '>=')) {
             require_once __DIR__.'/Fixtures/ContainerBindWhenFixtures.php';
         }
@@ -31,8 +31,6 @@ class ContainerTest extends TestCase
     protected function tearDown(): void
     {
         Container::setInstance(null);
-
-        parent::tearDown();
     }
 
     public function testContainerSingleton()
@@ -171,6 +169,42 @@ class ContainerTest extends TestCase
         });
         $this->assertSame('foo', $container->make('class'));
         $this->assertNotSame('bar', $container->make('class'));
+    }
+
+    public function testScopedDoesNotRegisterDuplicateScopedInstances()
+    {
+        $container = new Container;
+        $container->scoped('class', function () {
+            return new stdClass;
+        });
+        $container->scoped('class', function () {
+            return new stdClass;
+        });
+
+        $this->assertSame(['class'], (new ReflectionProperty($container, 'scopedInstances'))->getValue($container));
+    }
+
+    public function testScopedIfDoesNotRegisterDuplicateScopedInstancesWhenRebound()
+    {
+        $container = new Container;
+        $container->scopedIf('class', function () {
+            return new stdClass;
+        });
+
+        unset($container['class']);
+
+        $container->scopedIf('class', function () {
+            return new stdClass;
+        });
+
+        $this->assertSame(['class'], (new ReflectionProperty($container, 'scopedInstances'))->getValue($container));
+
+        $container->forgetScopedInstances();
+
+        $firstInstantiation = $container->make('class');
+        $container->forgetScopedInstances();
+
+        $this->assertNotSame($firstInstantiation, $container->make('class'));
     }
 
     public function testScopedClosureResets()
@@ -442,8 +476,7 @@ class ContainerTest extends TestCase
 
     public function testInternalClassWithDefaultParameters()
     {
-        $this->expectException(BindingResolutionException::class);
-        $this->expectExceptionMessage('Unresolvable dependency resolving [Parameter #0 [ <required> $first ]] in class Illuminate\Tests\Container\ContainerMixedPrimitiveStub');
+        $this->expectExceptionObject(new BindingResolutionException('Unresolvable dependency resolving [Parameter #0 [ <required> $first ]] in class Illuminate\Tests\Container\ContainerMixedPrimitiveStub'));
 
         $container = new Container;
         $container->make(ContainerMixedPrimitiveStub::class, []);
@@ -451,8 +484,7 @@ class ContainerTest extends TestCase
 
     public function testBindingResolutionExceptionMessage()
     {
-        $this->expectException(BindingResolutionException::class);
-        $this->expectExceptionMessage('Target [Illuminate\Tests\Container\IContainerContractStub] is not instantiable.');
+        $this->expectExceptionObject(new BindingResolutionException('Target [Illuminate\Tests\Container\IContainerContractStub] is not instantiable.'));
 
         $container = new Container;
         $container->make(IContainerContractStub::class, []);
@@ -460,8 +492,7 @@ class ContainerTest extends TestCase
 
     public function testBindingResolutionExceptionMessageIncludesBuildStack()
     {
-        $this->expectException(BindingResolutionException::class);
-        $this->expectExceptionMessage('Target [Illuminate\Tests\Container\IContainerContractStub] is not instantiable while building [Illuminate\Tests\Container\ContainerDependentStub].');
+        $this->expectExceptionObject(new BindingResolutionException('Target [Illuminate\Tests\Container\IContainerContractStub] is not instantiable while building [Illuminate\Tests\Container\ContainerDependentStub].'));
 
         $container = new Container;
         $container->make(ContainerDependentStub::class, []);
@@ -469,8 +500,7 @@ class ContainerTest extends TestCase
 
     public function testBindingResolutionExceptionMessageWhenClassDoesNotExist()
     {
-        $this->expectException(BindingResolutionException::class);
-        $this->expectExceptionMessage('Target class [Foo\Bar\Baz\DummyClass] does not exist.');
+        $this->expectExceptionObject(new BindingResolutionException('Target class [Foo\Bar\Baz\DummyClass] does not exist.'));
 
         $container = new Container;
         $container->build('Foo\Bar\Baz\DummyClass');
@@ -578,11 +608,33 @@ class ContainerTest extends TestCase
 
     public function testItThrowsExceptionWhenAbstractIsSameAsAlias()
     {
-        $this->expectException('LogicException');
-        $this->expectExceptionMessage('[name] is aliased to itself.');
+        $this->expectExceptionObject(new LogicException('[name] is aliased to itself.'));
 
         $container = new Container;
         $container->alias('name', 'name');
+    }
+
+    public function testItThrowsExceptionOnCircularAliasReference(): void
+    {
+        $this->expectExceptionObject(new LogicException('Circular alias reference for [a].'));
+
+        $container = new Container;
+        $container->alias('a', 'b');
+        $container->alias('b', 'a');
+
+        $container->getAlias('a');
+    }
+
+    public function testItThrowsExceptionOnIndirectCircularAliasReference(): void
+    {
+        $this->expectExceptionObject(new LogicException('Circular alias reference for [a].'));
+
+        $container = new Container;
+        $container->alias('a', 'b');
+        $container->alias('b', 'c');
+        $container->alias('c', 'a');
+
+        $container->getAlias('a');
     }
 
     public function testContainerGetFactory()
@@ -931,6 +983,24 @@ class ContainerTest extends TestCase
 
         $container = new Container;
         $container->make(BindWhenNoMatchInterface::class);
+    }
+
+    #[RequiresPhp('>= 8.5.0')]
+    public function testBindWhenIsReevaluatedAfterAnInitialMiss(): void
+    {
+        $container = new Container;
+
+        try {
+            $container->make(BindWhenConditionalInterface::class);
+
+            $this->fail('Expected binding resolution to fail when the BindWhen condition does not match.');
+        } catch (BindingResolutionException) {
+            // Continue after the expected first resolution failure.
+        }
+
+        $container->instance(BindWhenCondition::class, new BindWhenCondition);
+
+        $this->assertInstanceOf(BindWhenConditionalConcrete::class, $container->make(BindWhenConditionalInterface::class));
     }
 
     #[RequiresPhp('>= 8.5.0')]
