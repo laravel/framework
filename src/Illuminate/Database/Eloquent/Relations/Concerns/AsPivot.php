@@ -134,16 +134,18 @@ trait AsPivot
             return (int) parent::delete();
         }
 
-        if ($this->fireModelEvent('deleting') === false) {
-            return 0;
-        }
+        return $this->withTransactionIfNeeded(function () {
+            if ($this->fireModelEvent('deleting') === false) {
+                return 0;
+            }
 
-        $this->touchOwners();
+            $this->touchOwners();
 
-        return tap($this->getDeleteQuery()->delete(), function () {
-            $this->exists = false;
+            return tap($this->getDeleteQuery()->delete(), function () {
+                $this->exists = false;
 
-            $this->fireModelEvent('deleted', false);
+                $this->fireModelEvent('deleted', false);
+            });
         });
     }
 

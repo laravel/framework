@@ -59,20 +59,22 @@ class MorphPivot extends Pivot
             return (int) parent::delete();
         }
 
-        if ($this->fireModelEvent('deleting') === false) {
-            return 0;
-        }
+        return $this->withTransactionIfNeeded(function () {
+            if ($this->fireModelEvent('deleting') === false) {
+                return 0;
+            }
 
-        $this->touchOwners();
+            $this->touchOwners();
 
-        $query = $this->getDeleteQuery();
+            $query = $this->getDeleteQuery();
 
-        $query->where($this->morphType, $this->morphClass);
+            $query->where($this->morphType, $this->morphClass);
 
-        return tap($query->delete(), function () {
-            $this->exists = false;
+            return tap($query->delete(), function () {
+                $this->exists = false;
 
-            $this->fireModelEvent('deleted', false);
+                $this->fireModelEvent('deleted', false);
+            });
         });
     }
 

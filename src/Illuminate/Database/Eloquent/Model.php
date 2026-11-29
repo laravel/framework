@@ -20,6 +20,7 @@ use Illuminate\Database\Eloquent\Attributes\Refreshes;
 use Illuminate\Database\Eloquent\Attributes\RouteKey;
 use Illuminate\Database\Eloquent\Attributes\Scope as LocalScope;
 use Illuminate\Database\Eloquent\Attributes\Table;
+use Illuminate\Database\Eloquent\Attributes\Transactional;
 use Illuminate\Database\Eloquent\Attributes\UseEloquentBuilder;
 use Illuminate\Database\Eloquent\Attributes\WithoutIncrementing;
 use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;
@@ -113,6 +114,13 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
      * @var list<string>
      */
     protected array $refreshes = [];
+
+    /**
+     * Indicates if the model's persistence operations should run within a database transaction.
+     *
+     * @var bool
+     */
+    protected bool $transactional = false;
 
     /**
      * Indicates whether lazy loading will be prevented on this model.
@@ -478,6 +486,10 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
 
         if ($this->refreshes === []) {
             $this->refreshes = static::resolveClassAttribute(Refreshes::class, 'columns') ?? [];
+        }
+
+        if (static::resolveClassAttribute(Transactional::class) !== null) {
+            $this->transactional = true;
         }
     }
 
@@ -1160,30 +1172,32 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
             return $this->newQueryWithoutRelationships()->{$method}($column, $amount, $extra);
         }
 
-        $this->{$column} = $this->isClassDeviable($column)
-            ? $this->deviateClassCastableAttribute($method, $column, $amount)
-            : $this->{$column} + ($method === 'increment' ? $amount : $amount * -1);
+        return $this->withTransactionIfNeeded(function () use ($column, $amount, $extra, $method) {
+            $this->{$column} = $this->isClassDeviable($column)
+                ? $this->deviateClassCastableAttribute($method, $column, $amount)
+                : $this->{$column} + ($method === 'increment' ? $amount : $amount * -1);
 
-        $this->forceFill($extra);
+            $this->forceFill($extra);
 
-        $extra = array_merge($extra, array_intersect_key($this->getAttributes(), $extra));
+            $extra = array_merge($extra, array_intersect_key($this->getAttributes(), $extra));
 
-        if ($this->fireModelEvent('updating') === false) {
-            return false;
-        }
+            if ($this->fireModelEvent('updating') === false) {
+                return false;
+            }
 
-        if ($this->isClassDeviable($column)) {
-            $amount = (clone $this)->setAttribute($column, $amount)->getAttributeFromArray($column);
-        }
+            if ($this->isClassDeviable($column)) {
+                $amount = (clone $this)->setAttribute($column, $amount)->getAttributeFromArray($column);
+            }
 
-        return tap($this->setKeysForSaveQuery($this->newQueryWithoutScopes())->{$method}($column, $amount, $extra), function () use ($column) {
-            $this->refreshSavedAttributes();
+            return tap($this->setKeysForSaveQuery($this->newQueryWithoutScopes())->{$method}($column, $amount, $extra), function () use ($column) {
+                $this->refreshSavedAttributes();
 
-            $this->syncChanges();
+                $this->syncChanges();
 
-            $this->fireModelEvent('updated', false);
+                $this->fireModelEvent('updated', false);
 
-            $this->syncOriginalAttributes(array_merge([$column], $this->refreshes));
+                $this->syncOriginalAttributes(array_merge([$column], $this->refreshes));
+            });
         });
     }
 
@@ -1333,39 +1347,41 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
             return $this->newQueryWithoutRelationships()->{$method}($columns, $extra);
         }
 
-        $isIncrement = $method === 'incrementEach';
-        $singleMethod = $isIncrement ? 'increment' : 'decrement';
+        return $this->withTransactionIfNeeded(function () use ($columns, $extra, $method) {
+            $isIncrement = $method === 'incrementEach';
+            $singleMethod = $isIncrement ? 'increment' : 'decrement';
 
-        foreach ($columns as $column => $amount) {
-            $this->{$column} = $this->isClassDeviable($column)
-                ? $this->deviateClassCastableAttribute($singleMethod, $column, $amount)
-                : $this->{$column} + ($isIncrement ? $amount : $amount * -1);
-        }
-
-        $this->forceFill($extra);
-
-        $extra = array_merge($extra, array_intersect_key($this->getAttributes(), $extra));
-
-        if ($this->fireModelEvent('updating') === false) {
-            return false;
-        }
-
-        $dbColumns = $columns;
-
-        foreach ($dbColumns as $column => $amount) {
-            if ($this->isClassDeviable($column)) {
-                $dbColumns[$column] = (clone $this)->setAttribute($column, $amount)->getAttributeFromArray($column);
+            foreach ($columns as $column => $amount) {
+                $this->{$column} = $this->isClassDeviable($column)
+                    ? $this->deviateClassCastableAttribute($singleMethod, $column, $amount)
+                    : $this->{$column} + ($isIncrement ? $amount : $amount * -1);
             }
-        }
 
-        return tap($this->setKeysForSaveQuery($this->newQueryWithoutScopes())->{$method}($dbColumns, $extra), function () use ($columns) {
-            $this->refreshSavedAttributes();
+            $this->forceFill($extra);
 
-            $this->syncChanges();
+            $extra = array_merge($extra, array_intersect_key($this->getAttributes(), $extra));
 
-            $this->fireModelEvent('updated', false);
+            if ($this->fireModelEvent('updating') === false) {
+                return false;
+            }
 
-            $this->syncOriginalAttributes(array_merge(array_keys($columns), $this->refreshes));
+            $dbColumns = $columns;
+
+            foreach ($dbColumns as $column => $amount) {
+                if ($this->isClassDeviable($column)) {
+                    $dbColumns[$column] = (clone $this)->setAttribute($column, $amount)->getAttributeFromArray($column);
+                }
+            }
+
+            return tap($this->setKeysForSaveQuery($this->newQueryWithoutScopes())->{$method}($dbColumns, $extra), function () use ($columns) {
+                $this->refreshSavedAttributes();
+
+                $this->syncChanges();
+
+                $this->fireModelEvent('updated', false);
+
+                $this->syncOriginalAttributes(array_merge(array_keys($columns), $this->refreshes));
+            });
         });
     }
 
@@ -1376,7 +1392,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
      */
     public function push()
     {
-        return $this->withoutRecursion(function () {
+        return $this->withoutRecursion(fn () => $this->withTransactionIfNeeded(function () {
             if (! $this->save()) {
                 return false;
             }
@@ -1397,7 +1413,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
             }
 
             return true;
-        }, true);
+        }), true);
     }
 
     /**
@@ -1429,45 +1445,47 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
      */
     public function save(array $options = [])
     {
-        $this->mergeAttributesFromCachedCasts();
+        return $this->withTransactionIfNeeded(function () use ($options) {
+            $this->mergeAttributesFromCachedCasts();
 
-        $query = $this->newModelQuery();
+            $query = $this->newModelQuery();
 
-        // If the "saving" event returns false we'll bail out of the save and return
-        // false, indicating that the save failed. This provides a chance for any
-        // listeners to cancel save operations if validations fail or whatever.
-        if ($this->fireModelEvent('saving') === false) {
-            return false;
-        }
-
-        // If the model already exists in the database we can just update our record
-        // that is already in this database using the current IDs in this "where"
-        // clause to only update this model. Otherwise, we'll just insert them.
-        if ($this->exists) {
-            $saved = $this->isDirty() ?
-                $this->performUpdate($query) : true;
-        }
-
-        // If the model is brand new, we'll insert it into our database and set the
-        // ID attribute on the model to the value of the newly inserted row's ID
-        // which is typically an auto-increment value managed by the database.
-        else {
-            $saved = $this->performInsert($query);
-
-            if (! $this->getConnectionName() &&
-                $connection = $query->getConnection()) {
-                $this->setConnection($connection->getName());
+            // If the "saving" event returns false we'll bail out of the save and return
+            // false, indicating that the save failed. This provides a chance for any
+            // listeners to cancel save operations if validations fail or whatever.
+            if ($this->fireModelEvent('saving') === false) {
+                return false;
             }
-        }
 
-        // If the model is successfully saved, we need to do a few more things once
-        // that is done. We will call the "saved" method here to run any actions
-        // we need to happen after a model gets successfully saved right here.
-        if ($saved) {
-            $this->finishSave($options);
-        }
+            // If the model already exists in the database we can just update our record
+            // that is already in this database using the current IDs in this "where"
+            // clause to only update this model. Otherwise, we'll just insert them.
+            if ($this->exists) {
+                $saved = $this->isDirty() ?
+                    $this->performUpdate($query) : true;
+            }
 
-        return $saved;
+            // If the model is brand new, we'll insert it into our database and set the
+            // ID attribute on the model to the value of the newly inserted row's ID
+            // which is typically an auto-increment value managed by the database.
+            else {
+                $saved = $this->performInsert($query);
+
+                if (! $this->getConnectionName() &&
+                    $connection = $query->getConnection()) {
+                    $this->setConnection($connection->getName());
+                }
+            }
+
+            // If the model is successfully saved, we need to do a few more things once
+            // that is done. We will call the "saved" method here to run any actions
+            // we need to happen after a model gets successfully saved right here.
+            if ($saved) {
+                $this->finishSave($options);
+            }
+
+            return $saved;
+        });
     }
 
     /**
@@ -1483,26 +1501,28 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
             throw new LogicException('Cannot use saveOrIgnore on an existing model.');
         }
 
-        $this->mergeAttributesFromCachedCasts();
+        return $this->withTransactionIfNeeded(function () use ($options, $uniqueBy) {
+            $this->mergeAttributesFromCachedCasts();
 
-        $query = $this->newModelQuery();
+            $query = $this->newModelQuery();
 
-        if ($this->fireModelEvent('saving') === false) {
-            return false;
-        }
+            if ($this->fireModelEvent('saving') === false) {
+                return false;
+            }
 
-        $saved = $this->performInsertOrIgnore($query, $uniqueBy);
+            $saved = $this->performInsertOrIgnore($query, $uniqueBy);
 
-        if (! $this->getConnectionName() &&
-            $connection = $query->getConnection()) {
-            $this->setConnection($connection->getName());
-        }
+            if (! $this->getConnectionName() &&
+                $connection = $query->getConnection()) {
+                $this->setConnection($connection->getName());
+            }
 
-        if ($saved) {
-            $this->finishSave($options);
-        }
+            if ($saved) {
+                $this->finishSave($options);
+            }
 
-        return $saved;
+            return $saved;
+        });
     }
 
     /**
@@ -1516,6 +1536,23 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
     public function saveOrFail(array $options = [])
     {
         return $this->getConnection()->transaction(fn () => $this->save($options));
+    }
+
+    /**
+     * Run the given persistence operation within a transaction if the model is transactional.
+     *
+     * @template TReturn
+     *
+     * @param  callable(): TReturn  $callback
+     * @return TReturn
+     *
+     * @throws \Throwable
+     */
+    protected function withTransactionIfNeeded(callable $callback)
+    {
+        return $this->transactional
+            ? $this->getConnection()->transaction(fn () => $callback())
+            : $callback();
     }
 
     /**
@@ -1822,23 +1859,25 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
             return;
         }
 
-        if ($this->fireModelEvent('deleting') === false) {
-            return false;
-        }
+        return $this->withTransactionIfNeeded(function () {
+            if ($this->fireModelEvent('deleting') === false) {
+                return false;
+            }
 
-        // Here, we'll touch the owning models, verifying these timestamps get updated
-        // for the models. This will allow any caching to get broken on the parents
-        // by the timestamp. Then we will go ahead and delete the model instance.
-        $this->touchOwners();
+            // Here, we'll touch the owning models, verifying these timestamps get updated
+            // for the models. This will allow any caching to get broken on the parents
+            // by the timestamp. Then we will go ahead and delete the model instance.
+            $this->touchOwners();
 
-        $this->performDeleteOnModel();
+            $this->performDeleteOnModel();
 
-        // Once the model has been deleted, we will fire off the deleted event so that
-        // the developers may hook into post-delete operations. We will then return
-        // a boolean true as the delete is presumably successful on the database.
-        $this->fireModelEvent('deleted', false);
+            // Once the model has been deleted, we will fire off the deleted event so that
+            // the developers may hook into post-delete operations. We will then return
+            // a boolean true as the delete is presumably successful on the database.
+            $this->fireModelEvent('deleted', false);
 
-        return true;
+            return true;
+        });
     }
 
     /**
