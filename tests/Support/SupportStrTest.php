@@ -24,6 +24,10 @@ class SupportStrTest extends TestCase
         $this->assertSame('Taylor Otwell', Str::words('Taylor Otwell', 3));
         $this->assertSame('Taylor Otwell', Str::words('Taylor Otwell', -1, '...'));
         $this->assertSame('', Str::words('', 3, '...'));
+        $this->assertSame('...', Str::words('Taylor Otwell', 0));
+        $this->assertSame('___', Str::words('Taylor Otwell', 0, '___'));
+        $this->assertSame('', Str::words('', 0));
+        $this->assertSame(' ', Str::words(' ', 0));
     }
 
     public function testStringCanBeLimitedByWordsNonAscii()

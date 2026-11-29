@@ -219,6 +219,7 @@ class SupportStringableTest extends TestCase
         $this->assertSame('Taylor...', (string) $this->stringable('Taylor Otwell')->words(1));
         $this->assertSame('Taylor___', (string) $this->stringable('Taylor Otwell')->words(1, '___'));
         $this->assertSame('Taylor Otwell', (string) $this->stringable('Taylor Otwell')->words(3));
+        $this->assertSame('...', (string) $this->stringable('Taylor Otwell')->words(0));
     }
 
     public function testUcwords()
