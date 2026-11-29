@@ -247,10 +247,10 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
 
         $this->assertSame(1, $queries);
         $this->assertSame(['first' => 'a', 'second' => 'b', 'third' => 'c'], $store->many(['first', 'second', 'third']));
-        $this->assertGreaterThan(
-            Carbon::now()->addYears(9)->getTimestamp(),
-            DB::table($this->getCacheTableName())->where('key', $this->withCachePrefix('third'))->value('expiration')
-        );
+        $this->assertDatabaseHas($this->getCacheTableName(), [
+            'key' => $this->withCachePrefix('third'),
+            'expiration' => 0,
+        ]);
     }
 
     public function testDeleteMultipleRemovesAllKeysInOneQuery()
