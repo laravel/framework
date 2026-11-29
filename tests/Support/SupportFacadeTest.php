@@ -3,6 +3,7 @@
 namespace Illuminate\Tests\Support;
 
 use ArrayAccess;
+use Illuminate\Container\Container;
 use Illuminate\Support\Facades\Facade;
 use JMac\Testing\Double;
 use JMac\Testing\DoubleInterface;
@@ -265,6 +266,64 @@ class SupportFacadeTest extends TestCase
         FacadeStub::shouldHaveReceived('foo')->with('bar');
     }
 
+    public function testShouldReceiveUsesDoubleBoundInContainer()
+    {
+        Facade::useDouble();
+        $app = new ApplicationStub;
+        $app->setAttributes(['foo' => $double = Double::for(FacadeStubTarget::class)]);
+        FacadeStub::setFacadeApplication($app);
+
+        FacadeStub::shouldReceive('foo')->returns('baz');
+
+        $this->assertSame($double, $app['foo']);
+        $this->assertSame('baz', $double->foo());
+    }
+
+    public function testShouldNotHaveReceivedUsesDoubleBoundInContainer()
+    {
+        Facade::useDouble();
+        $app = new ApplicationStub;
+        $app->setAttributes(['foo' => $double = Double::for(FacadeStubTarget::class)]);
+        FacadeStub::setFacadeApplication($app);
+
+        FacadeStub::shouldNotHaveReceived('foo');
+
+        $double->foo();
+
+        $this->expectException(AssertionFailedError::class);
+
+        FacadeStub::shouldNotHaveReceived('foo');
+    }
+
+    public function testUncachedFacadeWithDouble()
+    {
+        Facade::useDouble();
+        $app = new Container;
+        $app->bind('foo', fn () => new FacadeStubTarget);
+        UncachedFacadeStub::setFacadeApplication($app);
+
+        $this->assertNotSame(UncachedFacadeStub::getFacadeRoot(), UncachedFacadeStub::getFacadeRoot());
+
+        UncachedFacadeStub::expects('foo')->returns('baz');
+        UncachedFacadeStub::expects('foo2')->returns('baz2');
+
+        $this->assertSame('baz', UncachedFacadeStub::foo());
+        $this->assertSame('baz2', $app['foo']->foo2());
+    }
+
+    public function testUncachedFacadeUsesDoubleBoundInContainer()
+    {
+        Facade::useDouble();
+        $app = new Container;
+        $app->instance('foo', $double = Double::for(FacadeStubTarget::class));
+        UncachedFacadeStub::setFacadeApplication($app);
+
+        UncachedFacadeStub::expects('foo')->returns('baz');
+
+        $this->assertSame('baz', $double->foo());
+        UncachedFacadeStub::shouldHaveReceived('foo');
+    }
+
     public function testPartialMockPassesThroughWithDouble()
     {
         Facade::useDouble();
@@ -348,6 +407,11 @@ class FacadeStub extends Facade
     {
         return 'foo';
     }
+}
+
+class UncachedFacadeStub extends FacadeStub
+{
+    protected static $cached = false;
 }
 
 class FacadeStubTarget

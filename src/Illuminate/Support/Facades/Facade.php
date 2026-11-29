@@ -312,7 +312,7 @@ abstract class Facade
     {
         $name = static::getFacadeAccessor();
 
-        $instance = static::$resolvedInstance[$name] ?? null;
+        $instance = static::getFacadeRoot();
 
         if ($instance instanceof DoubleInterface) {
             return $instance;
