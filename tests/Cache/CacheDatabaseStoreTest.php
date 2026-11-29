@@ -41,6 +41,7 @@ class CacheDatabaseStoreTest extends TestCase
 
         $deleteQuery = Double::for(Builder::class);
         $deleteQuery->expects('whereIn')->with('key', ['prefixfoo', 'prefixilluminate:cache:flexible:created:foo'])->returns($deleteQuery);
+        $deleteQuery->expects('where')->with('expiration', '!=', 0)->returns($deleteQuery);
         $deleteQuery->expects('where')->with('expiration', '<=', Argument::any())->returns($deleteQuery);
         $deleteQuery->expects('delete')->returns(null);
 
@@ -118,10 +119,12 @@ class CacheDatabaseStoreTest extends TestCase
         $this->assertTrue($result);
     }
 
-    public function testForeverCallsStoreItemWithReallyLongTime()
+    public function testForeverStoresZeroExpiration()
     {
-        $store = $this->getMockBuilder(DatabaseStore::class)->onlyMethods(['put'])->setConstructorArgs($this->getMocks())->getMock();
-        $store->expects($this->once())->method('put')->with('foo', 'bar', 315360000)->willReturn(true);
+        $store = $this->getStore();
+        $table = Double::for(Builder::class);
+        $store->getConnection()->expects('table')->with('table')->returns($table);
+        $table->expects('upsert')->with([['key' => 'prefixfoo', 'value' => serialize('bar'), 'expiration' => 0]], 'key')->returns(1);
         $result = $store->forever('foo', 'bar');
         $this->assertTrue($result);
     }

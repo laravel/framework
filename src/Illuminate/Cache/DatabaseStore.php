@@ -146,11 +146,10 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
 
         $currentTime = $this->currentTime();
 
-        // If this cache expiration date is past the current time, we will remove this
-        // item from the cache. Then we will return a null value since the cache is
-        // expired. We will use "Carbon" to make this comparison with the column.
+        // An expiration of zero means the item is stored indefinitely. Otherwise,
+        // remove expired items and return null for them.
         [$values, $expired] = $values->partition(function ($cache) use ($currentTime) {
-            return $cache->expiration > $currentTime;
+            return (int) $cache->expiration === 0 || $cache->expiration > $currentTime;
         });
 
         if ($expired->isNotEmpty()) {
@@ -328,7 +327,7 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
      */
     public function forever($key, $value)
     {
-        return $this->put($key, $value, 315360000);
+        return $this->foreverMany([$key => $value])[$key];
     }
 
     /**
@@ -345,7 +344,18 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
 
         // Chunks keep each query under the bound parameter limits of SQL Server and older SQLite versions...
         foreach (array_chunk($values, 250, true) as $chunk) {
-            $results += array_fill_keys(array_keys($chunk), $this->putMany($chunk, 315360000));
+            $serializedValues = [];
+
+            foreach ($chunk as $key => $value) {
+                // Zero marks an item that never expires.
+                $serializedValues[] = [
+                    'key' => $this->prefix.$key,
+                    'value' => $this->serialize($value),
+                    'expiration' => 0,
+                ];
+            }
+
+            $results += array_fill_keys(array_keys($chunk), $this->table()->upsert($serializedValues, 'key') > 0);
         }
 
         return $results;
@@ -393,9 +403,13 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
      */
     public function touch($key, $seconds)
     {
+        $now = $this->getTime();
+
         return (bool) $this->table()
             ->where('key', '=', $this->getPrefix().$key)
-            ->where('expiration', '>', $now = $this->getTime())
+            ->where(function ($query) use ($now) {
+                $query->where('expiration', 0)->orWhere('expiration', '>', $now);
+            })
             ->update(['expiration' => $now + $seconds]);
     }
 
@@ -463,6 +477,7 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
      */
     protected function forgetManyIfExpired(array $keys, bool $prefixed = false)
     {
+        // Exclude forever entries, including any rewritten since they were read.
         $this->table()
             ->whereIn('key', (new Collection($keys))->flatMap(fn ($key) => $prefixed ? [
                 $key,
@@ -471,6 +486,7 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
                 "{$this->prefix}{$key}",
                 $this->prefix.Repository::FLEXIBLE_CREATED_KEY_PREFIX.$key,
             ])->all())
+            ->where('expiration', '!=', 0)
             ->where('expiration', '<=', $this->getTime())
             ->delete();
 

@@ -16,6 +16,32 @@ class RepositoryTest extends TestCase
 {
     use LazilyRefreshDatabase;
 
+    public function testDatabaseForeverEntriesDoNotExpire(): void
+    {
+        $this->freezeTime();
+        $cache = Cache::driver('database');
+        $store = $cache->getStore();
+
+        $cache->forever('single', 'value');
+        $cache->putMany(['bulk' => 'value', 'other' => 'value']);
+        $cache->put('temporary', 'value', 10);
+
+        $this->assertEquals([0, 0, 0], $store->getConnection()->table('cache')
+            ->whereIn('key', [$store->getPrefix().'single', $store->getPrefix().'bulk', $store->getPrefix().'other'])
+            ->pluck('expiration')->all());
+
+        $this->travel(11)->years();
+
+        $this->assertSame(['single' => 'value', 'bulk' => 'value', 'temporary' => null],
+            $cache->many(['single', 'bulk', 'temporary']));
+        $store->forgetIfExpired('single');
+        $this->assertSame('value', $cache->get('single'));
+        $this->assertTrue($store->touch('bulk', 60));
+        $this->travel(61)->seconds();
+        $this->assertNull($cache->get('bulk'));
+        $this->assertSame('value', $cache->get('single'));
+    }
+
     public function testStaleWhileRevalidate(): void
     {
         Carbon::setTestNow('2000-01-01 00:00:00');
