@@ -37,14 +37,26 @@ class JsonSchema
     /**
      * Get the Laravel validation rules for the properties of the given object schema.
      *
+     * Additional rules are appended to the rules the schema produces for the same attribute.
+     *
      * @param  \Illuminate\JsonSchema\Types\Type|array<string, mixed>  $schema
+     * @param  array<string, mixed>  $additional
      * @return array<string, array<int, mixed>>
      *
      * @throws \InvalidArgumentException
      */
-    public static function rules(Type|array $schema): array
+    public static function rules(Type|array $schema, array $additional = []): array
     {
-        return ValidationRules::for($schema);
+        $rules = ValidationRules::for($schema);
+
+        foreach ($additional as $attribute => $extra) {
+            $rules[$attribute] = [
+                ...$rules[$attribute] ?? [],
+                ...(is_string($extra) ? explode('|', $extra) : (is_array($extra) ? $extra : [$extra])),
+            ];
+        }
+
+        return $rules;
     }
 
     /**

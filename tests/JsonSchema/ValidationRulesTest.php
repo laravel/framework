@@ -4,6 +4,7 @@ namespace Illuminate\Tests\JsonSchema;
 
 use Closure;
 use Illuminate\Container\Container;
+use Illuminate\Contracts\Validation\ValidationRule;
 use Illuminate\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\JsonSchemaTypeFactory;
 use Illuminate\JsonSchema\Types\ObjectType;
@@ -489,6 +490,57 @@ class ValidationRulesTest extends TestCase
         $this->expectExceptionMessage('it expands beyond ['.JsonSchema::MAX_NODES.'] fragments');
 
         JsonSchema::rules($schema);
+    }
+
+    public function test_additional_rules_are_appended_to_the_rules_of_the_schema()
+    {
+        $schema = $this->schema(fn ($s) => ['email' => $s->string()->format('email')->required()]);
+
+        $rules = JsonSchema::rules($schema, ['email' => ['ends_with:@laravel.com']]);
+
+        $this->assertSame([...JsonSchema::rules($schema)['email'], 'ends_with:@laravel.com'], $rules['email']);
+        $this->assertFalse(Validator::make(['email' => 'not-an-email'], $rules)->passes());
+        $this->assertFalse(Validator::make(['email' => 'taylor@example.com'], $rules)->passes());
+        $this->assertTrue(Validator::make(['email' => 'taylor@laravel.com'], $rules)->passes());
+    }
+
+    public function test_additional_rules_may_be_given_as_a_string_or_a_rule_object()
+    {
+        $schema = $this->schema(fn ($s) => ['name' => $s->string()->required()]);
+        $rule = new class implements ValidationRule
+        {
+            public function validate(string $attribute, mixed $value, Closure $fail): void
+            {
+                if ($value === 'Admin') {
+                    $fail('The :attribute is reserved.');
+                }
+            }
+        };
+
+        $this->assertSame([...JsonSchema::rules($schema)['name'], 'min:2', 'alpha'], JsonSchema::rules($schema, ['name' => 'min:2|alpha'])['name']);
+        $this->assertSame([...JsonSchema::rules($schema)['name'], $rule], JsonSchema::rules($schema, ['name' => $rule])['name']);
+        $this->assertFalse(Validator::make(['name' => 'Admin'], JsonSchema::rules($schema, ['name' => $rule]))->passes());
+    }
+
+    public function test_additional_rules_may_add_attributes_the_schema_does_not_describe()
+    {
+        $schema = $this->schema(fn ($s) => ['name' => $s->string()->required()]);
+
+        $rules = JsonSchema::rules($schema, ['terms' => ['accepted']]);
+
+        $this->assertSame(JsonSchema::rules($schema)['name'], $rules['name']);
+        $this->assertSame(['accepted'], $rules['terms']);
+    }
+
+    public function test_additional_rules_may_target_nested_attributes()
+    {
+        $schema = $this->schema(fn ($s) => ['address' => $s->object(['city' => $s->string()->required()])->required()]);
+
+        $rules = JsonSchema::rules($schema, ['address.city' => ['in:Lisbon,Porto']]);
+
+        $this->assertSame([...JsonSchema::rules($schema)['address.city'], 'in:Lisbon,Porto'], $rules['address.city']);
+        $this->assertFalse(Validator::make(['address' => ['city' => 'Madrid']], $rules)->passes());
+        $this->assertFalse(Validator::make(['address' => []], $rules)->passes());
     }
 
     /**
