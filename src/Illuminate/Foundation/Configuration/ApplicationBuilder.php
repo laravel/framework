@@ -3,6 +3,7 @@
 namespace Illuminate\Foundation\Configuration;
 
 use Closure;
+use Illuminate\Console\Application as Artisan;
 use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
@@ -17,6 +18,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Route;
 use Laravel\Folio\Folio;
+use WeakMap;
 
 class ApplicationBuilder
 {
@@ -344,7 +346,25 @@ class ApplicationBuilder
      */
     public function withSchedule(callable $callback)
     {
-        $this->app->afterResolving(Schedule::class, fn ($schedule) => $callback($schedule));
+        $scheduled = new WeakMap;
+
+        $apply = static function (Schedule $schedule) use ($callback, $scheduled) {
+            if (! isset($scheduled[$schedule])) {
+                $scheduled[$schedule] = true;
+
+                $callback($schedule);
+            }
+        };
+
+        Artisan::starting(static function ($artisan) use ($apply) {
+            $app = $artisan->getLaravel();
+
+            if ($app->resolved(Schedule::class)) {
+                $apply($app->make(Schedule::class));
+            } else {
+                $app->afterResolving(Schedule::class, $apply);
+            }
+        });
 
         return $this;
     }

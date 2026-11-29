@@ -10,6 +10,7 @@ use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Facade;
+use Illuminate\Support\Str;
 use Orchestra\Testbench\TestCase;
 use ReflectionProperty;
 
@@ -39,6 +40,18 @@ class WithScheduleTest extends TestCase
             ->assertSuccessful()
             ->expectsOutputToContain('  0 * * * *  php artisan test:inspire .............. Next Due: 1 hour from now')
             ->expectsOutputToContain('  * * * * *  php artisan schedule:clear-cache .... Next Due: 1 minute from now');
+    }
+
+    public function testScheduleCallbackRunsAfterConsoleRoutesAreLoaded()
+    {
+        $this->app->make(ConsoleKernel::class)->all();
+
+        $commands = array_map(
+            fn ($event) => Str::afterLast($event->command, ' '),
+            $this->app->make(Schedule::class)->events()
+        );
+
+        $this->assertSame(['test:inspire', 'schedule:clear-cache'], $commands);
     }
 
     public function testScheduleIsRegisteredOnceInEachClonedApplication()
