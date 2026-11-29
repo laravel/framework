@@ -202,12 +202,19 @@ class PostgresGrammar extends Grammar
         return [
             'simple',
             'arabic',
+            'armenian',
+            'basque',
+            'catalan',
             'danish',
             'dutch',
             'english',
+            'esperanto',
+            'estonian',
             'finnish',
             'french',
             'german',
+            'greek',
+            'hindi',
             'hungarian',
             'indonesian',
             'irish',
@@ -215,13 +222,16 @@ class PostgresGrammar extends Grammar
             'lithuanian',
             'nepali',
             'norwegian',
+            'polish',
             'portuguese',
             'romanian',
             'russian',
+            'serbian',
             'spanish',
             'swedish',
             'tamil',
             'turkish',
+            'yiddish',
         ];
     }
 
@@ -380,6 +390,16 @@ class PostgresGrammar extends Grammar
         }
 
         return $value;
+    }
+
+    /**
+     * Get the lock value for updating rows without blocking foreign key checks.
+     *
+     * @return string
+     */
+    public function getNoKeyUpdateLock()
+    {
+        return 'for no key update';
     }
 
     /**

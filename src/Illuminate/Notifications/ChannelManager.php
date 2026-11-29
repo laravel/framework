@@ -8,12 +8,13 @@ use Illuminate\Contracts\Notifications\Dispatcher as DispatcherContract;
 use Illuminate\Contracts\Notifications\Factory as FactoryContract;
 use Illuminate\Support\Manager;
 use Illuminate\Support\Queue\Concerns\ResolvesQueueRoutes;
+use Illuminate\Support\Traits\Conditionable;
 use Illuminate\Support\Traits\Macroable;
 use InvalidArgumentException;
 
 class ChannelManager extends Manager implements DispatcherContract, FactoryContract
 {
-    use Macroable, ResolvesQueueRoutes;
+    use Conditionable, Macroable, ResolvesQueueRoutes;
 
     /**
      * The resolved notification sender instance.
@@ -141,9 +142,13 @@ class ChannelManager extends Manager implements DispatcherContract, FactoryContr
      */
     protected function resolveNotificationSender()
     {
-        return $this->notificationSender ??= new NotificationSender(
-            $this, $this->container->make(Bus::class), $this->container->make(Dispatcher::class), $this->locale
+        $this->notificationSender ??= new NotificationSender(
+            $this, $this->container->make(Bus::class), $this->container->make(Dispatcher::class)
         );
+
+        return tap($this->notificationSender->locale($this->locale), function () {
+            $this->locale = null;
+        });
     }
 
     /**

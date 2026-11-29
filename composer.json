@@ -27,7 +27,7 @@
         "ext-session": "*",
         "ext-tokenizer": "*",
         "composer-runtime-api": "^2.2",
-        "brick/math": "^0.14.2 || ^0.15 || ^0.16 || ^0.17 || ^0.18 || ^0.19",
+        "brick/math": "^0.14.2 || ^0.15 || ^0.16 || ^0.17 || ^0.18 || ^0.19 || ^0.20 || ^1.0",
         "doctrine/inflector": "^2.0.5",
         "dragonmantank/cron-expression": "^3.4",
         "egulias/email-validator": "^4.0",
@@ -36,12 +36,12 @@
         "guzzlehttp/promises": "^2.0.3 || ^3.0",
         "guzzlehttp/psr7": "^2.9 || ^3.0",
         "guzzlehttp/uri-template": "^1.0 || ^2.0",
-        "laravel/prompts": "^0.3.11",
+        "laravel/prompts": "^0.3.25",
         "laravel/serializable-closure": "^2.0.10",
         "league/commonmark": "^2.8.1",
         "league/flysystem": "^3.25.1",
         "league/flysystem-local": "^3.25.1",
-        "league/uri": "^7.5.1",
+        "league/uri": "^7.6",
         "monolog/monolog": "^3.10",
         "nesbot/carbon": "^3.8.4",
         "nunomaduro/termwind": "^2.0",
@@ -70,10 +70,11 @@
     },
     "require-dev": {
         "ext-gmp": "*",
-        "ably/ably-php": "^1.0",
+        "ably/pubsub-server": "^1.0|^2.0",
         "aws/aws-sdk-php": "^3.322.9",
         "fakerphp/faker": "^1.24",
-        "intervention/image": "^4.0",
+        "intervention/image": "^4.2",
+        "jasonmccreary/double": "^1.2.1",
         "laravel/pint": "^1.18",
         "league/flysystem-aws-s3-v3": "^3.25.1",
         "league/flysystem-ftp": "^3.25.1",
@@ -82,18 +83,20 @@
         "league/flysystem-sftp-v3": "^3.25.1",
         "mockery/mockery": "^1.6.10",
         "opis/json-schema": "^2.4.1",
-        "orchestra/testbench-core": "^11.0.0",
+        "orchestra/testbench-core": "^11.6.0",
         "pda/pheanstalk": "^7.0.0 || ^8.0.0",
         "php-http/discovery": "^1.15",
-        "phpstan/phpstan": "^2.0",
+        "phpstan/phpstan": "2.3.5",
         "phpunit/phpunit": "^11.5.50 || ^12.5.8 || ^13.0.3",
         "predis/predis": "^2.3 || ^3.0",
         "rector/rector": "2.6.3",
         "resend/resend-php": "^1.0",
         "symfony/cache": "^7.4.0 || ^8.0.0",
         "symfony/http-client": "^7.4.0 || ^8.0.0",
+        "symfony/mercure": "^0.8.0",
         "symfony/psr-http-message-bridge": "^7.4.0 || ^8.0.0",
-        "symfony/translation": "^7.4.0 || ^8.0.0"
+        "symfony/translation": "^7.4.0 || ^8.0.0",
+        "web-token/jwt-library": "^4.1"
     },
     "replace": {
         "illuminate/auth": "self.version",
@@ -136,6 +139,7 @@
         "spatie/once": "*"
     },
     "conflict": {
+        "laravel/horizon": "<5.47.0",
         "tightenco/collect": "<5.5.33"
     },
     "provide": {
@@ -153,12 +157,12 @@
         "ext-pdo": "Required to use all database features.",
         "ext-posix": "Required to use all features of the queue worker.",
         "ext-redis": "Required to use the Redis cache and queue drivers (^4.0 || ^5.0 || ^6.0).",
-        "ably/ably-php": "Required to use the Ably broadcast driver (^1.0).",
+        "ably/pubsub-server": "Required to use the Ably broadcast driver (^1.0|^2.0).",
         "aws/aws-sdk-php": "Required to use the SQS queue driver, DynamoDb failed job storage, and SES mail driver (^3.322.9).",
         "brianium/paratest": "Required to run tests in parallel (^7.0 || ^8.0).",
         "fakerphp/faker": "Required to generate fake data using the fake() helper (^1.23).",
         "filp/whoops": "Required for friendly error pages in development (^2.14.3).",
-        "intervention/image": "Required to use the image processing features (^4.0).",
+        "intervention/image": "Required to use the image processing features (^4.2).",
         "laravel/tinker": "Required to use the tinker console command (^2.0).",
         "league/flysystem-aws-s3-v3": "Required to use the Flysystem S3 driver (^3.25.1).",
         "league/flysystem-ftp": "Required to use the Flysystem FTP driver (^3.25.1).",
@@ -177,8 +181,10 @@
         "symfony/filesystem": "Required to enable support for relative symbolic links (^7.4 || ^8.0).",
         "symfony/http-client": "Required to enable support for the Symfony API mail transports (^7.4 || ^8.0).",
         "symfony/mailgun-mailer": "Required to enable support for the Mailgun mail transport (^7.4 || ^8.0).",
+        "symfony/mercure": "Required to use the Mercure broadcast driver (^0.8).",
         "symfony/postmark-mailer": "Required to enable support for the Postmark mail transport (^7.4 || ^8.0).",
-        "symfony/psr-http-message-bridge": "Required to use PSR-7 bridging features (^7.4 || ^8.0)."
+        "symfony/psr-http-message-bridge": "Required to use PSR-7 bridging features (^7.4 || ^8.0).",
+        "web-token/jwt-library": "Required to sign Mercure JWTs and use end-to-end encrypted channels (^4.1)."
     },
     "minimum-stability": "dev",
     "prefer-stable": true,
@@ -209,7 +215,7 @@
             "Illuminate\\Tests\\": "tests/"
         },
         "files": [
-            "tests/Database/stubs/MigrationCreatorFakeMigration.php"
+            "tests/Database/Fixtures/MigrationCreatorFakeMigration.php"
         ]
     },
     "config": {

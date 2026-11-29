@@ -3,21 +3,27 @@
 namespace Illuminate\Tests\Support;
 
 use Illuminate\Bus\Queueable;
+use Illuminate\Config\Repository;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Contracts\Translation\HasLocalePreference;
+use Illuminate\Foundation\Application;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\MailManager;
 use Illuminate\Support\Testing\Fakes\MailFake;
-use Mockery;
 use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\TestCase;
 
 class SupportTestingMailFakeTest extends TestCase
 {
     /**
-     * @var \Mockery
+     * @var \Illuminate\Mail\MailManager
      */
     private $mailManager;
+
+    /**
+     * @var \Illuminate\Foundation\Application
+     */
+    private $app;
 
     /**
      * @var \Illuminate\Support\Testing\Fakes\MailFake
@@ -31,10 +37,9 @@ class SupportTestingMailFakeTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->mailManager = Mockery::mock(MailManager::class, function ($mock) {
-            $mock->expects('getDefaultDriver')
-                ->andReturn('smtp');
-        });
+        $this->app = new Application;
+        $this->app->instance('config', new Repository(['mail' => ['default' => 'smtp']]));
+        $this->mailManager = new MailManager($this->app);
         $this->fake = new MailFake($this->mailManager);
         $this->mailable = new MailableStub;
     }
@@ -258,6 +263,38 @@ class SupportTestingMailFakeTest extends TestCase
         $this->fake->assertQueued(MailableStub::class, 2);
     }
 
+    public function testAssertSentOnce()
+    {
+        $this->fake->to('taylor@laravel.com')->send($this->mailable);
+
+        $this->fake->assertSentOnce(MailableStub::class);
+
+        $this->fake->to('taylor@laravel.com')->send($this->mailable);
+
+        try {
+            $this->fake->assertSentOnce(MailableStub::class);
+            $this->fail();
+        } catch (ExpectationFailedException $e) {
+            $this->assertStringContainsString('The expected [Illuminate\Tests\Support\MailableStub] mailable was sent 2 times instead of 1 time.', $e->getMessage());
+        }
+    }
+
+    public function testAssertQueuedOnce()
+    {
+        $this->fake->to('taylor@laravel.com')->queue($this->mailable);
+
+        $this->fake->assertQueuedOnce(MailableStub::class);
+
+        $this->fake->to('taylor@laravel.com')->queue($this->mailable);
+
+        try {
+            $this->fake->assertQueuedOnce(MailableStub::class);
+            $this->fail();
+        } catch (ExpectationFailedException $e) {
+            $this->assertStringContainsString('The expected [Illuminate\Tests\Support\MailableStub] mailable was queued 2 times instead of 1 time.', $e->getMessage());
+        }
+    }
+
     public function testAssertQueuedTimesCalledDirectly()
     {
         $this->fake->to('taylor@laravel.com')->queue($this->mailable);
@@ -352,6 +389,15 @@ class SupportTestingMailFakeTest extends TestCase
         }
     }
 
+    public function testRawHtmlAndPlainMessagesAreNotSent()
+    {
+        $this->fake->raw('Hello', fn ($message) => $message->to('taylor@laravel.com'));
+        $this->fake->html('<p>Hello</p>', fn ($message) => $message->to('taylor@laravel.com'));
+        $this->fake->plain('emails.welcome', [], fn ($message) => $message->to('taylor@laravel.com'));
+
+        $this->fake->assertNothingOutgoing();
+    }
+
     public function testAssertOutgoingCount()
     {
         $this->fake->assertNothingOutgoing();
@@ -390,9 +436,7 @@ class SupportTestingMailFakeTest extends TestCase
 
     public function testMissingMethodsAreForwarded()
     {
-        $this->mailManager->expects('foo')->andReturn('bar');
-
-        $this->assertSame('bar', $this->fake->foo());
+        $this->assertSame($this->app, $this->fake->getApplication());
     }
 
     public function testAssertMailer()

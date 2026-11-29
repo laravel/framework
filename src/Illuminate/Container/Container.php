@@ -30,7 +30,7 @@ class Container implements ArrayAccess, ContainerContract
     /**
      * The current globally available container (if any).
      *
-     * @var static
+     * @var static|null
      */
     protected static $instance;
 
@@ -100,7 +100,7 @@ class Container implements ArrayAccess, ContainerContract
     /**
      * The stack of concretions currently being built.
      *
-     * @var array[]
+     * @var array<int, string|int>
      */
     protected $buildStack = [];
 
@@ -198,7 +198,7 @@ class Container implements ArrayAccess, ContainerContract
     /**
      * The callback used to determine the container's environment.
      *
-     * @var (callable(array<int, string>|string): bool|string)|null
+     * @var (callable(array<int, string>|string): (bool|string))|null
      */
     protected $environmentResolver = null;
 
@@ -1076,6 +1076,10 @@ class Container implements ArrayAccess, ContainerContract
      */
     protected function getContextualConcrete($abstract)
     {
+        if ($this->contextual === []) {
+            return null;
+        }
+
         if (! is_null($binding = $this->findInContextualBindings($abstract))) {
             return $binding;
         }
@@ -1134,7 +1138,7 @@ class Container implements ArrayAccess, ContainerContract
         // hand back the results of the functions, which allows functions to be
         // used as resolvers for more fine-tuned resolution of these objects.
         if ($concrete instanceof Closure) {
-            $this->buildStack[] = spl_object_hash($concrete);
+            $this->buildStack[] = spl_object_id($concrete);
 
             try {
                 return $concrete($this, $this->getLastParameterOverride());
@@ -1215,9 +1219,11 @@ class Container implements ArrayAccess, ContainerContract
 
         $this->buildStack[] = $concrete;
 
-        $instance = $this->call([$concrete, 'newInstance']);
-
-        array_pop($this->buildStack);
+        try {
+            $instance = $this->call([$concrete, 'newInstance']);
+        } finally {
+            array_pop($this->buildStack);
+        }
 
         $this->fireAfterResolvingAttributeCallbacks(
             $reflector->getAttributes(), $instance
@@ -1649,7 +1655,7 @@ class Container implements ArrayAccess, ContainerContract
     /**
      * Get the name of the binding the container is currently resolving.
      *
-     * @return class-string|string|null
+     * @return class-string|string|int|null
      */
     public function currentlyResolving()
     {
@@ -1766,7 +1772,7 @@ class Container implements ArrayAccess, ContainerContract
     /**
      * Set the callback which determines the current container environment.
      *
-     * @param  (callable(array<int, string>|string): bool|string)|null  $callback
+     * @param  (callable(array<int, string>|string): (bool|string))|null  $callback
      * @return void
      */
     public function resolveEnvironmentUsing(?callable $callback)
@@ -1817,7 +1823,7 @@ class Container implements ArrayAccess, ContainerContract
     /**
      * Set the shared instance of the container.
      *
-     * @return \Illuminate\Contracts\Container\Container|static
+     * @return \Illuminate\Contracts\Container\Container|static|null
      */
     public static function setInstance(?ContainerContract $container = null)
     {

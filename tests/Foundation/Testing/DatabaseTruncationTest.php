@@ -3,17 +3,20 @@
 namespace Illuminate\Tests\Foundation\Testing;
 
 use Illuminate\Config\Repository;
-use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Connection;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Database\Schema\Builder;
 use Illuminate\Database\Schema\PostgresBuilder;
+use Illuminate\Events\Dispatcher;
 use Illuminate\Foundation\Testing\DatabaseTruncation;
-use Mockery;
+use JMac\Testing\Double;
+use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
 class DatabaseTruncationTest extends TestCase
 {
     use DatabaseTruncation;
+    use VerifiesDoubles;
 
     private ?array $app;
 
@@ -171,39 +174,67 @@ class DatabaseTruncationTest extends TestCase
         $this->assertEquals(['public.foo', 'public.bar', 'my_schema.foo', 'my_schema.baz'], $truncatedTables);
     }
 
+    public function testTruncateTablesInChunks()
+    {
+        $connection = $this->arrangeConnection($truncatedTables, array_map(
+            fn ($i) => ['schema' => null, 'name' => "foo_{$i}", 'schema_qualified_name' => "foo_{$i}"], range(1, 101)
+        ), tablesWithRows: ['foo_1', 'foo_100', 'foo_101'], emptiedTables: ['foo_100']);
+
+        $this->truncateTablesForConnection($connection, 'test');
+
+        $this->assertEquals(['foo_1', 'foo_101'], $truncatedTables);
+        $connection->received('query')->times(2);
+    }
+
     private function arrangeConnection(
-        ?array &$actual, array $allTables, string $prefix = '', ?string $builder = null, ?array $schemas = []
+        ?array &$actual, array $allTables, string $prefix = '', ?string $builder = null, ?array $schemas = [], ?array $tablesWithRows = null, array $emptiedTables = []
     ): Connection {
         $actual = [];
+        $tablesWithRows ??= array_column($allTables, 'schema_qualified_name');
 
-        $schema = Mockery::mock($builder ?? Builder::class);
-        $schema->expects('getTables')->with($schemas)->andReturn(
-            empty($schemas)
+        $schema = Double::for($builder ?? Builder::class);
+        $schema->expects('getTables')->with($schemas)->returns(empty($schemas)
                 ? $allTables
-                : array_filter($allTables, fn ($table) => in_array($table['schema'], $schemas))
-        );
-        $schema->expects('getCurrentSchemaListing')->andReturn($schemas);
+                : array_filter($allTables, fn ($table) => in_array($table['schema'], $schemas)));
+        $schema->expects('getCurrentSchemaListing')->returns($schemas);
 
-        $connection = Mockery::mock(Connection::class);
-        $connection->shouldReceive('getTablePrefix')->andReturn($prefix);
-        $dispatcher = Mockery::mock(Dispatcher::class);
-        $connection->expects('getEventDispatcher')->andReturn($dispatcher);
+        $connection = Double::for(Connection::class);
+        $connection->allows('getTablePrefix')->returns($prefix);
+        $dispatcher = new Dispatcher;
+        $connection->expects('getEventDispatcher')->returns($dispatcher);
         $connection->expects('unsetEventDispatcher');
         $connection->expects('setEventDispatcher')->with($dispatcher);
-        $connection->expects('getSchemaBuilder')->andReturn($schema);
-        $connection->shouldReceive('withoutTablePrefix')->andReturnUsing(function ($callback) use ($connection) {
+        $connection->expects('getSchemaBuilder')->returns($schema);
+        $connection->allows('withoutTablePrefix')->resolves(function ($callback) use ($connection) {
             $callback($connection);
         });
-        $connection->shouldReceive('table')
-            ->andReturnUsing(function (string $tableName) use (&$actual) {
-                $actual[] = $tableName;
+        $connection->allows('query')->resolves(function () use ($tablesWithRows) {
+            $columns = [];
 
-                $table = Mockery::mock();
-                $table->expects('exists')->andReturnTrue();
-                $table->expects('truncate');
+            $query = Double::for(QueryBuilder::class);
+            $query->allows('selectSub')->resolves(function ($table, $key) use ($query, &$columns) {
+                $columns[$key] = $table->from;
 
-                return $table;
+                return $query;
             });
+            $query->allows('first')->resolves(function () use ($tablesWithRows, &$columns) {
+                return (object) array_map(fn ($table) => in_array($table, $tablesWithRows), $columns);
+            });
+
+            return $query;
+        });
+        $connection->allows('table')->resolves(function (string $tableName) use (&$actual, $emptiedTables) {
+            $table = Double::for(QueryBuilder::class);
+            $table->from = $tableName;
+            $table->allows('selectRaw')->returns($table);
+            $table->allows('limit')->returns($table);
+            $table->allows('exists')->returns(! in_array($tableName, $emptiedTables));
+            $table->allows('truncate')->resolves(function () use (&$actual, $tableName) {
+                $actual[] = $tableName;
+            });
+
+            return $table;
+        });
 
         return $connection;
     }

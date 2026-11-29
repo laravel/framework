@@ -11,6 +11,7 @@ use Exception;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\EncodedHtmlString;
 use Illuminate\Support\Env;
 use Illuminate\Support\Optional;
 use Illuminate\Support\Sleep;
@@ -19,7 +20,6 @@ use Illuminate\Tests\Support\Fixtures\IntBackedEnum;
 use Illuminate\Tests\Support\Fixtures\StringBackedEnum;
 use IteratorAggregate;
 use LogicException;
-use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
@@ -37,6 +37,10 @@ class SupportHelpersTest extends TestCase
 
     protected function tearDown(): void
     {
+        unset($_ENV['foo'], $_SERVER['foo'], $_SERVER['required-exists']);
+        SupportLazyClass::$constructorCalled = false;
+        SupportLazyClassWithArrayParameter::$constructorCalled = false;
+
         if (is_dir(__DIR__.'/tmp')) {
             (new Filesystem)->deleteDirectory(__DIR__.'/tmp');
         }
@@ -47,8 +51,17 @@ class SupportHelpersTest extends TestCase
         $str = 'A \'quote\' is <b>bold</b>';
         $this->assertSame('A &#039;quote&#039; is &lt;b&gt;bold&lt;/b&gt;', e($str));
 
-        $html = Mockery::mock(Htmlable::class);
-        $html->expects('toHtml')->andReturn($str);
+        $html = new class($str) implements Htmlable
+        {
+            public function __construct(protected string $html)
+            {
+            }
+
+            public function toHtml()
+            {
+                return $this->html;
+            }
+        };
         $this->assertEquals($str, e($html));
     }
 
@@ -65,6 +78,20 @@ class SupportHelpersTest extends TestCase
 
         $enumValue = IntBackedEnum::ROLE_ADMIN;
         $this->assertSame('1', e($enumValue));
+    }
+
+    public function testEDoubleEncodingAndCustomEncoder()
+    {
+        $this->assertSame('&amp; &amp;amp; &quot;', e('& &amp; "'));
+        $this->assertSame('&amp; &amp; &quot;', e('& &amp; "', false));
+
+        EncodedHtmlString::encodeUsing(fn ($value, $doubleEncode) => $value.($doubleEncode ? '-true' : '-false'));
+
+        try {
+            $this->assertSame('value-false', e('value', false));
+        } finally {
+            EncodedHtmlString::flushState();
+        }
     }
 
     public function testBlank()
@@ -830,9 +857,8 @@ class SupportHelpersTest extends TestCase
             $object->id = 2;
         })->id);
 
-        $mock = Mockery::mock();
-        $mock->expects('foo')->andReturn('bar');
-        $this->assertEquals($mock, tap($mock)->foo());
+        $collection = collect();
+        $this->assertSame($collection, tap($collection)->all());
     }
 
     public function testThrow()
