@@ -18,6 +18,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Route;
 use Laravel\Folio\Folio;
+use WeakMap;
 
 class ApplicationBuilder
 {
@@ -308,11 +309,11 @@ class ApplicationBuilder
             $commands = [$this->app->path('Console/Commands')];
         }
 
-        $this->app->afterResolving(ConsoleKernel::class, function ($kernel) use ($commands) {
+        $this->app->afterResolving(ConsoleKernel::class, function ($kernel, $app) use ($commands) {
             [$commands, $paths] = (new Collection($commands))->partition(fn ($command) => class_exists($command));
             [$routes, $paths] = $paths->partition(fn ($path) => is_file($path));
 
-            $this->app->booted(static function () use ($kernel, $commands, $paths, $routes) {
+            $app->booted(static function () use ($kernel, $commands, $paths, $routes) {
                 $kernel->addCommands($commands->all());
                 $kernel->addCommandPaths($paths->all());
                 $kernel->addCommandRoutePaths($routes->all());
@@ -330,8 +331,8 @@ class ApplicationBuilder
      */
     protected function withCommandRouting(array $paths)
     {
-        $this->app->afterResolving(ConsoleKernel::class, function ($kernel) use ($paths) {
-            $this->app->booted(fn () => $kernel->addCommandRoutePaths($paths));
+        $this->app->afterResolving(ConsoleKernel::class, function ($kernel, $app) use ($paths) {
+            $app->booted(fn () => $kernel->addCommandRoutePaths($paths));
         });
 
         return $this;
@@ -345,11 +346,23 @@ class ApplicationBuilder
      */
     public function withSchedule(callable $callback)
     {
-        Artisan::starting(function () use ($callback) {
-            $this->app->afterResolving(Schedule::class, fn ($schedule) => $callback($schedule));
+        $scheduled = new WeakMap;
 
-            if ($this->app->resolved(Schedule::class)) {
-                $callback($this->app->make(Schedule::class));
+        $apply = static function (Schedule $schedule) use ($callback, $scheduled) {
+            if (! isset($scheduled[$schedule])) {
+                $scheduled[$schedule] = true;
+
+                $callback($schedule);
+            }
+        };
+
+        Artisan::starting(static function ($artisan) use ($apply) {
+            $app = $artisan->getLaravel();
+
+            if ($app->resolved(Schedule::class)) {
+                $apply($app->make(Schedule::class));
+            } else {
+                $app->afterResolving(Schedule::class, $apply);
             }
         });
 
