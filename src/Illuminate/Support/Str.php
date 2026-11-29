@@ -806,7 +806,14 @@ class Str
      * @param  string  $value
      * @param  int  $words
      * @param  string  $end
-     * @return string
+    * @template TValue of string
+    * @template TEnd of string 
+    *
+    * @param  TValue  $value
+    * @param  int  $words
+    * @param  TEnd  $end
+    * @return string
+    * @phpstan-return ($words is negative-integer ? ($value is '' ? TValue : TValue) : ($words is 0 ? ($value is '' ? TValue : TEnd) : string))
      */
     public static function words($value, $words = 100, $end = '...')
     {
