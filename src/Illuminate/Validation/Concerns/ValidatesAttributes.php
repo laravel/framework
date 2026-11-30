@@ -27,6 +27,7 @@ use Illuminate\Validation\Rules\Exists;
 use Illuminate\Validation\Rules\Unique;
 use Illuminate\Validation\ValidationData;
 use InvalidArgumentException;
+use Stringable;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 use ValueError;
@@ -592,7 +593,19 @@ trait ValidatesAttributes
             return false;
         }
 
-        return array_all($parameters, fn ($parameter) => ! in_array($parameter, $value, true));
+        $parameters = array_map(strval(...), $parameters);
+
+        foreach ($value as $element) {
+            if (is_array($element) || (is_object($element) && ! $element instanceof Stringable)) {
+                continue;
+            }
+
+            if (in_array((string) $element, $parameters, true)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
