@@ -2060,6 +2060,30 @@ EOT
         $testResponse->assertInvalid('foo');
     }
 
+    public function testAssertJsonValidationErrorsWithCharsetInContentType(): void
+    {
+        app()->instance('session.store', new Store('test-session', new ArraySessionHandler(1)));
+
+        $data = [
+            'message' => 'The given data was invalid.',
+            'errors' => ['foo' => ['oops']],
+        ];
+
+        $testResponse = TestResponse::fromBaseResponse(
+            (new Response('', 422, ['Content-Type' => 'application/json; charset=utf-8']))->setContent(json_encode($data))
+        );
+
+        try {
+            $testResponse->assertValid('foo');
+            $this->fail();
+        } catch (AssertionFailedError $e) {
+            $this->assertStringContainsString('foo', $e->getMessage());
+        }
+
+        $testResponse->assertInvalid('foo');
+        $testResponse->assertOnlyInvalid('foo');
+    }
+
     public function testAssertSessionValidationErrorsUsingAssertInvalid(): void
     {
         app()->instance('session.store', $store = new Store('test-session', new ArraySessionHandler(1)));
