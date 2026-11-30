@@ -8,6 +8,7 @@ use Illuminate\Support\Collection;
 use Illuminate\Tests\Translation\Fixtures\Enums\Bar;
 use Illuminate\Tests\Translation\Fixtures\Enums\Baz;
 use Illuminate\Tests\Translation\Fixtures\Enums\Foo;
+use Illuminate\Translation\ArrayLoader;
 use Illuminate\Translation\MessageSelector;
 use Illuminate\Translation\Translator;
 use InvalidArgumentException;
@@ -242,6 +243,22 @@ class TranslationTranslatorTest extends TestCase
         $t->setSelector($selector);
 
         $t->choice('foo', 10, ['replace']);
+    }
+
+    public function testChoiceUsesCustomLocaleChainAndPluralRulesOfSelectedLocale()
+    {
+        $loader = new ArrayLoader;
+        $loader->addMessages('en', 'messages', ['items' => 'one item|many items']);
+        $loader->addMessages('ru', 'messages', ['items' => 'один предмет|несколько предметов|много предметов']);
+
+        $translator = new Translator($loader, 'ru_UA');
+        $translator->setFallback('en');
+        $translator->determineLocalesUsing(fn ($locales) => $locales[0] === 'ru_UA' ? ['ru_UA', 'ru', 'en'] : $locales);
+
+        $this->assertSame('один предмет|несколько предметов|много предметов', $translator->get('messages.items'));
+        $this->assertSame('один предмет', $translator->choice('messages.items', 21));
+        $this->assertSame('несколько предметов', $translator->choice('messages.items', 22));
+        $this->assertSame('много предметов', $translator->choice('messages.items', 25));
     }
 
     public function testChoiceMethodProperlyUsesCustomCountReplacement()

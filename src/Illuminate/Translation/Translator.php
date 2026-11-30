@@ -238,9 +238,13 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
      */
     public function choice($key, $number, array $replace = [], $locale = null)
     {
-        $line = $this->get(
-            $key, [], $locale = $this->localeForChoice($key, $locale)
-        );
+        $locale = $this->localeForChoice($key, $locale);
+
+        // Don't resolve the custom chain again from the selected locale; the
+        // resulting line and the plural rules must come from the same locale.
+        $line = $this->determineLocalesUsing && $this->hasForLocale($key, $locale)
+            ? $this->get($key, [], $locale, false)
+            : $this->get($key, [], $locale);
 
         // If the given "number" is actually an array or countable we will simply count the
         // number of elements in an instance. This allows developers to pass an array of
@@ -268,6 +272,24 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
     protected function localeForChoice($key, $locale)
     {
         $locale = $locale ?: $this->locale;
+
+        if ($this->determineLocalesUsing) {
+            // Like get(), prefer a JSON line for the requested locale before
+            // looking for a grouped translation in the custom locale chain.
+            $this->load('*', '*', $locale);
+
+            if (isset($this->loaded['*']['*'][$locale][$key])) {
+                return $locale;
+            }
+
+            foreach ($this->localeArray($locale) as $candidate) {
+                if ($this->hasForLocale($key, $candidate)) {
+                    return $candidate;
+                }
+            }
+
+            return $locale;
+        }
 
         return $this->hasForLocale($key, $locale) ? $locale : $this->fallback;
     }
