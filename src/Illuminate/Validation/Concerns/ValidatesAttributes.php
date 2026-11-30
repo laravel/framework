@@ -2309,7 +2309,39 @@ trait ValidatesAttributes
      */
     public function validateNotIn($attribute, $value, $parameters)
     {
-        return ! $this->validateIn($attribute, $value, $parameters);
+        foreach (is_array($value) ? $value : [$value] as $element) {
+            if ($this->valueMatchesAnyParameter($element, $parameters)) {
+                return false;
+            }
+        }
+
+        return true;
+    }
+
+    /**
+     * Determine if the given value is equal to any of the parameters, either as a string or as a number.
+     *
+     * @param  mixed  $value
+     * @param  array<int, int|string>  $parameters
+     * @return bool
+     */
+    protected function valueMatchesAnyParameter($value, $parameters)
+    {
+        if (is_array($value)) {
+            return false;
+        }
+
+        $value = (string) $value;
+
+        foreach ($parameters as $parameter) {
+            $parameter = (string) $parameter;
+
+            if ($value === $parameter || (is_numeric($value) && is_numeric($parameter) && $value == $parameter)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
