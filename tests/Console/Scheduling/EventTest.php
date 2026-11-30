@@ -13,6 +13,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Process\Process;
 
 use function Illuminate\Support\php_binary;
 
@@ -121,6 +122,80 @@ class EventTest extends TestCase
 
         $event->appendOutputTo('/dev/null');
         $this->assertSame("php -i >> {$quote}/dev/null{$quote} 2>&1", $event->buildCommand());
+    }
+
+    #[RequiresOperatingSystem('Linux|Darwin')]
+    public function testBuildCommandOnLaravelCloud()
+    {
+        $previous = $_SERVER['LARAVEL_CLOUD'] ?? null;
+        $_SERVER['LARAVEL_CLOUD'] = '1';
+
+        try {
+            $event = new Event(new FakeEventMutex, 'php -i');
+            $this->assertSame(
+                'exec 4>&1; exit_code=$({ { (php -i) 2>&1 3>&- 4>&-; echo $? >&3; } | tee \'/dev/null\' >&4; } 3>&1); exit ${exit_code:-1}',
+                $event->buildCommand()
+            );
+
+            $event = new Event(new FakeEventMutex, 'php -i');
+            $event->appendOutputTo('/tmp/foo.log');
+            $this->assertSame(
+                'exec 4>&1; exit_code=$({ { (php -i) 2>&1 3>&- 4>&-; echo $? >&3; } | tee -a \'/tmp/foo.log\' >&4; } 3>&1); exit ${exit_code:-1}',
+                $event->buildCommand()
+            );
+
+            $event = new Event(new FakeEventMutex, 'php -i');
+            $event->user('forge');
+            $expected = 'exec 4>&1; exit_code=$({ { (php -i) 2>&1 3>&- 4>&-; echo $? >&3; } | tee \'/dev/null\' >&4; } 3>&1); exit ${exit_code:-1}';
+            $this->assertSame(
+                'sudo -u forge -- sh -c '.ProcessUtils::escapeArgument($expected),
+                $event->buildCommand()
+            );
+        } finally {
+            if ($previous === null) {
+                unset($_SERVER['LARAVEL_CLOUD']);
+            } else {
+                $_SERVER['LARAVEL_CLOUD'] = $previous;
+            }
+        }
+    }
+
+    #[RequiresOperatingSystem('Linux|Darwin')]
+    public function testForegroundCommandPreservesExitCodeAndOutputOnLaravelCloud()
+    {
+        $previous = $_SERVER['LARAVEL_CLOUD'] ?? null;
+        $_SERVER['LARAVEL_CLOUD'] = '1';
+        $outputFile = tempnam(sys_get_temp_dir(), 'laravel-cloud-event-test-');
+
+        try {
+            $event = new Event(new FakeEventMutex, 'echo "stdout line"; echo "stderr line" >&2; exit 42');
+            $event->sendOutputTo($outputFile);
+
+            $process = Process::fromShellCommandline($event->buildCommand());
+            $exitCode = $process->run();
+
+            $this->assertSame(42, $exitCode);
+            $this->assertSame("stdout line\nstderr line\n", $process->getOutput());
+            $this->assertSame("stdout line\nstderr line\n", file_get_contents($outputFile));
+
+            $appendEvent = new Event(new FakeEventMutex, 'echo "appended line"');
+            $appendEvent->appendOutputTo($outputFile);
+
+            $appendProcess = Process::fromShellCommandline($appendEvent->buildCommand());
+            $appendExitCode = $appendProcess->run();
+
+            $this->assertSame(0, $appendExitCode);
+            $this->assertSame("appended line\n", $appendProcess->getOutput());
+            $this->assertSame("stdout line\nstderr line\nappended line\n", file_get_contents($outputFile));
+        } finally {
+            @unlink($outputFile);
+
+            if ($previous === null) {
+                unset($_SERVER['LARAVEL_CLOUD']);
+            } else {
+                $_SERVER['LARAVEL_CLOUD'] = $previous;
+            }
+        }
     }
 
     public function testNextRunDate()

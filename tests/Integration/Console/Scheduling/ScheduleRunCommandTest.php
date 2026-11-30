@@ -15,6 +15,7 @@ use Illuminate\Contracts\Container\BindingResolutionException;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Event;
 use Orchestra\Testbench\TestCase;
+use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
 use ReflectionMethod;
 use ReflectionProperty;
 
@@ -52,6 +53,79 @@ class ScheduleRunCommandTest extends TestCase
                    $event->exception->getMessage() === 'Scheduled command [exit 1] failed with exit code [1].' &&
                    is_float($event->runtime);
         });
+    }
+
+    #[RequiresOperatingSystem('Linux|Darwin')]
+    public function test_failing_command_in_foreground_on_laravel_cloud_triggers_event_and_failure_callbacks()
+    {
+        Event::fake([
+            ScheduledTaskStarting::class,
+            ScheduledTaskFinished::class,
+            ScheduledTaskFailed::class,
+        ]);
+
+        $socketPath = sys_get_temp_dir().'/laravel-cloud-'.uniqid().'.sock';
+        $server = stream_socket_server('unix://'.$socketPath);
+        $outputFile = tempnam(sys_get_temp_dir(), 'laravel-cloud-schedule-test-');
+
+        $previousCloud = $_SERVER['LARAVEL_CLOUD'] ?? null;
+        $previousSocket = $_SERVER['LARAVEL_CLOUD_LOG_SOCKET'] ?? null;
+
+        $_SERVER['LARAVEL_CLOUD'] = '1';
+        $_SERVER['LARAVEL_CLOUD_LOG_SOCKET'] = 'unix://'.$socketPath;
+
+        $failed = false;
+        $succeeded = false;
+
+        try {
+            $schedule = $this->app->make(Schedule::class);
+            $task = $schedule->exec('echo "failure output"; exit 2')
+                ->everyMinute()
+                ->sendOutputTo($outputFile)
+                ->onFailure(function () use (&$failed) {
+                    $failed = true;
+                })
+                ->onSuccess(function () use (&$succeeded) {
+                    $succeeded = true;
+                })
+                ->when(fn () => true);
+
+            $this->artisan('schedule:run');
+
+            $this->assertSame(2, $task->exitCode);
+            $this->assertTrue($failed);
+            $this->assertFalse($succeeded);
+            $this->assertSame("failure output\n", file_get_contents($outputFile));
+
+            $client = stream_socket_accept($server, 1);
+            stream_set_blocking($client, false);
+            $this->assertSame("failure output\n", stream_get_contents($client));
+            fclose($client);
+
+            Event::assertDispatched(ScheduledTaskStarting::class);
+            Event::assertDispatched(ScheduledTaskFinished::class);
+            Event::assertDispatched(ScheduledTaskFailed::class, function ($event) use ($task) {
+                return $event->task === $task &&
+                    $event->exception->getMessage() === 'Scheduled command [echo "failure output"; exit 2] failed with exit code [2].' &&
+                    is_float($event->runtime);
+            });
+        } finally {
+            if ($previousCloud === null) {
+                unset($_SERVER['LARAVEL_CLOUD']);
+            } else {
+                $_SERVER['LARAVEL_CLOUD'] = $previousCloud;
+            }
+
+            if ($previousSocket === null) {
+                unset($_SERVER['LARAVEL_CLOUD_LOG_SOCKET']);
+            } else {
+                $_SERVER['LARAVEL_CLOUD_LOG_SOCKET'] = $previousSocket;
+            }
+
+            fclose($server);
+            @unlink($socketPath);
+            @unlink($outputFile);
+        }
     }
 
     /**
