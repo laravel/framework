@@ -101,9 +101,12 @@ class ConnectionFactory
     {
         $connection = $this->createSingleConnection($this->getWriteConfig($config));
 
+        $readConfig = $config;
+        $readConfig['read'] = $this->getReadWriteConfig($config, 'read');
+
         $connection
-            ->setReadPdo($this->createReadPdo($config))
-            ->setReadPdoConfig($this->getReadConfig($config));
+            ->setReadPdo($this->createReadPdo($readConfig))
+            ->setReadPdoConfig($this->getReadConfig($readConfig));
 
         if ($this->hasDirectConnection($config)) {
             $connection->setDirectPdo($this->createDirectPdo($config))
