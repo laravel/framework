@@ -63,6 +63,11 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('http://www.foo.com/foo/bar', $url->query('foo/bar?baz=boom', ['baz' => null]));
         $this->assertSame('https://www.foo.com/foo/bar/baz?foo=bar&zal=bee', $url->query('foo/bar?foo=bar', ['zal' => 'bee'], ['baz'], true));
         $this->assertSame('http://www.foo.com/foo/bar?baz[0]=boom&baz[1]=bam&baz[2]=bim', urldecode($url->query('foo/bar', ['baz' => ['boom', 'bam', 'bim']])));
+        $this->assertSame('http://www.foo.com/foo/bar?baz=boom#section', $url->query('foo/bar#section', ['baz' => 'boom']));
+        $this->assertSame('http://www.foo.com/foo/bar?baz=zee&zal=bee#section', $url->query('foo/bar?baz=boom&zal=bee#section', ['baz' => 'zee']));
+        $this->assertSame('http://www.foo.com/foo/bar#section', $url->query('foo/bar?baz=boom#section', ['baz' => null]));
+        $this->assertSame('http://www.foo.com/foo/bar#section', $url->query('foo/bar#section'));
+        $this->assertSame('https://www.foo.com/foo/bar/baz?zal=bee#section', $url->query('foo/bar#section', ['zal' => 'bee'], ['baz'], true));
     }
 
     public function testAssetGeneration()

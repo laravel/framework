@@ -250,13 +250,20 @@ class UrlGenerator implements UrlGeneratorContract
      */
     public function query($path, $query = [], $extra = [], $secure = null)
     {
+        $fragment = '';
+
+        if (($fragmentPosition = strpos($path, '#')) !== false) {
+            $fragment = substr($path, $fragmentPosition);
+            $path = substr($path, 0, $fragmentPosition);
+        }
+
         [$path, $existingQueryString] = $this->extractQueryString($path);
 
         parse_str(Str::after($existingQueryString, '?'), $existingQueryArray);
 
         return rtrim($this->to($path.'?'.Arr::query(
             array_merge($existingQueryArray, $query)
-        ), $extra, $secure), '?');
+        ), $extra, $secure), '?').$fragment;
     }
 
     /**
