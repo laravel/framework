@@ -956,6 +956,18 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
     }
 
     /**
+     * Translate the given message.
+     *
+     * @param  array  $replace
+     * @param  string|null  $locale
+     * @return static
+     */
+    public function trans($replace = [], $locale = null)
+    {
+        return new static(Str::trans($this->value, $replace, $locale));
+    }
+
+    /**
      * Get the singular form of an English word.
      *
      * @return static

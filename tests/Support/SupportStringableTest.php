@@ -720,6 +720,24 @@ class SupportStringableTest extends TestCase
         $this->assertSame('Hello', (string) $this->stringable('🎂')->transliterate('Hello'));
     }
 
+    public function testTrans()
+    {
+        Container::setInstance($this->container = new Container);
+
+        $this->container->instance('translator', new class
+        {
+            public function get($key, array $replace = [], $locale = null)
+            {
+                return str_replace(':name', $replace['name'], $key).' '.$locale;
+            }
+        });
+
+        $string = $this->stringable('Hello :name')->trans(['name' => 'Taylor'], 'en');
+
+        $this->assertInstanceOf(Stringable::class, $string);
+        $this->assertSame('Hello Taylor en', (string) $string);
+    }
+
     public function testNewLine()
     {
         $this->assertSame('Laravel'.PHP_EOL, (string) $this->stringable('Laravel')->newLine());
