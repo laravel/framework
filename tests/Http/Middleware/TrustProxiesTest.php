@@ -7,7 +7,9 @@ use Illuminate\Container\Container;
 use Illuminate\Http\Middleware\TrustProxies;
 use Illuminate\Http\Request;
 use PHPUnit\Framework\Attributes\TestWith;
+use PHPUnit\Framework\Attributes\Ticket;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\IpUtils;
 
 class TrustProxiesTest extends TestCase
 {
@@ -64,7 +66,7 @@ class TrustProxiesTest extends TestCase
             }
 
             (new TrustProxies)->handle($request, function ($request) use ($host, $trusted) {
-                $this->assertSame($trusted ? ['0.0.0.0/0', '::/0'] : [], $request->getTrustedProxies());
+                $this->assertSame($trusted ? ['192.168.10.10'] : [], $request->getTrustedProxies());
                 $this->assertSame($trusted ? '173.174.200.38' : '192.168.10.10', $request->ip());
                 $this->assertSame($trusted, $request->isSecure());
                 $this->assertSame($host, $request->getHost());
@@ -147,7 +149,7 @@ class TrustProxiesTest extends TestCase
             $request = $this->createProxiedRequest();
 
             (new TrustProxies)->handle($request, function ($request) {
-                $this->assertSame(['0.0.0.0/0', '::/0'], $request->getTrustedProxies());
+                $this->assertSame(['192.168.10.10'], $request->getTrustedProxies());
                 $this->assertSame('173.174.200.38', $request->ip());
                 $this->assertTrue($request->isSecure());
                 $this->assertSame('serversforhackers.com', $request->getHost());
@@ -222,8 +224,7 @@ class TrustProxiesTest extends TestCase
     }
 
     /**
-     * Test that the wildcard trusts proxies in an IPv6 forwarded chain, so the
-     * left-most client IP is returned rather than an intermediate IPv6 proxy.
+     * Test that the wildcard only trusts the calling proxy in an IPv6 forwarded chain.
      */
     public function test_trusted_proxy_sets_trusted_proxies_with_wildcard_and_ipv6_chain()
     {
@@ -234,8 +235,9 @@ class TrustProxiesTest extends TestCase
         ]);
 
         $trustedProxy->handle($request, function ($request) {
-            $this->assertSame('173.174.200.38', $request->getClientIp(),
-                'Assert IPv6 proxies in the forwarded chain are trusted with wildcard proxy setting');
+            $this->assertSame(['2001:db8::1'], $request->getTrustedProxies());
+            $this->assertSame('2001:db8::3', $request->getClientIp(),
+                'Assert only the calling proxy is trusted with wildcard proxy setting');
         });
     }
 
@@ -315,39 +317,42 @@ class TrustProxiesTest extends TestCase
     }
 
     /**
-     * Test X-Forwarded-For header with multiple IP addresses, with * wildcard trusting of all proxies.
+     * Test X-Forwarded-For header with multiple IP addresses, with * wildcard trusting the calling proxy.
+     *
+     * The left-most entries are supplied by the client and must not be used as the client IP.
      */
-    public function test_get_client_ip_with_multiple_ip_addresses_all_proxies_are_trusted()
+    public function test_get_client_ip_with_multiple_ip_addresses_and_wildcard_ignores_spoofed_addresses()
     {
         $trustedProxy = $this->createTrustedProxy($this->headerAll, '*');
 
         $forwardedFor = [
             '192.0.2.2',
-            '192.0.2.2, 192.0.2.199',
-            '192.0.2.2,192.0.2.199',
-            '192.0.2.2,99.99.99.99,192.0.2.199',
+            '192.0.2.199, 192.0.2.2',
+            '192.0.2.199,192.0.2.2',
+            '99.99.99.99,192.0.2.199,192.0.2.2',
         ];
 
         foreach ($forwardedFor as $forwardedForHeader) {
             $request = $this->createProxiedRequest(['HTTP_X_FORWARDED_FOR' => $forwardedForHeader]);
 
             $trustedProxy->handle($request, function ($request) use ($forwardedForHeader) {
+                $this->assertSame(['192.168.10.10'], $request->getTrustedProxies());
                 $this->assertSame('192.0.2.2', $request->getClientIp(), 'Assert sets the '.$forwardedForHeader);
             });
         }
     }
 
     /**
-     * Test Forwarded header with multiple IP addresses, with * wildcard trusting of all proxies.
+     * Test Forwarded header with multiple IP addresses, with * wildcard trusting the calling proxy.
      */
-    public function test_get_client_ip_with_multiple_ip_addresses_all_proxies_are_trusted_using_forwarded_header()
+    public function test_get_client_ip_with_multiple_ip_addresses_and_wildcard_ignores_spoofed_addresses_using_forwarded_header()
     {
         $trustedProxy = $this->createTrustedProxy(Request::HEADER_FORWARDED, '*');
 
         $forwarded = [
             'for=192.0.2.2',
-            'for=192.0.2.2,for=192.0.2.199',
-            'for=192.0.2.2,for=99.99.99.99,for=192.0.2.199',
+            'for=192.0.2.199,for=192.0.2.2',
+            'for=99.99.99.99,for=192.0.2.199,for=192.0.2.2',
         ];
 
         foreach ($forwarded as $forwardedHeader) {
@@ -356,6 +361,146 @@ class TrustProxiesTest extends TestCase
             $trustedProxy->handle($request, function ($request) use ($forwardedHeader) {
                 $this->assertSame('192.0.2.2', $request->getClientIp(), 'Assert sets the '.$forwardedHeader);
             });
+        }
+    }
+
+    /**
+     * Test the double wildcard does not trust every address in the forwarded chain.
+     */
+    public function test_double_wildcard_ignores_spoofed_addresses()
+    {
+        $trustedProxy = $this->createTrustedProxy($this->headerAll, '**');
+        $request = $this->createProxiedRequest(['HTTP_X_FORWARDED_FOR' => '1.2.3.4, 192.0.2.2']);
+
+        $trustedProxy->handle($request, function ($request) {
+            $this->assertSame(['192.168.10.10'], $request->getTrustedProxies());
+            $this->assertSame('192.0.2.2', $request->getClientIp());
+        });
+    }
+
+    /**
+     * Regression test for SECO-694: wildcard proxies must not trust every address in the forwarded chain.
+     *
+     * A client can prepend arbitrary addresses to X-Forwarded-For and the proxy will append to it, so
+     * only the address appended by the calling proxy (the right-most entry) may be used as the client IP.
+     */
+    #[TestWith(['*', '6.6.6.6, 192.0.2.2'])]
+    #[TestWith(['*', '6.6.6.6,192.0.2.2'])]
+    #[TestWith(['*', '6.6.6.6, 7.7.7.7, 192.0.2.2'])]
+    #[TestWith(['*', '127.0.0.1, 192.0.2.2'])]
+    #[TestWith(['*', '2001:db8::66, 192.0.2.2'])]
+    #[TestWith(['**', '6.6.6.6, 192.0.2.2'])]
+    #[TestWith(['**', '6.6.6.6, 7.7.7.7, 192.0.2.2'])]
+    #[Ticket('SECO-694')]
+    public function test_wildcard_proxies_do_not_trust_spoofed_forwarded_for_addresses($proxies, $forwardedFor)
+    {
+        $trustedProxy = $this->createTrustedProxy($this->headerAll, $proxies);
+        $request = $this->createProxiedRequest(['HTTP_X_FORWARDED_FOR' => $forwardedFor]);
+
+        $trustedProxy->handle($request, function ($request) {
+            $this->assertSame(['192.168.10.10'], $request->getTrustedProxies());
+            $this->assertSame('192.0.2.2', $request->getClientIp());
+            $this->assertSame('192.0.2.2', $request->ip());
+        });
+    }
+
+    /**
+     * Regression test for SECO-694 using the RFC 7239 Forwarded header.
+     */
+    #[TestWith(['*'])]
+    #[TestWith(['**'])]
+    #[Ticket('SECO-694')]
+    public function test_wildcard_proxies_do_not_trust_spoofed_forwarded_addresses($proxies)
+    {
+        $trustedProxy = $this->createTrustedProxy(Request::HEADER_FORWARDED, $proxies);
+        $request = $this->createProxiedRequest([
+            'HTTP_FORWARDED' => 'for=6.6.6.6, for=7.7.7.7, for=192.0.2.2',
+            'HTTP_X_FORWARDED_FOR' => '',
+        ]);
+
+        $trustedProxy->handle($request, function ($request) {
+            $this->assertSame(['192.168.10.10'], $request->getTrustedProxies());
+            $this->assertSame('192.0.2.2', $request->getClientIp());
+        });
+    }
+
+    /**
+     * Regression test for SECO-694 when the calling proxy connects over IPv6.
+     */
+    #[Ticket('SECO-694')]
+    public function test_wildcard_proxies_do_not_trust_spoofed_addresses_from_ipv6_proxy()
+    {
+        $trustedProxy = $this->createTrustedProxy($this->headerAll, '*');
+        $request = $this->createProxiedRequest([
+            'REMOTE_ADDR' => '2001:db8::1',
+            'HTTP_X_FORWARDED_FOR' => '6.6.6.6, 2001:db8::2',
+        ]);
+
+        $trustedProxy->handle($request, function ($request) {
+            $this->assertSame(['2001:db8::1'], $request->getTrustedProxies());
+            $this->assertSame('2001:db8::2', $request->getClientIp());
+        });
+    }
+
+    /**
+     * Regression test for SECO-694: wildcard proxies must never resolve to catch-all address ranges.
+     */
+    #[TestWith(['*'])]
+    #[TestWith(['**'])]
+    #[Ticket('SECO-694')]
+    public function test_wildcard_proxies_never_trust_catch_all_ranges($proxies)
+    {
+        $trustedProxy = $this->createTrustedProxy($this->headerAll, $proxies);
+        $request = $this->createProxiedRequest(['HTTP_X_FORWARDED_FOR' => '6.6.6.6, 192.0.2.2']);
+
+        $trustedProxy->handle($request, function ($request) {
+            foreach (['0.0.0.0/0', '::/0', '0.0.0.0', '::'] as $catchAll) {
+                $this->assertNotContains($catchAll, $request->getTrustedProxies());
+            }
+
+            $this->assertFalse(IpUtils::checkIp('6.6.6.6', $request->getTrustedProxies()));
+            $this->assertFalse(IpUtils::checkIp('192.0.2.2', $request->getTrustedProxies()));
+        });
+    }
+
+    /**
+     * Regression test for SECO-694: platforms that trust the wildcard by default must not trust spoofed addresses.
+     */
+    #[TestWith(['cloud'])]
+    #[TestWith(['forge'])]
+    #[TestWith(['vapor'])]
+    #[Ticket('SECO-694')]
+    public function test_platform_default_proxies_do_not_trust_spoofed_forwarded_for_addresses($platform)
+    {
+        $host = match ($platform) {
+            'forge' => 'example.on-forge.com',
+            'vapor' => 'example.on-vapor.com',
+            default => 'example.com',
+        };
+
+        if ($platform === 'cloud') {
+            $_SERVER['LARAVEL_CLOUD'] = '1';
+        } elseif ($platform === 'vapor') {
+            $_ENV['VAPOR_SSM_PATH'] = '/vapor/environment';
+        }
+
+        $container = Container::getInstance();
+        Container::setInstance(new Container)->instance('config', new Repository);
+
+        try {
+            $request = $this->createProxiedRequest(['HTTP_X_FORWARDED_FOR' => '6.6.6.6, 192.0.2.2']);
+            $request->headers->set('Host', $host);
+
+            if ($platform === 'forge') {
+                $request->server->set('FORGE_SERVER_ID', '123');
+            }
+
+            (new TrustProxies)->handle($request, function ($request) {
+                $this->assertSame(['192.168.10.10'], $request->getTrustedProxies());
+                $this->assertSame('192.0.2.2', $request->ip());
+            });
+        } finally {
+            Container::setInstance($container);
         }
     }
 
