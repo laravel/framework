@@ -347,6 +347,28 @@ class QueueWorkerTest extends TestCase
         }
     }
 
+    public function testJobExceptionsCanBeReportedUsingCustomCallback()
+    {
+        $e = new RuntimeException;
+
+        $job = new WorkerFakeJob(function () use ($e) {
+            throw $e;
+        });
+
+        Worker::reportUsing(function ($exception, $job) use (&$reported) {
+            $reported = [$exception, $job];
+        });
+
+        try {
+            $this->getWorker('default', ['queue' => [$job]])->runNextJob('default', 'queue', $this->workerOptions());
+
+            $this->assertSame([$e, $job], $reported);
+            $this->exceptionHandler->assertNothingReported();
+        } finally {
+            Worker::reportUsing(null);
+        }
+    }
+
     public function testJobIsNotReleasedIfItHasExceededMaxAttempts()
     {
         $e = new RuntimeException;
