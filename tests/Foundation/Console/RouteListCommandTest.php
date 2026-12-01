@@ -273,6 +273,44 @@ class RouteListCommandTest extends TestCase
         RouteListCommand::resolveTerminalWidthUsing(null);
     }
 
+    public function testRouteListAlignsRoutesWithMultibyteUris()
+    {
+        $laravel = new \Illuminate\Foundation\Application(__DIR__);
+        $router = new Router(new \Illuminate\Events\Dispatcher($laravel));
+
+        $kernel = new class($laravel, $router) extends Kernel
+        {
+            protected $middlewareGroups = [];
+        };
+
+        $laravel->instance(Kernel::class, $kernel);
+
+        $router->get('/contact', fn () => 'Contact')->name('contact.en');
+        $router->get('/お問い合わせ', fn () => 'Contact')->name('contact.ja');
+
+        $command = new RouteListCommand($router);
+        $command->setLaravel($laravel);
+
+        $app = new Application(
+            $laravel,
+            new \Illuminate\Events\Dispatcher($laravel),
+            'testing',
+        );
+        $app->addCommands([$command]);
+
+        RouteListCommand::resolveTerminalWidthUsing(fn () => 80);
+
+        $app->call('route:list');
+        $lines = explode("\n", $app->output());
+
+        RouteListCommand::resolveTerminalWidthUsing(null);
+
+        $asciiLine = array_values(array_filter($lines, fn ($line) => str_contains($line, 'contact.en')))[0];
+        $multibyteLine = array_values(array_filter($lines, fn ($line) => str_contains($line, 'contact.ja')))[0];
+
+        $this->assertSame(mb_strwidth($asciiLine), mb_strwidth($multibyteLine));
+    }
+
     public function testControllerRoutePathIsNull()
     {
         $laravel = new \Illuminate\Foundation\Application(__DIR__);
