@@ -4,6 +4,7 @@ namespace Illuminate\Tests\Support;
 
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Support\Uri;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class SupportUriTest extends TestCase
@@ -243,6 +244,45 @@ class SupportUriTest extends TestCase
         $uri = new Uri('https://laravel.com/');
 
         $this->assertSame('https://laravel.com/foobar', (string) $uri->myMacro());
+    }
+
+    #[DataProvider('authorityBackslashProvider')]
+    public function test_backslashes_delimiting_the_authority_are_parsed_like_browsers(string $uri, string $host, string $value)
+    {
+        $uri = Uri::of($uri);
+
+        $this->assertSame($host, $uri->host());
+        $this->assertSame($value, $uri->value());
+    }
+
+    public static function authorityBackslashProvider(): array
+    {
+        return [
+            'backslash before userinfo delimiter' => ['https://evil.com\@laravel.com', 'evil.com', 'https://evil.com/@laravel.com'],
+            'uppercase scheme' => ['HTTPS://evil.com\@laravel.com', 'evil.com', 'https://evil.com/@laravel.com'],
+            'backslash after host' => ['https://laravel.com\docs', 'laravel.com', 'https://laravel.com/docs'],
+            'backslash after port' => ['https://laravel.com:8080\@evil.com', 'laravel.com', 'https://laravel.com:8080/@evil.com'],
+            'backslashes after scheme' => ['https:\\\\evil.com', 'evil.com', 'https://evil.com'],
+            'single backslash after scheme' => ['https:\evil.com', 'evil.com', 'https://evil.com'],
+            'mixed slashes after scheme' => ['http:/\evil.com/docs', 'evil.com', 'http://evil.com/docs'],
+            'websocket scheme' => ['wss://evil.com\@laravel.com', 'evil.com', 'wss://evil.com/@laravel.com'],
+            'ftp scheme' => ['ftp://evil.com\@laravel.com', 'evil.com', 'ftp://evil.com/@laravel.com'],
+        ];
+    }
+
+    public function test_backslashes_outside_the_authority_are_not_normalized()
+    {
+        $this->assertSame('https://laravel.com/a%5Cb?x=%5C#%5C', Uri::of('https://laravel.com/a\b?x=\#\\')->value());
+        $this->assertSame('laravel.com', Uri::of('https://laravel.com?x=\@evil.com')->host());
+        $this->assertSame('laravel.com', Uri::of('https://laravel.com#\@evil.com')->host());
+    }
+
+    public function test_backslashes_in_non_special_scheme_authority_are_not_normalized()
+    {
+        $uri = Uri::of('foo://evil.com\@laravel.com');
+
+        $this->assertSame('laravel.com', $uri->host());
+        $this->assertSame('foo://evil.com%5C@laravel.com', $uri->value());
     }
 }
 

@@ -10,6 +10,7 @@ use Illuminate\Support\Traits\ForwardsCalls;
 use Illuminate\Support\Traits\Macroable;
 use Illuminate\Support\Uri;
 use Illuminate\Support\ViewErrorBag;
+use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\File\UploadedFile as SymfonyUploadedFile;
 use Symfony\Component\HttpFoundation\RedirectResponse as BaseRedirectResponse;
 
@@ -191,7 +192,16 @@ class RedirectResponse extends BaseRedirectResponse
         bool $validateScheme = true,
         bool $validatePort = true,
     ): static {
-        $target = Uri::of($this->targetUrl);
+        if (preg_match('/[\\\\\x00-\x20\x7F]/', $this->targetUrl)) {
+            return $this->setTargetUrl($fallback);
+        }
+
+        try {
+            $target = Uri::of($this->targetUrl);
+        } catch (InvalidArgumentException) {
+            return $this->setTargetUrl($fallback);
+        }
+
         $current = Uri::of($this->request->getSchemeAndHttpHost());
 
         if ($target->host() !== $current->host() ||
