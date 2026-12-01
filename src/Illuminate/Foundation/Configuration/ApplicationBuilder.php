@@ -9,18 +9,16 @@ use Illuminate\Contracts\Console\Kernel as ConsoleKernel;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Bootstrap\RegisterProviders;
-use Illuminate\Foundation\Events\DiagnosingHealth;
+use Illuminate\Foundation\Http\HealthCheck;
 use Illuminate\Foundation\Http\Middleware\PreventRequestsDuringMaintenance;
 use Illuminate\Foundation\Support\Providers\EventServiceProvider as AppEventServiceProvider;
 use Illuminate\Foundation\Support\Providers\RouteServiceProvider as AppRouteServiceProvider;
 use Illuminate\Http\Middleware\PrefersJsonResponses;
-use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Broadcast;
-use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\View;
 use Laravel\Folio\Folio;
+use WeakMap;
 
 class ApplicationBuilder
 {
@@ -221,33 +219,7 @@ class ApplicationBuilder
             }
 
             if (is_string($health)) {
-                Route::get($health, function (Request $request) {
-                    $exception = null;
-
-                    try {
-                        Event::dispatch(new DiagnosingHealth);
-                    } catch (\Throwable $e) {
-                        if (app()->hasDebugModeEnabled()) {
-                            throw $e;
-                        }
-
-                        report($e);
-
-                        $exception = $e->getMessage();
-                    }
-
-                    $status = $exception ? 500 : 200;
-
-                    if ($request->expectsJson()) {
-                        return response()->json([
-                            'status' => $exception ? 'down' : 'up',
-                        ], $status);
-                    }
-
-                    return response(View::file(__DIR__.'/../resources/health-up.blade.php', [
-                        'exception' => $exception,
-                    ]), status: $status);
-                });
+                Route::get($health, HealthCheck::class);
             }
 
             if (is_string($web) || is_array($web)) {
@@ -337,11 +309,11 @@ class ApplicationBuilder
             $commands = [$this->app->path('Console/Commands')];
         }
 
-        $this->app->afterResolving(ConsoleKernel::class, function ($kernel) use ($commands) {
+        $this->app->afterResolving(ConsoleKernel::class, function ($kernel, $app) use ($commands) {
             [$commands, $paths] = (new Collection($commands))->partition(fn ($command) => class_exists($command));
             [$routes, $paths] = $paths->partition(fn ($path) => is_file($path));
 
-            $this->app->booted(static function () use ($kernel, $commands, $paths, $routes) {
+            $app->booted(static function () use ($kernel, $commands, $paths, $routes) {
                 $kernel->addCommands($commands->all());
                 $kernel->addCommandPaths($paths->all());
                 $kernel->addCommandRoutePaths($routes->all());
@@ -359,8 +331,8 @@ class ApplicationBuilder
      */
     protected function withCommandRouting(array $paths)
     {
-        $this->app->afterResolving(ConsoleKernel::class, function ($kernel) use ($paths) {
-            $this->app->booted(fn () => $kernel->addCommandRoutePaths($paths));
+        $this->app->afterResolving(ConsoleKernel::class, function ($kernel, $app) use ($paths) {
+            $app->booted(fn () => $kernel->addCommandRoutePaths($paths));
         });
 
         return $this;
@@ -374,11 +346,23 @@ class ApplicationBuilder
      */
     public function withSchedule(callable $callback)
     {
-        Artisan::starting(function () use ($callback) {
-            $this->app->afterResolving(Schedule::class, fn ($schedule) => $callback($schedule));
+        $scheduled = new WeakMap;
 
-            if ($this->app->resolved(Schedule::class)) {
-                $callback($this->app->make(Schedule::class));
+        $apply = static function (Schedule $schedule) use ($callback, $scheduled) {
+            if (! isset($scheduled[$schedule])) {
+                $scheduled[$schedule] = true;
+
+                $callback($schedule);
+            }
+        };
+
+        Artisan::starting(static function ($artisan) use ($apply) {
+            $app = $artisan->getLaravel();
+
+            if ($app->resolved(Schedule::class)) {
+                $apply($app->make(Schedule::class));
+            } else {
+                $app->afterResolving(Schedule::class, $apply);
             }
         });
 

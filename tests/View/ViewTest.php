@@ -12,11 +12,15 @@ use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
 use Illuminate\View\Factory;
 use Illuminate\View\View;
-use Mockery as m;
+use JMac\Testing\Double;
+use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
+use JMac\Testing\Matching\Argument;
 use PHPUnit\Framework\TestCase;
 
 class ViewTest extends TestCase
 {
+    use VerifiesDoubles;
+
     public function testDataCanBeSetOnView()
     {
         $view = $this->getView();
@@ -32,12 +36,12 @@ class ViewTest extends TestCase
     public function testRenderProperlyRendersView()
     {
         $view = $this->getView(['foo' => 'bar']);
-        $view->getFactory()->shouldReceive('incrementRender')->once()->ordered();
-        $view->getFactory()->shouldReceive('callComposer')->once()->ordered()->with($view);
-        $view->getFactory()->shouldReceive('getShared')->once()->andReturn(['shared' => 'foo']);
-        $view->getEngine()->shouldReceive('get')->once()->with('path', ['foo' => 'bar', 'shared' => 'foo'])->andReturn('contents');
-        $view->getFactory()->shouldReceive('decrementRender')->once()->ordered();
-        $view->getFactory()->shouldReceive('flushStateIfDoneRendering')->once();
+        $view->getFactory()->expects('incrementRender')->ordered();
+        $view->getFactory()->expects('callComposer')->ordered()->with($view);
+        $view->getFactory()->expects('getShared')->returns(['shared' => 'foo']);
+        $view->getEngine()->expects('get')->with('path', ['shared' => 'foo', 'foo' => 'bar'])->returns('contents');
+        $view->getFactory()->expects('decrementRender')->ordered();
+        $view->getFactory()->expects('flushStateIfDoneRendering');
 
         $callback = function (View $rendered, $contents) use ($view) {
             $this->assertEquals($view, $rendered);
@@ -50,12 +54,12 @@ class ViewTest extends TestCase
     public function testRenderHandlingCallbackReturnValues()
     {
         $view = $this->getView();
-        $view->getFactory()->shouldReceive('incrementRender');
-        $view->getFactory()->shouldReceive('callComposer');
-        $view->getFactory()->shouldReceive('getShared')->andReturn(['shared' => 'foo']);
-        $view->getEngine()->shouldReceive('get')->andReturn('contents');
-        $view->getFactory()->shouldReceive('decrementRender');
-        $view->getFactory()->shouldReceive('flushStateIfDoneRendering');
+        $view->getFactory()->expects('incrementRender')->times(3);
+        $view->getFactory()->expects('callComposer')->times(3);
+        $view->getFactory()->expects('getShared')->times(3)->returns(['shared' => 'foo']);
+        $view->getEngine()->expects('get')->times(3)->returns('contents');
+        $view->getFactory()->expects('decrementRender')->times(3);
+        $view->getFactory()->expects('flushStateIfDoneRendering')->times(3);
 
         $this->assertSame('new contents', $view->render(function () {
             return 'new contents';
@@ -72,15 +76,13 @@ class ViewTest extends TestCase
 
     public function testRenderSectionsReturnsEnvironmentSections()
     {
-        $view = m::mock(View::class.'[render]', [
-            m::mock(Factory::class),
-            m::mock(Engine::class),
+        $view = Double::for(View::class)->passthru(new View(Double::for(Factory::class),
+            Double::for(Engine::class),
             'view',
             'path',
-            [],
-        ]);
+            []));
 
-        $view->shouldReceive('render')->with(m::type(Closure::class))->once()->andReturn($sections = ['foo' => 'bar']);
+        $view->expects('render')->with(Argument::type(Closure::class))->returns($sections = ['foo' => 'bar']);
 
         $this->assertEquals($sections, $view->renderSections());
     }
@@ -88,12 +90,12 @@ class ViewTest extends TestCase
     public function testSectionsAreNotFlushedWhenNotDoneRendering()
     {
         $view = $this->getView(['foo' => 'bar']);
-        $view->getFactory()->shouldReceive('incrementRender')->twice();
-        $view->getFactory()->shouldReceive('callComposer')->twice()->with($view);
-        $view->getFactory()->shouldReceive('getShared')->twice()->andReturn(['shared' => 'foo']);
-        $view->getEngine()->shouldReceive('get')->twice()->with('path', ['foo' => 'bar', 'shared' => 'foo'])->andReturn('contents');
-        $view->getFactory()->shouldReceive('decrementRender')->twice();
-        $view->getFactory()->shouldReceive('flushStateIfDoneRendering')->twice();
+        $view->getFactory()->expects('incrementRender')->times(2);
+        $view->getFactory()->expects('callComposer')->times(2)->with($view);
+        $view->getFactory()->expects('getShared')->times(2)->returns(['shared' => 'foo']);
+        $view->getEngine()->expects('get')->times(2)->with('path', ['shared' => 'foo', 'foo' => 'bar'])->returns('contents');
+        $view->getFactory()->expects('decrementRender')->times(2);
+        $view->getFactory()->expects('flushStateIfDoneRendering')->times(2);
 
         $this->assertSame('contents', $view->render());
         $this->assertSame('contents', (string) $view);
@@ -102,7 +104,7 @@ class ViewTest extends TestCase
     public function testViewNestBindsASubView()
     {
         $view = $this->getView();
-        $view->getFactory()->shouldReceive('make')->once()->with('foo', ['data']);
+        $view->getFactory()->expects('make')->with('foo', ['data']);
         $result = $view->nest('key', 'foo', ['data']);
 
         $this->assertInstanceOf(View::class, $result);
@@ -110,8 +112,13 @@ class ViewTest extends TestCase
 
     public function testViewAcceptsArrayableImplementations()
     {
-        $arrayable = m::mock(Arrayable::class);
-        $arrayable->shouldReceive('toArray')->once()->andReturn(['foo' => 'bar', 'baz' => ['qux', 'corge']]);
+        $arrayable = new class implements Arrayable
+        {
+            public function toArray()
+            {
+                return ['foo' => 'bar', 'baz' => ['qux', 'corge']];
+            }
+        };
 
         $view = $this->getView($arrayable);
 
@@ -178,29 +185,29 @@ class ViewTest extends TestCase
     public function testViewGatherDataWithRenderable()
     {
         $view = $this->getView();
-        $view->getFactory()->shouldReceive('incrementRender')->once()->ordered();
-        $view->getFactory()->shouldReceive('callComposer')->once()->ordered()->with($view);
-        $view->getFactory()->shouldReceive('getShared')->once()->andReturn(['shared' => 'foo']);
-        $view->getEngine()->shouldReceive('get')->once()->andReturn('contents');
-        $view->getFactory()->shouldReceive('decrementRender')->once()->ordered();
-        $view->getFactory()->shouldReceive('flushStateIfDoneRendering')->once();
+        $view->getFactory()->expects('incrementRender')->ordered();
+        $view->getFactory()->expects('callComposer')->ordered()->with($view);
+        $view->getFactory()->expects('getShared')->returns(['shared' => 'foo']);
+        $view->getEngine()->expects('get')->returns('contents');
+        $view->getFactory()->expects('decrementRender')->ordered();
+        $view->getFactory()->expects('flushStateIfDoneRendering');
 
-        $view->renderable = m::mock(Renderable::class);
-        $view->renderable->shouldReceive('render')->once()->andReturn('text');
+        $view->renderable = Double::for(Renderable::class);
+        $view->renderable->expects('render')->returns('text');
         $this->assertSame('contents', $view->render());
     }
 
     public function testViewRenderSections()
     {
         $view = $this->getView();
-        $view->getFactory()->shouldReceive('incrementRender')->once()->ordered();
-        $view->getFactory()->shouldReceive('callComposer')->once()->ordered()->with($view);
-        $view->getFactory()->shouldReceive('getShared')->once()->andReturn(['shared' => 'foo']);
-        $view->getEngine()->shouldReceive('get')->once()->andReturn('contents');
-        $view->getFactory()->shouldReceive('decrementRender')->once()->ordered();
-        $view->getFactory()->shouldReceive('flushStateIfDoneRendering')->once();
+        $view->getFactory()->expects('incrementRender')->ordered();
+        $view->getFactory()->expects('callComposer')->ordered()->with($view);
+        $view->getFactory()->expects('getShared')->returns(['shared' => 'foo']);
+        $view->getEngine()->expects('get')->returns('contents');
+        $view->getFactory()->expects('decrementRender')->ordered();
+        $view->getFactory()->expects('flushStateIfDoneRendering');
 
-        $view->getFactory()->shouldReceive('getSections')->once()->andReturn(['foo', 'bar']);
+        $view->getFactory()->expects('getSections')->returns(['foo', 'bar']);
         $sections = $view->renderSections();
         $this->assertSame('foo', $sections[0]);
         $this->assertSame('bar', $sections[1]);
@@ -230,8 +237,8 @@ class ViewTest extends TestCase
     protected function getView($data = [])
     {
         return new View(
-            m::mock(Factory::class),
-            m::mock(Engine::class),
+            Double::for(Factory::class),
+            Double::for(Engine::class),
             'view',
             'path',
             $data

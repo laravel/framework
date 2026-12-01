@@ -2,45 +2,55 @@
 
 namespace Illuminate\Tests\Events;
 
+use Illuminate\Bus\DebounceLock;
 use Illuminate\Bus\Dispatcher as BusDispatcher;
+use Illuminate\Cache\ArrayStore;
+use Illuminate\Cache\Repository;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Contracts\Cache\Repository as Cache;
-use Illuminate\Contracts\Queue\Job;
+use Illuminate\Contracts\Queue\Factory as QueueFactory;
 use Illuminate\Contracts\Queue\Queue;
 use Illuminate\Contracts\Queue\ShouldBeUnique;
 use Illuminate\Contracts\Queue\ShouldBeUniqueUntilProcessing;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Events\CallQueuedListener;
 use Illuminate\Events\Dispatcher;
+use Illuminate\Queue\Attributes\CountCrashesAsExceptions;
+use Illuminate\Queue\Attributes\DebounceFor;
 use Illuminate\Queue\CallQueuedHandler;
 use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\Jobs\FakeJob;
 use Illuminate\Queue\QueueManager;
 use Illuminate\Queue\QueueRoutes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Testing\Fakes\QueueFake;
+use JMac\Testing\Double;
+use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
+use JMac\Testing\Matching\Argument;
 use Laravel\SerializableClosure\SerializableClosure;
-use Mockery as m;
+use LogicException;
 use PHPUnit\Framework\TestCase;
 
 class QueuedEventsTest extends TestCase
 {
+    use VerifiesDoubles;
+
     public function testQueuedEventHandlersAreQueued()
     {
         $d = new Dispatcher;
-        $queue = m::mock(Queue::class);
 
-        $queue->shouldReceive('connection')->once()->with(null)->andReturnSelf();
+        $fakeQueue = new QueueFake(new Container);
 
-        $queue->shouldReceive('pushOn')->once()->with(null, m::type(CallQueuedListener::class));
-
-        $d->setQueueResolver(function () use ($queue) {
-            return $queue;
+        $d->setQueueResolver(function () use ($fakeQueue) {
+            return $fakeQueue;
         });
 
         $d->listen('some.event', TestDispatcherQueuedHandler::class.'@someMethod');
         $d->dispatch('some.event', ['foo', 'bar']);
+
+        $fakeQueue->assertPushedOn(null, CallQueuedListener::class);
     }
 
     public function testCustomizedQueuedEventHandlersAreQueued()
@@ -78,14 +88,15 @@ class QueuedEventsTest extends TestCase
     public function testQueueIsSetByGetConnection()
     {
         $d = new Dispatcher;
-        $queue = m::mock(Queue::class);
+        $queue = Double::for(Queue::class);
+        $factory = Double::for(QueueFactory::class);
 
-        $queue->shouldReceive('connection')->once()->with('some_other_connection')->andReturnSelf();
+        $factory->expects('connection')->with('some_other_connection')->returns($queue);
 
-        $queue->shouldReceive('pushOn')->once()->with(null, m::type(CallQueuedListener::class));
+        $queue->expects('pushOn')->with(null, Argument::type(CallQueuedListener::class));
 
-        $d->setQueueResolver(function () use ($queue) {
-            return $queue;
+        $d->setQueueResolver(function () use ($factory) {
+            return $factory;
         });
 
         $d->listen('some.event', TestDispatcherGetConnection::class.'@handle');
@@ -95,14 +106,15 @@ class QueuedEventsTest extends TestCase
     public function testDelayIsSetByWithDelay()
     {
         $d = new Dispatcher;
-        $queue = m::mock(Queue::class);
+        $queue = Double::for(Queue::class);
+        $factory = Double::for(QueueFactory::class);
 
-        $queue->shouldReceive('connection')->once()->with(null)->andReturnSelf();
+        $factory->expects('connection')->with(null)->returns($queue);
 
-        $queue->shouldReceive('laterOn')->once()->with(null, 20, m::type(CallQueuedListener::class));
+        $queue->expects('laterOn')->with(null, 20, Argument::type(CallQueuedListener::class));
 
-        $d->setQueueResolver(function () use ($queue) {
-            return $queue;
+        $d->setQueueResolver(function () use ($factory) {
+            return $factory;
         });
 
         $d->listen('some.event', TestDispatcherGetDelay::class.'@handle');
@@ -176,17 +188,43 @@ class QueuedEventsTest extends TestCase
         Container::setInstance(null);
     }
 
+    public function testConnectionIsSetUsingForwardedQueue()
+    {
+        $container = new Container;
+        $d = new Dispatcher($container);
+
+        $queueRoutes = new QueueRoutes;
+        $queueRoutes->forward('reports', 'processing', 'cloud');
+        $container->instance('queue.routes', $queueRoutes);
+
+        $fakeQueue = new QueueFake($container);
+
+        Container::setInstance($container);
+
+        $d->setQueueResolver(function () use ($fakeQueue) {
+            return $fakeQueue;
+        });
+
+        $d->listen('some.event', TestDispatcherForwardedQueue::class.'@handle');
+        $d->dispatch('some.event', ['foo', 'bar']);
+
+        $fakeQueue->connection('cloud')->assertPushedOn('reports', CallQueuedListener::class);
+
+        Container::setInstance(null);
+    }
+
     public function testDelayIsSetByWithDelayDynamically()
     {
         $d = new Dispatcher;
-        $queue = m::mock(Queue::class);
+        $queue = Double::for(Queue::class);
+        $factory = Double::for(QueueFactory::class);
 
-        $queue->shouldReceive('connection')->once()->with(null)->andReturnSelf();
+        $factory->expects('connection')->with(null)->returns($queue);
 
-        $queue->shouldReceive('laterOn')->once()->with(null, 60, m::type(CallQueuedListener::class));
+        $queue->expects('laterOn')->with(null, 60, Argument::type(CallQueuedListener::class));
 
-        $d->setQueueResolver(function () use ($queue) {
-            return $queue;
+        $d->setQueueResolver(function () use ($factory) {
+            return $factory;
         });
 
         $d->listen('some.event', TestDispatcherGetDelayDynamically::class.'@handle');
@@ -209,6 +247,27 @@ class QueuedEventsTest extends TestCase
         $fakeQueue->assertPushed(CallQueuedListener::class, function ($job) {
             return $job->maxExceptions === 1 && $job->retryUntil !== null;
         });
+    }
+
+    public function testQueuePropagatesCountCrashesAsExceptions()
+    {
+        $d = new Dispatcher;
+
+        $fakeQueue = new QueueFake(new Container);
+
+        $d->setQueueResolver(function () use ($fakeQueue) {
+            return $fakeQueue;
+        });
+
+        $d->listen('some.event', TestDispatcherCountCrashesAsExceptionsAttribute::class.'@handle');
+        $d->listen('some.event', TestDispatcherCountCrashesAsExceptionsProperty::class.'@handle');
+        $d->listen('other.event', TestDispatcherOptions::class.'@handle');
+        $d->dispatch('some.event', ['foo']);
+        $d->dispatch('other.event', ['foo']);
+
+        $fakeQueue->assertPushed(CallQueuedListener::class, fn ($job) => $job->class === TestDispatcherCountCrashesAsExceptionsAttribute::class && $job->countCrashesAsExceptions === true);
+        $fakeQueue->assertPushed(CallQueuedListener::class, fn ($job) => $job->class === TestDispatcherCountCrashesAsExceptionsProperty::class && $job->countCrashesAsExceptions === true);
+        $fakeQueue->assertPushed(CallQueuedListener::class, fn ($job) => $job->class === TestDispatcherOptions::class && $job->countCrashesAsExceptions === false);
     }
 
     public function testQueuePropagateTries()
@@ -329,7 +388,6 @@ class QueuedEventsTest extends TestCase
     public function testDispatchesOnQueueDefinedWithEnum()
     {
         $d = new Dispatcher;
-        $queue = m::mock(Queue::class);
 
         $fakeQueue = new QueueFake(new Container);
 
@@ -349,15 +407,15 @@ class QueuedEventsTest extends TestCase
         $d = new Dispatcher($container);
 
         $fakeQueue = new QueueFake($container);
-        $cache = m::mock(Cache::class);
-        $lock = m::mock(Lock::class);
+        $cache = Double::for(Cache::class, LockProvider::class);
+        $lock = Double::for(Lock::class);
 
         $container->instance(Cache::class, $cache);
 
-        $cache->shouldReceive('lock')->once()->andReturn($lock);
-        $cache->shouldReceive('getStore')->once()->andReturn(m::mock(LockProvider::class));
-        $lock->shouldReceive('get')->once()->andReturn(true);
-        $lock->shouldReceive('owner')->once()->andReturn('unique-lock-owner');
+        $cache->expects('lock')->returns($lock);
+        $cache->expects('getStore')->returns(Double::for(LockProvider::class));
+        $lock->expects('get')->returns(true);
+        $lock->expects('owner')->returns('unique-lock-owner');
 
         $d->setQueueResolver(function () use ($fakeQueue) {
             return $fakeQueue;
@@ -380,13 +438,13 @@ class QueuedEventsTest extends TestCase
         $d = new Dispatcher($container);
 
         $fakeQueue = new QueueFake($container);
-        $cache = m::mock(Cache::class);
-        $lock = m::mock(Lock::class);
+        $cache = Double::for(Cache::class, LockProvider::class);
+        $lock = Double::for(Lock::class);
 
         $container->instance(Cache::class, $cache);
 
-        $cache->shouldReceive('lock')->once()->andReturn($lock);
-        $lock->shouldReceive('get')->once()->andReturn(false);
+        $cache->expects('lock')->returns($lock);
+        $lock->expects('get')->returns(false);
 
         $d->setQueueResolver(function () use ($fakeQueue) {
             return $fakeQueue;
@@ -404,15 +462,15 @@ class QueuedEventsTest extends TestCase
         $d = new Dispatcher($container);
 
         $fakeQueue = new QueueFake($container);
-        $cache = m::mock(Cache::class);
-        $lock = m::mock(Lock::class);
+        $cache = Double::for(Cache::class, LockProvider::class);
+        $lock = Double::for(Lock::class);
 
         $container->instance(Cache::class, $cache);
 
-        $cache->shouldReceive('lock')->once()->andReturn($lock);
-        $cache->shouldReceive('getStore')->once()->andReturn(m::mock(LockProvider::class));
-        $lock->shouldReceive('get')->once()->andReturn(true);
-        $lock->shouldReceive('owner')->once()->andReturn('unique-lock-owner');
+        $cache->expects('lock')->returns($lock);
+        $cache->expects('getStore')->returns(Double::for(LockProvider::class));
+        $lock->expects('get')->returns(true);
+        $lock->expects('owner')->returns('unique-lock-owner');
 
         $d->setQueueResolver(function () use ($fakeQueue) {
             return $fakeQueue;
@@ -433,15 +491,15 @@ class QueuedEventsTest extends TestCase
         $d = new Dispatcher($container);
 
         $fakeQueue = new QueueFake($container);
-        $cache = m::mock(Cache::class);
-        $lock = m::mock(Lock::class);
+        $cache = Double::for(Cache::class, LockProvider::class);
+        $lock = Double::for(Lock::class);
 
         $container->instance(Cache::class, $cache);
 
-        $cache->shouldReceive('lock')->once()->andReturn($lock);
-        $cache->shouldReceive('getStore')->once()->andReturn(m::mock(LockProvider::class));
-        $lock->shouldReceive('get')->once()->andReturn(true);
-        $lock->shouldReceive('owner')->once()->andReturn('unique-lock-owner');
+        $cache->expects('lock')->returns($lock);
+        $cache->expects('getStore')->returns(Double::for(LockProvider::class));
+        $lock->expects('get')->returns(true);
+        $lock->expects('owner')->returns('unique-lock-owner');
 
         $d->setQueueResolver(function () use ($fakeQueue) {
             return $fakeQueue;
@@ -474,20 +532,17 @@ class QueuedEventsTest extends TestCase
         $d = new Dispatcher($container);
 
         $fakeQueue = new QueueFake($container);
-        $cache = m::mock(Cache::class);
-        $lock = m::mock(Lock::class);
+        $cache = Double::for(Cache::class, LockProvider::class);
+        $lock = Double::for(Lock::class);
 
         $container->instance(Cache::class, $cache);
 
         $expectedKey = 'laravel_unique_job:'.hash('xxh128', TestDispatcherShouldBeUnique::class).':unique-listener-id';
 
-        $cache->shouldReceive('lock')
-            ->once()
-            ->with($expectedKey, 60)
-            ->andReturn($lock);
-        $cache->shouldReceive('getStore')->once()->andReturn(m::mock(LockProvider::class));
-        $lock->shouldReceive('get')->once()->andReturn(true);
-        $lock->shouldReceive('owner')->once()->andReturn('unique-lock-owner');
+        $cache->expects('lock')->with($expectedKey, 60)->returns($lock);
+        $cache->expects('getStore')->returns(Double::for(LockProvider::class));
+        $lock->expects('get')->returns(true);
+        $lock->expects('owner')->returns('unique-lock-owner');
 
         $d->setQueueResolver(function () use ($fakeQueue) {
             return $fakeQueue;
@@ -505,25 +560,22 @@ class QueuedEventsTest extends TestCase
         $d = new Dispatcher($container);
 
         $fakeQueue = new QueueFake($container);
-        $defaultCache = m::mock(Cache::class);
-        $uniqueCache = m::mock(Cache::class);
-        $lock = m::mock(Lock::class);
+        $defaultCache = Double::for(Cache::class, LockProvider::class);
+        $uniqueCache = Double::for(Cache::class, LockProvider::class);
+        $lock = Double::for(Lock::class);
 
         $container->instance(Cache::class, $defaultCache);
 
-        $defaultCache->shouldNotReceive('lock');
+        $defaultCache->expects('lock')->never();
 
         TestDispatcherShouldBeUniqueWithCustomCache::$cache = $uniqueCache;
 
         $expectedKey = 'laravel_unique_job:'.hash('xxh128', TestDispatcherShouldBeUniqueWithCustomCache::class).':unique-listener-id';
 
-        $uniqueCache->shouldReceive('lock')
-            ->once()
-            ->with($expectedKey, 60)
-            ->andReturn($lock);
-        $uniqueCache->shouldReceive('getStore')->once()->andReturn(m::mock(LockProvider::class));
-        $lock->shouldReceive('get')->once()->andReturn(true);
-        $lock->shouldReceive('owner')->once()->andReturn('unique-lock-owner');
+        $uniqueCache->expects('lock')->with($expectedKey, 60)->returns($lock);
+        $uniqueCache->expects('getStore')->returns(Double::for(LockProvider::class));
+        $lock->expects('get')->returns(true);
+        $lock->expects('owner')->returns('unique-lock-owner');
 
         $d->setQueueResolver(function () use ($fakeQueue) {
             return $fakeQueue;
@@ -538,8 +590,8 @@ class QueuedEventsTest extends TestCase
     public function testUniqueLockIsReleasedOnProcessingWithListenerClassName()
     {
         $container = new Container;
-        $cache = m::mock(Cache::class);
-        $lock = m::mock(Lock::class);
+        $cache = Double::for(Cache::class, LockProvider::class);
+        $lock = Double::for(Lock::class);
 
         $container->instance(Cache::class, $cache);
         $container->instance(BusDispatcher::class, new BusDispatcher($container));
@@ -551,28 +603,22 @@ class QueuedEventsTest extends TestCase
 
         $expectedKey = 'laravel_unique_job:'.hash('xxh128', TestDispatcherShouldBeUnique::class).':unique-listener-id';
 
-        $cache->shouldReceive('lock')
-            ->once()
-            ->with($expectedKey)
-            ->andReturn($lock);
-        $lock->shouldReceive('forceRelease')->once();
+        $cache->expects('lock')->with($expectedKey)->returns($lock);
+        $lock->expects('forceRelease');
 
-        $job = m::mock(Job::class);
-        $job->shouldReceive('hasFailed')->andReturn(false);
-        $job->shouldReceive('isDeleted')->andReturn(false);
-        $job->shouldReceive('isReleased')->andReturn(false);
-        $job->shouldReceive('isDeletedOrReleased')->andReturn(false);
-        $job->shouldReceive('delete')->once();
+        $job = new FakeJob;
 
         $handler = new CallQueuedHandler(new BusDispatcher($container), $container);
         $handler->call($job, ['command' => serialize($listener)]);
+
+        $this->assertTrue($job->isDeleted());
     }
 
     public function testUniqueUntilProcessingLockIsReleasedBeforeHandling()
     {
         $container = new Container;
-        $cache = m::mock(Cache::class);
-        $lock = m::mock(Lock::class);
+        $cache = Double::for(Cache::class, LockProvider::class);
+        $lock = Double::for(Lock::class);
 
         $container->instance(Cache::class, $cache);
         $container->instance(BusDispatcher::class, new BusDispatcher($container));
@@ -588,23 +634,160 @@ class QueuedEventsTest extends TestCase
 
         $expectedKey = 'laravel_unique_job:'.hash('xxh128', TestDispatcherShouldBeUniqueUntilProcessing::class).':until-processing-id';
 
-        $cache->shouldReceive('lock')
-            ->with($expectedKey)
-            ->andReturn($lock);
-        $lock->shouldReceive('forceRelease')->once();
+        $cache->expects('lock')->with($expectedKey)->returns($lock);
+        $lock->expects('forceRelease');
 
-        $job = m::mock(Job::class);
-        $job->shouldReceive('hasFailed')->andReturn(false);
-        $job->shouldReceive('isDeleted')->andReturn(false);
-        $job->shouldReceive('isReleased')->andReturn(false);
-        $job->shouldReceive('isDeletedOrReleased')->andReturn(false);
-        $job->shouldReceive('attempts')->andReturn(1);
-        $job->shouldReceive('delete')->once();
+        $job = new FakeJob;
 
         $handler = new CallQueuedHandler(new BusDispatcher($container), $container);
         $handler->call($job, ['command' => serialize($listener)]);
 
+        $this->assertTrue($job->isDeleted());
         $this->assertTrue(TestDispatcherShouldBeUniqueUntilProcessing::$lockReleasedBeforeHandling);
+    }
+
+    public function testQueuePropagatesDebounceOptions()
+    {
+        $container = new Container;
+        $d = new Dispatcher($container);
+
+        $fakeQueue = new QueueFake($container);
+        $cache = new Repository(new ArrayStore);
+
+        $container->instance(Cache::class, $cache);
+
+        $d->setQueueResolver(function () use ($fakeQueue) {
+            return $fakeQueue;
+        });
+
+        $d->listen('some.event', TestDispatcherDebouncedHandler::class.'@handle');
+        $d->dispatch('some.event', [['id' => 'event-123'], 'bar']);
+
+        $expectedKey = 'laravel_debounced_job:'.hash('xxh128', TestDispatcherDebouncedHandler::class).':event-123';
+
+        $fakeQueue->assertPushed(CallQueuedListener::class, function ($job) use ($cache, $expectedKey) {
+            return $job->debounceId() === 'event-123'
+                && is_string($job->debounceOwner)
+                && $job->debounceOwner !== ''
+                && $cache->get($expectedKey) === $job->debounceOwner;
+        });
+
+        $this->assertSame(1, $fakeQueue->delayedSize());
+    }
+
+    public function testExplicitListenerDelayTakesPrecedenceOverDebounceDelay()
+    {
+        $container = new Container;
+        $d = new Dispatcher($container);
+
+        $queue = Double::for(Queue::class);
+        $factory = Double::for(QueueFactory::class);
+        $cache = new Repository(new ArrayStore);
+
+        $container->instance(Cache::class, $cache);
+
+        $factory->expects('connection')->with(null)->returns($queue);
+        $queue->expects('laterOn')->with(null, 20, Argument::satisfies(function ($job) use ($cache) {
+            $expectedKey = 'laravel_debounced_job:'.hash('xxh128', TestDispatcherDebouncedHandlerWithDelay::class).':event-123';
+
+            return $job instanceof CallQueuedListener
+                && $job->debounceOwner !== ''
+                && $cache->get($expectedKey) === $job->debounceOwner;
+        }));
+
+        $d->setQueueResolver(function () use ($factory) {
+            return $factory;
+        });
+
+        $d->listen('some.event', TestDispatcherDebouncedHandlerWithDelay::class.'@handle');
+        $d->dispatch('some.event', [['id' => 'event-123'], 'bar']);
+    }
+
+    public function testDebouncedListenerMaxWaitForcesImmediateExecution()
+    {
+        Carbon::setTestNow('2026-01-01 00:00:00');
+
+        $container = new Container;
+        $d = new Dispatcher($container);
+
+        $queue = Double::for(Queue::class);
+        $factory = Double::for(QueueFactory::class);
+        $cache = new Repository(new ArrayStore);
+
+        $container->instance(Cache::class, $cache);
+
+        $factory->expects('connection')->times(2)->with(null)->returns($queue);
+        $queue->expects('laterOn')->with(null, 30, Argument::type(CallQueuedListener::class))->ordered();
+        $queue->expects('laterOn')->with(null, 0, Argument::type(CallQueuedListener::class))->ordered();
+
+        $d->setQueueResolver(function () use ($factory) {
+            return $factory;
+        });
+
+        $d->listen('some.event', TestDispatcherDebouncedHandlerWithMaxWait::class.'@handle');
+        $d->dispatch('some.event', [['id' => 'event-123'], 'bar']);
+
+        Carbon::setTestNow(Carbon::now()->addSeconds(60));
+
+        $d->dispatch('some.event', [['id' => 'event-123'], 'bar']);
+    }
+
+    public function testDebounceViaUsesListenerCacheRepository()
+    {
+        $container = new Container;
+        $d = new Dispatcher($container);
+
+        $fakeQueue = new QueueFake($container);
+        $defaultCache = new Repository(new ArrayStore);
+        $debounceCache = new Repository(new ArrayStore);
+
+        $container->instance(Cache::class, $defaultCache);
+
+        $originalContainer = Container::getInstance();
+        Container::setInstance($container);
+
+        TestDispatcherDebouncedHandlerWithCustomCache::$cache = ['event-123' => $debounceCache];
+
+        $d->setQueueResolver(function () use ($fakeQueue) {
+            return $fakeQueue;
+        });
+
+        try {
+            $d->listen('some.event', TestDispatcherDebouncedHandlerWithCustomCache::class.'@handle');
+            $d->dispatch('some.event', [['id' => 'event-123'], 'bar']);
+
+            $job = $fakeQueue->pushed(CallQueuedListener::class)->first();
+
+            $this->assertNull($defaultCache->get(DebounceLock::getKey($job)));
+            $this->assertSame($job->debounceOwner, $debounceCache->get(DebounceLock::getKey($job)));
+        } finally {
+            Container::setInstance($originalContainer);
+        }
+    }
+
+    public function testDebouncedListenerCannotAlsoBeUnique()
+    {
+        $container = new Container;
+        $d = new Dispatcher($container);
+
+        $fakeQueue = new QueueFake($container);
+        $cache = Double::for(Cache::class, LockProvider::class);
+
+        $cache->expects('put')->never();
+        $cache->expects('lock')->never();
+
+        $container->instance(Cache::class, $cache);
+
+        $d->setQueueResolver(function () use ($fakeQueue) {
+            return $fakeQueue;
+        });
+
+        $d->listen('some.event', TestDispatcherDebouncedAndUniqueHandler::class.'@handle');
+
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('A debounced listener cannot also implement ShouldBeUnique.');
+
+        $d->dispatch('some.event', [['id' => 'event-123'], 'bar']);
     }
 }
 
@@ -672,6 +855,25 @@ class TestDispatcherGetDelay implements ShouldQueue
     public function withDelay()
     {
         return 20;
+    }
+}
+
+#[CountCrashesAsExceptions]
+class TestDispatcherCountCrashesAsExceptionsAttribute implements ShouldQueue
+{
+    public function handle()
+    {
+        //
+    }
+}
+
+class TestDispatcherCountCrashesAsExceptionsProperty implements ShouldQueue
+{
+    public $countCrashesAsExceptions = true;
+
+    public function handle()
+    {
+        //
     }
 }
 
@@ -857,6 +1059,16 @@ class TestDispatcherQueueRoutes implements ShouldQueue
     }
 }
 
+class TestDispatcherForwardedQueue implements ShouldQueue
+{
+    public $queue = 'reports';
+
+    public function handle()
+    {
+        //
+    }
+}
+
 class TestDispatcherShouldBeUnique implements ShouldQueue, ShouldBeUnique
 {
     public $uniqueId = 'unique-listener-id';
@@ -879,11 +1091,9 @@ class TestDispatcherShouldBeUniqueUntilProcessing implements ShouldQueue, Should
 
     public function handle()
     {
-        $lock = m::mock(Lock::class);
-        $lock->shouldReceive('get')->andReturn(true);
-        static::$cache->shouldReceive('lock')
-            ->with(static::$expectedLockKey, 10)
-            ->andReturn($lock);
+        $lock = Double::for(Lock::class);
+        $lock->expects('get')->returns(true);
+        static::$cache->expects('lock')->with(static::$expectedLockKey, 10)->returns($lock);
 
         static::$lockReleasedBeforeHandling = static::$cache->lock(static::$expectedLockKey, 10)->get();
     }
@@ -924,5 +1134,84 @@ class TestDispatcherShouldBeUniqueWithCustomCache implements ShouldQueue, Should
     public function uniqueVia(): Cache
     {
         return static::$cache;
+    }
+}
+
+#[DebounceFor(30)]
+class TestDispatcherDebouncedHandler implements ShouldQueue
+{
+    public function debounceId($event)
+    {
+        return $event['id'];
+    }
+
+    public function handle()
+    {
+        //
+    }
+}
+
+#[DebounceFor(30)]
+class TestDispatcherDebouncedHandlerWithDelay implements ShouldQueue
+{
+    public $debounceId = 'event-123';
+
+    public function withDelay()
+    {
+        return 20;
+    }
+
+    public function handle()
+    {
+        //
+    }
+}
+
+#[DebounceFor(30, maxWait: 60)]
+class TestDispatcherDebouncedHandlerWithMaxWait implements ShouldQueue
+{
+    public function debounceId($event)
+    {
+        return $event['id'];
+    }
+
+    public function handle()
+    {
+        //
+    }
+}
+
+#[DebounceFor(30)]
+class TestDispatcherDebouncedHandlerWithCustomCache implements ShouldQueue
+{
+    public static $cache = null;
+
+    public function debounceId($event)
+    {
+        return $event['id'];
+    }
+
+    public function debounceVia($event): Cache
+    {
+        return static::$cache[$event['id']];
+    }
+
+    public function handle()
+    {
+        //
+    }
+}
+
+#[DebounceFor(30)]
+class TestDispatcherDebouncedAndUniqueHandler implements ShouldQueue, ShouldBeUnique
+{
+    public function debounceId($event)
+    {
+        return $event['id'];
+    }
+
+    public function handle()
+    {
+        //
     }
 }

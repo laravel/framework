@@ -3,7 +3,7 @@
 namespace Illuminate\Tests\Bus;
 
 use Illuminate\Foundation\Bus\PendingDispatch;
-use Mockery as m;
+use Illuminate\Foundation\Queue\Queueable;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use stdClass;
@@ -27,63 +27,73 @@ class BusPendingDispatchTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->job = m::mock(stdClass::class);
+        $this->job = new PendingDispatchTestJob;
         $this->pendingDispatch = new PendingDispatchWithoutDestructor($this->job);
     }
 
     public function testOnConnection()
     {
-        $this->job->shouldReceive('onConnection')->once()->with('test-connection');
         $this->pendingDispatch->onConnection('test-connection');
+
+        $this->assertSame('test-connection', $this->job->connection);
     }
 
     public function testOnQueue()
     {
-        $this->job->shouldReceive('onQueue')->once()->with('test-queue');
         $this->pendingDispatch->onQueue('test-queue');
+
+        $this->assertSame('test-queue', $this->job->queue);
     }
 
     public function testAllOnConnection()
     {
-        $this->job->shouldReceive('allOnConnection')->once()->with('test-connection');
         $this->pendingDispatch->allOnConnection('test-connection');
+
+        $this->assertSame('test-connection', $this->job->connection);
+        $this->assertSame('test-connection', $this->job->chainConnection);
     }
 
     public function testAllOnQueue()
     {
-        $this->job->shouldReceive('allOnQueue')->once()->with('test-queue');
         $this->pendingDispatch->allOnQueue('test-queue');
+
+        $this->assertSame('test-queue', $this->job->queue);
+        $this->assertSame('test-queue', $this->job->chainQueue);
     }
 
     public function testDelay()
     {
-        $this->job->shouldReceive('delay')->once()->with(60);
         $this->pendingDispatch->delay(60);
+
+        $this->assertSame(60, $this->job->delay);
     }
 
     public function testWithoutDelay()
     {
-        $this->job->shouldReceive('withoutDelay')->once();
-        $this->pendingDispatch->withoutDelay();
+        $this->pendingDispatch->delay(60)->withoutDelay();
+
+        $this->assertSame(0, $this->job->delay);
     }
 
     public function testAfterCommit()
     {
-        $this->job->shouldReceive('afterCommit')->once();
         $this->pendingDispatch->afterCommit();
+
+        $this->assertTrue($this->job->afterCommit);
     }
 
     public function testBeforeCommit()
     {
-        $this->job->shouldReceive('beforeCommit')->once();
         $this->pendingDispatch->beforeCommit();
+
+        $this->assertFalse($this->job->afterCommit);
     }
 
     public function testChain()
     {
-        $chain = [new stdClass];
-        $this->job->shouldReceive('chain')->once()->with($chain);
-        $this->pendingDispatch->chain($chain);
+        $this->pendingDispatch->chain([new stdClass]);
+
+        $this->assertSame([serialize(new stdClass)], $this->job->chained);
     }
 
     public function testAfterResponse()
@@ -101,36 +111,41 @@ class BusPendingDispatchTest extends TestCase
 
     public function testDynamicallyProxyMethods()
     {
-        $newJob = m::mock(stdClass::class);
-        $this->job->shouldReceive('appendToChain')->once()->with($newJob);
-        $this->pendingDispatch->appendToChain($newJob);
+        $this->pendingDispatch->appendToChain(new stdClass);
+
+        $this->assertSame([serialize(new stdClass)], $this->job->chained);
     }
 
     public function testWhenMethodOfConditionableTraitWithTrue()
     {
-        $this->job->shouldReceive('delay')->once()->with(300);
-
         $this->pendingDispatch->when(true, fn ($pendingDispatch) => $pendingDispatch->delay(300));
+
+        $this->assertSame(300, $this->job->delay);
     }
 
     public function testWhenMethodOfConditionableTraitWithFalse()
     {
-        $this->job->shouldReceive('delay')->never();
-
         $this->pendingDispatch->when(false, fn ($pendingDispatch) => $pendingDispatch->delay(300));
+
+        $this->assertNull($this->job->delay);
     }
 
     public function testUnlessMethodOfConditionableTraitWithTrue()
     {
-        $this->job->shouldReceive('delay')->never();
-
         $this->pendingDispatch->unless(true, fn ($pendingDispatch) => $pendingDispatch->delay(300));
+
+        $this->assertNull($this->job->delay);
     }
 
     public function testUnlessMethodOfConditionableTraitWithFalse()
     {
-        $this->job->shouldReceive('delay')->once()->with(300);
-
         $this->pendingDispatch->unless(false, fn ($pendingDispatch) => $pendingDispatch->delay(300));
+
+        $this->assertSame(300, $this->job->delay);
     }
+}
+
+class PendingDispatchTestJob
+{
+    use Queueable;
 }

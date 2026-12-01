@@ -6,11 +6,14 @@ use Illuminate\Config\Repository as Config;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Translation\Translator;
-use Mockery as m;
+use JMac\Testing\Double;
+use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
 class SupportServiceProviderTest extends TestCase
 {
+    use VerifiesDoubles;
+
     protected $app;
     protected string $tempFile;
 
@@ -19,9 +22,7 @@ class SupportServiceProviderTest extends TestCase
         ServiceProvider::$publishes = [];
         ServiceProvider::$publishGroups = [];
 
-        $this->app = $app = m::mock(Application::class)->makePartial();
-        $config = m::mock(Config::class)->makePartial();
-
+        $this->app = $app = new Application;
         $config = new Config();
 
         $app->instance('config', $config);
@@ -167,14 +168,10 @@ class SupportServiceProviderTest extends TestCase
 
     public function testLoadTranslationsFromWithoutNamespace()
     {
-        $translator = m::mock(Translator::class);
-        $translator->shouldReceive('addPath')->once()->with(__DIR__.'/translations');
+        $translator = Double::for(Translator::class);
+        $translator->expects('addPath')->with(__DIR__.'/translations');
 
-        $this->app->shouldReceive('afterResolving')->once()->with('translator', m::on(function ($callback) use ($translator) {
-            $callback($translator);
-
-            return true;
-        }));
+        $this->app->instance('translator', $translator);
 
         $provider = new ServiceProviderForTestingOne($this->app);
         $provider->loadTranslationsFrom(__DIR__.'/translations');
@@ -182,14 +179,10 @@ class SupportServiceProviderTest extends TestCase
 
     public function testLoadTranslationsFromWithNamespace()
     {
-        $translator = m::mock(Translator::class);
-        $translator->shouldReceive('addNamespace')->once()->with('namespace', __DIR__.'/translations');
+        $translator = Double::for(Translator::class);
+        $translator->expects('addNamespace')->with('namespace', __DIR__.'/translations');
 
-        $this->app->shouldReceive('afterResolving')->once()->with('translator', m::on(function ($callback) use ($translator) {
-            $callback($translator);
-
-            return true;
-        }));
+        $this->app->instance('translator', $translator);
 
         $provider = new ServiceProviderForTestingOne($this->app);
         $provider->loadTranslationsFrom(__DIR__.'/translations', 'namespace');

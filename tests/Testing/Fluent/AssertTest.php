@@ -4,7 +4,8 @@ namespace Illuminate\Tests\Testing\Fluent;
 
 use Illuminate\Support\Collection;
 use Illuminate\Testing\Fluent\AssertableJson;
-use Illuminate\Tests\Testing\Stubs\ArrayableStubObject;
+use Illuminate\Tests\Testing\Fixtures\ArrayableStubObject;
+use Illuminate\Tests\Testing\Fixtures\BackedEnum;
 use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
@@ -1080,10 +1081,7 @@ class AssertTest extends TestCase
             'bar' => [],
         ]);
 
-        $this->expectException(AssertionFailedError::class);
-        $this->expectExceptionMessage(
-            'Cannot scope directly onto the first element of property [bar] because it is empty.'
-        );
+        $this->expectExceptionObject(new AssertionFailedError('Cannot scope directly onto the first element of property [bar] because it is empty.'));
 
         $assert->has('bar', 0, function (AssertableJson $item) {
             $item->where('key', 'first');
@@ -1096,10 +1094,7 @@ class AssertTest extends TestCase
             'bar' => [],
         ]);
 
-        $this->expectException(AssertionFailedError::class);
-        $this->expectExceptionMessage(
-            'Cannot scope directly onto the first element of property [bar] because it is empty.'
-        );
+        $this->expectExceptionObject(new AssertionFailedError('Cannot scope directly onto the first element of property [bar] because it is empty.'));
 
         $assert->has('bar', null, function (AssertableJson $item) {
             $item->where('key', 'first');

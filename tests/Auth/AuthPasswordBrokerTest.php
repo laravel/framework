@@ -7,29 +7,39 @@ use Illuminate\Auth\Passwords\TokenRepositoryInterface;
 use Illuminate\Contracts\Auth\CanResetPassword;
 use Illuminate\Contracts\Auth\PasswordBroker as PasswordBrokerContract;
 use Illuminate\Contracts\Auth\UserProvider;
+use Illuminate\Foundation\Auth\User;
 use Illuminate\Support\Arr;
-use Mockery as m;
+use Illuminate\Support\Sleep;
+use JMac\Testing\Double;
+use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
 class AuthPasswordBrokerTest extends TestCase
 {
+    use VerifiesDoubles;
+
+    protected function setUp(): void
+    {
+        parent::setUp();
+
+        Sleep::fake();
+    }
+
     public function testIfUserIsNotFoundErrorRedirectIsReturned()
     {
-        $mocks = $this->getMocks();
-        $broker = m::mock(PasswordBroker::class, array_values($mocks))->makePartial();
-        $broker->shouldReceive('getUser')->once()->andReturnNull();
+        $broker = $this->getBroker($mocks = $this->getMocks());
+        $mocks['users']->expects('retrieveByCredentials')->with(['credentials'])->returns(null);
 
         $this->assertSame(PasswordBrokerContract::INVALID_USER, $broker->sendResetLink(['credentials']));
     }
 
     public function testIfTokenIsRecentlyCreated()
     {
-        $mocks = $this->getMocks();
-        $broker = m::mock(PasswordBroker::class, array_values($mocks))->makePartial();
-        $mocks['users']->shouldReceive('retrieveByCredentials')->once()->with(['foo'])->andReturn($user = m::mock(CanResetPassword::class));
-        $mocks['tokens']->shouldReceive('recentlyCreatedToken')->once()->with($user)->andReturn(true);
-        $user->shouldReceive('sendPasswordResetNotification')->with('token');
+        $broker = $this->getBroker($mocks = $this->getMocks());
+        $user = new User;
+        $mocks['users']->expects('retrieveByCredentials')->with(['foo'])->returns($user);
+        $mocks['tokens']->expects('recentlyCreatedToken')->with($user)->returns(true);
 
         $this->assertSame(PasswordBrokerContract::RESET_THROTTLED, $broker->sendResetLink(['foo']));
     }
@@ -39,7 +49,7 @@ class AuthPasswordBrokerTest extends TestCase
         $this->expectExceptionObject(new UnexpectedValueException('User must implement CanResetPassword interface.'));
 
         $broker = $this->getBroker($mocks = $this->getMocks());
-        $mocks['users']->shouldReceive('retrieveByCredentials')->once()->with(['foo'])->andReturn('bar');
+        $mocks['users']->expects('retrieveByCredentials')->with(['foo'])->returns('bar');
 
         $broker->getUser(['foo']);
     }
@@ -47,19 +57,20 @@ class AuthPasswordBrokerTest extends TestCase
     public function testUserIsRetrievedByCredentials()
     {
         $broker = $this->getBroker($mocks = $this->getMocks());
-        $mocks['users']->shouldReceive('retrieveByCredentials')->once()->with(['foo'])->andReturn($user = m::mock(CanResetPassword::class));
+        $user = new User;
+        $mocks['users']->expects('retrieveByCredentials')->with(['foo'])->returns($user);
 
         $this->assertEquals($user, $broker->getUser(['foo']));
     }
 
     public function testBrokerCreatesTokenAndRedirectsWithoutError()
     {
-        $mocks = $this->getMocks();
-        $broker = m::mock(PasswordBroker::class, array_values($mocks))->makePartial();
-        $mocks['users']->shouldReceive('retrieveByCredentials')->once()->with(['foo'])->andReturn($user = m::mock(CanResetPassword::class));
-        $mocks['tokens']->shouldReceive('recentlyCreatedToken')->once()->with($user)->andReturn(false);
-        $mocks['tokens']->shouldReceive('create')->once()->with($user)->andReturn('token');
-        $user->shouldReceive('sendPasswordResetNotification')->with('token');
+        $broker = $this->getBroker($mocks = $this->getMocks());
+        $user = Double::for(CanResetPassword::class);
+        $mocks['users']->expects('retrieveByCredentials')->with(['foo'])->returns($user);
+        $mocks['tokens']->expects('recentlyCreatedToken')->with($user)->returns(false);
+        $mocks['tokens']->expects('create')->with($user)->returns('token');
+        $user->expects('sendPasswordResetNotification')->with('token');
 
         $this->assertSame(PasswordBrokerContract::RESET_LINK_SENT, $broker->sendResetLink(['foo']));
     }
@@ -67,7 +78,7 @@ class AuthPasswordBrokerTest extends TestCase
     public function testRedirectIsReturnedByResetWhenUserCredentialsInvalid()
     {
         $broker = $this->getBroker($mocks = $this->getMocks());
-        $mocks['users']->shouldReceive('retrieveByCredentials')->once()->with(['creds'])->andReturn(null);
+        $mocks['users']->expects('retrieveByCredentials')->with(['creds'])->returns(null);
 
         $this->assertSame(PasswordBrokerContract::INVALID_USER, $broker->reset(['creds'], function () {
             //
@@ -78,8 +89,9 @@ class AuthPasswordBrokerTest extends TestCase
     {
         $creds = ['token' => 'token'];
         $broker = $this->getBroker($mocks = $this->getMocks());
-        $mocks['users']->shouldReceive('retrieveByCredentials')->once()->with(Arr::except($creds, ['token']))->andReturn($user = m::mock(CanResetPassword::class));
-        $mocks['tokens']->shouldReceive('exists')->with($user, 'token')->andReturn(false);
+        $user = new User;
+        $mocks['users']->expects('retrieveByCredentials')->with(Arr::except($creds, ['token']))->returns($user);
+        $mocks['tokens']->expects('exists')->with($user, 'token')->returns(false);
 
         $this->assertSame(PasswordBrokerContract::INVALID_TOKEN, $broker->reset($creds, function () {
             //
@@ -89,10 +101,11 @@ class AuthPasswordBrokerTest extends TestCase
     public function testResetRemovesRecordOnReminderTableAndCallsCallback()
     {
         unset($_SERVER['__password.reset.test']);
-        $mocks = $this->getMocks();
-        $broker = m::mock(PasswordBroker::class, array_values($mocks))->makePartial()->shouldAllowMockingProtectedMethods();
-        $broker->shouldReceive('validateReset')->once()->andReturn($user = m::mock(CanResetPassword::class));
-        $mocks['tokens']->shouldReceive('delete')->once()->with($user);
+        $broker = $this->getBroker($mocks = $this->getMocks());
+        $user = new User;
+        $mocks['users']->expects('retrieveByCredentials')->with(['password' => 'password'])->returns($user);
+        $mocks['tokens']->expects('exists')->with($user, 'token')->returns(true);
+        $mocks['tokens']->expects('delete')->with($user);
         $callback = function ($user, $password) {
             $_SERVER['__password.reset.test'] = ['user' => $user, 'password' => $password];
 
@@ -111,12 +124,11 @@ class AuthPasswordBrokerTest extends TestCase
             $executed = true;
         };
 
-        $mocks = $this->getMocks();
-        $broker = m::mock(PasswordBroker::class, array_values($mocks))->makePartial();
-        $mocks['users']->shouldReceive('retrieveByCredentials')->once()->with(['foo'])->andReturn($user = m::mock(CanResetPassword::class));
-        $mocks['tokens']->shouldReceive('recentlyCreatedToken')->once()->with($user)->andReturn(false);
-        $mocks['tokens']->shouldReceive('create')->once()->with($user)->andReturn('token');
-        $user->shouldReceive('sendPasswordResetNotification')->with('token');
+        $broker = $this->getBroker($mocks = $this->getMocks());
+        $user = new User;
+        $mocks['users']->expects('retrieveByCredentials')->with(['foo'])->returns($user);
+        $mocks['tokens']->expects('recentlyCreatedToken')->with($user)->returns(false);
+        $mocks['tokens']->expects('create')->with($user)->returns('token');
 
         $this->assertEquals(PasswordBrokerContract::RESET_LINK_SENT, $broker->sendResetLink(['foo'], $closure));
 
@@ -131,8 +143,8 @@ class AuthPasswordBrokerTest extends TestCase
     protected function getMocks()
     {
         return [
-            'tokens' => m::mock(TokenRepositoryInterface::class),
-            'users' => m::mock(UserProvider::class),
+            'tokens' => Double::for(TokenRepositoryInterface::class),
+            'users' => Double::for(UserProvider::class),
         ];
     }
 }

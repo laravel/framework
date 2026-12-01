@@ -13,7 +13,6 @@ use Illuminate\Cache\Lock;
 use Illuminate\Cache\MemcachedStore;
 use Illuminate\Cache\RedisStore;
 use Illuminate\Cache\Repository;
-use Illuminate\Cache\TaggableStore;
 use Illuminate\Cache\TaggedCache;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Cache\LockProvider;
@@ -23,13 +22,17 @@ use Illuminate\Events\Dispatcher;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
-use Mockery as m;
+use JMac\Testing\Double;
+use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
+use JMac\Testing\Matching\Argument;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 class CacheRepositoryTest extends TestCase
 {
+    use VerifiesDoubles;
+
     protected function setUp(): void
     {
         Carbon::setTestNow(Carbon::parse(self::getTestDate()));
@@ -43,35 +46,35 @@ class CacheRepositoryTest extends TestCase
     public function testGetReturnsValueFromCache()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->once()->with('foo')->andReturn('bar');
+        $repo->getStore()->expects('get')->with('foo')->returns('bar');
         $this->assertSame('bar', $repo->get('foo'));
     }
 
     public function testGetReturnsMultipleValuesFromCacheWhenGivenAnArray()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('many')->once()->with(['foo', 'bar'])->andReturn(['foo' => 'bar', 'bar' => 'baz']);
+        $repo->getStore()->expects('many')->with(['foo', 'bar'])->returns(['foo' => 'bar', 'bar' => 'baz']);
         $this->assertEquals(['foo' => 'bar', 'bar' => 'baz'], $repo->get(['foo', 'bar']));
     }
 
     public function testGetReturnsMultipleValuesFromCacheWhenGivenAnArrayWithDefaultValues()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('many')->once()->with(['foo', 'bar'])->andReturn(['foo' => null, 'bar' => 'baz']);
+        $repo->getStore()->expects('many')->with(['foo', 'bar'])->returns(['foo' => null, 'bar' => 'baz']);
         $this->assertEquals(['foo' => 'default', 'bar' => 'baz'], $repo->get(['foo' => 'default', 'bar']));
     }
 
     public function testGetReturnsMultipleValuesFromCacheWhenGivenAnArrayOfOneTwoThree()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('many')->once()->with([1, 2, 3])->andReturn([1 => null, 2 => null, 3 => null]);
+        $repo->getStore()->expects('many')->with([1, 2, 3])->returns([1 => null, 2 => null, 3 => null]);
         $this->assertEquals([1 => null, 2 => null, 3 => null], $repo->get([1, 2, 3]));
     }
 
     public function testDefaultValueIsReturned()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->times(2)->andReturn(null);
+        $repo->getStore()->expects('get')->times(2)->returns(null);
         $this->assertSame('bar', $repo->get('foo', 'bar'));
         $this->assertSame('baz', $repo->get('boom', function () {
             return 'baz';
@@ -88,9 +91,9 @@ class CacheRepositoryTest extends TestCase
     public function testHasMethod()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->once()->with('foo')->andReturn(null);
-        $repo->getStore()->shouldReceive('get')->once()->with('bar')->andReturn('bar');
-        $repo->getStore()->shouldReceive('get')->once()->with('baz')->andReturn(false);
+        $repo->getStore()->expects('get')->with('foo')->returns(null);
+        $repo->getStore()->expects('get')->with('bar')->returns('bar');
+        $repo->getStore()->expects('get')->with('baz')->returns(false);
 
         $this->assertTrue($repo->has('bar'));
         $this->assertFalse($repo->has('foo'));
@@ -100,8 +103,8 @@ class CacheRepositoryTest extends TestCase
     public function testMissingMethod()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->once()->with('foo')->andReturn(null);
-        $repo->getStore()->shouldReceive('get')->once()->with('bar')->andReturn('bar');
+        $repo->getStore()->expects('get')->with('foo')->returns(null);
+        $repo->getStore()->expects('get')->with('bar')->returns('bar');
 
         $this->assertTrue($repo->missing('foo'));
         $this->assertFalse($repo->missing('bar'));
@@ -110,17 +113,17 @@ class CacheRepositoryTest extends TestCase
     public function testRememberMethodCallsPutAndReturnsDefault()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->once()->andReturn(null);
-        $repo->getStore()->shouldReceive('put')->once()->with('foo', 'bar', 10);
+        $repo->getStore()->expects('get')->returns(null);
+        $repo->getStore()->expects('put')->with('foo', 'bar', 10);
         $result = $repo->remember('foo', 10, function () {
             return 'bar';
         });
         $this->assertSame('bar', $result);
 
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->times(2)->andReturn(null);
-        $repo->getStore()->shouldReceive('put')->once()->with('foo', 'bar', 602);
-        $repo->getStore()->shouldReceive('put')->once()->with('baz', 'qux', 598);
+        $repo->getStore()->expects('get')->times(2)->returns(null);
+        $repo->getStore()->expects('put')->with('foo', 'bar', 602);
+        $repo->getStore()->expects('put')->with('baz', 'qux', 598);
         $result = $repo->remember('foo', Carbon::now()->addMinutes(10)->addSeconds(2), function () {
             return 'bar';
         });
@@ -132,8 +135,8 @@ class CacheRepositoryTest extends TestCase
 
         // Use a callable...
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->once()->andReturn(null);
-        $repo->getStore()->shouldReceive('put')->once()->with('foo', 'bar', 10);
+        $repo->getStore()->expects('get')->returns(null);
+        $repo->getStore()->expects('put')->with('foo', 'bar', 10);
         $result = $repo->remember('foo', function () {
             return 10;
         }, function () {
@@ -145,8 +148,8 @@ class CacheRepositoryTest extends TestCase
     public function testRememberWithWarmthReturnsCachedValue()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->once()->with('foo')->andReturn('bar');
-        $repo->getStore()->shouldReceive('put')->never();
+        $repo->getStore()->expects('get')->with('foo')->returns('bar');
+        $repo->getStore()->expects('put')->never();
 
         $result = $repo->rememberWithWarmth('foo', 10, function () {
             $this->fail('The cache callback should not be called.');
@@ -158,8 +161,8 @@ class CacheRepositoryTest extends TestCase
     public function testRememberWithWarmthCallsPutAndReturnsDefault()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->once()->with('foo')->andReturn(null);
-        $repo->getStore()->shouldReceive('put')->once()->with('foo', 'bar', 10);
+        $repo->getStore()->expects('get')->with('foo')->returns(null);
+        $repo->getStore()->expects('put')->with('foo', 'bar', 10);
 
         $result = $repo->rememberWithWarmth('foo', function ($value) {
             $this->assertSame('bar', $value);
@@ -175,8 +178,8 @@ class CacheRepositoryTest extends TestCase
     public function testRememberForeverMethodCallsForeverAndReturnsDefault()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->once()->andReturn(null);
-        $repo->getStore()->shouldReceive('forever')->once()->with('foo', 'bar');
+        $repo->getStore()->expects('get')->returns(null);
+        $repo->getStore()->expects('forever')->with('foo', 'bar');
         $result = $repo->rememberForever('foo', function () {
             return 'bar';
         });
@@ -186,14 +189,14 @@ class CacheRepositoryTest extends TestCase
     public function testPuttingMultipleItemsInCache()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('putMany')->once()->with(['foo' => 'bar', 'bar' => 'baz'], 1);
+        $repo->getStore()->expects('putMany')->with(['foo' => 'bar', 'bar' => 'baz'], 1);
         $repo->put(['foo' => 'bar', 'bar' => 'baz'], 1);
     }
 
     public function testSettingMultipleItemsInCacheArray()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('putMany')->once()->with(['foo' => 'bar', 'bar' => 'baz'], 1)->andReturn(true);
+        $repo->getStore()->expects('putMany')->with(['foo' => 'bar', 'bar' => 'baz'], 1)->returns(true);
         $result = $repo->setMultiple(['foo' => 'bar', 'bar' => 'baz'], 1);
         $this->assertTrue($result);
     }
@@ -201,7 +204,7 @@ class CacheRepositoryTest extends TestCase
     public function testSettingMultipleItemsInCacheIterator()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('putMany')->once()->with(['foo' => 'bar', 'bar' => 'baz'], 1)->andReturn(true);
+        $repo->getStore()->expects('putMany')->with(['foo' => 'bar', 'bar' => 'baz'], 1)->returns(true);
         $result = $repo->setMultiple(new ArrayIterator(['foo' => 'bar', 'bar' => 'baz']), 1);
         $this->assertTrue($result);
     }
@@ -209,15 +212,15 @@ class CacheRepositoryTest extends TestCase
     public function testPutWithNullTTLRemembersItemForever()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('forever')->once()->with('foo', 'bar')->andReturn(true);
+        $repo->getStore()->expects('forever')->with('foo', 'bar')->returns(true);
         $this->assertTrue($repo->put('foo', 'bar'));
     }
 
     public function testPutWithDatetimeInPastOrZeroSecondsRemovesOldItem()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('put')->never();
-        $repo->getStore()->shouldReceive('forget')->twice()->andReturn(true);
+        $repo->getStore()->expects('put')->never();
+        $repo->getStore()->expects('forget')->times(2)->returns(true);
         $result = $repo->put('foo', 'bar', Carbon::now()->subMinutes(10));
         $this->assertTrue($result);
         $result = $repo->put('foo', 'bar', Carbon::now());
@@ -227,54 +230,53 @@ class CacheRepositoryTest extends TestCase
     public function testPutManyWithNullTTLRemembersItemsForever()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('forever')->with('foo', 'bar')->andReturn(true);
-        $repo->getStore()->shouldReceive('forever')->with('bar', 'baz')->andReturn(true);
+        $repo->getStore()->expects('forever')->with('foo', 'bar')->returns(true);
+        $repo->getStore()->expects('forever')->with('bar', 'baz')->returns(true);
         $this->assertTrue($repo->putMany(['foo' => 'bar', 'bar' => 'baz']));
     }
 
     public function testAddWithStoreFailureReturnsFalse()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('add')->never();
-        $repo->getStore()->shouldReceive('get')->andReturn(null);
-        $repo->getStore()->shouldReceive('put')->andReturn(false);
+        $repo->getStore()->expects('get')->returns(null);
+        $repo->getStore()->expects('put')->returns(false);
         $this->assertFalse($repo->add('foo', 'bar', 60));
     }
 
     public function testCacheAddCallsRedisStoreAdd()
     {
-        $store = m::mock(RedisStore::class);
-        $store->shouldReceive('add')->once()->with('k', 'v', 60)->andReturn(true);
+        $store = Double::for(RedisStore::class);
+        $store->expects('add')->with('k', 'v', 60)->returns(true);
         $repository = new Repository($store);
         $this->assertTrue($repository->add('k', 'v', 60));
     }
 
     public function testAddMethodCanAcceptDateIntervals()
     {
-        $storeWithAdd = m::mock(RedisStore::class);
-        $storeWithAdd->shouldReceive('add')->once()->with('k', 'v', 61)->andReturn(true);
+        $storeWithAdd = Double::for(RedisStore::class);
+        $storeWithAdd->expects('add')->with('k', 'v', 61)->returns(true);
         $repository = new Repository($storeWithAdd);
         $this->assertTrue($repository->add('k', 'v', DateInterval::createFromDateString('61 seconds')));
 
-        $storeWithoutAdd = m::mock(ArrayStore::class);
+        $storeWithoutAdd = Double::for(ArrayStore::class);
         $this->assertFalse(method_exists(ArrayStore::class, 'add'), 'This store should not have add method on it.');
-        $storeWithoutAdd->shouldReceive('get')->once()->with('k')->andReturn(null);
-        $storeWithoutAdd->shouldReceive('put')->once()->with('k', 'v', 60)->andReturn(true);
+        $storeWithoutAdd->expects('get')->with('k')->returns(null);
+        $storeWithoutAdd->expects('put')->with('k', 'v', 60)->returns(true);
         $repository = new Repository($storeWithoutAdd);
         $this->assertTrue($repository->add('k', 'v', DateInterval::createFromDateString('60 seconds')));
     }
 
     public function testAddMethodCanAcceptDateTimeInterface()
     {
-        $withAddStore = m::mock(RedisStore::class);
-        $withAddStore->shouldReceive('add')->once()->with('k', 'v', 61)->andReturn(true);
+        $withAddStore = Double::for(RedisStore::class);
+        $withAddStore->expects('add')->with('k', 'v', 61)->returns(true);
         $repository = new Repository($withAddStore);
         $this->assertTrue($repository->add('k', 'v', Carbon::now()->addSeconds(61)));
 
-        $noAddStore = m::mock(ArrayStore::class);
+        $noAddStore = Double::for(ArrayStore::class);
         $this->assertFalse(method_exists(ArrayStore::class, 'add'), 'This store should not have add method on it.');
-        $noAddStore->shouldReceive('get')->once()->with('k')->andReturn(null);
-        $noAddStore->shouldReceive('put')->once()->with('k', 'v', 62)->andReturn(true);
+        $noAddStore->expects('get')->with('k')->returns(null);
+        $noAddStore->expects('put')->with('k', 'v', 62)->returns(true);
         $repository = new Repository($noAddStore);
         $this->assertTrue($repository->add('k', 'v', Carbon::now()->addSeconds(62)));
     }
@@ -282,15 +284,16 @@ class CacheRepositoryTest extends TestCase
     public function testAddWithNullTTLRemembersItemForever()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->once()->with('foo')->andReturn(null);
-        $repo->getStore()->shouldReceive('forever')->once()->with('foo', 'bar')->andReturn(true);
+        $repo->getStore()->expects('get')->with('foo')->returns(null);
+        $repo->getStore()->expects('forever')->with('foo', 'bar')->returns(true);
         $this->assertTrue($repo->add('foo', 'bar'));
     }
 
     public function testAddWithDatetimeInPastOrZeroSecondsReturnsImmediately()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('add', 'get', 'put')->never();
+        $repo->getStore()->expects('get')->never();
+        $repo->getStore()->expects('put')->never();
         $result = $repo->add('foo', 'bar', Carbon::now()->subMinutes(10));
         $this->assertFalse($result);
         $result = $repo->add('foo', 'bar', Carbon::now());
@@ -317,7 +320,7 @@ class CacheRepositoryTest extends TestCase
     public function testGetSeconds($duration)
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('put')->once()->with($key = 'foo', $value = 'bar', 300);
+        $repo->getStore()->expects('put')->with($key = 'foo', $value = 'bar', 300);
         $repo->put($key, $value, $duration);
     }
 
@@ -333,7 +336,7 @@ class CacheRepositoryTest extends TestCase
     public function testForgettingCacheKey()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('forget')->once()->with('a-key')->andReturn(true);
+        $repo->getStore()->expects('forget')->with('a-key')->returns(true);
         $repo->forget('a-key');
     }
 
@@ -341,14 +344,14 @@ class CacheRepositoryTest extends TestCase
     {
         // Alias of Forget
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('forget')->once()->with('a-key')->andReturn(true);
+        $repo->getStore()->expects('forget')->with('a-key')->returns(true);
         $repo->delete('a-key');
     }
 
     public function testSettingCache()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('put')->with($key = 'foo', $value = 'bar', 1)->andReturn(true);
+        $repo->getStore()->expects('put')->with($key = 'foo', $value = 'bar', 1)->returns(true);
         $result = $repo->set($key, $value, 1);
         $this->assertTrue($result);
     }
@@ -356,7 +359,7 @@ class CacheRepositoryTest extends TestCase
     public function testClearingWholeCache()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('flush')->andReturn(true);
+        $repo->getStore()->expects('flush')->returns(true);
         $repo->clear();
     }
 
@@ -366,15 +369,15 @@ class CacheRepositoryTest extends TestCase
         $default = 5;
 
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('many')->once()->with(['key1', 'key2', 'key3'])->andReturn(['key1' => 1, 'key2' => null, 'key3' => null]);
+        $repo->getStore()->expects('many')->with(['key1', 'key2', 'key3'])->returns(['key1' => 1, 'key2' => null, 'key3' => null]);
         $this->assertEquals(['key1' => 1, 'key2' => 5, 'key3' => 5], $repo->getMultiple($keys, $default));
     }
 
     public function testRemovingMultipleKeys()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('forget')->once()->with('a-key')->andReturn(true);
-        $repo->getStore()->shouldReceive('forget')->once()->with('a-second-key')->andReturn(true);
+        $repo->getStore()->expects('forget')->with('a-key')->returns(true);
+        $repo->getStore()->expects('forget')->with('a-second-key')->returns(true);
 
         $this->assertTrue($repo->deleteMultiple(['a-key', 'a-second-key']));
     }
@@ -382,20 +385,20 @@ class CacheRepositoryTest extends TestCase
     public function testRemovingMultipleKeysFailsIfOneFails()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('forget')->once()->with('a-key')->andReturn(true);
-        $repo->getStore()->shouldReceive('forget')->once()->with('a-second-key')->andReturn(false);
+        $repo->getStore()->expects('forget')->with('a-key')->returns(true);
+        $repo->getStore()->expects('forget')->with('a-second-key')->returns(false);
 
         $this->assertFalse($repo->deleteMultiple(['a-key', 'a-second-key']));
     }
 
     public function testAllTagsArePassedToTaggableStore()
     {
-        $store = m::mock(ArrayStore::class);
+        $store = Double::for(ArrayStore::class);
         $repo = new Repository($store);
 
-        $taggedCache = m::mock();
-        $taggedCache->shouldReceive('setDefaultCacheTime');
-        $store->shouldReceive('tags')->once()->with(['foo', 'bar', 'baz'])->andReturn($taggedCache);
+        $taggedCache = Double::for(TaggedCache::class);
+        $taggedCache->expects('setDefaultCacheTime');
+        $store->expects('tags')->with(['foo', 'bar', 'baz'])->returns($taggedCache);
         $repo->tags('foo', 'bar', 'baz');
     }
 
@@ -451,8 +454,8 @@ class CacheRepositoryTest extends TestCase
 
     public function testFlushLocksDelegatesToStore()
     {
-        $flushable = m::mock(RedisStore::class);
-        $flushable->shouldReceive('flushLocks')->once()->andReturn(true);
+        $flushable = Double::for(RedisStore::class);
+        $flushable->expects('flushLocks')->returns(true);
 
         $repo = new Repository($flushable);
 
@@ -461,7 +464,7 @@ class CacheRepositoryTest extends TestCase
 
     public function testTaggableRepositoriesSupportTags()
     {
-        $taggable = m::mock(TaggableStore::class);
+        $taggable = new ArrayStore;
         $taggableRepo = new Repository($taggable);
 
         $this->assertTrue($taggableRepo->supportsTags());
@@ -469,7 +472,7 @@ class CacheRepositoryTest extends TestCase
 
     public function testNonTaggableRepositoryDoesNotSupportTags()
     {
-        $nonTaggable = m::mock(FileStore::class);
+        $nonTaggable = new FileStore(new Filesystem, sys_get_temp_dir());
         $nonTaggableRepo = new Repository($nonTaggable);
 
         $this->assertFalse($nonTaggableRepo->supportsTags());
@@ -477,7 +480,7 @@ class CacheRepositoryTest extends TestCase
 
     public function testFlushableLockRepositorySupportsFlushingLocks()
     {
-        $flushable = m::mock(RedisStore::class);
+        $flushable = Double::for(RedisStore::class);
         $flushableRepo = new Repository($flushable);
 
         $this->assertTrue($flushableRepo->supportsFlushingLocks());
@@ -485,7 +488,7 @@ class CacheRepositoryTest extends TestCase
 
     public function testNonFlushableLockRepositoryDoesNotSupportFlushingLocks()
     {
-        $nonFlushable = m::mock(MemcachedStore::class);
+        $nonFlushable = Double::for(MemcachedStore::class);
         $nonFlushableRepo = new Repository($nonFlushable);
 
         $this->assertFalse($nonFlushableRepo->supportsFlushingLocks());
@@ -495,7 +498,7 @@ class CacheRepositoryTest extends TestCase
     {
         $this->expectException(BadMethodCallException::class);
 
-        $nonFlushable = m::mock(MemcachedStore::class);
+        $nonFlushable = Double::for(MemcachedStore::class);
         $nonFlushableRepo = new Repository($nonFlushable);
 
         $nonFlushableRepo->flushLocks();
@@ -507,7 +510,7 @@ class CacheRepositoryTest extends TestCase
         $ttl = 60;
 
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('touch')->once()->with($key, $ttl)->andReturn(true);
+        $repo->getStore()->expects('touch')->with($key, $ttl)->returns(true);
         $this->assertTrue($repo->touch($key, $ttl));
     }
 
@@ -519,7 +522,7 @@ class CacheRepositoryTest extends TestCase
         Carbon::setTestNow($now = Carbon::now());
 
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('touch')->once()->with($key, $ttl)->andReturn(true);
+        $repo->getStore()->expects('touch')->with($key, $ttl)->returns(true);
         $this->assertTrue($repo->touch($key, $now->addSeconds($ttl)));
     }
 
@@ -529,15 +532,15 @@ class CacheRepositoryTest extends TestCase
         $ttl = 60;
 
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('touch')->once()->with($key, $ttl)->andReturn(true);
+        $repo->getStore()->expects('touch')->with($key, $ttl)->returns(true);
         $this->assertTrue($repo->touch($key, DateInterval::createFromDateString("$ttl seconds")));
     }
 
     public function testTouchWithDatetimeInPastOrZeroSecondsRemovesOldItem(): void
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('touch')->never();
-        $repo->getStore()->shouldReceive('forget')->twice()->with('key')->andReturn(true);
+        $repo->getStore()->expects('touch')->never();
+        $repo->getStore()->expects('forget')->times(2)->with('key')->returns(true);
 
         $this->assertTrue($repo->touch('key', Carbon::now()->subMinute()));
         $this->assertTrue($repo->touch('key', 0));
@@ -548,7 +551,7 @@ class CacheRepositoryTest extends TestCase
         $ttl = 60;
 
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('touch')->once()->with('foo', $ttl)->andReturn(true);
+        $repo->getStore()->expects('touch')->with('foo', $ttl)->returns(true);
         $this->assertTrue($repo->touch(TestCacheKey::FOO, $ttl));
     }
 
@@ -565,12 +568,12 @@ class CacheRepositoryTest extends TestCase
 
     public function testAtomicPassesLockAndWaitSecondsToLock()
     {
-        $store = m::mock(Store::class, LockProvider::class);
+        $store = Double::for(Store::class, LockProvider::class);
         $repo = new Repository($store);
-        $lock = m::mock(Lock::class);
+        $lock = Double::for(Lock::class);
 
-        $store->shouldReceive('lock')->once()->with('foo', 30, null)->andReturn($lock);
-        $lock->shouldReceive('block')->once()->with(15, m::type('callable'))->andReturnUsing(function ($seconds, $callback) {
+        $store->expects('lock')->with('foo', 30, null)->returns($lock);
+        $lock->expects('block')->with(15, Argument::type('callable'))->resolves(function ($seconds, $callback) {
             return $callback();
         });
 
@@ -583,12 +586,12 @@ class CacheRepositoryTest extends TestCase
 
     public function testAtomicPassesOwnerToLock()
     {
-        $store = m::mock(Store::class, LockProvider::class);
+        $store = Double::for(Store::class, LockProvider::class);
         $repo = new Repository($store);
-        $lock = m::mock(Lock::class);
+        $lock = Double::for(Lock::class);
 
-        $store->shouldReceive('lock')->once()->with('foo', 10, 'my-owner')->andReturn($lock);
-        $lock->shouldReceive('block')->once()->with(10, m::type('callable'))->andReturnUsing(function ($seconds, $callback) {
+        $store->expects('lock')->with('foo', 10, 'my-owner')->returns($lock);
+        $lock->expects('block')->with(10, Argument::type('callable'))->resolves(function ($seconds, $callback) {
             return $callback();
         });
 
@@ -630,7 +633,7 @@ class CacheRepositoryTest extends TestCase
     public function testGetReturnsIncompleteClassWhenNoHandlerRegistered()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->once()->with('foo')->andReturn(unserialize(serialize(new stdClass), ['allowed_classes' => false]));
+        $repo->getStore()->expects('get')->with('foo')->returns(unserialize(serialize(new stdClass), ['allowed_classes' => false]));
 
         $this->assertInstanceOf(\__PHP_Incomplete_Class::class, $repo->get('foo'));
     }
@@ -646,7 +649,7 @@ class CacheRepositoryTest extends TestCase
         });
 
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->once()->with('foo')->andReturn(unserialize(serialize(new stdClass), ['allowed_classes' => false]));
+        $repo->getStore()->expects('get')->with('foo')->returns(unserialize(serialize(new stdClass), ['allowed_classes' => false]));
         $repo->get('foo');
 
         $this->assertSame('foo', $key);
@@ -661,7 +664,7 @@ class CacheRepositoryTest extends TestCase
         });
 
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('many')->once()->with(['foo', 'bar'])->andReturn(['foo' => unserialize(serialize(new stdClass), ['allowed_classes' => false]), 'bar' => 'baz']);
+        $repo->getStore()->expects('many')->with(['foo', 'bar'])->returns(['foo' => unserialize(serialize(new stdClass), ['allowed_classes' => false]), 'bar' => 'baz']);
         $repo->many(['foo', 'bar']);
 
         $this->assertSame(['foo'], $handled);
@@ -669,8 +672,8 @@ class CacheRepositoryTest extends TestCase
 
     protected function getRepository()
     {
-        $dispatcher = new Dispatcher(m::mock(Container::class));
-        $repository = new Repository(m::mock(Store::class));
+        $dispatcher = new Dispatcher(new Container);
+        $repository = new Repository(Double::for(Store::class));
 
         $repository->setEventDispatcher($dispatcher);
 
@@ -685,14 +688,14 @@ class CacheRepositoryTest extends TestCase
     public function testItGetsAsString()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->once()->with('foo')->andReturn('bar');
+        $repo->getStore()->expects('get')->with('foo')->returns('bar');
         $this->assertSame('bar', $repo->string('foo'));
     }
 
     public function testItGetsAsStringWithDefault()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->once()->with('foo')->andReturn(null);
+        $repo->getStore()->expects('get')->with('foo')->returns(null);
         $this->assertSame('default', $repo->string('foo', 'default'));
     }
 
@@ -701,28 +704,28 @@ class CacheRepositoryTest extends TestCase
         $this->expectExceptionObject(new InvalidArgumentException('Cache value for key [foo] must be a string, integer given.'));
 
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->once()->with('foo')->andReturn(123);
+        $repo->getStore()->expects('get')->with('foo')->returns(123);
         $repo->string('foo');
     }
 
     public function testItGetsAsInteger()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->once()->with('foo')->andReturn(123);
+        $repo->getStore()->expects('get')->with('foo')->returns(123);
         $this->assertSame(123, $repo->integer('foo'));
     }
 
     public function testItGetsAsIntegerWithDefault()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->once()->with('foo')->andReturn(null);
+        $repo->getStore()->expects('get')->with('foo')->returns(null);
         $this->assertSame(456, $repo->integer('foo', 456));
     }
 
     public function testItGetsAsIntegerFromNumericString()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->once()->with('foo')->andReturn('123');
+        $repo->getStore()->expects('get')->with('foo')->returns('123');
         $this->assertSame(123, $repo->integer('foo'));
     }
 
@@ -731,7 +734,7 @@ class CacheRepositoryTest extends TestCase
         $this->expectExceptionObject(new InvalidArgumentException('Cache value for key [foo] must be an integer, string given.'));
 
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->once()->with('foo')->andReturn('bar');
+        $repo->getStore()->expects('get')->with('foo')->returns('bar');
         $repo->integer('foo');
     }
 
@@ -740,28 +743,28 @@ class CacheRepositoryTest extends TestCase
         $this->expectExceptionObject(new InvalidArgumentException('Cache value for key [foo] must be an integer, string given.'));
 
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->once()->with('foo')->andReturn('1.5');
+        $repo->getStore()->expects('get')->with('foo')->returns('1.5');
         $repo->integer('foo');
     }
 
     public function testItGetsAsFloat()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->once()->with('foo')->andReturn(1.5);
+        $repo->getStore()->expects('get')->with('foo')->returns(1.5);
         $this->assertSame(1.5, $repo->float('foo'));
     }
 
     public function testItGetsAsFloatWithDefault()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->once()->with('foo')->andReturn(null);
+        $repo->getStore()->expects('get')->with('foo')->returns(null);
         $this->assertSame(2.5, $repo->float('foo', 2.5));
     }
 
     public function testItGetsAsFloatFromNumericString()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->once()->with('foo')->andReturn('1.5');
+        $repo->getStore()->expects('get')->with('foo')->returns('1.5');
         $this->assertSame(1.5, $repo->float('foo'));
     }
 
@@ -770,21 +773,21 @@ class CacheRepositoryTest extends TestCase
         $this->expectExceptionObject(new InvalidArgumentException('Cache value for key [foo] must be a float, string given.'));
 
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->once()->with('foo')->andReturn('bar');
+        $repo->getStore()->expects('get')->with('foo')->returns('bar');
         $repo->float('foo');
     }
 
     public function testItGetsAsBoolean()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->once()->with('foo')->andReturn(true);
+        $repo->getStore()->expects('get')->with('foo')->returns(true);
         $this->assertTrue($repo->boolean('foo'));
     }
 
     public function testItGetsAsBooleanWithDefault()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->once()->with('foo')->andReturn(null);
+        $repo->getStore()->expects('get')->with('foo')->returns(null);
         $this->assertFalse($repo->boolean('foo', false));
     }
 
@@ -793,21 +796,21 @@ class CacheRepositoryTest extends TestCase
         $this->expectExceptionObject(new InvalidArgumentException('Cache value for key [foo] must be a boolean, string given.'));
 
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->once()->with('foo')->andReturn('bar');
+        $repo->getStore()->expects('get')->with('foo')->returns('bar');
         $repo->boolean('foo');
     }
 
     public function testItGetsAsArray()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->once()->with('foo')->andReturn(['bar', 'baz']);
+        $repo->getStore()->expects('get')->with('foo')->returns(['bar', 'baz']);
         $this->assertSame(['bar', 'baz'], $repo->array('foo'));
     }
 
     public function testItGetsAsArrayWithDefault()
     {
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->once()->with('foo')->andReturn(null);
+        $repo->getStore()->expects('get')->with('foo')->returns(null);
         $this->assertSame(['default'], $repo->array('foo', ['default']));
     }
 
@@ -816,7 +819,7 @@ class CacheRepositoryTest extends TestCase
         $this->expectExceptionObject(new InvalidArgumentException('Cache value for key [foo] must be an array, string given.'));
 
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->once()->with('foo')->andReturn('bar');
+        $repo->getStore()->expects('get')->with('foo')->returns('bar');
         $repo->array('foo');
     }
 
@@ -837,7 +840,7 @@ class CacheRepositoryTest extends TestCase
         $this->expectExceptionObject(new InvalidArgumentException($message));
 
         $repo = $this->getRepository();
-        $repo->getStore()->shouldReceive('get')->once()->with('foo')->andReturn($value);
+        $repo->getStore()->expects('get')->with('foo')->returns($value);
         $repo->{$method}(TestCacheKey::FOO);
     }
 }

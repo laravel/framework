@@ -43,7 +43,7 @@ class Validator implements ValidatorContract
     /**
      * The Presence Verifier implementation.
      *
-     * @var \Illuminate\Validation\PresenceVerifierInterface
+     * @var \Illuminate\Validation\PresenceVerifierInterface|null
      */
     protected $presenceVerifier;
 
@@ -57,7 +57,7 @@ class Validator implements ValidatorContract
     /**
      * Attributes that should be excluded from the validated data.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $excludeAttributes = [];
 
@@ -104,6 +104,13 @@ class Validator implements ValidatorContract
     protected $implicitAttributes = [];
 
     /**
+     * The cached sets of expanded wildcard attributes indexed by type and name.
+     *
+     * @var array|null
+     */
+    protected $implicitAttributeKeys;
+
+    /**
      * The callback that should be used to format the attribute.
      *
      * @var callable|null
@@ -116,6 +123,13 @@ class Validator implements ValidatorContract
      * @var array
      */
     protected $distinctValues = [];
+
+    /**
+     * The cached groups of values for the "distinct" rule.
+     *
+     * @var array
+     */
+    protected $distinctValueGroups = [];
 
     /**
      * All of the registered "after" callbacks.
@@ -468,7 +482,7 @@ class Validator implements ValidatorContract
     {
         $this->messages = new MessageBag;
 
-        [$this->distinctValues, $this->failedRules] = [[], []];
+        [$this->distinctValues, $this->distinctValueGroups, $this->failedRules] = [[], [], []];
 
         // We'll spin through each rule, validating the attributes attached to that
         // rule. Any error messages will be added to the containers with each of
@@ -571,8 +585,19 @@ class Validator implements ValidatorContract
      */
     protected function shouldBeExcluded($attribute)
     {
-        return array_any($this->excludeAttributes, fn ($excludeAttribute) => $attribute === $excludeAttribute ||
-            Str::startsWith($attribute, $excludeAttribute.'.'));
+        $prefix = '';
+
+        foreach (explode('.', $attribute) as $segment) {
+            $prefix .= $segment;
+
+            if (isset($this->excludeAttributes[$prefix])) {
+                return true;
+            }
+
+            $prefix .= '.';
+        }
+
+        return false;
     }
 
     /**
@@ -658,13 +683,15 @@ class Validator implements ValidatorContract
 
         $missingValue = new stdClass;
 
+        $parentKeys = $this->excludeUnvalidatedArrayKeys ? $this->parentRuleKeys() : [];
+
         foreach ($this->getRules() as $key => $rules) {
             $value = data_get($this->getData(), $key, $missingValue);
 
             if ($this->excludeUnvalidatedArrayKeys &&
                 (in_array('array', $rules) || in_array('list', $rules)) &&
                 $value !== null &&
-                ! empty(preg_grep('/^'.preg_quote($key, '/').'\.+/', array_keys($this->getRules())))) {
+                isset($parentKeys[$key])) {
                 continue;
             }
 
@@ -674,6 +701,26 @@ class Validator implements ValidatorContract
         }
 
         return $this->replacePlaceholders($results);
+    }
+
+    /**
+     * Get the rule keys that have nested rules beneath them.
+     *
+     * @return array<string, true>
+     */
+    protected function parentRuleKeys()
+    {
+        $parentKeys = [];
+
+        foreach (array_keys($this->getRules()) as $key) {
+            while (str_contains($key, '.')) {
+                $key = Str::beforeLast($key, '.');
+
+                $parentKeys[$key] = true;
+            }
+        }
+
+        return $parentKeys;
     }
 
     /**
@@ -756,7 +803,7 @@ class Validator implements ValidatorContract
      */
     protected function getExplicitKeys($attribute)
     {
-        $pattern = str_replace('\*', '([^\.]+)', preg_quote($this->getPrimaryAttribute($attribute), '/'));
+        $pattern = str_replace('\*', '([^\.]*)', preg_quote($this->getPrimaryAttribute($attribute), '/'));
 
         if (preg_match('/^'.$pattern.'/', $attribute, $keys)) {
             array_shift($keys);
@@ -778,7 +825,15 @@ class Validator implements ValidatorContract
     protected function getPrimaryAttribute($attribute)
     {
         foreach ($this->implicitAttributes as $unparsed => $parsed) {
-            if (in_array($attribute, $parsed, true)) {
+            if (! isset($this->implicitAttributeKeys[$unparsed])) {
+                $this->implicitAttributeKeys[$unparsed] = [];
+
+                foreach ($parsed as $expanded) {
+                    $this->implicitAttributeKeys[$unparsed][gettype($expanded)][$expanded] = true;
+                }
+            }
+
+            if (isset($this->implicitAttributeKeys[$unparsed][gettype($attribute)][$attribute])) {
                 return $unparsed;
             }
         }
@@ -1035,9 +1090,7 @@ class Validator implements ValidatorContract
      */
     protected function excludeAttribute(string $attribute)
     {
-        $this->excludeAttributes[] = $attribute;
-
-        $this->excludeAttributes = array_unique($this->excludeAttributes);
+        $this->excludeAttributes[$attribute] = $attribute;
     }
 
     /**
@@ -1321,6 +1374,8 @@ class Validator implements ValidatorContract
         $this->implicitAttributes = array_merge(
             $this->implicitAttributes, $response->implicitAttributes
         );
+
+        $this->implicitAttributeKeys = null;
     }
 
     /**
@@ -1339,6 +1394,8 @@ class Validator implements ValidatorContract
             $response = (new ValidationRuleParser($this->data))->explode([$key => $rules]);
 
             $this->implicitAttributes = array_merge($response->implicitAttributes, $this->implicitAttributes);
+
+            $this->implicitAttributeKeys = null;
 
             foreach ($response->rules as $ruleKey => $ruleValue) {
                 if ($callback($payload, $this->dataForSometimesIteration($ruleKey, ! str_ends_with($key, '.*')))) {

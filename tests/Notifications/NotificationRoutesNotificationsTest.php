@@ -7,12 +7,15 @@ use Illuminate\Contracts\Notifications\Dispatcher;
 use Illuminate\Notifications\RoutesNotifications;
 use Illuminate\Support\Facades\Notification;
 use InvalidArgumentException;
-use Mockery as m;
+use JMac\Testing\Double;
+use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 class NotificationRoutesNotificationsTest extends TestCase
 {
+    use VerifiesDoubles;
+
     protected function tearDown(): void
     {
         Container::setInstance(null);
@@ -21,11 +24,11 @@ class NotificationRoutesNotificationsTest extends TestCase
     public function testNotificationCanBeDispatched()
     {
         $container = new Container;
-        $factory = m::mock(Dispatcher::class);
+        $factory = Double::for(Dispatcher::class);
         $container->instance(Dispatcher::class, $factory);
         $notifiable = new RoutesNotificationsTestInstance;
         $instance = new stdClass;
-        $factory->shouldReceive('send')->with($notifiable, $instance);
+        $factory->expects('send')->with($notifiable, $instance);
         Container::setInstance($container);
 
         $notifiable->notify($instance);
@@ -34,11 +37,11 @@ class NotificationRoutesNotificationsTest extends TestCase
     public function testNotificationCanBeSentNow()
     {
         $container = new Container;
-        $factory = m::mock(Dispatcher::class);
+        $factory = Double::for(Dispatcher::class);
         $container->instance(Dispatcher::class, $factory);
         $notifiable = new RoutesNotificationsTestInstance;
         $instance = new stdClass;
-        $factory->shouldReceive('sendNow')->with($notifiable, $instance, null);
+        $factory->expects('sendNow')->with($notifiable, $instance, null);
         Container::setInstance($container);
 
         $notifiable->notifyNow($instance);

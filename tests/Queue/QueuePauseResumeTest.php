@@ -4,17 +4,23 @@ namespace Illuminate\Tests\Queue;
 
 use Illuminate\Cache\ArrayStore;
 use Illuminate\Cache\Repository;
+use Illuminate\Contracts\Cache\Factory as CacheFactory;
 use Illuminate\Events\Dispatcher;
 use Illuminate\Queue\Console\Concerns\ParsesQueue;
 use Illuminate\Queue\Events\QueuePaused;
 use Illuminate\Queue\Events\QueueResumed;
+use Illuminate\Queue\Events\QueuesPaused;
 use Illuminate\Queue\QueueManager;
 use Illuminate\Support\Carbon;
-use Mockery as m;
+use JMac\Testing\Double;
+use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 
 class QueuePauseResumeTest extends TestCase
 {
+    use VerifiesDoubles;
+
     protected $manager;
     protected $cache;
 
@@ -22,9 +28,14 @@ class QueuePauseResumeTest extends TestCase
     {
         $this->cache = new Repository(new ArrayStore);
 
+        $this->manager = $this->createManager($this->cache);
+    }
+
+    protected function createManager($cache)
+    {
         // Mock the cache facade to return our cache repository
-        $cacheMock = m::mock();
-        $cacheMock->shouldReceive('store')->andReturn($this->cache);
+        $cacheMock = Double::for(CacheFactory::class);
+        $cacheMock->allows('store')->returns($cache);
 
         $app = [
             'config' => [
@@ -36,7 +47,7 @@ class QueuePauseResumeTest extends TestCase
             'events' => new Dispatcher(),
         ];
 
-        $this->manager = new QueueManager($app);
+        return new QueueManager($app);
     }
 
     public function testPauseQueueWithConnection()
@@ -170,6 +181,63 @@ class QueuePauseResumeTest extends TestCase
         );
     }
 
+    public function testPauseAllPausesEveryQueueAndResumeAllResumesThem()
+    {
+        $this->manager->pauseAll();
+
+        $this->assertTrue($this->manager->isPaused('redis', 'default'));
+        $this->assertTrue($this->manager->isPaused('database', 'emails'));
+        $this->assertSame(
+            ['default', 'emails'],
+            $this->manager->getPausedQueues('redis', ['default', 'emails'])
+        );
+
+        $this->manager->resumeAll();
+
+        $this->assertFalse($this->manager->isPaused('redis', 'default'));
+        $this->assertSame([], $this->manager->getPausedQueues('redis', ['default', 'emails']));
+    }
+
+    public function testPauseChecksDoNotBatchTheGlobalKeyWithQueueKeys()
+    {
+        $store = new class extends ArrayStore
+        {
+            public function many(array $keys)
+            {
+                if (count($keys) > 1 && in_array('illuminate:queues:paused', $keys)) {
+                    throw new RuntimeException("CROSSSLOT Keys in request don't hash to the same slot");
+                }
+
+                return parent::many($keys);
+            }
+        };
+
+        $manager = $this->createManager(new Repository($store));
+
+        $this->assertFalse($manager->isPaused('redis', 'default'));
+        $this->assertSame([], $manager->getPausedQueues('redis', ['default']));
+
+        $manager->pauseAll();
+
+        $this->assertTrue($manager->isPaused('redis', 'default'));
+        $this->assertSame(['default'], $manager->getPausedQueues('redis', ['default']));
+    }
+
+    public function testPauseAllDispatchesQueuesPausedEvent()
+    {
+        $dispatchedEvent = null;
+
+        $dispatcher = $this->manager->getApplication()['events'];
+
+        $dispatcher->listen(QueuesPaused::class, function ($event) use (&$dispatchedEvent) {
+            $dispatchedEvent = $event;
+        });
+
+        $this->manager->pauseAll();
+
+        $this->assertInstanceOf(QueuesPaused::class, $dispatchedEvent);
+    }
+
     public function testParsingQueueString()
     {
         $parser = new class()
@@ -191,4 +259,35 @@ class QueuePauseResumeTest extends TestCase
         $this->assertSame(['database', 'notifications'], $parser->parse('database:notifications'));
         $this->assertSame(['redis', 'foo:bar'], $parser->parse('redis:foo:bar'));
     }
+
+    public function testEnumsAreAccepted()
+    {
+        $this->manager->pause(PauseQueueConnection::Redis, PauseQueueName::Emails);
+        $this->assertTrue($this->manager->isPaused('redis', 'emails'));
+
+        $this->manager->resume(PauseQueueConnection::Redis, PauseQueueName::Emails);
+        $this->assertFalse($this->manager->isPaused('redis', 'emails'));
+
+        $this->manager->pauseFor(PauseQueueConnection::Redis, PauseQueueName::Emails, 30);
+        $this->assertTrue($this->manager->isPaused('redis', 'emails'));
+    }
+
+    public function testEnumsAreAcceptedWhenCheckingIfAQueueIsPaused()
+    {
+        $this->assertFalse($this->manager->isPaused(PauseQueueConnection::Redis, PauseQueueName::Emails));
+
+        $this->manager->pause('redis', 'emails');
+
+        $this->assertTrue($this->manager->isPaused(PauseQueueConnection::Redis, PauseQueueName::Emails));
+    }
+}
+
+enum PauseQueueConnection: string
+{
+    case Redis = 'redis';
+}
+
+enum PauseQueueName: string
+{
+    case Emails = 'emails';
 }

@@ -29,22 +29,26 @@ use Illuminate\Testing\Assert;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Validator;
 use InvalidArgumentException;
-use Mockery as m;
+use JMac\Testing\Double;
+use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
+use JMac\Testing\Matching\Argument;
 use OutOfRangeException;
 use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\TestCase;
 use Psr\Log\LoggerInterface;
+use Psr\Log\LoggerTrait;
 use Psr\Log\LogLevel;
 use RuntimeException;
-use stdClass;
 use Symfony\Component\HttpFoundation\Exception\SuspiciousOperationException;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
 class FoundationExceptionsHandlerTest extends TestCase
 {
     use InteractsWithExceptionHandling;
+    use VerifiesDoubles;
 
     protected $config;
 
@@ -56,13 +60,17 @@ class FoundationExceptionsHandlerTest extends TestCase
 
     protected $request;
 
+    protected $requestDouble;
+
     protected function setUp(): void
     {
-        $this->config = m::mock(Config::class);
+        $this->config = Double::for(Config::class);
 
-        $this->viewFactory = m::mock(ViewFactory::class);
+        $this->viewFactory = Double::for(ViewFactory::class);
 
-        $this->request = m::mock(stdClass::class);
+        $this->requestDouble = Double::for(Request::class, override: true);
+
+        $this->request = $this->requestDouble->instance();
 
         $this->container = Container::setInstance(new Container);
 
@@ -72,7 +80,7 @@ class FoundationExceptionsHandlerTest extends TestCase
 
         $this->container->instance(ResponseFactoryContract::class, new ResponseFactory(
             $this->viewFactory,
-            m::mock(Redirector::class)
+            Double::for(Redirector::class)
         ));
 
         $this->handler = new Handler($this->container);
@@ -83,41 +91,49 @@ class FoundationExceptionsHandlerTest extends TestCase
         Container::setInstance(null);
     }
 
+    protected function getRealLogger(): LoggerSpy
+    {
+        $this->container->instance(LoggerInterface::class, $logger = new LoggerSpy);
+
+        return $logger;
+    }
+
     public function testHandlerReportsExceptionAsContext()
     {
-        $logger = m::mock(LoggerInterface::class);
-        $this->container->instance(LoggerInterface::class, $logger);
-        $logger->shouldReceive('error')->withArgs(['Exception message', m::hasKey('exception')])->once();
+        $logger = $this->getRealLogger();
 
         $this->handler->report(new RuntimeException('Exception message'));
+
+        $this->assertSame('error', $logger->logs[0]['level']);
+        $this->assertSame('Exception message', $logger->logs[0]['message']);
+        $this->assertArrayHasKey('exception', $logger->logs[0]['context']);
     }
 
     public function testHandlerCallsContextMethodIfPresent()
     {
-        $logger = m::mock(LoggerInterface::class);
-        $this->container->instance(LoggerInterface::class, $logger);
-        $logger->shouldReceive('error')->withArgs(['Exception message', m::subset(['foo' => 'bar'])])->once();
+        $logger = $this->getRealLogger();
 
         $this->handler->report(new ContextProvidingException('Exception message'));
+
+        $this->assertSame('error', $logger->logs[0]['level']);
+        $this->assertSame('Exception message', $logger->logs[0]['message']);
+        $this->assertSame('bar', $logger->logs[0]['context']['foo']);
     }
 
     public function testHandlerReportsExceptionWhenUnReportable()
     {
-        $logger = m::mock(LoggerInterface::class);
-        $this->container->instance(LoggerInterface::class, $logger);
-        $logger->shouldReceive('error')->withArgs(['Exception message', m::hasKey('exception')])->once();
+        $logger = $this->getRealLogger();
 
         $this->handler->report(new UnReportableException('Exception message'));
+
+        $this->assertSame('error', $logger->logs[0]['level']);
+        $this->assertSame('Exception message', $logger->logs[0]['message']);
+        $this->assertArrayHasKey('exception', $logger->logs[0]['context']);
     }
 
     public function testHandlerReportsExceptionWithCustomLogLevel()
     {
-        $logger = m::mock(LoggerInterface::class);
-        $this->container->instance(LoggerInterface::class, $logger);
-
-        $logger->shouldReceive('critical')->withArgs(['Critical message', m::hasKey('exception')])->once();
-        $logger->shouldReceive('error')->withArgs(['Error message', m::hasKey('exception')])->once();
-        $logger->shouldReceive('log')->withArgs(['custom', 'Custom message', m::hasKey('exception')])->once();
+        $logger = $this->getRealLogger();
 
         $this->handler->level(InvalidArgumentException::class, LogLevel::CRITICAL);
         $this->handler->level(OutOfRangeException::class, 'custom');
@@ -125,13 +141,25 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->handler->report(new InvalidArgumentException('Critical message'));
         $this->handler->report(new RuntimeException('Error message'));
         $this->handler->report(new OutOfRangeException('Custom message'));
+
+        $this->assertSame('critical', $logger->logs[0]['level']);
+        $this->assertSame('Critical message', $logger->logs[0]['message']);
+        $this->assertArrayHasKey('exception', $logger->logs[0]['context']);
+
+        $this->assertSame('error', $logger->logs[1]['level']);
+        $this->assertSame('Error message', $logger->logs[1]['message']);
+        $this->assertArrayHasKey('exception', $logger->logs[1]['context']);
+
+        $this->assertSame('custom', $logger->logs[2]['level']);
+        $this->assertSame('Custom message', $logger->logs[2]['message']);
+        $this->assertArrayHasKey('exception', $logger->logs[2]['context']);
     }
 
     public function testHandlerIgnoresNotReportableExceptions()
     {
-        $logger = m::mock(LoggerInterface::class);
+        $logger = Double::for(LoggerInterface::class);
         $this->container->instance(LoggerInterface::class, $logger);
-        $logger->shouldNotReceive('log');
+        $logger->expects('log')->never();
 
         $this->handler->ignore(RuntimeException::class);
 
@@ -140,25 +168,25 @@ class FoundationExceptionsHandlerTest extends TestCase
 
     public function testHandlerCallsReportMethodWithDependencies()
     {
-        $reporter = m::mock(ReportingService::class);
+        $reporter = Double::for(ReportingService::class);
         $this->container->instance(ReportingService::class, $reporter);
-        $reporter->shouldReceive('send')->withArgs(['Exception message'])->once();
+        $reporter->expects('send')->with('Exception message');
 
-        $logger = m::mock(LoggerInterface::class);
+        $logger = Double::for(LoggerInterface::class);
         $this->container->instance(LoggerInterface::class, $logger);
-        $logger->shouldNotReceive('log');
+        $logger->expects('log')->never();
 
         $this->handler->report(new ReportableException('Exception message'));
     }
 
     public function testHandlerReportsExceptionUsingCallableClass()
     {
-        $reporter = m::mock(ReportingService::class);
-        $reporter->shouldReceive('send')->withArgs(['Exception message'])->once();
+        $reporter = Double::for(ReportingService::class);
+        $reporter->expects('send')->with('Exception message');
 
-        $logger = m::mock(LoggerInterface::class);
+        $logger = Double::for(LoggerInterface::class);
         $this->container->instance(LoggerInterface::class, $logger);
-        $logger->shouldNotReceive('log');
+        $logger->expects('log')->never();
 
         $this->handler->reportable(new CustomReporter($reporter));
 
@@ -167,15 +195,14 @@ class FoundationExceptionsHandlerTest extends TestCase
 
     public function testShouldReturnJson()
     {
-        $this->request->shouldReceive('expectsJson')->once()->andReturn(true);
         $e = new Exception('My custom error message');
 
-        $request = $this->request;
+        $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => 'application/json']);
 
         $shouldReturnJson = (fn () => $this->shouldReturnJson($request, $e))->call($this->handler);
         $this->assertTrue($shouldReturnJson);
 
-        $this->request->shouldReceive('expectsJson')->once()->andReturn(false);
+        $request = Request::create('/');
 
         $shouldReturnJson = (fn () => $this->shouldReturnJson($request, $e))->call($this->handler);
         $this->assertFalse($shouldReturnJson);
@@ -183,7 +210,7 @@ class FoundationExceptionsHandlerTest extends TestCase
 
     public function testShouldReturnJsonWhen()
     {
-        $this->request->shouldReceive('expectsJson')->never();
+        $this->requestDouble->expects('expectsJson')->never();
         $exception = new Exception('My custom error message');
 
         $request = $this->request;
@@ -213,10 +240,11 @@ class FoundationExceptionsHandlerTest extends TestCase
 
     public function testReturnsJsonWithStackTraceWhenAjaxRequestAndDebugTrue()
     {
-        $this->config->shouldReceive('get')->with('app.debug', null)->once()->andReturn(true);
-        $this->request->shouldReceive('expectsJson')->once()->andReturn(true);
+        $this->container->instance('config', new Config(['app' => ['debug' => true]]));
 
-        $response = $this->handler->render($this->request, new Exception('My custom error message'))->getContent();
+        $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => 'application/json']);
+
+        $response = $this->handler->render($request, new Exception('My custom error message'))->getContent();
 
         $this->assertStringNotContainsString('<!DOCTYPE html>', $response);
         $this->assertStringContainsString('"message": "My custom error message"', $response);
@@ -302,10 +330,11 @@ class FoundationExceptionsHandlerTest extends TestCase
 
     public function testReturnsJsonWithoutStackTraceWhenAjaxRequestAndDebugFalseAndExceptionMessageIsMasked()
     {
-        $this->config->shouldReceive('get')->with('app.debug', null)->once()->andReturn(false);
-        $this->request->shouldReceive('expectsJson')->once()->andReturn(true);
+        $this->container->instance('config', new Config(['app' => ['debug' => false]]));
 
-        $response = $this->handler->render($this->request, new Exception('This error message should not be visible'))->getContent();
+        $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => 'application/json']);
+
+        $response = $this->handler->render($request, new Exception('This error message should not be visible'))->getContent();
 
         $this->assertStringContainsString('"message": "Server Error"', $response);
         $this->assertStringNotContainsString('<!DOCTYPE html>', $response);
@@ -317,10 +346,11 @@ class FoundationExceptionsHandlerTest extends TestCase
 
     public function testReturnsJsonWithoutStackTraceWhenAjaxRequestAndDebugFalseAndHttpExceptionErrorIsShown()
     {
-        $this->config->shouldReceive('get')->with('app.debug', null)->once()->andReturn(false);
-        $this->request->shouldReceive('expectsJson')->once()->andReturn(true);
+        $this->container->instance('config', new Config(['app' => ['debug' => false]]));
 
-        $response = $this->handler->render($this->request, new HttpException(403, 'My custom error message'))->getContent();
+        $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => 'application/json']);
+
+        $response = $this->handler->render($request, new HttpException(403, 'My custom error message'))->getContent();
 
         $this->assertStringContainsString('"message": "My custom error message"', $response);
         $this->assertStringNotContainsString('<!DOCTYPE html>', $response);
@@ -332,10 +362,11 @@ class FoundationExceptionsHandlerTest extends TestCase
 
     public function testReturnsJsonWithoutStackTraceWhenAjaxRequestAndDebugFalseAndAccessDeniedHttpExceptionErrorIsShown()
     {
-        $this->config->shouldReceive('get')->with('app.debug', null)->once()->andReturn(false);
-        $this->request->shouldReceive('expectsJson')->once()->andReturn(true);
+        $this->container->instance('config', new Config(['app' => ['debug' => false]]));
 
-        $response = $this->handler->render($this->request, new AccessDeniedHttpException('My custom error message'))->getContent();
+        $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => 'application/json']);
+
+        $response = $this->handler->render($request, new AccessDeniedHttpException('My custom error message'))->getContent();
 
         $this->assertStringContainsString('"message": "My custom error message"', $response);
         $this->assertStringNotContainsString('<!DOCTYPE html>', $response);
@@ -351,34 +382,28 @@ class FoundationExceptionsHandlerTest extends TestCase
         $argumentActual = null;
 
         $this->container->singleton('redirect', function () use (&$argumentActual) {
-            $redirector = m::mock(Redirector::class);
+            $redirector = Double::for(Redirector::class);
 
-            $redirector->shouldReceive('to')->once()
-                ->andReturn($responder = m::mock(RedirectResponse::class));
+            $responder = Double::for(RedirectResponse::class);
+            $redirector->expects('to')->returns($responder);
 
-            $responder->shouldReceive('withInput')->once()->with(m::on(
-                function ($argument) use (&$argumentActual) {
-                    $argumentActual = $argument;
+            $responder->expects('withInput')->with(Argument::satisfies(function ($argument) use (&$argumentActual) {
+                $argumentActual = $argument;
 
-                    return true;
-                }))->andReturn($responder);
+                return true;
+            }))->returns($responder);
 
-            $responder->shouldReceive('withErrors')->once()
-                ->andReturn($responder);
+            $responder->expects('withErrors')->returns($responder);
 
             return $redirector;
         });
 
-        $file = m::mock(UploadedFile::class);
-        $file->shouldReceive('getPathname')->andReturn('photo.jpg');
-        $file->shouldReceive('getClientOriginalName')->andReturn('photo.jpg');
-        $file->shouldReceive('getClientMimeType')->andReturn('application/octet-stream');
-        $file->shouldReceive('getError')->andReturn(\UPLOAD_ERR_NO_FILE);
+        $file = new UploadedFile(__FILE__, 'photo.jpg', null, null, true);
 
         $request = Request::create('/', 'POST', $argumentExpected, [], ['photo' => $file]);
 
-        $validator = m::mock(Validator::class);
-        $validator->shouldReceive('errors')->andReturn(new MessageBag(['error' => 'My custom validation exception']));
+        $validator = Double::for(Validator::class);
+        $validator->expects('errors')->times(2)->returns(new MessageBag(['error' => 'My custom validation exception']));
 
         $validationException = new ValidationException($validator);
         $validationException->redirectTo = '/';
@@ -388,55 +413,92 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertEquals($argumentExpected, $argumentActual);
     }
 
+    public function testInvalidUsesErrorBagWhenStringAndFallsBackWhenNotString()
+    {
+        $errorBagActual = null;
+
+        $this->container->singleton('redirect', function () use (&$errorBagActual) {
+            $redirector = Double::for(Redirector::class);
+
+            $responder = Double::for(RedirectResponse::class);
+            $redirector->expects('to')->times(2)->returns($responder);
+            $responder->expects('withInput')->times(2)->returns($responder);
+            $responder->expects('withErrors')->times(2)->with(
+                Argument::any(),
+                Argument::satisfies(function ($errorBag) use (&$errorBagActual) {
+                    $errorBagActual = $errorBag;
+
+                    return true;
+                })
+            )->returns($responder);
+
+            return $redirector;
+        });
+
+        $validator = Double::for(Validator::class);
+        $validator->expects('errors')->times(3)->returns(new MessageBag(['error' => 'My custom validation exception']));
+
+        $validationException = new ValidationException($validator);
+        $validationException->redirectTo = '/';
+        $validationException->errorBag = 'default_bag';
+
+        $request = Request::create('/', 'POST', ['_error_bag' => 'custom_bag']);
+        $this->handler->render($request, $validationException);
+        $this->assertSame('custom_bag', $errorBagActual);
+
+        $request = Request::create('/', 'POST', ['_error_bag' => ['invalid_array_bag']]);
+        $this->handler->render($request, $validationException);
+        $this->assertSame('default_bag', $errorBagActual);
+    }
+
     public function testSuspiciousOperationReturns400WithoutReporting()
     {
-        $this->config->shouldReceive('get')->with('app.debug', null)->once()->andReturn(true);
-        $this->request->shouldReceive('expectsJson')->once()->andReturn(true);
+        $this->config->expects('get')->with('app.debug', null)->returns(true);
+        $this->requestDouble->expects('expectsJson')->returns(true);
 
         $response = $this->handler->render($this->request, new SuspiciousOperationException('Invalid method override "__CONSTRUCT"'));
 
         $this->assertEquals(400, $response->getStatusCode());
         $this->assertStringContainsString('"message": "Bad request."', $response->getContent());
 
-        $logger = m::mock(LoggerInterface::class);
+        $logger = Double::for(LoggerInterface::class);
         $this->container->instance(LoggerInterface::class, $logger);
-        $logger->shouldNotReceive('log');
+        $logger->expects('log')->never();
 
         $this->handler->report(new SuspiciousOperationException('Invalid method override "__CONSTRUCT"'));
     }
 
     public function testRecordsNotFoundReturns404WithoutReporting()
     {
-        $this->config->shouldReceive('get')->with('app.debug', null)->once()->andReturn(true);
-        $this->request->shouldReceive('expectsJson')->once()->andReturn(true);
+        $this->config->expects('get')->with('app.debug', null)->returns(true);
+        $this->requestDouble->expects('expectsJson')->returns(true);
 
         $response = $this->handler->render($this->request, new RecordsNotFoundException);
 
         $this->assertEquals(404, $response->getStatusCode());
         $this->assertStringContainsString('"message": "Not found."', $response->getContent());
 
-        $logger = m::mock(LoggerInterface::class);
+        $logger = Double::for(LoggerInterface::class);
         $this->container->instance(LoggerInterface::class, $logger);
-        $logger->shouldNotReceive('log');
+        $logger->expects('log')->never();
 
         $this->handler->report(new RecordsNotFoundException);
     }
 
     public function testMultipleRecordsFoundIsReported()
     {
-        $logger = m::mock(LoggerInterface::class);
-        $this->container->instance(LoggerInterface::class, $logger);
-        $logger->shouldReceive('error')->withArgs(['2 records were found.', m::hasKey('exception')])->once();
+        $logger = $this->getRealLogger();
 
         $this->handler->report(new MultipleRecordsFoundException(2));
+
+        $this->assertSame('error', $logger->logs[0]['level']);
+        $this->assertSame('2 records were found.', $logger->logs[0]['message']);
+        $this->assertArrayHasKey('exception', $logger->logs[0]['context']);
     }
 
     public function testItReturnsSpecificErrorViewIfExists()
     {
-        $viewFactory = m::mock(ViewFactory::class);
-        $viewFactory->shouldReceive('exists')->with('errors::502')->andReturn(true);
-
-        $this->container->instance(ViewFactory::class, $viewFactory);
+        $this->container->instance(ViewFactory::class, new FakeErrorViewFactory(['errors::502']));
 
         $handler = new class($this->container) extends Handler
         {
@@ -451,11 +513,7 @@ class FoundationExceptionsHandlerTest extends TestCase
 
     public function testItReturnsFallbackErrorViewIfExists()
     {
-        $viewFactory = m::mock(ViewFactory::class);
-        $viewFactory->shouldReceive('exists')->once()->with('errors::502')->andReturn(false);
-        $viewFactory->shouldReceive('exists')->once()->with('errors::5xx')->andReturn(true);
-
-        $this->container->instance(ViewFactory::class, $viewFactory);
+        $this->container->instance(ViewFactory::class, new FakeErrorViewFactory(['errors::5xx']));
 
         $handler = new class($this->container) extends Handler
         {
@@ -470,11 +528,7 @@ class FoundationExceptionsHandlerTest extends TestCase
 
     public function testItReturnsNullIfNoErrorViewExists()
     {
-        $viewFactory = m::mock(ViewFactory::class);
-        $viewFactory->shouldReceive('exists')->once()->with('errors::404')->andReturn(false);
-        $viewFactory->shouldReceive('exists')->once()->with('errors::4xx')->andReturn(false);
-
-        $this->container->instance(ViewFactory::class, $viewFactory);
+        $this->container->instance(ViewFactory::class, new FakeErrorViewFactory([]));
 
         $handler = new class($this->container) extends Handler
         {
@@ -489,10 +543,17 @@ class FoundationExceptionsHandlerTest extends TestCase
 
     private function executeScenarioWhereErrorViewThrowsWhileRenderingAndDebugIs($debug)
     {
-        $this->viewFactory->shouldReceive('exists')->once()->with('errors::404')->andReturn(true);
-        $this->viewFactory->shouldReceive('make')->once()->withAnyArgs()->andThrow(new Exception('Rendering this view throws an exception'));
+        $viewFactory = new FakeErrorViewFactory(
+            ['errors::404'], new Exception('Rendering this view throws an exception')
+        );
 
-        $this->config->shouldReceive('get')->with('app.debug', null)->andReturn($debug);
+        $this->container->instance(ViewFactory::class, $viewFactory);
+        $this->container->instance(ResponseFactoryContract::class, new ResponseFactory(
+            $viewFactory, Double::for(Redirector::class)
+        ));
+        $this->container->instance(LoggerInterface::class, new LoggerSpy);
+
+        $this->container->instance('config', new Config(['app' => ['debug' => $debug]]));
 
         $handler = new class($this->container) extends Handler
         {
@@ -513,6 +574,7 @@ class FoundationExceptionsHandlerTest extends TestCase
     {
         // When debug is false, the exception thrown while rendering the error view
         // should not bubble as this may trigger an infinite loop.
+        $this->executeScenarioWhereErrorViewThrowsWhileRenderingAndDebugIs(false);
     }
 
     public function testItDoesNotCrashIfErrorViewThrowsWhileRenderingAndDebugTrue()
@@ -1012,6 +1074,65 @@ class ContextProvidingException extends Exception
         return [
             'foo' => 'bar',
         ];
+    }
+}
+
+class LoggerSpy implements LoggerInterface
+{
+    use LoggerTrait;
+
+    public array $logs = [];
+
+    public function log($level, \Stringable|string $message, array $context = []): void
+    {
+        $this->logs[] = [
+            'level' => $level,
+            'message' => $message,
+            'context' => $context,
+        ];
+    }
+}
+
+class FakeErrorViewFactory implements ViewFactory
+{
+    public function __construct(protected array $views = [], protected ?Exception $makeThrows = null)
+    {
+    }
+
+    public function exists($view)
+    {
+        return in_array($view, $this->views, true);
+    }
+
+    public function make($view, $data = [], $mergeData = [])
+    {
+        if ($this->makeThrows) {
+            throw $this->makeThrows;
+        }
+    }
+
+    public function file($path, $data = [], $mergeData = [])
+    {
+    }
+
+    public function share($key, $value = null)
+    {
+    }
+
+    public function composer($views, $callback)
+    {
+    }
+
+    public function creator($views, $callback)
+    {
+    }
+
+    public function addNamespace($namespace, $hints)
+    {
+    }
+
+    public function replaceNamespace($namespace, $hints)
+    {
     }
 }
 

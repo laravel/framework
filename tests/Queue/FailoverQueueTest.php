@@ -3,15 +3,21 @@
 namespace Illuminate\Tests\Queue;
 
 use Illuminate\Container\Container;
-use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Contracts\Queue\Queue;
+use Illuminate\Events\Dispatcher;
 use Illuminate\Queue\Attributes\Delay;
+use Illuminate\Queue\Events\QueueFailedOver;
 use Illuminate\Queue\FailoverQueue;
 use Illuminate\Queue\QueueManager;
-use Mockery as m;
+use JMac\Testing\Double;
+use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
+use JMac\Testing\Matching\Argument;
 use PHPUnit\Framework\TestCase;
 
 class FailoverQueueTest extends TestCase
 {
+    use VerifiesDoubles;
+
     protected function tearDown(): void
     {
         Container::setInstance(null);
@@ -19,41 +25,46 @@ class FailoverQueueTest extends TestCase
 
     public function test_push_fails_over_on_exception()
     {
-        $failover = new FailoverQueue($queue = m::mock(QueueManager::class), $events = m::mock(Dispatcher::class), [
+        $queue = Double::for(QueueManager::class);
+        $events = new Dispatcher;
+        $failedOver = [];
+        $events->listen(QueueFailedOver::class, function ($event) use (&$failedOver) {
+            $failedOver[] = $event;
+        });
+        $failover = new FailoverQueue($queue, $events, [
             'redis',
             'sync',
         ]);
 
-        $queue->shouldReceive('connection')->once()->with('redis')->andReturn(
-            $redis = m::mock('stdClass'),
-        );
+        $redis = Double::for(Queue::class);
+        $queue->expects('connection')->with('redis')->returns($redis);
 
-        $queue->shouldReceive('connection')->once()->with('sync')->andReturn(
-            $sync = m::mock('stdClass'),
-        );
+        $sync = Double::for(Queue::class);
+        $queue->expects('connection')->with('sync')->returns($sync);
 
-        $events->shouldReceive('dispatch')->once();
+        $redis->expects('push')->resolves(fn () => throw new \Exception('error'));
 
-        $redis->shouldReceive('push')->once()->andReturnUsing(
-            fn () => throw new \Exception('error')
-        );
-
-        $sync->shouldReceive('push')->once();
+        $sync->expects('push');
 
         $failover->push('some-job');
+
+        $this->assertCount(1, $failedOver);
+        $this->assertSame('redis', $failedOver[0]->connectionName);
+        $this->assertSame('some-job', $failedOver[0]->command);
+        $this->assertSame('error', $failedOver[0]->exception->getMessage());
     }
 
     public function test_bulk_respects_job_delays()
     {
-        $failover = new FailoverQueue($queue = m::mock(QueueManager::class), m::mock(Dispatcher::class), ['sync']);
+        $queue = Double::for(QueueManager::class);
+        $failover = new FailoverQueue($queue, new Dispatcher, ['sync']);
 
-        $queue->shouldReceive('connection')->times(3)->with('sync')->andReturn(
-            $sync = m::mock('stdClass'),
-        );
+        $sync = Double::for(Queue::class);
+        $queue->expects('connection')->times(3)->with('sync')->returns($sync);
 
-        $sync->shouldReceive('later')->once()->with(15, m::type(FailoverJobWithDelayAttribute::class), '', null);
-        $sync->shouldReceive('later')->once()->with(30, m::type(FailoverJobWithDelayProperty::class), '', null);
-        $sync->shouldReceive('push')->once()->with('regular-job', '', null);
+        $sync->expects('later')->with(15, Argument::type(FailoverJobWithDelayAttribute::class), '', null);
+        $sync->expects('later')->with(30, Argument::type(FailoverJobWithDelayProperty::class), '', null);
+        $sync->expects('push')->with('regular-job', '', null);
 
         $failover->bulk([new FailoverJobWithDelayAttribute, new FailoverJobWithDelayProperty, 'regular-job']);
     }

@@ -439,6 +439,16 @@ abstract class Relation implements BuilderContract
     }
 
     /**
+     * Get the class name of the related model.
+     *
+     * @return class-string<TRelatedModel>
+     */
+    public function getRelatedClass()
+    {
+        return $this->related::class;
+    }
+
+    /**
      * Get the name of the "created at" column.
      *
      * @return string
@@ -597,6 +607,31 @@ abstract class Relation implements BuilderContract
     public static function getMorphAlias(string $className)
     {
         return array_search($className, static::$morphMap, strict: true) ?: $className;
+    }
+
+    /**
+     * Apply query-time casts to the relationship.
+     *
+     * @param  array  $casts
+     * @return $this
+     */
+    public function withCasts($casts)
+    {
+        $this->query->withCasts($casts);
+
+        $this->related = $this->query->getModel();
+
+        return $this;
+    }
+
+    /**
+     * Clone the relationship.
+     *
+     * @return static
+     */
+    public function clone()
+    {
+        return clone $this;
     }
 
     /**

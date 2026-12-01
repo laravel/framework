@@ -7,12 +7,13 @@ use Illuminate\Auth\Access\Gate;
 use Illuminate\Auth\Access\HandlesAuthorization;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Container\Container;
+use Illuminate\Tests\Auth\Fixtures\AbilitiesEnum;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-include_once 'Enums.php';
+include_once 'Fixtures/Enums.php';
 
 class AuthAccessGateTest extends TestCase
 {
@@ -636,6 +637,20 @@ class AuthAccessGateTest extends TestCase
 
         $newGate->getPolicyFor('fooClass');
         $this->assertSame(3, $counter);
+    }
+
+    public function testForUserMethodPreservesDefaultDenialResponse()
+    {
+        $gate = $this->getBasicGate();
+
+        $gate->define('view-secret', fn () => false);
+        $gate->defaultDenialResponse(Response::denyAsNotFound('Not found'));
+
+        $response = $gate->forUser((object) ['id' => 2])->inspect('view-secret');
+
+        $this->assertTrue($response->denied());
+        $this->assertSame('Not found', $response->message());
+        $this->assertSame(404, $response->status());
     }
 
     #[DataProvider('notCallableDataProvider')]

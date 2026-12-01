@@ -158,6 +158,13 @@ class ImageTest extends TestCase
         $this->assertNotSame($image, $image->toHeic());
     }
 
+    public function test_to_jxl_returns_new_instance()
+    {
+        $image = $this->makeImage();
+
+        $this->assertNotSame($image, $image->toJxl());
+    }
+
     public function test_to_bmp_returns_new_instance()
     {
         $image = $this->makeImage();
@@ -278,6 +285,29 @@ class ImageTest extends TestCase
         $this->assertSame('avif', $image->extension());
     }
 
+    #[RequiresPhpExtension('imagick')]
+    public function test_extension_returns_jxl_for_jxl(): void
+    {
+        if (\Imagick::queryFormats('JXL') === []) {
+            $this->markTestSkipped('The Imagick extension was not compiled with jxl support.');
+        }
+
+        $imagick = new \Imagick;
+        $imagick->newImage(10, 10, 'red');
+        $imagick->setImageFormat('jxl');
+        $contents = $imagick->getImageBlob();
+
+        $mimeType = (new \finfo(FILEINFO_MIME_TYPE))->buffer($contents);
+
+        if (! in_array($mimeType, ['image/jxl', 'image/x-jxl'], true)) {
+            $this->markTestSkipped('The installed fileinfo database does not recognize JXL.');
+        }
+
+        $image = new Image($contents);
+
+        $this->assertSame('jxl', $image->extension());
+    }
+
     public function test_dimensions_returns_width_and_height()
     {
         $image = new Image($this->fakeImageContents(300, 200));
@@ -289,8 +319,7 @@ class ImageTest extends TestCase
     {
         $image = new Image('not-an-image');
 
-        $this->expectException(ImageException::class);
-        $this->expectExceptionMessage('Unable to determine the dimensions of the image.');
+        $this->expectExceptionObject(new ImageException('Unable to determine the dimensions of the image.'));
 
         $image->dimensions();
     }
@@ -374,8 +403,7 @@ class ImageTest extends TestCase
         try {
             $image = (new Image($this->fakeImageContents()))->using('fake')->cover(1, 1);
 
-            $this->expectException(ImageException::class);
-            $this->expectExceptionMessage('Unable to determine the dimensions of the image.');
+            $this->expectExceptionObject(new ImageException('Unable to determine the dimensions of the image.'));
 
             $image->dimensions();
         } finally {
@@ -442,8 +470,7 @@ class ImageTest extends TestCase
     {
         $image = $this->makeImage();
 
-        $this->expectException(ImageException::class);
-        $this->expectExceptionMessage('The [tiff] format is not supported.');
+        $this->expectExceptionObject(new ImageException('The [tiff] format is not supported.'));
 
         $image->optimize('tiff');
     }
@@ -503,6 +530,13 @@ class ImageTest extends TestCase
         $image = $this->makeImage();
 
         $this->assertSame('heic', $this->getOptions($image->toHeic())->format);
+    }
+
+    public function test_to_jxl_sets_format()
+    {
+        $image = $this->makeImage();
+
+        $this->assertSame('jxl', $this->getOptions($image->toJxl())->format);
     }
 
     public function test_to_bmp_sets_format()
@@ -623,8 +657,7 @@ class ImageTest extends TestCase
     {
         $image = new Image($this->fakeImageContents());
 
-        $this->expectException(ImageException::class);
-        $this->expectExceptionMessage('Failed to process image:');
+        $this->expectExceptionObject(new ImageException('Failed to process image:'));
 
         // Trigger a driver error by using a non-existent driver
         $image->using('nonexistent')->cover(100, 100)->toBytes();
@@ -799,8 +832,7 @@ class ImageTest extends TestCase
     {
         $image = $this->makeImage();
 
-        $this->expectException(ImageException::class);
-        $this->expectExceptionMessage('The [jpge] format is not supported.');
+        $this->expectExceptionObject(new ImageException('The [jpge] format is not supported.'));
 
         $image->optimize('jpge');
     }
@@ -816,8 +848,7 @@ class ImageTest extends TestCase
     {
         $image = new Image($this->fakeImageContents());
 
-        $this->expectException(ImageException::class);
-        $this->expectExceptionMessage('Images cannot be serialized. Store the image first and serialize the path instead.');
+        $this->expectExceptionObject(new ImageException('Images cannot be serialized. Store the image first and serialize the path instead.'));
 
         serialize($image);
     }
@@ -952,8 +983,7 @@ class ImageTest extends TestCase
 
     public function test_resize_requires_at_least_one_dimension()
     {
-        $this->expectException(ImageException::class);
-        $this->expectExceptionMessage('At least one resize dimension must be specified.');
+        $this->expectExceptionObject(new ImageException('At least one resize dimension must be specified.'));
 
         $this->makeImage()->resize();
     }
@@ -1004,8 +1034,7 @@ class ImageTest extends TestCase
 
     public function test_scale_requires_at_least_one_dimension()
     {
-        $this->expectException(ImageException::class);
-        $this->expectExceptionMessage('At least one scale dimension must be specified.');
+        $this->expectExceptionObject(new ImageException('At least one scale dimension must be specified.'));
 
         $this->makeImage()->scale();
     }
@@ -1048,6 +1077,13 @@ class ImageTest extends TestCase
         $result = $this->makeImage()->optimize('heic');
 
         $this->assertSame('heic', $this->getOptions($result)->format);
+    }
+
+    public function test_optimize_allows_jxl()
+    {
+        $result = $this->makeImage()->optimize('jxl');
+
+        $this->assertSame('jxl', $this->getOptions($result)->format);
     }
 
     public function test_optimize_normalizes_heif_to_heic()
@@ -1154,6 +1190,34 @@ class ImageTest extends TestCase
         $exception = new ImageException('test');
 
         $this->assertInstanceOf(\RuntimeException::class, $exception);
+    }
+
+    public function test_implements_responsable()
+    {
+        $image = new Image($this->fakeImageContents());
+
+        $this->assertInstanceOf(\Illuminate\Contracts\Support\Responsable::class, $image);
+    }
+
+    public function test_to_response_returns_response_with_image_bytes()
+    {
+        $contents = $this->fakeImageContents();
+        $image = new Image($contents);
+
+        $response = $image->toResponse(new \Illuminate\Http\Request);
+
+        $this->assertInstanceOf(\Illuminate\Http\Response::class, $response);
+        $this->assertSame($contents, $response->getContent());
+        $this->assertSame(200, $response->getStatusCode());
+    }
+
+    public function test_to_response_sets_content_type_header()
+    {
+        $image = new Image($this->fakeImageContents());
+
+        $response = $image->toResponse(new \Illuminate\Http\Request);
+
+        $this->assertSame('image/jpeg', $response->headers->get('Content-Type'));
     }
 
     protected function makeImage(): Image

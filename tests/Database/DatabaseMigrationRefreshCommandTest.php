@@ -9,7 +9,9 @@ use Illuminate\Database\Console\Migrations\ResetCommand;
 use Illuminate\Database\Console\Migrations\RollbackCommand;
 use Illuminate\Database\Events\DatabaseRefreshed;
 use Illuminate\Foundation\Application;
-use Mockery as m;
+use JMac\Testing\Double;
+use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
+use JMac\Testing\Matching\Argument;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Application as ConsoleApplication;
 use Symfony\Component\Console\Input\ArrayInput;
@@ -17,6 +19,8 @@ use Symfony\Component\Console\Output\NullOutput;
 
 class DatabaseMigrationRefreshCommandTest extends TestCase
 {
+    use VerifiesDoubles;
+
     protected function tearDown(): void
     {
         RefreshCommand::prohibit(false);
@@ -27,22 +31,23 @@ class DatabaseMigrationRefreshCommandTest extends TestCase
         $command = new RefreshCommand;
 
         $app = new ApplicationDatabaseRefreshStub(['path.database' => __DIR__]);
-        $dispatcher = $app->instance(Dispatcher::class, $events = m::mock());
-        $console = m::mock(ConsoleApplication::class)->makePartial();
+        $events = Double::for(Dispatcher::class);
+        $dispatcher = $app->instance(Dispatcher::class, $events);
+        $console = Double::for(ConsoleApplication::class)->passthru();
         $console->__construct();
         $command->setLaravel($app);
         $command->setApplication($console);
 
-        $resetCommand = m::mock(ResetCommand::class);
-        $migrateCommand = m::mock(MigrateCommand::class);
+        $resetCommand = Double::for(ResetCommand::class);
+        $migrateCommand = Double::for(MigrateCommand::class);
 
-        $console->shouldReceive('find')->with('migrate:reset')->andReturn($resetCommand);
-        $console->shouldReceive('find')->with('migrate')->andReturn($migrateCommand);
-        $dispatcher->shouldReceive('dispatch')->once()->with(m::type(DatabaseRefreshed::class));
+        $console->expects('find')->with('migrate:reset')->returns($resetCommand);
+        $console->expects('find')->with('migrate')->returns($migrateCommand);
+        $dispatcher->expects('dispatch')->with(Argument::type(DatabaseRefreshed::class));
 
         $quote = DIRECTORY_SEPARATOR === '\\' ? '"' : "'";
-        $resetCommand->shouldReceive('run')->with(new InputMatcher("--force=1 {$quote}migrate:reset{$quote}"), m::any());
-        $migrateCommand->shouldReceive('run')->with(new InputMatcher('--force=1 migrate'), m::any());
+        $resetCommand->expects('run')->with(Argument::satisfies(fn ($input) => (string) $input === "--force=1 {$quote}migrate:reset{$quote}"), Argument::any());
+        $migrateCommand->expects('run')->with(Argument::satisfies(fn ($input) => (string) $input === '--force=1 migrate'), Argument::any());
 
         $this->runCommand($command);
     }
@@ -52,22 +57,23 @@ class DatabaseMigrationRefreshCommandTest extends TestCase
         $command = new RefreshCommand;
 
         $app = new ApplicationDatabaseRefreshStub(['path.database' => __DIR__]);
-        $dispatcher = $app->instance(Dispatcher::class, $events = m::mock());
-        $console = m::mock(ConsoleApplication::class)->makePartial();
+        $events = Double::for(Dispatcher::class);
+        $dispatcher = $app->instance(Dispatcher::class, $events);
+        $console = Double::for(ConsoleApplication::class)->passthru();
         $console->__construct();
         $command->setLaravel($app);
         $command->setApplication($console);
 
-        $rollbackCommand = m::mock(RollbackCommand::class);
-        $migrateCommand = m::mock(MigrateCommand::class);
+        $rollbackCommand = Double::for(RollbackCommand::class);
+        $migrateCommand = Double::for(MigrateCommand::class);
 
-        $console->shouldReceive('find')->with('migrate:rollback')->andReturn($rollbackCommand);
-        $console->shouldReceive('find')->with('migrate')->andReturn($migrateCommand);
-        $dispatcher->shouldReceive('dispatch')->once()->with(m::type(DatabaseRefreshed::class));
+        $console->expects('find')->with('migrate:rollback')->returns($rollbackCommand);
+        $console->expects('find')->with('migrate')->returns($migrateCommand);
+        $dispatcher->expects('dispatch')->with(Argument::type(DatabaseRefreshed::class));
 
         $quote = DIRECTORY_SEPARATOR === '\\' ? '"' : "'";
-        $rollbackCommand->shouldReceive('run')->with(new InputMatcher("--step=2 --force=1 {$quote}migrate:rollback{$quote}"), m::any());
-        $migrateCommand->shouldReceive('run')->with(new InputMatcher('--force=1 migrate'), m::any());
+        $rollbackCommand->expects('run')->with(Argument::satisfies(fn ($input) => (string) $input === "--step=2 --force=1 {$quote}migrate:rollback{$quote}"), Argument::any());
+        $migrateCommand->expects('run')->with(Argument::satisfies(fn ($input) => (string) $input === '--force=1 migrate'), Argument::any());
 
         $this->runCommand($command, ['--step' => 2]);
     }
@@ -77,8 +83,9 @@ class DatabaseMigrationRefreshCommandTest extends TestCase
         $command = new RefreshCommand;
 
         $app = new ApplicationDatabaseRefreshStub(['path.database' => __DIR__]);
-        $dispatcher = $app->instance(Dispatcher::class, $events = m::mock());
-        $console = m::mock(ConsoleApplication::class)->makePartial();
+        $events = Double::for(Dispatcher::class);
+        $dispatcher = $app->instance(Dispatcher::class, $events);
+        $console = Double::for(ConsoleApplication::class)->passthru();
         $console->__construct();
         $command->setLaravel($app);
         $command->setApplication($console);
@@ -89,30 +96,13 @@ class DatabaseMigrationRefreshCommandTest extends TestCase
 
         $this->assertSame(1, $code);
 
-        $console->shouldNotHaveBeenCalled();
-        $dispatcher->shouldNotReceive('dispatch');
+        $console->received('find')->never();
+        $dispatcher->expects('dispatch')->never();
     }
 
     protected function runCommand($command, $input = [])
     {
         return $command->run(new ArrayInput($input), new NullOutput);
-    }
-}
-
-class InputMatcher extends m\Matcher\MatcherAbstract
-{
-    /**
-     * @param  \Symfony\Component\Console\Input\ArrayInput  $actual
-     * @return bool
-     */
-    public function match(&$actual)
-    {
-        return (string) $actual == $this->_expected;
-    }
-
-    public function __toString()
-    {
-        return '';
     }
 }
 

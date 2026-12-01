@@ -4,15 +4,50 @@ namespace Illuminate\Cache;
 
 use Illuminate\Cache\Events\CacheFlushed;
 use Illuminate\Cache\Events\CacheFlushing;
+use Illuminate\Cache\Events\RetrievingKey;
 use Illuminate\Redis\Connections\PhpRedisClusterConnection;
 use Illuminate\Redis\Connections\PhpRedisConnection;
 use Illuminate\Redis\Connections\PredisClusterConnection;
 use Illuminate\Redis\Connections\PredisConnection;
+use Illuminate\Support\Collection;
 
 use function Illuminate\Support\enum_value;
 
 class RedisTaggedCache extends TaggedCache
 {
+    /**
+     * Retrieve multiple items from the cache by key.
+     *
+     * Items not found in the cache will have a null value.
+     *
+     * @param  array  $keys
+     * @return array
+     */
+    public function many(array $keys)
+    {
+        $defaults = (new Collection($keys))
+            ->mapWithKeys(fn ($value, $key) => [is_string($key) ? $key : enum_value($value) => is_string($key) ? $value : null])
+            ->all();
+
+        $taggedKeys = [];
+
+        foreach (array_keys($defaults) as $key) {
+            $this->event(new RetrievingKey($this->getName(), $key));
+
+            $taggedKeys[$key] = $this->itemKey($key);
+        }
+
+        $values = $this->store->manyViaPipeline(array_values($taggedKeys));
+
+        $results = [];
+
+        foreach ($taggedKeys as $key => $taggedKey) {
+            $results[$key] = $this->handleManyResult($defaults, $key, $values[$taggedKey] ?? null);
+        }
+
+        return $results;
+    }
+
     /**
      * Store an item in the cache if the key does not exist.
      *
@@ -29,16 +64,18 @@ class RedisTaggedCache extends TaggedCache
 
         if ($ttl !== null) {
             $seconds = $this->getSeconds($ttl);
-
-            if ($seconds > 0) {
-                $this->tags->addEntry(
-                    $this->itemKey($key),
-                    $seconds
-                );
-            }
         }
 
-        return parent::add($key, $value, $ttl);
+        $result = parent::add($key, $value, $ttl);
+
+        if ($result && $seconds > 0 && method_exists($this->store, 'add')) {
+            $this->tags->addEntry(
+                $this->itemKey($key),
+                $seconds
+            );
+        }
+
+        return $result;
     }
 
     /**
@@ -59,14 +96,41 @@ class RedisTaggedCache extends TaggedCache
 
         $seconds = $this->getSeconds($ttl);
 
-        if ($seconds > 0) {
+        $result = parent::put($key, $value, $ttl);
+
+        if ($result && $seconds > 0) {
             $this->tags->addEntry(
                 $this->itemKey($key),
                 $seconds
             );
         }
 
-        return parent::put($key, $value, $ttl);
+        return $result;
+    }
+
+    /**
+     * Set the expiration of a cached item.
+     *
+     * @param  \UnitEnum|string  $key
+     * @param  \DateTimeInterface|\DateInterval|int  $ttl
+     * @return bool
+     */
+    public function touch($key, $ttl)
+    {
+        $key = enum_value($key);
+
+        $seconds = $this->getSeconds($ttl);
+
+        $result = parent::touch($key, $ttl);
+
+        if ($result && $seconds > 0) {
+            $this->tags->addEntry(
+                $this->itemKey($key),
+                $seconds
+            );
+        }
+
+        return $result;
     }
 
     /**
@@ -80,9 +144,13 @@ class RedisTaggedCache extends TaggedCache
     {
         $key = enum_value($key);
 
-        $this->tags->addEntry($this->itemKey($key), updateWhen: 'NX');
+        $result = parent::increment($key, $value);
 
-        return parent::increment($key, $value);
+        if ($result !== false) {
+            $this->tags->addEntry($this->itemKey($key), updateWhen: 'NX');
+        }
+
+        return $result;
     }
 
     /**
@@ -96,9 +164,13 @@ class RedisTaggedCache extends TaggedCache
     {
         $key = enum_value($key);
 
-        $this->tags->addEntry($this->itemKey($key), updateWhen: 'NX');
+        $result = parent::decrement($key, $value);
 
-        return parent::decrement($key, $value);
+        if ($result !== false) {
+            $this->tags->addEntry($this->itemKey($key), updateWhen: 'NX');
+        }
+
+        return $result;
     }
 
     /**
@@ -112,9 +184,13 @@ class RedisTaggedCache extends TaggedCache
     {
         $key = enum_value($key);
 
-        $this->tags->addEntry($this->itemKey($key));
+        $result = parent::forever($key, $value);
 
-        return parent::forever($key, $value);
+        if ($result) {
+            $this->tags->addEntry($this->itemKey($key));
+        }
+
+        return $result;
     }
 
     /**
@@ -140,12 +216,6 @@ class RedisTaggedCache extends TaggedCache
 
         $cachePrefix = $redisPrefix.$this->store->getPrefix();
 
-        $cacheTags = [];
-
-        foreach ($this->tags->getNames() as $name) {
-            $cacheTags[] = $cachePrefix.$this->tags->tagId($name);
-        }
-
         $script = <<<'LUA'
             local prefix = table.remove(ARGV, 1)
 
@@ -161,17 +231,19 @@ class RedisTaggedCache extends TaggedCache
 
         $prefix = $this->store->getPrefix();
 
-        $entries = $this->tags->entries()
-            ->map(fn (string $key) => $prefix.$key)
-            ->chunk(1000);
+        foreach ($this->tags->getNames() as $name) {
+            $entries = (new RedisTagSet($this->store, [$name]))->entries()
+                ->map(fn (string $key) => $prefix.$key)
+                ->chunk(1000);
 
-        foreach ($entries as $keysToBeDeleted) {
-            $connection->eval(
-                $script,
-                count($keysToBeDeleted),
-                ...$keysToBeDeleted,
-                ...[str_replace('-', '%-', $cachePrefix), ...$cacheTags]
-            );
+            foreach ($entries as $keysToBeDeleted) {
+                $connection->eval(
+                    $script,
+                    count($keysToBeDeleted),
+                    ...$keysToBeDeleted,
+                    ...[str_replace('-', '%-', $cachePrefix), $cachePrefix.$this->tags->tagId($name)]
+                );
+            }
         }
 
         $this->event(new CacheFlushed($this->getName()));
