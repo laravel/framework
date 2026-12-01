@@ -214,24 +214,23 @@ class RedisTaggedCache extends TaggedCache
             $connection instanceof PredisConnection => $connection->client()->getOptions()->prefix,
         };
 
-        $cachePrefix = $redisPrefix.$this->store->getPrefix();
+        $prefix = $this->store->getPrefix();
+        $prefixLength = strlen($redisPrefix.$prefix);
 
         $script = <<<'LUA'
-            local prefix = table.remove(ARGV, 1)
+            local memberStart = tonumber(ARGV[1]) + 1
+            local members = {}
 
-            for i, key in ipairs(KEYS) do
-                redis.call('DEL', key)
-
-                for j, arg in ipairs(ARGV) do
-                    local zkey = string.gsub(key, prefix, "")
-                    redis.call('ZREM', arg, zkey)
-                end
+            for i = 2, #KEYS do
+                members[i - 1] = string.sub(KEYS[i], memberStart)
             end
+
+            redis.call('DEL', unpack(KEYS, 2))
+            redis.call('ZREM', KEYS[1], unpack(members))
         LUA;
 
-        $prefix = $this->store->getPrefix();
-
         foreach ($this->tags->getNames() as $name) {
+            $tagKey = $prefix.$this->tags->tagId($name);
             $entries = (new RedisTagSet($this->store, [$name]))->entries()
                 ->map(fn (string $key) => $prefix.$key)
                 ->chunk(1000);
@@ -239,9 +238,10 @@ class RedisTaggedCache extends TaggedCache
             foreach ($entries as $keysToBeDeleted) {
                 $connection->eval(
                     $script,
-                    count($keysToBeDeleted),
+                    count($keysToBeDeleted) + 1,
+                    $tagKey,
                     ...$keysToBeDeleted,
-                    ...[str_replace('-', '%-', $cachePrefix), $cachePrefix.$this->tags->tagId($name)]
+                    ...[$prefixLength]
                 );
             }
         }

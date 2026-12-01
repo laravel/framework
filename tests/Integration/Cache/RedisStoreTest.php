@@ -104,18 +104,20 @@ class RedisStoreTest extends TestCase
         $this->assertNull($value);
     }
 
-    #[TestWith(['laravel_cache_'])]
-    #[TestWith(['laravel-cache-'])]
-    public function testTagsCanBeAccessed(string $cachePrefix)
+    #[TestWith(['laravel_cache_', 'name'])]
+    #[TestWith(['laravel-cache-', 'name'])]
+    #[TestWith(['laravel[cache]:', 'name'])]
+    #[TestWith(['laravel_cache_', 'test_laravel_cache_name'])]
+    public function testTagsCanBeAccessed(string $cachePrefix, string $key)
     {
         config(['cache.prefix' => $cachePrefix]);
 
         Cache::store('redis')->clear();
 
-        Cache::store('redis')->tags(['people', 'author'])->put('name', 'Sally', 5);
+        Cache::store('redis')->tags(['people', 'author'])->put($key, 'Sally', 5);
         Cache::store('redis')->tags(['people', 'author'])->put('age', 30, 5);
 
-        $this->assertSame('Sally', Cache::store('redis')->tags(['people', 'author'])->get('name'));
+        $this->assertSame('Sally', Cache::store('redis')->tags(['people', 'author'])->get($key));
         $this->assertEquals(30, Cache::store('redis')->tags(['people', 'author'])->get('age'));
 
         Cache::store('redis')->tags(['people', 'author'])->flush();
@@ -719,8 +721,8 @@ class RedisStoreTest extends TestCase
                     : [$event->parameters[1], array_slice($event->parameters, 2)];
 
                 $calls[] = [
-                    'keys' => array_map(fn ($key) => Str::afterLast($key, ':'), array_slice($arguments, 0, $numberOfKeys)),
-                    'tags' => array_slice($arguments, $numberOfKeys + 1),
+                    'tag' => $arguments[0],
+                    'keys' => array_map(fn ($key) => Str::afterLast($key, ':'), array_slice($arguments, 1, $numberOfKeys - 1)),
                 ];
             }
         });
@@ -731,11 +733,9 @@ class RedisStoreTest extends TestCase
 
         $this->assertCount(2, $calls);
         $this->assertEqualsCanonicalizing(['person-1', 'person-2'], $calls[0]['keys']);
-        $this->assertCount(1, $calls[0]['tags']);
-        $this->assertStringEndsWith('tag:people:entries', $calls[0]['tags'][0]);
+        $this->assertStringEndsWith('tag:people:entries', $calls[0]['tag']);
         $this->assertEqualsCanonicalizing(['person-2', 'person-3'], $calls[1]['keys']);
-        $this->assertCount(1, $calls[1]['tags']);
-        $this->assertStringEndsWith('tag:artist:entries', $calls[1]['tags'][0]);
+        $this->assertStringEndsWith('tag:artist:entries', $calls[1]['tag']);
 
         $this->assertNull($store->tags(['people'])->get('person-1'));
         $this->assertNull($store->tags(['people', 'artist'])->get('person-2'));
