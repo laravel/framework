@@ -508,8 +508,10 @@ class PhpRedisConnection extends Connection implements ConnectionContract
     /**
      * Execute commands in a transaction.
      *
-     * @param  callable|null  $callback
-     * @return \Redis|array
+     * @param  (callable(\Redis): mixed)|null  $callback
+     * @return \Redis|array|false
+     *
+     * @phpstan-return ($callback is null ? \Redis : array|false)
      */
     public function transaction(?callable $callback = null)
     {
