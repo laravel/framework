@@ -5,11 +5,15 @@ namespace Illuminate\Tests\Database;
 use Illuminate\Container\Container;
 use Illuminate\Database\Capsule\Manager as DB;
 use Illuminate\Database\Connectors\ConnectionFactory;
+use Illuminate\Database\Connectors\ConnectorInterface;
+use Illuminate\Database\QueryException;
 use Illuminate\Database\SqlServerConnection;
 use InvalidArgumentException;
 use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
+use JMac\Testing\Matching\Argument;
 use PDO;
+use PDOException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -135,6 +139,49 @@ class DatabaseConnectionFactoryTest extends TestCase
         $this->assertNotEmpty($config);
         $this->assertArrayHasKey('database', $config);
         $this->assertSame(':memory:', $config['database']);
+    }
+
+    public function testQueryExceptionReportsTheReplicaUsedByTheReadConnection()
+    {
+        $replicas = [
+            ['host' => 'replica-a', 'port' => 5432],
+            ['host' => 'replica-b', 'port' => 5433],
+        ];
+        $query = 'SELECT * FROM doesnt_exist_table';
+        $queryException = new PDOException('Query failed');
+
+        $readPdo = Double::for(PDO::class);
+        $readPdo->expects('prepare')->with($query)->throws($queryException);
+
+        $connectedConfig = null;
+        $container = new Container;
+        $connector = Double::for(ConnectorInterface::class);
+        $connector->expects('connect')->with(Argument::capture($connectedConfig))->returns($readPdo);
+        $container->instance('db.connector.pgsql', $connector);
+
+        $factory = Double::for(new ConnectionFactory($container))->passthru();
+
+        $connection = $factory->make([
+            'driver' => 'pgsql',
+            'database' => 'laravel',
+            'read' => $replicas,
+            'write' => ['host' => 'primary'],
+        ], 'pgsql');
+
+        $factory->received('getReadWriteConfig')
+            ->with(Argument::contains($replicas), 'read')
+            ->times(1);
+
+        $connectionDetails = [];
+
+        try {
+            $connection->select($query);
+        } catch (QueryException $e) {
+            $connectionDetails = $e->getConnectionDetails();
+        }
+
+        $this->assertSame($connectedConfig['host'], $connectionDetails['host']);
+        $this->assertSame($connectedConfig['port'], $connectionDetails['port']);
     }
 
     public function testPostgresDirectConnectionConfigurationIsAttached()
