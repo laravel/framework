@@ -1625,6 +1625,36 @@ class HttpRequestTest extends TestCase
         $this->assertEmpty($request->undefined);
     }
 
+    public function testInputFileCollisionsReturnsKeysOfNonEmptyInputShadowingFiles()
+    {
+        $file = new SymfonyUploadedFile(__FILE__, 'photo.jpg');
+        $request = Request::create('/', 'POST', [
+            'files' => 'x',
+            'avatar' => '',
+            'gallery' => ['x', 'y'],
+            'profile' => ['name' => 'Taylor', 'photo' => 'x'],
+            'name' => 'Taylor',
+        ], [], [
+            'files' => [$file],
+            'avatar' => $file,
+            'gallery' => [$file],
+            'profile' => ['photo' => $file],
+            'document' => $file,
+        ]);
+
+        $this->assertSame(['files', 'gallery.0', 'profile.photo'], $request->inputFileCollisions());
+    }
+
+    public function testInputFileCollisionsIgnoresMissingUploads()
+    {
+        $request = Request::create('/', 'POST', ['avatar' => 'x'], [], [
+            'avatar' => ['error' => UPLOAD_ERR_NO_FILE, 'name' => '', 'type' => '', 'tmp_name' => '', 'size' => 0],
+        ]);
+
+        $this->assertNull($request->file('avatar'));
+        $this->assertSame([], $request->inputFileCollisions());
+    }
+
     public function testMagicMethodsPreferInputOverFilesForCollidingKeys()
     {
         $file = new SymfonyUploadedFile(__FILE__, 'email.txt');
