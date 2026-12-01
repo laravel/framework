@@ -13,6 +13,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Process\Process;
 
 use function Illuminate\Support\php_binary;
 
@@ -350,5 +351,92 @@ class EventTest extends TestCase
         $event->evenWhenPaused();
 
         $this->assertTrue($event->runsWhenPaused());
+    }
+
+    #[RequiresOperatingSystem('Linux|Darwin')]
+    public function testBuildCommandOnLaravelCloudUsingUnix()
+    {
+        $previousEnv = $_ENV['LARAVEL_CLOUD'] ?? null;
+        $previousServer = $_SERVER['LARAVEL_CLOUD'] ?? null;
+
+        $_ENV['LARAVEL_CLOUD'] = '1';
+        $_SERVER['LARAVEL_CLOUD'] = '1';
+
+        try {
+            $event = new Event(new FakeEventMutex, 'php -i');
+            $this->assertSame('php -i 2>&1', $event->buildCommand());
+
+            $event = new Event(new FakeEventMutex, 'php -i');
+            $event->sendOutputTo('/my folder/foo.log');
+            $this->assertSame(
+                "exec 3>&1; exit $( ( (php -i 2>&1; echo $? >&4) | tee '/my folder/foo.log' >&3 ) 4>&1 )",
+                $event->buildCommand()
+            );
+
+            $event = new Event(new FakeEventMutex, 'php -i');
+            $event->appendOutputTo('/my folder/foo.log');
+            $this->assertSame(
+                "exec 3>&1; exit $( ( (php -i 2>&1; echo $? >&4) | tee -a '/my folder/foo.log' >&3 ) 4>&1 )",
+                $event->buildCommand()
+            );
+        } finally {
+            if ($previousEnv === null) {
+                unset($_ENV['LARAVEL_CLOUD']);
+            } else {
+                $_ENV['LARAVEL_CLOUD'] = $previousEnv;
+            }
+
+            if ($previousServer === null) {
+                unset($_SERVER['LARAVEL_CLOUD']);
+            } else {
+                $_SERVER['LARAVEL_CLOUD'] = $previousServer;
+            }
+        }
+    }
+
+    #[RequiresOperatingSystem('Linux|Darwin')]
+    public function testLaravelCloudForegroundCommandPreservesExitCode()
+    {
+        $previousEnv = $_ENV['LARAVEL_CLOUD'] ?? null;
+        $previousServer = $_SERVER['LARAVEL_CLOUD'] ?? null;
+
+        $_ENV['LARAVEL_CLOUD'] = '1';
+        $_SERVER['LARAVEL_CLOUD'] = '1';
+
+        $tempFile = tempnam(sys_get_temp_dir(), 'laravel-cloud-schedule-');
+
+        try {
+            $command = ProcessUtils::escapeArgument(php_binary()).' -r '.ProcessUtils::escapeArgument('echo "failed output\n"; exit(3);');
+
+            $defaultEvent = new Event(new FakeEventMutex, $command);
+            $defaultProcess = Process::fromShellCommandline($defaultEvent->buildCommand());
+            $defaultExitCode = $defaultProcess->run();
+
+            $this->assertSame(3, $defaultExitCode);
+            $this->assertStringContainsString('failed output', $defaultProcess->getOutput());
+
+            $fileEvent = new Event(new FakeEventMutex, $command);
+            $fileEvent->sendOutputTo($tempFile);
+            $fileProcess = Process::fromShellCommandline($fileEvent->buildCommand());
+            $fileExitCode = $fileProcess->run();
+
+            $this->assertSame(3, $fileExitCode);
+            $this->assertStringContainsString('failed output', $fileProcess->getOutput());
+            $this->assertStringContainsString('failed output', file_get_contents($tempFile));
+        } finally {
+            @unlink($tempFile);
+
+            if ($previousEnv === null) {
+                unset($_ENV['LARAVEL_CLOUD']);
+            } else {
+                $_ENV['LARAVEL_CLOUD'] = $previousEnv;
+            }
+
+            if ($previousServer === null) {
+                unset($_SERVER['LARAVEL_CLOUD']);
+            } else {
+                $_SERVER['LARAVEL_CLOUD'] = $previousServer;
+            }
+        }
     }
 }

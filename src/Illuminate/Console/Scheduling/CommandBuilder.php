@@ -32,9 +32,18 @@ class CommandBuilder
     {
         $output = ProcessUtils::escapeArgument($event->output);
 
-        return laravel_cloud()
-            ? $this->ensureCorrectUser($event, $event->command.' 2>&1 | tee '.($event->shouldAppendOutput ? '-a ' : '').$output)
-            : $this->ensureCorrectUser($event, $event->command.($event->shouldAppendOutput ? ' >> ' : ' > ').$output.' 2>&1');
+        if (laravel_cloud()) {
+            if ($event->output === $event->getDefaultOutput()) {
+                return $this->ensureCorrectUser($event, $event->command.' 2>&1');
+            }
+
+            return $this->ensureCorrectUser(
+                $event,
+                'exec 3>&1; exit $( ( ('.$event->command.' 2>&1; echo $? >&4) | tee '.($event->shouldAppendOutput ? '-a ' : '').$output.' >&3 ) 4>&1 )'
+            );
+        }
+
+        return $this->ensureCorrectUser($event, $event->command.($event->shouldAppendOutput ? ' >> ' : ' > ').$output.' 2>&1');
     }
 
     /**
