@@ -1343,15 +1343,38 @@ class HttpRequestTest extends TestCase
         $this->assertInstanceOf(UploadedFile::class, $result['avatar']);
     }
 
-    public function testAllInputPreservesNonEmptyInputValueOverFile()
+    public function testAllInputPrefersFileOverNonEmptyInputValue()
     {
         $file = new SymfonyUploadedFile(__FILE__, 'avatar.jpg');
-        $request = Request::create('/', 'POST', ['avatar' => 'kept-value'], [], ['avatar' => $file]);
+        $request = Request::create('/', 'POST', ['avatar' => 'ignored-value'], [], ['avatar' => $file]);
 
         $result = $request->all();
 
-        $this->assertSame('kept-value', $result['avatar']);
-        $this->assertInstanceOf(UploadedFile::class, $request->file('avatar'));
+        $this->assertInstanceOf(UploadedFile::class, $result['avatar']);
+        $this->assertSame($request->file('avatar'), $result['avatar']);
+    }
+
+    public function testAllInputPrefersFileArrayOverNonEmptyScalarInputValue()
+    {
+        $file = new SymfonyUploadedFile(__FILE__, 'photo.jpg');
+        $request = Request::create('/', 'POST', ['files' => 'x'], [], ['files' => [$file]]);
+
+        $result = $request->all();
+
+        $this->assertIsArray($result['files']);
+        $this->assertCount(1, $result['files']);
+        $this->assertInstanceOf(UploadedFile::class, $result['files'][0]);
+    }
+
+    public function testAllInputPrefersFileOverNonEmptyInputValueInsideArray()
+    {
+        $file = new SymfonyUploadedFile(__FILE__, 'photo.jpg');
+        $request = Request::create('/', 'POST', ['files' => ['x', 'y']], [], ['files' => [$file]]);
+
+        $result = $request->all();
+
+        $this->assertInstanceOf(UploadedFile::class, $result['files'][0]);
+        $this->assertSame('y', $result['files'][1]);
     }
 
     public function testAllInputAllowsEmptyNestedInputToBeReplacedByFile()

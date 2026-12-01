@@ -100,7 +100,7 @@ class RequestValidationTest extends TestCase
         $this->assertInstanceOf(UploadedFile::class, $validationData['avatar']);
     }
 
-    public function testValidatePreservesNonEmptyInputOverFile(): void
+    public function testValidatePrefersFileOverNonEmptyInput(): void
     {
         $file = new SymfonyUploadedFile(__FILE__, 'avatar.jpg');
 
@@ -108,9 +108,36 @@ class RequestValidationTest extends TestCase
 
         $validationData = $request->all();
 
-        // Non-empty text input should still win over files
-        $this->assertSame('text-value', $validationData['field']);
-        // But the file should still be accessible via file()
-        $this->assertInstanceOf(UploadedFile::class, $request->file('field'));
+        // The uploaded file must be what gets validated, matching file()...
+        $this->assertInstanceOf(UploadedFile::class, $validationData['field']);
+        $this->assertSame($request->file('field'), $validationData['field']);
+    }
+
+    public function testWildcardFileRulesCannotBeBypassedWithNonEmptyScalarInput(): void
+    {
+        $file = new SymfonyUploadedFile(__FILE__, 'marker.html');
+
+        $request = Request::create('/', 'POST', ['files' => 'x'], [], ['files' => [$file]]);
+
+        try {
+            $request->validate(['files.*' => 'required|file|mimes:jpg,png']);
+            $this->fail('Expected ValidationException for an uploaded file that is not a jpg or png.');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('files.0', $e->errors());
+        }
+    }
+
+    public function testWildcardFileRulesCannotBeBypassedWithNonEmptyInputInsideArray(): void
+    {
+        $file = new SymfonyUploadedFile(__FILE__, 'marker.html');
+
+        $request = Request::create('/', 'POST', ['files' => ['x']], [], ['files' => [$file]]);
+
+        try {
+            $request->validate(['files.*' => 'required|file|mimes:jpg,png']);
+            $this->fail('Expected ValidationException for an uploaded file that is not a jpg or png.');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('files.0', $e->errors());
+        }
     }
 }
