@@ -29,4 +29,24 @@ class DatabaseMariaDbSchemaBuilderTest extends MariaDbTestCase
 
         Schema::drop('users');
     }
+
+    public function testGetColumnsReportsJsonColumnsAsJson()
+    {
+        Schema::create('users', function (Blueprint $table) {
+            $table->json('options');
+            $table->jsonb('settings')->nullable();
+            $table->longText('bio');
+        });
+
+        $columns = collect(Schema::getColumns('users'))->keyBy('name');
+
+        $this->assertSame('json', $columns['options']['type_name']);
+        $this->assertSame('json', $columns['options']['type']);
+        $this->assertSame('json', $columns['settings']['type_name']);
+        $this->assertSame('longtext', $columns['bio']['type_name']);
+        $this->assertSame('json', Schema::getColumnType('users', 'options'));
+        $this->assertSame('longtext', Schema::getColumnType('users', 'bio'));
+
+        Schema::drop('users');
+    }
 }
