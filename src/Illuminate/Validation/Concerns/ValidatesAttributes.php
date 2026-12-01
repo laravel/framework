@@ -808,12 +808,12 @@ trait ValidatesAttributes
      */
     public function validateDimensions($attribute, $value, $parameters)
     {
-        if ($this->isValidFileInstance($value) && in_array($value->getMimeType(), ['image/svg+xml', 'image/svg'])) {
-            return true;
-        }
-
         if (! $this->isValidFileInstance($value)) {
             return false;
+        }
+
+        if (in_array($value->getMimeType(), ['image/svg+xml', 'image/svg'])) {
+            return $this->allowsSvgForDimensions($attribute);
         }
 
         $dimensions = method_exists($value, 'dimensions')
@@ -836,6 +836,29 @@ trait ValidatesAttributes
             $this->failsMinRatioCheck($parameters, $width, $height) ||
             $this->failsMaxRatioCheck($parameters, $width, $height)
         );
+    }
+
+    /**
+     * Determine if SVG files have been explicitly allowed for the attribute by another rule.
+     *
+     * @param  string  $attribute
+     * @return bool
+     */
+    protected function allowsSvgForDimensions($attribute)
+    {
+        if (in_array('allow_svg', $this->getRule($attribute, 'Image')[1] ?? [], true)) {
+            return true;
+        }
+
+        $mimes = array_map(fn ($mime) => strtolower((string) $mime), $this->getRule($attribute, 'Mimes')[1] ?? []);
+
+        if (in_array('svg', $mimes, true)) {
+            return true;
+        }
+
+        $mimetypes = array_map(fn ($mimetype) => strtolower((string) $mimetype), $this->getRule($attribute, 'Mimetypes')[1] ?? []);
+
+        return ! empty(array_intersect(['image/svg+xml', 'image/svg'], $mimetypes));
     }
 
     /**

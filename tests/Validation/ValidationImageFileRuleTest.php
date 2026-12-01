@@ -131,6 +131,33 @@ class ValidationImageFileRuleTest extends TestCase
         );
     }
 
+    public function testDimensionsWithSvg()
+    {
+        $svg = new UploadedFile(__DIR__.'/Fixtures/image.svg', 'image.svg', 'image/svg+xml', null, true);
+
+        $this->fails(
+            File::image()->dimensions(Rule::dimensions()->maxWidth(1)->maxHeight(1)),
+            $svg,
+            ['validation.image', 'validation.dimensions'],
+        );
+
+        $this->passes(
+            File::image(true)->dimensions(Rule::dimensions()->maxWidth(1)->maxHeight(1)),
+            $svg,
+        );
+
+        $this->passes(
+            File::types(['svg'])->rules(Rule::dimensions()->maxWidth(1)->maxHeight(1)),
+            $svg,
+        );
+
+        $this->fails(
+            File::types(['png'])->rules(Rule::dimensions()->maxWidth(1)->maxHeight(1)),
+            $svg,
+            ['validation.mimes', 'validation.dimensions'],
+        );
+    }
+
     protected function fails($rule, $values, $messages)
     {
         $this->assertValidationRules($rule, $values, false, $messages);

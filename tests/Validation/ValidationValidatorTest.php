@@ -5719,30 +5719,51 @@ class ValidationValidatorTest extends TestCase
         $v = new Validator($trans, ['x' => $uploadedFile], ['x' => 'dimensions:ratio=2/3']);
         $this->assertTrue($v->passes());
 
-        // Ensure svg images always pass as size is irrelevant (image/svg+xml)
-        $svgXmlUploadedFile = new UploadedFile(__DIR__.'/Fixtures/image.svg', '', 'image/svg+xml', null, true);
+        // Ensure svg images fail unless svg is explicitly allowed for the attribute
+        $svgFiles = [
+            new UploadedFile(__DIR__.'/Fixtures/image.svg', '', 'image/svg+xml', null, true),
+            new File(__DIR__.'/Fixtures/image.svg', '', 'image/svg+xml', null, true),
+            new UploadedFile(__DIR__.'/Fixtures/image2.svg', '', 'image/svg', null, true),
+            new File(__DIR__.'/Fixtures/image2.svg', '', 'image/svg', null, true),
+        ];
         $trans = $this->getIlluminateArrayTranslator();
 
-        $v = new Validator($trans, ['x' => $svgXmlUploadedFile], ['x' => 'dimensions:max_width=1,max_height=1']);
+        foreach ($svgFiles as $svgFile) {
+            $v = new Validator($trans, ['x' => $svgFile], ['x' => 'dimensions:max_width=1,max_height=1']);
+            $this->assertTrue($v->fails());
+
+            $v = new Validator($trans, ['x' => $svgFile], ['x' => 'image|dimensions:max_width=1,max_height=1']);
+            $this->assertTrue($v->fails());
+
+            $v = new Validator($trans, ['x' => $svgFile], ['x' => 'mimes:png,jpg|dimensions:max_width=1,max_height=1']);
+            $this->assertTrue($v->fails());
+
+            $v = new Validator($trans, ['x' => $svgFile], ['x' => 'mimetypes:image/svg+xml,image/svg|dimensions:max_width=1,max_height=1']);
+            $this->assertTrue($v->passes());
+
+            $v = new Validator($trans, ['x' => $svgFile], ['x' => ['dimensions:max_width=1,max_height=1', 'mimetypes:image/svg+xml,image/svg']]);
+            $this->assertTrue($v->passes());
+
+            $v = new Validator($trans, ['x' => $svgFile], ['x' => ValidationRule::dimensions()->maxWidth(1)->maxHeight(1)]);
+            $this->assertTrue($v->fails());
+        }
+
+        // Ensure svg files detected as image/svg+xml pass when svg is allowed by a sibling rule
+        $svgXmlUploadedFile = new UploadedFile(__DIR__.'/Fixtures/image.svg', 'image.svg', 'image/svg+xml', null, true);
+
+        $v = new Validator($trans, ['x' => $svgXmlUploadedFile], ['x' => 'image:allow_svg|dimensions:max_width=1,max_height=1']);
         $this->assertTrue($v->passes());
 
-        $svgXmlFile = new File(__DIR__.'/Fixtures/image.svg', '', 'image/svg+xml', null, true);
-        $trans = $this->getIlluminateArrayTranslator();
-
-        $v = new Validator($trans, ['x' => $svgXmlFile], ['x' => 'dimensions:max_width=1,max_height=1']);
+        $v = new Validator($trans, ['x' => $svgXmlUploadedFile], ['x' => 'mimes:png,svg|dimensions:max_width=1,max_height=1']);
         $this->assertTrue($v->passes());
 
-        // Ensure svg images always pass as size is irrelevant (image/svg)
-        $svgUploadedFile = new UploadedFile(__DIR__.'/Fixtures/image2.svg', '', 'image/svg', null, true);
-        $trans = $this->getIlluminateArrayTranslator();
+        // Ensure raster images are still checked when svg is allowed
+        $uploadedFile = new UploadedFile(__DIR__.'/Fixtures/image.png', '', null, null, true);
 
-        $v = new Validator($trans, ['x' => $svgUploadedFile], ['x' => 'dimensions:max_width=1,max_height=1']);
-        $this->assertTrue($v->passes());
+        $v = new Validator($trans, ['x' => $uploadedFile], ['x' => 'image:allow_svg|dimensions:max_width=1']);
+        $this->assertTrue($v->fails());
 
-        $svgFile = new File(__DIR__.'/Fixtures/image2.svg', '', 'image/svg', null, true);
-        $trans = $this->getIlluminateArrayTranslator();
-
-        $v = new Validator($trans, ['x' => $svgFile], ['x' => 'dimensions:max_width=1,max_height=1']);
+        $v = new Validator($trans, ['x' => $uploadedFile], ['x' => 'image:allow_svg|dimensions:max_width=10']);
         $this->assertTrue($v->passes());
 
         // Knowing that demo image4.png has width = 64 and height = 65
