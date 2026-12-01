@@ -1343,38 +1343,15 @@ class HttpRequestTest extends TestCase
         $this->assertInstanceOf(UploadedFile::class, $result['avatar']);
     }
 
-    public function testAllInputPrefersFileOverNonEmptyInputValue()
+    public function testAllInputPreservesNonEmptyInputValueOverFile()
     {
         $file = new SymfonyUploadedFile(__FILE__, 'avatar.jpg');
-        $request = Request::create('/', 'POST', ['avatar' => 'ignored-value'], [], ['avatar' => $file]);
+        $request = Request::create('/', 'POST', ['avatar' => 'kept-value'], [], ['avatar' => $file]);
 
         $result = $request->all();
 
-        $this->assertInstanceOf(UploadedFile::class, $result['avatar']);
-        $this->assertSame($request->file('avatar'), $result['avatar']);
-    }
-
-    public function testAllInputPrefersFileArrayOverNonEmptyScalarInputValue()
-    {
-        $file = new SymfonyUploadedFile(__FILE__, 'photo.jpg');
-        $request = Request::create('/', 'POST', ['files' => 'x'], [], ['files' => [$file]]);
-
-        $result = $request->all();
-
-        $this->assertIsArray($result['files']);
-        $this->assertCount(1, $result['files']);
-        $this->assertInstanceOf(UploadedFile::class, $result['files'][0]);
-    }
-
-    public function testAllInputPrefersFileOverNonEmptyInputValueInsideArray()
-    {
-        $file = new SymfonyUploadedFile(__FILE__, 'photo.jpg');
-        $request = Request::create('/', 'POST', ['files' => ['x', 'y']], [], ['files' => [$file]]);
-
-        $result = $request->all();
-
-        $this->assertInstanceOf(UploadedFile::class, $result['files'][0]);
-        $this->assertSame('y', $result['files'][1]);
+        $this->assertSame('kept-value', $result['avatar']);
+        $this->assertInstanceOf(UploadedFile::class, $request->file('avatar'));
     }
 
     public function testAllInputAllowsEmptyNestedInputToBeReplacedByFile()
@@ -1928,6 +1905,36 @@ class HttpRequestTest extends TestCase
         $this->assertNull($request->undefined);
         $this->assertFalse(isset($request->undefined));
         $this->assertEmpty($request->undefined);
+    }
+
+    public function testInputFileCollisionsReturnsKeysOfNonEmptyInputShadowingFiles()
+    {
+        $file = new SymfonyUploadedFile(__FILE__, 'photo.jpg');
+        $request = Request::create('/', 'POST', [
+            'files' => 'x',
+            'avatar' => '',
+            'gallery' => ['x', 'y'],
+            'profile' => ['name' => 'Taylor', 'photo' => 'x'],
+            'name' => 'Taylor',
+        ], [], [
+            'files' => [$file],
+            'avatar' => $file,
+            'gallery' => [$file],
+            'profile' => ['photo' => $file],
+            'document' => $file,
+        ]);
+
+        $this->assertSame(['files', 'gallery.0', 'profile.photo'], $request->inputFileCollisions());
+    }
+
+    public function testInputFileCollisionsIgnoresMissingUploads()
+    {
+        $request = Request::create('/', 'POST', ['avatar' => 'x'], [], [
+            'avatar' => ['error' => UPLOAD_ERR_NO_FILE, 'name' => '', 'type' => '', 'tmp_name' => '', 'size' => 0],
+        ]);
+
+        $this->assertNull($request->file('avatar'));
+        $this->assertSame([], $request->inputFileCollisions());
     }
 
     public function testHttpRequestFlashCallsSessionFlashInputWithInputData()

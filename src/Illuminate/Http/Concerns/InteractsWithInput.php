@@ -103,10 +103,8 @@ trait InteractsWithInput
     }
 
     /**
-     * Recursively merge files into input, preserving input key order.
-     *
-     * Uploaded files always take precedence over colliding input values so that
-     * the data being validated matches the files returned by "file()".
+     * Recursively merge files into input, keeping non-empty input values
+     * but allowing empty input values to be replaced by files.
      *
      * @param  array  $input
      * @param  array  $files
@@ -115,12 +113,60 @@ trait InteractsWithInput
     protected function mergeFilesWithInput($input, $files)
     {
         foreach ($files as $key => $value) {
-            $input[$key] = isset($input[$key]) && is_array($input[$key]) && is_array($value)
-                ? $this->mergeFilesWithInput($input[$key], $value)
-                : $value;
+            if (isset($input[$key])) {
+                $inputValue = $input[$key];
+                // If input value is blank (empty, null, etc.),
+                // let the file win. Otherwise keep the input value.
+                if (blank($inputValue)) {
+                    $input[$key] = $value;
+                } elseif (is_array($inputValue) && is_array($value)) {
+                    // Recursively merge nested arrays
+                    $input[$key] = $this->mergeFilesWithInput($inputValue, $value);
+                }
+            } else {
+                $input[$key] = $value;
+            }
         }
 
         return $input;
+    }
+
+    /**
+     * Get the keys of non-empty input values that shadow uploaded files.
+     *
+     * Because input takes precedence over files with the same key, the data
+     * being validated would not contain the files returned by "file()".
+     *
+     * @return list<string>
+     */
+    public function inputFileCollisions()
+    {
+        return $this->findInputFileCollisions($this->input(), $this->allFiles());
+    }
+
+    /**
+     * Recursively find non-empty input values that shadow uploaded files.
+     *
+     * @param  array  $input
+     * @param  array  $files
+     * @param  string  $prefix
+     * @return list<string>
+     */
+    protected function findInputFileCollisions($input, $files, $prefix = '')
+    {
+        $collisions = [];
+
+        foreach ($files as $key => $value) {
+            if (! isset($input[$key]) || blank($input[$key]) || blank(array_filter(Arr::flatten(Arr::wrap($value))))) {
+                continue;
+            }
+
+            $collisions = is_array($input[$key]) && is_array($value)
+                ? [...$collisions, ...$this->findInputFileCollisions($input[$key], $value, $prefix.$key.'.')]
+                : [...$collisions, $prefix.$key];
+        }
+
+        return $collisions;
     }
 
     /**
