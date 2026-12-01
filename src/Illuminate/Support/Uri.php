@@ -37,17 +37,11 @@ class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
      */
     public function __construct(UriInterface|Stringable|string $uri = '')
     {
-        $this->uri = $uri instanceof UriInterface
-            ? $uri
-            : LeagueUri::new(static::normalizeAuthorityBackslashes((string) $uri));
+        $this->uri = $uri instanceof UriInterface ? $uri : LeagueUri::new(static::normalizeAuthorityBackslashes((string) $uri));
     }
 
     /**
-     * Convert backslashes delimiting the authority of special scheme URIs into forward slashes.
-     *
-     * Browsers parse "http", "https", "ws", "wss", and "ftp" URLs using the WHATWG URL Standard,
-     * which treats a backslash as a forward slash. Applying the same rule to the authority
-     * ensures the parsed host matches the host browsers will actually navigate to...
+     * Convert backslashes delimiting the URI authority into forward slashes, as browsers do.
      */
     protected static function normalizeAuthorityBackslashes(string $uri): string
     {
