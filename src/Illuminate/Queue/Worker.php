@@ -179,6 +179,13 @@ class Worker
     public static $reportJobExceptions = true;
 
     /**
+     * The callback used to report job exceptions.
+     *
+     * @var (callable(\Throwable, \Illuminate\Contracts\Queue\Job): mixed)|null
+     */
+    protected static $reportCallback;
+
+    /**
      * Indicates if the worker should stop when a lost connection is detected.
      *
      * @var bool
@@ -579,7 +586,9 @@ class Worker
         try {
             return $this->process($connectionName, $job, $options);
         } catch (Throwable $e) {
-            if (static::$reportJobExceptions) {
+            if (static::$reportCallback) {
+                call_user_func(static::$reportCallback, $e, $job);
+            } elseif (static::$reportJobExceptions) {
                 $this->exceptions->report($e);
             }
 
@@ -1226,6 +1235,17 @@ class Worker
     public static function killUsing($callback)
     {
         static::$killCallback = $callback;
+    }
+
+    /**
+     * Register a callback to be used to report job exceptions.
+     *
+     * @param  (callable(\Throwable, \Illuminate\Contracts\Queue\Job): mixed)|null  $callback
+     * @return void
+     */
+    public static function reportUsing($callback)
+    {
+        static::$reportCallback = $callback;
     }
 
     /**
