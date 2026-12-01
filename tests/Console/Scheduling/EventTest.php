@@ -369,14 +369,14 @@ class EventTest extends TestCase
             $event = new Event(new FakeEventMutex, 'php -i');
             $event->sendOutputTo('/my folder/foo.log');
             $this->assertSame(
-                "exec 3>&1; exit $( ( (php -i 2>&1; echo $? >&4) | tee '/my folder/foo.log' >&3 ) 4>&1 )",
+                "exec 3>&1; exit $( ( ( (php -i) 2>&1; echo $? >&4) | tee '/my folder/foo.log' >&3 ) 4>&1 )",
                 $event->buildCommand()
             );
 
             $event = new Event(new FakeEventMutex, 'php -i');
             $event->appendOutputTo('/my folder/foo.log');
             $this->assertSame(
-                "exec 3>&1; exit $( ( (php -i 2>&1; echo $? >&4) | tee -a '/my folder/foo.log' >&3 ) 4>&1 )",
+                "exec 3>&1; exit $( ( ( (php -i) 2>&1; echo $? >&4) | tee -a '/my folder/foo.log' >&3 ) 4>&1 )",
                 $event->buildCommand()
             );
         } finally {
@@ -423,6 +423,12 @@ class EventTest extends TestCase
             $this->assertSame(3, $fileExitCode);
             $this->assertStringContainsString('failed output', $fileProcess->getOutput());
             $this->assertStringContainsString('failed output', file_get_contents($tempFile));
+
+            $shellExitEvent = new Event(new FakeEventMutex, 'exit 1');
+            $shellExitEvent->sendOutputTo($tempFile);
+            $shellExitCode = Process::fromShellCommandline($shellExitEvent->buildCommand())->run();
+
+            $this->assertSame(1, $shellExitCode);
         } finally {
             @unlink($tempFile);
 

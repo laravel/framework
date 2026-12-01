@@ -39,7 +39,7 @@ class CommandBuilder
 
             return $this->ensureCorrectUser(
                 $event,
-                'exec 3>&1; exit $( ( ('.$event->command.' 2>&1; echo $? >&4) | tee '.($event->shouldAppendOutput ? '-a ' : '').$output.' >&3 ) 4>&1 )'
+                'exec 3>&1; exit $( ( ( ('.$event->command.') 2>&1; echo $? >&4) | tee '.($event->shouldAppendOutput ? '-a ' : '').$output.' >&3 ) 4>&1 )'
             );
         }
 
