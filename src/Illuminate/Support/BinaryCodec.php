@@ -41,12 +41,12 @@ class BinaryCodec
         return match ($format) {
             'uuid' => match (true) {
                 $value instanceof UuidInterface => $value->getBytes(),
-                self::isBinary($value) => $value,
+                self::isBinaryIdentifier($value) => $value,
                 default => Uuid::fromString($value)->getBytes(),
             },
             'ulid' => match (true) {
                 $value instanceof Ulid => $value->toBinary(),
-                self::isBinary($value) => $value,
+                self::isBinaryIdentifier($value) => $value,
                 default => Ulid::fromString($value)->toBinary(),
             },
             default => throw new InvalidArgumentException("Format [$format] is invalid."),
@@ -69,8 +69,8 @@ class BinaryCodec
         }
 
         return match ($format) {
-            'uuid' => (self::isBinary($value) ? Uuid::fromBytes($value) : Uuid::fromString($value))->toString(),
-            'ulid' => (self::isBinary($value) ? Ulid::fromBinary($value) : Ulid::fromString($value))->toString(),
+            'uuid' => (self::isBinaryIdentifier($value) ? Uuid::fromBytes($value) : Uuid::fromString($value))->toString(),
+            'ulid' => (self::isBinaryIdentifier($value) ? Ulid::fromBinary($value) : Ulid::fromString($value))->toString(),
             default => throw new InvalidArgumentException("Format [$format] is invalid."),
         };
     }
@@ -99,5 +99,13 @@ class BinaryCodec
         }
 
         return ! mb_check_encoding($value, 'UTF-8');
+    }
+
+    /**
+     * Determine if a UUID or ULID value contains its 16-byte binary representation.
+     */
+    protected static function isBinaryIdentifier(mixed $value): bool
+    {
+        return is_string($value) && (strlen($value) === 16 || self::isBinary($value));
     }
 }
