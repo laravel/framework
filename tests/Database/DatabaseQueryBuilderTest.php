@@ -1757,6 +1757,13 @@ class DatabaseQueryBuilderTest extends TestCase
         ]);
     }
 
+    public function testWhereInRejectsEmptyNestedArrays()
+    {
+        $this->expectException(InvalidArgumentException::class);
+        $builder = $this->getBuilder();
+        $builder->whereIn('id', [[]]);
+    }
+
     public function testBasicWhereNotIns()
     {
         $builder = $this->getBuilder();

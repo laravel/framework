@@ -20,6 +20,7 @@ use Illuminate\Database\Query\Processors\Processor;
 use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Enumerable;
 use Illuminate\Support\LazyCollection;
 use Illuminate\Support\Str;
 use Illuminate\Support\Stringable;
@@ -1500,7 +1501,15 @@ class Builder implements BuilderContract
 
         $this->wheres[] = ['type' => $type, 'column' => $column, 'values' => $values, 'boolean' => $boolean];
 
-        if (count($values) !== count(Arr::flatten($values, 1))) {
+        $flattenedCount = 0;
+
+        foreach ($values as $value) {
+            $value = $value instanceof Enumerable ? $value->all() : $value;
+
+            $flattenedCount += is_array($value) ? count($value) : 1;
+        }
+
+        if (count($values) !== $flattenedCount) {
             throw new InvalidArgumentException('Nested arrays may not be passed to whereIn method.');
         }
 
