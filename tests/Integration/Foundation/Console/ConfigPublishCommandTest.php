@@ -62,4 +62,15 @@ class ConfigPublishCommandTest extends TestCase
 
         $this->assertSame(config('app.providers'), ServiceProvider::defaultProviders()->toArray());
     }
+
+    public function testItCreatesTheConfigDirectoryWhenItDoesNotExist()
+    {
+        $this->app->useConfigPath($configPath = $this->app->basePath('config-missing'));
+
+        $this->beforeApplicationDestroyed(fn () => (new Filesystem)->deleteDirectory($configPath));
+
+        $this->artisan('config:publish', ['name' => 'queue'])->assertOk();
+
+        $this->assertFileExists($configPath.'/queue.php');
+    }
 }
