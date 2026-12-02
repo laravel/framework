@@ -1343,6 +1343,7 @@ class LazyCollection implements CanBeEscapedWhenCastToString, Enumerable
             ->unless($filter == null)
             ->filter($filter)
             ->take(2)
+            ->values()
             ->collect()
             ->sole();
     }

@@ -161,6 +161,32 @@ class SupportCollectionTest extends TestCase
         });
     }
 
+    public function testLazyCollectionSoleThrowsExceptionWhenItemsHaveTheSameKey()
+    {
+        $collection = LazyCollection::make(function () {
+            yield 'id' => 'first';
+            yield 'id' => 'second';
+        });
+
+        $this->expectExceptionObject(new MultipleItemsFoundException(2));
+
+        $collection->sole();
+    }
+
+    public function testLazyCollectionSoleFiltersUsingOriginalKeys()
+    {
+        $collection = LazyCollection::make(function () {
+            yield 'id' => 'first';
+            yield 'id' => 'second';
+        });
+
+        $this->assertSame('second', $collection->sole(fn ($value, $key) => $key === 'id' && $value === 'second'));
+
+        $this->expectExceptionObject(new MultipleItemsFoundException(2));
+
+        $collection->sole(fn ($value, $key) => $key === 'id');
+    }
+
     #[DataProvider('collectionClassProvider')]
     public function testHasSole($collection)
     {
