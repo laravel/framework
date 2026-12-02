@@ -4913,6 +4913,24 @@ class SupportCollectionTest extends TestCase
     }
 
     #[DataProvider('collectionClassProvider')]
+    public function testSelectPreservesKeys($collection)
+    {
+        $data = new $collection([
+            ['id' => 10, 'name' => 'Taylor'],
+            ['id' => 20, 'name' => 'Jess'],
+        ]);
+
+        $this->assertSame([
+            10 => ['name' => 'Taylor'],
+            20 => ['name' => 'Jess'],
+        ], $data->keyBy('id')->select('name')->all());
+
+        $this->assertSame([
+            1 => ['name' => 'Jess'],
+        ], $data->filter(fn ($item) => $item['id'] === 20)->select('name')->all());
+    }
+
+    #[DataProvider('collectionClassProvider')]
     public function testSelectWithArrayAccess($collection)
     {
         $data = new $collection([
