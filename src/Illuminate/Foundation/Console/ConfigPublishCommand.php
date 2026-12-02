@@ -76,6 +76,8 @@ class ConfigPublishCommand extends Command
             return;
         }
 
+        $this->laravel->make('files')->ensureDirectoryExists(dirname($destination));
+
         copy($file, $destination);
 
         $this->components->info("Published '{$name}' configuration file.");
