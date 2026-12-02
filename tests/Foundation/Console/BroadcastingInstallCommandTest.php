@@ -46,6 +46,23 @@ class BroadcastingInstallCommandTest extends TestCase
         );
     }
 
+    #[DataProvider('frameworkFiles')]
+    public function testSockudoEchoConfigurationPassesTheSockudoClient($package, $file)
+    {
+        file_put_contents($this->basePath.'/package.json', json_encode(['devDependencies' => [$package => '*']]));
+        file_put_contents($this->basePath.'/resources/js/'.$file, "import './bootstrap';\n");
+
+        $command = new BroadcastingInstallCommandTestStub;
+        $command->setLaravel(new Application($this->basePath));
+        $command->injectEchoConfiguration('sockudo');
+
+        $contents = file_get_contents($this->basePath.'/resources/js/'.$file);
+
+        $this->assertStringContainsString("import Sockudo from '@sockudo/client';", $contents);
+        $this->assertStringContainsString("broadcaster: 'sockudo',", $contents);
+        $this->assertStringContainsString('    Sockudo,', $contents);
+    }
+
     public static function frameworkFiles()
     {
         return [

@@ -352,6 +352,19 @@ class BroadcastManager implements FactoryContract
     /**
      * Create an instance of the driver.
      *
+     * Sockudo serves the Pusher HTTP API, so the Pusher broadcaster publishes to it.
+     *
+     * @param  array  $config
+     * @return \Illuminate\Contracts\Broadcasting\Broadcaster
+     */
+    protected function createSockudoDriver(array $config)
+    {
+        return $this->createPusherDriver($config);
+    }
+
+    /**
+     * Create an instance of the driver.
+     *
      * @param  array  $config
      * @return \Illuminate\Contracts\Broadcasting\Broadcaster
      */
