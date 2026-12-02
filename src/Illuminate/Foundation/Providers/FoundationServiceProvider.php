@@ -149,6 +149,12 @@ class FoundationServiceProvider extends AggregateServiceProvider
     {
         Request::macro('validate', function (array $rules, ...$params) {
             return tap(validator($this->all(), $rules, ...$params), function ($validator) {
+                $validator->after(function ($validator) {
+                    foreach ($this->inputFileCollisions() as $key) {
+                        $validator->addFailure($key, 'uploaded');
+                    }
+                });
+
                 if ($this->isPrecognitive()) {
                     $validator->after(Precognition::afterValidationHook($this))
                         ->setRules(
