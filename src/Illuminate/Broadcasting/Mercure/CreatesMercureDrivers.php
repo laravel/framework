@@ -84,10 +84,10 @@ trait CreatesMercureDrivers
         );
 
         return new Hub(
-            url($config['url']),
+            $this->mercureUrl($config['url']),
             new CachingTokenProvider(new FactoryTokenProvider($publishTokenFactory, [new Grant([Grant::ACTION_PUBLISH], ['*'])])),
             $this->mercureSubscribeFactory($config),
-            ($config['public_url'] ?? null) ? url($config['public_url']) : null,
+            ($config['public_url'] ?? null) ? $this->mercureUrl($config['public_url']) : null,
             empty($config['client_options']) ? null : HttpClient::create($config['client_options']),
             ($config['cookie_name'] ?? null) ?: null,
             ProtocolVersion::V1,
@@ -209,10 +209,21 @@ trait CreatesMercureDrivers
         $claims = $this->mercureClaims($config);
 
         // The hub matches "aud" against the URL it was reached on, which is "url" here, not "public_url"...
-        $claims['aud'] = ($config['claims']['aud'] ?? null) ?: url($config['url']);
+        $claims['aud'] = ($config['claims']['aud'] ?? null) ?: $this->mercureUrl($config['url']);
         $claims['sub'] = ($claims['sub'] ?? null) ?: (($claims['client_id'] ?? null) ?: $config['url']);
 
         return $claims;
+    }
+
+    /**
+     * Resolve the given Mercure hub URL against the application URL when it is relative.
+     *
+     * @param  string  $url
+     * @return string
+     */
+    protected function mercureUrl(string $url)
+    {
+        return parse_url($url, PHP_URL_SCHEME) ? $url : url($url);
     }
 
     /**
@@ -269,7 +280,7 @@ trait CreatesMercureDrivers
 
         $endpoint = ($config['public_url'] ?? null) ?: ($config['url'] ?? null);
 
-        $claims['aud'] = ($claims['aud'] ?? null) ?: ($endpoint ? url($endpoint) : $url);
+        $claims['aud'] = ($claims['aud'] ?? null) ?: ($endpoint ? $this->mercureUrl($endpoint) : $url);
         $claims['iss'] = ($claims['iss'] ?? null) ?: ($appUrl ?: $url);
         $claims['client_id'] = ($claims['client_id'] ?? null) ?: $claims['iss'];
 

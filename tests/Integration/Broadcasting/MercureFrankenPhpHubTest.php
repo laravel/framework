@@ -51,6 +51,25 @@ class MercureFrankenPhpHubTest extends TestCase
         $this->assertSame('mercureAuthorization', $hub->getCookieName());
     }
 
+    public function testAnAbsolutePublicUrlNeedsNoUrlGenerator()
+    {
+        $manager = new BroadcastManager($this->getApp(['app' => ['url' => 'https://app.test']]));
+        $previous = Container::getInstance();
+        Container::setInstance(new Container);
+
+        try {
+            $hub = $manager->mercure([
+                'secret' => str_repeat('s', 32),
+                'public_url' => 'https://hub.test/.well-known/mercure',
+            ]);
+            $claims = $this->decodeJwtClaims($hub->getFactory()->create());
+        } finally {
+            Container::setInstance($previous);
+        }
+
+        $this->assertSame('https://hub.test/.well-known/mercure', $claims['aud']);
+    }
+
     public function testTheBuiltInHubNeedsNoPublishSecret()
     {
         $manager = new BroadcastManager($this->getApp([
