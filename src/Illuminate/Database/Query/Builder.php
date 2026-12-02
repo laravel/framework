@@ -4434,7 +4434,7 @@ class Builder implements BuilderContract
     {
         $exists = $this->where($attributes)->exists();
 
-        if ($values instanceof Closure) {
+        if (is_callable($values)) {
             $values = $values($exists);
         }
 
