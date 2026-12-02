@@ -208,6 +208,8 @@ trait CreatesMercureDrivers
     {
         $claims = $this->mercureClaims($config);
 
+        // The hub matches "aud" against the URL it was reached on, which is "url" here, not "public_url"...
+        $claims['aud'] = ($config['claims']['aud'] ?? null) ?: url($config['url']);
         $claims['sub'] = ($claims['sub'] ?? null) ?: (($claims['client_id'] ?? null) ?: $config['url']);
 
         return $claims;
