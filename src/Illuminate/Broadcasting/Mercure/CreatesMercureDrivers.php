@@ -267,7 +267,9 @@ trait CreatesMercureDrivers
             }
         }
 
-        $claims['aud'] = ($claims['aud'] ?? null) ?: (($config['public_url'] ?? null) ?: $url);
+        $endpoint = ($config['public_url'] ?? null) ?: ($config['url'] ?? null);
+
+        $claims['aud'] = ($claims['aud'] ?? null) ?: ($endpoint ? url($endpoint) : $url);
         $claims['iss'] = ($claims['iss'] ?? null) ?: ($appUrl ?: $url);
         $claims['client_id'] = ($claims['client_id'] ?? null) ?: $claims['iss'];
 

@@ -602,6 +602,18 @@ class BroadcastManagerTest extends TestCase
 
         $this->assertStringStartsWith('http', $hub->getUrl());
         $this->assertSame($hub->getUrl(), $this->decodeJwtClaims($hub->getProvider()->getJwt())['aud']);
+        $this->assertSame($hub->getPublicUrl(), $this->decodeJwtClaims($hub->getFactory()->create())['aud']);
+    }
+
+    public function testMercureSubscriberTokenTargetsTheResolvedRelativePublicUrl()
+    {
+        $manager = new BroadcastManager($this->getApp(['app' => ['url' => 'https://app.test']]));
+
+        $hub = $manager->mercure($this->mercureConfig(['public_url' => '/.well-known/mercure']));
+
+        $this->assertStringStartsWith('http', $hub->getPublicUrl());
+        $this->assertSame($hub->getPublicUrl(), $this->decodeJwtClaims($hub->getFactory()->create())['aud']);
+        $this->assertSame('https://hub.test/.well-known/mercure', $this->decodeJwtClaims($hub->getProvider()->getJwt())['aud']);
     }
 
     public function testMercureExplicitClaimsWinOverTheDefaults()
