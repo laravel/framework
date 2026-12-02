@@ -3,6 +3,7 @@
 namespace Illuminate\Tests\Integration\Broadcasting;
 
 use Illuminate\Broadcasting\Broadcasters\MercureBroadcaster;
+use Illuminate\Broadcasting\Broadcasters\NullBroadcaster;
 use Illuminate\Broadcasting\BroadcastEvent;
 use Illuminate\Broadcasting\BroadcastException;
 use Illuminate\Broadcasting\BroadcastManager;
@@ -358,6 +359,32 @@ class BroadcastManagerTest extends TestCase
         $instance2 = $manager->connection(BroadcastConnectionName::Log);
 
         $this->assertNotSame($instance1, $instance2);
+    }
+
+    public function testSockudoDriverUsesThePusherCompatibleBroadcaster()
+    {
+        $config = [
+            'driver' => 'sockudo',
+            'key' => 'app-key',
+            'secret' => 'app-secret',
+            'app_id' => 'app-id',
+            'options' => ['host' => '127.0.0.1', 'port' => 6001, 'scheme' => 'http', 'useTLS' => false],
+        ];
+
+        $manager = new class($this->getApp(['broadcasting' => ['connections' => ['sockudo' => $config]]])) extends BroadcastManager
+        {
+            public $pusherConfig;
+
+            protected function createPusherDriver(array $config)
+            {
+                $this->pusherConfig = $config;
+
+                return new NullBroadcaster;
+            }
+        };
+
+        $this->assertInstanceOf(NullBroadcaster::class, $manager->connection('sockudo'));
+        $this->assertSame($config, $manager->pusherConfig);
     }
 
     public function testMercureWithoutAUrlResolvesOutsideFrankenPhp()

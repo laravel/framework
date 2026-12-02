@@ -34,6 +34,7 @@ class BroadcastingInstallCommand extends Command
                     {--without-reverb : Do not prompt to install Laravel Reverb}
                     {--reverb : Install Laravel Reverb as the default broadcaster}
                     {--pusher : Install Pusher as the default broadcaster}
+                    {--sockudo : Install Sockudo as the default broadcaster}
                     {--ably : Install Ably as the default broadcaster}
                     {--mercure : Install Mercure as the default broadcaster}
                     {--pretend : Run dependency installation commands in dry-run mode}
@@ -60,6 +61,7 @@ class BroadcastingInstallCommand extends Command
      */
     protected $driverPackages = [
         'pusher' => ['pusher/pusher-php-server' => '*'],
+        'sockudo' => ['pusher/pusher-php-server' => '*'],
         'ably' => ['ably/pubsub-server' => '*'],
         'mercure' => ['symfony/mercure' => '^0.8', 'web-token/jwt-library' => '^4.1'],
     ];
@@ -229,6 +231,7 @@ class BroadcastingInstallCommand extends Command
 
         match ($this->driver) {
             'pusher' => $this->collectPusherConfig(),
+            'sockudo' => $this->collectSockudoConfig(),
             'ably' => $this->collectAblyConfig(),
             'mercure' => $this->collectMercureConfig(),
             default => null,
@@ -298,6 +301,34 @@ class BroadcastingInstallCommand extends Command
             'VITE_PUSHER_HOST' => '${PUSHER_HOST}',
             'VITE_PUSHER_PORT' => '${PUSHER_PORT}',
             'VITE_PUSHER_SCHEME' => '${PUSHER_SCHEME}',
+        ], $this->laravel->basePath('.env'));
+    }
+
+    /**
+     * Collect the Sockudo configuration.
+     *
+     * @return void
+     */
+    protected function collectSockudoConfig()
+    {
+        $appId = text('Sockudo App ID', 'Enter your Sockudo app ID');
+        $key = password('Sockudo App Key', 'Enter your Sockudo app key');
+        $secret = password('Sockudo App Secret', 'Enter your Sockudo app secret');
+        $host = text('Sockudo Host', default: '127.0.0.1');
+        $port = text('Sockudo Port', default: '6001');
+        $scheme = select('Sockudo Scheme', ['http', 'https']);
+
+        Env::writeVariables([
+            'SOCKUDO_APP_ID' => $appId,
+            'SOCKUDO_APP_KEY' => $key,
+            'SOCKUDO_APP_SECRET' => $secret,
+            'SOCKUDO_HOST' => $host,
+            'SOCKUDO_PORT' => $port,
+            'SOCKUDO_SCHEME' => $scheme,
+            'VITE_SOCKUDO_APP_KEY' => '${SOCKUDO_APP_KEY}',
+            'VITE_SOCKUDO_HOST' => '${SOCKUDO_HOST}',
+            'VITE_SOCKUDO_PORT' => '${SOCKUDO_PORT}',
+            'VITE_SOCKUDO_SCHEME' => '${SOCKUDO_SCHEME}',
         ], $this->laravel->basePath('.env'));
     }
 
@@ -414,13 +445,23 @@ class BroadcastingInstallCommand extends Command
 
         $contents = file_get_contents($filePath);
 
-        $echoCode = <<<JS
-        import { configureEcho } from '{$importPath}';
+        $echoCode = $this->driver === 'sockudo'
+            ? <<<JS
+            import Sockudo from '@sockudo/client';
+            import { configureEcho } from '{$importPath}';
 
-        configureEcho({
-            broadcaster: '{$this->driver}',
-        });
-        JS;
+            configureEcho({
+                broadcaster: 'sockudo',
+                Sockudo,
+            });
+            JS
+            : <<<JS
+            import { configureEcho } from '{$importPath}';
+
+            configureEcho({
+                broadcaster: '{$this->driver}',
+            });
+            JS;
 
         preg_match_all('/^import .+;$/m', $contents, $matches);
 
@@ -487,24 +528,26 @@ class BroadcastingInstallCommand extends Command
 
         $this->components->info('Installing and building Node dependencies.');
 
+        $client = $this->driver === 'sockudo' ? '@sockudo/client' : 'pusher-js';
+
         if (file_exists(base_path('pnpm-lock.yaml'))) {
             $commands = [
-                'pnpm add --save-dev laravel-echo pusher-js --ignore-scripts',
+                "pnpm add --save-dev laravel-echo {$client} --ignore-scripts",
                 'pnpm run build',
             ];
         } elseif (file_exists(base_path('yarn.lock'))) {
             $commands = [
-                'yarn add --dev laravel-echo pusher-js --ignore-scripts',
+                "yarn add --dev laravel-echo {$client} --ignore-scripts",
                 'yarn run build',
             ];
         } elseif (file_exists(base_path('bun.lock')) || file_exists(base_path('bun.lockb'))) {
             $commands = [
-                'bun add --dev laravel-echo pusher-js',
+                "bun add --dev laravel-echo {$client}",
                 'bun run build',
             ];
         } else {
             $commands = [
-                'npm install --save-dev laravel-echo pusher-js --ignore-scripts',
+                "npm install --save-dev laravel-echo {$client} --ignore-scripts",
                 'npm run build',
             ];
         }
@@ -545,11 +588,13 @@ class BroadcastingInstallCommand extends Command
         return match (true) {
             $this->option('reverb') => 'reverb',
             $this->option('pusher') => 'pusher',
+            $this->option('sockudo') => 'sockudo',
             $this->option('ably') => 'ably',
             $this->option('mercure') => 'mercure',
             default => select('Which broadcasting driver would you like to use?', [
                 'reverb' => 'Laravel Reverb',
                 'pusher' => 'Pusher',
+                'sockudo' => 'Sockudo',
                 'ably' => 'Ably',
                 'mercure' => 'Mercure',
             ]),
