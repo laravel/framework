@@ -4428,6 +4428,7 @@ class Builder implements BuilderContract
     /**
      * Insert or update a record matching the attributes, and fill it with values.
      *
+     * @param  array<string, mixed>|callable(bool): array<string, mixed>  $values
      * @return bool
      */
     public function updateOrInsert(array $attributes, array|callable $values = [])
