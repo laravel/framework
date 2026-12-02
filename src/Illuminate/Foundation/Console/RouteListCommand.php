@@ -228,7 +228,7 @@ class RouteListCommand extends Command
         $uri = $route->uri();
 
         foreach ($route->bindingFields() as $parameter => $field) {
-            if(!empty($field)){
+            if (! empty($field)) {
                 $uri = str_replace("{{$parameter}}", "{{$parameter}:{$field}}", $uri);
             }
         }
