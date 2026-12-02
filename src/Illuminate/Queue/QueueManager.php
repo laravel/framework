@@ -154,6 +154,22 @@ class QueueManager implements FactoryContract, MonitorContract
     }
 
     /**
+     * Register a callback to be invoked when a job's peak memory usage exceeds a given number of megabytes.
+     *
+     * @param  float|int  $threshold
+     * @param  callable  $handler
+     * @return void
+     */
+    public function whenJobUsesMoreMemoryThan($threshold, $handler)
+    {
+        $this->app['events']->listen(Events\JobAttempted::class, function ($event) use ($threshold, $handler) {
+            if (! is_null($event->memoryUsage) && $event->memoryUsage > $threshold) {
+                $handler($event->job, $event->memoryUsage);
+            }
+        });
+    }
+
+    /**
      * Set the queue route for the given class.
      *
      * @param  array|class-string  $class

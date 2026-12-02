@@ -169,6 +169,29 @@ class QueueManagerTest extends TestCase
 
         $this->assertTrue($called);
     }
+
+    public function testWhenJobUsesMoreMemoryThan()
+    {
+        $app = new Container;
+        $app['events'] = new Dispatcher($app);
+
+        $manager = new QueueManager($app);
+
+        $memoryUsage = null;
+
+        $manager->whenJobUsesMoreMemoryThan(128, function ($job, $memory) use (&$memoryUsage) {
+            $memoryUsage = $memory;
+        });
+
+        $app['events']->dispatch(new JobAttempted('sync', new FakeJob, null, 500.0));
+        $app['events']->dispatch(new JobAttempted('sync', new FakeJob, null, 500.0, 64.0));
+
+        $this->assertNull($memoryUsage);
+
+        $app['events']->dispatch(new JobAttempted('sync', new FakeJob, null, 500.0, 256.0));
+
+        $this->assertSame(256.0, $memoryUsage);
+    }
 }
 
 enum QueueConnectionName: string
