@@ -89,7 +89,7 @@ class CallbackEvent extends Event
      */
     public function shouldSkipDueToOverlapping()
     {
-        return $this->description && parent::shouldSkipDueToOverlapping();
+        return isset($this->description) && parent::shouldSkipDueToOverlapping();
     }
 
     /**
@@ -198,7 +198,7 @@ class CallbackEvent extends Event
      */
     protected function removeMutex()
     {
-        if ($this->description) {
+        if (isset($this->description)) {
             parent::removeMutex();
         }
     }

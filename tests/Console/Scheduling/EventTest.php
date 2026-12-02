@@ -2,6 +2,7 @@
 
 namespace Illuminate\Tests\Console\Scheduling;
 
+use Illuminate\Console\Scheduling\CallbackEvent;
 use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\EventMutex;
 use Illuminate\Container\Container;
@@ -323,6 +324,30 @@ class EventTest extends TestCase
 
         $this->assertFalse($event->skippedBecauseOverlapping);
         $this->assertSame(1, $event->executions);
+    }
+
+    public function testCallbackWithZeroNamePreventsOverlapping()
+    {
+        $container = new Container;
+        $mutex = Double::for(EventMutex::class);
+        $executions = 0;
+
+        $event = new CallbackEvent($mutex, function () use (&$executions) {
+            $executions++;
+        });
+
+        $event->name('0')->withoutOverlapping(1440, false);
+
+        $mutex->expects('create')->times(2)->with($event)->returns(false, true);
+        $mutex->expects('forget')->with($event);
+
+        $event->run($container);
+        $this->assertTrue($event->skippedBecauseOverlapping);
+        $this->assertSame(0, $executions);
+
+        $event->run($container);
+        $this->assertFalse($event->skippedBecauseOverlapping);
+        $this->assertSame(1, $executions);
     }
 
     public function testDaysOfMonthMethod()
