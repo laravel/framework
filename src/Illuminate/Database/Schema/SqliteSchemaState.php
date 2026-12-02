@@ -46,7 +46,7 @@ class SqliteSchemaState extends SchemaState
         ))->where('type', 'shadow')->pluck('name');
 
         foreach ($shadowTables as $name) {
-            $schema = preg_replace('/^CREATE TABLE IF NOT EXISTS ([\'"])'.preg_quote($name, '/').'\1[^;]*+;\R/m', '', $schema);
+            $schema = preg_replace('/^CREATE TABLE (?:IF NOT EXISTS )?([\'"])'.preg_quote($name, '/').'\1[^;]*+;\R/m', '', $schema);
         }
 
         return $schema;
