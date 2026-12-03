@@ -319,6 +319,24 @@ class RouteUrlGenerator
     {
         $scheme = $this->getRouteScheme($route);
 
+        preg_match_all('/\{(.*?)\??\}/', (string) $route->getDomain(), $matches);
+
+        foreach ($matches[1] as $name) {
+            $value = isset($parameters[$name]) && $parameters[$name] !== ''
+                ? $parameters[$name]
+                : ($this->defaultParameters[$name] ?? null);
+
+            if ((is_scalar($value) || $value instanceof Stringable) &&
+                strpbrk((string) $value, '/\\@:?#') !== false) {
+                throw new UrlGenerationException(sprintf(
+                    'Invalid domain parameter for [Route: %s] [URI: %s] [Parameter: %s].',
+                    $route->getName(),
+                    $route->uri(),
+                    $name
+                ));
+            }
+        }
+
         return $this->replaceRouteParameters(
             $this->url->formatRoot($scheme, $domain), $parameters
         );
