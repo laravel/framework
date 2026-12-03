@@ -9,6 +9,19 @@ use RuntimeException;
 class MariaDbGrammar extends MySqlGrammar
 {
     /**
+     * Determine if the upsert statement should reference the inserted values through an alias.
+     *
+     * MariaDB does not support row aliases in insert statements, so "values()" is always used.
+     *
+     * @param  \Illuminate\Database\Query\Builder  $query
+     * @return bool
+     */
+    protected function useUpsertAlias(Builder $query)
+    {
+        return false;
+    }
+
+    /**
      * Compile a "lateral join" clause.
      *
      * @param  \Illuminate\Database\Query\JoinLateralClause  $join

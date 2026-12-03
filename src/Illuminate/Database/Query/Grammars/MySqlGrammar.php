@@ -429,7 +429,7 @@ class MySqlGrammar extends Grammar
      */
     public function compileUpsert(Builder $query, array $values, array $uniqueBy, array $update)
     {
-        $useUpsertAlias = $query->connection->getConfig('use_upsert_alias');
+        $useUpsertAlias = $this->useUpsertAlias($query);
 
         $sql = $this->compileInsert($query, $values);
 
@@ -450,6 +450,17 @@ class MySqlGrammar extends Grammar
         })->implode(', ');
 
         return $sql.$columns;
+    }
+
+    /**
+     * Determine if the upsert statement should reference the inserted values through an alias.
+     *
+     * @param  \Illuminate\Database\Query\Builder  $query
+     * @return bool
+     */
+    protected function useUpsertAlias(Builder $query)
+    {
+        return (bool) $query->connection->getConfig('use_upsert_alias');
     }
 
     /**
