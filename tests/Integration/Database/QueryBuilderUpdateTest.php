@@ -31,6 +31,37 @@ class QueryBuilderUpdateTest extends DatabaseTestCase
         });
     }
 
+    public function testUpdateOrInsertAcceptsCallableValues()
+    {
+        $callback = new class
+        {
+            public function __invoke(bool $exists): array
+            {
+                return self::values($exists);
+            }
+
+            public static function values(bool $exists): array
+            {
+                return ['title' => $exists ? 'updated' : 'created'];
+            }
+        };
+
+        foreach ([
+            'invokable' => $callback,
+            'array' => [$callback, '__invoke'],
+            'string' => $callback::class.'::values',
+            'closure' => fn ($exists) => $callback($exists),
+        ] as $name => $values) {
+            $this->assertTrue(DB::table('example')->updateOrInsert(['name' => $name], $values));
+            $this->assertDatabaseHas('example', ['name' => $name, 'title' => 'created']);
+
+            $this->assertTrue(DB::table('example')->updateOrInsert(['name' => $name], $values));
+            $this->assertDatabaseHas('example', ['name' => $name, 'title' => 'updated']);
+        }
+
+        $this->assertDatabaseCount('example', 4);
+    }
+
     #[DataProvider('jsonValuesDataProvider')]
     #[RequiresDatabase(['sqlite', 'mysql', 'mariadb'])]
     public function testBasicUpdateForJson($column, $given, $expected)
