@@ -348,13 +348,16 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
 
             static::$booting[static::class] = true;
 
-            $this->fireModelEvent('booting', false);
+            try {
+                $this->fireModelEvent('booting', false);
 
-            static::booting();
-            static::boot();
+                static::booting();
+                static::boot();
+            } finally {
+                unset(static::$booting[static::class]);
+            }
 
             static::$booted[static::class] = true;
-            unset(static::$booting[static::class]);
 
             static::booted();
 
