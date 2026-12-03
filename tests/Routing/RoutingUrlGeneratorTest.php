@@ -560,6 +560,75 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('http://sub.foo.com/foo/bar', $url->route('foo'));
     }
 
+    public static function providerDomainParameterDelimiters()
+    {
+        return [
+            ['127.0.0.1:8099/'],
+            ['evil.test/'],
+            ['evil.test\\'],
+            ['user@evil.test'],
+            ['evil.test:8099'],
+            ['evil.test?'],
+            ['evil.test#'],
+        ];
+    }
+
+    #[DataProvider('providerDomainParameterDelimiters')]
+    public function testRoutesWithDomainsRejectDelimitersInDomainParameters($value)
+    {
+        $url = new UrlGenerator(
+            $routes = new RouteCollection,
+            Request::create('http://www.foo.com/')
+        );
+
+        $route = new Route(['GET'], 'reset-password/{token}', ['as' => 'reset', 'domain' => '{account}.example.com']);
+        $route->where('account', '[a-z0-9-]+');
+        $routes->add($route);
+
+        try {
+            $url->route('reset', ['account' => $value, 'token' => 'secret']);
+
+            $this->fail('Expected an exception for an invalid domain parameter.');
+        } catch (UrlGenerationException $e) {
+            $this->assertSame('Invalid domain parameter for [Route: reset] [URI: reset-password/{token}] [Parameter: account].', $e->getMessage());
+        }
+
+        $this->expectException(UrlGenerationException::class);
+
+        $url->route('reset', [$value, 'secret'], false);
+    }
+
+    public function testRoutesWithDomainsRejectDelimitersInDefaultDomainParameters()
+    {
+        $url = new UrlGenerator(
+            $routes = new RouteCollection,
+            Request::create('http://www.foo.com/')
+        );
+
+        $route = new Route(['GET'], 'reset-password/{token}', ['as' => 'reset', 'domain' => '{account}.example.com']);
+        $routes->add($route);
+
+        $url->defaults(['account' => '127.0.0.1:8099/']);
+
+        $this->expectException(UrlGenerationException::class);
+
+        $url->route('reset', ['token' => 'secret']);
+    }
+
+    public function testRoutesWithDomainsAllowDotsInDomainParameters()
+    {
+        $url = new UrlGenerator(
+            $routes = new RouteCollection,
+            Request::create('http://www.foo.com/')
+        );
+
+        $route = new Route(['GET'], 'foo/{bar}', ['as' => 'foo', 'domain' => '{account}.example.com']);
+        $routes->add($route);
+
+        $this->assertSame('http://taylor.otwell.example.com/foo/a/b', $url->route('foo', ['account' => 'taylor.otwell', 'bar' => 'a/b']));
+        $this->assertSame('http://alice.example.com/foo/a@b:c', $url->route('foo', ['account' => 'alice', 'bar' => 'a@b:c']));
+    }
+
     public static function providerRouteParameters()
     {
         return [
