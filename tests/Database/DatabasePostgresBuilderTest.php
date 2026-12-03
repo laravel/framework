@@ -46,7 +46,7 @@ class DatabasePostgresBuilderTest extends TestCase
         $grammar = Double::for(PostgresGrammar::class);
         $connection->expects('getSchemaGrammar')->returns($grammar);
         $grammar->expects('compileTableExists')->times(2)->returns('sql');
-        $connection->expects('scalar')->times(2)->with('sql')->returns(1);
+        $connection->expects('scalar')->times(2)->with('sql', [], false)->returns(1);
         $connection->expects('getTablePrefix')->times(2);
         $builder = $this->getBuilder($connection);
 
@@ -60,7 +60,7 @@ class DatabasePostgresBuilderTest extends TestCase
         $grammar = Double::for(PostgresGrammar::class);
         $connection->expects('getSchemaGrammar')->returns($grammar);
         $grammar->expects('compileTableExists')->times(2)->returns('sql');
-        $connection->expects('scalar')->times(2)->with('sql')->returns(1);
+        $connection->expects('scalar')->times(2)->with('sql', [], false)->returns(1);
         $connection->expects('getTablePrefix')->times(2);
         $builder = $this->getBuilder($connection);
 
@@ -74,7 +74,7 @@ class DatabasePostgresBuilderTest extends TestCase
         $grammar = Double::for(PostgresGrammar::class);
         $connection->expects('getSchemaGrammar')->returns($grammar);
         $grammar->expects('compileTableExists')->times(2)->returns('sql');
-        $connection->expects('scalar')->times(2)->with('sql')->returns(1);
+        $connection->expects('scalar')->times(2)->with('sql', [], false)->returns(1);
         $connection->expects('getTablePrefix')->times(2);
         $builder = $this->getBuilder($connection);
 
@@ -88,7 +88,7 @@ class DatabasePostgresBuilderTest extends TestCase
         $grammar = Double::for(PostgresGrammar::class);
         $connection->expects('getSchemaGrammar')->returns($grammar);
         $grammar->expects('compileTableExists')->times(2)->returns('sql');
-        $connection->expects('scalar')->times(2)->with('sql')->returns(1);
+        $connection->expects('scalar')->times(2)->with('sql', [], false)->returns(1);
         $connection->expects('getTablePrefix')->times(2);
         $builder = $this->getBuilder($connection);
 
@@ -101,7 +101,7 @@ class DatabasePostgresBuilderTest extends TestCase
         $connection = $this->getConnection();
         $grammar = new PostgresGrammar($connection);
         $connection->expects('getSchemaGrammar')->returns($grammar);
-        $connection->expects('scalar')->with($grammar->compileTableExists('myapp', 'foo'))->returns(1);
+        $connection->expects('scalar')->with($grammar->compileTableExists('myapp', 'foo'), [], false)->returns(1);
         $connection->expects('getTablePrefix');
         $builder = $this->getBuilder($connection);
 

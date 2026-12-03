@@ -21,8 +21,8 @@ class DatabasePostgresSchemaBuilderTest extends TestCase
         $connection->expects('getSchemaGrammar')->returns($grammar);
         $builder = new PostgresBuilder($connection);
         $connection->expects('getTablePrefix')->times(2)->returns('prefix_');
-        $connection->expects('scalar')->with($grammar->compileTableExists(null, 'prefix_table'))->returns(1);
-        $connection->expects('scalar')->with($grammar->compileTableExists('public', 'prefix_table'))->returns(1);
+        $connection->expects('scalar')->with($grammar->compileTableExists(null, 'prefix_table'), [], false)->returns(1);
+        $connection->expects('scalar')->with($grammar->compileTableExists('public', 'prefix_table'), [], false)->returns(1);
 
         $this->assertTrue($builder->hasTable('table'));
         $this->assertTrue($builder->hasTable('public.table'));
