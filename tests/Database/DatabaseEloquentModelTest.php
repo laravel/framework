@@ -71,6 +71,7 @@ use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use RuntimeException;
 use stdClass;
 use Stringable as NativeStringable;
 
@@ -3371,6 +3372,24 @@ class DatabaseEloquentModelTest extends TestCase
         };
     }
 
+    public function testModelCanBootAgainAfterBootThrows()
+    {
+        EloquentModelFailingBootStub::$shouldFail = true;
+
+        try {
+            new EloquentModelFailingBootStub;
+            $this->fail('The boot should have thrown.');
+        } catch (RuntimeException $e) {
+            $this->assertSame('Boot failed.', $e->getMessage());
+        }
+
+        EloquentModelFailingBootStub::$shouldFail = false;
+
+        $model = new EloquentModelFailingBootStub;
+
+        $this->assertTrue($model->isBootedForTesting());
+    }
+
     public function testUseCustomBuilderWithUseEloquentBuilderAttribute()
     {
         $model = new EloquentModelWithUseEloquentBuilderAttributeStub();
@@ -4514,5 +4533,24 @@ class GuardedAttributeTestModel extends Model
         return Attribute::make(
             set: fn ($value) => ['role' => (string) $value]
         );
+    }
+}
+
+class EloquentModelFailingBootStub extends Model
+{
+    public static $shouldFail = false;
+
+    protected static function boot()
+    {
+        parent::boot();
+
+        if (static::$shouldFail) {
+            throw new RuntimeException('Boot failed.');
+        }
+    }
+
+    public function isBootedForTesting()
+    {
+        return isset(static::$booted[static::class]);
     }
 }
