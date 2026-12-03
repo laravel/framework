@@ -1506,6 +1506,28 @@ class Blueprint
     }
 
     /**
+     * Create a new IPv4 address column on the table.
+     *
+     * @param  string  $column
+     * @return \Illuminate\Database\Schema\ColumnDefinition
+     */
+    public function inet4($column = 'ip_address')
+    {
+        return $this->addColumn('inet4', $column);
+    }
+
+    /**
+     * Create a new IPv6 address column on the table.
+     *
+     * @param  string  $column
+     * @return \Illuminate\Database\Schema\ColumnDefinition
+     */
+    public function inet6($column = 'ip_address')
+    {
+        return $this->addColumn('inet6', $column);
+    }
+
+    /**
      * Create a new MAC address column on the table.
      *
      * @param  string  $column

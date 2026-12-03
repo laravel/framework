@@ -1156,6 +1156,28 @@ class PostgresGrammar extends Grammar
     }
 
     /**
+     * Create the column definition for an IPv4 address type.
+     *
+     * @param  \Illuminate\Support\Fluent  $column
+     * @return string
+     */
+    protected function typeInet4(Fluent $column)
+    {
+        return 'inet';
+    }
+
+    /**
+     * Create the column definition for an IPv6 address type.
+     *
+     * @param  \Illuminate\Support\Fluent  $column
+     * @return string
+     */
+    protected function typeInet6(Fluent $column)
+    {
+        return 'inet';
+    }
+
+    /**
      * Create the column definition for a MAC address type.
      *
      * @param  \Illuminate\Support\Fluent  $column
