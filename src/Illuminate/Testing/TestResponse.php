@@ -200,7 +200,7 @@ class TestResponse implements ArrayAccess
     /**
      * Assert whether the response is redirecting to a given URI.
      *
-     * @param  string|null  $uri
+     * @param  \Illuminate\Support\Uri|string|null  $uri
      * @return $this
      */
     public function assertRedirect($uri = null)
@@ -220,7 +220,7 @@ class TestResponse implements ArrayAccess
     /**
      * Assert whether the response is redirecting to a URI that contains the given URI.
      *
-     * @param  string  $uri
+     * @param  \Illuminate\Support\Uri|string  $uri
      * @return $this
      */
     public function assertRedirectContains($uri)
@@ -231,7 +231,7 @@ class TestResponse implements ArrayAccess
         );
 
         PHPUnit::withResponse($this)->assertTrue(
-            Str::contains($this->headers->get('Location'), $uri), 'Redirect location ['.$this->headers->get('Location').'] does not contain ['.$uri.'].'
+            Str::contains($this->headers->get('Location'), (string) $uri), 'Redirect location ['.$this->headers->get('Location').'] does not contain ['.$uri.'].'
         );
 
         return $this;
@@ -432,13 +432,13 @@ class TestResponse implements ArrayAccess
     /**
      * Assert that the current location header matches the given URI.
      *
-     * @param  string  $uri
+     * @param  \Illuminate\Support\Uri|string  $uri
      * @return $this
      */
     public function assertLocation($uri)
     {
         PHPUnit::withResponse($this)->assertEquals(
-            app('url')->to($uri), app('url')->to($this->headers->get('Location', ''))
+            app('url')->to((string) $uri), app('url')->to($this->headers->get('Location', ''))
         );
 
         return $this;
