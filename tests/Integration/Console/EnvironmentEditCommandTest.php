@@ -65,7 +65,10 @@ class EnvironmentEditCommandTest extends TestCase
 
         $this->fakeEditor(function ($contents) {
             $this->assertSame("APP_NAME=Laravel\n", $contents);
-            $this->assertSame(0600, fileperms($this->editedFile) & 0777);
+
+            if (! windows_os()) {
+                $this->assertSame(0600, fileperms($this->editedFile) & 0777);
+            }
 
             return "APP_NAME=Edited\n";
         });
@@ -199,7 +202,10 @@ class EnvironmentEditCommandTest extends TestCase
     protected function fakeEditor(Closure $edit, int $exitCode = 0): void
     {
         Process::fake(function (PendingProcess $process) use ($edit, $exitCode) {
-            $this->editedFile = trim(Str::afterLast($process->command, ' '), "'");
+            // The last argument is the temporary file, quoted by escapeshellarg() with single (Unix) or double (Windows) quotes...
+            preg_match('/([\'"])([^\'"]+)\1$/', $process->command, $matches);
+
+            $this->editedFile = $matches[2];
 
             file_put_contents($this->editedFile, $edit(file_get_contents($this->editedFile)));
 
