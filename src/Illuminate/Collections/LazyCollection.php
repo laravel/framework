@@ -1023,10 +1023,15 @@ class LazyCollection implements CanBeEscapedWhenCastToString, Enumerable
      */
     public function concat($source)
     {
-        return (new static(function () use ($source) {
-            yield from $this;
-            yield from $source;
-        }))->values();
+        return new static(function () use ($source) {
+            foreach ($this as $key => $item) {
+                yield $key => $item;
+            }
+
+            foreach ($source as $item) {
+                yield $item;
+            }
+        });
     }
 
     /**

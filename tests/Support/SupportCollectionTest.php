@@ -5181,6 +5181,30 @@ class SupportCollectionTest extends TestCase
     }
 
     #[DataProvider('collectionClassProvider')]
+    public function testConcatPreservesKeysOfOriginalItems($collection)
+    {
+        $data = new $collection(['first' => 'Taylor', 'last' => 'Otwell']);
+
+        $this->assertSame([
+            'first' => 'Taylor',
+            'last' => 'Otwell',
+            0 => 'Jess',
+            1 => 'Archer',
+        ], $data->concat(['name' => 'Jess', 'Archer'])->all());
+
+        $users = new $collection([
+            ['id' => 10, 'name' => 'Taylor'],
+            ['id' => 20, 'name' => 'Jess'],
+        ]);
+
+        $this->assertSame([
+            10 => ['id' => 10, 'name' => 'Taylor'],
+            20 => ['id' => 20, 'name' => 'Jess'],
+            21 => ['id' => 30, 'name' => 'Dries'],
+        ], $users->keyBy('id')->concat([['id' => 30, 'name' => 'Dries']])->all());
+    }
+
+    #[DataProvider('collectionClassProvider')]
     public function testDump($collection)
     {
         $log = new Collection;
