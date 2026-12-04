@@ -257,7 +257,7 @@ class TranslationTranslatorTest extends TestCase
 
             return ['cs', 'fr', 'en'];
         });
-        $t->expects($this->once())->method('hasForLocale')
+        $t->expects($this->exactly(2))->method('hasForLocale')
             ->willReturnMap([
                 ['foo', 'cs', false],
                 ['foo', 'fr', true],
