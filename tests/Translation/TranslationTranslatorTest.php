@@ -281,10 +281,10 @@ class TranslationTranslatorTest extends TestCase
         $t->getLoader()->expects('load')->with('fr', '*', '*')->returns([]);
 
         $t->addLines([
-            'apples' => '{0} aucune pomme|{1} une pomme|[2,*] :count pommes',
+            'apples' => 'aucune pomme|:count pommes',
         ], 'fr');
         $t->addLines([
-            'apples' => '{0} no apples|{1} one apple|[2,*] :count apples',
+            'apples' => 'no apples|:count apples',
         ], 'en');
 
         $this->assertSame('aucune pomme', $t->choice('messages.apples', 0));
