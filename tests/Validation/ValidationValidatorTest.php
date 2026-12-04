@@ -627,6 +627,37 @@ class ValidationValidatorTest extends TestCase
         $v = new Validator($trans, ['names' => [null, 'name']], ['names.*' => 'Required']);
         $v->messages()->setFormat(':message');
         $this->assertSame('First name is required!', $v->messages()->first('names.0'));
+
+        $trans = $this->getIlluminateArrayTranslator();
+        $trans->addLines(['validation.integer' => ':attribute (:Attribute) must be an integer, :input given.'], 'en');
+        $v = new Validator($trans, ['items' => [':ATTRIBUTE:Attribute:input' => ['qty' => 'x']]], ['items.*.qty' => 'integer']);
+        $this->assertFalse($v->passes());
+        $v->messages()->setFormat(':message');
+        $this->assertSame(
+            'items.:ATTRIBUTE:Attribute:input.qty (Items.:ATTRIBUTE:Attribute:input.qty) must be an integer, x given.',
+            $v->messages()->first('items.:ATTRIBUTE:Attribute:input.qty')
+        );
+
+        $trans = $this->getIlluminateArrayTranslator();
+        $trans->addLines(['validation.max.string' => ':attribute must not be greater than :max characters.'], 'en');
+        $v = new Validator($trans, ['items' => [':max' => ['qty' => 'abcde']]], ['items.*.qty' => 'max:4']);
+        $this->assertFalse($v->passes());
+        $v->messages()->setFormat(':message');
+        $this->assertSame('items.:max.qty must not be greater than 4 characters.', $v->messages()->first('items.:max.qty'));
+
+        $trans = $this->getIlluminateArrayTranslator();
+        $trans->addLines(['validation.same' => ':attribute must match :other.'], 'en');
+        $v = new Validator($trans, ['items' => [':OTHER:Other' => ['a' => 'x', 'b' => 'y']]], ['items.*.a' => 'same:items.*.b', 'items.*.b' => 'string']);
+        $this->assertFalse($v->passes());
+        $v->messages()->setFormat(':message');
+        $this->assertSame('items.:OTHER:Other.a must match items.:OTHER:Other.b.', $v->messages()->first('items.:OTHER:Other.a'));
+
+        $trans = $this->getIlluminateArrayTranslator();
+        $trans->addLines(['validation.integer' => ':attribute must be an integer.'], 'en');
+        $v = new Validator($trans, ['items' => [['qty' => 1], ['qty' => 'x']]], ['items.*.qty' => 'integer'], [], ['items.*.qty' => 'item #:position quantity']);
+        $this->assertFalse($v->passes());
+        $v->messages()->setFormat(':message');
+        $this->assertSame('item #2 quantity must be an integer.', $v->messages()->first('items.1.qty'));
     }
 
     public function testInlineAttributeNamesAreReplacedInArraysFromNestedRules()
