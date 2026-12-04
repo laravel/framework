@@ -270,6 +270,26 @@ class TranslationTranslatorTest extends TestCase
         $t->choice('foo', 2);
     }
 
+    public function testChoiceMethodUsesTheSelectedLocalesPluralizationRules()
+    {
+        $t = new Translator($this->getLoader(), 'fr_CA');
+        $t->setFallback('en');
+        $t->determineLocalesUsing(fn ($locales) => ['fr_CA', 'fr', 'en']);
+
+        $t->getLoader()->expects('load')->with('fr_CA', '*', '*')->returns([]);
+        $t->getLoader()->expects('load')->with('fr_CA', 'messages', '*')->returns([]);
+        $t->getLoader()->expects('load')->with('fr', '*', '*')->returns([]);
+
+        $t->addLines([
+            'apples' => '{0} aucune pomme|{1} une pomme|[2,*] :count pommes',
+        ], 'fr');
+        $t->addLines([
+            'apples' => '{0} no apples|{1} one apple|[2,*] :count apples',
+        ], 'en');
+
+        $this->assertSame('aucune pomme', $t->choice('messages.apples', 0));
+    }
+
     public function testChoiceMethodUsesFallbackWhenNoDeterminedLocaleHasTranslation()
     {
         $t = $this->getMockBuilder(Translator::class)->onlyMethods(['get', 'hasForLocale'])->setConstructorArgs([$this->getLoader(), 'fr_CA'])->getMock();
