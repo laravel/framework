@@ -366,6 +366,12 @@ class NotificationFake implements Fake, NotificationDispatcher, NotificationFact
                     }
                 }),
             ];
+
+            if (method_exists($notification, 'afterSending')) {
+                foreach ($notifiableChannels as $channel) {
+                    $notification->afterSending($notifiable, $channel, null);
+                }
+            }
         }
     }
 
