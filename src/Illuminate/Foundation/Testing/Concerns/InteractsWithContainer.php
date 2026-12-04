@@ -183,6 +183,11 @@ trait InteractsWithContainer
                 return $this;
             }
 
+            public function useFontsManifestFilename($filename)
+            {
+                return $this;
+            }
+
             public function preloadedAssets()
             {
                 return [];
@@ -201,6 +206,11 @@ trait InteractsWithContainer
             public function asset($asset, $buildDirectory = null)
             {
                 return '';
+            }
+
+            public function fonts($aliases = null)
+            {
+                return new HtmlString('');
             }
         });
 
