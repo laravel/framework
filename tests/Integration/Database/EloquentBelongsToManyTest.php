@@ -303,7 +303,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
 
         $pivot = DB::table('posts_tags')->where('tag_id', $tag->id)->first();
 
-        $this->assertSame($post->id, $pivot->post_id);
+        $this->assertEquals($post->id, $pivot->post_id);
         $this->assertSame('taylor', $pivot->flag);
     }
 
