@@ -224,6 +224,27 @@ class FilesystemTest extends TestCase
         $files->get('phar:///some/archive.phar/entry');
     }
 
+    public function testOtherMethodsRejectPharUri()
+    {
+        $files = new Filesystem;
+        $phar = 'phar:///some/archive.phar/entry';
+
+        $this->assertSame('', $files->sharedGet($phar));
+        $this->assertFalse($files->put($phar, 'contents'));
+        $this->assertFalse($files->copy($phar, self::$tempDir.'/copy.txt'));
+        $this->assertFalse($files->copy(self::$tempDir.'/copy.txt', $phar));
+        $this->assertFalse($files->move($phar, self::$tempDir.'/moved.txt'));
+        $this->assertFalse($files->move(self::$tempDir.'/moved.txt', $phar));
+        $this->assertFalse($files->delete($phar));
+        $this->assertSame(0, $files->size($phar));
+        $this->assertSame(0, $files->lastModified($phar));
+        $this->assertFalse($files->isDirectory($phar));
+        $this->assertFalse($files->isReadable($phar));
+        $this->assertFalse($files->isWritable($phar));
+        $this->assertFalse($files->hash($phar));
+        $this->assertFalse($files->hasSameHash($phar, self::$tempDir.'/copy.txt'));
+    }
+
     #[RequiresPhpExtension('phar')]
     public function testFilesInsideTheRunningPharCanBeRead()
     {

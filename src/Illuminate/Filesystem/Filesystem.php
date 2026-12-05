@@ -85,6 +85,10 @@ class Filesystem
      */
     public function sharedGet($path)
     {
+        if ($this->hasDangerousStreamWrapper($path)) {
+            return '';
+        }
+
         $contents = '';
 
         $handle = fopen($path, 'rb');
@@ -192,6 +196,10 @@ class Filesystem
      */
     public function hash($path, $algorithm = 'md5')
     {
+        if ($this->hasDangerousStreamWrapper($path)) {
+            return false;
+        }
+
         return hash_file($algorithm, $path);
     }
 
@@ -205,6 +213,10 @@ class Filesystem
      */
     public function put($path, $contents, $lock = false)
     {
+        if ($this->hasDangerousStreamWrapper($path)) {
+            return false;
+        }
+
         return file_put_contents($path, $contents, $lock ? LOCK_EX : 0);
     }
 
@@ -308,6 +320,12 @@ class Filesystem
         $success = true;
 
         foreach ($paths as $path) {
+            if ($this->hasDangerousStreamWrapper($path)) {
+                $success = false;
+
+                continue;
+            }
+
             try {
                 if (@unlink($path)) {
                     clearstatcache(false, $path);
@@ -331,6 +349,10 @@ class Filesystem
      */
     public function move($path, $target)
     {
+        if ($this->hasDangerousStreamWrapper($path) || $this->hasDangerousStreamWrapper($target)) {
+            return false;
+        }
+
         return rename($path, $target);
     }
 
@@ -343,6 +365,10 @@ class Filesystem
      */
     public function copy($path, $target)
     {
+        if ($this->hasDangerousStreamWrapper($path) || $this->hasDangerousStreamWrapper($target)) {
+            return false;
+        }
+
         return copy($path, $target);
     }
 
@@ -483,6 +509,10 @@ class Filesystem
      */
     public function size($path)
     {
+        if ($this->hasDangerousStreamWrapper($path)) {
+            return 0;
+        }
+
         return filesize($path);
     }
 
@@ -494,6 +524,10 @@ class Filesystem
      */
     public function lastModified($path)
     {
+        if ($this->hasDangerousStreamWrapper($path)) {
+            return 0;
+        }
+
         return filemtime($path);
     }
 
@@ -505,6 +539,10 @@ class Filesystem
      */
     public function isDirectory($directory)
     {
+        if ($this->hasDangerousStreamWrapper($directory)) {
+            return false;
+        }
+
         return is_dir($directory);
     }
 
@@ -528,6 +566,10 @@ class Filesystem
      */
     public function isReadable($path)
     {
+        if ($this->hasDangerousStreamWrapper($path)) {
+            return false;
+        }
+
         return is_readable($path);
     }
 
@@ -539,6 +581,10 @@ class Filesystem
      */
     public function isWritable($path)
     {
+        if ($this->hasDangerousStreamWrapper($path)) {
+            return false;
+        }
+
         return is_writable($path);
     }
 
@@ -551,6 +597,10 @@ class Filesystem
      */
     public function hasSameHash($firstFile, $secondFile)
     {
+        if ($this->hasDangerousStreamWrapper($firstFile) || $this->hasDangerousStreamWrapper($secondFile)) {
+            return false;
+        }
+
         $hash = @hash_file('xxh128', $firstFile);
 
         return $hash && hash_equals($hash, (string) @hash_file('xxh128', $secondFile));
