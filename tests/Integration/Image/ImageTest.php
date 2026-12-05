@@ -2,6 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Image;
 
+use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Image\Image;
 use Illuminate\Support\Facades\Storage;
@@ -202,6 +203,15 @@ class ImageTest extends TestCase
         $image = new Image($this->fakeImageContents(100, 100));
 
         $this->assertSame('image/webp', $image->toWebp()->mimeType());
+    }
+
+    public function test_to_response_sets_nosniff_header()
+    {
+        $image = new Image($this->fakeImageContents(100, 100));
+
+        $response = $image->toResponse(new Request);
+
+        $this->assertSame('nosniff', $response->headers->get('X-Content-Type-Options'));
     }
 
     public function test_extension_after_format_conversion()
