@@ -635,6 +635,7 @@ class Image implements Responsable, Stringable
     {
         return new Response($this->toBytes(), 200, [
             'Content-Type' => $this->mimeType(),
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 
