@@ -90,6 +90,14 @@ class Builder implements BuilderContract
     ];
 
     /**
+     * The bindings of subqueries added through joinSub or joinLateral, tracked
+     * separately so update-from queries can bind them in the FROM clause.
+     *
+     * @var array
+     */
+    public $joinSubqueryBindings = [];
+
+    /**
      * An aggregate function and column to be run.
      *
      * @var array{
@@ -674,6 +682,7 @@ class Builder implements BuilderContract
         $expression = '('.$query.') as '.$this->grammar->wrapTable($as);
 
         $this->addBinding($bindings, 'join');
+        $this->joinSubqueryBindings = array_merge($this->joinSubqueryBindings, $bindings);
 
         return $this->join(new Expression($expression), $first, $operator, $second, $type, $where);
     }
@@ -691,6 +700,7 @@ class Builder implements BuilderContract
         $expression = '('.$query.') as '.$this->grammar->wrapTable($as);
 
         $this->addBinding($bindings, 'join');
+        $this->joinSubqueryBindings = array_merge($this->joinSubqueryBindings, $bindings);
 
         $this->joins[] = $this->newJoinLateralClause($this, $type, new Expression($expression));
 
@@ -828,6 +838,7 @@ class Builder implements BuilderContract
         $expression = '('.$query.') as '.$this->grammar->wrapTable($as);
 
         $this->addBinding($bindings, 'join');
+        $this->joinSubqueryBindings = array_merge($this->joinSubqueryBindings, $bindings);
 
         $this->joins[] = $this->newJoinClause($this, 'cross', new Expression($expression));
 
@@ -4421,7 +4432,7 @@ class Builder implements BuilderContract
         $sql = $this->grammar->compileUpdateFrom($this, $values);
 
         return $this->connection->update($sql, $this->cleanBindings(
-            $this->grammar->prepareBindingsForUpdateFrom($this->bindings, $values)
+            $this->grammar->prepareBindingsForUpdateFrom($this->bindings, $values, $this)
         ));
     }
 
