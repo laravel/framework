@@ -5913,6 +5913,28 @@ class ValidationValidatorTest extends TestCase
         $this->assertTrue($v->passes());
     }
 
+    public function testValidateFileBlocksPhpUploadExtensions()
+    {
+        $trans = $this->getIlluminateArrayTranslator();
+
+        foreach (['php3', 'php4', 'php5', 'php7', 'php8', 'phtml', 'phar', 'pht', 'phtm', 'phps', 'phpt'] as $extension) {
+            $file = new UploadedFile(__FILE__, 'foo.'.$extension, null, null, true);
+
+            $v = new Validator($trans, ['x' => $file], ['x' => 'extensions:jpg,'.$extension]);
+            $this->assertFalse($v->passes(), "Expected .{$extension} upload to be blocked");
+        }
+
+        $file = new UploadedFile(__FILE__, 'foo.php', null, null, true);
+
+        $v = new Validator($trans, ['x' => $file], ['x' => 'extensions:jpg,php']);
+        $this->assertTrue($v->passes());
+
+        $file = new UploadedFile(__FILE__, 'foo.jpg', null, null, true);
+
+        $v = new Validator($trans, ['x' => $file], ['x' => 'extensions:jpg']);
+        $this->assertTrue($v->passes());
+    }
+
     public function testEmptyRulesSkipped()
     {
         $trans = $this->getIlluminateArrayTranslator();
