@@ -228,6 +228,22 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('hello', $router->dispatch(Request::create('foo/bar', 'GET'))->getContent());
     }
 
+    public function testInheritedMiddlewareCanBeReplacedWithParameterizedMiddleware()
+    {
+        $router = $this->getRouter();
+        $router->aliasMiddleware('role', RoutingTestMiddlewareGroupTwo::class);
+
+        $router->middleware('role')->group(function () use ($router) {
+            $router->get('billing', fn () => 'hello')
+                ->replaceMiddleware('role', 'role:billing');
+
+            $router->get('sibling', fn () => 'hello');
+        });
+
+        $this->assertSame('caught billing', $router->dispatch(Request::create('billing'))->getContent());
+        $this->assertSame('caught ', $router->dispatch(Request::create('sibling'))->getContent());
+    }
+
     public function testMiddlewareCanBeSkippedFromResources()
     {
         $router = $this->getRouter();
