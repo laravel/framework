@@ -640,9 +640,10 @@ class PostgresGrammar extends Grammar
      *
      * @param  array  $bindings
      * @param  array  $values
+     * @param  \Illuminate\Database\Query\Builder|null  $query
      * @return array
      */
-    public function prepareBindingsForUpdateFrom(array $bindings, array $values)
+    public function prepareBindingsForUpdateFrom(array $bindings, array $values, ?Builder $query = null)
     {
         $values = (new Collection($values))
             ->map(function ($value, $column) {
@@ -652,10 +653,27 @@ class PostgresGrammar extends Grammar
             })
             ->all();
 
-        $bindingsWithoutWhere = Arr::except($bindings, ['select', 'where']);
+        // Without the query we cannot tell the FROM-clause subquery bindings apart from the
+        // join-constraint bindings, so fall back to the previous ordering.
+        if (is_null($query)) {
+            $bindingsWithoutWhere = Arr::except($bindings, ['select', 'where']);
+
+            return array_values(
+                array_merge($values, $bindings['where'], Arr::flatten($bindingsWithoutWhere))
+            );
+        }
+
+        // The joined subqueries are compiled into the FROM clause, which comes before the
+        // where clause, so their bindings must be bound before the where bindings.
+        $fromBindings = $query->joinSubqueryBindings;
+
+        $joinBindings = [];
+        foreach ($query->joins as $join) {
+            $joinBindings = array_merge($joinBindings, $join->getBindings());
+        }
 
         return array_values(
-            array_merge($values, $bindings['where'], Arr::flatten($bindingsWithoutWhere))
+            array_merge($values, $fromBindings, $bindings['where'], $joinBindings)
         );
     }
 
