@@ -142,6 +142,24 @@ class PreventRequestForgeryTest extends TestCase
         $this->assertEquals('OK', $response->getContent());
     }
 
+    public function test_method_override_to_options_does_not_skip_csrf()
+    {
+        Request::enableHttpMethodParameterOverride();
+
+        try {
+            $middleware = $this->createMiddleware();
+            $request = $this->createRequest(['HTTP_SEC_FETCH_SITE' => 'cross-site']);
+            $request->request->set('_method', 'OPTIONS');
+
+            $this->expectException(TokenMismatchException::class);
+
+            $middleware->handle($request, fn () => new Response('OK'));
+        } finally {
+            (new \ReflectionClass(\Symfony\Component\HttpFoundation\Request::class))
+                ->setStaticPropertyValue('httpMethodParameterOverride', false);
+        }
+    }
+
     protected function createRequest(array $server = [], ?string $token = null, string $method = 'POST')
     {
         $request = Request::create(
