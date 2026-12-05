@@ -13,6 +13,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\Process\Process;
 
 use function Illuminate\Support\php_binary;
 
@@ -350,5 +351,98 @@ class EventTest extends TestCase
         $event->evenWhenPaused();
 
         $this->assertTrue($event->runsWhenPaused());
+    }
+
+    public function testBuildForegroundCommandOnLaravelCloud()
+    {
+        $previousEnv = $_ENV['LARAVEL_CLOUD'] ?? null;
+        $previousServer = $_SERVER['LARAVEL_CLOUD'] ?? null;
+        $_ENV['LARAVEL_CLOUD'] = '1';
+        $_SERVER['LARAVEL_CLOUD'] = '1';
+
+        try {
+            $default = new Event(new FakeEventMutex, 'php -i');
+            $this->assertSame('(php -i) 2>&1', $default->buildCommand());
+
+            $custom = (new Event(new FakeEventMutex, 'php -i'))->sendOutputTo('/tmp/cloud.log');
+            $escaped = ProcessUtils::escapeArgument('/tmp/cloud.log');
+            $this->assertSame(
+                'exec 3>&1; status=$({ { (php -i) 4>&-; echo $? >&4; } 2>&1 | tee '.$escaped.' >&3; } 4>&1); exit ${status:-1}',
+                $custom->buildCommand()
+            );
+
+            $appended = (new Event(new FakeEventMutex, 'php -i'))->appendOutputTo('/tmp/cloud.log');
+            $this->assertSame(
+                'exec 3>&1; status=$({ { (php -i) 4>&-; echo $? >&4; } 2>&1 | tee -a '.$escaped.' >&3; } 4>&1); exit ${status:-1}',
+                $appended->buildCommand()
+            );
+
+            if (! windows_os()) {
+                $withUser = (new Event(new FakeEventMutex, 'php -i'))->user('forge');
+                $this->assertSame("sudo -u forge -- sh -c '(php -i) 2>&1'", $withUser->buildCommand());
+            }
+        } finally {
+            if ($previousEnv === null) {
+                unset($_ENV['LARAVEL_CLOUD']);
+            } else {
+                $_ENV['LARAVEL_CLOUD'] = $previousEnv;
+            }
+            if ($previousServer === null) {
+                unset($_SERVER['LARAVEL_CLOUD']);
+            } else {
+                $_SERVER['LARAVEL_CLOUD'] = $previousServer;
+            }
+        }
+    }
+
+    #[RequiresOperatingSystem('Linux|Darwin')]
+    public function testLaravelCloudForegroundCommandPreservesExitCodeAndOutput()
+    {
+        $previousEnv = $_ENV['LARAVEL_CLOUD'] ?? null;
+        $previousServer = $_SERVER['LARAVEL_CLOUD'] ?? null;
+        $_ENV['LARAVEL_CLOUD'] = '1';
+        $_SERVER['LARAVEL_CLOUD'] = '1';
+
+        $log = tempnam(sys_get_temp_dir(), 'laravel-cloud-');
+
+        try {
+            $rawExit = new Event(new FakeEventMutex, 'exit 7');
+            $rawProcess = Process::fromShellCommandline($rawExit->buildCommand());
+            $this->assertSame(7, $rawProcess->run());
+
+            $failing = (new Event(
+                new FakeEventMutex,
+                ProcessUtils::escapeArgument(PHP_BINARY).' -r '.ProcessUtils::escapeArgument("fwrite(STDOUT, 'out:'); fwrite(STDERR, 'err'); exit(3);")
+            ))->sendOutputTo($log);
+
+            $streamed = '';
+            $exitCode = Process::fromShellCommandline($failing->buildCommand())->run(function ($type, $buffer) use (&$streamed) {
+                $streamed .= $buffer;
+            });
+
+            $this->assertSame(3, $exitCode);
+            $this->assertSame('out:err', $streamed);
+            $this->assertSame('out:err', file_get_contents($log));
+
+            $appending = (new Event(
+                new FakeEventMutex,
+                ProcessUtils::escapeArgument(PHP_BINARY).' -r '.ProcessUtils::escapeArgument("echo ':more'; exit(0);")
+            ))->appendOutputTo($log);
+
+            $this->assertSame(0, Process::fromShellCommandline($appending->buildCommand())->run());
+            $this->assertSame('out:err:more', file_get_contents($log));
+        } finally {
+            @unlink($log);
+            if ($previousEnv === null) {
+                unset($_ENV['LARAVEL_CLOUD']);
+            } else {
+                $_ENV['LARAVEL_CLOUD'] = $previousEnv;
+            }
+            if ($previousServer === null) {
+                unset($_SERVER['LARAVEL_CLOUD']);
+            } else {
+                $_SERVER['LARAVEL_CLOUD'] = $previousServer;
+            }
+        }
     }
 }
