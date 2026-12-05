@@ -474,7 +474,7 @@ class Grammar extends BaseGrammar
 
         $min = $this->parameter(is_array($where['values']) ? array_first($where['values']) : $where['values'][0]);
 
-        $max = $this->parameter(is_array($where['values']) ? array_last($where['values']) : $where['values'][1]);
+        $max = $this->parameter(is_array($where['values']) ? ($where['values'][1] ?? array_last($where['values'])) : $where['values'][1]);
 
         return $this->wrap($where['column']).' '.$between.' '.$min.' and '.$max;
     }
@@ -963,7 +963,7 @@ class Grammar extends BaseGrammar
 
         $min = $this->parameter(head($having['values']));
 
-        $max = $this->parameter(last($having['values']));
+        $max = $this->parameter($having['values'][1] ?? last($having['values']));
 
         return $column.' '.$between.' '.$min.' and '.$max;
     }
