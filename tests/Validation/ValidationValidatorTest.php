@@ -9405,6 +9405,17 @@ class ValidationValidatorTest extends TestCase
             ],
             [
                 [
+                    'other' => ['required', 'string'],
+                    'meta\.secret' => ['exclude_if:other,bar', 'required', 'string'],
+                ], [
+                    'other' => 'bar',
+                    'meta.secret' => 'should be excluded',
+                ], [
+                    'other' => 'bar',
+                ],
+            ],
+            [
+                [
                     'cat' => ['required', 'string'],
                     'mouse' => ['exclude_if:cat,Tom', 'required', 'file'],
                 ], [

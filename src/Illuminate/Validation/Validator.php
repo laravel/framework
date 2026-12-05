@@ -585,6 +585,8 @@ class Validator implements ValidatorContract
      */
     protected function shouldBeExcluded($attribute)
     {
+        $attribute = $this->replacePlaceholderInString($attribute);
+
         $prefix = '';
 
         foreach (explode('.', $attribute) as $segment) {
