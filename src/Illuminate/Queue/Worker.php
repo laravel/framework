@@ -336,42 +336,46 @@ class Worker
         // process if it is running too long because it has frozen. This uses the async
         // signals supported in recent versions of PHP to accomplish it conveniently.
         pcntl_signal(SIGALRM, function () use ($job, $options, $connectionName, $queue) {
-            if ($job) {
-                try {
-                    $this->notifyJobOfSignal(SIGALRM);
-                } catch (Throwable $exception) {
-                    $this->exceptions->report($exception);
+            try {
+                if ($job) {
+                    try {
+                        $this->notifyJobOfSignal(SIGALRM);
+                    } catch (Throwable $exception) {
+                        $this->exceptions->report($exception);
+                    }
+
+                    $this->markJobAsFailedIfWillExceedMaxAttempts(
+                        $job->getConnectionName(), $job, (int) $options->maxTries, $e = $this->timeoutExceededException($job)
+                    );
+
+                    $this->markJobAsFailedIfWillExceedMaxExceptions(
+                        $job->getConnectionName(), $job, $e
+                    );
+
+                    $this->markJobAsFailedIfItShouldFailOnTimeout(
+                        $job->getConnectionName(), $job, $e
+                    );
+
+                    $this->events->dispatch(new JobTimedOut(
+                        $job->getConnectionName(), $job, $this->timeoutForJob($job, $options)
+                    ));
+
+                    if (! static::$killOnTimeout) {
+                        throw $e;
+                    }
+
+                    if ($this->cache && ($job->payload()['countCrashesAsExceptions'] ?? false)) {
+                        $this->cache->forget('job-processing:'.$job->uuid());
+                    }
                 }
-
-                $this->markJobAsFailedIfWillExceedMaxAttempts(
-                    $job->getConnectionName(), $job, (int) $options->maxTries, $e = $this->timeoutExceededException($job)
+            } catch (Throwable $exception) {
+                $this->exceptions->report($exception);
+            } finally {
+                $this->kill(
+                    static::$timedOutExitCode ?? static::EXIT_ERROR,
+                    $options, WorkerStopReason::TimedOut, $connectionName, $queue
                 );
-
-                $this->markJobAsFailedIfWillExceedMaxExceptions(
-                    $job->getConnectionName(), $job, $e
-                );
-
-                $this->markJobAsFailedIfItShouldFailOnTimeout(
-                    $job->getConnectionName(), $job, $e
-                );
-
-                $this->events->dispatch(new JobTimedOut(
-                    $job->getConnectionName(), $job, $this->timeoutForJob($job, $options)
-                ));
-
-                if (! static::$killOnTimeout) {
-                    throw $e;
-                }
-
-                if ($this->cache && ($job->payload()['countCrashesAsExceptions'] ?? false)) {
-                    $this->cache->forget('job-processing:'.$job->uuid());
-                }
             }
-
-            $this->kill(
-                static::$timedOutExitCode ?? static::EXIT_ERROR,
-                $options, WorkerStopReason::TimedOut, $connectionName, $queue
-            );
         });
 
         pcntl_alarm(
