@@ -14,6 +14,7 @@ use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use Symfony\Component\Process\Process as SymfonyProcess;
 
 class ProcessTest extends TestCase
 {
@@ -879,6 +880,36 @@ class ProcessTest extends TestCase
         $result = $factory->input('foobar')->run('cat');
 
         $this->assertSame('foobar', $result->output());
+    }
+
+    #[RequiresOperatingSystem('Linux|Darwin')]
+    public function testRealProcessesCanInheritStandardStreams()
+    {
+        if (! method_exists(SymfonyProcess::class, 'inheritStdio')) {
+            $this->markTestSkipped('Requires symfony/process 8.2 or later.');
+        }
+
+        $factory = new Factory;
+        $result = $factory->inheritStdio()->run('exit 3');
+
+        $this->assertSame(3, $result->exitCode());
+        $this->assertSame('', $result->output());
+        $this->assertSame('', $result->errorOutput());
+    }
+
+    public function testProcessesInheritingStandardStreamsCanBeFaked()
+    {
+        if (! method_exists(SymfonyProcess::class, 'inheritStdio')) {
+            $this->markTestSkipped('Requires symfony/process 8.2 or later.');
+        }
+
+        $factory = new Factory;
+        $factory->fake(['ls *' => 'ls command']);
+
+        $result = $factory->inheritStdio()->run('ls -la');
+
+        $this->assertSame("ls command\n", $result->output());
+        $factory->assertRan(fn (PendingProcess $process) => $process->inheritStdio);
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]

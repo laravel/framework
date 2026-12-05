@@ -82,6 +82,13 @@ class PendingProcess
     public $tty = false;
 
     /**
+     * Indicates if the process should inherit the standard streams of the current process.
+     *
+     * @var bool
+     */
+    public $inheritStdio = false;
+
+    /**
      * The options that will be passed to "proc_open".
      *
      * @var array
@@ -221,6 +228,19 @@ class PendingProcess
     }
 
     /**
+     * Make the process inherit the standard input, output, and error streams of the current process.
+     *
+     * @param  bool  $inheritStdio
+     * @return $this
+     */
+    public function inheritStdio(bool $inheritStdio = true)
+    {
+        $this->inheritStdio = $inheritStdio;
+
+        return $this;
+    }
+
+    /**
      * Set the "proc_open" options that should be used when invoking the process.
      *
      * @param  array  $options
@@ -321,6 +341,14 @@ class PendingProcess
 
         if ($this->tty) {
             $process->setTty(true);
+        }
+
+        if ($this->inheritStdio) {
+            if (! method_exists($process, 'inheritStdio')) {
+                throw new LogicException('Inheriting the standard streams requires symfony/process 8.2 or later.');
+            }
+
+            $process->inheritStdio();
         }
 
         if (! empty($this->options)) {
