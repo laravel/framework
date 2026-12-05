@@ -255,6 +255,34 @@ class MiddlewareTest extends TestCase
         $this->assertEquals(['^(.+\.)?laravel\.test$'], $middleware->hosts());
     }
 
+    public function testTrustHostsFailsClosedWithoutApplicationUrl()
+    {
+        $app = new FoundationApplication;
+        $middleware = new class($app) extends TrustHosts
+        {
+            protected function shouldSpecifyTrustedHosts()
+            {
+                return true;
+            }
+
+            protected function allSubdomainsOfApplicationUrl()
+            {
+                return null;
+            }
+
+            protected function applicationUrlWithoutSubdomains()
+            {
+                return null;
+            }
+        };
+
+        $request = Request::create('http://evil.test/', 'GET');
+
+        $this->expectException(\RuntimeException::class);
+
+        $middleware->handle($request, fn () => new \Illuminate\Http\Response('OK'));
+    }
+
     public function testEncryptCookies()
     {
         $configuration = new Middleware();

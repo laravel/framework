@@ -74,7 +74,16 @@ class TrustHosts
     public function handle(Request $request, $next)
     {
         if ($this->shouldSpecifyTrustedHosts()) {
-            Request::setTrustedHosts(array_filter($this->hosts()));
+            $hosts = array_filter($this->hosts());
+
+            // Fail closed when no trusted hosts can be determined.
+            if (empty($hosts)) {
+                throw new \RuntimeException(
+                    'Unable to determine the trusted hosts. Please configure the "app.url" option or specify the hosts using TrustHosts::at().'
+                );
+            }
+
+            Request::setTrustedHosts($hosts);
         }
 
         return $next($request);
