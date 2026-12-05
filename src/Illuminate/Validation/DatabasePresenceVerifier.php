@@ -143,6 +143,8 @@ class DatabasePresenceVerifier implements DatabasePresenceVerifierInterface
      */
     protected function addWhere($query, $key, $extraValue)
     {
+        $key = $this->prepareColumn($query, $key);
+
         if ($extraValue === 'NULL') {
             $query->whereNull($key);
         } elseif ($extraValue === 'NOT_NULL') {

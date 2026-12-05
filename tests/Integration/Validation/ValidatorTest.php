@@ -10,6 +10,7 @@ use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 use Illuminate\Translation\ArrayLoader;
 use Illuminate\Translation\Translator;
 use Illuminate\Validation\DatabasePresenceVerifier;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 
 class ValidatorTest extends DatabaseTestCase
@@ -76,6 +77,35 @@ class ValidatorTest extends DatabaseTestCase
 
         $validator = $this->getValidator(['value' => [7, 8]], ['value' => 'exists:profiles,meta->external_id']);
         $this->assertFalse($validator->passes());
+    }
+
+    public function testExistsAndUniqueCompareJsonPathWhereConditionsAsStrings(): void
+    {
+        Schema::create('profiles', function (Blueprint $table) {
+            $table->increments('id');
+            $table->string('email');
+            $table->json('meta');
+        });
+
+        Profile::create(['email' => 'alice@example.com', 'meta' => ['tenant_id' => 1]]);
+
+        $validator = $this->getValidator(
+            ['email' => 'alice@example.com'],
+            ['email' => Rule::unique('profiles', 'email')->where('meta->tenant_id', '1')]
+        );
+        $this->assertFalse($validator->passes());
+
+        $validator = $this->getValidator(
+            ['email' => 'alice@example.com'],
+            ['email' => Rule::exists('profiles', 'email')->where('meta->tenant_id', '1')]
+        );
+        $this->assertTrue($validator->passes());
+
+        $validator = $this->getValidator(
+            ['email' => 'alice@example.com'],
+            ['email' => Rule::unique('profiles', 'email')->where('meta->tenant_id', '2')]
+        );
+        $this->assertTrue($validator->passes());
     }
 
     public function testUniqueWithCustomModelKey(): void
