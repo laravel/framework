@@ -1478,6 +1478,28 @@ trait ValidatesAttributes
             ? $this->currentRule->queryConditions()
             : $this->getUniqueExtra($parameters);
 
+        if (is_array($value)) {
+            foreach ($value as $singleValue) {
+                if (is_array($singleValue)) {
+                    return false;
+                }
+            }
+
+            if ($verifier instanceof \Illuminate\Validation\DatabasePresenceVerifier) {
+                return $verifier->getMultiCount(
+                    $table, $column, $value, $extra, $id, $idColumn
+                ) === 0;
+            }
+
+            foreach (array_unique($value, SORT_REGULAR) as $singleValue) {
+                if ($verifier->getCount($table, $column, $singleValue, $id, $idColumn, $extra) > 0) {
+                    return false;
+                }
+            }
+
+            return true;
+        }
+
         return $verifier->getCount(
             $table, $column, $value, $id, $idColumn, $extra
         ) === 0;

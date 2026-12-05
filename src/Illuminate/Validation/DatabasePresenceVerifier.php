@@ -64,15 +64,21 @@ class DatabasePresenceVerifier implements DatabasePresenceVerifierInterface
      * @param  string  $column
      * @param  array  $values
      * @param  array  $extra
+     * @param  mixed  $excludeId
+     * @param  string|null  $idColumn
      * @return int
      */
-    public function getMultiCount($collection, $column, array $values, array $extra = [])
+    public function getMultiCount($collection, $column, array $values, array $extra = [], $excludeId = null, $idColumn = null)
     {
         $query = $this->table($collection);
 
         $column = $this->prepareColumn($query, $column);
 
         $query->whereIn($column, array_map($this->prepareValue(...), $values));
+
+        if (! is_null($excludeId) && $excludeId !== 'NULL') {
+            $query->where($idColumn ?: 'id', '<>', $excludeId);
+        }
 
         return $this->addConditions($query, $extra)->distinct()->count($column);
     }
