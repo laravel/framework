@@ -34,8 +34,33 @@ class RouteCachingTest extends TestCase
         ]);
     }
 
+    public function testRouteMiddlewareReplacementsSurviveCaching()
+    {
+        $this->defineCacheRoutes(<<<'PHP'
+            <?php
+
+            use Illuminate\Support\Facades\Route;
+            use Illuminate\Tests\Integration\Routing\CachedRouteReplacementMiddleware;
+
+            Route::middleware(CachedRouteReplacementMiddleware::class)->group(function () {
+                Route::get('/billing', fn () => 'fallback')
+                    ->replaceMiddleware(CachedRouteReplacementMiddleware::class, CachedRouteReplacementMiddleware::class.':billing');
+            });
+            PHP);
+
+        $this->get('/billing')->assertOk()->assertContent('billing');
+    }
+
     protected function routes(string $file)
     {
         $this->defineCacheRoutes(file_get_contents($file));
+    }
+}
+
+class CachedRouteReplacementMiddleware
+{
+    public function handle($request, $next, $role = 'default')
+    {
+        return response($role);
     }
 }

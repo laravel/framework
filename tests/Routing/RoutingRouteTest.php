@@ -39,6 +39,7 @@ use Illuminate\Routing\Router;
 use Illuminate\Routing\UrlGenerator;
 use Illuminate\Support\Str;
 use Illuminate\Tests\Routing\Fixtures\CategoryBackedEnum;
+use InvalidArgumentException;
 use LogicException;
 use PHPUnit\Framework\TestCase;
 use stdClass;
@@ -243,6 +244,90 @@ class RoutingRouteTest extends TestCase
 
         $this->assertSame('hello', $router->dispatch(Request::create('foo/bar', 'GET'))->getContent());
         $this->assertSame('hello', $router->dispatch(Request::create('foo/baz', 'GET'))->getContent());
+    }
+
+    public function testInheritedMiddlewareCanBeReplacedInPlaceForOneRoute()
+    {
+        $router = $this->getRouter();
+        $router->aliasMiddleware('role', RouteTestRecordingMiddleware::class);
+        $router->middlewareGroup('roles', ['role:before', 'role', 'role:after']);
+        $router->middlewareGroup('access', ['roles']);
+
+        $action = fn () => implode(',', $router->getCurrentRequest()->attributes->get('roles', []));
+
+        $router->middleware('access')->group(function () use ($router, $action) {
+            $router->middleware(RouteTestRecordingMiddleware::class)->group(function () use ($router, $action) {
+                $router->get('billing', $action)
+                    ->middleware('role:billing')
+                    ->replaceMiddleware(RouteTestRecordingMiddleware::class, 'role:billing');
+
+                $router->get('sibling', $action);
+
+                $router->get('remove-and-add', $action)
+                    ->withoutMiddleware('role')
+                    ->middleware('role:billing');
+            });
+        });
+
+        $this->assertSame('before,billing,after', $router->dispatch(Request::create('billing'))->getContent());
+        $this->assertSame('before,default,after', $router->dispatch(Request::create('sibling'))->getContent());
+        $this->assertSame('', $router->dispatch(Request::create('remove-and-add'))->getContent());
+    }
+
+    public function testMiddlewareReplacementsAreAppliedInOrderBeforeExclusionsAndPrioritySorting()
+    {
+        $router = $this->getRouter();
+        $router->aliasMiddleware('role', RouteTestRecordingMiddleware::class);
+        $router->middlewarePriority = [RoutingTestMiddlewareGroupOne::class, RouteTestRecordingMiddleware::class];
+
+        $route = $router->get('foo', fn () => 'hello')
+            ->middleware(['role:editor', 'role:publisher', RoutingTestMiddlewareGroupOne::class])
+            ->replaceMiddleware('role:editor', 'role:reviewer')
+            ->replaceMiddleware('role:reviewer', 'role:billing')
+            ->replaceMiddleware('role:missing', 'role:admin');
+
+        $this->assertSame([
+            RoutingTestMiddlewareGroupOne::class,
+            RouteTestRecordingMiddleware::class.':billing',
+            RouteTestRecordingMiddleware::class.':publisher',
+        ], $router->gatherRouteMiddleware($route));
+
+        $route->withoutMiddleware('role:billing');
+
+        $this->assertSame([
+            RoutingTestMiddlewareGroupOne::class,
+            RouteTestRecordingMiddleware::class.':publisher',
+        ], $router->gatherRouteMiddleware($route));
+
+        $route->withoutMiddleware('role');
+
+        $this->assertSame([RoutingTestMiddlewareGroupOne::class], $router->gatherRouteMiddleware($route));
+    }
+
+    public function testControllerMiddlewareCanBeReplaced()
+    {
+        $router = $this->getRouter();
+        $router->aliasMiddleware('web', RoutingTestMiddlewareGroupTwo::class);
+
+        $router->get('foo', [RouteTestControllerMiddlewareGroupStub::class, 'index'])
+            ->replaceMiddleware('web', 'web:billing');
+
+        $this->assertSame('caught billing', $router->dispatch(Request::create('foo'))->getContent());
+    }
+
+    public function testMiddlewareReplacementRequiresIndividualEntries()
+    {
+        $router = $this->getRouter();
+        $router->middlewareGroup('roles', [RouteTestRecordingMiddleware::class]);
+
+        $route = $router->get('foo', fn () => 'hello')
+            ->middleware('roles')
+            ->replaceMiddleware('roles', RouteTestRecordingMiddleware::class);
+
+        $this->expectException(InvalidArgumentException::class);
+        $this->expectExceptionMessage('Route middleware replacements must refer to individual middleware entries.');
+
+        $router->gatherRouteMiddleware($route);
     }
 
     public function testMiddlewareCanBeSkippedFromResources()
@@ -2640,6 +2725,16 @@ class RouteModelBindingClosureStub
     public function findAlternate($value)
     {
         return strtolower($value).'alt';
+    }
+}
+
+class RouteTestRecordingMiddleware
+{
+    public function handle($request, $next, $role = 'default')
+    {
+        $request->attributes->set('roles', [...$request->attributes->get('roles', []), $role]);
+
+        return $next($request);
     }
 }
 
