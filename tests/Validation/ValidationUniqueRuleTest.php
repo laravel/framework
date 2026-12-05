@@ -252,6 +252,36 @@ class ValidationUniqueRuleTest extends TestCase
         $this->assertTrue($v->passes());
     }
 
+    public function testItValidatesUniqueRuleWithArrayValue()
+    {
+        EloquentModelStub::create(['id_column' => 1, 'type' => 'admin']);
+        EloquentModelStub::create(['id_column' => 2, 'type' => 'user']);
+
+        $trans = $this->getIlluminateArrayTranslator();
+        $v = new Validator($trans, [], ['id_column' => new Unique('table', 'id_column')]);
+        $v->setPresenceVerifier(new DatabasePresenceVerifier(Model::getConnectionResolver()));
+
+        $v->setData(['id_column' => [3, 1]]);
+        $this->assertFalse($v->passes());
+
+        $v->setData(['id_column' => [1, 3]]);
+        $this->assertFalse($v->passes());
+
+        $v->setData(['id_column' => [3, 4]]);
+        $this->assertTrue($v->passes());
+
+        $v->setData(['id_column' => []]);
+        $this->assertTrue($v->passes());
+
+        $v = new Validator($trans, [], [
+            'id_column' => (new Unique('table', 'id_column'))->ignore(1, 'id_column'),
+        ]);
+        $v->setPresenceVerifier(new DatabasePresenceVerifier(Model::getConnectionResolver()));
+
+        $v->setData(['id_column' => [1, 3]]);
+        $this->assertTrue($v->passes());
+    }
+
     protected function createSchema(): void
     {
         $this->connection()->getSchemaBuilder()->create('table', function ($table) {
