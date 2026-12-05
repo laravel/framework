@@ -88,6 +88,30 @@ class ValidationRuleCanTest extends TestCase
         $this->assertTrue($v->passes());
     }
 
+    public function testValidationPreservesFalsyValues()
+    {
+        $received = 'MISSING';
+
+        $this->gate()->define('update-company', function ($user, $model, $value) use (&$received) {
+            $received = $value;
+
+            return true;
+        });
+
+        foreach (['0', 0, false, null, []] as $value) {
+            $received = 'MISSING';
+
+            $v = new Validator(
+                resolve('translator'),
+                ['company' => $value],
+                ['company' => new Can('update-company', [new stdClass])]
+            );
+
+            $this->assertTrue($v->passes());
+            $this->assertSame($value, $received);
+        }
+    }
+
     public function testCustomMessageUsingDotNotationAndFqcnWorks()
     {
         $v = new Validator(
