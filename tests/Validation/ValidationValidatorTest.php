@@ -5452,6 +5452,7 @@ class ValidationValidatorTest extends TestCase
             ['http://[::1'],
             ['foo://bar'],
             ['javascript://test%0Aalert(321)'],
+            ["https://example.com\n"],
         ];
     }
 
