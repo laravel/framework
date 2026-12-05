@@ -1667,7 +1667,7 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
             }
 
             return $collator->compare($a, $b);
-        } : null;
+        } : ($options === $sortLocaleString ? strcoll(...) : null);
 
         uasort($items, function ($a, $b) use ($comparisons, $options, $compareLocale, $sortLocaleString) {
             foreach ($comparisons as $comparison) {
@@ -1701,9 +1701,7 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
                             SORT_NUMERIC => (float) $values[0] <=> (float) $values[1],
                             SORT_STRING => strcmp($values[0], $values[1]),
                             SORT_NATURAL => strnatcmp((string) $values[0], (string) $values[1]),
-                            $sortLocaleString => $compareLocale !== null
-                                ? $compareLocale($values[0], $values[1])
-                                : strcoll($values[0], $values[1]),
+                            $sortLocaleString => $compareLocale($values[0], $values[1]),
                             default => $values[0] <=> $values[1],
                         };
                     }
