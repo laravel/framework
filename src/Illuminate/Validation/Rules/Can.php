@@ -54,7 +54,13 @@ class Can implements Rule, ValidatorAwareRule
 
         $model = array_shift($arguments);
 
-        return Gate::allows($this->ability, array_filter([$model, ...$arguments, $value]));
+        $parameters = [$model, ...$arguments, $value];
+
+        if (is_null($model)) {
+            array_shift($parameters);
+        }
+
+        return Gate::allows($this->ability, $parameters);
     }
 
     /**
