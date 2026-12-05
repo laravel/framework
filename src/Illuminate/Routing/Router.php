@@ -25,6 +25,7 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Stringable;
 use Illuminate\Support\Traits\Macroable;
 use Illuminate\Support\Traits\Tappable;
+use InvalidArgumentException;
 use JsonSerializable;
 use Psr\Http\Message\ResponseInterface as PsrResponseInterface;
 use ReflectionClass;
@@ -844,6 +845,10 @@ class Router implements BindingRegistrar, RegistrarContract
      */
     public function gatherRouteMiddleware(Route $route)
     {
+        if ($replacements = $route->middlewareReplacements()) {
+            return $this->resolveMiddlewareWithReplacements($route->gatherMiddleware(), $route->excludedMiddleware(), $replacements);
+        }
+
         return $this->resolveMiddleware($route->gatherMiddleware(), $route->excludedMiddleware());
     }
 
@@ -856,6 +861,14 @@ class Router implements BindingRegistrar, RegistrarContract
      */
     public function resolveMiddleware(array $middleware, array $excluded = [])
     {
+        return $this->resolveMiddlewareWithReplacements($middleware, $excluded, []);
+    }
+
+    /**
+     * Resolve middleware, apply replacements and exclusions, and sort by priority.
+     */
+    private function resolveMiddlewareWithReplacements(array $middleware, array $excluded, array $replacements): array
+    {
         $excluded = $excluded === []
             ? $excluded
             : (new Collection($excluded))
@@ -867,6 +880,10 @@ class Router implements BindingRegistrar, RegistrarContract
         $middleware = (new Collection($middleware))
             ->map(fn ($name) => (array) MiddlewareNameResolver::resolve($name, $this->middleware, $this->middlewareGroups))
             ->flatten()
+            ->when(
+                $replacements,
+                fn ($collection) => $this->applyMiddlewareReplacements($collection, $replacements)
+            )
             ->when(
                 ! empty($excluded),
                 fn ($collection) => $collection->reject(function ($name) use ($excluded) {
@@ -894,6 +911,25 @@ class Router implements BindingRegistrar, RegistrarContract
             ->values();
 
         return $this->sortMiddleware($middleware);
+    }
+
+    /**
+     * Apply replacements to resolved middleware in declaration order.
+     */
+    private function applyMiddlewareReplacements(Collection $middleware, array $replacements): Collection
+    {
+        foreach ($replacements as [$search, $replacement]) {
+            $search = MiddlewareNameResolver::resolve($search, $this->middleware, $this->middlewareGroups);
+            $replacement = MiddlewareNameResolver::resolve($replacement, $this->middleware, $this->middlewareGroups);
+
+            if (is_array($search) || is_array($replacement)) {
+                throw new InvalidArgumentException('Route middleware replacements must refer to individual middleware entries.');
+            }
+
+            $middleware = $middleware->map(fn ($name) => $name === $search ? $replacement : $name);
+        }
+
+        return $middleware;
     }
 
     /**

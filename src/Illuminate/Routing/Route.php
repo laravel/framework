@@ -1281,6 +1281,31 @@ class Route
     }
 
     /**
+     * Replace an exact middleware entry, including its parameters, on the route.
+     * Both arguments must refer to individual middleware entries.
+     *
+     * @param  string  $search
+     * @param  string  $replacement
+     * @return $this
+     */
+    public function replaceMiddleware(string $search, string $replacement)
+    {
+        $this->action['middleware_replacements'][] = [$search, $replacement];
+
+        return $this;
+    }
+
+    /**
+     * Get the middleware replacements for the route in declaration order.
+     *
+     * @return array
+     */
+    public function middlewareReplacements()
+    {
+        return $this->action['middleware_replacements'] ?? [];
+    }
+
+    /**
      * Specify middleware that should be removed from the given route.
      *
      * @param  array|string  $middleware
