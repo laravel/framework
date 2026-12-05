@@ -874,17 +874,15 @@ class Router implements BindingRegistrar, RegistrarContract
                         return false;
                     }
 
-                    $class = explode(':', $name, 2)[0];
-
-                    if (in_array($name, $excluded, true) || in_array($class, $excluded, true)) {
+                    if (in_array($name, $excluded, true)) {
                         return true;
                     }
 
-                    if (! class_exists($class)) {
+                    if (! class_exists($name)) {
                         return false;
                     }
 
-                    $reflection = new ReflectionClass($class);
+                    $reflection = new ReflectionClass($name);
 
                     return (new Collection($excluded))->contains(
                         fn ($exclude) => class_exists($exclude) && $reflection->isSubclassOf($exclude)
