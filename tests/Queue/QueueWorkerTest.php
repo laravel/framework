@@ -2,6 +2,7 @@
 
 namespace Illuminate\Tests\Queue;
 
+use Error;
 use Exception;
 use Illuminate\Cache\ArrayStore;
 use Illuminate\Cache\Repository;
@@ -927,6 +928,42 @@ class QueueWorkerTest extends TestCase
         $this->exceptionHandler->assertReported(fn (Exception $reported) => $reported->getMessage() === 'Failed to interrupt.');
 
         $this->events->assertDispatchedOnce(JobTimedOut::class);
+    }
+
+    #[RequiresPhpExtension('pcntl')]
+    public function testWorkerIsKilledWhenTheTimeoutHandlerThrows()
+    {
+        $worker = $this->getWorker();
+        $job = new class extends WorkerFakeJob
+        {
+            public function getConnectionName()
+            {
+                throw new Error('Corrupted socket state during timeout');
+            }
+        };
+
+        $killed = false;
+
+        Worker::killUsing(function () use (&$killed) {
+            $killed = true;
+
+            throw new RuntimeException('Killed.');
+        });
+
+        try {
+            $worker->registerTimeoutHandler('default', 'queue', $job, $this->workerOptions(['timeout' => 0]));
+
+            pcntl_signal_get_handler(SIGALRM)(SIGALRM);
+        } catch (RuntimeException $e) {
+            $this->assertSame('Killed.', $e->getMessage());
+        } finally {
+            Worker::killUsing(null);
+
+            pcntl_signal(SIGALRM, SIG_DFL);
+        }
+
+        $this->assertTrue($killed);
+        $this->exceptionHandler->assertReported(fn (Error $reported) => $reported->getMessage() === 'Corrupted socket state during timeout');
     }
 
     /**
