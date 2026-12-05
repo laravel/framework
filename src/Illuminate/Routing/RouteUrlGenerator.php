@@ -320,7 +320,7 @@ class RouteUrlGenerator
         $scheme = $this->getRouteScheme($route);
 
         return $this->replaceRouteParameters(
-            $this->url->formatRoot($scheme, $domain), $parameters
+            $this->url->formatRoot($scheme, $domain), $parameters, true
         );
     }
 
@@ -329,19 +329,20 @@ class RouteUrlGenerator
      *
      * @param  string  $path
      * @param  array  $parameters
+     * @param  bool  $isDomain
      * @return string
      */
-    protected function replaceRouteParameters($path, array &$parameters)
+    protected function replaceRouteParameters($path, array &$parameters, $isDomain = false)
     {
-        $path = $this->replaceNamedParameters($path, $parameters);
+        $path = $this->replaceNamedParameters($path, $parameters, $isDomain);
 
-        $path = preg_replace_callback('/\{.*?\}/', function ($match) use (&$parameters) {
+        $path = preg_replace_callback('/\{.*?\}/', function ($match) use (&$parameters, $isDomain) {
             // Reset only the numeric keys...
             $parameters = array_merge($parameters);
 
             return (! isset($parameters[0]) && ! str_ends_with($match[0], '?}'))
                 ? $match[0]
-                : $this->encodeParameter(Arr::pull($parameters, 0));
+                : $this->encodeParameter(Arr::pull($parameters, 0), $isDomain);
         }, $path);
 
         return trim(preg_replace('/\{.*?\?\}/', '', $path), '/');
@@ -352,15 +353,16 @@ class RouteUrlGenerator
      *
      * @param  string  $path
      * @param  array  $parameters
+     * @param  bool  $isDomain
      * @return string
      */
-    protected function replaceNamedParameters($path, &$parameters)
+    protected function replaceNamedParameters($path, &$parameters, $isDomain = false)
     {
-        return preg_replace_callback('/\{(.*?)(\?)?\}/', function ($m) use (&$parameters) {
+        return preg_replace_callback('/\{(.*?)(\?)?\}/', function ($m) use (&$parameters, $isDomain) {
             if (isset($parameters[$m[1]]) && $parameters[$m[1]] !== '') {
-                return $this->encodeParameter(Arr::pull($parameters, $m[1]));
+                return $this->encodeParameter(Arr::pull($parameters, $m[1]), $isDomain);
             } elseif (isset($this->defaultParameters[$m[1]])) {
-                return $this->encodeParameter($this->defaultParameters[$m[1]]);
+                return $this->encodeParameter($this->defaultParameters[$m[1]], $isDomain);
             } elseif (isset($parameters[$m[1]])) {
                 Arr::pull($parameters, $m[1]);
             }
@@ -375,16 +377,25 @@ class RouteUrlGenerator
      * Values wrapped in an EncodedParameter are already URL-encoded and are used as-is.
      *
      * @param  mixed  $value
+     * @param  bool  $isDomain
      * @return mixed
      */
-    protected function encodeParameter($value)
+    protected function encodeParameter($value, $isDomain = false)
     {
         if ($value instanceof EncodedParameter) {
             return $value->value();
         }
 
-        return is_string($value) || $value instanceof Stringable
-            ? strtr((string) $value, ['%' => '%25', '?' => '%3F', '#' => '%23'])
+        if (! is_string($value) && ! $value instanceof Stringable) {
+            return $value;
+        }
+
+        $value = strtr((string) $value, ['%' => '%25', '?' => '%3F', '#' => '%23']);
+
+        // A domain parameter must not be able to break out of the host, so the
+        // characters that would do so are kept percent-encoded.
+        return $isDomain
+            ? strtr($value, ['/' => '%2F', '@' => '%40', ':' => '%3A'])
             : $value;
     }
 

@@ -295,6 +295,19 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('http://dashboard.myapp.com/backed-enum', $url->route('prefixed.users.index'));
     }
 
+    public function testDomainParametersCannotBreakOutOfTheHost()
+    {
+        $url = new UrlGenerator($routes = new RouteCollection, Request::create('http://www.foo.com/'));
+
+        $route = new Route(['GET'], 'foo', ['as' => 'tenant', 'domain' => '{tenant}.example.com', function () {
+            //
+        }]);
+        $routes->add($route);
+
+        $this->assertSame('http://evil.com%2F.example.com/foo', $url->route('tenant', ['tenant' => 'evil.com/']));
+        $this->assertSame('http://good.example.com/foo', $url->route('tenant', ['tenant' => 'good']));
+    }
+
     public function testFluentRouteNameDefinitions()
     {
         $url = new UrlGenerator(
