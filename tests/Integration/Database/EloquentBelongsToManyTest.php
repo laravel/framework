@@ -294,6 +294,19 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertEquals($tag8->name, $post->tags[7]->name);
     }
 
+    public function testAttachDoesNotAllowOverridingPivotForeignKeys()
+    {
+        $post = Post::create(['title' => Str::random()]);
+        $tag = Tag::create(['name' => Str::random()]);
+
+        $post->tags()->attach($tag->id, ['post_id' => 999, 'flag' => 'taylor']);
+
+        $pivot = DB::table('posts_tags')->where('tag_id', $tag->id)->first();
+
+        $this->assertSame($post->id, $pivot->post_id);
+        $this->assertSame('taylor', $pivot->flag);
+    }
+
     public function testCloneKeepsTheRelationQuery()
     {
         $user = User::create(['name' => Str::random()]);

@@ -424,7 +424,7 @@ trait InteractsWithPivotTable
         [$id, $attributes] = $this->extractAttachIdAndAttributes($key, $value, $attributes);
 
         return array_merge(
-            $this->baseAttachRecord($id, $hasTimestamps), $this->castAttributes($attributes)
+            $this->castAttributes($attributes), $this->baseAttachRecord($id, $hasTimestamps)
         );
     }
 
