@@ -86,6 +86,22 @@ class SendingMailNotificationsTest extends TestCase
         ]));
     }
 
+    public function testActionTextIsEscapedInMail()
+    {
+        $notification = new TestMailNotificationWithActionText;
+
+        $user = NotifiableUser::forceCreate([
+            'email' => 'taylor@laravel.com',
+        ]);
+
+        $user->notify($notification);
+
+        $html = $this->sentMessage('foo')->getHtmlBody();
+
+        $this->assertStringContainsString('clicking the "&lt;img src=x onerror=alert(1)&gt;" button', $html);
+        $this->assertStringNotContainsString('clicking the "<img', $html);
+    }
+
     public function testMailIsSentWithCustomTheme()
     {
         $notification = new TestMailNotificationWithCustomTheme;
@@ -337,6 +353,21 @@ class TestMailNotification extends Notification
             ->from('jack@deepblue.com', 'Jacques Mayol')
             ->replyTo('jack@deepblue.com', 'Jacques Mayol')
             ->line('The introduction to the notification.')
+            ->mailer('foo');
+    }
+}
+
+class TestMailNotificationWithActionText extends Notification
+{
+    public function via($notifiable)
+    {
+        return [MailChannel::class];
+    }
+
+    public function toMail($notifiable)
+    {
+        return (new MailMessage)
+            ->action('<img src=x onerror=alert(1)>', 'https://example.com')
             ->mailer('foo');
     }
 }
