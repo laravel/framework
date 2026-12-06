@@ -410,7 +410,7 @@ class SchemaBuilderTest extends DatabaseTestCase
 
         $column = Schema::getColumn('foo', 'bar');
 
-        $this->assertEquals($column['name'], 'bar');
+        $this->assertEquals('bar', $column['name']);
         $this->assertTrue($column['nullable']);
     }
 
