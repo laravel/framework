@@ -236,12 +236,34 @@ class TranslationTranslatorTest extends TestCase
         $t = $this->getMockBuilder(Translator::class)->onlyMethods(['get', 'hasForLocale'])->setConstructorArgs([$this->getLoader(), 'cs'])->getMock();
         $t->setFallback('en');
         $t->expects($this->once())->method('get')->with('foo', [], 'en')->willReturn('line');
-        $t->expects($this->once())->method('hasForLocale')->with('foo', 'cs')->willReturn(false);
+        $t->expects($this->exactly(2))->method('hasForLocale')->willReturnMap([
+            ['foo', 'cs', false],
+            ['foo', 'en', false],
+        ]);
         $selector = Double::for(MessageSelector::class);
         $selector->expects('choose')->with('line', 10, 'en')->returns('choiced');
         $t->setSelector($selector);
 
         $t->choice('foo', 10, ['replace']);
+    }
+
+    public function testChoiceMethodUsesLocalesFromDetermineLocalesUsing()
+    {
+        $t = $this->getMockBuilder(Translator::class)->onlyMethods(['get', 'hasForLocale'])->setConstructorArgs([$this->getLoader(), 'fr_CA'])->getMock();
+        $t->setFallback('en');
+        $t->determineLocalesUsing(function (array $locales) {
+            return array_merge($locales, ['fr']);
+        });
+        $t->method('hasForLocale')->willReturnMap([
+            ['foo', 'fr_CA', false],
+            ['foo', 'fr', true],
+        ]);
+        $t->expects($this->once())->method('get')->with('foo', [], 'fr')->willReturn('line');
+        $selector = Double::for(MessageSelector::class);
+        $selector->expects('choose')->with('line', 3, 'fr')->returns('choiced');
+        $t->setSelector($selector);
+
+        $this->assertSame('choiced', $t->choice('foo', 3));
     }
 
     public function testChoiceMethodProperlyUsesCustomCountReplacement()
