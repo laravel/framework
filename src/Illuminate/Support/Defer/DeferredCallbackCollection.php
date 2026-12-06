@@ -11,8 +11,6 @@ class DeferredCallbackCollection implements ArrayAccess, Countable
 {
     /**
      * All of the deferred callbacks.
-     *
-     * @var array
      */
     protected array $callbacks = [];
 

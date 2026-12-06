@@ -76,8 +76,6 @@ class BusFake implements Fake, QueueingDispatcher
 
     /**
      * Indicates if commands should be serialized and restored when pushed to the Bus.
-     *
-     * @var bool
      */
     protected bool $serializeAndRestore = false;
 

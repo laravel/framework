@@ -36,8 +36,6 @@ class Response implements ArrayAccess, Stringable
 
     /**
      * Indicates if the JSON response has been decoded.
-     *
-     * @var bool
      */
     protected bool $decodedJson = false;
 

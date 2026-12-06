@@ -11,8 +11,6 @@ trait SupportsInverseRelations
 {
     /**
      * The name of the inverse relationship.
-     *
-     * @var string|null
      */
     protected ?string $inverseRelationship = null;
 

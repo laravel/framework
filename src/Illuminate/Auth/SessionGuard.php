@@ -35,8 +35,6 @@ class SessionGuard implements StatefulGuard, SupportsBasicAuth
      * The name of the guard. Typically "web".
      *
      * Corresponds to guard name in authentication configuration.
-     *
-     * @var string
      */
     public readonly string $name;
 

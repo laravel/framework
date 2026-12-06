@@ -32,8 +32,6 @@ abstract class TestCase extends BaseTestCase
 
     /**
      * Memoized result of the withoutBootingFramework check.
-     *
-     * @var bool|null
      */
     protected ?bool $withoutBootingFramework = null;
 

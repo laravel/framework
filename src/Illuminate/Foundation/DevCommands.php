@@ -15,8 +15,6 @@ class DevCommands
 {
     /**
      * The resolved NodePackageManager instance.
-     *
-     * @var NodePackageManager|null
      */
     protected static ?NodePackageManager $packageManager = null;
 
@@ -59,8 +57,6 @@ class DevCommands
 
     /**
      * The mode in which the "dev" command should run.
-     *
-     * @var DevCommandMode
      */
     protected static DevCommandMode $mode = DevCommandMode::TABS;
 
@@ -94,15 +90,11 @@ class DevCommands
 
     /**
      * How many lines of output to buffer for each command when running in tabbed mode.
-     *
-     * @var int|null
      */
     protected static ?int $bufferSize = null;
 
     /**
      * How many lines of output to buffer total when running in stream mode.
-     *
-     * @var int|null
      */
     protected static ?int $streamBufferSize = null;
 

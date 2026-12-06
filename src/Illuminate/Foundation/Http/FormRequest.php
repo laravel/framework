@@ -82,8 +82,6 @@ class FormRequest extends Request implements ValidatesWhenResolved
 
     /**
      * Indicates if unknown fields should be rejected for all form requests.
-     *
-     * @var bool
      */
     protected static bool $globalFailOnUnknownFields = false;
 

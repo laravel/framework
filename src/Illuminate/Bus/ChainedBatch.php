@@ -23,15 +23,11 @@ class ChainedBatch implements ShouldQueue
 
     /**
      * The name of the batch.
-     *
-     * @var string
      */
     public string $name;
 
     /**
      * The batch options.
-     *
-     * @var array
      */
     public array $options;
 

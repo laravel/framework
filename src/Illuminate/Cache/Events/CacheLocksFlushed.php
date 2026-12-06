@@ -6,8 +6,6 @@ class CacheLocksFlushed
 {
     /**
      * The name of the cache store.
-     *
-     * @var string|null
      */
     public ?string $storeName;
 

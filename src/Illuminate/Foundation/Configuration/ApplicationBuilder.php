@@ -24,22 +24,16 @@ class ApplicationBuilder
 {
     /**
      * The service provider that are marked for registration.
-     *
-     * @var array
      */
     protected array $pendingProviders = [];
 
     /**
      * Any additional routing callbacks that should be invoked while registering routes.
-     *
-     * @var array
      */
     protected array $additionalRoutingCallbacks = [];
 
     /**
      * The Folio / page middleware that have been defined by the user.
-     *
-     * @var array
      */
     protected array $pageMiddleware = [];
 

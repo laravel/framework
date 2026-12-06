@@ -16,8 +16,6 @@ class Once
 
     /**
      * Indicates if the once instance is enabled.
-     *
-     * @var bool
      */
     protected static bool $enabled = true;
 
