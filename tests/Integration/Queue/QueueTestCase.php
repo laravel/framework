@@ -48,8 +48,6 @@ abstract class QueueTestCase extends TestCase
     /**
      * Run queue worker command.
      *
-     * @param  array  $options
-     * @param  int  $times
      * @return void
      */
     protected function runQueueWorkerCommand(array $options = [], int $times = 1): void

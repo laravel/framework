@@ -137,7 +137,6 @@ class HttpTestingFileFactoryTest extends TestCase
     }
 
     /**
-     * @param  string  $driver
      * @return bool
      */
     private function isGDSupported(string $driver = 'GD Version'): bool

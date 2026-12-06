@@ -709,7 +709,6 @@ class MercureBroadcasterTest extends TestCase
      * Build the given channel's JWK independently of the encrypter, so the
      * tests prove the exact derivation contract the JS connector relies on.
      *
-     * @param  string  $channel
      * @return \Jose\Component\Core\JWK
      */
     protected function channelJwk(string $channel)
@@ -721,7 +720,6 @@ class MercureBroadcasterTest extends TestCase
     }
 
     /**
-     * @param  array  $channelNames
      * @param  mixed  $userId
      * @return \Illuminate\Http\Request
      */
