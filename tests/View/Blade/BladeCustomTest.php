@@ -222,6 +222,19 @@ class BladeCustomTest extends AbstractBladeTestCase
         $this->assertEquals($expected, $this->compiler->compileString($string));
     }
 
+    public function testStatementsAreCompiledWhereTheyWereMatched()
+    {
+        $this->compiler->directive('foo', function ($expression) {
+            return '<?php foo('.$expression.'); ?>';
+        });
+
+        $this->assertSame("a@foo\n<?php foo(); ?>\n", $this->compiler->compileString("a@foo\n@foo\n"));
+        $this->assertSame('mail@foo(1) <?php foo(1); ?>', $this->compiler->compileString('mail@foo(1) @foo(1)'));
+        $this->assertSame("a@foo(')') <?php foo(')'); ?>", $this->compiler->compileString("a@foo(')') @foo(')')"));
+        $this->assertSame("x@csrf\n<?php echo csrf_field(); ?>\n", $this->compiler->compileString("x@csrf\n@csrf\n"));
+        $this->assertSame('x@if($a) <?php if($a): ?> <?php endif; ?>', $this->compiler->compileString('x@if($a) @if($a) @endif'));
+    }
+
     public function testUnescapedNonRegisteredDirective()
     {
         $string = '@media only screen and (min-width:480px) {';

@@ -548,18 +548,29 @@ class BladeCompiler extends Compiler implements CompilerInterface
      */
     protected function compileStatements($template)
     {
-        preg_match_all('/\B@(@?\w+(?:::\w+)?)([ \t]*)(\( ( [\S\s]*? ) \))?/x', $template, $matches);
+        preg_match_all('/\B@(@?\w+(?:::\w+)?)([ \t]*)(\( ( [\S\s]*? ) \))?/x', $template, $matches, PREG_OFFSET_CAPTURE);
 
         $offset = 0;
 
+        // We will keep track of how much the template grows as statements are compiled so
+        // each one is replaced where the regex found it, and not at an earlier copy of
+        // the same text which was not a statement, such as the "@csrf" in "x@csrf".
+        $shift = 0;
+
         for ($i = 0; isset($matches[0][$i]); $i++) {
             $match = [
-                $matches[0][$i],
-                $matches[1][$i],
-                $matches[2][$i],
-                $matches[3][$i] ?: null,
-                $matches[4][$i] ?: null,
+                $matches[0][$i][0],
+                $matches[1][$i][0],
+                $matches[2][$i][0],
+                $matches[3][$i][0] ?: null,
+                $matches[4][$i][0] ?: null,
             ];
+
+            $position = $matches[0][$i][1] + $shift;
+
+            if ($position < $offset || substr($template, $position, strlen($match[0])) !== $match[0]) {
+                $position = $offset;
+            }
 
             // Here we check to see if we have properly found the closing parenthesis by
             // regex pattern or not, and will recursively continue on to the next ")"
@@ -567,7 +578,9 @@ class BladeCompiler extends Compiler implements CompilerInterface
             while (isset($match[4]) &&
                    Str::endsWith($match[0], ')') &&
                    ! $this->hasEvenNumberOfParentheses($match[0])) {
-                if (($after = Str::after($template, $match[0])) === $template) {
+                $remaining = substr($template, $position);
+
+                if (($after = Str::after($remaining, $match[0])) === $remaining) {
                     break;
                 }
 
@@ -583,12 +596,16 @@ class BladeCompiler extends Compiler implements CompilerInterface
                 $match[4] = $match[4].$rest;
             }
 
+            $length = strlen($template);
+
             [$template, $offset] = $this->replaceFirstStatement(
                 $match[0],
                 $this->compileStatement($match),
                 $template,
-                $offset
+                $position
             );
+
+            $shift += strlen($template) - $length;
         }
 
         return $template;
