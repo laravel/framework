@@ -20,6 +20,7 @@ use Illuminate\Session\NullSessionHandler;
 use Illuminate\Session\Store;
 use Illuminate\Support\Collection;
 use Illuminate\Support\MessageBag;
+use Illuminate\Support\Uri;
 use Illuminate\Support\ViewErrorBag;
 use Illuminate\Testing\Fluent\AssertableJson;
 use Illuminate\Testing\TestResponse;
@@ -2866,6 +2867,11 @@ EOT
         );
 
         $response->assertRedirect();
+
+        app()->instance('url', $url = new UrlGenerator(new RouteCollection, new Request));
+        $uri = Uri::of('https://url.com/bar');
+        $response = TestResponse::fromBaseResponse($uri->redirect());
+        $response->assertRedirect($uri);
     }
 
     public function testAssertRedirectBack(): void
