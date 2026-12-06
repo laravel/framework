@@ -272,11 +272,21 @@ class SupportTestingNotificationFakeTest extends TestCase
         $this->fake->assertSentTo($user, NotificationWithShouldSendAndStringViaStub::class);
     }
 
-    public function testAfterSendingIsCalledForEachChannelSent()
+    public function testAfterSendingIsNotCalledByDefault()
     {
         $notification = new NotificationWithAfterSendingStub;
 
         $this->fake->send($this->user, $notification);
+
+        $this->fake->assertSentTo($this->user, NotificationWithAfterSendingStub::class);
+        $this->assertSame([], $notification->afterSending);
+    }
+
+    public function testAfterSendingIsCalledForEachChannelSentWhenEnabled()
+    {
+        $notification = new NotificationWithAfterSendingStub;
+
+        $this->fake->afterSending()->send($this->user, $notification);
 
         $this->assertSame([
             ['mail', null],
@@ -284,13 +294,52 @@ class SupportTestingNotificationFakeTest extends TestCase
         ], $notification->afterSending);
     }
 
-    public function testAfterSendingIsNotCalledWhenShouldSendIsFalsy()
+    public function testAfterSendingIsNotCalledWhenShouldSendIsFalse()
     {
         $notification = new NotificationWithAfterSendingStub(shouldSend: false);
 
-        $this->fake->send($this->user, $notification);
+        $this->fake->afterSending()->send($this->user, $notification);
 
         $this->fake->assertNothingSent();
+        $this->assertSame([], $notification->afterSending);
+    }
+
+    public function testAfterSendingIsCalledBeforeShouldSendIsCheckedForTheNextChannel()
+    {
+        $notification = new NotificationSentOnceStub;
+
+        $this->fake->afterSending();
+        $this->fake->send($this->user, $notification);
+        $this->fake->send($this->user, $notification);
+
+        $this->fake->assertSentTimes(NotificationSentOnceStub::class, 1);
+        $this->fake->assertSentTo($this->user, NotificationSentOnceStub::class, function ($notification, $channels) {
+            return $channels === ['mail'];
+        });
+    }
+
+    public function testAfterSendingCanBeReplacedWithACallback()
+    {
+        $notification = new NotificationWithAfterSendingStub;
+        $calls = [];
+
+        $this->fake->afterSending(function ($notifiable, $sent, $channel) use (&$calls) {
+            $calls[] = [$notifiable, $sent, $channel];
+        })->send($this->user, $notification);
+
+        $this->assertSame([
+            [$this->user, $notification, 'mail'],
+            [$this->user, $notification, 'database'],
+        ], $calls);
+        $this->assertSame([], $notification->afterSending);
+    }
+
+    public function testAfterSendingCanBeDisabledAgain()
+    {
+        $notification = new NotificationWithAfterSendingStub;
+
+        $this->fake->afterSending()->afterSending(false)->send($this->user, $notification);
+
         $this->assertSame([], $notification->afterSending);
     }
 
@@ -365,6 +414,26 @@ class NotificationWithAfterSendingStub extends Notification
     public function afterSending($notifiable, $channel, $response)
     {
         $this->afterSending[] = [$channel, $response];
+    }
+}
+
+class NotificationSentOnceStub extends Notification
+{
+    public bool $sent = false;
+
+    public function via($notifiable)
+    {
+        return ['mail', 'database'];
+    }
+
+    public function shouldSend($notifiable, $channel)
+    {
+        return ! $this->sent;
+    }
+
+    public function afterSending($notifiable, $channel, $response)
+    {
+        $this->sent = true;
     }
 }
 
