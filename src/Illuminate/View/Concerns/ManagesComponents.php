@@ -24,6 +24,13 @@ trait ManagesComponents
     protected $componentData = [];
 
     /**
+     * The component data for each active component in nesting order.
+     *
+     * @var array
+     */
+    protected $componentDataStack = [];
+
+    /**
      * The component data for the component that is currently being rendered.
      *
      * @var array
@@ -57,6 +64,7 @@ trait ManagesComponents
             $this->componentStack[] = $view;
 
             $this->componentData[$this->currentComponent()] = $data;
+            $this->componentDataStack[] = $data;
 
             $this->slots[$this->currentComponent()] = [];
         }
@@ -92,6 +100,12 @@ trait ManagesComponents
             $data = $this->componentData()
         );
 
+        $componentDataIndex = count($this->componentDataStack) - 1;
+
+        if ($componentDataIndex >= 0) {
+            $this->componentDataStack[$componentDataIndex] = $data;
+        }
+
         try {
             $view = value($view, $data);
 
@@ -103,6 +117,10 @@ trait ManagesComponents
                 return $this->make($view, $data)->render();
             }
         } finally {
+            if ($componentDataIndex >= 0) {
+                array_pop($this->componentDataStack);
+            }
+
             $this->currentComponentData = $previousComponentData;
         }
     }
@@ -137,22 +155,14 @@ trait ManagesComponents
      */
     public function getConsumableComponentData($key, $default = null)
     {
+        for ($i = count($this->componentDataStack) - 1; $i >= 0; $i--) {
+            if (array_key_exists($key, $this->componentDataStack[$i])) {
+                return $this->componentDataStack[$i][$key];
+            }
+        }
+
         if (array_key_exists($key, $this->currentComponentData)) {
             return $this->currentComponentData[$key];
-        }
-
-        $currentComponent = count($this->componentStack);
-
-        if ($currentComponent === 0) {
-            return value($default);
-        }
-
-        for ($i = $currentComponent - 1; $i >= 0; $i--) {
-            $data = $this->componentData[$i] ?? [];
-
-            if (array_key_exists($key, $data)) {
-                return $data[$key];
-            }
         }
 
         return value($default);
@@ -216,6 +226,7 @@ trait ManagesComponents
     {
         $this->componentStack = [];
         $this->componentData = [];
+        $this->componentDataStack = [];
         $this->currentComponentData = [];
         $this->slots = [];
         $this->slotStack = [];

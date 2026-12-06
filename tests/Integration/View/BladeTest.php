@@ -2,6 +2,7 @@
 
 namespace Illuminate\Tests\Integration\View;
 
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\View;
@@ -190,6 +191,48 @@ class BladeTest extends TestCase
 <div>Slot: D, Color: rebeccapurple, Default: foo</div>
 <div>Slot: E, Color: rebeccapurple, Default: foo</div>
 <div>Slot: F, Color: yellow, Default: foo</div>', trim($view));
+    }
+
+    public function test_consume_prefers_nearest_parent_component_over_ancestor()
+    {
+        $output = $this->renderAnonymousComponents([
+            'alfa' => "@props(['name'])\n<x-aware-test::bravo />",
+            'bravo' => "<x-aware-test::charlie name=\"BAR\">\n    <x-aware-test::delta />\n    <x-aware-test::delta />\n</x-aware-test::charlie>",
+            'charlie' => '{{ $slot }}',
+            'delta' => "@aware(['name'])\n[{{ \$name }}]",
+        ], 'aware-test', '<x-aware-test::alfa name="FOO" />');
+
+        $this->assertSame('[BAR] [BAR]', preg_replace('/\s+/', ' ', trim($output)));
+    }
+
+    public function test_consume_prefers_popped_child_inside_slot_over_outer_slot_parent()
+    {
+        $output = $this->renderAnonymousComponents([
+            'alfa' => "@props(['name'])\n<x-aware-nested::bravo />",
+            'bravo' => "<x-aware-nested::charlie name=\"BAR\">\n    <x-aware-nested::echo name=\"BAZ\" />\n    <x-aware-nested::delta />\n</x-aware-nested::charlie>",
+            'charlie' => '{{ $slot }}',
+            'echo' => "@props(['name'])\n<x-aware-nested::delta />",
+            'delta' => "@aware(['name'])\n[{{ \$name }}]",
+        ], 'aware-nested', '<x-aware-nested::alfa name="FOO" />');
+
+        $this->assertSame('[BAZ] [BAR]', preg_replace('/\s+/', ' ', trim($output)));
+    }
+
+    protected function renderAnonymousComponents(array $components, string $prefix, string $template): string
+    {
+        $path = sys_get_temp_dir().'/laravel-'.$prefix.'-'.uniqid();
+        $filesystem = new Filesystem;
+        $filesystem->ensureDirectoryExists($path);
+
+        $this->beforeApplicationDestroyed(fn () => $filesystem->deleteDirectory($path));
+
+        foreach ($components as $name => $contents) {
+            $filesystem->put($path.'/'.$name.'.blade.php', $contents);
+        }
+
+        Blade::anonymousComponentPath($path, $prefix);
+
+        return Blade::render($template);
     }
 
     public function test_name_attribute_can_be_used_if_using_short_slot_names()
