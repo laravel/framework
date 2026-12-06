@@ -84,6 +84,13 @@ class PendingCommand
     protected $consoleOutput;
 
     /**
+     * The number of output and question expectations for the command.
+     *
+     * @var int
+     */
+    protected $expectationCount = 0;
+
+    /**
      * Create a new pending console command run.
      *
      * @param  \PHPUnit\Framework\TestCase  $test
@@ -523,6 +530,8 @@ class PendingCommand
         if ($failure = $this->consoleOutput->getOutput()->failure()) {
             $this->test->fail($failure);
         }
+
+        $this->test->addToAssertionCount($this->expectationCount);
     }
 
     /**
@@ -532,6 +541,13 @@ class PendingCommand
      */
     protected function mockConsoleOutput()
     {
+        $this->expectationCount = count($this->test->expectedOutput)
+            + count($this->test->expectedOutputSubstrings)
+            + count($this->test->unexpectedOutput)
+            + count($this->test->unexpectedOutputSubstrings)
+            + count($this->test->expectedQuestions)
+            + (int) ! is_null($this->test->expectsOutput);
+
         $output = new FakeOutputStyle(
             new ArrayInput($this->parameters),
             new FakeBufferedOutput(
