@@ -166,7 +166,6 @@ class ValidationPasswordRuleTest extends TestCase
      * uncompromised password rule never depends on a real, flaky network call.
      *
      * @param  array<string, int>  $breachCountsByPassword
-     * @return void
      */
     protected function fakePwnedPasswordsApi(array $breachCountsByPassword): void
     {

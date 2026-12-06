@@ -110,9 +110,6 @@ class CacheCommandMutexTest extends TestCase
         $this->assertTrue($actual);
     }
 
-    /**
-     * @return void
-     */
     private function mockUsingCacheStore(): void
     {
         $this->cacheFactory->expects('store')->returns($this->cacheRepository);

@@ -21,7 +21,6 @@ class FakeSqsJobWithDeduplication implements ShouldQueue
      *
      * @param  string  $payload
      * @param  string  $queue
-     * @return string
      */
     public function deduplicationId($payload, $queue): string
     {

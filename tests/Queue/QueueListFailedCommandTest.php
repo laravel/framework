@@ -97,8 +97,6 @@ class QueueListFailedCommandTest extends TestCase
 
     /**
      * Build a fake failed_jobs row with an encoded JSON payload.
-     *
-     * @return array
      */
     private function fakeFailedJob(array $payload): array
     {
@@ -114,8 +112,6 @@ class QueueListFailedCommandTest extends TestCase
 
     /**
      * Build a row with a raw (possibly malformed) payload string.
-     *
-     * @return array
      */
     private function rawFailedJob(string $rawPayload): array
     {
@@ -131,8 +127,6 @@ class QueueListFailedCommandTest extends TestCase
 
     /**
      * Run queue:failed with the given failed_jobs rows and return captured output.
-     *
-     * @return string
      */
     private function runListFailedCommandWith(array $rows): string
     {
@@ -141,8 +135,6 @@ class QueueListFailedCommandTest extends TestCase
 
     /**
      * Run queue:failed with a single raw-payload row and return captured output.
-     *
-     * @return string
      */
     private function runListFailedCommandWithRawPayload(string $rawPayload): string
     {
@@ -151,8 +143,6 @@ class QueueListFailedCommandTest extends TestCase
 
     /**
      * Wire up a stub failer, run the command, and return the buffered output.
-     *
-     * @return string
      */
     private function executeCommand(array $rows): string
     {

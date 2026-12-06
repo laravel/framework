@@ -162,7 +162,6 @@ class PartialReadStreamWrapper
      * Required for flock() support on user-space streams.
      *
      * @param  int  $operation  One of LOCK_SH, LOCK_EX, LOCK_UN (+ optional LOCK_NB)
-     * @return bool
      */
     public function stream_lock($operation): bool
     {
