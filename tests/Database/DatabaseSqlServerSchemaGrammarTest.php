@@ -879,6 +879,18 @@ class DatabaseSqlServerSchemaGrammarTest extends TestCase
         $this->assertSame('alter table "users" add "ip_address" nvarchar(45) not null', $statements[0]);
     }
 
+    public function testAddingInetColumns()
+    {
+        $blueprint = new Blueprint($this->getConnection(), 'users');
+        $blueprint->inet4('foo');
+        $blueprint->inet6('bar');
+        $statements = $blueprint->toSql();
+
+        $this->assertCount(2, $statements);
+        $this->assertSame('alter table "users" add "foo" nvarchar(15) not null', $statements[0]);
+        $this->assertSame('alter table "users" add "bar" nvarchar(45) not null', $statements[1]);
+    }
+
     public function testAddingMacAddress()
     {
         $blueprint = new Blueprint($this->getConnection(), 'users');

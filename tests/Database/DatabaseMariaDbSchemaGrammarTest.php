@@ -1251,6 +1251,71 @@ class DatabaseMariaDbSchemaGrammarTest extends TestCase
         $this->assertSame('alter table `users` add `ip_address` varchar(45) not null', $statements[0]);
     }
 
+    public function testAddingInet4()
+    {
+        $conn = $this->getConnection();
+        $conn->expects('getServerVersion')->returns('10.10.0');
+
+        $blueprint = new Blueprint($conn, 'users');
+        $blueprint->inet4('foo');
+        $statements = $blueprint->toSql();
+
+        $this->assertCount(1, $statements);
+        $this->assertSame('alter table `users` add `foo` inet4 not null', $statements[0]);
+    }
+
+    public function testAddingInet4On109()
+    {
+        $conn = $this->getConnection();
+        $conn->expects('getServerVersion')->returns('10.9.8');
+
+        $blueprint = new Blueprint($conn, 'users');
+        $blueprint->inet4('foo');
+        $statements = $blueprint->toSql();
+
+        $this->assertCount(1, $statements);
+        $this->assertSame('alter table `users` add `foo` varchar(15) not null', $statements[0]);
+    }
+
+    public function testAddingInet4DefaultsColumnName()
+    {
+        $conn = $this->getConnection();
+        $conn->expects('getServerVersion')->returns('10.10.0');
+
+        $blueprint = new Blueprint($conn, 'users');
+        $blueprint->inet4();
+        $statements = $blueprint->toSql();
+
+        $this->assertCount(1, $statements);
+        $this->assertSame('alter table `users` add `ip_address` inet4 not null', $statements[0]);
+    }
+
+    public function testAddingInet6()
+    {
+        $conn = $this->getConnection();
+        $conn->expects('getServerVersion')->returns('10.5.0');
+
+        $blueprint = new Blueprint($conn, 'users');
+        $blueprint->inet6('foo');
+        $statements = $blueprint->toSql();
+
+        $this->assertCount(1, $statements);
+        $this->assertSame('alter table `users` add `foo` inet6 not null', $statements[0]);
+    }
+
+    public function testAddingInet6On104()
+    {
+        $conn = $this->getConnection();
+        $conn->expects('getServerVersion')->returns('10.4.34');
+
+        $blueprint = new Blueprint($conn, 'users');
+        $blueprint->inet6('foo');
+        $statements = $blueprint->toSql();
+
+        $this->assertCount(1, $statements);
+        $this->assertSame('alter table `users` add `foo` varchar(45) not null', $statements[0]);
+    }
+
     public function testAddingMacAddress()
     {
         $blueprint = new Blueprint($this->getConnection(), 'users');

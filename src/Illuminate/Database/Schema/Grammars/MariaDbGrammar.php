@@ -61,6 +61,36 @@ class MariaDbGrammar extends MySqlGrammar
     }
 
     /**
+     * Create the column definition for an IPv4 address type.
+     *
+     * @param  \Illuminate\Support\Fluent  $column
+     * @return string
+     */
+    protected function typeInet4(Fluent $column)
+    {
+        if (version_compare($this->connection->getServerVersion(), '10.10.0', '<')) {
+            return parent::typeInet4($column);
+        }
+
+        return 'inet4';
+    }
+
+    /**
+     * Create the column definition for an IPv6 address type.
+     *
+     * @param  \Illuminate\Support\Fluent  $column
+     * @return string
+     */
+    protected function typeInet6(Fluent $column)
+    {
+        if (version_compare($this->connection->getServerVersion(), '10.5.0', '<')) {
+            return parent::typeInet6($column);
+        }
+
+        return 'inet6';
+    }
+
+    /**
      * Create the column definition for a spatial Geometry type.
      *
      * @param  \Illuminate\Support\Fluent  $column
