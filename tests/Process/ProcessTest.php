@@ -9,6 +9,7 @@ use Illuminate\Process\Exceptions\ProcessIdleTimedOutException;
 use Illuminate\Process\Exceptions\ProcessTimedOutException;
 use Illuminate\Process\Factory;
 use Illuminate\Process\PendingProcess;
+use LogicException;
 use OutOfBoundsException;
 use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
@@ -897,16 +898,35 @@ class ProcessTest extends TestCase
         $this->assertSame('', $result->errorOutput());
     }
 
-    public function testProcessesInheritingStandardStreamsCanBeFaked()
+    public function testRealProcessesCannotInheritStandardStreamsBeforeSymfony82()
     {
-        if (! method_exists(SymfonyProcess::class, 'inheritStdio')) {
-            $this->markTestSkipped('Requires symfony/process 8.2 or later.');
+        if (method_exists(SymfonyProcess::class, 'inheritStdio')) {
+            $this->markTestSkipped('Requires symfony/process older than 8.2.');
         }
 
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('Inheriting the standard streams requires symfony/process 8.2 or later.');
+
+        (new Factory)->inheritStdio()->run('ls');
+    }
+
+    public function testProcessesInheritingStandardStreamsCanBeFaked()
+    {
         $factory = new Factory;
         $factory->fake(['ls *' => 'ls command']);
 
         $result = $factory->inheritStdio()->run('ls -la');
+
+        $this->assertSame("ls command\n", $result->output());
+        $factory->assertRan(fn (PendingProcess $process) => $process->inheritStdio);
+    }
+
+    public function testAsynchronousProcessesInheritingStandardStreamsCanBeFaked()
+    {
+        $factory = new Factory;
+        $factory->fake(['ls *' => 'ls command']);
+
+        $result = $factory->inheritStdio()->start('ls -la')->wait();
 
         $this->assertSame("ls command\n", $result->output());
         $factory->assertRan(fn (PendingProcess $process) => $process->inheritStdio);
