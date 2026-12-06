@@ -42,6 +42,13 @@ class NotificationFake implements Fake, NotificationDispatcher, NotificationFact
     protected $serializeAndRestore = false;
 
     /**
+     * Indicates if, or how, the notification's "afterSending" method should be called.
+     *
+     * @var bool|\Closure
+     */
+    protected $afterSending = false;
+
+    /**
      * Assert if a notification was sent on-demand based on a truth-test callback.
      *
      * @param  string|\Closure  $notification
@@ -341,13 +348,21 @@ class NotificationFake implements Fake, NotificationDispatcher, NotificationFact
                 $notification->id = (string) Str::uuid();
             }
 
-            $notifiableChannels = $channels ?: (array) $notification->via($notifiable);
+            $sentNotification = $this->serializeAndRestore && $notification instanceof ShouldQueue
+                ? $this->serializeAndRestoreNotification($notification)
+                : $notification;
 
-            if (method_exists($notification, 'shouldSend')) {
-                $notifiableChannels = array_filter(
-                    $notifiableChannels,
-                    fn ($channel) => $notification->shouldSend($notifiable, $channel) !== false
-                );
+            $notifiableChannels = [];
+
+            foreach ($channels ?: (array) $notification->via($notifiable) as $channel) {
+                if (method_exists($sentNotification, 'shouldSend') &&
+                    $sentNotification->shouldSend($notifiable, $channel) === false) {
+                    continue;
+                }
+
+                $notifiableChannels[] = $channel;
+
+                $this->callAfterSending($notifiable, $sentNotification, $channel);
             }
 
             if (empty($notifiableChannels)) {
@@ -355,9 +370,7 @@ class NotificationFake implements Fake, NotificationDispatcher, NotificationFact
             }
 
             $this->notifications[get_class($notifiable)][(string) $notifiable->getKey()][get_class($notification)][] = [
-                'notification' => $this->serializeAndRestore && $notification instanceof ShouldQueue
-                    ? $this->serializeAndRestoreNotification($notification)
-                    : $notification,
+                'notification' => $sentNotification,
                 'channels' => $notifiableChannels,
                 'notifiable' => $notifiable,
                 'locale' => $notification->locale ?? $this->locale ?? value(function () use ($notifiable) {
@@ -366,6 +379,23 @@ class NotificationFake implements Fake, NotificationDispatcher, NotificationFact
                     }
                 }),
             ];
+        }
+    }
+
+    /**
+     * Run the "after sending" behaviour for a notification sent on the given channel.
+     *
+     * @param  mixed  $notifiable
+     * @param  mixed  $notification
+     * @param  string  $channel
+     * @return void
+     */
+    protected function callAfterSending($notifiable, $notification, $channel)
+    {
+        if ($this->afterSending instanceof Closure) {
+            ($this->afterSending)($notifiable, $notification, $channel);
+        } elseif ($this->afterSending === true && method_exists($notification, 'afterSending')) {
+            $notification->afterSending($notifiable, $channel, null);
         }
     }
 
@@ -402,6 +432,21 @@ class NotificationFake implements Fake, NotificationDispatcher, NotificationFact
     public function serializeAndRestore(bool $serializeAndRestore = true)
     {
         $this->serializeAndRestore = $serializeAndRestore;
+
+        return $this;
+    }
+
+    /**
+     * Specify if the notification's "afterSending" method should be called for each channel it is sent on.
+     *
+     * When a closure is given, it is called with the notifiable, notification and channel instead.
+     *
+     * @param  bool|\Closure(mixed, mixed, string): void  $callback
+     * @return $this
+     */
+    public function afterSending(bool|Closure $callback = true)
+    {
+        $this->afterSending = $callback;
 
         return $this;
     }

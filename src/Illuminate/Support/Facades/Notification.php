@@ -42,6 +42,7 @@ use Illuminate\Support\Testing\Fakes\NotificationFake;
  * @method static \Illuminate\Support\Collection sent(mixed $notifiable, string $notification, callable|array|null $callback = null)
  * @method static bool hasSent(mixed $notifiable, string $notification)
  * @method static \Illuminate\Support\Testing\Fakes\NotificationFake serializeAndRestore(bool $serializeAndRestore = true)
+ * @method static \Illuminate\Support\Testing\Fakes\NotificationFake afterSending(bool|\Closure $callback = true)
  * @method static array sentNotifications()
  *
  * @see \Illuminate\Notifications\ChannelManager
