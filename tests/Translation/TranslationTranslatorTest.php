@@ -299,6 +299,7 @@ class TranslationTranslatorTest extends TestCase
         $t->getLoader()->expects('load')->with('fr_CA', '*', '*')->returns([]);
         $t->getLoader()->expects('load')->with('fr_CA', 'messages', '*')->returns([]);
         $t->getLoader()->expects('load')->with('fr', '*', '*')->returns([]);
+        $t->getLoader()->expects('load')->with('fr', 'messages', '*')->returns([]);
         $t->getLoader()->expects('load')->with('en', '*', '*')->returns([]);
 
         $t->addLines([
