@@ -5,7 +5,9 @@ namespace Illuminate\Tests\Foundation;
 use Illuminate\Foundation\Vite;
 use Illuminate\Foundation\ViteException;
 use Illuminate\Foundation\ViteFonts;
+use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Vite as ViteFacade;
+use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use Orchestra\Testbench\TestCase;
 use ReflectionMethod;
@@ -1101,6 +1103,66 @@ class FoundationViteFontsTest extends TestCase
 
         $this->assertSame(1, $vite->isRunningHotCalls);
         $this->assertStringContainsString('<link', $result->toHtml());
+    }
+
+    public function testWithoutViteFontsRendersNothingWhenManifestExists()
+    {
+        $this->makeFontsManifest();
+        $this->makeFontsCssFile('build', 'assets/fonts-abc123.css', "@font-face { font-family: 'Inter'; }");
+
+        $this->withoutVite();
+
+        $this->assertInstanceOf(HtmlString::class, app(Vite::class)->fonts());
+        $this->assertSame('', app(Vite::class)->fonts()->toHtml());
+        $this->assertSame('', app(Vite::class)->fonts('sans')->toHtml());
+        $this->assertSame('', app(Vite::class)->fonts(['sans'])->toHtml());
+    }
+
+    public function testWithoutViteFontsRendersNothingInHotMode()
+    {
+        $this->makeHotFile();
+        $this->makeHotFontsManifest();
+
+        $this->withoutVite();
+
+        $this->assertSame('', app(Vite::class)->fonts()->toHtml());
+        $this->assertSame('', app(Vite::class)->fonts('sans')->toHtml());
+    }
+
+    public function testWithoutViteFontsDirectiveRendersNothing()
+    {
+        $this->makeFontsManifest();
+        $this->makeFontsCssFile('build', 'assets/fonts-abc123.css', "@font-face { font-family: 'Inter'; }");
+
+        $this->withoutVite();
+
+        $this->assertSame('', Blade::render("@fonts('sans')"));
+    }
+
+    public function testWithoutViteUseFontsManifestFilenameReturnsFakeInstance()
+    {
+        $this->withoutVite();
+
+        $vite = app(Vite::class);
+
+        $this->assertSame($vite, $vite->useFontsManifestFilename('custom-fonts-manifest.json'));
+    }
+
+    public function testWithViteRestoresFontsRendering()
+    {
+        $this->makeFontsManifest();
+        $this->makeFontsCssFile('build', 'assets/fonts-abc123.css', "@font-face { font-family: 'Inter'; }");
+
+        $this->withoutVite();
+
+        $this->assertSame('', app(Vite::class)->fonts()->toHtml());
+
+        $this->withVite();
+
+        $this->assertStringContainsString(
+            '<link rel="preload" as="font" href="https://example.com/build/assets/inter-400.woff2" type="font/woff2" crossorigin="anonymous" />',
+            app(Vite::class)->fonts()->toHtml()
+        );
     }
 
     protected function defaultManifest(): array
