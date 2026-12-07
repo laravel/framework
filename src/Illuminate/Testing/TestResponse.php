@@ -1455,7 +1455,7 @@ class TestResponse implements ArrayAccess
      */
     public function assertValid($keys = null, $errorBag = 'default', $responseKey = 'errors')
     {
-        if ($this->baseResponse->headers->get('Content-Type') === 'application/json') {
+        if ($this->hasJsonContentType()) {
             return $this->assertJsonMissingValidationErrors($keys, $responseKey);
         }
 
@@ -1500,7 +1500,7 @@ class TestResponse implements ArrayAccess
                                   $errorBag = 'default',
                                   $responseKey = 'errors')
     {
-        if ($this->baseResponse->headers->get('Content-Type') === 'application/json') {
+        if ($this->hasJsonContentType()) {
             return $this->assertJsonValidationErrors($errors, $responseKey);
         }
 
@@ -1554,7 +1554,7 @@ class TestResponse implements ArrayAccess
      */
     public function assertOnlyInvalid($errors = null, $errorBag = 'default', $responseKey = 'errors')
     {
-        if ($this->baseResponse->headers->get('Content-Type') === 'application/json') {
+        if ($this->hasJsonContentType()) {
             return $this->assertOnlyJsonValidationErrors($errors, $responseKey);
         }
 
@@ -1847,6 +1847,16 @@ class TestResponse implements ArrayAccess
         }
 
         return $session;
+    }
+
+    /**
+     * Determine if the response has a JSON content type.
+     *
+     * @return bool
+     */
+    protected function hasJsonContentType()
+    {
+        return strtolower(trim(Str::before((string) $this->baseResponse->headers->get('Content-Type'), ';'))) === 'application/json';
     }
 
     /**
