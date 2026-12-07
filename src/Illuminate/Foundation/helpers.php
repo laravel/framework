@@ -698,7 +698,7 @@ if (! function_exists('redirect')) {
     /**
      * Get an instance of the redirector.
      *
-     * @param  string|null  $to
+     * @param  \Illuminate\Support\Uri|string|null  $to
      * @param  int  $status
      * @param  array  $headers
      * @param  bool|null  $secure

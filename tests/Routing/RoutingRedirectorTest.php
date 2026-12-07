@@ -8,6 +8,7 @@ use Illuminate\Routing\Redirector;
 use Illuminate\Routing\UrlGenerator;
 use Illuminate\Session\NullSessionHandler;
 use Illuminate\Session\Store;
+use Illuminate\Support\Uri;
 use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
@@ -64,6 +65,18 @@ class RoutingRedirectorTest extends TestCase
         $this->assertEquals(303, $response->getStatusCode());
         $this->assertEquals(60, $response->headers->get('X-RateLimit-Limit'));
         $this->assertEquals(59, $response->headers->get('X-RateLimit-Remaining'));
+    }
+
+    public function testRedirectToWithUri()
+    {
+        $response = $this->redirect->to(Uri::of('bar'));
+
+        $this->assertInstanceOf(RedirectResponse::class, $response);
+        $this->assertSame('http://foo.com/bar', $response->getTargetUrl());
+
+        $response = $this->redirect->secure(Uri::of('bar'));
+
+        $this->assertSame('https://foo.com/bar', $response->getTargetUrl());
     }
 
     public function testGuestPutCurrentUrlInSession()
@@ -127,6 +140,13 @@ class RoutingRedirectorTest extends TestCase
     {
         $response = $this->redirect->away('bar');
         $this->assertSame('bar', $response->getTargetUrl());
+    }
+
+    public function testAwayWithUri()
+    {
+        $response = $this->redirect->away(Uri::of('https://example.com/path?foo=bar'));
+
+        $this->assertSame('https://example.com/path?foo=bar', $response->getTargetUrl());
     }
 
     public function testSecureRedirectToHttpsUrl()

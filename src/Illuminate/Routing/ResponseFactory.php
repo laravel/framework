@@ -327,7 +327,7 @@ class ResponseFactory implements FactoryContract
     /**
      * Create a new redirect response to the given path.
      *
-     * @param  string  $path
+     * @param  \Illuminate\Support\Uri|string  $path
      * @param  int  $status
      * @param  array  $headers
      * @param  bool|null  $secure
@@ -369,7 +369,7 @@ class ResponseFactory implements FactoryContract
     /**
      * Create a new redirect response, while putting the current URL in the session.
      *
-     * @param  string  $path
+     * @param  \Illuminate\Support\Uri|string  $path
      * @param  int  $status
      * @param  array  $headers
      * @param  bool|null  $secure
