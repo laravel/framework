@@ -123,9 +123,6 @@ class DevCommands
 
     /**
      * Register a development command.
-     *
-     * @param  string  $command
-     * @param  string|null  $name
      */
     public static function register(string $command, ?string $name = null): DevCommand
     {
@@ -150,9 +147,6 @@ class DevCommands
 
     /**
      * Registers an Artisan command, automatically prefixing it with "php artisan".
-     *
-     * @param  string  $command
-     * @param  string|null  $name
      */
     public static function artisan(string $command, ?string $name = null): DevCommand
     {
@@ -161,9 +155,6 @@ class DevCommands
 
     /**
      * Registers a Node command, automatically prefixing it with the detected package manager's run command.
-     *
-     * @param  string  $command
-     * @param  string|null  $name
      */
     public static function node(string $command, ?string $name = null): DevCommand
     {
@@ -172,9 +163,6 @@ class DevCommands
 
     /**
      * Registers a Node command, automatically prefixing it with the detected package manager's exec command.
-     *
-     * @param  string  $command
-     * @param  string|null  $name
      */
     public static function nodeExec(string $command, ?string $name = null): DevCommand
     {
@@ -287,8 +275,6 @@ class DevCommands
      * Set the number of lines of output to buffer for each command when running in tabbed mode.
      *
      * No-op on Windows.
-     *
-     * @param  int  $lines
      */
     public static function bufferSize(int $lines): void
     {
@@ -307,8 +293,6 @@ class DevCommands
      * Set the number of lines of output to buffer total when running in stream mode.
      *
      * No-op on Windows.
-     *
-     * @param  int  $lines
      */
     public static function streamBufferSize(int $lines): void
     {
@@ -325,8 +309,6 @@ class DevCommands
 
     /**
      * Sort the given commands.
-     *
-     * @param  array  $commands
      */
     protected static function applyOrder(array $commands): array
     {
@@ -343,8 +325,6 @@ class DevCommands
 
     /**
      * Fill in any empty colors in the given commands array, ensuring each command has a color assigned.
-     *
-     * @param  array  $commands
      */
     protected static function fillInEmptyColors(array $commands): array
     {
@@ -359,8 +339,6 @@ class DevCommands
 
     /**
      * Get a color for a command, ensuring that colors are reused only after all available colors have been used at least once.
-     *
-     * @param  array  $commands
      */
     protected static function getColor(array $commands): string
     {

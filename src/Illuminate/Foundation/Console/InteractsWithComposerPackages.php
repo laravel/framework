@@ -11,9 +11,6 @@ trait InteractsWithComposerPackages
     /**
      * Installs the given Composer Packages into the application.
      *
-     * @param  string  $composer
-     * @param  array  $packages
-     * @param  bool  $pretend
      * @return bool
      */
     protected function requireComposerPackages(string $composer, array $packages, bool $pretend = false)

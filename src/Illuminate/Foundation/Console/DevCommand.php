@@ -65,7 +65,6 @@ class DevCommand extends Command
      * Run the dev commands via `@laravel/multiplex`.
      *
      * @param  DevCommandArray[]  $devCommands
-     * @param  NodePackageManager  $packageManager
      */
     protected function runViaMultiplex(array $devCommands, NodePackageManager $packageManager): int
     {
@@ -138,7 +137,6 @@ class DevCommand extends Command
      * Run the dev commands via `concurrently`.
      *
      * @param  DevCommandArray[]  $devCommands
-     * @param  NodePackageManager  $packageManager
      */
     protected function runViaConcurrently(array $devCommands, NodePackageManager $packageManager): int
     {

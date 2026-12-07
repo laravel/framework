@@ -32,8 +32,6 @@ class LineFormatter extends BaseFormatter
 
     /**
      * Get the styled console label for the given log level.
-     *
-     * @param  \Monolog\Level  $level
      */
     protected function level(Level $level): string
     {
