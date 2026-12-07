@@ -9,8 +9,6 @@ class MaxExceptions
 {
     /**
      * Create a new attribute instance.
-     *
-     * @param  int  $maxExceptions
      */
     public function __construct(public int $maxExceptions)
     {

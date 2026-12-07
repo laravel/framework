@@ -249,7 +249,6 @@ class SyncQueue extends Queue implements QueueContract
     /**
      * Raise the before queue job event.
      *
-     * @param  \Illuminate\Contracts\Queue\Job  $job
      * @return void
      */
     protected function raiseBeforeJobEvent(Job $job)
@@ -262,7 +261,6 @@ class SyncQueue extends Queue implements QueueContract
     /**
      * Raise the after queue job event.
      *
-     * @param  \Illuminate\Contracts\Queue\Job  $job
      * @param  float|null  $duration
      * @return void
      */
@@ -276,8 +274,6 @@ class SyncQueue extends Queue implements QueueContract
     /**
      * Raise the job attempted event.
      *
-     * @param  \Illuminate\Contracts\Queue\Job  $job
-     * @param  \Throwable|null  $exceptionOccurred
      * @param  float|null  $duration
      * @return void
      */
@@ -291,8 +287,6 @@ class SyncQueue extends Queue implements QueueContract
     /**
      * Raise the exception occurred queue job event.
      *
-     * @param  \Illuminate\Contracts\Queue\Job  $job
-     * @param  \Throwable  $e
      * @return void
      */
     protected function raiseExceptionOccurredJobEvent(Job $job, Throwable $e)
@@ -305,8 +299,6 @@ class SyncQueue extends Queue implements QueueContract
     /**
      * Handle an exception that occurred while processing a job.
      *
-     * @param  \Illuminate\Contracts\Queue\Job  $queueJob
-     * @param  \Throwable  $e
      * @return void
      *
      * @throws \Throwable
@@ -325,7 +317,6 @@ class SyncQueue extends Queue implements QueueContract
      *
      * @param  string  $payload
      * @param  string|null  $queue
-     * @param  array  $options
      * @return mixed
      */
     public function pushRaw($payload, $queue = null, array $options = [])

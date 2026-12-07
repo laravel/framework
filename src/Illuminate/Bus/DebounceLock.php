@@ -100,7 +100,6 @@ class DebounceLock
      * Remove the debounce token for the given job.
      *
      * @param  mixed  $job
-     * @param  string  $owner
      * @return void
      */
     public function release($job, string $owner = '')

@@ -104,8 +104,6 @@ class PendingProcess
 
     /**
      * Create a new pending process instance.
-     *
-     * @param  \Illuminate\Process\Factory  $factory
      */
     public function __construct(Factory $factory)
     {
@@ -128,7 +126,6 @@ class PendingProcess
     /**
      * Specify the working directory of the process.
      *
-     * @param  string  $path
      * @return $this
      */
     public function path(string $path)
@@ -141,7 +138,6 @@ class PendingProcess
     /**
      * Specify the maximum number of seconds the process may run.
      *
-     * @param  CarbonInterval|int  $timeout
      * @return $this
      */
     public function timeout(CarbonInterval|int $timeout)
@@ -154,7 +150,6 @@ class PendingProcess
     /**
      * Specify the maximum number of seconds a process may go without returning output.
      *
-     * @param  CarbonInterval|int  $timeout
      * @return $this
      */
     public function idleTimeout(CarbonInterval|int $timeout)
@@ -179,7 +174,6 @@ class PendingProcess
     /**
      * Set the additional environment variables for the process.
      *
-     * @param  array  $environment
      * @return $this
      */
     public function env(array $environment)
@@ -217,7 +211,6 @@ class PendingProcess
     /**
      * Enable TTY mode for the process.
      *
-     * @param  bool  $tty
      * @return $this
      */
     public function tty(bool $tty = true)
@@ -230,7 +223,6 @@ class PendingProcess
     /**
      * Make the process inherit the standard input, output, and error streams of the current process.
      *
-     * @param  bool  $inheritStdio
      * @return $this
      */
     public function inheritStdio(bool $inheritStdio = true)
@@ -243,7 +235,6 @@ class PendingProcess
     /**
      * Set the "proc_open" options that should be used when invoking the process.
      *
-     * @param  array  $options
      * @return $this
      */
     public function options(array $options)
@@ -257,7 +248,6 @@ class PendingProcess
      * Run the process.
      *
      * @param  array<array-key, string>|string|null  $command
-     * @param  callable|null  $output
      * @return \Illuminate\Contracts\Process\ProcessResult
      *
      * @throws \Illuminate\Process\Exceptions\ProcessTimedOutException
@@ -288,7 +278,6 @@ class PendingProcess
      * Start the process in the background.
      *
      * @param  array<array-key, string>|string|null  $command
-     * @param  callable|null  $output
      * @return \Illuminate\Process\InvokedProcess|\Illuminate\Process\FakeInvokedProcess
      *
      * @throws \RuntimeException
@@ -353,7 +342,6 @@ class PendingProcess
     /**
      * Make the given Symfony process inherit the standard streams, if requested.
      *
-     * @param  \Symfony\Component\Process\Process  $process
      * @return \Symfony\Component\Process\Process
      *
      * @throws \LogicException
@@ -384,7 +372,6 @@ class PendingProcess
     /**
      * Specify the fake process result handlers for the pending process.
      *
-     * @param  array  $fakeHandlers
      * @return $this
      */
     public function withFakeHandlers(array $fakeHandlers)
@@ -397,7 +384,6 @@ class PendingProcess
     /**
      * Get the fake handler for the given command, if applicable.
      *
-     * @param  string  $command
      * @return \Closure|null
      */
     protected function fakeFor(string $command)
@@ -409,8 +395,6 @@ class PendingProcess
     /**
      * Resolve the given fake handler for a synchronous process.
      *
-     * @param  string  $command
-     * @param  \Closure  $fake
      * @return mixed
      *
      * @throws \LogicException
@@ -441,9 +425,6 @@ class PendingProcess
     /**
      * Resolve the given fake handler for an asynchronous process.
      *
-     * @param  string  $command
-     * @param  callable|null  $output
-     * @param  \Closure  $fake
      * @return \Illuminate\Process\FakeInvokedProcess
      *
      * @throws \LogicException

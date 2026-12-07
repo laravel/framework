@@ -126,7 +126,6 @@ class WithoutOverlapping
     /**
      * Set the prefix of the lock key.
      *
-     * @param  string  $prefix
      * @return $this
      */
     public function withPrefix(string $prefix)

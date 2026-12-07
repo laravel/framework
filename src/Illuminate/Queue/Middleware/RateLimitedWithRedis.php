@@ -42,7 +42,6 @@ class RateLimitedWithRedis extends RateLimited
      *
      * @param  mixed  $job
      * @param  callable  $next
-     * @param  array  $limits
      * @return mixed
      */
     protected function handleJob($job, $next, array $limits)
@@ -126,7 +125,6 @@ class RateLimitedWithRedis extends RateLimited
     /**
      * Specify the Redis connection that should be used.
      *
-     * @param  string  $name
      * @return $this
      */
     public function connection(string $name)
