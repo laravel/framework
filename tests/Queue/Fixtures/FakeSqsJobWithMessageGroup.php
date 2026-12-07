@@ -18,8 +18,6 @@ class FakeSqsJobWithMessageGroup implements ShouldQueue
 
     /**
      * Message group method called by SqsQueue.
-     *
-     * @return string
      */
     public function messageGroup(): string
     {
