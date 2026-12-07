@@ -14,8 +14,6 @@ class FluentPromise implements PromiseInterface
 
     /**
      * Create a new fluent promise instance.
-     *
-     * @param  \GuzzleHttp\Promise\PromiseInterface  $guzzlePromise
      */
     public function __construct(protected PromiseInterface $guzzlePromise)
     {

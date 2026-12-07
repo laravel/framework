@@ -256,7 +256,6 @@ class PendingRequest
     /**
      * Create a new HTTP Client instance.
      *
-     * @param  \Illuminate\Http\Client\Factory|null  $factory
      * @param  array  $middleware
      */
     public function __construct(?Factory $factory = null, $middleware = [])
@@ -286,7 +285,6 @@ class PendingRequest
     /**
      * Set the base URL for the pending request.
      *
-     * @param  string  $url
      * @return $this
      */
     public function baseUrl(string $url)
@@ -344,7 +342,6 @@ class PendingRequest
      * @param  string|array  $name
      * @param  string|resource  $contents
      * @param  string|null  $filename
-     * @param  array  $headers
      * @return $this
      */
     public function attach($name, $contents = '', $filename = null, array $headers = [])
@@ -387,7 +384,6 @@ class PendingRequest
     /**
      * Specify the body format of the request.
      *
-     * @param  string  $format
      * @return $this
      */
     public function bodyFormat(string $format)
@@ -400,7 +396,6 @@ class PendingRequest
     /**
      * Set the given query parameters in the request URI.
      *
-     * @param  array  $parameters
      * @return $this
      */
     public function withQueryParameters(array $parameters)
@@ -415,7 +410,6 @@ class PendingRequest
     /**
      * Specify the request's content type.
      *
-     * @param  string  $contentType
      * @return $this
      */
     public function contentType(string $contentType)
@@ -449,7 +443,6 @@ class PendingRequest
     /**
      * Add the given headers to the request.
      *
-     * @param  array  $headers
      * @return $this
      */
     public function withHeaders(array $headers)
@@ -476,7 +469,6 @@ class PendingRequest
     /**
      * Replace the given headers on the request.
      *
-     * @param  array  $headers
      * @return $this
      */
     public function replaceHeaders(array $headers)
@@ -489,8 +481,6 @@ class PendingRequest
     /**
      * Specify the basic authentication username and password for the request.
      *
-     * @param  string  $username
-     * @param  string  $password
      * @return $this
      */
     public function withBasicAuth(string $username, #[\SensitiveParameter] string $password)
@@ -558,7 +548,6 @@ class PendingRequest
     /**
      * Specify the URL parameters that can be substituted into the request URL.
      *
-     * @param  array  $parameters
      * @return $this
      */
     public function withUrlParameters(array $parameters = [])
@@ -571,8 +560,6 @@ class PendingRequest
     /**
      * Specify the cookies that should be included with the request.
      *
-     * @param  array  $cookies
-     * @param  string  $domain
      * @return $this
      */
     public function withCookies(array $cookies, string $domain)
@@ -587,7 +574,6 @@ class PendingRequest
     /**
      * Specify the maximum number of redirects to allow.
      *
-     * @param  int  $max
      * @return $this
      */
     public function maxRedirects(int $max)
@@ -637,7 +623,6 @@ class PendingRequest
     /**
      * Specify the timeout (in seconds) for the request.
      *
-     * @param  int|float  $seconds
      * @return $this
      */
     public function timeout(int|float $seconds)
@@ -650,7 +635,6 @@ class PendingRequest
     /**
      * Specify the connect timeout (in seconds) for the request.
      *
-     * @param  int|float  $seconds
      * @return $this
      */
     public function connectTimeout(int|float $seconds)
@@ -663,10 +647,8 @@ class PendingRequest
     /**
      * Specify the number of times the request should be attempted.
      *
-     * @param  array|int  $times
      * @param  (Closure(int, mixed): int)|int  $sleepMilliseconds
      * @param  (callable(\Throwable, static, string|null): bool)|null  $when
-     * @param  bool  $throw
      * @return $this
      */
     public function retry(array|int $times, Closure|int $sleepMilliseconds = 0, ?callable $when = null, bool $throw = true)
@@ -682,7 +664,6 @@ class PendingRequest
     /**
      * Replace the specified options on the request.
      *
-     * @param  array  $options
      * @return $this
      */
     public function withOptions(array $options)
@@ -698,7 +679,6 @@ class PendingRequest
     /**
      * Add new middleware the client handler stack.
      *
-     * @param  callable  $middleware
      * @return $this
      */
     public function withMiddleware(callable $middleware)
@@ -711,7 +691,6 @@ class PendingRequest
     /**
      * Add new request middleware the client handler stack.
      *
-     * @param  callable  $middleware
      * @return $this
      */
     public function withRequestMiddleware(callable $middleware)
@@ -724,7 +703,6 @@ class PendingRequest
     /**
      * Add new response middleware the client handler stack.
      *
-     * @param  callable  $middleware
      * @return $this
      */
     public function withResponseMiddleware(callable $middleware)
@@ -776,7 +754,6 @@ class PendingRequest
     /**
      * Throw an exception if a server or client error occurs.
      *
-     * @param  callable|null  $callback
      * @return $this
      */
     public function throw(?callable $callback = null)
@@ -853,7 +830,6 @@ class PendingRequest
     /**
      * Issue a GET request to the given URL.
      *
-     * @param  string  $url
      * @param  array|string|null  $query
      * @return \Illuminate\Http\Client\Response|\GuzzleHttp\Promise\PromiseInterface
      *
@@ -871,7 +847,6 @@ class PendingRequest
     /**
      * Issue a HEAD request to the given URL.
      *
-     * @param  string  $url
      * @param  array|string|null  $query
      * @return \Illuminate\Http\Client\Response|\GuzzleHttp\Promise\PromiseInterface
      *
@@ -889,7 +864,6 @@ class PendingRequest
     /**
      * Issue a QUERY request to the given URL.
      *
-     * @param  string  $url
      * @param  array|\JsonSerializable|\Illuminate\Contracts\Support\Arrayable  $data
      * @return \Illuminate\Http\Client\Response|\GuzzleHttp\Promise\PromiseInterface
      *
@@ -907,7 +881,6 @@ class PendingRequest
     /**
      * Issue a POST request to the given URL.
      *
-     * @param  string  $url
      * @param  array|\JsonSerializable|\Illuminate\Contracts\Support\Arrayable  $data
      * @return \Illuminate\Http\Client\Response|\GuzzleHttp\Promise\PromiseInterface
      *
@@ -925,7 +898,6 @@ class PendingRequest
     /**
      * Issue a PATCH request to the given URL.
      *
-     * @param  string  $url
      * @param  array|\JsonSerializable|\Illuminate\Contracts\Support\Arrayable  $data
      * @return \Illuminate\Http\Client\Response|\GuzzleHttp\Promise\PromiseInterface
      *
@@ -943,7 +915,6 @@ class PendingRequest
     /**
      * Issue a PUT request to the given URL.
      *
-     * @param  string  $url
      * @param  array|\JsonSerializable|\Illuminate\Contracts\Support\Arrayable  $data
      * @return \Illuminate\Http\Client\Response|\GuzzleHttp\Promise\PromiseInterface
      *
@@ -961,7 +932,6 @@ class PendingRequest
     /**
      * Issue a DELETE request to the given URL.
      *
-     * @param  string  $url
      * @param  array|\JsonSerializable|\Illuminate\Contracts\Support\Arrayable  $data
      * @return \Illuminate\Http\Client\Response|\GuzzleHttp\Promise\PromiseInterface
      *
@@ -1031,8 +1001,6 @@ class PendingRequest
 
     /**
      * Send a pool of asynchronous requests concurrently, with callbacks for introspection.
-     *
-     * @param  callable  $callback
      */
     public function batch(callable $callback): Batch
     {
@@ -1042,9 +1010,6 @@ class PendingRequest
     /**
      * Send the request to the given URL.
      *
-     * @param  string  $method
-     * @param  string  $url
-     * @param  array  $options
      * @return \Illuminate\Http\Client\Response|\Illuminate\Http\Client\Promises\LazyPromise
      *
      * @phpstan-return (TAsync is false ? \Illuminate\Http\Client\Response : \Illuminate\Http\Client\Promises\LazyPromise)
@@ -1139,7 +1104,6 @@ class PendingRequest
     /**
      * Substitute the URL parameters in the given URL.
      *
-     * @param  string  $url
      * @return string
      */
     protected function expandUrlParameters(string $url)
@@ -1154,7 +1118,6 @@ class PendingRequest
     /**
      * Parse the given HTTP options and set the appropriate additional options.
      *
-     * @param  array  $options
      * @return array
      */
     protected function parseHttpOptions(array $options)
@@ -1189,7 +1152,6 @@ class PendingRequest
     /**
      * Parse multi-part form data.
      *
-     * @param  array  $data
      * @return array|array[]
      */
     protected function parseMultipartBodyFormat(array $data)
@@ -1210,7 +1172,6 @@ class PendingRequest
     /**
      * Wrap the multipart stream resources in PSR-7 streams so they are not closed between retry attempts.
      *
-     * @param  array  $multipart
      * @return array
      */
     protected function wrapMultipartStreams(array $multipart)
@@ -1227,7 +1188,6 @@ class PendingRequest
     /**
      * Rewind the seekable multipart streams so retried requests contain the full part contents.
      *
-     * @param  array  $options
      * @return void
      */
     protected function rewindMultipartStreams(array $options)
@@ -1248,10 +1208,6 @@ class PendingRequest
     /**
      * Send an asynchronous request to the given URL.
      *
-     * @param  string  $method
-     * @param  string  $url
-     * @param  array  $options
-     * @param  int  $attempt
      * @return \GuzzleHttp\Promise\PromiseInterface
      */
     protected function makePromise(string $method, string $url, array $options = [], int $attempt = 1)
@@ -1299,7 +1255,6 @@ class PendingRequest
     /**
      * Handle the response of an asynchronous request.
      *
-     * @param  \Illuminate\Http\Client\Response|\Throwable  $response
      * @param  string  $method
      * @param  string  $url
      * @param  array  $options
@@ -1382,9 +1337,6 @@ class PendingRequest
     /**
      * Send a request either synchronously or asynchronously.
      *
-     * @param  string  $method
-     * @param  string  $url
-     * @param  array  $options
      * @return \Psr\Http\Message\MessageInterface|\GuzzleHttp\Promise\PromiseInterface
      *
      * @throws \Exception
@@ -1422,7 +1374,6 @@ class PendingRequest
      *
      * @param  string  $method
      * @param  string  $url
-     * @param  array  $options
      * @return array
      */
     protected function parseRequestData($method, $url, array $options)
@@ -1459,7 +1410,6 @@ class PendingRequest
     /**
      * Normalize the given request options.
      *
-     * @param  array  $options
      * @return array
      */
     protected function normalizeRequestOptions(array $options)
@@ -1501,8 +1451,6 @@ class PendingRequest
 
     /**
      * Normalize the given header values.
-     *
-     * @param  array  $headers
      */
     protected function normalizeHeaderValues(array $headers): array
     {
@@ -1549,8 +1497,6 @@ class PendingRequest
 
     /**
      * Normalize non-finite floats within a nested array.
-     *
-     * @param  array  $values
      */
     protected function normalizeNonFiniteFloatValues(array $values): array
     {
@@ -1567,8 +1513,6 @@ class PendingRequest
 
     /**
      * Normalize the given multipart option.
-     *
-     * @param  array  $multipart
      */
     protected function normalizeMultipartOption(array $multipart): array
     {
@@ -1603,8 +1547,6 @@ class PendingRequest
 
     /**
      * Normalize the given multipart headers.
-     *
-     * @param  array  $multipart
      *
      * @throws \InvalidArgumentException
      */
@@ -1677,7 +1619,6 @@ class PendingRequest
     /**
      * Populate the given response with additional data.
      *
-     * @param  \Illuminate\Http\Client\Response  $response
      * @return \Illuminate\Http\Client\Response
      */
     protected function populateResponse(Response $response)
@@ -1870,7 +1811,6 @@ class PendingRequest
      * Execute the "before sending" callbacks.
      *
      * @param  \Psr\Http\Message\RequestInterface  $request
-     * @param  array  $options
      * @return \Psr\Http\Message\RequestInterface
      */
     public function runBeforeSendingCallbacks($request, array $options)
@@ -1931,7 +1871,6 @@ class PendingRequest
     /**
      * Execute the "after response" callbacks.
      *
-     * @param  \Illuminate\Http\Client\Response  $response
      * @return \Illuminate\Http\Client\Response
      */
     protected function runAfterResponseCallbacks(Response $response)
@@ -2043,7 +1982,6 @@ class PendingRequest
     /**
      * Dispatch the ResponseReceived event if a dispatcher is available.
      *
-     * @param  \Illuminate\Http\Client\Response  $response
      * @return void
      */
     protected function dispatchResponseReceivedEvent(Response $response)
@@ -2058,8 +1996,6 @@ class PendingRequest
     /**
      * Dispatch the ConnectionFailed event if a dispatcher is available.
      *
-     * @param  \Illuminate\Http\Client\Request  $request
-     * @param  \Illuminate\Http\Client\ConnectionException  $exception
      * @return void
      */
     protected function dispatchConnectionFailedEvent(Request $request, ConnectionException $exception)
@@ -2097,7 +2033,6 @@ class PendingRequest
     /**
      * Get the PSR-7 response carried by the given exception, if any.
      *
-     * @param  \Throwable  $e
      * @return \Psr\Http\Message\ResponseInterface|null
      */
     protected function responseFromException(Throwable $e)
@@ -2118,7 +2053,6 @@ class PendingRequest
     /**
      * Handle the given transport exception.
      *
-     * @param  \GuzzleHttp\Exception\TransferException  $e
      * @return void
      *
      * @throws \Illuminate\Http\Client\ConnectionException
@@ -2141,8 +2075,6 @@ class PendingRequest
     /**
      * Handle the given transport exception that carried a response.
      *
-     * @param  \GuzzleHttp\Exception\TransferException  $e
-     * @param  \Psr\Http\Message\ResponseInterface  $response
      * @return void
      *
      * @throws \Illuminate\Http\Client\RequestException
@@ -2163,7 +2095,6 @@ class PendingRequest
     /**
      * Set the client instance.
      *
-     * @param  \GuzzleHttp\Client  $client
      * @return $this
      */
     public function setClient(Client $client)

@@ -26,8 +26,6 @@ class Redirector
 
     /**
      * Create a new Redirector instance.
-     *
-     * @param  \Illuminate\Routing\UrlGenerator  $generator
      */
     public function __construct(UrlGenerator $generator)
     {

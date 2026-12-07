@@ -91,7 +91,6 @@ class JsonApiResource extends JsonResource
     /**
      * Get the resource's relationships.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Contracts\Support\Arrayable|array
      */
     public function toRelationships(Request $request)
