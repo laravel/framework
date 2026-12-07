@@ -59,7 +59,6 @@ class Benchmark
      *
      * @param  \Closure|array<callable>  $benchmarkables
      * @param  int  $iterations
-     * @return never
      */
     public static function dd(Closure|array $benchmarkables, int $iterations = 1): never
     {

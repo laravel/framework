@@ -130,7 +130,6 @@ class CacheTokenRepository implements TokenRepositoryInterface
      * Determine the cache key for the given user.
      *
      * @param  \Illuminate\Contracts\Auth\CanResetPassword  $user
-     * @return string
      */
     public function cacheKey(CanResetPasswordContract $user): string
     {

@@ -1582,8 +1582,6 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
 
     /**
      * Convert the object to a string when JSON encoded.
-     *
-     * @return string
      */
     public function jsonSerialize(): string
     {
@@ -1594,7 +1592,6 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
      * Determine if the given offset exists.
      *
      * @param  mixed  $offset
-     * @return bool
      */
     public function offsetExists(mixed $offset): bool
     {
@@ -1605,7 +1602,6 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
      * Get the value at the given offset.
      *
      * @param  mixed  $offset
-     * @return string
      */
     public function offsetGet(mixed $offset): string
     {
@@ -1616,7 +1612,6 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
      * Set the value at the given offset.
      *
      * @param  mixed  $offset
-     * @return void
      */
     public function offsetSet(mixed $offset, mixed $value): void
     {
@@ -1627,7 +1622,6 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
      * Unset the value at the given offset.
      *
      * @param  mixed  $offset
-     * @return void
      */
     public function offsetUnset(mixed $offset): void
     {

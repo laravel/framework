@@ -249,8 +249,6 @@ class Batch
 
     /**
      * Defer the batch to run in the background after the current task has finished.
-     *
-     * @return \Illuminate\Support\Defer\DeferredCallback
      */
     public function defer(): DeferredCallback
     {
@@ -381,8 +379,6 @@ class Batch
 
     /**
      * Determine if the batch has finished executing.
-     *
-     * @return bool
      */
     public function finished(): bool
     {
@@ -391,8 +387,6 @@ class Batch
 
     /**
      * Increment the count of total and pending requests in the batch.
-     *
-     * @return void
      */
     protected function incrementPendingRequests(): void
     {
@@ -402,8 +396,6 @@ class Batch
 
     /**
      * Decrement the count of pending requests in the batch.
-     *
-     * @return void
      */
     protected function decrementPendingRequests(): void
     {
@@ -412,8 +404,6 @@ class Batch
 
     /**
      * Determine if the batch has job failures.
-     *
-     * @return bool
      */
     public function hasFailures(): bool
     {
@@ -422,8 +412,6 @@ class Batch
 
     /**
      * Increment the count of failed requests in the batch.
-     *
-     * @return void
      */
     protected function incrementFailedRequests(): void
     {

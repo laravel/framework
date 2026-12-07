@@ -44,8 +44,6 @@ class DeferredCallback
 
     /**
      * Invoke the deferred callback.
-     *
-     * @return void
      */
     public function __invoke(): void
     {

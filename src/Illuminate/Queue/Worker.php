@@ -1049,7 +1049,6 @@ class Worker
      * Passes the signal to the running job.
      *
      * @param  int  $signal
-     * @return void
      */
     protected function notifyJobOfSignal(int $signal): void
     {

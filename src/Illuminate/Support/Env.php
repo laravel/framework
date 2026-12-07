@@ -123,7 +123,6 @@ class Env
      * @param  array<string, mixed>  $variables
      * @param  string  $pathToFile
      * @param  bool  $overwrite
-     * @return void
      *
      * @throws \RuntimeException
      * @throws \Illuminate\Contracts\Filesystem\FileNotFoundException
@@ -152,7 +151,6 @@ class Env
      * @param  mixed  $value
      * @param  string  $pathToFile
      * @param  bool  $overwrite
-     * @return void
      *
      * @throws \RuntimeException
      * @throws \Illuminate\Contracts\Filesystem\FileNotFoundException

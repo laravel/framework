@@ -93,8 +93,6 @@ trait ResolvesJsonApiElements
     /**
      * Resolve the resource's identifier.
      *
-     * @return string
-     *
      * @throws ResourceIdentificationException
      */
     public function resolveResourceIdentifier(JsonApiRequest $request): string
@@ -168,8 +166,6 @@ trait ResolvesJsonApiElements
 
     /**
      * Resolves `relationships` for the resource's data object.
-     *
-     * @return array
      *
      * @throws \RuntimeException
      */

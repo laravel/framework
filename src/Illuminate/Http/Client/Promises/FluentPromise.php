@@ -65,8 +65,6 @@ class FluentPromise implements PromiseInterface
 
     /**
      * Get the underlying Guzzle promise.
-     *
-     * @return \GuzzleHttp\Promise\PromiseInterface
      */
     public function getGuzzlePromise(): PromiseInterface
     {

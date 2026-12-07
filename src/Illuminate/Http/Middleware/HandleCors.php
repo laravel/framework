@@ -84,7 +84,6 @@ class HandleCors
      * Get the path from the configuration to determine if the CORS service should run.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @return bool
      */
     protected function hasMatchingPath(Request $request): bool
     {

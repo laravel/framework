@@ -61,7 +61,6 @@ class ProcessPoolResults implements ArrayAccess, IteratorAggregate
      * Determine if the given array offset exists.
      *
      * @param  int  $offset
-     * @return bool
      */
     public function offsetExists($offset): bool
     {
@@ -72,7 +71,6 @@ class ProcessPoolResults implements ArrayAccess, IteratorAggregate
      * Get the result at the given offset.
      *
      * @param  int  $offset
-     * @return mixed
      */
     public function offsetGet($offset): mixed
     {
@@ -84,7 +82,6 @@ class ProcessPoolResults implements ArrayAccess, IteratorAggregate
      *
      * @param  int  $offset
      * @param  mixed  $value
-     * @return void
      */
     public function offsetSet($offset, $value): void
     {
@@ -95,7 +92,6 @@ class ProcessPoolResults implements ArrayAccess, IteratorAggregate
      * Unset the result at the given offset.
      *
      * @param  int  $offset
-     * @return void
      */
     public function offsetUnset($offset): void
     {

@@ -462,7 +462,6 @@ class Repository
      * @param  string  $key
      * @param  mixed  $value
      * @param  bool  $strict
-     * @return bool
      *
      * @throws \RuntimeException
      */
@@ -489,7 +488,6 @@ class Repository
      * @param  string  $key
      * @param  mixed  $value
      * @param  bool  $strict
-     * @return bool
      *
      * @throws \RuntimeException
      */

@@ -65,7 +65,6 @@ class Optional implements ArrayAccess
      * Determine if an item exists at an offset.
      *
      * @param  mixed  $offset
-     * @return bool
      */
     public function offsetExists($offset): bool
     {
@@ -76,7 +75,6 @@ class Optional implements ArrayAccess
      * Get an item at a given offset.
      *
      * @param  mixed  $offset
-     * @return mixed
      */
     public function offsetGet($offset): mixed
     {
@@ -88,7 +86,6 @@ class Optional implements ArrayAccess
      *
      * @param  mixed  $offset
      * @param  mixed  $value
-     * @return void
      */
     public function offsetSet($offset, $value): void
     {
@@ -101,7 +98,6 @@ class Optional implements ArrayAccess
      * Unset the item at a given offset.
      *
      * @param  mixed  $offset
-     * @return void
      */
     public function offsetUnset($offset): void
     {

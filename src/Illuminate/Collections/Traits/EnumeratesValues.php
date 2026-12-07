@@ -339,7 +339,6 @@ trait EnumeratesValues
      * @param  (callable(TValue, TKey): bool)|string|null  $key
      * @param  mixed  $operator
      * @param  mixed  $value
-     * @return bool
      */
     public function hasMany($key = null, $operator = null, $value = null): bool
     {

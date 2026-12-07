@@ -12,7 +12,6 @@ class FakeDnsGetRecordWrapper extends DNSGetRecordWrapper
      *
      * @param  string  $host
      * @param  int  $type
-     * @return \Egulias\EmailValidator\Validation\DNSRecords
      */
     public function getRecords(string $host, int $type): DNSRecords
     {

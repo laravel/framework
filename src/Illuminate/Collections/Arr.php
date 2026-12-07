@@ -1061,7 +1061,6 @@ class Arr
      * @param  \ArrayAccess|array  $array
      * @param  string|int|null  $key
      * @param  mixed  $values
-     * @return \ArrayAccess|array
      *
      * @phpstan-return ($array is array ? array : \ArrayAccess|array)
      */

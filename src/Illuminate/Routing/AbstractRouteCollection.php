@@ -284,8 +284,6 @@ abstract class AbstractRouteCollection implements Countable, IteratorAggregate, 
 
     /**
      * Count the number of items in the collection.
-     *
-     * @return int
      */
     public function count(): int
     {

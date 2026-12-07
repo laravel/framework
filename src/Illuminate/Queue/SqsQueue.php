@@ -215,7 +215,6 @@ class SqsQueue extends Queue implements QueueContract, ClearableQueue
      * Get the pending jobs for the given queue.
      *
      * @param  \UnitEnum|string|null  $queue
-     * @return \Illuminate\Support\Collection
      */
     public function pendingJobs($queue = null): Collection
     {
@@ -226,7 +225,6 @@ class SqsQueue extends Queue implements QueueContract, ClearableQueue
      * Get the delayed jobs for the given queue.
      *
      * @param  \UnitEnum|string|null  $queue
-     * @return \Illuminate\Support\Collection
      */
     public function delayedJobs($queue = null): Collection
     {
@@ -237,7 +235,6 @@ class SqsQueue extends Queue implements QueueContract, ClearableQueue
      * Get the reserved jobs for the given queue.
      *
      * @param  \UnitEnum|string|null  $queue
-     * @return \Illuminate\Support\Collection
      */
     public function reservedJobs($queue = null): Collection
     {
@@ -246,8 +243,6 @@ class SqsQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Get all pending jobs across every queue.
-     *
-     * @return \Illuminate\Support\Collection
      */
     public function allPendingJobs(): Collection
     {
@@ -256,8 +251,6 @@ class SqsQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Get all delayed jobs across every queue.
-     *
-     * @return \Illuminate\Support\Collection
      */
     public function allDelayedJobs(): Collection
     {
@@ -266,8 +259,6 @@ class SqsQueue extends Queue implements QueueContract, ClearableQueue
 
     /**
      * Get all reserved jobs across every queue.
-     *
-     * @return \Illuminate\Support\Collection
      */
     public function allReservedJobs(): Collection
     {

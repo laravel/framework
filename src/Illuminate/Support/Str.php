@@ -1966,7 +1966,6 @@ class Str
      *
      * @param  string  $string
      * @param  int  $limit
-     * @return string
      */
     public static function take($string, int $limit): string
     {

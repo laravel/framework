@@ -117,7 +117,6 @@ class FailoverQueue extends Queue implements QueueContract
      * Get the pending jobs for the given queue.
      *
      * @param  \UnitEnum|string|null  $queue
-     * @return \Illuminate\Support\Collection
      */
     public function pendingJobs($queue = null): Collection
     {
@@ -128,7 +127,6 @@ class FailoverQueue extends Queue implements QueueContract
      * Get the delayed jobs for the given queue.
      *
      * @param  \UnitEnum|string|null  $queue
-     * @return \Illuminate\Support\Collection
      */
     public function delayedJobs($queue = null): Collection
     {
@@ -139,7 +137,6 @@ class FailoverQueue extends Queue implements QueueContract
      * Get the reserved jobs for the given queue.
      *
      * @param  \UnitEnum|string|null  $queue
-     * @return \Illuminate\Support\Collection
      */
     public function reservedJobs($queue = null): Collection
     {
@@ -148,8 +145,6 @@ class FailoverQueue extends Queue implements QueueContract
 
     /**
      * Get all pending jobs across every queue.
-     *
-     * @return \Illuminate\Support\Collection
      */
     public function allPendingJobs(): Collection
     {
@@ -158,8 +153,6 @@ class FailoverQueue extends Queue implements QueueContract
 
     /**
      * Get all delayed jobs across every queue.
-     *
-     * @return \Illuminate\Support\Collection
      */
     public function allDelayedJobs(): Collection
     {
@@ -168,8 +161,6 @@ class FailoverQueue extends Queue implements QueueContract
 
     /**
      * Get all reserved jobs across every queue.
-     *
-     * @return \Illuminate\Support\Collection
      */
     public function allReservedJobs(): Collection
     {

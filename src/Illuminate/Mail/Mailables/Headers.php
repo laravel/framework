@@ -88,8 +88,6 @@ class Headers
 
     /**
      * Get the references header as a string.
-     *
-     * @return string
      */
     public function referencesString(): string
     {

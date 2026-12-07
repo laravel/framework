@@ -308,8 +308,6 @@ class JsonResource implements ArrayAccess, JsonSerializable, Responsable, UrlRou
 
     /**
      * Prepare the resource for JSON serialization.
-     *
-     * @return array
      */
     public function jsonSerialize(): array
     {

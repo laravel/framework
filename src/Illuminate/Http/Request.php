@@ -435,7 +435,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
      *
      * @param  string  $key
      * @param  mixed  $default
-     * @return mixed
      *
      * @deprecated use ->input() instead
      */
@@ -779,8 +778,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
 
     /**
      * Get all of the input and files for the request.
-     *
-     * @return array
      */
     public function toArray(): array
     {
@@ -791,7 +788,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
      * Determine if the given offset exists.
      *
      * @param  string  $offset
-     * @return bool
      */
     public function offsetExists($offset): bool
     {
@@ -807,7 +803,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
      * Get the value at the given offset.
      *
      * @param  string  $offset
-     * @return mixed
      */
     public function offsetGet($offset): mixed
     {
@@ -819,7 +814,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
      *
      * @param  string  $offset
      * @param  mixed  $value
-     * @return void
      */
     public function offsetSet($offset, $value): void
     {
@@ -830,7 +824,6 @@ class Request extends SymfonyRequest implements Arrayable, ArrayAccess
      * Remove the value at the given offset.
      *
      * @param  string  $offset
-     * @return void
      */
     public function offsetUnset($offset): void
     {
