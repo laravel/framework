@@ -2,6 +2,7 @@
 
 namespace Illuminate\Tests\Queue;
 
+use Illuminate\Events\CallQueuedListener;
 use Illuminate\Foundation\Application;
 use Illuminate\Queue\Console\ListFailedCommand;
 use Illuminate\Queue\Failed\FailedJobProviderInterface;
@@ -24,7 +25,7 @@ class QueueListFailedCommandTest extends TestCase
             $this->fakeFailedJob([
                 'displayName' => 'App\\Listeners\\HandleStripeWebhookHandled',
                 'data' => [
-                    'commandName' => 'Illuminate\\Events\\CallQueuedListener',
+                    'commandName' => CallQueuedListener::class,
                     'command' => 'O:42:"Illuminate\\Events\\CallQueuedListener":3:{s:5:"class";s:43:"App\\Listeners\\HandleStripeWebhookHandled";s:6:"method";s:6:"handle";s:4:"data";a:0:{}}',
                 ],
             ]),

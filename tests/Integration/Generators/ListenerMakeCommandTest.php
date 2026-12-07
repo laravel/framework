@@ -2,6 +2,8 @@
 
 namespace Illuminate\Tests\Integration\Generators;
 
+use Illuminate\Auth\Events\Login;
+
 class ListenerMakeCommandTest extends TestCase
 {
     protected $files = [
@@ -40,7 +42,7 @@ class ListenerMakeCommandTest extends TestCase
 
     public function testItCanGenerateListenerFileForIlluminateEvent()
     {
-        $this->artisan('make:listener', ['name' => 'FooListener', '--event' => 'Illuminate\Auth\Events\Login'])
+        $this->artisan('make:listener', ['name' => 'FooListener', '--event' => Login::class])
             ->assertExitCode(0);
 
         $this->assertFileContains([
@@ -82,7 +84,7 @@ class ListenerMakeCommandTest extends TestCase
 
     public function testItCanGenerateQueuedListenerFileForIlluminateEvent()
     {
-        $this->artisan('make:listener', ['name' => 'FooListener', '--queued' => true, '--event' => 'Illuminate\Auth\Events\Login'])
+        $this->artisan('make:listener', ['name' => 'FooListener', '--queued' => true, '--event' => Login::class])
             ->assertExitCode(0);
 
         $this->assertFileContains([

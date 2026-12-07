@@ -12,6 +12,8 @@ use Illuminate\Database\Events\ModelsPruned;
 use Illuminate\Events\Dispatcher;
 use Illuminate\Foundation\Application;
 use Illuminate\Tests\Database\Concerns\RestoresConnectionResolver;
+use Illuminate\Tests\Database\Fixtures\Pruning\Models\PrunableTestModelWithPrunableRecords;
+use Illuminate\Tests\Database\Fixtures\Pruning\Models\PrunableTestSoftDeletedModelWithPrunableRecords;
 use InvalidArgumentException;
 use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
@@ -61,7 +63,7 @@ class PruneCommandTest extends TestCase
         $output = $output->fetch();
 
         $this->assertStringContainsString(
-            'Illuminate\Tests\Database\Fixtures\Pruning\Models\PrunableTestModelWithPrunableRecords',
+            PrunableTestModelWithPrunableRecords::class,
             $output,
         );
 
@@ -71,7 +73,7 @@ class PruneCommandTest extends TestCase
         );
 
         $this->assertStringContainsString(
-            'Illuminate\Tests\Database\Fixtures\Pruning\Models\PrunableTestModelWithPrunableRecords',
+            PrunableTestModelWithPrunableRecords::class,
             $output,
         );
 
@@ -116,7 +118,7 @@ class PruneCommandTest extends TestCase
         $output = $output->fetch();
 
         $this->assertStringContainsString(
-            'Illuminate\Tests\Database\Fixtures\Pruning\Models\PrunableTestSoftDeletedModelWithPrunableRecords',
+            PrunableTestSoftDeletedModelWithPrunableRecords::class,
             $output,
         );
 
