@@ -11,10 +11,6 @@ class MariaDbGrammar extends MySqlGrammar
     /**
      * Compile an insert or ignore statement with a returning clause into SQL.
      *
-     * @param  \Illuminate\Database\Query\Builder  $query
-     * @param  array  $values
-     * @param  array  $returning
-     * @param  array|null  $uniqueBy
      * @return string
      *
      * @throws \RuntimeException
