@@ -21,7 +21,7 @@ class DatabaseMySQLSchemaBuilderTest extends TestCase
         $connection->expects('getSchemaGrammar')->returns($grammar);
         $builder = new MySqlBuilder($connection);
         $connection->expects('getTablePrefix')->returns('prefix_');
-        $connection->expects('scalar')->with($grammar->compileTableExists(null, 'prefix_table'))->returns(1);
+        $connection->expects('scalar')->with($grammar->compileTableExists(null, 'prefix_table'), [], false)->returns(1);
 
         $this->assertTrue($builder->hasTable('table'));
     }

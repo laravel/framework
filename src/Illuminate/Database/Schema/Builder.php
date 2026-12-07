@@ -170,7 +170,7 @@ class Builder
         $table = $this->connection->getTablePrefix().$table;
 
         if ($sql = $this->grammar->compileTableExists($schema, $table)) {
-            return (bool) $this->connection->scalar($sql);
+            return (bool) $this->connection->scalar($sql, [], false);
         }
 
         foreach ($this->getTables($schema ?? $this->getCurrentSchemaName()) as $value) {
