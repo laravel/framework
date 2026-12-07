@@ -255,7 +255,7 @@ class Migrator
 
             $this->write(Task::class, $name, fn () => MigrationResult::Skipped->value);
         } else {
-            $this->writeTask($name, fn () => $this->runMigration($migration, 'up', $name));
+            $this->writeMigrationTask($name, fn () => $this->runMigration($migration, 'up', $name));
 
             // Once we have run a migrations class, we will log that it was run in this
             // repository so that we don't try to run it next time we do a migration
@@ -419,7 +419,7 @@ class Migrator
             return $this->pretendToRun($instance, 'down');
         }
 
-        $this->writeTask($name, fn () => $this->runMigration($instance, 'down', $name));
+        $this->writeMigrationTask($name, fn () => $this->runMigration($instance, 'down', $name));
 
         // Once we have successfully run the migration "down" we will remove it from
         // the migration repository so it will be considered to have not been run
@@ -898,7 +898,7 @@ class Migrator
      *
      * @throws \Throwable
      */
-    protected function writeTask($name, Closure $task)
+    protected function writeMigrationTask($name, Closure $task)
     {
         if (! $this->output?->isVerbose()) {
             return $this->write(Task::class, $name, $task);
