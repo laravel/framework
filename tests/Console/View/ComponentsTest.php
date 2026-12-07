@@ -101,6 +101,18 @@ class ComponentsTest extends TestCase
         $this->assertStringContainsString('SKIPPED', $result);
     }
 
+    public function testTaskAlignsMultibyteDescriptions()
+    {
+        $output = new BufferedOutput();
+
+        (new Components\Task($output))->render('Synchronizing users');
+        (new Components\Task($output))->render('ユーザーを同期');
+
+        [$ascii, $multibyte] = explode(PHP_EOL, $output->fetch());
+
+        $this->assertSame(mb_strwidth($ascii), mb_strwidth($multibyte));
+    }
+
     public function testTwoColumnDetail()
     {
         $output = new BufferedOutput();
