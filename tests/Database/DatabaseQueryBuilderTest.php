@@ -31,6 +31,7 @@ use Illuminate\Support\Str;
 use Illuminate\Tests\Database\Fixtures\Enums\Bar;
 use InvalidArgumentException;
 use Mockery as m;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use stdClass;
@@ -3236,6 +3237,60 @@ class DatabaseQueryBuilderTest extends TestCase
         });
         $this->assertSame('select * from "users" where "name" = ? or not ("email" = ?)', $builder->toSql());
         $this->assertEquals([0 => 'bar', 1 => 'foo'], $builder->getBindings());
+    }
+
+    #[DataProvider('operatorLikeValuesProvider')]
+    public function testShortFormWhereHelpersTreatSecondArgumentAsValue($value)
+    {
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->whereNot('email', $value);
+        $this->assertSame('select * from "users" where not "email" = ?', $builder->toSql());
+        $this->assertEquals([$value], $builder->getBindings());
+
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->where('id', 1)->orWhereNot('email', $value);
+        $this->assertSame('select * from "users" where "id" = ? or not "email" = ?', $builder->toSql());
+        $this->assertEquals([1, $value], $builder->getBindings());
+
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->where('id', 1)->orWhereAll(['name', 'email'], $value);
+        $this->assertSame('select * from "users" where "id" = ? or ("name" = ? and "email" = ?)', $builder->toSql());
+        $this->assertEquals([1, $value, $value], $builder->getBindings());
+
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->where('id', 1)->orWhereAny(['name', 'email'], $value);
+        $this->assertSame('select * from "users" where "id" = ? or ("name" = ? or "email" = ?)', $builder->toSql());
+        $this->assertEquals([1, $value, $value], $builder->getBindings());
+
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->whereNone(['name', 'email'], $value);
+        $this->assertSame('select * from "users" where not ("name" = ? or "email" = ?)', $builder->toSql());
+        $this->assertEquals([$value, $value], $builder->getBindings());
+
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->where('id', 1)->orWhereNone(['name', 'email'], $value);
+        $this->assertSame('select * from "users" where "id" = ? or not ("name" = ? or "email" = ?)', $builder->toSql());
+        $this->assertEquals([1, $value, $value], $builder->getBindings());
+    }
+
+    public static function operatorLikeValuesProvider(): array
+    {
+        return [
+            '<>' => ['<>'],
+            '!=' => ['!='],
+            '=' => ['='],
+            '<=>' => ['<=>'],
+            '>' => ['>'],
+            'like' => ['like'],
+        ];
+    }
+
+    public function testShortFormWhereNotTreatsNullAsValue()
+    {
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->whereNot('email', null);
+        $this->assertSame('select * from "users" where not "email" is null', $builder->toSql());
+        $this->assertEquals([], $builder->getBindings());
     }
 
     public function testIncrementManyArgumentValidation1()

@@ -275,6 +275,10 @@ abstract class HasOneOrManyThrough extends Relation
      */
     public function firstWhere($column, $operator = null, $value = null, $boolean = 'and')
     {
+        if (func_num_args() === 2) {
+            [$value, $operator] = [$operator, '='];
+        }
+
         return $this->where($column, $operator, $value, $boolean)->first();
     }
 
