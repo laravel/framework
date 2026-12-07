@@ -3152,6 +3152,68 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 'foo', 1 => 'bar'], $builder->getBindings());
     }
 
+    public function testWhereWithNamedValueAndNoOperator()
+    {
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->where('email', value: 'foo');
+        $this->assertSame('select * from "users" where "email" = ?', $builder->toSql());
+        $this->assertEquals(['foo'], $builder->getBindings());
+
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->where('email', null, 'foo');
+        $this->assertSame('select * from "users" where "email" = ?', $builder->toSql());
+        $this->assertEquals(['foo'], $builder->getBindings());
+
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->where('id', 1)->orWhere('email', value: 'foo');
+        $this->assertSame('select * from "users" where "id" = ? or "email" = ?', $builder->toSql());
+        $this->assertEquals([1, 'foo'], $builder->getBindings());
+
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->whereNot('email', value: 'foo');
+        $this->assertSame('select * from "users" where not "email" = ?', $builder->toSql());
+        $this->assertEquals(['foo'], $builder->getBindings());
+
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->where('email', value: null);
+        $this->assertSame('select * from "users" where "email" is null', $builder->toSql());
+        $this->assertEquals([], $builder->getBindings());
+
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->where('email', null, null);
+        $this->assertSame('select * from "users" where "email" is null', $builder->toSql());
+        $this->assertEquals([], $builder->getBindings());
+
+        $builder = new EloquentBuilder($this->getBuilder());
+        $builder->select('*')->from('users')->where('email', value: 'foo');
+        $this->assertSame('select * from "users" where "email" = ?', $builder->toSql());
+        $this->assertEquals(['foo'], $builder->getBindings());
+    }
+
+    public function testHavingWithNamedValueAndNoOperator()
+    {
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->groupBy('email')->having('email', value: 'foo');
+        $this->assertSame('select * from "users" group by "email" having "email" = ?', $builder->toSql());
+        $this->assertEquals(['foo'], $builder->getBindings());
+
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->groupBy('email')->having('email', null, 'foo');
+        $this->assertSame('select * from "users" group by "email" having "email" = ?', $builder->toSql());
+        $this->assertEquals(['foo'], $builder->getBindings());
+    }
+
+    public function testWhereColumnWithNamedSecondAndNoOperator()
+    {
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->whereColumn('first_name', second: 'last_name');
+        $this->assertSame('select * from "users" where "first_name" = "last_name"', $builder->toSql());
+
+        $builder = $this->getBuilder();
+        $builder->select('*')->from('users')->whereColumn('first_name', null, 'last_name');
+        $this->assertSame('select * from "users" where "first_name" = "last_name"', $builder->toSql());
+    }
+
     public function testWhereNot()
     {
         $builder = $this->getBuilder();
