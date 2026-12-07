@@ -59,15 +59,13 @@ class ValidationData
 
         foreach ($data as $key => $value) {
             if ((bool) preg_match('/^'.$pattern.'/', $key, $matches)) {
-                $keys[] = $matches[0];
+                $keys[$matches[0]] = true;
             }
         }
 
-        $keys = array_unique($keys);
-
         $data = [];
 
-        foreach ($keys as $key) {
+        foreach ($keys as $key => $value) {
             $data[$key] = Arr::get($masterData, $key);
         }
 
