@@ -186,6 +186,9 @@ class RedirectResponse extends BaseRedirectResponse
 
     /**
      * Enforce that the redirect target must have the same host as the current request.
+     *
+     * When the target is accepted, it is rebuilt from its parsed components using the
+     * current request's host, and any user information in the target is removed.
      */
     public function enforceSameOrigin(
         string $fallback,
@@ -207,10 +210,16 @@ class RedirectResponse extends BaseRedirectResponse
         if ($target->host() !== $current->host() ||
             ($validateScheme && $target->scheme() !== $current->scheme()) ||
             ($validatePort && $target->port() !== $current->port())) {
-            $this->setTargetUrl($fallback);
+            return $this->setTargetUrl($fallback);
         }
 
-        return $this;
+        // Rebuild the target from its parsed components instead of echoing the original
+        // string, using the current request's host and dropping any user information,
+        // so browsers can never resolve the redirect to a host other than the one we checked.
+        // User information must not be sent in an "http" or "https" Location (RFC 9110 §4.2.4).
+        return $this->setTargetUrl(
+            (string) $target->withUser(null)->withHost($current->host())
+        );
     }
 
     /**
