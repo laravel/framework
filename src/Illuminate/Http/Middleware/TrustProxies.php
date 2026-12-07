@@ -63,11 +63,6 @@ class TrustProxies
     /**
      * Ensure the X-Forwarded-Prefix header only contains valid URL paths.
      *
-     * The prefix is placed directly after the host when URLs are generated,
-     * so it must be a path. Otherwise it could change the host of the URL.
-     * A missing leading slash is added, and any other invalid prefix causes
-     * the header to be removed.
-     *
      * @param  \Illuminate\Http\Request  $request
      * @return void
      */
