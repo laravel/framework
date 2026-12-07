@@ -15,6 +15,7 @@ use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
+use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 
@@ -885,6 +886,47 @@ class RoutingUrlGeneratorTest extends TestCase
 
         $this->assertNull($request->query('expires'));
         $this->assertFalse($url->signatureHasNotExpired($request));
+    }
+
+    #[TestWith(['QUERY_STRING'])]
+    #[TestWith(['VAPOR_RAW_QUERY_STRING'])]
+    public function testSignatureExpirationIsReadPastTheInputVariablesLimit(string $serverKey)
+    {
+        Carbon::setTestNow($now = Carbon::now());
+
+        try {
+            $url = new UrlGenerator(
+                $routes = new RouteCollection,
+                Request::create('http://www.foo.com/')
+            );
+            $url->setKeyResolver(fn () => 'secret');
+            $routes->add(new Route(['GET'], 'foo', ['as' => 'foo', fn () => '']));
+
+            $signedUrl = $url->temporarySignedRoute('foo', $now->copy()->subMinute());
+            $signedQuery = parse_url($signedUrl, PHP_URL_QUERY);
+            parse_str($signedQuery, $parameters);
+
+            $limit = (int) ini_get('max_input_vars');
+            $queryString = str_repeat('signature&', $limit - 1).'signature='.$parameters['signature'].'&'.$signedQuery;
+
+            // Simulate PHP populating $_GET, which stops at "max_input_vars"...
+            $query = [];
+            foreach (array_slice(explode('&', $queryString), 0, $limit) as $parameter) {
+                $query = array_replace($query, HeaderUtils::parseQuery($parameter));
+            }
+
+            $request = Request::create('http://www.foo.com/foo');
+            $request->query->replace($query);
+            $request->server->set('QUERY_STRING', $queryString);
+            $request->server->set($serverKey, $queryString);
+
+            $this->assertNull($request->query('expires'));
+            $this->assertTrue($url->hasCorrectSignature($request));
+            $this->assertFalse($url->signatureHasNotExpired($request));
+            $this->assertFalse($url->hasValidSignature($request));
+        } finally {
+            Carbon::setTestNow(null);
+        }
     }
 
     public function testSignedUrlWithArraySignatureReturnsFalseWithoutWarning()
