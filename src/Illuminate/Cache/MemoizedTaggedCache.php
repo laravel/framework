@@ -15,15 +15,11 @@ class MemoizedTaggedCache extends TaggedCache
 
     /**
      * The tagged cache instance.
-     *
-     * @var \Illuminate\Cache\TaggedCache
      */
     protected TaggedCache $taggedCache;
 
     /**
      * The memoized store instance.
-     *
-     * @var \Illuminate\Cache\MemoizedStore
      */
     protected MemoizedStore $memoizedStore;
 

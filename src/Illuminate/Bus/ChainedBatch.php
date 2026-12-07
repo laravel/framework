@@ -16,8 +16,6 @@ class ChainedBatch implements ShouldQueue
 
     /**
      * The collection of batched jobs.
-     *
-     * @var \Illuminate\Support\Collection
      */
     public Collection $jobs;
 
