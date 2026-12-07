@@ -435,6 +435,10 @@ class TrustProxiesTest extends TestCase
     #[TestWith(['/caf%C3%A9', '/caf%C3%A9'])]
     #[TestWith(['/', ''])]
     #[TestWith(['/first, /second', '/first'])]
+    #[TestWith(['prefix', '/prefix'])]
+    #[TestWith(['@evil.example', '/@evil.example'])]
+    #[TestWith(['.evil.example', '/.evil.example'])]
+    #[TestWith(['first, second', '/first'])]
     public function test_valid_x_forwarded_prefix_is_used($prefix, $expected)
     {
         $trustedProxy = $this->createTrustedProxy($this->headerAll, '*');
@@ -443,12 +447,10 @@ class TrustProxiesTest extends TestCase
 
         $trustedProxy->handle($request, function ($request) use ($expected) {
             $this->assertSame($expected, $request->getBaseUrl());
+            $this->assertSame('https://serversforhackers.com'.$expected, $request->root());
         });
     }
 
-    #[TestWith(['.evil.example'])]
-    #[TestWith(['@evil.example'])]
-    #[TestWith(['prefix'])]
     #[TestWith(['//evil.example'])]
     #[TestWith(['/prefix//evil'])]
     #[TestWith(['/\\evil.example'])]
@@ -458,7 +460,7 @@ class TrustProxiesTest extends TestCase
     #[TestWith(["/prefix\nevil"])]
     #[TestWith(['\\Q![x](http://evil.example'])]
     #[TestWith(['/![x](http://evil.example'])]
-    #[TestWith(['/prefix, .evil.example'])]
+    #[TestWith(['/prefix, /![x](http://evil.example'])]
     public function test_invalid_x_forwarded_prefix_is_ignored($prefix)
     {
         $trustedProxy = $this->createTrustedProxy($this->headerAll, '*');

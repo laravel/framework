@@ -55,33 +55,47 @@ class TrustProxies
 
         $this->setTrustedProxyIpAddresses($request);
 
-        $this->removeInvalidForwardedPrefix($request);
+        $this->normalizeForwardedPrefix($request);
 
         return $next($request);
     }
 
     /**
-     * Remove the X-Forwarded-Prefix header if it is not a valid URL path.
+     * Ensure the X-Forwarded-Prefix header only contains valid URL paths.
      *
      * The prefix is placed directly after the host when URLs are generated,
      * so it must be a path. Otherwise it could change the host of the URL.
+     * A missing leading slash is added, and any other invalid prefix causes
+     * the header to be removed.
      *
      * @param  \Illuminate\Http\Request  $request
      * @return void
      */
-    protected function removeInvalidForwardedPrefix(Request $request)
+    protected function normalizeForwardedPrefix(Request $request)
     {
         if (! $request->headers->has('X-Forwarded-Prefix')) {
             return;
         }
 
+        $prefixes = [];
+
         foreach (explode(',', (string) $request->headers->get('X-Forwarded-Prefix')) as $prefix) {
-            if (! preg_match('#^(/[A-Za-z0-9\-._~%!$&*+;=:@]+)*/?$#D', trim($prefix))) {
+            $prefix = trim($prefix);
+
+            if ($prefix !== '' && ! str_starts_with($prefix, '/')) {
+                $prefix = '/'.$prefix;
+            }
+
+            if (! preg_match('#^(/[A-Za-z0-9\-._~%!$&*+;=:@]+)*/?$#D', $prefix)) {
                 $request->headers->remove('X-Forwarded-Prefix');
 
                 return;
             }
+
+            $prefixes[] = $prefix;
         }
+
+        $request->headers->set('X-Forwarded-Prefix', implode(', ', $prefixes));
     }
 
     /**
