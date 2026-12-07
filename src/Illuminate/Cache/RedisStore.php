@@ -92,7 +92,6 @@ class RedisStore extends TaggableStore implements CanFlushLocks, LockProvider
      *
      * Items not found in the cache will have a null value.
      *
-     * @param  array  $keys
      * @return array
      */
     public function many(array $keys)
@@ -124,7 +123,6 @@ class RedisStore extends TaggableStore implements CanFlushLocks, LockProvider
     /**
      * Retrieve multiple items using a pipeline of individual reads.
      *
-     * @param  array  $keys
      * @return array
      *
      * @internal
@@ -188,7 +186,6 @@ class RedisStore extends TaggableStore implements CanFlushLocks, LockProvider
     /**
      * Store multiple items in the cache for a given number of seconds.
      *
-     * @param  array  $values
      * @param  int  $seconds
      * @return bool
      */
@@ -233,7 +230,6 @@ class RedisStore extends TaggableStore implements CanFlushLocks, LockProvider
      * Send the MULTI, SETEX and EXEC commands of a write transaction in a single pipeline.
      *
      * @param  \Illuminate\Redis\Connections\PhpRedisConnection|\Illuminate\Redis\Connections\PredisConnection  $connection
-     * @param  array  $serializedValues
      * @param  int  $seconds
      * @return bool
      */
@@ -262,7 +258,6 @@ class RedisStore extends TaggableStore implements CanFlushLocks, LockProvider
     /**
      * Store multiple items in the cache indefinitely using a pipeline of individual writes.
      *
-     * @param  array  $values
      * @return array<array-key, bool>
      *
      * @internal
@@ -406,7 +401,6 @@ class RedisStore extends TaggableStore implements CanFlushLocks, LockProvider
     /**
      * Remove multiple items from the cache using a pipeline of individual deletes.
      *
-     * @param  array  $keys
      * @return list<bool>
      *
      * @internal

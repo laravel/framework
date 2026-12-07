@@ -54,7 +54,6 @@ class FileStore implements CanFlushLocks, LockProvider, Store
     /**
      * Create a new file cache store instance.
      *
-     * @param  \Illuminate\Filesystem\Filesystem  $files
      * @param  string  $directory
      * @param  int|null  $filePermission
      * @param  array|bool|null  $serializableClasses

@@ -16,8 +16,6 @@ class Pnpm implements NodePackageManager
 
     /**
      * Get the command to run a script using pnpm.
-     *
-     * @param  string  $command
      */
     public function getRunCommand(string $command): string
     {
@@ -26,8 +24,6 @@ class Pnpm implements NodePackageManager
 
     /**
      * Get the command to execute a package using pnpm.
-     *
-     * @param  string  $command
      */
     public function getExecCommand(string $command): string
     {

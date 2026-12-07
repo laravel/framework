@@ -284,7 +284,6 @@ class Encrypter implements EncrypterContract, StringEncrypter
     /**
      * Determine if the MAC for the given payload is valid for the primary key.
      *
-     * @param  array  $payload
      * @return bool
      */
     protected function validMac(array $payload)
@@ -392,7 +391,6 @@ class Encrypter implements EncrypterContract, StringEncrypter
     /**
      * Set the previous / legacy encryption keys that should be utilized if decryption fails.
      *
-     * @param  array  $keys
      * @return $this
      *
      * @throws \RuntimeException
