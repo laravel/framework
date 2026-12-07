@@ -5278,6 +5278,15 @@ class SupportCollectionTest extends TestCase
     }
 
     #[DataProvider('collectionClassProvider')]
+    public function testRandomThrowsAnExceptionUsingGlobalFunctionName($collection)
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        $data = new $collection([1, 2, 3]);
+        $data->random('count');
+    }
+
+    #[DataProvider('collectionClassProvider')]
     public function testPipe($collection)
     {
         $data = new $collection([1, 2, 3]);

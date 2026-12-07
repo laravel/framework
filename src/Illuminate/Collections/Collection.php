@@ -1178,7 +1178,7 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
             return Arr::random($this->items);
         }
 
-        if (is_callable($number)) {
+        if ($this->useAsCallable($number)) {
             return $this->newInstance(Arr::random($this->items, $number($this), $preserveKeys));
         }
 
