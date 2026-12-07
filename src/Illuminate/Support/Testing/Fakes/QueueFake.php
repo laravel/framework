@@ -87,8 +87,6 @@ class QueueFake extends QueueManager implements Fake, Queue
 
     /**
      * Indicates if items should be serialized and restored when pushed to the queue.
-     *
-     * @var bool
      */
     protected bool $serializeAndRestore = false;
 

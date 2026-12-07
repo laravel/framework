@@ -53,8 +53,6 @@ class JsonResource implements ArrayAccess, JsonSerializable, Responsable, UrlRou
 
     /**
      * Whether to force wrapping even if the $wrap key exists in underlying resource data.
-     *
-     * @var bool
      */
     public static bool $forceWrapping = false;
 

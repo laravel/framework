@@ -14,8 +14,6 @@ trait DatabaseTruncation
 
     /**
      * The cached names of the database tables for each connection.
-     *
-     * @var array
      */
     protected static array $allTables;
 

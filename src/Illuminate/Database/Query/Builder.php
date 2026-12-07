@@ -273,8 +273,6 @@ class Builder implements BuilderContract
 
     /**
      * The custom arguments for the PDOStatement::fetchAll / fetch functions.
-     *
-     * @var array
      */
     public array $fetchUsing = [];
 

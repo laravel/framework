@@ -6,8 +6,6 @@ class UniqueConstraintViolationException extends QueryException
 {
     /**
      * The unique index which prevented the query.
-     *
-     * @var string|null
      */
     public ?string $index = null;
 

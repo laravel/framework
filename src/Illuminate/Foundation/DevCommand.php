@@ -21,8 +21,6 @@ class DevCommand
 
     /**
      * Color of the command when output to the console.
-     *
-     * @var string|null
      */
     protected ?string $color = null;
 
