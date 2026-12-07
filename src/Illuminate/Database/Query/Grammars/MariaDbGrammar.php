@@ -9,6 +9,26 @@ use RuntimeException;
 class MariaDbGrammar extends MySqlGrammar
 {
     /**
+     * Compile an insert or ignore statement with a returning clause into SQL.
+     *
+     * @param  \Illuminate\Database\Query\Builder  $query
+     * @param  array  $values
+     * @param  array  $returning
+     * @param  array|null  $uniqueBy
+     * @return string
+     *
+     * @throws \RuntimeException
+     */
+    public function compileInsertOrIgnoreReturning(Builder $query, array $values, array $returning, ?array $uniqueBy)
+    {
+        if ($uniqueBy !== null) {
+            throw new RuntimeException('This database engine does not support unique columns for insert or ignore with returning.');
+        }
+
+        return $this->compileInsertOrIgnore($query, $values).' returning '.$this->columnize($returning);
+    }
+
+    /**
      * Compile a "lateral join" clause.
      *
      *

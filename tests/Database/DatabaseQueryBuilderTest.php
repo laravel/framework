@@ -4647,6 +4647,37 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->from('users')->insertOrIgnoreReturning(['email' => 'foo']);
     }
 
+    public function testMariaDbInsertOrIgnoreReturningMethod()
+    {
+        $builder = $this->getMariaDbBuilder();
+        $builder->getConnection()->expects('recordsHaveBeenModified');
+        $builder->getConnection()->expects('selectFromWriteConnection')->with('insert ignore into `users` (`email`) values (?) returning `id`',
+            ['foo'])->returns([['id' => 1]]);
+        $result = $builder->from('users')->insertOrIgnoreReturning(['email' => 'foo'], ['id']);
+        $this->assertInstanceOf(Collection::class, $result);
+        $this->assertEquals([['id' => 1]], $result->all());
+    }
+
+    public function testMariaDbInsertOrIgnoreReturningMethodWithMultipleRecords()
+    {
+        $builder = $this->getMariaDbBuilder();
+        $builder->getConnection()->expects('recordsHaveBeenModified');
+        $builder->getConnection()->expects('selectFromWriteConnection')->with('insert ignore into `users` (`email`, `name`) values (?, ?), (?, ?) returning *',
+            ['foo', 'Foo', 'bar', 'Bar'])->returns([['id' => 1, 'email' => 'foo', 'name' => 'Foo']]);
+        $result = $builder->from('users')->insertOrIgnoreReturning([
+            ['name' => 'Foo', 'email' => 'foo'],
+            ['email' => 'bar', 'name' => 'Bar'],
+        ]);
+        $this->assertEquals([['id' => 1, 'email' => 'foo', 'name' => 'Foo']], $result->all());
+    }
+
+    public function testMariaDbInsertOrIgnoreReturningMethodWithUniqueByColumn()
+    {
+        $this->expectExceptionObject(new RuntimeException('does not support unique columns'));
+        $builder = $this->getMariaDbBuilder();
+        $builder->from('users')->insertOrIgnoreReturning(['email' => 'foo'], ['id'], 'email');
+    }
+
     public function testPostgresInsertOrIgnoreReturningMethod()
     {
         $builder = $this->getPostgresBuilder();
