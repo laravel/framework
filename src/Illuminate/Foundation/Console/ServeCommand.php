@@ -226,9 +226,6 @@ class ServeCommand extends Command
     {
         $processGroup = $this->runsInProcessGroup() ? $process->getPid() : null;
 
-        // Signals sent to the server process are not forwarded to its workers. On SIGTERM the
-        // workers are orphaned and keep the port bound, while on SIGINT the server waits on
-        // its workers forever. So the whole process group is signaled, workers included.
         if (! is_null($processGroup)) {
             @posix_kill(-$processGroup, $signal ?? SIGTERM);
         }
@@ -284,9 +281,6 @@ class ServeCommand extends Command
             return $command;
         }
 
-        // The server is started as the leader of its own process group so it and its workers
-        // can be signaled at once. The wrapper replaces itself with the server, so the PID
-        // reported by the process is both the server's PID and its process group's ID.
         return [
             php_binary(),
             '-r',
