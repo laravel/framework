@@ -447,6 +447,10 @@ trait QueriesRelationships
      */
     public function whereRelation($relation, $column, $operator = null, $value = null)
     {
+        if (func_num_args() === 3) {
+            [$value, $operator] = [$operator, '='];
+        }
+
         return $this->whereHas($relation, function ($query) use ($column, $operator, $value) {
             if ($column instanceof Closure) {
                 $column($query);
@@ -467,6 +471,10 @@ trait QueriesRelationships
      */
     public function withWhereRelation($relation, $column, $operator = null, $value = null)
     {
+        if (func_num_args() === 3) {
+            [$value, $operator] = [$operator, '='];
+        }
+
         return $this->whereRelation($relation, $column, $operator, $value)
             ->with([
                 $relation => static fn ($query) => $column instanceof Closure
@@ -488,6 +496,10 @@ trait QueriesRelationships
      */
     public function orWhereRelation($relation, $column, $operator = null, $value = null)
     {
+        if (func_num_args() === 3) {
+            [$value, $operator] = [$operator, '='];
+        }
+
         return $this->orWhereHas($relation, function ($query) use ($column, $operator, $value) {
             if ($column instanceof Closure) {
                 $column($query);
@@ -510,6 +522,10 @@ trait QueriesRelationships
      */
     public function whereDoesntHaveRelation($relation, $column, $operator = null, $value = null)
     {
+        if (func_num_args() === 3) {
+            [$value, $operator] = [$operator, '='];
+        }
+
         return $this->whereDoesntHave($relation, function ($query) use ($column, $operator, $value) {
             if ($column instanceof Closure) {
                 $column($query);
@@ -532,6 +548,10 @@ trait QueriesRelationships
      */
     public function orWhereDoesntHaveRelation($relation, $column, $operator = null, $value = null)
     {
+        if (func_num_args() === 3) {
+            [$value, $operator] = [$operator, '='];
+        }
+
         return $this->orWhereDoesntHave($relation, function ($query) use ($column, $operator, $value) {
             if ($column instanceof Closure) {
                 $column($query);
@@ -555,6 +575,10 @@ trait QueriesRelationships
      */
     public function whereMorphRelation($relation, $types, $column, $operator = null, $value = null)
     {
+        if (func_num_args() === 4) {
+            [$value, $operator] = [$operator, '='];
+        }
+
         return $this->whereHasMorph($relation, $types, function ($query) use ($column, $operator, $value) {
             $query->where($column, $operator, $value);
         });
@@ -574,6 +598,10 @@ trait QueriesRelationships
      */
     public function orWhereMorphRelation($relation, $types, $column, $operator = null, $value = null)
     {
+        if (func_num_args() === 4) {
+            [$value, $operator] = [$operator, '='];
+        }
+
         return $this->orWhereHasMorph($relation, $types, function ($query) use ($column, $operator, $value) {
             $query->where($column, $operator, $value);
         });
@@ -593,6 +621,10 @@ trait QueriesRelationships
      */
     public function whereMorphDoesntHaveRelation($relation, $types, $column, $operator = null, $value = null)
     {
+        if (func_num_args() === 4) {
+            [$value, $operator] = [$operator, '='];
+        }
+
         return $this->whereDoesntHaveMorph($relation, $types, function ($query) use ($column, $operator, $value) {
             $query->where($column, $operator, $value);
         });
@@ -612,6 +644,10 @@ trait QueriesRelationships
      */
     public function orWhereMorphDoesntHaveRelation($relation, $types, $column, $operator = null, $value = null)
     {
+        if (func_num_args() === 4) {
+            [$value, $operator] = [$operator, '='];
+        }
+
         return $this->orWhereDoesntHaveMorph($relation, $types, function ($query) use ($column, $operator, $value) {
             $query->where($column, $operator, $value);
         });
