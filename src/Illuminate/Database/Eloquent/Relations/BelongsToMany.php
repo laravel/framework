@@ -423,7 +423,11 @@ class BelongsToMany extends Relation
             return $this;
         }
 
-        $this->pivotWheres[] = func_get_args();
+        if (func_num_args() === 2) {
+            [$value, $operator] = [$operator, '='];
+        }
+
+        $this->pivotWheres[] = [$column, $operator, $value, $boolean];
 
         return $this->where($this->qualifyPivotColumn($column), $operator, $value, $boolean);
     }
@@ -507,6 +511,10 @@ class BelongsToMany extends Relation
      */
     public function orWherePivot($column, $operator = null, $value = null)
     {
+        if (func_num_args() === 2) {
+            [$value, $operator] = [$operator, '='];
+        }
+
         return $this->wherePivot($column, $operator, $value, 'or');
     }
 
@@ -958,6 +966,10 @@ class BelongsToMany extends Relation
      */
     public function firstWhere($column, $operator = null, $value = null, $boolean = 'and')
     {
+        if (func_num_args() === 2) {
+            [$value, $operator] = [$operator, '='];
+        }
+
         return $this->where($column, $operator, $value, $boolean)->first();
     }
 
