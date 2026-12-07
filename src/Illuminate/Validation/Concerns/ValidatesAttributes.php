@@ -1593,7 +1593,6 @@ trait ValidatesAttributes
     /**
      * Get the extra conditions for a unique / exists rule.
      *
-     * @param  array  $segments
      * @return array
      */
     protected function getExtraConditions(array $segments)
@@ -2997,7 +2996,6 @@ trait ValidatesAttributes
     /**
      * Determine if any of the given attributes fail the required test.
      *
-     * @param  array  $attributes
      * @return bool
      */
     protected function anyFailingRequired(array $attributes)
@@ -3008,7 +3006,6 @@ trait ValidatesAttributes
     /**
      * Determine if all of the given attributes fail the required test.
      *
-     * @param  array  $attributes
      * @return bool
      */
     protected function allFailingRequired(array $attributes)

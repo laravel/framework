@@ -76,7 +76,6 @@ class TestComponent implements Stringable
     /**
      * Assert that the given strings are contained in order within the rendered component.
      *
-     * @param  array  $values
      * @param  bool  $escape
      * @return $this
      */

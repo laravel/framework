@@ -11,8 +11,6 @@ class ContextLogProcessor implements ContextLogProcessorContract
 {
     /**
      * Add contextual data to the log's "extra" parameter.
-     *
-     * @param  \Monolog\LogRecord  $record
      */
     public function __invoke(LogRecord $record): LogRecord
     {

@@ -22,9 +22,6 @@ class ArraySubset extends Constraint
 
     /**
      * Create a new array subset constraint instance.
-     *
-     * @param  iterable  $subset
-     * @param  bool  $strict
      */
     public function __construct(iterable $subset, bool $strict = false)
     {
@@ -43,8 +40,6 @@ class ArraySubset extends Constraint
      * failure.
      *
      * @param  mixed  $other
-     * @param  string  $description
-     * @param  bool  $returnResult
      *
      * @throws \PHPUnit\Framework\ExpectationFailedException
      * @throws \SebastianBergmann\RecursionContext\InvalidArgumentException
@@ -112,8 +107,6 @@ class ArraySubset extends Constraint
      *
      * The beginning of failure messages is "Failed asserting that" in most
      * cases. This method should return the second part of that sentence.
-     *
-     * @param  iterable  $other
      */
     protected function toArray(iterable $other): array
     {

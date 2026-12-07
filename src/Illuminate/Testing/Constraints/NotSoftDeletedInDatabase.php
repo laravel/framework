@@ -37,10 +37,6 @@ class NotSoftDeletedInDatabase extends Constraint
 
     /**
      * Create a new constraint instance.
-     *
-     * @param  \Illuminate\Database\Connection  $database
-     * @param  array  $data
-     * @param  string  $deletedAtColumn
      */
     public function __construct(Connection $database, array $data, string $deletedAtColumn)
     {

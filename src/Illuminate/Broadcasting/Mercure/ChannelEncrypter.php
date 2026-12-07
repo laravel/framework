@@ -36,8 +36,6 @@ class ChannelEncrypter
 
     /**
      * Create a new Mercure channel encrypter.
-     *
-     * @param  string  $key
      */
     public function __construct(#[SensitiveParameter] protected string $key)
     {

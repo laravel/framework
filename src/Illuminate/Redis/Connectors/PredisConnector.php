@@ -17,8 +17,6 @@ class PredisConnector implements Connector
     /**
      * Create a new connection.
      *
-     * @param  array  $config
-     * @param  array  $options
      * @return \Illuminate\Redis\Connections\PredisConnection
      */
     public function connect(array $config, array $options)
@@ -41,9 +39,6 @@ class PredisConnector implements Connector
     /**
      * Create a new clustered Predis connection.
      *
-     * @param  array  $config
-     * @param  array  $clusterOptions
-     * @param  array  $options
      * @return \Illuminate\Redis\Connections\PredisClusterConnection
      */
     public function connectToCluster(array $config, array $clusterOptions, array $options)
@@ -72,7 +67,6 @@ class PredisConnector implements Connector
     /**
      * Format the host using the scheme if available.
      *
-     * @param  array  $config
      * @return array
      */
     protected function formatHost(array $config)
@@ -102,7 +96,6 @@ class PredisConnector implements Connector
     /**
      * Format a scalar retry configuration into a Predis retry instance if applicable.
      *
-     * @param  array  $config
      * @return array
      */
     protected function formatRetry(array $config)
