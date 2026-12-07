@@ -217,7 +217,6 @@ class ServeCommand extends Command
     /**
      * Stop the given server process along with any PHP CLI server workers it has forked.
      *
-     * @param  \Symfony\Component\Process\Process  $process
      * @param  float  $timeout
      * @param  int|null  $signal
      * @return void
