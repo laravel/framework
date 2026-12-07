@@ -51,8 +51,6 @@ class AboutCommand extends Command
 
     /**
      * Create a new command instance.
-     *
-     * @param  \Illuminate\Support\Composer  $composer
      */
     public function __construct(Composer $composer)
     {
@@ -266,7 +264,6 @@ class AboutCommand extends Command
     /**
      * Determine storage symbolic links status.
      *
-     * @param  callable  $formatStorageLinkedStatus
      * @return array<string,mixed>
      */
     protected function determineStoragePathLinkStatus(callable $formatStorageLinkedStatus): array
@@ -282,8 +279,6 @@ class AboutCommand extends Command
 
     /**
      * Determine whether the given directory has PHP files.
-     *
-     * @param  string  $path
      */
     protected function hasPhpFiles(string $path): bool
     {
@@ -293,9 +288,7 @@ class AboutCommand extends Command
     /**
      * Add additional data to the output of the "about" command.
      *
-     * @param  string  $section
      * @param  callable|string|array  $data
-     * @param  string|null  $value
      * @return void
      */
     public static function add(string $section, $data, ?string $value = null)
@@ -306,9 +299,7 @@ class AboutCommand extends Command
     /**
      * Add additional data to the output of the "about" command.
      *
-     * @param  string  $section
      * @param  callable|string|array  $data
-     * @param  string|null  $value
      * @return void
      */
     protected static function addToSection(string $section, $data, ?string $value = null)
@@ -361,7 +352,6 @@ class AboutCommand extends Command
     /**
      * Format the given string for searching.
      *
-     * @param  string  $value
      * @return string
      */
     protected function toSearchKeyword(string $value)

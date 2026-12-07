@@ -12,11 +12,9 @@ class CloudJob extends SqsJob
     /**
      * Create a new job instance.
      *
-     * @param  array  $job
      * @param  string  $connectionName
      * @param  string  $queue
      * @param  callable(string, int|null): void  $reporter
-     * @param  array  $overflowStorage
      */
     public function __construct(
         Container $container,

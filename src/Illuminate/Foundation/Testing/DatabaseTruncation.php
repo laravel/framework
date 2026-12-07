@@ -68,9 +68,6 @@ trait DatabaseTruncation
 
     /**
      * Truncate the database tables for the given database connection.
-     *
-     * @param  \Illuminate\Database\ConnectionInterface  $connection
-     * @param  string|null  $name
      */
     protected function truncateTablesForConnection(ConnectionInterface $connection, ?string $name): void
     {

@@ -27,9 +27,7 @@ class DevCommand
     /**
      * Create a new DevCommand instance.
      *
-     * @param  string  $command
      * @param  array{'file': string, 'line': int, 'class'?: string, 'function'?: string}  $source
-     * @param  string|null  $name
      * @param  self::PRIORITY_DEFAULT|self::PRIORITY_VENDOR|self::PRIORITY_USERLAND  $priority
      * @return void
      */
@@ -44,8 +42,6 @@ class DevCommand
 
     /**
      * Derive the name from a command string.
-     *
-     * @param  string  $command
      */
     public static function nameFromCommand(string $command): string
     {
@@ -70,8 +66,6 @@ class DevCommand
 
     /**
      * Set the command color.
-     *
-     * @param  string  $color
      */
     public function color(string $color): self
     {

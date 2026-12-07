@@ -110,8 +110,6 @@ class DevListCommand extends Command
 
     /**
      * Determine if the given command is registered by a vendor package.
-     *
-     * @param  array  $command
      */
     protected function isVendorCommand(array $command): bool
     {
@@ -128,8 +126,6 @@ class DevListCommand extends Command
 
     /**
      * Filter the given commands based on the provided options.
-     *
-     * @param  array  $commands
      */
     protected function filterCommands(array $commands): array
     {

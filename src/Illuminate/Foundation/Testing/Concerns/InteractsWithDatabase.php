@@ -101,7 +101,6 @@ trait InteractsWithDatabase
      * Assert the count of table entries.
      *
      * @param  iterable<class-string<\Illuminate\Database\Eloquent\Model>|string, int>|\Illuminate\Database\Eloquent\Model|class-string<\Illuminate\Database\Eloquent\Model>|string  $table
-     * @param  int|null  $count
      * @param  string|null  $connection
      * @return $this
      */
