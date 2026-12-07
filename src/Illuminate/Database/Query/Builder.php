@@ -1085,6 +1085,10 @@ class Builder implements BuilderContract
      */
     public function whereNot($column, $operator = null, $value = null, $boolean = 'and')
     {
+        [$value, $operator] = $this->prepareValueAndOperator(
+            $value, $operator, func_num_args() === 2
+        );
+
         if (is_array($column)) {
             return $this->whereNested(function ($query) use ($column, $operator, $value, $boolean) {
                 $query->where($column, $operator, $value, $boolean);
@@ -1104,6 +1108,10 @@ class Builder implements BuilderContract
      */
     public function orWhereNot($column, $operator = null, $value = null)
     {
+        [$value, $operator] = $this->prepareValueAndOperator(
+            $value, $operator, func_num_args() === 2
+        );
+
         return $this->whereNot($column, $operator, $value, 'or');
     }
 
@@ -2543,6 +2551,10 @@ class Builder implements BuilderContract
      */
     public function orWhereAll($columns, $operator = null, $value = null)
     {
+        [$value, $operator] = $this->prepareValueAndOperator(
+            $value, $operator, func_num_args() === 2
+        );
+
         return $this->whereAll($columns, $operator, $value, 'or');
     }
 
@@ -2580,6 +2592,10 @@ class Builder implements BuilderContract
      */
     public function orWhereAny($columns, $operator = null, $value = null)
     {
+        [$value, $operator] = $this->prepareValueAndOperator(
+            $value, $operator, func_num_args() === 2
+        );
+
         return $this->whereAny($columns, $operator, $value, 'or');
     }
 
@@ -2594,6 +2610,10 @@ class Builder implements BuilderContract
      */
     public function whereNone($columns, $operator = null, $value = null, $boolean = 'and')
     {
+        [$value, $operator] = $this->prepareValueAndOperator(
+            $value, $operator, func_num_args() === 2
+        );
+
         return $this->whereAny($columns, $operator, $value, $boolean.' not');
     }
 
@@ -2607,6 +2627,10 @@ class Builder implements BuilderContract
      */
     public function orWhereNone($columns, $operator = null, $value = null)
     {
+        [$value, $operator] = $this->prepareValueAndOperator(
+            $value, $operator, func_num_args() === 2
+        );
+
         return $this->whereNone($columns, $operator, $value, 'or');
     }
 
