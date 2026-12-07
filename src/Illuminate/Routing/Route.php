@@ -1271,11 +1271,11 @@ class Route
     /**
      * Exclude middleware from the route and append its replacement.
      *
-     * @param  array|string  $middleware
-     * @param  array|string  $replacement
+     * @param  string|string[]  $middleware
+     * @param  string|string[]  $replacement
      * @return $this
      */
-    public function replaceMiddleware($middleware, $replacement)
+    public function replaceMiddleware(array|string $middleware, array|string $replacement)
     {
         return $this
             ->withoutMiddleware($middleware)
