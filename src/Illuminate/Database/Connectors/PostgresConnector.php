@@ -24,7 +24,6 @@ class PostgresConnector extends Connector implements ConnectorInterface
     /**
      * Establish a database connection.
      *
-     * @param  array  $config
      * @return \PDO
      */
     public function connect(array $config)
@@ -53,7 +52,6 @@ class PostgresConnector extends Connector implements ConnectorInterface
     /**
      * Create a DSN string from a configuration.
      *
-     * @param  array  $config
      * @return string
      */
     protected function getDsn(array $config)
@@ -100,7 +98,6 @@ class PostgresConnector extends Connector implements ConnectorInterface
      * Add the SSL options to the DSN.
      *
      * @param  string  $dsn
-     * @param  array  $config
      * @return string
      */
     protected function addSslOptions($dsn, array $config)
@@ -118,7 +115,6 @@ class PostgresConnector extends Connector implements ConnectorInterface
      * Add the keepalive options to the DSN.
      *
      * @param  string  $dsn
-     * @param  array  $config
      * @return string
      */
     protected function addKeepaliveOptions($dsn, array $config)
@@ -136,7 +132,6 @@ class PostgresConnector extends Connector implements ConnectorInterface
      * Add the server options to the DSN.
      *
      * @param  string  $dsn
-     * @param  array  $config
      * @return string
      */
     protected function addServerOptions($dsn, array $config)
@@ -160,7 +155,6 @@ class PostgresConnector extends Connector implements ConnectorInterface
      * Set the connection transaction isolation level.
      *
      * @param  \PDO  $connection
-     * @param  array  $config
      * @return void
      */
     protected function configureIsolationLevel($connection, array $config)
@@ -174,7 +168,6 @@ class PostgresConnector extends Connector implements ConnectorInterface
      * Set the timezone on the connection.
      *
      * @param  \PDO  $connection
-     * @param  array  $config
      * @return void
      */
     protected function configureTimezone($connection, array $config)
@@ -219,7 +212,6 @@ class PostgresConnector extends Connector implements ConnectorInterface
      * Configure the synchronous_commit setting.
      *
      * @param  \PDO  $connection
-     * @param  array  $config
      * @return void
      */
     protected function configureSynchronousCommit($connection, array $config)

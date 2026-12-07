@@ -10,7 +10,6 @@ class MigrationFailed extends MigrationEvent
     /**
      * Create a new event instance.
      *
-     * @param  \Illuminate\Database\Migrations\Migration  $migration
      * @param  string  $method
      * @param  string|null  $name
      * @param  \Throwable  $exception  The exception that caused the migration to fail.

@@ -244,7 +244,6 @@ class Connection implements ConnectionInterface
      * @param  \PDO|(\Closure(): \PDO)  $pdo
      * @param  string  $database
      * @param  string  $tablePrefix
-     * @param  array  $config
      */
     public function __construct($pdo, $database = '', $tablePrefix = '', array $config = [])
     {
@@ -425,7 +424,6 @@ class Connection implements ConnectionInterface
      * @param  string  $query
      * @param  array  $bindings
      * @param  bool  $useReadPdo
-     * @param  array  $fetchUsing
      * @return array
      */
     public function select($query, $bindings = [], $useReadPdo = true, array $fetchUsing = [])
@@ -456,7 +454,6 @@ class Connection implements ConnectionInterface
      * @param  string  $query
      * @param  array  $bindings
      * @param  bool  $useReadPdo
-     * @param  array  $fetchUsing
      * @return array
      */
     public function selectResultSets($query, $bindings = [], $useReadPdo = true, array $fetchUsing = [])
@@ -490,7 +487,6 @@ class Connection implements ConnectionInterface
      * @param  string  $query
      * @param  array  $bindings
      * @param  bool  $useReadPdo
-     * @param  array  $fetchUsing
      * @return \Generator<int, \stdClass>
      */
     public function cursor($query, $bindings = [], $useReadPdo = true, array $fetchUsing = [])
@@ -526,7 +522,6 @@ class Connection implements ConnectionInterface
     /**
      * Configure the PDO prepared statement.
      *
-     * @param  \PDOStatement  $statement
      * @return \PDOStatement
      */
     protected function prepared(PDOStatement $statement)
@@ -772,7 +767,6 @@ class Connection implements ConnectionInterface
     /**
      * Prepare the query bindings for execution.
      *
-     * @param  array  $bindings
      * @return array
      */
     public function prepareBindings(array $bindings)
@@ -798,7 +792,6 @@ class Connection implements ConnectionInterface
      *
      * @param  string  $query
      * @param  array  $bindings
-     * @param  \Closure  $callback
      * @return mixed
      *
      * @throws \Illuminate\Database\QueryException
@@ -839,7 +832,6 @@ class Connection implements ConnectionInterface
      *
      * @param  string  $query
      * @param  array  $bindings
-     * @param  \Closure  $callback
      * @return mixed
      *
      * @throws \Illuminate\Database\QueryException
@@ -884,7 +876,6 @@ class Connection implements ConnectionInterface
     /**
      * Determine if the given database exception was caused by a unique constraint violation.
      *
-     * @param  \Exception  $exception
      * @return bool
      */
     protected function isUniqueConstraintError(Exception $exception)
@@ -895,7 +886,6 @@ class Connection implements ConnectionInterface
     /**
      * Extract the index and columns that caused a unique constraint violation.
      *
-     * @param  Exception  $exception
      * @return array{index: string|null, columns: list<string>}
      */
     protected function parseUniqueConstraintViolation(Exception $exception): array
@@ -1047,10 +1037,8 @@ class Connection implements ConnectionInterface
     /**
      * Handle a query exception.
      *
-     * @param  \Illuminate\Database\QueryException  $e
      * @param  string  $query
      * @param  array  $bindings
-     * @param  \Closure  $callback
      * @return mixed
      *
      * @throws \Illuminate\Database\QueryException
@@ -1069,10 +1057,8 @@ class Connection implements ConnectionInterface
     /**
      * Handle a query exception that occurred during query execution.
      *
-     * @param  \Illuminate\Database\QueryException  $e
      * @param  string  $query
      * @param  array  $bindings
-     * @param  \Closure  $callback
      * @return mixed
      *
      * @throws \Illuminate\Database\QueryException
@@ -1138,7 +1124,6 @@ class Connection implements ConnectionInterface
     /**
      * Register a hook to be run just before a database transaction is started.
      *
-     * @param  \Closure  $callback
      * @return $this
      */
     public function beforeStartingTransaction(Closure $callback)
@@ -1151,7 +1136,6 @@ class Connection implements ConnectionInterface
     /**
      * Register a hook to be run just before a database query is executed.
      *
-     * @param  \Closure  $callback
      * @return $this
      */
     public function beforeExecuting(Closure $callback)
@@ -1306,7 +1290,6 @@ class Connection implements ConnectionInterface
     /**
      * Set the record modification state.
      *
-     * @param  bool  $value
      * @return $this
      */
     public function setRecordModificationState(bool $value)
@@ -1521,7 +1504,6 @@ class Connection implements ConnectionInterface
     /**
      * Set the read PDO connection configuration.
      *
-     * @param  array  $config
      * @return $this
      */
     public function setReadPdoConfig(array $config)
@@ -1547,7 +1529,6 @@ class Connection implements ConnectionInterface
     /**
      * Set the direct PDO connection configuration.
      *
-     * @param  array  $config
      * @return $this
      */
     public function setDirectPdoConfig(array $config)
@@ -1683,7 +1664,6 @@ class Connection implements ConnectionInterface
     /**
      * Set the query grammar used by the connection.
      *
-     * @param  \Illuminate\Database\Query\Grammars\Grammar  $grammar
      * @return $this
      */
     public function setQueryGrammar(Query\Grammars\Grammar $grammar)
@@ -1706,7 +1686,6 @@ class Connection implements ConnectionInterface
     /**
      * Set the schema grammar used by the connection.
      *
-     * @param  \Illuminate\Database\Schema\Grammars\Grammar  $grammar
      * @return $this
      */
     public function setSchemaGrammar(Schema\Grammars\Grammar $grammar)
@@ -1729,7 +1708,6 @@ class Connection implements ConnectionInterface
     /**
      * Set the query post processor used by the connection.
      *
-     * @param  \Illuminate\Database\Query\Processors\Processor  $processor
      * @return $this
      */
     public function setPostProcessor(Processor $processor)
@@ -1752,7 +1730,6 @@ class Connection implements ConnectionInterface
     /**
      * Set the event dispatcher instance on the connection.
      *
-     * @param  \Illuminate\Contracts\Events\Dispatcher  $events
      * @return $this
      */
     public function setEventDispatcher(Dispatcher $events)
@@ -2007,8 +1984,6 @@ class Connection implements ConnectionInterface
     /**
      * Determine if the given commit ID has been applied.
      *
-     * @param  string  $value
-     * @param  int  $wait
      * @return bool
      *
      * @throws \RuntimeException
@@ -2022,7 +1997,6 @@ class Connection implements ConnectionInterface
      * Register a connection resolver.
      *
      * @param  string  $driver
-     * @param  \Closure  $callback
      * @return void
      */
     public static function resolverFor($driver, Closure $callback)

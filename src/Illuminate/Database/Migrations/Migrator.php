@@ -102,10 +102,7 @@ class Migrator
     /**
      * Create a new migrator instance.
      *
-     * @param  \Illuminate\Database\Migrations\MigrationRepositoryInterface  $repository
      * @param  \Illuminate\Database\ConnectionResolverInterface  $resolver
-     * @param  \Illuminate\Filesystem\Filesystem  $files
-     * @param  \Illuminate\Contracts\Events\Dispatcher|null  $dispatcher
      */
     public function __construct(
         MigrationRepositoryInterface $repository,
@@ -313,7 +310,6 @@ class Migrator
     /**
      * Rollback the given migrations.
      *
-     * @param  array  $migrations
      * @param  string[]|string  $paths
      * @param  array<string, mixed>  $options
      * @return string[]
@@ -552,7 +548,6 @@ class Migrator
     /**
      * Resolve a migration instance from a migration path.
      *
-     * @param  string  $path
      * @return object
      */
     protected function resolvePath(string $path)
@@ -589,8 +584,6 @@ class Migrator
 
     /**
      * Generate a migration class name based on the migration file name.
-     *
-     * @param  string  $migrationName
      */
     protected function getMigrationClass(string $migrationName): string
     {
@@ -858,7 +851,6 @@ class Migrator
     /**
      * Set the output implementation that should be used by the console.
      *
-     * @param  \Symfony\Component\Console\Output\OutputInterface  $output
      * @return $this
      */
     public function setOutput(OutputInterface $output)
@@ -892,7 +884,6 @@ class Migrator
      * Write a migration task to the console's output, splitting it over two lines when verbose.
      *
      * @param  string  $name
-     * @param  \Closure  $task
      * @return void
      *
      * @throws \Throwable
