@@ -124,7 +124,7 @@ class MigratorTest extends TestCase
         $output = $this->output->fetch();
 
         $this->assertMatchesRegularExpression(
-            '/2014_10_12_000000_create_people_table \.+ RUNNING *\nOutput from 2014_10_12_000000_create_people_table\n  2014_10_12_000000_create_people_table \.+ \S+ DONE/',
+            '/2014_10_12_000000_create_people_table \.+ RUNNING *\ROutput from 2014_10_12_000000_create_people_table\R  2014_10_12_000000_create_people_table \.+ \S+ DONE/',
             $output
         );
         $this->assertMatchesRegularExpression('/2017_10_04_000000_add_age_to_people \.+ \S+ SKIPPED/', $output);
@@ -146,7 +146,7 @@ class MigratorTest extends TestCase
         }
 
         $this->assertMatchesRegularExpression(
-            '/2014_10_14_000000_failing_migration \.+ RUNNING *\n  2014_10_14_000000_failing_migration \.+ \S+ FAIL/',
+            '/2014_10_14_000000_failing_migration \.+ RUNNING *\R  2014_10_14_000000_failing_migration \.+ \S+ FAIL/',
             $this->output->fetch()
         );
     }
@@ -163,7 +163,7 @@ class MigratorTest extends TestCase
         $this->subject->rollback([__DIR__.'/Fixtures']);
 
         $this->assertMatchesRegularExpression(
-            '/2014_10_12_000000_create_people_table \.+ RUNNING *\nOutput from 2014_10_12_000000_create_people_table\n  2014_10_12_000000_create_people_table \.+ \S+ DONE/',
+            '/2014_10_12_000000_create_people_table \.+ RUNNING *\ROutput from 2014_10_12_000000_create_people_table\R  2014_10_12_000000_create_people_table \.+ \S+ DONE/',
             $this->output->fetch()
         );
 
