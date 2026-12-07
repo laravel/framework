@@ -396,6 +396,15 @@ class ViewComponentAttributeBagTest extends TestCase
         $this->assertSame('title="<em>safe</em>"', (string) $bag);
     }
 
+    public function testMergePreservesClosureDefaults()
+    {
+        $callback = fn () => 'foo';
+
+        $bag = (new ComponentAttributeBag)->merge(['callback' => $callback]);
+
+        $this->assertSame($callback, $bag->get('callback'));
+    }
+
     public function testStringableAttributesInPrependsAreEscaped()
     {
         $xssPayload = 'x" onmouseover=alert(1) data-x="';
