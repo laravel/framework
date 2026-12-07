@@ -298,8 +298,8 @@ class RouteListCommand extends Command
     protected function isFrameworkController(Route $route)
     {
         return in_array($route->getControllerClass(), [
-            RedirectController::class,
-            ViewController::class,
+            '\\'.RedirectController::class,
+            '\\'.ViewController::class,
         ], true);
     }
 
