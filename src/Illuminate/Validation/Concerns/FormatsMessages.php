@@ -248,22 +248,41 @@ trait FormatsMessages
      */
     public function makeReplacements($message, $attribute, $rule, $parameters)
     {
-        $message = $this->replaceAttributePlaceholder(
-            $message, $this->getDisplayableAttribute($attribute)
+        $displayableAttribute = $this->replaceOrdinalPositionPlaceholder(
+            $this->replacePositionPlaceholder(
+                $this->replaceIndexPlaceholder($this->getDisplayableAttribute($attribute), $attribute), $attribute
+            ), $attribute
         );
 
-        $message = $this->replaceInputPlaceholder($message, $attribute);
+        $values = [];
+
+        foreach ([':attribute', ':ATTRIBUTE', ':Attribute'] as $placeholder) {
+            $values[$placeholder] = $this->replaceAttributePlaceholder($placeholder, $displayableAttribute);
+        }
+
+        if (str_contains($message, ':input')) {
+            $values[':input'] = $this->replaceInputPlaceholder(':input', $attribute);
+        }
+
+        $nonce = random_int(100000000, PHP_INT_MAX);
+
+        $tokens = array_map(fn ($index) => "\0{$nonce}{$index}\0", array_flip(array_keys($values)));
+
+        $message = strtr($message, $tokens);
+
         $message = $this->replaceIndexPlaceholder($message, $attribute);
         $message = $this->replacePositionPlaceholder($message, $attribute);
         $message = $this->replaceOrdinalPositionPlaceholder($message, $attribute);
 
+        $values = array_combine($tokens, $values);
+
         if (isset($this->replacers[Str::snake($rule)])) {
-            return $this->callReplacer($message, $attribute, Str::snake($rule), $parameters, $this);
+            return $this->callReplacer(strtr($message, $values), $attribute, Str::snake($rule), $parameters, $this);
         } elseif (method_exists($this, $replacer = "replace{$rule}")) {
-            return $this->$replacer($message, $attribute, $rule, $parameters);
+            $message = $this->$replacer($message, $attribute, $rule, $parameters);
         }
 
-        return $message;
+        return strtr($message, $values);
     }
 
     /**
@@ -358,11 +377,11 @@ trait FormatsMessages
      */
     protected function replaceAttributePlaceholder($message, $value)
     {
-        return str_replace(
-            [':attribute', ':ATTRIBUTE', ':Attribute'],
-            [$value, Str::upper($value), Str::ucfirst($value)],
-            $message
-        );
+        return strtr($message, [
+            ':attribute' => $value,
+            ':ATTRIBUTE' => Str::upper($value),
+            ':Attribute' => Str::ucfirst($value),
+        ]);
     }
 
     /**
