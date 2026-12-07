@@ -25,8 +25,6 @@ class CacheSchedulingMutex implements SchedulingMutex, CacheAware
 
     /**
      * Create a new scheduling strategy.
-     *
-     * @param  \Illuminate\Contracts\Cache\Factory  $cache
      */
     public function __construct(Cache $cache)
     {

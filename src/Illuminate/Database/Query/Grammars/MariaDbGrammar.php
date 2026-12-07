@@ -27,7 +27,6 @@ class MariaDbGrammar extends MySqlGrammar
     /**
      * Compile a "lateral join" clause.
      *
-     *
      * @throws \RuntimeException
      */
     public function compileJoinLateral(JoinLateralClause $join, string $expression): string
