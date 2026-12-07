@@ -9,9 +9,6 @@ class FakeDnsGetRecordWrapper extends DNSGetRecordWrapper
 {
     /**
      * Get a synthetic DNS record for the given host.
-     *
-     * @param  string  $host
-     * @param  int  $type
      */
     public function getRecords(string $host, int $type): DNSRecords
     {

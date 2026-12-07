@@ -43,12 +43,6 @@ class MercureBroadcaster extends Broadcaster
      * default is a "laravel.alt" URL: ".alt" is reserved outside the DNS
      * ([RFC 9476](https://www.rfc-editor.org/rfc/rfc9476.html)), so the
      * IRI is guaranteed non-resolvable and unsquattable.
-     *
-     * @param  \Symfony\Component\Mercure\HubInterface  $hub
-     * @param  int  $expiration
-     * @param  \Illuminate\Broadcasting\Mercure\ChannelEncrypter|null  $encrypter
-     * @param  string  $topicPrefix
-     * @param  bool  $clientEvents
      */
     public function __construct(
         protected HubInterface $hub,
@@ -287,7 +281,6 @@ class MercureBroadcaster extends Broadcaster
     /**
      * Set the Mercure hub instance.
      *
-     * @param  \Symfony\Component\Mercure\HubInterface  $hub
      * @return void
      */
     public function setHub(HubInterface $hub)

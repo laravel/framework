@@ -207,8 +207,6 @@ trait PacksPhpRedisValues
 
     /**
      * Determine if the PhpRedis extension version is at least the given version.
-     *
-     * @param  string  $version
      */
     protected function phpRedisVersionAtLeast(string $version): bool
     {

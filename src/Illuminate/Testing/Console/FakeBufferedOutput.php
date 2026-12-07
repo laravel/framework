@@ -37,7 +37,6 @@ class FakeBufferedOutput extends BufferedOutput
      * @param  array<int, string>  $expectedSubstrings
      * @param  array<int, string>  $unexpected
      * @param  array<int, string>  $unexpectedSubstrings
-     * @param  bool|null  $expectsOutput
      */
     public function __construct(
         protected array $expected = [],

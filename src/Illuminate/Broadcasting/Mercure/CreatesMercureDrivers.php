@@ -20,7 +20,6 @@ trait CreatesMercureDrivers
     /**
      * Create an instance of the driver.
      *
-     * @param  array  $config
      * @return \Illuminate\Contracts\Broadcasting\Broadcaster
      */
     protected function createMercureDriver(array $config)
@@ -58,7 +57,6 @@ trait CreatesMercureDrivers
     /**
      * Get a Mercure hub instance for the given configuration.
      *
-     * @param  array  $config
      * @return \Symfony\Component\Mercure\HubInterface
      */
     public function mercure(array $config)
@@ -97,7 +95,6 @@ trait CreatesMercureDrivers
     /**
      * Get a Mercure hub instance backed by FrankenPHP's built-in hub.
      *
-     * @param  array  $config
      * @return \Symfony\Component\Mercure\HubInterface
      */
     protected function frankenPhpMercure(array $config)
@@ -136,7 +133,6 @@ trait CreatesMercureDrivers
     /**
      * Get the subscriber token (and cookie) lifetime in whole seconds.
      *
-     * @param  array  $config
      * @return int
      */
     protected function mercureSubscribeExpiration(array $config)
@@ -147,7 +143,6 @@ trait CreatesMercureDrivers
     /**
      * Get the subscriber token factory for the given Mercure configuration.
      *
-     * @param  array  $config
      * @return \Symfony\Component\Mercure\Jwt\TokenFactoryInterface|null
      */
     protected function mercureSubscribeFactory(array $config)
@@ -174,7 +169,6 @@ trait CreatesMercureDrivers
     /**
      * Get the end-to-end channel encrypter for the given Mercure configuration.
      *
-     * @param  array  $config
      * @return \Illuminate\Broadcasting\Mercure\ChannelEncrypter|null
      */
     protected function mercureChannelEncrypter(array $config)
@@ -201,7 +195,6 @@ trait CreatesMercureDrivers
     /**
      * Get the additional JWT claims for the publisher side of the given Mercure configuration.
      *
-     * @param  array  $config
      * @return array
      */
     protected function mercurePublishClaims(array $config)
@@ -218,7 +211,6 @@ trait CreatesMercureDrivers
     /**
      * Resolve the given Mercure hub URL against the application URL when it is relative.
      *
-     * @param  string  $url
      * @return string
      */
     protected function mercureUrl(string $url)
@@ -229,8 +221,6 @@ trait CreatesMercureDrivers
     /**
      * Get the JWT secret for the given side ("subscribe" or "publish") of the given Mercure configuration.
      *
-     * @param  array  $config
-     * @param  string  $side
      * @return string
      */
     protected function mercureSecret(array $config, string $side)
@@ -260,7 +250,6 @@ trait CreatesMercureDrivers
     /**
      * Get the additional JWT claims for the given Mercure configuration.
      *
-     * @param  array  $config
      * @return array
      */
     protected function mercureClaims(array $config)

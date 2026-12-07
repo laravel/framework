@@ -70,7 +70,6 @@ class RedisManager implements Factory
      *
      * @param  \Illuminate\Contracts\Foundation\Application  $app
      * @param  string  $driver
-     * @param  array  $config
      */
     public function __construct($app, $driver, array $config)
     {
@@ -142,7 +141,6 @@ class RedisManager implements Factory
     /**
      * Configure the given connection to prepare it for commands.
      *
-     * @param  \Illuminate\Redis\Connections\Connection  $connection
      * @param  string  $name
      * @return \Illuminate\Redis\Connections\Connection
      */
@@ -256,7 +254,6 @@ class RedisManager implements Factory
      * Register a custom driver creator Closure.
      *
      * @param  string  $driver
-     * @param  \Closure  $callback
      *
      * @param-closure-this  $this  $callback
      *

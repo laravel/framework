@@ -203,8 +203,6 @@ class BroadcastEvent implements ShouldQueue
 
     /**
      * Handle a job failure.
-     *
-     * @param  \Throwable|null  $e
      */
     public function failed(?Throwable $e = null): void
     {

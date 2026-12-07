@@ -17,8 +17,6 @@ abstract class Assert extends PHPUnit
      *
      * @param  \ArrayAccess|array  $subset
      * @param  \ArrayAccess|array  $array
-     * @param  bool  $checkForIdentity
-     * @param  string  $msg
      */
     public static function assertArraySubset($subset, $array, bool $checkForIdentity = false, string $msg = ''): void
     {

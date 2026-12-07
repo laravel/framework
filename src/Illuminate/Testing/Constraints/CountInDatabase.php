@@ -31,9 +31,6 @@ class CountInDatabase extends Constraint
 
     /**
      * Create a new constraint instance.
-     *
-     * @param  \Illuminate\Database\Connection  $database
-     * @param  int  $expectedCount
      */
     public function __construct(Connection $database, int $expectedCount)
     {

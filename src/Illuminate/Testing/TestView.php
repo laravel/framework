@@ -33,8 +33,6 @@ class TestView implements Stringable
 
     /**
      * Create a new test view instance.
-     *
-     * @param  \Illuminate\View\View  $view
      */
     public function __construct(View $view)
     {
@@ -78,7 +76,6 @@ class TestView implements Stringable
     /**
      * Assert that the response view has a given list of bound data.
      *
-     * @param  array  $bindings
      * @return $this
      */
     public function assertViewHasAll(array $bindings)

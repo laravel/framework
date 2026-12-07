@@ -32,7 +32,6 @@ class HasInDatabase extends Constraint
     /**
      * Create a new constraint instance.
      *
-     * @param  \Illuminate\Database\Connection  $database
      * @param  array<string, mixed>  $data
      */
     public function __construct(Connection $database, array $data)

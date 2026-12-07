@@ -916,7 +916,6 @@ class TestResponse implements ArrayAccess
      * Assert that the given path in the response contains all of the expected values without looking at the order.
      *
      * @param  string  $path
-     * @param  array  $expect
      * @return $this
      */
     public function assertJsonPathCanonicalizing($path, array $expect)
@@ -929,7 +928,6 @@ class TestResponse implements ArrayAccess
     /**
      * Assert that the response has the exact given JSON.
      *
-     * @param  array  $data
      * @return $this
      */
     public function assertExactJson(array $data)
@@ -942,7 +940,6 @@ class TestResponse implements ArrayAccess
     /**
      * Assert that the response has the similar JSON as given.
      *
-     * @param  array  $data
      * @return $this
      */
     public function assertSimilarJson(array $data)
@@ -955,7 +952,6 @@ class TestResponse implements ArrayAccess
     /**
      * Assert that the response contains the given JSON fragments.
      *
-     * @param  array  $data
      * @return $this
      */
     public function assertJsonFragments(array $data)
@@ -970,7 +966,6 @@ class TestResponse implements ArrayAccess
     /**
      * Assert that the response contains the given JSON fragment.
      *
-     * @param  array  $data
      * @return $this
      */
     public function assertJsonFragment(array $data)
@@ -983,7 +978,6 @@ class TestResponse implements ArrayAccess
     /**
      * Assert that the response does not contain the given JSON fragment.
      *
-     * @param  array  $data
      * @param  bool  $exact
      * @return $this
      */
@@ -997,7 +991,6 @@ class TestResponse implements ArrayAccess
     /**
      * Assert that the response does not contain the exact JSON fragment.
      *
-     * @param  array  $data
      * @return $this
      */
     public function assertJsonMissingExact(array $data)
@@ -1010,7 +1003,6 @@ class TestResponse implements ArrayAccess
     /**
      * Assert that the response does not contain the given path.
      *
-     * @param  string  $path
      * @return $this
      */
     public function assertJsonMissingPath(string $path)
@@ -1037,8 +1029,6 @@ class TestResponse implements ArrayAccess
     /**
      * Assert that the response has a given JSON structure.
      *
-     * @param  array|null  $structure
-     * @param  array|null  $responseData
      * @return $this
      */
     public function assertJsonStructure(?array $structure = null, ?array $responseData = null)
@@ -1051,8 +1041,6 @@ class TestResponse implements ArrayAccess
     /**
      * Assert that the response has the exact JSON structure.
      *
-     * @param  array|null  $structure
-     * @param  array|null  $responseData
      * @return $this
      */
     public function assertExactJsonStructure(?array $structure = null, ?array $responseData = null)
@@ -1065,7 +1053,6 @@ class TestResponse implements ArrayAccess
     /**
      * Assert that the response JSON has the expected count of items at the given key.
      *
-     * @param  int  $count
      * @param  string|null  $key
      * @return $this
      */
@@ -1371,7 +1358,6 @@ class TestResponse implements ArrayAccess
     /**
      * Assert that the response view has a given list of bound data.
      *
-     * @param  array  $bindings
      * @return $this
      */
     public function assertViewHasAll(array $bindings)
@@ -1608,7 +1594,6 @@ class TestResponse implements ArrayAccess
     /**
      * Assert that the session has a given list of values.
      *
-     * @param  array  $bindings
      * @return $this
      */
     public function assertSessionHasAll(array $bindings)
@@ -2000,7 +1985,6 @@ class TestResponse implements ArrayAccess
     /**
      * Set the previous exceptions on the response.
      *
-     * @param  \Illuminate\Support\Collection  $exceptions
      * @return $this
      */
     public function withExceptions(Collection $exceptions)

@@ -117,9 +117,7 @@ class AblyBroadcaster extends Broadcaster
     /**
      * Broadcast the given event.
      *
-     * @param  array  $channels
      * @param  string  $event
-     * @param  array  $payload
      * @return void
      *
      * @throws \Illuminate\Broadcasting\BroadcastException
@@ -143,7 +141,6 @@ class AblyBroadcaster extends Broadcaster
      * Build an Ably message object for broadcasting.
      *
      * @param  string  $event
-     * @param  array  $payload
      * @return \Ably\Models\Message
      */
     protected function buildAblyMessage($event, array $payload = [])
@@ -186,7 +183,6 @@ class AblyBroadcaster extends Broadcaster
     /**
      * Format the channel array into an array of strings.
      *
-     * @param  array  $channels
      * @return array
      */
     protected function formatChannels(array $channels)
