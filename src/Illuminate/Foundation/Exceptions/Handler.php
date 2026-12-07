@@ -1003,8 +1003,9 @@ class Handler implements ExceptionHandlerContract
 
         if ($view = $this->getHttpExceptionView($e)) {
             try {
+                view()->share('errors', new ViewErrorBag);
+
                 return response()->view($view, [
-                    'errors' => new ViewErrorBag,
                     'exception' => $e,
                 ], $e->getStatusCode(), $e->getHeaders());
             } catch (Throwable $t) {

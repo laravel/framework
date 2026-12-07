@@ -248,6 +248,15 @@ EOF, __DIR__.'/../../../', ['APP_RUNNING_IN_CONSOLE' => true]);
         $response->assertStatus(500);
     }
 
+    public function test_it_shares_errors_variable_with_components_in_error_views()
+    {
+        Config::set('view.paths', [__DIR__.'/Fixtures/ErrorViewsWithComponent']);
+
+        $this->get('foo')
+            ->assertStatus(404)
+            ->assertSeeText('0 errors');
+    }
+
     public function test_it_use_custom_json_response_factory_in_exception_handler()
     {
         $this->app->singleton(ResponseFactoryContract::class, function ($app) {
