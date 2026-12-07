@@ -229,6 +229,29 @@ class ArtisanCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
+    public function test_output_expectations_count_as_assertions()
+    {
+        $this->artisan('contains')
+            ->expectsOutput('My name is Taylor Otwell')
+            ->expectsOutputToContain('Taylor')
+            ->doesntExpectOutput('Otwell')
+            ->doesntExpectOutputToContain('Ruby')
+            ->run();
+
+        $this->assertSame(4, $this->numberOfAssertionsPerformed());
+    }
+
+    public function test_question_expectations_count_as_assertions()
+    {
+        $this->artisan('slim')
+            ->expectsQuestion('Who?', 'Taylor')
+            ->expectsQuestion('What?', 'Otwell')
+            ->expectsQuestion('Huh?', 'PHP')
+            ->run();
+
+        $this->assertSame(3, $this->numberOfAssertionsPerformed());
+    }
+
     public function test_console_command_that_passes_if_outputs_something()
     {
         $this->artisan('contains')
