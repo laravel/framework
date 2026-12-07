@@ -170,7 +170,6 @@ class SendingMarkdownMailTest extends TestCase
     /**
      * Extract Content IDs from email for embedded image validation.
      *
-     * @param  string  $rawEmail
      * @return array{0: string|null, 1: string|null} [HTML image CID, attachment Content-ID]
      */
     private function extractContentIdsFromEmail(string $rawEmail): array
