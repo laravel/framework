@@ -101,4 +101,37 @@ class BladeVerbatimTest extends AbstractBladeTestCase
         $expected = "<?php echo e(1); ?>\n\nhello world\n";
         $this->assertSame($expected, $this->compiler->compileString($string));
     }
+
+    public function testEchoesDirectlyAfterRawBlocksAreCompiled()
+    {
+        $string = "@verbatim x @endverbatim{{ 'b' }}";
+        $expected = " x <?php echo e('b'); ?>";
+        $this->assertSame($expected, $this->compiler->compileString($string));
+
+        $string = "@verbatim x @endverbatim{!! 'b' !!}";
+        $expected = " x <?php echo 'b'; ?>";
+        $this->assertSame($expected, $this->compiler->compileString($string));
+
+        $string = "@verbatim x @endverbatim{{{ 'b' }}}";
+        $expected = " x <?php echo e('b'); ?>";
+        $this->assertSame($expected, $this->compiler->compileString($string));
+
+        $string = "@php \$a = 1; @endphp{{ 'b' }}";
+        $expected = "<?php \$a = 1; ?><?php echo e('b'); ?>";
+        $this->assertSame($expected, $this->compiler->compileString($string));
+    }
+
+    public function testEscapedEchoesDirectlyAfterRawBlocksStayEscaped()
+    {
+        $string = "@verbatim x @endverbatim@{{ 'b' }}";
+        $expected = " x {{ 'b' }}";
+        $this->assertSame($expected, $this->compiler->compileString($string));
+    }
+
+    public function testDirectivesDirectlyAfterRawBlocksAreCompiled()
+    {
+        $string = '@verbatim x @endverbatim@if(1) y @endif';
+        $expected = ' x <?php if(1): ?> y <?php endif; ?>';
+        $this->assertSame($expected, $this->compiler->compileString($string));
+    }
 }
