@@ -1958,7 +1958,7 @@ class PendingRequest
     /**
      * Register a stub callable that will intercept requests and be able to return stub responses.
      *
-     * @param  callable  $callback
+     * @param  callable|array<array-key, callable>|\Illuminate\Support\Collection<array-key, callable>  $callback
      * @return $this
      */
     public function stub($callback)
