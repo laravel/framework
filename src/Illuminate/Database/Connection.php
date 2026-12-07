@@ -1973,8 +1973,6 @@ class Connection implements ConnectionInterface
 
     /**
      * Get the server version for the connection.
-     *
-     * @return string
      */
     public function getServerVersion(): string
     {

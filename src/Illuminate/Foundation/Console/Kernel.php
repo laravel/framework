@@ -427,7 +427,6 @@ class Kernel implements KernelContract
      *
      * @param  \SplFileInfo  $file
      * @param  string  $namespace
-     * @return string
      */
     protected function commandClassFromFile(SplFileInfo $file, string $namespace): string
     {

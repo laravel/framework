@@ -92,8 +92,6 @@ trait InteractsWithTestCaseLifecycle
      * Setup the test environment.
      *
      * @internal
-     *
-     * @return void
      */
     protected function setUpTheTestEnvironment(): void
     {
@@ -120,8 +118,6 @@ trait InteractsWithTestCaseLifecycle
      * Clean up the testing environment before the next test.
      *
      * @internal
-     *
-     * @return void
      *
      * @throws \Throwable
      */

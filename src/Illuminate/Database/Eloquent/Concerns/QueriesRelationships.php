@@ -1128,7 +1128,6 @@ trait QueriesRelationships
      * @param  array  $wheres
      * @param  string  $from
      * @param  string  $to
-     * @return array
      */
     protected function requalifyWhereTables(array $wheres, string $from, string $to): array
     {

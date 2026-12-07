@@ -99,8 +99,6 @@ trait RunsInParallel
 
     /**
      * Runs the test suite.
-     *
-     * @return int
      */
     public function execute(): int
     {
@@ -127,8 +125,6 @@ trait RunsInParallel
 
     /**
      * Returns the highest exit code encountered throughout the course of test execution.
-     *
-     * @return int
      */
     public function getExitCode(): int
     {

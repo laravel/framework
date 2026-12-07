@@ -49,7 +49,6 @@ class Attribute
      *
      * @param  callable|null  $get
      * @param  callable|null  $set
-     * @return static
      */
     public static function make(?callable $get = null, ?callable $set = null): static
     {

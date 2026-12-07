@@ -2000,8 +2000,6 @@ trait HasAttributes
 
     /**
      * Merge the cast class attribute back into the model.
-     *
-     * @return void
      */
     protected function mergeAttributeFromClassCasts(string $key): void
     {
@@ -2035,8 +2033,6 @@ trait HasAttributes
 
     /**
      * Merge the cast class attribute back into the model.
-     *
-     * @return void
      */
     protected function mergeAttributeFromAttributeCasts(string $key): void
     {

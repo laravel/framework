@@ -394,8 +394,6 @@ class Batch implements Arrayable, JsonSerializable
 
     /**
      * Determine if this is the first job processed in the batch.
-     *
-     * @return bool
      */
     protected function isFirstJobProcessed(UpdatedBatchJobCounts $counts): bool
     {

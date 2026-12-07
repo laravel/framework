@@ -457,7 +457,6 @@ class MySqlGrammar extends Grammar
      *
      * @param  \Illuminate\Database\Query\JoinLateralClause  $join
      * @param  string  $expression
-     * @return string
      */
     public function compileJoinLateral(JoinLateralClause $join, string $expression): string
     {

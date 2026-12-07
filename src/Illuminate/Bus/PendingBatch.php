@@ -96,7 +96,6 @@ class PendingBatch
      * Ensure the given job is batchable.
      *
      * @param  object|array  $job
-     * @return void
      *
      * @throws \RuntimeException
      */

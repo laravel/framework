@@ -154,7 +154,6 @@ class EnvironmentEncryptCommand extends Command
      * @param  string  $contents
      * @param  \Illuminate\Encryption\Encrypter  $encrypter
      * @param  string|null  $previous
-     * @return string
      */
     protected function encryptWhileMaintainingReadability(string $contents, Encrypter $encrypter, ?string $previous = null): string
     {
@@ -201,7 +200,6 @@ class EnvironmentEncryptCommand extends Command
      *
      * @param  string  $contents
      * @param  \Illuminate\Encryption\Encrypter  $encrypter
-     * @return array
      */
     protected function readEncryptedEntries(string $contents, Encrypter $encrypter): array
     {

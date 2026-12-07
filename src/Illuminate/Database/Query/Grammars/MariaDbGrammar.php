@@ -13,7 +13,6 @@ class MariaDbGrammar extends MySqlGrammar
      *
      * @param  \Illuminate\Database\Query\JoinLateralClause  $join
      * @param  string  $expression
-     * @return string
      *
      * @throws \RuntimeException
      */

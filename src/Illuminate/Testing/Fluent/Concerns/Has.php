@@ -199,7 +199,6 @@ trait Has
      * Compose the absolute "dot" path to the given key.
      *
      * @param  string  $key
-     * @return string
      */
     abstract protected function dotPath(string $key = ''): string;
 
@@ -207,7 +206,6 @@ trait Has
      * Marks the property as interacted.
      *
      * @param  string  $key
-     * @return void
      */
     abstract protected function interactsWith(string $key): void;
 

@@ -45,8 +45,6 @@ class DevCommand extends Command
     /**
      * Execute the console command.
      *
-     * @return int
-     *
      * @throws \Exception
      */
     public function handle(NodePackageManager $packageManager): int
@@ -68,7 +66,6 @@ class DevCommand extends Command
      *
      * @param  DevCommandArray[]  $devCommands
      * @param  NodePackageManager  $packageManager
-     * @return int
      */
     protected function runViaMultiplex(array $devCommands, NodePackageManager $packageManager): int
     {
@@ -89,7 +86,6 @@ class DevCommand extends Command
      * Build the command to run `@laravel/multiplex` with the given dev commands.
      *
      * @param  DevCommandArray[]  $devCommands
-     * @return string
      */
     protected function buildMultiplexCommand(array $devCommands): string
     {
@@ -143,7 +139,6 @@ class DevCommand extends Command
      *
      * @param  DevCommandArray[]  $devCommands
      * @param  NodePackageManager  $packageManager
-     * @return int
      */
     protected function runViaConcurrently(array $devCommands, NodePackageManager $packageManager): int
     {
@@ -189,7 +184,6 @@ class DevCommand extends Command
      * Build the command to run `concurrently` with the given dev commands.
      *
      * @param  DevCommandArray[]  $devCommands
-     * @return string
      */
     protected function buildConcurrentlyCommand(array $devCommands): string
     {

@@ -90,7 +90,6 @@ trait InteractsWithConsole
      *
      * @param  string  $command
      * @param  array  $parameters
-     * @return \Illuminate\Testing\PendingCommand
      */
     public function mockArtisan($command, $parameters = []): PendingCommand
     {
@@ -102,7 +101,6 @@ trait InteractsWithConsole
      *
      * @param  string  $command
      * @param  array  $parameters
-     * @return int
      */
     public function realArtisan($command, $parameters = []): int
     {

@@ -216,7 +216,6 @@ class LoadConfiguration
      * Set a callback to return the permanent, static configuration values.
      *
      * @param  (Closure(Application): array<array-key, mixed>)|null  $alwaysUseConfig
-     * @return void
      */
     public static function alwaysUse(?Closure $alwaysUseConfig): void
     {

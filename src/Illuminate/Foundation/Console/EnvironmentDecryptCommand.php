@@ -119,7 +119,6 @@ class EnvironmentDecryptCommand extends Command
      * Determine if the content is in readable format where each variable still has its own plain-text key.
      *
      * @param  string  $contents
-     * @return bool
      */
     protected function isReadableFormat(string $contents): bool
     {
@@ -131,7 +130,6 @@ class EnvironmentDecryptCommand extends Command
      *
      * @param  string  $contents
      * @param  \Illuminate\Encryption\Encrypter  $encrypter
-     * @return string
      */
     protected function decryptReadableFormat(string $contents, Encrypter $encrypter): string
     {

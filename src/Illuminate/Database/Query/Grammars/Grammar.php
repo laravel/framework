@@ -210,7 +210,6 @@ class Grammar extends BaseGrammar
      *
      * @param  \Illuminate\Database\Query\JoinLateralClause  $join
      * @param  string  $expression
-     * @return string
      *
      * @throws \RuntimeException
      */

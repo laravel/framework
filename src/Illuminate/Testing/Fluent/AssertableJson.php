@@ -51,7 +51,6 @@ class AssertableJson implements Arrayable
      * Compose the absolute "dot" path to the given key.
      *
      * @param  string  $key
-     * @return string
      */
     protected function dotPath(string $key = ''): string
     {
@@ -148,7 +147,6 @@ class AssertableJson implements Arrayable
      * Create a new instance from an array.
      *
      * @param  array  $data
-     * @return static
      */
     public static function fromArray(array $data): static
     {
@@ -159,7 +157,6 @@ class AssertableJson implements Arrayable
      * Create a new instance from an AssertableJsonString.
      *
      * @param  \Illuminate\Testing\AssertableJsonString  $json
-     * @return static
      */
     public static function fromAssertableJsonString(AssertableJsonString $json): static
     {

@@ -36,8 +36,6 @@ class RewindableGenerator implements Countable, IteratorAggregate
 
     /**
      * Get an iterator from the generator.
-     *
-     * @return \Traversable
      */
     public function getIterator(): Traversable
     {
@@ -46,8 +44,6 @@ class RewindableGenerator implements Countable, IteratorAggregate
 
     /**
      * Get the total number of tagged services.
-     *
-     * @return int
      */
     public function count(): int
     {

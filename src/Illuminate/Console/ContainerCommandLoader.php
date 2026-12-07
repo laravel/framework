@@ -39,7 +39,6 @@ class ContainerCommandLoader implements CommandLoaderInterface
      * Resolve a command from the container.
      *
      * @param  string  $name
-     * @return \Symfony\Component\Console\Command\Command
      *
      * @throws \Symfony\Component\Console\Exception\CommandNotFoundException
      */
@@ -56,7 +55,6 @@ class ContainerCommandLoader implements CommandLoaderInterface
      * Determines if a command exists.
      *
      * @param  string  $name
-     * @return bool
      */
     public function has(string $name): bool
     {

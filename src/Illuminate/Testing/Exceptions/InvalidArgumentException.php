@@ -11,7 +11,6 @@ class InvalidArgumentException extends Exception
      *
      * @param  int  $argument
      * @param  string  $type
-     * @return static
      */
     public static function create(int $argument, string $type): static
     {

@@ -18,7 +18,6 @@ trait Interaction
      * Marks the property as interacted.
      *
      * @param  string  $key
-     * @return void
      */
     protected function interactsWith(string $key): void
     {
@@ -31,8 +30,6 @@ trait Interaction
 
     /**
      * Asserts that all properties have been interacted with.
-     *
-     * @return void
      */
     public function interacted(): void
     {
