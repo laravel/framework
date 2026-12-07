@@ -453,6 +453,20 @@ class SupportTestingQueueFakeTest extends TestCase
         $fake->assertPushed(JobToFakeStub::class);
     }
 
+    public function testItDoesntFakeDelayedJobsPassedViaExcept()
+    {
+        $job = new JobStub;
+
+        $queue = new QueueFakeTestRecordingQueue;
+
+        $fake = (new QueueFake(new Application, [], $queue))->except(JobStub::class);
+
+        $fake->later(60, $job);
+
+        $this->assertSame([], $queue->pushed);
+        $this->assertSame([[60, $job, '', null]], $queue->delayed);
+    }
+
     public function testItCanSerializeAndRestoreJobs()
     {
         // confirm that the default behavior is maintained
@@ -970,5 +984,12 @@ class QueueFakeTestRecordingQueue extends NullQueue
     public function push($job, $data = '', $queue = null)
     {
         $this->pushed[] = [$job, $data, $queue];
+    }
+
+    public array $delayed = [];
+
+    public function later($delay, $job, $data = '', $queue = null)
+    {
+        $this->delayed[] = [$delay, $job, $data, $queue];
     }
 }

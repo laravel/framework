@@ -651,6 +651,20 @@ class QueueFake extends QueueManager implements Fake, Queue
      */
     public function push($job, $data = '', $queue = null)
     {
+        return $this->pushJob($job, $data, $queue);
+    }
+
+    /**
+     * Push a new job onto the queue, delaying it if it is not faked.
+     *
+     * @param  string|object  $job
+     * @param  mixed  $data
+     * @param  \UnitEnum|string|null  $queue
+     * @param  \DateTimeInterface|\DateInterval|int|null  $delay
+     * @return mixed
+     */
+    protected function pushJob($job, $data = '', $queue = null, $delay = null)
+    {
         $queue = enum_value($queue);
 
         foreach ($this->beforePushingCallbacks as $callback) {
@@ -675,9 +689,13 @@ class QueueFake extends QueueManager implements Fake, Queue
                 $this->uniqueJobs[] = $job;
             }
         } else {
-            is_object($job) && isset($job->connection)
-                ? $this->queue->connection($job->connection)->push($job, $data, $queue)
-                : $this->queue->push($job, $data, $queue);
+            $connection = is_object($job) && isset($job->connection)
+                ? $this->queue->connection($job->connection)
+                : $this->queue;
+
+            is_null($delay)
+                ? $connection->push($job, $data, $queue)
+                : $connection->later($delay, $job, $data, $queue);
         }
 
         foreach ($this->afterPushingCallbacks as $callback) {
@@ -761,7 +779,7 @@ class QueueFake extends QueueManager implements Fake, Queue
             ];
         }
 
-        return $this->push($job, $data, $queue);
+        return $this->pushJob($job, $data, $queue, $delay);
     }
 
     /**
