@@ -207,10 +207,12 @@ class RedirectResponse extends BaseRedirectResponse
         if ($target->host() !== $current->host() ||
             ($validateScheme && $target->scheme() !== $current->scheme()) ||
             ($validatePort && $target->port() !== $current->port())) {
-            $this->setTargetUrl($fallback);
+            return $this->setTargetUrl($fallback);
         }
 
-        return $this;
+        return $this->setTargetUrl(
+            (string) $target->withUser(null)->withHost($current->host())
+        );
     }
 
     /**
