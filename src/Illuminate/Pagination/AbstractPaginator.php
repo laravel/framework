@@ -695,8 +695,6 @@ abstract class AbstractPaginator implements CanBeEscapedWhenCastToString, Htmlab
 
     /**
      * Get the number of items for the current page.
-     *
-     * @return int
      */
     public function count(): int
     {
@@ -740,7 +738,6 @@ abstract class AbstractPaginator implements CanBeEscapedWhenCastToString, Htmlab
      * Determine if the given item exists.
      *
      * @param  TKey  $key
-     * @return bool
      */
     public function offsetExists($key): bool
     {
@@ -763,7 +760,6 @@ abstract class AbstractPaginator implements CanBeEscapedWhenCastToString, Htmlab
      *
      * @param  TKey|null  $key
      * @param  TValue  $value
-     * @return void
      */
     public function offsetSet($key, $value): void
     {
@@ -774,7 +770,6 @@ abstract class AbstractPaginator implements CanBeEscapedWhenCastToString, Htmlab
      * Unset the item at the given key.
      *
      * @param  TKey  $key
-     * @return void
      */
     public function offsetUnset($key): void
     {

@@ -373,7 +373,6 @@ class View implements ArrayAccess, Htmlable, Stringable, ViewContract
      * Determine if a piece of data is bound.
      *
      * @param  string  $offset
-     * @return bool
      */
     public function offsetExists($offset): bool
     {
@@ -384,7 +383,6 @@ class View implements ArrayAccess, Htmlable, Stringable, ViewContract
      * Get a piece of bound data to the view.
      *
      * @param  string  $offset
-     * @return mixed
      */
     public function offsetGet($offset): mixed
     {
@@ -396,7 +394,6 @@ class View implements ArrayAccess, Htmlable, Stringable, ViewContract
      *
      * @param  string  $offset
      * @param  mixed  $value
-     * @return void
      */
     public function offsetSet($offset, $value): void
     {
@@ -407,7 +404,6 @@ class View implements ArrayAccess, Htmlable, Stringable, ViewContract
      * Unset a piece of data from the view.
      *
      * @param  string  $offset
-     * @return void
      */
     public function offsetUnset($offset): void
     {

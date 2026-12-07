@@ -150,7 +150,6 @@ class Storage extends Facade
      * Get the root path of the given disk.
      *
      * @param  string  $disk
-     * @return string
      */
     protected static function getRootPath(string $disk): string
     {
@@ -163,7 +162,6 @@ class Storage extends Facade
      * @param  string  $disk
      * @param  array  $config
      * @param  string  $root
-     * @return array
      */
     protected static function buildDiskConfiguration(string $disk, array $config, string $root): array
     {

@@ -519,7 +519,6 @@ abstract class ServiceProvider
      * Get a short descriptive key for the current service provider.
      *
      * @param  string|null  $key
-     * @return string
      */
     protected function getProviderKey(?string $key = null): string
     {

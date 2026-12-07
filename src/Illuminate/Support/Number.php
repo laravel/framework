@@ -54,7 +54,6 @@ class Number
      * @param  string  $string
      * @param  int|null  $type
      * @param  string|null  $locale
-     * @return int|float|false
      */
     public static function parse(string $string, ?int $type = NumberFormatter::TYPE_DOUBLE, ?string $locale = null): int|float|false
     {
@@ -70,7 +69,6 @@ class Number
      *
      * @param  string  $string
      * @param  string|null  $locale
-     * @return int|false
      */
     public static function parseInt(string $string, ?string $locale = null): int|false
     {
@@ -82,7 +80,6 @@ class Number
      *
      * @param  string  $string
      * @param  string|null  $locale
-     * @return float|false
      */
     public static function parseFloat(string $string, ?string $locale = null): float|false
     {

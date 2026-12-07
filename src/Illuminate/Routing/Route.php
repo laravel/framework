@@ -1239,7 +1239,6 @@ class Route
      *
      * @param  string  $class
      * @param  string  $method
-     * @return array
      */
     protected function attributeProvidedControllerMiddlewareExclusions(string $class, string $method): array
     {

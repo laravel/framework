@@ -179,7 +179,6 @@ trait ValidatesAttributes
      *
      * @param  string  $attribute
      * @param  mixed  $value
-     * @return bool
      */
     public function validateBase64($attribute, $value): bool
     {

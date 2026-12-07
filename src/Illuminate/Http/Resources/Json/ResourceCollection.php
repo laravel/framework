@@ -82,8 +82,6 @@ class ResourceCollection extends JsonResource implements Countable, IteratorAggr
 
     /**
      * Return the count of items in the resource collection.
-     *
-     * @return int
      */
     public function count(): int
     {

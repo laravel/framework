@@ -40,7 +40,6 @@ class FilterEmailValidation implements EmailValidation
      *
      * @param  string  $email
      * @param  \Egulias\EmailValidator\EmailLexer  $emailLexer
-     * @return bool
      */
     public function isValid(string $email, EmailLexer $emailLexer): bool
     {
@@ -51,8 +50,6 @@ class FilterEmailValidation implements EmailValidation
 
     /**
      * Returns the validation error.
-     *
-     * @return \Egulias\EmailValidator\Result\InvalidEmail|null
      */
     public function getError(): ?InvalidEmail
     {

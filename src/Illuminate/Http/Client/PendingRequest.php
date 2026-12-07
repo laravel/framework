@@ -1033,7 +1033,6 @@ class PendingRequest
      * Send a pool of asynchronous requests concurrently, with callbacks for introspection.
      *
      * @param  callable  $callback
-     * @return \Illuminate\Http\Client\Batch
      */
     public function batch(callable $callback): Batch
     {
@@ -1504,7 +1503,6 @@ class PendingRequest
      * Normalize the given header values.
      *
      * @param  array  $headers
-     * @return array
      */
     protected function normalizeHeaderValues(array $headers): array
     {
@@ -1519,7 +1517,6 @@ class PendingRequest
      * Normalize the given header value.
      *
      * @param  mixed  $value
-     * @return string|array
      *
      * @throws \InvalidArgumentException
      */
@@ -1554,7 +1551,6 @@ class PendingRequest
      * Normalize non-finite floats within a nested array.
      *
      * @param  array  $values
-     * @return array
      */
     protected function normalizeNonFiniteFloatValues(array $values): array
     {
@@ -1573,7 +1569,6 @@ class PendingRequest
      * Normalize the given multipart option.
      *
      * @param  array  $multipart
-     * @return array
      */
     protected function normalizeMultipartOption(array $multipart): array
     {
@@ -1610,7 +1605,6 @@ class PendingRequest
      * Normalize the given multipart headers.
      *
      * @param  array  $multipart
-     * @return array
      *
      * @throws \InvalidArgumentException
      */
@@ -1652,7 +1646,6 @@ class PendingRequest
      * Normalize a scalar to a string without triggering PHP 8.5 non-finite float warnings.
      *
      * @param  scalar  $value
-     * @return string
      */
     protected function normalizeScalarString($value): string
     {
@@ -1671,7 +1664,6 @@ class PendingRequest
      * Ensure the given request body can be passed to Guzzle.
      *
      * @param  mixed  $body
-     * @return void
      *
      * @throws \InvalidArgumentException
      */

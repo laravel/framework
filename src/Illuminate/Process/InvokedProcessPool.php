@@ -72,8 +72,6 @@ class InvokedProcessPool implements Countable, IteratorAggregate
 
     /**
      * Get the total number of processes.
-     *
-     * @return int
      */
     public function count(): int
     {

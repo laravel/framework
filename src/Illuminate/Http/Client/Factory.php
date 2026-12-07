@@ -224,7 +224,6 @@ class Factory
      * Normalize the given fake response headers.
      *
      * @param  array  $headers
-     * @return array
      *
      * @throws \InvalidArgumentException
      */
@@ -267,7 +266,6 @@ class Factory
      * Normalize a scalar to a string without triggering PHP 8.5 non-finite float warnings.
      *
      * @param  scalar  $value
-     * @return string
      */
     protected static function normalizeScalarString($value): string
     {
