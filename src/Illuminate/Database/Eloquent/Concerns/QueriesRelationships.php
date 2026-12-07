@@ -1124,10 +1124,6 @@ trait QueriesRelationships
 
     /**
      * Updates the table name for any columns with a new qualified name.
-     *
-     * @param  array  $wheres
-     * @param  string  $from
-     * @param  string  $to
      */
     protected function requalifyWhereTables(array $wheres, string $from, string $to): array
     {

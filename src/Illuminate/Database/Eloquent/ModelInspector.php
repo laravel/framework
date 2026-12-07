@@ -303,7 +303,6 @@ class ModelInspector
     /**
      * Qualify the given model class base name.
      *
-     * @param  string  $model
      * @return class-string<\Illuminate\Database\Eloquent\Model>
      *
      * @see \Illuminate\Console\GeneratorCommand

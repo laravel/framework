@@ -2973,7 +2973,6 @@ class Builder implements BuilderContract
      * Add a "having not between" clause to the query.
      *
      * @param  string  $column
-     * @param  iterable  $values
      * @param  string  $boolean
      * @return $this
      */
@@ -2986,7 +2985,6 @@ class Builder implements BuilderContract
      * Add an "or having between" clause to the query.
      *
      * @param  string  $column
-     * @param  iterable  $values
      * @return $this
      */
     public function orHavingBetween($column, iterable $values)
@@ -2998,7 +2996,6 @@ class Builder implements BuilderContract
      * Add an "or having not between" clause to the query.
      *
      * @param  string  $column
-     * @param  iterable  $values
      * @return $this
      */
     public function orHavingNotBetween($column, iterable $values)
@@ -3009,7 +3006,6 @@ class Builder implements BuilderContract
     /**
      * Resolve the start and end dates from a DatePeriod.
      *
-     * @param  \DatePeriod  $period
      * @return array{\DateTimeInterface, \DateTimeInterface}
      */
     protected function resolveDatePeriodBounds(DatePeriod $period)
@@ -3475,7 +3471,6 @@ class Builder implements BuilderContract
     /**
      * Set a query execution timeout in seconds.
      *
-     * @param  int|null  $seconds
      * @return $this
      *
      * @throws InvalidArgumentException
@@ -4816,7 +4811,6 @@ class Builder implements BuilderContract
     /**
      * Merge an array of bindings into our bindings.
      *
-     * @param  self  $query
      * @return $this
      */
     public function mergeBindings(self $query)

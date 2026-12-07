@@ -78,8 +78,6 @@ class MariaDbConnection extends MySqlConnection
     /**
      * Determine if the given commit ID has been applied.
      *
-     * @param  string  $value
-     * @param  int  $wait
      * @return bool
      */
     public function hasCommitId(string $value, int $wait = 0)
@@ -182,8 +180,6 @@ class MariaDbConnection extends MySqlConnection
     /**
      * Get the schema state for the connection.
      *
-     * @param  \Illuminate\Filesystem\Filesystem|null  $files
-     * @param  callable|null  $processFactory
      * @return \Illuminate\Database\Schema\MariaDbSchemaState
      */
     public function getSchemaState(?Filesystem $files = null, ?callable $processFactory = null)

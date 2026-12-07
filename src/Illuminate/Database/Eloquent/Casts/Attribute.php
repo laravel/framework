@@ -34,9 +34,6 @@ class Attribute
 
     /**
      * Create a new attribute accessor / mutator.
-     *
-     * @param  callable|null  $get
-     * @param  callable|null  $set
      */
     public function __construct(?callable $get = null, ?callable $set = null)
     {
@@ -46,9 +43,6 @@ class Attribute
 
     /**
      * Create a new attribute accessor / mutator.
-     *
-     * @param  callable|null  $get
-     * @param  callable|null  $set
      */
     public static function make(?callable $get = null, ?callable $set = null): static
     {
@@ -58,7 +52,6 @@ class Attribute
     /**
      * Create a new attribute accessor.
      *
-     * @param  callable  $get
      * @return static
      */
     public static function get(callable $get)
@@ -69,7 +62,6 @@ class Attribute
     /**
      * Create a new attribute mutator.
      *
-     * @param  callable  $set
      * @return static
      */
     public static function set(callable $set)

@@ -19,7 +19,6 @@ class UniqueConstraintViolationException extends QueryException
     /**
      * Set the unique index which caused the violation.
      *
-     * @param  string|null  $index
      * @return $this
      */
     public function setIndex(?string $index): self

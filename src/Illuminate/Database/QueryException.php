@@ -49,9 +49,6 @@ class QueryException extends PDOException
      *
      * @param  string  $connectionName
      * @param  string  $sql
-     * @param  array  $bindings
-     * @param  \Throwable  $previous
-     * @param  array  $connectionDetails
      * @param  null|'read'|'write'|'direct'  $readWriteType
      * @param  bool  $maskBindings
      */
@@ -78,7 +75,6 @@ class QueryException extends PDOException
      * @param  string  $connectionName
      * @param  string  $sql
      * @param  array  $bindings
-     * @param  \Throwable  $previous
      * @param  bool  $maskBindings
      * @return string
      */
