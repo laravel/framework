@@ -227,8 +227,6 @@ class ArrayStore extends TaggableStore implements CanFlushLocks, LockProvider
     /**
      * Remove all locks from the store.
      *
-     * @return bool
-     *
      * @throws \RuntimeException
      */
     public function flushLocks(): bool
@@ -301,8 +299,6 @@ class ArrayStore extends TaggableStore implements CanFlushLocks, LockProvider
 
     /**
      * Determine if the lock store is separate from the cache store.
-     *
-     * @return bool
      */
     public function hasSeparateLockStore(): bool
     {

@@ -50,7 +50,6 @@ class MemoizedTaggedCache extends TaggedCache
      *
      * @param  \UnitEnum|array|string  $key
      * @param  mixed  $default
-     * @return mixed
      */
     public function get($key, $default = null): mixed
     {
@@ -267,8 +266,6 @@ class MemoizedTaggedCache extends TaggedCache
 
     /**
      * Remove all items from the cache.
-     *
-     * @return bool
      */
     public function clear(): bool
     {

@@ -581,7 +581,6 @@ class CacheManager implements FactoryContract
      * Register a callback to be invoked when an unserializable class is encountered.
      *
      * @param  callable|null  $callback
-     * @return void
      */
     public function handleUnserializableClassUsing(?callable $callback): void
     {
