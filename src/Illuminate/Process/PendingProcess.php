@@ -82,6 +82,13 @@ class PendingProcess
     public $tty = false;
 
     /**
+     * Indicates if the process should inherit the standard streams of the current process.
+     *
+     * @var bool
+     */
+    public $inheritStdio = false;
+
+    /**
      * The options that will be passed to "proc_open".
      *
      * @var array
@@ -221,6 +228,19 @@ class PendingProcess
     }
 
     /**
+     * Make the process inherit the standard input, output, and error streams of the current process.
+     *
+     * @param  bool  $inheritStdio
+     * @return $this
+     */
+    public function inheritStdio(bool $inheritStdio = true)
+    {
+        $this->inheritStdio = $inheritStdio;
+
+        return $this;
+    }
+
+    /**
      * Set the "proc_open" options that should be used when invoking the process.
      *
      * @param  array  $options
@@ -258,7 +278,7 @@ class PendingProcess
                 throw new RuntimeException('Attempted process ['.$command.'] without a matching fake.');
             }
 
-            return new ProcessResult(tap($process)->run($output));
+            return new ProcessResult(tap($this->withInheritedStdio($process))->run($output));
         } catch (SymfonyTimeoutException $e) {
             throw ProcessTimedOutException::make($e, new ProcessResult($process));
         }
@@ -287,7 +307,7 @@ class PendingProcess
             throw new RuntimeException('Attempted process ['.$command.'] without a matching fake.');
         }
 
-        return new InvokedProcess(tap($process)->start($output));
+        return new InvokedProcess(tap($this->withInheritedStdio($process))->start($output));
     }
 
     /**
@@ -328,6 +348,27 @@ class PendingProcess
         }
 
         return $process;
+    }
+
+    /**
+     * Make the given Symfony process inherit the standard streams, if requested.
+     *
+     * @param  \Symfony\Component\Process\Process  $process
+     * @return \Symfony\Component\Process\Process
+     *
+     * @throws \LogicException
+     */
+    protected function withInheritedStdio(Process $process)
+    {
+        if (! $this->inheritStdio) {
+            return $process;
+        }
+
+        if (! method_exists($process, 'inheritStdio')) {
+            throw new LogicException('Inheriting the standard streams requires symfony/process 8.2 or later.');
+        }
+
+        return $process->inheritStdio();
     }
 
     /**
