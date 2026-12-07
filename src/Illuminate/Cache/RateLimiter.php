@@ -316,7 +316,6 @@ class RateLimiter
      * Resolve the rate limiter name.
      *
      * @param  \UnitEnum|string  $name
-     * @return string
      */
     private function resolveLimiterName($name): string
     {

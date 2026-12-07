@@ -336,7 +336,6 @@ abstract class Connection
      * Determine if the given key contains a Redis Cluster hash tag.
      *
      * @param  string  $key
-     * @return bool
      */
     public static function hasHashTag(string $key): bool
     {

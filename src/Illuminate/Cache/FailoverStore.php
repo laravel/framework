@@ -202,8 +202,6 @@ class FailoverStore extends TaggableStore implements CanFlushLocks, LockProvider
 
     /**
      * Flush all of the stale locks from every backing store.
-     *
-     * @return bool
      */
     public function flushLocks(): bool
     {
@@ -224,8 +222,6 @@ class FailoverStore extends TaggableStore implements CanFlushLocks, LockProvider
 
     /**
      * Determine if the lock store is separate from the cache store.
-     *
-     * @return bool
      */
     public function hasSeparateLockStore(): bool
     {

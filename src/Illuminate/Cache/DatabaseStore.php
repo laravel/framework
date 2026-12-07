@@ -492,8 +492,6 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
     /**
      * Remove all locks from the store.
      *
-     * @return bool
-     *
      * @throws \RuntimeException
      */
     public function flushLocks(): bool
@@ -636,8 +634,6 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
 
     /**
      * Determine if the lock store is separate from the cache store.
-     *
-     * @return bool
      */
     public function hasSeparateLockStore(): bool
     {
