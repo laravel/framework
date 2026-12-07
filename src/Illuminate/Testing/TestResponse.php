@@ -1446,16 +1446,6 @@ class TestResponse implements ArrayAccess
     }
 
     /**
-     * Determine if the response has a JSON content type.
-     *
-     * @return bool
-     */
-    protected function hasJsonContentType()
-    {
-        return strtolower(trim(Str::before((string) $this->baseResponse->headers->get('Content-Type'), ';'))) === 'application/json';
-    }
-
-    /**
      * Assert that the given keys do not have validation errors.
      *
      * @param  string|array|null  $keys
@@ -1857,6 +1847,16 @@ class TestResponse implements ArrayAccess
         }
 
         return $session;
+    }
+
+    /**
+     * Determine if the response has a JSON content type.
+     *
+     * @return bool
+     */
+    protected function hasJsonContentType()
+    {
+        return strtolower(trim(Str::before((string) $this->baseResponse->headers->get('Content-Type'), ';'))) === 'application/json';
     }
 
     /**
