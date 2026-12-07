@@ -707,7 +707,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
             })->toSql();
         };
 
-        $this->assertEquals(['alter table `posts` add `note` tinytext not null default \'this\'\'ll work too\''], $getSql('MySql'));
+        $this->assertEquals(['alter table `posts` add `note` tinytext not null default \'this\\\'ll work too\''], $getSql('MySql'));
 
         // Test a backed enumeration column default
         $getSql = function ($grammar) {
@@ -725,7 +725,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
                 $table->tinyText('note')->default($enum);
             })->toSql();
         };
-        $this->assertEquals(['alter table `posts` add `note` tinytext not null default \'this\'\'ll work too\''], $getSql('MySql'));
+        $this->assertEquals(['alter table `posts` add `note` tinytext not null default \'this\\\'ll work too\''], $getSql('MySql'));
     }
 
     protected function getConnection(?string $grammar = null, string $prefix = '')
@@ -752,6 +752,10 @@ class DatabaseSchemaBlueprintTest extends TestCase
 
         if ($grammar === 'MySql') {
             $connection->allows('isMaria')->returns(false);
+        }
+
+        if (in_array($grammar, ['MySql', 'MariaDb'])) {
+            $connection->allows('escape')->resolves(fn ($value) => "'".str_replace(['\\', "'"], ['\\\\', "\\'"], $value)."'");
         }
 
         return $connection;

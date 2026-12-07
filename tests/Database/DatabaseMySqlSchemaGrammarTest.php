@@ -683,6 +683,26 @@ class DatabaseMySqlSchemaGrammarTest extends TestCase
         $this->assertSame('alter table `users` add `foo` varchar(100) null default \'bar\'', $statements[0]);
     }
 
+    public function testAddingStringWithDefaultContainingBackslash()
+    {
+        $blueprint = new Blueprint($this->getConnection(), 'users');
+        $blueprint->string('foo')->default("x\\' , add column bar int #");
+        $statements = $blueprint->toSql();
+
+        $this->assertCount(1, $statements);
+        $this->assertSame("alter table `users` add `foo` varchar(255) not null default 'x\\\\\\' , add column bar int #'", $statements[0]);
+    }
+
+    public function testTableCommentContainingBackslash()
+    {
+        $blueprint = new Blueprint($this->getConnection(), 'users');
+        $blueprint->comment("x\\' , add column bar int #");
+        $statements = $blueprint->toSql();
+
+        $this->assertCount(1, $statements);
+        $this->assertSame("alter table `users` comment = 'x\\\\\\' , add column bar int #'", $statements[0]);
+    }
+
     public function testAddingText()
     {
         $blueprint = new Blueprint($this->getConnection(), 'users');
@@ -1592,6 +1612,7 @@ class DatabaseMySqlSchemaGrammarTest extends TestCase
         $connection->allows('getTablePrefix')->returns($prefix);
         $connection->allows('getConfig')->with('prefix_indexes')->returns(null);
         $connection->allows('isMaria')->returns(false);
+        $connection->allows('escape')->resolves(fn ($value) => "'".str_replace(['\\', "'"], ['\\\\', "\\'"], $value)."'");
 
         $grammar ??= $this->getGrammar($connection);
         $builder ??= $this->getBuilder();

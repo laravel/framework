@@ -1571,6 +1571,7 @@ class DatabaseMariaDbSchemaGrammarTest extends TestCase
         $connection = Double::for(MariaDbConnection::class);
         $connection->allows('getTablePrefix')->returns($prefix);
         $connection->allows('getConfig')->with('prefix_indexes')->returns(null);
+        $connection->allows('escape')->resolves(fn ($value) => "'".str_replace(['\\', "'"], ['\\\\', "\\'"], $value)."'");
 
         $grammar ??= $this->getGrammar($connection);
         $builder ??= $this->getBuilder();

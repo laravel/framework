@@ -10,6 +10,8 @@ use Illuminate\Support\Fluent;
 use Illuminate\Support\Stringable;
 use RuntimeException;
 
+use function Illuminate\Support\enum_value;
+
 class MySqlGrammar extends Grammar
 {
     /**
@@ -743,7 +745,7 @@ class MySqlGrammar extends Grammar
     {
         return sprintf('alter table %s comment = %s',
             $this->wrapTable($blueprint),
-            "'".str_replace("'", "''", $command->comment)."'"
+            $this->connection->escape((string) $command->comment)
         );
     }
 
@@ -1344,6 +1346,15 @@ class MySqlGrammar extends Grammar
         if (! is_null($column->default)) {
             return ' default '.$this->getDefaultValue($column->default);
         }
+    }
+
+    protected function getDefaultValue($value)
+    {
+        if ($this->isExpression($value) || is_bool($value)) {
+            return parent::getDefaultValue($value);
+        }
+
+        return $this->connection->escape((string) enum_value($value));
     }
 
     /**
