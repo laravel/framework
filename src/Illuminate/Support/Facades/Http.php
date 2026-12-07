@@ -93,7 +93,7 @@ use Illuminate\Http\Client\Factory;
  * @method static \Closure buildStubHandler()
  * @method static \Psr\Http\Message\RequestInterface runBeforeSendingCallbacks(\Psr\Http\Message\RequestInterface $request, array $options)
  * @method static array mergeOptions(array ...$options)
- * @method static \Illuminate\Http\Client\PendingRequest stub(callable $callback)
+ * @method static \Illuminate\Http\Client\PendingRequest stub(callable|array|\Illuminate\Support\Collection $callback)
  * @method static bool isAllowedRequestUrl(string $url)
  * @method static \Illuminate\Http\Client\PendingRequest async(bool $async = true)
  * @method static \GuzzleHttp\Promise\PromiseInterface|null getPromise()
