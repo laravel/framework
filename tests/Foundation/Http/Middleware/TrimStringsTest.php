@@ -9,6 +9,29 @@ use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 
 class TrimStringsTest extends TestCase
 {
+    public function testGlobalWildcardExclusionsCanChangeBetweenRequests()
+    {
+        $middleware = new TrimStrings;
+        $data = ['items' => [['title' => '  Product  ']], 'password' => '  secret  '];
+
+        try {
+            TrimStrings::except('items.*.title');
+
+            $middleware->handle(new Request($data), function ($request) use ($data) {
+                $this->assertSame($data, $request->query->all());
+            });
+
+            TrimStrings::flushState();
+
+            $middleware->handle(new Request($data), function ($request) {
+                $this->assertSame('Product', $request->query->all()['items'][0]['title']);
+                $this->assertSame('  secret  ', $request->query->get('password'));
+            });
+        } finally {
+            TrimStrings::flushState();
+        }
+    }
+
     public function testNonStringValuesDoNotCheckExclusions()
     {
         $middleware = new class extends TrimStrings

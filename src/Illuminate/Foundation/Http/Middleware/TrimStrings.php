@@ -64,7 +64,9 @@ class TrimStrings extends TransformsRequest
             return $value;
         }
 
-        $except = array_merge($this->except, static::$neverTrim);
+        $except = static::$neverTrim === []
+            ? $this->except
+            : array_merge($this->except, static::$neverTrim);
 
         if ($this->shouldSkip($key, $except)) {
             return $value;
