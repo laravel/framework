@@ -21,8 +21,6 @@ class ValidatedInput implements ValidatedData
 
     /**
      * Create a new validated input container.
-     *
-     * @param  array  $input
      */
     public function __construct(array $input)
     {
@@ -32,7 +30,6 @@ class ValidatedInput implements ValidatedData
     /**
      * Merge the validated input with the given array of additional data.
      *
-     * @param  array  $items
      * @return static
      */
     public function merge(array $items)

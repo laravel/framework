@@ -599,7 +599,6 @@ class QueueFake extends QueueManager implements Fake, Queue
     /**
      * Map an array of jobs to a collection of inspected jobs.
      *
-     * @param  array  $jobs
      * @return \Illuminate\Support\Collection<int, \Illuminate\Queue\Jobs\InspectedJob>
      */
     protected function inspectJobs(array $jobs): Collection
@@ -729,7 +728,6 @@ class QueueFake extends QueueManager implements Fake, Queue
      *
      * @param  string  $payload
      * @param  \UnitEnum|string|null  $queue
-     * @param  array  $options
      * @return mixed
      */
     public function pushRaw($payload, $queue = null, array $options = [])
@@ -871,7 +869,6 @@ class QueueFake extends QueueManager implements Fake, Queue
     /**
      * Specify if jobs should be serialized and restored when being "pushed" to the queue.
      *
-     * @param  bool  $serializeAndRestore
      * @return $this
      */
     public function serializeAndRestore(bool $serializeAndRestore = true)
@@ -925,7 +922,6 @@ class QueueFake extends QueueManager implements Fake, Queue
     /**
      * Register a callback to be invoked before pushing a job.
      *
-     * @param  callable  $callback
      * @return $this
      */
     public function beforePushing(callable $callback)
@@ -938,7 +934,6 @@ class QueueFake extends QueueManager implements Fake, Queue
     /**
      * Register a callback to be invoked after pushing a job.
      *
-     * @param  callable  $callback
      * @return $this
      */
     public function afterPushing(callable $callback)

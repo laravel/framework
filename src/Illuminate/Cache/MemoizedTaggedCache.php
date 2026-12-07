@@ -73,7 +73,6 @@ class MemoizedTaggedCache extends TaggedCache
     /**
      * Retrieve multiple items from the cache by key.
      *
-     * @param  array  $defaults
      * @return array
      */
     public function many(array $defaults)
@@ -143,7 +142,6 @@ class MemoizedTaggedCache extends TaggedCache
     /**
      * Store multiple items in the cache for a given number of seconds.
      *
-     * @param  array  $values
      * @param  \DateTimeInterface|\DateInterval|int|null  $ttl
      * @return bool
      */

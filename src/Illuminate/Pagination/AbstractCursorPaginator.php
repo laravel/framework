@@ -310,7 +310,6 @@ abstract class AbstractCursorPaginator implements Htmlable, Stringable
     /**
      * Add an array of query string values.
      *
-     * @param  array  $keys
      * @return $this
      */
     protected function appendArray(array $keys)
@@ -513,7 +512,6 @@ abstract class AbstractCursorPaginator implements Htmlable, Stringable
     /**
      * Set the current cursor resolver callback.
      *
-     * @param  \Closure  $resolver
      * @return void
      */
     public static function currentCursorResolver(Closure $resolver)

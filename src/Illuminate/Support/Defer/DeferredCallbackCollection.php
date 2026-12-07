@@ -34,8 +34,6 @@ class DeferredCallbackCollection implements ArrayAccess, Countable
 
     /**
      * Invoke the deferred callbacks if the given truth test evaluates to true.
-     *
-     * @param  \Closure|null  $when
      */
     public function invokeWhen(?Closure $when = null): void
     {
@@ -58,8 +56,6 @@ class DeferredCallbackCollection implements ArrayAccess, Countable
 
     /**
      * Remove any deferred callbacks with the given name.
-     *
-     * @param  string  $name
      */
     public function forget(string $name): void
     {
@@ -88,8 +84,6 @@ class DeferredCallbackCollection implements ArrayAccess, Countable
 
     /**
      * Determine if the collection has a callback with the given key.
-     *
-     * @param  mixed  $offset
      */
     public function offsetExists(mixed $offset): bool
     {
@@ -100,8 +94,6 @@ class DeferredCallbackCollection implements ArrayAccess, Countable
 
     /**
      * Get the callback with the given key.
-     *
-     * @param  mixed  $offset
      */
     public function offsetGet(mixed $offset): mixed
     {
@@ -112,9 +104,6 @@ class DeferredCallbackCollection implements ArrayAccess, Countable
 
     /**
      * Set the callback with the given key.
-     *
-     * @param  mixed  $offset
-     * @param  mixed  $value
      */
     public function offsetSet(mixed $offset, mixed $value): void
     {
@@ -127,8 +116,6 @@ class DeferredCallbackCollection implements ArrayAccess, Countable
 
     /**
      * Remove the callback with the given key from the collection.
-     *
-     * @param  mixed  $offset
      */
     public function offsetUnset(mixed $offset): void
     {

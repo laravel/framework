@@ -43,7 +43,6 @@ class RateLimiter
      * Register a named rate limiter configuration.
      *
      * @param  \UnitEnum|string  $name
-     * @param  \Closure  $callback
      * @return $this
      */
     public function for($name, Closure $callback)
@@ -99,7 +98,6 @@ class RateLimiter
      *
      * @param  string  $key
      * @param  int  $maxAttempts
-     * @param  \Closure  $callback
      * @param  \DateTimeInterface|\DateInterval|int  $decaySeconds
      * @return mixed
      */

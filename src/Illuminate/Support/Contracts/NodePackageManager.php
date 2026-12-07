@@ -11,15 +11,11 @@ interface NodePackageManager
 
     /**
      * Get the command to run a script using the package manager.
-     *
-     * @param  string  $command
      */
     public function getRunCommand(string $command): string;
 
     /**
      * Get the command to execute a package using the package manager.
-     *
-     * @param  string  $command
      */
     public function getExecCommand(string $command): string;
 }

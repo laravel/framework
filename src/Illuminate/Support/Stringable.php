@@ -237,8 +237,6 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
     /**
      * Convert the case of a string.
      *
-     * @param  int  $mode
-     * @param  string|null  $encoding
      * @return static
      */
     public function convertCase(int $mode = MB_CASE_FOLD, ?string $encoding = 'UTF-8')
@@ -405,7 +403,6 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
     /**
      * Determine if a given value is a valid URL.
      *
-     * @param  array  $protocols
      * @return bool
      */
     public function isUrl(array $protocols = [])
@@ -521,8 +518,6 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
     /**
      * Convert GitHub flavored Markdown into HTML.
      *
-     * @param  array  $options
-     * @param  array  $extensions
      * @return static
      */
     public function markdown(array $options = [], array $extensions = [])
@@ -533,8 +528,6 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
     /**
      * Convert inline Markdown into HTML.
      *
-     * @param  array  $options
-     * @param  array  $extensions
      * @return static
      */
     public function inlineMarkdown(array $options = [], array $extensions = [])
@@ -660,7 +653,6 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
     /**
      * Call the given callback and return a new string.
      *
-     * @param  callable  $callback
      * @return static
      */
     public function pipe(callable $callback)
@@ -751,7 +743,6 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
     /**
      * Repeat the string.
      *
-     * @param  int  $times
      * @return static
      */
     public function repeat(int $times)
@@ -1014,7 +1005,6 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
     /**
      * Convert a value to studly caps case.
      *
-     * @param  bool  $normalize
      * @return static
      */
     public function studly(bool $normalize = false)
@@ -1025,7 +1015,6 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
     /**
      * Convert the string to Pascal case.
      *
-     * @param  bool  $normalize
      * @return static
      */
     public function pascal(bool $normalize = false)
@@ -1075,7 +1064,6 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
     /**
      * Swap multiple keywords in a string with other keywords.
      *
-     * @param  array  $map
      * @return static
      */
     public function swap(array $map)
@@ -1086,7 +1074,6 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
     /**
      * Take the first or last {$limit} characters.
      *
-     * @param  int  $limit
      * @return static
      */
     public function take(int $limit)
@@ -1456,7 +1443,6 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
     /**
      * Hash the string using the given algorithm.
      *
-     * @param  string  $algorithm
      * @return static
      */
     public function hash(string $algorithm)
@@ -1467,7 +1453,6 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
     /**
      * Encrypt the string.
      *
-     * @param  bool  $serialize
      * @return static
      */
     public function encrypt(bool $serialize = false)
@@ -1478,7 +1463,6 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
     /**
      * Decrypt the string.
      *
-     * @param  bool  $serialize
      * @return static
      */
     public function decrypt(bool $serialize = false)
@@ -1590,8 +1574,6 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
 
     /**
      * Determine if the given offset exists.
-     *
-     * @param  mixed  $offset
      */
     public function offsetExists(mixed $offset): bool
     {
@@ -1600,8 +1582,6 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
 
     /**
      * Get the value at the given offset.
-     *
-     * @param  mixed  $offset
      */
     public function offsetGet(mixed $offset): string
     {
@@ -1610,8 +1590,6 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
 
     /**
      * Set the value at the given offset.
-     *
-     * @param  mixed  $offset
      */
     public function offsetSet(mixed $offset, mixed $value): void
     {
@@ -1620,8 +1598,6 @@ class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
 
     /**
      * Unset the value at the given offset.
-     *
-     * @param  mixed  $offset
      */
     public function offsetUnset(mixed $offset): void
     {
