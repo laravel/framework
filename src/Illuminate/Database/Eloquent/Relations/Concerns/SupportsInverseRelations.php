@@ -56,8 +56,6 @@ trait SupportsInverseRelations
 
     /**
      * Guess the name of the inverse relationship.
-     *
-     * @return string|null
      */
     protected function guessInverseRelation(): ?string
     {

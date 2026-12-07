@@ -55,7 +55,6 @@ class SoftDeletedInDatabase extends Constraint
      * Check if the data is found in the given table.
      *
      * @param  string  $table
-     * @return bool
      */
     public function matches($table): bool
     {
@@ -69,7 +68,6 @@ class SoftDeletedInDatabase extends Constraint
      * Get the description of the failure.
      *
      * @param  string  $table
-     * @return string
      */
     public function failureDescription($table): string
     {
@@ -106,8 +104,6 @@ class SoftDeletedInDatabase extends Constraint
 
     /**
      * Get a string representation of the object.
-     *
-     * @return string
      */
     public function toString(): string
     {

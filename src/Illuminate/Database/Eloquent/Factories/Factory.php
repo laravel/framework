@@ -488,7 +488,6 @@ abstract class Factory
      *
      * @param  array<string, mixed>  $attributes
      * @param  Model|null  $parent
-     * @return void
      */
     public function insert(array $attributes = [], ?Model $parent = null): void
     {

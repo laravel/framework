@@ -45,7 +45,6 @@ class ArraySubset extends Constraint
      * @param  mixed  $other
      * @param  string  $description
      * @param  bool  $returnResult
-     * @return bool|null
      *
      * @throws \PHPUnit\Framework\ExpectationFailedException
      * @throws \SebastianBergmann\RecursionContext\InvalidArgumentException
@@ -86,8 +85,6 @@ class ArraySubset extends Constraint
     /**
      * Returns a string representation of the constraint.
      *
-     * @return string
-     *
      * @throws \SebastianBergmann\RecursionContext\InvalidArgumentException
      */
     public function toString(): string
@@ -102,7 +99,6 @@ class ArraySubset extends Constraint
      * cases. This method should return the second part of that sentence.
      *
      * @param  mixed  $other
-     * @return string
      *
      * @throws \SebastianBergmann\RecursionContext\InvalidArgumentException
      */
@@ -118,7 +114,6 @@ class ArraySubset extends Constraint
      * cases. This method should return the second part of that sentence.
      *
      * @param  iterable  $other
-     * @return array
      */
     protected function toArray(iterable $other): array
     {

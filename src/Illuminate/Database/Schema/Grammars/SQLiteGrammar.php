@@ -689,7 +689,6 @@ class SQLiteGrammar extends Grammar
      *
      * @param  string  $key
      * @param  mixed  $value
-     * @return string
      */
     public function pragma(string $key, mixed $value = null): string
     {

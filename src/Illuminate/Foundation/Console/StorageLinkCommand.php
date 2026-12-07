@@ -69,7 +69,6 @@ class StorageLinkCommand extends Command
      *
      * @param  string  $link
      * @param  bool  $force
-     * @return bool
      */
     protected function isRemovableSymlink(string $link, bool $force): bool
     {

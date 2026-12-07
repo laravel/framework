@@ -181,8 +181,6 @@ class MySqlConnection extends Connection
 
     /**
      * Get the server version for the connection.
-     *
-     * @return string
      */
     public function getServerVersion(): string
     {

@@ -396,8 +396,6 @@ class AssertableJsonString implements ArrayAccess, Countable
 
     /**
      * Get the total number of items in the underlying JSON array.
-     *
-     * @return int
      */
     public function count(): int
     {
@@ -408,7 +406,6 @@ class AssertableJsonString implements ArrayAccess, Countable
      * Determine whether an offset exists.
      *
      * @param  mixed  $offset
-     * @return bool
      */
     public function offsetExists($offset): bool
     {
@@ -419,7 +416,6 @@ class AssertableJsonString implements ArrayAccess, Countable
      * Get the value at the given offset.
      *
      * @param  string  $offset
-     * @return mixed
      */
     public function offsetGet($offset): mixed
     {
@@ -431,7 +427,6 @@ class AssertableJsonString implements ArrayAccess, Countable
      *
      * @param  string  $offset
      * @param  mixed  $value
-     * @return void
      */
     public function offsetSet($offset, $value): void
     {
@@ -442,7 +437,6 @@ class AssertableJsonString implements ArrayAccess, Countable
      * Unset the value at the given offset.
      *
      * @param  string  $offset
-     * @return void
      */
     public function offsetUnset($offset): void
     {

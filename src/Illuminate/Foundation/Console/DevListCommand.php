@@ -112,7 +112,6 @@ class DevListCommand extends Command
      * Determine if the given command is registered by a vendor package.
      *
      * @param  array  $command
-     * @return bool
      */
     protected function isVendorCommand(array $command): bool
     {
@@ -121,8 +120,6 @@ class DevListCommand extends Command
 
     /**
      * Determine if any filtering options are active.
-     *
-     * @return bool
      */
     protected function isFiltering(): bool
     {
@@ -133,7 +130,6 @@ class DevListCommand extends Command
      * Filter the given commands based on the provided options.
      *
      * @param  array  $commands
-     * @return array
      */
     protected function filterCommands(array $commands): array
     {
@@ -165,7 +161,6 @@ class DevListCommand extends Command
      * Format the source information for display.
      *
      * @param  array{'file': string, 'line': int, 'class'?: string, 'function'?: string}  $source
-     * @return string
      */
     protected function formatSource($source): string
     {

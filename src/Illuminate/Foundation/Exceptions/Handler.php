@@ -437,7 +437,6 @@ class Handler implements ExceptionHandlerContract
      * Reports error based on report method on exception or to logger.
      *
      * @param  \Throwable  $e
-     * @return void
      *
      * @throws \Throwable
      */

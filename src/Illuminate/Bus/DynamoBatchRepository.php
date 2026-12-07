@@ -421,8 +421,6 @@ class DynamoBatchRepository implements BatchRepository
 
     /**
      * Create the underlying DynamoDB table.
-     *
-     * @return void
      */
     public function createAwsDynamoTable(): void
     {
@@ -476,8 +474,6 @@ class DynamoBatchRepository implements BatchRepository
 
     /**
      * Get the expiry time based on the configured time-to-live.
-     *
-     * @return string|null
      */
     protected function getExpiryTime(): ?string
     {
@@ -486,8 +482,6 @@ class DynamoBatchRepository implements BatchRepository
 
     /**
      * Get the expression attribute name for the time-to-live attribute.
-     *
-     * @return array
      */
     protected function ttlExpressionAttributeName(): array
     {
@@ -518,8 +512,6 @@ class DynamoBatchRepository implements BatchRepository
 
     /**
      * Get the underlying DynamoDB client instance.
-     *
-     * @return \Aws\DynamoDb\DynamoDbClient
      */
     public function getDynamoClient(): DynamoDbClient
     {
@@ -528,8 +520,6 @@ class DynamoBatchRepository implements BatchRepository
 
     /**
      * The name of the table that contains the batch records.
-     *
-     * @return string
      */
     public function getTable(): string
     {

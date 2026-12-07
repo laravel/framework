@@ -284,7 +284,6 @@ class AboutCommand extends Command
      * Determine whether the given directory has PHP files.
      *
      * @param  string  $path
-     * @return bool
      */
     protected function hasPhpFiles(string $path): bool
     {

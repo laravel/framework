@@ -54,8 +54,6 @@ class PostgresSchemaState extends SchemaState
 
     /**
      * Get the name of the application's migration table.
-     *
-     * @return string
      */
     protected function getMigrationTable(): string
     {

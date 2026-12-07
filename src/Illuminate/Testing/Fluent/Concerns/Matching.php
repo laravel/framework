@@ -243,7 +243,6 @@ trait Matching
      * Ensures that all properties are sorted the same way, recursively.
      *
      * @param  mixed  $value
-     * @return void
      */
     protected function ensureSorted(&$value): void
     {
@@ -262,7 +261,6 @@ trait Matching
      * Compose the absolute "dot" path to the given key.
      *
      * @param  string  $key
-     * @return string
      */
     abstract protected function dotPath(string $key = ''): string;
 

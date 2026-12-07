@@ -591,7 +591,6 @@ class Migrator
      * Generate a migration class name based on the migration file name.
      *
      * @param  string  $migrationName
-     * @return string
      */
     protected function getMigrationClass(string $migrationName): string
     {

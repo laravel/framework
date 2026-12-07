@@ -68,7 +68,6 @@ trait PreventsCircularRecursion
      * Get the stack of methods being called recursively for the current object.
      *
      * @param  object  $object
-     * @return array
      */
     protected static function getRecursiveCallStack($object): array
     {

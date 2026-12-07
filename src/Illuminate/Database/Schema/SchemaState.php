@@ -95,8 +95,6 @@ abstract class SchemaState
 
     /**
      * Determine if the current connection has a migration table.
-     *
-     * @return bool
      */
     public function hasMigrationTable(): bool
     {
@@ -106,8 +104,6 @@ abstract class SchemaState
 
     /**
      * Get the name of the application's migration table.
-     *
-     * @return string
      */
     protected function getMigrationTable(): string
     {

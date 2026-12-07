@@ -51,7 +51,6 @@ class ChainedBatch implements ShouldQueue
      * Prepare any nested batches within the given collection of jobs.
      *
      * @param  \Illuminate\Support\Collection  $jobs
-     * @return \Illuminate\Support\Collection
      */
     public static function prepareNestedBatches(Collection $jobs): Collection
     {

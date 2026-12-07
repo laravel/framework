@@ -47,7 +47,6 @@ class ParallelConsoleOutput extends ConsoleOutput
      * @param  string|iterable  $messages
      * @param  bool  $newline
      * @param  int  $options
-     * @return void
      */
     public function write($messages, bool $newline = false, int $options = 0): void
     {

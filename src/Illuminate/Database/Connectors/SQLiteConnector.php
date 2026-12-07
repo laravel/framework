@@ -33,7 +33,6 @@ class SQLiteConnector extends Connector implements ConnectorInterface
      * Get the absolute database path.
      *
      * @param  string  $path
-     * @return string
      *
      * @throws \Illuminate\Database\SQLiteDatabaseDoesNotExistException
      */
@@ -69,7 +68,6 @@ class SQLiteConnector extends Connector implements ConnectorInterface
      *
      * @param  \PDO  $connection
      * @param  array  $config
-     * @return void
      */
     protected function configurePragmas($connection, array $config): void
     {
@@ -87,7 +85,6 @@ class SQLiteConnector extends Connector implements ConnectorInterface
      *
      * @param  \PDO  $connection
      * @param  array  $config
-     * @return void
      */
     protected function configureForeignKeyConstraints($connection, array $config): void
     {
@@ -105,7 +102,6 @@ class SQLiteConnector extends Connector implements ConnectorInterface
      *
      * @param  \PDO  $connection
      * @param  array  $config
-     * @return void
      */
     protected function configureBusyTimeout($connection, array $config): void
     {
@@ -121,7 +117,6 @@ class SQLiteConnector extends Connector implements ConnectorInterface
      *
      * @param  \PDO  $connection
      * @param  array  $config
-     * @return void
      */
     protected function configureJournalMode($connection, array $config): void
     {
@@ -137,7 +132,6 @@ class SQLiteConnector extends Connector implements ConnectorInterface
      *
      * @param  \PDO  $connection
      * @param  array  $config
-     * @return void
      */
     protected function configureSynchronous($connection, array $config): void
     {
