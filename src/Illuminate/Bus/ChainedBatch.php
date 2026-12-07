@@ -33,8 +33,6 @@ class ChainedBatch implements ShouldQueue
 
     /**
      * Create a new chained batch instance.
-     *
-     * @param  \Illuminate\Bus\PendingBatch  $batch
      */
     public function __construct(PendingBatch $batch)
     {
@@ -49,8 +47,6 @@ class ChainedBatch implements ShouldQueue
 
     /**
      * Prepare any nested batches within the given collection of jobs.
-     *
-     * @param  \Illuminate\Support\Collection  $jobs
      */
     public static function prepareNestedBatches(Collection $jobs): Collection
     {
@@ -108,7 +104,6 @@ class ChainedBatch implements ShouldQueue
     /**
      * Move the remainder of the chain to a "finally" batch callback.
      *
-     * @param  \Illuminate\Bus\PendingBatch  $batch
      * @return \Illuminate\Bus\PendingBatch
      */
     protected function attachRemainderOfChainToEndOfBatch(PendingBatch $batch)

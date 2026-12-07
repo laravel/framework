@@ -86,7 +86,6 @@ class ThrottlesExceptionsWithRedis extends ThrottlesExceptions
     /**
      * Specify the Redis connection that should be used.
      *
-     * @param  string  $name
      * @return $this
      */
     public function connection(string $name)

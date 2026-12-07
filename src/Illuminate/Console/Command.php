@@ -343,7 +343,6 @@ class Command extends SymfonyCommand
     /**
      * Fail the command manually.
      *
-     * @param  \Throwable|string|null  $exception
      * @return never
      *
      * @throws \Illuminate\Console\ManuallyFailedException|\Throwable

@@ -411,7 +411,6 @@ trait InteractsWithIO
     /**
      * Set the input interface implementation.
      *
-     * @param  \Symfony\Component\Console\Input\InputInterface  $input
      * @return void
      */
     public function setInput(InputInterface $input)
@@ -422,7 +421,6 @@ trait InteractsWithIO
     /**
      * Set the output interface implementation.
      *
-     * @param  \Illuminate\Console\OutputStyle  $output
      * @return void
      */
     public function setOutput(OutputStyle $output)

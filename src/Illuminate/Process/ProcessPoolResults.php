@@ -19,8 +19,6 @@ class ProcessPoolResults implements ArrayAccess, IteratorAggregate
 
     /**
      * Create a new process pool result set.
-     *
-     * @param  array  $results
      */
     public function __construct(array $results)
     {

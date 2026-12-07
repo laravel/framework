@@ -431,7 +431,6 @@ class Batch implements Arrayable, JsonSerializable
     /**
      * Cancel the batch.
      *
-     * @param  \Throwable|null  $exception
      * @return void
      */
     public function cancel(?Throwable $exception = null)

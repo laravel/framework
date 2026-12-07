@@ -413,7 +413,6 @@ class QueueManager implements FactoryContract, MonitorContract
      * Add a queue connection resolver.
      *
      * @param  string  $driver
-     * @param  \Closure  $resolver
      * @return void
      */
     public function extend($driver, Closure $resolver)
@@ -425,7 +424,6 @@ class QueueManager implements FactoryContract, MonitorContract
      * Add a queue connection resolver.
      *
      * @param  string  $driver
-     * @param  \Closure  $resolver
      * @return void
      */
     public function addConnector($driver, Closure $resolver)

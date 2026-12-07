@@ -417,7 +417,6 @@ abstract class Queue
     /**
      * Partition the given jobs by whether they should be deferred until the active database transaction commits.
      *
-     * @param  array  $jobs
      * @return array{0: array, 1: array}
      */
     protected function partitionJobsByAfterCommit(array $jobs)

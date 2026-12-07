@@ -11,7 +11,6 @@ class Parser
     /**
      * Parse the given console command definition into an array.
      *
-     * @param  string  $expression
      * @return array{string, array{}, array{}}|array{string, \Symfony\Component\Console\Input\InputArgument[], \Symfony\Component\Console\Input\InputOption[]}
      *
      * @throws \InvalidArgumentException
@@ -30,7 +29,6 @@ class Parser
     /**
      * Extract the name of the command from the expression.
      *
-     * @param  string  $expression
      * @return string
      *
      * @throws \InvalidArgumentException
@@ -70,7 +68,6 @@ class Parser
     /**
      * Parse an argument expression.
      *
-     * @param  string  $token
      * @return \Symfony\Component\Console\Input\InputArgument
      */
     protected static function parseArgument(string $token)
@@ -90,7 +87,6 @@ class Parser
     /**
      * Parse an option expression.
      *
-     * @param  string  $token
      * @return \Symfony\Component\Console\Input\InputOption
      */
     protected static function parseOption(string $token)
@@ -118,7 +114,6 @@ class Parser
     /**
      * Parse the token into its token and description segments.
      *
-     * @param  string  $token
      * @return array{string, string}
      */
     protected static function extractDescription(string $token)
