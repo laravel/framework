@@ -67,6 +67,37 @@ class RouteRegistrarTest extends TestCase
         $this->assertEquals(['seven'], $this->getRoute()->middleware());
     }
 
+    public function testMiddlewareFluentRegistrationIsMergedWithActionMiddleware()
+    {
+        $this->router->middleware('one')->get('users', [
+            'uses' => fn () => 'all-users',
+            'middleware' => 'two',
+        ]);
+
+        $this->seeResponse('all-users', Request::create('users', 'GET'));
+        $this->assertEquals(['one', 'two'], $this->getRoute()->middleware());
+
+        $this->router->middleware(['three', 'four'])->match(['GET'], 'users', [
+            'uses' => fn () => 'all-users',
+            'middleware' => ['five'],
+        ]);
+
+        $this->seeResponse('all-users', Request::create('users', 'GET'));
+        $this->assertEquals(['three', 'four', 'five'], $this->getRoute()->middleware());
+    }
+
+    public function testCanFluentRegistrationIsMergedWithActionCan()
+    {
+        $this->router->group([], function ($router) {
+            $router->can('admin')->get('users', [
+                'uses' => fn () => 'all-users',
+                'can' => [['view-users']],
+            ]);
+        });
+
+        $this->assertEquals(['can:admin', 'can:view-users'], $this->getRoute()->middleware());
+    }
+
     public function testNullNamespaceIsRespected()
     {
         $this->router->middleware(['one'])->namespace(null)->get('users', function () {

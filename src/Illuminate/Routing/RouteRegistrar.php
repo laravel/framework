@@ -261,11 +261,7 @@ class RouteRegistrar
      */
     protected function registerRoute($method, $uri, $action = null)
     {
-        if (! is_array($action)) {
-            $action = array_merge($this->attributes, $action ? ['uses' => $action] : []);
-        }
-
-        return $this->router->{$method}($uri, $this->compileAction($action));
+        return $this->router->{$method}($uri, $this->compileAction($action ?: null));
     }
 
     /**
@@ -300,6 +296,12 @@ class RouteRegistrar
             $this->attributes['metadata'] ?? [],
             $action['metadata'] ?? []
         );
+
+        foreach (['middleware', 'can'] as $key) {
+            if (isset($this->attributes[$key], $action[$key])) {
+                $action[$key] = array_merge($this->attributes[$key], Arr::wrap($action[$key]));
+            }
+        }
 
         $action = array_merge($this->attributes, $action);
 
