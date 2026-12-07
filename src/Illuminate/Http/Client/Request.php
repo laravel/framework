@@ -243,7 +243,6 @@ class Request implements ArrayAccess
     /**
      * Set the decoded data on the request.
      *
-     * @param  array  $data
      * @return $this
      */
     public function withData(array $data)

@@ -68,7 +68,6 @@ class ResourceCollection extends JsonResource implements Countable, IteratorAggr
     /**
      * Specify the query string parameters that should be present on pagination links.
      *
-     * @param  array  $query
      * @return $this
      */
     public function withQuery(array $query)

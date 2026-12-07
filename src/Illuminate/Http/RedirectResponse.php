@@ -56,7 +56,6 @@ class RedirectResponse extends BaseRedirectResponse implements Responsable
     /**
      * Flash an array of input to the session.
      *
-     * @param  array|null  $input
      * @return $this
      */
     public function withInput(?array $input = null)
@@ -71,7 +70,6 @@ class RedirectResponse extends BaseRedirectResponse implements Responsable
     /**
      * Remove all uploaded files form the given input array.
      *
-     * @param  array  $input
      * @return array
      */
     protected function removeFilesFromInput(array $input)
@@ -222,7 +220,6 @@ class RedirectResponse extends BaseRedirectResponse implements Responsable
     /**
      * Set the request instance.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return $this
      */
     public function setRequest(Request $request)

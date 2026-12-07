@@ -443,7 +443,6 @@ trait ConditionallyLoadsAttributes
      * Transform the given value if it is present.
      *
      * @param  mixed  $value
-     * @param  callable  $callback
      * @param  mixed  $default
      * @return mixed
      */

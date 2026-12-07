@@ -135,7 +135,6 @@ class Batch
     /**
      * Add a request to the batch with a key.
      *
-     * @param  string  $key
      * @return \Illuminate\Http\Client\PendingRequest
      *
      * @throws \Illuminate\Http\Client\BatchInProgressException
@@ -237,7 +236,6 @@ class Batch
     /**
      * Set the maximum number of concurrent requests.
      *
-     * @param  int  $limit
      * @return Batch
      */
     public function concurrency(int $limit): self
@@ -431,8 +429,6 @@ class Batch
     /**
      * Add a request to the batch with a numeric index.
      *
-     * @param  string  $method
-     * @param  array  $parameters
      * @return \Illuminate\Http\Client\PendingRequest|\GuzzleHttp\Promise\Promise
      *
      * @throws \Illuminate\Http\Client\BatchInProgressException

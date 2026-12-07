@@ -23,7 +23,6 @@ class Response extends SymfonyResponse
      *
      * @param  mixed  $content
      * @param  int  $status
-     * @param  array  $headers
      *
      * @throws \InvalidArgumentException
      */

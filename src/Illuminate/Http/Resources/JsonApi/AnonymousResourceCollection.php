@@ -55,7 +55,6 @@ class AnonymousResourceCollection extends BaseAnonymousResourceCollection
     /**
      * Load the requested relationships for all of the resources at once.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return void
      */
     protected function loadMissingRequestedRelationships(Request $request)

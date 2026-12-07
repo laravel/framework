@@ -172,7 +172,6 @@ class Response implements ArrayAccess, Stringable
     /**
      * Get a header from the response.
      *
-     * @param  string  $header
      * @return string
      */
     public function header(string $header)
