@@ -49,4 +49,23 @@ class DatabaseMariaDbSchemaBuilderTest extends MariaDbTestCase
 
         Schema::drop('users');
     }
+
+    public function testGetColumnsOnlyReadsJsonConstraintsOfTheGivenTable()
+    {
+        Schema::create('posts', function (Blueprint $table) {
+            $table->json('bio');
+        });
+
+        Schema::create('users', function (Blueprint $table) {
+            $table->json('options');
+            $table->longText('bio');
+        });
+
+        $this->assertSame('json', Schema::getColumnType('posts', 'bio'));
+        $this->assertSame('json', Schema::getColumnType('users', 'options'));
+        $this->assertSame('longtext', Schema::getColumnType('users', 'bio'));
+
+        Schema::drop('users');
+        Schema::drop('posts');
+    }
 }

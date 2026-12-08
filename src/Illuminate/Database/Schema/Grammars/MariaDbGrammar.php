@@ -10,7 +10,9 @@ class MariaDbGrammar extends MySqlGrammar
     /**
      * Compile the query to determine the columns.
      *
-     * MariaDB stores JSON columns as LONGTEXT with a JSON_VALID check constraint.
+     * MariaDB stores JSON columns as LONGTEXT with a JSON_VALID check constraint. The check
+     * constraints are read once, filtered by the given schema and table, since a lookup
+     * per column scans the check constraints of every table in the schema.
      *
      * @param  string|null  $schema
      * @param  string  $table
@@ -18,21 +20,19 @@ class MariaDbGrammar extends MySqlGrammar
      */
     public function compileColumns($schema, $table)
     {
-        $isJson = "c.data_type = 'longtext' and exists (select 1 from information_schema.check_constraints k "
-            .'where k.constraint_schema = c.table_schema and k.table_name = c.table_name '
-            ."and k.check_clause = concat('json_valid(`', replace(c.column_name, '`', '``'), '`)'))";
+        $schema = $schema ? $this->quoteString($schema) : 'schema()';
+        $table = $this->quoteString($table);
 
-        return sprintf(
-            "select c.column_name as `name`, if({$isJson}, 'json', c.data_type) as `type_name`, "
-            ."if({$isJson}, 'json', c.column_type) as `type`, "
+        return "select c.column_name as `name`, if(k.check_clause is null, c.data_type, 'json') as `type_name`, "
+            ."if(k.check_clause is null, c.column_type, 'json') as `type`, "
             .'c.collation_name as `collation`, c.is_nullable as `nullable`, '
             .'c.column_default as `default`, c.column_comment as `comment`, '
             .'c.generation_expression as `expression`, c.extra as `extra` '
-            .'from information_schema.columns c where c.table_schema = %s and c.table_name = %s '
-            .'order by c.ordinal_position asc',
-            $schema ? $this->quoteString($schema) : 'schema()',
-            $this->quoteString($table)
-        );
+            .'from information_schema.columns c left join (select distinct check_clause '
+            ."from information_schema.check_constraints where constraint_schema = {$schema} and table_name = {$table}) k "
+            ."on c.data_type = 'longtext' and k.check_clause = concat('json_valid(`', replace(c.column_name, '`', '``'), '`)') "
+            ."where c.table_schema = {$schema} and c.table_name = {$table} "
+            .'order by c.ordinal_position asc';
     }
 
     /** @inheritDoc */
