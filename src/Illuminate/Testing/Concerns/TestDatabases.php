@@ -33,8 +33,8 @@ trait TestDatabases
      */
     protected function bootTestDatabase()
     {
-        ParallelTesting::setUpProcess(function () {
-            $this->whenNotUsingInMemoryDatabase(function ($database) {
+        ParallelTesting::setUpProcess(function (): void {
+            $this->whenNotUsingInMemoryDatabase(function ($database): void {
                 if (ParallelTesting::option('recreate_databases')) {
                     Schema::dropDatabaseIfExists(
                         $this->testDatabase($database)
@@ -43,7 +43,7 @@ trait TestDatabases
             });
         });
 
-        ParallelTesting::setUpTestCase(function ($testCase) {
+        ParallelTesting::setUpTestCase(function ($testCase): void {
             $uses = class_uses_recursive($testCase::class);
 
             $databaseTraits = [
@@ -54,7 +54,7 @@ trait TestDatabases
             ];
 
             if (Arr::hasAny($uses, $databaseTraits) && ! ParallelTesting::option('without_databases')) {
-                $this->whenNotUsingInMemoryDatabase(function ($database) use ($uses) {
+                $this->whenNotUsingInMemoryDatabase(function ($database) use ($uses): void {
                     [$testDatabase, $created] = $this->ensureTestDatabaseExists($database);
 
                     $this->switchToDatabase($testDatabase);
@@ -74,8 +74,8 @@ trait TestDatabases
             }
         });
 
-        ParallelTesting::tearDownProcess(function () {
-            $this->whenNotUsingInMemoryDatabase(function ($database) {
+        ParallelTesting::tearDownProcess(function (): void {
+            $this->whenNotUsingInMemoryDatabase(function ($database): void {
                 if (ParallelTesting::option('drop_databases')) {
                     Schema::dropDatabaseIfExists(
                         $this->testDatabase($database)
@@ -96,11 +96,11 @@ trait TestDatabases
         $testDatabase = $this->testDatabase($database);
 
         try {
-            $this->usingDatabase($testDatabase, function () {
+            $this->usingDatabase($testDatabase, function (): void {
                 Schema::hasTable('dummy');
             });
         } catch (QueryException) {
-            $this->usingDatabase($database, function () use ($testDatabase) {
+            $this->usingDatabase($database, function () use ($testDatabase): void {
                 Schema::dropDatabaseIfExists($testDatabase);
                 Schema::createDatabase($testDatabase);
             });

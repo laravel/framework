@@ -77,7 +77,7 @@ class DatabaseManager implements ConnectionResolverInterface
         $this->app = $app;
         $this->factory = $factory;
 
-        $this->reconnector = function ($connection) {
+        $this->reconnector = function ($connection): void {
             $connection->setPdo(
                 $this->reconnect($connection->getNameWithReadWriteType())->getRawPdo()
             );
@@ -329,7 +329,7 @@ class DatabaseManager implements ConnectionResolverInterface
             return $this->connection($name);
         }
 
-        return tap($this->refreshPdoConnections($name), function ($connection) {
+        return tap($this->refreshPdoConnections($name), function ($connection): void {
             $this->dispatchConnectionEstablishedEvent($connection);
         });
     }

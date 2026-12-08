@@ -61,7 +61,7 @@ class ConcurrencyLimiter
 
         if (is_callable($callback)) {
             try {
-                return tap($callback(), function () use ($slot, $id) {
+                return tap($callback(), function () use ($slot, $id): void {
                     $this->release($slot, $id);
                 });
             } catch (Throwable $exception) {

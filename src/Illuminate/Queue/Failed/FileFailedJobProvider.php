@@ -142,7 +142,7 @@ class FileFailedJobProvider implements CountableFailedJobProvider, FailedJobProv
     {
         $before = Date::now()->subHours($hours ?: 0)->getTimestamp();
 
-        $this->lock(function () use ($before, $queue) {
+        $this->lock(function () use ($before, $queue): void {
             $this->write((new Collection($this->read()))
                 ->reject(fn ($job) => $job->failed_at_timestamp <= $before
                     && (is_null($queue) || $job->queue === $queue))

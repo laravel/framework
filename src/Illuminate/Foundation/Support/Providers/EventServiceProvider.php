@@ -54,7 +54,7 @@ class EventServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        $this->booting(function () {
+        $this->booting(function (): void {
             $events = $this->getEvents();
 
             foreach ($events as $event => $listeners) {
@@ -72,7 +72,7 @@ class EventServiceProvider extends ServiceProvider
             }
         });
 
-        $this->booted(function () {
+        $this->booted(function (): void {
             $this->configureEmailVerification();
         });
     }

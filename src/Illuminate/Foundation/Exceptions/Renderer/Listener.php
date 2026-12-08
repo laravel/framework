@@ -29,12 +29,12 @@ class Listener
     {
         $events->listen(QueryExecuted::class, $this->onQueryExecuted(...));
 
-        $events->listen([JobProcessing::class, JobProcessed::class], function () {
+        $events->listen([JobProcessing::class, JobProcessed::class], function (): void {
             $this->queries = [];
         });
 
         if (isset($_SERVER['LARAVEL_OCTANE'])) {
-            $events->listen([RequestReceived::class, TaskReceived::class, TickReceived::class, RequestTerminated::class], function () {
+            $events->listen([RequestReceived::class, TaskReceived::class, TickReceived::class, RequestTerminated::class], function (): void {
                 $this->queries = [];
             });
         }

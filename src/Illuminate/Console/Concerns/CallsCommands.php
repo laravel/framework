@@ -76,7 +76,7 @@ trait CallsCommands
      */
     protected function createInputFromArguments(array $arguments)
     {
-        return tap(new ArrayInput(array_merge($this->context(), $arguments)), function ($input) {
+        return tap(new ArrayInput(array_merge($this->context(), $arguments)), function ($input): void {
             if ($input->getParameterOption('--no-interaction')) {
                 $input->setInteractive(false);
             }

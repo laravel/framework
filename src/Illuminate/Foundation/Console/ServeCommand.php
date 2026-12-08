@@ -374,7 +374,7 @@ class ServeCommand extends Command
      */
     protected function handleProcessOutput()
     {
-        return function ($type, $buffer) {
+        return function ($type, $buffer): void {
             $this->outputBuffer .= $buffer;
 
             $this->flushOutputBuffer();
@@ -395,7 +395,7 @@ class ServeCommand extends Command
         $lines
             ->map(fn ($line) => trim($line))
             ->filter()
-            ->each(function ($line) {
+            ->each(function ($line): void {
                 if ((new Stringable($line))->contains('Development Server (http')) {
                     if ($this->serverRunningHasBeenDisplayed === false) {
                         $this->serverRunningHasBeenDisplayed = true;

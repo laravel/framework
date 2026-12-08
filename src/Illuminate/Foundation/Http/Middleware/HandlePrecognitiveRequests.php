@@ -44,7 +44,7 @@ class HandlePrecognitiveRequests
 
         $this->prepareForPrecognition($request);
 
-        return tap($next($request), function ($response) use ($request, $callableBinding, $controllerBinding) {
+        return tap($next($request), function ($response) use ($request, $callableBinding, $controllerBinding): void {
             $response->headers->set('Precognition', 'true');
 
             $this->appendVaryHeader($request, $response);

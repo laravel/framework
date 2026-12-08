@@ -236,10 +236,10 @@ trait CanBeOneOfMany
      */
     protected function addOneOfManyJoinSubQuery(Builder $parent, Builder $subQuery, $on)
     {
-        $parent->beforeQuery(function ($query) use ($parent, $subQuery, $on) {
+        $parent->beforeQuery(function ($query) use ($parent, $subQuery, $on): void {
             $subQuery->applyBeforeQueryCallbacks();
 
-            $query->joinSub($subQuery, $this->relationName, function ($join) use ($parent, $on) {
+            $query->joinSub($subQuery, $this->relationName, function ($join) use ($parent, $on): void {
                 $this->oneOfManyJoinModel = $parent->getModel();
 
                 foreach ($on as $onColumn) {

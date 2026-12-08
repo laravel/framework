@@ -291,7 +291,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
         if (is_string($line)) {
             return $this->makeReplacements($line, $replace);
         } elseif (is_array($line) && $line !== []) {
-            array_walk_recursive($line, function (&$value, $key) use ($replace) {
+            array_walk_recursive($line, function (&$value, $key) use ($replace): void {
                 $value = $this->makeReplacements($value, $replace);
             });
 

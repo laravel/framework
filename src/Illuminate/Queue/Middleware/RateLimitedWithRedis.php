@@ -83,7 +83,7 @@ class RateLimitedWithRedis extends RateLimited
             $redis, $key, $maxAttempts, $decaySeconds
         );
 
-        return tap($limiter->tooManyAttempts(), function () use ($key, $limiter) {
+        return tap($limiter->tooManyAttempts(), function () use ($key, $limiter): void {
             $this->decaysAt[$key] = $limiter->decaysAt;
         });
     }
@@ -106,7 +106,7 @@ class RateLimitedWithRedis extends RateLimited
             $redis, $key, $maxAttempts, $decaySeconds
         );
 
-        return tap($limiter->acquire(), function () use ($key, $limiter) {
+        return tap($limiter->acquire(), function () use ($key, $limiter): void {
             $this->decaysAt[$key] = $limiter->decaysAt;
         });
     }

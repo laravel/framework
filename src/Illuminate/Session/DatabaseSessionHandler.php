@@ -196,7 +196,7 @@ class DatabaseSessionHandler implements ExistenceAwareInterface, SessionHandlerI
             return $payload;
         }
 
-        return tap($payload, function (&$payload) {
+        return tap($payload, function (&$payload): void {
             $this->addUserInformation($payload)
                 ->addRequestInformation($payload);
         });

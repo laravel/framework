@@ -119,12 +119,12 @@ class AboutCommand extends Command
      */
     protected function displayDetail($data)
     {
-        $data->each(function ($data, $section) {
+        $data->each(function ($data, $section): void {
             $this->newLine();
 
             $this->components->twoColumnDetail('  <fg=green;options=bold>'.$section.'</>');
 
-            $data->pipe(fn ($data) => $section !== 'Environment' ? $data->sort() : $data)->each(function ($detail) {
+            $data->pipe(fn ($data) => $section !== 'Environment' ? $data->sort() : $data)->each(function ($detail): void {
                 [$label, $value] = $detail;
 
                 $this->components->twoColumnDetail($label, value($value, false));

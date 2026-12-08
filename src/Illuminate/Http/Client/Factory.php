@@ -369,7 +369,7 @@ class Factory
      */
     public function fakeSequence($url = '*')
     {
-        return tap($this->sequence(), function ($sequence) use ($url) {
+        return tap($this->sequence(), function ($sequence) use ($url): void {
             $this->fake([$url => $sequence]);
         });
     }
@@ -595,7 +595,7 @@ class Factory
      */
     public function createPendingRequest()
     {
-        return tap($this->newPendingRequest(), function ($request) {
+        return tap($this->newPendingRequest(), function ($request): void {
             $request
                 ->stub($this->stubCallbacks)
                 ->preventStrayRequests($this->preventStrayRequests)

@@ -26,7 +26,7 @@ class HasMany extends HasOneOrMany
                 $this->foreignKey,
                 $this->localKey
             ),
-            function ($hasOne) {
+            function ($hasOne): void {
                 if ($inverse = $this->getInverseRelationship()) {
                     $hasOne->inverse($inverse);
                 }

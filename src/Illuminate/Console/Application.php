@@ -311,7 +311,7 @@ class Application extends SymfonyApplication implements ApplicationContract
     #[\Override]
     protected function getDefaultInputDefinition(): InputDefinition
     {
-        return tap(parent::getDefaultInputDefinition(), function ($definition) {
+        return tap(parent::getDefaultInputDefinition(), function ($definition): void {
             $definition->addOption($this->getEnvironmentOption());
         });
     }

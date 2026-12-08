@@ -79,7 +79,7 @@ class MailChannel
      */
     protected function messageBuilder($notifiable, $notification, $message)
     {
-        return function ($mailMessage) use ($notifiable, $notification, $message) {
+        return function ($mailMessage) use ($notifiable, $notification, $message): void {
             $this->buildMessage($mailMessage, $notifiable, $notification, $message);
         };
     }

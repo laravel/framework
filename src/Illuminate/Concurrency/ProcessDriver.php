@@ -40,7 +40,7 @@ class ProcessDriver implements Driver
 
         $envelopeKeys = [];
 
-        $results = $this->processFactory->pool(function (Pool $pool) use ($tasks, $command, $timeout, &$envelopeKeys) {
+        $results = $this->processFactory->pool(function (Pool $pool) use ($tasks, $command, $timeout, &$envelopeKeys): void {
             foreach (Arr::wrap($tasks) as $key => $task) {
                 $envelopeKeys[$key] = bin2hex(random_bytes(32));
 
@@ -121,7 +121,7 @@ class ProcessDriver implements Driver
     {
         $command = Application::formatCommandString('invoke-serialized-closure');
 
-        return defer(function () use ($tasks, $command) {
+        return defer(function () use ($tasks, $command): void {
             foreach (Arr::wrap($tasks) as $task) {
                 $this->processFactory->path(base_path())->env([
                     '__LARAVEL_CONTEXT' => $this->dehydrateContext(),

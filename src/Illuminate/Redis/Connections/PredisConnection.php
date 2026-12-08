@@ -122,7 +122,7 @@ class PredisConnection extends Connection implements ConnectionContract
      */
     public function idempotentPipeline(callable $callback, bool $atomic = false)
     {
-        $pipeline = function ($pipeline) use ($callback, $atomic) {
+        $pipeline = function ($pipeline) use ($callback, $atomic): void {
             if ($atomic) {
                 $pipeline->multi();
             }

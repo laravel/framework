@@ -41,7 +41,7 @@ class ScheduleFinishCommand extends Command
     {
         (new Collection($schedule->events()))
             ->filter(fn ($value) => $value->mutexName() == $this->argument('id'))
-            ->each(function ($event) {
+            ->each(function ($event): void {
                 $event->finish($this->laravel, $this->argument('code'));
 
                 $this->laravel->make(Dispatcher::class)->dispatch(new ScheduledBackgroundTaskFinished($event));

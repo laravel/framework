@@ -98,7 +98,7 @@ class ApplicationBuilder
         }
 
         if (! isset($this->pendingProviders[AppEventServiceProvider::class])) {
-            $this->app->booting(function () {
+            $this->app->booting(function (): void {
                 $this->app->register(AppEventServiceProvider::class);
             });
         }
@@ -115,7 +115,7 @@ class ApplicationBuilder
      */
     public function withBroadcasting(string $channels, array $attributes = [])
     {
-        $this->app->booted(function () use ($channels, $attributes) {
+        $this->app->booted(function () use ($channels, $attributes): void {
             Broadcast::routes(! empty($attributes) ? $attributes : null);
 
             if (file_exists($channels)) {
@@ -151,7 +151,7 @@ class ApplicationBuilder
 
         AppRouteServiceProvider::loadRoutesUsing($using);
 
-        $this->app->booting(function () {
+        $this->app->booting(function (): void {
             $this->app->register(AppRouteServiceProvider::class, force: true);
         });
 
@@ -180,7 +180,7 @@ class ApplicationBuilder
         string $apiPrefix,
         ?callable $then)
     {
-        return function () use ($web, $api, $pages, $health, $apiPrefix, $then) {
+        return function () use ($web, $api, $pages, $health, $apiPrefix, $then): void {
             if (is_string($api) || is_array($api)) {
                 if (is_array($api)) {
                     foreach ($api as $apiRoute) {
@@ -232,7 +232,7 @@ class ApplicationBuilder
      */
     public function withMiddleware(?callable $callback = null)
     {
-        $this->app->afterResolving(HttpKernel::class, function ($kernel) use ($callback) {
+        $this->app->afterResolving(HttpKernel::class, function ($kernel) use ($callback): void {
             $middleware = (new Middleware)
                 ->redirectGuestsTo(fn () => route('login'));
 
@@ -262,7 +262,7 @@ class ApplicationBuilder
             }
         });
 
-        $this->app->afterResolving(ConsoleKernel::class, function () use ($callback) {
+        $this->app->afterResolving(ConsoleKernel::class, function () use ($callback): void {
             if (! is_null($callback)) {
                 $callback(new Middleware);
             }
@@ -282,11 +282,11 @@ class ApplicationBuilder
             $commands = [$this->app->path('Console/Commands')];
         }
 
-        $this->app->afterResolving(ConsoleKernel::class, function ($kernel, $app) use ($commands) {
+        $this->app->afterResolving(ConsoleKernel::class, function ($kernel, $app) use ($commands): void {
             [$commands, $paths] = (new Collection($commands))->partition(fn ($command) => class_exists($command));
             [$routes, $paths] = $paths->partition(fn ($path) => is_file($path));
 
-            $app->booted(static function () use ($kernel, $commands, $paths, $routes) {
+            $app->booted(static function () use ($kernel, $commands, $paths, $routes): void {
                 $kernel->addCommands($commands->all());
                 $kernel->addCommandPaths($paths->all());
                 $kernel->addCommandRoutePaths($routes->all());
@@ -303,7 +303,7 @@ class ApplicationBuilder
      */
     protected function withCommandRouting(array $paths)
     {
-        $this->app->afterResolving(ConsoleKernel::class, function ($kernel, $app) use ($paths) {
+        $this->app->afterResolving(ConsoleKernel::class, function ($kernel, $app) use ($paths): void {
             $app->booted(fn () => $kernel->addCommandRoutePaths($paths));
         });
 
@@ -320,7 +320,7 @@ class ApplicationBuilder
     {
         $scheduled = new WeakMap;
 
-        $apply = static function (Schedule $schedule) use ($callback, $scheduled) {
+        $apply = static function (Schedule $schedule) use ($callback, $scheduled): void {
             if (! isset($scheduled[$schedule])) {
                 $scheduled[$schedule] = true;
 
@@ -328,7 +328,7 @@ class ApplicationBuilder
             }
         };
 
-        Artisan::starting(static function ($artisan) use ($apply) {
+        Artisan::starting(static function ($artisan) use ($apply): void {
             $app = $artisan->getLaravel();
 
             if ($app->resolved(Schedule::class)) {
@@ -371,7 +371,7 @@ class ApplicationBuilder
      */
     public function withBindings(array $bindings)
     {
-        return $this->registered(function ($app) use ($bindings) {
+        return $this->registered(function ($app) use ($bindings): void {
             foreach ($bindings as $abstract => $concrete) {
                 $app->bind($abstract, $concrete);
             }
@@ -385,7 +385,7 @@ class ApplicationBuilder
      */
     public function withSingletons(array $singletons)
     {
-        return $this->registered(function ($app) use ($singletons) {
+        return $this->registered(function ($app) use ($singletons): void {
             foreach ($singletons as $abstract => $concrete) {
                 if (is_string($abstract)) {
                     $app->singleton($abstract, $concrete);
@@ -403,7 +403,7 @@ class ApplicationBuilder
      */
     public function withScopedSingletons(array $scopedSingletons)
     {
-        return $this->registered(function ($app) use ($scopedSingletons) {
+        return $this->registered(function ($app) use ($scopedSingletons): void {
             foreach ($scopedSingletons as $abstract => $concrete) {
                 if (is_string($abstract)) {
                     $app->scoped($abstract, $concrete);
@@ -425,7 +425,7 @@ class ApplicationBuilder
             return $this;
         }
 
-        $this->app->booted(function () {
+        $this->app->booted(function (): void {
             $this->app->make(HttpKernel::class)->prependMiddleware(PrefersJsonResponses::class);
         });
 

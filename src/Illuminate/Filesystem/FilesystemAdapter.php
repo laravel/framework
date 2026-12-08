@@ -357,7 +357,7 @@ class FilesystemAdapter implements CloudFilesystemContract
 
         $response->headers->replace($headers);
 
-        $response->setCallback(function () use ($path) {
+        $response->setCallback(function () use ($path): void {
             $stream = $this->readStream($path);
             fpassthru($stream);
             fclose($stream);

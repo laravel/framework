@@ -25,7 +25,7 @@ trait InteractsWithSignals
      */
     public function trap($signals, $callback)
     {
-        Signals::whenAvailable(function () use ($signals, $callback) {
+        Signals::whenAvailable(function () use ($signals, $callback): void {
             $this->signals ??= new Signals(
                 $this->getApplication()->getSignalRegistry(),
             );

@@ -48,7 +48,7 @@ class Pool
      */
     public function as(string $key)
     {
-        return tap($this->factory->newPendingProcess(), function ($pendingProcess) use ($key) {
+        return tap($this->factory->newPendingProcess(), function ($pendingProcess) use ($key): void {
             $this->pendingProcesses[$key] = $pendingProcess;
         });
     }
@@ -66,13 +66,13 @@ class Pool
 
         return new InvokedProcessPool(
             (new Collection($this->pendingProcesses))
-                ->each(function ($pendingProcess) {
+                ->each(function ($pendingProcess): void {
                     if (! $pendingProcess instanceof PendingProcess) {
                         throw new InvalidArgumentException('Process pool must only contain pending processes.');
                     }
                 })
                 ->mapWithKeys(function ($pendingProcess, $key) use ($output) {
-                    return [$key => $pendingProcess->start(output: $output ? function ($type, $buffer) use ($key, $output) {
+                    return [$key => $pendingProcess->start(output: $output ? function ($type, $buffer) use ($key, $output): void {
                         $output($type, $buffer, $key);
                     } : null)];
                 })
@@ -109,7 +109,7 @@ class Pool
      */
     public function __call($method, $parameters)
     {
-        return tap($this->factory->{$method}(...$parameters), function ($pendingProcess) {
+        return tap($this->factory->{$method}(...$parameters), function ($pendingProcess): void {
             $this->pendingProcesses[] = $pendingProcess;
         });
     }

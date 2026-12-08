@@ -118,7 +118,7 @@ class FormRequest extends Request implements ValidatesWhenResolved
         }
 
         if ($this->shouldFailOnUnknownFields()) {
-            $validator->after(function (Validator $validator) {
+            $validator->after(function (Validator $validator): void {
                 $this->validateNoUnknownFields($validator);
             });
         }

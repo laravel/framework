@@ -138,7 +138,7 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
 
         $floats = [];
 
-        $collection->each(function ($value) use ($counts, &$floats) {
+        $collection->each(function ($value) use ($counts, &$floats): void {
             if (is_float($value)) {
                 $floats[$key = (string) $value] = $value;
             } else {

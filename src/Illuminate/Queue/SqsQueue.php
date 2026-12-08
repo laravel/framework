@@ -651,7 +651,7 @@ class SqsQueue extends Queue implements QueueContract, ClearableQueue
      */
     public function clear($queue = null)
     {
-        return tap($this->size($queue), function () use ($queue) {
+        return tap($this->size($queue), function () use ($queue): void {
             $this->sqs->purgeQueue([
                 'QueueUrl' => $this->getQueue($queue),
             ]);

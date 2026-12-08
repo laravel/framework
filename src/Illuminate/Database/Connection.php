@@ -953,7 +953,7 @@ class Connection implements ConnectionInterface
 
         $key = count($this->queryDurationHandlers) - 1;
 
-        $this->listen(function ($event) use ($threshold, $handler, $key) {
+        $this->listen(function ($event) use ($threshold, $handler, $key): void {
             if (! $this->queryDurationHandlers[$key]['has_run'] && $this->totalQueryDuration() > $threshold) {
                 $handler($this, $event);
 
@@ -1013,13 +1013,13 @@ class Connection implements ConnectionInterface
 
         $startedAt = null;
 
-        $this->events?->listen(TransactionBeginning::class, function ($event) use (&$startedAt) {
+        $this->events?->listen(TransactionBeginning::class, function ($event) use (&$startedAt): void {
             if ($event->connection === $this && $this->transactionLevel() === 1) {
                 $startedAt = microtime(true);
             }
         });
 
-        $this->events?->listen([TransactionCommitted::class, TransactionRolledBack::class], function ($event) use (&$startedAt, $threshold, $handler) {
+        $this->events?->listen([TransactionCommitted::class, TransactionRolledBack::class], function ($event) use (&$startedAt, $threshold, $handler): void {
             if ($event->connection !== $this || $this->transactionLevel() !== 0 || is_null($startedAt)) {
                 return;
             }

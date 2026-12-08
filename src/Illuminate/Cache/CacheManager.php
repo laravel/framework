@@ -395,7 +395,7 @@ class CacheManager implements FactoryContract
      */
     public function repository(Store $store, array $config = [])
     {
-        return tap(new Repository($store, Arr::only($config, ['store'])), function ($repository) use ($config) {
+        return tap(new Repository($store, Arr::only($config, ['store'])), function ($repository) use ($config): void {
             if ($config['events'] ?? true) {
                 $this->setEventDispatcher($repository);
             }

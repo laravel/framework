@@ -240,7 +240,7 @@ class Handler implements ExceptionHandlerContract
             $reportUsing = Closure::fromCallable($reportUsing);
         }
 
-        return tap(new ReportableHandler($reportUsing), function ($callback) {
+        return tap(new ReportableHandler($reportUsing), function ($callback): void {
             $this->reportCallbacks[] = $callback;
         });
     }

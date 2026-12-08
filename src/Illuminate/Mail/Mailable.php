@@ -208,7 +208,7 @@ class Mailable implements MailableContract, Renderable
                 ? $mailer->mailer($this->mailer)
                 : $mailer;
 
-            return $mailer->send($this->buildView(), $this->buildViewData(), function ($message) {
+            return $mailer->send($this->buildView(), $this->buildViewData(), function ($message): void {
                 $this->buildFrom($message)
                     ->buildRecipients($message)
                     ->buildSubject($message)
@@ -444,7 +444,7 @@ class Mailable implements MailableContract, Renderable
      */
     protected function markdownRenderer()
     {
-        return tap(Container::getInstance()->make(Markdown::class), function ($markdown) {
+        return tap(Container::getInstance()->make(Markdown::class), function ($markdown): void {
             $markdown->theme($this->theme ?: Container::getInstance()->get(ConfigRepository::class)->get(
                 'mail.markdown.theme', 'default')
             );
@@ -616,7 +616,7 @@ class Mailable implements MailableContract, Renderable
      */
     public function priority($level = 3)
     {
-        $this->callbacks[] = static function ($message) use ($level) {
+        $this->callbacks[] = static function ($message) use ($level): void {
             $message->priority($level);
         };
 
@@ -1740,7 +1740,7 @@ class Mailable implements MailableContract, Renderable
 
         $headers = $this->headers();
 
-        $this->withSymfonyMessage(static function ($message) use ($headers) {
+        $this->withSymfonyMessage(static function ($message) use ($headers): void {
             if ($headers->messageId) {
                 $message->getHeaders()->addIdHeader('Message-Id', $headers->messageId);
             }
@@ -1847,7 +1847,7 @@ class Mailable implements MailableContract, Renderable
         $attachments = $this->attachments();
 
         (new Collection(is_object($attachments) ? [$attachments] : $attachments))
-            ->each(function ($attachment) {
+            ->each(function ($attachment): void {
                 $this->attach($attachment);
             });
     }

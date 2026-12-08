@@ -57,7 +57,7 @@ class Event extends Facade
             ? static::getFacadeRoot()->dispatcher
             : static::getFacadeRoot();
 
-        return tap(new EventFake($actualDispatcher, $eventsToFake), function ($fake) {
+        return tap(new EventFake($actualDispatcher, $eventsToFake), function ($fake): void {
             static::swap($fake);
 
             Model::setEventDispatcher($fake);

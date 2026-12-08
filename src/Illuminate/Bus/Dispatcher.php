@@ -313,8 +313,8 @@ class Dispatcher implements QueueingDispatcher
             return;
         }
 
-        $this->container->terminating(function () use ($command, $handler) {
-            rescue(function () use ($command, $handler) {
+        $this->container->terminating(function () use ($command, $handler): void {
+            rescue(function () use ($command, $handler): void {
                 $this->dispatchSync($command, $handler);
             }, report: true);
         });

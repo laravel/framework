@@ -359,7 +359,7 @@ class FilesystemManager implements FactoryContract
 
         return $this->build(tap(
             is_string($config['disk']) ? $this->getConfig($config['disk']) : $config['disk'],
-            function (&$parent) use ($config) {
+            function (&$parent) use ($config): void {
                 if (empty($parent['prefix'])) {
                     $parent['prefix'] = $config['prefix'];
                 } else {

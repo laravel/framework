@@ -116,7 +116,7 @@ class Storage extends Facade
             self::buildDiskConfiguration($disk, $config, root: $root)
         ));
 
-        return tap($fake, function ($fake) {
+        return tap($fake, function ($fake): void {
             $fake->buildTemporaryUrlsUsing(function ($path, $expiration) {
                 return URL::to($path.'?expiration='.$expiration->getTimestamp());
             });

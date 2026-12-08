@@ -59,7 +59,7 @@ abstract class HasOneOrMany extends Relation
      */
     public function make(array $attributes = [])
     {
-        return tap($this->related->newInstance($attributes), function ($instance) {
+        return tap($this->related->newInstance($attributes), function ($instance): void {
             $this->setForeignAttributesForCreate($instance);
             $this->applyInverseRelationToModel($instance);
         });
@@ -293,7 +293,7 @@ abstract class HasOneOrMany extends Relation
     {
         $this->withTrashed();
 
-        return tap($this->firstOrCreate($attributes, $values), function ($instance) {
+        return tap($this->firstOrCreate($attributes, $values), function ($instance): void {
             $instance->restore();
         });
     }
@@ -310,7 +310,7 @@ abstract class HasOneOrMany extends Relation
     {
         $this->withTrashed();
 
-        return tap($this->createOrFirst($attributes, $values), function ($instance) {
+        return tap($this->createOrFirst($attributes, $values), function ($instance): void {
             $instance->restore();
         });
     }
@@ -323,7 +323,7 @@ abstract class HasOneOrMany extends Relation
      */
     public function updateOrCreate(array $attributes, Closure|array $values = [])
     {
-        return tap($this->firstOrCreate($attributes, $values), function ($instance) use ($values) {
+        return tap($this->firstOrCreate($attributes, $values), function ($instance) use ($values): void {
             if (! $instance->wasRecentlyCreated) {
                 $instance->fill(value($values))->save();
             }
@@ -339,7 +339,7 @@ abstract class HasOneOrMany extends Relation
      */
     public function incrementOrCreate(array $attributes, string $column = 'count', $default = 1, $step = 1, array $extra = [])
     {
-        return tap($this->firstOrCreate($attributes, array_merge($extra, [$column => $default])), function ($instance) use ($column, $step, $extra) {
+        return tap($this->firstOrCreate($attributes, array_merge($extra, [$column => $default])), function ($instance) use ($column, $step, $extra): void {
             if (! $instance->wasRecentlyCreated) {
                 $instance->increment($column, $step, $extra);
             }
@@ -427,7 +427,7 @@ abstract class HasOneOrMany extends Relation
      */
     public function create(array $attributes = [])
     {
-        return tap($this->related->newInstance($attributes), function ($instance) {
+        return tap($this->related->newInstance($attributes), function ($instance): void {
             $this->setForeignAttributesForCreate($instance);
 
             $instance->save();

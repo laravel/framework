@@ -164,7 +164,7 @@ class Listener
      */
     public function runProcess(Process $process, $memory)
     {
-        $process->run(function ($type, $line) {
+        $process->run(function ($type, $line): void {
             $this->handleWorkerOutput($type, $line);
         });
 

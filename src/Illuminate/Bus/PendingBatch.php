@@ -65,7 +65,7 @@ class PendingBatch
     {
         $this->container = $container;
 
-        $this->jobs = $jobs->filter()->values()->each(function (object|array $job) {
+        $this->jobs = $jobs->filter()->values()->each(function (object|array $job): void {
             $this->ensureJobIsBatchable($job);
         });
     }
@@ -393,7 +393,7 @@ class PendingBatch
         $batch = $this->store($repository);
 
         if ($batch) {
-            $this->container->terminating(function () use ($batch) {
+            $this->container->terminating(function () use ($batch): void {
                 $this->dispatchExistingBatch($batch);
             });
         }

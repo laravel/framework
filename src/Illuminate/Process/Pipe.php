@@ -48,7 +48,7 @@ class Pipe
      */
     public function as(string $key)
     {
-        return tap($this->factory->newPendingProcess(), function ($pendingProcess) use ($key) {
+        return tap($this->factory->newPendingProcess(), function ($pendingProcess) use ($key): void {
             $this->pendingProcesses[$key] = $pendingProcess;
         });
     }
@@ -77,7 +77,7 @@ class Pipe
                 return $pendingProcess->when(
                     $previousProcessResult,
                     fn () => $pendingProcess->input($previousProcessResult->output())
-                )->run(output: $output ? function ($type, $buffer) use ($key, $output) {
+                )->run(output: $output ? function ($type, $buffer) use ($key, $output): void {
                     $output($type, $buffer, $key);
                 } : null);
             });
@@ -92,7 +92,7 @@ class Pipe
      */
     public function __call($method, $parameters)
     {
-        return tap($this->factory->{$method}(...$parameters), function ($pendingProcess) {
+        return tap($this->factory->{$method}(...$parameters), function ($pendingProcess): void {
             $this->pendingProcesses[] = $pendingProcess;
         });
     }

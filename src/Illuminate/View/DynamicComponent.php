@@ -177,7 +177,7 @@ EOF;
     {
         return (new Collection($slots))
             ->reject(fn ($slot, $name) => $name === '__default')
-            ->each(function ($slot, $name) {
+            ->each(function ($slot, $name): void {
                 if (! preg_match('/^[a-zA-Z_]\w*$/', $name)) {
                     throw new InvalidArgumentException("Invalid slot name [{$name}] for component [{$this->component}].");
                 }

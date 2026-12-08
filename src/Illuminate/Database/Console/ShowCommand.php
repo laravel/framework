@@ -179,7 +179,7 @@ class ShowCommand extends DatabaseInspectionCommand
                 'Size'.($this->option('counts') ? ' <fg=gray;options=bold>/</> <fg=yellow;options=bold>Rows</>' : '')
             );
 
-            $tables->each(function ($table) {
+            $tables->each(function ($table): void {
                 $tableSize = is_null($table['size']) ? null : Number::fileSize($table['size'], 2);
 
                 $this->components->twoColumnDetail(

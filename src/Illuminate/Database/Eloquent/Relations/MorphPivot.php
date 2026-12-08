@@ -69,7 +69,7 @@ class MorphPivot extends Pivot
 
         $query->where($this->morphType, $this->morphClass);
 
-        return tap($query->delete(), function () {
+        return tap($query->delete(), function (): void {
             $this->exists = false;
 
             $this->fireModelEvent('deleted', false);

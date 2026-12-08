@@ -357,7 +357,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
             ->make(ViewFactory::class)
             ->make($component->resolveView(), $data);
 
-        return tap($view->render(), function () use ($view, $deleteCachedView) {
+        return tap($view->render(), function () use ($view, $deleteCachedView): void {
             if ($deleteCachedView) {
                 @unlink($view->getPath());
             }

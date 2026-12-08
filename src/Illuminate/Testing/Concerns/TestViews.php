@@ -22,19 +22,19 @@ trait TestViews
      */
     protected function bootTestViews()
     {
-        ParallelTesting::setUpProcess(function () {
+        ParallelTesting::setUpProcess(function (): void {
             if ($path = $this->parallelSafeCompiledViewPath()) {
                 File::makeDirectory($path, 0755, true, true);
             }
         });
 
-        ParallelTesting::setUpTestCase(function () {
+        ParallelTesting::setUpTestCase(function (): void {
             if ($path = $this->parallelSafeCompiledViewPath()) {
                 $this->switchToCompiledViewPath($path);
             }
         });
 
-        ParallelTesting::tearDownProcess(function () {
+        ParallelTesting::tearDownProcess(function (): void {
             if ($path = $this->parallelSafeCompiledViewPath()) {
                 try {
                     File::deleteDirectory($path);
@@ -76,7 +76,7 @@ trait TestViews
         if ($this->app->resolved('blade.compiler')) {
             $compiler = $this->app['blade.compiler'];
 
-            (function () use ($path) {
+            (function () use ($path): void {
                 $this->cachePath = $path;
             })->bindTo($compiler, $compiler)();
         }

@@ -350,7 +350,7 @@ class Password implements DataAwareRule, ImplicitRule, IteratorAggregate, Rule, 
             [$attribute => [...$this]],
             $this->validator->customMessages,
             $this->validator->customAttributes
-        )->after(function ($validator) use ($attribute, $value) {
+        )->after(function ($validator) use ($attribute, $value): void {
             if (! is_string($value)) {
                 return;
             }

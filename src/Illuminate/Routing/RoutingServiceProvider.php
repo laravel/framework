@@ -84,7 +84,7 @@ class RoutingServiceProvider extends ServiceProvider
             // If the route collection is "rebound", for example, when the routes stay
             // cached for the application, we will need to rebind the routes on the
             // URL generator instance so it has the latest version of the routes.
-            $app->rebinding('routes', function ($app, $routes) {
+            $app->rebinding('routes', function ($app, $routes): void {
                 $app['url']->setRoutes($routes);
             });
 
@@ -99,7 +99,7 @@ class RoutingServiceProvider extends ServiceProvider
      */
     protected function requestRebinder()
     {
-        return function ($app, $request) {
+        return function ($app, $request): void {
             $app['url']->setRequest($request);
         };
     }

@@ -872,7 +872,7 @@ class Route
     {
         $this->bindingFields = [];
 
-        return tap(RouteUri::parse($uri), function ($uri) {
+        return tap(RouteUri::parse($uri), function ($uri): void {
             $this->bindingFields = $uri->bindingFields;
         })->uri;
     }

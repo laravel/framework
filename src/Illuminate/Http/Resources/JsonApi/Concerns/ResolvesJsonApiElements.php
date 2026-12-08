@@ -340,7 +340,7 @@ trait ResolvesJsonApiElements
         ?string $resourceClass,
         array $requestedRelationships
     ): void {
-        $relatedModels->groupBy(fn ($relatedModel) => $relatedModel::class)->each(function ($relatedModels) use ($request, $resourceClass, $requestedRelationships) {
+        $relatedModels->groupBy(fn ($relatedModel) => $relatedModel::class)->each(function ($relatedModels) use ($request, $resourceClass, $requestedRelationships): void {
             $relatedResource = rescue(fn () => $relatedModels->first()->toResource($resourceClass), report: false);
 
             if (! $relatedResource instanceof JsonApiResource) {

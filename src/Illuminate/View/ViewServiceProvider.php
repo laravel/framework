@@ -24,7 +24,7 @@ class ViewServiceProvider extends ServiceProvider
         $this->registerBladeCompiler();
         $this->registerEngineResolver();
 
-        $this->app->terminating(static function () {
+        $this->app->terminating(static function (): void {
             Component::flushCache();
         });
     }
@@ -53,7 +53,7 @@ class ViewServiceProvider extends ServiceProvider
 
             $factory->share('app', $app);
 
-            $app->terminating(static function () {
+            $app->terminating(static function (): void {
                 Component::forgetFactory();
             });
 
@@ -101,7 +101,7 @@ class ViewServiceProvider extends ServiceProvider
                 $app['config']->get('view.cache', true),
                 $app['config']->get('view.compiled_extension', 'php'),
                 $app['config']->get('view.check_cache_timestamps', true),
-            ), function ($blade) {
+            ), function ($blade): void {
                 $blade->component('dynamic-component', DynamicComponent::class);
             });
         });
@@ -170,7 +170,7 @@ class ViewServiceProvider extends ServiceProvider
                 $app->make('files'),
             );
 
-            $app->terminating(static function () use ($compiler) {
+            $app->terminating(static function () use ($compiler): void {
                 $compiler->forgetCompiledOrNotExpired();
             });
 

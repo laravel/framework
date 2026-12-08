@@ -52,7 +52,7 @@ class DbCommand extends Command
                 array_merge([$command = $this->getCommand($connection)], $this->commandArguments($connection)),
                 null,
                 $this->commandEnvironment($connection)
-            ))->setTimeout(null)->setTty(true)->mustRun(function ($type, $buffer) {
+            ))->setTimeout(null)->setTty(true)->mustRun(function ($type, $buffer): void {
                 $this->output->write($buffer);
             });
         } catch (ProcessFailedException $e) {
