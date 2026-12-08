@@ -15,13 +15,6 @@ class AuthenticationException extends Exception
     protected $guards;
 
     /**
-     * The path the user should be redirected to.
-     *
-     * @var string|null
-     */
-    protected $redirectTo;
-
-    /**
      * The callback that should be used to generate the authentication redirect path.
      *
      * @var callable
@@ -32,14 +25,16 @@ class AuthenticationException extends Exception
      * Create a new authentication exception.
      *
      * @param  string  $message
-     * @param  string|null  $redirectTo
+     * @param  string|null  $redirectTo  The path the user should be redirected to.
      */
-    public function __construct($message = 'Unauthenticated.', array $guards = [], $redirectTo = null)
-    {
+    public function __construct(
+        $message = 'Unauthenticated.',
+        array $guards = [],
+        protected $redirectTo = null,
+    ) {
         parent::__construct($message);
 
         $this->guards = $guards;
-        $this->redirectTo = $redirectTo;
     }
 
     /**

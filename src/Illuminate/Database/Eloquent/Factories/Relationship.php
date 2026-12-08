@@ -17,21 +17,15 @@ class Relationship
     protected $factory;
 
     /**
-     * The relationship name.
-     *
-     * @var string
-     */
-    protected $relationship;
-
-    /**
      * Create a new child relationship instance.
      *
-     * @param  string  $relationship
+     * @param  string  $relationship  The relationship name.
      */
-    public function __construct(Factory $factory, $relationship)
-    {
+    public function __construct(
+        Factory $factory,
+        protected $relationship,
+    ) {
         $this->factory = $factory;
-        $this->relationship = $relationship;
     }
 
     /**

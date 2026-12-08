@@ -24,13 +24,6 @@ class BroadcastEvent implements ShouldQueue
     use Queueable, ReadsQueueAttributes;
 
     /**
-     * The event instance.
-     *
-     * @var mixed
-     */
-    public $event;
-
-    /**
      * The number of times the job may be attempted.
      *
      * @var int
@@ -68,11 +61,10 @@ class BroadcastEvent implements ShouldQueue
     /**
      * Create a new job handler instance.
      *
-     * @param  mixed  $event
+     * @param  mixed  $event  The event instance.
      */
-    public function __construct($event)
+    public function __construct(public $event)
     {
-        $this->event = $event;
         $this->tries = $this->getAttributeValue($event, Tries::class, 'tries');
         $this->timeout = $this->getAttributeValue($event, Timeout::class, 'timeout');
         $this->backoff = $this->getAttributeValue($event, Backoff::class, 'backoff');

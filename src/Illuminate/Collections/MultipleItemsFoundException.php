@@ -7,23 +7,17 @@ use RuntimeException;
 class MultipleItemsFoundException extends RuntimeException
 {
     /**
-     * The number of items found.
-     *
-     * @var int
-     */
-    public $count;
-
-    /**
      * Create a new exception instance.
      *
-     * @param  int  $count
+     * @param  int  $count  The number of items found.
      * @param  int  $code
      * @param  \Throwable|null  $previous
      */
-    public function __construct($count, $code = 0, $previous = null)
-    {
-        $this->count = $count;
-
+    public function __construct(
+        public $count,
+        $code = 0,
+        $previous = null,
+    ) {
         parent::__construct("$count items were found.", $code, $previous);
     }
 
