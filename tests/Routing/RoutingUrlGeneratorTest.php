@@ -162,6 +162,30 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('/foo/bar/subfolder', $url->route('foobar', [], false));
     }
 
+    public function testRelativeRouteGenerationTreatsRequestBaseUrlAsLiteral()
+    {
+        $request = Request::create('http://www.foo.com/', 'GET', [], [], [], [
+            'REMOTE_ADDR' => '10.0.0.1',
+            'HTTP_X_FORWARDED_PREFIX' => '/c++',
+        ]);
+
+        Request::setTrustedProxies(['10.0.0.1'], Request::HEADER_X_FORWARDED_PREFIX);
+
+        try {
+            $url = new UrlGenerator(
+                $routes = new RouteCollection,
+                $request
+            );
+
+            $routes->add(new Route(['GET'], 'foo/bar', ['as' => 'foobar']));
+
+            $this->assertSame('/c++', $request->getBaseUrl());
+            $this->assertSame('/foo/bar', $url->route('foobar', [], false));
+        } finally {
+            Request::setTrustedProxies([], -1);
+        }
+    }
+
     public function testBasicGenerationWithPathFormatting()
     {
         $url = new UrlGenerator(

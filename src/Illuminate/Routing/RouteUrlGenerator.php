@@ -105,7 +105,7 @@ class RouteUrlGenerator
             $uri = preg_replace('#^(//|[^/?])+#', '', $uri);
 
             if ($base = $this->request->getBaseUrl()) {
-                $uri = preg_replace('#^'.$base.'#i', '', $uri);
+                $uri = preg_replace('#^'.preg_quote($base, '#').'#i', '', $uri);
             }
 
             return '/'.ltrim($uri, '/');

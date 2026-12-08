@@ -614,6 +614,51 @@ class TrustProxiesTest extends TestCase
         });
     }
 
+    #[TestWith(['/prefix', '/prefix'])]
+    #[TestWith(['/prefix/', '/prefix'])]
+    #[TestWith(['/api/v1.0', '/api/v1.0'])]
+    #[TestWith(['/caf%C3%A9', '/caf%C3%A9'])]
+    #[TestWith(['/', ''])]
+    #[TestWith(['/first, /second', '/first'])]
+    #[TestWith(['prefix', '/prefix'])]
+    #[TestWith(['@evil.example', '/@evil.example'])]
+    #[TestWith(['.evil.example', '/.evil.example'])]
+    #[TestWith(['first, second', '/first'])]
+    public function test_valid_x_forwarded_prefix_is_used($prefix, $expected)
+    {
+        $trustedProxy = $this->createTrustedProxy($this->headerAll, '*');
+
+        $request = $this->createProxiedRequest(['HTTP_X_FORWARDED_PREFIX' => $prefix]);
+
+        $trustedProxy->handle($request, function ($request) use ($expected) {
+            $this->assertSame($expected, $request->getBaseUrl());
+            $this->assertSame('https://serversforhackers.com'.$expected, $request->root());
+        });
+    }
+
+    #[TestWith(['//evil.example'])]
+    #[TestWith(['/prefix//evil'])]
+    #[TestWith(['/\\evil.example'])]
+    #[TestWith(['/prefix?evil'])]
+    #[TestWith(['/prefix#evil'])]
+    #[TestWith(['/pre fix'])]
+    #[TestWith(["/prefix\nevil"])]
+    #[TestWith(['\\Q![x](http://evil.example'])]
+    #[TestWith(['/![x](http://evil.example'])]
+    #[TestWith(['/prefix, /![x](http://evil.example'])]
+    public function test_invalid_x_forwarded_prefix_is_ignored($prefix)
+    {
+        $trustedProxy = $this->createTrustedProxy($this->headerAll, '*');
+
+        $request = $this->createProxiedRequest(['HTTP_X_FORWARDED_PREFIX' => $prefix]);
+
+        $trustedProxy->handle($request, function ($request) {
+            $this->assertSame('', $request->getBaseUrl());
+            $this->assertSame('https://serversforhackers.com', $request->root());
+            $this->assertFalse($request->headers->has('X-Forwarded-Prefix'));
+        });
+    }
+
     /**
      * Test that only the X-Forwarded-Proto header is trusted.
      */

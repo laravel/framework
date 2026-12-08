@@ -228,13 +228,76 @@ class HttpRedirectResponseTest extends TestCase
         ];
     }
 
-    public function testEnforceSameOriginAllowsPercentEncodedBackslash()
+    public function testEnforceSameOriginRemovesUserInfoContainingPercentEncodedBackslash()
     {
         $response = new RedirectResponse('https://evil.com%5C@example.com/foo');
         $response->setRequest(Request::create('https://example.com/baz/buzz'));
         $response->enforceSameOrigin('fallback');
 
-        $this->assertSame('https://evil.com%5C@example.com/foo', $response->getTargetUrl());
+        $this->assertSame('https://example.com/foo', $response->getTargetUrl());
+        $this->assertSame('https://example.com/foo', $response->headers->get('Location'));
+    }
+
+    #[DataProvider('sameOriginTargetUrlProvider')]
+    public function testEnforceSameOriginRebuildsTargetFromParsedComponents(string $url, string $expected)
+    {
+        $response = new RedirectResponse('https://example.com');
+        $response->setTargetUrl($url);
+        $response->setRequest(Request::create('https://example.com/baz/buzz'));
+        $response->enforceSameOrigin('fallback');
+
+        $this->assertSame($expected, $response->getTargetUrl());
+        $this->assertSame($expected, $response->headers->get('Location'));
+    }
+
+    public static function sameOriginTargetUrlProvider(): array
+    {
+        return [
+            'no path' => ['https://example.com', 'https://example.com'],
+            'path, query and fragment' => ['https://example.com/foo?bar=baz#qux', 'https://example.com/foo?bar=baz#qux'],
+            'user information' => ['https://user@example.com/foo', 'https://example.com/foo'],
+            'user information with password' => ['https://user:secret@example.com/foo', 'https://example.com/foo'],
+            'host in userinfo' => ['https://evil.com@example.com/foo', 'https://example.com/foo'],
+            'uppercase host' => ['https://EXAMPLE.COM/foo', 'https://example.com/foo'],
+            'path starting with double slash' => ['https://example.com//evil.com', 'https://example.com//evil.com'],
+            'percent-encoded path' => ['https://example.com/caf%C3%A9?q=a%20b', 'https://example.com/caf%C3%A9?q=a%20b'],
+        ];
+    }
+
+    public function testEnforceSameOriginUsesCurrentHostWhenPortValidationIsDisabled()
+    {
+        $response = new RedirectResponse('https://user@example.com:1/foo');
+        $response->setRequest(Request::create('https://example.com:2/baz/buzz'));
+        $response->enforceSameOrigin('fallback', validatePort: false);
+
+        $this->assertSame('https://example.com:1/foo', $response->getTargetUrl());
+    }
+
+    public function testEnforceSameOriginUsesCurrentHostWhenSchemeValidationIsDisabled()
+    {
+        $response = new RedirectResponse('http://user@example.com/foo');
+        $response->setRequest(Request::create('https://example.com/baz/buzz'));
+        $response->enforceSameOrigin('fallback', validateScheme: false);
+
+        $this->assertSame('http://example.com/foo', $response->getTargetUrl());
+    }
+
+    public function testEnforceSameOriginWithIpv6Host()
+    {
+        $response = new RedirectResponse('https://user@[::1]:8000/foo');
+        $response->setRequest(Request::create('https://[::1]:8000/baz/buzz'));
+        $response->enforceSameOrigin('fallback');
+
+        $this->assertSame('https://[::1]:8000/foo', $response->getTargetUrl());
+    }
+
+    public function testEnforceSameOriginFallsBackForRelativeTarget()
+    {
+        $response = new RedirectResponse('/foo');
+        $response->setRequest(Request::create('https://example.com/baz/buzz'));
+        $response->enforceSameOrigin('fallback');
+
+        $this->assertSame('fallback', $response->getTargetUrl());
     }
 
     public function testEnforceSameOriginFallsBackWhenTargetCannotBeParsed()
