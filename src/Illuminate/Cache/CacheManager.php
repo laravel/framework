@@ -8,6 +8,7 @@ use Illuminate\Contracts\Cache\Factory as FactoryContract;
 use Illuminate\Contracts\Cache\Store;
 use Illuminate\Contracts\Events\Dispatcher as DispatcherContract;
 use Illuminate\Support\Arr;
+use Illuminate\Support\InteractsWithTime;
 use Illuminate\Support\RebindsCallbacksToSelf;
 use InvalidArgumentException;
 use Mockery;
@@ -23,7 +24,7 @@ use function Illuminate\Support\enum_value;
  */
 class CacheManager implements FactoryContract
 {
-    use RebindsCallbacksToSelf;
+    use InteractsWithTime, RebindsCallbacksToSelf;
 
     /**
      * The application instance.
@@ -84,19 +85,22 @@ class CacheManager implements FactoryContract
      * Get a memoized cache driver instance.
      *
      * @param  \UnitEnum|string|null  $driver
+     * @param  \DateTimeInterface|\DateInterval|int|null  $ttl
      * @return \Illuminate\Contracts\Cache\Repository
      */
-    public function memo($driver = null)
+    public function memo($driver = null, $ttl = null)
     {
         $driver = enum_value($driver) ?? $this->getDefaultDriver();
 
-        $bindingKey = "cache.__memoized:{$driver}";
+        $ttlSuffix = is_null($ttl) ? '' : ':'.$this->secondsUntil($ttl);
+
+        $bindingKey = "cache.__memoized:{$driver}{$ttlSuffix}";
 
         $isSpy = isset($this->app['cache']) && $this->app['cache'] instanceof LegacyMockInterface;
 
-        $this->app->scopedIf($bindingKey, function () use ($driver, $isSpy) {
+        $this->app->scopedIf($bindingKey, function () use ($driver, $ttl, $isSpy) {
             $repository = $this->repository(
-                new MemoizedStore($driver, $this->store($driver)), ['events' => false]
+                new MemoizedStore($driver, $this->store($driver), $ttl), ['events' => false]
             );
 
             return $isSpy ? Mockery::spy($repository) : $repository;

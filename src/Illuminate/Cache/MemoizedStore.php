@@ -6,15 +6,26 @@ use BadMethodCallException;
 use Illuminate\Contracts\Cache\CanFlushLocks;
 use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Contracts\Cache\Store;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\InteractsWithTime;
 
 class MemoizedStore implements CanFlushLocks, LockProvider, Store
 {
+    use InteractsWithTime;
+
     /**
      * The memoized cache values.
      *
      * @var array<string, mixed>
      */
     protected $cache = [];
+
+    /**
+     * The expiration timestamps for memoized cache values.
+     *
+     * @var array<string, float>
+     */
+    protected $expirations = [];
 
     /**
      * The memoized tagged cache instances.
@@ -28,10 +39,12 @@ class MemoizedStore implements CanFlushLocks, LockProvider, Store
      *
      * @param  string  $name
      * @param  \Illuminate\Cache\Repository  $repository
+     * @param  \DateTimeInterface|\DateInterval|int|null  $ttl
      */
     public function __construct(
         protected $name,
         protected $repository,
+        protected $ttl = null,
     ) {
         //
     }
@@ -46,11 +59,11 @@ class MemoizedStore implements CanFlushLocks, LockProvider, Store
     {
         $prefixedKey = $this->prefix($key);
 
-        if (array_key_exists($prefixedKey, $this->cache)) {
+        if ($this->isMemoized($prefixedKey)) {
             return $this->cache[$prefixedKey];
         }
 
-        return $this->cache[$prefixedKey] = $this->repository->get($key);
+        return $this->memoize($prefixedKey, $this->repository->get($key));
     }
 
     /**
@@ -67,7 +80,7 @@ class MemoizedStore implements CanFlushLocks, LockProvider, Store
         foreach ($keys as $key) {
             $prefixedKey = $this->prefix($key);
 
-            if (array_key_exists($prefixedKey, $this->cache)) {
+            if ($this->isMemoized($prefixedKey)) {
                 $memoized[$key] = $this->cache[$prefixedKey];
             } else {
                 $missing[] = $key;
@@ -77,7 +90,7 @@ class MemoizedStore implements CanFlushLocks, LockProvider, Store
         if ($missing !== []) {
             $retrieved = tap($this->repository->many($missing), function ($values) {
                 foreach ($values as $key => $value) {
-                    $this->cache[$this->prefix($key)] = $value;
+                    $this->memoize($this->prefix($key), $value);
                 }
             });
         }
@@ -105,7 +118,9 @@ class MemoizedStore implements CanFlushLocks, LockProvider, Store
      */
     public function put($key, $value, $seconds)
     {
-        unset($this->cache[$this->prefix($key)]);
+        $prefixedKey = $this->prefix($key);
+
+        unset($this->cache[$prefixedKey], $this->expirations[$prefixedKey]);
 
         return $this->repository->put($key, $value, $seconds);
     }
@@ -119,7 +134,9 @@ class MemoizedStore implements CanFlushLocks, LockProvider, Store
     public function putMany(array $values, $seconds)
     {
         foreach ($values as $key => $value) {
-            unset($this->cache[$this->prefix($key)]);
+            $prefixedKey = $this->prefix($key);
+
+            unset($this->cache[$prefixedKey], $this->expirations[$prefixedKey]);
         }
 
         return $this->repository->putMany($values, $seconds);
@@ -134,7 +151,9 @@ class MemoizedStore implements CanFlushLocks, LockProvider, Store
      */
     public function increment($key, $value = 1)
     {
-        unset($this->cache[$this->prefix($key)]);
+        $prefixedKey = $this->prefix($key);
+
+        unset($this->cache[$prefixedKey], $this->expirations[$prefixedKey]);
 
         return $this->repository->increment($key, $value);
     }
@@ -148,7 +167,9 @@ class MemoizedStore implements CanFlushLocks, LockProvider, Store
      */
     public function decrement($key, $value = 1)
     {
-        unset($this->cache[$this->prefix($key)]);
+        $prefixedKey = $this->prefix($key);
+
+        unset($this->cache[$prefixedKey], $this->expirations[$prefixedKey]);
 
         return $this->repository->decrement($key, $value);
     }
@@ -162,7 +183,9 @@ class MemoizedStore implements CanFlushLocks, LockProvider, Store
      */
     public function forever($key, $value)
     {
-        unset($this->cache[$this->prefix($key)]);
+        $prefixedKey = $this->prefix($key);
+
+        unset($this->cache[$prefixedKey], $this->expirations[$prefixedKey]);
 
         return $this->repository->forever($key, $value);
     }
@@ -239,7 +262,9 @@ class MemoizedStore implements CanFlushLocks, LockProvider, Store
      */
     public function touch($key, $seconds)
     {
-        unset($this->cache[$this->prefix($key)]);
+        $prefixedKey = $this->prefix($key);
+
+        unset($this->cache[$prefixedKey], $this->expirations[$prefixedKey]);
 
         return $this->repository->touch($key, $seconds);
     }
@@ -275,7 +300,9 @@ class MemoizedStore implements CanFlushLocks, LockProvider, Store
      */
     public function forget($key)
     {
-        unset($this->cache[$this->prefix($key)]);
+        $prefixedKey = $this->prefix($key);
+
+        unset($this->cache[$prefixedKey], $this->expirations[$prefixedKey]);
 
         return $this->repository->forget($key);
     }
@@ -288,6 +315,7 @@ class MemoizedStore implements CanFlushLocks, LockProvider, Store
     public function flush()
     {
         $this->cache = [];
+        $this->expirations = [];
 
         $result = $this->repository->flush();
 
@@ -309,6 +337,16 @@ class MemoizedStore implements CanFlushLocks, LockProvider, Store
     }
 
     /**
+     * Get the TTL for memoized items.
+     *
+     * @return \DateTimeInterface|\DateInterval|int|null
+     */
+    public function getTtl()
+    {
+        return $this->ttl;
+    }
+
+    /**
      * Get the cache key prefix.
      *
      * @return string
@@ -316,6 +354,71 @@ class MemoizedStore implements CanFlushLocks, LockProvider, Store
     public function getPrefix()
     {
         return $this->repository->getPrefix();
+    }
+
+    /**
+     * Determine if the given prefixed key is memoized and not expired.
+     *
+     * @param  string  $prefixedKey
+     * @return bool
+     */
+    protected function isMemoized($prefixedKey): bool
+    {
+        if (! array_key_exists($prefixedKey, $this->cache)) {
+            return false;
+        }
+
+        if (isset($this->expirations[$prefixedKey]) && $this->currentTimeInSeconds() >= $this->expirations[$prefixedKey]) {
+            unset($this->cache[$prefixedKey], $this->expirations[$prefixedKey]);
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Memoize the given value for the prefixed key.
+     *
+     * @param  string  $prefixedKey
+     * @param  mixed  $value
+     * @return mixed
+     */
+    protected function memoize($prefixedKey, $value)
+    {
+        $seconds = $this->resolveTtl();
+
+        if (! is_null($seconds)) {
+            if ($seconds <= 0) {
+                unset($this->cache[$prefixedKey], $this->expirations[$prefixedKey]);
+
+                return $value;
+            }
+
+            $this->expirations[$prefixedKey] = $this->currentTimeInSeconds() + $seconds;
+        }
+
+        return $this->cache[$prefixedKey] = $value;
+    }
+
+    /**
+     * Resolve the TTL into seconds.
+     *
+     * @return int|null
+     */
+    protected function resolveTtl(): ?int
+    {
+        return is_null($this->ttl) ? null : $this->secondsUntil($this->ttl);
+    }
+
+    /**
+     * Get the current UNIX timestamp with millisecond precision.
+     *
+     * @return float
+     */
+    protected function currentTimeInSeconds(): float
+    {
+        return Carbon::now()->getPreciseTimestamp(3) / 1000;
     }
 
     /**

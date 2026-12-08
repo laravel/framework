@@ -2,16 +2,28 @@
 
 namespace Illuminate\Cache;
 
+use Illuminate\Support\Carbon;
+use Illuminate\Support\InteractsWithTime;
+
 use function Illuminate\Support\enum_value;
 
 class MemoizedTaggedCache extends TaggedCache
 {
+    use InteractsWithTime;
+
     /**
      * The memoized cache values.
      *
      * @var array<string, mixed>
      */
     protected $cache = [];
+
+    /**
+     * The expiration timestamps for memoized cache values.
+     *
+     * @var array<string, float>
+     */
+    protected $expirations = [];
 
     /**
      * The tagged cache instance.
@@ -61,13 +73,13 @@ class MemoizedTaggedCache extends TaggedCache
 
         $prefixedKey = $this->itemKey($key);
 
-        if (! array_key_exists($prefixedKey, $this->cache)) {
-            $this->cache[$prefixedKey] = $this->taggedCache->get($key);
-        }
+        $value = $this->isMemoized($prefixedKey)
+            ? $this->cache[$prefixedKey]
+            : $this->memoize($prefixedKey, $this->taggedCache->get($key));
 
-        return is_null($this->cache[$prefixedKey])
+        return is_null($value)
             ? value($default)
-            : $this->cache[$prefixedKey];
+            : $value;
     }
 
     /**
@@ -90,7 +102,7 @@ class MemoizedTaggedCache extends TaggedCache
 
             $prefixedKey = $this->itemKey($key);
 
-            if (array_key_exists($prefixedKey, $this->cache)) {
+            if ($this->isMemoized($prefixedKey)) {
                 $memoized[$key] = $this->cache[$prefixedKey];
             } else {
                 $missing[] = $key;
@@ -101,7 +113,7 @@ class MemoizedTaggedCache extends TaggedCache
             $retrieved = $this->taggedCache->many($missing);
 
             foreach ($retrieved as $key => $value) {
-                $this->cache[$this->itemKey($key)] = $value;
+                $this->memoize($this->itemKey($key), $value);
             }
 
             $memoized += $retrieved;
@@ -134,7 +146,9 @@ class MemoizedTaggedCache extends TaggedCache
 
         $key = enum_value($key);
 
-        unset($this->cache[$this->itemKey($key)]);
+        $prefixedKey = $this->itemKey($key);
+
+        unset($this->cache[$prefixedKey], $this->expirations[$prefixedKey]);
 
         return $this->taggedCache->put($key, $value, $ttl);
     }
@@ -148,7 +162,9 @@ class MemoizedTaggedCache extends TaggedCache
     public function putMany(array $values, $ttl = null)
     {
         foreach ($values as $key => $value) {
-            unset($this->cache[$this->itemKey($key)]);
+            $prefixedKey = $this->itemKey($key);
+
+            unset($this->cache[$prefixedKey], $this->expirations[$prefixedKey]);
         }
 
         return $this->taggedCache->putMany($values, $ttl);
@@ -166,7 +182,9 @@ class MemoizedTaggedCache extends TaggedCache
     {
         $key = enum_value($key);
 
-        unset($this->cache[$this->itemKey($key)]);
+        $prefixedKey = $this->itemKey($key);
+
+        unset($this->cache[$prefixedKey], $this->expirations[$prefixedKey]);
 
         return $this->taggedCache->add($key, $value, $ttl);
     }
@@ -182,7 +200,9 @@ class MemoizedTaggedCache extends TaggedCache
     {
         $key = enum_value($key);
 
-        unset($this->cache[$this->itemKey($key)]);
+        $prefixedKey = $this->itemKey($key);
+
+        unset($this->cache[$prefixedKey], $this->expirations[$prefixedKey]);
 
         return $this->taggedCache->increment($key, $value);
     }
@@ -198,7 +218,9 @@ class MemoizedTaggedCache extends TaggedCache
     {
         $key = enum_value($key);
 
-        unset($this->cache[$this->itemKey($key)]);
+        $prefixedKey = $this->itemKey($key);
+
+        unset($this->cache[$prefixedKey], $this->expirations[$prefixedKey]);
 
         return $this->taggedCache->decrement($key, $value);
     }
@@ -214,7 +236,9 @@ class MemoizedTaggedCache extends TaggedCache
     {
         $key = enum_value($key);
 
-        unset($this->cache[$this->itemKey($key)]);
+        $prefixedKey = $this->itemKey($key);
+
+        unset($this->cache[$prefixedKey], $this->expirations[$prefixedKey]);
 
         return $this->taggedCache->forever($key, $value);
     }
@@ -230,7 +254,9 @@ class MemoizedTaggedCache extends TaggedCache
     {
         $key = enum_value($key);
 
-        unset($this->cache[$this->itemKey($key)]);
+        $prefixedKey = $this->itemKey($key);
+
+        unset($this->cache[$prefixedKey], $this->expirations[$prefixedKey]);
 
         return $this->taggedCache->touch($key, $ttl);
     }
@@ -245,7 +271,9 @@ class MemoizedTaggedCache extends TaggedCache
     {
         $key = enum_value($key);
 
-        unset($this->cache[$this->itemKey($key)]);
+        $prefixedKey = $this->itemKey($key);
+
+        unset($this->cache[$prefixedKey], $this->expirations[$prefixedKey]);
 
         return $this->taggedCache->forget($key);
     }
@@ -278,6 +306,63 @@ class MemoizedTaggedCache extends TaggedCache
     public function flushMemoized()
     {
         $this->cache = [];
+        $this->expirations = [];
+    }
+
+    /**
+     * Determine if the given prefixed key is memoized and not expired.
+     *
+     * @param  string  $prefixedKey
+     * @return bool
+     */
+    protected function isMemoized($prefixedKey): bool
+    {
+        if (! array_key_exists($prefixedKey, $this->cache)) {
+            return false;
+        }
+
+        if (isset($this->expirations[$prefixedKey]) && $this->currentTimeInSeconds() >= $this->expirations[$prefixedKey]) {
+            unset($this->cache[$prefixedKey], $this->expirations[$prefixedKey]);
+
+            return false;
+        }
+
+        return true;
+    }
+
+    /**
+     * Memoize the given value for the prefixed key.
+     *
+     * @param  string  $prefixedKey
+     * @param  mixed  $value
+     * @return mixed
+     */
+    protected function memoize($prefixedKey, $value)
+    {
+        $ttl = $this->memoizedStore->getTtl();
+        $seconds = is_null($ttl) ? null : $this->secondsUntil($ttl);
+
+        if (! is_null($seconds)) {
+            if ($seconds <= 0) {
+                unset($this->cache[$prefixedKey], $this->expirations[$prefixedKey]);
+
+                return $value;
+            }
+
+            $this->expirations[$prefixedKey] = $this->currentTimeInSeconds() + $seconds;
+        }
+
+        return $this->cache[$prefixedKey] = $value;
+    }
+
+    /**
+     * Get the current UNIX timestamp with millisecond precision.
+     *
+     * @return float
+     */
+    protected function currentTimeInSeconds(): float
+    {
+        return Carbon::now()->getPreciseTimestamp(3) / 1000;
     }
 
     /**
