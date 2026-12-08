@@ -16,20 +16,14 @@ class PendingBroadcast
     protected $events;
 
     /**
-     * The event instance.
-     *
-     * @var mixed
-     */
-    protected $event;
-
-    /**
      * Create a new pending broadcast instance.
      *
-     * @param  mixed  $event
+     * @param  mixed  $event  The event instance.
      */
-    public function __construct(Dispatcher $events, $event)
-    {
-        $this->event = $event;
+    public function __construct(
+        Dispatcher $events,
+        protected $event,
+    ) {
         $this->events = $events;
     }
 
