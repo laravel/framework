@@ -69,7 +69,7 @@ class QueueConnector implements ConnectorInterface
     {
         $sqs->getHandlerList()->appendSign(function (callable $handler) use ($queue) {
             return function (CommandInterface $command, RequestInterface $request) use ($handler, $queue) {
-                return $handler($command, $request)->otherwise(function ($reason) use ($command, $queue) {
+                return $handler($command, $request)->otherwise(function ($reason) use ($command, $queue): never {
                     if ($reason instanceof AwsException &&
                         $reason->getAwsErrorCode() === 'AWS.SimpleQueueService.NonExistentQueue') {
                         $name = $queue->normalizeQueue($command['QueueUrl'] ?? null);
