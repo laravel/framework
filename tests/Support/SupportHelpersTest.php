@@ -956,7 +956,7 @@ class SupportHelpersTest extends TestCase
 
         $this->assertEquals(10, optional(new class
         {
-            public function something()
+            public function something(): int
             {
                 return 10;
             }

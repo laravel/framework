@@ -86,7 +86,7 @@ class RenderBladeFilesTest extends TestCase
         $request = Request::create($url);
         $exception = new class
         {
-            public function httpStatusCode()
+            public function httpStatusCode(): int
             {
                 return 500;
             }

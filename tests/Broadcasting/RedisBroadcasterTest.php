@@ -164,12 +164,12 @@ class RedisBroadcasterTest extends TestCase
 
         $user = new class
         {
-            public function getAuthIdentifierForBroadcasting()
+            public function getAuthIdentifierForBroadcasting(): int
             {
                 return 42;
             }
 
-            public function getAuthIdentifier()
+            public function getAuthIdentifier(): int
             {
                 return 42;
             }
