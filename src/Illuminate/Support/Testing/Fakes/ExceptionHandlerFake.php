@@ -81,7 +81,7 @@ class ExceptionHandlerFake implements ExceptionHandler, Fake
 
         Assert::assertTrue(
             (new Collection($this->reported))->contains(
-                fn (Throwable $e) => $this->firstClosureParameterType($exception) === $e::class
+                fn (Throwable $e): bool => $this->firstClosureParameterType($exception) === $e::class
                     && $exception($e) === true,
             ), $message,
         );

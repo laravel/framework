@@ -287,7 +287,7 @@ trait DatabaseRule
     protected function formatWheres()
     {
         return (new Collection($this->wheres))
-            ->map(fn ($where) => $where['column'].','.'"'.str_replace('"', '""', $this->formatWhereValue($where['operator'], $where['value'])).'"')
+            ->map(fn ($where): string => $where['column'].','.'"'.str_replace('"', '""', $this->formatWhereValue($where['operator'], $where['value'])).'"')
             ->implode(',');
     }
 }

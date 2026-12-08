@@ -76,9 +76,9 @@ class ViewCacheCommand extends Command
     protected function bladeFilesIn(array $paths)
     {
         $extensions = (new Collection($this->laravel['view']->getExtensions()))
-            ->filter(fn ($value) => $value === 'blade')
+            ->filter(fn ($value): bool => $value === 'blade')
             ->keys()
-            ->map(fn ($extension) => "*.{$extension}")
+            ->map(fn ($extension): string => "*.{$extension}")
             ->all();
 
         return new Collection(

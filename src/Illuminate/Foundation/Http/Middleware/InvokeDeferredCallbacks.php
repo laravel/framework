@@ -29,6 +29,6 @@ class InvokeDeferredCallbacks
     {
         Container::getInstance()
             ->make(DeferredCallbackCollection::class)
-            ->invokeWhen(fn ($callback) => $response->getStatusCode() < 400 || $callback->always);
+            ->invokeWhen(fn ($callback): bool => $response->getStatusCode() < 400 || $callback->always);
     }
 }

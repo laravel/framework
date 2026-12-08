@@ -51,7 +51,7 @@ class BroadcastNotificationCreated implements ShouldBroadcast
         }
 
         return (new Collection($channels))
-            ->map(fn ($channel) => new PrivateChannel($channel))
+            ->map(fn ($channel): PrivateChannel => new PrivateChannel($channel))
             ->all();
     }
 

@@ -579,7 +579,7 @@ abstract class ServiceProvider
             ->unique()
             ->sort()
             ->values()
-            ->map(fn ($p) => '    '.$p.'::class,')
+            ->map(fn ($p): string => '    '.$p.'::class,')
             ->implode(PHP_EOL);
 
         $content = '<?php
@@ -621,7 +621,7 @@ return [
                 static fn (Collection $providerCollection) => $providerCollection->diff($providersToRemove),
                 static fn (Collection $providerCollection) => $providerCollection->reject(fn (string $p) => Str::contains($p, $providersToRemove))
             )
-            ->map(fn ($p) => '    '.$p.'::class,')
+            ->map(fn ($p): string => '    '.$p.'::class,')
             ->implode(PHP_EOL);
 
         $content = '<?php

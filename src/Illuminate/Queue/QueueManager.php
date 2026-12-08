@@ -380,7 +380,7 @@ class QueueManager implements FactoryContract, MonitorContract
         }
 
         $states = $cache->many(
-            array_map(fn ($queue) => "illuminate:queue:paused:{$connection}:{$queue}", $queues)
+            array_map(fn ($queue): string => "illuminate:queue:paused:{$connection}:{$queue}", $queues)
         );
 
         return array_values(array_filter(

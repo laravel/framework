@@ -1038,7 +1038,7 @@ class Mailable implements MailableContract, Renderable
 
         if ($file instanceof Attachment) {
             $parts = $file->attachWith(
-                fn ($path) => [$path, [
+                fn ($path): array => [$path, [
                     'as' => $options['as'] ?? $file->as,
                     'mime' => $options['mime'] ?? $file->mime,
                 ]],
@@ -1055,7 +1055,7 @@ class Mailable implements MailableContract, Renderable
         }
 
         return (new Collection($this->attachments))->contains(
-            fn ($attachment) => $attachment['file'] === $file && array_filter($attachment['options']) === array_filter($options)
+            fn ($attachment): bool => $attachment['file'] === $file && array_filter($attachment['options']) === array_filter($options)
         );
     }
 
@@ -1107,7 +1107,7 @@ class Mailable implements MailableContract, Renderable
             'name' => $name ?? basename($path),
             'options' => $options,
         ])
-            ->unique(fn ($file) => $file['name'].$file['disk'].$file['path'])
+            ->unique(fn ($file): string => $file['name'].$file['disk'].$file['path'])
             ->all();
 
         return $this;
@@ -1136,7 +1136,7 @@ class Mailable implements MailableContract, Renderable
     public function hasAttachmentFromStorageDisk($disk, $path, $name = null, array $options = [])
     {
         return (new Collection($this->diskAttachments))->contains(
-            fn ($attachment) => $attachment['disk'] === $disk
+            fn ($attachment): bool => $attachment['disk'] === $disk
                 && $attachment['path'] === $path
                 && $attachment['name'] === ($name ?? basename($path))
                 && $attachment['options'] === $options
@@ -1154,7 +1154,7 @@ class Mailable implements MailableContract, Renderable
     {
         $this->rawAttachments = (new Collection($this->rawAttachments))
             ->push(['data' => $data, 'name' => $name, 'options' => $options])
-            ->unique(fn ($file) => $file['name'].$file['data'])
+            ->unique(fn ($file): string => $file['name'].$file['data'])
             ->all();
 
         return $this;
@@ -1170,7 +1170,7 @@ class Mailable implements MailableContract, Renderable
     public function hasAttachedData($data, $name, array $options = [])
     {
         return (new Collection($this->rawAttachments))->contains(
-            fn ($attachment) => $attachment['data'] === $data
+            fn ($attachment): bool => $attachment['data'] === $data
                 && $attachment['name'] === $name
                 && array_filter($attachment['options']) === array_filter($options)
         );

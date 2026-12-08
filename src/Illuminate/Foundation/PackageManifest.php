@@ -87,7 +87,7 @@ class PackageManifest
     public function config($key)
     {
         return (new Collection($this->getManifest()))
-            ->flatMap(fn ($configuration) => (array) ($configuration[$key] ?? []))
+            ->flatMap(fn ($configuration): array => (array) ($configuration[$key] ?? []))
             ->filter()
             ->all();
     }

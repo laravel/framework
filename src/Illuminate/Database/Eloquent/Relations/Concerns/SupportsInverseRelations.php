@@ -59,7 +59,7 @@ trait SupportsInverseRelations
     {
         return Arr::first(
             $this->getPossibleInverseRelations(),
-            fn ($relation) => $relation && $this->getModel()->isRelation($relation)
+            fn ($relation): bool => $relation && $this->getModel()->isRelation($relation)
         );
     }
 

@@ -103,7 +103,7 @@ class ScheduleListCommand extends Command
                 }
             }
 
-            return (new Collection(CronExpressionTimezoneConverter::forEvent($event, $timezone)))->map(fn ($expression) => [
+            return (new Collection(CronExpressionTimezoneConverter::forEvent($event, $timezone)))->map(fn ($expression): array => [
                 'expression' => $expression,
                 'command' => $command,
                 'description' => $event->description ?? null,

@@ -788,7 +788,7 @@ class PendingRequest
     {
         return $this->throwIf(
             is_callable($condition)
-                ? fn ($response) => ! $condition($response)
+                ? fn ($response): bool => ! $condition($response)
                 : ! $condition
         );
     }

@@ -109,7 +109,7 @@ trait InteractsWithData
     {
         $keys = is_array($key) ? $key : func_get_args();
 
-        return array_all($keys, fn ($value) => ! $this->isEmptyString($value));
+        return array_all($keys, fn ($value): bool => ! $this->isEmptyString($value));
     }
 
     /**

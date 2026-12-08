@@ -111,7 +111,7 @@ class DynamoDbStore implements LockProvider, Store
             'RequestItems' => [
                 $this->table => [
                     'ConsistentRead' => false,
-                    'Keys' => (new Collection($prefixedKeys))->map(fn ($key) => [
+                    'Keys' => (new Collection($prefixedKeys))->map(fn ($key): array => [
                         $this->keyAttribute => [
                             'S' => $key,
                         ],
@@ -123,7 +123,7 @@ class DynamoDbStore implements LockProvider, Store
         $now = Carbon::now();
 
         return array_replace(
-            Arr::mapWithKeys($keys, fn ($key) => [$key => null]),
+            Arr::mapWithKeys($keys, fn ($key): array => [$key => null]),
             (new Collection($response['Responses'][$this->table]))->mapWithKeys(function ($response) use ($now): array {
                 if ($this->isExpired($response, $now)) {
                     $value = null;

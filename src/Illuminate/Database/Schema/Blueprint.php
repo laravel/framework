@@ -325,7 +325,7 @@ class Blueprint
     public function creating()
     {
         return (new Collection($this->commands))
-            ->contains(fn ($command) => ! $command instanceof ColumnDefinition && $command->name === 'create');
+            ->contains(fn ($command): bool => ! $command instanceof ColumnDefinition && $command->name === 'create');
     }
 
     /**

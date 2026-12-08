@@ -89,7 +89,7 @@ trait CreatesRegularExpressionRouteConstraints
     protected function assignExpressionToParameters($parameters, $expression)
     {
         return $this->where(Collection::wrap($parameters)
-            ->mapWithKeys(fn ($parameter) => [$parameter => $expression])
+            ->mapWithKeys(fn ($parameter): array => [$parameter => $expression])
             ->all());
     }
 }

@@ -120,7 +120,7 @@ class ScheduleWorkCommand extends Command
      */
     protected function listenForSignals()
     {
-        $this->trap(fn () => [SIGINT, SIGTERM, SIGQUIT], function (): void {
+        $this->trap(fn (): array => [SIGINT, SIGTERM, SIGQUIT], function (): void {
             $this->shouldQuit = true;
         });
     }

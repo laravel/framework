@@ -80,7 +80,7 @@ class AboutCommand extends Command
                     }
 
                     return (new Collection($this->laravel->call($value)))
-                        ->map(fn ($value, $key) => [$key, $value])
+                        ->map(fn ($value, $key): array => [$key, $value])
                         ->values()
                         ->all();
                 })->flatten(1)
@@ -142,7 +142,7 @@ class AboutCommand extends Command
     {
         $output = $data->flatMap(function ($data, $section): array {
             return [
-                (new Stringable($section))->snake()->value() => $data->mapWithKeys(fn ($item, $key) => [
+                (new Stringable($section))->snake()->value() => $data->mapWithKeys(fn ($item, $key): array => [
                     $this->toSearchKeyword($item[0]) => value($item[1], true),
                 ]),
             ];
@@ -160,11 +160,11 @@ class AboutCommand extends Command
     {
         self::$data = [];
 
-        $formatEnabledStatus = fn ($value) => $value ? '<fg=yellow;options=bold>ENABLED</>' : 'OFF';
-        $formatCachedStatus = fn ($value) => $value ? '<fg=green;options=bold>CACHED</>' : '<fg=yellow;options=bold>NOT CACHED</>';
-        $formatStorageLinkedStatus = fn ($value) => $value ? '<fg=green;options=bold>LINKED</>' : '<fg=yellow;options=bold>NOT LINKED</>';
+        $formatEnabledStatus = fn ($value): string => $value ? '<fg=yellow;options=bold>ENABLED</>' : 'OFF';
+        $formatCachedStatus = fn ($value): string => $value ? '<fg=green;options=bold>CACHED</>' : '<fg=yellow;options=bold>NOT CACHED</>';
+        $formatStorageLinkedStatus = fn ($value): string => $value ? '<fg=green;options=bold>LINKED</>' : '<fg=yellow;options=bold>NOT LINKED</>';
 
-        static::addToSection('Environment', fn () => [
+        static::addToSection('Environment', fn (): array => [
             'Application Name' => config('app.name'),
             'Laravel Version' => $this->laravel->version(),
             'PHP Version' => phpversion(),
@@ -177,7 +177,7 @@ class AboutCommand extends Command
             'Locale' => config('app.locale'),
         ]);
 
-        static::addToSection('Cache', fn () => [
+        static::addToSection('Cache', fn (): array => [
             'Config' => static::format($this->laravel->configurationIsCached(), console: $formatCachedStatus),
             'Events' => static::format($this->laravel->eventsAreCached(), console: $formatCachedStatus),
             'Routes' => static::format($this->laravel->routesAreCached(), console: $formatCachedStatus),
@@ -194,7 +194,7 @@ class AboutCommand extends Command
 
                     return value(static::format(
                         value: $cacheStore,
-                        console: fn ($value) => '<fg=yellow;options=bold>'.$value.'</> <fg=gray;options=bold>/</> '.$secondary->implode(', '),
+                        console: fn ($value): string => '<fg=yellow;options=bold>'.$value.'</> <fg=gray;options=bold>/</> '.$secondary->implode(', '),
                         json: fn () => $secondary->all(),
                     ), $json);
                 }
@@ -210,7 +210,7 @@ class AboutCommand extends Command
 
                     return value(static::format(
                         value: $logChannel,
-                        console: fn ($value) => '<fg=yellow;options=bold>'.$value.'</> <fg=gray;options=bold>/</> '.$secondary->implode(', '),
+                        console: fn ($value): string => '<fg=yellow;options=bold>'.$value.'</> <fg=gray;options=bold>/</> '.$secondary->implode(', '),
                         json: fn () => $secondary->all(),
                     ), $json);
                 } else {
@@ -227,7 +227,7 @@ class AboutCommand extends Command
 
                     return value(static::format(
                         value: $mailMailer,
-                        console: fn ($value) => '<fg=yellow;options=bold>'.$value.'</> <fg=gray;options=bold>/</> '.$secondary->implode(', '),
+                        console: fn ($value): string => '<fg=yellow;options=bold>'.$value.'</> <fg=gray;options=bold>/</> '.$secondary->implode(', '),
                         json: fn () => $secondary->all(),
                     ), $json);
                 }
@@ -243,7 +243,7 @@ class AboutCommand extends Command
 
                     return value(static::format(
                         value: $queueConnection,
-                        console: fn ($value) => '<fg=yellow;options=bold>'.$value.'</> <fg=gray;options=bold>/</> '.$secondary->implode(', '),
+                        console: fn ($value): string => '<fg=yellow;options=bold>'.$value.'</> <fg=gray;options=bold>/</> '.$secondary->implode(', '),
                         json: fn () => $secondary->all(),
                     ), $json);
                 }
@@ -254,7 +254,7 @@ class AboutCommand extends Command
             'Session' => config('session.driver'),
         ]));
 
-        static::addToSection('Storage', fn () => [
+        static::addToSection('Storage', fn (): array => [
             ...$this->determineStoragePathLinkStatus($formatStorageLinkedStatus),
         ]);
 

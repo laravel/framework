@@ -86,7 +86,7 @@ trait InteractsWithModels
     {
         return array_values(array_filter(
             $this->array($key),
-            fn ($id) => ! is_array($id)
+            fn ($id): bool => ! is_array($id)
         ));
     }
 

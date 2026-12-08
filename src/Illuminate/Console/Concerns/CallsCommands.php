@@ -99,7 +99,7 @@ trait CallsCommands
                 'verbose',
             ])
             ->filter()
-            ->mapWithKeys(fn ($value, $key) => ["--{$key}" => $value])
+            ->mapWithKeys(fn ($value, $key): array => ["--{$key}" => $value])
             ->all();
     }
 }

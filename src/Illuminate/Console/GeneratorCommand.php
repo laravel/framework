@@ -460,7 +460,7 @@ abstract class GeneratorCommand extends Command implements PromptsForMissingInpu
         $name = strtolower($name);
 
         return (new Collection($this->reservedNames))
-            ->contains(fn ($reservedName) => strtolower($reservedName) === $name);
+            ->contains(fn ($reservedName): bool => strtolower($reservedName) === $name);
     }
 
     /**

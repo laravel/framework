@@ -403,7 +403,7 @@ class MailMessage extends SimpleMessage implements Renderable
     protected function parseAddresses($value)
     {
         return (new Collection($value))
-            ->map(fn ($address, $name) => [$address, is_numeric($name) ? null : $name])
+            ->map(fn ($address, $name): array => [$address, is_numeric($name) ? null : $name])
             ->values()
             ->all();
     }

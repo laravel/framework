@@ -109,7 +109,7 @@ class DynamoDbFailedJobProvider implements FailedJobProviderInterface
         ]);
 
         return (new Collection($results['Items']))
-            ->sortByDesc(fn ($result) => (int) $result['failed_at']['N'])
+            ->sortByDesc(fn ($result): int => (int) $result['failed_at']['N'])
             ->map(function ($result): object {
                 return (object) [
                     'id' => $result['uuid']['S'],

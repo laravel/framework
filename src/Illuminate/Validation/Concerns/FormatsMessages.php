@@ -266,7 +266,7 @@ trait FormatsMessages
 
         $nonce = random_int(100000000, PHP_INT_MAX);
 
-        $tokens = array_map(fn ($index) => "\0{$nonce}{$index}\0", array_flip(array_keys($values)));
+        $tokens = array_map(fn ($index): string => "\0{$nonce}{$index}\0", array_flip(array_keys($values)));
 
         $message = strtr($message, $tokens);
 

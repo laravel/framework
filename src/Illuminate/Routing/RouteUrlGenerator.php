@@ -218,7 +218,7 @@ class RouteUrlGenerator
         }
 
         $offset = 0;
-        $emptyParameters = array_filter($namedParameters, static fn ($val) => $val === '');
+        $emptyParameters = array_filter($namedParameters, static fn ($val): bool => $val === '');
 
         if ($requiredRouteParametersWithoutDefaultsOrNamedParameters !== [] &&
             count($parameters) !== count($emptyParameters)) {

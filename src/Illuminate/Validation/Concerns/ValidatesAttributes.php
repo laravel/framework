@@ -1013,7 +1013,7 @@ trait ValidatesAttributes
 
         foreach ($groupsToCompare as $group) {
             if (str_starts_with($group, 'equal-to:')) {
-                $groups[$group] ??= array_slice(array_filter($values, fn ($item) => $item == $value), 0, 2, true);
+                $groups[$group] ??= array_slice(array_filter($values, fn ($item): bool => $item == $value), 0, 2, true);
             }
 
             yield from $groups[$group] ?? [];
@@ -1176,7 +1176,7 @@ trait ValidatesAttributes
 
         return [
             array_fill_keys(["$type:$float", ...$exact], ''),
-            [...$exact, ...array_map(fn ($type) => "$type:$float", $typesComparedAsFloats), 'any'],
+            [...$exact, ...array_map(fn ($type): string => "$type:$float", $typesComparedAsFloats), 'any'],
         ];
     }
 
@@ -2998,7 +2998,7 @@ trait ValidatesAttributes
      */
     protected function anyFailingRequired(array $attributes)
     {
-        return array_any($attributes, fn ($key) => ! $this->validateRequired($key, $this->getValue($key)));
+        return array_any($attributes, fn ($key): bool => ! $this->validateRequired($key, $this->getValue($key)));
     }
 
     /**
@@ -3008,7 +3008,7 @@ trait ValidatesAttributes
      */
     protected function allFailingRequired(array $attributes)
     {
-        return array_all($attributes, fn ($key) => ! $this->validateRequired($key, $this->getValue($key)));
+        return array_all($attributes, fn ($key): bool => ! $this->validateRequired($key, $this->getValue($key)));
     }
 
     /**
@@ -3370,7 +3370,7 @@ trait ValidatesAttributes
             : Str::after($stringValue, 'E'));
 
         $withinRange = (
-            $this->ensureExponentWithinAllowedRangeUsing ?? fn ($scale) => $scale <= 1000 && $scale >= -1000
+            $this->ensureExponentWithinAllowedRangeUsing ?? fn ($scale): bool => $scale <= 1000 && $scale >= -1000
         )($scale, $attribute, $value);
 
         if (! $withinRange) {

@@ -89,7 +89,7 @@ class CloudflareTransport extends AbstractTransport
             'text' => $email->getTextBody(),
             'headers' => $this->getCustomHeaders($email),
             'attachments' => $this->getAttachments($email),
-        ], fn ($value) => $value !== null && $value !== [] && $value !== '');
+        ], fn ($value): bool => $value !== null && $value !== [] && $value !== '');
     }
 
     /**

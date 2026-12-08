@@ -141,7 +141,7 @@ class RedisStore extends TaggableStore implements CanFlushLocks, LockProvider
         }
 
         // A single endpoint can enforce cluster slots even when the client is not cluster-aware...
-        $prefixedKeys = array_map(fn ($key) => $this->prefix.$key, $keys);
+        $prefixedKeys = array_map(fn ($key): string => $this->prefix.$key, $keys);
 
         $values = $connection instanceof PhpRedisConnection
             ? $connection->getManyViaPipeline($prefixedKeys)
@@ -284,7 +284,7 @@ class RedisStore extends TaggableStore implements CanFlushLocks, LockProvider
             }
         });
 
-        return array_combine(array_keys($values), array_map(fn ($result) => (bool) $result, $results));
+        return array_combine(array_keys($values), array_map(fn ($result): bool => (bool) $result, $results));
     }
 
     /**
@@ -423,7 +423,7 @@ class RedisStore extends TaggableStore implements CanFlushLocks, LockProvider
             }
         });
 
-        return array_map(fn ($result) => (bool) $result, $results);
+        return array_map(fn ($result): bool => (bool) $result, $results);
     }
 
     /**

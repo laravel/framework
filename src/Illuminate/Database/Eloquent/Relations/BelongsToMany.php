@@ -1082,7 +1082,7 @@ class BelongsToMany extends Relation
             $this->relatedPivotKey,
             ...$this->pivotColumns,
         ]))
-            ->map(fn ($column) => $this->qualifyPivotColumn($column).' as pivot_'.$column)
+            ->map(fn ($column): string => $this->qualifyPivotColumn($column).' as pivot_'.$column)
             ->unique()
             ->all();
     }
