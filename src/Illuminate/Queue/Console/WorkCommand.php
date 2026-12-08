@@ -37,7 +37,6 @@ class WorkCommand extends Command
                             {connection? : The name of the queue connection to work}
                             {--name=default : The name of the worker}
                             {--queue= : The names of the queues to work}
-                            {--daemon : Run the worker in daemon mode (Deprecated)}
                             {--once : Only process the next job on the queue}
                             {--stop-when-empty : Stop when the queue is empty}
                             {--stop-when-empty-for=0 : Stop when no jobs have been processed for the given number of seconds}
