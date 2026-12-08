@@ -698,9 +698,9 @@ class QueueRetryCommandTest extends TestCase
             'queue' => $queue,
             'payload' => json_encode([
                 'uuid' => $id,
-                'displayName' => get_class($job),
+                'displayName' => $job::class,
                 'data' => [
-                    'commandName' => get_class($job),
+                    'commandName' => $job::class,
                     'command' => serialize($job),
                 ],
                 ...$payload,
@@ -714,7 +714,7 @@ class QueueRetryCommandTest extends TestCase
             'uuid' => $id,
             'displayName' => QueueRetryCommandTestJob::class,
             'data' => [
-                'commandName' => get_class($job),
+                'commandName' => $job::class,
                 'command' => serialize($job),
             ],
         ]);

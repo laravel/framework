@@ -111,8 +111,8 @@ class DatabaseConnectionFactoryTest extends TestCase
     public function testSingleConnectionNotCreatedUntilNeeded()
     {
         $connection = $this->db->getConnection();
-        $pdo = new ReflectionProperty(get_class($connection), 'pdo');
-        $readPdo = new ReflectionProperty(get_class($connection), 'readPdo');
+        $pdo = new ReflectionProperty($connection::class, 'pdo');
+        $readPdo = new ReflectionProperty($connection::class, 'readPdo');
 
         $this->assertNotInstanceOf(PDO::class, $pdo->getValue($connection));
         $this->assertNotInstanceOf(PDO::class, $readPdo->getValue($connection));
@@ -121,8 +121,8 @@ class DatabaseConnectionFactoryTest extends TestCase
     public function testReadWriteConnectionsNotCreatedUntilNeeded()
     {
         $connection = $this->db->getConnection('read_write');
-        $pdo = new ReflectionProperty(get_class($connection), 'pdo');
-        $readPdo = new ReflectionProperty(get_class($connection), 'readPdo');
+        $pdo = new ReflectionProperty($connection::class, 'pdo');
+        $readPdo = new ReflectionProperty($connection::class, 'readPdo');
 
         $this->assertNotInstanceOf(PDO::class, $pdo->getValue($connection));
         $this->assertNotInstanceOf(PDO::class, $readPdo->getValue($connection));
@@ -132,7 +132,7 @@ class DatabaseConnectionFactoryTest extends TestCase
     {
         $connection = $this->db->getConnection('read_write');
 
-        $readPdoConfig = new ReflectionProperty(get_class($connection), 'readPdoConfig');
+        $readPdoConfig = new ReflectionProperty($connection::class, 'readPdoConfig');
 
         $config = $readPdoConfig->getValue($connection);
 
@@ -206,7 +206,7 @@ class DatabaseConnectionFactoryTest extends TestCase
         ], 'pooled_pgsql');
 
         $connection = $this->db->getConnection('pooled_pgsql');
-        $directPdo = new ReflectionProperty(get_class($connection), 'directPdo');
+        $directPdo = new ReflectionProperty($connection::class, 'directPdo');
 
         $this->assertTrue($connection->hasDirectConnection());
         $this->assertNotInstanceOf(PDO::class, $directPdo->getValue($connection));

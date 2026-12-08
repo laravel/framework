@@ -25,7 +25,7 @@ class NotificationDatabaseChannelTest extends TestCase
         $notifiable->expects('routeNotificationFor')->returns($relation = Double::for(HasMany::class));
         $relation->expects('create')->with([
             'id' => 1,
-            'type' => get_class($notification),
+            'type' => $notification::class,
             'data' => ['invoice_id' => 1],
             'read_at' => null,
         ]);
@@ -43,7 +43,7 @@ class NotificationDatabaseChannelTest extends TestCase
         $notifiable->expects('routeNotificationFor')->returns($relation = Double::for(HasMany::class));
         $relation->expects('create')->with([
             'id' => 1,
-            'type' => get_class($notification),
+            'type' => $notification::class,
             'data' => ['invoice_id' => 1],
             'read_at' => null,
             'something' => 'else',

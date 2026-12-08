@@ -46,7 +46,7 @@ class Serializer
             }, ARRAY_FILTER_USE_BOTH);
         }
 
-        $attributes['type'] = match (get_class($type)) {
+        $attributes['type'] = match ($type::class) {
             Types\ArrayType::class => 'array',
             Types\BooleanType::class => 'boolean',
             Types\IntegerType::class => 'integer',
@@ -54,7 +54,7 @@ class Serializer
             Types\ObjectType::class => 'object',
             Types\StringType::class => 'string',
             Types\UnionType::class => $attributes['types'],
-            default => throw new RuntimeException('Unsupported ['.get_class($type).'] type.'),
+            default => throw new RuntimeException('Unsupported ['.$type::class.'] type.'),
         };
 
         unset($attributes['types']);

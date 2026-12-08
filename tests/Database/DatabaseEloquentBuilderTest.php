@@ -2784,7 +2784,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $connection->allows('getDatabaseName')->returns('database');
         $resolver = new ConnectionResolver(['default' => $connection]);
         $resolver->setDefaultConnection('default');
-        $class = get_class($model);
+        $class = $model::class;
         $class::setConnectionResolver($resolver);
 
         return $connection;
