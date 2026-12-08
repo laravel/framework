@@ -907,9 +907,8 @@ trait ValidatesAttributes
      * @param  array<string,string>  $parameters
      * @param  int  $width
      * @param  int  $height
-     * @return bool
      */
-    private function failsMinRatioCheck($parameters, $width, $height)
+    private function failsMinRatioCheck($parameters, $width, $height): bool
     {
         if (! isset($parameters['min_ratio'])) {
             return false;
@@ -930,9 +929,8 @@ trait ValidatesAttributes
      * @param  array<string,string>  $parameters
      * @param  int  $width
      * @param  int  $height
-     * @return bool
      */
-    private function failsMaxRatioCheck($parameters, $width, $height)
+    private function failsMaxRatioCheck($parameters, $width, $height): bool
     {
         if (! isset($parameters['max_ratio'])) {
             return false;
