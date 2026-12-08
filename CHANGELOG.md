@@ -1,6 +1,13 @@
 # Release Notes for 12.x
 
-## [Unreleased](https://github.com/laravel/framework/compare/v12.73.0...12.x)
+## [Unreleased](https://github.com/laravel/framework/compare/v12.76.0...12.x)
+
+## [v12.76.0](https://github.com/laravel/framework/compare/v12.73.0...v12.76.0) - 2026-12-08
+
+* [12.x] Rebuild redirect target from parsed components in `enforceSameOrigin()` by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62802
+* [12.x] Ignore invalid X-Forwarded-Prefix values from trusted proxies by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62810
+* [12.x] Replace validation message placeholders in a single pass by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62763
+* [12.x] adjust update-changelog.yml version by [@jackbayliss](https://github.com/jackbayliss) in https://github.com/laravel/framework/pull/62739
 
 ## [v12.73.0](https://github.com/laravel/framework/compare/v12.72.0...v12.73.0) - 2026-11-17
 
