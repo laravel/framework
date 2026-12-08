@@ -1068,13 +1068,10 @@ class WorkerFakeConnection
 
 class BrokenQueueConnection
 {
-    public $connectionName;
-    public $exception;
-
-    public function __construct($connectionName, $exception)
-    {
-        $this->connectionName = $connectionName;
-        $this->exception = $exception;
+    public function __construct(
+        public $connectionName,
+        public $exception,
+    ) {
     }
 
     public function pop($queue)

@@ -178,11 +178,8 @@ class CircuitBreakerWithRedisTestJob
 
     public static $handled = false;
 
-    public $key;
-
-    public function __construct($key)
+    public function __construct(public $key)
     {
-        $this->key = $key;
     }
 
     public function handle()
@@ -204,11 +201,8 @@ class CircuitBreakerWithRedisSuccessfulJob
 
     public static $handled = false;
 
-    public $key;
-
-    public function __construct($key)
+    public function __construct(public $key)
     {
-        $this->key = $key;
     }
 
     public function handle()

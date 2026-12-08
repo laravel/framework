@@ -5,13 +5,6 @@ namespace Illuminate\Foundation;
 class AliasLoader
 {
     /**
-     * The array of class aliases.
-     *
-     * @var array
-     */
-    protected $aliases;
-
-    /**
      * Indicates if a loader has been registered.
      *
      * @var bool
@@ -35,11 +28,10 @@ class AliasLoader
     /**
      * Create a new AliasLoader instance.
      *
-     * @param  array  $aliases
+     * @param  array  $aliases  The array of class aliases.
      */
-    private function __construct($aliases)
+    private function __construct(protected $aliases)
     {
-        $this->aliases = $aliases;
     }
 
     /**

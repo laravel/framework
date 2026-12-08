@@ -8,13 +8,6 @@ use ReflectionClass;
 class SeeInOrder extends Constraint
 {
     /**
-     * The string under validation.
-     *
-     * @var string
-     */
-    protected $content;
-
-    /**
      * The last value that failed to pass validation.
      *
      * @var string
@@ -24,11 +17,10 @@ class SeeInOrder extends Constraint
     /**
      * Create a new constraint instance.
      *
-     * @param  string  $content
+     * @param  string  $content  The string under validation.
      */
-    public function __construct($content)
+    public function __construct(protected $content)
     {
-        $this->content = $content;
     }
 
     /**

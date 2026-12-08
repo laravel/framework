@@ -393,29 +393,20 @@ class CustomCasts extends Eloquent
 class AddressModel
 {
     /**
-     * @var string
+     * @param  string  $lineOne
+     * @param  string  $lineTwo
      */
-    public $lineOne;
-
-    /**
-     * @var string
-     */
-    public $lineTwo;
-
-    public function __construct($address_line_one, $address_line_two)
-    {
-        $this->lineOne = $address_line_one;
-        $this->lineTwo = $address_line_two;
+    public function __construct(
+        public $lineOne,
+        public $lineTwo,
+    ) {
     }
 }
 
 class Euro implements Castable
 {
-    public string $value;
-
-    public function __construct(string $value)
+    public function __construct(public string $value)
     {
-        $this->value = $value;
     }
 
     public static function castUsing(array $arguments)

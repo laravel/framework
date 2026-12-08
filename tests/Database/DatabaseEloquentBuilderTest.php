@@ -3006,11 +3006,8 @@ class EloquentBuilderTestNestedStub extends Model
 
 class EloquentBuilderTestPluckStub
 {
-    protected $attributes;
-
-    public function __construct($attributes)
+    public function __construct(protected $attributes)
     {
-        $this->attributes = $attributes;
     }
 
     public function __get($key)
@@ -3021,11 +3018,8 @@ class EloquentBuilderTestPluckStub
 
 class EloquentBuilderTestPluckDatesStub extends Model
 {
-    protected $attributes;
-
-    public function __construct($attributes)
+    public function __construct(protected $attributes)
     {
-        $this->attributes = $attributes;
     }
 
     protected function asDateTime($value)

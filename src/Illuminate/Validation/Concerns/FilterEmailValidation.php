@@ -9,20 +9,12 @@ use Egulias\EmailValidator\Validation\EmailValidation;
 class FilterEmailValidation implements EmailValidation
 {
     /**
-     * The flags to pass to the filter_var function.
-     *
-     * @var int|null
-     */
-    protected $flags;
-
-    /**
      * Create a new validation instance.
      *
-     * @param  int|null  $flags
+     * @param  int|null  $flags  The flags to pass to the filter_var function.
      */
-    public function __construct($flags = null)
+    public function __construct(protected $flags = null)
     {
-        $this->flags = $flags;
     }
 
     /**

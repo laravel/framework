@@ -7,38 +7,17 @@ use Illuminate\Support\Fluent;
 class ConditionalRules
 {
     /**
-     * The boolean condition indicating if the rules should be added to the attribute.
-     *
-     * @var callable|bool
-     */
-    protected $condition;
-
-    /**
-     * The rules to be added to the attribute.
-     *
-     * @var \Illuminate\Contracts\Validation\ValidationRule|\Illuminate\Contracts\Validation\InvokableRule|\Illuminate\Contracts\Validation\Rule|\Closure|array|string
-     */
-    protected $rules;
-
-    /**
-     * The rules to be added to the attribute if the condition fails.
-     *
-     * @var \Illuminate\Contracts\Validation\ValidationRule|\Illuminate\Contracts\Validation\InvokableRule|\Illuminate\Contracts\Validation\Rule|\Closure|array|string
-     */
-    protected $defaultRules;
-
-    /**
      * Create a new conditional rules instance.
      *
-     * @param  callable|bool  $condition
-     * @param  \Illuminate\Contracts\Validation\ValidationRule|\Illuminate\Contracts\Validation\InvokableRule|\Illuminate\Contracts\Validation\Rule|\Closure|array|string  $rules
-     * @param  \Illuminate\Contracts\Validation\ValidationRule|\Illuminate\Contracts\Validation\InvokableRule|\Illuminate\Contracts\Validation\Rule|\Closure|array|string  $defaultRules
+     * @param  callable|bool  $condition  The boolean condition indicating if the rules should be added to the attribute.
+     * @param  \Illuminate\Contracts\Validation\ValidationRule|\Illuminate\Contracts\Validation\InvokableRule|\Illuminate\Contracts\Validation\Rule|\Closure|array|string  $rules  The rules to be added to the attribute.
+     * @param  \Illuminate\Contracts\Validation\ValidationRule|\Illuminate\Contracts\Validation\InvokableRule|\Illuminate\Contracts\Validation\Rule|\Closure|array|string  $defaultRules  The rules to be added to the attribute if the condition fails.
      */
-    public function __construct($condition, $rules, $defaultRules = [])
-    {
-        $this->condition = $condition;
-        $this->rules = $rules;
-        $this->defaultRules = $defaultRules;
+    public function __construct(
+        protected $condition,
+        protected $rules,
+        protected $defaultRules = [],
+    ) {
     }
 
     /**

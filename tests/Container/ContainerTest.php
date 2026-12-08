@@ -1212,21 +1212,19 @@ class ContainerMixedPrimitiveStub
 
 class ContainerInjectVariableStub
 {
-    public $something;
-
-    public function __construct(ContainerConcreteStub $concrete, $something)
-    {
-        $this->something = $something;
+    public function __construct(
+        ContainerConcreteStub $concrete,
+        public $something,
+    ) {
     }
 }
 
 class ContainerInjectVariableStubWithInterfaceImplementation implements IContainerContractStub
 {
-    public $something;
-
-    public function __construct(ContainerConcreteStub $concrete, $something)
-    {
-        $this->something = $something;
+    public function __construct(
+        ContainerConcreteStub $concrete,
+        public $something,
+    ) {
     }
 }
 

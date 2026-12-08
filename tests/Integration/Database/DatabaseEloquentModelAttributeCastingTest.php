@@ -515,12 +515,9 @@ class TestEloquentModelWithAttributeCast extends Model
 
 class AttributeCastAddress
 {
-    public $lineOne;
-    public $lineTwo;
-
-    public function __construct($lineOne, $lineTwo)
-    {
-        $this->lineOne = $lineOne;
-        $this->lineTwo = $lineTwo;
+    public function __construct(
+        public $lineOne,
+        public $lineTwo,
+    ) {
     }
 }

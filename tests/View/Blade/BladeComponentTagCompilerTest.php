@@ -996,11 +996,10 @@ class BladeComponentTagCompilerTest extends AbstractBladeTestCase
 
 class TestAlertComponent extends Component
 {
-    public $title;
-
-    public function __construct($title = 'foo', $userId = 1)
-    {
-        $this->title = $title;
+    public function __construct(
+        public $title = 'foo',
+        $userId = 1,
+    ) {
     }
 
     public function render()
@@ -1011,11 +1010,8 @@ class TestAlertComponent extends Component
 
 class TestProfileComponent extends Component
 {
-    public $userId;
-
-    public function __construct($userId = 'foo')
+    public function __construct(public $userId = 'foo')
     {
-        $this->userId = $userId;
     }
 
     public function render()

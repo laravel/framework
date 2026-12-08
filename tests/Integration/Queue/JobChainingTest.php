@@ -842,11 +842,8 @@ class JobChainAddingAppendingBatch implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable;
 
-    public string $id;
-
-    public function __construct(string $id)
+    public function __construct(public string $id)
     {
-        $this->id = $id;
     }
 
     public function handle()
@@ -864,11 +861,8 @@ class JobChainAddingPrependedBatch implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable;
 
-    public string $id;
-
-    public function __construct(string $id)
+    public function __construct(public string $id)
     {
-        $this->id = $id;
     }
 
     public function handle()
@@ -924,11 +918,8 @@ class JobChainingNamedTestJob implements ShouldQueue
 
     public static $results = [];
 
-    public string $id;
-
-    public function __construct(string $id)
+    public function __construct(public string $id)
     {
-        $this->id = $id;
     }
 
     public function handle()
@@ -941,14 +932,10 @@ class JobChainingTestBatchedJob implements ShouldQueue
 {
     use Batchable, Dispatchable, InteractsWithQueue, Queueable;
 
-    public string $id;
-
-    public int $times;
-
-    public function __construct(string $id, int $times = 0)
-    {
-        $this->id = $id;
-        $this->times = $times;
+    public function __construct(
+        public string $id,
+        public int $times = 0,
+    ) {
     }
 
     public function handle()

@@ -150,11 +150,8 @@ class BatchJob implements ShouldQueue
 
     public static $results = [];
 
-    public string $id;
-
-    public function __construct(string $id)
+    public function __construct(public string $id)
     {
-        $this->id = $id;
     }
 
     public function handle()

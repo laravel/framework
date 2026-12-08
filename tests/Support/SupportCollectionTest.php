@@ -6590,11 +6590,8 @@ class SupportCollectionTest extends TestCase
 
 class TestSupportCollectionHigherOrderItem
 {
-    public $name;
-
-    public function __construct($name = 'taylor')
+    public function __construct(public $name = 'taylor')
     {
-        $this->name = $name;
     }
 
     public function uppercase()
@@ -6672,11 +6669,8 @@ class TestAccessorEloquentTestStub
 
 class TestArrayAccessImplementation implements ArrayAccess
 {
-    private $arr;
-
-    public function __construct($arr)
+    public function __construct(private $arr)
     {
-        $this->arr = $arr;
     }
 
     public function offsetExists($offset): bool
@@ -6710,11 +6704,8 @@ class TestJsonSerializeToStringObject implements JsonSerializable
 
 class TestCollectionMapIntoObject
 {
-    public $value;
-
-    public function __construct($value)
+    public function __construct(public $value)
     {
-        $this->value = $value;
     }
 }
 

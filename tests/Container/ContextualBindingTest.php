@@ -661,11 +661,8 @@ class ContainerTestContextInjectFromConfigIndividualValues
 
 class ContainerTestContextInjectFromConfigArray
 {
-    public $settings;
-
-    public function __construct($settings)
+    public function __construct(public $settings)
     {
-        $this->settings = $settings;
     }
 }
 

@@ -13,20 +13,6 @@ use function Illuminate\Support\enum_value;
 class RouteUrlGenerator
 {
     /**
-     * The URL generator instance.
-     *
-     * @var \Illuminate\Routing\UrlGenerator
-     */
-    protected $url;
-
-    /**
-     * The request instance.
-     *
-     * @var \Illuminate\Http\Request
-     */
-    protected $request;
-
-    /**
      * The named parameter defaults.
      *
      * @var array
@@ -58,13 +44,13 @@ class RouteUrlGenerator
     /**
      * Create a new Route URL generator.
      *
-     * @param  \Illuminate\Routing\UrlGenerator  $url
-     * @param  \Illuminate\Http\Request  $request
+     * @param  \Illuminate\Routing\UrlGenerator  $url  The URL generator instance.
+     * @param  \Illuminate\Http\Request  $request  The request instance.
      */
-    public function __construct($url, $request)
-    {
-        $this->url = $url;
-        $this->request = $request;
+    public function __construct(
+        protected $url,
+        protected $request,
+    ) {
     }
 
     /**

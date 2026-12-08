@@ -962,11 +962,8 @@ class RedisQueueTest extends TestCase
 
 class RedisQueueIntegrationTestJob
 {
-    public $i;
-
-    public function __construct($i)
+    public function __construct(public $i)
     {
-        $this->i = $i;
     }
 
     public function handle()
@@ -978,11 +975,8 @@ class RedisQueueIntegrationTestJob
 #[Delay(60)]
 class RedisQueueIntegrationTestDelayedJob
 {
-    public $i;
-
-    public function __construct($i)
+    public function __construct(public $i)
     {
-        $this->i = $i;
     }
 
     public function handle()

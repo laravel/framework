@@ -24,20 +24,6 @@ class ThrottlesExceptions
     protected $byJob = false;
 
     /**
-     * The maximum number of attempts allowed before rate limiting applies.
-     *
-     * @var int
-     */
-    protected $maxAttempts;
-
-    /**
-     * The number of seconds until the maximum attempts are reset.
-     *
-     * @var int
-     */
-    protected $decaySeconds;
-
-    /**
      * The number of minutes to wait before retrying the job after an exception.
      *
      * @var int|(\Closure(\Throwable): int)
@@ -89,13 +75,13 @@ class ThrottlesExceptions
     /**
      * Create a new middleware instance.
      *
-     * @param  int  $maxAttempts
-     * @param  int  $decaySeconds
+     * @param  int  $maxAttempts  The maximum number of attempts allowed before rate limiting applies.
+     * @param  int  $decaySeconds  The number of seconds until the maximum attempts are reset.
      */
-    public function __construct($maxAttempts = 10, $decaySeconds = 600)
-    {
-        $this->maxAttempts = $maxAttempts;
-        $this->decaySeconds = $decaySeconds;
+    public function __construct(
+        protected $maxAttempts = 10,
+        protected $decaySeconds = 600,
+    ) {
     }
 
     /**

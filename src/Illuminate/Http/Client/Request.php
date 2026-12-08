@@ -13,13 +13,6 @@ class Request implements ArrayAccess
     use Macroable;
 
     /**
-     * The underlying PSR request.
-     *
-     * @var \Psr\Http\Message\RequestInterface
-     */
-    protected $request;
-
-    /**
      * The decoded payload for the request.
      *
      * @var array
@@ -36,11 +29,10 @@ class Request implements ArrayAccess
     /**
      * Create a new request instance.
      *
-     * @param  \Psr\Http\Message\RequestInterface  $request
+     * @param  \Psr\Http\Message\RequestInterface  $request  The underlying PSR request.
      */
-    public function __construct($request)
+    public function __construct(protected $request)
     {
-        $this->request = $request;
     }
 
     /**

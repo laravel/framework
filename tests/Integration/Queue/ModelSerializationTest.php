@@ -666,11 +666,8 @@ class ModelSerializationTypedCustomCollectionTestClass
 {
     use SerializesModels;
 
-    public ModelSerializationTestCustomUserCollection $collection;
-
-    public function __construct(ModelSerializationTestCustomUserCollection $collection)
+    public function __construct(public ModelSerializationTestCustomUserCollection $collection)
     {
-        $this->collection = $collection;
     }
 }
 
@@ -791,11 +788,8 @@ class ModelSerializationTestClass
 {
     use SerializesModels;
 
-    public $user;
-
-    public function __construct($user)
+    public function __construct(public $user)
     {
-        $this->user = $user;
     }
 }
 
@@ -803,15 +797,11 @@ class ModelSerializationAccessibleTestClass
 {
     use SerializesModels;
 
-    public $user;
-    protected $user2;
-    private $user3;
-
-    public function __construct($user, $user2, $user3)
-    {
-        $this->user = $user;
-        $this->user2 = $user2;
-        $this->user3 = $user3;
+    public function __construct(
+        public $user,
+        protected $user2,
+        private $user3,
+    ) {
     }
 }
 
@@ -852,11 +842,8 @@ class ModelRelationSerializationTestClass
 {
     use SerializesModels;
 
-    public $order;
-
-    public function __construct($order)
+    public function __construct(public $order)
     {
-        $this->order = $order;
     }
 }
 
@@ -864,11 +851,8 @@ class CollectionSerializationTestClass
 {
     use SerializesModels;
 
-    public $users;
-
-    public function __construct($users)
+    public function __construct(public $users)
     {
-        $this->users = $users;
     }
 }
 
@@ -876,11 +860,8 @@ class CollectionRelationSerializationTestClass
 {
     use SerializesModels;
 
-    public $orders;
-
-    public function __construct($orders)
+    public function __construct(public $orders)
     {
-        $this->orders = $orders;
     }
 }
 

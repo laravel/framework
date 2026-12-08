@@ -5,28 +5,14 @@ namespace Illuminate\Notifications;
 class Action
 {
     /**
-     * The action text.
-     *
-     * @var string
-     */
-    public $text;
-
-    /**
-     * The action URL.
-     *
-     * @var string
-     */
-    public $url;
-
-    /**
      * Create a new action instance.
      *
-     * @param  string  $text
-     * @param  string  $url
+     * @param  string  $text  The action text.
+     * @param  string  $url  The action URL.
      */
-    public function __construct($text, $url)
-    {
-        $this->url = $url;
-        $this->text = $text;
+    public function __construct(
+        public $text,
+        public $url,
+    ) {
     }
 }
