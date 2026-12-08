@@ -133,6 +133,44 @@ trait InteractsWithInput
     }
 
     /**
+     * Get the keys of non-empty input values that shadow uploaded files.
+     *
+     * Because input takes precedence over files with the same key, the data
+     * being validated would not contain the files returned by "file()".
+     *
+     * @return list<string>
+     */
+    public function inputFileCollisions()
+    {
+        return $this->findInputFileCollisions($this->input(), $this->allFiles());
+    }
+
+    /**
+     * Recursively find non-empty input values that shadow uploaded files.
+     *
+     * @param  array  $input
+     * @param  array  $files
+     * @param  string  $prefix
+     * @return list<string>
+     */
+    protected function findInputFileCollisions($input, $files, $prefix = '')
+    {
+        $collisions = [];
+
+        foreach ($files as $key => $value) {
+            if (! isset($input[$key]) || blank($input[$key]) || blank(array_filter(Arr::flatten(Arr::wrap($value))))) {
+                continue;
+            }
+
+            $collisions = is_array($input[$key]) && is_array($value)
+                ? [...$collisions, ...$this->findInputFileCollisions($input[$key], $value, $prefix.$key.'.')]
+                : [...$collisions, $prefix.$key];
+        }
+
+        return $collisions;
+    }
+
+    /**
      * Retrieve an input item from the request.
      *
      * @param  string|null  $key

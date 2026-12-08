@@ -123,6 +123,12 @@ class FormRequest extends Request implements ValidatesWhenResolved
             });
         }
 
+        $validator->after(function ($validator) {
+            foreach ($this->inputFileCollisions() as $key) {
+                $validator->addFailure($key, 'uploaded');
+            }
+        });
+
         $this->setValidator($validator);
 
         return $this->validator;
