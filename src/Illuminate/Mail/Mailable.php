@@ -867,9 +867,8 @@ class Mailable implements MailableContract, Renderable
      * @param  string  $address
      * @param  string|null  $name
      * @param  string  $property
-     * @return bool
      */
-    private function hasEnvelopeRecipient($address, $name, $property)
+    private function hasEnvelopeRecipient($address, $name, $property): bool
     {
         return method_exists($this, 'envelope') && match ($property) {
             'from' => $this->envelope()->isFrom($address, $name),
