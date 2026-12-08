@@ -23,6 +23,9 @@ class AssertableJson implements Arrayable
 
     /**
      * Create a new fluent, assertable JSON data instance.
+     *
+     * @param  array  $props  The properties in the current scope.
+     * @param  string|null  $path  The "dot" path to the current scope.
      */
     protected function __construct(
         private array $props,
