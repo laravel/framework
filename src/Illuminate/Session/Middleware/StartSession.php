@@ -81,9 +81,7 @@ class StartSession
 
         try {
             $lock->block(
-                ! is_null($request->route()->waitsFor())
-                    ? $request->route()->waitsFor()
-                    : $this->manager->defaultRouteBlockWaitSeconds()
+                $request->route()->waitsFor() ?? $this->manager->defaultRouteBlockWaitSeconds()
             );
 
             return $this->handleStatefulRequest($request, $session, $next);

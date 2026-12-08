@@ -61,7 +61,7 @@ class RedirectResponse extends BaseRedirectResponse implements Responsable
     public function withInput(?array $input = null)
     {
         $this->session->flashInput($this->removeFilesFromInput(
-            ! is_null($input) ? $input : $this->request->input()
+            $input ?? $this->request->input()
         ));
 
         return $this;
