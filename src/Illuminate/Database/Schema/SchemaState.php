@@ -56,7 +56,7 @@ abstract class SchemaState
             return Process::fromShellCommandline(...$arguments)->setTimeout(null);
         };
 
-        $this->handleOutputUsing(function () {
+        $this->handleOutputUsing(function (): void {
             //
         });
     }

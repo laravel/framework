@@ -119,9 +119,9 @@ class DatabaseFailedJobProvider implements CountableFailedJobProvider, FailedJob
      */
     public function flush($hours = null, $queue = null)
     {
-        $this->getTable()->when($hours, function ($query, $hours) {
+        $this->getTable()->when($hours, function ($query, $hours): void {
             $query->where('failed_at', '<=', Date::now()->subHours($hours));
-        })->when(! is_null($queue), function ($query) use ($queue) {
+        })->when(! is_null($queue), function ($query) use ($queue): void {
             $query->where('queue', $queue);
         })->delete();
     }

@@ -41,7 +41,7 @@ class CloudBootstrapper
     public static function bootstrapping(Application $app, string $bootstrapper): void
     {
         (match ($bootstrapper) {
-            BootProviders::class => function () use ($app) {
+            BootProviders::class => function () use ($app): void {
                 static::bootManagedQueues($app);
             },
             default => fn () => true,
@@ -54,7 +54,7 @@ class CloudBootstrapper
     public static function bootstrapped(Application $app, string $bootstrapper): void
     {
         (match ($bootstrapper) {
-            LoadConfiguration::class => function () use ($app) {
+            LoadConfiguration::class => function () use ($app): void {
                 static::configureDisks($app);
                 static::configureReadReplicaConnection($app);
                 static::configurePostgresConnections($app);
@@ -62,7 +62,7 @@ class CloudBootstrapper
                 static::configureQueueCredentialCaching($app);
                 static::configureExceptions($app);
             },
-            HandleExceptions::class => function () use ($app) {
+            HandleExceptions::class => function () use ($app): void {
                 static::configureCloudLogging($app);
                 static::registerEvents($app);
                 static::registerExceptionReporting($app);
@@ -371,7 +371,7 @@ class CloudBootstrapper
             // Defer registration of the reporter until exception handler is resolved...
             $reportableRegistered = false;
 
-            $registerReporter = function ($handler) use ($exceptionReporter, &$reportableRegistered) {
+            $registerReporter = function ($handler) use ($exceptionReporter, &$reportableRegistered): void {
                 if ($reportableRegistered) {
                     return;
                 }
@@ -394,7 +394,7 @@ class CloudBootstrapper
             if (! $app->runningInConsole()) {
                 $app['events']->listen(fn (RequestReceived $event) => $exceptionReporter->prepareForOctaneRequest());
 
-                $app['events']->listen(function (Logout $event) use ($exceptionReporter) {
+                $app['events']->listen(function (Logout $event) use ($exceptionReporter): void {
                     if ($event->user !== null) {
                         $exceptionReporter->rememberUser($event->user);
                     }
@@ -402,7 +402,7 @@ class CloudBootstrapper
             } else {
                 $preparedForCommand = false;
 
-                $app['events']->listen(function (CommandStarting $event) use ($exceptionReporter, &$preparedForCommand) {
+                $app['events']->listen(function (CommandStarting $event) use ($exceptionReporter, &$preparedForCommand): void {
                     if (! $preparedForCommand) {
                         $exceptionReporter->prepareForCommand($event->command, $event->input);
 
@@ -410,7 +410,7 @@ class CloudBootstrapper
                     }
                 });
 
-                $app['events']->listen(function (JobPopped $event) use ($exceptionReporter) {
+                $app['events']->listen(function (JobPopped $event) use ($exceptionReporter): void {
                     if ($event->job !== null) {
                         $exceptionReporter->prepareForJob($event->job);
                     }

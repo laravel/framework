@@ -738,7 +738,7 @@ trait MakesHttpRequests
      */
     protected function createTestResponse($response, $request)
     {
-        return tap(TestResponse::fromBaseResponse($response, $request), function ($response) {
+        return tap(TestResponse::fromBaseResponse($response, $request), function ($response): void {
             $response->withExceptions(
                 $this->app->bound(LoggedExceptionCollection::class)
                     ? $this->app->make(LoggedExceptionCollection::class)

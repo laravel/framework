@@ -88,7 +88,7 @@ class EventListCommand extends Command
     {
         $this->newLine();
 
-        $events->each(function ($listeners, $event) {
+        $events->each(function ($listeners, $event): void {
             $this->components->twoColumnDetail($this->appendEventInterfaces($event));
             $this->components->bulletList($listeners);
         });

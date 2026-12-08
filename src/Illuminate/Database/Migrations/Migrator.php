@@ -283,7 +283,7 @@ class Migrator
             return [];
         }
 
-        return tap($this->rollbackMigrations($migrations, $paths, $options), function () {
+        return tap($this->rollbackMigrations($migrations, $paths, $options), function (): void {
             $this->output?->writeln('');
         });
     }
@@ -369,7 +369,7 @@ class Migrator
             return [];
         }
 
-        return tap($this->resetMigrations($migrations, Arr::wrap($paths), $pretend), function () {
+        return tap($this->resetMigrations($migrations, Arr::wrap($paths), $pretend), function (): void {
             $this->output?->writeln('');
         });
     }
@@ -437,7 +437,7 @@ class Migrator
             $migration->getConnection()
         );
 
-        $callback = function () use ($connection, $migration, $method, $name) {
+        $callback = function () use ($connection, $migration, $method, $name): void {
             if (method_exists($migration, $method)) {
                 $this->fireMigrationEvent(new MigrationStarted($migration, $method, $name));
 
@@ -504,7 +504,7 @@ class Migrator
             $migration->getConnection()
         );
 
-        return $db->pretend(function () use ($db, $migration, $method) {
+        return $db->pretend(function () use ($db, $migration, $method): void {
             if (method_exists($migration, $method)) {
                 $this->runMethod($db, $migration, $method);
             }

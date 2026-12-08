@@ -71,7 +71,7 @@ class FreshCommand extends Command
 
         $database = $this->input->getOption('database');
 
-        $this->migrator->usingConnection($database, function () use ($database) {
+        $this->migrator->usingConnection($database, function () use ($database): void {
             try {
                 $repositoryExists = $this->migrator->repositoryExists();
             } catch (Throwable) {

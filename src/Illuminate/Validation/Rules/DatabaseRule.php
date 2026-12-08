@@ -170,7 +170,7 @@ trait DatabaseRule
      */
     public function whereIn($column, $values)
     {
-        return $this->where(function ($query) use ($column, $values) {
+        return $this->where(function ($query) use ($column, $values): void {
             $query->whereIn($column, $values);
         });
     }
@@ -184,7 +184,7 @@ trait DatabaseRule
      */
     public function whereNotIn($column, $values)
     {
-        return $this->where(function ($query) use ($column, $values) {
+        return $this->where(function ($query) use ($column, $values): void {
             $query->whereNotIn($column, $values);
         });
     }

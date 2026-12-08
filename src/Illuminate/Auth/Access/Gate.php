@@ -434,7 +434,7 @@ class Gate implements GateContract
         // if that is required for this application. Then we'll return the result.
         return tap($this->callAfterCallbacks(
             $user, $ability, $arguments, $result
-        ), function ($result) use ($user, $ability, $arguments) {
+        ), function ($result) use ($user, $ability, $arguments): void {
             $this->dispatchGateEvaluatedEvent($user, $ability, $arguments, $result);
         });
     }
@@ -621,7 +621,7 @@ class Gate implements GateContract
             return $this->abilities[$ability];
         }
 
-        return function () {
+        return function (): void {
             //
         };
     }

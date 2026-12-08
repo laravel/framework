@@ -409,7 +409,7 @@ class Store implements Session
             return $value;
         }
 
-        return tap($callback(), function ($value) use ($key) {
+        return tap($callback(), function ($value) use ($key): void {
             $this->put($key, $value);
         });
     }
@@ -609,7 +609,7 @@ class Store implements Session
      */
     public function regenerate($destroy = false)
     {
-        return tap($this->migrate($destroy), function () {
+        return tap($this->migrate($destroy), function (): void {
             $this->regenerateToken();
         });
     }

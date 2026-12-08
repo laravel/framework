@@ -329,7 +329,7 @@ class DocsCommand extends Command
      */
     protected function open($url)
     {
-        ($this->urlOpener ?? function ($url) {
+        ($this->urlOpener ?? function ($url): void {
             if (Env::get('ARTISAN_DOCS_OPEN_STRATEGY')) {
                 $this->openViaCustomStrategy($url);
             } elseif (in_array($this->systemOsFamily, ['Darwin', 'Windows', 'Linux'])) {

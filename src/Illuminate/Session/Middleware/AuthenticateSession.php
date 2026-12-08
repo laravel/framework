@@ -66,7 +66,7 @@ class AuthenticateSession implements AuthenticatesSessions
             $this->logout($request);
         }
 
-        return tap($next($request), function () use ($request) {
+        return tap($next($request), function () use ($request): void {
             if (! is_null($this->guard()->user())) {
                 $this->storePasswordHashInSession($request);
             }

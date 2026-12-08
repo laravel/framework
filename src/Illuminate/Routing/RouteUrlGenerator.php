@@ -285,7 +285,7 @@ class RouteUrlGenerator
                     : $value;
         })->all();
 
-        array_walk_recursive($parameters, function (&$item) {
+        array_walk_recursive($parameters, function (&$item): void {
             $item = enum_value($item);
         });
 

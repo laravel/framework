@@ -349,7 +349,7 @@ class Response implements ArrayAccess, Stringable
     public function throw($callback = null)
     {
         if ($this->failed()) {
-            throw tap($this->toException(), function ($exception) use ($callback) {
+            throw tap($this->toException(), function ($exception) use ($callback): void {
                 if ($callback && is_callable($callback)) {
                     $callback($this, $exception);
                 }

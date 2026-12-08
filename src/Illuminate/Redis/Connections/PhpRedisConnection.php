@@ -434,7 +434,7 @@ class PhpRedisConnection extends Connection implements ConnectionContract
     public function getManyViaPipeline(array $keys)
     {
         return $this->retryOnceOnLostConnection(function () use ($keys) {
-            return $this->executePipeline($this->client()->pipeline(), function ($pipeline) use ($keys) {
+            return $this->executePipeline($this->client()->pipeline(), function ($pipeline) use ($keys): void {
                 foreach ($keys as $key) {
                     $pipeline->get($key);
                 }
@@ -455,7 +455,7 @@ class PhpRedisConnection extends Connection implements ConnectionContract
     {
         return $this->retryOnceOnLostConnection(function () use ($callback, $atomic) {
             try {
-                $results = $this->executePipeline($this->client()->pipeline(), function ($pipeline) use ($callback, $atomic) {
+                $results = $this->executePipeline($this->client()->pipeline(), function ($pipeline) use ($callback, $atomic): void {
                     if ($atomic) {
                         $pipeline->multi();
                     }
@@ -560,7 +560,7 @@ class PhpRedisConnection extends Connection implements ConnectionContract
      */
     public function subscribe($channels, Closure $callback)
     {
-        $this->client->subscribe((array) $channels, function ($redis, $channel, $message) use ($callback) {
+        $this->client->subscribe((array) $channels, function ($redis, $channel, $message) use ($callback): void {
             $callback($message, $channel);
         });
     }
@@ -573,7 +573,7 @@ class PhpRedisConnection extends Connection implements ConnectionContract
      */
     public function psubscribe($channels, Closure $callback)
     {
-        $this->client->psubscribe((array) $channels, function ($redis, $pattern, $channel, $message) use ($callback) {
+        $this->client->psubscribe((array) $channels, function ($redis, $pattern, $channel, $message) use ($callback): void {
             $callback($message, $channel);
         });
     }

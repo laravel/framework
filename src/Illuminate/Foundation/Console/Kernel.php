@@ -148,7 +148,7 @@ class Kernel implements KernelContract
         $this->app = $app;
         $this->events = $events;
 
-        $this->app->booted(function () {
+        $this->app->booted(function (): void {
             if (! $this->app->runningUnitTests()) {
                 $this->rerouteSymfonyCommandEvents();
             }
@@ -167,13 +167,13 @@ class Kernel implements KernelContract
         if (is_null($this->symfonyDispatcher)) {
             $this->symfonyDispatcher = new EventDispatcher;
 
-            $this->symfonyDispatcher->addListener(ConsoleEvents::COMMAND, function (ConsoleCommandEvent $event) {
+            $this->symfonyDispatcher->addListener(ConsoleEvents::COMMAND, function (ConsoleCommandEvent $event): void {
                 $this->events->dispatch(
                     new CommandStarting($event->getCommand()?->getName() ?? '', $event->getInput(), $event->getOutput())
                 );
             });
 
-            $this->symfonyDispatcher->addListener(ConsoleEvents::TERMINATE, function (ConsoleTerminateEvent $event) {
+            $this->symfonyDispatcher->addListener(ConsoleEvents::TERMINATE, function (ConsoleTerminateEvent $event): void {
                 $this->events->dispatch(
                     new CommandFinished($event->getCommand()?->getName() ?? '', $event->getInput(), $event->getOutput(), $event->getExitCode())
                 );
@@ -309,7 +309,7 @@ class Kernel implements KernelContract
      */
     public function resolveConsoleSchedule()
     {
-        return tap(new Schedule($this->scheduleTimezone()), function ($schedule) {
+        return tap(new Schedule($this->scheduleTimezone()), function ($schedule): void {
             $this->schedule($schedule->useCache($this->scheduleCache()));
         });
     }

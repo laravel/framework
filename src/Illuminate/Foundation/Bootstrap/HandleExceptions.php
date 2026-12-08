@@ -104,7 +104,7 @@ class HandleExceptions
 
             $options = static::$app['config']->get('logging.deprecations') ?? [];
 
-            with($logger->channel('deprecations'), function ($log) use ($message, $file, $line, $level, $options) {
+            with($logger->channel('deprecations'), function ($log) use ($message, $file, $line, $level, $options): void {
                 if ($options['trace'] ?? false) {
                     $log->warning($message, [
                         'exception' => new ErrorException($message, 0, $level, $file, $line),

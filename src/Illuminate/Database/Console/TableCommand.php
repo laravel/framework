@@ -238,7 +238,7 @@ class TableCommand extends DatabaseInspectionCommand
         if ($columns->isNotEmpty()) {
             $this->components->twoColumnDetail('<fg=green;options=bold>Column</>', 'Type');
 
-            $columns->each(function ($column) {
+            $columns->each(function ($column): void {
                 $this->components->twoColumnDetail(
                     $column['column'].' <fg=gray>'.$column['attributes']->implode(', ').'</>',
                     (! is_null($column['default']) ? '<fg=gray>'.$column['default'].'</> ' : '').$column['type']
@@ -251,7 +251,7 @@ class TableCommand extends DatabaseInspectionCommand
         if ($indexes->isNotEmpty()) {
             $this->components->twoColumnDetail('<fg=green;options=bold>Index</>');
 
-            $indexes->each(function ($index) {
+            $indexes->each(function ($index): void {
                 $this->components->twoColumnDetail(
                     $index['name'].' <fg=gray>'.$index['columns']->implode(', ').'</>',
                     $index['attributes']->implode(', ')
@@ -264,7 +264,7 @@ class TableCommand extends DatabaseInspectionCommand
         if ($foreignKeys->isNotEmpty()) {
             $this->components->twoColumnDetail('<fg=green;options=bold>Foreign Key</>', 'On Update / On Delete');
 
-            $foreignKeys->each(function ($foreignKey) {
+            $foreignKeys->each(function ($foreignKey): void {
                 $this->components->twoColumnDetail(
                     $foreignKey['name'].' <fg=gray;options=bold>'.$foreignKey['columns']->implode(', ').' references '.$foreignKey['foreign_columns']->implode(', ').' on '.$foreignKey['foreign_table'].'</>',
                     $foreignKey['on_update'].' / '.$foreignKey['on_delete'],

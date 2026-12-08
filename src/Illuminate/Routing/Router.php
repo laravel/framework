@@ -886,7 +886,7 @@ class Router implements BindingRegistrar, RegistrarContract
     {
         $this->events->dispatch(new PreparingResponse($request, $response));
 
-        return tap(static::toResponse($request, $response), function ($response) use ($request) {
+        return tap(static::toResponse($request, $response), function ($response) use ($request): void {
             $this->events->dispatch(new ResponsePrepared($request, $response));
         });
     }

@@ -138,7 +138,7 @@ trait AsPivot
 
         $this->touchOwners();
 
-        return tap($this->getDeleteQuery()->delete(), function () {
+        return tap($this->getDeleteQuery()->delete(), function (): void {
             $this->exists = false;
 
             $this->fireModelEvent('deleted', false);

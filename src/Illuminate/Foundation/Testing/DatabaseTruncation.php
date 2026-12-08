@@ -57,7 +57,7 @@ trait DatabaseTruncation
         $database = $this->app->make('db');
 
         (new Collection($this->connectionsToTruncate()))
-            ->each(function ($name) use ($database) {
+            ->each(function ($name) use ($database): void {
                 $connection = $database->connection($name);
 
                 $connection->getSchemaBuilder()->withoutForeignKeyConstraints(
@@ -89,7 +89,7 @@ trait DatabaseTruncation
             )
             ->pluck('schema_qualified_name')
             ->chunk(100)
-            ->each(fn ($tables) => $connection->withoutTablePrefix(function ($connection) use ($tables) {
+            ->each(fn ($tables) => $connection->withoutTablePrefix(function ($connection) use ($tables): void {
                 // Check these tables for rows in a single query...
                 $query = $connection->query();
 
@@ -99,7 +99,7 @@ trait DatabaseTruncation
 
                 $hasRows = (array) $query->first();
 
-                $tables->filter(fn ($table, $key) => $hasRows[$key])->each(function ($table) use ($connection) {
+                $tables->filter(fn ($table, $key) => $hasRows[$key])->each(function ($table) use ($connection): void {
                     $table = $connection->table($table);
 
                     // A previous truncation may have already emptied this table...

@@ -145,7 +145,7 @@ class ChannelManager extends Manager implements DispatcherContract, FactoryContr
             $this, $this->container->make(Bus::class), $this->container->make(Dispatcher::class)
         );
 
-        return tap($this->notificationSender->locale($this->locale), function () {
+        return tap($this->notificationSender->locale($this->locale), function (): void {
             $this->locale = null;
         });
     }

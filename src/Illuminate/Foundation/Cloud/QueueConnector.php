@@ -124,7 +124,7 @@ class QueueConnector implements ConnectorInterface
 
         static::$reservedMemory = str_repeat('x', 32768);
 
-        register_shutdown_function(function () use ($queue) {
+        register_shutdown_function(function () use ($queue): void {
             static::$reservedMemory = null;
 
             if (! is_null($error = error_get_last()) && in_array($error['type'], [E_COMPILE_ERROR, E_CORE_ERROR, E_ERROR, E_PARSE])) {

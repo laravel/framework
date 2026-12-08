@@ -276,13 +276,13 @@ trait InteractsWithDatabase
 
         $actual = 0;
 
-        $connectionInstance->listen(function (QueryExecuted $event) use (&$actual, $connectionInstance, $connection) {
+        $connectionInstance->listen(function (QueryExecuted $event) use (&$actual, $connectionInstance, $connection): void {
             if (is_null($connection) || $connectionInstance === $event->connection) {
                 $actual++;
             }
         });
 
-        $this->beforeApplicationDestroyed(function () use (&$actual, $expected, $connectionInstance) {
+        $this->beforeApplicationDestroyed(function () use (&$actual, $expected, $connectionInstance): void {
             $this->assertSame(
                 $expected,
                 $actual,

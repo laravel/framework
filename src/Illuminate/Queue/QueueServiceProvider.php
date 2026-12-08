@@ -81,7 +81,7 @@ class QueueServiceProvider extends ServiceProvider implements DeferrableProvider
             // Once we have an instance of the queue manager, we will register the various
             // resolvers for the queue connectors. These connectors are responsible for
             // creating the classes that accept queue configs and instantiate queues.
-            return tap(new QueueManager($app), function ($manager) {
+            return tap(new QueueManager($app), function ($manager): void {
                 $this->registerConnectors($manager);
             });
         });
@@ -244,7 +244,7 @@ class QueueServiceProvider extends ServiceProvider implements DeferrableProvider
                 return $this->app->isDownForMaintenance();
             };
 
-            $resetScope = function () use ($app) {
+            $resetScope = function () use ($app): void {
                 if (method_exists($app['log'], 'flushSharedContext')) {
                     $app['log']->flushSharedContext();
                 }

@@ -13,25 +13,25 @@ trait BroadcastsEvents
      */
     public static function bootBroadcastsEvents()
     {
-        static::created(function ($model) {
+        static::created(function ($model): void {
             $model->broadcastCreated();
         });
 
-        static::updated(function ($model) {
+        static::updated(function ($model): void {
             $model->broadcastUpdated();
         });
 
         if (method_exists(static::class, 'bootSoftDeletes')) {
-            static::softDeleted(function ($model) {
+            static::softDeleted(function ($model): void {
                 $model->broadcastTrashed();
             });
 
-            static::restored(function ($model) {
+            static::restored(function ($model): void {
                 $model->broadcastRestored();
             });
         }
 
-        static::deleted(function ($model) {
+        static::deleted(function ($model): void {
             $model->broadcastDeleted();
         });
     }
@@ -128,7 +128,7 @@ trait BroadcastsEvents
      */
     public function newBroadcastableModelEvent($event)
     {
-        return tap($this->newBroadcastableEvent($event), function ($event) {
+        return tap($this->newBroadcastableEvent($event), function ($event): void {
             $event->connection = property_exists($this, 'broadcastConnection')
                 ? $this->broadcastConnection
                 : $this->broadcastConnection();

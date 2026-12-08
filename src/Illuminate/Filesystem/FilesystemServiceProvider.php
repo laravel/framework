@@ -93,7 +93,7 @@ class FilesystemServiceProvider extends ServiceProvider
                 continue;
             }
 
-            $this->app->booted(function ($app) use ($disk, $config, &$served) {
+            $this->app->booted(function ($app) use ($disk, $config, &$served): void {
                 $uri = isset($config['url'])
                     ? rtrim(parse_url($config['url'])['path'], '/')
                     : '/storage';

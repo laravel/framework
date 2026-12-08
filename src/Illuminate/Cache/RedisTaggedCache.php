@@ -284,7 +284,7 @@ class RedisTaggedCache extends TaggedCache
 
         foreach ($entries as $cacheKeys) {
             if ($connection instanceof PredisClusterConnection) {
-                $connection->pipeline(function ($connection) use ($cacheKeys) {
+                $connection->pipeline(function ($connection) use ($cacheKeys): void {
                     foreach ($cacheKeys as $cacheKey) {
                         $connection->del($cacheKey);
                     }

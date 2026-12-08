@@ -329,7 +329,7 @@ class Worker
         // We will register a signal handler for the alarm signal so that we can kill this
         // process if it is running too long because it has frozen. This uses the async
         // signals supported in recent versions of PHP to accomplish it conveniently.
-        pcntl_signal(SIGALRM, function () use ($job, $options, $connectionName, $queue) {
+        pcntl_signal(SIGALRM, function () use ($job, $options, $connectionName, $queue): void {
             if ($job) {
                 try {
                     $this->notifyJobOfSignal(SIGALRM);
@@ -999,7 +999,7 @@ class Worker
         pcntl_async_signals(true);
 
         foreach ([SIGQUIT, SIGTERM, SIGINT] as $signal) {
-            pcntl_signal($signal, function (int $signal) use ($connectionName, $queue, $options) {
+            pcntl_signal($signal, function (int $signal) use ($connectionName, $queue, $options): void {
                 $this->shouldQuit = true;
 
                 $this->events->dispatch(new WorkerInterrupted($signal, $connectionName, $queue, $options));
@@ -1008,13 +1008,13 @@ class Worker
             });
         }
 
-        pcntl_signal(SIGUSR2, function () use ($queue, $connectionName, $options) {
+        pcntl_signal(SIGUSR2, function () use ($queue, $connectionName, $options): void {
             $this->paused = true;
 
             $this->events->dispatch(new WorkerPausing($connectionName, $queue, $options));
         });
 
-        pcntl_signal(SIGCONT, function () use ($connectionName, $queue, $options) {
+        pcntl_signal(SIGCONT, function () use ($connectionName, $queue, $options): void {
             $this->paused = false;
 
             $this->events->dispatch(new WorkerResuming($connectionName, $queue, $options));

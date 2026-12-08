@@ -92,8 +92,8 @@ trait BuildsQueries
     {
         $collection = new Collection;
 
-        $this->chunk($count, function ($items) use ($collection, $callback) {
-            $items->each(function ($item) use ($collection, $callback) {
+        $this->chunk($count, function ($items) use ($collection, $callback): void {
+            $items->each(function ($item) use ($collection, $callback): void {
                 $collection->push($callback($item));
             });
         });
@@ -491,7 +491,7 @@ trait BuildsQueries
         $orders = $this->ensureOrderForCursorPagination(! is_null($cursor) && $cursor->pointsToPreviousItems());
 
         if (! is_null($cursor)) {
-            $addCursorConditions = function (self $builder, $previousColumn, $originalColumn, $i, $source = null) use (&$addCursorConditions, $cursor, $orders) {
+            $addCursorConditions = function (self $builder, $previousColumn, $originalColumn, $i, $source = null) use (&$addCursorConditions, $cursor, $orders): void {
                 $source ??= $this;
 
                 $unionBuilders = $builder->getUnionBuilders();
@@ -505,7 +505,7 @@ trait BuildsQueries
                         $cursor->parameter($previousColumn)
                     );
 
-                    $unionBuilders->each(function ($unionBuilder) use ($previousColumn, $cursor) {
+                    $unionBuilders->each(function ($unionBuilder) use ($previousColumn, $cursor): void {
                         $unionBuilder->where(
                             $this->getOriginalColumnNameForCursorPagination($unionBuilder, $previousColumn),
                             '=',
@@ -514,7 +514,7 @@ trait BuildsQueries
                     });
                 }
 
-                $builder->where(function (self $secondBuilder) use ($addCursorConditions, $cursor, $orders, $i, $unionBuilders, $source) {
+                $builder->where(function (self $secondBuilder) use ($addCursorConditions, $cursor, $orders, $i, $unionBuilders, $source): void {
                     ['column' => $column, 'direction' => $direction] = $orders[$i];
 
                     $originalColumn = $this->getOriginalColumnNameForCursorPagination($source, $column);
@@ -526,14 +526,14 @@ trait BuildsQueries
                     );
 
                     if ($i < $orders->count() - 1) {
-                        $secondBuilder->orWhere(function (self $thirdBuilder) use ($addCursorConditions, $column, $originalColumn, $i, $source) {
+                        $secondBuilder->orWhere(function (self $thirdBuilder) use ($addCursorConditions, $column, $originalColumn, $i, $source): void {
                             $addCursorConditions($thirdBuilder, $column, $originalColumn, $i + 1, $source);
                         });
                     }
 
-                    $unionBuilders->each(function ($union) use ($column, $direction, $cursor, $i, $orders, $addCursorConditions) {
+                    $unionBuilders->each(function ($union) use ($column, $direction, $cursor, $i, $orders, $addCursorConditions): void {
                         $originalColumn = $this->getOriginalColumnNameForCursorPagination($union, $column);
-                        $union->where(function ($unionBuilder) use ($column, $direction, $cursor, $i, $orders, $addCursorConditions, $originalColumn, $union) {
+                        $union->where(function ($unionBuilder) use ($column, $direction, $cursor, $i, $orders, $addCursorConditions, $originalColumn, $union): void {
                             $unionBuilder->where(
                                 $originalColumn !== $column && Str::contains($originalColumn, ['(', ')']) ? new Expression($originalColumn) : $originalColumn,
                                 $direction === 'asc' ? '>' : '<',
@@ -541,7 +541,7 @@ trait BuildsQueries
                             );
 
                             if ($i < $orders->count() - 1) {
-                                $unionBuilder->orWhere(function (self $fourthBuilder) use ($addCursorConditions, $column, $originalColumn, $i, $union) {
+                                $unionBuilder->orWhere(function (self $fourthBuilder) use ($addCursorConditions, $column, $originalColumn, $i, $union): void {
                                     $addCursorConditions($fourthBuilder, $column, $originalColumn, $i + 1, $union);
                                 });
                             }
@@ -555,7 +555,7 @@ trait BuildsQueries
             // The cursor constraints were added to the union queries, so their bindings need to be collected again...
             $this->setBindings([], 'union');
 
-            $this->getUnionBuilders()->each(function ($unionBuilder) {
+            $this->getUnionBuilders()->each(function ($unionBuilder): void {
                 $this->addBinding($unionBuilder->getBindings(), 'union');
             });
         }

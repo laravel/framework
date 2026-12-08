@@ -118,7 +118,7 @@ class MonitorCommand extends Command
 
         $this->components->twoColumnDetail('<fg=gray>Queue name</>', '<fg=gray>Size / Status</>');
 
-        $queues->each(function ($queue) {
+        $queues->each(function ($queue): void {
             $name = '['.$queue['connection'].'] '.$queue['queue'];
             $status = '['.$queue['size'].'] '.$queue['status'];
 

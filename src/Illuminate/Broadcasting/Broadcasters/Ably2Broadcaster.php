@@ -57,7 +57,7 @@ class Ably2Broadcaster extends AblyBroadcaster
     #[\Override]
     protected function buildAblyMessage($event, array $payload = [])
     {
-        return tap(new AblyMessage, function ($message) use ($event, $payload) {
+        return tap(new AblyMessage, function ($message) use ($event, $payload): void {
             $message->name = $event;
             $message->data = $payload;
             $message->connectionKey = data_get($payload, 'socket');

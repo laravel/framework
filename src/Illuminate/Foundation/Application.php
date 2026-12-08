@@ -1035,7 +1035,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
         $this->register($instance = new $provider($this));
 
         if (! $this->isBooted()) {
-            $this->booting(function () use ($instance) {
+            $this->booting(function () use ($instance): void {
                 $this->bootProvider($instance);
             });
         }
@@ -1128,7 +1128,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
         // finished. This is useful when ordering the boot-up processes we run.
         $this->fireAppCallbacks($this->bootingCallbacks);
 
-        array_walk($this->serviceProviders, function ($p) {
+        array_walk($this->serviceProviders, function ($p): void {
             $this->bootProvider($p);
         });
 
