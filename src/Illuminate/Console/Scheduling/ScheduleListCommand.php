@@ -242,7 +242,7 @@ class ScheduleListCommand extends Command
      * @param  \Illuminate\Console\Scheduling\Event  $event
      * @return string
      */
-    private function getRepeatExpression($event)
+    private function getRepeatExpression($event): string
     {
         return $event->isRepeatable() ? "{$event->repeatSeconds}s " : '';
     }
