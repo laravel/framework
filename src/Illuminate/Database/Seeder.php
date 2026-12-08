@@ -46,7 +46,7 @@ abstract class Seeder
         foreach ($classes as $class) {
             $seeder = $this->resolve($class);
 
-            $name = get_class($seeder);
+            $name = $seeder::class;
 
             if ($silent === false && isset($this->command)) {
                 (new TwoColumnDetail($this->command->getOutput()))
@@ -171,7 +171,7 @@ abstract class Seeder
     public function __invoke(array $parameters = [])
     {
         if (! method_exists($this, 'run')) {
-            throw new InvalidArgumentException('Method [run] missing from '.get_class($this));
+            throw new InvalidArgumentException('Method [run] missing from '.$this::class);
         }
 
         $callback = fn () => isset($this->container)

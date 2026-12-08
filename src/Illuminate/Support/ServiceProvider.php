@@ -510,7 +510,7 @@ abstract class ServiceProvider
      */
     protected function getProviderKey(?string $key = null): string
     {
-        $key ??= (new Stringable(get_class($this)))
+        $key ??= (new Stringable($this::class))
             ->classBasename()
             ->before('ServiceProvider')
             ->kebab()
@@ -519,7 +519,7 @@ abstract class ServiceProvider
             ->value();
 
         if (empty($key)) {
-            $key = class_basename(get_class($this));
+            $key = class_basename($this::class);
         }
 
         return $key;

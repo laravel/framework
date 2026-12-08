@@ -193,7 +193,7 @@ class ModelInspector
 
                 return [
                     'name' => $method->getName(),
-                    'type' => Str::afterLast(get_class($relation), '\\'),
+                    'type' => Str::afterLast($relation::class, '\\'),
                     'related' => get_class($relation->getRelated()),
                 ];
             })

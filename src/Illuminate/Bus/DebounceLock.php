@@ -163,7 +163,7 @@ class DebounceLock
 
         $jobName = method_exists($job, 'displayName')
             ? hash('xxh128', $job->displayName())
-            : get_class($job);
+            : $job::class;
 
         return 'laravel_debounced_job:'.$jobName.':'.$debounceId;
     }

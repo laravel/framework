@@ -628,7 +628,7 @@ class DatabaseEloquentModelTest extends TestCase
         $query = $this->newBuilder();
         $model->expects($this->once())->method('newModelQuery')->willReturn($query);
         $events = new EventDispatcher;
-        $events->listen('eloquent.saving: '.get_class($model), fn () => false);
+        $events->listen('eloquent.saving: '.$model::class, fn () => false);
         $model::setEventDispatcher($events);
         $model->exists = true;
 
@@ -641,7 +641,7 @@ class DatabaseEloquentModelTest extends TestCase
         $query = $this->newBuilder();
         $model->expects($this->once())->method('newModelQuery')->willReturn($query);
         $events = new EventDispatcher;
-        $events->listen('eloquent.updating: '.get_class($model), fn () => false);
+        $events->listen('eloquent.updating: '.$model::class, fn () => false);
         $model::setEventDispatcher($events);
         $model->exists = true;
         $model->foo = 'bar';
@@ -2334,7 +2334,7 @@ class DatabaseEloquentModelTest extends TestCase
 
         $events = new EventDispatcher;
         $replicatedWith = null;
-        $events->listen('eloquent.replicating: '.get_class($model), function ($replica) use (&$replicatedWith) {
+        $events->listen('eloquent.replicating: '.$model::class, function ($replica) use (&$replicatedWith) {
             $replicatedWith = $replica;
         });
         $model::setEventDispatcher($events);

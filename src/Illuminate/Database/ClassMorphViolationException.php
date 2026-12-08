@@ -20,7 +20,7 @@ class ClassMorphViolationException extends RuntimeException
      */
     public function __construct($model)
     {
-        $class = is_object($model) ? get_class($model) : (string) $model;
+        $class = is_object($model) ? $model::class : (string) $model;
 
         parent::__construct("No morph map defined for model [{$class}].");
 

@@ -44,7 +44,7 @@ trait TestDatabases
         });
 
         ParallelTesting::setUpTestCase(function ($testCase) {
-            $uses = class_uses_recursive(get_class($testCase));
+            $uses = class_uses_recursive($testCase::class);
 
             $databaseTraits = [
                 Testing\DatabaseMigrations::class,
