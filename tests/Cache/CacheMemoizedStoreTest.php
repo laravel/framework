@@ -23,6 +23,7 @@ class CacheMemoizedStoreTest extends TestCase
 
         parent::tearDown();
     }
+
     public function testTouchExtendsTtl(): void
     {
         $store = new MemoizedStore('test', new Repository(new ArrayStore));
