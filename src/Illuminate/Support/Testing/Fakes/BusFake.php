@@ -368,7 +368,7 @@ class BusFake implements Fake, QueueingDispatcher
 
             $command = $instance::class;
 
-            $callback = function ($job) use ($instance) {
+            $callback = function ($job) use ($instance): bool {
                 return serialize($this->resetChainPropertiesToDefaults($job)) === serialize($instance);
             };
         }
@@ -443,7 +443,7 @@ class BusFake implements Fake, QueueingDispatcher
         $chain = $expectedChain;
 
         PHPUnit::assertTrue(
-            $this->dispatched($command, $callback)->contains(function ($job) use ($chain) {
+            $this->dispatched($command, $callback)->contains(function ($job) use ($chain): bool {
                 if (count($chain) !== count($job->chained)) {
                     return false;
                 }

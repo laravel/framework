@@ -149,7 +149,7 @@ class EventServiceProvider extends ServiceProvider
             ->flatMap(function ($directory) {
                 return glob($directory, GLOB_ONLYDIR);
             })
-            ->reject(function ($directory) {
+            ->reject(function ($directory): bool {
                 return ! is_dir($directory);
             })
             ->pipe(fn ($directories) => DiscoverEvents::within(

@@ -103,7 +103,7 @@ class DynamoDbStore implements LockProvider, Store
             return [];
         }
 
-        $prefixedKeys = array_map(function ($key) {
+        $prefixedKeys = array_map(function ($key): string {
             return $this->prefix.$key;
         }, $keys);
 
@@ -124,7 +124,7 @@ class DynamoDbStore implements LockProvider, Store
 
         return array_replace(
             Arr::mapWithKeys($keys, fn ($key) => [$key => null]),
-            (new Collection($response['Responses'][$this->table]))->mapWithKeys(function ($response) use ($now) {
+            (new Collection($response['Responses'][$this->table]))->mapWithKeys(function ($response) use ($now): array {
                 if ($this->isExpired($response, $now)) {
                     $value = null;
                 } else {
@@ -197,7 +197,7 @@ class DynamoDbStore implements LockProvider, Store
 
         $this->dynamo->batchWriteItem([
             'RequestItems' => [
-                $this->table => (new Collection($values))->map(function ($value, $key) use ($expiration) {
+                $this->table => (new Collection($values))->map(function ($value, $key) use ($expiration): array {
                     return [
                         'PutRequest' => [
                             'Item' => [

@@ -283,7 +283,7 @@ abstract class Broadcaster implements BroadcasterContract
      */
     protected function formatChannels(array $channels)
     {
-        return array_map(function ($channel) {
+        return array_map(function ($channel): string {
             return (string) $channel;
         }, $channels);
     }

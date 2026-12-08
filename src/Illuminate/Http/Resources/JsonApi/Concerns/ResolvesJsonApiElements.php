@@ -263,7 +263,7 @@ trait ResolvesJsonApiElements
 
                 return transform(
                     [$relatedResource->resolveResourceType($request), $relatedResource->resolveResourceIdentifier($request)],
-                    function ($uniqueKey) use ($relatedResource, $isUnique) {
+                    function ($uniqueKey) use ($relatedResource, $isUnique): array {
                         $this->loadedRelationshipsMap[] = [$relatedResource, ...$uniqueKey, $isUnique];
 
                         return [
@@ -301,7 +301,7 @@ trait ResolvesJsonApiElements
 
         yield $relationName => ['data' => transform(
             [$relatedResource->resolveResourceType($request), $relatedResource->resolveResourceIdentifier($request)],
-            function ($uniqueKey) use ($relatedResource) {
+            function ($uniqueKey) use ($relatedResource): array {
                 $this->loadedRelationshipsMap[] = [$relatedResource, ...$uniqueKey, true];
 
                 return [

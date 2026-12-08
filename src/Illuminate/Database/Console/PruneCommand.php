@@ -129,7 +129,7 @@ class PruneCommand extends Command
         }
 
         return (new Collection(Finder::create()->in($this->getPath())->files()->name('*.php')))
-            ->map(function ($model) {
+            ->map(function ($model): string {
                 $namespace = $this->laravel->getNamespace();
 
                 return $namespace.str_replace(

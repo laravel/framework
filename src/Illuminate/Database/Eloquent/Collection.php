@@ -264,7 +264,7 @@ class Collection extends BaseCollection implements QueueableCollection
     {
         [$relation, $class] = array_shift($tuples);
 
-        $this->filter(function ($model) use ($relation, $class) {
+        $this->filter(function ($model) use ($relation, $class): bool {
             return ! is_null($model) &&
                 $model::class === $class &&
                 ! $model->relationLoaded($relation);

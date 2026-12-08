@@ -151,7 +151,7 @@ class Listener
             "--sleep={$options->sleep}",
             "--tries={$options->maxTries}",
             $options->force ? '--force' : null,
-        ], function ($value) {
+        ], function ($value): bool {
             return ! is_null($value);
         });
     }

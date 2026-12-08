@@ -419,11 +419,11 @@ class Schedule
         });
 
         if (str_starts_with($key, '--')) {
-            $value = $value->map(function ($value) use ($key) {
+            $value = $value->map(function ($value) use ($key): string {
                 return "{$key}={$value}";
             });
         } elseif (str_starts_with($key, '-')) {
-            $value = $value->map(function ($value) use ($key) {
+            $value = $value->map(function ($value) use ($key): string {
                 return "{$key} {$value}";
             });
         }

@@ -285,7 +285,7 @@ class QueueFake extends QueueManager implements Fake, Queue
      */
     protected function assertPushedWithChainOfClasses($job, $expectedChain, $callback)
     {
-        $matching = $this->pushed($job, $callback)->contains(function ($pushedJob) use ($expectedChain) {
+        $matching = $this->pushed($job, $callback)->contains(function ($pushedJob) use ($expectedChain): bool {
             return (new Collection($pushedJob->chained))->map(function ($job) {
                 return get_class(unserialize($job));
             })->all() === $expectedChain;

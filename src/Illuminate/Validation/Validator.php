@@ -1304,7 +1304,7 @@ class Validator implements ValidatorContract
     public function setRules(array $rules)
     {
         $rules = (new Collection($rules))
-            ->mapWithKeys(function ($value, $key) {
+            ->mapWithKeys(function ($value, $key): array {
                 return [static::encodeAttributeWithPlaceholder($key) => $value];
             })
             ->toArray();

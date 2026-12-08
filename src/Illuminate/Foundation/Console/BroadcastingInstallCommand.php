@@ -402,7 +402,7 @@ class BroadcastingInstallCommand extends Command
             ];
         }
 
-        $filePath = Arr::first($filePaths, function ($path) {
+        $filePath = Arr::first($filePaths, function ($path): bool {
             return file_exists($path);
         });
 

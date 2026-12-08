@@ -1366,7 +1366,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
      */
     public function push()
     {
-        return $this->withoutRecursion(function () {
+        return $this->withoutRecursion(function (): bool {
             if (! $this->save()) {
                 return false;
             }

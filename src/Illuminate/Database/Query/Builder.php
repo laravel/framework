@@ -4400,7 +4400,7 @@ class Builder implements BuilderContract
     {
         $this->applyBeforeQueryCallbacks();
 
-        $values = (new Collection($values))->map(function ($value) {
+        $values = (new Collection($values))->map(function ($value): array {
             if ($value instanceof Collection) {
                 $value = $value->all();
             }
@@ -4825,7 +4825,7 @@ class Builder implements BuilderContract
     public function cleanBindings(array $bindings)
     {
         return (new Collection($bindings))
-            ->reject(function ($binding) {
+            ->reject(function ($binding): bool {
                 return $binding instanceof ExpressionContract;
             })
             ->map($this->castBinding(...))

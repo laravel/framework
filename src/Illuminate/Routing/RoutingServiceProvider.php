@@ -40,7 +40,7 @@ class RoutingServiceProvider extends ServiceProvider
      */
     protected function registerRouter()
     {
-        $this->app->singleton('router', function ($app) {
+        $this->app->singleton('router', function ($app): Router {
             return new Router($app['events'], $app);
         });
     }
@@ -52,7 +52,7 @@ class RoutingServiceProvider extends ServiceProvider
      */
     protected function registerUrlGenerator()
     {
-        $this->app->singleton('url', function ($app) {
+        $this->app->singleton('url', function ($app): UrlGenerator {
             $routes = $app['router']->getRoutes();
 
             // The URL generator needs the route collection that exists on the router.
@@ -75,7 +75,7 @@ class RoutingServiceProvider extends ServiceProvider
                 return $this->app['session'] ?? null;
             });
 
-            $url->setKeyResolver(function () {
+            $url->setKeyResolver(function (): array {
                 $config = $this->app->make('config');
 
                 return [$config->get('app.key'), ...($config->get('app.previous_keys') ?? [])];
@@ -177,7 +177,7 @@ class RoutingServiceProvider extends ServiceProvider
      */
     protected function registerResponseFactory()
     {
-        $this->app->singleton(ResponseFactoryContract::class, function ($app) {
+        $this->app->singleton(ResponseFactoryContract::class, function ($app): ResponseFactory {
             return new ResponseFactory($app[ViewFactoryContract::class], $app['redirect']);
         });
     }
@@ -189,7 +189,7 @@ class RoutingServiceProvider extends ServiceProvider
      */
     protected function registerCallableDispatcher()
     {
-        $this->app->singleton(CallableDispatcherContract::class, function ($app) {
+        $this->app->singleton(CallableDispatcherContract::class, function ($app): CallableDispatcher {
             return new CallableDispatcher($app);
         });
     }
@@ -201,7 +201,7 @@ class RoutingServiceProvider extends ServiceProvider
      */
     protected function registerControllerDispatcher()
     {
-        $this->app->singleton(ControllerDispatcherContract::class, function ($app) {
+        $this->app->singleton(ControllerDispatcherContract::class, function ($app): ControllerDispatcher {
             return new ControllerDispatcher($app);
         });
     }

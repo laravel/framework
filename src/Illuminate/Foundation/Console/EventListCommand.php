@@ -69,7 +69,7 @@ class EventListCommand extends Command
      */
     protected function displayJson(Collection $events)
     {
-        $data = $events->map(function ($listeners, $event) {
+        $data = $events->map(function ($listeners, $event): array {
             return [
                 'event' => strip_tags($this->appendEventInterfaces($event)),
                 'listeners' => (new Collection($listeners))->map(fn ($listener) => strip_tags($listener))->values()->all(),

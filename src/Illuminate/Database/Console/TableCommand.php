@@ -73,7 +73,7 @@ class TableCommand extends DatabaseInspectionCommand
             return self::FAILURE;
         }
 
-        [$columns, $indexes, $foreignKeys] = $connection->withoutTablePrefix(function ($connection) use ($table) {
+        [$columns, $indexes, $foreignKeys] = $connection->withoutTablePrefix(function ($connection) use ($table): array {
             $schema = $connection->getSchemaBuilder();
             $tableName = $table['schema_qualified_name'];
 

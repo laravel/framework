@@ -808,7 +808,7 @@ class Mailable implements MailableContract, Renderable
     {
         if (is_array($recipient)) {
             if (array_values($recipient) === $recipient) {
-                return (object) array_map(function ($email) {
+                return (object) array_map(function ($email): array {
                     return ['email' => $email];
                 }, $recipient);
             }
@@ -852,7 +852,7 @@ class Mailable implements MailableContract, Renderable
             return true;
         }
 
-        return (new Collection($this->{$property}))->contains(function ($actual) use ($expected) {
+        return (new Collection($this->{$property}))->contains(function ($actual) use ($expected): bool {
             if (! isset($expected['name'])) {
                 return $actual['address'] == $expected['address'];
             }
@@ -1687,7 +1687,7 @@ class Mailable implements MailableContract, Renderable
             return $this->assertionableRenderStrings;
         }
 
-        return $this->assertionableRenderStrings = $this->withLocale($this->locale, function () {
+        return $this->assertionableRenderStrings = $this->withLocale($this->locale, function (): array {
             $this->prepareMailableForDelivery();
 
             $html = Container::getInstance()->make('mailer')->render(

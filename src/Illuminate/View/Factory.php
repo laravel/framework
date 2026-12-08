@@ -332,7 +332,7 @@ class Factory implements FactoryContract
     {
         $extensions = array_keys($this->extensions);
 
-        return Arr::first($extensions, function ($value) use ($path) {
+        return Arr::first($extensions, function ($value) use ($path): bool {
             return str_ends_with($path, '.'.$value);
         });
     }

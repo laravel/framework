@@ -817,7 +817,7 @@ trait HasAttributes
     {
         foreach ($casts as $attribute => $cast) {
             $casts[$attribute] = match (true) {
-                is_object($cast) => value(function () use ($cast, $attribute) {
+                is_object($cast) => value(function () use ($cast, $attribute): string {
                     if ($cast instanceof Stringable) {
                         return (string) $cast;
                     }
@@ -2613,7 +2613,7 @@ trait HasAttributes
     {
         $instance = is_object($class) ? $class : new $class;
 
-        return (new Collection((new ReflectionClass($instance))->getMethods()))->filter(function ($method) use ($instance) {
+        return (new Collection((new ReflectionClass($instance))->getMethods()))->filter(function ($method) use ($instance): bool {
             $returnType = $method->getReturnType();
 
             if ($returnType instanceof ReflectionNamedType &&

@@ -127,7 +127,7 @@ class DatabaseBatchRepository implements PrunableBatchRepository
      */
     public function decrementPendingJobs(string $batchId, string $jobId)
     {
-        $values = $this->updateAtomicValues($batchId, function ($batch) use ($jobId) {
+        $values = $this->updateAtomicValues($batchId, function ($batch) use ($jobId): array {
             return [
                 'pending_jobs' => $batch->pending_jobs - 1,
                 'failed_jobs' => $batch->failed_jobs,
@@ -148,7 +148,7 @@ class DatabaseBatchRepository implements PrunableBatchRepository
      */
     public function incrementFailedJobs(string $batchId, string $jobId)
     {
-        $values = $this->updateAtomicValues($batchId, function ($batch) use ($jobId) {
+        $values = $this->updateAtomicValues($batchId, function ($batch) use ($jobId): array {
             return [
                 'pending_jobs' => $batch->pending_jobs,
                 'failed_jobs' => $batch->failed_jobs + 1,

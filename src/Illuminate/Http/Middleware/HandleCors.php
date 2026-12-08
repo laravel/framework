@@ -105,7 +105,7 @@ class HandleCors
     {
         $paths = $this->container['config']->get('cors.paths', []);
 
-        return $paths[$host] ?? array_filter($paths, function ($path) {
+        return $paths[$host] ?? array_filter($paths, function ($path): bool {
             return is_string($path);
         });
     }

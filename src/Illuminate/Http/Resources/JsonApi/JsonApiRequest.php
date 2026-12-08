@@ -51,7 +51,7 @@ class JsonApiRequest extends Request
             $included = is_string($included = $this->input('include')) ? $included : '';
 
             $this->cachedSparseIncluded = (new Collection(empty($included) ? [] : explode(',', $included)))
-                ->transform(function ($item) {
+                ->transform(function ($item): array {
                     $with = null;
 
                     if (str_contains($item, '.')) {

@@ -88,7 +88,7 @@ class SetCacheHeaders
      */
     protected function parseOptions($options)
     {
-        return (new Stringable(rtrim($options, ';')))->explode(';')->mapWithKeys(function ($option) {
+        return (new Stringable(rtrim($options, ';')))->explode(';')->mapWithKeys(function ($option): array {
             $data = explode('=', $option, 2);
 
             return [$data[0] => $data[1] ?? true];

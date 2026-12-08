@@ -316,7 +316,7 @@ class SQLiteGrammar extends Grammar
         return (new Collection($values))
             ->reject(fn ($value, $key) => $this->isJsonSelector($key))
             ->merge($jsonGroups)
-            ->map(function ($value, $key) use ($jsonGroups) {
+            ->map(function ($value, $key) use ($jsonGroups): string {
                 $column = last(explode('.', $key));
 
                 $value = isset($jsonGroups[$key]) ? $this->compileJsonPatch($column, $value) : $this->parameter($value);

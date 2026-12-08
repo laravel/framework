@@ -458,7 +458,7 @@ class Connection implements ConnectionInterface
      */
     public function selectResultSets($query, $bindings = [], $useReadPdo = true, array $fetchUsing = [])
     {
-        return $this->run($query, $bindings, function ($query, $bindings) use ($useReadPdo, $fetchUsing) {
+        return $this->run($query, $bindings, function ($query, $bindings) use ($useReadPdo, $fetchUsing): array {
             if ($this->pretending()) {
                 return [];
             }

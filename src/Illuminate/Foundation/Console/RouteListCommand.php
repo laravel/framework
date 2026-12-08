@@ -411,7 +411,7 @@ class RouteListCommand extends Command
 
         $routeCount = $this->determineRouteCountOutput($routes, $terminalWidth);
 
-        return $routes->map(function ($route) use ($maxMethod, $terminalWidth) {
+        return $routes->map(function ($route) use ($maxMethod, $terminalWidth): array {
             [
                 'action' => $action,
                 'domain' => $domain,

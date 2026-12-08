@@ -512,7 +512,7 @@ class Handler implements ExceptionHandlerContract
             }
         }
 
-        return rescue(fn () => with($this->throttle($e), function ($throttle) use ($e) {
+        return rescue(fn () => with($this->throttle($e), function ($throttle) use ($e): bool {
             if ($throttle instanceof Unlimited || $throttle === null) {
                 return false;
             }
