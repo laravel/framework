@@ -178,7 +178,7 @@ class ScheduleListCommand extends Command
      * @param  string|null  $convertedExpression
      * @return array
      */
-    private function listEvent($event, $terminalWidth, $expressionSpacing, $repeatExpressionSpacing, $timezone, $convertedExpression = null)
+    private function listEvent($event, $terminalWidth, $expressionSpacing, $repeatExpressionSpacing, $timezone, $convertedExpression = null): array
     {
         $expression = $this->formatCronExpression($convertedExpression ?? $event->expression, $expressionSpacing);
 
