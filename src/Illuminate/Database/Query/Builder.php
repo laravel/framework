@@ -3885,9 +3885,7 @@ class Builder implements BuilderContract
      */
     public function cursor()
     {
-        if (is_null($this->columns)) {
-            $this->columns = ['*'];
-        }
+        $this->columns ??= ['*'];
 
         return (new LazyCollection(function () {
             yield from $this->connection->cursor(
@@ -4500,9 +4498,7 @@ class Builder implements BuilderContract
             }
         }
 
-        if (is_null($update)) {
-            $update = array_keys(array_first($values));
-        }
+        $update ??= array_keys(array_first($values));
 
         $this->applyBeforeQueryCallbacks();
 

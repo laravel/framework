@@ -1902,9 +1902,7 @@ class Str
         }
 
         $replaceSubstring = function ($string, $replace, $offset, $length) {
-            if ($length === null) {
-                $length = static::length($string);
-            }
+            $length ??= static::length($string);
 
             return mb_substr($string, 0, $offset)
                 .$replace

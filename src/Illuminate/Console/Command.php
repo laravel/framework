@@ -349,9 +349,7 @@ class Command extends SymfonyCommand
      */
     public function fail(Throwable|string|null $exception = null)
     {
-        if (is_null($exception)) {
-            $exception = 'Command failed manually.';
-        }
+        $exception ??= 'Command failed manually.';
 
         if (is_string($exception)) {
             $exception = new ManuallyFailedException($exception);

@@ -130,7 +130,7 @@ class FakeInvokedProcess implements InvokedProcessContract
 
         $this->invokeOutputHandlerWithNextLineOfOutput();
 
-        $this->remainingRunIterations = $this->remainingRunIterations ?? $this->process->runIterations;
+        $this->remainingRunIterations ??= $this->process->runIterations;
 
         if ($this->remainingRunIterations === 0) {
             while (! $this->stopped && $this->invokeOutputHandlerWithNextLineOfOutput()) {

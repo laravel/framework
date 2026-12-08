@@ -327,11 +327,9 @@ class Factory
 
         $this->recorded = [];
 
-        if (is_null($callback)) {
-            $callback = function () {
-                return static::response();
-            };
-        }
+        $callback ??= function () {
+            return static::response();
+        };
 
         if (is_array($callback)) {
             foreach ($callback as $url => $callable) {

@@ -682,7 +682,7 @@ class Collection extends BaseCollection implements QueueableCollection
      */
     public function getDictionary($items = null)
     {
-        $items = $items ?? $this->items;
+        $items ??= $this->items;
 
         $dictionary = [];
 

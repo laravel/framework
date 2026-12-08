@@ -208,11 +208,9 @@ class BroadcastManager implements FactoryContract
             default => null,
         };
 
-        if (is_null($queue)) {
-            $queue = $this->getAttributeValue($event, QueueAttribute::class, 'queue')
-                ?? $this->resolveQueueFromQueueRoute($event)
-                ?? null;
-        }
+        $queue ??= $this->getAttributeValue($event, QueueAttribute::class, 'queue')
+            ?? $this->resolveQueueFromQueueRoute($event)
+            ?? null;
 
         $broadcastEvent = new BroadcastEvent(clone $event);
 

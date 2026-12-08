@@ -1335,9 +1335,7 @@ class Builder implements BuilderContract
             $values = [$values];
         }
 
-        if (is_null($update)) {
-            $update = array_keys(array_first($values));
-        }
+        $update ??= array_keys(array_first($values));
 
         return $this->toBase()->upsert(
             $this->addTimestampsToUpsertValues($this->addUniqueIdsToUpsertValues($values)),

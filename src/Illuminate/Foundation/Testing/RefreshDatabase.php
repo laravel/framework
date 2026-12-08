@@ -50,9 +50,7 @@ trait RefreshDatabase
      */
     protected function usingInMemoryDatabase(?string $name = null)
     {
-        if (is_null($name)) {
-            $name = config('database.default');
-        }
+        $name ??= config('database.default');
 
         return config("database.connections.{$name}.database") === ':memory:';
     }

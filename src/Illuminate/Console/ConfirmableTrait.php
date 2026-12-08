@@ -19,7 +19,7 @@ trait ConfirmableTrait
      */
     public function confirmToProceed($warning = 'Application In Production', $callback = null)
     {
-        $callback = $callback ?? $this->getDefaultConfirmCallback();
+        $callback ??= $this->getDefaultConfirmCallback();
 
         $shouldConfirm = value($callback);
 

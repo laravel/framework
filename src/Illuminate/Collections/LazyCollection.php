@@ -445,9 +445,7 @@ class LazyCollection implements CanBeEscapedWhenCastToString, Enumerable
      */
     public function filter(?callable $callback = null)
     {
-        if (is_null($callback)) {
-            $callback = fn ($value) => (bool) $value;
-        }
+        $callback ??= fn ($value) => (bool) $value;
 
         return new static(function () use ($callback) {
             foreach ($this as $key => $value) {
