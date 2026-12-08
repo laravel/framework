@@ -33,7 +33,7 @@ class AuthListenersSendEmailVerificationNotificationHandleFunctionTest extends T
         {
             public $notificationSent = false;
 
-            public function hasVerifiedEmail()
+            public function hasVerifiedEmail(): bool
             {
                 return false;
             }

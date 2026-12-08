@@ -10625,7 +10625,7 @@ class ClassBasedValidatorStub
         return 'replaced!';
     }
 
-    public function bar()
+    public function bar(): bool
     {
         return false;
     }
@@ -10633,7 +10633,7 @@ class ClassBasedValidatorStub
 
 class ConventionalValidatorStub
 {
-    public function validate()
+    public function validate(): bool
     {
         return false;
     }

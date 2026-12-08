@@ -71,14 +71,14 @@ class FakeRedisCluster
         return $keys;
     }
 
-    public function flushdb($node)
+    public function flushdb($node): bool
     {
         $this->commands[] = ['flushdb', $node];
 
         return true;
     }
 
-    public function rawCommand($node, ...$arguments)
+    public function rawCommand($node, ...$arguments): bool
     {
         $this->commands[] = ['rawCommand', $node, ...$arguments];
 

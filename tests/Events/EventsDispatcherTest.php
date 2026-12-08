@@ -768,7 +768,7 @@ class TestListenerInvokey
         $_SERVER['__event.test'][] = '__construct';
     }
 
-    public function __invoke($payload)
+    public function __invoke($payload): bool
     {
         $_SERVER['__event.test'][] = '__invoke_'.$payload;
 
@@ -854,7 +854,7 @@ class TestListener2Falser
         $_SERVER['__event.test'][] = 'cons-2-falser';
     }
 
-    public function handle()
+    public function handle(): bool
     {
         $_SERVER['__event.test'][] = 'handle-2-falser';
 

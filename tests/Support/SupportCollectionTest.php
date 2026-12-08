@@ -1081,7 +1081,7 @@ class SupportCollectionTest extends TestCase
             {
                 public $name = 'Alex';
 
-                public function active()
+                public function active(): bool
                 {
                     return true;
                 }
@@ -1090,7 +1090,7 @@ class SupportCollectionTest extends TestCase
             {
                 public $name = 'John';
 
-                public function active()
+                public function active(): bool
                 {
                     return false;
                 }

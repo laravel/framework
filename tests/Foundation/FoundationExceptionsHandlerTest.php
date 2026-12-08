@@ -1145,7 +1145,7 @@ class CustomReporter
         $this->service = $service;
     }
 
-    public function __invoke(CustomException $e)
+    public function __invoke(CustomException $e): bool
     {
         $this->service->send($e->getMessage());
 
