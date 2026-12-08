@@ -97,7 +97,7 @@ class DatabaseUserProvider implements UserProvider
     {
         $credentials = array_filter(
             $credentials,
-            fn ($key) => ! str_contains($key, 'password'),
+            fn ($key): bool => ! str_contains($key, 'password'),
             ARRAY_FILTER_USE_KEY
         );
 

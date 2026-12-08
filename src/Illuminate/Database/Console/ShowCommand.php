@@ -76,7 +76,7 @@ class ShowCommand extends DatabaseInspectionCommand
      */
     protected function tables(ConnectionInterface $connection, Builder $schema)
     {
-        return (new Collection($schema->getTables()))->map(fn ($table) => [
+        return (new Collection($schema->getTables()))->map(fn ($table): array => [
             'table' => $table['name'],
             'schema' => $table['schema'],
             'schema_qualified_name' => $table['schema_qualified_name'],
@@ -98,7 +98,7 @@ class ShowCommand extends DatabaseInspectionCommand
     protected function views(ConnectionInterface $connection, Builder $schema)
     {
         return (new Collection($schema->getViews()))
-            ->map(fn ($view) => [
+            ->map(fn ($view): array => [
                 'view' => $view['name'],
                 'schema' => $view['schema'],
                 'rows' => $connection->withoutTablePrefix(fn ($connection) => $connection->table($view['schema_qualified_name'])->count()),
@@ -113,7 +113,7 @@ class ShowCommand extends DatabaseInspectionCommand
     protected function types(ConnectionInterface $connection, Builder $schema)
     {
         return (new Collection($schema->getTypes()))
-            ->map(fn ($type) => [
+            ->map(fn ($type): array => [
                 'name' => $type['name'],
                 'schema' => $type['schema'],
                 'type' => $type['type'],

@@ -234,7 +234,7 @@ class EventFake implements Dispatcher, Fake
             return new Collection;
         }
 
-        $callback = $this->resolveTruthTest($callback) ?: fn () => true;
+        $callback = $this->resolveTruthTest($callback) ?: fn (): bool => true;
 
         return (new Collection($this->events[$event]))->filter(
             fn ($arguments) => $callback(...$arguments)

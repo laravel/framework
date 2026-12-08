@@ -355,7 +355,7 @@ class Deserializer
 
             $names = array_values(array_unique(array_map('strval', array_filter(
                 $type,
-                static fn ($value) => $value !== 'null',
+                static fn ($value): bool => $value !== 'null',
             ))));
 
             if (count($names) > 1) {

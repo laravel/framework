@@ -416,7 +416,7 @@ class CronExpressionTimezoneConverter
     protected static function collapseRuns(array $values)
     {
         return (new Collection($values))
-            ->chunkWhile(fn ($value, $key, $chunk) => $value === $chunk->last() + 1)
+            ->chunkWhile(fn ($value, $key, $chunk): bool => $value === $chunk->last() + 1)
             ->map(fn ($run) => $run->count() >= 3 ? $run->first().'-'.$run->last() : $run->implode(','))
             ->implode(',');
     }

@@ -116,7 +116,7 @@ class Gate implements GateContract
     {
         $abilities = is_array($ability) ? $ability : func_get_args();
 
-        return array_all($abilities, fn ($ability) => isset($this->abilities[enum_value($ability)]));
+        return array_all($abilities, fn ($ability): bool => isset($this->abilities[enum_value($ability)]));
     }
 
     /**

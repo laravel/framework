@@ -225,7 +225,7 @@ class Event
         );
 
         if (! laravel_cloud() || $this->runInBackground) {
-            return $process->run(fn () => true);
+            return $process->run(fn (): bool => true);
         }
 
         $socket = @stream_socket_client(CloudBootstrapper::socket(), timeout: 2) ?: STDOUT;
@@ -364,7 +364,7 @@ class Event
         $this->lastChecked = Date::now();
 
         return array_all($this->filters, fn ($callback) => $this->callEventCallback($app, $callback))
-            && array_all($this->rejects, fn ($callback) => ! $this->callEventCallback($app, $callback));
+            && array_all($this->rejects, fn ($callback): bool => ! $this->callEventCallback($app, $callback));
     }
 
     /**

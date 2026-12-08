@@ -830,13 +830,13 @@ class Router implements BindingRegistrar, RegistrarContract
         $excluded = $excluded === []
             ? $excluded
             : (new Collection($excluded))
-                ->map(fn ($name) => (array) MiddlewareNameResolver::resolve($name, $this->middleware, $this->middlewareGroups))
+                ->map(fn ($name): array => (array) MiddlewareNameResolver::resolve($name, $this->middleware, $this->middlewareGroups))
                 ->flatten()
                 ->values()
                 ->all();
 
         $middleware = (new Collection($middleware))
-            ->map(fn ($name) => (array) MiddlewareNameResolver::resolve($name, $this->middleware, $this->middlewareGroups))
+            ->map(fn ($name): array => (array) MiddlewareNameResolver::resolve($name, $this->middleware, $this->middlewareGroups))
             ->flatten()
             ->when(
                 ! empty($excluded),
@@ -856,7 +856,7 @@ class Router implements BindingRegistrar, RegistrarContract
                     $reflection = new ReflectionClass($name);
 
                     return (new Collection($excluded))->contains(
-                        fn ($exclude) => class_exists($exclude) && $reflection->isSubclassOf($exclude)
+                        fn ($exclude): bool => class_exists($exclude) && $reflection->isSubclassOf($exclude)
                     );
                 })
             )

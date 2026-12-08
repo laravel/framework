@@ -251,8 +251,8 @@ class ComponentTagCompiler
         $escapeAttributes = $class !== DynamicComponent::class;
 
         $boundAttributes = $escapeAttributes ? '' : '<?php $component->withBoundAttributes(['.$attributes->keys()
-            ->filter(fn ($key) => isset($this->boundAttributes[$key]))
-            ->map(fn ($key) => "'{$key}'")
+            ->filter(fn ($key): bool => isset($this->boundAttributes[$key]))
+            ->map(fn ($key): string => "'{$key}'")
             ->implode(',').']); ?>
 ';
 

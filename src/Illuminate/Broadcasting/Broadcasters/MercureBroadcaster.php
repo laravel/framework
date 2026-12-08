@@ -322,7 +322,7 @@ class MercureBroadcaster extends Broadcaster
             'event' => $event,
             'payload' => $payload,
             'socket' => $socket,
-        ], fn ($value) => $value !== null), JSON_THROW_ON_ERROR);
+        ], fn ($value): bool => $value !== null), JSON_THROW_ON_ERROR);
     }
 
     /**

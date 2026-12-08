@@ -440,7 +440,7 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
      */
     protected function forgetMany(array $keys)
     {
-        $this->table()->whereIn('key', (new Collection($keys))->flatMap(fn ($key) => [
+        $this->table()->whereIn('key', (new Collection($keys))->flatMap(fn ($key): array => [
             $this->prefix.$key,
             $this->prefix.Repository::FLEXIBLE_CREATED_KEY_PREFIX.$key,
         ])->all())->delete();
@@ -456,7 +456,7 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
     protected function forgetManyIfExpired(array $keys, bool $prefixed = false)
     {
         $this->table()
-            ->whereIn('key', (new Collection($keys))->flatMap(fn ($key) => $prefixed ? [
+            ->whereIn('key', (new Collection($keys))->flatMap(fn ($key): array => $prefixed ? [
                 $key,
                 $this->prefix.Repository::FLEXIBLE_CREATED_KEY_PREFIX.Str::chopStart($key, $this->prefix),
             ] : [

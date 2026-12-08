@@ -213,7 +213,7 @@ class FoundationServiceProvider extends AggregateServiceProvider
         $this->app->scoped(DeferredCallbackCollection::class);
 
         $this->app['events']->listen(function (CommandFinished $event) {
-            app(DeferredCallbackCollection::class)->invokeWhen(fn ($callback) => app()->runningInConsole() && ($event->exitCode === 0 || $callback->always));
+            app(DeferredCallbackCollection::class)->invokeWhen(fn ($callback): bool => app()->runningInConsole() && ($event->exitCode === 0 || $callback->always));
         });
 
         $this->app['events']->listen(function (JobAttempted $event) {
@@ -221,7 +221,7 @@ class FoundationServiceProvider extends AggregateServiceProvider
                 return;
             }
 
-            app(DeferredCallbackCollection::class)->invokeWhen(fn ($callback) => ($event->successful() || $callback->always));
+            app(DeferredCallbackCollection::class)->invokeWhen(fn ($callback): bool => ($event->successful() || $callback->always));
         });
     }
 

@@ -30,7 +30,7 @@ class ContextServiceProvider extends ServiceProvider
             });
         }
 
-        $this->app->bind(ContextLogProcessorContract::class, fn () => new ContextLogProcessor());
+        $this->app->bind(ContextLogProcessorContract::class, fn (): ContextLogProcessor => new ContextLogProcessor());
     }
 
     /**

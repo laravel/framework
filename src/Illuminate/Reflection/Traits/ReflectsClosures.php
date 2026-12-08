@@ -113,7 +113,7 @@ trait ReflectsClosures
             : [$reflection->getReturnType()];
 
         return (new Collection($types))
-            ->reject(fn ($type) => $type->isBuiltin() || in_array($type->getName(), ['static', 'self']))
+            ->reject(fn ($type): bool => $type->isBuiltin() || in_array($type->getName(), ['static', 'self']))
             ->map(fn ($type) => $type->getName())
             ->values()
             ->all();

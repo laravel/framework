@@ -91,7 +91,7 @@ class FakeProcessDescription
     public function replaceOutput(string $output)
     {
         $this->output = (new Collection($this->output))
-            ->reject(fn ($output) => $output['type'] === 'out')
+            ->reject(fn ($output): bool => $output['type'] === 'out')
             ->values()
             ->all();
 
@@ -113,7 +113,7 @@ class FakeProcessDescription
     public function replaceErrorOutput(string $output)
     {
         $this->output = (new Collection($this->output))
-            ->reject(fn ($output) => $output['type'] === 'err')
+            ->reject(fn ($output): bool => $output['type'] === 'err')
             ->values()
             ->all();
 
@@ -194,7 +194,7 @@ class FakeProcessDescription
     protected function resolveOutput()
     {
         $output = (new Collection($this->output))
-            ->filter(fn ($output) => $output['type'] === 'out');
+            ->filter(fn ($output): bool => $output['type'] === 'out');
 
         return $output->isNotEmpty()
             ? rtrim($output->map->buffer->implode(''), "\n")."\n"
@@ -209,7 +209,7 @@ class FakeProcessDescription
     protected function resolveErrorOutput()
     {
         $output = (new Collection($this->output))
-            ->filter(fn ($output) => $output['type'] === 'err');
+            ->filter(fn ($output): bool => $output['type'] === 'err');
 
         return $output->isNotEmpty()
             ? rtrim($output->map->buffer->implode(''), "\n")."\n"

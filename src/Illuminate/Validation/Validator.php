@@ -1290,7 +1290,7 @@ class Validator implements ValidatorContract
     public function getRulesWithoutPlaceholders()
     {
         return (new Collection($this->rules))
-            ->mapWithKeys(fn ($value, $key) => [
+            ->mapWithKeys(fn ($value, $key): array => [
                 static::decodeAttributeWithPlaceholder($key) => $value,
             ])
             ->all();

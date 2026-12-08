@@ -225,11 +225,11 @@ class Attachment
         ];
 
         return $this->attachWith(
-            fn ($path) => [$path, ['as' => $this->as, 'mime' => $this->mime]],
-            fn ($data) => [$data(), ['as' => $this->as, 'mime' => $this->mime]],
+            fn ($path): array => [$path, ['as' => $this->as, 'mime' => $this->mime]],
+            fn ($data): array => [$data(), ['as' => $this->as, 'mime' => $this->mime]],
         ) === $attachment->attachWith(
-            fn ($path) => [$path, $newOptions],
-            fn ($data) => [$data(), $newOptions],
+            fn ($path): array => [$path, $newOptions],
+            fn ($data): array => [$data(), $newOptions],
         );
     }
 }

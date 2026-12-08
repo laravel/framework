@@ -112,7 +112,7 @@ class TableCommand extends DatabaseInspectionCommand
      */
     protected function columns(Builder $schema, string $table)
     {
-        return (new Collection($schema->getColumns($table)))->map(fn ($column) => [
+        return (new Collection($schema->getColumns($table)))->map(fn ($column): array => [
             'column' => $column['name'],
             'attributes' => $this->getAttributesForColumn($column),
             'default' => $column['default'],
@@ -144,7 +144,7 @@ class TableCommand extends DatabaseInspectionCommand
      */
     protected function indexes(Builder $schema, string $table)
     {
-        return (new Collection($schema->getIndexes($table)))->map(fn ($index) => [
+        return (new Collection($schema->getIndexes($table)))->map(fn ($index): array => [
             'name' => $index['name'],
             'columns' => new Collection($index['columns']),
             'attributes' => $this->getAttributesForIndex($index),
@@ -174,7 +174,7 @@ class TableCommand extends DatabaseInspectionCommand
      */
     protected function foreignKeys(Builder $schema, string $table)
     {
-        return (new Collection($schema->getForeignKeys($table)))->map(fn ($foreignKey) => [
+        return (new Collection($schema->getForeignKeys($table)))->map(fn ($foreignKey): array => [
             'name' => $foreignKey['name'],
             'columns' => new Collection($foreignKey['columns']),
             'foreign_schema' => $foreignKey['foreign_schema'],

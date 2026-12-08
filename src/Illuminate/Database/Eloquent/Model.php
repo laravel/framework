@@ -403,8 +403,8 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
 
         $uses = class_uses_recursive($class);
 
-        $conventionalBootMethods = array_map(static fn ($trait) => 'boot'.class_basename($trait), $uses);
-        $conventionalInitMethods = array_map(static fn ($trait) => 'initialize'.class_basename($trait), $uses);
+        $conventionalBootMethods = array_map(static fn ($trait): string => 'boot'.class_basename($trait), $uses);
+        $conventionalInitMethods = array_map(static fn ($trait): string => 'initialize'.class_basename($trait), $uses);
 
         foreach ((new ReflectionClass($class))->getMethods() as $method) {
             if (! in_array($method->getName(), $booted) &&
@@ -584,7 +584,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
             return true;
         }
 
-        return array_any(static::$ignoreOnTouch, fn ($ignoredClass) => $class === $ignoredClass || is_subclass_of($class, $ignoredClass));
+        return array_any(static::$ignoreOnTouch, fn ($ignoredClass): bool => $class === $ignoredClass || is_subclass_of($class, $ignoredClass));
     }
 
     /**
@@ -2190,7 +2190,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
         );
 
         $this->load((new BaseCollection($this->relations))->reject(
-            fn ($relation) => $relation instanceof Pivot
+            fn ($relation): bool => $relation instanceof Pivot
                 || (is_object($relation) && isset(class_uses_recursive($relation)[AsPivot::class]))
         )->keys()->all());
 

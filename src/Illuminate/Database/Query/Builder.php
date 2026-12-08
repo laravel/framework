@@ -3385,7 +3385,7 @@ class Builder implements BuilderContract
     protected function removeExistingOrdersFor($column)
     {
         return (new Collection($this->orders))
-            ->reject(fn ($order) => isset($order['column']) && $order['column'] === $column)
+            ->reject(fn ($order): bool => isset($order['column']) && $order['column'] === $column)
             ->values()
             ->all();
     }

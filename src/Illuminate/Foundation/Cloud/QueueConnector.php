@@ -114,7 +114,7 @@ class QueueConnector implements ConnectorInterface
         // Exit the worker (and restart the pod) when the agent socket is unreachable...
         $this->app->extend(
             LostConnectionDetector::class,
-            fn ($detector) => new AgentAwareLostConnectionDetector($detector),
+            fn ($detector): AgentAwareLostConnectionDetector => new AgentAwareLostConnectionDetector($detector),
         );
 
         $this->app['events']->listen(fn (WorkerStopping $event) => match ($event->reason) {

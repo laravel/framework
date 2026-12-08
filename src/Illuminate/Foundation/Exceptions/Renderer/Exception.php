@@ -109,7 +109,7 @@ class Exception
     public function previousExceptions()
     {
         return once(fn () => (new Collection($this->exception->getAllPrevious()))->map(
-            fn ($previous) => new static($previous, $this->request, $this->listener, $this->basePath),
+            fn ($previous): static => new static($previous, $this->request, $this->listener, $this->basePath),
         ));
     }
 
@@ -135,7 +135,7 @@ class Exception
             }
 
             $trace = array_values(array_filter(
-                $trace, fn ($trace) => isset($trace['file']),
+                $trace, fn ($trace): bool => isset($trace['file']),
             ));
 
             if (($trace[1]['class'] ?? '') === HandleExceptions::class) {

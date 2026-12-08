@@ -61,7 +61,7 @@ class Benchmark
     public static function dd(Closure|array $benchmarkables, int $iterations = 1): never
     {
         $result = (new Collection(static::measure(Arr::wrap($benchmarkables), $iterations)))
-            ->map(fn ($average) => number_format($average, 3).'ms')
+            ->map(fn ($average): string => number_format($average, 3).'ms')
             ->when($benchmarkables instanceof Closure, fn ($c) => $c->first(), fn ($c) => $c->all());
 
         dd($result);

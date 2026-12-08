@@ -58,7 +58,7 @@ trait ParsesSqlServerConfigurationUrls
             'database' => $options['database'] ?? null,
             'host' => $host,
             'port' => $port,
-        ], fn ($value) => ! is_null($value)));
+        ], fn ($value): bool => ! is_null($value)));
     }
 
     /**

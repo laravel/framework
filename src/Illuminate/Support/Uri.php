@@ -51,7 +51,7 @@ class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
 
         return preg_replace_callback(
             '/^((?:https?|wss?|ftp):)([\/\\\\]+)([^\/\\\\?#]*)(\\\\?)/i',
-            fn ($matches) => $matches[1]
+            fn ($matches): string => $matches[1]
                 .(str_contains($matches[2], '\\') ? '//' : $matches[2])
                 .$matches[3]
                 .($matches[4] === '' ? '' : '/'),

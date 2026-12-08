@@ -61,7 +61,7 @@ class FakeProcessResult implements ProcessResultContract
         } elseif (is_array($output)) {
             return rtrim(
                 (new Collection($output))
-                    ->map(fn ($line) => rtrim($line, "\n")."\n")
+                    ->map(fn ($line): string => rtrim($line, "\n")."\n")
                     ->implode(''),
                 "\n"
             );

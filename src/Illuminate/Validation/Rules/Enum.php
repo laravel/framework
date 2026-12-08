@@ -149,7 +149,7 @@ class Enum implements Rule, ValidatorAwareRule, Stringable
     {
         $cases = ! empty($this->only)
             ? $this->only
-            : array_filter($this->type::cases(), fn ($case) => ! in_array($case, $this->except, true));
+            : array_filter($this->type::cases(), fn ($case): bool => ! in_array($case, $this->except, true));
 
         $values = array_map(function ($case) {
             $value = enum_value($case);

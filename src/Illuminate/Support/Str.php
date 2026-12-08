@@ -1828,7 +1828,7 @@ class Str
         if ($normalize) {
             $value = preg_replace_callback(
                 '/(^|[-_ \s])([A-Z]+)(?=[-_ \s]|$)/u',
-                fn ($m) => $m[1].static::lower($m[2]),
+                fn ($m): string => $m[1].static::lower($m[2]),
                 $value
             );
         }

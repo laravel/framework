@@ -61,7 +61,7 @@ class JsonApiRequest extends Request
                     }
 
                     return ['relation' => $relation, 'with' => $with];
-                })->mapToGroups(fn ($item) => [$item['relation'] => $item['with']])
+                })->mapToGroups(fn ($item): array => [$item['relation'] => $item['with']])
                 ->toArray();
         }
 

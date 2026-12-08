@@ -34,7 +34,7 @@ class AuthServiceProvider extends ServiceProvider
      */
     protected function registerAuthenticator()
     {
-        $this->app->singleton('auth', fn ($app) => new AuthManager($app));
+        $this->app->singleton('auth', fn ($app): AuthManager => new AuthManager($app));
 
         $this->app->singleton('auth.driver', fn ($app) => $app['auth']->guard());
     }

@@ -319,7 +319,7 @@ abstract class HasOneOrManyThrough extends Relation
     protected function qualifyRelatedAttributes(array $attributes)
     {
         return (new BaseCollection($attributes))
-            ->mapWithKeys(fn ($value, $key) => [$this->related->qualifyColumn($key) => $value])
+            ->mapWithKeys(fn ($value, $key): array => [$this->related->qualifyColumn($key) => $value])
             ->all();
     }
 

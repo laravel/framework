@@ -209,7 +209,7 @@ trait Matching
                 return $actual->containsStrict($search);
             });
 
-        if ($missing->contains(fn ($search) => $search instanceof Closure)) {
+        if ($missing->contains(fn ($search): bool => $search instanceof Closure)) {
             PHPUnit::assertEmpty(
                 $missing->toArray(),
                 sprintf(

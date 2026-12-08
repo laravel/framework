@@ -370,11 +370,11 @@ class Handler implements ExceptionHandlerContract
      */
     public function shouldStopRetries(Throwable $e)
     {
-        if (! is_null(Arr::first($this->dontRetry, fn ($type) => $e instanceof $type))) {
+        if (! is_null(Arr::first($this->dontRetry, fn ($type): bool => $e instanceof $type))) {
             return true;
         }
 
-        return array_any($this->dontRetryCallbacks, fn ($dontRetryCallback) => $dontRetryCallback($e) === true);
+        return array_any($this->dontRetryCallbacks, fn ($dontRetryCallback): bool => $dontRetryCallback($e) === true);
     }
 
     /**
@@ -502,7 +502,7 @@ class Handler implements ExceptionHandlerContract
 
         $dontReport = array_merge($this->dontReport, $this->internalDontReport);
 
-        if (! is_null(Arr::first($dontReport, fn ($type) => $e instanceof $type))) {
+        if (! is_null(Arr::first($dontReport, fn ($type): bool => $e instanceof $type))) {
             return true;
         }
 
@@ -524,7 +524,7 @@ class Handler implements ExceptionHandlerContract
             return ! $this->container->make(RateLimiter::class)->attempt(
                 with($throttle->key ?: 'illuminate:foundation:exceptions:'.$e::class, fn ($key) => $this->hashThrottleKeys ? hash('xxh128', $key) : $key),
                 $throttle->maxAttempts,
-                fn () => true,
+                fn (): bool => true,
                 $throttle->decaySeconds
             );
         }), rescue: false, report: false);
@@ -1164,7 +1164,7 @@ class Handler implements ExceptionHandlerContract
     protected function mapLogLevel(Throwable $e)
     {
         return Arr::first(
-            $this->levels, fn ($level, $type) => $e instanceof $type, LogLevel::ERROR
+            $this->levels, fn ($level, $type): bool => $e instanceof $type, LogLevel::ERROR
         );
     }
 

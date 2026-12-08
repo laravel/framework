@@ -230,7 +230,7 @@ class AssertableJsonString implements ArrayAccess, Countable
         PHPUnit::assertFalse(
             (new Collection(Arr::dot((array) $this->json())))
                 ->keys()
-                ->contains(fn ($key) => preg_match($pattern, $key) === 1),
+                ->contains(fn ($key): bool => preg_match($pattern, $key) === 1),
             "Found unexpected path [{$path}] within the response JSON."
         );
 
