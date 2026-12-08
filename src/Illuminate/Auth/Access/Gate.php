@@ -427,9 +427,7 @@ class Gate implements GateContract
             $user, $ability, $arguments
         );
 
-        if (is_null($result)) {
-            $result = $this->callAuthCallback($user, $ability, $arguments);
-        }
+        $result ??= $this->callAuthCallback($user, $ability, $arguments);
 
         // After calling the authorization callback, we will call the "after" callbacks
         // that are registered with the Gate, which allows a developer to do logging

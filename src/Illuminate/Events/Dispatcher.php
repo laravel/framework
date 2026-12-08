@@ -692,9 +692,7 @@ class Dispatcher implements DispatcherContract
                 ? (isset($arguments[0]) ? $listener->withDelay($arguments[0]) : $listener->withDelay())
                 : $this->getAttributeValue($listener, Delay::class, 'delay');
 
-            if (is_null($queue)) {
-                $queue = $this->resolveQueueFromQueueRoute($listener) ?? null;
-            }
+            $queue ??= $this->resolveQueueFromQueueRoute($listener) ?? null;
 
             if (! is_null($debounceFor)) {
                 $debounce = (new DebounceLock($this->container->make(Cache::class)))->acquire(

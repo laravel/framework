@@ -51,9 +51,7 @@ abstract class Lock implements LockContract
      */
     public function __construct($name, $seconds, $owner = null)
     {
-        if (is_null($owner)) {
-            $owner = Str::random();
-        }
+        $owner ??= Str::random();
 
         $this->name = $name;
         $this->owner = $owner;
