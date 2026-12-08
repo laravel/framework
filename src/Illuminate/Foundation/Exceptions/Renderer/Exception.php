@@ -120,8 +120,8 @@ class Exception
      */
     public function frames()
     {
-        return once(function () {
-            $classMap = array_map(function ($path) {
+        return once(function (): Collection {
+            $classMap = array_map(function ($path): string {
                 return (string) realpath($path);
             }, array_values(ClassLoader::getRegisteredLoaders())[0]->getClassMap());
 
@@ -268,7 +268,7 @@ class Exception
      */
     public function applicationQueries()
     {
-        return array_map(function (array $query) {
+        return array_map(function (array $query): array {
             $sql = $query['sql'];
 
             foreach ($query['bindings'] as $binding) {

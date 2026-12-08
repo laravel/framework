@@ -245,7 +245,7 @@ class SQLiteGrammar extends Grammar
      */
     protected function addForeignKeys($foreignKeys)
     {
-        return (new Collection($foreignKeys))->reduce(function ($sql, $foreign) {
+        return (new Collection($foreignKeys))->reduce(function ($sql, $foreign): string {
             // Once we have all the foreign key commands for the table creation statement
             // we'll loop through each of them and add them to the create table SQL we
             // are building, since SQLite needs foreign keys on the tables creation.

@@ -381,7 +381,7 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
                 $this->registerRollbackCallbacksForJobsThatDispatchAfterCommit($job);
             }
 
-            $jobs = (new Collection($afterCommit))->map(function ($job) use ($queue, $data) {
+            $jobs = (new Collection($afterCommit))->map(function ($job) use ($queue, $data): array {
                 $delay = is_object($job) ? $this->getAttributeValue($job, Delay::class, 'delay') : null;
 
                 return [

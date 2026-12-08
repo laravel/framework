@@ -191,7 +191,7 @@ class RedisManager implements Factory
             $parsed['scheme'] = $driver;
         }
 
-        return array_filter($parsed, function ($key) {
+        return array_filter($parsed, function ($key): bool {
             return $key !== 'driver';
         }, ARRAY_FILTER_USE_KEY);
     }

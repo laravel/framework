@@ -249,7 +249,7 @@ class Arr
     {
         $values = (array) $values;
 
-        return array_filter($array, function ($value) use ($values, $strict) {
+        return array_filter($array, function ($value) use ($values, $strict): bool {
             return ! in_array($value, $values, $strict);
         });
     }
@@ -765,7 +765,7 @@ class Arr
     {
         $values = (array) $values;
 
-        return array_filter($array, function ($value) use ($values, $strict) {
+        return array_filter($array, function ($value) use ($values, $strict): bool {
             return in_array($value, $values, $strict);
         });
     }
@@ -781,7 +781,7 @@ class Arr
     {
         $keys = static::wrap($keys);
 
-        return static::map($array, function ($item) use ($keys) {
+        return static::map($array, function ($item) use ($keys): array {
             $result = [];
 
             foreach ($keys as $key) {

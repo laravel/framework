@@ -84,7 +84,7 @@ class ConcurrencyLimiter
     {
         $prefix = $this->getPrefix();
 
-        $slots = array_map(function ($i) use ($prefix) {
+        $slots = array_map(function ($i) use ($prefix): string {
             return $prefix.$i;
         }, range(1, $this->maxLocks));
 

@@ -109,7 +109,7 @@ class RedisStore extends TaggableStore implements CanFlushLocks, LockProvider
             return $this->manyAlias($keys);
         }
 
-        $values = $connection->mget(array_map(function ($key) {
+        $values = $connection->mget(array_map(function ($key): string {
             return $this->prefix.$key;
         }, $keys));
 

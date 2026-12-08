@@ -49,7 +49,7 @@ trait ConfirmableTrait
      */
     protected function getDefaultConfirmCallback()
     {
-        return function () {
+        return function (): bool {
             return $this->getLaravel()->environment() === 'production';
         };
     }

@@ -117,7 +117,7 @@ class LengthAwarePaginator extends AbstractPaginator implements Arrayable, Array
                 return [['url' => null, 'label' => '...', 'active' => false]];
             }
 
-            return (new Collection($item))->map(function ($url, $page) {
+            return (new Collection($item))->map(function ($url, $page): array {
                 return [
                     'url' => $url,
                     'label' => (string) $page,

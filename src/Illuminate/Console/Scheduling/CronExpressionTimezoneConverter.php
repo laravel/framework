@@ -224,7 +224,7 @@ class CronExpressionTimezoneConverter
             $groups[implode(',', $days)][] = $month;
         }
 
-        return (new Collection($groups))->map(function ($months, $days) {
+        return (new Collection($groups))->map(function ($months, $days): array {
             sort($months);
 
             return [

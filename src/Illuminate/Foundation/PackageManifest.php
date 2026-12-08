@@ -128,11 +128,11 @@ class PackageManifest
 
         $ignoreAll = in_array('*', $ignore = $this->packagesToIgnore());
 
-        $this->write((new Collection($packages))->mapWithKeys(function ($package) {
+        $this->write((new Collection($packages))->mapWithKeys(function ($package): array {
             return [$this->format($package['name']) => $package['extra']['laravel'] ?? []];
         })->each(function ($configuration) use (&$ignore) {
             $ignore = array_merge($ignore, $configuration['dont-discover'] ?? []);
-        })->reject(function ($configuration, $package) use ($ignore, $ignoreAll) {
+        })->reject(function ($configuration, $package) use ($ignore, $ignoreAll): bool {
             return $ignoreAll || in_array($package, $ignore) || empty($configuration);
         })->all());
     }

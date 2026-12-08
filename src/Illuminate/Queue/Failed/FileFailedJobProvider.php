@@ -121,7 +121,7 @@ class FileFailedJobProvider implements CountableFailedJobProvider, FailedJobProv
      */
     public function forget($id)
     {
-        return $this->lock(function () use ($id) {
+        return $this->lock(function () use ($id): bool {
             $this->write($pruned = (new Collection($jobs = $this->read()))
                 ->reject(fn ($job) => $job->id === $id)
                 ->values()

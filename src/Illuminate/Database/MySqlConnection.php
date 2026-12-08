@@ -91,7 +91,7 @@ class MySqlConnection extends Connection
      */
     protected function setWorkload($workload)
     {
-        $this->run("set workload = '{$workload}'", [], function ($query) {
+        $this->run("set workload = '{$workload}'", [], function ($query): bool {
             if ($this->pretending()) {
                 return true;
             }

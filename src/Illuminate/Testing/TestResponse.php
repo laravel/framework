@@ -1754,7 +1754,7 @@ class TestResponse implements ArrayAccess
         PHPUnit::withResponse($this)->assertFalse(
             $hasErrors,
             'Session has unexpected errors: '.PHP_EOL.PHP_EOL.
-            json_encode((function () use ($hasErrors) {
+            json_encode((function () use ($hasErrors): array {
                 $errors = [];
 
                 $sessionErrors = $this->session()->get('errors');

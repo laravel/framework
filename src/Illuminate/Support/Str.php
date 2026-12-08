@@ -1901,7 +1901,7 @@ class Str
             return substr_replace($string, $replace, $offset, $length);
         }
 
-        $replaceSubstring = function ($string, $replace, $offset, $length) {
+        $replaceSubstring = function ($string, $replace, $offset, $length): string {
             $length ??= static::length($string);
 
             return mb_substr($string, 0, $offset)
@@ -2021,7 +2021,7 @@ class Str
     {
         $pattern = '/(^|['.preg_quote($separators, '/').'])(\p{Ll})/u';
 
-        return preg_replace_callback($pattern, function ($matches) {
+        return preg_replace_callback($pattern, function ($matches): string {
             return $matches[1].mb_strtoupper($matches[2]);
         }, $string);
     }
@@ -2070,7 +2070,7 @@ class Str
 
         $replaced = [];
 
-        $skeleton = preg_replace_callback('/[\x80-\xFF][\x80-\xBF]*|\x1A/', function ($match) use (&$replaced) {
+        $skeleton = preg_replace_callback('/[\x80-\xFF][\x80-\xBF]*|\x1A/', function ($match) use (&$replaced): string {
             $replaced[] = $match[0];
 
             return "\x1A";

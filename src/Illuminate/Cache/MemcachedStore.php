@@ -71,7 +71,7 @@ class MemcachedStore extends TaggableStore implements LockProvider
      */
     public function many(array $keys)
     {
-        $prefixedKeys = array_map(function ($key) {
+        $prefixedKeys = array_map(function ($key): string {
             return $this->prefix.$key;
         }, $keys);
 

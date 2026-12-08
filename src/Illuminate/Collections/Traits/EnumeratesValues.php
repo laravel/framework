@@ -385,7 +385,7 @@ trait EnumeratesValues
     {
         $allowedTypes = is_array($type) ? $type : [$type];
 
-        return $this->each(function ($item, $index) use ($allowedTypes) {
+        return $this->each(function ($item, $index) use ($allowedTypes): bool {
             $itemType = get_debug_type($item);
 
             foreach ($allowedTypes as $allowedType) {

@@ -76,7 +76,7 @@ class MonitorCommand extends DatabaseInspectionCommand
      */
     protected function parseDatabases($databases)
     {
-        return (new Stringable($databases))->explode(',')->map(function ($database) {
+        return (new Stringable($databases))->explode(',')->map(function ($database): array {
             if (! $database) {
                 $database = $this->laravel['config']['database.default'];
             }

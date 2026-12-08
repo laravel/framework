@@ -145,7 +145,7 @@ class BladeMapper
      */
     protected function filterViewData(array $data)
     {
-        return array_filter($data, function ($value, $key) {
+        return array_filter($data, function ($value, $key): bool {
             if ($key === 'app') {
                 return ! $value instanceof Application;
             }

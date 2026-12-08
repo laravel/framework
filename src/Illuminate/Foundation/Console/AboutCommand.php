@@ -140,7 +140,7 @@ class AboutCommand extends Command
      */
     protected function displayJson($data)
     {
-        $output = $data->flatMap(function ($data, $section) {
+        $output = $data->flatMap(function ($data, $section): array {
             return [
                 (new Stringable($section))->snake()->value() => $data->mapWithKeys(fn ($item, $key) => [
                     $this->toSearchKeyword($item[0]) => value($item[1], true),
@@ -269,7 +269,7 @@ class AboutCommand extends Command
     protected function determineStoragePathLinkStatus(callable $formatStorageLinkedStatus): array
     {
         return (new Collection(config('filesystems.links', [])))
-            ->mapWithKeys(function ($target, $link) use ($formatStorageLinkedStatus) {
+            ->mapWithKeys(function ($target, $link) use ($formatStorageLinkedStatus): array {
                 $path = Str::replace(public_path(), '', $link);
 
                 return [public_path($path) => static::format(file_exists($link), console: $formatStorageLinkedStatus)];

@@ -86,7 +86,7 @@ class MonitorCommand extends Command
      */
     protected function parseQueues($queues)
     {
-        return (new Stringable($queues))->explode(',')->map(function ($queue) {
+        return (new Stringable($queues))->explode(',')->map(function ($queue): array {
             [$connection, $queue] = array_pad(explode(':', $queue, 2), 2, null);
 
             if (! isset($queue)) {

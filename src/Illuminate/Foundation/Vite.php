@@ -483,7 +483,7 @@ class Vite implements Htmlable
                 ->filter(fn ($chunk) => str_ends_with($chunk['file'], '.js') || str_ends_with($chunk['file'], '.css'))
                 ->flatMap($f = function ($chunk) use (&$f, $manifest, &$discoveredImports) {
                     return (new Collection([...$chunk['imports'] ?? [], ...$chunk['dynamicImports'] ?? []]))
-                        ->reject(function ($import) use (&$discoveredImports) {
+                        ->reject(function ($import) use (&$discoveredImports): bool {
                             if (isset($discoveredImports[$import])) {
                                 return true;
                             }

@@ -387,7 +387,7 @@ class SqsQueue extends Queue implements QueueContract, ClearableQueue
     protected function prepareBatchMessages(array $jobs, $data, $queue)
     {
         return (new Collection($jobs))
-            ->map(function ($job) use ($data, $queue) {
+            ->map(function ($job) use ($data, $queue): array {
                 $delay = is_object($job) ? $this->getAttributeValue($job, Delay::class, 'delay') : null;
 
                 return [

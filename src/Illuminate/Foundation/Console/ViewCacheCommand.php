@@ -103,7 +103,7 @@ class ViewCacheCommand extends Command
             (new Collection($finder->getHints()))->flatten()
         )->unique();
 
-        return $paths->reject(fn ($path) => $paths->contains(function ($existing) use ($path) {
+        return $paths->reject(fn ($path) => $paths->contains(function ($existing) use ($path): bool {
             return $existing !== $path && str_starts_with(realpath($path) ?: $path, realpath($existing) ?: $existing);
         }))->values();
     }

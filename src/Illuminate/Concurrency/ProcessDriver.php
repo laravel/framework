@@ -58,7 +58,7 @@ class ProcessDriver implements Driver
             }
         })->start()->wait();
 
-        return $results->collect()->mapWithKeys(function ($result, $key) use ($envelopeKeys) {
+        return $results->collect()->mapWithKeys(function ($result, $key) use ($envelopeKeys): array {
             if ($result->failed()) {
                 throw new Exception('Concurrent process failed with exit code ['.$result->exitCode().']. Message: '.$result->errorOutput());
             }

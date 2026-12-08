@@ -153,7 +153,7 @@ class AwsCredentialCache
 
                 return $credentials;
             },
-            function ($reason) use ($lock) {
+            function ($reason) use ($lock): RejectedPromise {
                 $this->release($lock);
 
                 return new RejectedPromise($reason);

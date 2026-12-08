@@ -1232,7 +1232,7 @@ trait ValidatesAttributes
             return $values;
         }
 
-        $groups = $this->distinctValueGroups[$this->getPrimaryAttribute($attribute)][(int) $ignoreCase] ??= (function () use ($values, $ignoreCase) {
+        $groups = $this->distinctValueGroups[$this->getPrimaryAttribute($attribute)][(int) $ignoreCase] ??= (function () use ($values, $ignoreCase): array {
             $groups = [];
 
             foreach ($values as $key => $item) {
@@ -1318,7 +1318,7 @@ trait ValidatesAttributes
 
         $pattern = str_replace('\*', '[^.]*', preg_quote($attribute, '#'));
 
-        return Arr::where(Arr::dot($attributeData), function ($value, $key) use ($pattern) {
+        return Arr::where(Arr::dot($attributeData), function ($value, $key) use ($pattern): bool {
             return (bool) preg_match('#^'.$pattern.'\z#', $key);
         });
     }

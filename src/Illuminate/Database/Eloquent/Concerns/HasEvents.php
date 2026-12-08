@@ -255,7 +255,7 @@ trait HasEvents
     protected function filterModelEventResults($result)
     {
         if (is_array($result)) {
-            $result = array_filter($result, function ($response) {
+            $result = array_filter($result, function ($response): bool {
                 return ! is_null($response);
             });
         }
