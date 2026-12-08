@@ -37,7 +37,7 @@ class ModelIdentifier
      *
      * @param  class-string<\Illuminate\Database\Eloquent\Model>|null  $class
      * @param  mixed  $id  The unique identifier of the model. This may be either a single ID or an array of IDs.
-     * @param  mixed  $connection  The connection name of the model.
+     * @param  string|null  $connection  The connection name of the model.
      */
     public function __construct(
         $class,
