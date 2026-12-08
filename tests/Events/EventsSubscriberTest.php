@@ -35,7 +35,7 @@ class EventsSubscriberTest extends TestCase
 
 class ExampleSubscriber
 {
-    public function subscribe($e)
+    public function subscribe($e): string
     {
         // There would be no error if a non-array is returned.
         return '(O_o)';

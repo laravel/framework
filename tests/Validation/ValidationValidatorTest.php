@@ -10620,7 +10620,7 @@ class ValidationValidatorTest extends TestCase
 
 class ClassBasedValidatorStub
 {
-    public function replace()
+    public function replace(): string
     {
         return 'replaced!';
     }

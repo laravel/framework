@@ -346,7 +346,7 @@ class RouteListCommandTest extends TestCase
 
 class RouteListCommandTestController
 {
-    public function index()
+    public function index(): string
     {
         return 'Hello World';
     }

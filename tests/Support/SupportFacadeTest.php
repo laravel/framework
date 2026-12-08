@@ -21,7 +21,7 @@ class SupportFacadeTest extends TestCase
         $app = new ApplicationStub;
         $app->setAttributes(['foo' => new class
         {
-            public function bar()
+            public function bar(): string
             {
                 return 'baz';
             }
@@ -164,7 +164,7 @@ class FacadeTestService
 {
     public int $calls = 0;
 
-    public function bar()
+    public function bar(): string
     {
         $this->calls++;
 

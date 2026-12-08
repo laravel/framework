@@ -1039,7 +1039,7 @@ class SupportHelpersTest extends TestCase
             {
                 return new class
                 {
-                    public function something()
+                    public function something(): string
                     {
                         return '$10.00';
                     }

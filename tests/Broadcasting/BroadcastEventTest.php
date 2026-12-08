@@ -247,7 +247,7 @@ class TestBroadcastEvent
 
 class TestBroadcastEventWithStringName extends TestBroadcastEvent
 {
-    public function broadcastAs()
+    public function broadcastAs(): string
     {
         return 'custom-name';
     }
