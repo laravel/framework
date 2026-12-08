@@ -1,6 +1,66 @@
 # Release Notes for 13.x
 
-## [Unreleased](https://github.com/laravel/framework/compare/v13.45.0...13.x)
+## [Unreleased](https://github.com/laravel/framework/compare/v13.46.0...13.x)
+
+## [v13.46.0](https://github.com/laravel/framework/compare/v13.45.0...v13.46.0) - 2026-12-08
+
+* [12.x] Require SVG to be explicitly allowed for the dimensions rule by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62715
+* [12.x] Parse backslashes in the URI authority like browsers by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62717
+* [13.x] add Worker::reportUsing by [@jackbayliss](https://github.com/jackbayliss) in https://github.com/laravel/framework/pull/62712
+* [13.x] add usingReadPdo by [@jackbayliss](https://github.com/jackbayliss) in https://github.com/laravel/framework/pull/62685
+* Artisan route:list parameters by [@TullariS](https://github.com/TullariS) in https://github.com/laravel/framework/pull/62734
+* [13.x] Create the config directory in `config:publish` by [@imsvidskiy](https://github.com/imsvidskiy) in https://github.com/laravel/framework/pull/62733
+* [13.x] Fix LazyCollection::sole() with duplicate keys by [@malekkadri](https://github.com/malekkadri) in https://github.com/laravel/framework/pull/62731
+* [13.x] Preserve keys in LazyCollection::select() by [@marcokoepfli](https://github.com/marcokoepfli) in https://github.com/laravel/framework/pull/62730
+* [13.x] Fix the Mercure token audiences by [@dunglas](https://github.com/dunglas) in https://github.com/laravel/framework/pull/62729
+* [13.x] Remove shadow tables from SQLite schema dumps made by newer sqlite3 shells by [@MElkmeshi](https://github.com/MElkmeshi) in https://github.com/laravel/framework/pull/62727
+* [13.x] Report JSON columns as json in MariaDB schema introspection by [@Rhaima96](https://github.com/Rhaima96) in https://github.com/laravel/framework/pull/62724
+* [13.x] Revert `Fix withoutMiddleware() not excluding middleware with parameters` by [@ghabriel25](https://github.com/ghabriel25) in https://github.com/laravel/framework/pull/62765
+* Bump the github-actions group with 2 updates by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/framework/pull/62803
+* [12.x] Rebuild redirect target from parsed components in `enforceSameOrigin()` by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62802
+* [13.x] Keep the value when `where()` is called with a null operator by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62807
+* [tests] Remove [@param](https://github.com/param) tags that duplicate native types by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62798
+* [tests] Put expected value first in assertions by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62797
+* [dead-code] Remove [@var](https://github.com/var) tags that duplicate native property types by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62796
+* [12.x] Ignore invalid X-Forwarded-Prefix values from trusted proxies by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62810
+* [tests] Remove [@return](https://github.com/return) tags that duplicate native return types by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62799
+* [13.x] Treat the second argument of short-form where helpers as the value by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62805
+* [13.x] Give running migrations their own lines when verbose by [@MizouziE](https://github.com/MizouziE) in https://github.com/laravel/framework/pull/62808
+* [13.x] Count `PendingCommand` expectations as assertions by [@jasonmccreary](https://github.com/jasonmccreary) in https://github.com/laravel/framework/pull/62795
+* [13.x] Allow an array or collection of callables in PendingRequest::stub() docblock by [@SanderMuller](https://github.com/SanderMuller) in https://github.com/laravel/framework/pull/62793
+* Fix Translator::choice() ignoring the locale list set by determineLocalesUsing() by [@mohamed-haroun](https://github.com/mohamed-haroun) in https://github.com/laravel/framework/pull/62790
+* [13.x] Ignore Content-Type parameters when detecting JSON in assertValid / assertInvalid by [@Tomoya185-miyawaki](https://github.com/Tomoya185-miyawaki) in https://github.com/laravel/framework/pull/62789
+* [13.x] Add PendingProcess::inheritStdio() by [@riesjart](https://github.com/riesjart) in https://github.com/laravel/framework/pull/62779
+* [dead-code] Remove [@return](https://github.com/return) tags that duplicate native return types next to {[@inheritdoc](https://github.com/inheritdoc)} by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62812
+* [dead-code] Remove [@return](https://github.com/return) tags that duplicate native return types in Cache and Redis by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62813
+* [dead-code] Remove [@return](https://github.com/return) tags that duplicate native return types in Foundation, Testing, Database and others by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62814
+* [dead-code] Remove [@return](https://github.com/return) tags that duplicate native return types in Support, Http, Queue and others by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62815
+* [13.x] Use display width when aligning task output by [@Tomoya185-miyawaki](https://github.com/Tomoya185-miyawaki) in https://github.com/laravel/framework/pull/62788
+* [dead-code] Remove [@param](https://github.com/param) tags that duplicate native types in Database by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62816
+* [13.x] Replace validation message placeholders in a single pass by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62762
+* [dead-code] Remove [@param](https://github.com/param) tags that duplicate native types in Foundation by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62817
+* [12.x] Replace validation message placeholders in a single pass by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62763
+* [13.x] Fake Vite fonts in `withoutVite()` by [@bakerkretzmar](https://github.com/bakerkretzmar) in https://github.com/laravel/framework/pull/62760
+* [13.x] Do not call global functions passed as a string to Collection::random() by [@romulano](https://github.com/romulano) in https://github.com/laravel/framework/pull/62819
+* [13.x] Preserve closure defaults when merging component attributes by [@MohannadElemary](https://github.com/MohannadElemary) in https://github.com/laravel/framework/pull/62761
+* [13.x] use write connection for hasTable by [@jackbayliss](https://github.com/jackbayliss) in https://github.com/laravel/framework/pull/62754
+* [12.x] adjust update-changelog.yml version by [@jackbayliss](https://github.com/jackbayliss) in https://github.com/laravel/framework/pull/62739
+* [13.x] Allow usage of `Uri` class in some places by [@jnoordsij](https://github.com/jnoordsij) in https://github.com/laravel/framework/pull/62744
+* [dead-code] Remove [@param](https://github.com/param) tags that duplicate native types in Routing, Http, Session, Cookie and View by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62823
+* [dead-code] Remove [@param](https://github.com/param) tags that duplicate native types in Queue, Bus, Console and Process by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62824
+* [dead-code] Remove [@param](https://github.com/param) tags that duplicate native types in Mail, Validation, Auth, Testing and others by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62825
+* [13.x] Support PHP_CLI_SERVER_WORKERS with env reloading in artisan serve by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62747
+* [13.x] Adjust test health-retries by [@jackbayliss](https://github.com/jackbayliss) in https://github.com/laravel/framework/pull/62738
+* [13.x] Support insertOrIgnoreReturning() on MariaDB by [@Rhaima96](https://github.com/Rhaima96) in https://github.com/laravel/framework/pull/62748
+* [dead-code] Remove [@param](https://github.com/param) tags that duplicate native types in Support, Cache and other core components by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62822
+* [dead-code] Remove [@param](https://github.com/param) tags that duplicate native types in Contracts by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62826
+* Merge branch '12.x' into 13.x by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62834
+* [13.x] Use null coalescing operator instead of null-check ternaries by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62840
+* [13.x] Use ::class on objects instead of get_class() by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62839
+* [13.x] Add bool, string and int return types to test doubles by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62836
+* [13.x] Enable rules that remove `@param`, `@return` and `@var` tags duplicating native types by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62827
+* [13.x] Use null coalescing assignment operator by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62844
+* [13.x] Promote constructor-assigned properties by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62838
 
 ## [v13.45.0](https://github.com/laravel/framework/compare/v13.43.0...v13.45.0) - 2026-12-01
 
