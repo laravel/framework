@@ -395,7 +395,6 @@ class FilesystemManager implements FactoryContract
     /**
      * Create a Flysystem instance with the given adapter.
      *
-     * @param  \League\Flysystem\FilesystemAdapter  $adapter
      * @return \League\Flysystem\FilesystemOperator
      */
     protected function createFlysystem(FlysystemAdapter $adapter, array $config)

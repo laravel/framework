@@ -16,8 +16,6 @@ class AddQueuedCookiesToResponse
 
     /**
      * Create a new CookieQueue instance.
-     *
-     * @param  \Illuminate\Contracts\Cookie\QueueingFactory  $cookies
      */
     public function __construct(CookieJar $cookies)
     {

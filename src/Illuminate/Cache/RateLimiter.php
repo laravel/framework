@@ -31,8 +31,6 @@ class RateLimiter
 
     /**
      * Create a new rate limiter instance.
-     *
-     * @param  \Illuminate\Contracts\Cache\Repository  $cache
      */
     public function __construct(Cache $cache)
     {

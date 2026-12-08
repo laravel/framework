@@ -24,8 +24,6 @@ class CacheEventMutex implements EventMutex, CacheAware
 
     /**
      * Create a new overlapping strategy.
-     *
-     * @param  \Illuminate\Contracts\Cache\Factory  $cache
      */
     public function __construct(Cache $cache)
     {
