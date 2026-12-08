@@ -895,7 +895,7 @@ class Event
         pcntl_async_signals(true);
 
         foreach ([SIGTERM, SIGINT, SIGQUIT] as $signal) {
-            pcntl_signal($signal, function () {
+            pcntl_signal($signal, function (): never {
                 $this->removeMutex();
 
                 exit(1);

@@ -60,7 +60,7 @@ class RouteAction
      */
     protected static function missingAction($uri)
     {
-        return ['uses' => function () use ($uri) {
+        return ['uses' => function () use ($uri): never {
             throw new LogicException("Route for [{$uri}] has no action.");
         }];
     }
