@@ -561,6 +561,25 @@ class TestResponseTest extends TestCase
 
         $response->assertSeeInOrder(['foo', 'qux', 'bar', 'baz']);
     }
+    public function testAssertSeeInOrderDoesNotSkipStringZero(): void
+    {
+        $response = $this->makeMockResponse([
+            'render' => '<ul><li>foo</li><li>0</li><li>bar</li></ul>',
+        ]);
+
+        $response->assertSeeInOrder(['foo', '0', 'bar']);
+    }
+
+    public function testAssertSeeInOrderFailsWhenStringZeroIsMissing(): void
+    {
+        $this->expectException(AssertionFailedError::class);
+
+        $response = $this->makeMockResponse([
+            'render' => '<ul><li>foo</li><li>bar</li></ul>',
+        ]);
+
+        $response->assertSeeInOrder(['foo', '0', 'bar']);
+    }
 
     public function testAssertSeeHtmlInOrder(): void
     {
