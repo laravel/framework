@@ -28,17 +28,17 @@ class RenderBladeFilesTest extends TestCase
                 return null;
             }
 
-            public function operator()
+            public function operator(): string
             {
                 return '';
             }
 
-            public function callable()
+            public function callable(): string
             {
                 return 'throw';
             }
 
-            public function source()
+            public function source(): string
             {
                 return "Foo::bar(1)\nAnother line";
             }
@@ -86,7 +86,7 @@ class RenderBladeFilesTest extends TestCase
         $request = Request::create($url);
         $exception = new class
         {
-            public function httpStatusCode()
+            public function httpStatusCode(): int
             {
                 return 500;
             }

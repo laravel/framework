@@ -1821,12 +1821,12 @@ class RouteRegistrarTest extends TestCase
 
 class RouteRegistrarControllerStub
 {
-    public function index()
+    public function index(): string
     {
         return 'controller';
     }
 
-    public function destroy()
+    public function destroy(): string
     {
         return 'deleted';
     }
@@ -1834,7 +1834,7 @@ class RouteRegistrarControllerStub
 
 class InvokableRouteRegistrarControllerStub
 {
-    public function __invoke()
+    public function __invoke(): string
     {
         return 'controller';
     }

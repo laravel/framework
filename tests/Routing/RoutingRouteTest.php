@@ -2757,7 +2757,7 @@ class RoutingTestTeamWithoutUserModel extends RoutingTestTeamModel
 
 class ActionStub
 {
-    public function __invoke()
+    public function __invoke(): string
     {
         return 'hello';
     }

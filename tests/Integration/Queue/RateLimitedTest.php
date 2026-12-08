@@ -397,7 +397,7 @@ class RateLimitedTestJob
 
 class AdminTestJob extends RateLimitedTestJob
 {
-    public function isAdmin()
+    public function isAdmin(): bool
     {
         return true;
     }
@@ -405,7 +405,7 @@ class AdminTestJob extends RateLimitedTestJob
 
 class NonAdminTestJob extends RateLimitedTestJob
 {
-    public function isAdmin()
+    public function isAdmin(): bool
     {
         return false;
     }

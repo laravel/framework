@@ -292,7 +292,7 @@ class EloquentTransactionWithAfterCommitTestsCancellingObserver
         return new static();
     }
 
-    public function creating($user)
+    public function creating($user): bool
     {
         static::$creatingCalled = true;
 

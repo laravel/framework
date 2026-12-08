@@ -2304,7 +2304,7 @@ class RoutableInterfaceStub implements UrlRoutable
 
 class InvokableActionStub
 {
-    public function __invoke()
+    public function __invoke(): string
     {
         return 'hello';
     }

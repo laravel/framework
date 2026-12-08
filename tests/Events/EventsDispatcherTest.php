@@ -768,7 +768,7 @@ class TestListenerInvokey
         $_SERVER['__event.test'][] = '__construct';
     }
 
-    public function __invoke($payload)
+    public function __invoke($payload): bool
     {
         $_SERVER['__event.test'][] = '__invoke_'.$payload;
 
@@ -788,12 +788,12 @@ class AnotherEvent implements SomeEventInterface
 
 class TestEventListener
 {
-    public function handle($foo, $bar)
+    public function handle($foo, $bar): string
     {
         return 'baz';
     }
 
-    public function onFooEvent($foo, $bar)
+    public function onFooEvent($foo, $bar): string
     {
         return 'baz';
     }
@@ -824,7 +824,7 @@ class TestListener1
         $_SERVER['__event.test'][] = 'cons-1';
     }
 
-    public function handle()
+    public function handle(): string
     {
         $_SERVER['__event.test'][] = 'handle-1';
 
@@ -839,7 +839,7 @@ class TestListener2
         $_SERVER['__event.test'][] = 'cons-2';
     }
 
-    public function handle()
+    public function handle(): string
     {
         $_SERVER['__event.test'][] = 'handle-2';
 
@@ -854,7 +854,7 @@ class TestListener2Falser
         $_SERVER['__event.test'][] = 'cons-2-falser';
     }
 
-    public function handle()
+    public function handle(): bool
     {
         $_SERVER['__event.test'][] = 'handle-2-falser';
 

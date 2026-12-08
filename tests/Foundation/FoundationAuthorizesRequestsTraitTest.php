@@ -142,28 +142,28 @@ class FoundationAuthorizesRequestTestClass
 
 class FoundationAuthorizesRequestTestPolicy
 {
-    public function create()
+    public function create(): bool
     {
         $_SERVER['_test.authorizes.trait.policy'] = true;
 
         return true;
     }
 
-    public function update()
+    public function update(): bool
     {
         $_SERVER['_test.authorizes.trait.policy'] = true;
 
         return true;
     }
 
-    public function testPolicyMethodMayBeGuessedPassingModelInstance()
+    public function testPolicyMethodMayBeGuessedPassingModelInstance(): bool
     {
         $_SERVER['_test.authorizes.trait.policy'] = true;
 
         return true;
     }
 
-    public function testPolicyMethodMayBeGuessedPassingClassName()
+    public function testPolicyMethodMayBeGuessedPassingClassName(): bool
     {
         $_SERVER['_test.authorizes.trait.policy'] = true;
 

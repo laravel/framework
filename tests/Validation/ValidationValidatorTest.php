@@ -10620,12 +10620,12 @@ class ValidationValidatorTest extends TestCase
 
 class ClassBasedValidatorStub
 {
-    public function replace()
+    public function replace(): string
     {
         return 'replaced!';
     }
 
-    public function bar()
+    public function bar(): bool
     {
         return false;
     }
@@ -10633,7 +10633,7 @@ class ClassBasedValidatorStub
 
 class ConventionalValidatorStub
 {
-    public function validate()
+    public function validate(): bool
     {
         return false;
     }

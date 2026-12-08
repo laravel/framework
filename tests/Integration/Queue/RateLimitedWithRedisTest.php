@@ -246,7 +246,7 @@ class RedisRateLimitedTestJob
 
 class RedisAdminTestJob extends RedisRateLimitedTestJob
 {
-    public function isAdmin()
+    public function isAdmin(): bool
     {
         return true;
     }
@@ -254,7 +254,7 @@ class RedisAdminTestJob extends RedisRateLimitedTestJob
 
 class RedisNonAdminTestJob extends RedisRateLimitedTestJob
 {
-    public function isAdmin()
+    public function isAdmin(): bool
     {
         return false;
     }
