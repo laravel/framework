@@ -5,6 +5,7 @@ namespace Illuminate\Session\Middleware;
 use BadMethodCallException;
 use Closure;
 use Illuminate\Auth\AuthenticationException;
+use Illuminate\Auth\SessionGuard;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Contracts\Session\Middleware\AuthenticatesSessions;
 use Illuminate\Http\Request;
@@ -106,7 +107,13 @@ class AuthenticateSession implements AuthenticatesSessions
      */
     protected function validatePasswordHash($passwordHash, $storedValue)
     {
+        $guard = $this->auth->guard();
+
         try {
+            if ($guard instanceof SessionGuard) {
+                return $guard->passwordHashMatches($passwordHash, $storedValue);
+            }
+
             // Try new HMAC format first, then fall back to raw password hash format for backward compatibility
             return hash_equals($this->guard()->hashPasswordForCookie($passwordHash), $storedValue)
                 || hash_equals($passwordHash, $storedValue);

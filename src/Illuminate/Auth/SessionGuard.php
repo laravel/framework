@@ -116,6 +116,13 @@ class SessionGuard implements StatefulGuard, SupportsBasicAuth
     protected $hashKey;
 
     /**
+     * The previous keys that may have been used to hash recaller cookie values.
+     *
+     * @var array<int, string>
+     */
+    protected $previousHashKeys = [];
+
+    /**
      * Indicates if the logout method has been called.
      *
      * @var bool
@@ -143,6 +150,7 @@ class SessionGuard implements StatefulGuard, SupportsBasicAuth
         bool $rehashOnLogin = true,
         int $timeboxDuration = 200000,
         ?string $hashKey = null,
+        array $previousHashKeys = [],
     ) {
         $this->name = $name;
         $this->session = $session;
@@ -152,6 +160,7 @@ class SessionGuard implements StatefulGuard, SupportsBasicAuth
         $this->rehashOnLogin = $rehashOnLogin;
         $this->timeboxDuration = $timeboxDuration;
         $this->hashKey = $hashKey;
+        $this->previousHashKeys = array_values($previousHashKeys);
     }
 
     /**
@@ -230,9 +239,18 @@ class SessionGuard implements StatefulGuard, SupportsBasicAuth
 
         $recallerHash = $recaller->hash();
 
-        return (hash_equals($this->hashPasswordForCookie($userPassword), $recallerHash)
-                || hash_equals($userPassword, $recallerHash))
-            ? $user : null;
+        if (! $this->passwordHashMatches($userPassword, $recallerHash)) {
+            return;
+        }
+
+        // When the cookie was hashed with a previous key, we will queue it again so
+        // it is hashed with the current key and survives when the previous keys
+        // are eventually removed from the application's configuration.
+        if ($this->matchesPreviousHashKey($userPassword, $recallerHash)) {
+            $this->queueRecallerCookie($user);
+        }
+
+        return $user;
     }
 
     /**
@@ -646,6 +664,41 @@ class SessionGuard implements StatefulGuard, SupportsBasicAuth
             $passwordHash ?? '',
             $this->hashKey ?? 'base-key-for-password-hash-mac'
         );
+    }
+
+    /**
+     * Determine if the given stored value matches the password hash.
+     *
+     * The stored value may be hashed with the current key, with one of the previous
+     * keys, or be the raw password hash stored by older versions of the framework.
+     *
+     * @param  string|null  $passwordHash
+     * @param  string  $storedValue
+     * @return bool
+     */
+    public function passwordHashMatches($passwordHash, $storedValue)
+    {
+        return hash_equals($this->hashPasswordForCookie($passwordHash), $storedValue)
+            || $this->matchesPreviousHashKey($passwordHash, $storedValue)
+            || hash_equals($passwordHash ?? '', $storedValue);
+    }
+
+    /**
+     * Determine if the given stored value is the password hash hashed with a previous key.
+     *
+     * @param  string|null  $passwordHash
+     * @param  string  $storedValue
+     * @return bool
+     */
+    protected function matchesPreviousHashKey($passwordHash, $storedValue)
+    {
+        foreach ($this->previousHashKeys as $previousHashKey) {
+            if (hash_equals(hash_hmac('sha256', $passwordHash ?? '', $previousHashKey), $storedValue)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

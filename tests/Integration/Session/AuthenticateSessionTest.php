@@ -192,6 +192,47 @@ class AuthenticateSessionTest extends TestCase
             ->assertSessionHas(['password_hash_web' => $this->hashFor($user), 'a' => '1']);
     }
 
+    public function testItKeepsTheSessionWhenThePasswordHashUsesAPreviousKey()
+    {
+        $user = UserFactory::new()->create();
+        $previousKey = 'base64:'.base64_encode(str_repeat('a', 32));
+        $this->usePreviousKeys([$previousKey]);
+
+        $this->actingAs($user)
+            ->withSession(['password_hash_web' => hash_hmac('sha256', $user->password, $previousKey), 'a' => '1'])
+            ->get('protected')
+            ->assertOk()
+            ->assertSessionHas(['password_hash_web' => $this->hashFor($user), 'a' => '1']);
+    }
+
+    public function testItLogsOutWhenThePasswordHashUsesAKeyThatIsNotAPreviousKey()
+    {
+        $user = UserFactory::new()->create();
+        $this->usePreviousKeys(['base64:'.base64_encode(str_repeat('a', 32))]);
+
+        $this->actingAs($user)
+            ->withSession(['password_hash_web' => hash_hmac('sha256', $user->password, 'base64:'.base64_encode(str_repeat('b', 32))), 'a' => '1'])
+            ->get('protected')
+            ->assertRedirect(route('login'))
+            ->assertSessionMissing('a');
+    }
+
+    public function testItAcceptsARememberCookieHashedWithAPreviousKeyAndRehashesIt()
+    {
+        $user = UserFactory::new()->create(['remember_token' => 'remember-token']);
+        $previousKey = 'base64:'.base64_encode(str_repeat('a', 32));
+        $this->usePreviousKeys([$previousKey]);
+
+        $this->withRecaller($user, hash_hmac('sha256', $user->password, $previousKey))
+            ->get('protected')
+            ->assertOk()
+            ->assertCookie(Auth::guard('web')->getRecallerName(), "{$user->getAuthIdentifier()}|remember-token|{$this->hashFor($user)}")
+            ->assertSessionHas('password_hash_web', $this->hashFor($user));
+
+        $this->assertAuthenticatedAs($user);
+        $this->assertTrue(Auth::guard()->viaRemember());
+    }
+
     public function testItSupportsGuardsWithoutPasswordHashing()
     {
         $user = UserFactory::new()->create();
@@ -203,6 +244,13 @@ class AuthenticateSessionTest extends TestCase
             ->get('protected')
             ->assertOk()
             ->assertSessionHas(['password_hash_legacy' => $user->password, 'a' => '1']);
+    }
+
+    protected function usePreviousKeys(array $keys)
+    {
+        $this->app['config']->set('app.previous_keys', $keys);
+
+        Auth::forgetGuards();
     }
 
     protected function hashFor($user)

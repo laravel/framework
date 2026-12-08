@@ -132,6 +132,7 @@ class AuthManager implements FactoryContract
             rehashOnLogin: $this->app['config']->get('hashing.rehash_on_login', true),
             timeboxDuration: $this->app['config']->get('auth.timebox_duration', 200000),
             hashKey: $this->app['config']->get('app.key'),
+            previousHashKeys: $this->app['config']->get('app.previous_keys') ?? [],
         );
 
         // When using the remember me functionality of the authentication services we
