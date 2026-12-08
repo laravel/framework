@@ -977,7 +977,7 @@ class Arr
      */
     public static function random($array, $number = null, $preserveKeys = false)
     {
-        $requested = is_null($number) ? 1 : $number;
+        $requested = $number ?? 1;
 
         $count = count($array);
 

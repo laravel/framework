@@ -65,9 +65,7 @@ class MemoizedTaggedCache extends TaggedCache
             $this->cache[$prefixedKey] = $this->taggedCache->get($key);
         }
 
-        return is_null($this->cache[$prefixedKey])
-            ? value($default)
-            : $this->cache[$prefixedKey];
+        return $this->cache[$prefixedKey] ?? value($default);
     }
 
     /**

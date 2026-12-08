@@ -204,7 +204,7 @@ class PendingChain
         }
 
         if ($this->delay) {
-            $firstJob->delay = ! is_null($firstJob->delay) ? $firstJob->delay : $this->delay;
+            $firstJob->delay = $firstJob->delay ?? $this->delay;
         }
 
         $firstJob->chain($this->chain);
