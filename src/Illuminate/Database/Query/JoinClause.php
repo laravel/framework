@@ -38,7 +38,7 @@ class JoinClause extends Builder
      * Create a new join clause instance.
      *
      * @param  string  $type  The type of join being performed.
-     * @param  string  $table  The table the join clause is joining to.
+     * @param  \Illuminate\Contracts\Database\Query\Expression|string  $table  The table the join clause is joining to.
      */
     public function __construct(
         Builder $parentQuery,
