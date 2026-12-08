@@ -7,20 +7,12 @@ use Illuminate\Support\Arr;
 class RouteParameterBinder
 {
     /**
-     * The route instance.
-     *
-     * @var \Illuminate\Routing\Route
-     */
-    protected $route;
-
-    /**
      * Create a new Route parameter binder instance.
      *
-     * @param  \Illuminate\Routing\Route  $route
+     * @param  \Illuminate\Routing\Route  $route  The route instance.
      */
-    public function __construct($route)
+    public function __construct(protected $route)
     {
-        $this->route = $route;
     }
 
     /**

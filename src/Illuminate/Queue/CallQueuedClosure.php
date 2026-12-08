@@ -16,13 +16,6 @@ class CallQueuedClosure implements ShouldQueue
     use Batchable, Dispatchable, InteractsWithQueue, Queueable, SerializesModels;
 
     /**
-     * The serializable Closure instance.
-     *
-     * @var \Laravel\SerializableClosure\SerializableClosure
-     */
-    public $closure;
-
-    /**
      * The name assigned to the job.
      *
      * @var string|null
@@ -46,11 +39,10 @@ class CallQueuedClosure implements ShouldQueue
     /**
      * Create a new job instance.
      *
-     * @param  \Laravel\SerializableClosure\SerializableClosure  $closure
+     * @param  \Laravel\SerializableClosure\SerializableClosure  $closure  The serializable Closure instance.
      */
-    public function __construct($closure)
+    public function __construct(public $closure)
     {
-        $this->closure = $closure;
     }
 
     /**

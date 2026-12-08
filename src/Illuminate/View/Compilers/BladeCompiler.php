@@ -343,11 +343,8 @@ class BladeCompiler extends Compiler implements CompilerInterface
     {
         $component = new class($string) extends Component
         {
-            protected $template;
-
-            public function __construct($template)
+            public function __construct(protected $template)
             {
-                $this->template = $template;
             }
 
             public function render()

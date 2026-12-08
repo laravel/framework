@@ -44,13 +44,6 @@ class BroadcastManager implements FactoryContract
     use CreatesMercureDrivers, ReadsQueueAttributes, RebindsCallbacksToSelf, ResolvesQueueRoutes;
 
     /**
-     * The application instance.
-     *
-     * @var \Illuminate\Contracts\Container\Container
-     */
-    protected $app;
-
-    /**
      * The array of resolved broadcast drivers.
      *
      * @var array
@@ -67,11 +60,10 @@ class BroadcastManager implements FactoryContract
     /**
      * Create a new manager instance.
      *
-     * @param  \Illuminate\Contracts\Container\Container  $app
+     * @param  \Illuminate\Contracts\Container\Container  $app  The application instance.
      */
-    public function __construct($app)
+    public function __construct(protected $app)
     {
-        $this->app = $app;
     }
 
     /**

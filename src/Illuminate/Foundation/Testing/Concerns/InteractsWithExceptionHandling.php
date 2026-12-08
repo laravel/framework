@@ -80,9 +80,6 @@ trait InteractsWithExceptionHandling
 
         $exceptionHandler = new class($this->originalExceptionHandler, $except) implements ExceptionHandler, WithoutExceptionHandlingHandler
         {
-            protected $except;
-            protected $originalHandler;
-
             /**
              * Create a new class instance.
              *
@@ -90,10 +87,10 @@ trait InteractsWithExceptionHandling
              * @param  list<class-string<\Throwable>>  $except
              * @return void
              */
-            public function __construct($originalHandler, $except = [])
-            {
-                $this->except = $except;
-                $this->originalHandler = $originalHandler;
+            public function __construct(
+                        protected $originalHandler,
+                        protected $except = [],
+            ) {
             }
 
             /**

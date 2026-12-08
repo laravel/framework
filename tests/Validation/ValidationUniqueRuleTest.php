@@ -297,13 +297,10 @@ class NoTableName extends Model
 
 class ClassWithNonEmptyConstructor
 {
-    private $bar;
-    private $baz;
-
-    public function __construct($bar, $baz)
-    {
-        $this->bar = $bar;
-        $this->baz = $baz;
+    public function __construct(
+        private $bar,
+        private $baz,
+    ) {
     }
 }
 

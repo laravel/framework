@@ -26,13 +26,6 @@ class CacheManager implements FactoryContract
     use RebindsCallbacksToSelf;
 
     /**
-     * The application instance.
-     *
-     * @var \Illuminate\Contracts\Foundation\Application
-     */
-    protected $app;
-
-    /**
      * The array of resolved cache stores.
      *
      * @var array
@@ -49,11 +42,10 @@ class CacheManager implements FactoryContract
     /**
      * Create a new Cache manager instance.
      *
-     * @param  \Illuminate\Contracts\Foundation\Application  $app
+     * @param  \Illuminate\Contracts\Foundation\Application  $app  The application instance.
      */
-    public function __construct($app)
+    public function __construct(protected $app)
     {
-        $this->app = $app;
     }
 
     /**

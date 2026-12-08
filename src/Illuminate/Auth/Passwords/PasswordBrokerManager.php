@@ -13,13 +13,6 @@ use function Illuminate\Support\enum_value;
 class PasswordBrokerManager implements FactoryContract
 {
     /**
-     * The application instance.
-     *
-     * @var \Illuminate\Contracts\Foundation\Application
-     */
-    protected $app;
-
-    /**
      * The array of created "drivers".
      *
      * @var array
@@ -29,11 +22,10 @@ class PasswordBrokerManager implements FactoryContract
     /**
      * Create a new PasswordBroker manager instance.
      *
-     * @param  \Illuminate\Contracts\Foundation\Application  $app
+     * @param  \Illuminate\Contracts\Foundation\Application  $app  The application instance.
      */
-    public function __construct($app)
+    public function __construct(protected $app)
     {
-        $this->app = $app;
     }
 
     /**

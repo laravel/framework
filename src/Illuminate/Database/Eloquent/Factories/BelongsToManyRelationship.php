@@ -8,38 +8,17 @@ use Illuminate\Support\Collection;
 class BelongsToManyRelationship
 {
     /**
-     * The related factory instance.
-     *
-     * @var \Illuminate\Database\Eloquent\Factories\Factory|\Illuminate\Support\Collection|\Illuminate\Database\Eloquent\Model|array
-     */
-    protected $factory;
-
-    /**
-     * The pivot attributes / attribute resolver.
-     *
-     * @var callable|array
-     */
-    protected $pivot;
-
-    /**
-     * The relationship name.
-     *
-     * @var string
-     */
-    protected $relationship;
-
-    /**
      * Create a new attached relationship definition.
      *
-     * @param  \Illuminate\Database\Eloquent\Factories\Factory|\Illuminate\Support\Collection|\Illuminate\Database\Eloquent\Model|array  $factory
-     * @param  callable|array  $pivot
-     * @param  string  $relationship
+     * @param  \Illuminate\Database\Eloquent\Factories\Factory|\Illuminate\Support\Collection|\Illuminate\Database\Eloquent\Model|array  $factory  The related factory instance.
+     * @param  callable|array  $pivot  The pivot attributes / attribute resolver.
+     * @param  string  $relationship  The relationship name.
      */
-    public function __construct($factory, $pivot, $relationship)
-    {
-        $this->factory = $factory;
-        $this->pivot = $pivot;
-        $this->relationship = $relationship;
+    public function __construct(
+        protected $factory,
+        protected $pivot,
+        protected $relationship,
+    ) {
     }
 
     /**

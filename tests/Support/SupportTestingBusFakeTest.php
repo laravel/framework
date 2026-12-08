@@ -1082,21 +1082,15 @@ class ChainedJobStub
 {
     use Queueable;
 
-    public $id;
-
-    public function __construct($id = null)
+    public function __construct(public $id = null)
     {
-        $this->id = $id;
     }
 }
 
 class OtherBusJobStub
 {
-    public $id;
-
-    public function __construct($id = null)
+    public function __construct(public $id = null)
     {
-        $this->id = $id;
     }
 }
 

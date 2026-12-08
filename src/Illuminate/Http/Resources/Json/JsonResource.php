@@ -22,13 +22,6 @@ class JsonResource implements ArrayAccess, JsonSerializable, Responsable, UrlRou
     use ConditionallyLoadsAttributes, DelegatesToResource;
 
     /**
-     * The resource instance.
-     *
-     * @var mixed
-     */
-    public $resource;
-
-    /**
      * The additional data that should be added to the top-level resource array.
      *
      * @var array
@@ -59,11 +52,10 @@ class JsonResource implements ArrayAccess, JsonSerializable, Responsable, UrlRou
     /**
      * Create a new resource instance.
      *
-     * @param  mixed  $resource
+     * @param  mixed  $resource  The resource instance.
      */
-    public function __construct($resource)
+    public function __construct(public $resource)
     {
-        $this->resource = $resource;
     }
 
     /**

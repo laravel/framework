@@ -8,20 +8,12 @@ namespace Illuminate\Support;
 class HigherOrderTapProxy
 {
     /**
-     * The target being tapped.
-     *
-     * @var TTarget
-     */
-    public $target;
-
-    /**
      * Create a new tap proxy instance.
      *
-     * @param  TTarget  $target
+     * @param  TTarget  $target  The target being tapped.
      */
-    public function __construct($target)
+    public function __construct(public $target)
     {
-        $this->target = $target;
     }
 
     /**

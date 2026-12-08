@@ -726,11 +726,8 @@ interface SampleInterface
 
 class SampleImplementation implements SampleInterface
 {
-    private $primitive;
-
-    public function __construct($primitive)
+    public function __construct(private $primitive)
     {
-        $this->primitive = $primitive;
     }
 
     public function getPrimitive()

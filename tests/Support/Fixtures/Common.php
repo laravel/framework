@@ -43,11 +43,8 @@ class TestJsonSerializeWithScalarValueObject implements JsonSerializable
 
 class TestTraversableAndJsonSerializableObject implements IteratorAggregate, JsonSerializable
 {
-    public $items;
-
-    public function __construct($items = [])
+    public function __construct(public $items = [])
     {
-        $this->items = $items;
     }
 
     public function getIterator(): Traversable

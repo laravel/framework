@@ -22,26 +22,15 @@ class AssertableJson implements Arrayable
         Tappable;
 
     /**
-     * The properties in the current scope.
-     *
-     * @var array
-     */
-    private $props;
-
-    /**
-     * The "dot" path to the current scope.
-     *
-     * @var string|null
-     */
-    private $path;
-
-    /**
      * Create a new fluent, assertable JSON data instance.
+     *
+     * @param  array  $props  The properties in the current scope.
+     * @param  string|null  $path  The "dot" path to the current scope.
      */
-    protected function __construct(array $props, ?string $path = null)
-    {
-        $this->path = $path;
-        $this->props = $props;
+    protected function __construct(
+        private array $props,
+        private ?string $path = null,
+    ) {
     }
 
     /**

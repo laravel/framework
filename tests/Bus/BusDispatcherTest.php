@@ -241,11 +241,8 @@ class BusInjectionStub
 
 class BusDispatcherBasicCommand
 {
-    public $name;
-
-    public function __construct($name = null)
+    public function __construct(public $name = null)
     {
-        $this->name = $name;
     }
 
     public function handle(BusInjectionStub $stub)

@@ -17,13 +17,6 @@ class Deserializer
     protected const MAX_REF_DEPTH = 64;
 
     /**
-     * The root schema being deserialized (used to resolve local $refs).
-     *
-     * @var array<string, mixed>
-     */
-    protected array $root;
-
-    /**
      * The number of schema fragments expanded so far.
      */
     protected int $nodes = 0;
@@ -38,11 +31,10 @@ class Deserializer
     /**
      * Create a new deserializer instance.
      *
-     * @param  array<string, mixed>  $root
+     * @param  array<string, mixed>  $root  The root schema being deserialized (used to resolve local $refs).
      */
-    protected function __construct(array $root)
+    protected function __construct(protected array $root)
     {
-        $this->root = $root;
     }
 
     /**

@@ -11,13 +11,6 @@ use function Illuminate\Support\php_binary;
 class Listener
 {
     /**
-     * The command working path.
-     *
-     * @var string
-     */
-    protected $commandPath;
-
-    /**
      * The environment the workers should run under.
      *
      * @var string
@@ -48,11 +41,10 @@ class Listener
     /**
      * Create a new queue listener.
      *
-     * @param  string  $commandPath
+     * @param  string  $commandPath  The command working path.
      */
-    public function __construct($commandPath)
+    public function __construct(protected $commandPath)
     {
-        $this->commandPath = $commandPath;
     }
 
     /**

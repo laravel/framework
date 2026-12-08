@@ -27,29 +27,15 @@ class ArrayStore extends TaggableStore implements CanFlushLocks, LockProvider
     public $locks = [];
 
     /**
-     * Indicates if values are serialized within the store.
-     *
-     * @var bool
-     */
-    protected $serializesValues;
-
-    /**
-     * The classes that should be allowed during unserialization.
-     *
-     * @var array|bool|null
-     */
-    protected $serializableClasses;
-
-    /**
      * Create a new Array store.
      *
-     * @param  bool  $serializesValues
-     * @param  array|bool|null  $serializableClasses
+     * @param  bool  $serializesValues  Indicates if values are serialized within the store.
+     * @param  array|bool|null  $serializableClasses  The classes that should be allowed during unserialization.
      */
-    public function __construct($serializesValues = false, $serializableClasses = null)
-    {
-        $this->serializesValues = $serializesValues;
-        $this->serializableClasses = $serializableClasses;
+    public function __construct(
+        protected $serializesValues = false,
+        protected $serializableClasses = null,
+    ) {
     }
 
     /**

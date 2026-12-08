@@ -10,19 +10,13 @@ class TypedPropertyTestClass
 {
     use SerializesModels;
 
-    public ModelSerializationTestUser $user;
-
     public ModelSerializationTestUser $uninitializedUser;
 
-    protected int $id;
-
-    private array $names;
-
-    public function __construct(ModelSerializationTestUser $user, int $id, array $names)
-    {
-        $this->user = $user;
-        $this->id = $id;
-        $this->names = $names;
+    public function __construct(
+        public ModelSerializationTestUser $user,
+        protected int $id,
+        private array $names,
+    ) {
     }
 
     /**
@@ -46,10 +40,7 @@ class TypedPropertyCollectionTestClass
 {
     use SerializesModels;
 
-    public Collection $users;
-
-    public function __construct(Collection $users)
+    public function __construct(public Collection $users)
     {
-        $this->users = $users;
     }
 }

@@ -17,30 +17,15 @@ use Illuminate\Support\Stringable;
 class PendingHasThroughRelationship
 {
     /**
-     * The root model that the relationship exists on.
-     *
-     * @var TDeclaringModel
-     */
-    protected $rootModel;
-
-    /**
-     * The local relationship.
-     *
-     * @var TLocalRelationship
-     */
-    protected $localRelationship;
-
-    /**
      * Create a pending has-many-through or has-one-through relationship.
      *
-     * @param  TDeclaringModel  $rootModel
-     * @param  TLocalRelationship  $localRelationship
+     * @param  TDeclaringModel  $rootModel  The root model that the relationship exists on.
+     * @param  TLocalRelationship  $localRelationship  The local relationship.
      */
-    public function __construct($rootModel, $localRelationship)
-    {
-        $this->rootModel = $rootModel;
-
-        $this->localRelationship = $localRelationship;
+    public function __construct(
+        protected $rootModel,
+        protected $localRelationship,
+    ) {
     }
 
     /**
