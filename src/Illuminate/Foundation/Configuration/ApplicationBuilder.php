@@ -119,6 +119,21 @@ class ApplicationBuilder
     }
 
     /**
+     * Register durable workflow definitions with the application.
+     *
+     * @param  array<int, class-string<\Illuminate\Workflow\Workflow>|\Illuminate\Workflow\Workflow>  $workflows
+     * @return $this
+     */
+    public function withWorkflows(array $workflows = [])
+    {
+        $this->app->booting(function () use ($workflows) {
+            $this->app->make(\Illuminate\Workflow\WorkflowManager::class)->register(...$workflows);
+        });
+
+        return $this;
+    }
+
+    /**
      * Register the broadcasting services for the application.
      *
      * @param  string  $channels

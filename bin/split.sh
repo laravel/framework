@@ -55,6 +55,7 @@ remote testing git@github.com:illuminate/testing.git
 remote translation git@github.com:illuminate/translation.git
 remote validation git@github.com:illuminate/validation.git
 remote view git@github.com:illuminate/view.git
+remote workflow git@github.com:illuminate/workflow.git
 
 split 'src/Illuminate/Auth' auth
 split 'src/Illuminate/Broadcasting' broadcasting
@@ -93,3 +94,4 @@ split 'src/Illuminate/Testing' testing
 split 'src/Illuminate/Translation' translation
 split 'src/Illuminate/Validation' validation
 split 'src/Illuminate/View' view
+split 'src/Illuminate/Workflow' workflow
