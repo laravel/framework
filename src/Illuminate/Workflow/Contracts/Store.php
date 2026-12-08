@@ -15,7 +15,7 @@ interface Store
     /**
      * Persist a new run. Returns an existing run ID when a unique key collides.
      *
-     * @return string|null  Existing run ID when deduplicated, otherwise null.
+     * @return string|null Existing run ID when deduplicated, otherwise null.
      */
     public function create(NewRun $run): ?string;
 
@@ -44,7 +44,7 @@ interface Store
     /**
      * Deliver a resume value to the token's owning run.
      *
-     * @return array{0: ?string, 1: bool}  Owner run ID and whether the run is due.
+     * @return array{0: ?string, 1: bool} Owner run ID and whether the run is due.
      */
     public function resume(string $token, string $value): array;
 
