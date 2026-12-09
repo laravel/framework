@@ -11,7 +11,7 @@ use Orchestra\Testbench\Attributes\RequiresDatabase;
 #[RequiresDatabase('sqlite')]
 class DatabaseSqliteSchemaBuilderTest extends DatabaseTestCase
 {
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         parent::defineEnvironment($app);
 
@@ -24,7 +24,7 @@ class DatabaseSqliteSchemaBuilderTest extends DatabaseTestCase
         ]);
     }
 
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('users', function (Blueprint $table): void {
             $table->integer('id');
@@ -34,7 +34,7 @@ class DatabaseSqliteSchemaBuilderTest extends DatabaseTestCase
         });
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         Schema::drop('users');
     }

@@ -16,7 +16,7 @@ use PDOException;
 
 class QueryBuilderTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
@@ -696,7 +696,7 @@ class QueryBuilderTest extends DatabaseTestCase
         $this->assertSame('Bar Post', $result2[1]->title);
     }
 
-    protected function defineEnvironmentWouldThrowsPDOException($app)
+    protected function defineEnvironmentWouldThrowsPDOException($app): void
     {
         $this->afterApplicationCreated(function (): void {
             if (in_array($this->driver, ['pgsql', 'sqlsrv'])) {

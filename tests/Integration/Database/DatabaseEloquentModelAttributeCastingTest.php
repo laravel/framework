@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 
 class DatabaseEloquentModelAttributeCastingTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('test_eloquent_model_with_custom_casts', function (Blueprint $table): void {
             $table->increments('id');

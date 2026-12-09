@@ -557,7 +557,7 @@ class FoundationExceptionsHandlerTest extends TestCase
 
         $handler = new class($this->container) extends Handler
         {
-            protected function registerErrorViewPaths()
+            protected function registerErrorViewPaths(): void
             {
             }
 
@@ -777,7 +777,7 @@ class FoundationExceptionsHandlerTest extends TestCase
     {
         $handler = new class($this->container) extends Handler
         {
-            protected function throttle($e)
+            protected function throttle($e): void
             {
                 //
             }

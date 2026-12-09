@@ -18,7 +18,7 @@ use PHPUnit\Framework\ExpectationFailedException;
 
 class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('test_eloquent_broadcasting_users', function (Blueprint $table): void {
             $table->increments('id');

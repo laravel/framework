@@ -32,7 +32,7 @@ use RuntimeException;
 #[WithMigration('queue')]
 class UniqueJobTest extends QueueTestCase
 {
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         parent::defineEnvironment($app);
 

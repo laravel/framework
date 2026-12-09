@@ -13,7 +13,7 @@ use Orchestra\Testbench\Attributes\WithMigration;
 #[WithMigration('queue')]
 class DebouncedListenerTest extends QueueTestCase
 {
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         parent::defineEnvironment($app);
 

@@ -976,7 +976,7 @@ class BladeComponentTagCompilerTest extends AbstractBladeTestCase
         $this->assertSame('ok', $attributes->get('other'));
     }
 
-    protected function mockViewFactory($existsSucceeds = true)
+    protected function mockViewFactory($existsSucceeds = true): void
     {
         $container = new Container;
         $factory = Double::for(Factory::class);

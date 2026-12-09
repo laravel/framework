@@ -17,7 +17,7 @@ class EloquentTransactionWithAfterCommitUsingRefreshDatabaseOnMultipleConnection
     }
 
     /** {@inheritDoc} */
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         artisan($this, 'migrate', ['--database' => 'second']);
     }

@@ -14,7 +14,7 @@ use RuntimeException;
 #[RequiresPhpExtension('pdo_pgsql')]
 class DatabasePostgresConnectionTest extends PostgresTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         if (! Schema::hasTable('json_table')) {
             Schema::create('json_table', function (Blueprint $table): void {
@@ -23,7 +23,7 @@ class DatabasePostgresConnectionTest extends PostgresTestCase
         }
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         Schema::drop('json_table');
     }

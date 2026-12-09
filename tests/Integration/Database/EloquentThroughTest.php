@@ -10,7 +10,7 @@ use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
 class EloquentThroughTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');

@@ -12,7 +12,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[RequiresDatabase('sqlite')]
 class DatabaseSqliteIndexHintTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('posts', function (Blueprint $table): void {
             $table->id();
@@ -26,7 +26,7 @@ class DatabaseSqliteIndexHintTest extends DatabaseTestCase
         ]);
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         Schema::drop('posts');
     }

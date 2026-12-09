@@ -13,7 +13,7 @@ use RuntimeException;
 
 class RendererTest extends TestCase
 {
-    protected function defineRoutes($router)
+    protected function defineRoutes($router): void
     {
         $router->get('failed', fn () => throw new RuntimeException('Bad route!'));
         $router->get('failed-with-previous', function () {

@@ -64,7 +64,7 @@ class FailingCommandStub extends Command
         return static::SUCCESS;
     }
 
-    protected function trigger_failure()
+    protected function trigger_failure(): void
     {
         $this->fail('Whoops!');
     }

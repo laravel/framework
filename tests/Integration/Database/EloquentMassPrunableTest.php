@@ -14,7 +14,7 @@ use LogicException;
 
 class EloquentMassPrunableTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         collect([
             'mass_prunable_test_models',

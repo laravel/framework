@@ -323,7 +323,7 @@ class MigratorTest extends TestCase
         $this->expectedLines[] = $message;
     }
 
-    protected function expectTwoColumnDetail($first, $second = null)
+    protected function expectTwoColumnDetail($first, $second = null): void
     {
         $this->expectedLines[] = $first;
 

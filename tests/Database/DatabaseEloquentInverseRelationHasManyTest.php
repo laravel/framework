@@ -31,7 +31,7 @@ class DatabaseEloquentInverseRelationHasManyTest extends TestCase
         $this->createSchema();
     }
 
-    protected function createSchema()
+    protected function createSchema(): void
     {
         $this->schema()->create('test_users', function ($table): void {
             $table->increments('id');

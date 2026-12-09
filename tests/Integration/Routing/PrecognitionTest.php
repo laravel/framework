@@ -1538,7 +1538,7 @@ class ClassThatBindsOnInstantiation
 
 class PrecognitionInvokingController extends HandlePrecognitiveRequests
 {
-    protected function prepareForPrecognition($request)
+    protected function prepareForPrecognition($request): void
     {
         parent::prepareForPrecognition($request);
 

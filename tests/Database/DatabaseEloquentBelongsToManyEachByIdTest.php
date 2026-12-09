@@ -77,7 +77,7 @@ class DatabaseEloquentBelongsToManyEachByIdTest extends TestCase
     /**
      * Helpers...
      */
-    protected function seedData()
+    protected function seedData(): void
     {
         $user = BelongsToManyEachByIdTestTestUser::create(['id' => 1, 'email' => 'taylorotwell@gmail.com']);
         BelongsToManyEachByIdTestTestArticle::query()->insert([

@@ -76,7 +76,7 @@ class DatabaseEloquentBelongsToManyLazyByIdTest extends TestCase
     /**
      * Helpers...
      */
-    protected function seedData()
+    protected function seedData(): void
     {
         $user = BelongsToManyLazyByIdTestTestUser::create(['id' => 1, 'email' => 'taylorotwell@gmail.com']);
         BelongsToManyLazyByIdTestTestArticle::query()->insert([

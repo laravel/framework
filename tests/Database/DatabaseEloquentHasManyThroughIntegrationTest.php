@@ -608,7 +608,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
     /**
      * Helpers...
      */
-    protected function seedData()
+    protected function seedData(): void
     {
         HasManyThroughTestCountry::create(['id' => 1, 'name' => 'United States of America', 'shortname' => 'us'])
             ->users()->create(['id' => 1, 'email' => 'taylorotwell@gmail.com', 'country_short' => 'us'])
@@ -618,7 +618,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
             ]);
     }
 
-    protected function seedDataExtended()
+    protected function seedDataExtended(): void
     {
         $country = HasManyThroughTestCountry::create(['id' => 2, 'name' => 'United Kingdom', 'shortname' => 'uk']);
         $country->users()->create(['id' => 2, 'email' => 'example1@gmail.com', 'country_short' => 'uk'])
@@ -641,7 +641,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
     /**
      * Seed data for a default HasManyThrough setup.
      */
-    protected function seedDefaultData()
+    protected function seedDefaultData(): void
     {
         HasManyThroughDefaultTestCountry::create(['id' => 1, 'name' => 'United States of America'])
             ->users()->create(['id' => 1, 'email' => 'taylorotwell@gmail.com'])
@@ -654,7 +654,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
     /**
      * Drop the default tables.
      */
-    protected function resetDefault()
+    protected function resetDefault(): void
     {
         $this->schema()->drop('users_default');
         $this->schema()->drop('posts_default');
@@ -664,7 +664,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
     /**
      * Migrate tables for classes with a Laravel "default" HasManyThrough setup.
      */
-    protected function migrateDefault()
+    protected function migrateDefault(): void
     {
         $this->schema()->create('users_default', function ($table): void {
             $table->increments('id');

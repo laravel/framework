@@ -34,7 +34,7 @@ class DynamoBatchTest extends TestCase
         parent::setUp();
     }
 
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set('queue.batching', [
             'driver' => 'dynamodb',

@@ -154,7 +154,7 @@ class TestCachesTest extends TestCase
         return $method->invoke($instance);
     }
 
-    protected function switchToCachePrefix($prefix)
+    protected function switchToCachePrefix($prefix): void
     {
         $instance = $this->makeTestCachesInstance();
 

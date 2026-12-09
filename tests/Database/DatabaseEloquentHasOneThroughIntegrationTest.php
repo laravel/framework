@@ -312,14 +312,14 @@ class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
     /**
      * Helpers...
      */
-    protected function seedData()
+    protected function seedData(): void
     {
         HasOneThroughTestPosition::create(['id' => 1, 'name' => 'President', 'shortname' => 'ps'])
             ->user()->create(['id' => 1, 'email' => 'taylorotwell@gmail.com', 'position_short' => 'ps'])
             ->contract()->create(['title' => 'A title', 'body' => 'A body', 'email' => 'taylorotwell@gmail.com']);
     }
 
-    protected function seedDataExtended()
+    protected function seedDataExtended(): void
     {
         $position = HasOneThroughTestPosition::create(['id' => 2, 'name' => 'Vice President', 'shortname' => 'vp']);
         $position->user()->create(['id' => 2, 'email' => 'example1@gmail.com', 'position_short' => 'vp'])
@@ -331,7 +331,7 @@ class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
     /**
      * Seed data for a default HasOneThrough setup.
      */
-    protected function seedDefaultData()
+    protected function seedDefaultData(): void
     {
         HasOneThroughDefaultTestPosition::create(['id' => 1, 'name' => 'President'])
             ->user()->create(['id' => 1, 'email' => 'taylorotwell@gmail.com'])
@@ -341,7 +341,7 @@ class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
     /**
      * Drop the default tables.
      */
-    protected function resetDefault()
+    protected function resetDefault(): void
     {
         $this->schema()->drop('users_default');
         $this->schema()->drop('contracts_default');
@@ -351,7 +351,7 @@ class DatabaseEloquentHasOneThroughIntegrationTest extends TestCase
     /**
      * Migrate tables for classes with a Laravel "default" HasOneThrough setup.
      */
-    protected function migrateDefault()
+    protected function migrateDefault(): void
     {
         $this->schema()->create('users_default', function ($table): void {
             $table->increments('id');

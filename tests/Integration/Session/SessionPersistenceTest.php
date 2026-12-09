@@ -30,7 +30,7 @@ class SessionPersistenceTest extends TestCase
         $this->assertTrue($handler->written);
     }
 
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         Exceptions::spy()->expects('render')->andReturn(new Response);
 

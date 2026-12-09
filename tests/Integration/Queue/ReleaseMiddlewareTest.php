@@ -76,7 +76,7 @@ class ReleaseMiddlewareTest extends TestCase
         $this->assertJobWasReleased($job, releaseAfter: 60);
     }
 
-    protected function assertJobRanSuccessfully(ReleaseTestJob $class)
+    protected function assertJobRanSuccessfully(ReleaseTestJob $class): void
     {
         $class::$handled = false;
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);
@@ -93,7 +93,7 @@ class ReleaseMiddlewareTest extends TestCase
         $this->assertTrue($class::$handled);
     }
 
-    protected function assertJobWasReleased(ReleaseTestJob $class, int $releaseAfter = 0)
+    protected function assertJobWasReleased(ReleaseTestJob $class, int $releaseAfter = 0): void
     {
         $class::$handled = false;
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);

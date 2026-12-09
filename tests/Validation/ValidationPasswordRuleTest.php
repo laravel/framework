@@ -562,17 +562,17 @@ class ValidationPasswordRuleTest extends TestCase
         );
     }
 
-    protected function passes($rule, $values)
+    protected function passes($rule, $values): void
     {
         $this->assertValidationRules($rule, $values, true, []);
     }
 
-    protected function fails($rule, $values, $messages)
+    protected function fails($rule, $values, $messages): void
     {
         $this->assertValidationRules($rule, $values, false, $messages);
     }
 
-    protected function assertValidationRules($rule, $values, $result, $messages)
+    protected function assertValidationRules($rule, $values, $result, $messages): void
     {
         foreach ($values as $value) {
             $v = new Validator(

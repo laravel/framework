@@ -333,7 +333,7 @@ class ValidationExistsRuleTest extends TestCase
         $this->assertTrue($v->passes());
     }
 
-    protected function createSchema()
+    protected function createSchema(): void
     {
         $this->schema('default')->create('users', function ($table): void {
             $table->unsignedInteger('id');

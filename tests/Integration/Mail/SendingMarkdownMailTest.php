@@ -12,7 +12,7 @@ use Orchestra\Testbench\TestCase;
 
 class SendingMarkdownMailTest extends TestCase
 {
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set('mail.driver', 'array');
 

@@ -1325,7 +1325,7 @@ class FoundationViteTest extends TestCase
         ViteFacade::content('resources/js/app.js');
     }
 
-    protected function makeViteManifest($contents = null, $path = 'build')
+    protected function makeViteManifest($contents = null, $path = 'build'): void
     {
         app()->usePublicPath(__DIR__);
 
@@ -1874,7 +1874,7 @@ class FoundationViteTest extends TestCase
         ];
     }
 
-    protected function cleanViteManifest($path = 'build')
+    protected function cleanViteManifest($path = 'build'): void
     {
         if (file_exists(public_path("{$path}/manifest.json"))) {
             unlink(public_path("{$path}/manifest.json"));
@@ -1885,7 +1885,7 @@ class FoundationViteTest extends TestCase
         }
     }
 
-    protected function makeAsset($asset, $content)
+    protected function makeAsset($asset, $content): void
     {
         $path = public_path('build/assets');
 
@@ -1896,7 +1896,7 @@ class FoundationViteTest extends TestCase
         file_put_contents($path.'/'.$asset, $content);
     }
 
-    protected function cleanAsset($asset)
+    protected function cleanAsset($asset): void
     {
         $path = public_path('build/assets');
 
@@ -1905,7 +1905,7 @@ class FoundationViteTest extends TestCase
         rmdir($path);
     }
 
-    protected function makeViteHotFile($path = null)
+    protected function makeViteHotFile($path = null): void
     {
         app()->usePublicPath(__DIR__);
 
@@ -1914,7 +1914,7 @@ class FoundationViteTest extends TestCase
         file_put_contents($path, 'http://localhost:3000');
     }
 
-    protected function cleanViteHotFile($path = null)
+    protected function cleanViteHotFile($path = null): void
     {
         $path ??= public_path('hot');
 

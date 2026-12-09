@@ -24,7 +24,7 @@ class DatabaseEloquentRelationNoConstraintsTest extends TestCase
         $this->createSchema();
     }
 
-    protected function createSchema()
+    protected function createSchema(): void
     {
         DB::schema()->create('users', function ($table): void {
             $table->increments('id');

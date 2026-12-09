@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Schema;
 
 class EloquentCursorPaginateTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('test_posts', function (Blueprint $table): void {
             $table->increments('id');

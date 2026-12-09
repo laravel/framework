@@ -9,7 +9,7 @@ use stdClass;
 
 class EloquentModelStringCastingTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('casting_table', function (Blueprint $table): void {
             $table->increments('id');

@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 
 class DatabaseTransactionsTest extends DatabaseTestCase
 {
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         parent::defineEnvironment($app);
 

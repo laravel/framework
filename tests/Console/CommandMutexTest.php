@@ -81,7 +81,7 @@ class CommandMutexTest extends TestCase
         $this->assertEquals(1, $this->command->ran);
     }
 
-    protected function runCommand($withIsolated = true)
+    protected function runCommand($withIsolated = true): void
     {
         $input = new ArrayInput(['--isolated' => $withIsolated]);
         $output = new NullOutput;

@@ -34,7 +34,7 @@ class RouteCachingTest extends TestCase
         ]);
     }
 
-    protected function routes(string $file)
+    protected function routes(string $file): void
     {
         $this->defineCacheRoutes(file_get_contents($file));
     }

@@ -106,7 +106,7 @@ class DatabaseEloquentBelongsToManyAggregateTest extends TestCase
     /**
      * Helpers...
      */
-    protected function seedData()
+    protected function seedData(): void
     {
         $order = BelongsToManyAggregateTestTestOrder::create(['id' => 1]);
 

@@ -61,7 +61,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->createSchema();
     }
 
-    protected function createSchema()
+    protected function createSchema(): void
     {
         $this->schema('default')->create('test_orders', function ($table): void {
             $table->increments('id');

@@ -13,7 +13,7 @@ use RuntimeException;
 #[RequiresDatabase('sqlite')]
 class DatabaseSchemaBlueprintTest extends TestCase
 {
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set([
             'database.default' => 'testing',

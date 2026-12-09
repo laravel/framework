@@ -189,7 +189,7 @@ class TestSampleViewComponent extends Component
         return 'noArgs val';
     }
 
-    protected function protectedHello()
+    protected function protectedHello(): void
     {
         $this->counter++;
     }

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 
 class EloquentAggregateTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');

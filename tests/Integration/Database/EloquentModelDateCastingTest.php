@@ -12,7 +12,7 @@ use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 class EloquentModelDateCastingTest extends DatabaseTestCase
 {
     /** {@inheritdoc} */
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('test_model1', function (Blueprint $table): void {
             $table->increments('id');

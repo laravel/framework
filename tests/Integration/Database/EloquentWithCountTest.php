@@ -9,7 +9,7 @@ use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
 class EloquentWithCountTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('one', function (Blueprint $table): void {
             $table->increments('id');
@@ -110,7 +110,7 @@ class Model2 extends Model
     protected $guarded = [];
     protected $withCount = ['threes'];
 
-    protected static function boot()
+    protected static function boot(): void
     {
         parent::boot();
 
@@ -131,7 +131,7 @@ class Model3 extends Model
     public $timestamps = false;
     protected $guarded = [];
 
-    protected static function boot()
+    protected static function boot(): void
     {
         parent::boot();
 
@@ -147,7 +147,7 @@ class Model4 extends Model
     public $timestamps = false;
     protected $guarded = [];
 
-    protected static function boot()
+    protected static function boot(): void
     {
         parent::boot();
 

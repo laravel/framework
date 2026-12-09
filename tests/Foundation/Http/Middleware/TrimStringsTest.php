@@ -13,7 +13,7 @@ class TrimStringsTest extends TestCase
     {
         $middleware = new class extends TrimStrings
         {
-            protected function shouldSkip($key, $except)
+            protected function shouldSkip($key, $except): void
             {
                 TestCase::fail('Non-string values should not check trimming exclusions.');
             }

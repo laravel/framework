@@ -170,7 +170,7 @@ class ScheduleWorkCommandTestStub extends ScheduleWorkCommand
         return $this->executions;
     }
 
-    protected function sleep()
+    protected function sleep(): void
     {
         $this->ticks++;
 

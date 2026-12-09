@@ -19,7 +19,7 @@ class DateFacadeTest extends TestCase
         DateFactory::use(Carbon::class);
     }
 
-    protected static function assertBetweenStartAndNow($start, $actual)
+    protected static function assertBetweenStartAndNow($start, $actual): void
     {
         self::assertThat(
             $actual,

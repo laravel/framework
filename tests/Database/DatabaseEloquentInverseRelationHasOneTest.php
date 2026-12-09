@@ -30,7 +30,7 @@ class DatabaseEloquentInverseRelationHasOneTest extends TestCase
         $this->createSchema();
     }
 
-    protected function createSchema()
+    protected function createSchema(): void
     {
         $this->schema()->create('test_parent', function ($table): void {
             $table->increments('id');

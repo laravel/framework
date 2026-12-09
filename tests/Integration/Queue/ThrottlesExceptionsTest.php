@@ -50,7 +50,7 @@ class ThrottlesExceptionsTest extends TestCase
         $this->assertJobWasFailed(CircuitBreakerFailedJob::class);
     }
 
-    protected function assertJobWasReleasedImmediately($class)
+    protected function assertJobWasReleasedImmediately($class): void
     {
         $class::$handled = false;
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);
@@ -67,7 +67,7 @@ class ThrottlesExceptionsTest extends TestCase
         $this->assertTrue($class::$handled);
     }
 
-    protected function assertJobWasReleasedWithDelay($class)
+    protected function assertJobWasReleasedWithDelay($class): void
     {
         $class::$handled = false;
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);
@@ -85,7 +85,7 @@ class ThrottlesExceptionsTest extends TestCase
         $this->assertFalse($class::$handled);
     }
 
-    protected function assertJobWasDeleted($class)
+    protected function assertJobWasDeleted($class): void
     {
         $class::$handled = false;
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);
@@ -101,7 +101,7 @@ class ThrottlesExceptionsTest extends TestCase
         $this->assertTrue($class::$handled);
     }
 
-    protected function assertJobWasFailed($class)
+    protected function assertJobWasFailed($class): void
     {
         $class::$handled = false;
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);
@@ -118,7 +118,7 @@ class ThrottlesExceptionsTest extends TestCase
         $this->assertTrue($class::$handled);
     }
 
-    protected function assertJobRanSuccessfully($class)
+    protected function assertJobRanSuccessfully($class): void
     {
         $class::$handled = false;
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);

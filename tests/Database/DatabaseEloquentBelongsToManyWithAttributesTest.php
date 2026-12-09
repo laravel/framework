@@ -145,7 +145,7 @@ class DatabaseEloquentBelongsToManyWithAttributesTest extends TestCase
         $this->assertSame($post->id, $tag->morphedPosts()->first()->id);
     }
 
-    protected function createSchema()
+    protected function createSchema(): void
     {
         $this->schema()->create('with_attributes_posts', function ($table): void {
             $table->increments('id');

@@ -50,7 +50,7 @@ class DatabaseEloquentBelongsToManyOrFailTest extends TestCase
         $this->schema()->drop('role_user');
     }
 
-    protected function seedData()
+    protected function seedData(): void
     {
         OrFailUser::create(['id' => 1, 'email' => 'taylor@laravel.com']);
         OrFailRole::insert([

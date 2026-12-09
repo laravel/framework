@@ -12,7 +12,7 @@ use Orchestra\Testbench\TestCase;
 #[RequiresDatabase('sqlite')]
 class DatabaseSchemaBuilderTest extends TestCase
 {
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set([
             'database.connections.sqlite-with-prefix' => [

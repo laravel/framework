@@ -9,7 +9,7 @@ use RuntimeException;
 #[RequiresDatabase('sqlite')]
 class EscapeTest extends DatabaseTestCase
 {
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         parent::defineEnvironment($app);
 

@@ -106,7 +106,7 @@ class WithScheduleTest extends TestCase
         }
     }
 
-    protected function setCurrentApplication(Application $app)
+    protected function setCurrentApplication(Application $app): void
     {
         $app->instance('app', $app);
         $app->instance(Container::class, $app);

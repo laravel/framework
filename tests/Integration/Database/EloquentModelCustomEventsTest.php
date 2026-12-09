@@ -20,7 +20,7 @@ class EloquentModelCustomEventsTest extends DatabaseTestCase
         });
     }
 
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('test_model1', function (Blueprint $table): void {
             $table->increments('id');
