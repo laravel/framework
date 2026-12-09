@@ -44,14 +44,14 @@ function test(
     assertType('Illuminate\Database\Eloquent\Collection<int, Illuminate\Types\Builder\User>', $query->findOrFail([1]));
     assertType('Illuminate\Database\Eloquent\Collection<int, Illuminate\Types\Builder\User>', $query->findOrNew([1]));
     assertType('Illuminate\Database\Eloquent\Collection<int, Illuminate\Types\Builder\User>', $query->find([1]));
-    assertType('Illuminate\Database\Eloquent\Collection<int, Illuminate\Types\Builder\User>', $query->findOr([1], callback: fn () => 42));
+    assertType('Illuminate\Database\Eloquent\Collection<int, Illuminate\Types\Builder\User>', $query->findOr([1], callback: fn (): int => 42));
     assertType('Illuminate\Types\Builder\User', $query->findOrFail(1));
     assertType('Illuminate\Types\Builder\User|null', $query->find(1));
-    assertType('42|Illuminate\Types\Builder\User', $query->findOr(1, fn () => 42));
-    assertType('42|Illuminate\Types\Builder\User', $query->findOr(1, callback: fn () => 42));
+    assertType('42|Illuminate\Types\Builder\User', $query->findOr(1, fn (): int => 42));
+    assertType('42|Illuminate\Types\Builder\User', $query->findOr(1, callback: fn (): int => 42));
     assertType('Illuminate\Types\Builder\User|null', $query->first());
-    assertType('42|Illuminate\Types\Builder\User', $query->firstOr(fn () => 42));
-    assertType('42|Illuminate\Types\Builder\User', $query->firstOr(callback: fn () => 42));
+    assertType('42|Illuminate\Types\Builder\User', $query->firstOr(fn (): int => 42));
+    assertType('42|Illuminate\Types\Builder\User', $query->firstOr(callback: fn (): int => 42));
     assertType('Illuminate\Types\Builder\User', $query->firstOrNew(['id' => 1]));
     assertType('Illuminate\Types\Builder\User', $query->findOrNew(1));
     assertType('Illuminate\Types\Builder\User', $query->firstOrCreate(['id' => 1]));
@@ -234,7 +234,7 @@ function test(
     }));
     assertType('Illuminate\Database\Eloquent\Builder<Illuminate\Types\Builder\User>', $query->pipe(fn () => null));
     assertType('Illuminate\Database\Eloquent\Builder<Illuminate\Types\Builder\User>', $query->pipe(fn ($query) => $query));
-    assertType('5', $query->pipe(fn ($query) => 5));
+    assertType('5', $query->pipe(fn ($query): int => 5));
 }
 
 class User extends Model

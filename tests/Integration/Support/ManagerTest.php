@@ -56,7 +56,7 @@ class ManagerTest extends TestCase
     {
         $manager = new NullableManager($this->app);
 
-        $manager->extend('my_driver', static fn () => new stdClass);
+        $manager->extend('my_driver', static fn (): stdClass => new stdClass);
 
         $driver1 = $manager->driver(ManagerDriverName::MyDriver);
         $driver2 = $manager->driver(ManagerDriverName::MyDriver);
@@ -68,7 +68,7 @@ class ManagerTest extends TestCase
     {
         $manager = new NullableManager($this->app);
 
-        $manager->extend('my_driver', static fn () => new stdClass);
+        $manager->extend('my_driver', static fn (): stdClass => new stdClass);
 
         $fromEnum = $manager->driver(ManagerDriverName::MyDriver);
         $fromString = $manager->driver('my_driver');

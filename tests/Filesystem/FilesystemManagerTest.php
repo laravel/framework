@@ -735,9 +735,9 @@ class FilesystemManagerTest extends TestCase
 
         $primary->put('primary.txt', 'primary contents');
         $fallback->put('fallback.txt', 'fallback contents');
-        $primary->buildTemporaryUrlsUsing(fn ($path, $expiration, $options) => 'primary/'.$path.'/'.$options['version']);
-        $fallback->buildTemporaryUrlsUsing(fn ($path, $expiration, $options) => 'fallback/'.$path.'/'.$options['version']);
-        $primary->buildTemporaryUploadUrlsUsing(fn ($path, $expiration, $options) => [
+        $primary->buildTemporaryUrlsUsing(fn ($path, $expiration, $options): string => 'primary/'.$path.'/'.$options['version']);
+        $fallback->buildTemporaryUrlsUsing(fn ($path, $expiration, $options): string => 'fallback/'.$path.'/'.$options['version']);
+        $primary->buildTemporaryUploadUrlsUsing(fn ($path, $expiration, $options): array => [
             'url' => 'upload/'.$path.'/'.$options['version'],
             'headers' => ['X-Test' => 'header'],
         ]);

@@ -13,7 +13,7 @@ class AttachableTest extends TestCase
     public function testItCanHaveMacroConstructors(): void
     {
         Attachment::macro('fromInvoice', function ($name) {
-            return Attachment::fromData(fn () => 'pdf content', $name);
+            return Attachment::fromData(fn (): string => 'pdf content', $name);
         });
         $mailable = new Mailable;
 
@@ -93,7 +93,7 @@ class AttachableTest extends TestCase
         {
             public function toMailAttachment()
             {
-                return Attachment::fromData(fn () => 'expected attachment body', 'bar')
+                return Attachment::fromData(fn (): string => 'expected attachment body', 'bar')
                     ->withMime('text/css');
             }
         };

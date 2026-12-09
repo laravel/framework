@@ -115,9 +115,9 @@ class EloquentPrunableTest extends DatabaseTestCase
         $this->assertEquals(999, $count);
 
         Event::assertDispatched(ModelsPruned::class, 1);
-        Event::assertDispatched(fn (ModelsPruned $event) => $event->count === 999);
+        Event::assertDispatched(fn (ModelsPruned $event): bool => $event->count === 999);
         Exceptions::assertReportedCount(1);
-        Exceptions::assertReported(fn (Exception $exception) => $exception->getMessage() === 'foo bar');
+        Exceptions::assertReported(fn (Exception $exception): bool => $exception->getMessage() === 'foo bar');
     }
 }
 

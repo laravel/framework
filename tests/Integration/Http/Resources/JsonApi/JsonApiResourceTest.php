@@ -455,7 +455,7 @@ class JsonApiResourceTest extends TestCase
             ->assertJsonPath('included.0.relationships.comments.data.0.id', (string) $publicComment->getKey());
 
         $this->assertFalse(collect($response->json('included'))->contains(
-            fn ($included) => $included['type'] === 'comments' && $included['id'] === (string) $privateComment->getKey()
+            fn ($included): bool => $included['type'] === 'comments' && $included['id'] === (string) $privateComment->getKey()
         ));
     }
 
@@ -867,8 +867,8 @@ class JsonApiResourceTest extends TestCase
         $included = $response->json('included');
         $types = array_column($included, 'type');
 
-        $this->assertCount(2, array_filter($types, fn (string $t) => $t === 'comments'));
-        $this->assertCount(1, array_filter($types, fn (string $t) => $t === 'users'));
+        $this->assertCount(2, array_filter($types, fn (string $t): bool => $t === 'comments'));
+        $this->assertCount(1, array_filter($types, fn (string $t): bool => $t === 'users'));
     }
 
     public function testDifferentModelInstancesWithSameTypeAndIdAreDeduplicated()

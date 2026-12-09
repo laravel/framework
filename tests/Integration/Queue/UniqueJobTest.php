@@ -379,7 +379,7 @@ class UniqueJobTest extends QueueTestCase
 
     public function testLockIsReleasedWhenPushingToTheQueueFails()
     {
-        Queue::extend('failing', fn () => new class implements ConnectorInterface
+        Queue::extend('failing', fn (): object => new class implements ConnectorInterface
         {
             public function connect(array $config)
             {
@@ -406,7 +406,7 @@ class UniqueJobTest extends QueueTestCase
 
     public function testListenerLockIsReleasedWhenPushingToTheQueueFails()
     {
-        Queue::extend('failing', fn () => new class implements ConnectorInterface
+        Queue::extend('failing', fn (): object => new class implements ConnectorInterface
         {
             public function connect(array $config)
             {

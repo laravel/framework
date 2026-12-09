@@ -133,7 +133,7 @@ class VitePreloadingTest extends TestCase
         });
         Facade::setFacadeApplication($app);
 
-        $response = (new AddLinkHeadersForPreloadedAssets)->handle(new Request, fn () => new Response('ok'), 2);
+        $response = (new AddLinkHeadersForPreloadedAssets)->handle(new Request, fn (): Response => new Response('ok'), 2);
 
         $this->assertSame(
             [
@@ -221,7 +221,7 @@ class VitePreloadingTest extends TestCase
         });
         Facade::setFacadeApplication($app);
 
-        $response = (new AddLinkHeadersForPreloadedAssets)->handle(new Request, fn () => new Response('ok'), 2);
+        $response = (new AddLinkHeadersForPreloadedAssets)->handle(new Request, fn (): Response => new Response('ok'), 2);
 
         $this->assertSame(
             [

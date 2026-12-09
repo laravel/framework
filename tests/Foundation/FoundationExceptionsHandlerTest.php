@@ -847,7 +847,7 @@ class FoundationExceptionsHandlerTest extends TestCase
             $handler->report(new RuntimeException("RuntimeException {$i}"));
         }
 
-        [$runtimeExceptions, $baseExceptions] = collect($reported)->partition(fn ($e) => $e instanceof RuntimeException);
+        [$runtimeExceptions, $baseExceptions] = collect($reported)->partition(fn ($e): bool => $e instanceof RuntimeException);
         $this->assertCount(10, $baseExceptions);
         $this->assertCount(2, $runtimeExceptions);
     }

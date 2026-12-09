@@ -134,7 +134,7 @@ class ThrottleRequestsTest extends TestCase
     {
         $rateLimiter = Container::getInstance()->make(RateLimiter::class);
         $rateLimiter->for('test', fn () => Limit::perMinute(3));
-        Route::get('/', fn () => 'ok')->middleware($middleware);
+        Route::get('/', fn (): string => 'ok')->middleware($middleware);
 
         Carbon::setTestNow('2000-01-01 00:00:00.000');
 
@@ -192,7 +192,7 @@ class ThrottleRequestsTest extends TestCase
     {
         $rateLimiter = Container::getInstance()->make(RateLimiter::class);
         $rateLimiter->for('test', fn () => Limit::perSecond(3));
-        Route::get('/', fn () => 'ok')->middleware(ThrottleRequests::using('test'));
+        Route::get('/', fn (): string => 'ok')->middleware(ThrottleRequests::using('test'));
 
         Carbon::setTestNow('2000-01-01 00:00:00.000');
 
@@ -248,11 +248,11 @@ class ThrottleRequestsTest extends TestCase
     public function testItCanCombineRateLimitsWithoutSpecifyingUniqueKeys()
     {
         $rateLimiter = Container::getInstance()->make(RateLimiter::class);
-        $rateLimiter->for('test', fn () => [
+        $rateLimiter->for('test', fn (): array => [
             Limit::perSecond(3),
             Limit::perMinute(5),
         ]);
-        Route::get('/', fn () => 'ok')->middleware(ThrottleRequests::using('test'));
+        Route::get('/', fn (): string => 'ok')->middleware(ThrottleRequests::using('test'));
 
         Carbon::setTestNow('2000-01-01 00:00:00.000');
 
@@ -328,7 +328,7 @@ class ThrottleRequestsTest extends TestCase
     {
         $this->expectExceptionObject(new MissingRateLimiterException('Rate limiter [test] is not defined.'));
 
-        Route::get('/', fn () => 'ok')->middleware(ThrottleRequests::using('test'));
+        Route::get('/', fn (): string => 'ok')->middleware(ThrottleRequests::using('test'));
 
         $this->withoutExceptionHandling()->get('/');
     }
@@ -337,7 +337,7 @@ class ThrottleRequestsTest extends TestCase
     {
         $this->expectExceptionObject(new MissingRateLimiterException('Rate limiter ['.User::class.'::rateLimiting] is not defined.'));
 
-        Route::get('/', fn () => 'ok')->middleware(['auth', ThrottleRequests::using('rateLimiting')]);
+        Route::get('/', fn (): string => 'ok')->middleware(['auth', ThrottleRequests::using('rateLimiting')]);
 
         // The reason we're enabling strict mode and actually creating a user is to ensure we never even try to access
         // a property within the user model that does not exist. If an application is in strict mode and there is
@@ -362,7 +362,7 @@ class ThrottleRequestsTest extends TestCase
 
         // The `rateLimiting` named limiter does not exist, but the `rateLimiting` property on the
         // User model does, so it should fallback to that property within the authenticated model.
-        Route::get('/', fn () => 'yes')->middleware(['auth', ThrottleRequests::using('rateLimiting')]);
+        Route::get('/', fn (): string => 'yes')->middleware(['auth', ThrottleRequests::using('rateLimiting')]);
 
         $response = $this->withoutExceptionHandling()->actingAs($user)->get('/');
         $this->assertSame('yes', $response->getContent());
@@ -391,7 +391,7 @@ class ThrottleRequestsTest extends TestCase
 
         // The `rateLimiting` named limiter does not exist, but the `rateLimiting` accessor (not property!)
         // on the User model does, so it should fallback to that accessor within the authenticated model.
-        Route::get('/', fn () => 'yes')->middleware(['auth', ThrottleRequests::using('rateLimiting')]);
+        Route::get('/', fn (): string => 'yes')->middleware(['auth', ThrottleRequests::using('rateLimiting')]);
 
         $response = $this->withoutExceptionHandling()->actingAs($user)->get('/');
         $this->assertSame('yes', $response->getContent());
@@ -415,12 +415,12 @@ class ThrottleRequestsTest extends TestCase
     public function testMultipleDistinctKeysDoNotOverThrottle()
     {
         $rateLimiter = Container::getInstance()->make(RateLimiter::class);
-        $rateLimiter->for('test', fn () => [
+        $rateLimiter->for('test', fn (): array => [
             Limit::perMinute(3)->by('minute-key'),
             Limit::perSecond(1)->by('second-key'),
             Limit::perDay(4)->by('day-key'),
         ]);
-        Route::get('/', fn () => 'ok')->middleware(ThrottleRequests::using('test'));
+        Route::get('/', fn (): string => 'ok')->middleware(ThrottleRequests::using('test'));
 
         // Running 2 requests in a single second is not allowed.
         Carbon::setTestNow('2000-01-01 00:00:00.000');
@@ -462,11 +462,11 @@ class ThrottleRequestsTest extends TestCase
     public function testLimitOrderDoesNotAffectBehavior()
     {
         $rateLimiter = Container::getInstance()->make(RateLimiter::class);
-        $rateLimiter->for('test', fn () => [
+        $rateLimiter->for('test', fn (): array => [
             Limit::perDay(4)->by('day-key'),
             Limit::perMinute(3)->by('minute-key'),
         ]);
-        Route::get('/', fn () => 'ok')->middleware(ThrottleRequests::using('test'));
+        Route::get('/', fn (): string => 'ok')->middleware(ThrottleRequests::using('test'));
 
         Carbon::setTestNow('2000-01-01 00:00:00.000');
 
@@ -492,7 +492,7 @@ class ThrottleRequestsTest extends TestCase
     public function testItCanThrottleBasedOnResponse()
     {
         RateLimiterFacade::for('throttle-not-found', function (Request $request) {
-            return Limit::perMinute(1)->after(fn ($response) => $response->status() === 404);
+            return Limit::perMinute(1)->after(fn ($response): bool => $response->status() === 404);
         });
         Route::get('/', fn () => match (request('status')) {
             '404' => abort(404),
@@ -527,7 +527,7 @@ class ThrottleRequestsTest extends TestCase
     {
         ThrottleRequests::shouldHashKeys(false);
         RateLimiterFacade::for('throttle-not-found', function (Request $request) {
-            return Limit::perMinute(1)->after(fn ($response) => $response->status() === 404);
+            return Limit::perMinute(1)->after(fn ($response): bool => $response->status() === 404);
         });
         $duringRequest = null;
         Route::get('/', function () use (&$duringRequest) {
@@ -554,7 +554,7 @@ class ThrottleRequestsTest extends TestCase
         ThrottleRequests::shouldHashKeys(false);
         RateLimiterFacade::for('throttle-not-found', function (Request $request) {
             return Limit::perMinute(1)
-                ->after(fn ($response) => $response->status() === 404)
+                ->after(fn ($response): bool => $response->status() === 404)
                 ->response(fn () => response('ah ah ah', status: 429));
         });
         Route::get('/', fn () => abort(404))->middleware(ThrottleRequests::using('throttle-not-found'));

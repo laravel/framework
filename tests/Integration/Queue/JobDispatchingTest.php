@@ -58,13 +58,13 @@ class JobDispatchingTest extends QueueTestCase
 
     public function testDispatchesConditionallyWithClosure()
     {
-        Job::dispatchIf(fn ($job) => $job instanceof Job ? 0 : 1, 'test')->replaceValue('new-test');
+        Job::dispatchIf(fn ($job): int => $job instanceof Job ? 0 : 1, 'test')->replaceValue('new-test');
 
         $this->runQueueWorkerCommand(['--stop-when-empty' => true]);
 
         $this->assertFalse(Job::$ran);
 
-        Job::dispatchIf(fn ($job) => $job instanceof Job ? 1 : 0, 'test')->replaceValue('new-test');
+        Job::dispatchIf(fn ($job): int => $job instanceof Job ? 1 : 0, 'test')->replaceValue('new-test');
 
         $this->runQueueWorkerCommand(['--stop-when-empty' => true]);
 
@@ -90,13 +90,13 @@ class JobDispatchingTest extends QueueTestCase
 
     public function testDoesNotDispatchConditionallyWithClosure()
     {
-        Job::dispatchUnless(fn ($job) => $job instanceof Job ? 1 : 0, 'test')->replaceValue('new-test');
+        Job::dispatchUnless(fn ($job): int => $job instanceof Job ? 1 : 0, 'test')->replaceValue('new-test');
 
         $this->runQueueWorkerCommand(['--stop-when-empty' => true]);
 
         $this->assertFalse(Job::$ran);
 
-        Job::dispatchUnless(fn ($job) => $job instanceof Job ? 0 : 1, 'test')->replaceValue('new-test');
+        Job::dispatchUnless(fn ($job): int => $job instanceof Job ? 0 : 1, 'test')->replaceValue('new-test');
 
         $this->runQueueWorkerCommand(['--stop-when-empty' => true]);
 

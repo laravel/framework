@@ -674,11 +674,11 @@ class SessionStoreTest extends TestCase
     {
         $session = $this->getSession();
 
-        $result = $session->remember(SessionTestKey::User, fn () => 'Taylor');
+        $result = $session->remember(SessionTestKey::User, fn (): string => 'Taylor');
 
         $this->assertSame('Taylor', $result);
         $this->assertSame('Taylor', $session->get('user'));
-        $this->assertSame('Taylor', $session->remember(SessionTestKey::User, fn () => 'Otwell'));
+        $this->assertSame('Taylor', $session->remember(SessionTestKey::User, fn (): string => 'Otwell'));
     }
 
     public function testBackedEnumKeyPush()

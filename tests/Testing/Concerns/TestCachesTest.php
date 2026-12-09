@@ -23,13 +23,13 @@ class TestCachesTest extends TestCase
         Facade::setFacadeApplication($container);
         ParallelTestingFacade::clearResolvedInstance();
 
-        $container->singleton('config', fn () => new Config([
+        $container->singleton('config', fn (): Config => new Config([
             'cache' => [
                 'prefix' => 'myapp_cache_',
             ],
         ]));
 
-        $container->singleton(ParallelTesting::class, fn ($app) => new ParallelTesting($app));
+        $container->singleton(ParallelTesting::class, fn ($app): ParallelTesting => new ParallelTesting($app));
 
         $_SERVER['LARAVEL_PARALLEL_TESTING'] = 1;
     }
@@ -75,11 +75,11 @@ class TestCachesTest extends TestCase
 
     public function testCachePrefixPreservesOriginalPrefix()
     {
-        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn () => '1');
+        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn (): string => '1');
 
         $this->getParallelSafeCachePrefix();
 
-        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn () => '2');
+        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn (): string => '2');
 
         $this->assertSame('myapp_cache_test_2_', $this->getParallelSafeCachePrefix());
     }
@@ -93,7 +93,7 @@ class TestCachesTest extends TestCase
 
     public function testBootTestCacheRegistersSetUpTestCaseCallback()
     {
-        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn () => '7');
+        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn (): string => '7');
 
         $instance = $this->makeTestCachesInstance();
 
@@ -110,7 +110,7 @@ class TestCachesTest extends TestCase
 
     public function testBootTestCacheSkipsIsolationIfOptedOut()
     {
-        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn () => '7');
+        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn (): string => '7');
 
         $instance = $this->makeTestCachesInstance();
 
@@ -131,7 +131,7 @@ class TestCachesTest extends TestCase
     {
         $container = Container::getInstance();
 
-        $container->singleton('cache', fn ($app) => new \Illuminate\Cache\CacheManager($app));
+        $container->singleton('cache', fn ($app): \Illuminate\Cache\CacheManager => new \Illuminate\Cache\CacheManager($app));
 
         $container['config']->set('cache.default', 'array');
         $container['config']->set('cache.stores.array', ['driver' => 'array']);

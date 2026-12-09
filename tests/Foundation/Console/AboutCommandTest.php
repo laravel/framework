@@ -20,8 +20,8 @@ class AboutCommandTest extends TestCase
 
     public static function cliDataProvider()
     {
-        yield [AboutCommand::format(true, console: fn ($value) => $value === true ? 'YES' : 'NO'), 'YES'];
-        yield [AboutCommand::format(false, console: fn ($value) => $value === true ? 'YES' : 'NO'), 'NO'];
+        yield [AboutCommand::format(true, console: fn ($value): string => $value === true ? 'YES' : 'NO'), 'YES'];
+        yield [AboutCommand::format(false, console: fn ($value): string => $value === true ? 'YES' : 'NO'), 'NO'];
     }
 
     /**
@@ -36,7 +36,7 @@ class AboutCommandTest extends TestCase
 
     public static function jsonDataProvider()
     {
-        yield [AboutCommand::format(true, json: fn ($value) => $value === true ? 'YES' : 'NO'), 'YES'];
-        yield [AboutCommand::format(false, json: fn ($value) => $value === true ? 'YES' : 'NO'), 'NO'];
+        yield [AboutCommand::format(true, json: fn ($value): string => $value === true ? 'YES' : 'NO'), 'YES'];
+        yield [AboutCommand::format(false, json: fn ($value): string => $value === true ? 'YES' : 'NO'), 'NO'];
     }
 }

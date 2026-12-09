@@ -225,7 +225,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
 
         Relation::morphMap([], false);
         Eloquent::unsetConnectionResolver();
-        Paginator::currentPageResolver(fn () => 1);
+        Paginator::currentPageResolver(fn (): int => 1);
         CursorPaginator::currentCursorResolver(fn () => null);
 
         Str::createUuidsNormally();
@@ -653,11 +653,11 @@ class DatabaseEloquentIntegrationTest extends TestCase
     {
         $user = EloquentTestUser::create(['id' => 1, 'email' => 'first@example.com']);
 
-        $this->assertTrue($user->is(EloquentTestUser::findOr(1, fn () => 'callback result')));
-        $this->assertSame('first@example.com', EloquentTestUser::findOr(1, ['email'], fn () => 'callback result')->email);
-        $this->assertNull(EloquentTestUser::findOr(1, ['email'], fn () => 'callback result')->name);
-        $this->assertSame('callback result', EloquentTestUser::findOr(2, fn () => 'callback result'));
-        $this->assertSame('callback result', EloquentTestUser::findOr(2, ['email'], fn () => 'callback result'));
+        $this->assertTrue($user->is(EloquentTestUser::findOr(1, fn (): string => 'callback result')));
+        $this->assertSame('first@example.com', EloquentTestUser::findOr(1, ['email'], fn (): string => 'callback result')->email);
+        $this->assertNull(EloquentTestUser::findOr(1, ['email'], fn (): string => 'callback result')->name);
+        $this->assertSame('callback result', EloquentTestUser::findOr(2, fn (): string => 'callback result'));
+        $this->assertSame('callback result', EloquentTestUser::findOr(2, ['email'], fn (): string => 'callback result'));
     }
 
     public function testFindOrWithManyIdentifiersReturnsACollection()
@@ -665,12 +665,12 @@ class DatabaseEloquentIntegrationTest extends TestCase
         EloquentTestUser::create(['id' => 1, 'email' => 'first@example.com']);
         EloquentTestUser::create(['id' => 2, 'email' => 'second@example.com']);
 
-        $found = EloquentTestUser::findOr([1, 2], fn () => 'callback result');
+        $found = EloquentTestUser::findOr([1, 2], fn (): string => 'callback result');
 
         $this->assertInstanceOf(Collection::class, $found);
         $this->assertSame([1, 2], $found->modelKeys());
 
-        $found = EloquentTestUser::findOr(new Collection([EloquentTestUser::find(1), EloquentTestUser::find(2)]), ['email'], fn () => 'callback result');
+        $found = EloquentTestUser::findOr(new Collection([EloquentTestUser::find(1), EloquentTestUser::find(2)]), ['email'], fn (): string => 'callback result');
 
         $this->assertInstanceOf(Collection::class, $found);
         $this->assertSame(['first@example.com', 'second@example.com'], $found->pluck('email')->all());
@@ -849,7 +849,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $counter = EloquentTestCounter::create(['foo' => 1]);
 
         $events = new Dispatcher;
-        $events->listen('eloquent.updating: '.EloquentTestCounter::class, fn () => false);
+        $events->listen('eloquent.updating: '.EloquentTestCounter::class, fn (): bool => false);
         Eloquent::setEventDispatcher($events);
 
         $this->assertFalse($counter->incrementEach(['foo' => 1]));
@@ -1915,7 +1915,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $user->friends()->detach(5);
 
         foreach ([[Bar::FOO, 6], new Collection([Bar::FOO, 6])] as $ids) {
-            $this->assertSame('missing', $user->friends()->findOr($ids, fn () => 'missing'));
+            $this->assertSame('missing', $user->friends()->findOr($ids, fn (): string => 'missing'));
 
             try {
                 $user->friends()->findOrFail($ids);

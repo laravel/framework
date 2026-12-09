@@ -265,7 +265,7 @@ class DatabaseEloquentMorphToTest extends TestCase
         $this->related = Double::for(Model::class);
         $this->related->allows('getKeyName')->returns('id');
         $this->related->allows('getTable')->returns('relation');
-        $this->related->allows('qualifyColumn')->resolves(fn (string $column) => "relation.{$column}");
+        $this->related->allows('qualifyColumn')->resolves(fn (string $column): string => "relation.{$column}");
         $this->builder->allows('getModel')->returns($this->related);
         $parent = $parent ?: new EloquentMorphToModelStub;
 

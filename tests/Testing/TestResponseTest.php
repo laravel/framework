@@ -1501,7 +1501,7 @@ EOT
             'data' => ['foo' => 'bar'],
         ]));
 
-        $response->assertJsonPath('data.foo', fn ($value) => $value === 'bar');
+        $response->assertJsonPath('data.foo', fn ($value): bool => $value === 'bar');
     }
 
     public function testAssertJsonPathWithClosureCanFail(): void
@@ -1512,7 +1512,7 @@ EOT
 
         $this->expectExceptionObject(new AssertionFailedError('Failed asserting that false is true.'));
 
-        $response->assertJsonPath('data.foo', fn ($value) => $value === null);
+        $response->assertJsonPath('data.foo', fn ($value): bool => $value === null);
     }
 
     public function testAssertJsonPathWithEnum(): void
@@ -1598,7 +1598,7 @@ EOT
 
         $response->assertJsonPaths([
             'data.id' => 1,
-            'data.name' => fn ($value) => $value === 'Taylor',
+            'data.name' => fn ($value): bool => $value === 'Taylor',
             'meta.count' => 3,
         ]);
     }
@@ -3097,7 +3097,7 @@ EOT
         $response = TestResponse::fromBaseResponse(new Response());
 
         $response->assertSessionHasAll([
-            'foo' => fn ($value) => $value === 'apple',
+            'foo' => fn ($value): bool => $value === 'apple',
             'bar' => 'banana',
         ]);
     }

@@ -295,7 +295,7 @@ class SendingMailNotificationsTest extends TestCase
      */
     private function addresses(array $addresses): array
     {
-        return array_map(fn (Address $address) => [$address->getAddress(), $address->getName()], $addresses);
+        return array_map(fn (Address $address): array => [$address->getAddress(), $address->getName()], $addresses);
     }
 }
 

@@ -310,7 +310,7 @@ class ResolvingCallbackTest extends TestCase
         $this->assertEquals(3, $resolvingCallCounter);
         $this->assertEquals(1, $rebindCallCounter);
 
-        $container->bind(ResolvingContractStub::class, fn () => new ResolvingImplementationStubTwo);
+        $container->bind(ResolvingContractStub::class, fn (): ResolvingImplementationStubTwo => new ResolvingImplementationStubTwo);
         $this->assertEquals(4, $resolvingCallCounter);
         $this->assertEquals(2, $rebindCallCounter);
 
@@ -339,7 +339,7 @@ class ResolvingCallbackTest extends TestCase
         $container->make(ResolvingImplementationStubTwo::class);
         $this->assertEquals(2, $callCounter);
 
-        $container->bind(ResolvingContractStub::class, fn () => new ResolvingImplementationStubTwo);
+        $container->bind(ResolvingContractStub::class, fn (): ResolvingImplementationStubTwo => new ResolvingImplementationStubTwo);
         $this->assertEquals(2, $callCounter);
 
         $container->make(ResolvingContractStub::class);

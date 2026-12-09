@@ -193,7 +193,7 @@ class ContainerExtendTest extends TestCase
         $container = new Container();
         $container->when(ContainerExtendConsumesInterfaceStub::class)
             ->needs(ContainerExtendInterfaceStub::class)
-            ->give(fn () => new ContainerExtendInterfaceImplementationStub('foo'));
+            ->give(fn (): ContainerExtendInterfaceImplementationStub => new ContainerExtendInterfaceImplementationStub('foo'));
 
         $container->extend(ContainerExtendInterfaceStub::class, function ($instance) {
             $this->assertInstanceOf(ContainerExtendInterfaceImplementationStub::class, $instance);
@@ -211,7 +211,7 @@ class ContainerExtendTest extends TestCase
         $container = new Container();
         $container->when(ContainerExtendConsumesInterfaceStub::class)
             ->needs(ContainerExtendInterfaceStub::class)
-            ->give(fn () => new ContainerExtendInterfaceImplementationStub('foo'));
+            ->give(fn (): ContainerExtendInterfaceImplementationStub => new ContainerExtendInterfaceImplementationStub('foo'));
 
         $container->make(ContainerExtendConsumesInterfaceStub::class);
 

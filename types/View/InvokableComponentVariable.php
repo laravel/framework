@@ -8,7 +8,7 @@ use User;
 
 use function PHPStan\Testing\assertType;
 
-$variable = new InvokableComponentVariable(fn () => true);
+$variable = new InvokableComponentVariable(fn (): bool => true);
 
 assertType('Illuminate\View\InvokableComponentVariable<true>', $variable);
 assertType('true', $variable());

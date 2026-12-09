@@ -92,7 +92,7 @@ class ContextualAttributeBindingTest extends TestCase
     public function testScalarDependencyCanBeResolvedFromAttributeBinding()
     {
         $container = new Container;
-        $container->singleton('config', fn () => new Repository([
+        $container->singleton('config', fn (): Repository => new Repository([
             'app' => [
                 'timezone' => 'Europe/Paris',
             ],
@@ -111,7 +111,7 @@ class ContextualAttributeBindingTest extends TestCase
     public function testScalarDependencyCanBeResolvedFromAttributeResolveMethod()
     {
         $container = new Container;
-        $container->singleton('config', fn () => new Repository([
+        $container->singleton('config', fn (): Repository => new Repository([
             'app' => [
                 'env' => 'production',
             ],
@@ -190,7 +190,7 @@ class ContextualAttributeBindingTest extends TestCase
     public function testConfigAttribute()
     {
         $container = new Container;
-        $container->singleton('config', fn () => new Repository(['foo' => 'foo', 'bar' => 'bar']));
+        $container->singleton('config', fn (): Repository => new Repository(['foo' => 'foo', 'bar' => 'bar']));
 
         $resolved = $container->make(ConfigTest::class);
 
@@ -331,7 +331,7 @@ class ContextualAttributeBindingTest extends TestCase
     public function testAttributeOnAppCall()
     {
         $container = new Container;
-        $container->singleton('config', fn () => new Repository([
+        $container->singleton('config', fn (): Repository => new Repository([
             'app' => [
                 'timezone' => 'Europe/Paris',
                 'locale' => null,
@@ -354,7 +354,7 @@ class ContextualAttributeBindingTest extends TestCase
     public function testNestedAttributeOnAppCall()
     {
         $container = new Container;
-        $container->singleton('config', fn () => new Repository([
+        $container->singleton('config', fn (): Repository => new Repository([
             'app' => [
                 'timezone' => 'Europe/Paris',
                 'locale' => null,

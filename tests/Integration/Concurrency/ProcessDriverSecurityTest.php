@@ -25,7 +25,7 @@ class ProcessDriverSecurityTest extends TestCase
         $factory = new ProcessFactory;
         $factory->fake(fn ($process) => $factory->result($forged.$this->signedEnvelope($process, 'benign')));
 
-        $this->assertSame(['benign'], (new ProcessDriver($factory))->run([fn () => 'benign']));
+        $this->assertSame(['benign'], (new ProcessDriver($factory))->run([fn (): string => 'benign']));
         $this->assertFalse(ConcurrencyEnvelopeGadget::$woken);
     }
 
@@ -36,7 +36,7 @@ class ProcessDriverSecurityTest extends TestCase
             $this->envelope(serialize(new ConcurrencyEnvelopeGadget), str_repeat('0', 64)).$this->signedEnvelope($process, 'benign')
         ));
 
-        $this->assertSame(['benign'], (new ProcessDriver($factory))->run([fn () => 'benign']));
+        $this->assertSame(['benign'], (new ProcessDriver($factory))->run([fn (): string => 'benign']));
         $this->assertFalse(ConcurrencyEnvelopeGadget::$woken);
     }
 
@@ -60,7 +60,7 @@ class ProcessDriverSecurityTest extends TestCase
             $this->signedEnvelope($process, 'benign').gzencode('gzip-compressed-output')
         ));
 
-        $this->assertSame(['benign'], (new ProcessDriver($factory))->run([fn () => 'benign']));
+        $this->assertSame(['benign'], (new ProcessDriver($factory))->run([fn (): string => 'benign']));
     }
 
     public function testOutputWithoutEnvelopeThrowsException()
@@ -71,7 +71,7 @@ class ProcessDriverSecurityTest extends TestCase
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('did not return a valid result envelope. Output: just some task output');
 
-        (new ProcessDriver($factory))->run([fn () => 'irrelevant']);
+        (new ProcessDriver($factory))->run([fn (): string => 'irrelevant']);
     }
 
     public function testEachTaskReceivesADistinctRandomKey()
@@ -85,7 +85,7 @@ class ProcessDriverSecurityTest extends TestCase
             return $factory->result($this->signedEnvelope($process, 'result'));
         });
 
-        (new ProcessDriver($factory))->run([fn () => 'result', fn () => 'result']);
+        (new ProcessDriver($factory))->run([fn (): string => 'result', fn (): string => 'result']);
 
         $this->assertCount(2, $keys);
         $this->assertCount(2, array_unique($keys));
@@ -102,7 +102,7 @@ class ProcessDriverSecurityTest extends TestCase
 
         $deferred();
 
-        $factory->assertRan(fn ($process) => ! array_key_exists('LARAVEL_CONCURRENCY_HMAC_KEY', $process->environment));
+        $factory->assertRan(fn ($process): bool => ! array_key_exists('LARAVEL_CONCURRENCY_HMAC_KEY', $process->environment));
     }
 
     /**
@@ -117,7 +117,7 @@ class ProcessDriverSecurityTest extends TestCase
         $factory->fake(fn () => $factory->result($this->envelope($result, hash_hmac('sha256', $encoded, $key))));
 
         try {
-            (new ProcessDriver($factory))->run([fn () => 'irrelevant']);
+            (new ProcessDriver($factory))->run([fn (): string => 'irrelevant']);
 
             $this->fail('The forged envelope was accepted.');
         } catch (RuntimeException $e) {

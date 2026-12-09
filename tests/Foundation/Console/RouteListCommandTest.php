@@ -263,7 +263,7 @@ class RouteListCommandTest extends TestCase
 
     public function testClosureRouteShowsPathInCli()
     {
-        RouteListCommand::resolveTerminalWidthUsing(fn () => 200);
+        RouteListCommand::resolveTerminalWidthUsing(fn (): int => 200);
 
         $this->app->call('route:list');
         $output = $this->app->output();
@@ -285,8 +285,8 @@ class RouteListCommandTest extends TestCase
 
         $laravel->instance(Kernel::class, $kernel);
 
-        $router->get('/contact', fn () => 'Contact')->name('contact.en');
-        $router->get('/お問い合わせ', fn () => 'Contact')->name('contact.ja');
+        $router->get('/contact', fn (): string => 'Contact')->name('contact.en');
+        $router->get('/お問い合わせ', fn (): string => 'Contact')->name('contact.ja');
 
         $command = new RouteListCommand($router);
         $command->setLaravel($laravel);
@@ -298,7 +298,7 @@ class RouteListCommandTest extends TestCase
         );
         $app->addCommands([$command]);
 
-        RouteListCommand::resolveTerminalWidthUsing(fn () => 80);
+        RouteListCommand::resolveTerminalWidthUsing(fn (): int => 80);
 
         $app->call('route:list');
         $lines = explode("\n", $app->output());

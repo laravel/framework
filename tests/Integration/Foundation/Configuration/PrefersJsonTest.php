@@ -26,7 +26,7 @@ class PrefersJsonTest extends TestCase
 
     public function testArrayRouteReturnsJsonUnderWildcardAccept()
     {
-        Route::get('payload', fn () => ['message' => 'hello']);
+        Route::get('payload', fn (): array => ['message' => 'hello']);
 
         $this->get('payload', ['Accept' => '*/*'])
             ->assertOk()
@@ -46,7 +46,7 @@ class PrefersJsonTest extends TestCase
 
     public function testUnauthenticatedRouteReturnsJsonUnderWildcardAccept()
     {
-        Route::get('protected', fn () => 'secret')->middleware(Authenticate::class);
+        Route::get('protected', fn (): string => 'secret')->middleware(Authenticate::class);
 
         $this->get('protected', ['Accept' => '*/*'])
             ->assertUnauthorized()
@@ -56,9 +56,9 @@ class PrefersJsonTest extends TestCase
 
     public function testRequirePasswordMiddlewareReturnsJsonUnderWildcardAccept()
     {
-        Route::get('password-confirm', fn () => 'page')->name('password.confirm');
+        Route::get('password-confirm', fn (): string => 'page')->name('password.confirm');
 
-        Route::get('protected', fn () => 'secret')
+        Route::get('protected', fn (): string => 'secret')
             ->middleware([StartSession::class, RequirePassword::class]);
 
         $this->withSession(['auth.password_confirmed_at' => time() - 10801])
@@ -69,12 +69,12 @@ class PrefersJsonTest extends TestCase
 
     public function testEnsureEmailIsVerifiedMiddlewareReturnsJsonUnderWildcardAccept()
     {
-        Route::get('verification-notice', fn () => 'page')->name('verification.notice');
+        Route::get('verification-notice', fn (): string => 'page')->name('verification.notice');
 
         $user = new UnverifiedUser;
         Auth::setUser($user);
 
-        Route::get('verified-only', fn () => 'secret')
+        Route::get('verified-only', fn (): string => 'secret')
             ->middleware(EnsureEmailIsVerified::class);
 
         $this->actingAs($user)
@@ -97,7 +97,7 @@ class PrefersJsonTest extends TestCase
 
     public function testExplicitHtmlAcceptHeaderStillReceivesHtml()
     {
-        Route::get('plain', fn () => 'hello');
+        Route::get('plain', fn (): string => 'hello');
 
         $this->get('plain', ['Accept' => 'text/html'])
             ->assertOk()

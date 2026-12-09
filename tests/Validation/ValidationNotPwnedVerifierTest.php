@@ -90,7 +90,7 @@ class ValidationNotPwnedVerifierTest extends TestCase
             'threshold' => 0,
         ]));
 
-        $http->assertSent(fn ($request) => $request->url() === 'https://api.pwnedpasswords.com/range/'.$hashPrefix
+        $http->assertSent(fn ($request): bool => $request->url() === 'https://api.pwnedpasswords.com/range/'.$hashPrefix
             && $request->hasHeader('Add-Padding'));
     }
 

@@ -132,7 +132,7 @@ class SupportReflectsClosuresTest extends TestCase
     {
         $this->assertSame(
             [],
-            ReflectsClosuresClass::reflectReturnTypes(fn () => 'foo')
+            ReflectsClosuresClass::reflectReturnTypes(fn (): string => 'foo')
         );
     }
 

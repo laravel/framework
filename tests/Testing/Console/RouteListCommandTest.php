@@ -42,7 +42,7 @@ class RouteListCommandTest extends TestCase
     {
         $this->withoutMockingConsoleOutput();
 
-        RouteListCommand::resolveTerminalWidthUsing(fn () => 200);
+        RouteListCommand::resolveTerminalWidthUsing(fn (): int => 200);
 
         $closureLine = __LINE__ + 1;
         $this->router->get('/', function () {
@@ -80,7 +80,7 @@ class RouteListCommandTest extends TestCase
     {
         $this->withoutMockingConsoleOutput();
 
-        RouteListCommand::resolveTerminalWidthUsing(fn () => 200);
+        RouteListCommand::resolveTerminalWidthUsing(fn (): int => 200);
 
         $closureLine = __LINE__ + 1;
         $this->router->get('closure', function () {
@@ -112,7 +112,7 @@ class RouteListCommandTest extends TestCase
         $this->withoutDeprecationHandling();
         $this->withoutMockingConsoleOutput();
 
-        RouteListCommand::resolveTerminalWidthUsing(fn () => 200);
+        RouteListCommand::resolveTerminalWidthUsing(fn (): int => 200);
 
         $this->router->get('/', function () {
             //
@@ -174,7 +174,7 @@ class RouteListCommandTest extends TestCase
 
     public function testClosurePathIsDisplayedInNonVerboseMode()
     {
-        RouteListCommand::resolveTerminalWidthUsing(fn () => 200);
+        RouteListCommand::resolveTerminalWidthUsing(fn (): int => 200);
 
         $closureLine = __LINE__ + 1;
         $this->router->get('closure-path', function () {

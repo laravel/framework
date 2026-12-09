@@ -18,7 +18,7 @@ class PrefersJsonDisabledTest extends TestCase
 
     public function testPlainStringRouteReturnsHtmlUnderWildcardAcceptWhenDisabled()
     {
-        Route::get('plain', fn () => 'hello');
+        Route::get('plain', fn (): string => 'hello');
 
         $this->get('plain', ['Accept' => '*/*'])
             ->assertOk()
@@ -28,9 +28,9 @@ class PrefersJsonDisabledTest extends TestCase
 
     public function testUnauthenticatedWildcardStillRedirectsWhenDisabled()
     {
-        Route::get('login', fn () => 'login page')->name('login');
+        Route::get('login', fn (): string => 'login page')->name('login');
 
-        Route::get('protected', fn () => 'secret')->middleware(Authenticate::class);
+        Route::get('protected', fn (): string => 'secret')->middleware(Authenticate::class);
 
         $this->get('protected', ['Accept' => '*/*'])
             ->assertRedirect();

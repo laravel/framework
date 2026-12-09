@@ -398,7 +398,7 @@ class ViewComponentAttributeBagTest extends TestCase
 
     public function testMergePreservesClosureDefaults()
     {
-        $callback = fn () => 'foo';
+        $callback = fn (): string => 'foo';
 
         $bag = (new ComponentAttributeBag)->merge(['callback' => $callback]);
 

@@ -42,7 +42,7 @@ class ValidationProhibitedIfTest extends TestCase
     {
         new ProhibitedIf(false);
         new ProhibitedIf(true);
-        new ProhibitedIf(fn () => true);
+        new ProhibitedIf(fn (): bool => true);
 
         $this->addToAssertionCount(1);
     }

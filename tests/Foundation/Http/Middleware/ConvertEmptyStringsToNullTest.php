@@ -33,7 +33,7 @@ class ConvertEmptyStringsToNullTest extends TestCase
     public function testSkipConvertsEmptyStringsToNull()
     {
         $middleware = new ConvertEmptyStringsToNull;
-        ConvertEmptyStringsToNull::skipWhen(fn ($request) => '' === $request->baz);
+        ConvertEmptyStringsToNull::skipWhen(fn ($request): bool => '' === $request->baz);
         $symfonyRequest = new SymfonyRequest([
             'foo' => 'bar',
             'baz' => '',

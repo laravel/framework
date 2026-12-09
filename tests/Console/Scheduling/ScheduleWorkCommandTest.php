@@ -56,7 +56,7 @@ class ScheduleWorkCommandTest extends TestCase
         }
 
         try {
-            Signals::resolveAvailabilityUsing(fn () => true);
+            Signals::resolveAvailabilityUsing(fn (): bool => true);
 
             $registry = new FakeSignalsRegistry;
 

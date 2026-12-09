@@ -21,7 +21,7 @@ class JsonApiCollectionTest extends TestCase
             ->assertHeader('Content-type', 'application/vnd.api+json')
             ->assertJsonPath(
                 'data',
-                $users->transform(fn ($user) => [
+                $users->transform(fn ($user): array => [
                     'id' => (string) $user->getKey(),
                     'type' => 'users',
                     'attributes' => [
@@ -40,7 +40,7 @@ class JsonApiCollectionTest extends TestCase
             ->assertHeader('Content-type', 'application/vnd.api+json')
             ->assertJsonPath(
                 'data',
-                $users->transform(fn ($user) => [
+                $users->transform(fn ($user): array => [
                     'id' => (string) $user->getKey(),
                     'type' => 'users',
                     'attributes' => [
@@ -58,7 +58,7 @@ class JsonApiCollectionTest extends TestCase
             ->assertHeader('Content-type', 'application/vnd.api+json')
             ->assertJsonPath(
                 'data',
-                $users->transform(fn ($user) => [
+                $users->transform(fn ($user): array => [
                     'id' => (string) $user->getKey(),
                     'type' => 'users',
                     'attributes' => [
@@ -103,7 +103,7 @@ class JsonApiCollectionTest extends TestCase
             ->assertJsonPath(
                 'data',
                 [
-                    ...$users->transform(fn ($user) => [
+                    ...$users->transform(fn ($user): array => [
                         'id' => (string) $user->getKey(),
                         'type' => 'users',
                         'attributes' => [

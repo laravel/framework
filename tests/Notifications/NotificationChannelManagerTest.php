@@ -67,7 +67,7 @@ class NotificationChannelManagerTest extends TestCase
         $container->instance('config', ['app.name' => 'Name', 'app.logo' => 'Logo']);
 
         $manager = new ChannelManager($container);
-        $manager->extend('test', fn () => new NotificationChannelManagerTestCustomChannel);
+        $manager->extend('test', fn (): NotificationChannelManagerTestCustomChannel => new NotificationChannelManagerTestCustomChannel);
 
         $this->assertInstanceOf(NotificationChannelManagerTestCustomChannel::class, $manager->channel(NotificationChannelManagerTestChannelEnum::Test));
     }
@@ -411,7 +411,7 @@ class NotificationChannelManagerTest extends TestCase
 
     public function testQueuedNotificationForwardsDeduplicatorToQueueJob()
     {
-        $mockedDeduplicator = fn ($payload, $queue) => 'deduplication-id-1';
+        $mockedDeduplicator = fn ($payload, $queue): string => 'deduplication-id-1';
 
         $container = new Container;
         $container->instance('config', ['app.name' => 'Name', 'app.logo' => 'Logo']);
@@ -435,8 +435,8 @@ class NotificationChannelManagerTest extends TestCase
     public function testQueuedNotificationForwardsDeduplicatorSetToQueueJob()
     {
         $mockedDeduplicatorSet = [
-            'test' => fn ($payload, $queue) => 'deduplication-id-1',
-            'test2' => fn ($payload, $queue) => 'deduplication-id-2',
+            'test' => fn ($payload, $queue): string => 'deduplication-id-1',
+            'test2' => fn ($payload, $queue): string => 'deduplication-id-2',
         ];
 
         $container = new Container;

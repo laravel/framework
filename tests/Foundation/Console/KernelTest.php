@@ -93,7 +93,7 @@ class KernelTest extends TestCase
     public function testClosureCommandsAreOnlyRegisteredWithTheKernelThatDefinedThem()
     {
         $kernel = $this->makeKernel();
-        $kernel->command('kernel-test-closure-command', fn () => 0);
+        $kernel->command('kernel-test-closure-command', fn (): int => 0);
 
         $this->assertTrue($this->getArtisan($kernel)->has('kernel-test-closure-command'));
         $this->assertFalse($this->getArtisan($this->makeKernel())->has('kernel-test-closure-command'));

@@ -109,6 +109,6 @@ class PaginatorTest extends TestCase
 
         $this->assertSame(2, $p->currentPage());
 
-        Paginator::currentPageResolver(fn () => 1);
+        Paginator::currentPageResolver(fn (): int => 1);
     }
 }

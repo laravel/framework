@@ -209,7 +209,7 @@ class AssertTest extends TestCase
 
         $assert->has('data', function ($bar) {
             $bar->has(2)
-                ->each(fn ($json) => $json->whereNot('id', fn ($value) => $value === 3)->etc());
+                ->each(fn ($json) => $json->whereNot('id', fn ($value): bool => $value === 3)->etc());
         });
     }
 
@@ -232,7 +232,7 @@ class AssertTest extends TestCase
 
         $assert->has('data', function ($bar) {
             $bar->has(2)
-                ->each(fn ($json) => $json->whereNot('id', fn ($value) => $value === 2)->etc());
+                ->each(fn ($json) => $json->whereNot('id', fn ($value): bool => $value === 2)->etc());
         });
     }
 

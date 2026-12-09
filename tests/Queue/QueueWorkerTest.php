@@ -250,7 +250,7 @@ class QueueWorkerTest extends TestCase
 
         $worker->runNextJob('default', 'queue', $this->workerOptions());
 
-        $this->exceptionHandler->assertReported(fn (RuntimeException $reported) => $reported === $e);
+        $this->exceptionHandler->assertReported(fn (RuntimeException $reported): bool => $reported === $e);
     }
 
     public function testWorkerSleepsWhenQueueIsEmpty()
@@ -273,7 +273,7 @@ class QueueWorkerTest extends TestCase
 
         $this->assertEquals(10, $job->releaseAfter);
         $this->assertFalse($job->deleted);
-        $this->exceptionHandler->assertReported(fn (RuntimeException $reported) => $reported === $e);
+        $this->exceptionHandler->assertReported(fn (RuntimeException $reported): bool => $reported === $e);
         $this->events->assertDispatchedOnce(JobExceptionOccurred::class);
         $this->events->assertNotDispatched(JobProcessed::class);
     }
@@ -387,7 +387,7 @@ class QueueWorkerTest extends TestCase
         $this->assertNull($job->releaseAfter);
         $this->assertTrue($job->deleted);
         $this->assertEquals($e, $job->failedWith);
-        $this->exceptionHandler->assertReported(fn (RuntimeException $reported) => $reported === $e);
+        $this->exceptionHandler->assertReported(fn (RuntimeException $reported): bool => $reported === $e);
         $this->events->assertDispatchedOnce(JobExceptionOccurred::class);
         $this->events->assertNotDispatched(JobProcessed::class);
     }
@@ -417,7 +417,7 @@ class QueueWorkerTest extends TestCase
         $this->assertNull($job->releaseAfter);
         $this->assertTrue($job->deleted);
         $this->assertEquals($e, $job->failedWith);
-        $this->exceptionHandler->assertReported(fn (RuntimeException $reported) => $reported === $e);
+        $this->exceptionHandler->assertReported(fn (RuntimeException $reported): bool => $reported === $e);
         $this->events->assertDispatchedOnce(JobExceptionOccurred::class);
         $this->events->assertNotDispatched(JobProcessed::class);
     }
@@ -924,7 +924,7 @@ class QueueWorkerTest extends TestCase
 
         $this->timeOutJob($worker, $job);
 
-        $this->exceptionHandler->assertReported(fn (Exception $reported) => $reported->getMessage() === 'Failed to interrupt.');
+        $this->exceptionHandler->assertReported(fn (Exception $reported): bool => $reported->getMessage() === 'Failed to interrupt.');
 
         $this->events->assertDispatchedOnce(JobTimedOut::class);
     }

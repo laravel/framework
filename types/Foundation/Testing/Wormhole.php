@@ -9,24 +9,24 @@ $wormhole = new Wormhole(1);
 $voidFunction = function () {
 };
 
-assertType('42', $wormhole->seconds(fn () => 42));
-assertType('42', $wormhole->second(fn () => 42));
-assertType('42', $wormhole->minutes(fn () => 42));
-assertType('42', $wormhole->minute(fn () => 42));
-assertType('42', $wormhole->hours(fn () => 42));
-assertType('42', $wormhole->hour(fn () => 42));
-assertType('42', $wormhole->days(fn () => 42));
-assertType('42', $wormhole->day(fn () => 42));
-assertType('42', $wormhole->weeks(fn () => 42));
-assertType('42', $wormhole->week(fn () => 42));
-assertType('42', $wormhole->months(fn () => 42));
-assertType('42', $wormhole->month(fn () => 42));
-assertType('42', $wormhole->years(fn () => 42));
-assertType('42', $wormhole->year(fn () => 42));
-assertType('42', $wormhole->microseconds(fn () => 42));
-assertType('42', $wormhole->microsecond(fn () => 42));
-assertType('42', $wormhole->milliseconds(fn () => 42));
-assertType('42', $wormhole->millisecond(fn () => 42));
+assertType('42', $wormhole->seconds(fn (): int => 42));
+assertType('42', $wormhole->second(fn (): int => 42));
+assertType('42', $wormhole->minutes(fn (): int => 42));
+assertType('42', $wormhole->minute(fn (): int => 42));
+assertType('42', $wormhole->hours(fn (): int => 42));
+assertType('42', $wormhole->hour(fn (): int => 42));
+assertType('42', $wormhole->days(fn (): int => 42));
+assertType('42', $wormhole->day(fn (): int => 42));
+assertType('42', $wormhole->weeks(fn (): int => 42));
+assertType('42', $wormhole->week(fn (): int => 42));
+assertType('42', $wormhole->months(fn (): int => 42));
+assertType('42', $wormhole->month(fn (): int => 42));
+assertType('42', $wormhole->years(fn (): int => 42));
+assertType('42', $wormhole->year(fn (): int => 42));
+assertType('42', $wormhole->microseconds(fn (): int => 42));
+assertType('42', $wormhole->microsecond(fn (): int => 42));
+assertType('42', $wormhole->milliseconds(fn (): int => 42));
+assertType('42', $wormhole->millisecond(fn (): int => 42));
 
 /** @phpstan-ignore method.void */
 assertType('null', $wormhole->seconds($voidFunction));

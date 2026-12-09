@@ -49,7 +49,7 @@ class HandleExceptionsTest extends TestCase
         $handler = new TestHandler;
 
         $manager = new LogManager($this->app);
-        $manager->extend('capture', fn () => new Logger(tap(new Monolog('testbench'), fn ($monolog) => $monolog->pushHandler($handler))));
+        $manager->extend('capture', fn (): Logger => new Logger(tap(new Monolog('testbench'), fn ($monolog) => $monolog->pushHandler($handler))));
 
         $this->config->set('logging.channels.null', ['driver' => 'capture']);
         $this->app->instance(LogManager::class, $manager);

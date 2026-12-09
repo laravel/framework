@@ -473,7 +473,7 @@ class HttpClientTest extends TestCase
     {
         Response::macro('movieFields', function () {
             return $this->collect()
-                ->mapWithKeys(fn ($field, $key) => [strtolower($key) => $field])
+                ->mapWithKeys(fn ($field, $key): array => [strtolower($key) => $field])
                 ->toArray();
         });
 
@@ -2335,8 +2335,8 @@ class HttpClientTest extends TestCase
         $this->factory->createPendingRequest()->get('http://laravel.com/global');
 
         $this->assertArrayNotHasKey('force_ip_resolve', $request->getOptions());
-        $this->factory->assertSent(fn (Request $request) => $request->url() === 'http://laravel.com/agent' && ! $request->hasHeader('X-Global'));
-        $this->factory->assertSent(fn (Request $request) => $request->url() === 'http://laravel.com/global' && $request->hasHeader('X-Global'));
+        $this->factory->assertSent(fn (Request $request): bool => $request->url() === 'http://laravel.com/agent' && ! $request->hasHeader('X-Global'));
+        $this->factory->assertSent(fn (Request $request): bool => $request->url() === 'http://laravel.com/global' && $request->hasHeader('X-Global'));
     }
 
     public function testGlobalConfigurationIsRestoredAfterWithoutGlobalConfigurationCallback()
@@ -2412,7 +2412,7 @@ class HttpClientTest extends TestCase
 
         $middleware = Middleware::history($history);
 
-        $responses = $this->factory->pool(fn (Pool $pool) => [
+        $responses = $this->factory->pool(fn (Pool $pool): array => [
             $pool->withMiddleware($middleware)->post('https://example.com', ['hyped-for' => 'laravel-movie']),
         ]);
 
@@ -3047,7 +3047,7 @@ class HttpClientTest extends TestCase
             '*' => $this->factory::response(['error'], 403),
         ]);
 
-        [$exception] = $this->factory->pool(fn ($pool) => [
+        [$exception] = $this->factory->pool(fn ($pool): array => [
             $pool->retry(2, 1000, null, true)->get('http://foo.com/get'),
         ]);
 
@@ -3087,7 +3087,7 @@ class HttpClientTest extends TestCase
             '*' => $this->factory::response(['error'], 403),
         ]);
 
-        [$response] = $this->factory->pool(fn ($pool) => [
+        [$response] = $this->factory->pool(fn ($pool): array => [
             $pool->retry(2, 1000, null, false)->get('http://foo.com/get'),
         ]);
 
@@ -3171,7 +3171,7 @@ class HttpClientTest extends TestCase
             '*' => $this->factory::response(['error'], 500),
         ]);
 
-        [$exception] = $this->factory->pool(fn ($pool) => [
+        [$exception] = $this->factory->pool(fn ($pool): array => [
             $pool->retry(2, 1000, function ($exception) {
                 throw new Exception('Foo bar');
             }, false)->get('http://foo.com/get'),
@@ -3745,7 +3745,7 @@ class HttpClientTest extends TestCase
             '*' => $this->factory::response(['success'], 200),
         ]);
 
-        [$response] = $this->factory->pool(fn ($pool) => [
+        [$response] = $this->factory->pool(fn ($pool): array => [
             $pool->throw()->get('http://foo.com/get'),
         ]);
 
@@ -3759,7 +3759,7 @@ class HttpClientTest extends TestCase
             '*' => $this->factory::response(['error'], 403),
         ]);
 
-        [$exception] = $this->factory->pool(fn ($pool) => [
+        [$exception] = $this->factory->pool(fn ($pool): array => [
             $pool->throw()->get('http://foo.com/get'),
         ]);
 
@@ -3773,7 +3773,7 @@ class HttpClientTest extends TestCase
             '*' => $this->factory::response(['error'], 403),
         ]);
 
-        [$exception] = $this->factory->pool(fn ($pool) => [
+        [$exception] = $this->factory->pool(fn ($pool): array => [
             $pool->throwIf(true)->get('http://foo.com/get'),
         ]);
 
@@ -3787,7 +3787,7 @@ class HttpClientTest extends TestCase
             '*' => $this->factory::response(['error'], 403),
         ]);
 
-        [$response] = $this->factory->pool(fn ($pool) => [
+        [$response] = $this->factory->pool(fn ($pool): array => [
             $pool->throwIf(false)->get('http://foo.com/get'),
         ]);
 
@@ -3873,7 +3873,7 @@ class HttpClientTest extends TestCase
             '*' => $this->factory::response(['error'], 403),
         ]);
 
-        [$exception] = $this->factory->pool(fn ($pool) => [
+        [$exception] = $this->factory->pool(fn ($pool): array => [
             $pool->retry(3)->throw()->get('http://foo.com/get'),
         ]);
 
@@ -4055,7 +4055,7 @@ class HttpClientTest extends TestCase
         $exception = null;
 
         try {
-            $this->factory->get('http://foo.com/api')->throwIfStatus(fn ($status) => $status === 400);
+            $this->factory->get('http://foo.com/api')->throwIfStatus(fn ($status): bool => $status === 400);
         } catch (RequestException $e) {
             $exception = $e;
         }
@@ -4111,7 +4111,7 @@ class HttpClientTest extends TestCase
         $exception = null;
 
         try {
-            $this->factory->get('http://foo.com/api/400')->throwUnlessStatus(fn ($status) => $status === 500);
+            $this->factory->get('http://foo.com/api/400')->throwUnlessStatus(fn ($status): bool => $status === 500);
         } catch (RequestException $e) {
             $exception = $e;
         }
@@ -4143,7 +4143,7 @@ class HttpClientTest extends TestCase
         $exception = null;
 
         try {
-            $this->factory->get('http://foo.com/api/500')->throwUnlessStatus(fn ($status) => $status === 500);
+            $this->factory->get('http://foo.com/api/500')->throwUnlessStatus(fn ($status): bool => $status === 500);
         } catch (RequestException $e) {
             $exception = $e;
         }
@@ -4223,7 +4223,7 @@ class HttpClientTest extends TestCase
         $exception = null;
 
         try {
-            $this->factory->get('http://foo.com/api')->throwIfStatus(fn ($status) => $status === 201);
+            $this->factory->get('http://foo.com/api')->throwIfStatus(fn ($status): bool => $status === 201);
         } catch (RequestException $e) {
             $exception = $e;
         }
@@ -4262,7 +4262,7 @@ class HttpClientTest extends TestCase
         $exception = null;
 
         try {
-            $this->factory->get('http://foo.com/api')->throwUnlessStatus(fn ($status) => $status === 200);
+            $this->factory->get('http://foo.com/api')->throwUnlessStatus(fn ($status): bool => $status === 200);
         } catch (RequestException $e) {
             $exception = $e;
         }
@@ -4677,7 +4677,7 @@ class HttpClientTest extends TestCase
         $this->assertFalse($allowRedirects);
         $this->assertSame(['true'], $headers['X-Foo']);
 
-        $factory->globalOptions(fn () => [
+        $factory->globalOptions(fn (): array => [
             'timeout' => 10,
             'headers' => [
                 'X-Foo' => 'false',
@@ -5104,7 +5104,7 @@ class HttpClientTest extends TestCase
                 $this->assertInstanceOf(Request::class, $request);
                 $this->assertSame('http://200.com', (string) $request->url());
             })
-            ->afterResponse(fn (Response $r) => new Response($r->toPsrResponse()->withBody(Utils::streamFor(strtolower($r->body())))))
+            ->afterResponse(fn (Response $r): Response => new Response($r->toPsrResponse()->withBody(Utils::streamFor(strtolower($r->body())))))
             ->get('http://200.com');
 
         $this->assertInstanceOf(Response::class, $response);
@@ -5119,7 +5119,7 @@ class HttpClientTest extends TestCase
 
         try {
             $this->factory->throw()
-                ->afterResponse(fn ($response) => new TestResponse($response->toPsrResponse()))
+                ->afterResponse(fn ($response): TestResponse => new TestResponse($response->toPsrResponse()))
                 ->post('http://500.com');
         } catch (RequestException $e) {
             $this->assertInstanceOf(TestResponse::class, $e->response);
@@ -5141,8 +5141,8 @@ class HttpClientTest extends TestCase
 
                 return new TestResponse($response->toPsrResponse());
             })->get('http://200.com');
-            $pool->as('401-throwing')->throw()->afterResponse(fn (Response $response) => new TestResponse($response->toPsrResponse()))->get('http://401.com');
-            $pool->as('401-response')->afterResponse(fn (Response $response) => new TestResponse($response->toPsrResponse()->withBody(Utils::streamFor('different'))))->get('http://401.com');
+            $pool->as('401-throwing')->throw()->afterResponse(fn (Response $response): TestResponse => new TestResponse($response->toPsrResponse()))->get('http://401.com');
+            $pool->as('401-response')->afterResponse(fn (Response $response): TestResponse => new TestResponse($response->toPsrResponse()->withBody(Utils::streamFor('different'))))->get('http://401.com');
         }, 0);
 
         $this->assertInstanceOf(TestResponse::class, $o['200']);

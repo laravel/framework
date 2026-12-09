@@ -417,13 +417,13 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
         };
 
         $this->assertTrue(collect($schema->getForeignKeys('my_schema.table'))->contains(
-            fn ($foreign) => $foreign['columns'] === ['my_table_id']
+            fn ($foreign): bool => $foreign['columns'] === ['my_table_id']
                 && $foreign['foreign_table'] === $tableName && $foreign['foreign_schema'] === $defaultSchemaName
                 && $foreign['foreign_columns'] === ['id']
         ));
 
         $this->assertTrue(collect($schema->getForeignKeys('table'))->contains(
-            fn ($foreign) => $foreign['columns'] === ['table_id']
+            fn ($foreign): bool => $foreign['columns'] === ['table_id']
                 && $foreign['foreign_table'] === $schemaTableName && $foreign['foreign_schema'] === 'my_schema'
                 && $foreign['foreign_columns'] === ['id']
         ));
@@ -461,13 +461,13 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
         $tableName = $connection === 'with-prefix' ? 'example_table' : 'table';
 
         $this->assertTrue(collect($schema->getForeignKeys('my_schema.table'))->contains(
-            fn ($foreign) => $foreign['columns'] === ['my_table_id']
+            fn ($foreign): bool => $foreign['columns'] === ['my_table_id']
                 && $foreign['foreign_table'] === $myTableName && $foreign['foreign_schema'] === 'my_schema'
                 && $foreign['foreign_columns'] === ['id']
         ));
 
         $this->assertTrue(collect($schema->getForeignKeys('my_schema.second_table'))->contains(
-            fn ($foreign) => $foreign['columns'] === ['table_id']
+            fn ($foreign): bool => $foreign['columns'] === ['table_id']
                 && $foreign['foreign_table'] === $tableName && $foreign['foreign_schema'] === 'my_schema'
                 && $foreign['foreign_columns'] === ['id']
         ));
@@ -531,10 +531,10 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
         $defaultSchema = $this->driver === 'pgsql' ? 'public' : 'laravel';
 
         $this->assertSame('comment on schema table',
-            $tables->first(fn ($table) => $table['name'] === $tableName && $table['schema'] === 'my_schema')['comment']
+            $tables->first(fn ($table): bool => $table['name'] === $tableName && $table['schema'] === 'my_schema')['comment']
         );
         $this->assertSame('comment on table',
-            $tables->first(fn ($table) => $table['name'] === $tableName && $table['schema'] === $defaultSchema)['comment']
+            $tables->first(fn ($table): bool => $table['name'] === $tableName && $table['schema'] === $defaultSchema)['comment']
         );
         $this->assertSame('comment on schema column',
             collect($schema->getColumns('my_schema.table'))->firstWhere('name', 'name')['comment']

@@ -132,10 +132,10 @@ trait TestsInteractsWithDataContract
         $this->assertFalse($foo);
         $this->assertTrue($bar);
 
-        $this->assertSame('callback-Taylor', $data->whenHas('name', fn ($value) => 'callback-'.$value));
+        $this->assertSame('callback-Taylor', $data->whenHas('name', fn ($value): string => 'callback-'.$value));
         $this->assertSame($data, $data->whenHas('name', fn () => null));
-        $this->assertSame($data, $data->whenHas('missing', fn ($value) => 'callback-'.$value));
-        $this->assertSame('default', $data->whenHas('missing', fn ($value) => 'callback-'.$value, fn () => 'default'));
+        $this->assertSame($data, $data->whenHas('missing', fn ($value): string => 'callback-'.$value));
+        $this->assertSame('default', $data->whenHas('missing', fn ($value): string => 'callback-'.$value, fn (): string => 'default'));
     }
 
     protected function assertDataWhenHasNestedContract()
@@ -289,10 +289,10 @@ trait TestsInteractsWithDataContract
         $this->assertFalse($foo);
         $this->assertTrue($bar);
 
-        $this->assertSame('callback-Taylor', $data->whenFilled('name', fn ($value) => 'callback-'.$value));
+        $this->assertSame('callback-Taylor', $data->whenFilled('name', fn ($value): string => 'callback-'.$value));
         $this->assertSame($data, $data->whenFilled('name', fn () => null));
-        $this->assertSame($data, $data->whenFilled('age', fn ($value) => 'callback-'.$value));
-        $this->assertSame('default', $data->whenFilled('age', fn ($value) => 'callback-'.$value, fn () => 'default'));
+        $this->assertSame($data, $data->whenFilled('age', fn ($value): string => 'callback-'.$value));
+        $this->assertSame('default', $data->whenFilled('age', fn ($value): string => 'callback-'.$value, fn (): string => 'default'));
     }
 
     protected function assertDataWhenFilledNestedContract()
@@ -358,10 +358,10 @@ trait TestsInteractsWithDataContract
         $this->assertFalse($missing);
         $this->assertTrue($default);
 
-        $this->assertSame('callback-A', $data->whenEnum('status', TestStringBackedEnum::class, fn ($value) => 'callback-'.$value->value));
+        $this->assertSame('callback-A', $data->whenEnum('status', TestStringBackedEnum::class, fn ($value): string => 'callback-'.$value->value));
         $this->assertSame($data, $data->whenEnum('status', TestStringBackedEnum::class, fn () => null));
-        $this->assertSame($data, $data->whenEnum('missing', TestStringBackedEnum::class, fn () => 'callback'));
-        $this->assertSame('default', $data->whenEnum('missing', TestStringBackedEnum::class, fn () => 'callback', fn () => 'default'));
+        $this->assertSame($data, $data->whenEnum('missing', TestStringBackedEnum::class, fn (): string => 'callback'));
+        $this->assertSame('default', $data->whenEnum('missing', TestStringBackedEnum::class, fn (): string => 'callback', fn (): string => 'default'));
     }
 
     protected function assertDataMissingContract()
@@ -420,10 +420,10 @@ trait TestsInteractsWithDataContract
         $this->assertFalse($name);
         $this->assertTrue($bar);
 
-        $this->assertSame('callback', $data->whenMissing('missing', fn () => 'callback'));
+        $this->assertSame('callback', $data->whenMissing('missing', fn (): string => 'callback'));
         $this->assertSame($data, $data->whenMissing('missing', fn () => null));
-        $this->assertSame($data, $data->whenMissing('name', fn () => 'callback'));
-        $this->assertSame('default', $data->whenMissing('name', fn () => 'callback', fn () => 'default'));
+        $this->assertSame($data, $data->whenMissing('name', fn (): string => 'callback'));
+        $this->assertSame('default', $data->whenMissing('name', fn (): string => 'callback', fn (): string => 'default'));
     }
 
     protected function assertDataWhenMissingNestedContract()
@@ -513,7 +513,7 @@ trait TestsInteractsWithDataContract
         $this->assertSame('abc', $data->str('str', 'default', true)->value());
         $this->assertSame('default', $data->str('array', 'default', true)->value());
 
-        $this->assertSame('default', $data->string('array', fn () => 'default', true)->value());
+        $this->assertSame('default', $data->string('array', fn (): string => 'default', true)->value());
     }
 
     protected function assertDataBooleanContract()
@@ -584,8 +584,8 @@ trait TestsInteractsWithDataContract
         $this->assertTrue($data->boolean('maybe', true, true));
         $this->assertFalse($data->boolean('maybe', strict: true));
 
-        $this->assertTrue($data->boolean('maybe', fn () => true, true));
-        $this->assertTrue($data->boolean('empty_str', fn () => true, true));
+        $this->assertTrue($data->boolean('maybe', fn (): bool => true, true));
+        $this->assertTrue($data->boolean('empty_str', fn (): bool => true, true));
     }
 
     protected function assertDataIntegerContract()
@@ -653,7 +653,7 @@ trait TestsInteractsWithDataContract
         $this->assertSame(7, $data->integer('mixed', 7, true));
         $this->assertSame(0, $data->integer('mixed', strict: true));
 
-        $this->assertSame(7, $data->integer('mixed', fn () => 7, true));
+        $this->assertSame(7, $data->integer('mixed', fn (): int => 7, true));
     }
 
     protected function assertDataFloatContract()
@@ -723,7 +723,7 @@ trait TestsInteractsWithDataContract
         $this->assertSame(7.5, $data->float('mixed', 7.5, true));
         $this->assertSame(0.0, $data->float('mixed', strict: true));
 
-        $this->assertSame(7.5, $data->float('mixed', fn () => 7.5, true));
+        $this->assertSame(7.5, $data->float('mixed', fn (): float => 7.5, true));
     }
 
     protected function assertDataBooleanStrictNativeValuesContract()

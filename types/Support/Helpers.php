@@ -31,7 +31,7 @@ assertType('1', optional('foo', function ($value) {
     return 1;
 }));
 
-assertType('1', retry(5, fn () => 1));
+assertType('1', retry(5, fn (): int => 1));
 
 assertType('object', str());
 assertType('Illuminate\Support\Stringable', str('foo'));
@@ -77,11 +77,11 @@ function testThrowUnless(float|int $foo, ?DateTime $bar = null): void
     assertType("'foo'", throw_unless('foo', Exception::class));
 }
 
-assertType('1', transform('filled', fn () => 1, true));
-assertType('1', transform(['filled'], fn () => 1));
-assertType('null', transform('', fn () => 1));
-assertType('true', transform('', fn () => 1, true));
-assertType('true', transform('', fn () => 1, fn () => true));
+assertType('1', transform('filled', fn (): int => 1, true));
+assertType('1', transform(['filled'], fn (): int => 1));
+assertType('null', transform('', fn (): int => 1));
+assertType('true', transform('', fn (): int => 1, true));
+assertType('true', transform('', fn (): int => 1, fn (): bool => true));
 
 assertType('User', with(new User()));
 assertType('bool', with(new User())->save());
@@ -97,8 +97,8 @@ assertType('SupportLazyClass', lazy(SupportLazyClass::class, function (SupportLa
 assertType('SupportLazyClass', proxy(SupportLazyClass::class, function (SupportLazyClass $proxy) {
     return new SupportLazyClass();
 }));
-assertType('SupportLazyClass', lazy(fn (SupportLazyClass $instance) => []));
-assertType('SupportLazyClass', proxy(fn (SupportLazyClass $proxy) => new SupportLazyClass));
+assertType('SupportLazyClass', lazy(fn (SupportLazyClass $instance): array => []));
+assertType('SupportLazyClass', proxy(fn (SupportLazyClass $proxy): SupportLazyClass => new SupportLazyClass));
 assertType('SupportLazyClass', proxy(fn (): SupportLazyClass => new SupportLazyClass));
 
 class SupportLazyClass

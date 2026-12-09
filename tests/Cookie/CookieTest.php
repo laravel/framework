@@ -139,7 +139,7 @@ class CookieTest extends TestCase
         $this->assertNull($cookieJar->queued('nonexistent'));
         $this->assertSame($fallback, $cookieJar->queued('nonexistent', $fallback));
         $this->assertSame('bar', $cookieJar->queued('nonexistent', 'bar'));
-        $this->assertSame('bar', $cookieJar->queued('nonexistent', fn () => 'bar'));
+        $this->assertSame('bar', $cookieJar->queued('nonexistent', fn (): string => 'bar'));
         $this->assertSame($fallback, $cookieJar->queued('nonexistent', $fallback, '/path'));
         $this->assertSame($fallback, $cookieJar->queued('foo', $fallback, '/wrongPath'));
     }

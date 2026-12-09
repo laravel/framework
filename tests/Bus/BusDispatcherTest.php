@@ -219,8 +219,8 @@ class BusDispatcherTest extends TestCase
         Container::setInstance($container);
 
         $mock = Double::for(Queue::class);
-        $mock->expects('bulk')->with(Argument::satisfies(fn ($jobs) => count($jobs) === 2), '', null);
-        $mock->expects('bulk')->with(Argument::satisfies(fn ($jobs) => count($jobs) === 1), '', 'high');
+        $mock->expects('bulk')->with(Argument::satisfies(fn ($jobs): bool => count($jobs) === 2), '', null);
+        $mock->expects('bulk')->with(Argument::satisfies(fn ($jobs): bool => count($jobs) === 1), '', 'high');
 
         $dispatcher = new Dispatcher($container, fn () => $mock);
 

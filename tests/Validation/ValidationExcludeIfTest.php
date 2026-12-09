@@ -42,7 +42,7 @@ class ValidationExcludeIfTest extends TestCase
     {
         new ExcludeIf(false);
         new ExcludeIf(true);
-        new ExcludeIf(fn () => true);
+        new ExcludeIf(fn (): bool => true);
 
         $this->addToAssertionCount(1);
     }

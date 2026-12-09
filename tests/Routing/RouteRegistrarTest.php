@@ -31,7 +31,7 @@ class RouteRegistrarTest extends TestCase
     protected function setUp(): void
     {
         $container = new Container;
-        $container->bind(CallableDispatcherContract::class, fn ($app) => new CallableDispatcher($app));
+        $container->bind(CallableDispatcherContract::class, fn ($app): CallableDispatcher => new CallableDispatcher($app));
 
         $this->router = new Router(new Dispatcher, $container);
     }
@@ -1484,7 +1484,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanSetRouteNameUsingStringBackedEnum()
     {
-        $this->router->name(RouteNameEnum::UserIndex)->get('users', fn () => 'all-users');
+        $this->router->name(RouteNameEnum::UserIndex)->get('users', fn (): string => 'all-users');
 
         $this->assertSame('users.index', $this->getRoute()->getName());
     }
@@ -1493,12 +1493,12 @@ class RouteRegistrarTest extends TestCase
     {
         $this->expectExceptionObject(new InvalidArgumentException('Attribute [name] expects a string backed enum.'));
 
-        $this->router->name(IntegerEnum::One)->get('users', fn () => 'all-users');
+        $this->router->name(IntegerEnum::One)->get('users', fn (): string => 'all-users');
     }
 
     public function testCanSetRouteDomainUsingStringBackedEnum()
     {
-        $this->router->domain(RouteDomainEnum::DashboardDomain)->get('users', fn () => 'all-users');
+        $this->router->domain(RouteDomainEnum::DashboardDomain)->get('users', fn (): string => 'all-users');
 
         $this->assertSame('dashboard.myapp.com', $this->getRoute()->getDomain());
     }
@@ -1507,7 +1507,7 @@ class RouteRegistrarTest extends TestCase
     {
         $this->expectExceptionObject(new InvalidArgumentException('Attribute [domain] expects a string backed enum.'));
 
-        $this->router->domain(IntegerEnum::One)->get('users', fn () => 'all-users');
+        $this->router->domain(IntegerEnum::One)->get('users', fn (): string => 'all-users');
     }
 
     public function testPushMiddlewareToGroup()

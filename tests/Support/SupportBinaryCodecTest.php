@@ -35,7 +35,7 @@ class SupportBinaryCodecTest extends TestCase
 
     public function testRegisterOverridesDefaultFormat()
     {
-        BinaryCodec::register('uuid', fn ($v) => 'custom-encode', fn ($v) => 'custom-decode');
+        BinaryCodec::register('uuid', fn ($v): string => 'custom-encode', fn ($v): string => 'custom-decode');
 
         $this->assertSame('custom-encode', BinaryCodec::encode('test', 'uuid'));
         $this->assertSame('custom-decode', BinaryCodec::decode('test', 'uuid'));

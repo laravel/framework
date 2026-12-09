@@ -378,7 +378,7 @@ class NotificationMailMessageTest extends TestCase
         {
             public function toMailAttachment()
             {
-                return Attachment::fromData(fn () => 'bar', 'foo.jpg')->withMime('image/png');
+                return Attachment::fromData(fn (): string => 'bar', 'foo.jpg')->withMime('image/png');
             }
         });
 
@@ -398,7 +398,7 @@ class NotificationMailMessageTest extends TestCase
         {
             public function toMailAttachment()
             {
-                return Attachment::fromData(fn () => 'bar', 'foo.jpg')->withMime('image/png');
+                return Attachment::fromData(fn (): string => 'bar', 'foo.jpg')->withMime('image/png');
             }
         };
 
@@ -465,7 +465,7 @@ class NotificationMailMessageTest extends TestCase
 
         $container->instance('files', new Filesystem);
 
-        $container->singleton('filesystem', fn ($container) => new FilesystemManager($container));
+        $container->singleton('filesystem', fn ($container): FilesystemManager => new FilesystemManager($container));
 
         $container->alias('filesystem', FilesystemFactory::class);
     }

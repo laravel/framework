@@ -164,7 +164,7 @@ class ShouldDispatchAfterCommitEventTest extends TestCase
             //
         }
 
-        DB::transaction(fn () => true);
+        DB::transaction(fn (): bool => true);
 
         // Should not have ran because parent transaction failed...
         $this->assertFalse(ShouldDispatchAfterCommitTestEvent::$ran);

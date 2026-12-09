@@ -208,7 +208,7 @@ class PrecognitionTest extends TestCase
     public function testItAppliesHeadersWhenFlowControlExceptionIsThrown()
     {
         // Check with Authorize middleware first...
-        Gate::define('alwaysDeny', fn () => false);
+        Gate::define('alwaysDeny', fn (): bool => false);
         Route::get('test-route-before', fn () => fail())
             ->middleware(['can:alwaysDeny', HandlePrecognitiveRequests::class]);
 
@@ -644,7 +644,7 @@ class PrecognitionTest extends TestCase
 
     public function testVaryHeaderIsAppliedToNonPrecognitionResponses()
     {
-        Route::get('test-route', fn () => 'ok')
+        Route::get('test-route', fn (): string => 'ok')
             ->middleware(PrecognitionInvokingController::class);
 
         $response = $this->get('test-route');
@@ -1157,23 +1157,23 @@ class PrecognitionTest extends TestCase
 
     public function testItDoesNotSetLastUrl()
     {
-        Route::get('expected-route-1', fn () => 'ok')->middleware(StartSession::class);
-        Route::get('expected-route-2', fn () => 'ok')->middleware(StartSession::class);
-        Route::get('precognition-route', fn () => 'ok')->middleware([StartSession::class, HandlePrecognitiveRequests::class]);
+        Route::get('expected-route-1', fn (): string => 'ok')->middleware(StartSession::class);
+        Route::get('expected-route-2', fn (): string => 'ok')->middleware(StartSession::class);
+        Route::get('precognition-route', fn (): string => 'ok')->middleware([StartSession::class, HandlePrecognitiveRequests::class]);
 
-        $this->app->bind(CallableDispatcherContract::class, fn ($app) => new CallableDispatcher($app));
+        $this->app->bind(CallableDispatcherContract::class, fn ($app): CallableDispatcher => new CallableDispatcher($app));
 
         $response = $this->get('expected-route-1');
         $response->assertOk();
         $this->assertSame('http://localhost/expected-route-1', session()->previousUrl());
 
-        $this->app->bind(CallableDispatcherContract::class, fn ($app) => new CallableDispatcher($app));
+        $this->app->bind(CallableDispatcherContract::class, fn ($app): CallableDispatcher => new CallableDispatcher($app));
 
         $response = $this->get('precognition-route', ['Precognition' => 'true']);
         $response->assertNoContent();
         $this->assertSame('http://localhost/expected-route-1', session()->previousUrl());
 
-        $this->app->bind(CallableDispatcherContract::class, fn ($app) => new CallableDispatcher($app));
+        $this->app->bind(CallableDispatcherContract::class, fn ($app): CallableDispatcher => new CallableDispatcher($app));
 
         $response = $this->get('expected-route-2');
         $response->assertOk();
@@ -1223,7 +1223,7 @@ class PrecognitionTest extends TestCase
 
     public function testItRestoresOriginalDispatcherBindingsAfterPrecognitiveRequest()
     {
-        Route::get('test-route', fn () => 'ok')
+        Route::get('test-route', fn (): string => 'ok')
             ->middleware(HandlePrecognitiveRequests::class);
 
         $callableBinding = $this->app->getBindings()[CallableDispatcherContract::class] ?? null;
@@ -1542,8 +1542,8 @@ class PrecognitionInvokingController extends HandlePrecognitiveRequests
     {
         parent::prepareForPrecognition($request);
 
-        app()->bind(CallableDispatcherContract::class, fn ($app) => new CallableDispatcher($app));
-        app()->bind(ControllerDispatcherContract::class, fn ($app) => new ControllerDispatcher($app));
+        app()->bind(CallableDispatcherContract::class, fn ($app): CallableDispatcher => new CallableDispatcher($app));
+        app()->bind(ControllerDispatcherContract::class, fn ($app): ControllerDispatcher => new ControllerDispatcher($app));
     }
 }
 

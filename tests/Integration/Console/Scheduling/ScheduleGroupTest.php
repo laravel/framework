@@ -173,7 +173,7 @@ class ScheduleGroupTest extends TestCase
                 Schedule::call(fn () => 'Task 2')->everyFiveMinutes();
             });
 
-            Schedule::call(fn () => 'Task 3')->at('08:05');
+            Schedule::call(fn (): string => 'Task 3')->at('08:05');
         });
 
         $events = Schedule::events();
