@@ -21,7 +21,7 @@ class QueuedListenersTest extends TestCase
             new QueuedListenersTestEvent
         );
 
-        Queue::assertPushed(CallQueuedListener::class, function ($job) {
+        Queue::assertPushed(CallQueuedListener::class, function ($job): bool {
             return $job->class == QueuedListenersTestListenerShouldQueue::class;
         });
 
@@ -41,7 +41,7 @@ class QueuedListenersTest extends TestCase
             )
         );
 
-        Queue::assertNotPushed(CallQueuedListener::class, function ($job) {
+        Queue::assertNotPushed(CallQueuedListener::class, function ($job): bool {
             return $job->class == QueuedListenersTestListenerShouldNotQueue::class;
         });
         $this->assertCount(0, Queue::listenersPushed(QueuedListenersTestListenerShouldNotQueue::class));

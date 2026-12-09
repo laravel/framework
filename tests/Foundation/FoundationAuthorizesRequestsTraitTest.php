@@ -23,7 +23,7 @@ class FoundationAuthorizesRequestsTraitTest extends TestCase
 
         $gate = $this->getBasicGate();
 
-        $gate->define('baz', function () {
+        $gate->define('baz', function (): bool {
             $_SERVER['_test.authorizes.trait'] = true;
 
             return true;
@@ -41,7 +41,7 @@ class FoundationAuthorizesRequestsTraitTest extends TestCase
 
         $gate = $this->getBasicGate();
 
-        $gate->define('baz', function () {
+        $gate->define('baz', function (): bool {
             $_SERVER['_test.authorizes.trait.enum'] = true;
 
             return true;
@@ -59,7 +59,7 @@ class FoundationAuthorizesRequestsTraitTest extends TestCase
 
         $gate = $this->getBasicGate();
 
-        $gate->define('baz', function () {
+        $gate->define('baz', function (): bool {
             return false;
         });
 
@@ -125,7 +125,7 @@ class FoundationAuthorizesRequestsTraitTest extends TestCase
     {
         $container = Container::setInstance(new Container);
 
-        $gate = new Gate($container, function () {
+        $gate = new Gate($container, function (): object {
             return (object) ['id' => 1];
         });
 

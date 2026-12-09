@@ -91,7 +91,7 @@ class TestResponseTest extends TestCase
             'gatherData' => ['foo' => 'bar'],
         ]);
 
-        $response->assertViewHas('foo', function ($value) {
+        $response->assertViewHas('foo', function ($value): bool {
             return $value === 'bar';
         });
     }
@@ -2678,7 +2678,7 @@ EOT
 
     public function testMacroable(): void
     {
-        TestResponse::macro('foo', function () {
+        TestResponse::macro('foo', function (): string {
             return 'bar';
         });
 
@@ -3138,7 +3138,7 @@ EOT
 
         $key = 'foo';
 
-        $value = function ($value) {
+        $value = function ($value): bool {
             return $value === 'goodvalue';
         };
 
@@ -3165,7 +3165,7 @@ EOT
 
         $key = 'foo';
 
-        $value = function ($value) {
+        $value = function ($value): bool {
             return $value === 'badvalue';
         };
 
@@ -3189,7 +3189,7 @@ EOT
         $response->assertSessionHasInput('bar');
         $response->assertSessionHasInput('bar', 'value');
         $response->assertSessionHasInput(['foo', 'bar']);
-        $response->assertSessionHasInput('foo', function ($value) {
+        $response->assertSessionHasInput('foo', function ($value): bool {
             return $value === 'value';
         });
     }

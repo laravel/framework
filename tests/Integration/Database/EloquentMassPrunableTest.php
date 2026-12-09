@@ -42,7 +42,7 @@ class EloquentMassPrunableTest extends DatabaseTestCase
     {
         Event::fake();
 
-        collect(range(1, 5000))->map(function ($id) {
+        collect(range(1, 5000))->map(function ($id): array {
             return ['name' => 'foo'];
         })->chunk(200)->each(function ($chunk) {
             MassPrunableTestModel::insert($chunk->all());
@@ -59,7 +59,7 @@ class EloquentMassPrunableTest extends DatabaseTestCase
     {
         Event::fake();
 
-        collect(range(1, 5000))->map(function ($id) {
+        collect(range(1, 5000))->map(function ($id): array {
             return ['deleted_at' => Carbon::now()];
         })->chunk(200)->each(function ($chunk) {
             MassPrunableSoftDeleteTestModel::insert($chunk->all());

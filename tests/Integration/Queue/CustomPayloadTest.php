@@ -43,7 +43,7 @@ class QueueServiceProvider extends ServiceProvider
             return random_int(1, 10);
         });
 
-        Queue::createPayloadUsing(function () {
+        Queue::createPayloadUsing(function (): array {
             $password = $this->app->make('one.time.password');
 
             $this->app->offsetUnset('one.time.password');

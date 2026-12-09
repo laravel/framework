@@ -23,7 +23,7 @@ class QueuedClosureListenerTest extends TestCase
 
         Event::dispatch(new TestEvent);
 
-        Bus::assertDispatched(CallQueuedListener::class, function ($job) {
+        Bus::assertDispatched(CallQueuedListener::class, function ($job): bool {
             return $job->class == InvokeQueuedClosure::class;
         });
     }
@@ -42,7 +42,7 @@ class QueuedClosureListenerTest extends TestCase
 
         Event::dispatch(new TestEvent);
 
-        Bus::assertDispatched(CallQueuedListener::class, function ($job) use ($messageGroup) {
+        Bus::assertDispatched(CallQueuedListener::class, function ($job) use ($messageGroup): bool {
             return $job->messageGroup == $messageGroup;
         });
     }
@@ -61,7 +61,7 @@ class QueuedClosureListenerTest extends TestCase
 
         Event::dispatch(new TestEvent);
 
-        Bus::assertDispatched(CallQueuedListener::class, function ($job) {
+        Bus::assertDispatched(CallQueuedListener::class, function ($job): bool {
             $this->assertInstanceOf(SerializableClosure::class, $job->deduplicator);
 
             return is_callable($job->deduplicator) && call_user_func($job->deduplicator, '', null) === 'deduplicator-1';

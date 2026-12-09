@@ -307,7 +307,7 @@ class SchemaBuilderTest extends DatabaseTestCase
         $this->assertEmpty(array_diff(['foo', 'bar', 'baz'], array_column($tables, 'name')));
 
         if (in_array($this->driver, ['mysql', 'mariadb', 'pgsql'])) {
-            $this->assertNotEmpty(array_filter($tables, function ($table) {
+            $this->assertNotEmpty(array_filter($tables, function ($table): bool {
                 return $table['name'] === 'foo' && $table['comment'] === 'This is a comment';
             }));
         }
@@ -891,7 +891,7 @@ class SchemaBuilderTest extends DatabaseTestCase
 
         Schema::macro('hasForeignKeyForColumn', function (string $column, string $table, string $foreignTable) {
             return collect(Schema::getForeignKeys($table))
-                ->contains(function (array $foreignKey) use ($column, $foreignTable) {
+                ->contains(function (array $foreignKey) use ($column, $foreignTable): bool {
                     return collect($foreignKey['columns'])->contains($column)
                         && $foreignKey['foreign_table'] == $foreignTable;
                 });

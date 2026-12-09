@@ -21,7 +21,7 @@ class SendingBroadcastsViaAnonymousEventTest extends TestCase
             ->as('test-event')
             ->send();
 
-        EventFacade::assertDispatched(AnonymousEvent::class, function ($event) {
+        EventFacade::assertDispatched(AnonymousEvent::class, function ($event): bool {
             return (new ReflectionClass($event))->getProperty('connection')->getValue($event) === null &&
                 $event->broadcastOn() === ['test-channel'] &&
                 $event->broadcastAs() === 'test-event' &&
@@ -38,7 +38,7 @@ class SendingBroadcastsViaAnonymousEventTest extends TestCase
             ->as('test-event')
             ->sendNow();
 
-        EventFacade::assertDispatched(AnonymousEvent::class, function ($event) {
+        EventFacade::assertDispatched(AnonymousEvent::class, function ($event): bool {
             return (new ReflectionClass($event))->getProperty('connection')->getValue($event) === null &&
                 $event->shouldBroadcastNow();
         });
@@ -52,7 +52,7 @@ class SendingBroadcastsViaAnonymousEventTest extends TestCase
             ->with(['some' => 'data'])
             ->send();
 
-        EventFacade::assertDispatched(AnonymousEvent::class, function ($event) {
+        EventFacade::assertDispatched(AnonymousEvent::class, function ($event): bool {
             return $event->broadcastAs() === 'AnonymousEvent';
         });
     }
@@ -63,7 +63,7 @@ class SendingBroadcastsViaAnonymousEventTest extends TestCase
 
         BroadcastFacade::on('test-channel')->send();
 
-        EventFacade::assertDispatched(AnonymousEvent::class, function ($event) {
+        EventFacade::assertDispatched(AnonymousEvent::class, function ($event): bool {
             return $event->broadcastWith() === [];
         });
     }
@@ -78,7 +78,7 @@ class SendingBroadcastsViaAnonymousEventTest extends TestCase
             'presence-test-channel',
         ])->send();
 
-        EventFacade::assertDispatched(AnonymousEvent::class, function ($event) {
+        EventFacade::assertDispatched(AnonymousEvent::class, function ($event): bool {
             [$one, $two, $three] = $event->broadcastOn();
 
             return $one === 'test-channel' &&
@@ -96,7 +96,7 @@ class SendingBroadcastsViaAnonymousEventTest extends TestCase
             ->via('pusher')
             ->send();
 
-        EventFacade::assertDispatched(AnonymousEvent::class, function ($event) {
+        EventFacade::assertDispatched(AnonymousEvent::class, function ($event): bool {
             return (new ReflectionClass($event))->getProperty('connection')->getValue($event) === 'pusher';
         });
     }
@@ -109,7 +109,7 @@ class SendingBroadcastsViaAnonymousEventTest extends TestCase
 
         BroadcastFacade::on('test-channel')->send();
 
-        EventFacade::assertDispatched(AnonymousEvent::class, function ($event) {
+        EventFacade::assertDispatched(AnonymousEvent::class, function ($event): bool {
             return $event->socket === null;
         });
 
@@ -117,7 +117,7 @@ class SendingBroadcastsViaAnonymousEventTest extends TestCase
             ->toOthers()
             ->send();
 
-        EventFacade::assertDispatched(AnonymousEvent::class, function ($event) {
+        EventFacade::assertDispatched(AnonymousEvent::class, function ($event): bool {
             return $event->socket === '12345';
         });
     }
@@ -128,7 +128,7 @@ class SendingBroadcastsViaAnonymousEventTest extends TestCase
 
         BroadcastFacade::private('test-channel')->send();
 
-        EventFacade::assertDispatched(AnonymousEvent::class, function ($event) {
+        EventFacade::assertDispatched(AnonymousEvent::class, function ($event): bool {
             $channel = $event->broadcastOn()[0];
 
             return $channel instanceof PrivateChannel && $channel->name === 'private-test-channel';
@@ -141,7 +141,7 @@ class SendingBroadcastsViaAnonymousEventTest extends TestCase
 
         BroadcastFacade::presence('test-channel')->send();
 
-        EventFacade::assertDispatched(AnonymousEvent::class, function ($event) {
+        EventFacade::assertDispatched(AnonymousEvent::class, function ($event): bool {
             $channel = $event->broadcastOn()[0];
 
             return $channel instanceof PresenceChannel && $channel->name === 'presence-test-channel';

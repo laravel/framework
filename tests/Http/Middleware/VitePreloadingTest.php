@@ -28,7 +28,7 @@ class VitePreloadingTest extends TestCase
         });
         Facade::setFacadeApplication($app);
 
-        $response = (new AddLinkHeadersForPreloadedAssets)->handle(new Request, function () {
+        $response = (new AddLinkHeadersForPreloadedAssets)->handle(new Request, function (): Response {
             return new Response('Hello Laravel');
         });
 
@@ -49,7 +49,7 @@ class VitePreloadingTest extends TestCase
         });
         Facade::setFacadeApplication($app);
 
-        $response = (new AddLinkHeadersForPreloadedAssets)->handle(new Request, function () {
+        $response = (new AddLinkHeadersForPreloadedAssets)->handle(new Request, function (): Response {
             return new Response('Hello Laravel');
         });
 
@@ -73,7 +73,7 @@ class VitePreloadingTest extends TestCase
         });
         Facade::setFacadeApplication($app);
 
-        $response = (new AddLinkHeadersForPreloadedAssets)->handle(new Request, function () {
+        $response = (new AddLinkHeadersForPreloadedAssets)->handle(new Request, function (): SymfonyResponse {
             return new SymfonyResponse('Hello Laravel');
         });
 
@@ -94,7 +94,7 @@ class VitePreloadingTest extends TestCase
         });
         Facade::setFacadeApplication($app);
 
-        $response = (new AddLinkHeadersForPreloadedAssets)->handle(new Request, function () {
+        $response = (new AddLinkHeadersForPreloadedAssets)->handle(new Request, function (): Response {
             return new Response('Hello Laravel', headers: ['Link' => '<https://laravel.com/logo.png>; rel="preload"; as="image"']);
         });
 
@@ -159,7 +159,7 @@ class VitePreloadingTest extends TestCase
         });
         Facade::setFacadeApplication($app);
 
-        $response = (new AddLinkHeadersForPreloadedAssets)->handle(new Request, function () {
+        $response = (new AddLinkHeadersForPreloadedAssets)->handle(new Request, function (): Response {
             return new Response('Hello Laravel');
         });
 
@@ -188,7 +188,7 @@ class VitePreloadingTest extends TestCase
         });
         Facade::setFacadeApplication($app);
 
-        $response = (new AddLinkHeadersForPreloadedAssets)->handle(new Request, function () {
+        $response = (new AddLinkHeadersForPreloadedAssets)->handle(new Request, function (): Response {
             return new Response('Hello Laravel');
         });
 

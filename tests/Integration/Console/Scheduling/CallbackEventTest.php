@@ -40,7 +40,7 @@ class CallbackEventTest extends TestCase
     {
         $success = null;
 
-        $event = (new CallbackEvent($this->mutex, function () {
+        $event = (new CallbackEvent($this->mutex, function (): bool {
             return false;
         }))->onSuccess(function () use (&$success) {
             $success = true;
@@ -130,7 +130,7 @@ class CallbackEventTest extends TestCase
     {
         $callbackEvent = null;
 
-        $event = (new CallbackEvent($this->mutex, function () {
+        $event = (new CallbackEvent($this->mutex, function (): bool {
             return false;
         }))->onFailure(function (CallbackEvent $event) use (&$callbackEvent) {
             $callbackEvent = $event;

@@ -23,7 +23,7 @@ class MemcachedCacheLockTest extends MemcachedIntegrationTestCase
     public function testMemcachedLocksCanBlockForSeconds()
     {
         Cache::store('memcached')->lock('foo')->forceRelease();
-        $this->assertSame('taylor', Cache::store('memcached')->lock('foo', 10)->block(1, function () {
+        $this->assertSame('taylor', Cache::store('memcached')->lock('foo', 10)->block(1, function (): string {
             return 'taylor';
         }));
 
@@ -34,7 +34,7 @@ class MemcachedCacheLockTest extends MemcachedIntegrationTestCase
     public function testLocksCanRunCallbacks()
     {
         Cache::store('memcached')->lock('foo')->forceRelease();
-        $this->assertSame('taylor', Cache::store('memcached')->lock('foo', 10)->get(function () {
+        $this->assertSame('taylor', Cache::store('memcached')->lock('foo', 10)->get(function (): string {
             return 'taylor';
         }));
     }
@@ -45,7 +45,7 @@ class MemcachedCacheLockTest extends MemcachedIntegrationTestCase
 
         Cache::store('memcached')->lock('foo')->release();
         Cache::store('memcached')->lock('foo', 5)->get();
-        $this->assertSame('taylor', Cache::store('memcached')->lock('foo', 10)->block(1, function () {
+        $this->assertSame('taylor', Cache::store('memcached')->lock('foo', 10)->block(1, function (): string {
             return 'taylor';
         }));
     }

@@ -33,7 +33,7 @@ class FoundationApplicationTest extends TestCase
         $this->assertSame('foo', $trans->getLocale());
 
         $events->assertDispatchedOnce(LocaleUpdated::class);
-        $events->assertDispatched(LocaleUpdated::class, function (LocaleUpdated $event) {
+        $events->assertDispatched(LocaleUpdated::class, function (LocaleUpdated $event): bool {
             return $event->locale === 'foo' && $event->previousLocale === 'bar';
         });
     }
@@ -132,7 +132,7 @@ class FoundationApplicationTest extends TestCase
     {
         $app = new Application;
         $app->setDeferredServices(['foo' => ApplicationDeferredServiceProviderStub::class]);
-        $app->extend('foo', function ($instance, $container) {
+        $app->extend('foo', function ($instance, $container): string {
             return $instance.'bar';
         });
         $this->assertSame('foobar', $app->make('foo'));
@@ -164,7 +164,7 @@ class FoundationApplicationTest extends TestCase
         $app->setDeferredServices(['foo' => ApplicationDeferredServiceProviderStub::class]);
         $this->assertTrue($app->bound('foo'));
         $this->assertFalse(ApplicationDeferredServiceProviderStub::$initialized);
-        $app->extend('foo', function ($instance, $container) {
+        $app->extend('foo', function ($instance, $container): string {
             return $instance.'bar';
         });
         $this->assertFalse(ApplicationDeferredServiceProviderStub::$initialized);
@@ -691,7 +691,7 @@ class ApplicationDeferredSharedServiceProviderStub extends ServiceProvider imple
 {
     public function register()
     {
-        $this->app->singleton('foo', function () {
+        $this->app->singleton('foo', function (): stdClass {
             return new stdClass;
         });
     }
@@ -748,7 +748,7 @@ class SampleImplementationDeferredServiceProvider extends ServiceProvider implem
 {
     public function register()
     {
-        $this->app->when(SampleImplementation::class)->needs('$primitive')->give(function () {
+        $this->app->when(SampleImplementation::class)->needs('$primitive')->give(function (): string {
             return 'foo';
         });
     }
@@ -770,10 +770,10 @@ class ApplicationMultiProviderStub extends ServiceProvider implements Deferrable
 {
     public function register()
     {
-        $this->app->singleton('foo', function () {
+        $this->app->singleton('foo', function (): string {
             return 'foo';
         });
-        $this->app->singleton('bar', function ($app) {
+        $this->app->singleton('bar', function ($app): string {
             return $app['foo'].'bar';
         });
     }

@@ -17,7 +17,7 @@ class HtmlDumperTest extends TestCase
 
     protected function setUp(): void
     {
-        HtmlDumper::resolveDumpSourceUsing(function () {
+        HtmlDumper::resolveDumpSourceUsing(function (): array {
             return [
                 '/my-work-director/app/routes/console.php',
                 'app/routes/console.php',
@@ -171,7 +171,7 @@ class HtmlDumperTest extends TestCase
 
     public function testUnresolvableLine()
     {
-        HtmlDumper::resolveDumpSourceUsing(function () {
+        HtmlDumper::resolveDumpSourceUsing(function (): array {
             return [
                 '/my-work-directory/resources/views/welcome.blade.php',
                 'resources/views/welcome.blade.php',

@@ -85,7 +85,7 @@ assertType('Illuminate\Database\Eloquent\Collection<int, User>', $collection->lo
     // assertType('Illuminate\Database\Eloquent\Relations\Relation<*,*,*>', $query);
 }]));
 
-assertType('bool', $collection->contains(function ($user) {
+assertType('bool', $collection->contains(function ($user): bool {
     assertType('User', $user);
 
     return true;
@@ -99,7 +99,7 @@ assertType('Illuminate\Database\Eloquent\Collection<int, User>', $collection->me
 
 assertType(
     'Illuminate\Support\Collection<int, User>',
-    $collection->map(function ($user, $int) {
+    $collection->map(function ($user, $int): User {
         assertType('User', $user);
         assertType('int', $int);
 
@@ -109,7 +109,7 @@ assertType(
 
 assertType(
     'Illuminate\Support\Collection<int, User>',
-    $collection->mapWithKeys(function ($user, $int) {
+    $collection->mapWithKeys(function ($user, $int): array {
         assertType('User', $user);
         assertType('int', $int);
 
@@ -118,7 +118,7 @@ assertType(
 );
 assertType(
     'Illuminate\Support\Collection<string, User>',
-    $collection->mapWithKeys(function ($user, $int) {
+    $collection->mapWithKeys(function ($user, $int): array {
         return ['string' => new User];
     })
 );

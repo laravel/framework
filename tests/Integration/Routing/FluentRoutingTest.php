@@ -11,7 +11,7 @@ class FluentRoutingTest extends TestCase
 
     public function testMiddlewareRunWhenRegisteredAsArrayOrParams()
     {
-        $controller = function () {
+        $controller = function (): string {
             return 'Hello World';
         };
 
@@ -51,7 +51,7 @@ class FluentRoutingTest extends TestCase
 
     public function testEmptyMiddlewareGroupAreHandledGracefully()
     {
-        $controller = function () {
+        $controller = function (): string {
             return 'Hello World';
         };
 

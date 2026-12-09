@@ -243,7 +243,7 @@ class ContextualBindingTest extends TestCase
     {
         $container = new Container;
 
-        $container->when(ContainerTestContextInjectTwoInstances::class)->needs(ContainerTestContextInjectTwo::class)->give(function () {
+        $container->when(ContainerTestContextInjectTwoInstances::class)->needs(ContainerTestContextInjectTwo::class)->give(function (): ContainerTestContextInjectTwo {
             return new ContainerTestContextInjectTwo(new ContainerContextImplementationStubTwo);
         });
 
@@ -265,7 +265,7 @@ class ContextualBindingTest extends TestCase
     {
         $container = new Container;
 
-        $container->when(ContainerTestContextInjectVariadic::class)->needs(IContainerContextContractStub::class)->give(function ($c) {
+        $container->when(ContainerTestContextInjectVariadic::class)->needs(IContainerContextContractStub::class)->give(function ($c): array {
             return [
                 $c->make(ContainerContextImplementationStub::class),
                 $c->make(ContainerContextImplementationStubTwo::class),
@@ -292,7 +292,7 @@ class ContextualBindingTest extends TestCase
     {
         $container = new Container;
 
-        $container->when(ContainerTestContextInjectVariadicAfterNonVariadic::class)->needs(IContainerContextContractStub::class)->give(function ($c) {
+        $container->when(ContainerTestContextInjectVariadicAfterNonVariadic::class)->needs(IContainerContextContractStub::class)->give(function ($c): array {
             return [
                 $c->make(ContainerContextImplementationStub::class),
                 $c->make(ContainerContextImplementationStubTwo::class),
@@ -393,7 +393,7 @@ class ContextualBindingTest extends TestCase
     {
         $container = new Container;
 
-        $container->singleton('config', function () {
+        $container->singleton('config', function (): Repository {
             return new Repository([
                 'test' => [
                     'username' => 'laravel',
@@ -423,7 +423,7 @@ class ContextualBindingTest extends TestCase
     {
         $container = new Container;
 
-        $container->singleton('config', function () {
+        $container->singleton('config', function (): Repository {
             return new Repository([
                 'test' => [
                     'username' => 'laravel',
@@ -459,7 +459,7 @@ class ContextualBindingTest extends TestCase
     {
         $container = new Container;
 
-        $container->singleton('config', function () {
+        $container->singleton('config', function (): Repository {
             return new Repository([
                 'test' => [
                     'password' => 'hunter42',
@@ -488,7 +488,7 @@ class ContextualBindingTest extends TestCase
     {
         $container = new Container;
 
-        $container->singleton('config', function () {
+        $container->singleton('config', function (): Repository {
             return new Repository([
                 'test' => [
                     'username' => 'laravel',

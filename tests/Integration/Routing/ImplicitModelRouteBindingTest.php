@@ -250,7 +250,7 @@ PHP);
 
         config(['app.key' => str_repeat('a', 32)]);
 
-        $function = function (ImplicitBindingUser $user, ImplicitBindingComment $comment) {
+        $function = function (ImplicitBindingUser $user, ImplicitBindingComment $comment): array {
             return [$user, $comment];
         };
 
@@ -281,7 +281,7 @@ PHP);
 
         config(['app.key' => str_repeat('a', 32)]);
 
-        $function = function (ImplicitBindingPost $post, ImplicitBindingTag $tag) {
+        $function = function (ImplicitBindingPost $post, ImplicitBindingTag $tag): array {
             return [$post, $tag];
         };
 

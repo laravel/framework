@@ -26,7 +26,7 @@ class MailResendTransportTest extends TestCase
     {
         $container = new Container;
 
-        $container->singleton('config', function () {
+        $container->singleton('config', function (): Repository {
             return new Repository([
                 'services.resend' => [
                     'key' => 'foo',

@@ -44,7 +44,7 @@ class AssertRedirectToSignedRouteTest extends TestCase
 
     public function testAssertRedirectToSignedRouteWithoutRouteName(): void
     {
-        $this->router->get('test-route', function () {
+        $this->router->get('test-route', function (): RedirectResponse {
             return new RedirectResponse($this->urlGenerator->signedRoute('signed-route'));
         });
 
@@ -54,7 +54,7 @@ class AssertRedirectToSignedRouteTest extends TestCase
 
     public function testAssertRedirectToSignedRouteWithRouteName(): void
     {
-        $this->router->get('test-route', function () {
+        $this->router->get('test-route', function (): RedirectResponse {
             return new RedirectResponse($this->urlGenerator->signedRoute('signed-route'));
         });
 
@@ -64,11 +64,11 @@ class AssertRedirectToSignedRouteTest extends TestCase
 
     public function testAssertRedirectToSignedRouteWithRouteNameAndParams(): void
     {
-        $this->router->get('test-route', function () {
+        $this->router->get('test-route', function (): RedirectResponse {
             return new RedirectResponse($this->urlGenerator->signedRoute('signed-route-with-param', 'hello'));
         });
 
-        $this->router->get('test-route-with-extra-param', function () {
+        $this->router->get('test-route-with-extra-param', function (): RedirectResponse {
             return new RedirectResponse($this->urlGenerator->signedRoute('signed-route-with-param', [
                 'param' => 'foo',
                 'extra' => 'another',
@@ -87,7 +87,7 @@ class AssertRedirectToSignedRouteTest extends TestCase
 
     public function testAssertRedirectToSignedRouteWithRouteNameToTemporarySignedRoute(): void
     {
-        $this->router->get('test-route', function () {
+        $this->router->get('test-route', function (): RedirectResponse {
             return new RedirectResponse($this->urlGenerator->temporarySignedRoute('signed-route', 60));
         });
 

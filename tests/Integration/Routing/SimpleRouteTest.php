@@ -10,7 +10,7 @@ class SimpleRouteTest extends TestCase
 {
     public function testSimpleRouteThroughTheFramework()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): string {
             return 'Hello World';
         });
 
@@ -27,7 +27,7 @@ class SimpleRouteTest extends TestCase
 
     public function testSimpleRouteWitStringBackedEnumRouteNameThroughTheFramework()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): string {
             return 'Hello World';
         })->name(RouteNameEnum::UserIndex);
 

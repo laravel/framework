@@ -170,7 +170,7 @@ class ContainerCallTest extends TestCase
         $stub2 = new ContainerCallConcreteStub;
 
         $container = new Container;
-        $container->bind(ContainerCallConcreteStub::class, function () use ($stub1, $stub2) {
+        $container->bind(ContainerCallConcreteStub::class, function () use ($stub1, $stub2): array {
             return [
                 $stub1,
                 $stub2,

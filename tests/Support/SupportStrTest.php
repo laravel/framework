@@ -2159,7 +2159,7 @@ class SupportStrTest extends TestCase
         $this->assertSame('foo XXX YYY', Str::replaceMatches(['/bar/', '/baz/'], ['XXX', 'YYY'], 'foo bar baz'));
 
         // Test with callback
-        $result = Str::replaceMatches('/ba(.)/', function ($match) {
+        $result = Str::replaceMatches('/ba(.)/', function ($match): string {
             return 'ba'.strtoupper($match[1]);
         }, 'foo baz bar');
 
@@ -2174,7 +2174,7 @@ class SupportStrTest extends TestCase
         // Test with limit parameter
         $this->assertSame('foo baz baz', Str::replaceMatches('/ba(.)/', 'ba$1', 'foo baz baz', 1));
 
-        $result = Str::replaceMatches('/ba(.)/', function ($match) {
+        $result = Str::replaceMatches('/ba(.)/', function ($match): string {
             return 'ba'.strtoupper($match[1]);
         }, 'foo baz baz bar', 1);
 

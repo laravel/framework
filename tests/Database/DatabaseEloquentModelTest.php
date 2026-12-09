@@ -1323,7 +1323,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertArrayNotHasKey('id', $array);
 
         $model->setHidden(['age', 'id']);
-        $model->makeVisibleIf(function ($model) {
+        $model->makeVisibleIf(function ($model): bool {
             return ! is_null($model->name);
         }, 'age');
         $array = $model->toArray();
@@ -1355,7 +1355,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertArrayHasKey('address', $array);
         $this->assertArrayHasKey('id', $array);
 
-        $array = $model->makeHiddenIf(function ($model) {
+        $array = $model->makeHiddenIf(function ($model): bool {
             return ! is_null($model->id);
         }, ['name', 'age'])->toArray();
         $this->assertArrayHasKey('address', $array);
@@ -2968,7 +2968,7 @@ class DatabaseEloquentModelTest extends TestCase
         $connection->allows('getQueryGrammar')->returns($grammar);
         $processor = new Processor;
         $connection->allows('getPostProcessor')->returns($processor);
-        $connection->allows('query')->resolves(function () use ($connection, $grammar, $processor) {
+        $connection->allows('query')->resolves(function () use ($connection, $grammar, $processor): BaseBuilder {
             return new BaseBuilder($connection, $grammar, $processor);
         });
     }
@@ -3744,7 +3744,7 @@ class EloquentModelSaveStub extends Model
         $processor = new Processor;
         $mock->allows('getPostProcessor')->returns($processor);
         $mock->allows('getName')->returns('name');
-        $mock->allows('query')->resolves(function () use ($mock, $grammar, $processor) {
+        $mock->allows('query')->resolves(function () use ($mock, $grammar, $processor): BaseBuilder {
             return new BaseBuilder($mock, $grammar, $processor);
         });
 
@@ -4321,7 +4321,7 @@ class EloquentModelWithMutators extends Model
     protected function fullName(): Attribute
     {
         return Attribute::make(
-            set: function (string $fullName) {
+            set: function (string $fullName): array {
                 [$firstName, $lastName] = explode(' ', $fullName);
 
                 return [

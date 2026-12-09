@@ -21,7 +21,7 @@ class ValidationForEachTest extends TestCase
         ];
 
         $rules = [
-            'items.*' => Rule::forEach(function () {
+            'items.*' => Rule::forEach(function (): array {
                 return ['discounts.*.id' => 'distinct'];
             }),
         ];
@@ -49,9 +49,9 @@ class ValidationForEachTest extends TestCase
         ];
 
         $rules = [
-            'items.*' => Rule::forEach(function () {
+            'items.*' => Rule::forEach(function (): array {
                 return [
-                    'discounts.*.id' => Rule::forEach(function () {
+                    'discounts.*.id' => Rule::forEach(function (): string {
                         return 'distinct';
                     }),
                 ];
@@ -91,10 +91,10 @@ class ValidationForEachTest extends TestCase
             ],
         ];
         $rules = [
-            'items.*' => Rule::forEach(function () {
+            'items.*' => Rule::forEach(function (): array {
                 return [
                     'discounts.*.id' => 'distinct',
-                    'discounts.*' => Rule::forEach(function () {
+                    'discounts.*' => Rule::forEach(function (): array {
                         return [
                             'id' => 'distinct',
                             'percent' => 'numeric|min:0|max:100',
@@ -134,7 +134,7 @@ class ValidationForEachTest extends TestCase
         ];
 
         $rules = [
-            'items.*' => Rule::forEach(function () {
+            'items.*' => Rule::forEach(function (): array {
                 return ['discounts.*.id' => ['distinct', 'numeric']];
             }),
         ];
@@ -173,7 +173,7 @@ class ValidationForEachTest extends TestCase
         ];
 
         $rules = [
-            'items.*' => Rule::forEach(function () {
+            'items.*' => Rule::forEach(function (): array {
                 return [
                     'discounts.*.id' => 'distinct',
                     'discounts.*.type' => 'in:percent,absolute',
@@ -209,7 +209,7 @@ class ValidationForEachTest extends TestCase
         ];
 
         $rules = [
-            'items.*' => Rule::forEach(function () {
+            'items.*' => Rule::forEach(function (): array {
                 return ['users.*.type' => 'regex:/^(super)$/i'];
             }),
         ];
@@ -234,7 +234,7 @@ class ValidationForEachTest extends TestCase
         ];
 
         $rules = [
-            'items.*' => Rule::forEach(function () {
+            'items.*' => Rule::forEach(function (): array {
                 return ['users.*.type' => [
                     'regex:/^(super)$/i',
                     'notregex:/^(invalid)$/i',
@@ -330,7 +330,7 @@ class ValidationForEachTest extends TestCase
         ];
 
         $rules = [
-            'items.*' => Rule::forEach(function () {
+            'items.*' => Rule::forEach(function (): array {
                 return [
                     'discounts' => 'required|array',
                     'discounts.*' => 'required|array',

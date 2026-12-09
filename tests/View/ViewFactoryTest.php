@@ -442,7 +442,7 @@ class ViewFactoryTest extends TestCase
     {
         $factory = $this->getFactory();
         $factory->getDispatcher()->expects('listen')->with('composing: foo', Argument::type(Closure::class));
-        $callback = $factory->composer('foo', function () {
+        $callback = $factory->composer('foo', function (): string {
             return 'bar';
         });
         $callback = $callback[0];
@@ -1064,7 +1064,7 @@ class ViewFactoryTest extends TestCase
     public function testMacro()
     {
         $factory = $this->getFactory();
-        $factory->macro('getFoo', function () {
+        $factory->macro('getFoo', function (): string {
             return 'Hello World';
         });
         $this->assertSame('Hello World', $factory->getFoo());

@@ -158,7 +158,7 @@ class ThrottlesExceptionsWithRedisTest extends TestCase
             throw $expectedException;
         };
 
-        $middleware = (new ThrottlesExceptionsWithRedis())->backoff(function ($throwable) use (&$receivedException) {
+        $middleware = (new ThrottlesExceptionsWithRedis())->backoff(function ($throwable) use (&$receivedException): int {
             $receivedException = $throwable;
 
             return 5;

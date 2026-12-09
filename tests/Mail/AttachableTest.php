@@ -38,7 +38,7 @@ class AttachableTest extends TestCase
 
     public function testItCanUtiliseExistingApisOnNonMailBasedResourcesWithPath(): void
     {
-        Attachment::macro('size', function () {
+        Attachment::macro('size', function (): int {
             return 99;
         });
         $notification = new class()
@@ -75,7 +75,7 @@ class AttachableTest extends TestCase
 
     public function testItCanUtiliseExistingApisOnNonMailBasedResourcesWithArgs(): void
     {
-        Attachment::macro('size', function () {
+        Attachment::macro('size', function (): int {
             return 99;
         });
         $notification = new class()

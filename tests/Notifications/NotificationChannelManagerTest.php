@@ -91,7 +91,7 @@ class NotificationChannelManagerTest extends TestCase
         $events = new EventsDispatcher;
         $container->instance(Dispatcher::class, $events);
         $calls = 0;
-        $events->listen(NotificationSending::class, function () use (&$calls) {
+        $events->listen(NotificationSending::class, function () use (&$calls): bool {
             return $calls++ > 0;
         });
         $skipped = [];

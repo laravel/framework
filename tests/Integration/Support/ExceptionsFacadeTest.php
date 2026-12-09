@@ -360,7 +360,7 @@ class ExceptionsFacadeTest extends TestCase
 
     public function testThrowOnReporEvenWhenAppReportablesReturnFalse()
     {
-        app(ExceptionHandler::class)->reportable(function (Throwable $e) {
+        app(ExceptionHandler::class)->reportable(function (Throwable $e): bool {
             return false;
         });
 
@@ -573,7 +573,7 @@ class ExceptionsFacadeTest extends TestCase
 
         $this->get('/')->assertStatus(500);
 
-        Exceptions::assertReported(function (ErrorException $e) {
+        Exceptions::assertReported(function (ErrorException $e): bool {
             return $e->getMessage() === 'str_contains(): Passing null to parameter #1 ($haystack) of type string is deprecated';
         });
 

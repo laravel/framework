@@ -101,7 +101,7 @@ class QueueSyncQueueTest extends TestCase
         $container->bind(\Illuminate\Contracts\Container\Container::class, \Illuminate\Container\Container::class);
         $sync->setContainer($container);
 
-        SyncQueue::createPayloadUsing(function ($connection, $queue, $payload) {
+        SyncQueue::createPayloadUsing(function ($connection, $queue, $payload): array {
             return ['data' => ['extra' => 'extraValue']];
         });
 
@@ -121,7 +121,7 @@ class QueueSyncQueueTest extends TestCase
         $container->bind(\Illuminate\Contracts\Container\Container::class, \Illuminate\Container\Container::class);
         $sync->setContainer($container);
 
-        SyncQueue::createPayloadUsing(function ($connection, $queue, $payload) {
+        SyncQueue::createPayloadUsing(function ($connection, $queue, $payload): array {
             return ['data' => ['extra' => 'extraValue']];
         });
 

@@ -215,7 +215,7 @@ class FoundationExceptionsHandlerTest extends TestCase
 
         $request = $this->request;
 
-        $this->handler->shouldRenderJsonWhen(function ($r, $e) use ($request, $exception) {
+        $this->handler->shouldRenderJsonWhen(function ($r, $e) use ($request, $exception): bool {
             $this->assertSame($request, $r);
             $this->assertSame($exception, $e);
 
@@ -225,7 +225,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $shouldReturnJson = (fn () => $this->shouldReturnJson($request, $exception))->call($this->handler);
         $this->assertTrue($shouldReturnJson);
 
-        $this->handler->shouldRenderJsonWhen(function ($r, $e) use ($request, $exception) {
+        $this->handler->shouldRenderJsonWhen(function ($r, $e) use ($request, $exception): bool {
             $this->assertSame($request, $r);
             $this->assertSame($exception, $e);
 
@@ -305,7 +305,7 @@ class FoundationExceptionsHandlerTest extends TestCase
 
     public function testShouldntRetryUsesRegisteredCallback()
     {
-        $this->handler->dontRetryWhen(function (CustomException $e) {
+        $this->handler->dontRetryWhen(function (CustomException $e): bool {
             return true;
         });
 
@@ -314,7 +314,7 @@ class FoundationExceptionsHandlerTest extends TestCase
 
     public function testShouldntRetryIgnoresFalseCallbackResult()
     {
-        $this->handler->dontRetryWhen(function (CustomException $e) {
+        $this->handler->dontRetryWhen(function (CustomException $e): bool {
             return false;
         });
 
@@ -387,7 +387,7 @@ class FoundationExceptionsHandlerTest extends TestCase
             $responder = Double::for(RedirectResponse::class);
             $redirector->expects('to')->returns($responder);
 
-            $responder->expects('withInput')->with(Argument::satisfies(function ($argument) use (&$argumentActual) {
+            $responder->expects('withInput')->with(Argument::satisfies(function ($argument) use (&$argumentActual): bool {
                 $argumentActual = $argument;
 
                 return true;
@@ -425,7 +425,7 @@ class FoundationExceptionsHandlerTest extends TestCase
             $responder->expects('withInput')->times(2)->returns($responder);
             $responder->expects('withErrors')->times(2)->with(
                 Argument::any(),
-                Argument::satisfies(function ($errorBag) use (&$errorBagActual) {
+                Argument::satisfies(function ($errorBag) use (&$errorBagActual): bool {
                     $errorBagActual = $errorBag;
 
                     return true;
@@ -635,14 +635,14 @@ class FoundationExceptionsHandlerTest extends TestCase
 
         $this->assertThrows(function () {
             throw new CustomException('Some message.');
-        }, function (CustomException $exception) {
+        }, function (CustomException $exception): bool {
             return $exception->getMessage() === 'Some message.';
         });
 
         try {
             $this->assertThrows(function () {
                 throw new CustomException('Some message.');
-            }, function (CustomException $exception) {
+            }, function (CustomException $exception): bool {
                 return false;
             });
             $testFailed = true;
@@ -657,7 +657,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         try {
             $this->assertThrows(function () {
                 throw new Exception('Some message.');
-            }, function (CustomException $exception) {
+            }, function (CustomException $exception): bool {
                 return true;
             });
             $testFailed = true;
@@ -703,7 +703,7 @@ class FoundationExceptionsHandlerTest extends TestCase
     public function testItReportsDuplicateExceptions()
     {
         $reported = [];
-        $this->handler->reportable(function (\Throwable $e) use (&$reported) {
+        $this->handler->reportable(function (\Throwable $e) use (&$reported): bool {
             $reported[] = $e;
 
             return false;
@@ -720,7 +720,7 @@ class FoundationExceptionsHandlerTest extends TestCase
     {
         $reported = [];
         $e = new RuntimeException('foo');
-        $this->handler->reportable(function (\Throwable $e) use (&$reported) {
+        $this->handler->reportable(function (\Throwable $e) use (&$reported): bool {
             $reported[] = $e;
 
             return false;
@@ -740,13 +740,13 @@ class FoundationExceptionsHandlerTest extends TestCase
         $e1 = new RuntimeException('foo');
         $e2 = new RuntimeException('bar');
 
-        $this->handler->reportable(function (\Throwable $e) use (&$reported) {
+        $this->handler->reportable(function (\Throwable $e) use (&$reported): bool {
             $reported[] = $e;
 
             return false;
         });
 
-        $this->handler->dontReportWhen(function (\Throwable $e) {
+        $this->handler->dontReportWhen(function (\Throwable $e): bool {
             return $e->getMessage() === 'foo';
         });
 
@@ -760,7 +760,7 @@ class FoundationExceptionsHandlerTest extends TestCase
     public function testItDoesNotThrottleExceptionsByDefault()
     {
         $reported = [];
-        $this->handler->reportable(function (\Throwable $e) use (&$reported) {
+        $this->handler->reportable(function (\Throwable $e) use (&$reported): bool {
             $reported[] = $e;
 
             return false;
@@ -783,7 +783,7 @@ class FoundationExceptionsHandlerTest extends TestCase
             }
         };
         $reported = [];
-        $handler->reportable(function (\Throwable $e) use (&$reported) {
+        $handler->reportable(function (\Throwable $e) use (&$reported): bool {
             $reported[] = $e;
 
             return false;
@@ -806,7 +806,7 @@ class FoundationExceptionsHandlerTest extends TestCase
             }
         };
         $reported = [];
-        $handler->reportable(function (\Throwable $e) use (&$reported) {
+        $handler->reportable(function (\Throwable $e) use (&$reported): bool {
             $reported[] = $e;
 
             return false;
@@ -836,7 +836,7 @@ class FoundationExceptionsHandlerTest extends TestCase
             true, false, false, false, false,
         ]);
         $reported = [];
-        $handler->reportable(function (\Throwable $e) use (&$reported) {
+        $handler->reportable(function (\Throwable $e) use (&$reported): bool {
             $reported[] = $e;
 
             return false;
@@ -862,7 +862,7 @@ class FoundationExceptionsHandlerTest extends TestCase
             }
         };
         $reported = [];
-        $handler->reportable(function (\Throwable $e) use (&$reported) {
+        $handler->reportable(function (\Throwable $e) use (&$reported): bool {
             $reported[] = $e;
 
             return false;
@@ -884,7 +884,7 @@ class FoundationExceptionsHandlerTest extends TestCase
             }
         };
         $reported = [];
-        $handler->reportable(function (\Throwable $e) use (&$reported) {
+        $handler->reportable(function (\Throwable $e) use (&$reported): bool {
             $reported[] = $e;
 
             return false;
@@ -913,7 +913,7 @@ class FoundationExceptionsHandlerTest extends TestCase
             }
         };
         $reported = [];
-        $handler->reportable(function (\Throwable $e) use (&$reported) {
+        $handler->reportable(function (\Throwable $e) use (&$reported): bool {
             $reported[] = $e;
 
             return false;
@@ -947,7 +947,7 @@ class FoundationExceptionsHandlerTest extends TestCase
             }
         };
         $reported = [];
-        $handler->reportable(function (\Throwable $e) use (&$reported) {
+        $handler->reportable(function (\Throwable $e) use (&$reported): bool {
             $reported[] = $e;
 
             return false;
@@ -994,7 +994,7 @@ class FoundationExceptionsHandlerTest extends TestCase
             }
         };
         $reported = [];
-        $handler->reportable(function (\Throwable $e) use (&$reported) {
+        $handler->reportable(function (\Throwable $e) use (&$reported): bool {
             $reported[] = $e;
 
             return false;

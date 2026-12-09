@@ -163,17 +163,17 @@ class DatabaseEloquentCollectionTest extends TestCase
         $mockModel2 = (new TestEloquentCollectionModel)->forceFill(['id' => 2]);
         $c = new Collection([$mockModel1, $mockModel2]);
 
-        $this->assertTrue($c->contains(function ($model) {
+        $this->assertTrue($c->contains(function ($model): bool {
             return $model->getKey() < 2;
         }));
-        $this->assertFalse($c->contains(function ($model) {
+        $this->assertFalse($c->contains(function ($model): bool {
             return $model->getKey() > 2;
         }));
 
-        $this->assertFalse($c->doesntContain(function ($model) {
+        $this->assertFalse($c->doesntContain(function ($model): bool {
             return $model->getKey() < 2;
         }));
-        $this->assertTrue($c->doesntContain(function ($model) {
+        $this->assertTrue($c->doesntContain(function ($model): bool {
             return $model->getKey() > 2;
         }));
     }
@@ -357,7 +357,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $one = new TestEloquentCollectionModel;
         $two = new TestEloquentCollectionModel;
 
-        $c = (new Collection([$one, $two]))->map(function ($item) {
+        $c = (new Collection([$one, $two]))->map(function ($item): string {
             return 'not-a-model';
         });
 
@@ -372,7 +372,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $c = new Collection([$one, $two]);
 
         $key = 0;
-        $cAfterMap = $c->mapWithKeys(function ($item) use (&$key) {
+        $cAfterMap = $c->mapWithKeys(function ($item) use (&$key): array {
             return [$key++ => $item];
         });
 
@@ -386,7 +386,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $two = new TestEloquentCollectionModel;
 
         $key = 0;
-        $c = (new Collection([$one, $two]))->mapWithKeys(function ($item) use (&$key) {
+        $c = (new Collection([$one, $two]))->mapWithKeys(function ($item) use (&$key): array {
             return [$key++ => 'not-a-model'];
         });
 

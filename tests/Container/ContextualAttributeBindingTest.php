@@ -338,7 +338,7 @@ class ContextualAttributeBindingTest extends TestCase
             ],
         ]));
 
-        $value = $container->call(function (#[Config('app.timezone')] string $value) {
+        $value = $container->call(function (#[Config('app.timezone')] string $value): string {
             return $value;
         });
 

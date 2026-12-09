@@ -190,7 +190,7 @@ class ValidationPasswordRuleTest extends TestCase
             'abcabcabc!' => 1000,
         ]);
 
-        $makeRules = function () {
+        $makeRules = function (): array {
             return ['required', Password::min(8)->mixedCase()->numbers()];
         };
 
@@ -220,7 +220,7 @@ class ValidationPasswordRuleTest extends TestCase
 
         $this->passes($makeRules(), ['4564654564564Abc']);
 
-        $makeRules = function () {
+        $makeRules = function (): array {
             return ['nullable', 'confirmed', Password::min(8)->letters()->symbols()->uncompromised()];
         };
 
@@ -594,7 +594,7 @@ class ValidationPasswordRuleTest extends TestCase
     {
         $container = Container::getInstance();
 
-        $container->bind('translator', function () {
+        $container->bind('translator', function (): Translator {
             return new Translator(
                 new ArrayLoader, 'en'
             );

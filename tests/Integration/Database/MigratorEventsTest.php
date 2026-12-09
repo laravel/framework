@@ -45,25 +45,25 @@ class MigratorEventsTest extends TestCase
         $this->artisan('migrate', $this->migrateOptions());
         $this->artisan('migrate:rollback', $this->migrateOptions());
 
-        Event::assertDispatched(MigrationsStarted::class, function ($event) {
+        Event::assertDispatched(MigrationsStarted::class, function ($event): bool {
             return $event->method === 'up'
                 && is_array($event->options)
                 && isset($event->options['pretend'])
                 && $event->options['pretend'] === false;
         });
-        Event::assertDispatched(MigrationsStarted::class, function ($event) {
+        Event::assertDispatched(MigrationsStarted::class, function ($event): bool {
             return $event->method === 'down'
                 && is_array($event->options)
                 && isset($event->options['pretend'])
                 && $event->options['pretend'] === false;
         });
-        Event::assertDispatched(MigrationsEnded::class, function ($event) {
+        Event::assertDispatched(MigrationsEnded::class, function ($event): bool {
             return $event->method === 'up'
                 && is_array($event->options)
                 && isset($event->options['pretend'])
                 && $event->options['pretend'] === false;
         });
-        Event::assertDispatched(MigrationsEnded::class, function ($event) {
+        Event::assertDispatched(MigrationsEnded::class, function ($event): bool {
             return $event->method === 'down'
                 && is_array($event->options)
                 && isset($event->options['pretend'])
@@ -78,14 +78,14 @@ class MigratorEventsTest extends TestCase
         $this->artisan('migrate', $this->migrateOptions() + ['--pretend' => true]);
         $this->artisan('migrate:rollback', $this->migrateOptions()); // doesn't support pretend
 
-        Event::assertDispatched(MigrationsStarted::class, function ($event) {
+        Event::assertDispatched(MigrationsStarted::class, function ($event): bool {
             return $event->method === 'up'
                 && is_array($event->options)
                 && isset($event->options['pretend'])
                 && $event->options['pretend'] === true;
         });
 
-        Event::assertDispatched(MigrationsEnded::class, function ($event) {
+        Event::assertDispatched(MigrationsEnded::class, function ($event): bool {
             return $event->method === 'up'
                 && is_array($event->options)
                 && isset($event->options['pretend'])
@@ -100,35 +100,35 @@ class MigratorEventsTest extends TestCase
         $this->artisan('migrate', $this->migrateOptions());
         $this->artisan('migrate:rollback', $this->migrateOptions());
 
-        Event::assertDispatched(MigrationsStarted::class, function ($event) {
+        Event::assertDispatched(MigrationsStarted::class, function ($event): bool {
             return $event->method === 'up';
         });
-        Event::assertDispatched(MigrationsStarted::class, function ($event) {
+        Event::assertDispatched(MigrationsStarted::class, function ($event): bool {
             return $event->method === 'down';
         });
-        Event::assertDispatched(MigrationsEnded::class, function ($event) {
+        Event::assertDispatched(MigrationsEnded::class, function ($event): bool {
             return $event->method === 'up';
         });
-        Event::assertDispatched(MigrationsEnded::class, function ($event) {
+        Event::assertDispatched(MigrationsEnded::class, function ($event): bool {
             return $event->method === 'down';
         });
 
-        Event::assertDispatched(MigrationStarted::class, function ($event) {
+        Event::assertDispatched(MigrationStarted::class, function ($event): bool {
             return $event->method === 'up'
                 && $event->migration instanceof Migration
                 && $event->name === '2014_10_12_000000_create_members_table';
         });
-        Event::assertDispatched(MigrationStarted::class, function ($event) {
+        Event::assertDispatched(MigrationStarted::class, function ($event): bool {
             return $event->method === 'down'
                 && $event->migration instanceof Migration
                 && $event->name === '2014_10_12_000000_create_members_table';
         });
-        Event::assertDispatched(MigrationEnded::class, function ($event) {
+        Event::assertDispatched(MigrationEnded::class, function ($event): bool {
             return $event->method === 'up'
                 && $event->migration instanceof Migration
                 && $event->name === '2014_10_12_000000_create_members_table';
         });
-        Event::assertDispatched(MigrationEnded::class, function ($event) {
+        Event::assertDispatched(MigrationEnded::class, function ($event): bool {
             return $event->method === 'down'
                 && $event->migration instanceof Migration
                 && $event->name === '2014_10_12_000000_create_members_table';
@@ -142,12 +142,12 @@ class MigratorEventsTest extends TestCase
         $this->artisan('migrate', $this->migrateOptions());
         $this->artisan('migrate:rollback', $this->migrateOptions());
 
-        Event::assertDispatched(MigrationEnded::class, function ($event) {
+        Event::assertDispatched(MigrationEnded::class, function ($event): bool {
             return $event->method === 'up'
                 && is_float($event->duration)
                 && $event->duration >= 0;
         });
-        Event::assertDispatched(MigrationEnded::class, function ($event) {
+        Event::assertDispatched(MigrationEnded::class, function ($event): bool {
             return $event->method === 'down'
                 && is_float($event->duration)
                 && $event->duration >= 0;
@@ -161,10 +161,10 @@ class MigratorEventsTest extends TestCase
         $this->artisan('migrate');
         $this->artisan('migrate:rollback');
 
-        Event::assertDispatched(NoPendingMigrations::class, function ($event) {
+        Event::assertDispatched(NoPendingMigrations::class, function ($event): bool {
             return $event->method === 'up';
         });
-        Event::assertDispatched(NoPendingMigrations::class, function ($event) {
+        Event::assertDispatched(NoPendingMigrations::class, function ($event): bool {
             return $event->method === 'down';
         });
     }
@@ -178,7 +178,7 @@ class MigratorEventsTest extends TestCase
             '--realpath' => true,
         ]);
 
-        Event::assertDispatched(MigrationSkipped::class, function ($event) {
+        Event::assertDispatched(MigrationSkipped::class, function ($event): bool {
             return $event->migrationName === '2014_10_13_000000_skipped_migration';
         });
     }
@@ -202,7 +202,7 @@ class MigratorEventsTest extends TestCase
         Event::assertNotDispatched(MigrationEnded::class);
         Event::assertNotDispatched(MigrationsEnded::class);
 
-        Event::assertDispatched(MigrationFailed::class, function ($event) use ($e) {
+        Event::assertDispatched(MigrationFailed::class, function ($event) use ($e): bool {
             return $event->method === 'up'
                 && $event->migration instanceof Migration
                 && $event->name === '2014_10_14_000000_failing_migration'

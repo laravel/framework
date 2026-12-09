@@ -174,13 +174,13 @@ class EventTest extends TestCase
         $rejectEvent = null;
         $event = new Event(new FakeEventMutex, 'php -i');
 
-        $event->when(function (Event $event) use (&$filterEvent) {
+        $event->when(function (Event $event) use (&$filterEvent): bool {
             $filterEvent = $event;
 
             return true;
         });
 
-        $event->skip(function (Event $event) use (&$rejectEvent) {
+        $event->skip(function (Event $event) use (&$rejectEvent): bool {
             $rejectEvent = $event;
 
             return false;
@@ -202,7 +202,7 @@ class EventTest extends TestCase
             $beforeEvent = $scheduledEvent;
         });
 
-        $event->when(function (Event $scheduledEvent) use (&$filterEvent) {
+        $event->when(function (Event $scheduledEvent) use (&$filterEvent): bool {
             $filterEvent = $scheduledEvent;
 
             return true;

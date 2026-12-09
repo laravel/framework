@@ -98,7 +98,7 @@ class ResourceTest extends TestCase
 
     public function testResourcesMayBeConvertedToJson()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostResource {
             return new PostResource(new Post([
                 'id' => 5,
                 'title' => 'Test Title',
@@ -174,7 +174,7 @@ class ResourceTest extends TestCase
 
     public function testResourcesMayHaveNoWrap()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostResourceWithoutWrap {
             return new PostResourceWithoutWrap(new Post([
                 'id' => 5,
                 'title' => 'Test Title',
@@ -193,7 +193,7 @@ class ResourceTest extends TestCase
 
     public function testResourcesMayHaveOptionalValues()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostResourceWithOptionalData {
             return new PostResourceWithOptionalData(new Post([
                 'id' => 5,
             ]));
@@ -218,7 +218,7 @@ class ResourceTest extends TestCase
 
     public function testResourcesMayHaveOptionalValuesUsingUnless()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostResourceWithUnlessOptionalData {
             return new PostResourceWithUnlessOptionalData(new Post([
                 'id' => 5,
             ]));
@@ -243,7 +243,7 @@ class ResourceTest extends TestCase
 
     public function testResourcesMayHaveOptionalSelectedAttributes()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostResourceWithOptionalAttributes {
             return new PostResourceWithOptionalAttributes(new Post([
                 'id' => 5,
             ]));
@@ -265,7 +265,7 @@ class ResourceTest extends TestCase
 
     public function testResourcesMayHaveOptionalHasAttributes()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostResourceWithOptionalHasAttributes {
             $post = new Post([
                 'id' => 5,
                 'is_published' => true,
@@ -295,7 +295,7 @@ class ResourceTest extends TestCase
 
     public function testResourcesWithOptionalHasAttributesReturnDefaultValuesAndNotMissingValues()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostResourceWithOptionalHasAttributes {
             return new PostResourceWithOptionalHasAttributes(new Post([
                 'id' => 5,
             ]));
@@ -319,7 +319,7 @@ class ResourceTest extends TestCase
 
     public function testResourcesMayHaveOptionalAppendedAttributes()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostResourceWithOptionalAppendedAttributes {
             $post = new Post([
                 'id' => 5,
             ]);
@@ -349,7 +349,7 @@ class ResourceTest extends TestCase
 
     public function testResourcesWithOptionalAppendedAttributesReturnDefaultValuesAndNotMissingValues()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostResourceWithOptionalAppendedAttributes {
             return new PostResourceWithOptionalAppendedAttributes(new Post([
                 'id' => 5,
             ]));
@@ -372,7 +372,7 @@ class ResourceTest extends TestCase
 
     public function testResourcesMayHaveOptionalMerges()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostResourceWithOptionalMerging {
             return new PostResourceWithOptionalMerging(new Post([
                 'id' => 5,
             ]));
@@ -394,7 +394,7 @@ class ResourceTest extends TestCase
 
     public function testResourcesMayHaveOptionalRelationships()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostResourceWithOptionalRelationship {
             return new PostResourceWithOptionalRelationship(new Post([
                 'id' => 5,
                 'title' => 'Test Title',
@@ -416,7 +416,7 @@ class ResourceTest extends TestCase
 
     public function testResourcesMayHaveOptionalRelationshipCounts()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostResourceWithOptionalRelationshipCounts {
             $post = new Post([
                 'id' => 5,
                 'title' => 'Test Title',
@@ -441,7 +441,7 @@ class ResourceTest extends TestCase
 
     public function testResourcesMayLoadOptionalRelationshipCounts()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostResourceWithOptionalRelationshipCounts {
             $post = new Post([
                 'id' => 5,
                 'title' => 'Test Title',
@@ -471,7 +471,7 @@ class ResourceTest extends TestCase
 
     public function testResourcesMayHaveOptionalRelationshipExists()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostResourceWithOptionalRelationshipExists {
             return new PostResourceWithOptionalRelationshipExists(new Post([
                 'id' => 5,
                 'title' => 'Test Title',
@@ -494,7 +494,7 @@ class ResourceTest extends TestCase
 
     public function testResourcesMayLoadOptionalRelationshipExists()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostResourceWithOptionalRelationshipExists {
             $post = new Post([
                 'id' => 5,
                 'title' => 'Test Title',
@@ -524,7 +524,7 @@ class ResourceTest extends TestCase
 
     public function testResourcesMayLoadOptionalRelationships()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostResourceWithOptionalRelationship {
             $post = new Post([
                 'id' => 5,
                 'title' => 'Test Title',
@@ -552,7 +552,7 @@ class ResourceTest extends TestCase
 
     public function testResourcesMayLoadOptionalRelationshipAggregates()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostResourceWithOptionalRelationshipAggregates {
             $post = new Post([
                 'id' => 5,
                 'title' => 'Test Title',
@@ -583,7 +583,7 @@ class ResourceTest extends TestCase
 
     public function testResourcesMayHaveOptionalRelationshipAggregates()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostResourceWithOptionalRelationshipAggregates {
             $post = new Post([
                 'id' => 5,
                 'title' => 'Test Title',
@@ -609,7 +609,7 @@ class ResourceTest extends TestCase
 
     public function testResourcesMayShowsNullForLoadedRelationshipWithValueNull()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostResourceWithOptionalRelationship {
             $post = new Post([
                 'id' => 5,
                 'title' => 'Test Title',
@@ -637,7 +637,7 @@ class ResourceTest extends TestCase
 
     public function testResourcesMayHaveOptionalRelationshipsWithDefaultValues()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): AuthorResourceWithOptionalRelationship {
             return new AuthorResourceWithOptionalRelationship(new Author([
                 'name' => 'jrrmartin',
             ]));
@@ -660,7 +660,7 @@ class ResourceTest extends TestCase
 
     public function testResourcesMayHaveOptionalPivotRelationships()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostResourceWithOptionalPivotRelationship {
             $post = new Post(['id' => 5]);
             $post->setRelation('pivot', new Subscription);
 
@@ -687,7 +687,7 @@ class ResourceTest extends TestCase
     {
         Model::shouldBeStrict(true);
 
-        Route::get('/', function () {
+        Route::get('/', function (): PostResourceWithOptionalPivotRelationship {
             $post = new Post(['id' => 5]);
             (function () {
                 $this->exists = true;
@@ -712,7 +712,7 @@ class ResourceTest extends TestCase
 
     public function testWhenLoadedUsingNamedDefaultParameterOnMissingRelation()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostResourceWithOptionalRelationshipUsingNamedParameters {
             $post = new Post(['id' => 1]);
 
             return new PostResourceWithOptionalRelationshipUsingNamedParameters($post);
@@ -735,7 +735,7 @@ class ResourceTest extends TestCase
 
     public function testWhenLoadedUsingNamedDefaultParameterOnLoadedRelation()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostResourceWithOptionalRelationshipUsingNamedParameters {
             $post = new Post(['id' => 1]);
             $post->setRelation('author', new Author(['name' => 'jrrmartin']));
 
@@ -760,7 +760,7 @@ class ResourceTest extends TestCase
 
     public function testResourcesMayHaveOptionalPivotRelationshipsWithCustomAccessor()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostResourceWithOptionalPivotRelationship {
             $post = new Post(['id' => 5]);
             $post->setRelation('accessor', new Subscription);
 
@@ -811,7 +811,7 @@ class ResourceTest extends TestCase
 
     public function testResourcesMayBeSerializable()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): SerializablePostResource {
             return new SerializablePostResource(new Post([
                 'id' => 5,
                 'title' => 'Test Title',
@@ -833,7 +833,7 @@ class ResourceTest extends TestCase
 
     public function testResourcesMayCustomizeResponses()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostResource {
             return new PostResource(new Post([
                 'id' => 5,
                 'title' => 'Test Title',
@@ -850,7 +850,7 @@ class ResourceTest extends TestCase
 
     public function testResourcesMayCustomizeExtraData()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostResourceWithExtraData {
             return new PostResourceWithExtraData(new Post([
                 'id' => 5,
                 'title' => 'Test Title',
@@ -895,7 +895,7 @@ class ResourceTest extends TestCase
 
     public function testResourcesMayCustomizeJsonOptions()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostResourceWithJsonOptions {
             return new PostResourceWithJsonOptions(new Post([
                 'id' => 5,
                 'title' => 'Test Title',
@@ -954,7 +954,7 @@ class ResourceTest extends TestCase
 
     public function testResourcesMayCustomizeJsonOptionsWithTypeHintedConstructor()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostResourceWithJsonOptionsAndTypeHints {
             return new PostResourceWithJsonOptionsAndTypeHints(new Post([
                 'id' => 5,
                 'title' => 'Test Title',
@@ -991,7 +991,7 @@ class ResourceTest extends TestCase
 
     public function testResourcesMayReceiveProperStatusCodeForFreshModels()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostResource {
             $post = new Post([
                 'id' => 5,
                 'title' => 'Test Title',
@@ -1011,7 +1011,7 @@ class ResourceTest extends TestCase
 
     public function testCollectionsAreNotDoubledWrapped()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostCollectionResource {
             return new PostCollectionResource(collect([new Post([
                 'id' => 5,
                 'title' => 'Test Title',
@@ -1036,7 +1036,7 @@ class ResourceTest extends TestCase
 
     public function testPaginatorsReceiveLinks()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostCollectionResource {
             $paginator = new LengthAwarePaginator(
                 collect([new Post(['id' => 5, 'title' => 'Test Title'])]),
                 10, 15, 1
@@ -1162,7 +1162,7 @@ class ResourceTest extends TestCase
 
     public function testCursorPaginatorReceiveLinks()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): PostCollectionResource {
             $paginator = new CursorPaginator(
                 collect([new Post(['id' => 5, 'title' => 'Test Title']), new Post(['id' => 6, 'title' => 'Hello'])]),
                 1, null, ['parameters' => ['id']]
@@ -1275,7 +1275,7 @@ class ResourceTest extends TestCase
 
     public function testToJsonMayBeLeftOffOfCollection()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): EmptyPostCollectionResource {
             return new EmptyPostCollectionResource(new LengthAwarePaginator(
                 collect([new Post(['id' => 5, 'title' => 'Test Title'])]),
                 10, 15, 1
@@ -1316,7 +1316,7 @@ class ResourceTest extends TestCase
 
     public function testToJsonMayBeLeftOffOfSingleResource()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): ReallyEmptyPostResource {
             return new ReallyEmptyPostResource(new Post([
                 'id' => 5,
                 'title' => 'Test Title',
@@ -1340,7 +1340,7 @@ class ResourceTest extends TestCase
     public function testOriginalOnResponseIsModelWhenSingleResource()
     {
         $createdPost = new Post(['id' => 5, 'title' => 'Test Title']);
-        Route::get('/', function () use ($createdPost) {
+        Route::get('/', function () use ($createdPost): ReallyEmptyPostResource {
             return new ReallyEmptyPostResource($createdPost);
         });
         $response = $this->withoutExceptionHandling()->get(
@@ -1355,7 +1355,7 @@ class ResourceTest extends TestCase
             new Post(['id' => 5, 'title' => 'Test Title']),
             new Post(['id' => 6, 'title' => 'Test Title 2']),
         ]);
-        Route::get('/', function () use ($createdPosts) {
+        Route::get('/', function () use ($createdPosts): EmptyPostCollectionResource {
             return new EmptyPostCollectionResource(new LengthAwarePaginator($createdPosts, 10, 15, 1));
         });
         $response = $this->withoutExceptionHandling()->get(
@@ -1372,7 +1372,7 @@ class ResourceTest extends TestCase
             new Post(['id' => 5, 'title' => 'Test Title']),
         ]);
 
-        Route::get('/', function () use ($posts) {
+        Route::get('/', function () use ($posts): PostCollectionResourceWithPaginationInformation {
             return new PostCollectionResourceWithPaginationInformation(new LengthAwarePaginator($posts, 10, 1, 1));
         });
 
@@ -1478,7 +1478,7 @@ class ResourceTest extends TestCase
             ],
         ];
 
-        Route::get('/', function () use ($data) {
+        Route::get('/', function () use ($data): ResourceWithPreservedKeys {
             return new ResourceWithPreservedKeys($data);
         });
 
@@ -2070,7 +2070,7 @@ class ResourceTest extends TestCase
 
     private function assertJsonResourceResponse($data, $expectedJson)
     {
-        Route::get('/', function () use ($data) {
+        Route::get('/', function () use ($data): JsonResource {
             return new JsonResource($data);
         });
 

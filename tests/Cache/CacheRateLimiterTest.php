@@ -130,27 +130,27 @@ class CacheRateLimiterTest extends TestCase
 
     public function testAttemptsCallbackReturnsCallbackReturn()
     {
-        $this->assertSame('foo', $this->rateLimiter->attempt('key', 6, function () {
+        $this->assertSame('foo', $this->rateLimiter->attempt('key', 6, function (): string {
             return 'foo';
         }, 1));
 
-        $this->assertFalse($this->rateLimiter->attempt('key', 6, function () {
+        $this->assertFalse($this->rateLimiter->attempt('key', 6, function (): bool {
             return false;
         }, 1));
 
-        $this->assertSame([], $this->rateLimiter->attempt('key', 6, function () {
+        $this->assertSame([], $this->rateLimiter->attempt('key', 6, function (): array {
             return [];
         }, 1));
 
-        $this->assertSame(0, $this->rateLimiter->attempt('key', 6, function () {
+        $this->assertSame(0, $this->rateLimiter->attempt('key', 6, function (): int {
             return 0;
         }, 1));
 
-        $this->assertSame(0.0, $this->rateLimiter->attempt('key', 6, function () {
+        $this->assertSame(0.0, $this->rateLimiter->attempt('key', 6, function (): float {
             return 0.0;
         }, 1));
 
-        $this->assertSame('', $this->rateLimiter->attempt('key', 6, function () {
+        $this->assertSame('', $this->rateLimiter->attempt('key', 6, function (): string {
             return '';
         }, 1));
 

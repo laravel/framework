@@ -204,7 +204,7 @@ class SupportHelpersTest extends TestCase
 
         $this->assertSame($callable, value($callable, 'foo'));
         $this->assertSame('foo', value('foo'));
-        $this->assertSame('foo', value(function () {
+        $this->assertSame('foo', value(function (): string {
             return 'foo';
         }));
         $this->assertSame('foo', value(function ($arg) {
@@ -289,7 +289,7 @@ class SupportHelpersTest extends TestCase
         $this->assertSame('Taylor', data_get($array, '0.users.0.name'));
         $this->assertNull(data_get($array, '0.users.3'));
         $this->assertSame('Not found', data_get($array, '0.users.3', 'Not found'));
-        $this->assertSame('Not found', data_get($array, '0.users.3', function () {
+        $this->assertSame('Not found', data_get($array, '0.users.3', function (): string {
             return 'Not found';
         }));
         $this->assertSame('Taylor', data_get($dottedArray, ['users', 'first.name']));
@@ -1132,7 +1132,7 @@ class SupportHelpersTest extends TestCase
             }
 
             throw new RuntimeException;
-        }, 100, function ($ex) {
+        }, 100, function ($ex): bool {
             return true;
         });
 
@@ -1157,7 +1157,7 @@ class SupportHelpersTest extends TestCase
             }
 
             throw new RuntimeException;
-        }, 100, function ($ex) {
+        }, 100, function ($ex): bool {
             return false;
         });
     }
@@ -1215,20 +1215,20 @@ class SupportHelpersTest extends TestCase
             return $value * 2;
         }));
 
-        $this->assertNull(transform(null, function () {
+        $this->assertNull(transform(null, function (): int {
             return 10;
         }));
     }
 
     public function testTransformDefaultWhenBlank()
     {
-        $this->assertSame('baz', transform(null, function () {
+        $this->assertSame('baz', transform(null, function (): string {
             return 'bar';
         }, 'baz'));
 
-        $this->assertSame('baz', transform('', function () {
+        $this->assertSame('baz', transform('', function (): string {
             return 'bar';
-        }, function () {
+        }, function (): string {
             return 'baz';
         }));
     }
@@ -1775,7 +1775,7 @@ class SupportHelpersTest extends TestCase
     {
         SupportLazyClass::$constructorCalled = false;
 
-        $instance = lazy(SupportLazyClass::class, function (SupportLazyClass $instance) {
+        $instance = lazy(SupportLazyClass::class, function (SupportLazyClass $instance): SupportLazyClass {
             return new SupportLazyClass('foo');
         });
 
@@ -1960,7 +1960,7 @@ class SupportHelpersTest extends TestCase
     {
         SupportLazyClass::$constructorCalled = false;
 
-        $instance = lazy(function (SupportLazyClass $instance) {
+        $instance = lazy(function (SupportLazyClass $instance): SupportLazyClass {
             return new SupportLazyClass('foo');
         });
 

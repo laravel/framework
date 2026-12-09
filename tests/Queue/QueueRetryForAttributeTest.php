@@ -122,7 +122,7 @@ class QueueRetryForAttributeTest extends TestCase
         $dispatcher->listen('some.event', RetryForAttributeListener::class.'@handle');
         $dispatcher->dispatch('some.event', ['foo']);
 
-        $queue->assertPushed(CallQueuedListener::class, function ($job) {
+        $queue->assertPushed(CallQueuedListener::class, function ($job): bool {
             return $job->retryUntil == Carbon::now()->addSeconds(90);
         });
     }

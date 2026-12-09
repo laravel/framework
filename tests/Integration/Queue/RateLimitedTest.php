@@ -153,7 +153,7 @@ class RateLimitedTest extends TestCase
     {
         $rateLimiter = $this->app->make(RateLimiter::class);
 
-        $rateLimiter->for('test', function () {
+        $rateLimiter->for('test', function (): array {
             return [
                 Limit::perHour(10)->by('global'),
                 Limit::perHour(1)->by('tenant'),
@@ -172,7 +172,7 @@ class RateLimitedTest extends TestCase
     {
         $rateLimiter = $this->app->make(RateLimiter::class);
 
-        $rateLimiter->for('test', function () {
+        $rateLimiter->for('test', function (): array {
             return [
                 Limit::perHour(10)->by('global'),
                 Limit::perHour(1)->by('tenant'),

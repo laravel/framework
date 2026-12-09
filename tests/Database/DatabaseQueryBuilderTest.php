@@ -4433,7 +4433,7 @@ class DatabaseQueryBuilderTest extends TestCase
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('select')->returns([['exists' => 1]]);
-        $results = $builder->from('users')->doesntExistOr(function () {
+        $results = $builder->from('users')->doesntExistOr(function (): int {
             return 123;
         });
         $this->assertSame(123, $results);
@@ -4449,7 +4449,7 @@ class DatabaseQueryBuilderTest extends TestCase
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('select')->returns([['exists' => 0]]);
-        $results = $builder->from('users')->existsOr(function () {
+        $results = $builder->from('users')->existsOr(function (): int {
             return 123;
         });
         $this->assertSame(123, $results);
@@ -6521,7 +6521,7 @@ SQL;
 
         $seen = [];
 
-        $builder->chunk(2, function ($results) use (&$seen) {
+        $builder->chunk(2, function ($results) use (&$seen): bool {
             $seen[] = $results;
 
             return false;
@@ -6704,7 +6704,7 @@ SQL;
         $builder->expects('forPage')->with($page, $perPage)->returns($builder);
         $builder->expects('get')->returns($results);
 
-        Paginator::currentPageResolver(function () {
+        Paginator::currentPageResolver(function (): int {
             return 1;
         });
 
@@ -6734,7 +6734,7 @@ SQL;
         $builder->expects('forPage')->never();
         $builder->expects('get')->never();
 
-        Paginator::currentPageResolver(function () {
+        Paginator::currentPageResolver(function (): int {
             return 1;
         });
 
@@ -6809,7 +6809,7 @@ SQL;
         $cursor = new Cursor(['test' => 'bar']);
         $builder = $this->getMockQueryBuilder();
         $builder->from('foobar')->orderBy('test');
-        $builder->expects('newQuery')->resolves(function () use ($builder) {
+        $builder->expects('newQuery')->resolves(function () use ($builder): Builder {
             return new Builder($builder->connection, $builder->grammar, $builder->processor);
         });
 
@@ -6847,7 +6847,7 @@ SQL;
         $cursor = new Cursor(['test' => 'bar', 'another' => 'foo']);
         $builder = $this->getMockQueryBuilder();
         $builder->from('foobar')->orderBy('test')->orderBy('another');
-        $builder->expects('newQuery')->resolves(function () use ($builder) {
+        $builder->expects('newQuery')->resolves(function () use ($builder): Builder {
             return new Builder($builder->connection, $builder->grammar, $builder->processor);
         });
 
@@ -6887,7 +6887,7 @@ SQL;
         $cursor = new Cursor([$column => 'bar', 'id' => 'foo']);
         $builder = $this->getMockQueryBuilder();
         $builder->from('foobar')->orderBy($column)->orderBy('id');
-        $builder->expects('newQuery')->resolves(function () use ($builder) {
+        $builder->expects('newQuery')->resolves(function () use ($builder): Builder {
             return new Builder($builder->connection, $builder->grammar, $builder->processor);
         });
 
@@ -6919,7 +6919,7 @@ SQL;
         $cursor = new Cursor(['test' => 'bar']);
         $builder = $this->getMockQueryBuilder();
         $builder->from('foobar')->orderBy('test');
-        $builder->expects('newQuery')->resolves(function () use ($builder) {
+        $builder->expects('newQuery')->resolves(function () use ($builder): Builder {
             return new Builder($builder->connection, $builder->grammar, $builder->processor);
         });
 
@@ -6989,7 +6989,7 @@ SQL;
         $cursor = new Cursor(['id' => 2]);
         $builder = $this->getMockQueryBuilder();
         $builder->from('foobar')->orderBy('id');
-        $builder->expects('newQuery')->resolves(function () use ($builder) {
+        $builder->expects('newQuery')->resolves(function () use ($builder): Builder {
             return new Builder($builder->connection, $builder->grammar, $builder->processor);
         });
 
@@ -7027,7 +7027,7 @@ SQL;
         $cursor = new Cursor(['foo' => 1, 'bar' => 2, 'baz' => 3]);
         $builder = $this->getMockQueryBuilder();
         $builder->from('foobar')->orderBy('foo')->orderByDesc('bar')->orderBy('baz');
-        $builder->expects('newQuery')->resolves(function () use ($builder) {
+        $builder->expects('newQuery')->resolves(function () use ($builder): Builder {
             return new Builder($builder->connection, $builder->grammar, $builder->processor);
         });
 
@@ -7065,7 +7065,7 @@ SQL;
         $cursor = new Cursor(['test' => 'bar']);
         $builder = $this->getMockQueryBuilder();
         $builder->from('foobar')->select('*')->selectRaw('(CONCAT(firstname, \' \', lastname)) as test')->orderBy('test');
-        $builder->expects('newQuery')->resolves(function () use ($builder) {
+        $builder->expects('newQuery')->resolves(function () use ($builder): Builder {
             return new Builder($builder->connection, $builder->grammar, $builder->processor);
         });
 
@@ -7106,7 +7106,7 @@ SQL;
         $cursor = new Cursor(['test' => 'bar']);
         $builder = $this->getMockQueryBuilder();
         $builder->from('foobar')->select('*')->selectRaw('(CAST(CONCAT(firstname, \' \', lastname) as VARCHAR)) as test')->orderBy('test');
-        $builder->expects('newQuery')->resolves(function () use ($builder) {
+        $builder->expects('newQuery')->resolves(function () use ($builder): Builder {
             return new Builder($builder->connection, $builder->grammar, $builder->processor);
         });
 
@@ -7147,7 +7147,7 @@ SQL;
         $cursor = new Cursor(['test' => 'bar']);
         $builder = $this->getMockQueryBuilder();
         $builder->from('foobar')->select('*')->selectSub('CONCAT(firstname, \' \', lastname)', 'test')->orderBy('test');
-        $builder->expects('newQuery')->resolves(function () use ($builder) {
+        $builder->expects('newQuery')->resolves(function () use ($builder): Builder {
             return new Builder($builder->connection, $builder->grammar, $builder->processor);
         });
 

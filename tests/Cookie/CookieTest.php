@@ -148,7 +148,7 @@ class CookieTest extends TestCase
     {
         $cookieJar = $this->getCreator();
         $invocations = 0;
-        $default = function () use (&$invocations) {
+        $default = function () use (&$invocations): string {
             $invocations++;
 
             return 'bar';
@@ -263,7 +263,7 @@ class CookieTest extends TestCase
     public function testCookieJarIsMacroable()
     {
         $cookie = $this->getCreator();
-        $cookie->macro('foo', function () {
+        $cookie->macro('foo', function (): string {
             return 'bar';
         });
         $this->assertSame('bar', $cookie->foo());

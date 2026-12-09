@@ -176,7 +176,7 @@ class BroadcastedEventsTest extends TestCase
         try {
             $pendingBroadcast = new PendingBroadcastWithoutDestructor(new Dispatcher, new stdClass);
 
-            $broadcast->expects('event')->with(Argument::satisfies(function ($event) {
+            $broadcast->expects('event')->with(Argument::satisfies(function ($event): bool {
                 $this->assertInstanceOf(BroadcastableNamedArgumentsEvent::class, $event);
                 $this->assertSame('first-value', $event->first);
                 $this->assertSame('second-value', $event->second);

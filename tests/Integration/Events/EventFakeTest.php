@@ -54,7 +54,7 @@ class EventFakeTest extends TestCase
         Event::listen('test', function () {
             // one
         });
-        Event::listen('test', function () {
+        Event::listen('test', function (): string {
             return 'two';
         });
         Event::listen('test', function () {
@@ -72,7 +72,7 @@ class EventFakeTest extends TestCase
         Event::listen('test', function () {
             // one
         });
-        Event::listen('test', function () {
+        Event::listen('test', function (): bool {
             return false;
         });
         Event::listen('test', function () {
@@ -90,7 +90,7 @@ class EventFakeTest extends TestCase
         Event::listen('test', function () {
             // one
         });
-        Event::listen('test', function () {
+        Event::listen('test', function (): string {
             return 'two';
         });
         Event::listen('test', function () {
@@ -129,11 +129,11 @@ class EventFakeTest extends TestCase
     {
         Event::fake()->except('important-event');
 
-        Event::listen('test', function () {
+        Event::listen('test', function (): string {
             return 'test';
         });
 
-        Event::listen('important-event', function () {
+        Event::listen('important-event', function (): string {
             return 'important';
         });
 

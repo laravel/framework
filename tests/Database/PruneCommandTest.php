@@ -39,7 +39,7 @@ class PruneCommandTest extends TestCase
 
         $container->useAppPath(__DIR__.'/Fixtures/Pruning');
 
-        $container->singleton(DispatcherContract::class, function () {
+        $container->singleton(DispatcherContract::class, function (): Dispatcher {
             return new Dispatcher();
         });
 

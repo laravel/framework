@@ -242,7 +242,7 @@ class MercureBroadcasterTest extends TestCase
     {
         $updates = new ArrayObject;
 
-        $this->hub->allows('publish')->resolves(function (Update $update) use ($updates) {
+        $this->hub->allows('publish')->resolves(function (Update $update) use ($updates): string {
             $updates[] = $update;
 
             return 'id';
@@ -253,7 +253,7 @@ class MercureBroadcasterTest extends TestCase
 
     public function testBroadcastPublishesOneUnprivatedUpdateWhenEveryChannelIsPublic()
     {
-        $this->hub->expects('publish')->with(Argument::satisfies(function (Update $update) {
+        $this->hub->expects('publish')->with(Argument::satisfies(function (Update $update): bool {
             $data = json_decode($update->getData(), true);
 
             return $update->getTopics() === ['https://laravel.alt/echo/channel/news', 'https://laravel.alt/echo/channel/weather']
@@ -283,7 +283,7 @@ class MercureBroadcasterTest extends TestCase
 
     public function testBroadcastStripsTheSocketKeyFromThePayloadAndEmbedsItInTheEnvelope()
     {
-        $this->hub->expects('publish')->with(Argument::satisfies(function (Update $update) {
+        $this->hub->expects('publish')->with(Argument::satisfies(function (Update $update): bool {
             $data = json_decode($update->getData(), true);
 
             return $data['socket'] === 'abcd.1234' && $data['payload'] === ['text' => 'hi'];
@@ -294,7 +294,7 @@ class MercureBroadcasterTest extends TestCase
 
     public function testBroadcastOmitsTheSocketKeyFromTheEnvelopeWhenAbsent()
     {
-        $this->hub->expects('publish')->with(Argument::satisfies(function (Update $update) {
+        $this->hub->expects('publish')->with(Argument::satisfies(function (Update $update): bool {
             return ! array_key_exists('socket', json_decode($update->getData(), true));
         }));
 
@@ -316,7 +316,7 @@ class MercureBroadcasterTest extends TestCase
 
     public function testTopicsEncodeChannelNamesIntoASinglePathSegment()
     {
-        $this->hub->expects('publish')->with(Argument::satisfies(function (Update $update) {
+        $this->hub->expects('publish')->with(Argument::satisfies(function (Update $update): bool {
             return $update->getTopics() === ['https://laravel.alt/echo/channel/order%2F1%20%2A%27%28%29%21'];
         }));
 
@@ -551,7 +551,7 @@ class MercureBroadcasterTest extends TestCase
         $broadcaster = $this->encryptedBroadcaster();
 
         $captured = null;
-        $this->hub->expects('publish')->with(Argument::satisfies(function (Update $update) use (&$captured) {
+        $this->hub->expects('publish')->with(Argument::satisfies(function (Update $update) use (&$captured): bool {
             $captured = $update;
 
             return true;
@@ -575,7 +575,7 @@ class MercureBroadcasterTest extends TestCase
         $broadcaster = $this->encryptedBroadcaster();
 
         $captured = null;
-        $this->hub->expects('publish')->with(Argument::satisfies(function (Update $update) use (&$captured) {
+        $this->hub->expects('publish')->with(Argument::satisfies(function (Update $update) use (&$captured): bool {
             $captured = $update;
 
             return true;

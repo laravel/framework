@@ -18,7 +18,7 @@ class InteractsWithQueueTest extends TestCase
     public function testCreatesAnExceptionFromString()
     {
         $queueJob = Double::for(Job::class);
-        $queueJob->expects('fail')->with(Argument::satisfies(function ($e) {
+        $queueJob->expects('fail')->with(Argument::satisfies(function ($e): bool {
             $this->assertInstanceOf(Exception::class, $e);
             $this->assertSame('Whoops!', $e->getMessage());
 

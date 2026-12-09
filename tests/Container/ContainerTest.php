@@ -64,7 +64,7 @@ class ContainerTest extends TestCase
     public function testClosureResolution()
     {
         $container = new Container;
-        $container->bind('name', function () {
+        $container->bind('name', function (): string {
             return 'Taylor';
         });
         $this->assertSame('Taylor', $container->make('name'));
@@ -91,10 +91,10 @@ class ContainerTest extends TestCase
     public function testBindIfDoesntRegisterIfServiceAlreadyRegistered()
     {
         $container = new Container;
-        $container->bind('name', function () {
+        $container->bind('name', function (): string {
             return 'Taylor';
         });
-        $container->bindIf('name', function () {
+        $container->bindIf('name', function (): string {
             return 'Dayle';
         });
 
@@ -104,10 +104,10 @@ class ContainerTest extends TestCase
     public function testBindIfDoesRegisterIfServiceNotRegisteredYet()
     {
         $container = new Container;
-        $container->bind('surname', function () {
+        $container->bind('surname', function (): string {
             return 'Taylor';
         });
-        $container->bindIf('name', function () {
+        $container->bindIf('name', function (): string {
             return 'Dayle';
         });
 
@@ -117,11 +117,11 @@ class ContainerTest extends TestCase
     public function testSingletonIfDoesntRegisterIfBindingAlreadyRegistered()
     {
         $container = new Container;
-        $container->singleton('class', function () {
+        $container->singleton('class', function (): stdClass {
             return new stdClass;
         });
         $firstInstantiation = $container->make('class');
-        $container->singletonIf('class', function () {
+        $container->singletonIf('class', function (): ContainerConcreteStub {
             return new ContainerConcreteStub;
         });
         $secondInstantiation = $container->make('class');
@@ -131,10 +131,10 @@ class ContainerTest extends TestCase
     public function testSingletonIfDoesRegisterIfBindingNotRegisteredYet()
     {
         $container = new Container;
-        $container->singleton('class', function () {
+        $container->singleton('class', function (): stdClass {
             return new stdClass;
         });
-        $container->singletonIf('otherClass', function () {
+        $container->singletonIf('otherClass', function (): ContainerConcreteStub {
             return new ContainerConcreteStub;
         });
         $firstInstantiation = $container->make('otherClass');
@@ -145,7 +145,7 @@ class ContainerTest extends TestCase
     public function testSharedClosureResolution()
     {
         $container = new Container;
-        $container->singleton('class', function () {
+        $container->singleton('class', function (): stdClass {
             return new stdClass;
         });
         $firstInstantiation = $container->make('class');
@@ -156,7 +156,7 @@ class ContainerTest extends TestCase
     public function testScopedClosureResolution()
     {
         $container = new Container;
-        $container->scoped('class', function () {
+        $container->scoped('class', function (): stdClass {
             return new stdClass;
         });
         $firstInstantiation = $container->make('class');
@@ -180,11 +180,11 @@ class ContainerTest extends TestCase
     public function testScopedIf()
     {
         $container = new Container;
-        $container->scopedIf('class', function () {
+        $container->scopedIf('class', function (): string {
             return 'foo';
         });
         $this->assertSame('foo', $container->make('class'));
-        $container->scopedIf('class', function () {
+        $container->scopedIf('class', function (): string {
             return 'bar';
         });
         $this->assertSame('foo', $container->make('class'));
@@ -194,10 +194,10 @@ class ContainerTest extends TestCase
     public function testScopedDoesNotRegisterDuplicateScopedInstances()
     {
         $container = new Container;
-        $container->scoped('class', function () {
+        $container->scoped('class', function (): stdClass {
             return new stdClass;
         });
-        $container->scoped('class', function () {
+        $container->scoped('class', function (): stdClass {
             return new stdClass;
         });
 
@@ -207,13 +207,13 @@ class ContainerTest extends TestCase
     public function testScopedIfDoesNotRegisterDuplicateScopedInstancesWhenRebound()
     {
         $container = new Container;
-        $container->scopedIf('class', function () {
+        $container->scopedIf('class', function (): stdClass {
             return new stdClass;
         });
 
         unset($container['class']);
 
-        $container->scopedIf('class', function () {
+        $container->scopedIf('class', function (): stdClass {
             return new stdClass;
         });
 
@@ -230,7 +230,7 @@ class ContainerTest extends TestCase
     public function testScopedClosureResets()
     {
         $container = new Container;
-        $container->scoped('class', function () {
+        $container->scoped('class', function (): stdClass {
             return new stdClass;
         });
         $firstInstantiation = $container->make('class');
@@ -311,7 +311,7 @@ class ContainerTest extends TestCase
     {
         $container = new Container;
         $this->assertFalse(isset($container['something']));
-        $container['something'] = function () {
+        $container['something'] = function (): string {
             return 'foo';
         };
         $this->assertTrue(isset($container['something']));
@@ -557,7 +557,7 @@ class ContainerTest extends TestCase
     public function testContainerFlushFlushesAllBindingsAliasesAndResolvedInstances()
     {
         $container = new Container;
-        $container->bind('ConcreteStub', function () {
+        $container->bind('ConcreteStub', function (): ContainerConcreteStub {
             return new ContainerConcreteStub;
         }, true);
         $container->alias('ConcreteStub', 'ContainerConcreteStub');
@@ -576,7 +576,7 @@ class ContainerTest extends TestCase
     public function testResolvedResolvesAliasToBindingNameBeforeChecking()
     {
         $container = new Container;
-        $container->bind('ConcreteStub', function () {
+        $container->bind('ConcreteStub', function (): ContainerConcreteStub {
             return new ContainerConcreteStub;
         }, true);
         $container->alias('ConcreteStub', 'foo');
@@ -660,7 +660,7 @@ class ContainerTest extends TestCase
     public function testContainerGetFactory()
     {
         $container = new Container;
-        $container->bind('name', function () {
+        $container->bind('name', function (): string {
             return 'Taylor';
         });
 

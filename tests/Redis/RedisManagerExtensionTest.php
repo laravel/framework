@@ -40,7 +40,7 @@ class RedisManagerExtensionTest extends TestCase
             ],
         ]);
 
-        $this->redis->extend('my_custom_driver', function () {
+        $this->redis->extend('my_custom_driver', function (): FakeRedisConnector {
             return new FakeRedisConnector;
         });
     }

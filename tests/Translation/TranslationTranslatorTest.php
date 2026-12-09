@@ -438,7 +438,7 @@ class TranslationTranslatorTest extends TestCase
     public function testDetermineLocalesUsingMethod()
     {
         $t = new Translator($this->getLoader(), 'en');
-        $t->determineLocalesUsing(function ($locales) {
+        $t->determineLocalesUsing(function ($locales): array {
             $this->assertSame(['en'], $locales);
 
             return ['en', 'lz'];

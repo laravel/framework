@@ -39,7 +39,7 @@ class ProcessDriverWithoutFacadesTest extends TestCase
 
         $this->assertSame(['result'], (new ProcessDriver($factory))->run([fn () => 'result']));
 
-        $factory->assertRan(function ($process) {
+        $factory->assertRan(function ($process): bool {
             $context = json_decode($process->environment['__LARAVEL_CONTEXT'], true);
 
             return unserialize($context['data']['foo']) === 'bar';
@@ -56,7 +56,7 @@ class ProcessDriverWithoutFacadesTest extends TestCase
 
         (new ProcessDriver($factory))->defer([fn () => 'result'])();
 
-        $factory->assertRan(function ($process) {
+        $factory->assertRan(function ($process): bool {
             $context = json_decode($process->environment['__LARAVEL_CONTEXT'], true);
 
             return unserialize($context['data']['foo']) === 'bar';

@@ -56,7 +56,7 @@ class PipelineTransactionTest extends TestCase
             ->thenReturn();
 
         $this->assertSame('some string', $result);
-        Event::dispatched(TransactionBeginning::class, function (TransactionBeginning $event) use ($connectionName) {
+        Event::dispatched(TransactionBeginning::class, function (TransactionBeginning $event) use ($connectionName): bool {
             return $event->connection === $connectionName;
         });
     }

@@ -1156,7 +1156,7 @@ class SupportLazyCollectionIsLazyTest extends TestCase
 
         $this->assertEnumerates(100, function ($collection) {
             try {
-                $collection->firstOrFail(function ($item) {
+                $collection->firstOrFail(function ($item): bool {
                     return $item === 101;
                 });
             } catch (ItemNotFoundException) {
@@ -1204,7 +1204,7 @@ class SupportLazyCollectionIsLazyTest extends TestCase
 
         $this->assertEnumerates(4, function ($collection) {
             try {
-                $collection->sole(function ($item) {
+                $collection->sole(function ($item): bool {
                     return $item % 2 === 0;
                 });
             } catch (MultipleItemsFoundException) {

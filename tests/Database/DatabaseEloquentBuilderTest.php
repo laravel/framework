@@ -401,7 +401,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         [$connection, $builder] = $this->newPagedBuilder([1, 2, 3]);
 
         $chunks = [];
-        $builder->orderBy('id')->chunk(2, function ($results) use (&$chunks) {
+        $builder->orderBy('id')->chunk(2, function ($results) use (&$chunks): bool {
             $chunks[] = $results->pluck('id')->all();
 
             return false;
@@ -525,7 +525,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         [$connection, $builder, $ids] = $this->newBinaryUuidPagedBuilder();
 
         $chunks = [];
-        $builder->chunkById(2, function ($results) use (&$chunks) {
+        $builder->chunkById(2, function ($results) use (&$chunks): bool {
             $chunks[] = $results->pluck('id')->all();
 
             return count($chunks) < 3;
@@ -794,7 +794,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertInstanceOf(Closure::class, $eagers['orders.lines']);
 
         $builder = $this->getBuilder();
-        $builder->with(['orders' => function () {
+        $builder->with(['orders' => function (): string {
             return 'foo';
         }]);
         $eagers = $builder->getEagerLoads();
@@ -802,7 +802,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('foo', $eagers['orders']($this->getBuilder()));
 
         $builder = $this->getBuilder();
-        $builder->with(['orders.lines' => function () {
+        $builder->with(['orders.lines' => function (): string {
             return 'foo';
         }]);
         $eagers = $builder->getEagerLoads();
@@ -812,7 +812,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('foo', $eagers['orders.lines']($this->getBuilder()));
 
         $builder = $this->getBuilder();
-        $builder->with('orders.lines', function () {
+        $builder->with('orders.lines', function (): string {
             return 'foo';
         });
         $eagers = $builder->getEagerLoads();
@@ -1102,7 +1102,7 @@ class DatabaseEloquentBuilderTest extends TestCase
     public function testDeleteOverride()
     {
         $builder = $this->getBuilder();
-        $builder->onDelete(function ($builder) {
+        $builder->onDelete(function ($builder): array {
             return ['foo' => $builder];
         });
         $this->assertEquals(['foo' => $builder], $builder->delete());
@@ -2149,7 +2149,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $builder = $this->getBuilder()->setModel($model);
         $keyName = $model->getQualifiedKeyName();
 
-        $builder->getQuery()->expects('where')->with($keyName, '=', Argument::satisfies(function ($argument) {
+        $builder->getQuery()->expects('where')->with($keyName, '=', Argument::satisfies(function ($argument): bool {
             return $argument === null;
         }));
 
@@ -2162,7 +2162,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $builder = $this->getBuilder()->setModel($model);
         $keyName = $model->getQualifiedKeyName();
 
-        $builder->getQuery()->expects('where')->with($keyName, '=', Argument::satisfies(function ($argument) {
+        $builder->getQuery()->expects('where')->with($keyName, '=', Argument::satisfies(function ($argument): bool {
             return $argument === '1';
         }));
 
@@ -2191,7 +2191,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $builder = $this->getBuilder()->setModel($model);
         $keyName = $model->getQualifiedKeyName();
 
-        $builder->getQuery()->expects('where')->with($keyName, '!=', Argument::satisfies(function ($argument) {
+        $builder->getQuery()->expects('where')->with($keyName, '!=', Argument::satisfies(function ($argument): bool {
             return $argument === null;
         }));
 
@@ -2218,7 +2218,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $builder = $this->getBuilder()->setModel($model);
         $keyName = $model->getQualifiedKeyName();
 
-        $builder->getQuery()->expects('where')->with($keyName, '!=', Argument::satisfies(function ($argument) {
+        $builder->getQuery()->expects('where')->with($keyName, '!=', Argument::satisfies(function ($argument): bool {
             return $argument === '1';
         }));
 
@@ -2329,7 +2329,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $builder = $this->getBuilder()->setModel($model);
         $keyName = $model->getQualifiedKeyName();
 
-        $builder->getQuery()->expects('where')->with($keyName, '!=', Argument::satisfies(function ($argument) {
+        $builder->getQuery()->expects('where')->with($keyName, '!=', Argument::satisfies(function ($argument): bool {
             return $argument === '1';
         }));
 
@@ -2345,7 +2345,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $builder = $this->getBuilder()->setModel($model);
         $keyName = $model->getQualifiedKeyName();
 
-        $builder->getQuery()->expects('whereNotIn')->with($keyName, Argument::satisfies(function ($argument) {
+        $builder->getQuery()->expects('whereNotIn')->with($keyName, Argument::satisfies(function ($argument): bool {
             return $argument === [1, 2];
         }));
 
@@ -2369,7 +2369,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $builder = $this->getBuilder()->setModel($model);
         $keyName = $model->getQualifiedKeyName();
 
-        $builder->getQuery()->expects('whereNotIn')->with($keyName, Argument::satisfies(function ($argument) {
+        $builder->getQuery()->expects('whereNotIn')->with($keyName, Argument::satisfies(function ($argument): bool {
             return $argument === [1, 2];
         }));
 
@@ -2778,7 +2778,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $grammar = new $grammarClass($connection);
         $connection->allows('getQueryGrammar')->returns($grammar);
         $connection->allows('getTablePrefix')->returns('');
-        $connection->allows('query')->resolves(function () use ($connection, $grammar, $processor) {
+        $connection->allows('query')->resolves(function () use ($connection, $grammar, $processor): BaseBuilder {
             return new BaseBuilder($connection, $grammar, $processor);
         });
         $connection->allows('getDatabaseName')->returns('database');
@@ -2800,7 +2800,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $query = Double::for(BaseBuilder::class);
         $query->expects('from')->with('foo_table');
         $query->from = 'foo_table';
-        $query->expects('incrementEach')->with(Argument::all(function ($columns, $extra) {
+        $query->expects('incrementEach')->with(Argument::all(function ($columns, $extra): bool {
             return $columns === ['votes' => 5] && array_key_exists('foo_table.updated_at', $extra);
         }))->returns(1);
 
@@ -2823,7 +2823,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $query = Double::for(BaseBuilder::class);
         $query->expects('from')->with('foo_table');
         $query->from = 'foo_table';
-        $query->expects('decrementEach')->with(Argument::all(function ($columns, $extra) {
+        $query->expects('decrementEach')->with(Argument::all(function ($columns, $extra): bool {
             return $columns === ['votes' => 3] && array_key_exists('foo_table.updated_at', $extra);
         }))->returns(1);
 

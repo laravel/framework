@@ -157,7 +157,7 @@ class DatabaseEloquentSoftDeletesIntegrationTest extends TestCase
         $query = SoftDeletesTestUser::query();
         $this->assertCount(1, $query->pluck('email')->all());
 
-        Paginator::currentPageResolver(function () {
+        Paginator::currentPageResolver(function (): int {
             return 1;
         });
 
@@ -354,7 +354,7 @@ class DatabaseEloquentSoftDeletesIntegrationTest extends TestCase
         try {
             $this->createUsers();
 
-            SoftDeletesTestUser::restoring(function () {
+            SoftDeletesTestUser::restoring(function (): bool {
                 return false;
             });
 
@@ -386,7 +386,7 @@ class DatabaseEloquentSoftDeletesIntegrationTest extends TestCase
 
             $restored = false;
 
-            SoftDeletesTestUser::saving(function () {
+            SoftDeletesTestUser::saving(function (): bool {
                 return false;
             });
 

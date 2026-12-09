@@ -46,7 +46,7 @@ class EloquentPrunableTest extends DatabaseTestCase
     {
         Event::fake();
 
-        collect(range(1, 5000))->map(function ($id) {
+        collect(range(1, 5000))->map(function ($id): array {
             return ['name' => 'foo'];
         })->chunk(200)->each(function ($chunk) {
             PrunableTestModel::insert($chunk->all());
@@ -64,7 +64,7 @@ class EloquentPrunableTest extends DatabaseTestCase
     {
         Event::fake();
 
-        collect(range(1, 5000))->map(function ($id) {
+        collect(range(1, 5000))->map(function ($id): array {
             return ['deleted_at' => Carbon::now()];
         })->chunk(200)->each(function ($chunk) {
             PrunableSoftDeleteTestModel::insert($chunk->all());
@@ -83,7 +83,7 @@ class EloquentPrunableTest extends DatabaseTestCase
     {
         Event::fake();
 
-        collect(range(1, 5000))->map(function ($id) {
+        collect(range(1, 5000))->map(function ($id): array {
             return ['name' => 'foo'];
         })->chunk(200)->each(function ($chunk) {
             PrunableWithCustomPruneMethodTestModel::insert($chunk->all());
@@ -104,7 +104,7 @@ class EloquentPrunableTest extends DatabaseTestCase
         Event::fake();
         Exceptions::fake();
 
-        collect(range(1, 5000))->map(function ($id) {
+        collect(range(1, 5000))->map(function ($id): array {
             return ['name' => 'foo'];
         })->chunk(200)->each(function ($chunk) {
             PrunableWithException::insert($chunk->all());

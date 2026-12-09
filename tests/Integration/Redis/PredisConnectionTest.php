@@ -41,7 +41,7 @@ class PredisConnectionTest extends TestCase
         $this->assertTrue($predis->command($command, $parameters));
         $this->assertEquals($parameters, $client->received);
 
-        $event->assertDispatched(function (CommandExecuted $event) use ($command) {
+        $event->assertDispatched(function (CommandExecuted $event) use ($command): bool {
             return $event->connection instanceof PredisConnection
                 && $event->command === $command
                 && $event->parameters === ['test', '*', ['DIALECT', '3', 'WITHSCORES']];

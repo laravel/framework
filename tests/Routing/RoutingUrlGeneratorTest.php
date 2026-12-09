@@ -196,7 +196,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $route = new Route(['GET'], '/named-route', ['as' => 'plain']);
         $routes->add($route);
 
-        $url->formatPathUsing(function ($path) {
+        $url->formatPathUsing(function ($path): string {
             return '/something'.$path;
         });
 
@@ -852,7 +852,7 @@ class RoutingUrlGeneratorTest extends TestCase
             $routes = new RouteCollection,
             $request = Request::create('http://www.foo.com/')
         );
-        $url->setKeyResolver(function () {
+        $url->setKeyResolver(function (): string {
             return 'secret';
         });
 
@@ -952,7 +952,7 @@ class RoutingUrlGeneratorTest extends TestCase
             $routes = new RouteCollection,
             Request::create('http://www.foo.com/')
         );
-        $url->setKeyResolver(function () {
+        $url->setKeyResolver(function (): string {
             return 'secret';
         });
 
@@ -982,7 +982,7 @@ class RoutingUrlGeneratorTest extends TestCase
             new RouteCollection,
             Request::create('http://www.foo.com/')
         );
-        $url->setKeyResolver(function () {
+        $url->setKeyResolver(function (): string {
             return 'secret';
         });
 
@@ -1029,7 +1029,7 @@ class RoutingUrlGeneratorTest extends TestCase
             $routes = new RouteCollection,
             $request = Request::create('http://www.foo.com/')
         );
-        $url->setKeyResolver(function () {
+        $url->setKeyResolver(function (): string {
             return 'secret';
         });
 
@@ -1051,7 +1051,7 @@ class RoutingUrlGeneratorTest extends TestCase
             $routes = new RouteCollection,
             $request = Request::create('http://www.foo.com/')
         );
-        $url->setKeyResolver(function () {
+        $url->setKeyResolver(function (): string {
             return 'secret';
         });
 
@@ -1077,7 +1077,7 @@ class RoutingUrlGeneratorTest extends TestCase
             $routes = new RouteCollection,
             $request = Request::create('http://www.foo.com/')
         );
-        $url->setKeyResolver(function () {
+        $url->setKeyResolver(function (): string {
             return 'secret';
         });
 
@@ -1097,7 +1097,7 @@ class RoutingUrlGeneratorTest extends TestCase
             $routes = new RouteCollection,
             $request = Request::create('http://www.foo.com/')
         );
-        $url->setKeyResolver(function () {
+        $url->setKeyResolver(function (): string {
             return 'secret';
         });
 
@@ -1175,7 +1175,7 @@ class RoutingUrlGeneratorTest extends TestCase
             $routes = new RouteCollection,
             $request = Request::create('http://www.foo.com/')
         );
-        $url->setKeyResolver(function () {
+        $url->setKeyResolver(function (): string {
             return 'first-secret';
         });
 
@@ -1192,7 +1192,7 @@ class RoutingUrlGeneratorTest extends TestCase
 
         $this->assertFalse($url->hasValidSignature($request));
 
-        $url2 = $url->withKeyResolver(function () {
+        $url2 = $url->withKeyResolver(function (): string {
             return 'second-secret';
         });
 
@@ -1204,7 +1204,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertFalse($url->hasValidSignature($secondRequest));
 
         // Key resolver also supports multiple keys, for app key rotation via the config "app.previous_keys"
-        $url3 = $url->withKeyResolver(function () {
+        $url3 = $url->withKeyResolver(function (): array {
             return ['first-secret', 'second-secret'];
         });
 

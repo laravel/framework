@@ -68,7 +68,7 @@ class GatePolicyResolutionTest extends TestCase
 
     public function testPolicyCanBeGuessedMultipleTimes()
     {
-        Gate::guessPolicyNamesUsing(function () {
+        Gate::guessPolicyNamesUsing(function (): array {
             return [
                 'App\\Policies\\TestUserPolicy',
                 AuthenticationTestUserPolicy::class,

@@ -42,7 +42,7 @@ class QueueFakeTest extends TestCase
 
     public function testFakeForReturnValue()
     {
-        $result = Queue::fakeFor(function () {
+        $result = Queue::fakeFor(function (): string {
             return 'test-value';
         });
 
@@ -51,7 +51,7 @@ class QueueFakeTest extends TestCase
 
     public function testFakeExceptForReturnValue()
     {
-        $result = Queue::fakeExceptFor(function () {
+        $result = Queue::fakeExceptFor(function (): string {
             return 'test-value';
         }, []);
 

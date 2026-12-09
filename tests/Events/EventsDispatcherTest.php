@@ -40,7 +40,7 @@ class EventsDispatcherTest extends TestCase
             $_SERVER['__event.test'] = $foo;
         });
 
-        $result = $d->defer(function () use ($d) {
+        $result = $d->defer(function () use ($d): string {
             $d->dispatch('foo', ['bar']);
             $this->assertArrayNotHasKey('__event.test', $_SERVER);
 
@@ -175,7 +175,7 @@ class EventsDispatcherTest extends TestCase
     {
         unset($_SERVER['__event.test']);
         $d = new Dispatcher;
-        $d->listen('foo', function ($foo) {
+        $d->listen('foo', function ($foo): string {
             $this->assertTrue(true);
 
             return 'here';
@@ -210,7 +210,7 @@ class EventsDispatcherTest extends TestCase
             return $foo;
         });
 
-        $d->listen('foo', function ($foo) {
+        $d->listen('foo', function ($foo): bool {
             $_SERVER['__event.test'] = $foo;
 
             return false;
@@ -230,13 +230,13 @@ class EventsDispatcherTest extends TestCase
     {
         unset($_SERVER['__event.test']);
         $d = new Dispatcher;
-        $d->listen('foo', function () {
+        $d->listen('foo', function (): int {
             return 0;
         });
-        $d->listen('foo', function () {
+        $d->listen('foo', function (): array {
             return [];
         });
-        $d->listen('foo', function () {
+        $d->listen('foo', function (): string {
             return '';
         });
         $d->listen('foo', function () {
@@ -341,13 +341,13 @@ class EventsDispatcherTest extends TestCase
     {
         unset($_SERVER['__event.test']);
         $d = new Dispatcher;
-        $d->listen('foo.bar', function () {
+        $d->listen('foo.bar', function (): string {
             return 'regular';
         });
-        $d->listen('foo.*', function () {
+        $d->listen('foo.*', function (): string {
             return 'wildcard';
         });
-        $d->listen('bar.*', function () {
+        $d->listen('bar.*', function (): string {
             return 'nope';
         });
 
@@ -719,7 +719,7 @@ class EventsDispatcherTest extends TestCase
 
         try {
             $captured = null;
-            $events->listen(DispatchableNamedArgumentsEvent::class, function ($event) use (&$captured) {
+            $events->listen(DispatchableNamedArgumentsEvent::class, function ($event) use (&$captured): string {
                 $captured = $event;
 
                 return 'dispatched';

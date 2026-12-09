@@ -217,7 +217,7 @@ class DatabaseTruncationTest extends TestCase
 
                 return $query;
             });
-            $query->allows('first')->resolves(function () use ($tablesWithRows, &$columns) {
+            $query->allows('first')->resolves(function () use ($tablesWithRows, &$columns): object {
                 return (object) array_map(fn ($table) => in_array($table, $tablesWithRows), $columns);
             });
 

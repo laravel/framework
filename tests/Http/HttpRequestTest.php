@@ -1482,7 +1482,7 @@ class HttpRequestTest extends TestCase
     public function testUserResolverMakesUserAvailableAsMagicProperty()
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => 'application/json']);
-        $request->setUserResolver(function () {
+        $request->setUserResolver(function (): string {
             return 'user';
         });
         $this->assertSame('user', $request->user());

@@ -38,28 +38,28 @@ class RouteRegistrarTest extends TestCase
 
     public function testMiddlewareFluentRegistration()
     {
-        $this->router->middleware(['one', 'two'])->get('users', function () {
+        $this->router->middleware(['one', 'two'])->get('users', function (): string {
             return 'all-users';
         });
 
         $this->seeResponse('all-users', Request::create('users', 'GET'));
         $this->assertEquals(['one', 'two'], $this->getRoute()->middleware());
 
-        $this->router->middleware('three', 'four')->get('users', function () {
+        $this->router->middleware('three', 'four')->get('users', function (): string {
             return 'all-users';
         });
 
         $this->seeResponse('all-users', Request::create('users', 'GET'));
         $this->assertEquals(['three', 'four'], $this->getRoute()->middleware());
 
-        $this->router->get('users', function () {
+        $this->router->get('users', function (): string {
             return 'all-users';
         })->middleware('five', 'six');
 
         $this->seeResponse('all-users', Request::create('users', 'GET'));
         $this->assertEquals(['five', 'six'], $this->getRoute()->middleware());
 
-        $this->router->middleware('seven')->get('users', function () {
+        $this->router->middleware('seven')->get('users', function (): string {
             return 'all-users';
         });
 
@@ -69,7 +69,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testNullNamespaceIsRespected()
     {
-        $this->router->middleware(['one'])->namespace(null)->get('users', function () {
+        $this->router->middleware(['one'])->namespace(null)->get('users', function (): string {
             return 'all-users';
         });
 
@@ -86,7 +86,7 @@ class RouteRegistrarTest extends TestCase
             }
         };
 
-        $this->router->middleware($one)->get('users', function () {
+        $this->router->middleware($one)->get('users', function (): string {
             return 'all-users';
         });
 
@@ -104,7 +104,7 @@ class RouteRegistrarTest extends TestCase
             }
         };
 
-        $this->router->get('users', function () {
+        $this->router->get('users', function (): string {
             return 'all-users';
         })->middleware($one);
 
@@ -122,7 +122,7 @@ class RouteRegistrarTest extends TestCase
             }
         };
 
-        $this->router->middleware([$one, 'two'])->get('users', function () {
+        $this->router->middleware([$one, 'two'])->get('users', function (): string {
             return 'all-users';
         });
 
@@ -132,14 +132,14 @@ class RouteRegistrarTest extends TestCase
 
     public function testMiddlewareAsNull()
     {
-        $this->router->middleware(null)->get('users', function () {
+        $this->router->middleware(null)->get('users', function (): string {
             return 'all-users';
         });
 
         $this->seeResponse('all-users', Request::create('users', 'GET'));
         $this->assertSame([], $this->getRoute()->middleware());
 
-        $this->router->get('users', function () {
+        $this->router->get('users', function (): string {
             return 'all-users';
         })->middleware(null);
 
@@ -149,7 +149,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testWithoutMiddlewareRegistration()
     {
-        $this->router->middleware(['one', 'two'])->get('users', function () {
+        $this->router->middleware(['one', 'two'])->get('users', function (): string {
             return 'all-users';
         })->withoutMiddleware('one');
 
@@ -182,7 +182,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testFallbackRoute()
     {
-        $route = $this->router->fallback(function () {
+        $route = $this->router->fallback(function (): string {
             return 'milwad';
         });
 
@@ -191,7 +191,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testSetFallbackRoute()
     {
-        $route = $this->router->fallback(function () {
+        $route = $this->router->fallback(function (): string {
             return 'milwad';
         });
         $route->setFallback(false);
@@ -205,7 +205,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanRegisterGetRouteWithClosureAction()
     {
-        $this->router->middleware('get-middleware')->get('users', function () {
+        $this->router->middleware('get-middleware')->get('users', function (): string {
             return 'all-users';
         });
 
@@ -215,7 +215,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanRegisterPostRouteWithClosureAction()
     {
-        $this->router->middleware('post-middleware')->post('users', function () {
+        $this->router->middleware('post-middleware')->post('users', function (): string {
             return 'saved';
         });
 
@@ -234,7 +234,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanRegisterAnyRouteWithClosureAction()
     {
-        $this->router->middleware('test-middleware')->any('users', function () {
+        $this->router->middleware('test-middleware')->any('users', function (): string {
             return 'anything';
         });
 
@@ -244,7 +244,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanRegisterMatchRouteWithClosureAction()
     {
-        $this->router->middleware('match-middleware')->match(['DELETE'], 'users', function () {
+        $this->router->middleware('match-middleware')->match(['DELETE'], 'users', function (): string {
             return 'deleted';
         });
 
@@ -254,7 +254,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanRegisterRouteWithArrayAndClosureAction()
     {
-        $this->router->middleware('patch-middleware')->patch('users', [function () {
+        $this->router->middleware('patch-middleware')->patch('users', [function (): string {
             return 'updated';
         }]);
 
@@ -264,7 +264,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanRegisterRouteWithArrayAndClosureUsesAction()
     {
-        $this->router->middleware('put-middleware')->put('users', ['uses' => function () {
+        $this->router->middleware('put-middleware')->put('users', ['uses' => function (): string {
             return 'replaced';
         }]);
 
@@ -546,7 +546,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanSetWithoutScopedBindings()
     {
-        $route = $this->router->withoutScopedBindings()->get('users', function () {
+        $route = $this->router->withoutScopedBindings()->get('users', function (): string {
             return 'all-users';
         });
 
@@ -568,7 +568,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanSetScopeBindings()
     {
-        $route = $this->router->scopeBindings()->get('users', function () {
+        $route = $this->router->scopeBindings()->get('users', function (): string {
             return 'all-users';
         });
 
@@ -592,7 +592,7 @@ class RouteRegistrarTest extends TestCase
     {
         $route = $this->router
             ->metadata(['head' => ['title' => 'Users']])
-            ->get('users', function () {
+            ->get('users', function (): string {
                 return 'all-users';
             })
             ->metadata(['head' => ['description' => 'All users.']]);
@@ -611,7 +611,7 @@ class RouteRegistrarTest extends TestCase
             ->group(function ($router) {
                 $router
                     ->metadata(['head' => ['title' => 'Users']])
-                    ->get('users', function () {
+                    ->get('users', function (): string {
                         return 'all-users';
                     });
             });
@@ -631,7 +631,7 @@ class RouteRegistrarTest extends TestCase
             ->group(function ($router) {
                 $router
                     ->metadata(['head' => ['robots' => ['noindex']]])
-                    ->get('users', function () {
+                    ->get('users', function (): string {
                         return 'all-users';
                     });
             });
@@ -661,7 +661,7 @@ class RouteRegistrarTest extends TestCase
             ->group(function ($router) {
                 $router
                     ->metadata(['head' => []])
-                    ->get('users', function () {
+                    ->get('users', function (): string {
                         return 'all-users';
                     });
             });
@@ -683,7 +683,7 @@ class RouteRegistrarTest extends TestCase
         $route = $this->router
             ->middleware('web')
             ->metadata(['middleware' => 'metadata'])
-            ->get('users', function () {
+            ->get('users', function (): string {
                 return 'all-users';
             });
 
@@ -701,7 +701,7 @@ class RouteRegistrarTest extends TestCase
                     ->group(function ($router) {
                         $router
                             ->metadata(['head' => ['title' => 'Inner']])
-                            ->get('users', function () {
+                            ->get('users', function (): string {
                                 return 'all-users';
                             });
                     });
@@ -720,7 +720,7 @@ class RouteRegistrarTest extends TestCase
     {
         $route = $this->router
             ->metadata(['head' => ['title' => 'Original', 'description' => 'Goes away']])
-            ->get('users', function () {
+            ->get('users', function (): string {
                 return 'all-users';
             });
 
@@ -841,7 +841,7 @@ class RouteRegistrarTest extends TestCase
     {
         $this->router->middleware('resource-middleware')
             ->resource('users', RouteRegistrarControllerStub::class)
-            ->missing(function () {
+            ->missing(function (): string {
                 return 'missing';
             });
 
@@ -1456,7 +1456,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanSetRouteName()
     {
-        $this->router->as('users.index')->get('users', function () {
+        $this->router->as('users.index')->get('users', function (): string {
             return 'all-users';
         });
 
@@ -1466,7 +1466,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanSetRouteNameUsingNameAlias()
     {
-        $this->router->name('users.index')->get('users', function () {
+        $this->router->name('users.index')->get('users', function (): string {
             return 'all-users';
         });
 

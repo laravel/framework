@@ -26,7 +26,7 @@ class ThrottleRequestsWithRedisTest extends TestCase
 
             Carbon::setTestNow($now);
 
-            Route::get('/', function () {
+            Route::get('/', function (): string {
                 return 'yes';
             })->middleware(ThrottleRequestsWithRedis::class.':2,1');
 

@@ -152,7 +152,7 @@ class BusBatchTest extends TestCase
         $connection = Double::for(QueueContract::class);
         $queue->expects('connection')->with('test-connection')->returns($connection);
 
-        $connection->expects('bulk')->with(Argument::satisfies(function ($args) use ($job, $secondJob) {
+        $connection->expects('bulk')->with(Argument::satisfies(function ($args) use ($job, $secondJob): bool {
             return
                 $args[0] == $job &&
                 $args[1] == $secondJob &&
@@ -279,11 +279,11 @@ class BusBatchTest extends TestCase
         $batch->recordSuccessfulJob('test-id');
 
         $events->assertDispatchedOnce(BatchStarted::class);
-        $events->assertDispatched(BatchStarted::class, function ($event) use ($batch) {
+        $events->assertDispatched(BatchStarted::class, function ($event) use ($batch): bool {
             return $event->batch === $batch;
         });
         $events->assertDispatchedOnce(BatchFinished::class);
-        $events->assertDispatched(BatchFinished::class, function ($event) use ($batch) {
+        $events->assertDispatched(BatchFinished::class, function ($event) use ($batch): bool {
             return $event->batch->id === $batch->id
                 && $event->batch->finished()
                 && $event->batch->pendingJobs === 0;
@@ -314,7 +314,7 @@ class BusBatchTest extends TestCase
         $batch->recordSuccessfulJob('test-id-2');
 
         $events->assertDispatchedOnce(BatchStarted::class);
-        $events->assertDispatched(BatchStarted::class, function ($event) use ($batch) {
+        $events->assertDispatched(BatchStarted::class, function ($event) use ($batch): bool {
             return $event->batch === $batch;
         });
         $events->assertDispatchedOnce(BatchFinished::class);
@@ -344,7 +344,7 @@ class BusBatchTest extends TestCase
         $batch->recordFailedJob('test-id-2', new RuntimeException('Something else went wrong.'));
 
         $events->assertDispatchedOnce(BatchStarted::class);
-        $events->assertDispatched(BatchStarted::class, function ($event) use ($batch) {
+        $events->assertDispatched(BatchStarted::class, function ($event) use ($batch): bool {
             return $event->batch === $batch;
         });
     }
@@ -533,7 +533,7 @@ class BusBatchTest extends TestCase
         $batch->cancel($exception);
 
         $events->assertDispatchedOnce(BatchCanceled::class);
-        $events->assertDispatched(BatchCanceled::class, function ($event) use ($batch, $exception) {
+        $events->assertDispatched(BatchCanceled::class, function ($event) use ($batch, $exception): bool {
             return $event->batch->id === $batch->id
                 && $event->batch->cancelled()
                 && $event->exception === $exception;
@@ -608,7 +608,7 @@ class BusBatchTest extends TestCase
         $connection = Double::for(QueueContract::class);
         $queue->expects('connection')->with('test-connection')->returns($connection);
 
-        $connection->expects('bulk')->with(Argument::satisfies(function ($args) use ($chainHeadJob, $secondJob, $thirdJob) {
+        $connection->expects('bulk')->with(Argument::satisfies(function ($args) use ($chainHeadJob, $secondJob, $thirdJob): bool {
             return
                 $args[0] == $chainHeadJob
                 && serialize($secondJob) == $args[0]->chained[0]
@@ -646,7 +646,7 @@ class BusBatchTest extends TestCase
         $connection = Double::for(QueueContract::class);
         $queue->expects('connection')->with('test-connection')->returns($connection);
 
-        $connection->expects('bulk')->with(Argument::satisfies(function ($args) {
+        $connection->expects('bulk')->with(Argument::satisfies(function ($args): bool {
             return true;
         }), '', null);
 
@@ -703,7 +703,7 @@ class BusBatchTest extends TestCase
         $repository->store($pendingBatch);
 
         $builder->received('insert')
-            ->with(Argument::satisfies(function ($argument) use ($pendingBatch) {
+            ->with(Argument::satisfies(function ($argument) use ($pendingBatch): bool {
                 return unserialize(base64_decode($argument['options'])) === $pendingBatch->options;
             }));
 

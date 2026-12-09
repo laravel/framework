@@ -411,7 +411,7 @@ class RawTemplateClosureComponent extends Component
 
     public function render()
     {
-        return function (array $data) {
+        return function (array $data): RawTemplate {
             return new RawTemplate('Hello {{ $name }}');
         };
     }

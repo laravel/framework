@@ -281,7 +281,7 @@ class DatabaseEloquentHasManyCreateOrFirstTest extends TestCase
         $this->seed(['parent_id' => 123, 'attr' => 'foo', 'val' => 'bar']);
 
         $callCount = 0;
-        $result = $this->children()->firstOrNew(['attr' => 'foo'], function () use (&$callCount) {
+        $result = $this->children()->firstOrNew(['attr' => 'foo'], function () use (&$callCount): array {
             $callCount++;
 
             return ['val' => 'should-not-be-called'];

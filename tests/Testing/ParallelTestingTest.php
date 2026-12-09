@@ -40,7 +40,7 @@ class ParallelTestingTest extends TestCase
         $parallelTesting->{$caller}($this);
         $this->assertFalse($state);
 
-        $parallelTesting->resolveTokenUsing(function () {
+        $parallelTesting->resolveTokenUsing(function (): string {
             return '1';
         });
 
@@ -55,7 +55,7 @@ class ParallelTestingTest extends TestCase
         $this->assertFalse($parallelTesting->option('recreate_databases'));
         $this->assertFalse($parallelTesting->option('without_databases'));
 
-        $parallelTesting->resolveOptionsUsing(function ($option) {
+        $parallelTesting->resolveOptionsUsing(function ($option): bool {
             return $option === 'recreate_databases';
         });
 
@@ -63,7 +63,7 @@ class ParallelTestingTest extends TestCase
         $this->assertFalse($parallelTesting->option('without_databases'));
         $this->assertTrue($parallelTesting->option('recreate_databases'));
 
-        $parallelTesting->resolveOptionsUsing(function ($option) {
+        $parallelTesting->resolveOptionsUsing(function ($option): bool {
             return $option === 'without_databases';
         });
 
@@ -76,7 +76,7 @@ class ParallelTestingTest extends TestCase
 
         $this->assertFalse($parallelTesting->token());
 
-        $parallelTesting->resolveTokenUsing(function () {
+        $parallelTesting->resolveTokenUsing(function (): string {
             return '1';
         });
 

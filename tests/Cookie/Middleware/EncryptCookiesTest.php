@@ -35,7 +35,7 @@ class EncryptCookiesTest extends TestCase
     protected function setUp(): void
     {
         $this->container = new Container;
-        $this->container->singleton(EncrypterContract::class, function () {
+        $this->container->singleton(EncrypterContract::class, function (): Encrypter {
             return new Encrypter(str_repeat('a', 16));
         });
 
@@ -115,7 +115,7 @@ class EncryptCookiesTest extends TestCase
 
         $this->container->make(EncryptCookiesTestMiddleware::class)->handle(
             Request::create('/cookie/read', 'GET', [], $cookies),
-            function ($request) {
+            function ($request): Response {
                 $cookies = $request->cookies->all();
                 $this->assertCount(4, $cookies);
                 $this->assertArrayHasKey('encrypted_cookie', $cookies);

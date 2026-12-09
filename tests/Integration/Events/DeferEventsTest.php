@@ -16,7 +16,7 @@ class DeferEventsTest extends TestCase
             $_SERVER['__event.test'] = $foo;
         });
 
-        $response = Event::defer(function () {
+        $response = Event::defer(function (): string {
             Event::dispatch('foo', ['bar']);
 
             $this->assertArrayNotHasKey('__event.test', $_SERVER);
@@ -36,7 +36,7 @@ class DeferEventsTest extends TestCase
             $_SERVER['__model_event.test'][] = 'saved';
         });
 
-        $response = Event::defer(function () {
+        $response = Event::defer(function (): string {
             $model = new TestModel();
             $model->fireModelEvent('saved', false);
 
@@ -61,7 +61,7 @@ class DeferEventsTest extends TestCase
             $_SERVER['__model_events'][] = 'created:AnotherTestModel';
         });
 
-        $response = Event::defer(function () {
+        $response = Event::defer(function (): string {
             $model1 = new TestModel();
             $model1->fireModelEvent('saved');
 
@@ -90,7 +90,7 @@ class DeferEventsTest extends TestCase
             $_SERVER['__model_events'][] = 'saved';
         });
 
-        $response = Event::defer(function () {
+        $response = Event::defer(function (): string {
             $model = new TestModel();
             $model->fireModelEvent('creating');
             $model->fireModelEvent('saved');

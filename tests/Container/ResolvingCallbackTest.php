@@ -14,7 +14,7 @@ class ResolvingCallbackTest extends TestCase
         $container->resolving('foo', function ($object) {
             return $object->name = 'taylor';
         });
-        $container->bind('foo', function () {
+        $container->bind('foo', function (): stdClass {
             return new stdClass;
         });
         $instance = $container->make('foo');
@@ -28,7 +28,7 @@ class ResolvingCallbackTest extends TestCase
         $container->resolving(function ($object) {
             return $object->name = 'taylor';
         });
-        $container->bind('foo', function () {
+        $container->bind('foo', function (): stdClass {
             return new stdClass;
         });
         $instance = $container->make('foo');
@@ -42,7 +42,7 @@ class ResolvingCallbackTest extends TestCase
         $container->resolving(stdClass::class, function ($object) {
             return $object->name = 'taylor';
         });
-        $container->bind('foo', function () {
+        $container->bind('foo', function (): stdClass {
             return new stdClass;
         });
         $instance = $container->make('foo');
@@ -57,7 +57,7 @@ class ResolvingCallbackTest extends TestCase
         $container->resolving('std', function ($object) {
             return $object->name = 'taylor';
         });
-        $container->bind('foo', function () {
+        $container->bind('foo', function (): stdClass {
             return new stdClass;
         });
         $instance = $container->make('foo');
@@ -212,7 +212,7 @@ class ResolvingCallbackTest extends TestCase
             $callCounter++;
         });
 
-        $container->bind(ResolvingContractStub::class, function () {
+        $container->bind(ResolvingContractStub::class, function (): ResolvingImplementationStub {
             return new ResolvingImplementationStub;
         });
 
@@ -239,7 +239,7 @@ class ResolvingCallbackTest extends TestCase
         });
 
         $container->bind(ResolvingContractStub::class, ResolvingImplementationStub::class);
-        $container->bind(ResolvingContractStub::class, function () {
+        $container->bind(ResolvingContractStub::class, function (): ResolvingImplementationStub {
             return new ResolvingImplementationStub;
         });
 

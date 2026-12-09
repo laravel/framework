@@ -52,7 +52,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $data = null;
         $this->fake->push(JobStub::class, ['foo' => 'bar'], 'redis');
 
-        $this->fake->assertPushed(JobStub::class, function ($job, $queue, $jobData) use (&$data) {
+        $this->fake->assertPushed(JobStub::class, function ($job, $queue, $jobData) use (&$data): bool {
             $data = $jobData;
 
             return true;
@@ -82,7 +82,7 @@ class SupportTestingQueueFakeTest extends TestCase
     {
         $this->fake->push($this->job);
 
-        $this->fake->assertPushed(function (JobStub $job) {
+        $this->fake->assertPushed(function (JobStub $job): bool {
             return true;
         });
     }
@@ -144,7 +144,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->fake->push($this->job);
 
         try {
-            $this->fake->assertNotPushed(function (JobStub $job) {
+            $this->fake->assertNotPushed(function (JobStub $job): bool {
                 return true;
             });
             $this->fail();
@@ -174,7 +174,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->fake->push($this->job, '', 'foo');
 
         try {
-            $this->fake->assertPushedOn('bar', function (JobStub $job) {
+            $this->fake->assertPushedOn('bar', function (JobStub $job): bool {
                 return true;
             });
             $this->fail();
@@ -182,7 +182,7 @@ class SupportTestingQueueFakeTest extends TestCase
             $this->assertStringContainsString('The expected [Illuminate\Tests\Support\JobStub] job was not pushed.', $e->getMessage());
         }
 
-        $this->fake->assertPushedOn('foo', function (JobStub $job) {
+        $this->fake->assertPushedOn('foo', function (JobStub $job): bool {
             return true;
         });
     }
@@ -258,7 +258,7 @@ class SupportTestingQueueFakeTest extends TestCase
 
         $this->assertSame(1, $this->fake->delayedSize('redis'));
         $this->fake->assertPushedOn('redis', JobWithDelayAttributeStub::class);
-        $this->fake->assertPushed(JobWithDelayAttributeStub::class, function ($job, $queue, $data) {
+        $this->fake->assertPushed(JobWithDelayAttributeStub::class, function ($job, $queue, $data): bool {
             return $queue === 'redis' && $data === ['foo' => 'bar'];
         });
         $this->fake->assertPushedOn('redis', JobStub::class);
@@ -338,7 +338,7 @@ class SupportTestingQueueFakeTest extends TestCase
 
         $this->fake->assertPushedWithChain(JobWithChainAndParameterStub::class, [
             JobStub::class,
-        ], function ($job) {
+        ], function ($job): bool {
             return $job->parameter === 'second';
         });
 
@@ -346,7 +346,7 @@ class SupportTestingQueueFakeTest extends TestCase
             $this->fake->assertPushedWithChain(JobWithChainAndParameterStub::class, [
                 JobStub::class,
                 JobStub::class,
-            ], function ($job) {
+            ], function ($job): bool {
                 return $job->parameter === 'second';
             });
             $this->fail();

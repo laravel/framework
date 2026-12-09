@@ -42,7 +42,7 @@ class CacheTest extends TestCase
         $request = new Request;
         $request->setMethod('PUT');
 
-        $response = (new Cache)->handle($request, function () {
+        $response = (new Cache)->handle($request, function (): Response {
             return new Response('Hello Laravel');
         }, 'max_age=120;s_maxage=60');
 
@@ -51,7 +51,7 @@ class CacheTest extends TestCase
 
     public function testDoNotSetHeaderWhenNoContent()
     {
-        $response = (new Cache)->handle(new Request, function () {
+        $response = (new Cache)->handle(new Request, function (): Response {
             return new Response;
         }, 'max_age=120;s_maxage=60');
 
@@ -61,7 +61,7 @@ class CacheTest extends TestCase
 
     public function testSetHeaderToFileResponseEvenWithNoContent()
     {
-        $response = (new Cache)->handle(new Request, function () {
+        $response = (new Cache)->handle(new Request, function (): BinaryFileResponse {
             $filePath = __DIR__.'/../Fixtures/test.txt';
 
             return new BinaryFileResponse($filePath);
@@ -84,7 +84,7 @@ class CacheTest extends TestCase
 
     public function testAddHeaders()
     {
-        $response = (new Cache)->handle(new Request, function () {
+        $response = (new Cache)->handle(new Request, function (): Response {
             return new Response('some content');
         }, 'max_age=100;s_maxage=200;etag=ABC');
 
@@ -96,7 +96,7 @@ class CacheTest extends TestCase
     {
         $request = new Request;
         $request->setMethod('HEAD');
-        $response = (new Cache)->handle($request, function () {
+        $response = (new Cache)->handle($request, function (): Response {
             return new Response;
         }, 'max_age=120;s_maxage=60');
 
@@ -105,7 +105,7 @@ class CacheTest extends TestCase
 
     public function testAddHeadersUsingArray()
     {
-        $response = (new Cache)->handle(new Request, function () {
+        $response = (new Cache)->handle(new Request, function (): Response {
             return new Response('some content');
         }, ['max_age' => 100, 's_maxage' => 200, 'etag' => 'ABC']);
 
@@ -115,7 +115,7 @@ class CacheTest extends TestCase
 
     public function testGenerateEtag()
     {
-        $response = (new Cache)->handle(new Request, function () {
+        $response = (new Cache)->handle(new Request, function (): Response {
             return new Response('some content');
         }, 'etag;max_age=100;s_maxage=200');
 
@@ -137,7 +137,7 @@ class CacheTest extends TestCase
         $request = new Request;
         $request->headers->set('If-None-Match', '"4f1b32bff4356281946800d355007128"');
 
-        $response = (new Cache)->handle($request, function () {
+        $response = (new Cache)->handle($request, function (): Response {
             return new Response('some content');
         }, 'etag;max_age=100;s_maxage=200');
 
@@ -148,7 +148,7 @@ class CacheTest extends TestCase
     {
         $this->expectException(InvalidArgumentException::class);
 
-        (new Cache)->handle(new Request, function () {
+        (new Cache)->handle(new Request, function (): Response {
             return new Response('some content');
         }, 'invalid');
     }
@@ -157,7 +157,7 @@ class CacheTest extends TestCase
     {
         $time = time();
 
-        $response = (new Cache)->handle(new Request, function () {
+        $response = (new Cache)->handle(new Request, function (): Response {
             return new Response('some content');
         }, "last_modified=$time");
 
@@ -167,7 +167,7 @@ class CacheTest extends TestCase
     public function testLastModifiedStringDate()
     {
         $birthdate = '1973-04-09 10:10:10';
-        $response = (new Cache)->handle(new Request, function () {
+        $response = (new Cache)->handle(new Request, function (): Response {
             return new Response('some content');
         }, "last_modified=$birthdate");
 
@@ -178,7 +178,7 @@ class CacheTest extends TestCase
     {
         $time = time();
 
-        $response = (new Cache)->handle(new Request, function () {
+        $response = (new Cache)->handle(new Request, function (): Response {
             return new Response('some content');
         }, "last_modified=$time;");
 
@@ -187,7 +187,7 @@ class CacheTest extends TestCase
 
     public function testItDoesNotSetEtagHeadersForBinaryContent()
     {
-        $response = (new Cache)->handle(new Request, function () {
+        $response = (new Cache)->handle(new Request, function (): BinaryFileResponse {
             return new BinaryFileResponse(__DIR__.'/../Fixtures/test.txt');
         }, 'etag');
 
