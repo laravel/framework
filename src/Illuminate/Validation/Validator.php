@@ -1028,7 +1028,7 @@ class Validator implements ValidatorContract
         $attribute = $this->replacePlaceholderInString($attribute);
 
         if (in_array($rule, $this->excludeRules)) {
-            return $this->excludeAttribute($attribute);
+            return $this->excludeAttribute($attributeWithPlaceholders);
         }
 
         if ($this->dependsOnOtherFields($rule)) {
