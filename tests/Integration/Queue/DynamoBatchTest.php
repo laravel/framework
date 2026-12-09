@@ -180,7 +180,7 @@ class BatchRunRecorder
         self::$results[] = $id;
     }
 
-    public static function recordFailure(string $message)
+    public static function recordFailure(string $message): string
     {
         self::$failures[] = $message;
 
