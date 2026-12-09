@@ -101,4 +101,37 @@ class BladeVerbatimTest extends AbstractBladeTestCase
         $expected = "<?php echo e(1); ?>\n\nhello world\n";
         $this->assertSame($expected, $this->compiler->compileString($string));
     }
+
+    public function testEchoDirectlyFollowingVerbatimBlockIsCompiled()
+    {
+        $this->assertSame(
+            " x <?php echo e('b'); ?>",
+            $this->compiler->compileString("@verbatim x @endverbatim{{ 'b' }}")
+        );
+
+        $this->assertSame(
+            " x <?php echo 'b'; ?>",
+            $this->compiler->compileString("@verbatim x @endverbatim{!! 'b' !!}")
+        );
+
+        $this->assertSame(
+            " x <?php echo e('b'); ?>",
+            $this->compiler->compileString("@verbatim x @endverbatim{{{ 'b' }}}")
+        );
+
+        $this->assertSame(
+            " x {{ 'b' }}",
+            $this->compiler->compileString("@verbatim x @endverbatim@{{ 'b' }}")
+        );
+
+        $this->assertSame(
+            ' x <?php if(true): ?> y <?php endif; ?>',
+            $this->compiler->compileString('@verbatim x @endverbatim@if(true) y @endif')
+        );
+
+        $this->assertSame(
+            "<?php echo 'a'; ?><?php echo e('b'); ?>",
+            $this->compiler->compileString("@php echo 'a'; @endphp{{ 'b' }}")
+        );
+    }
 }

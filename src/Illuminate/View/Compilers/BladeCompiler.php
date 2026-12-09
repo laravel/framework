@@ -487,7 +487,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
      */
     protected function getRawPlaceholder($replace)
     {
-        return str_replace('#', $replace, '@__raw_block_#__@');
+        return "#__raw_block_{$replace}__#";
     }
 
     /**
