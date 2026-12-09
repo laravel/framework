@@ -1,0 +1,25 @@
+<?php
+
+namespace {{ namespace }};
+
+use Illuminate\Workflow\Run;
+use Illuminate\Workflow\Workflow;
+
+class {{ class }} extends Workflow
+{
+    /**
+     * Create a new workflow instance.
+     */
+    public function __construct()
+    {
+        //
+    }
+
+    /**
+     * Execute the workflow.
+     */
+    public function handle(Run $run): void
+    {
+        //
+    }
+}
