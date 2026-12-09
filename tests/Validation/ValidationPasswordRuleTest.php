@@ -175,7 +175,7 @@ class ValidationPasswordRuleTest extends TestCase
             $prefix = Str::after($request->url(), '/range/');
 
             foreach ($breachCountsByPassword as $password => $count) {
-                $hash = strtoupper(sha1($password));
+                $hash = strtoupper(sha1((string) $password));
 
                 if (str_starts_with($hash, $prefix)) {
                     return Http::response(substr($hash, 5).':'.$count);

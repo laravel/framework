@@ -58,7 +58,7 @@ class HttpClientTest extends TestCase
             $pool->as('forge')
                 ->get('https://forge.laravel.com')
                 ->then(function (Response $response): int {
-                    return strlen($response->getBody());
+                    return strlen((string) $response->getBody());
                 });
 
             $pool->as('nightwatch')

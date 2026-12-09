@@ -81,7 +81,7 @@ class ConcurrentLimiterTest extends TestCase
             $this->assertInstanceOf(LimiterTimeoutException::class, $e);
         }
 
-        usleep(1.2 * 1000000);
+        usleep(1200000);
 
         $lock->block(0, function () use (&$store): void {
             $store[] = 3;

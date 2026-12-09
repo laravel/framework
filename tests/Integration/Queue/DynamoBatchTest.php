@@ -76,7 +76,7 @@ class DynamoBatchTest extends TestCase
     {
         /** @var DynamoBatchRepository */
         $repo = app(DynamoBatchRepository::class);
-        $retrieved = $repo->find(Str::orderedUuid());
+        $retrieved = $repo->find((string) Str::orderedUuid());
         $this->assertNull($retrieved);
     }
 
@@ -99,7 +99,7 @@ class DynamoBatchTest extends TestCase
     {
         /** @var DynamoBatchRepository */
         $repo = app(DynamoBatchRepository::class);
-        $repo->delete(Str::orderedUuid());
+        $repo->delete((string) Str::orderedUuid());
         // Ensure we didn't throw an exception
         $this->assertTrue(true);
     }

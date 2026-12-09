@@ -183,7 +183,7 @@ class ExceptionHandlerTest extends TestCase
     public function testItReturnsNonZeroExitCodesForUncaughtExceptions($providers, $successful)
     {
         $basePath = static::applicationBasePath();
-        $providers = json_encode($providers, true);
+        $providers = json_encode($providers);
 
         $process = new PhpProcess(<<<EOF
 <?php
