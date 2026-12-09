@@ -1490,7 +1490,7 @@ class PrecognitionTestController
 
 class PrecognitionTestRequest extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         $rules = [
             'required_integer' => 'required|integer',
