@@ -668,7 +668,7 @@ class ContainerTestContextInjectFromConfigArray
 
 class ContainerTestContextInjectMethodArgument
 {
-    public function method(IContainerContextContractStub $dependency)
+    public function method(IContainerContextContractStub $dependency): \Illuminate\Tests\Container\IContainerContextContractStub
     {
         return $dependency;
     }

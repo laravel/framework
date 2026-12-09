@@ -295,7 +295,7 @@ class StandAloneCommand
 
 class StandAloneHandler
 {
-    public function handle(StandAloneCommand $command)
+    public function handle(StandAloneCommand $command): \Illuminate\Tests\Bus\StandAloneCommand
     {
         return $command;
     }

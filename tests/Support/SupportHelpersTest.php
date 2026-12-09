@@ -1035,7 +1035,7 @@ class SupportHelpersTest extends TestCase
 
         $this->assertSame('$10.00', optional(new class
         {
-            public function present()
+            public function present(): object
             {
                 return new class
                 {

@@ -2523,7 +2523,7 @@ class RouteTestControllerMiddleware
 
 class RouteTestControllerMiddlewareTwo
 {
-    public function handle($request, $next)
+    public function handle($request, $next): \Illuminate\Http\Response
     {
         return new Response('caught');
     }
@@ -2638,7 +2638,7 @@ class RoutingTestMiddlewareGroupOne
 
 class RoutingTestMiddlewareGroupTwo
 {
-    public function handle($request, $next, $parameter = null)
+    public function handle($request, $next, $parameter = null): \Illuminate\Http\Response
     {
         return new Response('caught '.$parameter);
     }

@@ -530,7 +530,7 @@ class LogManagerTest extends TestCase
 
         $factory = new class()
         {
-            public function __invoke()
+            public function __invoke(): \Monolog\Logger
             {
                 return new Monolog(
                     'uuid',
