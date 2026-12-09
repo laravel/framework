@@ -386,7 +386,7 @@ class BroadcasterTestEloquentModelStub extends Model
         return 'id';
     }
 
-    public function where($key, $value)
+    public function where($key, $value): static
     {
         $this->value = $value;
 
@@ -406,7 +406,7 @@ class BroadcasterTestEloquentModelNotFoundStub extends Model
         return 'id';
     }
 
-    public function where($key, $value)
+    public function where($key, $value): static
     {
         $this->value = $value;
 

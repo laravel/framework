@@ -50,7 +50,7 @@ class RouteBindingTest extends TestCase
 
 class ExplicitRouteBindingUser extends Model
 {
-    public function resolveRouteBinding($value, $field = null)
+    public function resolveRouteBinding($value, $field = null): self
     {
         return new self();
     }

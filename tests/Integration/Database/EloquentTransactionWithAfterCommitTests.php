@@ -186,7 +186,7 @@ class EloquentTransactionWithAfterCommitTestsUserObserver
 
     public $afterCommit = true;
 
-    public static function resetting()
+    public static function resetting(): static
     {
         static::$calledTimes = 0;
 
@@ -230,7 +230,7 @@ class EloquentTransactionWithAfterCommitTestsCreatingObserver
 
     public $afterCommit = true;
 
-    public static function resetting()
+    public static function resetting(): static
     {
         static::$creatingCalled = false;
         static::$createdCalled = false;
@@ -257,7 +257,7 @@ class EloquentTransactionWithAfterCommitTestsUpdatingObserver
 
     public $afterCommit = true;
 
-    public static function resetting()
+    public static function resetting(): static
     {
         static::$updatingCalled = false;
         static::$updatedCalled = false;
@@ -284,7 +284,7 @@ class EloquentTransactionWithAfterCommitTestsCancellingObserver
 
     public $afterCommit = true;
 
-    public static function resetting()
+    public static function resetting(): static
     {
         static::$creatingCalled = false;
         static::$createdCalled = false;

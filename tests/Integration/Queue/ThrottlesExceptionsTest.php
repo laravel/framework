@@ -142,7 +142,7 @@ class ThrottlesExceptionsTest extends TestCase
 
             public $handled = false;
 
-            public function release()
+            public function release(): self
             {
                 $this->released = true;
 
@@ -196,7 +196,7 @@ class ThrottlesExceptionsTest extends TestCase
 
             public $handled = false;
 
-            public function release()
+            public function release(): self
             {
                 $this->released = true;
 
@@ -250,7 +250,7 @@ class ThrottlesExceptionsTest extends TestCase
 
             public $handled = false;
 
-            public function release()
+            public function release(): self
             {
                 $this->released = true;
 
@@ -302,7 +302,7 @@ class ThrottlesExceptionsTest extends TestCase
         {
             public $releasedAfter;
 
-            public function release($delay)
+            public function release($delay): self
             {
                 $this->releasedAfter = $delay;
 
@@ -334,7 +334,7 @@ class ThrottlesExceptionsTest extends TestCase
 
         $job = new class
         {
-            public function release()
+            public function release(): self
             {
                 return $this;
             }
@@ -366,7 +366,7 @@ class ThrottlesExceptionsTest extends TestCase
         {
             public $released = false;
 
-            public function release()
+            public function release(): self
             {
                 $this->released = true;
 
@@ -395,7 +395,7 @@ class ThrottlesExceptionsTest extends TestCase
         {
             public $released = false;
 
-            public function release()
+            public function release(): self
             {
                 $this->released = true;
 

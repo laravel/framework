@@ -2587,7 +2587,7 @@ class RouteModelBindingStub extends Model
         return 'id';
     }
 
-    public function where($key, $value)
+    public function where($key, $value): static
     {
         $this->value = $value;
 
@@ -2607,7 +2607,7 @@ class RouteModelBindingNullStub extends Model
         return 'id';
     }
 
-    public function where($key, $value)
+    public function where($key, $value): static
     {
         return $this;
     }
@@ -2661,7 +2661,7 @@ class RoutingTestUserModel extends Model
         return 'id';
     }
 
-    public function where($key, $value)
+    public function where($key, $value): static
     {
         $this->value = $value;
 
@@ -2686,14 +2686,14 @@ class RoutingTestPostModel extends Model
         return 'id';
     }
 
-    public function where($key, $value)
+    public function where($key, $value): static
     {
         $this->value = $value;
 
         return $this;
     }
 
-    public function first()
+    public function first(): static
     {
         return $this;
     }
@@ -2711,19 +2711,19 @@ class RoutingTestTeamModel extends Model
         return 'id';
     }
 
-    public function where($key, $value)
+    public function where($key, $value): static
     {
         $this->value = $value;
 
         return $this;
     }
 
-    public function first()
+    public function first(): static
     {
         return $this;
     }
 
-    public function firstOrFail()
+    public function firstOrFail(): static
     {
         return $this;
     }

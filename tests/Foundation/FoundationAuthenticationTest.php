@@ -91,7 +91,7 @@ class FoundationAuthenticationTest extends TestCase
                 return ! is_null($this->user);
             }
 
-            public function setUser(Authenticatable $user)
+            public function setUser(Authenticatable $user): self
             {
                 $this->user = $user;
 

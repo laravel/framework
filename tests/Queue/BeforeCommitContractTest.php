@@ -16,7 +16,7 @@ class BeforeCommitContractTest extends TestCase
         {
             use Dispatchable, InteractsWithQueue, Queueable;
 
-            public function beforeCommit()
+            public function beforeCommit(): self
             {
                 $this->afterCommit = false;
 
@@ -33,7 +33,7 @@ class BeforeCommitContractTest extends TestCase
         {
             use Dispatchable, InteractsWithQueue, Queueable;
 
-            public function afterCommit()
+            public function afterCommit(): self
             {
                 $this->afterCommit = true;
 
@@ -62,7 +62,7 @@ class BeforeCommitContractTest extends TestCase
         {
             use Dispatchable, InteractsWithQueue, Queueable;
 
-            public function beforeCommit()
+            public function beforeCommit(): self
             {
                 $this->afterCommit = false;
 
@@ -81,7 +81,7 @@ class BeforeCommitContractTest extends TestCase
         {
             use Dispatchable, InteractsWithQueue, Queueable;
 
-            public function afterCommit()
+            public function afterCommit(): self
             {
                 $this->afterCommit = true;
 

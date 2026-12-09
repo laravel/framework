@@ -376,7 +376,7 @@ class TestEloquentModelWithNullableCustomCasts extends Model
 
 class FluentWithCallback extends Fluent
 {
-    public static function make($attributes = [])
+    public static function make($attributes = []): static
     {
         return new static($attributes);
     }
