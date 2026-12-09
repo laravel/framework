@@ -18,7 +18,7 @@ class DatabaseCustomCastsTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('test_eloquent_model_with_custom_casts', function (Blueprint $table) {
+        Schema::create('test_eloquent_model_with_custom_casts', function (Blueprint $table): void {
             $table->increments('id');
             $table->text('array_object');
             $table->json('array_object_json');
@@ -28,7 +28,7 @@ class DatabaseCustomCastsTest extends DatabaseTestCase
             $table->timestamps();
         });
 
-        Schema::create('test_eloquent_model_with_custom_casts_nullables', function (Blueprint $table) {
+        Schema::create('test_eloquent_model_with_custom_casts_nullables', function (Blueprint $table): void {
             $table->increments('id');
             $table->text('array_object')->nullable();
             $table->json('array_object_json')->nullable();

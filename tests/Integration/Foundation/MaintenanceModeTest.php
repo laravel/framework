@@ -28,7 +28,7 @@ class MaintenanceModeTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->beforeApplicationDestroyed(function () {
+        $this->beforeApplicationDestroyed(function (): void {
             @unlink(storage_path('framework/down'));
             @unlink(storage_path('framework/maintenance.php'));
         });

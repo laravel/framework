@@ -478,7 +478,7 @@ class SupportArrTest extends TestCase
 
     public function testFirstIsLazy()
     {
-        $this->assertEnumerates(2, function ($collection) {
+        $this->assertEnumerates(2, function ($collection): void {
             Arr::first($collection, fn ($value) => $value === 2);
         });
     }

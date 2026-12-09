@@ -21,17 +21,17 @@ class EloquentStrictLoadingTest extends DatabaseTestCase
 
     protected function afterRefreshingDatabase()
     {
-        Schema::create('test_model1', function (Blueprint $table) {
+        Schema::create('test_model1', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('number')->default(1);
         });
 
-        Schema::create('test_model2', function (Blueprint $table) {
+        Schema::create('test_model2', function (Blueprint $table): void {
             $table->increments('id');
             $table->foreignId('model_1_id');
         });
 
-        Schema::create('test_model3', function (Blueprint $table) {
+        Schema::create('test_model3', function (Blueprint $table): void {
             $table->increments('id');
             $table->foreignId('model_2_id');
         });
@@ -121,7 +121,7 @@ class EloquentStrictLoadingTest extends DatabaseTestCase
 
         $callbackException = null;
 
-        Model::handleLazyLoadingViolationUsing(function ($model, $key, $exception) use (&$callbackException) {
+        Model::handleLazyLoadingViolationUsing(function ($model, $key, $exception) use (&$callbackException): void {
             $callbackException = $exception;
 
             event(new ViolatedLazyLoadingEvent($model, $key));

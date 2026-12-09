@@ -66,7 +66,7 @@ class RouteCacheCommandTest extends TestCase
         {
             protected function getFreshApplicationRoutes()
             {
-                return tap(new RouteCollection, function ($routes) {
+                return tap(new RouteCollection, function ($routes): void {
                     $routes->add(new RoutingRoute('GET', 'posts', [RouteCacheCommandTestController::class, 'index']));
                 });
             }

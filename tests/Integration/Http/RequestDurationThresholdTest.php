@@ -20,7 +20,7 @@ class RequestDurationThresholdTest extends TestCase
         $response = new Response();
         $called = false;
         $kernel = $this->app[Kernel::class];
-        $kernel->whenRequestLifecycleIsLongerThan(CarbonInterval::second(), function () use (&$called) {
+        $kernel->whenRequestLifecycleIsLongerThan(CarbonInterval::second(), function () use (&$called): void {
             $called = true;
         });
 
@@ -40,7 +40,7 @@ class RequestDurationThresholdTest extends TestCase
         $response = new Response();
         $called = false;
         $kernel = $this->app[Kernel::class];
-        $kernel->whenRequestLifecycleIsLongerThan(CarbonInterval::second(), function () use (&$called) {
+        $kernel->whenRequestLifecycleIsLongerThan(CarbonInterval::second(), function () use (&$called): void {
             $called = true;
         });
 
@@ -60,7 +60,7 @@ class RequestDurationThresholdTest extends TestCase
         $response = new Response();
         $url = null;
         $kernel = $this->app[Kernel::class];
-        $kernel->whenRequestLifecycleIsLongerThan(CarbonInterval::second(), function ($startedAt, $request) use (&$url) {
+        $kernel->whenRequestLifecycleIsLongerThan(CarbonInterval::second(), function ($startedAt, $request) use (&$url): void {
             $url = $request->url();
         });
 
@@ -79,7 +79,7 @@ class RequestDurationThresholdTest extends TestCase
         Route::get('test-route', fn () => 'ok');
         $kernel = $this->app[Kernel::class];
         $startedAt = null;
-        $kernel->whenRequestLifecycleIsLongerThan(CarbonInterval::second(), function ($started) use (&$startedAt) {
+        $kernel->whenRequestLifecycleIsLongerThan(CarbonInterval::second(), function ($started) use (&$startedAt): void {
             $startedAt = $started;
         });
 
@@ -99,7 +99,7 @@ class RequestDurationThresholdTest extends TestCase
         $response = new Response();
         $called = false;
         $kernel = $this->app[Kernel::class];
-        $kernel->whenRequestLifecycleIsLongerThan(1000, function () use (&$called) {
+        $kernel->whenRequestLifecycleIsLongerThan(1000, function () use (&$called): void {
             $called = true;
         });
 
@@ -119,7 +119,7 @@ class RequestDurationThresholdTest extends TestCase
         $response = new Response();
         $called = false;
         $kernel = $this->app[Kernel::class];
-        $kernel->whenRequestLifecycleIsLongerThan(1000, function () use (&$called) {
+        $kernel->whenRequestLifecycleIsLongerThan(1000, function () use (&$called): void {
             $called = true;
         });
 
@@ -139,7 +139,7 @@ class RequestDurationThresholdTest extends TestCase
         $response = new Response();
         $called = false;
         $kernel = $this->app[Kernel::class];
-        $kernel->whenRequestLifecycleIsLongerThan(Carbon::now()->addSecond(), function () use (&$called) {
+        $kernel->whenRequestLifecycleIsLongerThan(Carbon::now()->addSecond(), function () use (&$called): void {
             $called = true;
         });
 
@@ -159,7 +159,7 @@ class RequestDurationThresholdTest extends TestCase
         $response = new Response();
         $called = false;
         $kernel = $this->app[Kernel::class];
-        $kernel->whenRequestLifecycleIsLongerThan(Carbon::now()->addSecond(), function () use (&$called) {
+        $kernel->whenRequestLifecycleIsLongerThan(Carbon::now()->addSecond(), function () use (&$called): void {
             $called = true;
         });
 

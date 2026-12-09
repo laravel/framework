@@ -15,7 +15,7 @@ class ConsoleApplicationTest extends TestCase
 {
     protected function setUp(): void
     {
-        Artisan::starting(function ($artisan) {
+        Artisan::starting(function ($artisan): void {
             $artisan->resolveCommands([
                 FooCommandStub::class,
                 ZondaCommandStub::class,

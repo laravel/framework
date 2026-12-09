@@ -100,7 +100,7 @@ class RedisEventsTest extends TestCase
         $connection = new PhpRedisConnection($client);
         $connection->setEventDispatcher($events);
 
-        $connection->listenForFailures(function () {
+        $connection->listenForFailures(function (): void {
             // callback
         });
 

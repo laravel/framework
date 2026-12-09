@@ -21,7 +21,7 @@ class JobDispatchingTest extends QueueTestCase
 {
     protected function setUp(): void
     {
-        $this->beforeApplicationDestroyed(function () {
+        $this->beforeApplicationDestroyed(function (): void {
             Job::$ran = false;
             Job::$value = null;
         });
@@ -144,15 +144,15 @@ class JobDispatchingTest extends QueueTestCase
     {
         Config::set('queue.default', 'database');
         $events = [];
-        $this->app['events']->listen(function (JobQueueing $e) use (&$events) {
+        $this->app['events']->listen(function (JobQueueing $e) use (&$events): void {
             $events[] = $e;
         });
-        $this->app['events']->listen(function (JobQueued $e) use (&$events) {
+        $this->app['events']->listen(function (JobQueued $e) use (&$events): void {
             $events[] = $e;
         });
 
         MyTestDispatchableJob::dispatch();
-        dispatch(function () {
+        dispatch(function (): void {
             //
         });
 
@@ -171,11 +171,11 @@ class JobDispatchingTest extends QueueTestCase
     {
         Config::set('queue.default', 'database');
         $events = [];
-        $this->app['events']->listen(function (JobQueued $e) use (&$events) {
+        $this->app['events']->listen(function (JobQueued $e) use (&$events): void {
             $events[] = $e;
         });
 
-        dispatch(function () {
+        dispatch(function (): void {
             //
         })->name('custom name');
 
@@ -220,10 +220,10 @@ class JobDispatchingTest extends QueueTestCase
     {
         Config::set('queue.default', 'database');
         $events = [];
-        $this->app['events']->listen(function (JobQueueing $e) use (&$events) {
+        $this->app['events']->listen(function (JobQueueing $e) use (&$events): void {
             $events[] = $e;
         });
-        $this->app['events']->listen(function (JobQueued $e) use (&$events) {
+        $this->app['events']->listen(function (JobQueued $e) use (&$events): void {
             $events[] = $e;
         });
 
@@ -240,7 +240,7 @@ class JobDispatchingTest extends QueueTestCase
     {
         Config::set('queue.default', 'database');
         $events = [];
-        $this->app['events']->listen(function (JobQueued $e) use (&$events) {
+        $this->app['events']->listen(function (JobQueued $e) use (&$events): void {
             $events[] = $e;
         });
 
@@ -254,7 +254,7 @@ class JobDispatchingTest extends QueueTestCase
     {
         Config::set('queue.default', 'database');
         $events = [];
-        $this->app['events']->listen(function (JobQueued $e) use (&$events) {
+        $this->app['events']->listen(function (JobQueued $e) use (&$events): void {
             $events[] = $e;
         });
 

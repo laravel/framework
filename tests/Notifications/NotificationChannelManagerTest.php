@@ -95,11 +95,11 @@ class NotificationChannelManagerTest extends TestCase
             return $calls++ > 0;
         });
         $skipped = [];
-        $events->listen(NotificationSkipped::class, function ($event) use (&$skipped) {
+        $events->listen(NotificationSkipped::class, function ($event) use (&$skipped): void {
             $skipped[] = $event;
         });
         $sent = [];
-        $events->listen(NotificationSent::class, function ($event) use (&$sent) {
+        $events->listen(NotificationSent::class, function ($event) use (&$sent): void {
             $sent[] = $event;
         });
         Container::setInstance($container);
@@ -200,11 +200,11 @@ class NotificationChannelManagerTest extends TestCase
         };
         $manager->expects('driver')->returns($driver);
         $failed = 0;
-        $events->listen(NotificationFailed::class, function () use (&$failed) {
+        $events->listen(NotificationFailed::class, function () use (&$failed): void {
             $failed++;
         });
         $sent = 0;
-        $events->listen(NotificationSent::class, function () use (&$sent) {
+        $events->listen(NotificationSent::class, function () use (&$sent): void {
             $sent++;
         });
 
@@ -245,11 +245,11 @@ class NotificationChannelManagerTest extends TestCase
             };
         });
         $failed = 0;
-        $events->listen(NotificationFailed::class, function () use (&$failed) {
+        $events->listen(NotificationFailed::class, function () use (&$failed): void {
             $failed++;
         });
         $sent = 0;
-        $events->listen(NotificationSent::class, function () use (&$sent) {
+        $events->listen(NotificationSent::class, function () use (&$sent): void {
             $sent++;
         });
 
@@ -455,7 +455,7 @@ class NotificationChannelManagerTest extends TestCase
 
         $jobs = $bus->dispatched(SendQueuedNotifications::class);
         $this->assertCount(2, $jobs);
-        $jobs->each(function ($job) use ($mockedDeduplicatorSet) {
+        $jobs->each(function ($job) use ($mockedDeduplicatorSet): void {
             $this->assertInstanceOf(SerializableClosure::class, $job->deduplicator);
             $this->assertEquals($mockedDeduplicatorSet[$job->channels[0]], $job->deduplicator->getClosure());
         });
@@ -503,7 +503,7 @@ class NotificationChannelManagerTest extends TestCase
 
         $jobs = $bus->dispatched(SendQueuedNotifications::class);
         $this->assertCount(2, $jobs);
-        $jobs->each(function ($job) {
+        $jobs->each(function ($job): void {
             $this->assertInstanceOf(SerializableClosure::class, $job->deduplicator);
             $this->assertSame(
                 $job->notification->deduplicationId('payload', 'queue'),

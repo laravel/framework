@@ -21,7 +21,7 @@ class SchemaBuilderTest extends DatabaseTestCase
     {
         $this->expectNotToPerformAssertions();
 
-        Schema::create('table', function (Blueprint $table) {
+        Schema::create('table', function (Blueprint $table): void {
             $table->increments('id');
         });
 
@@ -29,7 +29,7 @@ class SchemaBuilderTest extends DatabaseTestCase
 
         $this->artisan('migrate:install');
 
-        Schema::create('table', function (Blueprint $table) {
+        Schema::create('table', function (Blueprint $table): void {
             $table->increments('id');
         });
     }
@@ -48,11 +48,11 @@ class SchemaBuilderTest extends DatabaseTestCase
     #[RequiresDatabase('sqlite')]
     public function testChangeToTinyInteger()
     {
-        Schema::create('test', function (Blueprint $table) {
+        Schema::create('test', function (Blueprint $table): void {
             $table->string('test_column');
         });
 
-        $blueprint = new Blueprint($this->getConnection(), 'test', function (Blueprint $table) {
+        $blueprint = new Blueprint($this->getConnection(), 'test', function (Blueprint $table): void {
             $table->tinyInteger('test_column')->change();
         });
 
@@ -65,11 +65,11 @@ class SchemaBuilderTest extends DatabaseTestCase
     #[DataProvider('dataProviderChangeToTextColumn')]
     public function testChangeToTextColumn($type): void
     {
-        Schema::create('test', function (Blueprint $table) {
+        Schema::create('test', function (Blueprint $table): void {
             $table->integer('test_column');
         });
 
-        $blueprint = new Blueprint($this->getConnection(), 'test', function ($table) use ($type) {
+        $blueprint = new Blueprint($this->getConnection(), 'test', function ($table) use ($type): void {
             $table->$type('test_column')->change();
         });
 
@@ -92,11 +92,11 @@ class SchemaBuilderTest extends DatabaseTestCase
     #[DataProvider('dataProviderChangeTextColumnToTextColumn')]
     public function testChangeTextColumnToTextColumn($type): void
     {
-        Schema::create('test', static function (Blueprint $table) {
+        Schema::create('test', static function (Blueprint $table): void {
             $table->text('test_column');
         });
 
-        $blueprint = new Blueprint($this->getConnection(), 'test', function ($table) use ($type) {
+        $blueprint = new Blueprint($this->getConnection(), 'test', function ($table) use ($type): void {
             $table->$type('test_column')->change();
         });
 
@@ -117,14 +117,14 @@ class SchemaBuilderTest extends DatabaseTestCase
     #[RequiresDatabase(['mysql', 'mariadb'])]
     public function testModifyNullableColumn()
     {
-        Schema::create('test', static function (Blueprint $table) {
+        Schema::create('test', static function (Blueprint $table): void {
             $table->string('not_null_column_to_not_null');
             $table->string('not_null_column_to_nullable');
             $table->string('nullable_column_to_nullable')->nullable();
             $table->string('nullable_column_to_not_null')->nullable();
         });
 
-        $blueprint = new Blueprint($this->getConnection(), 'test', function ($table) {
+        $blueprint = new Blueprint($this->getConnection(), 'test', function ($table): void {
             $table->text('not_null_column_to_not_null')->change();
             $table->text('not_null_column_to_nullable')->nullable()->change();
             $table->text('nullable_column_to_nullable')->nullable()->change();
@@ -143,7 +143,7 @@ class SchemaBuilderTest extends DatabaseTestCase
 
     public function testChangeNullableColumn()
     {
-        Schema::create('test', function (Blueprint $table) {
+        Schema::create('test', function (Blueprint $table): void {
             $table->string('not_null_column_to_not_null');
             $table->string('not_null_column_to_nullable');
             $table->string('nullable_column_to_nullable')->nullable();
@@ -157,7 +157,7 @@ class SchemaBuilderTest extends DatabaseTestCase
         $this->assertTrue($columns->firstWhere('name', 'nullable_column_to_nullable')['nullable']);
         $this->assertTrue($columns->firstWhere('name', 'nullable_column_to_not_null')['nullable']);
 
-        Schema::table('test', function (Blueprint $table) {
+        Schema::table('test', function (Blueprint $table): void {
             $table->text('not_null_column_to_not_null')->change();
             $table->text('not_null_column_to_nullable')->nullable()->change();
             $table->text('nullable_column_to_nullable')->nullable()->change();
@@ -174,7 +174,7 @@ class SchemaBuilderTest extends DatabaseTestCase
 
     public function testRenameColumnWithDefault()
     {
-        Schema::create('test', static function (Blueprint $table) {
+        Schema::create('test', static function (Blueprint $table): void {
             $table->timestamp('foo')->useCurrent();
             $table->string('bar')->default('value');
         });
@@ -183,7 +183,7 @@ class SchemaBuilderTest extends DatabaseTestCase
         $defaultFoo = collect($columns)->firstWhere('name', 'foo')['default'];
         $defaultBar = collect($columns)->firstWhere('name', 'bar')['default'];
 
-        Schema::table('test', static function (Blueprint $table) {
+        Schema::table('test', static function (Blueprint $table): void {
             $table->renameColumn('foo', 'new_foo');
             $table->renameColumn('bar', 'new_bar');
         });
@@ -195,12 +195,12 @@ class SchemaBuilderTest extends DatabaseTestCase
     #[RequiresDatabase('sqlite')]
     public function testModifyColumnWithZeroDefaultOnSqlite()
     {
-        Schema::create('test', static function (Blueprint $table) {
+        Schema::create('test', static function (Blueprint $table): void {
             $table->integer('column_default_zero')->default(new Expression('0'));
             $table->integer('column_to_change');
         });
 
-        Schema::table('test', function (Blueprint $table) {
+        Schema::table('test', function (Blueprint $table): void {
             $table->smallInteger('column_to_change')->default(new Expression('0'))->change();
         });
 
@@ -216,7 +216,7 @@ class SchemaBuilderTest extends DatabaseTestCase
             $this->markTestSkipped('Compound primary key with an auto increment column is not supported on SQLite.');
         }
 
-        Schema::create('test', function (Blueprint $table) {
+        Schema::create('test', function (Blueprint $table): void {
             $table->id();
             $table->uuid();
 
@@ -233,14 +233,14 @@ class SchemaBuilderTest extends DatabaseTestCase
             $this->markTestSkipped('Changing a primary column is not supported on SQL Server.');
         }
 
-        Schema::create('test', function (Blueprint $table) {
+        Schema::create('test', function (Blueprint $table): void {
             $table->increments('id');
         });
 
         $this->assertTrue(collect(Schema::getColumns('test'))->firstWhere('name', 'id')['auto_increment']);
         $this->assertTrue(Schema::hasIndex('test', ['id'], 'primary'));
 
-        Schema::table('test', function (Blueprint $table) {
+        Schema::table('test', function (Blueprint $table): void {
             $table->bigIncrements('id')->change();
         });
 
@@ -254,14 +254,14 @@ class SchemaBuilderTest extends DatabaseTestCase
             $this->markTestSkipped('Changing a column to auto increment is not supported on PostgreSQL and SQL Server.');
         }
 
-        Schema::create('test', function (Blueprint $table) {
+        Schema::create('test', function (Blueprint $table): void {
             $table->unsignedBigInteger('id');
         });
 
         $this->assertFalse(collect(Schema::getColumns('test'))->firstWhere('name', 'id')['auto_increment']);
         $this->assertFalse(Schema::hasIndex('test', ['id'], 'primary'));
 
-        Schema::table('test', function (Blueprint $table) {
+        Schema::table('test', function (Blueprint $table): void {
             $table->bigIncrements('id')->primary()->change();
         });
 
@@ -275,11 +275,11 @@ class SchemaBuilderTest extends DatabaseTestCase
             $this->markTestSkipped('Adding a primary column is not supported on SQLite.');
         }
 
-        Schema::create('test', function (Blueprint $table) {
+        Schema::create('test', function (Blueprint $table): void {
             $table->string('name');
         });
 
-        Schema::table('test', function (Blueprint $table) {
+        Schema::table('test', function (Blueprint $table): void {
             $table->bigIncrements('id');
         });
 
@@ -289,16 +289,16 @@ class SchemaBuilderTest extends DatabaseTestCase
 
     public function testGetTables()
     {
-        Schema::create('foo', function (Blueprint $table) {
+        Schema::create('foo', function (Blueprint $table): void {
             $table->comment('This is a comment');
             $table->increments('id');
         });
 
-        Schema::create('bar', function (Blueprint $table) {
+        Schema::create('bar', function (Blueprint $table): void {
             $table->string('name');
         });
 
-        Schema::create('baz', function (Blueprint $table) {
+        Schema::create('baz', function (Blueprint $table): void {
             $table->integer('votes');
         });
 
@@ -367,7 +367,7 @@ class SchemaBuilderTest extends DatabaseTestCase
 
     public function testGetColumns()
     {
-        Schema::create('foo', function (Blueprint $table) {
+        Schema::create('foo', function (Blueprint $table): void {
             $table->id();
             $table->string('bar')->nullable();
             $table->string('baz')->default('test');
@@ -389,7 +389,7 @@ class SchemaBuilderTest extends DatabaseTestCase
 
     public function testGetColumnsWithUnknownTable()
     {
-        Schema::create('foo', function (Blueprint $table) {
+        Schema::create('foo', function (Blueprint $table): void {
             $table->id();
             $table->string('bar')->nullable();
         });
@@ -402,7 +402,7 @@ class SchemaBuilderTest extends DatabaseTestCase
 
     public function testGetColumn()
     {
-        Schema::create('foo', function (Blueprint $table) {
+        Schema::create('foo', function (Blueprint $table): void {
             $table->id();
             $table->string('bar')->nullable();
             $table->string('baz')->default('test');
@@ -416,7 +416,7 @@ class SchemaBuilderTest extends DatabaseTestCase
 
     public function testGetColumnIsCaseInsensitive()
     {
-        Schema::create('foo', function (Blueprint $table) {
+        Schema::create('foo', function (Blueprint $table): void {
             $table->string('bar');
         });
 
@@ -425,7 +425,7 @@ class SchemaBuilderTest extends DatabaseTestCase
 
     public function testGetColumnWithUnknownColumn()
     {
-        Schema::create('foo', function (Blueprint $table) {
+        Schema::create('foo', function (Blueprint $table): void {
             $table->id();
             $table->string('bar')->nullable();
         });
@@ -467,7 +467,7 @@ class SchemaBuilderTest extends DatabaseTestCase
 
     public function testGetIndexes()
     {
-        Schema::create('foo', function (Blueprint $table) {
+        Schema::create('foo', function (Blueprint $table): void {
             $table->string('bar')->index('my_index');
         });
 
@@ -488,7 +488,7 @@ class SchemaBuilderTest extends DatabaseTestCase
 
     public function testHasIndexNameIsCaseInsensitive()
     {
-        Schema::create('foo', function (Blueprint $table) {
+        Schema::create('foo', function (Blueprint $table): void {
             $table->string('bar')->index('IDX_MyIndex');
         });
 
@@ -499,7 +499,7 @@ class SchemaBuilderTest extends DatabaseTestCase
 
     public function testGetUniqueIndexes()
     {
-        Schema::create('foo', function (Blueprint $table) {
+        Schema::create('foo', function (Blueprint $table): void {
             $table->id();
             $table->string('bar');
             $table->integer('baz');
@@ -525,7 +525,7 @@ class SchemaBuilderTest extends DatabaseTestCase
 
     public function testGetIndexesWithCompositeKeys()
     {
-        Schema::create('foo', function (Blueprint $table) {
+        Schema::create('foo', function (Blueprint $table): void {
             $table->unsignedBigInteger('key');
             $table->string('bar')->unique();
             $table->integer('baz');
@@ -547,7 +547,7 @@ class SchemaBuilderTest extends DatabaseTestCase
     #[RequiresDatabase(['mysql', 'mariadb', 'pgsql'])]
     public function testGetFullTextIndexes()
     {
-        Schema::create('articles', function (Blueprint $table) {
+        Schema::create('articles', function (Blueprint $table): void {
             $table->id();
             $table->string('title', 200);
             $table->text('body');
@@ -564,7 +564,7 @@ class SchemaBuilderTest extends DatabaseTestCase
 
     public function testHasIndexOrder()
     {
-        Schema::create('foo', function (Blueprint $table) {
+        Schema::create('foo', function (Blueprint $table): void {
             $table->integer('bar');
             $table->integer('baz');
             $table->integer('qux');
@@ -584,11 +584,11 @@ class SchemaBuilderTest extends DatabaseTestCase
 
     public function testGetForeignKeys()
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->id();
         });
 
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->foreignId('user_id')->nullable()->constrained()->cascadeOnUpdate()->nullOnDelete();
         });
 
@@ -604,7 +604,7 @@ class SchemaBuilderTest extends DatabaseTestCase
 
     public function testGetCompoundForeignKeys()
     {
-        Schema::create('parent', function (Blueprint $table) {
+        Schema::create('parent', function (Blueprint $table): void {
             $table->id();
             $table->integer('a');
             $table->integer('b');
@@ -612,7 +612,7 @@ class SchemaBuilderTest extends DatabaseTestCase
             $table->unique(['b', 'a']);
         });
 
-        Schema::create('child', function (Blueprint $table) {
+        Schema::create('child', function (Blueprint $table): void {
             $table->integer('c');
             $table->integer('d');
 
@@ -633,19 +633,19 @@ class SchemaBuilderTest extends DatabaseTestCase
     {
         Schema::enableForeignKeyConstraints();
 
-        Schema::create('parents', function (Blueprint $table) {
+        Schema::create('parents', function (Blueprint $table): void {
             $table->id();
             $table->text('name');
         });
 
-        Schema::create('children', function (Blueprint $table) {
+        Schema::create('children', function (Blueprint $table): void {
             $table->foreignId('parent_id')->constrained();
         });
 
         $id = DB::table('parents')->insertGetId(['name' => 'foo']);
         DB::table('children')->insert(['parent_id' => $id]);
 
-        Schema::table('parents', function (Blueprint $table) {
+        Schema::table('parents', function (Blueprint $table): void {
             $table->string('name')->change();
         });
 
@@ -675,11 +675,11 @@ class SchemaBuilderTest extends DatabaseTestCase
     #[RequiresDatabase('sqlite')]
     public function testAddingStoredColumnOnSqlite()
     {
-        Schema::create('test', function (Blueprint $table) {
+        Schema::create('test', function (Blueprint $table): void {
             $table->integer('price');
         });
 
-        Schema::table('test', function (Blueprint $table) {
+        Schema::table('test', function (Blueprint $table): void {
             $table->integer('virtual_column')->virtualAs('"price" - 5');
             $table->integer('stored_column')->storedAs('"price" - 5');
         });
@@ -690,7 +690,7 @@ class SchemaBuilderTest extends DatabaseTestCase
     #[RequiresDatabase('sqlite')]
     public function testModifyingStoredColumnOnSqlite()
     {
-        Schema::create('test', function (Blueprint $table) {
+        Schema::create('test', function (Blueprint $table): void {
             $table->integer('price');
             $table->integer('virtual_price')->virtualAs('price - 2');
             $table->integer('stored_price')->storedAs('price - 4');
@@ -700,7 +700,7 @@ class SchemaBuilderTest extends DatabaseTestCase
 
         DB::table('test')->insert(['price' => 100]);
 
-        Schema::table('test', function (Blueprint $table) {
+        Schema::table('test', function (Blueprint $table): void {
             $table->integer('virtual_price_changed')->virtualAs('price - 5')->change();
             $table->integer('stored_price_changed')->storedAs('price - 7')->change();
         });
@@ -733,7 +733,7 @@ class SchemaBuilderTest extends DatabaseTestCase
     #[RequiresDatabase('pgsql', '>=18')]
     public function testGettingGeneratedColumns()
     {
-        Schema::create('test', function (Blueprint $table) {
+        Schema::create('test', function (Blueprint $table): void {
             $table->integer('price');
 
             if ($this->driver === 'sqlsrv') {
@@ -777,16 +777,16 @@ class SchemaBuilderTest extends DatabaseTestCase
     #[RequiresDatabase('sqlite')]
     public function testAddForeignKeysOnSqlite()
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->id();
             $table->string('name');
         });
 
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->string('title')->unique();
         });
 
-        Schema::table('posts', function (Blueprint $table) {
+        Schema::table('posts', function (Blueprint $table): void {
             $table->foreignId('user_id')->nullable()->index()->constrained();
             $table->string('user_name');
             $table->foreign('user_name')->references('name')->on('users');
@@ -804,12 +804,12 @@ class SchemaBuilderTest extends DatabaseTestCase
     #[RequiresDatabase('sqlite')]
     public function testDropForeignKeysOnSqlite()
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->id();
             $table->string('name');
         });
 
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('user_id')->nullable()->index()->constrained();
             $table->string('user_name')->unique();
@@ -822,7 +822,7 @@ class SchemaBuilderTest extends DatabaseTestCase
         $this->assertTrue(collect($foreignKeys)->contains(fn ($foreign) => $foreign['columns'] === ['user_name'] && $foreign['foreign_table'] === 'users' && $foreign['foreign_columns'] === ['name']));
         $this->assertTrue(Schema::hasIndex('posts', ['id'], 'primary'));
 
-        Schema::table('posts', function (Blueprint $table) {
+        Schema::table('posts', function (Blueprint $table): void {
             $table->string('title')->unique();
             $table->dropIndex(['user_id']);
             $table->dropForeign(['user_id']);
@@ -843,18 +843,18 @@ class SchemaBuilderTest extends DatabaseTestCase
     #[RequiresDatabase('sqlite')]
     public function testAddAndDropPrimaryOnSqlite()
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->id();
             $table->string('name');
         });
 
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->foreignId('user_id')->nullable()->index()->constrained();
             $table->string('user_name')->unique();
             $table->foreign('user_name')->references('name')->on('users');
         });
 
-        Schema::table('posts', function (Blueprint $table) {
+        Schema::table('posts', function (Blueprint $table): void {
             $table->string('title')->primary();
             $table->dropIndex(['user_id']);
             $table->dropForeign(['user_id']);
@@ -870,7 +870,7 @@ class SchemaBuilderTest extends DatabaseTestCase
         $this->assertFalse(Schema::hasColumn('posts', 'user_id'));
         $this->assertFalse(Schema::hasIndex('posts', ['user_id']));
 
-        Schema::table('posts', function (Blueprint $table) {
+        Schema::table('posts', function (Blueprint $table): void {
             $table->dropPrimary();
             $table->integer('votes');
         });
@@ -897,12 +897,12 @@ class SchemaBuilderTest extends DatabaseTestCase
                 });
         });
 
-        Schema::create('questions', function (Blueprint $table) {
+        Schema::create('questions', function (Blueprint $table): void {
             $table->id();
             $table->string('body');
         });
 
-        Schema::create('answers', function (Blueprint $table) {
+        Schema::create('answers', function (Blueprint $table): void {
             $table->id();
             $table->string('body');
             $table->foreignId('question_id')->constrained();

@@ -100,7 +100,7 @@ class BusBatchTest extends TestCase
      */
     public function createSchema()
     {
-        $this->schema()->create('job_batches', function ($table) {
+        $this->schema()->create('job_batches', function ($table): void {
             $table->string('id')->primary();
             $table->string('name');
             $table->integer('total_jobs');
@@ -146,7 +146,7 @@ class BusBatchTest extends TestCase
             use Batchable;
         };
 
-        $thirdJob = function () {
+        $thirdJob = function (): void {
         };
 
         $connection = Double::for(QueueContract::class);
@@ -460,10 +460,10 @@ class BusBatchTest extends TestCase
         $pendingBatch = (new PendingBatch(new Container, collect()))
             ->allowFailures([
                 static fn (Batch $batch, $e): true => $_SERVER['__failure1.invoked'] = true,
-                function (Batch $batch, $e) {
+                function (Batch $batch, $e): void {
                     $_SERVER['__failure2.invoked'] = true;
                 },
-                function (Batch $batch, $e) {
+                function (Batch $batch, $e): void {
                     $_SERVER['__failure3.batch'] = $batch;
                     $_SERVER['__failure3.exception'] = $e;
                     $_SERVER['__failure3.batch_id'] = $batch->id;
@@ -677,7 +677,7 @@ class BusBatchTest extends TestCase
         Bus::chain([
             Bus::batch([$TestBatchJob])->name('Batch 1'),
             Bus::batch([$TestBatchJob])->name('Batch 2'),
-            function () {
+            function (): void {
             },
         ])->dispatch();
 
@@ -762,20 +762,20 @@ class BusBatchTest extends TestCase
         $repository = new DatabaseBatchRepository(new BatchFactory($queue), DB::connection(), 'job_batches');
 
         $pendingBatch = (new PendingBatch(new Container, collect()))
-            ->progress(function (Batch $batch) {
+            ->progress(function (Batch $batch): void {
                 $_SERVER['__progress.batch'] = $batch;
                 $_SERVER['__progress.count']++;
             })
-            ->then(function (Batch $batch) {
+            ->then(function (Batch $batch): void {
                 $_SERVER['__then.batch'] = $batch;
                 $_SERVER['__then.count']++;
             })
-            ->catch(function (Batch $batch, $e) {
+            ->catch(function (Batch $batch, $e): void {
                 $_SERVER['__catch.batch'] = $batch;
                 $_SERVER['__catch.exception'] = $e;
                 $_SERVER['__catch.count']++;
             })
-            ->finally(function (Batch $batch) {
+            ->finally(function (Batch $batch): void {
                 $_SERVER['__finally.batch'] = $batch;
                 $_SERVER['__finally.count']++;
             })

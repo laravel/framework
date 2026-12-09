@@ -33,17 +33,17 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
      */
     public function createSchema()
     {
-        $this->schema()->create('users', function ($table) {
+        $this->schema()->create('users', function ($table): void {
             $table->increments('id');
         });
 
-        $this->schema()->create('logins', function ($table) {
+        $this->schema()->create('logins', function ($table): void {
             $table->increments('id');
             $table->foreignId('user_id');
             $table->dateTime('deleted_at')->nullable();
         });
 
-        $this->schema()->create('states', function ($table) {
+        $this->schema()->create('states', function ($table): void {
             $table->increments('id');
             $table->string('state');
             $table->string('type');
@@ -51,19 +51,19 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
             $table->timestamps();
         });
 
-        $this->schema()->create('prices', function ($table) {
+        $this->schema()->create('prices', function ($table): void {
             $table->increments('id');
             $table->dateTime('published_at');
             $table->foreignId('user_id');
         });
 
-        $this->schema()->create('comments', function ($table) {
+        $this->schema()->create('comments', function ($table): void {
             $table->increments('id');
             $table->foreignId('parent_id')->nullable();
             $table->integer('score')->default(0);
         });
 
-        $this->schema()->create('soft_deleting_comments', function ($table) {
+        $this->schema()->create('soft_deleting_comments', function ($table): void {
             $table->increments('id');
             $table->foreignId('parent_id')->nullable();
             $table->softDeletes();
@@ -146,7 +146,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
 
     public function testGlobalScopeIsNotAppliedWhenRelationIsDefinedWithoutGlobalScope()
     {
-        HasOneOfManyTestLogin::addGlobalScope('test', function ($query) {
+        HasOneOfManyTestLogin::addGlobalScope('test', function ($query): void {
             $query->orderBy('id');
         });
 
@@ -155,13 +155,13 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $relation->addEagerConstraints([$user]);
         $this->assertSame('select "logins".* from "logins" inner join (select MAX("logins"."id") as "id_aggregate", "logins"."user_id" from "logins" where "logins"."user_id" = ? and "logins"."user_id" is not null and "logins"."user_id" in (1) group by "logins"."user_id") as "latestOfMany" on "latestOfMany"."id_aggregate" = "logins"."id" and "latestOfMany"."user_id" = "logins"."user_id" where "logins"."user_id" = ? and "logins"."user_id" is not null', $relation->getQuery()->toSql());
 
-        HasOneOfManyTestLogin::addGlobalScope('test', function ($query) {
+        HasOneOfManyTestLogin::addGlobalScope('test', function ($query): void {
         });
     }
 
     public function testGlobalScopeIsNotAppliedWhenRelationIsDefinedWithoutGlobalScopeWithComplexQuery()
     {
-        HasOneOfManyTestPrice::addGlobalScope('test', function ($query) {
+        HasOneOfManyTestPrice::addGlobalScope('test', function ($query): void {
             $query->orderBy('id');
         });
 
@@ -169,7 +169,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $relation = $user->price_without_global_scope();
         $this->assertSame('select "prices".* from "prices" inner join (select max("prices"."id") as "id_aggregate", min("prices"."published_at") as "published_at_aggregate", "prices"."user_id" from "prices" inner join (select max("prices"."published_at") as "published_at_aggregate", "prices"."user_id" from "prices" where "published_at" < ? and "prices"."user_id" = ? and "prices"."user_id" is not null group by "prices"."user_id") as "price_without_global_scope" on "price_without_global_scope"."published_at_aggregate" = "prices"."published_at" and "price_without_global_scope"."user_id" = "prices"."user_id" where "published_at" < ? group by "prices"."user_id") as "price_without_global_scope" on "price_without_global_scope"."id_aggregate" = "prices"."id" and "price_without_global_scope"."published_at_aggregate" = "prices"."published_at" and "price_without_global_scope"."user_id" = "prices"."user_id" where "prices"."user_id" = ? and "prices"."user_id" is not null', $relation->getQuery()->toSql());
 
-        HasOneOfManyTestPrice::addGlobalScope('test', function ($query) {
+        HasOneOfManyTestPrice::addGlobalScope('test', function ($query): void {
         });
     }
 
@@ -292,12 +292,12 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $previousLogin = $user->logins()->create();
         $latestLogin = $user->logins()->create();
 
-        $found = HasOneOfManyTestUser::whereHas('latest_login', function ($query) use ($latestLogin) {
+        $found = HasOneOfManyTestUser::whereHas('latest_login', function ($query) use ($latestLogin): void {
             $query->where('logins.id', $latestLogin->id);
         })->exists();
         $this->assertTrue($found);
 
-        $found = HasOneOfManyTestUser::whereHas('latest_login', function ($query) use ($previousLogin) {
+        $found = HasOneOfManyTestUser::whereHas('latest_login', function ($query) use ($previousLogin): void {
             $query->where('logins.id', $previousLogin->id);
         })->exists();
         $this->assertFalse($found);
@@ -309,7 +309,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $previousLogin = $user->logins()->create();
         $latestLogin = $user->logins()->create();
 
-        $found = HasOneOfManyTestUser::withWhereHas('latest_login', function ($query) use ($latestLogin) {
+        $found = HasOneOfManyTestUser::withWhereHas('latest_login', function ($query) use ($latestLogin): void {
             $query->where('logins.id', $latestLogin->id);
         })->first();
 
@@ -317,7 +317,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertTrue($found->relationLoaded('latest_login'));
         $this->assertEquals($found->latest_login->id, $latestLogin->id);
 
-        $found = HasOneOfManyTestUser::withWhereHas('latest_login', function ($query) use ($previousLogin) {
+        $found = HasOneOfManyTestUser::withWhereHas('latest_login', function ($query) use ($previousLogin): void {
             $query->where('logins.id', $previousLogin->id);
         })->exists();
 
@@ -647,7 +647,7 @@ class HasOneOfManyTestUser extends Eloquent
     {
         return $this->hasOne(HasOneOfManyTestLogin::class, 'user_id')->ofMany(
             ['id' => 'max'],
-            function ($query) {
+            function ($query): void {
                 $query->join('states', 'states.user_id', 'logins.user_id')
                     ->where('states.type', 'foo');
             }
@@ -663,7 +663,7 @@ class HasOneOfManyTestUser extends Eloquent
     {
         return $this->hasOne(HasOneOfManyTestState::class, 'user_id')->ofMany(
             [], // should automatically add 'id' => 'max'
-            function ($q) {
+            function ($q): void {
                 $q->where('type', 'foo');
             }
         );
@@ -674,7 +674,7 @@ class HasOneOfManyTestUser extends Eloquent
         return $this->hasOne(HasOneOfManyTestState::class, 'user_id')->ofMany([
             'updated_at' => 'max',
             'id' => 'max',
-        ], function ($q) {
+        ], function ($q): void {
             $q->where('type', 'foo');
         });
     }
@@ -689,7 +689,7 @@ class HasOneOfManyTestUser extends Eloquent
         return $this->hasOne(HasOneOfManyTestPrice::class, 'user_id')->ofMany([
             'published_at' => 'max',
             'id' => 'max',
-        ], function ($q) {
+        ], function ($q): void {
             $q->where('published_at', '<', Carbon::now());
         });
     }
@@ -709,7 +709,7 @@ class HasOneOfManyTestUser extends Eloquent
         return $this->hasOne(HasOneOfManyTestPrice::class, 'user_id')->withoutGlobalScopes()->ofMany([
             'published_at' => 'max',
             'id' => 'max',
-        ], function ($q) {
+        ], function ($q): void {
             $q->where('published_at', '<', Carbon::now());
         });
     }

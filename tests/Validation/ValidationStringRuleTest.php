@@ -136,10 +136,10 @@ class ValidationStringRuleTest extends TestCase
 
         $rule = Rule::string()
             ->between(1, 100)
-            ->when(true, function ($rule) {
+            ->when(true, function ($rule): void {
                 $rule->startsWith('prefix');
             })
-            ->unless(true, function ($rule) {
+            ->unless(true, function ($rule): void {
                 $rule->endsWith('suffix');
             });
         $this->assertSame('string|between:1,100|starts_with:prefix', (string) $rule);

@@ -33,12 +33,12 @@ class DatabaseEloquentInverseRelationHasManyTest extends TestCase
 
     protected function createSchema()
     {
-        $this->schema()->create('test_users', function ($table) {
+        $this->schema()->create('test_users', function ($table): void {
             $table->increments('id');
             $table->timestamps();
         });
 
-        $this->schema()->create('test_posts', function ($table) {
+        $this->schema()->create('test_posts', function ($table): void {
             $table->increments('id');
             $table->foreignId('user_id');
             $table->timestamps();
@@ -268,7 +268,7 @@ class HasManyInverseUserModelFactory extends Factory
 
     public function withPosts(int $count = 3)
     {
-        return $this->afterCreating(function (HasManyInverseUserModel $model) use ($count) {
+        return $this->afterCreating(function (HasManyInverseUserModel $model) use ($count): void {
             HasManyInversePostModel::factory()->recycle($model)->count($count)->create();
         });
     }

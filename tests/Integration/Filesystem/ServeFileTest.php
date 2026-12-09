@@ -13,13 +13,13 @@ class ServeFileTest extends TestCase
 {
     protected function setUp(): void
     {
-        $this->afterApplicationCreated(function () {
+        $this->afterApplicationCreated(function (): void {
             Storage::put('serve-file-test.txt', 'Hello World');
             Storage::put('serve-file-test.txt?pad=x', 'Hello Question');
             Storage::put('nested/folder/serve-file-test.txt', 'Hello Nested');
         });
 
-        $this->beforeApplicationDestroyed(function () {
+        $this->beforeApplicationDestroyed(function (): void {
             Storage::delete([
                 'serve-file-test.txt',
                 'serve-file-test.txt?pad=x',

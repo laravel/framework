@@ -269,7 +269,7 @@ class HandleCorsTest extends TestCase
         ]);
 
         $router->post('api/error', [
-            'uses' => function () {
+            'uses' => function (): void {
                 abort(500);
             },
         ]);

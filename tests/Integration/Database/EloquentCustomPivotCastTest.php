@@ -11,17 +11,17 @@ class EloquentCustomPivotCastTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('email');
         });
 
-        Schema::create('projects', function (Blueprint $table) {
+        Schema::create('projects', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name');
         });
 
-        Schema::create('project_users', function (Blueprint $table) {
+        Schema::create('project_users', function (Blueprint $table): void {
             $table->integer('user_id');
             $table->integer('project_id');
             $table->text('permissions');

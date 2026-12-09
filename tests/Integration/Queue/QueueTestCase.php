@@ -30,13 +30,13 @@ abstract class QueueTestCase extends TestCase
 
     protected function setUp(): void
     {
-        $this->afterApplicationCreated(function () {
+        $this->afterApplicationCreated(function (): void {
             if ($this->getQueueDriver() === 'redis') {
                 $this->setUpRedis();
             }
         });
 
-        $this->beforeApplicationDestroyed(function () {
+        $this->beforeApplicationDestroyed(function (): void {
             if ($this->getQueueDriver() === 'redis') {
                 $this->tearDownRedis();
             }

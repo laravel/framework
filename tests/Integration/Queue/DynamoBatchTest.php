@@ -22,12 +22,12 @@ class DynamoBatchTest extends TestCase
 {
     protected function setUp(): void
     {
-        $this->afterApplicationCreated(function () {
+        $this->afterApplicationCreated(function (): void {
             BatchRunRecorder::reset();
             app(DynamoBatchRepository::class)->createAwsDynamoTable();
         });
 
-        $this->beforeApplicationDestroyed(function () {
+        $this->beforeApplicationDestroyed(function (): void {
             app(DynamoBatchRepository::class)->deleteAwsDynamoTable();
         });
 

@@ -14,20 +14,20 @@ class EloquentDeleteTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('title')->nullable();
             $table->timestamps();
         });
 
-        Schema::create('comments', function (Blueprint $table) {
+        Schema::create('comments', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('body')->nullable();
             $table->integer('post_id');
             $table->timestamps();
         });
 
-        Schema::create('roles', function (Blueprint $table) {
+        Schema::create('roles', function (Blueprint $table): void {
             $table->increments('id');
             $table->timestamps();
             $table->softDeletes();
@@ -158,7 +158,7 @@ class EloquentDeleteTest extends DatabaseTestCase
 
     public function testDestroy()
     {
-        Schema::create('my_posts', function (Blueprint $table) {
+        Schema::create('my_posts', function (Blueprint $table): void {
             $table->increments('my_id');
             $table->timestamps();
         });

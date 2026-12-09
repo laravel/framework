@@ -204,7 +204,7 @@ class SupportTestingQueueFakeTest extends TestCase
 
     public function testAssertCount()
     {
-        $this->fake->push(function () {
+        $this->fake->push(function (): void {
             // Do nothing
         });
 
@@ -220,7 +220,7 @@ class SupportTestingQueueFakeTest extends TestCase
 
         $this->fake->push($this->job);
 
-        $this->fake->push(function () {
+        $this->fake->push(function (): void {
             //
         });
 
@@ -409,7 +409,7 @@ class SupportTestingQueueFakeTest extends TestCase
 
     public function testAssertClosurePushed()
     {
-        $this->fake->push(function () {
+        $this->fake->push(function (): void {
             // Do nothing
         });
 
@@ -418,11 +418,11 @@ class SupportTestingQueueFakeTest extends TestCase
 
     public function testAssertClosurePushedWithTimes()
     {
-        $this->fake->push(function () {
+        $this->fake->push(function (): void {
             // Do nothing
         });
 
-        $this->fake->push(function () {
+        $this->fake->push(function (): void {
             // Do nothing
         });
 
@@ -475,19 +475,19 @@ class SupportTestingQueueFakeTest extends TestCase
     {
         $steps = [];
 
-        $this->fake->beforePushing(function ($job, $data, $queue) use (&$steps) {
+        $this->fake->beforePushing(function ($job, $data, $queue) use (&$steps): void {
             $steps[] = ['before', is_object($job) ? $job::class : $job, $data, $queue];
         });
 
-        $this->fake->beforePushing(function ($job, $data, $queue) use (&$steps) {
+        $this->fake->beforePushing(function ($job, $data, $queue) use (&$steps): void {
             $steps[] = ['before again', is_object($job) ? $job::class : $job, $data, $queue];
         });
 
-        $this->fake->afterPushing(function ($job, $data, $queue) use (&$steps) {
+        $this->fake->afterPushing(function ($job, $data, $queue) use (&$steps): void {
             $steps[] = ['after', is_object($job) ? $job::class : $job, $data, $queue];
         });
 
-        $this->fake->afterPushing(function ($job, $data, $queue) use (&$steps) {
+        $this->fake->afterPushing(function ($job, $data, $queue) use (&$steps): void {
             $steps[] = ['after again', is_object($job) ? $job::class : $job, $data, $queue];
         });
 
@@ -510,16 +510,16 @@ class SupportTestingQueueFakeTest extends TestCase
 
         $fake = (new QueueFake(new Application, [], $queue))
             ->except(JobStub::class)
-            ->beforePushing(function ($job, $data, $queue) use (&$steps) {
+            ->beforePushing(function ($job, $data, $queue) use (&$steps): void {
                 $steps[] = ['before', is_object($job) ? $job::class : $job, $data, $queue];
             })
-            ->beforePushing(function ($job, $data, $queue) use (&$steps) {
+            ->beforePushing(function ($job, $data, $queue) use (&$steps): void {
                 $steps[] = ['before again', is_object($job) ? $job::class : $job, $data, $queue];
             })
-            ->afterPushing(function ($job, $data, $queue) use (&$steps) {
+            ->afterPushing(function ($job, $data, $queue) use (&$steps): void {
                 $steps[] = ['after', is_object($job) ? $job::class : $job, $data, $queue];
             })
-            ->afterPushing(function ($job, $data, $queue) use (&$steps) {
+            ->afterPushing(function ($job, $data, $queue) use (&$steps): void {
                 $steps[] = ['after again', is_object($job) ? $job::class : $job, $data, $queue];
             });
 

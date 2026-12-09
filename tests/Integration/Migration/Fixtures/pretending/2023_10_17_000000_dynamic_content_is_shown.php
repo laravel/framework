@@ -9,7 +9,7 @@ class DynamicContentIsShown extends Migration
 {
     public function up()
     {
-        Schema::create('blogs', function (Blueprint $table) {
+        Schema::create('blogs', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('url')->nullable();
             $table->string('name')->nullable();
@@ -27,7 +27,7 @@ class DynamicContentIsShown extends Migration
             return DB::table('people')->get();
         });
 
-        $tablesList->each(function ($person, $key) {
+        $tablesList->each(function ($person, $key): void {
             DB::table('blogs')->where('blog_id', '=', $person->blog_id)->insert([
                 'id' => $key + 1,
                 'name' => "{$person->name} Blog",

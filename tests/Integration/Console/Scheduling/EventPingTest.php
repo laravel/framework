@@ -58,7 +58,7 @@ class EventPingTest extends TestCase
         $thenCalled = false;
 
         $event->pingBefore('https://httpstat.us/500')
-            ->then(function () use (&$thenCalled) {
+            ->then(function () use (&$thenCalled): void {
                 $thenCalled = true;
             });
 

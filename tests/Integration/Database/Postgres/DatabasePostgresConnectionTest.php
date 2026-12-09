@@ -17,7 +17,7 @@ class DatabasePostgresConnectionTest extends PostgresTestCase
     protected function afterRefreshingDatabase()
     {
         if (! Schema::hasTable('json_table')) {
-            Schema::create('json_table', function (Blueprint $table) {
+            Schema::create('json_table', function (Blueprint $table): void {
                 $table->json('json_col')->nullable();
             });
         }

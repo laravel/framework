@@ -269,7 +269,7 @@ class RepositoryTest extends TestCase
         // do not freeze time as this test depends on time progressing duration execution.
         $cache = Cache::driver('array');
         $events = [];
-        Event::listen(function (KeyWritten $event) use (&$events) {
+        Event::listen(function (KeyWritten $event) use (&$events): void {
             $events[] = $event;
         });
 

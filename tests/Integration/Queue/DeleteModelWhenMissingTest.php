@@ -24,7 +24,7 @@ class DeleteModelWhenMissingTest extends QueueTestCase
 
     protected function defineDatabaseMigrationsAfterDatabaseRefreshed()
     {
-        Schema::create('delete_model_test_models', function (Blueprint $table) {
+        Schema::create('delete_model_test_models', function (Blueprint $table): void {
             $table->id();
             $table->string('name');
         });

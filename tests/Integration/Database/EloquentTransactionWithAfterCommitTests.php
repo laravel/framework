@@ -84,13 +84,13 @@ trait EloquentTransactionWithAfterCommitTests
         $user1 = DB::transaction(function () use ($observer) {
             return tap(DB::transaction(function () use ($observer) {
                 return tap(DB::transaction(function () use ($observer) {
-                    return tap(User::createOrFirst(UserFactory::new()->raw()), function () use ($observer) {
+                    return tap(User::createOrFirst(UserFactory::new()->raw()), function () use ($observer): void {
                         $this->assertEquals(0, $observer::$calledTimes, 'Should not have been called');
                     });
-                }), function () use ($observer) {
+                }), function () use ($observer): void {
                     $this->assertEquals(0, $observer::$calledTimes, 'Should not have been called');
                 });
-            }), function () use ($observer) {
+            }), function () use ($observer): void {
                 $this->assertEquals(0, $observer::$calledTimes, 'Should not have been called');
             });
         });
@@ -103,7 +103,7 @@ trait EloquentTransactionWithAfterCommitTests
     {
         User::observe($observer = EloquentTransactionWithAfterCommitTestsCreatingObserver::resetting());
 
-        DB::transaction(function () use ($observer) {
+        DB::transaction(function () use ($observer): void {
             User::create(UserFactory::new()->raw());
 
             $this->assertTrue($observer::$creatingCalled, 'creating should fire immediately inside the transaction');
@@ -119,7 +119,7 @@ trait EloquentTransactionWithAfterCommitTests
 
         $user = User::create(UserFactory::new()->raw());
 
-        DB::transaction(function () use ($user, $observer) {
+        DB::transaction(function () use ($user, $observer): void {
             $user->update(['name' => 'Updated Name']);
 
             $this->assertTrue($observer::$updatingCalled, 'updating should fire immediately inside the transaction');
@@ -153,12 +153,12 @@ trait EloquentTransactionWithAfterCommitTests
         // executed. It's important that the transaction would already be committed by that point, so the
         // transaction level should be modified before executing any callbacks. Also, exceptions in the
         // callbacks should not affect the connection's transaction level.
-        $this->assertThrows(function () use ($rootTransactionLevel, $secondObject, $firstObject) {
-            DB::transaction(function () use ($rootTransactionLevel, $firstObject, $secondObject) {
-                DB::transaction(function () use ($rootTransactionLevel, $firstObject) {
+        $this->assertThrows(function () use ($rootTransactionLevel, $secondObject, $firstObject): void {
+            DB::transaction(function () use ($rootTransactionLevel, $firstObject, $secondObject): void {
+                DB::transaction(function () use ($rootTransactionLevel, $firstObject): void {
                     $this->assertSame($rootTransactionLevel + 2, DB::transactionLevel());
 
-                    DB::afterCommit(function () use ($rootTransactionLevel, $firstObject) {
+                    DB::afterCommit(function () use ($rootTransactionLevel, $firstObject): void {
                         $this->assertSame($rootTransactionLevel, DB::transactionLevel());
 
                         $firstObject->handle();

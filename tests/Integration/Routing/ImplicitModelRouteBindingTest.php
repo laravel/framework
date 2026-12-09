@@ -24,34 +24,34 @@ class ImplicitModelRouteBindingTest extends TestCase
 
     protected function defineDatabaseMigrations(): void
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name');
             $table->timestamps();
             $table->softDeletes();
         });
 
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('user_id');
             $table->timestamps();
         });
 
-        Schema::create('tags', function (Blueprint $table) {
+        Schema::create('tags', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->string('slug');
             $table->integer('post_id');
             $table->timestamps();
         });
 
-        Schema::create('comments', function (Blueprint $table) {
+        Schema::create('comments', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->string('slug');
             $table->integer('user_id');
             $table->timestamps();
         });
 
-        $this->beforeApplicationDestroyed(function () {
+        $this->beforeApplicationDestroyed(function (): void {
             Schema::dropIfExists('users');
             Schema::dropIfExists('posts');
             Schema::dropIfExists('tags');
@@ -148,7 +148,7 @@ PHP);
 
         config(['app.key' => str_repeat('a', 32)]);
 
-        Route::scopeBindings()->group(function () {
+        Route::scopeBindings()->group(function (): void {
             Route::get('/user/{user}/post/{post}', function (ImplicitBindingUser $user, ImplicitBindingPost $post) {
                 return [$user, $post];
             })->middleware(['web']);
@@ -168,7 +168,7 @@ PHP);
         $user->delete();
 
         config(['app.key' => str_repeat('a', 32)]);
-        Route::scopeBindings()->group(function () {
+        Route::scopeBindings()->group(function (): void {
             Route::get('/user/{user}/post/{post}', function (ImplicitBindingUser $user, ImplicitBindingPost $post) {
                 return [$user, $post];
             })->middleware(['web'])->withTrashed();
@@ -220,7 +220,7 @@ PHP);
 
         config(['app.key' => str_repeat('a', 32)]);
 
-        Route::group(['scope_bindings' => false], function () {
+        Route::group(['scope_bindings' => false], function (): void {
             Route::get('/user/{user}/post/{post}', function (ImplicitBindingUser $user, ImplicitBindingPost $post) {
                 return [$user, $post];
             })->middleware(['web']);
@@ -254,7 +254,7 @@ PHP);
             return [$user, $comment];
         };
 
-        Route::middleware(['web'])->group(function () use ($function) {
+        Route::middleware(['web'])->group(function () use ($function): void {
             Route::get('/user/{user}/comment/{comment}', $function);
             Route::get('/user/{user}/comment-id/{comment:id}', $function);
             Route::get('/user/{user}/comment-slug/{comment:slug}', $function);
@@ -285,7 +285,7 @@ PHP);
             return [$post, $tag];
         };
 
-        Route::middleware(['web'])->group(function () use ($function) {
+        Route::middleware(['web'])->group(function () use ($function): void {
             Route::get('/post/{post}/tag/{tag}', $function);
             Route::get('/post/{post}/tag-id/{tag:id}', $function);
             Route::get('/post/{post}/tag-slug/{tag:slug}', $function);

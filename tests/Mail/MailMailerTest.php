@@ -33,7 +33,7 @@ class MailMailerTest extends TestCase
 
         $mailer = new Mailer('array', $view, new ArrayTransport);
 
-        $sentMessage = $mailer->send('foo', ['data'], function (Message $message) {
+        $sentMessage = $mailer->send('foo', ['data'], function (Message $message): void {
             $message->to('taylor@laravel.com')->from('hello@laravel.com');
         });
 
@@ -46,7 +46,7 @@ class MailMailerTest extends TestCase
 
         $mailer = new Mailer('array', $view, new ArrayTransport);
 
-        $sentMessage = $mailer->send('foo', ['data'], function (Message $message) {
+        $sentMessage = $mailer->send('foo', ['data'], function (Message $message): void {
             $message->to('taylor@laravel.com')
                 ->cc('dries@laravel.com')
                 ->bcc('james@laravel.com')
@@ -72,7 +72,7 @@ class MailMailerTest extends TestCase
         $sentMessage = $mailer->send(
             ['html' => new HtmlString('<p>Hello Laravel</p>'), 'text' => new HtmlString('Hello World')],
             ['data'],
-            function (Message $message) {
+            function (Message $message): void {
                 $message->to('taylor@laravel.com')->from('hello@laravel.com');
             }
         );
@@ -101,7 +101,7 @@ class MailMailerTest extends TestCase
                 },
             ],
             [],
-            function (Message $message) {
+            function (Message $message): void {
                 $message->to('taylor@laravel.com')->from('hello@laravel.com');
             }
         );
@@ -116,7 +116,7 @@ class MailMailerTest extends TestCase
 
         $mailer = new Mailer('array', $view, new ArrayTransport);
 
-        $sentMessage = $mailer->html('<p>Hello World</p>', function (Message $message) {
+        $sentMessage = $mailer->html('<p>Hello World</p>', function (Message $message): void {
             $message->to('taylor@laravel.com')->from('hello@laravel.com');
         });
 
@@ -129,7 +129,7 @@ class MailMailerTest extends TestCase
 
         $mailer = new Mailer('array', $view, new ArrayTransport);
 
-        $sentMessage = $mailer->send(['foo', 'bar'], ['data'], function (Message $message) {
+        $sentMessage = $mailer->send(['foo', 'bar'], ['data'], function (Message $message): void {
             $message->to('taylor@laravel.com')->from('hello@laravel.com');
         });
 
@@ -158,7 +158,7 @@ class MailMailerTest extends TestCase
 
         $mailer = new Mailer('array', $view, new ArrayTransport);
 
-        $sentMessage = $mailer->send(['html' => 'foo', 'text' => 'bar'], ['data'], function (Message $message) {
+        $sentMessage = $mailer->send(['html' => 'foo', 'text' => 'bar'], ['data'], function (Message $message): void {
             $message->to('taylor@laravel.com')->from('hello@laravel.com');
         });
 
@@ -201,7 +201,7 @@ class MailMailerTest extends TestCase
 
         $this->expectExceptionObject(new InvalidArgumentException('Email addresses may not contain line break characters.'));
 
-        $mailer->send('foo', ['data'], function (Message $message) {
+        $mailer->send('foo', ['data'], function (Message $message): void {
             $message->to("\"foo\r\nBcc: victim@example.com\"@example.com")->from('hello@laravel.com');
         });
     }
@@ -212,7 +212,7 @@ class MailMailerTest extends TestCase
         $mailer = new Mailer('array', $view, new ArrayTransport);
 
         try {
-            $mailer->send('foo', ['data'], function (Message $message) {
+            $mailer->send('foo', ['data'], function (Message $message): void {
                 $message->to(new Address("\"foo\r\nBcc: victim@example.com\"@example.com"))->from('hello@laravel.com');
             });
 
@@ -231,7 +231,7 @@ class MailMailerTest extends TestCase
         $mailer = new Mailer('array', $view, new ArrayTransport);
         $mailer->alwaysFrom('hello@laravel.com');
 
-        $sentMessage = $mailer->send('foo', ['data'], function (Message $message) {
+        $sentMessage = $mailer->send('foo', ['data'], function (Message $message): void {
             $message->to('taylor@laravel.com');
         });
 
@@ -245,7 +245,7 @@ class MailMailerTest extends TestCase
         $mailer = new Mailer('array', $view, new ArrayTransport);
         $mailer->alwaysReplyTo('taylor@laravel.com', 'Taylor Otwell');
 
-        $sentMessage = $mailer->send('foo', ['data'], function (Message $message) {
+        $sentMessage = $mailer->send('foo', ['data'], function (Message $message): void {
             $message->to('dries@laravel.com')->from('hello@laravel.com');
         });
 
@@ -259,7 +259,7 @@ class MailMailerTest extends TestCase
         $mailer = new Mailer('array', $view, new ArrayTransport);
         $mailer->alwaysTo('taylor@laravel.com', 'Taylor Otwell');
 
-        $sentMessage = $mailer->send('foo', ['data'], function (Message $message) {
+        $sentMessage = $mailer->send('foo', ['data'], function (Message $message): void {
             $message->from('hello@laravel.com');
             $message->to('nuno@laravel.com');
             $message->cc('dries@laravel.com');
@@ -288,7 +288,7 @@ class MailMailerTest extends TestCase
         $mailer = new Mailer('array', $view, new ArrayTransport);
         $mailer->alwaysReturnPath('taylorotwell@gmail.com');
 
-        $sentMessage = $mailer->send('foo', ['data'], function (Message $message) {
+        $sentMessage = $mailer->send('foo', ['data'], function (Message $message): void {
             $message->to('taylor@laravel.com')->from('hello@laravel.com');
         });
 
@@ -303,7 +303,7 @@ class MailMailerTest extends TestCase
 
         $mailer = new Mailer('array', $view, new ArrayTransport, $events);
 
-        $mailer->send('foo', ['data'], function (Message $message) {
+        $mailer->send('foo', ['data'], function (Message $message): void {
             $message->to('taylor@laravel.com')->from('hello@laravel.com');
         });
 

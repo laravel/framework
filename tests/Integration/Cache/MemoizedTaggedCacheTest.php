@@ -345,7 +345,7 @@ class MemoizedTaggedCacheTest extends TestCase
     {
         $events = [];
 
-        Event::listen([CacheFlushing::class, CacheFlushed::class], function ($event) use (&$events) {
+        Event::listen([CacheFlushing::class, CacheFlushed::class], function ($event) use (&$events): void {
             $events[] = $event;
         });
 
@@ -364,7 +364,7 @@ class MemoizedTaggedCacheTest extends TestCase
     {
         $events = [];
 
-        Event::listen('*', function ($type, $event) use (&$events) {
+        Event::listen('*', function ($type, $event) use (&$events): void {
             if ($event[0] instanceof CacheEvent) {
                 $events[] = $event[0];
             }

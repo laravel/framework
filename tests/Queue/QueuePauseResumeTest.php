@@ -121,7 +121,7 @@ class QueuePauseResumeTest extends TestCase
 
         $dispatcher = $this->manager->getApplication()['events'];
 
-        $dispatcher->listen(QueuePaused::class, function ($event) use (&$dispatchedEvent) {
+        $dispatcher->listen(QueuePaused::class, function ($event) use (&$dispatchedEvent): void {
             $dispatchedEvent = $event;
         });
 
@@ -139,7 +139,7 @@ class QueuePauseResumeTest extends TestCase
 
         $dispatcher = $this->manager->getApplication()['events'];
 
-        $dispatcher->listen(QueuePaused::class, function ($event) use (&$dispatchedEvent) {
+        $dispatcher->listen(QueuePaused::class, function ($event) use (&$dispatchedEvent): void {
             $dispatchedEvent = $event;
         });
 
@@ -157,7 +157,7 @@ class QueuePauseResumeTest extends TestCase
 
         $dispatcher = $this->manager->getApplication()['events'];
 
-        $dispatcher->listen(QueueResumed::class, function ($event) use (&$dispatchedEvent) {
+        $dispatcher->listen(QueueResumed::class, function ($event) use (&$dispatchedEvent): void {
             $dispatchedEvent = $event;
         });
 
@@ -229,7 +229,7 @@ class QueuePauseResumeTest extends TestCase
 
         $dispatcher = $this->manager->getApplication()['events'];
 
-        $dispatcher->listen(QueuesPaused::class, function ($event) use (&$dispatchedEvent) {
+        $dispatcher->listen(QueuesPaused::class, function ($event) use (&$dispatchedEvent): void {
             $dispatchedEvent = $event;
         });
 

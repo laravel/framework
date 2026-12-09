@@ -1839,7 +1839,7 @@ class SupportStrTest extends TestCase
     {
         $uuids = [];
 
-        $uuid = Str::freezeUuids(function ($uuid) use (&$uuids) {
+        $uuid = Str::freezeUuids(function ($uuid) use (&$uuids): void {
             $uuids[] = $uuid;
             $uuids[] = Str::uuid();
             $uuids[] = Str::uuid();
@@ -1941,7 +1941,7 @@ class SupportStrTest extends TestCase
     {
         $ulids = [];
 
-        $ulid = Str::freezeUlids(function ($ulid) use (&$ulids) {
+        $ulid = Str::freezeUlids(function ($ulid) use (&$ulids): void {
             $ulids[] = $ulid;
             $ulids[] = Str::ulid();
             $ulids[] = Str::ulid();

@@ -12,12 +12,12 @@ class UniqueConstraintViolationTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('test_unique_constraint', function (Blueprint $table) {
+        Schema::create('test_unique_constraint', function (Blueprint $table): void {
             $table->id();
             $table->string('name')->unique('single_unique_idx');
         });
 
-        Schema::create('test_unique_constraint_composite', function (Blueprint $table) {
+        Schema::create('test_unique_constraint_composite', function (Blueprint $table): void {
             $table->id();
             $table->string('first_name');
             $table->string('last_name');

@@ -58,7 +58,7 @@ class ValidationPasswordRuleTest extends TestCase
     public function testConditional()
     {
         $is_privileged_user = true;
-        $rule = (new Password(8))->when($is_privileged_user, function ($rule) {
+        $rule = (new Password(8))->when($is_privileged_user, function ($rule): void {
             $rule->symbols();
         });
         $this->assertInstanceOf(Password::class, $rule);
@@ -68,7 +68,7 @@ class ValidationPasswordRuleTest extends TestCase
         ]);
 
         $is_privileged_user = false;
-        $rule = (new Password(8))->when($is_privileged_user, function ($rule) {
+        $rule = (new Password(8))->when($is_privileged_user, function ($rule): void {
             $rule->symbols();
         });
         $this->assertInstanceOf(Password::class, $rule);
@@ -350,7 +350,7 @@ class ValidationPasswordRuleTest extends TestCase
 
     public function testPassesWithCustomRules()
     {
-        $closureRule = function ($attribute, $value, $fail) {
+        $closureRule = function ($attribute, $value, $fail): void {
             if ($value !== 'aa') {
                 $fail('Custom rule closure failed');
             }

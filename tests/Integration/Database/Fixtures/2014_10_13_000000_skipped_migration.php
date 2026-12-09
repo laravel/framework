@@ -16,7 +16,7 @@ return new class extends Migration
      */
     public function up(): void
     {
-        Schema::create('skipped_table', function (Blueprint $table) {
+        Schema::create('skipped_table', function (Blueprint $table): void {
             $table->id();
         });
     }

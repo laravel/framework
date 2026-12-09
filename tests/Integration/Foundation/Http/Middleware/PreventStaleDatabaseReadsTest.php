@@ -23,12 +23,12 @@ class PreventStaleDatabaseReadsTest extends TestCase
 
     protected function defineRoutes($router)
     {
-        $router->middleware([StartSession::class, PreventStaleDatabaseReads::class])->group(function ($router) {
+        $router->middleware([StartSession::class, PreventStaleDatabaseReads::class])->group(function ($router): void {
             $router->get('read', fn () => DB::select('select 1'));
             $router->post('write', fn () => DB::statement('select 1'));
         });
 
-        $router->middleware([StartSession::class, PreventStaleDatabaseReads::for(10)])->group(function ($router) {
+        $router->middleware([StartSession::class, PreventStaleDatabaseReads::for(10)])->group(function ($router): void {
             $router->get('read-later', fn () => DB::select('select 1'));
         });
     }

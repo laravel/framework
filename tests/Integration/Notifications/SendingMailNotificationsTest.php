@@ -42,7 +42,7 @@ class SendingMailNotificationsTest extends TestCase
     {
         parent::setUp();
 
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('email');
             $table->string('name')->nullable();
@@ -125,7 +125,7 @@ class SendingMailNotificationsTest extends TestCase
         // (see Message::addAddresses), so the address handoff is pinned here.
         $this->expectMailerSend(
             fn ($view) => $this->assertIsArray($view),
-            function ($message) {
+            function ($message): void {
                 $message->expects('to')->with(['taylor@laravel.com' => 'Taylor Otwell', 'foo_taylor@laravel.com']);
                 $message->expects('subject')->with('mail custom subject');
             }
@@ -236,7 +236,7 @@ class SendingMailNotificationsTest extends TestCase
         // isset($view[0])), so the view handoff is pinned here.
         $this->expectMailerSend(
             fn ($view) => $this->assertSame([null, 'plain'], $view),
-            function ($message) {
+            function ($message): void {
                 $message->expects('to')->with(['taylor@laravel.com']);
                 $message->expects('subject')->with('Test Mail Notification With Plain Only');
             }
@@ -274,7 +274,7 @@ class SendingMailNotificationsTest extends TestCase
             public $data = [];
         };
 
-        Event::listen(MessageSending::class, function (MessageSending $event) use ($captured) {
+        Event::listen(MessageSending::class, function (MessageSending $event) use ($captured): void {
             $captured->data = $event->data;
         });
 

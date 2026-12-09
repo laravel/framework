@@ -134,7 +134,7 @@ class SupportTestingEventFakeTest extends TestCase
     {
         $dispatcher = new EventDispatcher;
         $passedThrough = [];
-        $dispatcher->listen('*', function ($event, $payload) use (&$passedThrough) {
+        $dispatcher->listen('*', function ($event, $payload) use (&$passedThrough): void {
             $passedThrough[] = $event;
         });
 

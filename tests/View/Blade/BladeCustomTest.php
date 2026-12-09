@@ -54,16 +54,16 @@ class BladeCustomTest extends AbstractBladeTestCase
 
     public function testValidCustomNames()
     {
-        $this->assertNull($this->compiler->directive('custom', function () {
+        $this->assertNull($this->compiler->directive('custom', function (): void {
             //
         }));
-        $this->assertNull($this->compiler->directive('custom_custom', function () {
+        $this->assertNull($this->compiler->directive('custom_custom', function (): void {
             //
         }));
-        $this->assertNull($this->compiler->directive('customCustom', function () {
+        $this->assertNull($this->compiler->directive('customCustom', function (): void {
             //
         }));
-        $this->assertNull($this->compiler->directive('custom::custom', function () {
+        $this->assertNull($this->compiler->directive('custom::custom', function (): void {
             //
         }));
     }
@@ -71,7 +71,7 @@ class BladeCustomTest extends AbstractBladeTestCase
     public function testInvalidCustomNames()
     {
         $this->expectExceptionObject(new InvalidArgumentException('The directive name [custom-custom] is not valid.'));
-        $this->compiler->directive('custom-custom', function () {
+        $this->compiler->directive('custom-custom', function (): void {
             //
         });
     }
@@ -79,7 +79,7 @@ class BladeCustomTest extends AbstractBladeTestCase
     public function testInvalidCustomNames2()
     {
         $this->expectExceptionObject(new InvalidArgumentException('The directive name [custom:custom] is not valid.'));
-        $this->compiler->directive('custom:custom', function () {
+        $this->compiler->directive('custom:custom', function (): void {
             //
         });
     }

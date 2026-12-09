@@ -36,25 +36,25 @@ class BroadcasterTest extends TestCase
 
     public function testExtractingParametersWhileCheckingForUserAccess()
     {
-        $callback = function ($user, BroadcasterTestEloquentModelStub $model, $nonModel) {
+        $callback = function ($user, BroadcasterTestEloquentModelStub $model, $nonModel): void {
             //
         };
         $parameters = $this->broadcaster->extractAuthParameters('asd.{model}.{nonModel}', 'asd.1.something', $callback);
         $this->assertEquals(['model.1.instance', 'something'], $parameters);
 
-        $callback = function ($user, BroadcasterTestEloquentModelStub $model, BroadcasterTestEloquentModelStub $model2, $something) {
+        $callback = function ($user, BroadcasterTestEloquentModelStub $model, BroadcasterTestEloquentModelStub $model2, $something): void {
             //
         };
         $parameters = $this->broadcaster->extractAuthParameters('asd.{model}.{model2}.{nonModel}', 'asd.1.uid.something', $callback);
         $this->assertEquals(['model.1.instance', 'model.uid.instance', 'something'], $parameters);
 
-        $callback = function ($user) {
+        $callback = function ($user): void {
             //
         };
         $parameters = $this->broadcaster->extractAuthParameters('asd', 'asd', $callback);
         $this->assertSame([], $parameters);
 
-        $callback = function ($user, $something) {
+        $callback = function ($user, $something): void {
             //
         };
         $parameters = $this->broadcaster->extractAuthParameters('asd', 'asd', $callback);
@@ -68,7 +68,7 @@ class BroadcasterTest extends TestCase
             return 'bound';
         });
         $container->instance(BindingRegistrar::class, $binder);
-        $callback = function ($user, $model) {
+        $callback = function ($user, $model): void {
             //
         };
         $parameters = $this->broadcaster->extractAuthParameters('something.{model}', 'something.1', $callback);
@@ -91,7 +91,7 @@ class BroadcasterTest extends TestCase
 
         $binder->expects('getBindingCallback')->times(2)->with('model')->returns($callback);
         $container->instance(BindingRegistrar::class, $binder);
-        $callback = function ($user, $model) {
+        $callback = function ($user, $model): void {
             //
         };
         $parameters = $this->broadcaster->extractAuthParameters('something.{model}', 'something.1', $callback);
@@ -108,7 +108,7 @@ class BroadcasterTest extends TestCase
 
     public function testCanRegisterChannelsAsClasses()
     {
-        $this->broadcaster->channel('something', function () {
+        $this->broadcaster->channel('something', function (): void {
             //
         });
 
@@ -122,7 +122,7 @@ class BroadcasterTest extends TestCase
     {
         $this->expectException(HttpException::class);
 
-        $callback = function ($user, BroadcasterTestEloquentModelNotFoundStub $model) {
+        $callback = function ($user, BroadcasterTestEloquentModelNotFoundStub $model): void {
             //
         };
         $this->broadcaster->extractAuthParameters('asd.{model}', 'asd.1', $callback);
@@ -130,7 +130,7 @@ class BroadcasterTest extends TestCase
 
     public function testCanRegisterChannelsWithoutOptions()
     {
-        $this->broadcaster->channel('somechannel', function () {
+        $this->broadcaster->channel('somechannel', function (): void {
             //
         });
 
@@ -140,7 +140,7 @@ class BroadcasterTest extends TestCase
     public function testCanRetrieveChannelsOptions()
     {
         $options = ['a' => ['b', 'c']];
-        $this->broadcaster->channel('somechannel', function () {
+        $this->broadcaster->channel('somechannel', function (): void {
             //
         }, $options);
 
@@ -153,7 +153,7 @@ class BroadcasterTest extends TestCase
     public function testCanRetrieveChannelsOptionsUsingAChannelNameContainingArgs()
     {
         $options = ['a' => ['b', 'c']];
-        $this->broadcaster->channel('somechannel.{id}.test.{text}', function () {
+        $this->broadcaster->channel('somechannel.{id}.test.{text}', function (): void {
             //
         }, $options);
 
@@ -166,10 +166,10 @@ class BroadcasterTest extends TestCase
     public function testCanRetrieveChannelsOptionsWhenMultipleChannelsAreRegistered()
     {
         $options = ['a' => ['b', 'c']];
-        $this->broadcaster->channel('somechannel', function () {
+        $this->broadcaster->channel('somechannel', function (): void {
             //
         });
-        $this->broadcaster->channel('someotherchannel', function () {
+        $this->broadcaster->channel('someotherchannel', function (): void {
             //
         }, $options);
 
@@ -182,7 +182,7 @@ class BroadcasterTest extends TestCase
     public function testDontRetrieveChannelsOptionsWhenChannelDoesntExists()
     {
         $options = ['a' => ['b', 'c']];
-        $this->broadcaster->channel('somechannel', function () {
+        $this->broadcaster->channel('somechannel', function (): void {
             //
         }, $options);
 
@@ -206,7 +206,7 @@ class BroadcasterTest extends TestCase
 
     public function testRetrieveUserWithoutGuard()
     {
-        $this->broadcaster->channel('somechannel', function () {
+        $this->broadcaster->channel('somechannel', function (): void {
             //
         });
 
@@ -220,7 +220,7 @@ class BroadcasterTest extends TestCase
 
     public function testRetrieveUserWithOneGuardUsingAStringForSpecifyingGuard()
     {
-        $this->broadcaster->channel('somechannel', function () {
+        $this->broadcaster->channel('somechannel', function (): void {
             //
         }, ['guards' => 'myguard']);
 
@@ -234,10 +234,10 @@ class BroadcasterTest extends TestCase
 
     public function testRetrieveUserWithMultipleGuardsAndRespectGuardsOrder()
     {
-        $this->broadcaster->channel('somechannel', function () {
+        $this->broadcaster->channel('somechannel', function (): void {
             //
         }, ['guards' => ['myguard1', 'myguard2']]);
-        $this->broadcaster->channel('someotherchannel', function () {
+        $this->broadcaster->channel('someotherchannel', function (): void {
             //
         }, ['guards' => ['myguard2', 'myguard1']]);
 
@@ -259,7 +259,7 @@ class BroadcasterTest extends TestCase
 
     public function testRetrieveUserDontUseDefaultGuardWhenOneGuardSpecified()
     {
-        $this->broadcaster->channel('somechannel', function () {
+        $this->broadcaster->channel('somechannel', function (): void {
             //
         }, ['guards' => 'myguard']);
 
@@ -273,7 +273,7 @@ class BroadcasterTest extends TestCase
 
     public function testRetrieveUserDontUseDefaultGuardWhenMultipleGuardsSpecified()
     {
-        $this->broadcaster->channel('somechannel', function () {
+        $this->broadcaster->channel('somechannel', function (): void {
             //
         }, ['guards' => ['myguard1', 'myguard2']]);
 

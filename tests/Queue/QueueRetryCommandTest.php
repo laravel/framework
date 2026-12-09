@@ -286,17 +286,17 @@ class QueueRetryCommandTest extends TestCase
         $failer->expects('find')->with('batch')->returns($jobs);
 
         $queue->expects('pushRaw')->with($this->retriedPayload(id: 'job-1'), 'default', []);
-        $failer->expects('forget')->with('job-1')->resolves(function () use (&$unresolvedCounts, &$pendingJobs) {
+        $failer->expects('forget')->with('job-1')->resolves(function () use (&$unresolvedCounts, &$pendingJobs): void {
             $unresolvedCounts[] = count($pendingJobs);
         });
 
         $queue->expects('pushRaw')->with($this->retriedPayload(id: 'job-2'), 'default', []);
-        $failer->expects('forget')->with('job-2')->resolves(function () use (&$unresolvedCounts, &$pendingJobs) {
+        $failer->expects('forget')->with('job-2')->resolves(function () use (&$unresolvedCounts, &$pendingJobs): void {
             $unresolvedCounts[] = count($pendingJobs);
         });
 
         $queue->expects('pushRaw')->with($this->retriedPayload(id: 'job-3'), 'default', []);
-        $failer->expects('forget')->with('job-3')->resolves(function () use (&$unresolvedCounts, &$pendingJobs) {
+        $failer->expects('forget')->with('job-3')->resolves(function () use (&$unresolvedCounts, &$pendingJobs): void {
             $unresolvedCounts[] = count($pendingJobs);
         });
 
@@ -494,7 +494,7 @@ class QueueRetryCommandTest extends TestCase
 
         $dispatched = [];
 
-        $events->expects('dispatch')->times(2)->with(Argument::type(JobRetryRequested::class))->resolves(function ($event) use (&$dispatched) {
+        $events->expects('dispatch')->times(2)->with(Argument::type(JobRetryRequested::class))->resolves(function ($event) use (&$dispatched): void {
             $dispatched[] = $event->job->id;
         });
 
@@ -601,15 +601,15 @@ class QueueRetryCommandTest extends TestCase
 
         $sequence = [];
 
-        $events->expects('dispatch')->with(Argument::type(JobRetryRequested::class))->resolves(function () use (&$sequence) {
+        $events->expects('dispatch')->with(Argument::type(JobRetryRequested::class))->resolves(function () use (&$sequence): void {
             $sequence[] = 'dispatch';
         });
 
-        $queue->expects('pushRaw')->with($this->retriedPayload(id: 'job-1'), 'default', [])->resolves(function () use (&$sequence) {
+        $queue->expects('pushRaw')->with($this->retriedPayload(id: 'job-1'), 'default', [])->resolves(function () use (&$sequence): void {
             $sequence[] = 'push';
         });
 
-        $failer->expects('forget')->with('job-1')->resolves(function () use (&$sequence) {
+        $failer->expects('forget')->with('job-1')->resolves(function () use (&$sequence): void {
             $sequence[] = 'forget';
         });
 

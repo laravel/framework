@@ -17,27 +17,27 @@ class EloquentMorphEagerLoadingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
             $table->softDeletes();
         });
 
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('post_id');
             $table->unsignedInteger('user_id');
         });
 
-        Schema::create('videos', function (Blueprint $table) {
+        Schema::create('videos', function (Blueprint $table): void {
             $table->increments('video_id');
         });
 
-        Schema::create('actions', function (Blueprint $table) {
+        Schema::create('actions', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('target_type');
             $table->integer('target_id');
         });
 
-        Schema::create('comments', function (Blueprint $table) {
+        Schema::create('comments', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('commentable_type');
             $table->integer('commentable_id');
@@ -60,7 +60,7 @@ class EloquentMorphEagerLoadingTest extends DatabaseTestCase
     public function testWithMorphLoading()
     {
         $comments = Comment::query()
-            ->with(['commentable' => function (MorphTo $morphTo) {
+            ->with(['commentable' => function (MorphTo $morphTo): void {
                 $morphTo->morphWith([Post::class => ['user']]);
             }])
             ->get();
@@ -82,7 +82,7 @@ class EloquentMorphEagerLoadingTest extends DatabaseTestCase
 
         try {
             $comments = Comment::query()
-                ->with(['commentable' => function (MorphTo $morphTo) {
+                ->with(['commentable' => function (MorphTo $morphTo): void {
                     $morphTo->morphWith(['post' => ['user']]);
                 }])
                 ->orderBy('id')
@@ -98,7 +98,7 @@ class EloquentMorphEagerLoadingTest extends DatabaseTestCase
     public function testWithMorphLoadingWithSingleRelation()
     {
         $comments = Comment::query()
-            ->with(['commentable' => function (MorphTo $morphTo) {
+            ->with(['commentable' => function (MorphTo $morphTo): void {
                 $morphTo->morphWith([Post::class => 'user']);
             }])
             ->get();

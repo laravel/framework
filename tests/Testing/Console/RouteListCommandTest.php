@@ -45,7 +45,7 @@ class RouteListCommandTest extends TestCase
         RouteListCommand::resolveTerminalWidthUsing(fn () => 200);
 
         $closureLine = __LINE__ + 1;
-        $this->router->get('/', function () {
+        $this->router->get('/', function (): void {
             //
         });
 
@@ -55,12 +55,12 @@ class RouteListCommandTest extends TestCase
 
         $this->router->get('controller-method/{user}', [FooController::class, 'show']);
         $this->router->post('controller-invokable', FooController::class);
-        $this->router->domain('{account}.example.com')->group(function () {
-            $this->router->get('/', function () {
+        $this->router->domain('{account}.example.com')->group(function (): void {
+            $this->router->get('/', function (): void {
                 //
             });
 
-            $this->router->get('user/{id}', function ($account, $id) {
+            $this->router->get('user/{id}', function ($account, $id): void {
                 //
             })->name('user.show')->middleware('web');
         });
@@ -89,8 +89,8 @@ class RouteListCommandTest extends TestCase
 
         $this->router->get('controller-method/{user}', [FooController::class, 'show']);
         $this->router->post('controller-invokable', FooController::class);
-        $this->router->domain('{account}.example.com')->group(function () {
-            $this->router->get('user/{id}', function ($account, $id) {
+        $this->router->domain('{account}.example.com')->group(function (): void {
+            $this->router->get('user/{id}', function ($account, $id): void {
                 //
             })->name('user.show')->middleware('web');
         });
@@ -114,11 +114,11 @@ class RouteListCommandTest extends TestCase
 
         RouteListCommand::resolveTerminalWidthUsing(fn () => 200);
 
-        $this->router->get('/', function () {
+        $this->router->get('/', function (): void {
             //
         });
         $closureLine = __LINE__ + 1;
-        $this->router->get('/foo', function () {
+        $this->router->get('/foo', function (): void {
             //
         })->name('foo.show');
 
@@ -139,7 +139,7 @@ class RouteListCommandTest extends TestCase
             return 82;
         });
 
-        $this->router->get('/', function () {
+        $this->router->get('/', function (): void {
             //
         });
         $this->router->get('foo/{user}', [FooController::class, 'show']);
@@ -159,7 +159,7 @@ class RouteListCommandTest extends TestCase
     public function testClosurePathIsDisplayedInVerboseMode()
     {
         $closureLine = __LINE__ + 1;
-        $this->router->get('closure-path', function () {
+        $this->router->get('closure-path', function (): void {
             //
         });
 
@@ -177,7 +177,7 @@ class RouteListCommandTest extends TestCase
         RouteListCommand::resolveTerminalWidthUsing(fn () => 200);
 
         $closureLine = __LINE__ + 1;
-        $this->router->get('closure-path', function () {
+        $this->router->get('closure-path', function (): void {
             //
         });
 
@@ -191,7 +191,7 @@ class RouteListCommandTest extends TestCase
     public function testClosurePathIsIncludedInJsonOutput()
     {
         $closureLine = __LINE__ + 1;
-        $this->router->get('closure-path', function () {
+        $this->router->get('closure-path', function (): void {
             //
         });
 
@@ -250,7 +250,7 @@ class RouteListCommandTest extends TestCase
 
     public function testDisplayRoutesWithBindingFieldsAsJson()
     {
-        $this->router->get('users/{user:name}/posts/{post:slug}', function () {
+        $this->router->get('users/{user:name}/posts/{post:slug}', function (): void {
             //
         });
 

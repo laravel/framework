@@ -50,8 +50,8 @@ class DatabasePgsqlPooledConnectionTest extends PostgresTestCase
         $schema->dropIfExists('pooled_direct_models');
 
         try {
-            $direct->transaction(function () use ($schema) {
-                $schema->create('pooled_direct_models', function ($table) {
+            $direct->transaction(function () use ($schema): void {
+                $schema->create('pooled_direct_models', function ($table): void {
                     $table->id();
                     $table->string('name');
                 });
@@ -76,7 +76,7 @@ class DatabasePgsqlPooledConnectionTest extends PostgresTestCase
         $schema = DB::connection('pgsql::direct')->getSchemaBuilder();
 
         $schema->dropIfExists('pooled_boolean_bindings');
-        $schema->create('pooled_boolean_bindings', function ($table) {
+        $schema->create('pooled_boolean_bindings', function ($table): void {
             $table->boolean('active');
         });
 

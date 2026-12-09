@@ -37,30 +37,30 @@ function test(Builder $query, EloquentBuilder $userQuery): void
     assertType('Illuminate\Support\LazyCollection<int, stdClass>', $query->lazyById());
     assertType('Illuminate\Support\LazyCollection<int, stdClass>', $query->lazyByIdDesc());
 
-    $query->chunk(1, function ($users, $page) {
+    $query->chunk(1, function ($users, $page): void {
         assertType('Illuminate\Support\Collection<int, stdClass>', $users);
         assertType('int', $page);
     });
-    $query->chunkById(1, function ($users, $page) {
+    $query->chunkById(1, function ($users, $page): void {
         assertType('Illuminate\Support\Collection<int, stdClass>', $users);
         assertType('int', $page);
     });
-    $query->chunkMap(function ($users) {
+    $query->chunkMap(function ($users): void {
         assertType('stdClass', $users);
     });
-    $query->chunkByIdDesc(1, function ($users, $page) {
+    $query->chunkByIdDesc(1, function ($users, $page): void {
         assertType('Illuminate\Support\Collection<int, stdClass>', $users);
         assertType('int', $page);
     });
-    $query->each(function ($users, $page) {
+    $query->each(function ($users, $page): void {
         assertType('stdClass', $users);
         assertType('int', $page);
     });
-    $query->eachById(function ($users, $page) {
+    $query->eachById(function ($users, $page): void {
         assertType('stdClass', $users);
         assertType('int', $page);
     });
-    assertType('Illuminate\Database\Query\Builder', $query->pipe(function () {
+    assertType('Illuminate\Database\Query\Builder', $query->pipe(function (): void {
         //
     }));
     assertType('Illuminate\Database\Query\Builder', $query->pipe(fn () => null));

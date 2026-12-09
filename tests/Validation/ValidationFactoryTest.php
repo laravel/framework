@@ -28,13 +28,13 @@ class ValidationFactoryTest extends TestCase
         $this->assertEquals(['baz' => ['boom']], $validator->getRules());
 
         $presence = new FakePresenceVerifier;
-        $noop1 = function () {
+        $noop1 = function (): void {
             //
         };
-        $noop2 = function () {
+        $noop2 = function (): void {
             //
         };
-        $noop3 = function () {
+        $noop3 = function (): void {
             //
         };
         $factory->extend('foo', $noop1);

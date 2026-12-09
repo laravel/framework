@@ -571,7 +571,7 @@ class DatabaseMariaDbSchemaGrammarTest extends TestCase
     public function testAddingMultipleColumnsAfterAnotherColumn()
     {
         $blueprint = new Blueprint($this->getConnection(), 'users');
-        $blueprint->after('foo', function ($blueprint) {
+        $blueprint->after('foo', function ($blueprint): void {
             $blueprint->string('one');
             $blueprint->string('two');
         });

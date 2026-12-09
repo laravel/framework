@@ -15,9 +15,9 @@ class QueuedClosureListenerTest extends TestCase
     {
         Bus::fake();
 
-        Event::listen(\Illuminate\Events\queueable(function (TestEvent $event) {
+        Event::listen(\Illuminate\Events\queueable(function (TestEvent $event): void {
             //
-        })->catch(function (TestEvent $event) {
+        })->catch(function (TestEvent $event): void {
             //
         })->onConnection(null)->onQueue(null));
 
@@ -34,9 +34,9 @@ class QueuedClosureListenerTest extends TestCase
 
         Bus::fake();
 
-        Event::listen(\Illuminate\Events\queueable(function (TestEvent $event) {
+        Event::listen(\Illuminate\Events\queueable(function (TestEvent $event): void {
             //
-        })->catch(function (TestEvent $event) {
+        })->catch(function (TestEvent $event): void {
             //
         })->onConnection(null)->onQueue(null)->onGroup($messageGroup));
 
@@ -53,9 +53,9 @@ class QueuedClosureListenerTest extends TestCase
 
         Bus::fake();
 
-        Event::listen(\Illuminate\Events\queueable(function (TestEvent $event) {
+        Event::listen(\Illuminate\Events\queueable(function (TestEvent $event): void {
             //
-        })->catch(function (TestEvent $event) {
+        })->catch(function (TestEvent $event): void {
             //
         })->onConnection(null)->onQueue(null)->withDeduplicator($deduplicator));
 

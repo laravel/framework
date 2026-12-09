@@ -16,31 +16,31 @@ class SupportReflectsClosuresTest extends TestCase
             throw new RuntimeException;
         });
 
-        $this->assertParameterTypes([], function () {
+        $this->assertParameterTypes([], function (): void {
             //
         });
 
-        $this->assertParameterTypes([null], function ($one) {
+        $this->assertParameterTypes([null], function ($one): void {
             //
         });
 
-        $this->assertParameterTypes([null, ExampleParameter::class], function ($one, ?ExampleParameter $two = null) {
+        $this->assertParameterTypes([null, ExampleParameter::class], function ($one, ?ExampleParameter $two = null): void {
             //
         });
 
-        $this->assertParameterTypes([null, ExampleParameter::class], function (string $one, ?ExampleParameter $two) {
+        $this->assertParameterTypes([null, ExampleParameter::class], function (string $one, ?ExampleParameter $two): void {
             //
         });
 
         // Because the parameter is variadic, the closure will always receive an array.
-        $this->assertParameterTypes([null], function (ExampleParameter ...$vars) {
+        $this->assertParameterTypes([null], function (ExampleParameter ...$vars): void {
             //
         });
     }
 
     public function testItReturnsTheFirstParameterType()
     {
-        $type = ReflectsClosuresClass::reflectFirst(function (ExampleParameter $a) {
+        $type = ReflectsClosuresClass::reflectFirst(function (ExampleParameter $a): void {
             //
         });
 
@@ -51,7 +51,7 @@ class SupportReflectsClosuresTest extends TestCase
     {
         $this->expectException(RuntimeException::class);
 
-        ReflectsClosuresClass::reflectFirst(function () {
+        ReflectsClosuresClass::reflectFirst(function (): void {
             //
         });
     }
@@ -60,14 +60,14 @@ class SupportReflectsClosuresTest extends TestCase
     {
         $this->expectException(RuntimeException::class);
 
-        ReflectsClosuresClass::reflectFirst(function ($a, ExampleParameter $b) {
+        ReflectsClosuresClass::reflectFirst(function ($a, ExampleParameter $b): void {
             //
         });
     }
 
     public function testItWorksWithUnionTypes()
     {
-        $types = ReflectsClosuresClass::reflectFirstAll(function (ExampleParameter $a, $b) {
+        $types = ReflectsClosuresClass::reflectFirstAll(function (ExampleParameter $a, $b): void {
             //
         });
 
@@ -89,7 +89,7 @@ class SupportReflectsClosuresTest extends TestCase
     {
         $this->expectException(RuntimeException::class);
 
-        $types = ReflectsClosuresClass::reflectFirstAll(function ($a, $b) {
+        $types = ReflectsClosuresClass::reflectFirstAll(function ($a, $b): void {
             //
         });
     }
@@ -98,7 +98,7 @@ class SupportReflectsClosuresTest extends TestCase
     {
         $this->expectException(RuntimeException::class);
 
-        $types = ReflectsClosuresClass::reflectFirstAll(function () {
+        $types = ReflectsClosuresClass::reflectFirstAll(function (): void {
             //
         });
     }
@@ -107,7 +107,7 @@ class SupportReflectsClosuresTest extends TestCase
     {
         $this->expectExceptionObject(new RuntimeException('The first parameter of the given Closure is missing a type hint.'));
 
-        ReflectsClosuresClass::reflectFirstAll(function ($a, ExampleParameter $b) {
+        ReflectsClosuresClass::reflectFirstAll(function ($a, ExampleParameter $b): void {
             //
         });
     }

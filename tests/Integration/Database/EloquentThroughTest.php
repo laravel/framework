@@ -12,27 +12,27 @@ class EloquentThroughTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->boolean('public');
         });
 
-        Schema::create('other_commentables', function (Blueprint $table) {
+        Schema::create('other_commentables', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('comments', function (Blueprint $table) {
+        Schema::create('comments', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('commentable_type');
             $table->integer('commentable_id');
         });
 
-        Schema::create('likes', function (Blueprint $table) {
+        Schema::create('likes', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('comment_id');
         });
 
-        Schema::create('profiles', function (Blueprint $table) {
+        Schema::create('profiles', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('comment_id');
         });

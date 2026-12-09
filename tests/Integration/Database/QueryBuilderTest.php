@@ -18,7 +18,7 @@ class QueryBuilderTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('title');
             $table->text('content');
@@ -33,7 +33,7 @@ class QueryBuilderTest extends DatabaseTestCase
 
     public function testIncrement()
     {
-        Schema::create('accounting', function (Blueprint $table) {
+        Schema::create('accounting', function (Blueprint $table): void {
             $table->increments('id');
             $table->float('wallet_1');
             $table->float('wallet_2');
@@ -202,7 +202,7 @@ class QueryBuilderTest extends DatabaseTestCase
     {
         $this->assertEquals(
             ['id' => '1', 'title' => 'Foo Post', 'foo' => 'Lorem Ipsum.'],
-            (array) DB::table('posts')->select(['id', 'title', 'foo' => function ($query) {
+            (array) DB::table('posts')->select(['id', 'title', 'foo' => function ($query): void {
                 $query->select('content');
             }])->first()
         );
@@ -224,7 +224,7 @@ class QueryBuilderTest extends DatabaseTestCase
     {
         $this->assertEquals(
             ['id' => '1', 'title' => 'Foo Post', 'foo' => 'Lorem Ipsum.'],
-            (array) DB::table('posts')->addSelect(['id', 'title', 'foo' => function ($query) {
+            (array) DB::table('posts')->addSelect(['id', 'title', 'foo' => function ($query): void {
                 $query->select('content');
             }])->first()
         );
@@ -239,7 +239,7 @@ class QueryBuilderTest extends DatabaseTestCase
     {
         $this->assertSame(
             'Fake Post',
-            DB::table(function ($query) {
+            DB::table(function ($query): void {
                 $query->selectRaw("'Fake Post' as title");
             }, 'posts')->first()->title
         );
@@ -247,7 +247,7 @@ class QueryBuilderTest extends DatabaseTestCase
 
     public function testWhereValueSubQuery()
     {
-        $subQuery = function ($query) {
+        $subQuery = function ($query): void {
             $query->selectRaw("'Sub query value'");
         };
 
@@ -271,7 +271,7 @@ class QueryBuilderTest extends DatabaseTestCase
 
     public function testWhereNot()
     {
-        $results = DB::table('posts')->whereNot(function ($query) {
+        $results = DB::table('posts')->whereNot(function ($query): void {
             $query->where('title', 'Foo Post');
         })->get();
 
@@ -296,7 +296,7 @@ class QueryBuilderTest extends DatabaseTestCase
 
     public function testOrWhereNot()
     {
-        $results = DB::table('posts')->where('id', 1)->orWhereNot(function ($query) {
+        $results = DB::table('posts')->where('id', 1)->orWhereNot(function ($query): void {
             $query->where('title', 'Foo Post');
         })->get();
 
@@ -567,7 +567,7 @@ class QueryBuilderTest extends DatabaseTestCase
 
     public function testWhereNested()
     {
-        $results = DB::table('posts')->where('content', 'Lorem Ipsum.')->whereNested(function ($query) {
+        $results = DB::table('posts')->where('content', 'Lorem Ipsum.')->whereNested(function ($query): void {
             $query->where('title', 'Foo Post')
                 ->orWhere('title', 'Bar Post');
         })->count();
@@ -698,7 +698,7 @@ class QueryBuilderTest extends DatabaseTestCase
 
     protected function defineEnvironmentWouldThrowsPDOException($app)
     {
-        $this->afterApplicationCreated(function () {
+        $this->afterApplicationCreated(function (): void {
             if (in_array($this->driver, ['pgsql', 'sqlsrv'])) {
                 $this->expectException(PDOException::class);
             }

@@ -51,7 +51,7 @@ class SubMinuteSchedulingTest extends TestCase
     public function test_it_runs_sub_minute_callbacks($frequency, $expectedRuns)
     {
         $runs = 0;
-        $this->schedule->call(function () use (&$runs) {
+        $this->schedule->call(function () use (&$runs): void {
             $runs++;
         })->{$frequency}();
 
@@ -69,12 +69,12 @@ class SubMinuteSchedulingTest extends TestCase
     public function test_it_runs_multiple_sub_minute_callbacks()
     {
         $everySecondRuns = 0;
-        $this->schedule->call(function () use (&$everySecondRuns) {
+        $this->schedule->call(function () use (&$everySecondRuns): void {
             $everySecondRuns++;
         })->everySecond();
 
         $everyThirtySecondsRuns = 0;
-        $this->schedule->call(function () use (&$everyThirtySecondsRuns) {
+        $this->schedule->call(function () use (&$everyThirtySecondsRuns): void {
             $everyThirtySecondsRuns++;
         })->everyThirtySeconds();
 
@@ -93,14 +93,14 @@ class SubMinuteSchedulingTest extends TestCase
     public function test_sub_minute_scheduling_can_be_interrupted()
     {
         $runs = 0;
-        $this->schedule->call(function () use (&$runs) {
+        $this->schedule->call(function () use (&$runs): void {
             $runs++;
         })->everySecond();
 
         Carbon::setTestNow(Carbon::now()->startOfMinute());
         $startedAt = Carbon::now();
         Sleep::fake();
-        Sleep::whenFakingSleep(function ($duration) use ($startedAt) {
+        Sleep::whenFakingSleep(function ($duration) use ($startedAt): void {
             Carbon::setTestNow(Carbon::now()->add($duration));
 
             if ($startedAt->diffInSeconds() >= 30) {
@@ -120,7 +120,7 @@ class SubMinuteSchedulingTest extends TestCase
     public function test_sub_minute_events_stop_for_the_rest_of_the_minute_once_maintenance_mode_is_enabled()
     {
         $runs = 0;
-        $this->schedule->call(function () use (&$runs) {
+        $this->schedule->call(function () use (&$runs): void {
             $runs++;
         })->everySecond();
 
@@ -129,7 +129,7 @@ class SubMinuteSchedulingTest extends TestCase
         Carbon::setTestNow(Carbon::now()->startOfMinute());
         $startedAt = Carbon::now();
         Sleep::fake();
-        Sleep::whenFakingSleep(function ($duration) use ($startedAt) {
+        Sleep::whenFakingSleep(function ($duration) use ($startedAt): void {
             Carbon::setTestNow(Carbon::now()->add($duration));
 
             if ($startedAt->diffInSeconds() >= 30 && ! $this->app->isDownForMaintenance()) {
@@ -151,7 +151,7 @@ class SubMinuteSchedulingTest extends TestCase
     public function test_sub_minute_events_can_be_run_in_maintenance_mode()
     {
         $runs = 0;
-        $this->schedule->call(function () use (&$runs) {
+        $this->schedule->call(function () use (&$runs): void {
             $runs++;
         })->everySecond()->evenInMaintenanceMode();
 
@@ -160,7 +160,7 @@ class SubMinuteSchedulingTest extends TestCase
         Carbon::setTestNow(Carbon::now()->startOfMinute());
         $startedAt = Carbon::now();
         Sleep::fake();
-        Sleep::whenFakingSleep(function ($duration) use ($startedAt) {
+        Sleep::whenFakingSleep(function ($duration) use ($startedAt): void {
             Carbon::setTestNow(Carbon::now()->add($duration));
 
             if (Carbon::now()->diffInSeconds($startedAt) >= 30 && ! $this->app->isDownForMaintenance()) {
@@ -178,14 +178,14 @@ class SubMinuteSchedulingTest extends TestCase
     public function test_sub_minute_events_can_be_run_when_schedule_is_paused()
     {
         $runs = 0;
-        $this->schedule->call(function () use (&$runs) {
+        $this->schedule->call(function () use (&$runs): void {
             $runs++;
         })->everySecond()->evenWhenPaused();
 
         Carbon::setTestNow(Carbon::now()->startOfMinute());
         $startedAt = Carbon::now();
         Sleep::fake();
-        Sleep::whenFakingSleep(function ($duration) use ($startedAt) {
+        Sleep::whenFakingSleep(function ($duration) use ($startedAt): void {
             Carbon::setTestNow(Carbon::now()->add($duration));
 
             if ($startedAt->diffInSeconds() >= 30 && ! Cache::has('illuminate:schedule:paused')) {
@@ -203,14 +203,14 @@ class SubMinuteSchedulingTest extends TestCase
     public function test_sub_minute_events_stop_for_the_rest_of_the_minute_once_schedule_is_paused()
     {
         $runs = 0;
-        $this->schedule->call(function () use (&$runs) {
+        $this->schedule->call(function () use (&$runs): void {
             $runs++;
         })->everySecond();
 
         Carbon::setTestNow(Carbon::now()->startOfMinute());
         $startedAt = Carbon::now();
         Sleep::fake();
-        Sleep::whenFakingSleep(function ($duration) use ($startedAt) {
+        Sleep::whenFakingSleep(function ($duration) use ($startedAt): void {
             Carbon::setTestNow(Carbon::now()->add($duration));
 
             if ($startedAt->diffInSeconds() >= 30 && ! Cache::has('illuminate:schedule:paused')) {
@@ -228,7 +228,7 @@ class SubMinuteSchedulingTest extends TestCase
     public function test_sub_minute_scheduling_respects_filters()
     {
         $runs = 0;
-        $this->schedule->call(function () use (&$runs) {
+        $this->schedule->call(function () use (&$runs): void {
             $runs++;
         })->everySecond()->when(fn () => Carbon::now()->second % 2 === 0);
 
@@ -246,7 +246,7 @@ class SubMinuteSchedulingTest extends TestCase
     public function test_sub_minute_scheduling_can_run_on_one_server()
     {
         $runs = 0;
-        $this->schedule->call(function () use (&$runs) {
+        $this->schedule->call(function () use (&$runs): void {
             $runs++;
         })->everySecond()->name('test')->onOneServer();
 

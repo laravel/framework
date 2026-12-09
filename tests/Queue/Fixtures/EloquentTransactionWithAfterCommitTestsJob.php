@@ -20,7 +20,7 @@ class EloquentTransactionWithAfterCommitTestsJob implements ShouldQueue
 
     public function handle(): void
     {
-        DB::transaction(function () {
+        DB::transaction(function (): void {
             DB::table('password_reset_tokens')->insert([
                 ['email' => $this->email, 'token' => sha1($this->email), 'created_at' => Carbon::now()],
             ]);

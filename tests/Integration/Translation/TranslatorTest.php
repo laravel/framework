@@ -47,7 +47,7 @@ class TranslatorTest extends TestCase
 
     public function testItCanCheckKeyExistsWithoutTriggeringHandleMissingKeys()
     {
-        $this->app['translator']->handleMissingKeysUsing(function ($key) {
+        $this->app['translator']->handleMissingKeysUsing(function ($key): void {
             $_SERVER['__missing_translation_key'] = $key;
         });
 
@@ -76,7 +76,7 @@ class TranslatorTest extends TestCase
 
     public function testItCanHandleMissingKeysNoReturn()
     {
-        $this->app['translator']->handleMissingKeysUsing(function ($key) {
+        $this->app['translator']->handleMissingKeysUsing(function ($key): void {
             $_SERVER['__missing_translation_key'] = $key;
         });
 
@@ -90,7 +90,7 @@ class TranslatorTest extends TestCase
 
     public function testItReturnsCorrectLocaleForMissingKeys()
     {
-        $this->app['translator']->handleMissingKeysUsing(function ($key, $replacements, $locale) {
+        $this->app['translator']->handleMissingKeysUsing(function ($key, $replacements, $locale): void {
             $_SERVER['__missing_translation_key_locale'] = $locale;
         });
 
@@ -105,7 +105,7 @@ class TranslatorTest extends TestCase
     {
         $keysLookedUp = [];
 
-        $this->app['translator']->handleMissingKeysUsing(function ($key) use (&$keysLookedUp) {
+        $this->app['translator']->handleMissingKeysUsing(function ($key) use (&$keysLookedUp): void {
             $keysLookedUp[] = $key;
         });
 

@@ -39,7 +39,7 @@ class HandleExceptionsTest extends TestCase
 
     protected function handleExceptions()
     {
-        return tap(new HandleExceptions(), function ($instance) {
+        return tap(new HandleExceptions(), function ($instance): void {
             (new ReflectionClass($instance))->getProperty('app')->setValue($instance, $this->app);
         });
     }

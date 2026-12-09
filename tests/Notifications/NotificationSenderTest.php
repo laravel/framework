@@ -236,7 +236,7 @@ class NotificationSenderTest extends TestCase
 
         $events = new EventDispatcher;
         $failed = null;
-        $events->listen(NotificationFailed::class, function ($event) use (&$failed) {
+        $events->listen(NotificationFailed::class, function ($event) use (&$failed): void {
             $failed = $event;
         });
 
@@ -260,7 +260,7 @@ class NotificationSenderTest extends TestCase
         $events = new EventDispatcher;
 
         $failed = [];
-        $events->listen(NotificationFailed::class, function ($event) use (&$failed) {
+        $events->listen(NotificationFailed::class, function ($event) use (&$failed): void {
             $failed[] = $event->channel;
         });
 

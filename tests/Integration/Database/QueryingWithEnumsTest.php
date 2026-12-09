@@ -15,7 +15,7 @@ class QueryingWithEnumsTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('enum_casts', function (Blueprint $table) {
+        Schema::create('enum_casts', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('string_status', 100)->nullable();
             $table->integer('integer_status')->nullable();

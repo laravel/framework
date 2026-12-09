@@ -195,7 +195,7 @@ class SupportLazyCollectionTest extends TestCase
         // The clock moves forward one minute for each item, reaching the timeout on the second.
         $results = LazyCollection::times(10)
             ->tapEach(fn ($number) => Carbon::setTestNow((clone $timeout)->sub(2 - $number, 'minute')))
-            ->takeUntilTimeout($timeout, function ($value, $key) use (&$timedOutWith) {
+            ->takeUntilTimeout($timeout, function ($value, $key) use (&$timedOutWith): void {
                 $timedOutWith = [$value, $key];
             })
             ->all();
@@ -210,7 +210,7 @@ class SupportLazyCollectionTest extends TestCase
 
         $tapped = [];
 
-        $data = $data->tapEach(function ($value, $key) use (&$tapped) {
+        $data = $data->tapEach(function ($value, $key) use (&$tapped): void {
             $tapped[$key] = $value;
         });
 
@@ -250,7 +250,7 @@ class SupportLazyCollectionTest extends TestCase
 
         $data = LazyCollection::times(3)
             ->throttle(3)
-            ->tapEach(function ($value, $index) {
+            ->tapEach(function ($value, $index): void {
                 if ($index == 1) {
                     // Travel in time...
                     (new Wormhole(1))->second();

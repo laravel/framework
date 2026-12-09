@@ -26,7 +26,7 @@ class ParallelTestingTest extends TestCase
         $parallelTesting->{$caller}($this);
         $this->assertFalse($state);
 
-        $parallelTesting->{$callback}(function ($token, $testCase = null) use ($callback, &$state) {
+        $parallelTesting->{$callback}(function ($token, $testCase = null) use ($callback, &$state): void {
             if (in_array($callback, ['setUpTestCase', 'tearDownTestCase'])) {
                 $this->assertSame($this, $testCase);
             } else {

@@ -95,7 +95,7 @@ class ScheduleWorkCommandTest extends TestCase
 
         // Simulate the stop signal arriving while a "schedule:run" execution is
         // still in progress (after the worker's very first loop tick).
-        $command->onTick = function (ScheduleWorkCommandTestStub $command) {
+        $command->onTick = function (ScheduleWorkCommandTestStub $command): void {
             if ($command->ticks === 1) {
                 $command->markShouldQuit();
             }

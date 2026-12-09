@@ -21,10 +21,10 @@ class KernelTest extends TestCase
         $events = new Dispatcher($app);
         $app->instance('events', $events);
         $kernel = new Kernel($app, $events);
-        $events->listen(function (Terminating $terminating) use (&$called) {
+        $events->listen(function (Terminating $terminating) use (&$called): void {
             $called[] = 'terminating event';
         });
-        $app->terminating(function () use (&$called) {
+        $app->terminating(function () use (&$called): void {
             $called[] = 'terminating callback';
         });
 

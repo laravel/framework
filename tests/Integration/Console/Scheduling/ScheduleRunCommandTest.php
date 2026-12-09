@@ -205,7 +205,7 @@ class ScheduleRunCommandTest extends TestCase
 
         $ran = false;
         $schedule = $this->app->make(Schedule::class);
-        $task = $schedule->call(function () use (&$ran) {
+        $task = $schedule->call(function () use (&$ran): void {
             $ran = true;
         })->name('test')->withoutOverlapping()->everyMinute();
 
@@ -234,7 +234,7 @@ class ScheduleRunCommandTest extends TestCase
 
         $ran = false;
         $schedule = $this->app->make(Schedule::class);
-        $task = $schedule->call(function () use (&$ran) {
+        $task = $schedule->call(function () use (&$ran): void {
             $ran = true;
         })->name('test')->onOneServer()->everyMinute();
 

@@ -549,10 +549,10 @@ class SleepTest extends TestCase
         $countA = 0;
         $countB = 0;
         Sleep::fake();
-        Sleep::whenFakingSleep(function ($duration) use (&$countA) {
+        Sleep::whenFakingSleep(function ($duration) use (&$countA): void {
             $countA += $duration->totalMilliseconds;
         });
-        Sleep::whenFakingSleep(function ($duration) use (&$countB) {
+        Sleep::whenFakingSleep(function ($duration) use (&$countB): void {
             $countB += $duration->totalMilliseconds;
         });
 

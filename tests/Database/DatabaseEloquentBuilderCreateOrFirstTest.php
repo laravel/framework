@@ -371,7 +371,7 @@ class DatabaseEloquentBuilderCreateOrFirstTest extends TestCase
     {
         $queries = new \ArrayObject;
 
-        DB::connection($connection)->listen(function (QueryExecuted $query) use ($queries) {
+        DB::connection($connection)->listen(function (QueryExecuted $query) use ($queries): void {
             $queries[] = [strtok($query->sql, ' '), $query->readWriteType];
         });
 

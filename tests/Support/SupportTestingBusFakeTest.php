@@ -694,10 +694,10 @@ class SupportTestingBusFakeTest extends TestCase
         $anotherJob = new OtherBusJobStub(1);
 
         $dispatched = [];
-        $dispatcher->expects('dispatch')->times(2)->resolves(function ($command) use (&$dispatched) {
+        $dispatcher->expects('dispatch')->times(2)->resolves(function ($command) use (&$dispatched): void {
             $dispatched[] = $command;
         });
-        $dispatcher->expects('dispatchNow')->times(2)->resolves(function ($command) use (&$dispatched) {
+        $dispatcher->expects('dispatchNow')->times(2)->resolves(function ($command) use (&$dispatched): void {
             $dispatched[] = $command;
         });
 

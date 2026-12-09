@@ -1283,7 +1283,7 @@ class MailMailableTest extends TestCase
         $mail->tap(fn ($mailable) => $mailable->to('taylor@laravel.com', 'Taylor Otwell'));
         $mail->tap(fn ($mailable) => $mailable->subject('Test Subject!'));
 
-        $mail->tap(function ($mailable) {
+        $mail->tap(function ($mailable): void {
             $mailable->assertTo('taylor@laravel.com')
                 ->assertHasSubject('Test Subject!');
         });

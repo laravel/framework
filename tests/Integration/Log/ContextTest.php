@@ -66,7 +66,7 @@ class ContextTest extends TestCase
     {
         Context::add('one', 1);
         Context::add('two', 2);
-        Context::hydrated(function (Repository $context) {
+        Context::hydrated(function (Repository $context): void {
             Context::add('two', 99);
             Context::add('three', 3);
         });
@@ -81,7 +81,7 @@ class ContextTest extends TestCase
     {
         Context::add('one', 1);
         Context::add('two', 2);
-        Context::dehydrating(function (Repository $context) {
+        Context::dehydrating(function (Repository $context): void {
             Context::add('two', 99);
             Context::add('three', 3);
         });
@@ -95,7 +95,7 @@ class ContextTest extends TestCase
     public function test_it_can_modify_context_while_dehydrating_without_impacting_global_instance()
     {
         Context::add('one', 1);
-        Context::dehydrating(function (Repository $context) {
+        Context::dehydrating(function (Repository $context): void {
             $context->add('one', 99);
         });
 
@@ -114,7 +114,7 @@ class ContextTest extends TestCase
     public function test_hydrating_null_triggers_hydrating_event()
     {
         $called = false;
-        Context::hydrated(function () use (&$called) {
+        Context::hydrated(function () use (&$called): void {
             $called = true;
         });
 

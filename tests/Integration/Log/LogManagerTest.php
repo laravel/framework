@@ -675,7 +675,7 @@ class LogManagerTest extends TestCase
         $channel = $manager->channel('single');
         $context = null;
 
-        $channel->listen(function ($message) use (&$context) {
+        $channel->listen(function ($message) use (&$context): void {
             $context = $message->context;
         });
         $manager->shareContext([
@@ -694,7 +694,7 @@ class LogManagerTest extends TestCase
         $manager->shareContext([
             'invocation-id' => 'expected-id',
         ]);
-        $manager->channel('single')->listen(function ($message) use (&$context) {
+        $manager->channel('single')->listen(function ($message) use (&$context): void {
             $context = $message->context;
         });
         $manager->channel('single')->info('xxxx');
@@ -723,7 +723,7 @@ class LogManagerTest extends TestCase
             'invocation-id' => 'expected-id',
         ]);
         $stack = $manager->stack(['single']);
-        $stack->listen(function ($message) use (&$context) {
+        $stack->listen(function ($message) use (&$context): void {
             $context = $message->context;
         });
         $stack->info('xxxx');
@@ -742,7 +742,7 @@ class LogManagerTest extends TestCase
         $manager->shareContext([
             'invocation-start' => 1651800456,
         ]);
-        $manager->channel('single')->listen(function ($message) use (&$context) {
+        $manager->channel('single')->listen(function ($message) use (&$context): void {
             $context = $message->context;
         });
         $manager->channel('single')->info('xxxx', [

@@ -222,7 +222,7 @@ class DatabaseConnectionTest extends TestCase
     public function testBeginTransactionMethodReconnectsMissingConnection()
     {
         $connection = $this->getMockConnection();
-        $connection->setReconnector(function ($connection) {
+        $connection->setReconnector(function ($connection): void {
             $pdo = $this->createMock(DatabaseConnectionTestMockPDO::class);
             $connection->setPdo($pdo);
         });
@@ -412,14 +412,14 @@ class DatabaseConnectionTest extends TestCase
         $connection->setQueryGrammar(new Grammar($connection));
         $connection->setEventDispatcher(new Dispatcher);
         $called = 0;
-        $connection->whenTransactionRunsLongerThan(10, function () use (&$called) {
+        $connection->whenTransactionRunsLongerThan(10, function () use (&$called): void {
             $called++;
         });
 
         $connection->transaction(fn () => null);
         $this->assertSame(0, $called);
 
-        $connection->transaction(function ($connection) {
+        $connection->transaction(function ($connection): void {
             $connection->transaction(fn () => usleep(20000));
         });
         $this->assertSame(1, $called);
@@ -471,7 +471,7 @@ class DatabaseConnectionTest extends TestCase
         $pdo->expects($this->exactly(3))->method('beginTransaction');
         $pdo->method('inTransaction')->willReturn(true);
         $pdo->expects($this->exactly(2))->method('rollBack');
-        $mock->transaction(function () {
+        $mock->transaction(function (): void {
         }, 3);
     }
 
@@ -618,7 +618,7 @@ class DatabaseConnectionTest extends TestCase
 
         $called = false;
 
-        $connection->setReconnector(function ($connection) use (&$called) {
+        $connection->setReconnector(function ($connection) use (&$called): void {
             $called = true;
         });
 
@@ -641,7 +641,7 @@ class DatabaseConnectionTest extends TestCase
 
         $reconnects = 0;
 
-        $connection->setReconnector(function ($connection) use (&$reconnects) {
+        $connection->setReconnector(function ($connection) use (&$reconnects): void {
             if (++$reconnects > 1) {
                 $this->fail('The connection reconnected while it was already reconnecting.');
             }
@@ -742,7 +742,7 @@ class DatabaseConnectionTest extends TestCase
     public function testPretendOnlyLogsQueries()
     {
         $connection = $this->getMockConnection();
-        $queries = $connection->pretend(function ($connection) {
+        $queries = $connection->pretend(function ($connection): void {
             $connection->select('foo bar', ['baz']);
         });
         $this->assertSame('foo bar', $queries[0]['query']);
@@ -754,7 +754,7 @@ class DatabaseConnectionTest extends TestCase
         $pdo = $this->getMockBuilder(DatabaseConnectionTestMockPDO::class)->onlyMethods(['getAttribute'])->getMock();
         $pdo->expects($this->once())->method('getAttribute')->with(PDO::ATTR_SERVER_VERSION)->willReturn('8.0.34-PlanetScale');
 
-        $queries = (new MySqlConnection($pdo))->pretend(function ($connection) {
+        $queries = (new MySqlConnection($pdo))->pretend(function ($connection): void {
             $connection->olap(fn ($connection) => $connection->select('foo bar'));
         });
 
@@ -1228,7 +1228,7 @@ class DatabaseConnectionTest extends TestCase
         $connection = new Connection(fn () => $pdo);
         $connection->setReadPdo(new DatabaseConnectionTestPdoThatWarnsWhenReleased);
 
-        $connection->setReconnector(function ($connection) use ($pdo) {
+        $connection->setReconnector(function ($connection) use ($pdo): void {
             $connection->disconnect();
             $connection->setPdo(fn () => $pdo);
         });
@@ -1241,7 +1241,7 @@ class DatabaseConnectionTest extends TestCase
     {
         $errorReporting = error_reporting(E_ALL);
 
-        set_error_handler(function ($level, $message, $file = '', $line = 0) {
+        set_error_handler(function ($level, $message, $file = '', $line = 0): void {
             if (error_reporting() & $level) {
                 throw new ErrorException($message, 0, $level, $file, $line);
             }

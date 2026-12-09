@@ -157,7 +157,7 @@ class QueueManagerTest extends TestCase
 
         $called = false;
 
-        $manager->whenJobRunsLongerThan(1000, function () use (&$called) {
+        $manager->whenJobRunsLongerThan(1000, function () use (&$called): void {
             $called = true;
         });
 

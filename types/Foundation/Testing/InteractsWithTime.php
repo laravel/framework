@@ -22,7 +22,7 @@ class InteractsWithTimeTestCase
         assertType('42', $this->freezeSecond(fn (Carbon $date) => 42));
 
         // @phpstan-ignore method.void
-        assertType('null', $this->travelTo(Carbon::now(), function () {
+        assertType('null', $this->travelTo(Carbon::now(), function (): void {
         }));
         assertType('42', $this->travelTo(Carbon::now(), fn () => 42));
     }

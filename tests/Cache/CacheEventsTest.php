@@ -325,7 +325,7 @@ class CacheEventsTest extends TestCase
         $this->dispatchedEvents = [];
 
         $dispatcher = new Dispatcher;
-        $dispatcher->listen('*', function ($event, $payload) {
+        $dispatcher->listen('*', function ($event, $payload): void {
             $this->dispatchedEvents[] = $payload[0];
         });
 

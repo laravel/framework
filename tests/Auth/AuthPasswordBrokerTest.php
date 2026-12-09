@@ -80,7 +80,7 @@ class AuthPasswordBrokerTest extends TestCase
         $broker = $this->getBroker($mocks = $this->getMocks());
         $mocks['users']->expects('retrieveByCredentials')->with(['creds'])->returns(null);
 
-        $this->assertSame(PasswordBrokerContract::INVALID_USER, $broker->reset(['creds'], function () {
+        $this->assertSame(PasswordBrokerContract::INVALID_USER, $broker->reset(['creds'], function (): void {
             //
         }));
     }
@@ -93,7 +93,7 @@ class AuthPasswordBrokerTest extends TestCase
         $mocks['users']->expects('retrieveByCredentials')->with(Arr::except($creds, ['token']))->returns($user);
         $mocks['tokens']->expects('exists')->with($user, 'token')->returns(false);
 
-        $this->assertSame(PasswordBrokerContract::INVALID_TOKEN, $broker->reset($creds, function () {
+        $this->assertSame(PasswordBrokerContract::INVALID_TOKEN, $broker->reset($creds, function (): void {
             //
         }));
     }
@@ -120,7 +120,7 @@ class AuthPasswordBrokerTest extends TestCase
     {
         $executed = false;
 
-        $closure = function () use (&$executed) {
+        $closure = function () use (&$executed): void {
             $executed = true;
         };
 

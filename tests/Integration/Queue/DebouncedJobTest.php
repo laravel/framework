@@ -104,7 +104,7 @@ class DebouncedJobTest extends QueueTestCase
 
         $firedCount = 0;
 
-        Event::listen(JobDebounced::class, function () use (&$firedCount) {
+        Event::listen(JobDebounced::class, function () use (&$firedCount): void {
             $firedCount++;
         });
 

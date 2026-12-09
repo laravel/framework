@@ -15,7 +15,7 @@ class ArtisanCommandTest extends TestCase
     {
         parent::setUp();
 
-        Artisan::command('survey', function () {
+        Artisan::command('survey', function (): void {
             $name = $this->ask('What is your name?');
 
             $language = $this->choice('Which language do you prefer?', [
@@ -27,13 +27,13 @@ class ArtisanCommandTest extends TestCase
             $this->line("Your name is $name and you prefer $language.");
         });
 
-        Artisan::command('slim', function () {
+        Artisan::command('slim', function (): void {
             $this->line($this->ask('Who?'));
             $this->line($this->ask('What?'));
             $this->line($this->ask('Huh?'));
         });
 
-        Artisan::command('interactions', function () {
+        Artisan::command('interactions', function (): void {
             /** @var Command $this */
             $this->ask('What is your name?');
             $this->choice('Which language do you prefer?', [
@@ -51,15 +51,15 @@ class ArtisanCommandTest extends TestCase
 
         Artisan::command('exit {code}', fn () => (int) $this->argument('code'));
 
-        Artisan::command('contains', function () {
+        Artisan::command('contains', function (): void {
             $this->line('My name is Taylor Otwell');
         });
 
-        Artisan::command('zero', function () {
+        Artisan::command('zero', function (): void {
             $this->line('0');
         });
 
-        Artisan::command('new-england', function () {
+        Artisan::command('new-england', function (): void {
             $this->line('The region of New England consists of the following states:');
             $this->info('Connecticut');
             $this->info('Maine');
@@ -209,7 +209,7 @@ class ArtisanCommandTest extends TestCase
 
     public function test_console_command_that_fails_from_unexpected_question_the_command_swallows()
     {
-        Artisan::command('swallow', function () {
+        Artisan::command('swallow', function (): void {
             try {
                 $this->ask('Who?');
             } catch (Throwable) {
@@ -431,7 +431,7 @@ class ArtisanCommandTest extends TestCase
     {
         $test = $this;
 
-        Artisan::command('outer', function () use ($test) {
+        Artisan::command('outer', function () use ($test): void {
             $this->line('Outer');
 
             $test->artisan('contains')->expectsOutput('My name is Taylor Otwell');
@@ -469,7 +469,7 @@ class ArtisanCommandTest extends TestCase
 
         $this->artisan('new-england')
             ->expectsOutput('The region of New England consists of the following states:')
-            ->tap(function ($command) use ($newEngland) {
+            ->tap(function ($command) use ($newEngland): void {
                 foreach ($newEngland as $state) {
                     $command->expectsOutput($state);
                 }

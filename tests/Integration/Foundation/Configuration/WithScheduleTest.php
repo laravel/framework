@@ -27,7 +27,7 @@ class WithScheduleTest extends TestCase
     protected function resolveApplication()
     {
         return Application::configure(static::applicationBasePath())
-            ->withSchedule(function ($schedule) {
+            ->withSchedule(function ($schedule): void {
                 $schedule->command('schedule:clear-cache')->everyMinute();
             })
             ->withCommands([__DIR__.'/Fixtures/console.php'])

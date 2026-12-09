@@ -22,12 +22,12 @@ class DatabaseSchemaBlueprintTest extends TestCase
 
     public function testRenamingAndChangingColumnsWork()
     {
-        DB::connection()->getSchemaBuilder()->create('users', function ($table) {
+        DB::connection()->getSchemaBuilder()->create('users', function ($table): void {
             $table->string('name');
             $table->string('age');
         });
 
-        $blueprint = $this->getBlueprint('SQLite', 'users', function ($table) {
+        $blueprint = $this->getBlueprint('SQLite', 'users', function ($table): void {
             $table->renameColumn('name', 'first_name');
             $table->integer('age')->change();
         });
@@ -49,12 +49,12 @@ class DatabaseSchemaBlueprintTest extends TestCase
     {
         $schema = DB::connection()->getSchemaBuilder();
 
-        $schema->create('test', function (Blueprint $table) {
+        $schema->create('test', function (Blueprint $table): void {
             $table->string('foo');
             $table->string('baz');
         });
 
-        $schema->table('test', function (Blueprint $table) {
+        $schema->table('test', function (Blueprint $table): void {
             $table->renameColumn('foo', 'bar');
             $table->renameColumn('baz', 'qux');
         });
@@ -66,7 +66,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
 
     public function testNativeColumnModifyingOnPostgreSql()
     {
-        $blueprint = $this->getBlueprint('Postgres', 'users', function ($table) {
+        $blueprint = $this->getBlueprint('Postgres', 'users', function ($table): void {
             $table->integer('code')->autoIncrement()->from(10)->comment('my comment')->change();
         });
 
@@ -78,7 +78,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
             'comment on column "users"."code" is \'my comment\'',
         ], $blueprint->toSql());
 
-        $blueprint = $this->getBlueprint('Postgres', 'users', function ($table) {
+        $blueprint = $this->getBlueprint('Postgres', 'users', function ($table): void {
             $table->char('name', 40)->nullable()->default('easy')->collation('unicode')->change();
         });
 
@@ -91,7 +91,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
             'comment on column "users"."name" is NULL',
         ], $blueprint->toSql());
 
-        $blueprint = $this->getBlueprint('Postgres', 'users', function ($table) {
+        $blueprint = $this->getBlueprint('Postgres', 'users', function ($table): void {
             $table->integer('foo')->generatedAs('expression')->always()->change();
         });
 
@@ -105,7 +105,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
             'comment on column "users"."foo" is NULL',
         ], $blueprint->toSql());
 
-        $blueprint = $this->getBlueprint('Postgres', 'users', function ($table) {
+        $blueprint = $this->getBlueprint('Postgres', 'users', function ($table): void {
             $table->geometry('foo', 'point', 1234)->change();
         });
 
@@ -118,7 +118,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
             'comment on column "users"."foo" is NULL',
         ], $blueprint->toSql());
 
-        $blueprint = $this->getBlueprint('Postgres', 'users', function ($table) {
+        $blueprint = $this->getBlueprint('Postgres', 'users', function ($table): void {
             $table->timestamp('added_at', 2)->useCurrent()->storedAs(null)->change();
         });
 
@@ -135,7 +135,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
 
     public function testNativeColumnModifyingOnSqlServer()
     {
-        $blueprint = $this->getBlueprint('SqlServer', 'users', function ($table) {
+        $blueprint = $this->getBlueprint('SqlServer', 'users', function ($table): void {
             $table->timestamp('added_at', 4)->nullable(false)->useCurrent()->change();
         });
 
@@ -145,7 +145,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
             'alter table "users" add default CURRENT_TIMESTAMP for "added_at"',
         ], $blueprint->toSql());
 
-        $blueprint = $this->getBlueprint('SqlServer', 'users', function ($table) {
+        $blueprint = $this->getBlueprint('SqlServer', 'users', function ($table): void {
             $table->char('name', 40)->nullable()->default('easy')->collation('unicode')->change();
         });
 
@@ -155,7 +155,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
             'alter table "users" add default \'easy\' for "name"',
         ], $blueprint->toSql());
 
-        $blueprint = $this->getBlueprint('SqlServer', 'users', function ($table) {
+        $blueprint = $this->getBlueprint('SqlServer', 'users', function ($table): void {
             $table->integer('foo')->change();
         });
 
@@ -167,15 +167,15 @@ class DatabaseSchemaBlueprintTest extends TestCase
 
     public function testChangingColumnWithCollationWorks()
     {
-        DB::connection()->getSchemaBuilder()->create('users', function ($table) {
+        DB::connection()->getSchemaBuilder()->create('users', function ($table): void {
             $table->string('age');
         });
 
-        $blueprint = $this->getBlueprint('SQLite', 'users', function ($table) {
+        $blueprint = $this->getBlueprint('SQLite', 'users', function ($table): void {
             $table->integer('age')->collation('RTRIM')->change();
         });
 
-        $blueprint2 = $this->getBlueprint('SQLite', 'users', function ($table) {
+        $blueprint2 = $this->getBlueprint('SQLite', 'users', function ($table): void {
             $table->integer('age')->collation('NOCASE')->change();
         });
 
@@ -204,12 +204,12 @@ class DatabaseSchemaBlueprintTest extends TestCase
 
     public function testChangingCharColumnsWork()
     {
-        DB::connection()->getSchemaBuilder()->create('users', function ($table) {
+        DB::connection()->getSchemaBuilder()->create('users', function ($table): void {
             $table->string('name');
         });
 
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'users', function ($table) {
+            return $this->getBlueprint($grammar, 'users', function ($table): void {
                 $table->text('changed_col')->change();
             })->toSql();
         };
@@ -226,12 +226,12 @@ class DatabaseSchemaBlueprintTest extends TestCase
 
     public function testChangingPrimaryAutoincrementColumnsToNonAutoincrementColumnsWork()
     {
-        DB::connection()->getSchemaBuilder()->create('users', function ($table) {
+        DB::connection()->getSchemaBuilder()->create('users', function ($table): void {
             $table->increments('id');
         });
 
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'users', function ($table) {
+            return $this->getBlueprint($grammar, 'users', function ($table): void {
                 $table->binary('id')->change();
             })->toSql();
         };
@@ -248,12 +248,12 @@ class DatabaseSchemaBlueprintTest extends TestCase
 
     public function testChangingDoubleColumnsWork()
     {
-        DB::connection()->getSchemaBuilder()->create('products', function ($table) {
+        DB::connection()->getSchemaBuilder()->create('products', function ($table): void {
             $table->integer('price');
         });
 
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'products', function ($table) {
+            return $this->getBlueprint($grammar, 'products', function ($table): void {
                 $table->double('price')->change();
             })->toSql();
         };
@@ -270,7 +270,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
 
     public function testChangingColumnsWithDefaultWorks()
     {
-        DB::connection()->getSchemaBuilder()->create('products', function ($table) {
+        DB::connection()->getSchemaBuilder()->create('products', function ($table): void {
             $table->integer('changed_col');
             $table->timestamp('timestamp_col')->useCurrent();
             $table->integer('integer_col')->default(123);
@@ -278,7 +278,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
         });
 
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'products', function ($table) {
+            return $this->getBlueprint($grammar, 'products', function ($table): void {
                 $table->text('changed_col')->change();
             })->toSql();
         };
@@ -295,16 +295,16 @@ class DatabaseSchemaBlueprintTest extends TestCase
 
     public function testRenameIndexWorks()
     {
-        DB::connection()->getSchemaBuilder()->create('users', function ($table) {
+        DB::connection()->getSchemaBuilder()->create('users', function ($table): void {
             $table->string('name');
             $table->string('age');
         });
-        DB::connection()->getSchemaBuilder()->table('users', function ($table) {
+        DB::connection()->getSchemaBuilder()->table('users', function ($table): void {
             $table->index(['name'], 'index1');
         });
 
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'users', function ($table) {
+            return $this->getBlueprint($grammar, 'users', function ($table): void {
                 $table->renameIndex('index1', 'index2');
             })->toSql();
         };
@@ -337,12 +337,12 @@ class DatabaseSchemaBlueprintTest extends TestCase
 
     public function testAddUniqueIndexWithoutNameWorks()
     {
-        DB::connection()->getSchemaBuilder()->create('users', function ($table) {
+        DB::connection()->getSchemaBuilder()->create('users', function ($table): void {
             $table->string('name')->nullable();
         });
 
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'users', function ($table) {
+            return $this->getBlueprint($grammar, 'users', function ($table): void {
                 $table->string('name')->nullable()->unique()->change();
             })->toSql();
         };
@@ -383,12 +383,12 @@ class DatabaseSchemaBlueprintTest extends TestCase
 
     public function testAddUniqueIndexWithNameWorks()
     {
-        DB::connection()->getSchemaBuilder()->create('users', function ($table) {
+        DB::connection()->getSchemaBuilder()->create('users', function ($table): void {
             $table->string('name')->nullable();
         });
 
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'users', function ($table) {
+            return $this->getBlueprint($grammar, 'users', function ($table): void {
                 $table->unsignedInteger('name')->nullable()->unique('index1')->change();
             })->toSql();
         };
@@ -429,11 +429,11 @@ class DatabaseSchemaBlueprintTest extends TestCase
 
     public function testAddColumnNamedCreateWorks()
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->string('name');
         });
 
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->string('create')->nullable();
         });
 
@@ -442,12 +442,12 @@ class DatabaseSchemaBlueprintTest extends TestCase
 
     public function testDropIndexOnColumnChangeWorks()
     {
-        DB::connection()->getSchemaBuilder()->create('users', function ($table) {
+        DB::connection()->getSchemaBuilder()->create('users', function ($table): void {
             $table->string('name')->nullable();
         });
 
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'users', function ($table) {
+            return $this->getBlueprint($grammar, 'users', function ($table): void {
                 $table->string('name')->nullable()->unique(false)->change();
             })->toSql();
         };
@@ -475,13 +475,13 @@ class DatabaseSchemaBlueprintTest extends TestCase
 
     public function testItDoesNotSetPrecisionHigherThanSupportedWhenRenamingTimestamps()
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->timestamp('created_at');
         });
 
         try {
             // this would only fail in mysql, postgres and sql server
-            Schema::table('users', function (Blueprint $table) {
+            Schema::table('users', function (Blueprint $table): void {
                 $table->renameColumn('created_at', 'new_created_at');
             });
 
@@ -498,7 +498,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
     {
         $this->expectExceptionObject(new RuntimeException('This database driver does not support dropping foreign keys by name.'));
 
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->dropForeign('something');
         });
     }

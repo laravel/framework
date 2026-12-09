@@ -160,7 +160,7 @@ class BroadcastManagerTest extends TestCase
 
         $skipped = [];
 
-        Event::listen(UniqueJobSkipped::class, function ($event) use (&$skipped) {
+        Event::listen(UniqueJobSkipped::class, function ($event) use (&$skipped): void {
             $skipped[] = $event->job;
         });
 

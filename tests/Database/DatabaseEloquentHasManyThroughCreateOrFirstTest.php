@@ -205,7 +205,7 @@ class DatabaseEloquentHasManyThroughCreateOrFirstTest extends TestCase
      */
     protected function competingInsert(array $attributes): void
     {
-        HasManyThroughCreateOrFirstTestChildModel::creating(function () use ($attributes) {
+        HasManyThroughCreateOrFirstTestChildModel::creating(function () use ($attributes): void {
             HasManyThroughCreateOrFirstTestChildModel::flushEventListeners();
 
             $this->seed($attributes);

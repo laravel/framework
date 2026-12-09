@@ -328,7 +328,7 @@ class AuthorizeMiddlewareTest extends TestCase
 
         $request = new Request;
 
-        $next = function () {
+        $next = function (): void {
             //
         };
 

@@ -205,7 +205,7 @@ class DatabaseTruncationTest extends TestCase
         $connection->expects('unsetEventDispatcher');
         $connection->expects('setEventDispatcher')->with($dispatcher);
         $connection->expects('getSchemaBuilder')->returns($schema);
-        $connection->allows('withoutTablePrefix')->resolves(function ($callback) use ($connection) {
+        $connection->allows('withoutTablePrefix')->resolves(function ($callback) use ($connection): void {
             $callback($connection);
         });
         $connection->allows('query')->resolves(function () use ($tablesWithRows) {
@@ -229,7 +229,7 @@ class DatabaseTruncationTest extends TestCase
             $table->allows('selectRaw')->returns($table);
             $table->allows('limit')->returns($table);
             $table->allows('exists')->returns(! in_array($tableName, $emptiedTables));
-            $table->allows('truncate')->resolves(function () use (&$actual, $tableName) {
+            $table->allows('truncate')->resolves(function () use (&$actual, $tableName): void {
                 $actual[] = $tableName;
             });
 

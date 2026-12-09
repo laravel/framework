@@ -52,7 +52,7 @@ class BroadcastedEventsTest extends TestCase
         $broadcast->expects('queue');
         $container->expects('make')->with(BroadcastFactory::class)->returns($broadcast);
 
-        $d->listen(AlwaysBroadcastEvent::class, function ($payload) {
+        $d->listen(AlwaysBroadcastEvent::class, function ($payload): void {
             $_SERVER['__event.test'] = $payload;
         });
 

@@ -277,7 +277,7 @@ class FoundationApplicationTest extends TestCase
     public function testMethodAfterLoadingEnvironmentAddsClosure()
     {
         $app = new Application;
-        $closure = function () {
+        $closure = function (): void {
             //
         };
         $app->afterLoadingEnvironment($closure);
@@ -287,7 +287,7 @@ class FoundationApplicationTest extends TestCase
     public function testBeforeBootstrappingAddsClosure()
     {
         $app = new Application;
-        $closure = function () {
+        $closure = function (): void {
             //
         };
         $app->beforeBootstrapping(RegisterFacades::class, $closure);
@@ -299,15 +299,15 @@ class FoundationApplicationTest extends TestCase
         $app = new Application;
 
         $result = [];
-        $callback1 = function () use (&$result) {
+        $callback1 = function () use (&$result): void {
             $result[] = 1;
         };
 
-        $callback2 = function () use (&$result) {
+        $callback2 = function () use (&$result): void {
             $result[] = 2;
         };
 
-        $callback3 = function () use (&$result) {
+        $callback3 = function () use (&$result): void {
             $result[] = 3;
         };
 
@@ -323,7 +323,7 @@ class FoundationApplicationTest extends TestCase
     public function testAfterBootstrappingAddsClosure()
     {
         $app = new Application;
-        $closure = function () {
+        $closure = function (): void {
             //
         };
         $app->afterBootstrapping(RegisterFacades::class, $closure);
@@ -345,12 +345,12 @@ class FoundationApplicationTest extends TestCase
         $application = new Application;
 
         $counter = 0;
-        $closure = function ($app) use (&$counter, $application) {
+        $closure = function ($app) use (&$counter, $application): void {
             $counter++;
             $this->assertSame($application, $app);
         };
 
-        $closure2 = function ($app) use (&$counter, $application) {
+        $closure2 = function ($app) use (&$counter, $application): void {
             $counter++;
             $this->assertSame($application, $app);
         };
@@ -368,17 +368,17 @@ class FoundationApplicationTest extends TestCase
         $application = new Application;
 
         $counter = 0;
-        $closure = function ($app) use (&$counter, $application) {
+        $closure = function ($app) use (&$counter, $application): void {
             $counter++;
             $this->assertSame($application, $app);
         };
 
-        $closure2 = function ($app) use (&$counter, $application) {
+        $closure2 = function ($app) use (&$counter, $application): void {
             $counter++;
             $this->assertSame($application, $app);
         };
 
-        $closure3 = function ($app) use (&$counter, $application) {
+        $closure3 = function ($app) use (&$counter, $application): void {
             $counter++;
             $this->assertSame($application, $app);
         };

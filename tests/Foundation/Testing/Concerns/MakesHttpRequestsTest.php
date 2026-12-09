@@ -223,7 +223,7 @@ class MakesHttpRequestsTest extends TestCase
         $url = $this->app->make(UrlGenerator::class);
 
         $callOrder = [];
-        TerminatingMiddleware::$callback = function ($request) use (&$callOrder) {
+        TerminatingMiddleware::$callback = function ($request) use (&$callOrder): void {
             $callOrder[] = $request->path();
         };
 

@@ -26,7 +26,7 @@ function test(User $user, Post $post, Comment $comment, Article $article): void
         return ['string' => 'string'];
     }));
 
-    User::addGlobalScope('ancient', function ($builder) {
+    User::addGlobalScope('ancient', function ($builder): void {
         assertType('Illuminate\Database\Eloquent\Builder<User>', $builder);
 
         $builder->where('created_at', '<', Carbon::now()->subYears(2000));

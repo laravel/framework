@@ -63,10 +63,10 @@ class ValidationUniqueRuleTest extends TestCase
 
         $rule = new Unique(EloquentModelStub::class, 'column');
         $rule->where('foo', 'bar');
-        $rule->when(true, function ($rule) {
+        $rule->when(true, function ($rule): void {
             $rule->ignore('Taylor, Otwell', 'id_column');
         });
-        $rule->unless(true, function ($rule) {
+        $rule->unless(true, function ($rule): void {
             $rule->ignore('Chris', 'id_column');
         });
         $this->assertSame('unique:table,column,"Taylor, Otwell",id_column,foo,"bar"', (string) $rule);
@@ -254,7 +254,7 @@ class ValidationUniqueRuleTest extends TestCase
 
     protected function createSchema(): void
     {
-        $this->connection()->getSchemaBuilder()->create('table', function ($table) {
+        $this->connection()->getSchemaBuilder()->create('table', function ($table): void {
             $table->unsignedInteger('id_column');
             $table->string('type');
             $table->boolean('active')->default(true);

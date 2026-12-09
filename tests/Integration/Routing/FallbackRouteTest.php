@@ -24,7 +24,7 @@ class FallbackRouteTest extends TestCase
 
     public function testFallbackWithPrefix()
     {
-        Route::group(['prefix' => 'prefix'], function () {
+        Route::group(['prefix' => 'prefix'], function (): void {
             Route::fallback(function () {
                 return response('fallback', 404);
             });
@@ -56,7 +56,7 @@ class FallbackRouteTest extends TestCase
 
         $this->assertStringContainsString('one', $this->get('/one')->getContent());
 
-        tap($this->get('/non-existing'), function ($response) {
+        tap($this->get('/non-existing'), function ($response): void {
             $this->assertStringContainsString('wildcard', $response->getContent());
             $this->assertEquals(200, $response->getStatusCode());
 

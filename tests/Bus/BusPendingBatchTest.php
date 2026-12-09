@@ -37,13 +37,13 @@ class BusPendingBatchTest extends TestCase
 
         $pendingBatch = new PendingBatch($container, new Collection([$job]));
 
-        $pendingBatch = $pendingBatch->before(function () {
+        $pendingBatch = $pendingBatch->before(function (): void {
             //
-        })->progress(function () {
+        })->progress(function (): void {
             //
-        })->then(function () {
+        })->then(function (): void {
             //
-        })->catch(function () {
+        })->catch(function (): void {
             //
         })->allowFailures()->onConnection('test-connection')->onQueue('test-queue')->withOption('extra-option', 123);
 
@@ -220,7 +220,7 @@ class BusPendingBatchTest extends TestCase
 
         $pendingBatch = new PendingBatch($container, new Collection([$job]));
 
-        $pendingBatch = $pendingBatch->before(function () use (&$beforeCalled) {
+        $pendingBatch = $pendingBatch->before(function () use (&$beforeCalled): void {
             $beforeCalled = true;
         })->onConnection('test-connection')->onQueue('test-queue');
 
@@ -268,7 +268,7 @@ class BusPendingBatchTest extends TestCase
         new PendingBatch(
             new Container,
             new Collection([
-                function () {
+                function (): void {
                 },
             ])
         );

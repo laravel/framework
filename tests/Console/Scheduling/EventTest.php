@@ -152,11 +152,11 @@ class EventTest extends TestCase
         $afterEvent = null;
         $event = new Event(new FakeEventMutex, 'php -i');
 
-        $event->before(function (Event $event) use (&$beforeEvent) {
+        $event->before(function (Event $event) use (&$beforeEvent): void {
             $beforeEvent = $event;
         });
 
-        $event->after(function (Event $event) use (&$afterEvent) {
+        $event->after(function (Event $event) use (&$afterEvent): void {
             $afterEvent = $event;
         });
 
@@ -198,7 +198,7 @@ class EventTest extends TestCase
         $filterEvent = null;
         $event = new Event(new FakeEventMutex, 'php -i');
 
-        $event->before(function (Event $scheduledEvent) use (&$beforeEvent) {
+        $event->before(function (Event $scheduledEvent) use (&$beforeEvent): void {
             $beforeEvent = $scheduledEvent;
         });
 
@@ -223,7 +223,7 @@ class EventTest extends TestCase
 
         $container->instance(Stringable::class, Str::of('injected-string'));
 
-        $event->before(function (Stringable $value) use (&$stringValue) {
+        $event->before(function (Stringable $value) use (&$stringValue): void {
             $stringValue = (string) $value;
         });
 
@@ -284,7 +284,7 @@ class EventTest extends TestCase
         };
 
         $event->withoutOverlapping();
-        $event->before(function () use (&$beforeCallbackCalled) {
+        $event->before(function () use (&$beforeCallbackCalled): void {
             $beforeCallbackCalled = true;
         });
 

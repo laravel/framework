@@ -70,10 +70,10 @@ class CommandSchedulingTest extends TestCase
         $event = $schedule
             ->command("test:{$this->id}")
             ->onOneServer()
-            ->after(function () {
+            ->after(function (): void {
                 $this->fs->append($this->logfile, "foreground:after\n");
             })
-            ->before(function () {
+            ->before(function (): void {
                 $this->fs->append($this->logfile, "foreground:before\n");
             });
 

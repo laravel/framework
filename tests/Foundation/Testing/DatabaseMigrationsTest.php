@@ -27,7 +27,7 @@ class DatabaseMigrationsTest extends TestCase
     {
         RefreshDatabaseState::$migrated = false;
 
-        $this->afterApplicationCreated(function () {
+        $this->afterApplicationCreated(function (): void {
             $this->app['config']->set([
                 'database.default' => 'testing',
                 'database.connections.testing' => [
@@ -64,7 +64,7 @@ class DatabaseMigrationsTest extends TestCase
         // first, so registering ours before runDatabaseMigrations() ensures
         // its own migrate:rollback callback has already fired by the time
         // this one checks the full call list.
-        $this->beforeApplicationDestroyed(function () use ($kernel) {
+        $this->beforeApplicationDestroyed(function () use ($kernel): void {
             $this->assertSame([
                 ['migrate:fresh', ['--drop-views' => false, '--drop-types' => false, '--seed' => false]],
                 ['migrate:rollback', []],
@@ -85,7 +85,7 @@ class DatabaseMigrationsTest extends TestCase
         $kernel = new ConsoleKernelSpy;
         $this->app->instance(ConsoleKernelContract::class, $kernel);
 
-        $this->beforeApplicationDestroyed(function () use ($kernel) {
+        $this->beforeApplicationDestroyed(function () use ($kernel): void {
             $this->assertSame([
                 ['migrate:fresh', ['--drop-views' => true, '--drop-types' => false, '--seed' => false]],
                 ['migrate:rollback', []],
@@ -106,7 +106,7 @@ class DatabaseMigrationsTest extends TestCase
         $kernel = new ConsoleKernelSpy;
         $this->app->instance(ConsoleKernelContract::class, $kernel);
 
-        $this->beforeApplicationDestroyed(function () use ($kernel) {
+        $this->beforeApplicationDestroyed(function () use ($kernel): void {
             $this->assertSame([
                 ['migrate:fresh', ['--drop-views' => false, '--drop-types' => true, '--seed' => false]],
                 ['migrate:rollback', []],

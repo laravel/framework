@@ -24,8 +24,8 @@ class EloquentPrunableTest extends DatabaseTestCase
             'prunable_test_model_missing_prunable_methods',
             'prunable_with_custom_prune_method_test_models',
             'prunable_with_exceptions',
-        ])->each(function ($table) {
-            Schema::create($table, function (Blueprint $table) {
+        ])->each(function ($table): void {
+            Schema::create($table, function (Blueprint $table): void {
                 $table->increments('id');
                 $table->string('name')->nullable();
                 $table->softDeletes();
@@ -48,7 +48,7 @@ class EloquentPrunableTest extends DatabaseTestCase
 
         collect(range(1, 5000))->map(function ($id) {
             return ['name' => 'foo'];
-        })->chunk(200)->each(function ($chunk) {
+        })->chunk(200)->each(function ($chunk): void {
             PrunableTestModel::insert($chunk->all());
         });
 
@@ -66,7 +66,7 @@ class EloquentPrunableTest extends DatabaseTestCase
 
         collect(range(1, 5000))->map(function ($id) {
             return ['deleted_at' => Carbon::now()];
-        })->chunk(200)->each(function ($chunk) {
+        })->chunk(200)->each(function ($chunk): void {
             PrunableSoftDeleteTestModel::insert($chunk->all());
         });
 
@@ -85,7 +85,7 @@ class EloquentPrunableTest extends DatabaseTestCase
 
         collect(range(1, 5000))->map(function ($id) {
             return ['name' => 'foo'];
-        })->chunk(200)->each(function ($chunk) {
+        })->chunk(200)->each(function ($chunk): void {
             PrunableWithCustomPruneMethodTestModel::insert($chunk->all());
         });
 
@@ -106,7 +106,7 @@ class EloquentPrunableTest extends DatabaseTestCase
 
         collect(range(1, 5000))->map(function ($id) {
             return ['name' => 'foo'];
-        })->chunk(200)->each(function ($chunk) {
+        })->chunk(200)->each(function ($chunk): void {
             PrunableWithException::insert($chunk->all());
         });
 

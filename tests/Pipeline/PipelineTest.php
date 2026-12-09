@@ -282,7 +282,7 @@ class PipelineTest extends TestCase
     {
         $result = (new Pipeline(new Container))
             ->send('foo')
-            ->when(true, function (Pipeline $pipeline) {
+            ->when(true, function (Pipeline $pipeline): void {
                 $pipeline->pipe([PipelineTestPipeOne::class]);
             })
             ->then(function ($piped) {
@@ -296,7 +296,7 @@ class PipelineTest extends TestCase
         $_SERVER['__test.pipe.one'] = null;
         $result = (new Pipeline(new Container))
             ->send('foo')
-            ->when(false, function (Pipeline $pipeline) {
+            ->when(false, function (Pipeline $pipeline): void {
                 $pipeline->pipe([PipelineTestPipeOne::class]);
             })
             ->then(function ($piped) {
@@ -310,7 +310,7 @@ class PipelineTest extends TestCase
 
     public function testPipelineFinally()
     {
-        $pipeTwo = function ($piped, $next) {
+        $pipeTwo = function ($piped, $next): void {
             $_SERVER['__test.pipe.two'] = $piped;
 
             $next($piped);
@@ -319,7 +319,7 @@ class PipelineTest extends TestCase
         $result = (new Pipeline(new Container))
             ->send('foo')
             ->through([PipelineTestPipeOne::class, $pipeTwo])
-            ->finally(function ($piped) {
+            ->finally(function ($piped): void {
                 $_SERVER['__test.pipe.finally'] = $piped;
             })
             ->then(function ($piped) {
@@ -336,14 +336,14 @@ class PipelineTest extends TestCase
 
     public function testPipelineFinallyMethodWhenChainIsStopped()
     {
-        $pipeTwo = function ($piped) {
+        $pipeTwo = function ($piped): void {
             $_SERVER['__test.pipe.two'] = $piped;
         };
 
         $result = (new Pipeline(new Container))
             ->send('foo')
             ->through([PipelineTestPipeOne::class, $pipeTwo])
-            ->finally(function ($piped) {
+            ->finally(function ($piped): void {
                 $_SERVER['__test.pipe.finally'] = $piped;
             })
             ->then(function ($piped) {
@@ -375,7 +375,7 @@ class PipelineTest extends TestCase
 
                     return $next($std);
                 },
-            ])->finally(function ($std) {
+            ])->finally(function ($std): void {
                 $this->assertSame(3, $std->value);
 
                 $std->value++;
@@ -407,7 +407,7 @@ class PipelineTest extends TestCase
                     function ($std) {
                         throw new Exception('My Exception: '.$std->value);
                     },
-                ])->finally(function ($std) {
+                ])->finally(function ($std): void {
                     $this->assertSame(1, $std->value);
 
                     $std->value++;

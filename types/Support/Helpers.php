@@ -20,7 +20,7 @@ assertType('User', object_get(new User(), ''));
 assertType('mixed', object_get(new User(), 'name'));
 
 assertType('1', once(fn () => 1));
-assertType('null', once(function () { /** @phpstan-ignore function.void (testing void) */
+assertType('null', once(function (): void { /** @phpstan-ignore function.void (testing void) */
 }));
 
 assertType('Illuminate\Support\Optional', optional());
@@ -36,7 +36,7 @@ assertType('1', retry(5, fn () => 1));
 assertType('object', str());
 assertType('Illuminate\Support\Stringable', str('foo'));
 
-assertType('User', tap(new User(), function ($user) {
+assertType('User', tap(new User(), function ($user): void {
     assertType('User', $user);
 }));
 assertType('Illuminate\Support\HigherOrderTapProxy<User>', tap(new User()));

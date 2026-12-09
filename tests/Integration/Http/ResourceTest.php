@@ -80,14 +80,14 @@ class ResourceTest extends TestCase
 
         $request = Request::create('GET', '/users');
 
-        tap($resource->toArray($request), function ($userAsArray) use ($request) {
+        tap($resource->toArray($request), function ($userAsArray) use ($request): void {
             $this->assertSame(1, $userAsArray['id']);
             $this->assertSame('Taylor Otwell', $userAsArray['name']);
 
             $this->assertInstanceOf(AnonymousResourceCollection::class, $userAsArray['posts']);
             $this->assertSame(PostResource::class, $userAsArray['posts']->collects);
 
-            tap($userAsArray['posts']->toArray($request), function ($postsAsArray) {
+            tap($userAsArray['posts']->toArray($request), function ($postsAsArray): void {
                 $this->assertIsArray($postsAsArray);
                 $this->assertCount(2, $postsAsArray);
                 $this->assertSame(['id' => 5, 'title' => 'Test Title', 'custom' => true], $postsAsArray[0]);
@@ -689,7 +689,7 @@ class ResourceTest extends TestCase
 
         Route::get('/', function () {
             $post = new Post(['id' => 5]);
-            (function () {
+            (function (): void {
                 $this->exists = true;
                 $this->wasRecentlyCreated = false;
             })->bindTo($post)();
@@ -1361,7 +1361,7 @@ class ResourceTest extends TestCase
         $response = $this->withoutExceptionHandling()->get(
             '/', ['Accept' => 'application/json']
         );
-        $createdPosts->each(function ($post) use ($response) {
+        $createdPosts->each(function ($post) use ($response): void {
             $this->assertTrue($response->getOriginalContent()->contains($post));
         });
     }

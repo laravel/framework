@@ -20,7 +20,7 @@ class ScheduleGroupTest extends TestCase
 
         $schedule
             ->daily()
-            ->group(function (ScheduleClass $schedule) {
+            ->group(function (ScheduleClass $schedule): void {
                 $schedule->command('inspire');
             });
 
@@ -30,7 +30,7 @@ class ScheduleGroupTest extends TestCase
 
     public function testGroupedScheduleCanOverrideGroupCronExpression()
     {
-        Schedule::daily()->group(function () {
+        Schedule::daily()->group(function (): void {
             Schedule::command('inspire');
             Schedule::command('inspire')
                 ->twiceDaily();
@@ -45,7 +45,7 @@ class ScheduleGroupTest extends TestCase
     {
         Schedule::everyMinute()
             ->everyThirtySeconds()
-            ->group(function () {
+            ->group(function (): void {
                 Schedule::command('inspire');
             });
 
@@ -58,7 +58,7 @@ class ScheduleGroupTest extends TestCase
     {
         Schedule::everyMinute()
             ->everyThirtySeconds()
-            ->group(function () {
+            ->group(function (): void {
                 Schedule::command('inspire');
                 Schedule::command('inspire')
                     ->everyTwentySeconds();
@@ -76,9 +76,9 @@ class ScheduleGroupTest extends TestCase
     {
         Schedule::daily()
             ->timezone('UTC')
-            ->group(function () {
+            ->group(function (): void {
                 Schedule::command('inspire');
-                Schedule::timezone('Asia/Dhaka')->group(function () {
+                Schedule::timezone('Asia/Dhaka')->group(function (): void {
                     Schedule::command('inspire');
                 });
             });
@@ -90,7 +90,7 @@ class ScheduleGroupTest extends TestCase
 
     public function testGroupCanApplyAttributesToSchedules()
     {
-        Schedule::withAttributes(['team' => 'platform'])->group(function () {
+        Schedule::withAttributes(['team' => 'platform'])->group(function (): void {
             Schedule::command('inspire');
         });
 
@@ -101,7 +101,7 @@ class ScheduleGroupTest extends TestCase
 
     public function testGroupAttributesAreNotDuplicatedOnPendingSchedules()
     {
-        Schedule::withAttributes(['team' => 'platform'])->group(function () {
+        Schedule::withAttributes(['team' => 'platform'])->group(function (): void {
             Schedule::dailyAt('09:00')->command('inspire');
         });
 
@@ -113,7 +113,7 @@ class ScheduleGroupTest extends TestCase
 
     public function testGroupAttributesAreMergedWithPendingAttributes()
     {
-        Schedule::withAttributes(['team' => 'platform'])->group(function () {
+        Schedule::withAttributes(['team' => 'platform'])->group(function (): void {
             Schedule::withAttributes(['tagName' => 'import-premium-podcasts'])
                 ->command('audio:import-podcasts --only-premium');
         });
@@ -129,7 +129,7 @@ class ScheduleGroupTest extends TestCase
     #[DataProvider('groupAttributes')]
     public function testGroupCanApplyAttributeToSchedules(string $property, mixed $value)
     {
-        Schedule::$property($value)->group(function () {
+        Schedule::$property($value)->group(function (): void {
             Schedule::command('inspire');
         });
 
@@ -167,8 +167,8 @@ class ScheduleGroupTest extends TestCase
         Carbon::setTestNow($time);
         $app = app();
 
-        Schedule::days([1, 2, 3, 4, 5, 6])->group(function () {
-            Schedule::between('07:00', '08:00')->group(function () {
+        Schedule::days([1, 2, 3, 4, 5, 6])->group(function (): void {
+            Schedule::between('07:00', '08:00')->group(function (): void {
                 Schedule::call(fn () => 'Task 1')->everyMinute();
                 Schedule::call(fn () => 'Task 2')->everyFiveMinutes();
             });
@@ -224,7 +224,7 @@ class ScheduleGroupTest extends TestCase
     public function testGroupedPendingEventAttribute()
     {
         $schedule = new ScheduleClass;
-        $schedule->weekdays()->group(function ($schedule) {
+        $schedule->weekdays()->group(function ($schedule): void {
             $schedule->command('inspire')->at('00:00'); // this is event, not pending attribute
             $schedule->at('01:00')->command('inspire'); // this is pending attribute
             $schedule->command('inspire');  // this goes back to group pending attribute
@@ -239,7 +239,7 @@ class ScheduleGroupTest extends TestCase
     public function testGroupedPendingEventAttributesWithoutOverlapping()
     {
         $schedule = new ScheduleClass;
-        $schedule->weekdays()->withoutOverlapping()->group(function ($schedule) {
+        $schedule->weekdays()->withoutOverlapping()->group(function ($schedule): void {
             $schedule->command('inspire')->at('14:00'); // this is event, not pending attribute
             $schedule->at('03:00')->command('inspire'); // this is pending attribute
             $schedule->command('inspire');  // this goes back to group pending attribute
@@ -258,7 +258,7 @@ class ScheduleGroupTest extends TestCase
         $schedule = new ScheduleClass;
         $schedule->daily()
             ->withoutOverlapping(1440, releaseOnTerminationSignals: false)
-            ->group(function ($schedule) {
+            ->group(function ($schedule): void {
                 $schedule->command('inspire');
             });
 
@@ -276,7 +276,7 @@ class ScheduleGroupTest extends TestCase
         });
 
         $schedule = new ScheduleClass;
-        $schedule->daily()->sentryMonitor()->group(function ($schedule) {
+        $schedule->daily()->sentryMonitor()->group(function ($schedule): void {
             $schedule->command('inspire');
             $schedule->command('inspire');
         });
@@ -299,7 +299,7 @@ class ScheduleGroupTest extends TestCase
         });
 
         $schedule = new ScheduleClass;
-        $schedule->sentryMonitor()->daily()->onOneServer()->group(function ($schedule) {
+        $schedule->sentryMonitor()->daily()->onOneServer()->group(function ($schedule): void {
             $schedule->command('inspire');
         });
 
@@ -326,7 +326,7 @@ class ScheduleGroupTest extends TestCase
         });
 
         $schedule = new ScheduleClass;
-        $schedule->daily()->sentryMonitor()->customTag('billing')->group(function ($schedule) {
+        $schedule->daily()->sentryMonitor()->customTag('billing')->group(function ($schedule): void {
             $schedule->command('inspire');
             $schedule->command('inspire');
         });
@@ -349,9 +349,9 @@ class ScheduleGroupTest extends TestCase
         });
 
         $schedule = new ScheduleClass;
-        $schedule->daily()->sentryMonitor()->group(function ($schedule) {
+        $schedule->daily()->sentryMonitor()->group(function ($schedule): void {
             $schedule->command('inspire');
-            $schedule->weekly()->group(function ($schedule) {
+            $schedule->weekly()->group(function ($schedule): void {
                 $schedule->command('inspire');
             });
         });
@@ -374,7 +374,7 @@ class ScheduleGroupTest extends TestCase
         });
 
         $schedule = new ScheduleClass;
-        $schedule->daily()->sentryMonitor()->group(function ($schedule) {
+        $schedule->daily()->sentryMonitor()->group(function ($schedule): void {
             $schedule->at('09:00')->command('inspire');
         });
 
@@ -391,10 +391,10 @@ class ScheduleGroupTest extends TestCase
 
         $schedule = new ScheduleClass;
         $schedule->daily()
-            ->onFailure(function () use (&$calls) {
+            ->onFailure(function () use (&$calls): void {
                 $calls[] = 'group-failure';
             })
-            ->group(function ($schedule) {
+            ->group(function ($schedule): void {
                 $schedule->command('inspire');
                 $schedule->command('inspire');
             });
@@ -414,10 +414,10 @@ class ScheduleGroupTest extends TestCase
 
         $schedule = new ScheduleClass;
         $schedule->daily()
-            ->onFailure(function () use (&$calls) {
+            ->onFailure(function () use (&$calls): void {
                 $calls[] = 'group-failure';
             })
-            ->group(function ($schedule) {
+            ->group(function ($schedule): void {
                 $schedule->command('inspire');
             });
 
@@ -433,10 +433,10 @@ class ScheduleGroupTest extends TestCase
 
         $schedule = new ScheduleClass;
         $schedule->daily()
-            ->onSuccess(function () use (&$calls) {
+            ->onSuccess(function () use (&$calls): void {
                 $calls[] = 'group-success';
             })
-            ->group(function ($schedule) {
+            ->group(function ($schedule): void {
                 $schedule->command('inspire');
                 $schedule->command('inspire');
             });
@@ -454,16 +454,16 @@ class ScheduleGroupTest extends TestCase
 
         $schedule = new ScheduleClass;
         $schedule->daily()
-            ->before(function () use (&$calls) {
+            ->before(function () use (&$calls): void {
                 $calls[] = 'before';
             })
-            ->after(function () use (&$calls) {
+            ->after(function () use (&$calls): void {
                 $calls[] = 'after';
             })
-            ->then(function () use (&$calls) {
+            ->then(function () use (&$calls): void {
                 $calls[] = 'then';
             })
-            ->group(function ($schedule) {
+            ->group(function ($schedule): void {
                 $schedule->command('inspire');
             });
 
@@ -480,10 +480,10 @@ class ScheduleGroupTest extends TestCase
 
         $schedule = new ScheduleClass;
         $schedule
-            ->after(function () use (&$calls) {
+            ->after(function () use (&$calls): void {
                 $calls[] = 'after';
             })
-            ->group(function ($schedule) {
+            ->group(function ($schedule): void {
                 $schedule->at('09:00')->command('inspire');
             });
 
@@ -500,11 +500,11 @@ class ScheduleGroupTest extends TestCase
 
         $schedule = new ScheduleClass;
         $schedule->daily()
-            ->onFailure(function () use (&$calls) {
+            ->onFailure(function () use (&$calls): void {
                 $calls[] = 'group';
             })
-            ->group(function ($schedule) use (&$calls) {
-                $schedule->command('inspire')->onFailure(function () use (&$calls) {
+            ->group(function ($schedule) use (&$calls): void {
+                $schedule->command('inspire')->onFailure(function () use (&$calls): void {
                     $calls[] = 'event';
                 });
             });
@@ -521,16 +521,16 @@ class ScheduleGroupTest extends TestCase
 
         $schedule = new ScheduleClass;
         $schedule->daily()
-            ->onFailure(function () use (&$calls) {
+            ->onFailure(function () use (&$calls): void {
                 $calls[] = 'outer';
             })
-            ->group(function ($schedule) use (&$calls) {
+            ->group(function ($schedule) use (&$calls): void {
                 $schedule->command('inspire');
                 $schedule->weekly()
-                    ->onFailure(function () use (&$calls) {
+                    ->onFailure(function () use (&$calls): void {
                         $calls[] = 'inner';
                     })
-                    ->group(function ($schedule) {
+                    ->group(function ($schedule): void {
                         $schedule->command('inspire');
                     });
             });
@@ -551,15 +551,15 @@ class ScheduleGroupTest extends TestCase
 
         $schedule = new ScheduleClass;
         $schedule
-            ->after(function () use (&$calls) {
+            ->after(function () use (&$calls): void {
                 $calls[] = 'outer';
             })
-            ->group(function ($schedule) use (&$calls) {
+            ->group(function ($schedule) use (&$calls): void {
                 $schedule
-                    ->after(function () use (&$calls) {
+                    ->after(function () use (&$calls): void {
                         $calls[] = 'inner';
                     })
-                    ->group(function ($schedule) {
+                    ->group(function ($schedule): void {
                         $schedule->command('inspire');
                     });
             });
@@ -576,16 +576,16 @@ class ScheduleGroupTest extends TestCase
 
         $schedule = new ScheduleClass;
         $schedule
-            ->before(function () use (&$calls) {
+            ->before(function () use (&$calls): void {
                 $calls[] = 'before';
             })
-            ->onSuccess(function () use (&$calls) {
+            ->onSuccess(function () use (&$calls): void {
                 $calls[] = 'success';
             })
-            ->onFailure(function () use (&$calls) {
+            ->onFailure(function () use (&$calls): void {
                 $calls[] = 'failure';
             })
-            ->group(function ($schedule) {
+            ->group(function ($schedule): void {
                 $schedule->command('inspire')->daily();
                 $schedule->command('inspire')->weekly();
             });
@@ -609,10 +609,10 @@ class ScheduleGroupTest extends TestCase
 
         $schedule = new ScheduleClass;
         $schedule
-            ->onFailureWithOutput(function (Event $event, \Illuminate\Support\Stringable $output) use (&$calls) {
+            ->onFailureWithOutput(function (Event $event, \Illuminate\Support\Stringable $output) use (&$calls): void {
                 $calls[] = 'failure:'.$output;
             })
-            ->group(function ($schedule) {
+            ->group(function ($schedule): void {
                 $schedule->command('inspire')->daily();
             });
 

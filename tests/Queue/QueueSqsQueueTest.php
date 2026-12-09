@@ -628,7 +628,7 @@ class QueueSqsQueueTest extends TestCase
         Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
 
         // Ensure the messageGroup method is not called when a messageGroup property is provided.
-        FakeSqsJobWithMessageGroup::createMessageGroupsUsing(function () {
+        FakeSqsJobWithMessageGroup::createMessageGroupsUsing(function (): void {
             $this->fail('The messageGroup method should not be called when a message group is provided.');
         });
 
@@ -681,7 +681,7 @@ class QueueSqsQueueTest extends TestCase
     public function testPushProperlyPushesJobObjectOntoSqsFifoQueueWithDeduplicator()
     {
         // Ensure the deduplicationId method is not called when a deduplicator callback is provided.
-        FakeSqsJobWithDeduplication::createDeduplicationIdsUsing(function () {
+        FakeSqsJobWithDeduplication::createDeduplicationIdsUsing(function (): void {
             $this->fail('The deduplicationId method should not be called when a deduplicator callback is provided.');
         });
 
@@ -1189,7 +1189,7 @@ class QueueSqsQueueTest extends TestCase
     {
         $events = Double::for(\Illuminate\Contracts\Events\Dispatcher::class);
         $dispatched = [];
-        $events->expects('dispatch')->times(4)->resolves(function ($event) use (&$dispatched) {
+        $events->expects('dispatch')->times(4)->resolves(function ($event) use (&$dispatched): void {
             $dispatched[] = $event;
         });
 
@@ -1228,7 +1228,7 @@ class QueueSqsQueueTest extends TestCase
         $container->instance('events', $events = new EventDispatcher);
 
         $queues = [];
-        $events->listen([JobQueueing::class, JobQueued::class], function ($event) use (&$queues) {
+        $events->listen([JobQueueing::class, JobQueued::class], function ($event) use (&$queues): void {
             $queues[] = $event->queue;
         });
 
@@ -1358,7 +1358,7 @@ class QueueSqsQueueTest extends TestCase
 
         $committed = null;
 
-        $transactions->expects('addCallback')->resolves(function ($callback) use (&$committed) {
+        $transactions->expects('addCallback')->resolves(function ($callback) use (&$committed): void {
             $committed = $callback;
         });
 
@@ -1416,7 +1416,7 @@ class QueueSqsQueueTest extends TestCase
 
         $stored = null;
         $store = Double::for(CacheRepository::class);
-        $store->expects('put')->with(Argument::type('string'), Argument::type('string'))->resolves(function ($key, $value) use (&$stored) {
+        $store->expects('put')->with(Argument::type('string'), Argument::type('string'))->resolves(function ($key, $value) use (&$stored): void {
             $stored = $value;
         });
 
@@ -1451,7 +1451,7 @@ class QueueSqsQueueTest extends TestCase
     {
         $events = Double::for(\Illuminate\Contracts\Events\Dispatcher::class);
         $dispatched = [];
-        $events->expects('dispatch')->times(25)->resolves(function ($event) use (&$dispatched) {
+        $events->expects('dispatch')->times(25)->resolves(function ($event) use (&$dispatched): void {
             $dispatched[] = $event;
         });
 

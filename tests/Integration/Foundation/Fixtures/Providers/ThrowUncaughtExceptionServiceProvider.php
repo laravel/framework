@@ -23,7 +23,7 @@ class ThrowUncaughtExceptionServiceProvider extends ServiceProvider
 
     public function boot()
     {
-        Application::starting(function ($artisan) {
+        Application::starting(function ($artisan): void {
             $artisan->add(new ThrowExceptionCommand);
         });
     }

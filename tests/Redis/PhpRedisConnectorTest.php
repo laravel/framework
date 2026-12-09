@@ -635,7 +635,7 @@ class PhpRedisConnectorTest extends TestCase
 
         $connection = new PhpRedisConnection($failedClient, fn () => $healthyClient);
 
-        $result = $connection->pipeline(function ($pipe) {
+        $result = $connection->pipeline(function ($pipe): void {
             $pipe->set('foo', 'bar');
         });
 
@@ -688,7 +688,7 @@ class PhpRedisConnectorTest extends TestCase
 
         $connection = new PhpRedisConnection($failedClient, fn () => $healthyClient);
 
-        $result = $connection->transaction(function ($transaction) {
+        $result = $connection->transaction(function ($transaction): void {
             $transaction->incr('foo');
         });
 
@@ -710,7 +710,7 @@ class PhpRedisConnectorTest extends TestCase
         $connection = new PhpRedisConnection($failedClient, fn () => $healthyClient);
 
         try {
-            $connection->pipeline(function ($pipe) {
+            $connection->pipeline(function ($pipe): void {
                 $pipe->incr('foo');
             });
 
@@ -736,7 +736,7 @@ class PhpRedisConnectorTest extends TestCase
         $connection = new PhpRedisConnection($failedClient, fn () => $healthyClient);
 
         try {
-            $connection->transaction(function ($transaction) {
+            $connection->transaction(function ($transaction): void {
                 $transaction->incr('foo');
             });
 
@@ -755,13 +755,13 @@ class PhpRedisConnectorTest extends TestCase
         $failedClient->expects($this->once())->method('pipeline')->willReturnSelf();
         $failedClient->expects($this->once())->method('exec')->willThrowException(new RedisException('ERR wrong number of arguments'));
 
-        $connection = new PhpRedisConnection($failedClient, function () {
+        $connection = new PhpRedisConnection($failedClient, function (): void {
             $this->fail('The client should not have been rebuilt.');
         });
 
         $this->expectExceptionObject(new RedisException('ERR wrong number of arguments'));
 
-        $connection->pipeline(function ($pipe) {
+        $connection->pipeline(function ($pipe): void {
             $pipe->incr('foo');
         });
     }

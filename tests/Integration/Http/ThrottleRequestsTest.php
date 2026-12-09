@@ -530,7 +530,7 @@ class ThrottleRequestsTest extends TestCase
             return Limit::perMinute(1)->after(fn ($response) => $response->status() === 404);
         });
         $duringRequest = null;
-        Route::get('/', function () use (&$duringRequest) {
+        Route::get('/', function () use (&$duringRequest): void {
             $duringRequest = [
                 Cache::get('throttle-not-found:'),
                 Cache::get('throttle-not-found::timer'),

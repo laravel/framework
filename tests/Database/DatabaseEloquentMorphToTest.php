@@ -99,7 +99,7 @@ class DatabaseEloquentMorphToTest extends TestCase
 
     public function testMorphToWithDynamicDefault()
     {
-        $relation = $this->getRelation()->withDefault(function ($newModel) {
+        $relation = $this->getRelation()->withDefault(function ($newModel): void {
             $newModel->username = 'taylor';
         });
 

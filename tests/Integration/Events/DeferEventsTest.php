@@ -12,7 +12,7 @@ class DeferEventsTest extends TestCase
     {
         unset($_SERVER['__event.test']);
 
-        Event::listen('foo', function ($foo) {
+        Event::listen('foo', function ($foo): void {
             $_SERVER['__event.test'] = $foo;
         });
 
@@ -32,7 +32,7 @@ class DeferEventsTest extends TestCase
     {
         $_SERVER['__model_event.test'] = [];
 
-        TestModel::saved(function () {
+        TestModel::saved(function (): void {
             $_SERVER['__model_event.test'][] = 'saved';
         });
 
@@ -53,11 +53,11 @@ class DeferEventsTest extends TestCase
     {
         $_SERVER['__model_events'] = [];
 
-        TestModel::saved(function () {
+        TestModel::saved(function (): void {
             $_SERVER['__model_events'][] = 'saved:TestModel';
         });
 
-        AnotherTestModel::created(function () {
+        AnotherTestModel::created(function (): void {
             $_SERVER['__model_events'][] = 'created:AnotherTestModel';
         });
 
@@ -82,11 +82,11 @@ class DeferEventsTest extends TestCase
     {
         $_SERVER['__model_events'] = [];
 
-        TestModel::creating(function () {
+        TestModel::creating(function (): void {
             $_SERVER['__model_events'][] = 'creating';
         });
 
-        TestModel::saved(function () {
+        TestModel::saved(function (): void {
             $_SERVER['__model_events'][] = 'saved';
         });
 

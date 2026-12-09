@@ -16,7 +16,7 @@ class QueueFakeTest extends TestCase
 
     public function testFakeFor()
     {
-        Queue::fakeFor(function () {
+        Queue::fakeFor(function (): void {
             Queue::push(new QueueFakeTestJob);
             Queue::assertPushed(QueueFakeTestJob::class);
         });
@@ -24,7 +24,7 @@ class QueueFakeTest extends TestCase
 
     public function testFakeExceptFor()
     {
-        Queue::fakeExceptFor(function () {
+        Queue::fakeExceptFor(function (): void {
             Queue::push(new QueueFakeTestJob);
             Queue::push(new QueueFakeOtherTestJob);
 

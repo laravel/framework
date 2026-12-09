@@ -42,10 +42,10 @@ class PostgresSchemaBuilderTest extends PostgresTestCase
 
     public function testDropAllTablesOnAllSchemas()
     {
-        Schema::create('public.table', function (Blueprint $table) {
+        Schema::create('public.table', function (Blueprint $table): void {
             $table->increments('id');
         });
-        Schema::create('private.table', function (Blueprint $table) {
+        Schema::create('private.table', function (Blueprint $table): void {
             $table->increments('id');
         });
 
@@ -62,10 +62,10 @@ class PostgresSchemaBuilderTest extends PostgresTestCase
         $this->app['config']->set('database.connections.pgsql.dont_drop', ['spatial_ref_sys', 'table']);
         DB::purge('pgsql');
 
-        Schema::create('public.table', function (Blueprint $table) {
+        Schema::create('public.table', function (Blueprint $table): void {
             $table->increments('id');
         });
-        Schema::create('private.table', function (Blueprint $table) {
+        Schema::create('private.table', function (Blueprint $table): void {
             $table->increments('id');
         });
 
@@ -82,10 +82,10 @@ class PostgresSchemaBuilderTest extends PostgresTestCase
         $this->app['config']->set('database.connections.pgsql.dont_drop', ['spatial_ref_sys', 'private.table']);
         DB::purge('pgsql');
 
-        Schema::create('public.table', function (Blueprint $table) {
+        Schema::create('public.table', function (Blueprint $table): void {
             $table->increments('id');
         });
-        Schema::create('private.table', function (Blueprint $table) {
+        Schema::create('private.table', function (Blueprint $table): void {
             $table->increments('id');
         });
 
@@ -114,13 +114,13 @@ class PostgresSchemaBuilderTest extends PostgresTestCase
     public function testDropIndexOnSchemaQualifiedTable()
     {
         foreach (['public.table', 'private.table'] as $name) {
-            Schema::create($name, function (Blueprint $table) {
+            Schema::create($name, function (Blueprint $table): void {
                 $table->string('name');
                 $table->index('name', 'table_name_index');
             });
         }
 
-        Schema::table('private.table', function (Blueprint $table) {
+        Schema::table('private.table', function (Blueprint $table): void {
             $table->dropIndex('table_name_index');
         });
 
@@ -131,13 +131,13 @@ class PostgresSchemaBuilderTest extends PostgresTestCase
     public function testRenameIndexOnSchemaQualifiedTable()
     {
         foreach (['public.table', 'private.table'] as $name) {
-            Schema::create($name, function (Blueprint $table) {
+            Schema::create($name, function (Blueprint $table): void {
                 $table->string('name');
                 $table->index('name', 'table_name_index');
             });
         }
 
-        Schema::table('private.table', function (Blueprint $table) {
+        Schema::table('private.table', function (Blueprint $table): void {
             $table->renameIndex('table_name_index', 'renamed_index');
         });
 
@@ -147,7 +147,7 @@ class PostgresSchemaBuilderTest extends PostgresTestCase
 
     public function testAddTableCommentOnNewTable()
     {
-        Schema::create('public.posts', function (Blueprint $table) {
+        Schema::create('public.posts', function (Blueprint $table): void {
             $table->comment('This is a comment');
         });
 
@@ -156,12 +156,12 @@ class PostgresSchemaBuilderTest extends PostgresTestCase
 
     public function testAddTableCommentOnExistingTable()
     {
-        Schema::create('public.posts', function (Blueprint $table) {
+        Schema::create('public.posts', function (Blueprint $table): void {
             $table->id();
             $table->comment('This is a comment');
         });
 
-        Schema::table('public.posts', function (Blueprint $table) {
+        Schema::table('public.posts', function (Blueprint $table): void {
             $table->comment('This is a new comment');
         });
 
@@ -170,11 +170,11 @@ class PostgresSchemaBuilderTest extends PostgresTestCase
 
     public function testGetTables()
     {
-        Schema::create('public.table', function (Blueprint $table) {
+        Schema::create('public.table', function (Blueprint $table): void {
             $table->string('name');
         });
 
-        Schema::create('private.table', function (Blueprint $table) {
+        Schema::create('private.table', function (Blueprint $table): void {
             $table->integer('votes');
         });
 
@@ -229,7 +229,7 @@ class PostgresSchemaBuilderTest extends PostgresTestCase
 
     public function testGetRawIndex()
     {
-        Schema::create('public.table', function (Blueprint $table) {
+        Schema::create('public.table', function (Blueprint $table): void {
             $table->id();
             $table->timestamps();
             $table->rawIndex("DATE_TRUNC('year'::text,created_at)", 'table_raw_index');
@@ -242,7 +242,7 @@ class PostgresSchemaBuilderTest extends PostgresTestCase
 
     public function testCreateIndexesOnline()
     {
-        Schema::create('public.table', function (Blueprint $table) {
+        Schema::create('public.table', function (Blueprint $table): void {
             $table->id();
             $table->timestamps();
             $table->string('title', 200);
@@ -282,7 +282,7 @@ class PostgresSchemaBuilderTest extends PostgresTestCase
 
     public function testDropAllTablesIgnoresTablesOwnedByExtensions()
     {
-        Schema::create('public.table', function (Blueprint $table) {
+        Schema::create('public.table', function (Blueprint $table): void {
             $table->increments('id');
         });
 

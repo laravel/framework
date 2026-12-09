@@ -14,7 +14,7 @@ class DatabaseConcernsBuildsQueriesTraitTest extends TestCase
             use BuildsQueries;
         };
 
-        $mock->tap(function ($builder) use ($mock) {
+        $mock->tap(function ($builder) use ($mock): void {
             $this->assertEquals($mock, $builder);
         });
     }

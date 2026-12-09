@@ -43,11 +43,11 @@ class RedisQueueTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->afterApplicationCreated(function () {
+        $this->afterApplicationCreated(function (): void {
             $this->setUpRedis();
         });
 
-        $this->beforeApplicationDestroyed(function () {
+        $this->beforeApplicationDestroyed(function (): void {
             $this->tearDownRedis();
         });
 
@@ -511,7 +511,7 @@ class RedisQueueTest extends TestCase
         $dispatched = [];
 
         $events = new EventsDispatcher;
-        $events->listen([JobQueueing::class, JobQueued::class], function ($event) use (&$dispatched) {
+        $events->listen([JobQueueing::class, JobQueued::class], function ($event) use (&$dispatched): void {
             $dispatched[] = $event;
         });
 

@@ -329,7 +329,7 @@ class FilesystemManagerTest extends TestCase
     public function testCanBuildScopedDisks()
     {
         try {
-            $filesystem = new FilesystemManager(tap(new Application, function ($app) {
+            $filesystem = new FilesystemManager(tap(new Application, function ($app): void {
                 $app['config'] = [
                     'filesystems.disks.local' => [
                         'driver' => 'local',
@@ -356,7 +356,7 @@ class FilesystemManagerTest extends TestCase
     public function testCanBuildScopedDiskFromScopedDisk()
     {
         try {
-            $filesystem = new FilesystemManager(tap(new Application, function ($app) {
+            $filesystem = new FilesystemManager(tap(new Application, function ($app): void {
                 $app['config'] = [
                     'filesystems.disks.local' => [
                         'driver' => 'local',
@@ -389,7 +389,7 @@ class FilesystemManagerTest extends TestCase
     public function testCanBuildScopedDisksWithVisibility()
     {
         try {
-            $filesystem = new FilesystemManager(tap(new Application, function ($app) {
+            $filesystem = new FilesystemManager(tap(new Application, function ($app): void {
                 $app['config'] = [
                     'filesystems.disks.local' => [
                         'driver' => 'local',
@@ -420,7 +420,7 @@ class FilesystemManagerTest extends TestCase
     public function testCanBuildScopedDisksWithThrow()
     {
         try {
-            $filesystem = new FilesystemManager(tap(new Application, function ($app) {
+            $filesystem = new FilesystemManager(tap(new Application, function ($app): void {
                 $app['config'] = [
                     'filesystems.disks.local' => [
                         'driver' => 'local',
@@ -756,7 +756,7 @@ class FilesystemManagerTest extends TestCase
 
     public function testCustomDriverClosureBoundObjectIsFilesystemManager()
     {
-        $manager = new FilesystemManager(tap(new Application, function ($app) {
+        $manager = new FilesystemManager(tap(new Application, function ($app): void {
             $app['config'] = [
                 'filesystems.disks.'.__CLASS__ => [
                     'driver' => __CLASS__,
@@ -769,7 +769,7 @@ class FilesystemManagerTest extends TestCase
 
     public function testCustomDriverStaticClosure()
     {
-        $manager = new FilesystemManager(tap(new Application, static function ($app) {
+        $manager = new FilesystemManager(tap(new Application, static function ($app): void {
             $app['config'] = [
                 'filesystems.disks.'.__CLASS__ => [
                     'driver' => __CLASS__,
@@ -785,7 +785,7 @@ class FilesystemManagerTest extends TestCase
 
     public function testInvokableObjectDriverClosure()
     {
-        $manager = new FilesystemManager(tap(new Application, static function ($app) {
+        $manager = new FilesystemManager(tap(new Application, static function ($app): void {
             $app['config'] = [
                 'filesystems.disks.'.__CLASS__ => [
                     'driver' => __CLASS__,
@@ -832,7 +832,7 @@ class FilesystemManagerTest extends TestCase
         $primary = $this->temporaryDirectory('primary');
         $fallback = $this->temporaryDirectory('fallback');
 
-        return new FilesystemManager(tap(new Application, function ($app) use ($primary, $fallback, $readThroughConfig, $primaryConfig, $fallbackConfig) {
+        return new FilesystemManager(tap(new Application, function ($app) use ($primary, $fallback, $readThroughConfig, $primaryConfig, $fallbackConfig): void {
             $app['config'] = [
                 'filesystems.disks.primary' => array_replace([
                     'driver' => 'local',
@@ -853,7 +853,7 @@ class FilesystemManagerTest extends TestCase
 
     protected function filesystemManagerWithLocalDisks(): FilesystemManager
     {
-        return new FilesystemManager(tap(new Application, function ($app) {
+        return new FilesystemManager(tap(new Application, function ($app): void {
             $app['config'] = [
                 'filesystems.disks.local' => [
                     'driver' => 'local',

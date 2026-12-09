@@ -31,7 +31,7 @@ class FoundationFormRequestModelTest extends TestCase
         $this->db->addConnection(['driver' => 'sqlite', 'database' => ':memory:']);
         $this->db->bootEloquent();
 
-        $this->db->getConnection()->getSchemaBuilder()->create('blog_posts', function (Blueprint $table) {
+        $this->db->getConnection()->getSchemaBuilder()->create('blog_posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('account_id');
             $table->string('slug')->unique();
@@ -100,13 +100,13 @@ class FoundationFormRequestModelTest extends TestCase
         $request = FormRequest::create('/', 'POST', ['blog_post_id' => $post->id]);
         $request->setContainer($this->app);
 
-        $model = $request->model('blog_post_id', function (Builder $query) {
+        $model = $request->model('blog_post_id', function (Builder $query): void {
             $query->where('account_id', 1);
         });
 
         $this->assertTrue($model->is($post));
 
-        $this->assertNull($request->model('blog_post_id', function (Builder $query) {
+        $this->assertNull($request->model('blog_post_id', function (Builder $query): void {
             $query->where('account_id', 2);
         }));
     }
@@ -116,13 +116,13 @@ class FoundationFormRequestModelTest extends TestCase
         $post = BlogPost::create(['account_id' => 1, 'slug' => 'first']);
         $request = FormRequest::create('/', 'POST', ['article_id' => $post->id]);
 
-        $model = $request->model('article_id', BlogPost::class, function (Builder $query) {
+        $model = $request->model('article_id', BlogPost::class, function (Builder $query): void {
             $query->where('account_id', 1);
         });
 
         $this->assertTrue($model->is($post));
 
-        $this->assertNull($request->model('article_id', BlogPost::class, function (Builder $query) {
+        $this->assertNull($request->model('article_id', BlogPost::class, function (Builder $query): void {
             $query->where('account_id', 2);
         }));
     }
@@ -133,7 +133,7 @@ class FoundationFormRequestModelTest extends TestCase
         $request = FormRequest::create('/', 'POST', ['blog_post_id' => $post->id]);
         $request->setContainer($this->app);
 
-        $this->assertNull($request->model('blog_post_id', null, function (Builder $query) {
+        $this->assertNull($request->model('blog_post_id', null, function (Builder $query): void {
             $query->where('account_id', 2);
         }));
     }
@@ -143,7 +143,7 @@ class FoundationFormRequestModelTest extends TestCase
     {
         $request = FormRequest::create('/', 'POST', $input);
 
-        $this->assertNull($request->model('blog_post_id', function () {
+        $this->assertNull($request->model('blog_post_id', function (): void {
             $this->fail('The callback should not be called for empty input.');
         }));
     }
@@ -196,7 +196,7 @@ class FoundationFormRequestModelTest extends TestCase
     public function testGlobalScopesAreAppliedAndCanBeRemovedByTheCallback()
     {
         $post = BlogPost::create(['account_id' => 2, 'slug' => 'first']);
-        BlogPost::addGlobalScope('account', function (Builder $query) {
+        BlogPost::addGlobalScope('account', function (Builder $query): void {
             $query->where('account_id', 1);
         });
 
@@ -204,7 +204,7 @@ class FoundationFormRequestModelTest extends TestCase
         $request->setContainer($this->app);
 
         $this->assertNull($request->model('blog_post_id'));
-        $this->assertTrue($request->model('blog_post_id', function (Builder $query) {
+        $this->assertTrue($request->model('blog_post_id', function (Builder $query): void {
             $query->withoutGlobalScope('account');
         })->is($post));
     }
@@ -245,7 +245,7 @@ class FoundationFormRequestModelTest extends TestCase
         $post = BlogPost::create(['account_id' => 1, 'slug' => 'first']);
         $request = FormRequest::create('/', 'POST', ['article_id' => $post->id]);
 
-        $model = $request->modelOrFail('article_id', BlogPost::class, function (Builder $query) {
+        $model = $request->modelOrFail('article_id', BlogPost::class, function (Builder $query): void {
             $query->where('account_id', 1);
         });
 
@@ -258,7 +258,7 @@ class FoundationFormRequestModelTest extends TestCase
         $request = FormRequest::create('/', 'POST', ['blog_post_id' => $post->id]);
         $request->setContainer($this->app);
 
-        $model = $request->modelOrFail('blog_post_id', function (Builder $query) {
+        $model = $request->modelOrFail('blog_post_id', function (Builder $query): void {
             $query->where('account_id', 1);
         });
 
@@ -283,7 +283,7 @@ class FoundationFormRequestModelTest extends TestCase
 
         $this->expectExceptionObject((new ModelNotFoundException)->setModel(BlogPost::class));
 
-        $request->modelOrFail('blog_post_id', function (Builder $query) {
+        $request->modelOrFail('blog_post_id', function (Builder $query): void {
             $query->where('account_id', 2);
         });
     }
@@ -296,7 +296,7 @@ class FoundationFormRequestModelTest extends TestCase
 
         $this->expectExceptionObject((new ModelNotFoundException)->setModel(BlogPost::class));
 
-        $request->modelOrFail('blog_post_id', BlogPost::class, function (Builder $query) {
+        $request->modelOrFail('blog_post_id', BlogPost::class, function (Builder $query): void {
             $query->where('account_id', 1);
         });
     }
@@ -372,7 +372,7 @@ class FoundationFormRequestModelTest extends TestCase
         $request = FormRequest::create('/', 'POST', ['blog_post_ids' => [$first->id, $second->id]]);
         $request->setContainer($this->app);
 
-        $models = $request->models('blog_post_ids', function (Builder $query) {
+        $models = $request->models('blog_post_ids', function (Builder $query): void {
             $query->where('account_id', 1);
         });
 
@@ -385,7 +385,7 @@ class FoundationFormRequestModelTest extends TestCase
         $second = BlogPost::create(['account_id' => 2, 'slug' => 'second']);
         $request = FormRequest::create('/', 'POST', ['article_ids' => [$first->id, $second->id]]);
 
-        $models = $request->models('article_ids', BlogPost::class, function (Builder $query) {
+        $models = $request->models('article_ids', BlogPost::class, function (Builder $query): void {
             $query->where('account_id', 2);
         });
 
@@ -398,7 +398,7 @@ class FoundationFormRequestModelTest extends TestCase
         $request = FormRequest::create('/', 'POST', ['blog_post_ids' => [$post->id]]);
         $request->setContainer($this->app);
 
-        $models = $request->models('blog_post_ids', null, function (Builder $query) {
+        $models = $request->models('blog_post_ids', null, function (Builder $query): void {
             $query->where('account_id', 2);
         });
 
@@ -441,7 +441,7 @@ class FoundationFormRequestModelTest extends TestCase
         $request = FormRequest::create('/', 'POST', ['blog_post_id' => $post->id]);
         $request->setContainer($this->app);
 
-        $model = $request->model('blog_post_id', function (Builder $query) {
+        $model = $request->model('blog_post_id', function (Builder $query): void {
             $query->where('account_id', 1)->orWhere('account_id', 2);
         });
 
@@ -456,7 +456,7 @@ class FoundationFormRequestModelTest extends TestCase
 
         $this->expectException(ModelNotFoundException::class);
 
-        $request->modelOrFail('blog_post_id', function (Builder $query) {
+        $request->modelOrFail('blog_post_id', function (Builder $query): void {
             $query->where('account_id', 1)->orWhere('account_id', 2);
         });
     }
@@ -468,7 +468,7 @@ class FoundationFormRequestModelTest extends TestCase
         $request = FormRequest::create('/', 'POST', ['blog_post_ids' => [$post->id]]);
         $request->setContainer($this->app);
 
-        $models = $request->models('blog_post_ids', function (Builder $query) {
+        $models = $request->models('blog_post_ids', function (Builder $query): void {
             $query->where('account_id', 1)->orWhere('account_id', 2);
         });
 

@@ -14,7 +14,7 @@ class DatabaseMariaDbSchemaBuilderTest extends MariaDbTestCase
 {
     public function testAddCommentToTable()
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->id();
             $table->comment('This is a comment');
         });
@@ -32,7 +32,7 @@ class DatabaseMariaDbSchemaBuilderTest extends MariaDbTestCase
 
     public function testGetColumnsReportsJsonColumnsAsJson()
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->json('options');
             $table->jsonb('settings')->nullable();
             $table->longText('bio');

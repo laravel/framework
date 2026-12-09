@@ -13,7 +13,7 @@ class DatabaseMariaDbSchemaBuilderAlterTableWithEnumTest extends MariaDbTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->integer('id');
             $table->string('name');
             $table->string('age');
@@ -28,7 +28,7 @@ class DatabaseMariaDbSchemaBuilderAlterTableWithEnumTest extends MariaDbTestCase
 
     public function testRenameColumnOnTableWithEnum()
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->renameColumn('name', 'username');
         });
 
@@ -37,7 +37,7 @@ class DatabaseMariaDbSchemaBuilderAlterTableWithEnumTest extends MariaDbTestCase
 
     public function testChangeColumnOnTableWithEnum()
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->unsignedInteger('age')->change();
         });
 
@@ -57,7 +57,7 @@ class DatabaseMariaDbSchemaBuilderAlterTableWithEnumTest extends MariaDbTestCase
             $this->assertContains($column, $columns);
         }
 
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->integer('id');
             $table->string('title');
         });

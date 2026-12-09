@@ -378,7 +378,7 @@ class QueueTest extends TestCase
             'timeout' => 30,
         ]);
         Http::globalRequestMiddleware(fn ($request) => $request->withHeader('X-Global', 'Foo'));
-        Http::fake(function ($request, $requestOptions) use (&$options, &$hasGlobalHeader) {
+        Http::fake(function ($request, $requestOptions) use (&$options, &$hasGlobalHeader): void {
             if (str_ends_with($request->url(), '/next')) {
                 $options = $requestOptions;
                 $hasGlobalHeader = $request->hasHeader('X-Global');
@@ -2049,7 +2049,7 @@ class QueueTest extends TestCase
             }
         };
 
-        $queue->recorder = function ($id) use (&$sequence) {
+        $queue->recorder = function ($id) use (&$sequence): void {
             $sequence[] = "pushed {$id}";
         };
 

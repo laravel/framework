@@ -693,7 +693,7 @@ class ScheduleListCommandTest extends TestCase
 
     public function testClosureCommandsMayBeScheduled()
     {
-        $closure = function () {
+        $closure = function (): void {
         };
 
         Artisan::command('one', $closure)->weekly()->everySecond();

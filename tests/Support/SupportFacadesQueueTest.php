@@ -38,7 +38,7 @@ class SupportFacadesQueueTest extends TestCase
 
     public function testFakeFor()
     {
-        Queue::fakeFor(function () {
+        Queue::fakeFor(function (): void {
             (new QueueForStub)->pushJob();
 
             Queue::assertPushed(QueueJobStub::class);
@@ -51,7 +51,7 @@ class SupportFacadesQueueTest extends TestCase
 
     public function testFakeForSwapsQueueManager()
     {
-        Queue::fakeFor(function () {
+        Queue::fakeFor(function (): void {
             $this->assertInstanceOf(QueueFake::class, Queue::getFacadeRoot());
         });
 
@@ -68,7 +68,7 @@ class SupportFacadesQueueTest extends TestCase
 
     public function testFakeExceptFor()
     {
-        Queue::fakeExceptFor(function () {
+        Queue::fakeExceptFor(function (): void {
             $this->assertInstanceOf(QueueFake::class, Queue::getFacadeRoot());
         }, [QueueJobStub::class]);
 
@@ -77,7 +77,7 @@ class SupportFacadesQueueTest extends TestCase
 
     public function testFakeExceptForSwapsQueueManager()
     {
-        Queue::fakeExceptFor(function () {
+        Queue::fakeExceptFor(function (): void {
             $this->assertInstanceOf(QueueFake::class, Queue::getFacadeRoot());
         }, []);
 

@@ -14,7 +14,7 @@ class JsonLikeTest extends MariaDbTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('tasks', function (Blueprint $table) {
+        Schema::create('tasks', function (Blueprint $table): void {
             $table->id();
             $table->json('data');
         });

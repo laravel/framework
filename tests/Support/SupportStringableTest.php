@@ -554,8 +554,8 @@ class SupportStringableTest extends TestCase
 
     public function testWhenEmpty()
     {
-        tap($this->stringable(), function ($stringable) {
-            $this->assertSame($stringable, $stringable->whenEmpty(function () {
+        tap($this->stringable(), function ($stringable): void {
+            $this->assertSame($stringable, $stringable->whenEmpty(function (): void {
                 //
             }));
         });
@@ -571,7 +571,7 @@ class SupportStringableTest extends TestCase
 
     public function testWhenNotEmpty()
     {
-        tap($this->stringable(), function ($stringable) {
+        tap($this->stringable(), function ($stringable): void {
             $this->assertSame($stringable, $stringable->whenNotEmpty(function ($stringable) {
                 return $stringable.'.';
             }));
@@ -1435,7 +1435,7 @@ class SupportStringableTest extends TestCase
 
         $fromTheTap = '';
 
-        $stringable = $stringable->tap(function (Stringable $string) use (&$fromTheTap) {
+        $stringable = $stringable->tap(function (Stringable $string) use (&$fromTheTap): void {
             $fromTheTap = $string->substr(0, 3);
         });
 
@@ -1716,7 +1716,7 @@ class SupportStringableTest extends TestCase
     {
         $log = new Collection;
 
-        VarDumper::setHandler(function ($value) use ($log) {
+        VarDumper::setHandler(function ($value) use ($log): void {
             $log->add($value);
         });
 

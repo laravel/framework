@@ -412,7 +412,7 @@ class ContainerTest extends TestCase
     public function testBound()
     {
         $container = new Container;
-        $container->bind(ContainerConcreteStub::class, function () {
+        $container->bind(ContainerConcreteStub::class, function (): void {
             //
         });
         $this->assertTrue($container->bound(ContainerConcreteStub::class));
@@ -448,13 +448,13 @@ class ContainerTest extends TestCase
         unset($_SERVER['__test.rebind']);
 
         $container = new Container;
-        $container->bind('foo', function () {
+        $container->bind('foo', function (): void {
             //
         });
-        $container->rebinding('foo', function () {
+        $container->rebinding('foo', function (): void {
             $_SERVER['__test.rebind'] = true;
         });
-        $container->bind('foo', function () {
+        $container->bind('foo', function (): void {
             //
         });
 
@@ -466,13 +466,13 @@ class ContainerTest extends TestCase
         unset($_SERVER['__test.rebind']);
 
         $container = new Container;
-        $container->instance('foo', function () {
+        $container->instance('foo', function (): void {
             //
         });
-        $container->rebinding('foo', function () {
+        $container->rebinding('foo', function (): void {
             $_SERVER['__test.rebind'] = true;
         });
-        $container->instance('foo', function () {
+        $container->instance('foo', function (): void {
             //
         });
 
@@ -484,10 +484,10 @@ class ContainerTest extends TestCase
         $_SERVER['__test.rebind'] = false;
 
         $container = new Container;
-        $container->rebinding('foo', function () {
+        $container->rebinding('foo', function (): void {
             $_SERVER['__test.rebind'] = true;
         });
-        $container->instance('foo', function () {
+        $container->instance('foo', function (): void {
             //
         });
 
@@ -601,7 +601,7 @@ class ContainerTest extends TestCase
     {
         $container = new Container;
 
-        $container->afterResolvingAttribute(ContainerCurrentResolvingAttribute::class, function ($attr, $instance, $container) {
+        $container->afterResolvingAttribute(ContainerCurrentResolvingAttribute::class, function ($attr, $instance, $container): void {
             $this->assertEquals(ContainerCurrentResolvingConcrete::class, $container->currentlyResolving());
         });
 

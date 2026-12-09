@@ -292,7 +292,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanRegisterNamespacedGroupRouteWithControllerActionArray()
     {
-        $this->router->group(['namespace' => 'WhatEver'], function () {
+        $this->router->group(['namespace' => 'WhatEver'], function (): void {
             $this->router->middleware('controller-middleware')
                 ->get('users', [RouteRegistrarControllerStub::class, 'index']);
         });
@@ -300,7 +300,7 @@ class RouteRegistrarTest extends TestCase
         $this->seeResponse('controller', Request::create('users', 'GET'));
         $this->seeMiddleware('controller-middleware');
 
-        $this->router->group(['namespace' => 'WhatEver'], function () {
+        $this->router->group(['namespace' => 'WhatEver'], function (): void {
             $this->router->middleware('controller-middleware')
                 ->get('users', ['\\'.RouteRegistrarControllerStub::class, 'index']);
         });
@@ -321,7 +321,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanRegisterGroupWithMiddleware()
     {
-        $this->router->middleware('group-middleware')->group(function ($router) {
+        $this->router->middleware('group-middleware')->group(function ($router): void {
             $router->get('users', function () {
                 return 'all-users';
             });
@@ -333,7 +333,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanRegisterGroupWithoutMiddleware()
     {
-        $this->router->withoutMiddleware('one')->group(function ($router) {
+        $this->router->withoutMiddleware('one')->group(function ($router): void {
             $router->get('users', function () {
                 return 'all-users';
             })->middleware(['one', 'two']);
@@ -353,7 +353,7 @@ class RouteRegistrarTest extends TestCase
             }
         };
 
-        $this->router->middleware($one)->group(function ($router) {
+        $this->router->middleware($one)->group(function ($router): void {
             $router->get('users', function () {
                 return 'all-users';
             });
@@ -365,7 +365,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanRegisterGroupWithNamespace()
     {
-        $this->router->namespace('App\Http\Controllers')->group(function ($router) {
+        $this->router->namespace('App\Http\Controllers')->group(function ($router): void {
             $router->get('users', 'UsersController@index');
         });
 
@@ -374,7 +374,7 @@ class RouteRegistrarTest extends TestCase
             $this->getRoute()->getAction()['uses']
         );
 
-        $this->router->namespace('App\Http\Controllers')->group(function ($router) {
+        $this->router->namespace('App\Http\Controllers')->group(function ($router): void {
             $router->redirect('users', '/');
         });
 
@@ -386,7 +386,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanRegisterGroupWithPrefix()
     {
-        $this->router->prefix('api')->group(function ($router) {
+        $this->router->prefix('api')->group(function ($router): void {
             $router->get('users', 'UsersController@index');
         });
 
@@ -395,7 +395,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanRegisterGroupWithPrefixAndWhere()
     {
-        $this->router->prefix('foo/{bar}')->where(['bar' => '[0-9]+'])->group(function ($router) {
+        $this->router->prefix('foo/{bar}')->where(['bar' => '[0-9]+'])->group(function ($router): void {
             $router->get('here', function () {
                 return 'good';
             });
@@ -406,7 +406,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanRegisterGroupWithNamePrefix()
     {
-        $this->router->name('api.')->group(function ($router) {
+        $this->router->name('api.')->group(function ($router): void {
             $router->get('users', 'UsersController@index')->name('users');
         });
 
@@ -415,7 +415,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanRegisterGroupWithDomain()
     {
-        $this->router->domain('{account}.myapp.com')->group(function ($router) {
+        $this->router->domain('{account}.myapp.com')->group(function ($router): void {
             $router->get('users', 'UsersController@index');
         });
 
@@ -424,7 +424,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanRegisterGroupWithDomainAndNamePrefix()
     {
-        $this->router->domain('{account}.myapp.com')->name('api.')->group(function ($router) {
+        $this->router->domain('{account}.myapp.com')->name('api.')->group(function ($router): void {
             $router->get('users', 'UsersController@index')->name('users');
         });
 
@@ -434,7 +434,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanRegisterGroupWithController()
     {
-        $this->router->controller(RouteRegistrarControllerStub::class)->group(function ($router) {
+        $this->router->controller(RouteRegistrarControllerStub::class)->group(function ($router): void {
             $router->get('users', 'index');
         });
 
@@ -446,7 +446,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanOverrideGroupControllerWithStringSyntax()
     {
-        $this->router->controller(RouteRegistrarControllerStub::class)->group(function ($router) {
+        $this->router->controller(RouteRegistrarControllerStub::class)->group(function ($router): void {
             $router->get('users', 'UserController@index');
         });
 
@@ -458,7 +458,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanOverrideGroupControllerWithClosureSyntax()
     {
-        $this->router->controller(RouteRegistrarControllerStub::class)->group(function ($router) {
+        $this->router->controller(RouteRegistrarControllerStub::class)->group(function ($router): void {
             $router->get('users', function () {
                 return 'hello world';
             });
@@ -469,7 +469,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanOverrideGroupControllerWithInvokableControllerSyntax()
     {
-        $this->router->controller(RouteRegistrarControllerStub::class)->group(function ($router) {
+        $this->router->controller(RouteRegistrarControllerStub::class)->group(function ($router): void {
             $router->get('users', InvokableRouteRegistrarControllerStub::class);
         });
 
@@ -481,8 +481,8 @@ class RouteRegistrarTest extends TestCase
 
     public function testWillUseTheLatestGroupController()
     {
-        $this->router->controller(RouteRegistrarControllerStub::class)->group(function ($router) {
-            $router->group(['controller' => FooController::class], function ($router) {
+        $this->router->controller(RouteRegistrarControllerStub::class)->group(function ($router): void {
+            $router->group(['controller' => FooController::class], function ($router): void {
                 $router->get('users', 'index');
             });
         });
@@ -495,7 +495,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanOverrideGroupControllerWithArraySyntax()
     {
-        $this->router->controller(RouteRegistrarControllerStub::class)->group(function ($router) {
+        $this->router->controller(RouteRegistrarControllerStub::class)->group(function ($router): void {
             $router->get('users', [FooController::class, 'index']);
         });
 
@@ -507,7 +507,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testRouteGroupingWithoutPrefix()
     {
-        $this->router->group([], function ($router) {
+        $this->router->group([], function ($router): void {
             $router->prefix('bar')->get('baz', ['as' => 'baz', function () {
                 return 'hello';
             }]);
@@ -518,12 +518,12 @@ class RouteRegistrarTest extends TestCase
     public function testRouteGroupChaining()
     {
         $this->router
-            ->group([], function ($router) {
+            ->group([], function ($router): void {
                 $router->get('foo', function () {
                     return 'hello';
                 });
             })
-            ->group([], function ($router) {
+            ->group([], function ($router): void {
                 $router->get('bar', function () {
                     return 'goodbye';
                 });
@@ -539,7 +539,7 @@ class RouteRegistrarTest extends TestCase
     {
         $this->expectExceptionObject(new BadMethodCallException('Method Illuminate\Routing\RouteRegistrar::unsupportedMethod does not exist.'));
 
-        $this->router->domain('foo')->unsupportedMethod('bar')->group(function ($router) {
+        $this->router->domain('foo')->unsupportedMethod('bar')->group(function ($router): void {
             //
         });
     }
@@ -555,7 +555,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanSetWithoutScopedBindingsOnGroup()
     {
-        $this->router->withoutScopedBindings()->group(function ($router) {
+        $this->router->withoutScopedBindings()->group(function ($router): void {
             $router->get('foo', function () {
                 return 'hello';
             });
@@ -577,7 +577,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanSetScopeBindingsOnGroup()
     {
-        $this->router->scopeBindings()->group(function ($router) {
+        $this->router->scopeBindings()->group(function ($router): void {
             $router->get('foo', function () {
                 return 'hello';
             });
@@ -608,7 +608,7 @@ class RouteRegistrarTest extends TestCase
     {
         $this->router
             ->metadata(['head' => ['robots' => ['noindex', 'nofollow']]])
-            ->group(function ($router) {
+            ->group(function ($router): void {
                 $router
                     ->metadata(['head' => ['title' => 'Users']])
                     ->get('users', function () {
@@ -628,7 +628,7 @@ class RouteRegistrarTest extends TestCase
     {
         $this->router
             ->metadata(['head' => ['robots' => ['index', 'follow']]])
-            ->group(function ($router) {
+            ->group(function ($router): void {
                 $router
                     ->metadata(['head' => ['robots' => ['noindex']]])
                     ->get('users', function () {
@@ -643,7 +643,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanSetRouteMetadataOnGroupUsingArraySyntax()
     {
-        $this->router->group(['metadata' => ['head' => ['title' => 'Users']]], function ($router) {
+        $this->router->group(['metadata' => ['head' => ['title' => 'Users']]], function ($router): void {
             $router->get('users', function () {
                 return 'all-users';
             });
@@ -658,7 +658,7 @@ class RouteRegistrarTest extends TestCase
     {
         $this->router
             ->metadata(['head' => ['title' => 'Users']])
-            ->group(function ($router) {
+            ->group(function ($router): void {
                 $router
                     ->metadata(['head' => []])
                     ->get('users', function () {
@@ -695,10 +695,10 @@ class RouteRegistrarTest extends TestCase
     {
         $this->router
             ->metadata(['head' => ['title' => 'Outer', 'description' => 'Outer description']])
-            ->group(function ($router) {
+            ->group(function ($router): void {
                 $router
                     ->metadata(['head' => ['title' => 'Middle', 'author' => 'Taylor']])
-                    ->group(function ($router) {
+                    ->group(function ($router): void {
                         $router
                             ->metadata(['head' => ['title' => 'Inner']])
                             ->get('users', function () {
@@ -1105,7 +1105,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanSetMiddlewareCanOnGroups()
     {
-        $this->router->can('test')->group(function ($router) {
+        $this->router->can('test')->group(function ($router): void {
             $router->get('/');
         });
 
@@ -1114,7 +1114,7 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanSetMiddlewareCanWithModelsOnGroups()
     {
-        $this->router->can('view', 'post')->group(function ($router) {
+        $this->router->can('view', 'post')->group(function ($router): void {
             $router->get('/post/{post}');
         });
 
@@ -1123,8 +1123,8 @@ class RouteRegistrarTest extends TestCase
 
     public function testCanSetMiddlewareCanNestedOnGroups()
     {
-        $this->router->can('access-admin')->group(function ($router) {
-            $router->can('edit', 'post')->group(function ($router) {
+        $this->router->can('access-admin')->group(function ($router): void {
+            $router->can('edit', 'post')->group(function ($router): void {
                 $router->get('/post/{post}/edit');
             });
         });
@@ -1322,11 +1322,11 @@ class RouteRegistrarTest extends TestCase
     {
         $wheres = ['foo' => '[0-9]+', 'bar' => '[0-9]+'];
 
-        $this->router->prefix('/{foo}/{bar}')->whereNumber(['foo', 'bar'])->group(function ($router) {
+        $this->router->prefix('/{foo}/{bar}')->whereNumber(['foo', 'bar'])->group(function ($router): void {
             $router->get('/');
         });
 
-        $this->router->prefix('/api/{bar}/{foo}')->whereNumber(['bar', 'foo'])->group(function ($router) {
+        $this->router->prefix('/api/{bar}/{foo}')->whereNumber(['bar', 'foo'])->group(function ($router): void {
             $router->get('/');
         });
 
@@ -1340,11 +1340,11 @@ class RouteRegistrarTest extends TestCase
     {
         $wheres = ['foo' => '[a-zA-Z]+', 'bar' => '[a-zA-Z]+'];
 
-        $this->router->prefix('/{foo}/{bar}')->whereAlpha(['foo', 'bar'])->group(function ($router) {
+        $this->router->prefix('/{foo}/{bar}')->whereAlpha(['foo', 'bar'])->group(function ($router): void {
             $router->get('/');
         });
 
-        $this->router->prefix('/api/{bar}/{foo}')->whereAlpha(['bar', 'foo'])->group(function ($router) {
+        $this->router->prefix('/api/{bar}/{foo}')->whereAlpha(['bar', 'foo'])->group(function ($router): void {
             $router->get('/');
         });
 
@@ -1358,7 +1358,7 @@ class RouteRegistrarTest extends TestCase
     {
         $wheres = ['1a2b3c' => '[a-zA-Z0-9]+'];
 
-        $this->router->prefix('/{foo}')->whereAlphaNumeric(['1a2b3c'])->group(function ($router) {
+        $this->router->prefix('/{foo}')->whereAlphaNumeric(['1a2b3c'])->group(function ($router): void {
             $router->get('/');
         });
 
@@ -1372,11 +1372,11 @@ class RouteRegistrarTest extends TestCase
     {
         $wheres = ['foo' => 'one|two', 'bar' => 'one|two'];
 
-        $this->router->prefix('/{foo}/{bar}')->whereIn(['foo', 'bar'], ['one', 'two'])->group(function ($router) {
+        $this->router->prefix('/{foo}/{bar}')->whereIn(['foo', 'bar'], ['one', 'two'])->group(function ($router): void {
             $router->get('/');
         });
 
-        $this->router->prefix('/api/{bar}/{foo}')->whereIn(['bar', 'foo'], ['one', 'two'])->group(function ($router) {
+        $this->router->prefix('/api/{bar}/{foo}')->whereIn(['bar', 'foo'], ['one', 'two'])->group(function ($router): void {
             $router->get('/');
         });
 
@@ -1390,11 +1390,11 @@ class RouteRegistrarTest extends TestCase
     {
         $wheres = ['foo' => '[0-9]+', 'bar' => '[0-9]+'];
 
-        $this->router->whereNumber(['foo', 'bar'])->prefix('/{foo}/{bar}')->group(function ($router) {
+        $this->router->whereNumber(['foo', 'bar'])->prefix('/{foo}/{bar}')->group(function ($router): void {
             $router->get('/');
         });
 
-        $this->router->whereNumber(['bar', 'foo'])->prefix('/api/{bar}/{foo}')->group(function ($router) {
+        $this->router->whereNumber(['bar', 'foo'])->prefix('/api/{bar}/{foo}')->group(function ($router): void {
             $router->get('/');
         });
 
@@ -1408,11 +1408,11 @@ class RouteRegistrarTest extends TestCase
     {
         $wheres = ['foo' => '[a-zA-Z]+', 'bar' => '[a-zA-Z]+'];
 
-        $this->router->whereAlpha(['foo', 'bar'])->prefix('/{foo}/{bar}')->group(function ($router) {
+        $this->router->whereAlpha(['foo', 'bar'])->prefix('/{foo}/{bar}')->group(function ($router): void {
             $router->get('/');
         });
 
-        $this->router->whereAlpha(['bar', 'foo'])->prefix('/api/{bar}/{foo}')->group(function ($router) {
+        $this->router->whereAlpha(['bar', 'foo'])->prefix('/api/{bar}/{foo}')->group(function ($router): void {
             $router->get('/');
         });
 
@@ -1426,7 +1426,7 @@ class RouteRegistrarTest extends TestCase
     {
         $wheres = ['1a2b3c' => '[a-zA-Z0-9]+'];
 
-        $this->router->whereAlphaNumeric(['1a2b3c'])->prefix('/{foo}')->group(function ($router) {
+        $this->router->whereAlphaNumeric(['1a2b3c'])->prefix('/{foo}')->group(function ($router): void {
             $router->get('/');
         });
 
@@ -1440,11 +1440,11 @@ class RouteRegistrarTest extends TestCase
     {
         $wheres = ['foo' => 'one|two', 'bar' => 'one|two'];
 
-        $this->router->whereIn(['foo', 'bar'], ['one', 'two'])->prefix('/{foo}/{bar}')->group(function ($router) {
+        $this->router->whereIn(['foo', 'bar'], ['one', 'two'])->prefix('/{foo}/{bar}')->group(function ($router): void {
             $router->get('/');
         });
 
-        $this->router->whereIn(['bar', 'foo'], ['one', 'two'])->prefix('/api/{bar}/{foo}')->group(function ($router) {
+        $this->router->whereIn(['bar', 'foo'], ['one', 'two'])->prefix('/api/{bar}/{foo}')->group(function ($router): void {
             $router->get('/');
         });
 

@@ -13,7 +13,7 @@ class ReceiveFileTest extends TestCase
 {
     protected function setUp(): void
     {
-        $this->beforeApplicationDestroyed(function () {
+        $this->beforeApplicationDestroyed(function (): void {
             Storage::delete([
                 'receive-file-test.txt',
                 'receive-file-test.txt?pad=x',

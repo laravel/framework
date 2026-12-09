@@ -175,7 +175,7 @@ class ExceptionReportingTest extends TestCase
         // the handler yet and its "withExceptions" callback may use facades.
         unset($this->app[ExceptionHandler::class]);
         $this->app->singleton(ExceptionHandler::class, Handler::class);
-        $this->app->afterResolving(Handler::class, function (Handler $handler) {
+        $this->app->afterResolving(Handler::class, function (Handler $handler): void {
             if (Config::get('app.debug') !== null) {
                 $handler->dontReport(LogicException::class);
             }
@@ -273,7 +273,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        Route::get('/test', function () {
+        Route::get('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!', code: 54));
         });
@@ -369,7 +369,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['capture_request_payload' => true]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
@@ -388,7 +388,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['capture_request_payload' => true]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
@@ -407,7 +407,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['capture_request_payload' => true]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
@@ -427,7 +427,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['capture_request_payload' => true]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
@@ -450,7 +450,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['capture_request_payload' => true]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
@@ -488,7 +488,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['capture_request_payload' => true]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
@@ -513,7 +513,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['capture_request_payload' => true]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
@@ -536,7 +536,7 @@ class ExceptionReportingTest extends TestCase
 
         $this->assertFalse(mb_check_encoding($latin1, 'UTF-8'));
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
@@ -555,7 +555,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['capture_request_payload' => true]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
@@ -590,7 +590,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['capture_request_payload' => true]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
@@ -623,7 +623,7 @@ class ExceptionReportingTest extends TestCase
         ]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
@@ -683,7 +683,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['capture_request_payload' => true]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
@@ -706,7 +706,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['capture_request_payload' => true]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
@@ -735,7 +735,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['capture_request_payload' => true]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
@@ -762,7 +762,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['capture_request_payload' => true]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
@@ -791,7 +791,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['capture_request_payload' => false]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
@@ -811,7 +811,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
@@ -835,7 +835,7 @@ class ExceptionReportingTest extends TestCase
         // to non-sequential keys (1, 2, 0), which must be re-indexed before
         // the payload is emitted or it will be serialized as a JSON object
         // (e.g. {"1":"GET",...}) instead of a JSON array.
-        Route::match(['PUT', 'GET'], '/test', function () {
+        Route::match(['PUT', 'GET'], '/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
@@ -957,7 +957,7 @@ class ExceptionReportingTest extends TestCase
         Route::get('/unhandled', function () {
             throw new RuntimeException('Whoops!');
         });
-        Route::get('/handled', function () {
+        Route::get('/handled', function (): void {
             report(new RuntimeException('Whoops!'));
         });
 
@@ -1507,7 +1507,7 @@ class ExceptionReportingTest extends TestCase
         // A worker handles many jobs, so remembering the user would attribute
         // them to every job that follows. The user a job belongs to is the one
         // captured when the job was dispatched.
-        ExceptionReportingJobThatReportsException::dispatch(function () {
+        ExceptionReportingJobThatReportsException::dispatch(function (): void {
             Auth::setUser(new GenericUser(['id' => 'abc123', 'remember_token' => '']));
 
             report(new RuntimeException('While logged in!'));
@@ -1541,7 +1541,7 @@ class ExceptionReportingTest extends TestCase
         // user would attribute them to the rest of the run.
         $schedule = $this->app->make(Schedule::class);
 
-        $schedule->call(function () {
+        $schedule->call(function (): void {
             Auth::login(new GenericUser(['id' => 'abc123', 'password' => 'secret', 'remember_token' => '']));
 
             report(new RuntimeException('While logged in!'));
@@ -1776,7 +1776,7 @@ class ExceptionReportingTest extends TestCase
         // A job belongs to the user that dispatched it, rather than to any
         // user authenticated while handling it.
         Context::addHidden('laravel_cloud_user_id', 'dispatcher');
-        ExceptionReportingJobThatReportsException::dispatch(function () {
+        ExceptionReportingJobThatReportsException::dispatch(function (): void {
             Auth::setUser(new GenericUser(['id' => 'impersonated', 'remember_token' => '']));
             Auth::logout();
         });
@@ -1798,7 +1798,7 @@ class ExceptionReportingTest extends TestCase
         $streams = $this->fakeEventsStreams();
         Config::set('queue.default', 'database');
 
-        ExceptionReportingJobThatReportsException::dispatch(function () {
+        ExceptionReportingJobThatReportsException::dispatch(function (): void {
             Auth::login(new GenericUser(['id' => 'abc123', 'password' => 'secret', 'remember_token' => '']));
         });
 
@@ -1823,7 +1823,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        Artisan::command('test-command', function () {
+        Artisan::command('test-command', function (): void {
             $_SERVER['argv'] = ['artisan', 'test-command'];
             Auth::setUser(new GenericUser(['id' => 'abc123']));
             report(new RuntimeException('Whoops!'));
@@ -1901,7 +1901,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        Artisan::command('test-command', function () {
+        Artisan::command('test-command', function (): void {
             $_SERVER['argv'] = ['artisan', 'test-command'];
             report(new RuntimeException('Whoops!'));
         });
@@ -1922,7 +1922,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        Artisan::command('test-command', function () {
+        Artisan::command('test-command', function (): void {
             $_SERVER['argv'] = ['artisan', 'test-command'];
             report(new RuntimeException('Whoops!'));
             report(new RuntimeException('Whoops!'));
@@ -1953,7 +1953,7 @@ class ExceptionReportingTest extends TestCase
         Config::set('queue.default', 'database');
         $_SERVER['LARAVEL_CLOUD_COMMAND_UUID'] = 'comm-465ebb4e-2f86-434f-8e1b-cc364f317cef';
 
-        Artisan::command('test-command', function () {
+        Artisan::command('test-command', function (): void {
             ExceptionReportingJobThatReportsException::dispatch(fn () => true);
         });
         $this->artisan('test-command')->assertOk();
@@ -2338,7 +2338,7 @@ class ExceptionReportingTest extends TestCase
         $streams = $this->fakeEventsStreams();
 
         $authorization = null;
-        Route::get('/test', function () use (&$authorization) {
+        Route::get('/test', function () use (&$authorization): void {
             $this->setRunningInConsole(false);
 
             report(new RuntimeException('Whoops!'));
@@ -2589,7 +2589,7 @@ class ExceptionReportingTest extends TestCase
         $this->assertCount(0, $streams);
 
         $popped = false;
-        Event::listen(function (JobPopping $event) use (&$popped) {
+        Event::listen(function (JobPopping $event) use (&$popped): void {
             if ($popped) {
                 report(new RuntimeException('Whoops!'));
             }
@@ -2671,7 +2671,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        Artisan::command('test-command', function () {
+        Artisan::command('test-command', function (): void {
             $_SERVER['argv'] = ['artisan', 'test-command'];
             report(new RuntimeException('Whoops!'));
         });
@@ -2714,7 +2714,7 @@ class ExceptionReportingTest extends TestCase
         $streams = $this->fakeEventsStreams();
         LazilyResolvedTestCommand::$resolved = false;
 
-        Artisan::command('test-command', function () {
+        Artisan::command('test-command', function (): void {
             $_SERVER['argv'] = ['artisan', 'test-command'];
             report(new RuntimeException('Whoops!'));
         });
@@ -3052,7 +3052,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        Artisan::command('test:namespaced-command {user}', function () {
+        Artisan::command('test:namespaced-command {user}', function (): void {
             $_SERVER['argv'] = ['artisan', 'test:namespaced-command', 'taylor'];
             report(new RuntimeException('Whoops!'));
         });
@@ -3632,7 +3632,7 @@ class ExceptionReportingTest extends TestCase
         $streams = $this->fakeEventsStreams();
 
         $line = null;
-        Route::get('/test', function () use (&$line) {
+        Route::get('/test', function () use (&$line): void {
             $this->setRunningInConsole(false);
             report(new FatalError(
                 message: 'Out of memory',
@@ -3793,7 +3793,7 @@ class ExceptionReportingTest extends TestCase
         fclose($closedResource);
 
         try {
-            (function () use ($closedResource) {
+            (function () use ($closedResource): void {
                 (function ($one, $two, ...$rest) {
                     throw new RuntimeException('Whoops!');
                 })(null, false, ...[
@@ -3844,7 +3844,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        (function ($one, $two) {
+        (function ($one, $two): void {
             report(new RuntimeException('Whoops!'));
         })('a', 'b');
 
@@ -3863,7 +3863,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        (function ($anonymousArgOne, $anonymousArgTwo) {
+        (function ($anonymousArgOne, $anonymousArgTwo): void {
             report(new RuntimeException('Whoops!'));
         })(new class {
             //
@@ -3940,7 +3940,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['stop' => $stopConfig]);
         $streams = $this->fakeEventsStreams();
         $reportableCalled = false;
-        Exceptions::reportable(function (Throwable $e) use (&$reportableCalled) {
+        Exceptions::reportable(function (Throwable $e) use (&$reportableCalled): void {
             $reportableCalled = true;
         });
 
@@ -4017,7 +4017,7 @@ class ExceptionReportingTest extends TestCase
         };
         $this->captureErrorLog();
         $reportableCalled = false;
-        Exceptions::reportable(function (Throwable $e) use (&$reportableCalled) {
+        Exceptions::reportable(function (Throwable $e) use (&$reportableCalled): void {
             $reportableCalled = true;
         });
 
@@ -4051,13 +4051,13 @@ class ExceptionReportingTest extends TestCase
 
         // The jobs are dispatched from a command, as the queue would be, so
         // that the reporter has a command to resolve from the console input.
-        Artisan::command('test-command', function () {
+        Artisan::command('test-command', function (): void {
             $_SERVER['argv'] = ['artisan', 'test-command'];
 
-            dispatch(function () {
+            dispatch(function (): void {
                 report(new RuntimeException('Whoops!'));
             })->onQueue('sync');
-            dispatch_sync(function () {
+            dispatch_sync(function (): void {
                 report(new RuntimeException('Whoops!'));
             });
         });
@@ -4330,7 +4330,7 @@ class ExceptionReportingTest extends TestCase
 
     protected function setRunningInConsole(bool $runningInConsole): void
     {
-        (function () use ($runningInConsole) {
+        (function () use ($runningInConsole): void {
             $this->isRunningInConsole = $runningInConsole;
         })->call($this->app);
     }

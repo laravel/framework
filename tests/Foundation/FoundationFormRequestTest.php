@@ -111,7 +111,7 @@ class FoundationFormRequestTest extends TestCase
     {
         $request = $this->createRequest(['no' => 'name'], FoundationTestFormRequestWithErrorBagAttribute::class);
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -123,7 +123,7 @@ class FoundationFormRequestTest extends TestCase
         $request = $this->createRequest(['unexpected' => 'value'], FoundationTestFormRequestInheritingAttributesStub::class, 'POST');
         $request->setRedirector($this->getRealRedirector());
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -139,7 +139,7 @@ class FoundationFormRequestTest extends TestCase
         $request = $this->createRequest(['unexpected' => 'value'], FoundationTestFormRequestOverridingParentAttributesStub::class, 'POST');
         $request->setRedirector($this->getRealRedirector(['child.route' => '/child']));
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -153,7 +153,7 @@ class FoundationFormRequestTest extends TestCase
         $request = $this->createRequest([], FoundationTestFormRequestOverridingParentAttributesWithPropertiesStub::class, 'POST');
         $request->setRedirector($this->getRealRedirector());
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -314,7 +314,7 @@ class FoundationFormRequestTest extends TestCase
             'POST'
         );
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -344,7 +344,7 @@ class FoundationFormRequestTest extends TestCase
             'POST'
         );
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -361,7 +361,7 @@ class FoundationFormRequestTest extends TestCase
             'POST'
         );
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -396,7 +396,7 @@ class FoundationFormRequestTest extends TestCase
             'POST'
         );
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -441,7 +441,7 @@ class FoundationFormRequestTest extends TestCase
             'POST'
         );
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -456,7 +456,7 @@ class FoundationFormRequestTest extends TestCase
             'POST'
         );
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -471,7 +471,7 @@ class FoundationFormRequestTest extends TestCase
             'POST'
         );
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -516,7 +516,7 @@ class FoundationFormRequestTest extends TestCase
             'POST'
         );
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -532,7 +532,7 @@ class FoundationFormRequestTest extends TestCase
             'POST'
         );
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -560,7 +560,7 @@ class FoundationFormRequestTest extends TestCase
             'POST'
         );
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -575,7 +575,7 @@ class FoundationFormRequestTest extends TestCase
             'POST'
         );
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -586,7 +586,7 @@ class FoundationFormRequestTest extends TestCase
     {
         FormRequest::failOnUnknownFields();
 
-        $container = tap(new Container, function ($container) {
+        $container = tap(new Container, function ($container): void {
             $container->instance(
                 ValidationFactoryContract::class,
                 $this->createValidationFactory($container)
@@ -639,7 +639,7 @@ class FoundationFormRequestTest extends TestCase
             'POST'
         );
 
-        $exception = $this->catchException(ValidationException::class, function () use ($request) {
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
             $request->validateResolved();
         });
 
@@ -650,7 +650,7 @@ class FoundationFormRequestTest extends TestCase
     {
         FormRequest::failOnUnknownFields();
 
-        $container = tap(new Container, function ($container) {
+        $container = tap(new Container, function ($container): void {
             $container->instance(
                 ValidationFactoryContract::class,
                 $this->createValidationFactory($container)
@@ -747,7 +747,7 @@ class FoundationFormRequestTest extends TestCase
      */
     protected function createRequest($payload = [], $class = FoundationTestFormRequestStub::class, $method = 'GET')
     {
-        $container = tap(new Container, function ($container) {
+        $container = tap(new Container, function ($container): void {
             $container->instance(
                 ValidationFactoryContract::class,
                 $this->createValidationFactory($container)
@@ -903,7 +903,7 @@ class FoundationTestFormRequestTwiceStub extends FormRequest
 
     public function withValidator(Validator $validator)
     {
-        $validator->after(function ($validator) {
+        $validator->after(function ($validator): void {
             self::$count++;
         });
     }

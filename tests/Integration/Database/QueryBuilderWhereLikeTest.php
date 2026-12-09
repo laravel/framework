@@ -10,7 +10,7 @@ class QueryBuilderWhereLikeTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->id('id');
             $table->string('name', 200);
             $table->text('email');

@@ -40,18 +40,18 @@ class DatabaseEloquentCollectionTest extends TestCase
 
     protected function createSchema()
     {
-        $this->schema()->create('users', function ($table) {
+        $this->schema()->create('users', function ($table): void {
             $table->increments('id');
             $table->string('email')->unique();
         });
 
-        $this->schema()->create('articles', function ($table) {
+        $this->schema()->create('articles', function ($table): void {
             $table->increments('id');
             $table->integer('user_id');
             $table->string('title');
         });
 
-        $this->schema()->create('comments', function ($table) {
+        $this->schema()->create('comments', function ($table): void {
             $table->increments('id');
             $table->integer('article_id');
             $table->string('content');

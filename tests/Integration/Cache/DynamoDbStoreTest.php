@@ -54,7 +54,7 @@ class DynamoDbStoreTest extends TestCase
 
     public function testLocksCanBeAcquired()
     {
-        Cache::driver('dynamodb')->lock('lock', 10)->get(function () {
+        Cache::driver('dynamodb')->lock('lock', 10)->get(function (): void {
             $this->assertFalse(Cache::driver('dynamodb')->lock('lock', 10)->get());
         });
     }

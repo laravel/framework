@@ -27,7 +27,7 @@ class CommandTrapTest extends TestCase
     {
         $command = $this->createCommand();
 
-        $command->trap('my-signal', function () {
+        $command->trap('my-signal', function (): void {
             $this->state = 'taylorotwell';
         });
 
@@ -42,7 +42,7 @@ class CommandTrapTest extends TestCase
 
         $command = $this->createCommand();
 
-        $command->trap('my-signal', function () {
+        $command->trap('my-signal', function (): void {
             $this->state = 'taylorotwell';
         });
 
@@ -55,7 +55,7 @@ class CommandTrapTest extends TestCase
     {
         $command = $this->createCommand();
 
-        $command->trap('my-signal', function () {
+        $command->trap('my-signal', function (): void {
             $this->state = 'taylorotwell';
         });
 

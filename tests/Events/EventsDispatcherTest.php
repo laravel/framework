@@ -15,7 +15,7 @@ class EventsDispatcherTest extends TestCase
     {
         unset($_SERVER['__event.test']);
         $d = new Dispatcher;
-        $d->listen('foo', function ($foo) {
+        $d->listen('foo', function ($foo): void {
             $_SERVER['__event.test'] = $foo;
         });
         $response = $d->dispatch('foo', ['bar']);
@@ -24,7 +24,7 @@ class EventsDispatcherTest extends TestCase
         $this->assertSame('bar', $_SERVER['__event.test']);
 
         // we can still add listeners after the event has fired
-        $d->listen('foo', function ($foo) {
+        $d->listen('foo', function ($foo): void {
             $_SERVER['__event.test'] .= $foo;
         });
 
@@ -36,7 +36,7 @@ class EventsDispatcherTest extends TestCase
     {
         unset($_SERVER['__event.test']);
         $d = new Dispatcher;
-        $d->listen('foo', function ($foo) {
+        $d->listen('foo', function ($foo): void {
             $_SERVER['__event.test'] = $foo;
         });
 
@@ -55,13 +55,13 @@ class EventsDispatcherTest extends TestCase
     {
         $_SERVER['__event.test'] = [];
         $d = new Dispatcher;
-        $d->listen('foo', function ($value) {
+        $d->listen('foo', function ($value): void {
             $_SERVER['__event.test'][] = $value;
         });
-        $d->listen('bar', function ($value) {
+        $d->listen('bar', function ($value): void {
             $_SERVER['__event.test'][] = $value;
         });
-        $d->defer(function () use ($d) {
+        $d->defer(function () use ($d): void {
             $d->dispatch('foo', ['foo']);
             $d->dispatch('bar', ['bar']);
             $this->assertSame([], $_SERVER['__event.test']);
@@ -74,14 +74,14 @@ class EventsDispatcherTest extends TestCase
     {
         $_SERVER['__event.test'] = [];
         $d = new Dispatcher;
-        $d->listen('foo', function ($foo) {
+        $d->listen('foo', function ($foo): void {
             $_SERVER['__event.test'][] = $foo;
         });
 
-        $d->defer(function () use ($d) {
+        $d->defer(function () use ($d): void {
             $d->dispatch('foo', ['outer1']);
 
-            $d->defer(function () use ($d) {
+            $d->defer(function () use ($d): void {
                 $d->dispatch('foo', ['inner']);
                 $this->assertSame([], $_SERVER['__event.test']);
             });
@@ -98,15 +98,15 @@ class EventsDispatcherTest extends TestCase
         $_SERVER['__event.test'] = [];
         $d = new Dispatcher;
 
-        $d->listen('foo', function ($foo) {
+        $d->listen('foo', function ($foo): void {
             $_SERVER['__event.test'][] = $foo;
         });
 
-        $d->listen('bar', function ($bar) {
+        $d->listen('bar', function ($bar): void {
             $_SERVER['__event.test'][] = $bar;
         });
 
-        $d->defer(function () use ($d) {
+        $d->defer(function () use ($d): void {
             $d->dispatch('foo', ['deferred']);
             $d->dispatch('bar', ['immediate']);
 
@@ -121,21 +121,21 @@ class EventsDispatcherTest extends TestCase
         $_SERVER['__event.test'] = [];
         $d = new Dispatcher;
 
-        $d->listen('foo', function ($foo) {
+        $d->listen('foo', function ($foo): void {
             $_SERVER['__event.test'][] = $foo;
         });
 
-        $d->listen('bar', function ($bar) {
+        $d->listen('bar', function ($bar): void {
             $_SERVER['__event.test'][] = $bar;
         });
 
-        $d->defer(function () use ($d) {
+        $d->defer(function () use ($d): void {
             $d->dispatch('foo', ['outer-deferred']);
             $d->dispatch('bar', ['outer-immediate']);
 
             $this->assertSame(['outer-immediate'], $_SERVER['__event.test']);
 
-            $d->defer(function () use ($d) {
+            $d->defer(function () use ($d): void {
                 $d->dispatch('foo', ['inner-deferred']);
                 $d->dispatch('bar', ['inner-immediate']);
 
@@ -153,15 +153,15 @@ class EventsDispatcherTest extends TestCase
         $_SERVER['__event.test'] = [];
         $d = new Dispatcher;
 
-        $d->listen(DeferTestEvent::class, function () {
+        $d->listen(DeferTestEvent::class, function (): void {
             $_SERVER['__event.test'][] = 'DeferTestEvent';
         });
 
-        $d->listen(ImmediateTestEvent::class, function () {
+        $d->listen(ImmediateTestEvent::class, function (): void {
             $_SERVER['__event.test'][] = 'ImmediateTestEvent';
         });
 
-        $d->defer(function () use ($d) {
+        $d->defer(function () use ($d): void {
             $d->dispatch(new DeferTestEvent());
             $d->dispatch(new ImmediateTestEvent());
 
@@ -239,7 +239,7 @@ class EventsDispatcherTest extends TestCase
         $d->listen('foo', function () {
             return '';
         });
-        $d->listen('foo', function () {
+        $d->listen('foo', function (): void {
         });
 
         $response = $d->dispatch('foo', ['bar']);
@@ -259,17 +259,17 @@ class EventsDispatcherTest extends TestCase
     {
         unset($_SERVER['__event.test']);
         $d = new Dispatcher;
-        $d->listen('update', function ($name) {
+        $d->listen('update', function ($name): void {
             $_SERVER['__event.test'] = $name;
         });
         $d->push('update', ['name' => 'taylor']);
-        $d->listen('update', function ($name) {
+        $d->listen('update', function ($name): void {
             $_SERVER['__event.test'] .= '_'.$name;
         });
 
         $this->assertFalse(isset($_SERVER['__event.test']));
         $d->flush('update');
-        $d->listen('update', function ($name) {
+        $d->listen('update', function ($name): void {
             $_SERVER['__event.test'] .= $name;
         });
         $this->assertSame('taylor_taylor', $_SERVER['__event.test']);
@@ -280,7 +280,7 @@ class EventsDispatcherTest extends TestCase
         $_SERVER['__event.test'] = 'unset';
         $d = new Dispatcher;
         $d->push('update', ['name' => 'taylor']);
-        $d->listen('update', function ($name) {
+        $d->listen('update', function ($name): void {
             $_SERVER['__event.test'] = $name;
         });
 
@@ -295,7 +295,7 @@ class EventsDispatcherTest extends TestCase
         $d = new Dispatcher;
         $d->push('update', ['name' => 'taylor ']);
         $d->push('update', ['name' => 'otwell']);
-        $d->listen('update', function ($name) {
+        $d->listen('update', function ($name): void {
             $_SERVER['__event.test'] .= $name;
         });
 
@@ -308,7 +308,7 @@ class EventsDispatcherTest extends TestCase
         unset($_SERVER['__event.test']);
         $d = new Dispatcher;
         $d->push(ExampleEvent::class, $e = new ExampleEvent);
-        $d->listen(ExampleEvent::class, function ($payload) {
+        $d->listen(ExampleEvent::class, function ($payload): void {
             $_SERVER['__event.test'] = $payload;
         });
 
@@ -321,13 +321,13 @@ class EventsDispatcherTest extends TestCase
     {
         unset($_SERVER['__event.test']);
         $d = new Dispatcher;
-        $d->listen('foo.bar', function () {
+        $d->listen('foo.bar', function (): void {
             $_SERVER['__event.test'] = 'regular';
         });
-        $d->listen('foo.*', function () {
+        $d->listen('foo.*', function (): void {
             $_SERVER['__event.test'] = 'wildcard';
         });
-        $d->listen('bar.*', function () {
+        $d->listen('bar.*', function (): void {
             $_SERVER['__event.test'] = 'nope';
         });
 
@@ -360,13 +360,13 @@ class EventsDispatcherTest extends TestCase
     {
         unset($_SERVER['__event.test']);
         $d = new Dispatcher;
-        $d->listen('foo.*', function () {
+        $d->listen('foo.*', function (): void {
             $_SERVER['__event.test'] = 'cached_wildcard';
         });
         $d->dispatch('foo.bar');
         $this->assertSame('cached_wildcard', $_SERVER['__event.test']);
 
-        $d->listen('foo.*', function () {
+        $d->listen('foo.*', function (): void {
             $_SERVER['__event.test'] = 'new_wildcard';
         });
         $d->dispatch('foo.bar');
@@ -377,7 +377,7 @@ class EventsDispatcherTest extends TestCase
     {
         unset($_SERVER['__event.test']);
         $d = new Dispatcher;
-        $d->listen('foo', function () {
+        $d->listen('foo', function (): void {
             $_SERVER['__event.test'] = 'foo';
         });
         $d->forget('foo');
@@ -390,7 +390,7 @@ class EventsDispatcherTest extends TestCase
     {
         unset($_SERVER['__event.test']);
         $d = new Dispatcher;
-        $d->listen('foo.*', function () {
+        $d->listen('foo.*', function (): void {
             $_SERVER['__event.test'] = 'foo';
         });
         $d->forget('foo.*');
@@ -404,7 +404,7 @@ class EventsDispatcherTest extends TestCase
         unset($_SERVER['__event.test']);
 
         $d = new Dispatcher;
-        $d->listen('foo*', function () {
+        $d->listen('foo*', function (): void {
             $_SERVER['__event.test'] = 'foo';
         });
         $d->dispatch('foo');
@@ -434,7 +434,7 @@ class EventsDispatcherTest extends TestCase
         $d = new Dispatcher;
         $this->assertFalse($d->hasListeners('foo'));
 
-        $d->listen('foo', function () {
+        $d->listen('foo', function (): void {
             //
         });
         $this->assertTrue($d->hasListeners('foo'));
@@ -445,7 +445,7 @@ class EventsDispatcherTest extends TestCase
         $d = new Dispatcher;
         $this->assertFalse($d->hasListeners('foo.*'));
 
-        $d->listen('foo.*', function () {
+        $d->listen('foo.*', function (): void {
             //
         });
         $this->assertTrue($d->hasListeners('foo.*'));
@@ -455,14 +455,14 @@ class EventsDispatcherTest extends TestCase
     public function testEventPassedFirstToWildcards()
     {
         $d = new Dispatcher;
-        $d->listen('foo.*', function ($event, $data) {
+        $d->listen('foo.*', function ($event, $data): void {
             $this->assertSame('foo.bar', $event);
             $this->assertEquals(['first', 'second'], $data);
         });
         $d->dispatch('foo.bar', ['first', 'second']);
 
         $d = new Dispatcher;
-        $d->listen('foo.bar', function ($first, $second) {
+        $d->listen('foo.bar', function ($first, $second): void {
             $this->assertSame('first', $first);
             $this->assertSame('second', $second);
         });
@@ -473,7 +473,7 @@ class EventsDispatcherTest extends TestCase
     {
         unset($_SERVER['__event.test']);
         $d = new Dispatcher;
-        $d->listen(ExampleEvent::class, function () {
+        $d->listen(ExampleEvent::class, function (): void {
             $_SERVER['__event.test'] = 'baz';
         });
         $d->dispatch(new ExampleEvent);
@@ -485,7 +485,7 @@ class EventsDispatcherTest extends TestCase
     {
         unset($_SERVER['__event.test']);
         $d = new Dispatcher;
-        $d->listen(function (ExampleEvent $event) {
+        $d->listen(function (ExampleEvent $event): void {
             $_SERVER['__event.test'] = 'qux';
         });
         $d->dispatch(new ExampleEvent);
@@ -497,7 +497,7 @@ class EventsDispatcherTest extends TestCase
     {
         unset($_SERVER['__event.test']);
         $d = new Dispatcher;
-        $d->listen(ExampleEvent::class, function ($payload) {
+        $d->listen(ExampleEvent::class, function ($payload): void {
             $_SERVER['__event.test'] = $payload;
         });
         $d->dispatch($e = new ExampleEvent, ['foo']);
@@ -509,7 +509,7 @@ class EventsDispatcherTest extends TestCase
     {
         unset($_SERVER['__event.test']);
         $d = new Dispatcher;
-        $d->listen(SomeEventInterface::class, function () {
+        $d->listen(SomeEventInterface::class, function (): void {
             $_SERVER['__event.test'] = 'bar';
         });
         $d->dispatch(new AnotherEvent);
@@ -522,11 +522,11 @@ class EventsDispatcherTest extends TestCase
         unset($_SERVER['__event.test']);
         $_SERVER['__event.test'] = [];
         $d = new Dispatcher;
-        $d->listen(AnotherEvent::class, function ($p) {
+        $d->listen(AnotherEvent::class, function ($p): void {
             $_SERVER['__event.test'][] = $p;
             $_SERVER['__event.test1'] = 'fooo';
         });
-        $d->listen(SomeEventInterface::class, function ($p) {
+        $d->listen(SomeEventInterface::class, function ($p): void {
             $_SERVER['__event.test'][] = $p;
             $_SERVER['__event.test2'] = 'baar';
         });
@@ -545,11 +545,11 @@ class EventsDispatcherTest extends TestCase
         $_SERVER['__event.test'] = [];
         $d = new Dispatcher;
 
-        $d->listen('event', function () use ($d) {
-            $d->listen('event', function () {
+        $d->listen('event', function () use ($d): void {
+            $d->listen('event', function (): void {
                 $_SERVER['__event.test'][] = 'fired 1';
             });
-            $d->listen('event', function () {
+            $d->listen('event', function (): void {
                 $_SERVER['__event.test'][] = 'fired 2';
             });
         });

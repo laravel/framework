@@ -32,12 +32,12 @@ class DatabaseEloquentInverseRelationMorphOneTest extends TestCase
 
     protected function createSchema()
     {
-        $this->schema()->create('test_posts', function ($table) {
+        $this->schema()->create('test_posts', function ($table): void {
             $table->increments('id');
             $table->timestamps();
         });
 
-        $this->schema()->create('test_images', function ($table) {
+        $this->schema()->create('test_images', function ($table): void {
             $table->increments('id');
             $table->morphs('imageable');
             $table->timestamps();

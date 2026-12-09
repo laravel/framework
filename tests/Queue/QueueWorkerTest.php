@@ -138,7 +138,7 @@ class QueueWorkerTest extends TestCase
         $workerOptions->stopWhenEmptyFor = 5;
 
         $worker = $this->getWorker('default', ['queue' => [
-            $job = new WorkerFakeJob(function () use (&$worker) {
+            $job = new WorkerFakeJob(function () use (&$worker): void {
                 $worker->currentTime = 10;
             }),
         ]]);
@@ -355,7 +355,7 @@ class QueueWorkerTest extends TestCase
             throw $e;
         });
 
-        Worker::reportUsing(function ($exception, $job) use (&$reported) {
+        Worker::reportUsing(function ($exception, $job) use (&$reported): void {
             $reported = [$exception, $job];
         });
 
@@ -424,7 +424,7 @@ class QueueWorkerTest extends TestCase
 
     public function testJobIsFailedIfItHasAlreadyExceededMaxAttempts()
     {
-        $job = new WorkerFakeJob(function ($job) {
+        $job = new WorkerFakeJob(function ($job): void {
             $job->attempts++;
         });
 
@@ -519,7 +519,7 @@ class QueueWorkerTest extends TestCase
 
     public function testJobIsFailedIfItHasAlreadyExpired()
     {
-        $job = new WorkerFakeJob(function ($job) {
+        $job = new WorkerFakeJob(function ($job): void {
             $job->attempts++;
         });
 
@@ -544,7 +544,7 @@ class QueueWorkerTest extends TestCase
 
     public function testJobBasedMaxRetries()
     {
-        $job = new WorkerFakeJob(function ($job) {
+        $job = new WorkerFakeJob(function ($job): void {
             $job->attempts++;
         });
         $job->attempts = 2;
@@ -575,11 +575,11 @@ class QueueWorkerTest extends TestCase
 
     public function testJobRunsIfAppIsNotInMaintenanceMode()
     {
-        $firstJob = new WorkerFakeJob(function ($job) {
+        $firstJob = new WorkerFakeJob(function ($job): void {
             $job->attempts++;
         });
 
-        $secondJob = new WorkerFakeJob(function ($job) {
+        $secondJob = new WorkerFakeJob(function ($job): void {
             $job->attempts++;
         });
 
@@ -624,7 +624,7 @@ class QueueWorkerTest extends TestCase
 
     public function testJobReleasedEventIsRaisedWhenJobReleasesItself()
     {
-        $job = new WorkerFakeJob(function ($job) {
+        $job = new WorkerFakeJob(function ($job): void {
             $job->release(10);
         });
 
@@ -1138,7 +1138,7 @@ class WorkerFakeJob implements QueueJobContract
 
     public function __construct($callback = null)
     {
-        $this->callback = $callback ?: function () {
+        $this->callback = $callback ?: function (): void {
             //
         };
     }

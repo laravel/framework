@@ -12,16 +12,16 @@ class EloquentHasOneOfManyTest extends DatabaseTestCase
 
     protected function afterRefreshingDatabase()
     {
-        Schema::create('users', function ($table) {
+        Schema::create('users', function ($table): void {
             $table->id();
         });
 
-        Schema::create('logins', function ($table) {
+        Schema::create('logins', function ($table): void {
             $table->id();
             $table->foreignId('user_id');
         });
 
-        Schema::create('states', function ($table) {
+        Schema::create('states', function ($table): void {
             $table->increments('id');
             $table->string('state');
             $table->string('type');
@@ -33,7 +33,7 @@ class EloquentHasOneOfManyTest extends DatabaseTestCase
     public function testItOnlyEagerLoadsRequiredModels()
     {
         $this->retrievedLogins = 0;
-        User::getEventDispatcher()->listen('eloquent.retrieved:*', function ($event, $models) {
+        User::getEventDispatcher()->listen('eloquent.retrieved:*', function ($event, $models): void {
             foreach ($models as $model) {
                 if ($model::class == Login::class) {
                     $this->retrievedLogins++;

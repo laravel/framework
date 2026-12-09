@@ -20,7 +20,7 @@ class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('test_eloquent_broadcasting_users', function (Blueprint $table) {
+        Schema::create('test_eloquent_broadcasting_users', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name');
             $table->softDeletes();

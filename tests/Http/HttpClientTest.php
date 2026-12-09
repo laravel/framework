@@ -462,7 +462,7 @@ class HttpClientTest extends TestCase
         ]);
 
         $this->factory->get('http://foo.com/api')
-            ->tap(function (Response $response) use (&$bar) {
+            ->tap(function (Response $response) use (&$bar): void {
                 $bar = $response['result']['foo'];
             });
 
@@ -1881,7 +1881,7 @@ class HttpClientTest extends TestCase
         try {
             $this->factory
                 ->withOptions(['stream' => true])
-                ->throw(function (Response $response, RequestException $exception) use (&$throwCallbackCalled) {
+                ->throw(function (Response $response, RequestException $exception) use (&$throwCallbackCalled): void {
                     $throwCallbackCalled = true;
 
                     $this->assertNotNull($response->json());
@@ -1905,7 +1905,7 @@ class HttpClientTest extends TestCase
         ]);
 
         $response = $client->get('laravel.com')
-            ->onError(function ($response) use (&$status) {
+            ->onError(function ($response) use (&$status): void {
                 $status = $response->status();
             });
 
@@ -1921,7 +1921,7 @@ class HttpClientTest extends TestCase
         ]);
 
         $response = $client->get('laravel.com')
-            ->onError(function ($response) use (&$status) {
+            ->onError(function ($response) use (&$status): void {
                 $status = $response->status();
             });
 
@@ -1937,7 +1937,7 @@ class HttpClientTest extends TestCase
         ]);
 
         $response = $client->get('laravel.com')
-            ->onError(function ($response) use (&$status) {
+            ->onError(function ($response) use (&$status): void {
                 $status = $response->status();
             });
 
@@ -1953,7 +1953,7 @@ class HttpClientTest extends TestCase
         ]);
 
         $response = $client->get('laravel.com')
-            ->onError(function ($response) use (&$status) {
+            ->onError(function ($response) use (&$status): void {
                 $status = $response->status();
             });
 
@@ -1969,7 +1969,7 @@ class HttpClientTest extends TestCase
         ]);
 
         $response = $client->get('laravel.com')
-            ->onError(function ($response) use (&$status) {
+            ->onError(function ($response) use (&$status): void {
                 $status = $response->status();
             });
 
@@ -2179,7 +2179,7 @@ class HttpClientTest extends TestCase
     {
         $dumped = [];
 
-        VarDumper::setHandler(function ($value) use (&$dumped) {
+        VarDumper::setHandler(function ($value) use (&$dumped): void {
             $dumped[] = $value;
         });
 
@@ -2198,7 +2198,7 @@ class HttpClientTest extends TestCase
     {
         $dumped = [];
 
-        VarDumper::setHandler(function ($value) use (&$dumped) {
+        VarDumper::setHandler(function ($value) use (&$dumped): void {
             $dumped[] = $value;
         });
 
@@ -2218,7 +2218,7 @@ class HttpClientTest extends TestCase
     {
         $dumped = [];
 
-        VarDumper::setHandler(function ($value) use (&$dumped) {
+        VarDumper::setHandler(function ($value) use (&$dumped): void {
             $dumped[] = $value;
         });
 
@@ -2238,7 +2238,7 @@ class HttpClientTest extends TestCase
     {
         $dumped = [];
 
-        VarDumper::setHandler(function ($value) use (&$dumped) {
+        VarDumper::setHandler(function ($value) use (&$dumped): void {
             $dumped[] = $value;
         });
 
@@ -3577,7 +3577,7 @@ class HttpClientTest extends TestCase
                     $this->assertSame(403, $response->status());
 
                     return true;
-                }, function ($response, $e) use (&$hitThrowCallback) {
+                }, function ($response, $e) use (&$hitThrowCallback): void {
                     $this->assertInstanceOf(Response::class, $response);
                     $this->assertSame(403, $response->status());
 
@@ -3608,7 +3608,7 @@ class HttpClientTest extends TestCase
                 $this->assertSame(403, $response->status());
 
                 return false;
-            }, function ($response, $e) use (&$hitThrowCallback) {
+            }, function ($response, $e) use (&$hitThrowCallback): void {
                 $hitThrowCallback = true;
             })
             ->get('http://foo.com/get');
@@ -3672,7 +3672,7 @@ class HttpClientTest extends TestCase
 
         try {
             $this->factory
-                ->throw(function ($exception) use (&$flag) {
+                ->throw(function ($exception) use (&$flag): void {
                     $flag = true;
                 })
                 ->get('http://foo.com/get');
@@ -3715,7 +3715,7 @@ class HttpClientTest extends TestCase
         $flag = false;
 
         try {
-            $this->factory->get('http://foo.com/api')->throw(function () use (&$flag) {
+            $this->factory->get('http://foo.com/api')->throw(function () use (&$flag): void {
                 $flag = true;
             });
         } catch (RequestException $e) {
@@ -3809,7 +3809,7 @@ class HttpClientTest extends TestCase
                 $this->assertSame(403, $response->status());
 
                 return true;
-            }, function ($response, $e) use (&$hitThrowCallback) {
+            }, function ($response, $e) use (&$hitThrowCallback): void {
                 $this->assertInstanceOf(Response::class, $response);
                 $this->assertSame(403, $response->status());
 
@@ -3838,7 +3838,7 @@ class HttpClientTest extends TestCase
                 $this->assertSame(403, $response->status());
 
                 return false;
-            }, function ($response, $e) use (&$hitThrowCallback) {
+            }, function ($response, $e) use (&$hitThrowCallback): void {
                 $hitThrowCallback->push(true);
             })->get('http://foo.com/get'),
         ]);
@@ -3856,7 +3856,7 @@ class HttpClientTest extends TestCase
         $flag = collect();
 
         [$exception] = $this->factory->pool(fn ($pool) => [
-            $pool->throw(function ($exception) use (&$flag) {
+            $pool->throw(function ($exception) use (&$flag): void {
                 $flag->push(true);
             })->get('http://foo.com/get'),
         ]);
@@ -3956,7 +3956,7 @@ class HttpClientTest extends TestCase
                 $this->assertSame(400, $response->status());
 
                 return true;
-            }, function ($response, $e) use (&$hitThrowCallback) {
+            }, function ($response, $e) use (&$hitThrowCallback): void {
                 $this->assertSame(400, $response->status());
                 $this->assertInstanceOf(RequestException::class, $e);
 
@@ -3983,7 +3983,7 @@ class HttpClientTest extends TestCase
             $this->assertSame(400, $response->status());
 
             return false;
-        }, function ($response, $e) use (&$hitThrowCallback) {
+        }, function ($response, $e) use (&$hitThrowCallback): void {
             $hitThrowCallback = true;
         });
 
@@ -4462,7 +4462,7 @@ class HttpClientTest extends TestCase
 
         $stats = $this->factory
             ->withOptions([
-                'on_stats' => function (TransferStats $stats) use (&$onStatsFunctionCalled) {
+                'on_stats' => function (TransferStats $stats) use (&$onStatsFunctionCalled): void {
                     $onStatsFunctionCalled = true;
                 },
             ])
@@ -4481,7 +4481,7 @@ class HttpClientTest extends TestCase
         $this->factory
             ->fake()
             ->withOptions([
-                'on_stats' => function (TransferStats $stats) use (&$onStatsFunctionCalled) {
+                'on_stats' => function (TransferStats $stats) use (&$onStatsFunctionCalled): void {
                     $onStatsFunctionCalled = true;
                 },
             ])
@@ -4771,7 +4771,7 @@ class HttpClientTest extends TestCase
                 $batch->as('first')->get('https://200.com'),
                 $batch->as('second')->get('https://201.com'),
             ];
-        })->progress(function (Batch $batch, int|string $key, Response $response) use (&$progressCallbacks) {
+        })->progress(function (Batch $batch, int|string $key, Response $response) use (&$progressCallbacks): void {
             $batch->as('third')->get('https://500.com');
         })->send();
     }
@@ -4790,7 +4790,7 @@ class HttpClientTest extends TestCase
                 $batch->as('first')->get('https://200.com'),
                 $batch->as('second')->get('https://201.com'),
             ];
-        })->before(function (Batch $batch) use (&$beforeCallback) {
+        })->before(function (Batch $batch) use (&$beforeCallback): void {
             $beforeCallback = true;
         })->send();
 
@@ -4815,7 +4815,7 @@ class HttpClientTest extends TestCase
                 $batch->as('second')->get('https://201.com'),
                 $batch->as('third')->get('https://500.com'),
             ];
-        })->progress(function (Batch $batch, int|string $key, Response $response) use (&$progressCallbacks) {
+        })->progress(function (Batch $batch, int|string $key, Response $response) use (&$progressCallbacks): void {
             $progressCallbacks[$key] = $response;
         })->send();
 
@@ -4848,7 +4848,7 @@ class HttpClientTest extends TestCase
                 $batch->as('second')->get('https://201.com'),
                 $batch->as('third')->get('https://500.com'),
             ];
-        })->catch(function (Batch $batch, int|string $key, Response|RequestException $response) use (&$catchCallbacks) {
+        })->catch(function (Batch $batch, int|string $key, Response|RequestException $response) use (&$catchCallbacks): void {
             $catchCallbacks[$key] = $response;
         })->send();
 
@@ -4880,9 +4880,9 @@ class HttpClientTest extends TestCase
                 $batch->as('second')->throw()->get('https://500.com'),
                 $batch->as('third')->retry(2)->get('https://500.com'),
             ];
-        })->catch(function (Batch $batch, int|string $key, Response|RequestException $response) use (&$catchCallbacks) {
+        })->catch(function (Batch $batch, int|string $key, Response|RequestException $response) use (&$catchCallbacks): void {
             $catchCallbacks[$key] = $response;
-        })->then(function () use (&$thenCalled) {
+        })->then(function () use (&$thenCalled): void {
             $thenCalled = true;
         });
 
@@ -4916,7 +4916,7 @@ class HttpClientTest extends TestCase
                 $batch->as('first')->get('https://200.com'),
                 $batch->as('second')->get('https://201.com'),
             ];
-        })->then(function (Batch $batch, array $results) use (&$thenCallback) {
+        })->then(function (Batch $batch, array $results) use (&$thenCallback): void {
             $thenCallback = $results;
         })->send();
 
@@ -4945,7 +4945,7 @@ class HttpClientTest extends TestCase
                 $batch->as('first')->get('https://200.com'),
                 $batch->as('second')->get('https://500.com'),
             ];
-        })->then(function (Batch $batch, array $results) use (&$thenCallback) {
+        })->then(function (Batch $batch, array $results) use (&$thenCallback): void {
             $thenCallback = $results;
         })->send();
 
@@ -4969,7 +4969,7 @@ class HttpClientTest extends TestCase
                 $batch->as('first')->get('https://200.com'),
                 $batch->as('second')->get('https://201.com'),
             ];
-        })->finally(function (Batch $batch, array $results) use (&$finallyCallback) {
+        })->finally(function (Batch $batch, array $results) use (&$finallyCallback): void {
             $finallyCallback = $results;
         })->send();
 
@@ -4998,7 +4998,7 @@ class HttpClientTest extends TestCase
                 $batch->as('first')->get('https://200.com'),
                 $batch->as('second')->get('https://500.com'),
             ];
-        })->finally(function (Batch $batch, array $results) use (&$finallyCallback) {
+        })->finally(function (Batch $batch, array $results) use (&$finallyCallback): void {
             $finallyCallback = $results;
         })->send();
 
@@ -5031,7 +5031,7 @@ class HttpClientTest extends TestCase
                 $batch->as('third')->get('https://202.com'),
                 $batch->as('fourth')->get('https://203.com'),
             ];
-        })->progress(function (Batch $batch, int|string $key, Response $response) use (&$executionOrder) {
+        })->progress(function (Batch $batch, int|string $key, Response $response) use (&$executionOrder): void {
             $executionOrder[] = $key;
         })->concurrency(2);
 
@@ -5099,7 +5099,7 @@ class HttpClientTest extends TestCase
         $response = $this->factory
             ->afterResponse(fn (Response $response): TestResponse => new TestResponse($response->toPsrResponse()))
             ->afterResponse(fn () => 'abc')
-            ->afterResponse(function ($response, $request) {
+            ->afterResponse(function ($response, $request): void {
                 $this->assertInstanceOf(TestResponse::class, $response);
                 $this->assertInstanceOf(Request::class, $request);
                 $this->assertSame('http://200.com', (string) $request->url());

@@ -114,7 +114,7 @@ class AuthDatabaseTokenRepositoryTest extends TestCase
     {
         $connection = new SQLiteConnection(new PDO('sqlite::memory:'));
 
-        $connection->getSchemaBuilder()->create('table', function ($table) {
+        $connection->getSchemaBuilder()->create('table', function ($table): void {
             $table->string('email')->index();
             $table->string('token');
             $table->timestamp('created_at')->nullable();

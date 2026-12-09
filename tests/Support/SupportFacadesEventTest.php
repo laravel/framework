@@ -49,7 +49,7 @@ class SupportFacadesEventTest extends TestCase
 
     public function testFakeFor()
     {
-        Event::fakeFor(function () {
+        Event::fakeFor(function (): void {
             (new FakeForStub)->dispatch();
 
             Event::assertDispatched(EventStub::class);
@@ -64,7 +64,7 @@ class SupportFacadesEventTest extends TestCase
     {
         $arrayRepository = Cache::store('array');
 
-        Event::fakeFor(function () use ($arrayRepository) {
+        Event::fakeFor(function () use ($arrayRepository): void {
             $this->assertInstanceOf(EventFake::class, Event::getFacadeRoot());
             $this->assertInstanceOf(EventFake::class, Model::getEventDispatcher());
             $this->assertInstanceOf(EventFake::class, $arrayRepository->getEventDispatcher());

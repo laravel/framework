@@ -21,7 +21,7 @@ class ThrottleRequestsWithRedisTest extends TestCase
 
     public function testLockOpensImmediatelyAfterDecay()
     {
-        $this->ifRedisAvailable(function () {
+        $this->ifRedisAvailable(function (): void {
             $now = Carbon::now();
 
             Carbon::setTestNow($now);
@@ -56,7 +56,7 @@ class ThrottleRequestsWithRedisTest extends TestCase
 
     public function testItCanThrottleBasedOnResponse()
     {
-        $this->ifRedisAvailable(function () {
+        $this->ifRedisAvailable(function (): void {
             RateLimiter::for('throttle-not-found', function (Request $request) {
                 return Limit::perMinute(1)->after(fn ($response) => $response->status() === 404);
             });
@@ -81,7 +81,7 @@ class ThrottleRequestsWithRedisTest extends TestCase
 
     public function testItReturnsRemainingAttemptsHeaderWhenResponseIsNotCounted()
     {
-        $this->ifRedisAvailable(function () {
+        $this->ifRedisAvailable(function (): void {
             RateLimiter::for('throttle-not-found', function (Request $request) {
                 return Limit::perMinute(5)->after(fn ($response) => $response->status() === 404);
             });
@@ -96,7 +96,7 @@ class ThrottleRequestsWithRedisTest extends TestCase
 
     public function testItReturnsConfiguredResponseWhenUsingAfterLimit(): void
     {
-        $this->ifRedisAvailable(function () {
+        $this->ifRedisAvailable(function (): void {
             RateLimiter::for('throttle-not-found', function (Request $request) {
                 return Limit::perMinute(1)
                     ->after(fn ($response) => $response->status() === 404)
@@ -111,7 +111,7 @@ class ThrottleRequestsWithRedisTest extends TestCase
 
     public function testConcurrentRequestsCannotExceedTheLimit()
     {
-        $this->ifRedisAvailable(function () {
+        $this->ifRedisAvailable(function (): void {
             RateLimiter::for('concurrent', fn () => Limit::perMinute(2)->by('key'));
 
             Route::get('/', fn () => 'yes')->middleware(ThrottleRequestsWithConcurrentRequests::using('concurrent'));

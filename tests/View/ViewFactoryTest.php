@@ -41,7 +41,7 @@ class ViewFactoryTest extends TestCase
         $factory->getEngineResolver()->expects('resolve')->with('php')->returns($engine);
         $factory->getFinder()->expects('addExtension')->with('php');
         $factory->setDispatcher(new Dispatcher);
-        $factory->creator('view', function ($view) {
+        $factory->creator('view', function ($view): void {
             $_SERVER['__test.view'] = $view;
         });
         $factory->addExtension('php', 'php');
@@ -84,7 +84,7 @@ class ViewFactoryTest extends TestCase
         $factory->getEngineResolver()->expects('resolve')->with('php')->returns($engine);
         $factory->getFinder()->expects('addExtension')->with('php');
         $factory->setDispatcher(new Dispatcher);
-        $factory->creator('view', function ($view) {
+        $factory->creator('view', function ($view): void {
             $_SERVER['__test.view'] = $view;
         });
         $factory->addExtension('php', 'php');
@@ -146,7 +146,7 @@ class ViewFactoryTest extends TestCase
     {
         $factory = $this->getFactory();
 
-        $resolver = function () {
+        $resolver = function (): void {
             //
         };
 
@@ -988,7 +988,7 @@ class ViewFactoryTest extends TestCase
     {
         $factory = $this->getFactory();
 
-        $factory->addLoop(new LazyCollection(function () {
+        $factory->addLoop(new LazyCollection(function (): void {
             $this->fail('LazyCollection\'s generator should not have been called');
         }));
 

@@ -22,7 +22,7 @@ class MigrateWithRealpathTest extends TestCase
 
         $this->artisan('migrate', $options);
 
-        $this->beforeApplicationDestroyed(function () use ($options) {
+        $this->beforeApplicationDestroyed(function () use ($options): void {
             $this->artisan('migrate:rollback', $options);
         });
     }

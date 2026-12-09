@@ -39,36 +39,36 @@ class ModelSerializationTest extends TestCase
 
         Model::preventLazyLoading(false);
 
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('email');
             $table->string('ulid')->nullable();
         });
 
-        Schema::connection('custom')->create('users', function (Blueprint $table) {
+        Schema::connection('custom')->create('users', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('email');
         });
 
-        Schema::create('orders', function (Blueprint $table) {
+        Schema::create('orders', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('lines', function (Blueprint $table) {
+        Schema::create('lines', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('order_id');
             $table->unsignedInteger('product_id');
         });
 
-        Schema::create('products', function (Blueprint $table) {
+        Schema::create('products', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('roles', function (Blueprint $table) {
+        Schema::create('roles', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('role_user', function (Blueprint $table) {
+        Schema::create('role_user', function (Blueprint $table): void {
             $table->unsignedInteger('user_id');
             $table->unsignedInteger('role_id');
         });
@@ -159,7 +159,7 @@ class ModelSerializationTest extends TestCase
 
     public function testItReloadsRelationships()
     {
-        $order = tap(Order::create(), function (Order $order) {
+        $order = tap(Order::create(), function (Order $order): void {
             $order->wasRecentlyCreated = false;
         });
 
@@ -179,7 +179,7 @@ class ModelSerializationTest extends TestCase
 
     public function testItReloadsRelationshipsOnlyOnce()
     {
-        $order = tap(ModelSerializationTestCustomOrder::create(), function (ModelSerializationTestCustomOrder $order) {
+        $order = tap(ModelSerializationTestCustomOrder::create(), function (ModelSerializationTestCustomOrder $order): void {
             $order->wasRecentlyCreated = false;
         });
 
@@ -201,7 +201,7 @@ class ModelSerializationTest extends TestCase
 
     public function testItReloadsNestedRelationships()
     {
-        $order = tap(Order::create(), function (Order $order) {
+        $order = tap(Order::create(), function (Order $order): void {
             $order->wasRecentlyCreated = false;
         });
 
@@ -221,11 +221,11 @@ class ModelSerializationTest extends TestCase
 
     public function testItReloadsRelationshipsForCollections()
     {
-        $order1 = tap(Order::create(), function (Order $order) {
+        $order1 = tap(Order::create(), function (Order $order): void {
             $order->wasRecentlyCreated = false;
         });
 
-        $order2 = tap(Order::create(), function (Order $order) {
+        $order2 = tap(Order::create(), function (Order $order): void {
             $order->wasRecentlyCreated = false;
         });
 
@@ -251,11 +251,11 @@ class ModelSerializationTest extends TestCase
 
     public function testItReloadsNestedRelationshipsForCollections()
     {
-        $order1 = tap(Order::create(), function (Order $order) {
+        $order1 = tap(Order::create(), function (Order $order): void {
             $order->wasRecentlyCreated = false;
         });
 
-        $order2 = tap(Order::create(), function (Order $order) {
+        $order2 = tap(Order::create(), function (Order $order): void {
             $order->wasRecentlyCreated = false;
         });
 
@@ -315,7 +315,7 @@ class ModelSerializationTest extends TestCase
     {
         $user = tap(User::create([
             'email' => 'taylor@laravel.com',
-        ]), function (User $user) {
+        ]), function (User $user): void {
             $user->wasRecentlyCreated = false;
         });
 
@@ -325,7 +325,7 @@ class ModelSerializationTest extends TestCase
         RoleUser::create(['user_id' => $user->id, 'role_id' => $role1->id]);
         RoleUser::create(['user_id' => $user->id, 'role_id' => $role2->id]);
 
-        $user->roles->each(function ($role) {
+        $user->roles->each(function ($role): void {
             $role->pivot->load('user', 'role');
         });
 
@@ -595,14 +595,14 @@ trait TraitBootsAndInitializersTest
 
     public static function bootTraitBootsAndInitializersTest()
     {
-        static::addGlobalScope('foo_bar', function () {
+        static::addGlobalScope('foo_bar', function (): void {
         });
     }
 
     #[Boot]
     public static function nonConventionalBootFunctionInTrait()
     {
-        static::addGlobalScope('booted_attr_in_trait', function () {
+        static::addGlobalScope('booted_attr_in_trait', function (): void {
         });
     }
 
@@ -624,7 +624,7 @@ class ModelBootTestWithTraitInitialization extends Model
     #[Boot]
     public static function nonConventionalBootFunctionInClass()
     {
-        static::addGlobalScope('booted_attr_in_class', function () {
+        static::addGlobalScope('booted_attr_in_class', function (): void {
         });
     }
 

@@ -102,7 +102,7 @@ class PruneCommandTest extends TestCase
         ]);
         $db->bootEloquent();
         $db->setAsGlobal();
-        DB::connection('default')->getSchemaBuilder()->create('prunables', function ($table) {
+        DB::connection('default')->getSchemaBuilder()->create('prunables', function ($table): void {
             $table->string('value')->nullable();
             $table->datetime('deleted_at')->nullable();
         });
@@ -159,7 +159,7 @@ class PruneCommandTest extends TestCase
         ]);
         $db->bootEloquent();
         $db->setAsGlobal();
-        DB::connection('default')->getSchemaBuilder()->create('prunables', function ($table) {
+        DB::connection('default')->getSchemaBuilder()->create('prunables', function ($table): void {
             $table->string('name')->nullable();
             $table->string('value')->nullable();
             $table->datetime('deleted_at')->nullable();
@@ -194,7 +194,7 @@ class PruneCommandTest extends TestCase
         ]);
         $db->bootEloquent();
         $db->setAsGlobal();
-        DB::connection('default')->getSchemaBuilder()->create('prunables', function ($table) {
+        DB::connection('default')->getSchemaBuilder()->create('prunables', function ($table): void {
             $table->string('name')->nullable();
             $table->string('value')->nullable();
         });
@@ -228,7 +228,7 @@ class PruneCommandTest extends TestCase
         ]);
         $db->bootEloquent();
         $db->setAsGlobal();
-        DB::connection('default')->getSchemaBuilder()->create('prunables', function ($table) {
+        DB::connection('default')->getSchemaBuilder()->create('prunables', function ($table): void {
             $table->string('value')->nullable();
             $table->datetime('deleted_at')->nullable();
         });
@@ -257,7 +257,7 @@ class PruneCommandTest extends TestCase
         $dispatcher = Double::for(DispatcherContract::class);
 
         $events = [];
-        $dispatcher->expects('dispatch')->times(4)->resolves(function ($event) use (&$events) {
+        $dispatcher->expects('dispatch')->times(4)->resolves(function ($event) use (&$events): void {
             $events[] = $event;
         });
         $dispatcher->expects('listen')->with(ModelsPruned::class, Argument::type(Closure::class));

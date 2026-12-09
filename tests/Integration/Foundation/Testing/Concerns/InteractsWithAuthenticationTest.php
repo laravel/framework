@@ -28,11 +28,11 @@ class InteractsWithAuthenticationTest extends TestCase
 
     protected function afterRefreshingDatabase()
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->renameColumn('name', 'username');
         });
 
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->tinyInteger('is_active')->default(0);
         });
 

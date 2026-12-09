@@ -40,7 +40,7 @@ class DatabaseTransactionsTest extends TestCase
     protected function createSchema()
     {
         foreach (['default', 'second_connection'] as $connection) {
-            $this->schema($connection)->create('users', function ($table) {
+            $this->schema($connection)->create('users', function ($table): void {
                 $table->increments('id');
                 $table->string('name')->nullable();
                 $table->string('value')->nullable();
@@ -70,7 +70,7 @@ class DatabaseTransactionsTest extends TestCase
             'name' => 'zain', 'value' => 1,
         ]);
 
-        $this->connection()->transaction(function () {
+        $this->connection()->transaction(function (): void {
             $this->connection()->table('users')->where(['name' => 'zain'])->update([
                 'value' => 2,
             ]);
@@ -110,12 +110,12 @@ class DatabaseTransactionsTest extends TestCase
             'name' => 'zain', 'value' => 1,
         ]);
 
-        $this->connection()->transaction(function () {
+        $this->connection()->transaction(function (): void {
             $this->connection()->table('users')->where(['name' => 'zain'])->update([
                 'value' => 2,
             ]);
 
-            $this->connection()->transaction(function () {
+            $this->connection()->transaction(function (): void {
                 $this->connection()->table('users')->where(['name' => 'zain'])->update([
                     'value' => 2,
                 ]);
@@ -140,17 +140,17 @@ class DatabaseTransactionsTest extends TestCase
             'name' => 'zain', 'value' => 1,
         ]);
 
-        $this->connection()->transaction(function () {
+        $this->connection()->transaction(function (): void {
             $this->connection()->table('users')->where(['name' => 'zain'])->update([
                 'value' => 2,
             ]);
 
-            $this->connection('second_connection')->transaction(function () {
+            $this->connection('second_connection')->transaction(function (): void {
                 $this->connection('second_connection')->table('users')->where(['name' => 'zain'])->update([
                     'value' => 2,
                 ]);
 
-                $this->connection('second_connection')->transaction(function () {
+                $this->connection('second_connection')->transaction(function (): void {
                     $this->connection('second_connection')->table('users')->where(['name' => 'zain'])->update([
                         'value' => 2,
                     ]);
@@ -193,12 +193,12 @@ class DatabaseTransactionsTest extends TestCase
         $rolledBack = false;
 
         try {
-            $this->connection()->transaction(function () use (&$afterCommitRan, &$rolledBack) {
-                $this->connection()->afterCommit(function () use (&$afterCommitRan) {
+            $this->connection()->transaction(function () use (&$afterCommitRan, &$rolledBack): void {
+                $this->connection()->afterCommit(function () use (&$afterCommitRan): void {
                     $afterCommitRan = true;
                 });
 
-                $this->connection()->afterRollBack(function () use (&$rolledBack) {
+                $this->connection()->afterRollBack(function () use (&$rolledBack): void {
                     $rolledBack = true;
                 });
 
@@ -254,7 +254,7 @@ class DatabaseTransactionsTest extends TestCase
         ]);
 
         try {
-            $this->connection()->transaction(function () {
+            $this->connection()->transaction(function (): void {
                 $this->connection()->table('users')->where(['name' => 'zain'])->update([
                     'value' => 2,
                 ]);

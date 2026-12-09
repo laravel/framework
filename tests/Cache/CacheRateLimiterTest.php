@@ -120,7 +120,7 @@ class CacheRateLimiterTest extends TestCase
     {
         $executed = false;
 
-        $this->rateLimiter->attempt('key', 1, function () use (&$executed) {
+        $this->rateLimiter->attempt('key', 1, function () use (&$executed): void {
             $executed = true;
         }, 1);
 
@@ -164,7 +164,7 @@ class CacheRateLimiterTest extends TestCase
 
         $executed = false;
 
-        $this->assertFalse($this->rateLimiter->attempt('key', 1, function () use (&$executed) {
+        $this->assertFalse($this->rateLimiter->attempt('key', 1, function () use (&$executed): void {
             $executed = true;
         }, 1));
         $this->assertFalse($executed);

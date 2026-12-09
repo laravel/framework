@@ -1552,7 +1552,7 @@ class DatabaseEloquentModelTest extends TestCase
         $callbackModel = null;
         $callbackKeys = null;
         $callbackException = null;
-        Model::handleDiscardedAttributeViolationUsing(function ($model, $keys, $exception) use (&$callbackModel, &$callbackKeys, &$callbackException) {
+        Model::handleDiscardedAttributeViolationUsing(function ($model, $keys, $exception) use (&$callbackModel, &$callbackKeys, &$callbackException): void {
             $callbackModel = $model;
             $callbackKeys = $keys;
             $callbackException = $exception;
@@ -2112,7 +2112,7 @@ class DatabaseEloquentModelTest extends TestCase
             return $model;
         });
 
-        $model->withoutEvents(function () use ($model) {
+        $model->withoutEvents(function () use ($model): void {
             $model->first_name = 'Taylor';
             $model->save();
         });
@@ -2334,7 +2334,7 @@ class DatabaseEloquentModelTest extends TestCase
 
         $events = new EventDispatcher;
         $replicatedWith = null;
-        $events->listen('eloquent.replicating: '.$model::class, function ($replica) use (&$replicatedWith) {
+        $events->listen('eloquent.replicating: '.$model::class, function ($replica) use (&$replicatedWith): void {
             $replicatedWith = $replica;
         });
         $model::setEventDispatcher($events);
@@ -2787,7 +2787,7 @@ class DatabaseEloquentModelTest extends TestCase
 
         $called = false;
 
-        EloquentModelStub::withoutTouching(function () use (&$called) {
+        EloquentModelStub::withoutTouching(function () use (&$called): void {
             $called = true;
         });
 
@@ -2800,7 +2800,7 @@ class DatabaseEloquentModelTest extends TestCase
 
         $called = false;
 
-        Model::withoutTouchingOn([EloquentModelStub::class], function () use (&$called) {
+        Model::withoutTouchingOn([EloquentModelStub::class], function () use (&$called): void {
             $called = true;
         });
 
@@ -2873,7 +2873,7 @@ class DatabaseEloquentModelTest extends TestCase
         $callbackKey = null;
         $callbackException = null;
 
-        Model::handleMissingAttributeViolationUsing(function ($model, $key, $exception) use (&$callbackModel, &$callbackKey, &$callbackException) {
+        Model::handleMissingAttributeViolationUsing(function ($model, $key, $exception) use (&$callbackModel, &$callbackKey, &$callbackException): void {
             $callbackModel = $model;
             $callbackKey = $key;
             $callbackException = $exception;
@@ -3502,7 +3502,7 @@ class DatabaseEloquentModelTest extends TestCase
     {
         $log = new \ArrayObject;
         $events = new EventDispatcher;
-        $events->listen('eloquent.*', function ($event) use ($log) {
+        $events->listen('eloquent.*', function ($event) use ($log): void {
             $name = strstr($event, ':', true);
 
             if (! in_array($name, ['eloquent.booting', 'eloquent.booted'])) {

@@ -135,10 +135,10 @@ class ValidationExistsRuleTest extends TestCase
     public function testItChoosesValidRecordsUsingConditionalModifiers()
     {
         $rule = new Exists('users', 'id');
-        $rule->when(true, function ($rule) {
+        $rule->when(true, function ($rule): void {
             $rule->whereNotIn('type', ['foo', 'bar']);
         });
-        $rule->unless(true, function ($rule) {
+        $rule->unless(true, function ($rule): void {
             $rule->whereNotIn('type', ['baz', 'other']);
         });
 
@@ -335,7 +335,7 @@ class ValidationExistsRuleTest extends TestCase
 
     protected function createSchema()
     {
-        $this->schema('default')->create('users', function ($table) {
+        $this->schema('default')->create('users', function ($table): void {
             $table->unsignedInteger('id');
             $table->string('type');
         });

@@ -16,23 +16,23 @@ class EloquentWhereHasTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('user_id');
             $table->boolean('public');
         });
 
-        Schema::create('texts', function (Blueprint $table) {
+        Schema::create('texts', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('post_id');
             $table->text('content');
         });
 
-        Schema::create('comments', function (Blueprint $table) {
+        Schema::create('comments', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('commentable_type');
             $table->integer('commentable_id');
@@ -128,11 +128,11 @@ class EloquentWhereHasTest extends DatabaseTestCase
     public static function dataProviderWhereRelationCallback()
     {
         $callbackArray = function ($value) {
-            $callbackEloquent = function (EloquentBuilder $builder) use ($value) {
+            $callbackEloquent = function (EloquentBuilder $builder) use ($value): void {
                 $builder->selectRaw('id')->where('public', $value);
             };
 
-            $callbackQuery = function (QueryBuilder $builder) use ($value) {
+            $callbackQuery = function (QueryBuilder $builder) use ($value): void {
                 $hasMany = app()->make(User::class)->posts();
 
                 $builder->from('posts')->addSelect(['*'])->whereColumn(
@@ -246,7 +246,7 @@ class EloquentWhereHasTest extends DatabaseTestCase
 
     public function testWithCount()
     {
-        $users = User::whereHas('posts', function ($query) {
+        $users = User::whereHas('posts', function ($query): void {
             $query->where('public', true);
         })->get();
 

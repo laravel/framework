@@ -151,7 +151,7 @@ class CacheRepositoryTest extends TestCase
         $repo->getStore()->expects('get')->with('foo')->returns('bar');
         $repo->getStore()->expects('put')->never();
 
-        $result = $repo->rememberWithWarmth('foo', 10, function () {
+        $result = $repo->rememberWithWarmth('foo', 10, function (): void {
             $this->fail('The cache callback should not be called.');
         });
 
@@ -611,7 +611,7 @@ class CacheRepositoryTest extends TestCase
         $called = false;
 
         try {
-            $repo->withoutOverlapping('foo', function () use (&$called) {
+            $repo->withoutOverlapping('foo', function () use (&$called): void {
                 $called = true;
             }, 10, 0);
 
@@ -643,7 +643,7 @@ class CacheRepositoryTest extends TestCase
         $class = null;
         $key = null;
 
-        Repository::handleUnserializableClassUsing(function ($k, $c) use (&$class, &$key) {
+        Repository::handleUnserializableClassUsing(function ($k, $c) use (&$class, &$key): void {
             $key = $k;
             $class = $c;
         });
@@ -659,7 +659,7 @@ class CacheRepositoryTest extends TestCase
     public function testManyCallsHandlerForEachIncompleteClass()
     {
         $handled = [];
-        Repository::handleUnserializableClassUsing(function ($key, $class) use (&$handled) {
+        Repository::handleUnserializableClassUsing(function ($key, $class) use (&$handled): void {
             $handled[] = $key;
         });
 

@@ -38,7 +38,7 @@ class DatabaseMigrationCreatorTest extends TestCase
 
         $creator = $this->getCreator();
         unset($_SERVER['__migration.creator.table'], $_SERVER['__migration.creator.path']);
-        $creator->afterCreate(function ($table, $path) {
+        $creator->afterCreate(function ($table, $path): void {
             $_SERVER['__migration.creator.table'] = $table;
             $_SERVER['__migration.creator.path'] = $path;
         });

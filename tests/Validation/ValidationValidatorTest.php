@@ -196,7 +196,7 @@ class ValidationValidatorTest extends TestCase
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['foo' => 'bar', 'baz' => 'boom'], ['foo' => 'Same:baz']);
         $v->setContainer(new Container);
-        $v->after(function ($validator) {
+        $v->after(function ($validator): void {
             $_SERVER['__validator.after.test'] = true;
 
             // For asserting we can actually work with the instance
@@ -1274,7 +1274,7 @@ class ValidationValidatorTest extends TestCase
         $trans = $this->getIlluminateArrayTranslator();
         $validator = new Validator($trans,
             ['foo' => true],
-            ['foo' => function (string $attribute, mixed $value, \Closure $fail) {
+            ['foo' => function (string $attribute, mixed $value, \Closure $fail): void {
                 $fail(':attribute must be false');
             },
             ], ['foo' => ['required' => 'Foo is required']]);
@@ -4791,7 +4791,7 @@ class ValidationValidatorTest extends TestCase
         $this->assertTrue($v->passes());
 
         $trans = $this->getIlluminateArrayTranslator();
-        $closure = function () {
+        $closure = function (): void {
             //
         };
         $v = new Validator($trans, [['email' => 'foo', 'type' => 'bar']], [
@@ -8825,7 +8825,7 @@ class ValidationValidatorTest extends TestCase
             $this->getIlluminateArrayTranslator(),
             ['name' => 'taylor'],
             [
-                'name.*' => function ($attribute, $value, $fail) {
+                'name.*' => function ($attribute, $value, $fail): void {
                     if ($value !== 'taylor') {
                         $fail(':attribute was '.$value.' instead of taylor');
                     }
@@ -8840,7 +8840,7 @@ class ValidationValidatorTest extends TestCase
             $this->getIlluminateArrayTranslator(),
             ['name' => 'adam'],
             [
-                'name' => function ($attribute, $value, $fail) {
+                'name' => function ($attribute, $value, $fail): void {
                     if ($value !== 'taylor') {
                         $fail(':attribute was '.$value.' instead of taylor');
                     }
@@ -8868,7 +8868,7 @@ class ValidationValidatorTest extends TestCase
                         return ':attribute must be AR or TX';
                     }
                 },
-                'name' => function ($attribute, $value, $fail) {
+                'name' => function ($attribute, $value, $fail): void {
                     if ($value !== 'taylor') {
                         $fail(':attribute must be taylor');
                     }
@@ -8876,7 +8876,7 @@ class ValidationValidatorTest extends TestCase
                 'number' => [
                     'required',
                     'integer',
-                    function ($attribute, $value, $fail) {
+                    function ($attribute, $value, $fail): void {
                         if ($value % 4 !== 0) {
                             $fail(':attribute must be divisible by 4');
                         }
@@ -9268,7 +9268,7 @@ class ValidationValidatorTest extends TestCase
 
         $validateCount = 0;
         $v = new Validator($this->getIlluminateArrayTranslator(), $post, ['first' => 'required', 'preferred' => 'required']);
-        $v->after(function () use (&$validateCount) {
+        $v->after(function () use (&$validateCount): void {
             $validateCount++;
         });
         $data = $v->validate();
@@ -10248,7 +10248,7 @@ class ValidationValidatorTest extends TestCase
     {
         $trans = $this->getIlluminateArrayTranslator();
         $trans->addLines(['validation.translated-error' => 'Translated error message.'], 'en');
-        $rule = function ($attribute, $value, $fail) {
+        $rule = function ($attribute, $value, $fail): void {
             $fail('validation.translated-error')->translate();
             $fail('validation.not-translated-message')->translate();
         };
@@ -10267,7 +10267,7 @@ class ValidationValidatorTest extends TestCase
     public function testItCanSpecifyTheValidationErrorKeyForTheErrorMessageForClosureBasedRules()
     {
         $trans = $this->getIlluminateArrayTranslator();
-        $rule = function ($attribute, $value, $fail) {
+        $rule = function ($attribute, $value, $fail): void {
             $fail('bar.baz', 'Another attribute error.');
             $fail('This attribute error.');
         };

@@ -1772,7 +1772,7 @@ class SupportCollectionTest extends TestCase
         $c = new $collection($original = [1, 2, 'foo' => 'bar', 'bam' => 'baz']);
 
         $result = [];
-        $c->each(function ($item, $key) use (&$result) {
+        $c->each(function ($item, $key) use (&$result): void {
             $result[$key] = $item;
         });
         $this->assertEquals($original, $result);
@@ -1793,7 +1793,7 @@ class SupportCollectionTest extends TestCase
         $c = new $collection([[1, 'a'], [2, 'b']]);
 
         $result = [];
-        $c->eachSpread(function ($number, $character) use (&$result) {
+        $c->eachSpread(function ($number, $character) use (&$result): void {
             $result[] = [$number, $character];
         });
         $this->assertEquals($c->all(), $result);
@@ -1807,14 +1807,14 @@ class SupportCollectionTest extends TestCase
         $this->assertEquals([[1, 'a']], $result);
 
         $result = [];
-        $c->eachSpread(function ($number, $character, $key) use (&$result) {
+        $c->eachSpread(function ($number, $character, $key) use (&$result): void {
             $result[] = [$number, $character, $key];
         });
         $this->assertEquals([[1, 'a', 0], [2, 'b', 1]], $result);
 
         $c = new $collection([new Collection([1, 'a']), new Collection([2, 'b'])]);
         $result = [];
-        $c->eachSpread(function ($number, $character, $key) use (&$result) {
+        $c->eachSpread(function ($number, $character, $key) use (&$result): void {
             $result[] = [$number, $character, $key];
         });
         $this->assertEquals([[1, 'a', 0], [2, 'b', 1]], $result);
@@ -5185,7 +5185,7 @@ class SupportCollectionTest extends TestCase
     {
         $log = new Collection;
 
-        VarDumper::setHandler(function ($value) use ($log) {
+        VarDumper::setHandler(function ($value) use ($log): void {
             $log->add($value);
         });
 
@@ -5217,7 +5217,7 @@ class SupportCollectionTest extends TestCase
     public function testReduceInto($collection)
     {
         $data = new $collection([1, 2, 3]);
-        $this->assertEquals(6, $data->reduceInto(0, function (&$result, $element) {
+        $this->assertEquals(6, $data->reduceInto(0, function (&$result, $element): void {
             $result += $element;
         }));
 
@@ -5225,12 +5225,12 @@ class SupportCollectionTest extends TestCase
             'foo' => 'bar',
             'baz' => 'qux',
         ]);
-        $this->assertSame('foobarbazqux', $data->reduceInto('', function (&$result, $element, $key) {
+        $this->assertSame('foobarbazqux', $data->reduceInto('', function (&$result, $element, $key): void {
             $result .= $key.$element;
         }));
 
         $data = new $collection([1, 2, 3, 4, 5]);
-        $result = $data->reduceInto([], function (&$result, $value) {
+        $result = $data->reduceInto([], function (&$result, $value): void {
             if ($value % 2 === 0) {
                 $result[] = $value;
             }
@@ -5852,7 +5852,7 @@ class SupportCollectionTest extends TestCase
 
         $fromTap = [];
         $tappedInstance = null;
-        $data = $data->tap(function ($data) use (&$fromTap, &$tappedInstance) {
+        $data = $data->tap(function ($data) use (&$fromTap, &$tappedInstance): void {
             $fromTap = $data->slice(0, 1)->toArray();
             $tappedInstance = $data;
         });

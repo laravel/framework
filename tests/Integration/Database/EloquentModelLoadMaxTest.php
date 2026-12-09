@@ -14,17 +14,17 @@ class EloquentModelLoadMaxTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('base_models', function (Blueprint $table) {
+        Schema::create('base_models', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('related1s', function (Blueprint $table) {
+        Schema::create('related1s', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('base_model_id');
             $table->integer('number');
         });
 
-        Schema::create('related2s', function (Blueprint $table) {
+        Schema::create('related2s', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('base_model_id');
             $table->integer('number');

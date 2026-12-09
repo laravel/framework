@@ -108,7 +108,7 @@ class ConcurrencyLimiterTest extends TestCase
         });
 
         $limiter = new ConcurrencyLimiter($connection, 'mykey', 3, 60);
-        $limiter->block(0, function () {
+        $limiter->block(0, function (): void {
             // callback runs between acquire and release
         });
     }

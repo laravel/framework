@@ -687,7 +687,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         }
 
         try {
-            $this->assertDoesntThrow(function () {
+            $this->assertDoesntThrow(function (): void {
             });
 
             $testFailed = false;

@@ -6,7 +6,7 @@ use function PHPStan\Testing\assertType;
 
 $wormhole = new Wormhole(1);
 
-$voidFunction = function () {
+$voidFunction = function (): void {
 };
 
 assertType('42', $wormhole->seconds(fn () => 42));

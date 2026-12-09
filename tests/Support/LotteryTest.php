@@ -13,7 +13,7 @@ class LotteryTest extends TestCase
         $wins = false;
 
         Lottery::odds(1, 1)
-            ->winner(function () use (&$wins) {
+            ->winner(function () use (&$wins): void {
                 $wins = true;
             })->choose();
 
@@ -26,9 +26,9 @@ class LotteryTest extends TestCase
         $loses = false;
 
         Lottery::odds(0, 1)
-            ->winner(function () use (&$wins) {
+            ->winner(function () use (&$wins): void {
                 $wins = true;
-            })->loser(function () use (&$loses) {
+            })->loser(function () use (&$loses): void {
                 $loses = true;
             })->choose();
 
@@ -79,7 +79,7 @@ class LotteryTest extends TestCase
     public function testItCanForceWinningResultInTests()
     {
         $result = null;
-        Lottery::alwaysWin(function () use (&$result) {
+        Lottery::alwaysWin(function () use (&$result): void {
             $result = Lottery::odds(1, 2)->winner(fn () => 'winner')->choose(10);
         });
 
@@ -92,7 +92,7 @@ class LotteryTest extends TestCase
     public function testItCanForceLosingResultInTests()
     {
         $result = null;
-        Lottery::alwaysLose(function () use (&$result) {
+        Lottery::alwaysLose(function () use (&$result): void {
             $result = Lottery::odds(1, 2)->loser(fn () => 'loser')->choose(10);
         });
 
@@ -157,7 +157,7 @@ class LotteryTest extends TestCase
         $wins = false;
 
         Lottery::odds(1.0)
-            ->winner(function () use (&$wins) {
+            ->winner(function () use (&$wins): void {
                 $wins = true;
             })->choose();
 
@@ -170,9 +170,9 @@ class LotteryTest extends TestCase
         $loses = false;
 
         Lottery::odds(0.0)
-            ->winner(function () use (&$wins) {
+            ->winner(function () use (&$wins): void {
                 $wins = true;
-            })->loser(function () use (&$loses) {
+            })->loser(function () use (&$loses): void {
                 $loses = true;
             })->choose();
 

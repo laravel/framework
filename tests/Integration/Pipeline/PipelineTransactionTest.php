@@ -74,7 +74,7 @@ class PipelineTransactionTest extends TestCase
                         throw new Exception('I was thrown');
                     },
                 ])
-                ->finally(function () use (&$finallyRan) {
+                ->finally(function () use (&$finallyRan): void {
                     $finallyRan = true;
                 })
                 ->thenReturn();

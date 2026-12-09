@@ -138,7 +138,7 @@ class DatabaseMigratorTest extends TestCase
         $repository = new DatabaseMigratorTestRepository;
         $migrator = $this->migrator($resolver, $repository);
 
-        $migrator->usingConnection(null, function () use ($migrator, $resolver, $repository) {
+        $migrator->usingConnection(null, function () use ($migrator, $resolver, $repository): void {
             $this->assertSame('pgsql::direct', $migrator->getConnection());
             $this->assertSame('pgsql::direct', $resolver->getDefaultConnection());
             $this->assertSame('pgsql::direct', $repository->source);

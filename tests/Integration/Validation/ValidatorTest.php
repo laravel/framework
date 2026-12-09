@@ -18,7 +18,7 @@ class ValidatorTest extends DatabaseTestCase
     {
         parent::setUp();
 
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('uuid');
             $table->string('first_name');
@@ -48,7 +48,7 @@ class ValidatorTest extends DatabaseTestCase
 
     public function testExistsAndUniqueCompareJsonPathValuesAsStrings(): void
     {
-        Schema::create('profiles', function (Blueprint $table) {
+        Schema::create('profiles', function (Blueprint $table): void {
             $table->increments('id');
             $table->json('meta');
         });

@@ -237,7 +237,7 @@ class DatabaseFailedJobProviderTest extends TestCase
             'database' => ':memory:',
         ]);
 
-        $db->getConnection()->getSchemaBuilder()->create('failed_jobs', function (Blueprint $table) {
+        $db->getConnection()->getSchemaBuilder()->create('failed_jobs', function (Blueprint $table): void {
             $table->id();
             $table->timestamp('failed_at')->useCurrent();
         });
@@ -253,7 +253,7 @@ class DatabaseFailedJobProviderTest extends TestCase
             'database' => ':memory:',
         ]);
 
-        $this->db->getConnection()->getSchemaBuilder()->create('failed_jobs', function (Blueprint $table) {
+        $this->db->getConnection()->getSchemaBuilder()->create('failed_jobs', function (Blueprint $table): void {
             $table->id();
             $table->string('connection');
             $table->string('queue');

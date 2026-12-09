@@ -44,7 +44,7 @@ class TransformsRequestTest extends TestCase
         ], JSON_UNESCAPED_UNICODE));
 
         try {
-            (new $middlewareClass)->handle($request, function () {
+            (new $middlewareClass)->handle($request, function (): void {
                 $this->fail('An amplified request should not reach the next middleware.');
             });
 
@@ -76,7 +76,7 @@ class TransformsRequestTest extends TestCase
         };
 
         // The processed keys are "foo" (3 bytes) and "foo.bar" (7 bytes).
-        $middleware->handle(new Request(['foo' => ['bar' => 'value']]), function ($request) {
+        $middleware->handle(new Request(['foo' => ['bar' => 'value']]), function ($request): void {
             $this->assertSame('foo.bar', $request->input('foo.bar'));
         });
 
@@ -122,7 +122,7 @@ class TransformsRequestTest extends TestCase
         };
 
         for ($i = 0; $i < 2; $i++) {
-            $middleware->handle(new Request(['1234567890' => 'value']), function ($request) {
+            $middleware->handle(new Request(['1234567890' => 'value']), function ($request): void {
                 $this->assertSame('value', $request->input('1234567890'));
             });
         }
@@ -135,7 +135,7 @@ class TransformsRequestTest extends TestCase
             $this->assertSame(413, $e->getStatusCode());
         }
 
-        $middleware->handle(new Request(['1234567890' => 'value']), function ($request) {
+        $middleware->handle(new Request(['1234567890' => 'value']), function ($request): void {
             $this->assertSame('value', $request->input('1234567890'));
         });
     }
@@ -150,7 +150,7 @@ class TransformsRequestTest extends TestCase
         $symfonyRequest->server->set('REQUEST_METHOD', 'GET');
         $request = Request::createFromBase($symfonyRequest);
 
-        $middleware->handle($request, function (Request $request) {
+        $middleware->handle($request, function (Request $request): void {
             $this->assertSame('12', $request->get('bar'));
             $this->assertSame('ab', $request->get('baz'));
         });
@@ -169,7 +169,7 @@ class TransformsRequestTest extends TestCase
         $symfonyRequest->server->set('REQUEST_METHOD', 'POST');
         $request = Request::createFromBase($symfonyRequest);
 
-        $middleware->handle($request, function (Request $request) {
+        $middleware->handle($request, function (Request $request): void {
             $this->assertSame('Damian', $request->get('name'));
             $this->assertEquals(27, $request->get('age'));
             $this->assertEquals(5, $request->get('beers'));
@@ -191,7 +191,7 @@ class TransformsRequestTest extends TestCase
         $symfonyRequest->server->set('REQUEST_METHOD', 'POST');
         $request = Request::createFromBase($symfonyRequest);
 
-        $middleware->handle($request, function (Request $request) {
+        $middleware->handle($request, function (Request $request): void {
             $this->assertSame('Damian', $request->get('name'));
             $this->assertEquals([27, 55, 83], $request->get('age'));
             $this->assertEquals([5, 9, 13], $request->get('beers'));
@@ -216,7 +216,7 @@ class TransformsRequestTest extends TestCase
         $symfonyRequest->server->set('REQUEST_METHOD', 'GET');
         $request = Request::createFromBase($symfonyRequest);
 
-        $middleware->handle($request, function (Request $request) {
+        $middleware->handle($request, function (Request $request): void {
             $this->assertSame('Damian', $request->input('name'));
             $this->assertEquals(27, $request->input('age'));
             $this->assertEquals(5, $request->input('beers'));

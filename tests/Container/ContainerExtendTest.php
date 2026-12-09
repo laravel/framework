@@ -97,7 +97,7 @@ class ContainerExtendTest extends TestCase
         $_SERVER['_test_rebind'] = false;
 
         $container = new Container;
-        $container->rebinding('foo', function () {
+        $container->rebinding('foo', function (): void {
             $_SERVER['_test_rebind'] = true;
         });
 
@@ -116,7 +116,7 @@ class ContainerExtendTest extends TestCase
         $_SERVER['_test_rebind'] = false;
 
         $container = new Container;
-        $container->rebinding('foo', function () {
+        $container->rebinding('foo', function (): void {
             $_SERVER['_test_rebind'] = true;
         });
         $container->bind('foo', function () {

@@ -103,7 +103,7 @@ class DatabaseEloquentWithAttributesPendingTest extends TestCase
 
     protected function bootTable(): void
     {
-        $this->schema()->create((new PendingAttributesModel)->getTable(), function ($table) {
+        $this->schema()->create((new PendingAttributesModel)->getTable(), function ($table): void {
             $table->id();
             $table->boolean('is_admin');
             $table->string('first_name');

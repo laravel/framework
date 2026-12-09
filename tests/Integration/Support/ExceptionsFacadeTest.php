@@ -222,7 +222,7 @@ class ExceptionsFacadeTest extends TestCase
 
     public function testReportedExceptionsAreNotThrownByDefaultWithExceptionHandling()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): void {
             report(new Exception('Test exception'));
         });
 
@@ -233,7 +233,7 @@ class ExceptionsFacadeTest extends TestCase
     {
         $this->withoutExceptionHandling();
 
-        Route::get('/', function () {
+        Route::get('/', function (): void {
             report(new Exception('Test exception'));
         });
 
@@ -253,7 +253,7 @@ class ExceptionsFacadeTest extends TestCase
     {
         Exceptions::fake()->throwOnReport();
 
-        Route::get('/302', function () {
+        Route::get('/302', function (): void {
             Validator::validate(['name' => ''], ['name' => 'required']);
         });
 
@@ -274,7 +274,7 @@ class ExceptionsFacadeTest extends TestCase
     {
         Exceptions::fake()->throwOnReport();
 
-        Route::get('/', function () {
+        Route::get('/', function (): void {
             report(new Exception('Test exception'));
         });
 
@@ -289,7 +289,7 @@ class ExceptionsFacadeTest extends TestCase
 
         $this->withoutExceptionHandling();
 
-        Route::get('/', function () {
+        Route::get('/', function (): void {
             report(new Exception('Test exception'));
         });
 
@@ -307,7 +307,7 @@ class ExceptionsFacadeTest extends TestCase
             ->withExceptionHandling()
             ->withoutExceptionHandling();
 
-        Route::get('/', function () {
+        Route::get('/', function (): void {
             rescue(fn () => throw new Exception('Test exception'));
         });
 
@@ -325,7 +325,7 @@ class ExceptionsFacadeTest extends TestCase
             ->withoutExceptionHandling()
             ->withExceptionHandling();
 
-        Route::get('/', function () {
+        Route::get('/', function (): void {
             rescue(fn () => throw new Exception('Test exception'));
         });
 
@@ -439,7 +439,7 @@ class ExceptionsFacadeTest extends TestCase
     {
         Exceptions::fake();
 
-        Route::get('/302', function () {
+        Route::get('/302', function (): void {
             Validator::validate(['name' => ''], ['name' => 'required']);
         });
 
@@ -462,13 +462,13 @@ class ExceptionsFacadeTest extends TestCase
 
         $this->withoutExceptionHandling();
 
-        Route::get('/validation', function () {
+        Route::get('/validation', function (): void {
             rescue(fn () => Validator::validate(['name' => ''], ['name' => 'required']));
         });
 
         $this->get('/validation')->assertStatus(200);
 
-        Route::get('/model', function () {
+        Route::get('/model', function (): void {
             rescue(fn () => throw new ModelNotFoundException());
         });
 
@@ -552,7 +552,7 @@ class ExceptionsFacadeTest extends TestCase
     {
         Exceptions::fake();
 
-        Route::get('/', function () {
+        Route::get('/', function (): void {
             str_contains(null, null);
         });
 
@@ -567,7 +567,7 @@ class ExceptionsFacadeTest extends TestCase
 
         $this->withoutDeprecationHandling();
 
-        Route::get('/', function () {
+        Route::get('/', function (): void {
             str_contains(null, null);
         });
 

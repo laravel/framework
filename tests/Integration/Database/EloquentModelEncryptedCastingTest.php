@@ -34,7 +34,7 @@ class EloquentModelEncryptedCastingTest extends DatabaseTestCase
 
     protected function afterRefreshingDatabase()
     {
-        Schema::create('encrypted_casts', function (Blueprint $table) {
+        Schema::create('encrypted_casts', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('secret', 1000)->nullable();
             $table->text('secret_array')->nullable();

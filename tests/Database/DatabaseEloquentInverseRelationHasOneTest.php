@@ -32,12 +32,12 @@ class DatabaseEloquentInverseRelationHasOneTest extends TestCase
 
     protected function createSchema()
     {
-        $this->schema()->create('test_parent', function ($table) {
+        $this->schema()->create('test_parent', function ($table): void {
             $table->increments('id');
             $table->timestamps();
         });
 
-        $this->schema()->create('test_child', function ($table) {
+        $this->schema()->create('test_child', function ($table): void {
             $table->increments('id');
             $table->foreignId('parent_id')->unique();
             $table->timestamps();

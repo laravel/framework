@@ -44,11 +44,11 @@ class UtilTest extends TestCase
 
     public function testGetParameterClassName()
     {
-        $parameter = new ReflectionParameter(function (stdClass $foo) {
+        $parameter = new ReflectionParameter(function (stdClass $foo): void {
         }, 0);
         $this->assertSame('stdClass', Util::getParameterClassName($parameter));
 
-        $parameter = new ReflectionParameter(function (string $foo) {
+        $parameter = new ReflectionParameter(function (string $foo): void {
         }, 0);
         $this->assertNull(Util::getParameterClassName($parameter));
     }

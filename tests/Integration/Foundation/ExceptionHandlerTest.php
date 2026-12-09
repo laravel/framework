@@ -59,7 +59,7 @@ class ExceptionHandlerTest extends TestCase
     {
         Config::set('app.debug', true);
         $reported = [];
-        $this->app[ExceptionHandler::class]->reportable(function (Throwable $e) use (&$reported) {
+        $this->app[ExceptionHandler::class]->reportable(function (Throwable $e) use (&$reported): void {
             $reported[] = $e;
         });
 
@@ -212,7 +212,7 @@ EOF, __DIR__.'/../../../', ['APP_RUNNING_IN_CONSOLE' => true]);
         Config::set('view.paths', [__DIR__.'/Fixtures/MalformedErrorViews']);
         Config::set('app.debug', false);
         $reported = [];
-        $this->app[ExceptionHandler::class]->reportable(function (Throwable $e) use (&$reported) {
+        $this->app[ExceptionHandler::class]->reportable(function (Throwable $e) use (&$reported): void {
             $reported[] = $e;
         });
 
@@ -233,7 +233,7 @@ EOF, __DIR__.'/../../../', ['APP_RUNNING_IN_CONSOLE' => true]);
         Config::set('view.paths', [__DIR__.'/Fixtures/MalformedErrorViews']);
         Config::set('app.debug', true);
         $reported = [];
-        $this->app[ExceptionHandler::class]->reportable(function (Throwable $e) use (&$reported) {
+        $this->app[ExceptionHandler::class]->reportable(function (Throwable $e) use (&$reported): void {
             $reported[] = $e;
         });
 

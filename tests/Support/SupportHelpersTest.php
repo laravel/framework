@@ -853,7 +853,7 @@ class SupportHelpersTest extends TestCase
     public function testTap()
     {
         $object = (object) ['id' => 1];
-        $this->assertEquals(2, tap($object, function ($object) {
+        $this->assertEquals(2, tap($object, function ($object): void {
             $object->id = 2;
         })->id);
 
@@ -1633,7 +1633,7 @@ class SupportHelpersTest extends TestCase
     {
         SupportLazyClass::$constructorCalled = false;
 
-        $instance = lazy(SupportLazyClass::class, function (SupportLazyClass $instance) {
+        $instance = lazy(SupportLazyClass::class, function (SupportLazyClass $instance): void {
             $instance->__construct('foo', 'bar');
         });
 
@@ -1663,7 +1663,7 @@ class SupportHelpersTest extends TestCase
     #[RequiresPhp('>= 8.4.0')]
     public function testLazyThrowsExceptionWhenConstructorIsNotCalled(): void
     {
-        $instance = lazy(SupportLazyClass::class, function (SupportLazyClass $instance) {
+        $instance = lazy(SupportLazyClass::class, function (SupportLazyClass $instance): void {
             //
         });
 
@@ -1808,7 +1808,7 @@ class SupportHelpersTest extends TestCase
     {
         SupportLazyClass::$constructorCalled = false;
 
-        $instance = lazy(function (SupportLazyClass $instance) {
+        $instance = lazy(function (SupportLazyClass $instance): void {
             $instance->__construct('foo', 'bar');
         });
 
@@ -1838,7 +1838,7 @@ class SupportHelpersTest extends TestCase
     #[RequiresPhp('>= 8.4.0')]
     public function testClosureOnlyLazyThrowsExceptionWhenConstructorIsNotCalled(): void
     {
-        $instance = lazy(function (SupportLazyClass $instance) {
+        $instance = lazy(function (SupportLazyClass $instance): void {
             //
         });
 
@@ -1855,7 +1855,7 @@ class SupportHelpersTest extends TestCase
     {
         $this->expectExceptionObject(new RuntimeException('The first parameter of the given Closure is missing a type hint.'));
 
-        lazy(function ($instance) {
+        lazy(function ($instance): void {
             //
         });
     }
@@ -2050,7 +2050,7 @@ class SupportHelpersTest extends TestCase
     #[RequiresPhp('>= 8.4.0')]
     public function testProxyThrowsExceptionWhenObjectIsNotReturned(): void
     {
-        $instance = proxy(SupportLazyClass::class, function (SupportLazyClass $proxy) {
+        $instance = proxy(SupportLazyClass::class, function (SupportLazyClass $proxy): void {
             //
         });
 
@@ -2117,7 +2117,7 @@ class SupportHelpersTest extends TestCase
     #[RequiresPhp('>= 8.4.0')]
     public function testClosureOnlyProxyThrowsExceptionWhenObjectIsNotReturned(): void
     {
-        $instance = proxy(function (SupportLazyClass $proxy) {
+        $instance = proxy(function (SupportLazyClass $proxy): void {
             //
         });
 
@@ -2134,7 +2134,7 @@ class SupportHelpersTest extends TestCase
     {
         $this->expectExceptionObject(new RuntimeException('The first parameter of the given Closure is missing a type hint.'));
 
-        proxy(function ($proxy) {
+        proxy(function ($proxy): void {
             //
         });
     }

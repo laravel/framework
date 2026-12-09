@@ -24,11 +24,11 @@ class ConfigCacheCommandTest extends TestCase
     {
         $files = new Filesystem;
 
-        $this->afterApplicationCreated(function () use ($files) {
+        $this->afterApplicationCreated(function () use ($files): void {
             $files->ensureDirectoryExists($this->app->configPath());
         });
 
-        $this->beforeApplicationDestroyed(function () use ($files) {
+        $this->beforeApplicationDestroyed(function () use ($files): void {
             $files->delete($this->app->configPath('testconfig.php'));
         });
 
