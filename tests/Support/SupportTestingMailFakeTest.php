@@ -537,6 +537,23 @@ class SupportTestingMailFakeTest extends TestCase
             return $mail->queue === 'videos';
         });
     }
+
+    public function testConditionableTraitMethods()
+    {
+        $this->fake->when(true, fn (MailFake $mail) => $mail->mailer('ses'));
+
+        $currentMailer = (new \ReflectionProperty(MailFake::class, 'currentMailer'))
+            ->getValue($this->fake);
+
+        $this->assertSame('ses', $currentMailer);
+
+        $this->fake->unless(false, fn (MailFake $mail) => $mail->mailer('postmark'));
+
+        $currentMailer = (new \ReflectionProperty(MailFake::class, 'currentMailer'))
+            ->getValue($this->fake);
+
+        $this->assertSame('postmark', $currentMailer);
+    }
 }
 
 enum MailTestQueueEnum: string
