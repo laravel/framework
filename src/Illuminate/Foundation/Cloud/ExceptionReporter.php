@@ -411,7 +411,7 @@ class ExceptionReporter
     protected function redactCookieHeaderValue(string $value): string
     {
         try {
-            return implode('; ', array_map(function ($cookie) {
+            return implode('; ', array_map(function ($cookie): string {
                 if (! str_contains($cookie, '=')) {
                     throw new RuntimeException('Invalid cookie format.');
                 }

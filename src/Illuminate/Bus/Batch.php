@@ -182,7 +182,7 @@ class Batch implements Arrayable, JsonSerializable
             return $job;
         });
 
-        $this->repository->transaction(function () use ($jobs, $count) {
+        $this->repository->transaction(function () use ($jobs, $count): void {
             $this->repository->incrementTotalJobs($this->id, $count);
 
             $this->queue->connection($this->options['connection'] ?? null)->bulk(

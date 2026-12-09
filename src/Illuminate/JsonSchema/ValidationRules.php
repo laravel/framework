@@ -81,7 +81,7 @@ class ValidationRules
         $types = $this->types($schema);
 
         if (count($types) > 1) {
-            $branches = array_map(fn (string $type) => [...$schema, 'type' => $type], $types);
+            $branches = array_map(fn (string $type): array => [...$schema, 'type' => $type], $types);
 
             return [$attribute => [...$rules, $this->anyOf($branches)]];
         }
@@ -283,7 +283,7 @@ class ValidationRules
      */
     protected function anyOf(array $schemas): MatchesAnyOf
     {
-        $schemas = array_filter($schemas, fn (array $schema) => ($schema['type'] ?? null) !== 'null');
+        $schemas = array_filter($schemas, fn (array $schema): bool => ($schema['type'] ?? null) !== 'null');
 
         return new MatchesAnyOf(array_values(array_map(
             fn (array $schema) => $this->rules($schema, 'value', true), $schemas,
@@ -340,7 +340,7 @@ class ValidationRules
      */
     protected function parameters(array $values): string
     {
-        return implode(',', array_map(fn (string $value) => '"'.str_replace('"', '""', $value).'"', $values));
+        return implode(',', array_map(fn (string $value): string => '"'.str_replace('"', '""', $value).'"', $values));
     }
 
     /**

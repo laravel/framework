@@ -381,14 +381,14 @@ class Message
 
         if ($file instanceof Attachment) {
             return $file->attachWith(
-                function ($path) use ($file) {
+                function ($path) use ($file): string {
                     $part = (new DataPart(new File($path), $file->as, $file->mime))->asInline();
 
                     $this->message->addPart($part);
 
                     return "cid:{$part->getContentId()}";
                 },
-                function ($data) use ($file) {
+                function ($data) use ($file): string {
                     $this->message->addPart(
                         $part = (new DataPart($data(), $file->as, $file->mime))->asInline()
                     );

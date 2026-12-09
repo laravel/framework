@@ -109,7 +109,7 @@ class RateLimiter
             $result = true;
         }
 
-        return tap($result, function () use ($key, $decaySeconds) {
+        return tap($result, function () use ($key, $decaySeconds): void {
             $this->hit($key, $decaySeconds);
         });
     }

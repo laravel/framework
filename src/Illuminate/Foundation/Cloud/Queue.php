@@ -335,13 +335,13 @@ class Queue implements QueueContract, ClearableQueue
             $this->agentRequest()
                 ->timeout(10)
                 ->throw()
-                ->retry(3, 100, fn ($exception) => $exception instanceof ConnectionException)
+                ->retry(3, 100, fn ($exception): bool => $exception instanceof ConnectionException)
                 ->post('/result', array_filter([
                     'messageId' => $messageId,
                     'receiptHandle' => $receiptHandle,
                     'status' => $status,
                     'delay' => $delay,
-                ], fn ($value) => $value !== null));
+                ], fn ($value): bool => $value !== null));
         } catch (ConnectionException $e) {
             throw new AgentUnreachableException(
                 'The Laravel Cloud agent runtime socket is unreachable.', previous: $e

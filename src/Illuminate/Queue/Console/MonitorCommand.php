@@ -86,7 +86,7 @@ class MonitorCommand extends Command
      */
     protected function parseQueues($queues)
     {
-        return (new Stringable($queues))->explode(',')->map(function ($queue) {
+        return (new Stringable($queues))->explode(',')->map(function ($queue): array {
             [$connection, $queue] = array_pad(explode(':', $queue, 2), 2, null);
 
             if (! isset($queue)) {
@@ -118,7 +118,7 @@ class MonitorCommand extends Command
 
         $this->components->twoColumnDetail('<fg=gray>Queue name</>', '<fg=gray>Size / Status</>');
 
-        $queues->each(function ($queue) {
+        $queues->each(function ($queue): void {
             $name = '['.$queue['connection'].'] '.$queue['queue'];
             $status = '['.$queue['size'].'] '.$queue['status'];
 

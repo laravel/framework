@@ -65,7 +65,7 @@ class PhpRedisClusterConnection extends PhpRedisConnection
         while (true) {
             // Advance to the next unscanned master and start its node-local cursor...
             if ($node === null) {
-                $node = current(array_filter($masters, fn ($master) => ! in_array($master, $scanned, true)));
+                $node = current(array_filter($masters, fn ($master): bool => ! in_array($master, $scanned, true)));
 
                 if ($node === false) {
                     return false;
@@ -86,7 +86,7 @@ class PhpRedisClusterConnection extends PhpRedisConnection
             }
 
             if (! empty($result)) {
-                $remainingMasters = array_filter($masters, fn ($master) => ! in_array($master, $scanned, true));
+                $remainingMasters = array_filter($masters, fn ($master): bool => ! in_array($master, $scanned, true));
 
                 // Preserve the caller's null or zero sentinel so existing scan loops terminate...
                 if ($node === null && empty($remainingMasters)) {

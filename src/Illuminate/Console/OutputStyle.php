@@ -11,13 +11,6 @@ use Symfony\Component\Console\Style\SymfonyStyle;
 class OutputStyle extends SymfonyStyle implements NewLineAware
 {
     /**
-     * The output instance.
-     *
-     * @var \Symfony\Component\Console\Output\OutputInterface
-     */
-    private $output;
-
-    /**
      * The number of trailing new lines written by the last output.
      *
      * This is initialized as 1 to account for the new line written by the shell after executing a command.
@@ -37,11 +30,13 @@ class OutputStyle extends SymfonyStyle implements NewLineAware
 
     /**
      * Create a new Console OutputStyle instance.
+     *
+     * @param  \Symfony\Component\Console\Output\OutputInterface  $output  The output instance.
      */
-    public function __construct(InputInterface $input, OutputInterface $output)
-    {
-        $this->output = $output;
-
+    public function __construct(
+        InputInterface $input,
+        private OutputInterface $output,
+    ) {
         parent::__construct($input, $output);
     }
 

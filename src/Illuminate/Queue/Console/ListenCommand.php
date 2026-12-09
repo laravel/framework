@@ -120,7 +120,7 @@ class ListenCommand extends Command
      */
     protected function setOutputHandler(Listener $listener)
     {
-        $listener->setOutputHandler(function ($type, $line) {
+        $listener->setOutputHandler(function ($type, $line): void {
             $this->output->write($line);
         });
     }

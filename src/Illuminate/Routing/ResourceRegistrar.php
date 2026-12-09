@@ -208,7 +208,7 @@ class ResourceRegistrar
         // We need to extract the base resource from the resource name. Nested resources
         // are supported in the framework, but we need to know what name to use for a
         // place-holder on the route parameters, which should be the base resources.
-        $callback = function ($me) use ($name, $controller, $options) {
+        $callback = function ($me) use ($name, $controller, $options): void {
             $me->resource($name, $controller, $options);
         };
 
@@ -229,7 +229,7 @@ class ResourceRegistrar
         // We need to extract the base resource from the resource name. Nested resources
         // are supported in the framework, but we need to know what name to use for a
         // place-holder on the route parameters, which should be the base resources.
-        $callback = function ($me) use ($name, $controller, $options) {
+        $callback = function ($me) use ($name, $controller, $options): void {
             $me->singleton($name, $controller, $options);
         };
 
@@ -594,7 +594,7 @@ class ResourceRegistrar
         // We will spin through the segments and create a place-holder for each of the
         // resource segments, as well as the resource itself. Then we should get an
         // entire string for the resource URI that contains all nested resources.
-        return implode('/', array_map(function ($s) {
+        return implode('/', array_map(function ($s): string {
             return $s.'/{'.$this->getResourceWildcard($s).'}';
         }, $segments));
     }

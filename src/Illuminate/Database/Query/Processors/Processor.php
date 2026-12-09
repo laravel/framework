@@ -42,7 +42,7 @@ class Processor
      */
     public function processSchemas($results)
     {
-        return array_map(function ($result) {
+        return array_map(function ($result): array {
             $result = (object) $result;
 
             return [
@@ -61,7 +61,7 @@ class Processor
      */
     public function processTables($results)
     {
-        return array_map(function ($result) {
+        return array_map(function ($result): array {
             $result = (object) $result;
 
             return [
@@ -84,7 +84,7 @@ class Processor
      */
     public function processViews($results)
     {
-        return array_map(function ($result) {
+        return array_map(function ($result): array {
             $result = (object) $result;
 
             return [

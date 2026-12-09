@@ -27,7 +27,7 @@ class MorphMany extends MorphOneOrMany
                 $this->foreignKey,
                 $this->localKey
             ),
-            function ($morphOne) {
+            function ($morphOne): void {
                 if ($inverse = $this->getInverseRelationship()) {
                     $morphOne->inverse($inverse);
                 }

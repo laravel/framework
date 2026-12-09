@@ -34,7 +34,7 @@ class AuthServiceProvider extends ServiceProvider
      */
     protected function registerAuthenticator()
     {
-        $this->app->singleton('auth', fn ($app) => new AuthManager($app));
+        $this->app->singleton('auth', fn ($app): AuthManager => new AuthManager($app));
 
         $this->app->singleton('auth.driver', fn ($app) => $app['auth']->guard());
     }
@@ -56,7 +56,7 @@ class AuthServiceProvider extends ServiceProvider
      */
     protected function registerAccessGate()
     {
-        $this->app->singleton(GateContract::class, function ($app) {
+        $this->app->singleton(GateContract::class, function ($app): Gate {
             return new Gate($app, fn () => call_user_func($app['auth']->userResolver()));
         });
     }
@@ -68,7 +68,7 @@ class AuthServiceProvider extends ServiceProvider
      */
     protected function registerRequirePassword()
     {
-        $this->app->bind(RequirePassword::class, function ($app) {
+        $this->app->bind(RequirePassword::class, function ($app): RequirePassword {
             return new RequirePassword(
                 $app[ResponseFactory::class],
                 $app[UrlGenerator::class],
@@ -84,7 +84,7 @@ class AuthServiceProvider extends ServiceProvider
      */
     protected function registerRequestRebindHandler()
     {
-        $this->app->rebinding('request', function ($app, $request) {
+        $this->app->rebinding('request', function ($app, $request): void {
             $request->setUserResolver(function ($guard = null) use ($app) {
                 return call_user_func($app['auth']->userResolver(), $guard);
             });
@@ -98,7 +98,7 @@ class AuthServiceProvider extends ServiceProvider
      */
     protected function registerEventRebindHandler()
     {
-        $this->app->rebinding('events', function ($app, $dispatcher) {
+        $this->app->rebinding('events', function ($app, $dispatcher): void {
             if (! $app->resolved('auth') ||
                 $app['auth']->hasResolvedGuards() === false) {
                 return;

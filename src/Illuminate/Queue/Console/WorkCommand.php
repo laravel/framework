@@ -187,11 +187,11 @@ class WorkCommand extends Command
             return;
         }
 
-        $this->laravel['events']->listen(JobProcessing::class, function ($event) {
+        $this->laravel['events']->listen(JobProcessing::class, function ($event): void {
             $this->writeOutput($event->job, 'starting');
         });
 
-        $this->laravel['events']->listen(JobProcessed::class, function ($event) {
+        $this->laravel['events']->listen(JobProcessed::class, function ($event): void {
             if ($event->job->hasFailed()) {
                 return;
             }
@@ -199,25 +199,25 @@ class WorkCommand extends Command
             $this->writeOutput($event->job, 'success');
         });
 
-        $this->laravel['events']->listen(JobReleasedAfterException::class, function ($event) {
+        $this->laravel['events']->listen(JobReleasedAfterException::class, function ($event): void {
             $this->writeOutput($event->job, 'released_after_exception');
         });
 
-        $this->laravel['events']->listen(JobFailed::class, function ($event) {
+        $this->laravel['events']->listen(JobFailed::class, function ($event): void {
             $this->writeOutput($event->job, 'failed', $event->exception);
 
             $this->logFailedJob($event);
         });
 
-        $this->laravel['events']->listen(WorkerQueuePaused::class, function ($event) {
+        $this->laravel['events']->listen(WorkerQueuePaused::class, function ($event): void {
             $this->writeQueueStatus($event->connectionName, $event->queue, 'paused');
         });
 
-        $this->laravel['events']->listen(WorkerQueueResumed::class, function ($event) {
+        $this->laravel['events']->listen(WorkerQueueResumed::class, function ($event): void {
             $this->writeQueueStatus($event->connectionName, $event->queue, 'resumed');
         });
 
-        $this->laravel['events']->listen(WorkerStopping::class, function ($event) {
+        $this->laravel['events']->listen(WorkerStopping::class, function ($event): void {
             $this->writeStopReason($event);
         });
 

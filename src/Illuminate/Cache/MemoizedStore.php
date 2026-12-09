@@ -75,7 +75,7 @@ class MemoizedStore implements CanFlushLocks, LockProvider, Store
         }
 
         if ($missing !== []) {
-            $retrieved = tap($this->repository->many($missing), function ($values) {
+            $retrieved = tap($this->repository->many($missing), function ($values): void {
                 foreach ($values as $key => $value) {
                     $this->cache[$this->prefix($key)] = $value;
                 }

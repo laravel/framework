@@ -959,13 +959,13 @@ trait ReplacesAttributes
 
         $cases = array_reduce(
             array_keys($mapping),
-            fn (array $carry, string $placeholder) => [...$carry, ...array_map(fn (callable $fn) => ':'.$fn($placeholder), $fn)],
+            fn (array $carry, string $placeholder): array => [...$carry, ...array_map(fn (callable $fn): string => ':'.$fn($placeholder), $fn)],
             [],
         );
 
         $replacements = array_reduce(
             array_values($mapping),
-            fn (array $carry, string $parameter) => [...$carry, ...array_map(fn (callable $fn) => $fn($parameter), $fn)],
+            fn (array $carry, string $parameter): array => [...$carry, ...array_map(fn (callable $fn) => $fn($parameter), $fn)],
             [],
         );
 

@@ -56,7 +56,7 @@ class Notification extends Facade
      */
     public static function fake()
     {
-        return tap(new NotificationFake, function ($fake) {
+        return tap(new NotificationFake, function ($fake): void {
             static::swap($fake);
         });
     }

@@ -53,7 +53,7 @@ class ContainerCallTest extends TestCase
     public function testCallWithStaticMethodNameString()
     {
         $container = new Container;
-        $result = $container->call('Illuminate\Tests\Container\ContainerStaticMethodStub::inject');
+        $result = $container->call(ContainerStaticMethodStub::class.'::inject');
         $this->assertInstanceOf(ContainerCallConcreteStub::class, $result[0]);
         $this->assertSame('taylor', $result[1]);
     }

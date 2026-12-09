@@ -270,7 +270,7 @@ class QueueFake extends QueueManager implements Fake, Queue
         $chain = (new Collection($expectedChain))->map(fn ($job) => serialize($job))->all();
 
         PHPUnit::assertTrue(
-            $this->pushed($job, $callback)->contains(fn ($job) => $job->chained == $chain),
+            $this->pushed($job, $callback)->contains(fn ($job): bool => $job->chained == $chain),
             'The expected chain was not pushed.'
         );
     }
@@ -285,7 +285,7 @@ class QueueFake extends QueueManager implements Fake, Queue
      */
     protected function assertPushedWithChainOfClasses($job, $expectedChain, $callback)
     {
-        $matching = $this->pushed($job, $callback)->contains(function ($pushedJob) use ($expectedChain) {
+        $matching = $this->pushed($job, $callback)->contains(function ($pushedJob) use ($expectedChain): bool {
             return (new Collection($pushedJob->chained))->map(function ($job) {
                 return get_class(unserialize($job));
             })->all() === $expectedChain;
@@ -326,7 +326,7 @@ class QueueFake extends QueueManager implements Fake, Queue
      */
     protected function isChainOfObjects($chain)
     {
-        return (new Collection($chain))->doesntContain(fn ($job) => ! is_object($job));
+        return (new Collection($chain))->doesntContain(fn ($job): bool => ! is_object($job));
     }
 
     /**
@@ -389,7 +389,7 @@ class QueueFake extends QueueManager implements Fake, Queue
             return new Collection;
         }
 
-        $callback = $this->resolveTruthTest($callback) ?: fn () => true;
+        $callback = $this->resolveTruthTest($callback) ?: fn (): bool => true;
 
         return (new Collection($this->jobs[$job]))->filter(
             fn ($data) => $callback($data['job'], $data['queue'], $data['data'])
@@ -404,7 +404,7 @@ class QueueFake extends QueueManager implements Fake, Queue
      */
     public function pushedRaw($callback = null)
     {
-        $callback ??= static fn () => true;
+        $callback ??= static fn (): bool => true;
 
         return (new Collection($this->rawPushes))->filter(fn ($data) => $callback($data['payload'], $data['queue'], $data['options']));
     }
@@ -423,7 +423,7 @@ class QueueFake extends QueueManager implements Fake, Queue
         }
 
         $collection = (new Collection($this->jobs[CallQueuedListener::class]))
-            ->filter(fn ($data) => $data['job']->class === $listenerClass);
+            ->filter(fn ($data): bool => $data['job']->class === $listenerClass);
 
         if ($callback) {
             $collection = $collection->filter(fn ($data) => $callback($data['job']->data[0] ?? null, $data['job'], $data['queue'], $data['data']));
@@ -466,7 +466,7 @@ class QueueFake extends QueueManager implements Fake, Queue
 
         return (new Collection($this->jobs))
             ->flatten(1)
-            ->filter(fn ($job) => $job['queue'] === $queue)
+            ->filter(fn ($job): bool => $job['queue'] === $queue)
             ->count();
     }
 
@@ -605,7 +605,7 @@ class QueueFake extends QueueManager implements Fake, Queue
     {
         return (new Collection($jobs))
             ->flatten(1)
-            ->map(fn ($data) => new InspectedJob(
+            ->map(fn ($data): InspectedJob => new InspectedJob(
                 uuid: $data['uuid'] ?? null,
                 queue: $data['queue'],
                 name: is_object($data['job'])
@@ -702,7 +702,7 @@ class QueueFake extends QueueManager implements Fake, Queue
         }
 
         return $this->jobsToFake->contains(
-            fn ($jobToFake) => $job instanceof ((string) $jobToFake) || $job === (string) $jobToFake
+            fn ($jobToFake): bool => $job instanceof ((string) $jobToFake) || $job === (string) $jobToFake
         );
     }
 
@@ -719,7 +719,7 @@ class QueueFake extends QueueManager implements Fake, Queue
         }
 
         return $this->jobsToBeQueued->contains(
-            fn ($jobToQueue) => $job instanceof ((string) $jobToQueue)
+            fn ($jobToQueue): bool => $job instanceof ((string) $jobToQueue)
         );
     }
 

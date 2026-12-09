@@ -368,7 +368,7 @@ class BusFake implements Fake, QueueingDispatcher
 
             $command = $instance::class;
 
-            $callback = function ($job) use ($instance) {
+            $callback = function ($job) use ($instance): bool {
                 return serialize($this->resetChainPropertiesToDefaults($job)) === serialize($instance);
             };
         }
@@ -399,7 +399,7 @@ class BusFake implements Fake, QueueingDispatcher
      */
     protected function resetChainPropertiesToDefaults($job)
     {
-        return tap(clone $job, function ($job) {
+        return tap(clone $job, function ($job): void {
             $job->chainConnection = null;
             $job->chainQueue = null;
             $job->chainCatchCallbacks = null;
@@ -443,7 +443,7 @@ class BusFake implements Fake, QueueingDispatcher
         $chain = $expectedChain;
 
         PHPUnit::assertTrue(
-            $this->dispatched($command, $callback)->contains(function ($job) use ($chain) {
+            $this->dispatched($command, $callback)->contains(function ($job) use ($chain): bool {
                 if (count($chain) !== count($job->chained)) {
                     return false;
                 }
@@ -562,7 +562,7 @@ class BusFake implements Fake, QueueingDispatcher
             return new Collection;
         }
 
-        $callback = $this->resolveTruthTest($callback) ?: fn () => true;
+        $callback = $this->resolveTruthTest($callback) ?: fn (): bool => true;
 
         return (new Collection($this->commands[$command]))->filter(fn ($command) => $callback($command));
     }
@@ -579,7 +579,7 @@ class BusFake implements Fake, QueueingDispatcher
             return new Collection;
         }
 
-        $callback = $this->resolveTruthTest($callback) ?: fn () => true;
+        $callback = $this->resolveTruthTest($callback) ?: fn (): bool => true;
 
         return (new Collection($this->commandsSync[$command]))->filter(fn ($command) => $callback($command));
     }
@@ -596,7 +596,7 @@ class BusFake implements Fake, QueueingDispatcher
             return new Collection;
         }
 
-        $callback = $this->resolveTruthTest($callback) ?: fn () => true;
+        $callback = $this->resolveTruthTest($callback) ?: fn (): bool => true;
 
         return (new Collection($this->commandsAfterResponse[$command]))->filter(fn ($command) => $callback($command));
     }

@@ -110,7 +110,7 @@ class FileFailedJobProvider implements CountableFailedJobProvider, FailedJobProv
     public function find($id)
     {
         return (new Collection($this->read()))
-            ->first(fn ($job) => $job->id === $id);
+            ->first(fn ($job): bool => $job->id === $id);
     }
 
     /**
@@ -121,9 +121,9 @@ class FileFailedJobProvider implements CountableFailedJobProvider, FailedJobProv
      */
     public function forget($id)
     {
-        return $this->lock(function () use ($id) {
+        return $this->lock(function () use ($id): bool {
             $this->write($pruned = (new Collection($jobs = $this->read()))
-                ->reject(fn ($job) => $job->id === $id)
+                ->reject(fn ($job): bool => $job->id === $id)
                 ->values()
                 ->all());
 
@@ -142,9 +142,9 @@ class FileFailedJobProvider implements CountableFailedJobProvider, FailedJobProv
     {
         $before = Date::now()->subHours($hours ?: 0)->getTimestamp();
 
-        $this->lock(function () use ($before, $queue) {
+        $this->lock(function () use ($before, $queue): void {
             $this->write((new Collection($this->read()))
-                ->reject(fn ($job) => $job->failed_at_timestamp <= $before
+                ->reject(fn ($job): bool => $job->failed_at_timestamp <= $before
                     && (is_null($queue) || $job->queue === $queue))
                 ->values()
                 ->all()
@@ -163,7 +163,7 @@ class FileFailedJobProvider implements CountableFailedJobProvider, FailedJobProv
             $jobs = $this->read();
 
             $this->write($prunedJobs = (new Collection($jobs))
-                ->reject(fn ($job) => $job->failed_at_timestamp <= $before->getTimestamp())
+                ->reject(fn ($job): bool => $job->failed_at_timestamp <= $before->getTimestamp())
                 ->values()
                 ->all()
             );
@@ -242,7 +242,7 @@ class FileFailedJobProvider implements CountableFailedJobProvider, FailedJobProv
         }
 
         return (new Collection($this->read()))
-            ->filter(fn ($job) => $job->connection === ($connection ?? $job->connection) && $job->queue === ($queue ?? $job->queue))
+            ->filter(fn ($job): bool => $job->connection === ($connection ?? $job->connection) && $job->queue === ($queue ?? $job->queue))
             ->count();
     }
 }

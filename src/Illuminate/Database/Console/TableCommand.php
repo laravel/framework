@@ -73,7 +73,7 @@ class TableCommand extends DatabaseInspectionCommand
             return self::FAILURE;
         }
 
-        [$columns, $indexes, $foreignKeys] = $connection->withoutTablePrefix(function ($connection) use ($table) {
+        [$columns, $indexes, $foreignKeys] = $connection->withoutTablePrefix(function ($connection) use ($table): array {
             $schema = $connection->getSchemaBuilder();
             $tableName = $table['schema_qualified_name'];
 
@@ -112,7 +112,7 @@ class TableCommand extends DatabaseInspectionCommand
      */
     protected function columns(Builder $schema, string $table)
     {
-        return (new Collection($schema->getColumns($table)))->map(fn ($column) => [
+        return (new Collection($schema->getColumns($table)))->map(fn ($column): array => [
             'column' => $column['name'],
             'attributes' => $this->getAttributesForColumn($column),
             'default' => $column['default'],
@@ -144,7 +144,7 @@ class TableCommand extends DatabaseInspectionCommand
      */
     protected function indexes(Builder $schema, string $table)
     {
-        return (new Collection($schema->getIndexes($table)))->map(fn ($index) => [
+        return (new Collection($schema->getIndexes($table)))->map(fn ($index): array => [
             'name' => $index['name'],
             'columns' => new Collection($index['columns']),
             'attributes' => $this->getAttributesForIndex($index),
@@ -174,7 +174,7 @@ class TableCommand extends DatabaseInspectionCommand
      */
     protected function foreignKeys(Builder $schema, string $table)
     {
-        return (new Collection($schema->getForeignKeys($table)))->map(fn ($foreignKey) => [
+        return (new Collection($schema->getForeignKeys($table)))->map(fn ($foreignKey): array => [
             'name' => $foreignKey['name'],
             'columns' => new Collection($foreignKey['columns']),
             'foreign_schema' => $foreignKey['foreign_schema'],
@@ -238,7 +238,7 @@ class TableCommand extends DatabaseInspectionCommand
         if ($columns->isNotEmpty()) {
             $this->components->twoColumnDetail('<fg=green;options=bold>Column</>', 'Type');
 
-            $columns->each(function ($column) {
+            $columns->each(function ($column): void {
                 $this->components->twoColumnDetail(
                     $column['column'].' <fg=gray>'.$column['attributes']->implode(', ').'</>',
                     (! is_null($column['default']) ? '<fg=gray>'.$column['default'].'</> ' : '').$column['type']
@@ -251,7 +251,7 @@ class TableCommand extends DatabaseInspectionCommand
         if ($indexes->isNotEmpty()) {
             $this->components->twoColumnDetail('<fg=green;options=bold>Index</>');
 
-            $indexes->each(function ($index) {
+            $indexes->each(function ($index): void {
                 $this->components->twoColumnDetail(
                     $index['name'].' <fg=gray>'.$index['columns']->implode(', ').'</>',
                     $index['attributes']->implode(', ')
@@ -264,7 +264,7 @@ class TableCommand extends DatabaseInspectionCommand
         if ($foreignKeys->isNotEmpty()) {
             $this->components->twoColumnDetail('<fg=green;options=bold>Foreign Key</>', 'On Update / On Delete');
 
-            $foreignKeys->each(function ($foreignKey) {
+            $foreignKeys->each(function ($foreignKey): void {
                 $this->components->twoColumnDetail(
                     $foreignKey['name'].' <fg=gray;options=bold>'.$foreignKey['columns']->implode(', ').' references '.$foreignKey['foreign_columns']->implode(', ').' on '.$foreignKey['foreign_table'].'</>',
                     $foreignKey['on_update'].' / '.$foreignKey['on_delete'],

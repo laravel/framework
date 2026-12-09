@@ -40,8 +40,8 @@ class ScheduleFinishCommand extends Command
     public function handle(Schedule $schedule)
     {
         (new Collection($schedule->events()))
-            ->filter(fn ($value) => $value->mutexName() == $this->argument('id'))
-            ->each(function ($event) {
+            ->filter(fn ($value): bool => $value->mutexName() == $this->argument('id'))
+            ->each(function ($event): void {
                 $event->finish($this->laravel, $this->argument('code'));
 
                 $this->laravel->make(Dispatcher::class)->dispatch(new ScheduledBackgroundTaskFinished($event));

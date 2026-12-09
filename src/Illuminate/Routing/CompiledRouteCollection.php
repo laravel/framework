@@ -196,7 +196,7 @@ class CompiledRouteCollection extends AbstractRouteCollection
         }
 
         $routes = (new Collection($this->routeNamesByMethod()[$method] ?? []))
-            ->mapWithKeys(function ($name) {
+            ->mapWithKeys(function ($name): array {
                 $route = $this->getByName($name);
 
                 return [$route->getDomain().$route->uri => $route];
@@ -279,7 +279,7 @@ class CompiledRouteCollection extends AbstractRouteCollection
             ->keys()
             ->merge(array_keys($this->routes->getRoutesByMethod()))
             ->unique()
-            ->mapWithKeys(fn ($method) => [$method => $this->get($method)])
+            ->mapWithKeys(fn ($method): array => [$method => $this->get($method)])
             ->all();
     }
 

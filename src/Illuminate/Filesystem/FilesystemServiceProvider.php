@@ -38,7 +38,7 @@ class FilesystemServiceProvider extends ServiceProvider
      */
     protected function registerNativeFilesystem()
     {
-        $this->app->singleton('files', function () {
+        $this->app->singleton('files', function (): Filesystem {
             return new Filesystem;
         });
     }
@@ -68,7 +68,7 @@ class FilesystemServiceProvider extends ServiceProvider
      */
     protected function registerManager()
     {
-        $this->app->singleton('filesystem', function ($app) {
+        $this->app->singleton('filesystem', function ($app): FilesystemManager {
             return new FilesystemManager($app);
         });
     }
@@ -93,7 +93,7 @@ class FilesystemServiceProvider extends ServiceProvider
                 continue;
             }
 
-            $this->app->booted(function ($app) use ($disk, $config, &$served) {
+            $this->app->booted(function ($app) use ($disk, $config, &$served): void {
                 $uri = isset($config['url'])
                     ? rtrim(parse_url($config['url'])['path'], '/')
                     : '/storage';

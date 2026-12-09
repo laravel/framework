@@ -52,7 +52,7 @@ class PruneCommand extends Command
         }
 
         if ($this->option('pretend')) {
-            $models->each(function ($model) {
+            $models->each(function ($model): void {
                 $this->pretendToPrune($model);
             });
 
@@ -61,7 +61,7 @@ class PruneCommand extends Command
 
         $pruning = [];
 
-        $events->listen(ModelsPruned::class, function ($event) use (&$pruning) {
+        $events->listen(ModelsPruned::class, function ($event) use (&$pruning): void {
             if (! in_array($event->model, $pruning)) {
                 $pruning[] = $event->model;
 
@@ -75,7 +75,7 @@ class PruneCommand extends Command
 
         $events->dispatch(new ModelPruningStarting($models->all()));
 
-        $models->each(function ($model) {
+        $models->each(function ($model): void {
             $this->pruneModel($model);
         });
 
@@ -129,7 +129,7 @@ class PruneCommand extends Command
         }
 
         return (new Collection(Finder::create()->in($this->getPath())->files()->name('*.php')))
-            ->map(function ($model) {
+            ->map(function ($model): string {
                 $namespace = $this->laravel->getNamespace();
 
                 return $namespace.str_replace(
@@ -170,7 +170,7 @@ class PruneCommand extends Command
         $instance = new $model;
 
         $count = $instance->prunable()
-            ->when($model::isSoftDeletable(), function ($query) {
+            ->when($model::isSoftDeletable(), function ($query): void {
                 $query->withTrashed();
             })->count();
 

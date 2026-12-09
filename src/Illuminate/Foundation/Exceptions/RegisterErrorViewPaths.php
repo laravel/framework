@@ -15,7 +15,7 @@ class RegisterErrorViewPaths
     public function __invoke()
     {
         View::replaceNamespace('errors', (new Collection(config('view.paths')))
-            ->map(fn ($path) => "{$path}/errors")
+            ->map(fn ($path): string => "{$path}/errors")
             ->push(__DIR__.'/views')
             ->all()
         );

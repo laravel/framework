@@ -40,7 +40,7 @@ class ProcessDriver implements Driver
 
         $envelopeKeys = [];
 
-        $results = $this->processFactory->pool(function (Pool $pool) use ($tasks, $command, $timeout, &$envelopeKeys) {
+        $results = $this->processFactory->pool(function (Pool $pool) use ($tasks, $command, $timeout, &$envelopeKeys): void {
             foreach (Arr::wrap($tasks) as $key => $task) {
                 $envelopeKeys[$key] = bin2hex(random_bytes(32));
 
@@ -58,7 +58,7 @@ class ProcessDriver implements Driver
             }
         })->start()->wait();
 
-        return $results->collect()->mapWithKeys(function ($result, $key) use ($envelopeKeys) {
+        return $results->collect()->mapWithKeys(function ($result, $key) use ($envelopeKeys): array {
             if ($result->failed()) {
                 throw new Exception('Concurrent process failed with exit code ['.$result->exitCode().']. Message: '.$result->errorOutput());
             }
@@ -67,7 +67,7 @@ class ProcessDriver implements Driver
 
             if (! $result['successful']) {
                 throw new $result['exception'](
-                    ...(! empty(array_filter($result['parameters'], fn ($parameter) => ! is_null($parameter)))
+                    ...(! empty(array_filter($result['parameters'], fn ($parameter): bool => ! is_null($parameter)))
                         ? $result['parameters']
                         : [$result['message']])
                 );
@@ -121,7 +121,7 @@ class ProcessDriver implements Driver
     {
         $command = Application::formatCommandString('invoke-serialized-closure');
 
-        return defer(function () use ($tasks, $command) {
+        return defer(function () use ($tasks, $command): void {
             foreach (Arr::wrap($tasks) as $task) {
                 $this->processFactory->path(base_path())->env([
                     '__LARAVEL_CONTEXT' => $this->dehydrateContext(),

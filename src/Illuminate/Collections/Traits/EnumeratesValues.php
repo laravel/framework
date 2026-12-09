@@ -385,7 +385,7 @@ trait EnumeratesValues
     {
         $allowedTypes = is_array($type) ? $type : [$type];
 
-        return $this->each(function ($item, $index) use ($allowedTypes) {
+        return $this->each(function ($item, $index) use ($allowedTypes): bool {
             $itemType = get_debug_type($item);
 
             foreach ($allowedTypes as $allowedType) {
@@ -742,7 +742,7 @@ trait EnumeratesValues
         $values = $this->getArrayableItems($values);
 
         return $this->filter(
-            fn ($item) => data_get($item, $key) < reset($values) || data_get($item, $key) > end($values)
+            fn ($item): bool => data_get($item, $key) < reset($values) || data_get($item, $key) > end($values)
         );
     }
 
@@ -785,7 +785,7 @@ trait EnumeratesValues
     {
         return $this->filter(function ($value) use ($type) {
             if (is_array($type)) {
-                return array_any($type, fn ($classType) => $value instanceof $classType);
+                return array_any($type, fn ($classType): bool => $value instanceof $classType);
             }
 
             return $value instanceof $type;
@@ -940,7 +940,7 @@ trait EnumeratesValues
         $callback = $this->valueRetriever($key);
 
         return $this->chunkWhile(
-            fn ($value, $key, $chunk) => $callback($value, $key) == $callback($chunk->last(), $chunk->keys()->last())
+            fn ($value, $key, $chunk): bool => $callback($value, $key) == $callback($chunk->last(), $chunk->keys()->last())
         );
     }
 
@@ -1218,7 +1218,7 @@ trait EnumeratesValues
      */
     protected function equality($value)
     {
-        return fn ($item) => $item === $value;
+        return fn ($item): bool => $item === $value;
     }
 
     /**
@@ -1228,7 +1228,7 @@ trait EnumeratesValues
      */
     protected function negate(Closure $callback)
     {
-        return fn (...$params) => ! $callback(...$params);
+        return fn (...$params): bool => ! $callback(...$params);
     }
 
     /**

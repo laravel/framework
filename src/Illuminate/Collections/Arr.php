@@ -249,7 +249,7 @@ class Arr
     {
         $values = (array) $values;
 
-        return array_filter($array, function ($value) use ($values, $strict) {
+        return array_filter($array, function ($value) use ($values, $strict): bool {
             return ! in_array($value, $values, $strict);
         });
     }
@@ -738,7 +738,7 @@ class Arr
      */
     public static function prependKeysWith($array, $prependWith)
     {
-        return static::mapWithKeys($array, fn ($item, $key) => [$prependWith.$key => $item]);
+        return static::mapWithKeys($array, fn ($item, $key): array => [$prependWith.$key => $item]);
     }
 
     /**
@@ -765,7 +765,7 @@ class Arr
     {
         $values = (array) $values;
 
-        return array_filter($array, function ($value) use ($values, $strict) {
+        return array_filter($array, function ($value) use ($values, $strict): bool {
             return in_array($value, $values, $strict);
         });
     }
@@ -781,7 +781,7 @@ class Arr
     {
         $keys = static::wrap($keys);
 
-        return static::map($array, function ($item) use ($keys) {
+        return static::map($array, function ($item) use ($keys): array {
             $result = [];
 
             foreach ($keys as $key) {
@@ -1275,7 +1275,7 @@ class Arr
      */
     public static function reject($array, callable $callback)
     {
-        return static::where($array, fn ($value, $key) => ! $callback($value, $key));
+        return static::where($array, fn ($value, $key): bool => ! $callback($value, $key));
     }
 
     /**
@@ -1315,7 +1315,7 @@ class Arr
      */
     public static function whereNotNull($array)
     {
-        return static::where($array, fn ($value) => ! is_null($value));
+        return static::where($array, fn ($value): bool => ! is_null($value));
     }
 
     /**

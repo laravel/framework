@@ -85,7 +85,7 @@ class SeedCommand extends Command
         $startTime = microtime(true);
 
         try {
-            Model::unguarded(function () use ($seeder) {
+            Model::unguarded(function () use ($seeder): void {
                 $seeder->__invoke();
             });
         } finally {

@@ -157,7 +157,7 @@ trait CanBeOneOfMany
      */
     public function latestOfMany($column = 'id', $relation = null)
     {
-        return $this->ofMany(Collection::wrap($column)->mapWithKeys(function ($column) {
+        return $this->ofMany(Collection::wrap($column)->mapWithKeys(function ($column): array {
             return [$column => 'MAX'];
         })->all(), 'MAX', $relation);
     }
@@ -171,7 +171,7 @@ trait CanBeOneOfMany
      */
     public function oldestOfMany($column = 'id', $relation = null)
     {
-        return $this->ofMany(Collection::wrap($column)->mapWithKeys(function ($column) {
+        return $this->ofMany(Collection::wrap($column)->mapWithKeys(function ($column): array {
             return [$column => 'MIN'];
         })->all(), 'MIN', $relation);
     }
@@ -236,10 +236,10 @@ trait CanBeOneOfMany
      */
     protected function addOneOfManyJoinSubQuery(Builder $parent, Builder $subQuery, $on)
     {
-        $parent->beforeQuery(function ($query) use ($parent, $subQuery, $on) {
+        $parent->beforeQuery(function ($query) use ($parent, $subQuery, $on): void {
             $subQuery->applyBeforeQueryCallbacks();
 
-            $query->joinSub($subQuery, $this->relationName, function ($join) use ($parent, $on) {
+            $query->joinSub($subQuery, $this->relationName, function ($join) use ($parent, $on): void {
                 $this->oneOfManyJoinModel = $parent->getModel();
 
                 foreach ($on as $onColumn) {

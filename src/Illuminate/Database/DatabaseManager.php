@@ -77,7 +77,7 @@ class DatabaseManager implements ConnectionResolverInterface
         $this->app = $app;
         $this->factory = $factory;
 
-        $this->reconnector = function ($connection) {
+        $this->reconnector = function ($connection): void {
             $connection->setPdo(
                 $this->reconnect($connection->getNameWithReadWriteType())->getRawPdo()
             );
@@ -131,7 +131,7 @@ class DatabaseManager implements ConnectionResolverInterface
      */
     public static function calculateDynamicConnectionName(array $config)
     {
-        return 'dynamic_'.md5((new Collection($config))->map(function ($value, $key) {
+        return 'dynamic_'.md5((new Collection($config))->map(function ($value, $key): string {
             return $key.(is_string($value) || is_int($value) ? $value : '');
         })->implode(''));
     }
@@ -331,7 +331,7 @@ class DatabaseManager implements ConnectionResolverInterface
             return $this->connection($name);
         }
 
-        return tap($this->refreshPdoConnections($name), function ($connection) {
+        return tap($this->refreshPdoConnections($name), function ($connection): void {
             $this->dispatchConnectionEstablishedEvent($connection);
         });
     }

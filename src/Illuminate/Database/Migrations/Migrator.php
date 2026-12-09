@@ -154,7 +154,7 @@ class Migrator
         $migrationsToSkip = $this->migrationsToSkip();
 
         return (new Collection($files))
-            ->reject(fn ($file) => in_array($migrationName = $this->getMigrationName($file), $ran) ||
+            ->reject(fn ($file): bool => in_array($migrationName = $this->getMigrationName($file), $ran) ||
                 in_array($migrationName, $migrationsToSkip)
             )
             ->values()
@@ -283,7 +283,7 @@ class Migrator
             return [];
         }
 
-        return tap($this->rollbackMigrations($migrations, $paths, $options), function () {
+        return tap($this->rollbackMigrations($migrations, $paths, $options), function (): void {
             $this->output?->writeln('');
         });
     }
@@ -369,7 +369,7 @@ class Migrator
             return [];
         }
 
-        return tap($this->resetMigrations($migrations, Arr::wrap($paths), $pretend), function () {
+        return tap($this->resetMigrations($migrations, Arr::wrap($paths), $pretend), function (): void {
             $this->output?->writeln('');
         });
     }
@@ -387,7 +387,7 @@ class Migrator
         // Since the getRan method that retrieves the migration name just gives us the
         // migration name, we will format the names into objects with the name as a
         // property on the objects so that we can pass it to the rollback method.
-        $migrations = (new Collection($migrations))->map(fn ($m) => (object) ['migration' => $m])->all();
+        $migrations = (new Collection($migrations))->map(fn ($m): object => (object) ['migration' => $m])->all();
 
         return $this->rollbackMigrations(
             $migrations, $paths, ['pretend' => $pretend]
@@ -437,7 +437,7 @@ class Migrator
             $migration->getConnection()
         );
 
-        $callback = function () use ($connection, $migration, $method, $name) {
+        $callback = function () use ($connection, $migration, $method, $name): void {
             if (method_exists($migration, $method)) {
                 $this->fireMigrationEvent(new MigrationStarted($migration, $method, $name));
 
@@ -504,7 +504,7 @@ class Migrator
             $migration->getConnection()
         );
 
-        return $db->pretend(function () use ($db, $migration, $method) {
+        return $db->pretend(function () use ($db, $migration, $method): void {
             if (method_exists($migration, $method)) {
                 $this->runMethod($db, $migration, $method);
             }

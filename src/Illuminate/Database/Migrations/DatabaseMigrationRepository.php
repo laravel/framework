@@ -14,13 +14,6 @@ class DatabaseMigrationRepository implements MigrationRepositoryInterface
     protected $resolver;
 
     /**
-     * The name of the migration table.
-     *
-     * @var string
-     */
-    protected $table;
-
-    /**
      * The name of the database connection to use.
      *
      * @var string
@@ -30,11 +23,12 @@ class DatabaseMigrationRepository implements MigrationRepositoryInterface
     /**
      * Create a new database migration repository instance.
      *
-     * @param  string  $table
+     * @param  string  $table  The name of the migration table.
      */
-    public function __construct(Resolver $resolver, $table)
-    {
-        $this->table = $table;
+    public function __construct(
+        Resolver $resolver,
+        protected $table,
+    ) {
         $this->resolver = $resolver;
     }
 
@@ -162,7 +156,7 @@ class DatabaseMigrationRepository implements MigrationRepositoryInterface
     {
         $schema = $this->getConnection()->getSchemaBuilder();
 
-        $schema->create($this->table, function ($table) {
+        $schema->create($this->table, function ($table): void {
             // The migrations table is responsible for keeping track of which of the
             // migrations have actually run for the application. We'll create the
             // table to hold the migration file's path as well as the batch ID.

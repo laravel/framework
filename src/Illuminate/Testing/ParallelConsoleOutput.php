@@ -49,7 +49,7 @@ class ParallelConsoleOutput extends ConsoleOutput
     public function write($messages, bool $newline = false, int $options = 0): void
     {
         $messages = (new Collection($messages))
-            ->filter(fn ($message) => ! Str::contains($message, $this->ignore));
+            ->filter(fn ($message): bool => ! Str::contains($message, $this->ignore));
 
         $this->output->write($messages->toArray(), $newline, $options);
     }

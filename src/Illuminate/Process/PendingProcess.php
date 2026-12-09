@@ -261,7 +261,7 @@ class PendingProcess
 
         try {
             if ($fake = $this->fakeFor($command = $process->getCommandline())) {
-                return tap($this->resolveSynchronousFake($command, $fake), function ($result) {
+                return tap($this->resolveSynchronousFake($command, $fake), function ($result): void {
                     $this->factory->recordIfRecording($this, $result);
                 });
             } elseif ($this->factory->isRecording() && $this->factory->preventingStrayProcesses()) {
@@ -289,7 +289,7 @@ class PendingProcess
         $process = $this->toSymfonyProcess($command);
 
         if ($fake = $this->fakeFor($command = $process->getCommandline())) {
-            return tap($this->resolveAsynchronousFake($command, $output, $fake), function (FakeInvokedProcess $process) {
+            return tap($this->resolveAsynchronousFake($command, $output, $fake), function (FakeInvokedProcess $process): void {
                 $this->factory->recordIfRecording($this, $process->predictProcessResult());
             });
         } elseif ($this->factory->isRecording() && $this->factory->preventingStrayProcesses()) {
@@ -389,7 +389,7 @@ class PendingProcess
     protected function fakeFor(string $command)
     {
         return (new Collection($this->fakeHandlers))
-            ->first(fn ($handler, $pattern) => $pattern === '*' || Str::is($pattern, $command));
+            ->first(fn ($handler, $pattern): bool => $pattern === '*' || Str::is($pattern, $command));
     }
 
     /**

@@ -76,7 +76,7 @@ class MonitorCommand extends DatabaseInspectionCommand
      */
     protected function parseDatabases($databases)
     {
-        return (new Stringable($databases))->explode(',')->map(function ($database) {
+        return (new Stringable($databases))->explode(',')->map(function ($database): array {
             if (! $database) {
                 $database = $this->laravel['config']['database.default'];
             }
@@ -105,7 +105,7 @@ class MonitorCommand extends DatabaseInspectionCommand
 
         $this->components->twoColumnDetail('<fg=gray>Database name</>', '<fg=gray>Connections</>');
 
-        $databases->each(function ($database) {
+        $databases->each(function ($database): void {
             $status = '['.$database['connections'].'] '.$database['status'];
 
             $this->components->twoColumnDetail($database['database'], $status);
@@ -122,7 +122,7 @@ class MonitorCommand extends DatabaseInspectionCommand
      */
     protected function dispatchEvents($databases)
     {
-        $databases->each(function ($database) {
+        $databases->each(function ($database): void {
             if ($database['status'] === '<fg=green;options=bold>OK</>') {
                 return;
             }

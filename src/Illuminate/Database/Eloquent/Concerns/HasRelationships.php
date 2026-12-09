@@ -924,7 +924,7 @@ trait HasRelationships
      */
     protected function guessBelongsToManyRelation()
     {
-        $caller = Arr::first(debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS), function ($trace) {
+        $caller = Arr::first(debug_backtrace(DEBUG_BACKTRACE_IGNORE_ARGS), function ($trace): bool {
             return ! in_array(
                 $trace['function'],
                 array_merge(static::$manyMethods, ['guessBelongsToManyRelation'])
@@ -989,7 +989,7 @@ trait HasRelationships
      */
     public function touchOwners()
     {
-        $this->withoutRecursion(function () {
+        $this->withoutRecursion(function (): void {
             foreach ($this->getTouchedRelations() as $relation) {
                 $this->$relation()->touch();
 
@@ -1053,7 +1053,7 @@ trait HasRelationships
      */
     protected function newRelatedInstance($class)
     {
-        return tap(new $class, function ($instance) {
+        return tap(new $class, function ($instance): void {
             if (! $instance->getConnectionName()) {
                 $instance->setConnection($this->getConnectionName());
             }

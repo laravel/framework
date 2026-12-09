@@ -138,7 +138,7 @@ class QueueManager implements FactoryContract, MonitorContract
             ? $threshold->totalMilliseconds
             : $threshold;
 
-        $this->app['events']->listen(Events\JobAttempted::class, function ($event) use ($threshold, $handler) {
+        $this->app['events']->listen(Events\JobAttempted::class, function ($event) use ($threshold, $handler): void {
             if (! is_null($event->duration) && $event->duration > $threshold) {
                 $handler($event->job, $event->duration);
             }
@@ -380,7 +380,7 @@ class QueueManager implements FactoryContract, MonitorContract
         }
 
         $states = $cache->many(
-            array_map(fn ($queue) => "illuminate:queue:paused:{$connection}:{$queue}", $queues)
+            array_map(fn ($queue): string => "illuminate:queue:paused:{$connection}:{$queue}", $queues)
         );
 
         return array_values(array_filter(

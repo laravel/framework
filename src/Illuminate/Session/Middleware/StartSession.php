@@ -129,7 +129,7 @@ class StartSession
      */
     protected function startSession(Request $request, $session)
     {
-        return tap($session, function ($session) use ($request) {
+        return tap($session, function ($session) use ($request): void {
             $session->setRequestOnHandler($request);
 
             $session->start();
@@ -143,7 +143,7 @@ class StartSession
      */
     public function getSession(Request $request)
     {
-        return tap($this->manager->driver(), function ($session) use ($request) {
+        return tap($this->manager->driver(), function ($session) use ($request): void {
             $session->setId($request->cookies->get($session->getName()));
         });
     }

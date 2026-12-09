@@ -187,7 +187,7 @@ class MorphTo extends BelongsTo
     {
         return $keyType !== 'string'
             ? array_keys($this->dictionary[$type])
-            : array_map(function ($modelId) {
+            : array_map(function ($modelId): string {
                 return (string) $modelId;
             }, array_filter(array_keys($this->dictionary[$type])));
     }
@@ -202,7 +202,7 @@ class MorphTo extends BelongsTo
     {
         $class = Model::getActualClassNameForMorph($type);
 
-        return tap(new $class, function ($instance) {
+        return tap(new $class, function ($instance): void {
             if (! $instance->getConnectionName()) {
                 $instance->setConnection($this->getConnection()->getName());
             }

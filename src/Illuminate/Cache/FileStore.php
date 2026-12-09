@@ -187,7 +187,7 @@ class FileStore implements CanFlushLocks, LockProvider, Store
     {
         $raw = $this->getPayload($key);
 
-        return tap(((int) $raw['data']) + $value, function ($newValue) use ($key, $raw) {
+        return tap(((int) $raw['data']) + $value, function ($newValue) use ($key, $raw): void {
             $this->put($key, $newValue, $raw['time'] ?? 0);
         });
     }
@@ -324,7 +324,7 @@ class FileStore implements CanFlushLocks, LockProvider, Store
     public function forget($key)
     {
         if ($this->files->exists($file = $this->path($key))) {
-            return tap($this->files->delete($file), function ($forgotten) use ($key) {
+            return tap($this->files->delete($file), function ($forgotten) use ($key): void {
                 if ($forgotten && $this->files->exists($file = $this->path(Repository::FLEXIBLE_CREATED_KEY_PREFIX.$key))) {
                     $this->files->delete($file);
                 }

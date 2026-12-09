@@ -135,7 +135,7 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
         // the prefix value. Then we will need to iterate through each of the items
         // and convert them to an object when they are currently in array format.
         $values = $this->table()
-            ->whereIn('key', array_map(function ($key) {
+            ->whereIn('key', array_map(function ($key): string {
                 return $this->prefix.$key;
             }, $keys))
             ->get()
@@ -148,7 +148,7 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
         // If this cache expiration date is past the current time, we will remove this
         // item from the cache. Then we will return a null value since the cache is
         // expired. We will use "Carbon" to make this comparison with the column.
-        [$values, $expired] = $values->partition(function ($cache) use ($currentTime) {
+        [$values, $expired] = $values->partition(function ($cache) use ($currentTime): bool {
             return $cache->expiration > $currentTime;
         });
 
@@ -440,7 +440,7 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
      */
     protected function forgetMany(array $keys)
     {
-        $this->table()->whereIn('key', (new Collection($keys))->flatMap(fn ($key) => [
+        $this->table()->whereIn('key', (new Collection($keys))->flatMap(fn ($key): array => [
             $this->prefix.$key,
             $this->prefix.Repository::FLEXIBLE_CREATED_KEY_PREFIX.$key,
         ])->all())->delete();
@@ -456,7 +456,7 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
     protected function forgetManyIfExpired(array $keys, bool $prefixed = false)
     {
         $this->table()
-            ->whereIn('key', (new Collection($keys))->flatMap(fn ($key) => $prefixed ? [
+            ->whereIn('key', (new Collection($keys))->flatMap(fn ($key): array => $prefixed ? [
                 $key,
                 $this->prefix.Repository::FLEXIBLE_CREATED_KEY_PREFIX.Str::chopStart($key, $this->prefix),
             ] : [

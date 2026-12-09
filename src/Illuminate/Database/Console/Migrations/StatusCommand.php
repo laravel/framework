@@ -110,7 +110,7 @@ class StatusCommand extends BaseCommand
         $hasPending = false;
 
         return (new Collection($this->getAllMigrationFiles()))
-            ->map(function ($migration) use ($ran, $batches, &$hasPending) {
+            ->map(function ($migration) use ($ran, $batches, &$hasPending): array {
                 $migrationName = $this->migrator->getMigrationName($migration);
 
                 if (in_array($migrationName, $ran)) {

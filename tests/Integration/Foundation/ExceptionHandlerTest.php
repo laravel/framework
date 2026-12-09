@@ -10,6 +10,7 @@ use Illuminate\Contracts\Debug\ShouldntReport;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Contracts\Routing\ResponseFactory as ResponseFactoryContract;
 use Illuminate\Contracts\Support\Responsable;
+use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Middleware\PrefersJsonResponses;
@@ -34,7 +35,7 @@ class ExceptionHandlerTest extends TestCase
      */
     protected function resolveApplicationExceptionHandler($app)
     {
-        $app->singleton('Illuminate\Contracts\Debug\ExceptionHandler', 'Illuminate\Foundation\Exceptions\Handler');
+        $app->singleton(ExceptionHandler::class, Handler::class);
     }
 
     public function testItRendersAuthorizationExceptions()

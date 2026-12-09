@@ -264,7 +264,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
             isset($_SERVER['APP_BASE_PATH']) => $_SERVER['APP_BASE_PATH'],
             default => dirname(array_values(array_filter(
                 array_keys(ClassLoader::getRegisteredLoaders()),
-                fn ($path) => ! str_starts_with($path, 'phar://'),
+                fn ($path): bool => ! str_starts_with($path, 'phar://'),
             ))[0]),
         };
     }
@@ -293,7 +293,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
         $this->instance(Container::class, $this);
         $this->singleton(Mix::class);
 
-        $this->singleton(PackageManifest::class, fn () => new PackageManifest(
+        $this->singleton(PackageManifest::class, fn (): PackageManifest => new PackageManifest(
             new Filesystem, $this->basePath(), $this->getCachedPackagesPath()
         ));
     }
@@ -948,7 +948,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
     {
         $name = is_string($provider) ? $provider : $provider::class;
 
-        return Arr::where($this->serviceProviders, fn ($value) => $value instanceof $name);
+        return Arr::where($this->serviceProviders, fn ($value): bool => $value instanceof $name);
     }
 
     /**
@@ -1035,7 +1035,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
         $this->register($instance = new $provider($this));
 
         if (! $this->isBooted()) {
-            $this->booting(function () use ($instance) {
+            $this->booting(function () use ($instance): void {
                 $this->bootProvider($instance);
             });
         }
@@ -1128,7 +1128,7 @@ class Application extends Container implements ApplicationContract, CachesConfig
         // finished. This is useful when ordering the boot-up processes we run.
         $this->fireAppCallbacks($this->bootingCallbacks);
 
-        array_walk($this->serviceProviders, function ($p) {
+        array_walk($this->serviceProviders, function ($p): void {
             $this->bootProvider($p);
         });
 

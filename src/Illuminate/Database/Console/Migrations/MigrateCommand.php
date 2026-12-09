@@ -106,7 +106,7 @@ class MigrateCommand extends BaseCommand implements Isolatable
      */
     protected function runMigrations()
     {
-        $this->migrator->usingConnection($this->option('database'), function () {
+        $this->migrator->usingConnection($this->option('database'), function (): void {
             $this->prepareDatabase();
 
             // Next, we will check to see if a path option has been defined. If it has
@@ -142,7 +142,7 @@ class MigrateCommand extends BaseCommand implements Isolatable
         if (! $this->repositoryExists()) {
             $this->components->info('Preparing database.');
 
-            $this->components->task('Creating migration table', function () {
+            $this->components->task('Creating migration table', function (): bool {
                 return $this->callSilent('migrate:install', array_filter([
                     '--database' => $this->option('database'),
                 ])) === 0;
@@ -276,7 +276,7 @@ class MigrateCommand extends BaseCommand implements Isolatable
                     'mysql', 'mariadb' => "CREATE DATABASE IF NOT EXISTS `{$connection->getDatabaseName()}`",
                     'pgsql' => 'CREATE DATABASE "'.$connection->getDatabaseName().'"',
                 }
-            ), function () {
+            ), function (): void {
                 $this->laravel['db']->purge();
             });
         } finally {
@@ -303,13 +303,13 @@ class MigrateCommand extends BaseCommand implements Isolatable
 
         $this->components->info('Loading stored database schemas.');
 
-        $this->components->task($path, function () use ($connection, $path) {
+        $this->components->task($path, function () use ($connection, $path): void {
             // Since the schema file will create the "migrations" table and reload it to its
             // proper state, we need to delete it here so we don't get an error that this
             // table already exists when the stored database schema file gets executed.
             $this->migrator->deleteRepository();
 
-            $connection->getSchemaState()->handleOutputUsing(function ($type, $buffer) {
+            $connection->getSchemaState()->handleOutputUsing(function ($type, $buffer): void {
                 $this->output->write($buffer);
             })->load($path);
         });

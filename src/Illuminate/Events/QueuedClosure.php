@@ -157,12 +157,12 @@ class QueuedClosure
      */
     public function resolve()
     {
-        return function (...$arguments) {
+        return function (...$arguments): void {
             dispatch(new CallQueuedListener(InvokeQueuedClosure::class, 'handle', [
                 'closure' => new SerializableClosure($this->closure),
                 'arguments' => $arguments,
                 'catch' => (new Collection($this->catchCallbacks))
-                    ->map(fn ($callback) => new SerializableClosure($callback))
+                    ->map(fn ($callback): SerializableClosure => new SerializableClosure($callback))
                     ->all(),
             ]))
                 ->onConnection($this->connection)

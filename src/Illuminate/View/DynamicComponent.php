@@ -164,7 +164,7 @@ EOF;
     protected function compileBindings(array $bindings)
     {
         return (new Collection($bindings))
-            ->map(fn ($key) => ':'.$key.'="$'.Str::camel(str_replace([':', '.'], ' ', $key)).'"')
+            ->map(fn ($key): string => ':'.$key.'="$'.Str::camel(str_replace([':', '.'], ' ', $key)).'"')
             ->implode(' ');
     }
 
@@ -176,13 +176,13 @@ EOF;
     protected function compileSlots(array $slots)
     {
         return (new Collection($slots))
-            ->reject(fn ($slot, $name) => $name === '__default')
-            ->each(function ($slot, $name) {
+            ->reject(fn ($slot, $name): bool => $name === '__default')
+            ->each(function ($slot, $name): void {
                 if (! preg_match('/^[a-zA-Z_]\w*$/', $name)) {
                     throw new InvalidArgumentException("Invalid slot name [{$name}] for component [{$this->component}].");
                 }
             })
-            ->map(fn ($slot, $name) => '<x-slot name="'.$name.'" :attributes="$'.$name.'->attributes">{{ $'.$name.' }}</x-slot>')
+            ->map(fn ($slot, $name): string => '<x-slot name="'.$name.'" :attributes="$'.$name.'->attributes">{{ $'.$name.' }}</x-slot>')
             ->implode(PHP_EOL);
     }
 

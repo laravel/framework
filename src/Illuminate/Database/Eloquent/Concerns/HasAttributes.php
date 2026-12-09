@@ -652,7 +652,7 @@ trait HasAttributes
             ));
         }
 
-        return tap($relation->getResults(), function ($results) use ($method) {
+        return tap($relation->getResults(), function ($results) use ($method): void {
             $this->setRelation($method, $results);
         });
     }
@@ -817,7 +817,7 @@ trait HasAttributes
     {
         foreach ($casts as $attribute => $cast) {
             $casts[$attribute] = match (true) {
-                is_object($cast) => value(function () use ($cast, $attribute) {
+                is_object($cast) => value(function () use ($cast, $attribute): string {
                     if ($cast instanceof Stringable) {
                         return (string) $cast;
                     }
@@ -1203,7 +1203,7 @@ trait HasAttributes
 
         $attribute = $this->{Str::camel($key)}();
 
-        $callback = $attribute->set ?: function ($value) use ($key) {
+        $callback = $attribute->set ?: function ($value) use ($key): void {
             $this->attributes[$key] = $value;
         };
 
@@ -1358,7 +1358,7 @@ trait HasAttributes
      */
     protected function getArrayAttributeWithValue($path, $key, $value)
     {
-        return tap($this->getArrayAttributeByKey($key), function (&$array) use ($path, $value) {
+        return tap($this->getArrayAttributeByKey($key), function (&$array) use ($path, $value): void {
             Arr::set($array, str_replace('->', '.', $path), $value);
         });
     }
@@ -2046,7 +2046,7 @@ trait HasAttributes
             return;
         }
 
-        $callback = $attribute->set ?: function ($value) use ($key) {
+        $callback = $attribute->set ?: function ($value) use ($key): void {
             $this->attributes[$key] = $value;
         };
 
@@ -2142,7 +2142,7 @@ trait HasAttributes
         }
 
         return (new Collection($this->original))
-            ->mapWithKeys(fn ($value, $key) => [$key => $this->transformModelValue($key, $value)])
+            ->mapWithKeys(fn ($value, $key): array => [$key => $this->transformModelValue($key, $value)])
             ->all();
     }
 
@@ -2581,7 +2581,7 @@ trait HasAttributes
         $class = $reflection->getName();
 
         static::$getAttributeMutatorCache[$class] = (new Collection($attributeMutatorMethods = static::getAttributeMarkedMutatorMethods($classOrInstance)))
-            ->mapWithKeys(fn ($match) => [lcfirst(static::$snakeAttributes ? Str::snake($match) : $match) => true])
+            ->mapWithKeys(fn ($match): array => [lcfirst(static::$snakeAttributes ? Str::snake($match) : $match) => true])
             ->all();
 
         static::$mutatorCache[$class] = (new Collection(static::getMutatorMethods($class)))
@@ -2613,7 +2613,7 @@ trait HasAttributes
     {
         $instance = is_object($class) ? $class : new $class;
 
-        return (new Collection((new ReflectionClass($instance))->getMethods()))->filter(function ($method) use ($instance) {
+        return (new Collection((new ReflectionClass($instance))->getMethods()))->filter(function ($method) use ($instance): bool {
             $returnType = $method->getReturnType();
 
             if ($returnType instanceof ReflectionNamedType &&

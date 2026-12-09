@@ -7,20 +7,6 @@ use Closure;
 class JoinClause extends Builder
 {
     /**
-     * The type of join being performed.
-     *
-     * @var string
-     */
-    public $type;
-
-    /**
-     * The table the join clause is joining to.
-     *
-     * @var \Illuminate\Contracts\Database\Query\Expression|string
-     */
-    public $table;
-
-    /**
      * The connection of the parent query builder.
      *
      * @var \Illuminate\Database\ConnectionInterface
@@ -51,13 +37,14 @@ class JoinClause extends Builder
     /**
      * Create a new join clause instance.
      *
-     * @param  string  $type
-     * @param  string  $table
+     * @param  string  $type  The type of join being performed.
+     * @param  \Illuminate\Contracts\Database\Query\Expression|string  $table  The table the join clause is joining to.
      */
-    public function __construct(Builder $parentQuery, $type, $table)
-    {
-        $this->type = $type;
-        $this->table = $table;
+    public function __construct(
+        Builder $parentQuery,
+        public $type,
+        public $table,
+    ) {
         $this->parentClass = $parentQuery::class;
         $this->parentGrammar = $parentQuery->getGrammar();
         $this->parentProcessor = $parentQuery->getProcessor();

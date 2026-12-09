@@ -218,7 +218,7 @@ class RouteUrlGenerator
         }
 
         $offset = 0;
-        $emptyParameters = array_filter($namedParameters, static fn ($val) => $val === '');
+        $emptyParameters = array_filter($namedParameters, static fn ($val): bool => $val === '');
 
         if ($requiredRouteParametersWithoutDefaultsOrNamedParameters !== [] &&
             count($parameters) !== count($emptyParameters)) {
@@ -285,7 +285,7 @@ class RouteUrlGenerator
                     : $value;
         })->all();
 
-        array_walk_recursive($parameters, function (&$item) {
+        array_walk_recursive($parameters, function (&$item): void {
             $item = enum_value($item);
         });
 

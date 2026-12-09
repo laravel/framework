@@ -24,7 +24,7 @@ class HasManyThrough extends HasOneOrManyThrough
      */
     public function one()
     {
-        return HasOneThrough::noConstraints(fn () => new HasOneThrough(
+        return HasOneThrough::noConstraints(fn (): HasOneThrough => new HasOneThrough(
             tap($this->getQuery(), fn (Builder $query) => $query->getQuery()->joins = []),
             $this->farParent,
             $this->throughParent,

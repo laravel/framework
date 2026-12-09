@@ -662,11 +662,11 @@ if (! function_exists('precognitive')) {
      */
     function precognitive($callable = null)
     {
-        $callable ??= function () {
+        $callable ??= function (): void {
             //
         };
 
-        $payload = $callable(function ($default, $precognition = null) {
+        $payload = $callable(function ($default, $precognition = null): void {
             $response = request()->isPrecognitive()
                 ? ($precognition ?? $default)
                 : $default;

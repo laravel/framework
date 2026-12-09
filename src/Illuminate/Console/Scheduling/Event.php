@@ -225,7 +225,7 @@ class Event
         );
 
         if (! laravel_cloud() || $this->runInBackground) {
-            return $process->run(fn () => true);
+            return $process->run(fn (): bool => true);
         }
 
         $socket = @stream_socket_client(CloudBootstrapper::socket(), timeout: 2) ?: STDOUT;
@@ -364,7 +364,7 @@ class Event
         $this->lastChecked = Date::now();
 
         return array_all($this->filters, fn ($callback) => $this->callEventCallback($app, $callback))
-            && array_all($this->rejects, fn ($callback) => ! $this->callEventCallback($app, $callback));
+            && array_all($this->rejects, fn ($callback): bool => ! $this->callEventCallback($app, $callback));
     }
 
     /**
@@ -421,7 +421,7 @@ class Event
 
         $addresses = Arr::wrap($addresses);
 
-        return $this->then(function (Mailer $mailer) use ($addresses, $onlyIfOutputExists) {
+        return $this->then(function (Mailer $mailer) use ($addresses, $onlyIfOutputExists): void {
             $this->emailOutput($mailer, $addresses, $onlyIfOutputExists);
         });
     }
@@ -451,7 +451,7 @@ class Event
 
         $addresses = Arr::wrap($addresses);
 
-        return $this->onFailure(function (Mailer $mailer) use ($addresses) {
+        return $this->onFailure(function (Mailer $mailer) use ($addresses): void {
             $this->emailOutput($mailer, $addresses, false);
         });
     }
@@ -483,7 +483,7 @@ class Event
             return;
         }
 
-        $mailer->raw($text, function ($m) use ($addresses) {
+        $mailer->raw($text, function ($m) use ($addresses): void {
             $m->to($addresses)->subject($this->getEmailSubject());
         });
     }
@@ -602,7 +602,7 @@ class Event
      */
     protected function pingCallback($url)
     {
-        return function (Container $container) use ($url) {
+        return function (Container $container) use ($url): void {
             try {
                 $this->getHttpClient($container)->request('GET', $url);
             } catch (ClientExceptionInterface|TransferException $e) {
@@ -695,7 +695,7 @@ class Event
             return $this->onSuccessWithOutput($callback);
         }
 
-        return $this->then(function (Container $container) use ($callback) {
+        return $this->then(function (Container $container) use ($callback): void {
             if ($this->exitCode === 0) {
                 $this->callEventCallback($container, $callback);
             }
@@ -728,7 +728,7 @@ class Event
             return $this->onFailureWithOutput($callback);
         }
 
-        return $this->then(function (Container $container) use ($callback) {
+        return $this->then(function (Container $container) use ($callback): void {
             if ($this->exitCode !== 0) {
                 $this->callEventCallback($container, $callback);
             }
@@ -895,7 +895,7 @@ class Event
         pcntl_async_signals(true);
 
         foreach ([SIGTERM, SIGINT, SIGQUIT] as $signal) {
-            pcntl_signal($signal, function () {
+            pcntl_signal($signal, function (): never {
                 $this->removeMutex();
 
                 exit(1);

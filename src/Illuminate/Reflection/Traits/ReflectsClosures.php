@@ -48,7 +48,7 @@ trait ReflectsClosures
         $reflection = new ReflectionFunction($closure);
 
         $types = (new Collection($reflection->getParameters()))
-            ->mapWithKeys(function ($parameter) {
+            ->mapWithKeys(function ($parameter): array {
                 if ($parameter->isVariadic()) {
                     return [$parameter->getName() => null];
                 }
@@ -82,7 +82,7 @@ trait ReflectsClosures
         $reflection = new ReflectionFunction($closure);
 
         return (new Collection($reflection->getParameters()))
-            ->mapWithKeys(function ($parameter) {
+            ->mapWithKeys(function ($parameter): array {
                 if ($parameter->isVariadic()) {
                     return [$parameter->getName() => null];
                 }
@@ -113,7 +113,7 @@ trait ReflectsClosures
             : [$reflection->getReturnType()];
 
         return (new Collection($types))
-            ->reject(fn ($type) => $type->isBuiltin() || in_array($type->getName(), ['static', 'self']))
+            ->reject(fn ($type): bool => $type->isBuiltin() || in_array($type->getName(), ['static', 'self']))
             ->map(fn ($type) => $type->getName())
             ->values()
             ->all();

@@ -37,7 +37,7 @@ class Serializer
                 $attributes['anyOf'][] = ['type' => 'null'];
             }
 
-            return array_filter($attributes, static function (mixed $value, string $key) {
+            return array_filter($attributes, static function (mixed $value, string $key): bool {
                 if (in_array($key, static::$ignore, true)) {
                     return false;
                 }
@@ -67,7 +67,7 @@ class Serializer
                 : [$attributes['type'], 'null'];
         }
 
-        $attributes = array_filter($attributes, static function (mixed $value, string $key) {
+        $attributes = array_filter($attributes, static function (mixed $value, string $key): bool {
             if (in_array($key, static::$ignore, true)) {
                 return false;
             }

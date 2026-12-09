@@ -127,7 +127,7 @@ class Http extends Facade
      */
     public static function fake($callback = null)
     {
-        return tap(static::getFacadeRoot(), function ($fake) use ($callback) {
+        return tap(static::getFacadeRoot(), function ($fake) use ($callback): void {
             static::swap($fake->fake($callback));
         });
     }
@@ -139,7 +139,7 @@ class Http extends Facade
      */
     public static function fakeSequence(string $urlPattern = '*')
     {
-        $fake = tap(static::getFacadeRoot(), function ($fake) {
+        $fake = tap(static::getFacadeRoot(), function ($fake): void {
             static::swap($fake);
         });
 
@@ -154,7 +154,7 @@ class Http extends Facade
      */
     public static function preventStrayRequests($prevent = true)
     {
-        return tap(static::getFacadeRoot(), function ($fake) use ($prevent) {
+        return tap(static::getFacadeRoot(), function ($fake) use ($prevent): void {
             static::swap($fake->preventStrayRequests($prevent));
         });
     }
@@ -168,7 +168,7 @@ class Http extends Facade
      */
     public static function stubUrl($url, $callback)
     {
-        return tap(static::getFacadeRoot(), function ($fake) use ($url, $callback) {
+        return tap(static::getFacadeRoot(), function ($fake) use ($url, $callback): void {
             static::swap($fake->stubUrl($url, $callback));
         });
     }

@@ -907,9 +907,8 @@ trait ValidatesAttributes
      * @param  array<string,string>  $parameters
      * @param  int  $width
      * @param  int  $height
-     * @return bool
      */
-    private function failsMinRatioCheck($parameters, $width, $height)
+    private function failsMinRatioCheck($parameters, $width, $height): bool
     {
         if (! isset($parameters['min_ratio'])) {
             return false;
@@ -930,9 +929,8 @@ trait ValidatesAttributes
      * @param  array<string,string>  $parameters
      * @param  int  $width
      * @param  int  $height
-     * @return bool
      */
-    private function failsMaxRatioCheck($parameters, $width, $height)
+    private function failsMaxRatioCheck($parameters, $width, $height): bool
     {
         if (! isset($parameters['max_ratio'])) {
             return false;
@@ -1015,7 +1013,7 @@ trait ValidatesAttributes
 
         foreach ($groupsToCompare as $group) {
             if (str_starts_with($group, 'equal-to:')) {
-                $groups[$group] ??= array_slice(array_filter($values, fn ($item) => $item == $value), 0, 2, true);
+                $groups[$group] ??= array_slice(array_filter($values, fn ($item): bool => $item == $value), 0, 2, true);
             }
 
             yield from $groups[$group] ?? [];
@@ -1178,7 +1176,7 @@ trait ValidatesAttributes
 
         return [
             array_fill_keys(["$type:$float", ...$exact], ''),
-            [...$exact, ...array_map(fn ($type) => "$type:$float", $typesComparedAsFloats), 'any'],
+            [...$exact, ...array_map(fn ($type): string => "$type:$float", $typesComparedAsFloats), 'any'],
         ];
     }
 
@@ -1232,7 +1230,7 @@ trait ValidatesAttributes
             return $values;
         }
 
-        $groups = $this->distinctValueGroups[$this->getPrimaryAttribute($attribute)][(int) $ignoreCase] ??= (function () use ($values, $ignoreCase) {
+        $groups = $this->distinctValueGroups[$this->getPrimaryAttribute($attribute)][(int) $ignoreCase] ??= (function () use ($values, $ignoreCase): array {
             $groups = [];
 
             foreach ($values as $key => $item) {
@@ -1318,7 +1316,7 @@ trait ValidatesAttributes
 
         $pattern = str_replace('\*', '[^.]*', preg_quote($attribute, '#'));
 
-        return Arr::where(Arr::dot($attributeData), function ($value, $key) use ($pattern) {
+        return Arr::where(Arr::dot($attributeData), function ($value, $key) use ($pattern): bool {
             return (bool) preg_match('#^'.$pattern.'\z#', $key);
         });
     }
@@ -3000,7 +2998,7 @@ trait ValidatesAttributes
      */
     protected function anyFailingRequired(array $attributes)
     {
-        return array_any($attributes, fn ($key) => ! $this->validateRequired($key, $this->getValue($key)));
+        return array_any($attributes, fn ($key): bool => ! $this->validateRequired($key, $this->getValue($key)));
     }
 
     /**
@@ -3010,7 +3008,7 @@ trait ValidatesAttributes
      */
     protected function allFailingRequired(array $attributes)
     {
-        return array_all($attributes, fn ($key) => ! $this->validateRequired($key, $this->getValue($key)));
+        return array_all($attributes, fn ($key): bool => ! $this->validateRequired($key, $this->getValue($key)));
     }
 
     /**
@@ -3372,7 +3370,7 @@ trait ValidatesAttributes
             : Str::after($stringValue, 'E'));
 
         $withinRange = (
-            $this->ensureExponentWithinAllowedRangeUsing ?? fn ($scale) => $scale <= 1000 && $scale >= -1000
+            $this->ensureExponentWithinAllowedRangeUsing ?? fn ($scale): bool => $scale <= 1000 && $scale >= -1000
         )($scale, $attribute, $value);
 
         if (! $withinRange) {

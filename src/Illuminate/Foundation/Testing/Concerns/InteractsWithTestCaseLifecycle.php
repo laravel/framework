@@ -303,7 +303,7 @@ trait InteractsWithTestCaseLifecycle
     public static function tearDownAfterClassUsingTestCase()
     {
         if (class_exists(PHPUnitRegistry::class)) {
-            (function () {
+            (function (): void {
                 $this->classDocBlocks = [];
                 $this->methodDocBlocks = [];
             })->call(PHPUnitRegistry::getInstance());

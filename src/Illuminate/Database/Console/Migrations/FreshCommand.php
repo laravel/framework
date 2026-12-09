@@ -71,7 +71,7 @@ class FreshCommand extends Command
 
         $database = $this->input->getOption('database');
 
-        $this->migrator->usingConnection($database, function () use ($database) {
+        $this->migrator->usingConnection($database, function () use ($database): void {
             try {
                 $repositoryExists = $this->migrator->repositoryExists();
             } catch (Throwable) {
@@ -81,7 +81,7 @@ class FreshCommand extends Command
             if ($repositoryExists) {
                 $this->newLine();
 
-                $this->components->task('Dropping all tables', fn () => $this->callSilent('db:wipe', array_filter([
+                $this->components->task('Dropping all tables', fn (): bool => $this->callSilent('db:wipe', array_filter([
                     '--database' => $database,
                     '--drop-views' => $this->option('drop-views'),
                     '--drop-types' => $this->option('drop-types'),

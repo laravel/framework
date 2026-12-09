@@ -821,8 +821,8 @@ class SupportHelpersTest extends TestCase
     {
         $this->assertSame(
             [
-                'Illuminate\Tests\Support\SupportTestTraitTwo' => 'Illuminate\Tests\Support\SupportTestTraitTwo',
-                'Illuminate\Tests\Support\SupportTestTraitOne' => 'Illuminate\Tests\Support\SupportTestTraitOne',
+                SupportTestTraitTwo::class => SupportTestTraitTwo::class,
+                SupportTestTraitOne::class => SupportTestTraitOne::class,
             ],
             trait_uses_recursive(SupportTestClassOne::class)
         );

@@ -169,7 +169,7 @@ abstract class AbstractPaginator implements CanBeEscapedWhenCastToString, Htmlab
     public function getUrlRange($start, $end)
     {
         return Collection::range($start, $end)
-            ->mapWithKeys(fn ($page) => [$page => $this->url($page)])
+            ->mapWithKeys(fn ($page): array => [$page => $this->url($page)])
             ->all();
     }
 

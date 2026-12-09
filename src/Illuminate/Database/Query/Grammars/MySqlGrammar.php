@@ -499,7 +499,7 @@ class MySqlGrammar extends Grammar
     public function prepareBindingsForUpdate(array $bindings, array $values)
     {
         $values = (new Collection($values))
-            ->reject(fn ($value, $column) => $this->isJsonSelector($column) && is_bool($value))
+            ->reject(fn ($value, $column): bool => $this->isJsonSelector($column) && is_bool($value))
             ->map(fn ($value) => is_array($value) ? json_encode($value) : $value)
             ->all();
 

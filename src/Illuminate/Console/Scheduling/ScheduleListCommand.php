@@ -103,7 +103,7 @@ class ScheduleListCommand extends Command
                 }
             }
 
-            return (new Collection(CronExpressionTimezoneConverter::forEvent($event, $timezone)))->map(fn ($expression) => [
+            return (new Collection(CronExpressionTimezoneConverter::forEvent($event, $timezone)))->map(fn ($expression): array => [
                 'expression' => $expression,
                 'command' => $command,
                 'description' => $event->description ?? null,
@@ -178,7 +178,7 @@ class ScheduleListCommand extends Command
      * @param  string|null  $convertedExpression
      * @return array
      */
-    private function listEvent($event, $terminalWidth, $expressionSpacing, $repeatExpressionSpacing, $timezone, $convertedExpression = null)
+    private function listEvent($event, $terminalWidth, $expressionSpacing, $repeatExpressionSpacing, $timezone, $convertedExpression = null): array
     {
         $expression = $this->formatCronExpression($convertedExpression ?? $event->expression, $expressionSpacing);
 
@@ -242,7 +242,7 @@ class ScheduleListCommand extends Command
      * @param  \Illuminate\Console\Scheduling\Event  $event
      * @return string
      */
-    private function getRepeatExpression($event)
+    private function getRepeatExpression($event): string
     {
         return $event->isRepeatable() ? "{$event->repeatSeconds}s " : '';
     }

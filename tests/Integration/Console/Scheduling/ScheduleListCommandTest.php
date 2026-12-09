@@ -114,7 +114,7 @@ class ScheduleListCommandTest extends TestCase
         $this->assertNull($data[2]['description']);
         $this->assertSame('1 minute from now', $data[2]['next_due_date_human']);
 
-        $this->assertSame('Illuminate\Tests\Integration\Console\Scheduling\FooJob', $data[3]['command']);
+        $this->assertSame(FooJob::class, $data[3]['command']);
 
         $this->assertSame('foo-named-job', $data[5]['command']);
 
@@ -182,7 +182,7 @@ class ScheduleListCommandTest extends TestCase
         $this->assertSame(['production'], $data[0]['environments']);
 
         $this->assertSame('*/5 * * * *', $data[1]['expression']);
-        $this->assertSame('Illuminate\Tests\Integration\Console\Scheduling\FooJob', $data[1]['command']);
+        $this->assertSame(FooJob::class, $data[1]['command']);
         $this->assertSame([], $data[1]['environments']);
     }
 
@@ -213,7 +213,7 @@ class ScheduleListCommandTest extends TestCase
         $this->assertSame(['local'], $data[1]['environments']);
 
         $this->assertSame('*/10 * * * *', $data[2]['expression']);
-        $this->assertSame('Illuminate\Tests\Integration\Console\Scheduling\FooJob', $data[2]['command']);
+        $this->assertSame(FooJob::class, $data[2]['command']);
         $this->assertSame([], $data[2]['environments']);
     }
 

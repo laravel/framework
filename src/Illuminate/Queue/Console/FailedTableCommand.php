@@ -66,6 +66,6 @@ class FailedTableCommand extends MigrationGeneratorCommand
         return array_any([
             join_paths($this->laravel->databasePath('migrations'), '*_*_*_*_create_'.$table.'_table.php'),
             join_paths($this->laravel->databasePath('migrations'), '0001_01_01_000002_create_jobs_table.php'),
-        ], fn ($path) => count($this->files->glob($path)) !== 0);
+        ], fn ($path): bool => count($this->files->glob($path)) !== 0);
     }
 }

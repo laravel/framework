@@ -86,7 +86,7 @@ trait ResolvesJsonApiElements
                 'relationships' => $this->resolveResourceRelationshipIdentifiers($request),
                 'links' => $this->resolveResourceLinks($request),
                 'meta' => $this->resolveResourceMetaInformation($request),
-            ]))->filter()->map(fn ($value) => (object) $value),
+            ]))->filter()->map(fn ($value): object => (object) $value),
         ];
     }
 
@@ -156,7 +156,7 @@ trait ResolvesJsonApiElements
         $sparseFieldset = $usesSparseFieldset ? $request->sparseFields($resourceType) : [];
 
         $data = (new Collection($this->filter($data)))
-            ->mapWithKeys(fn ($value, $key) => is_int($key) ? [$value => $this->resource->{$value}] : [$key => $value])
+            ->mapWithKeys(fn ($value, $key): array => is_int($key) ? [$value => $this->resource->{$value}] : [$key => $value])
             ->when($usesSparseFieldset, fn ($attributes) => $attributes->only($sparseFieldset))
             ->transform(fn ($value) => value($value, $request))
             ->all();
@@ -197,8 +197,8 @@ trait ResolvesJsonApiElements
         $sparseIncluded = $this->requestedResourceRelationships($request);
 
         $resourceRelationships = (new Collection($this->toRelationships($request)))
-            ->transform(fn ($value, $key) => is_int($key) ? new RelationResolver($value) : new RelationResolver($key, $value))
-            ->mapWithKeys(fn ($relationResolver) => [$relationResolver->relationName => $relationResolver])
+            ->transform(fn ($value, $key): RelationResolver => is_int($key) ? new RelationResolver($value) : new RelationResolver($key, $value))
+            ->mapWithKeys(fn ($relationResolver): array => [$relationResolver->relationName => $relationResolver])
             ->only($sparseIncluded);
 
         $resourceRelationshipKeys = $resourceRelationships->keys();
@@ -263,7 +263,7 @@ trait ResolvesJsonApiElements
 
                 return transform(
                     [$relatedResource->resolveResourceType($request), $relatedResource->resolveResourceIdentifier($request)],
-                    function ($uniqueKey) use ($relatedResource, $isUnique) {
+                    function ($uniqueKey) use ($relatedResource, $isUnique): array {
                         $this->loadedRelationshipsMap[] = [$relatedResource, ...$uniqueKey, $isUnique];
 
                         return [
@@ -301,7 +301,7 @@ trait ResolvesJsonApiElements
 
         yield $relationName => ['data' => transform(
             [$relatedResource->resolveResourceType($request), $relatedResource->resolveResourceIdentifier($request)],
-            function ($uniqueKey) use ($relatedResource) {
+            function ($uniqueKey) use ($relatedResource): array {
                 $this->loadedRelationshipsMap[] = [$relatedResource, ...$uniqueKey, true];
 
                 return [
@@ -320,9 +320,9 @@ trait ResolvesJsonApiElements
     public function loadMissingRequestedRelationshipsOn(JsonApiRequest $request, Collection $models): void
     {
         $requestedRelationships = (new Collection($this->requestedResourceRelationships($request)))
-            ->flatMap(fn ($relationship) => [
+            ->flatMap(fn ($relationship): array => [
                 $relationship,
-                ...array_map(fn ($nested) => $relationship.'.'.$nested, $this->requestedResourceRelationships($request, $relationship)),
+                ...array_map(fn ($nested): string => $relationship.'.'.$nested, $this->requestedResourceRelationships($request, $relationship)),
             ])
             ->all();
 
@@ -340,7 +340,7 @@ trait ResolvesJsonApiElements
         ?string $resourceClass,
         array $requestedRelationships
     ): void {
-        $relatedModels->groupBy(fn ($relatedModel) => $relatedModel::class)->each(function ($relatedModels) use ($request, $resourceClass, $requestedRelationships) {
+        $relatedModels->groupBy(fn ($relatedModel) => $relatedModel::class)->each(function ($relatedModels) use ($request, $resourceClass, $requestedRelationships): void {
             $relatedResource = rescue(fn () => $relatedModels->first()->toResource($resourceClass), report: false);
 
             if (! $relatedResource instanceof JsonApiResource) {
@@ -350,7 +350,7 @@ trait ResolvesJsonApiElements
             $relatedModels = new EloquentCollection($relatedModels->all());
 
             $resourceRelationships = (new Collection($relatedResource->toRelationships($request)))
-                ->map(fn ($value, $key) => is_int($key) ? new RelationResolver($value) : new RelationResolver($key, $value))
+                ->map(fn ($value, $key): RelationResolver => is_int($key) ? new RelationResolver($value) : new RelationResolver($key, $value))
                 ->keyBy(fn ($relationResolver) => $relationResolver->relationName)
                 ->only(array_map(fn ($relationship) => explode('.', $relationship, 2)[0], $requestedRelationships));
 

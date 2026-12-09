@@ -71,7 +71,7 @@ class CacheCommandMutex implements CommandMutex
         if ($this->shouldUseLocks($store->getStore())) {
             $lock = $store->getStore()->lock($this->commandMutexName($command));
 
-            return tap(! $lock->get(), function ($exists) use ($lock) {
+            return tap(! $lock->get(), function ($exists) use ($lock): void {
                 if ($exists) {
                     $lock->release();
                 }

@@ -309,7 +309,7 @@ class Envelope
      */
     protected function hasRecipient(array $recipients, string $address, ?string $name = null)
     {
-        return (new Collection($recipients))->contains(function ($recipient) use ($address, $name) {
+        return (new Collection($recipients))->contains(function ($recipient) use ($address, $name): bool {
             if (is_null($name)) {
                 return $recipient->address === $address;
             }

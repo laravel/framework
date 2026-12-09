@@ -22,6 +22,7 @@ use Illuminate\Foundation\Queue\Queueable;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Foundation\Testing\WithConsoleEvents;
 use Illuminate\Log\Context\Repository as ContextRepository;
+use Illuminate\Queue\CallQueuedClosure;
 use Illuminate\Queue\Events\JobPopped;
 use Illuminate\Queue\Events\JobPopping;
 use Illuminate\Queue\Jobs\Job as QueueJob;
@@ -2557,9 +2558,9 @@ class ExceptionReportingTest extends TestCase
                 'function' => PHP_VERSION_ID < 80400
                     ? '{closure}'
                     : "{closure:laravel-serializable-closure://function (\$foo = null) {\n            throw new \\RuntimeException('Whoops from a queued closure!');\n        }:2}",
-                'class' => 'Illuminate\Tests\Foundation\Cloud\ExceptionReportingTest',
+                'class' => self::class,
                 'type' => '::',
-                'args' => ['types' => ['null', 'Illuminate\Queue\CallQueuedClosure']],
+                'args' => ['types' => ['null', CallQueuedClosure::class]],
             ], $json['trace'][1]);
 
             return true;
@@ -3750,7 +3751,7 @@ class ExceptionReportingTest extends TestCase
                 'line' => $line,
             ], $payload['trace'][0]);
 
-            $this->assertSame('Illuminate\Tests\Foundation\Cloud\ExceptionReportingTest', $payload['trace'][1]['class']);
+            $this->assertSame(self::class, $payload['trace'][1]['class']);
             $this->assertSame('->', $payload['trace'][1]['type']);
             $this->assertSame('testItAppendsTheExceptionFileAndLineAsTheFirstFrameInTheTrace', $payload['trace'][1]['function']);
             $this->assertStringStartsWith('vendor/', $payload['trace'][1]['file']);

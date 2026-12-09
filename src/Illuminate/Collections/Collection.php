@@ -138,7 +138,7 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
 
         $floats = [];
 
-        $collection->each(function ($value) use ($counts, &$floats) {
+        $collection->each(function ($value) use ($counts, &$floats): void {
             if (is_float($value)) {
                 $floats[$key = (string) $value] = $value;
             } else {
@@ -152,7 +152,7 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
 
         $highestValue = $sorted->last();
 
-        return $sorted->filter(fn ($value) => $value == $highestValue)
+        return $sorted->filter(fn ($value): bool => $value == $highestValue)
             ->sort()->keys()->map(fn ($key) => is_string($key) ? $floats[$key] ?? $key : $key)->all();
     }
 
@@ -227,7 +227,7 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
     public function containsStrict($key, $value = null)
     {
         if (func_num_args() === 2) {
-            return $this->contains(fn ($item) => data_get($item, $key) === $value);
+            return $this->contains(fn ($item): bool => data_get($item, $key) === $value);
         }
 
         if ($this->useAsCallable($key)) {
@@ -400,10 +400,10 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
     protected function duplicateComparator($strict)
     {
         if ($strict) {
-            return fn ($a, $b) => $a === $b;
+            return fn ($a, $b): bool => $a === $b;
         }
 
-        return fn ($a, $b) => $a == $b;
+        return fn ($a, $b): bool => $a == $b;
     }
 
     /**

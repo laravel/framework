@@ -351,7 +351,7 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
     {
         $connection = $this->getConnection();
 
-        $bulk = function () use ($jobs, $data, $queue) {
+        $bulk = function () use ($jobs, $data, $queue): void {
             foreach ((array) $jobs as $job) {
                 $delay = is_object($job) ? $this->getAttributeValue($job, Delay::class, 'delay') : null;
 

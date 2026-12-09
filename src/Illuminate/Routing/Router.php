@@ -266,7 +266,7 @@ class Router implements BindingRegistrar, RegistrarContract
      */
     public function redirect($uri, $destination, $status = 302)
     {
-        return $this->any($uri, '\Illuminate\Routing\RedirectController')
+        return $this->any($uri, '\\'.RedirectController::class)
             ->defaults('destination', $destination)
             ->defaults('status', $status);
     }
@@ -294,7 +294,7 @@ class Router implements BindingRegistrar, RegistrarContract
      */
     public function view($uri, $view, $data = [], $status = 200, array $headers = [])
     {
-        return $this->match(['GET', 'HEAD'], $uri, '\Illuminate\Routing\ViewController')
+        return $this->match(['GET', 'HEAD'], $uri, '\\'.ViewController::class)
             ->setDefaults([
                 'view' => $view,
                 'data' => $data,
@@ -830,13 +830,13 @@ class Router implements BindingRegistrar, RegistrarContract
         $excluded = $excluded === []
             ? $excluded
             : (new Collection($excluded))
-                ->map(fn ($name) => (array) MiddlewareNameResolver::resolve($name, $this->middleware, $this->middlewareGroups))
+                ->map(fn ($name): array => (array) MiddlewareNameResolver::resolve($name, $this->middleware, $this->middlewareGroups))
                 ->flatten()
                 ->values()
                 ->all();
 
         $middleware = (new Collection($middleware))
-            ->map(fn ($name) => (array) MiddlewareNameResolver::resolve($name, $this->middleware, $this->middlewareGroups))
+            ->map(fn ($name): array => (array) MiddlewareNameResolver::resolve($name, $this->middleware, $this->middlewareGroups))
             ->flatten()
             ->when(
                 ! empty($excluded),
@@ -856,7 +856,7 @@ class Router implements BindingRegistrar, RegistrarContract
                     $reflection = new ReflectionClass($name);
 
                     return (new Collection($excluded))->contains(
-                        fn ($exclude) => class_exists($exclude) && $reflection->isSubclassOf($exclude)
+                        fn ($exclude): bool => class_exists($exclude) && $reflection->isSubclassOf($exclude)
                     );
                 })
             )
@@ -886,7 +886,7 @@ class Router implements BindingRegistrar, RegistrarContract
     {
         $this->events->dispatch(new PreparingResponse($request, $response));
 
-        return tap(static::toResponse($request, $response), function ($response) use ($request) {
+        return tap(static::toResponse($request, $response), function ($response) use ($request): void {
             $this->events->dispatch(new ResponsePrepared($request, $response));
         });
     }

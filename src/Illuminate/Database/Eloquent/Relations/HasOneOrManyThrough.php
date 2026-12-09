@@ -126,7 +126,7 @@ abstract class HasOneOrManyThrough extends Relation
         $query->join($this->throughParent->getTable(), $this->getQualifiedParentKeyName(), '=', $farKey);
 
         if ($this->throughParentSoftDeletes()) {
-            $query->withGlobalScope('SoftDeletableHasManyThrough', function ($query) {
+            $query->withGlobalScope('SoftDeletableHasManyThrough', function ($query): void {
                 $query->whereNull($this->throughParent->getQualifiedDeletedAtColumn());
             });
         }
@@ -275,7 +275,7 @@ abstract class HasOneOrManyThrough extends Relation
     {
         $this->withTrashed();
 
-        return tap($this->firstOrCreate($attributes, $values), function ($instance) {
+        return tap($this->firstOrCreate($attributes, $values), function ($instance): void {
             $instance->restore();
         });
     }
@@ -292,7 +292,7 @@ abstract class HasOneOrManyThrough extends Relation
     {
         $this->withTrashed();
 
-        return tap($this->createOrFirst($attributes, $values), function ($instance) {
+        return tap($this->createOrFirst($attributes, $values), function ($instance): void {
             $instance->restore();
         });
     }
@@ -304,7 +304,7 @@ abstract class HasOneOrManyThrough extends Relation
      */
     public function updateOrCreate(array $attributes, array $values = [])
     {
-        return tap($this->firstOrCreate($attributes, $values), function ($instance) use ($values) {
+        return tap($this->firstOrCreate($attributes, $values), function ($instance) use ($values): void {
             if (! $instance->wasRecentlyCreated) {
                 $instance->fill($values)->save();
             }
@@ -319,7 +319,7 @@ abstract class HasOneOrManyThrough extends Relation
     protected function qualifyRelatedAttributes(array $attributes)
     {
         return (new BaseCollection($attributes))
-            ->mapWithKeys(fn ($value, $key) => [$this->related->qualifyColumn($key) => $value])
+            ->mapWithKeys(fn ($value, $key): array => [$this->related->qualifyColumn($key) => $value])
             ->all();
     }
 
@@ -332,7 +332,7 @@ abstract class HasOneOrManyThrough extends Relation
      */
     public function incrementOrCreate(array $attributes, string $column = 'count', $default = 1, $step = 1, array $extra = [])
     {
-        return tap($this->firstOrCreate($attributes, array_merge($extra, [$column => $default])), function ($instance) use ($column, $step, $extra) {
+        return tap($this->firstOrCreate($attributes, array_merge($extra, [$column => $default])), function ($instance) use ($column, $step, $extra): void {
             if (! $instance->wasRecentlyCreated) {
                 $instance->increment($column, $step, $extra);
             }
@@ -750,8 +750,8 @@ abstract class HasOneOrManyThrough extends Relation
     {
         $collection = new BaseCollection;
 
-        $this->chunk($count, function ($items) use ($collection, $callback) {
-            $items->each(function ($item) use ($collection, $callback) {
+        $this->chunk($count, function ($items) use ($collection, $callback): void {
+            $items->each(function ($item) use ($collection, $callback): void {
                 $collection->push($callback($item));
             });
         });

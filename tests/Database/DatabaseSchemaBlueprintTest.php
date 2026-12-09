@@ -423,7 +423,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
     {
         $getSql = function ($grammar) {
             return $this->getBlueprint($grammar, 'posts', function ($table) {
-                $table->foreignIdFor('Illuminate\Foundation\Auth\User');
+                $table->foreignIdFor(\Illuminate\Foundation\Auth\User::class);
             })->toSql();
         };
 
@@ -518,7 +518,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
     {
         $getSql = function ($grammar) {
             return $this->getBlueprint($grammar, 'posts', function ($table) {
-                $table->foreignIdFor('Illuminate\Foundation\Auth\User')->constrained();
+                $table->foreignIdFor(\Illuminate\Foundation\Auth\User::class)->constrained();
             })->toSql();
         };
 
@@ -574,7 +574,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
     {
         $getSql = function ($grammar) {
             return $this->getBlueprint($grammar, 'posts', function ($table) {
-                $table->dropForeignIdFor('Illuminate\Foundation\Auth\User');
+                $table->dropForeignIdFor(\Illuminate\Foundation\Auth\User::class);
             })->toSql();
         };
 
@@ -600,7 +600,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
     {
         $getSql = function ($grammar) {
             return $this->getBlueprint($grammar, 'posts', function ($table) {
-                $table->dropConstrainedForeignIdFor('Illuminate\Foundation\Auth\User');
+                $table->dropConstrainedForeignIdFor(\Illuminate\Foundation\Auth\User::class);
             })->toSql();
         };
 

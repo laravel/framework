@@ -86,7 +86,7 @@ class Factory
         $this->recording = true;
 
         if (is_null($callback)) {
-            $this->fakeHandlers = ['*' => fn () => new FakeProcessResult];
+            $this->fakeHandlers = ['*' => fn (): FakeProcessResult => new FakeProcessResult];
 
             return $this;
         }
@@ -174,7 +174,7 @@ class Factory
      */
     public function assertRan(Closure|array|string $callback)
     {
-        $callback = $callback instanceof Closure ? $callback : fn ($process) => $process->command === $callback;
+        $callback = $callback instanceof Closure ? $callback : fn ($process): bool => $process->command === $callback;
 
         PHPUnit::assertTrue(
             (new Collection($this->recorded))->contains(function ($pair) use ($callback) {
@@ -194,7 +194,7 @@ class Factory
      */
     public function assertRanTimes(Closure|array|string $callback, int $times = 1)
     {
-        $callback = $callback instanceof Closure ? $callback : fn ($process) => $process->command === $callback;
+        $callback = $callback instanceof Closure ? $callback : fn ($process): bool => $process->command === $callback;
 
         $count = (new Collection($this->recorded))
             ->filter(fn ($pair) => $callback($pair[0], $pair[1]))
@@ -221,7 +221,7 @@ class Factory
         foreach ($callbacks as $index => $callback) {
             $callback = $callback instanceof Closure
                 ? $callback
-                : fn ($process) => $process->command === $callback;
+                : fn ($process): bool => $process->command === $callback;
 
             PHPUnit::assertTrue(
                 $callback($this->recorded[$index][0], $this->recorded[$index][1]),
@@ -252,7 +252,7 @@ class Factory
      */
     public function assertNotRan(Closure|array|string $callback)
     {
-        $callback = $callback instanceof Closure ? $callback : fn ($process) => $process->command === $callback;
+        $callback = $callback instanceof Closure ? $callback : fn ($process): bool => $process->command === $callback;
 
         PHPUnit::assertTrue(
             (new Collection($this->recorded))->doesntContain(function ($pair) use ($callback) {

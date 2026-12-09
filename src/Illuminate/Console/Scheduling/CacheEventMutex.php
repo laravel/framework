@@ -61,7 +61,7 @@ class CacheEventMutex implements EventMutex, CacheAware
 
             return method_exists($lock, 'isLocked')
                 ? $lock->isLocked()
-                : ! $lock->get(fn () => true);
+                : ! $lock->get(fn (): bool => true);
         }
 
         return $this->cache->store($this->store)->has($event->mutexName());
