@@ -2,164 +2,270 @@
 
 namespace Illuminate\Tests\Integration\Workflow;
 
+use Illuminate\Contracts\Config\Repository as Config;
+use Illuminate\Queue\Attributes\Backoff;
+use Illuminate\Queue\Attributes\Connection;
+use Illuminate\Queue\Attributes\Queue as OnQueue;
+use Illuminate\Queue\Attributes\Tries;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Queue;
-use Illuminate\Workflow\Events\RunCompleted;
+use Illuminate\Support\Facades\Workflow;
+use Illuminate\Workflow\Attempt;
+use Illuminate\Workflow\Attributes\Name;
+use Illuminate\Workflow\DiscoverWorkflows;
+use Illuminate\Workflow\Events\WorkflowCompleted;
+use Illuminate\Workflow\Events\WorkflowFailed;
+use Illuminate\Workflow\Events\WorkflowStarted;
+use Illuminate\Workflow\Exceptions\DuplicateOperationException;
+use Illuminate\Workflow\Exceptions\InvalidWorkflowException;
+use Illuminate\Workflow\Exceptions\StepFailedException;
 use Illuminate\Workflow\Jobs\AdvanceWorkflow;
+use Illuminate\Workflow\PendingStart;
 use Illuminate\Workflow\Run;
-use Illuminate\Workflow\Status;
-use Illuminate\Workflow\Stores\MemoryStore;
-use Illuminate\Workflow\Workflow;
+use Illuminate\Workflow\StartOutcome;
+use Illuminate\Workflow\Workflow as BaseWorkflow;
 use Illuminate\Workflow\WorkflowManager;
 use Orchestra\Testbench\TestCase;
+use RuntimeException;
+use SplFileInfo;
 
 class WorkflowTest extends TestCase
 {
     protected function defineEnvironment($app)
     {
-        $app['config']->set('workflow.store', 'memory');
+        $app['config']->set('workflow.default', 'memory');
+        $app['config']->set('workflow.stores.memory', ['driver' => 'memory']);
         $app['config']->set('queue.default', 'sync');
     }
 
-    public function test_workflow_runs_steps_to_completion()
+    protected function tearDown(): void
     {
-        Event::fake([RunCompleted::class]);
+        CountsInvocations::$invocations = 0;
+        DiscoverWorkflows::$guessClassNamesUsingCallback = null;
+        WorkflowManager::discoverWorkflowsWithin([]);
 
-        $manager = $this->app->make(WorkflowManager::class);
-        $manager->register(CompletesImmediately::class);
-
-        $id = $manager->start(new CompletesImmediately(name: 'Taylor'));
-
-        $found = $manager->find($id);
-
-        $this->assertNotNull($found);
-        $this->assertSame(Status::Completed, $found['record']->status);
-        $this->assertSame('"hello Taylor"', $found['record']->output);
-        $this->assertCount(1, $found['entries']);
-        $this->assertSame('greet', $found['entries'][0]->name);
-
-        Event::assertDispatched(RunCompleted::class, fn ($event) => $event->runId === $id);
+        parent::tearDown();
     }
 
-    public function test_workflow_sleeps_and_resumes()
+    public function test_workflow_runs_to_completion()
+    {
+        Event::fake([WorkflowStarted::class, WorkflowCompleted::class]);
+
+        $run = Workflow::test(new Greets('Taylor'))
+            ->assertCompleted()
+            ->assertStepRan('greet')
+            ->assertOutput('hello Taylor');
+
+        Event::assertDispatched(WorkflowStarted::class, fn ($event) => $event->runId === $run->id());
+        Event::assertDispatched(WorkflowCompleted::class, fn ($event) => $event->output === 'hello Taylor');
+    }
+
+    public function test_sleeps_follow_carbon_test_time()
+    {
+        $run = Workflow::test(new SleepsForAnHour)
+            ->assertWaiting()
+            ->assertSleeping('nap')
+            ->assertStepNotRan('after nap');
+
+        $this->travel(59)->minutes();
+        $run->advance()->assertSleeping('nap');
+
+        $this->travel(1)->minutes();
+        $run->advance()->assertCompleted()->assertStepRan('after nap');
+    }
+
+    public function test_waits_for_resumed_token()
+    {
+        Workflow::test(new WaitsForApproval(42))
+            ->assertWaitingFor('expenses.42.decision')
+            ->resume('expenses.42.decision', 'approved')
+            ->assertCompleted()
+            ->assertOutput('approved');
+    }
+
+    public function test_wait_within_times_out()
+    {
+        $run = Workflow::test(new WaitsBriefly)->assertWaitingFor('reply');
+
+        $this->travel(2)->days();
+
+        $run->advance()->assertCompleted()->assertOutput('timed out');
+    }
+
+    public function test_steps_can_be_faked()
+    {
+        Workflow::test(new Greets('Taylor'), steps: ['greet' => 'faked'])
+            ->assertCompleted()
+            ->assertOutput('faked');
+    }
+
+    public function test_completed_steps_are_not_run_again_on_replay()
+    {
+        $run = Workflow::test(new CountsInvocations)->assertSleeping();
+
+        $this->travel(1)->hours();
+        $run->advance()->assertCompleted()->assertOutput(1);
+
+        $this->assertSame(1, CountsInvocations::$invocations);
+    }
+
+    public function test_handle_and_steps_are_resolved_through_the_container()
+    {
+        $this->app['config']->set('app.name', 'Workflows');
+
+        Workflow::test(new InjectsDependencies)
+            ->assertCompleted()
+            ->assertOutput(['handle' => 'Workflows', 'step' => 'Workflows', 'attempt' => 1]);
+    }
+
+    public function test_steps_are_retried_using_the_workflows_backoff()
+    {
+        $run = Workflow::test(new FailsOnce)->assertWaiting()->assertStepNotRan('flaky');
+
+        $this->travel(4)->seconds();
+        $run->advance()->assertWaiting();
+
+        $this->travel(1)->seconds();
+        $run->advance()->assertCompleted()->assertOutput(2);
+    }
+
+    public function test_steps_may_fail_permanently()
+    {
+        Event::fake([WorkflowFailed::class]);
+
+        Workflow::test(new FailsPermanently)
+            ->assertFailed('Card declined.')
+            ->assertStepFailed('charge');
+
+        Event::assertDispatched(WorkflowFailed::class, function (WorkflowFailed $event) {
+            return $event->exception instanceof StepFailedException
+                && $event->exception->step === 'charge'
+                && $event->exception->getPrevious()?->getMessage() === 'Card declined.';
+        });
+    }
+
+    public function test_steps_may_be_released()
+    {
+        $run = Workflow::test(new ReleasesStep)->assertWaiting();
+
+        $this->travel(29)->seconds();
+        $run->advance()->assertWaiting();
+
+        $this->travel(1)->seconds();
+        $run->advance()->assertCompleted()->assertOutput(2);
+    }
+
+    public function test_duplicate_step_names_fail_the_run()
+    {
+        Event::fake([WorkflowFailed::class]);
+
+        Workflow::test(new RepeatsStep)->assertFailed('Step [twice] was reached more than once');
+
+        Event::assertDispatched(WorkflowFailed::class, function (WorkflowFailed $event) {
+            return $event->exception instanceof DuplicateOperationException
+                && $event->exception->name === 'twice';
+        });
+    }
+
+    public function test_workflows_use_their_queue_attributes()
     {
         Queue::fake();
 
-        $manager = $this->app->make(WorkflowManager::class);
-        $manager->register(SleepsThenFinishes::class);
+        Workflow::start(new RoutedWorkflow);
 
-        $id = $manager->start(new SleepsThenFinishes);
-
-        // Sync queue was faked, so drive the first advance manually.
-        $manager->advance($id);
-
-        $found = $manager->find($id);
-
-        $this->assertSame(Status::Waiting, $found['record']->status);
-        $this->assertNotNull($found['record']->wakeAt);
-
-        // Complete the sleep by advancing after wake time via replacement clock:
-        // record the sleep as due by claiming and advancing with empty journal wake.
-        $store = $manager->store();
-        $this->assertInstanceOf(MemoryStore::class, $store);
-
-        // Force wake_at into the past by releasing isn't exposed; instead call
-        // advance again after manually adjusting via a second advance once wake passed.
-        // Memory store suspends until wakeAt; claim while waiting with expired wake works
-        // when status is waiting and lease free — but step/sleep checks wakeAt.
-        // For the test, re-record sleep entry as completed by advancing after setting wake.
-        $entries = $store->entries($id);
-        $this->assertSame('sleep', $entries[0]->kind->value);
-
-        // Directly complete by waiting until wake — use advance with the sleep already
-        // pending; MemoryStore claim works. Run.sleep will see wakeAt in future and
-        // re-suspend. So set the entry wake_at to the past through store record after claim.
-        $claim = $store->claim($id, 60);
-        $this->assertSame('claimed', strtolower($claim->state->name));
-
-        $entry = $claim->entries[0];
-        $entry->wakeAt = new \DateTimeImmutable('-1 second');
-        $store->record($id, $claim->lease, $entry);
-        $store->release(
-            $id,
-            $claim->lease,
-            new \Illuminate\Workflow\Outcome(Status::Waiting, wakeAt: new \DateTimeImmutable('-1 second')),
-            new \DateTimeImmutable,
-        );
-
-        $manager->advance($id);
-
-        $found = $manager->find($id);
-
-        $this->assertSame(Status::Completed, $found['record']->status);
-        $this->assertTrue(
-            collect($found['entries'])->contains(fn ($e) => $e->name === 'after sleep')
-        );
+        Queue::assertPushedOn('workflows', AdvanceWorkflow::class);
+        Queue::assertPushed(AdvanceWorkflow::class, fn ($job) => $job->connection === 'redis');
     }
 
-    public function test_wait_for_token_and_resume()
+    public function test_workflows_can_be_started_statically()
     {
-        Queue::fake();
+        Workflow::fake();
 
-        $manager = $this->app->make(WorkflowManager::class);
-        $manager->register(WaitsForApproval::class);
+        Greets::start('Taylor');
 
-        $id = $manager->start(new WaitsForApproval(expenseId: 42));
-        $manager->advance($id);
-
-        $found = $manager->find($id);
-        $this->assertSame(Status::Waiting, $found['record']->status);
-
-        $resumed = $manager->resume('expenses.42.decision', 'approved');
-        $this->assertSame('delivered', $resumed->value);
-
-        // Resume schedules an advance job under the fake queue.
-        Queue::assertPushed(AdvanceWorkflow::class);
-
-        $manager->advance($id);
-
-        $found = $manager->find($id);
-        $this->assertSame(Status::Completed, $found['record']->status);
-        $this->assertSame('"approved"', $found['record']->output);
+        Workflow::assertStarted(Greets::class, fn (Greets $workflow) => $workflow->name === 'Taylor');
     }
 
     public function test_start_once_deduplicates_unfinished_runs()
     {
         Queue::fake();
 
-        $manager = $this->app->make(WorkflowManager::class);
-        $manager->register(WaitsForApproval::class);
+        $first = Workflow::startOnce('expenses.7', new WaitsForApproval(7));
+        $second = Workflow::startOnce('expenses.7', new WaitsForApproval(7));
 
-        $first = $manager->startOnce('expenses.7', new WaitsForApproval(expenseId: 7));
-        $this->assertSame('new', $first->outcome->value);
-
-        $second = $manager->startOnce('expenses.7', new WaitsForApproval(expenseId: 7));
-        $this->assertSame('existing', $second->outcome->value);
+        $this->assertSame(StartOutcome::New, $first->outcome);
+        $this->assertSame(StartOutcome::Existing, $second->outcome);
         $this->assertSame($first->id, $second->id);
     }
 
-    public function test_step_results_are_replayed_on_later_advances()
+    public function test_named_workflows_are_stored_by_name()
     {
         Queue::fake();
 
-        CompletesWithCounter::$invocations = 0;
+        $id = Workflow::start(new NamedWorkflow);
 
-        $manager = $this->app->make(WorkflowManager::class);
-        $manager->register(CompletesWithCounter::class);
+        $this->assertSame('onboarding', Workflow::find($id)['record']->workflow);
+        $this->assertSame(NamedWorkflow::class, Workflow::resolveWorkflow('onboarding'));
+    }
 
-        $id = $manager->start(new CompletesWithCounter);
-        $manager->advance($id);
+    public function test_named_workflows_are_discovered()
+    {
+        DiscoverWorkflows::guessClassNamesUsing(fn (SplFileInfo $file) => __NAMESPACE__.'\\Fixtures\\'.$file->getBasename('.php'));
+        WorkflowManager::discoverWorkflowsWithin([__DIR__.'/Fixtures']);
 
-        $this->assertSame(1, CompletesWithCounter::$invocations);
-        $this->assertSame(Status::Completed, $manager->find($id)['record']->status);
+        $this->assertSame(Fixtures\DiscoveredWorkflow::class, Workflow::resolveWorkflow('discovered'));
+    }
 
-        // Advancing a completed run is a no-op.
-        $manager->advance($id);
-        $this->assertSame(1, CompletesWithCounter::$invocations);
+    public function test_unknown_workflow_names_throw()
+    {
+        WorkflowManager::disableWorkflowDiscovery();
+
+        try {
+            Workflow::resolveWorkflow('missing');
+
+            $this->fail('Expected an exception.');
+        } catch (InvalidWorkflowException $e) {
+            $this->assertSame('missing', $e->workflow);
+            $this->assertSame('Workflow [missing] could not be resolved.', $e->getMessage());
+        }
+    }
+
+    public function test_fake_records_starts_resumes_and_cancellations()
+    {
+        Workflow::fake();
+
+        Workflow::assertNothingStarted();
+
+        Workflow::onQueue('high')->start(new Greets('Taylor'));
+        Workflow::startOnce('greeting', new Greets('Abigail'));
+        Workflow::resume('expenses.1.decision', 'approved');
+        Workflow::cancel('run-id');
+
+        Workflow::assertStarted(Greets::class, 2);
+        Workflow::assertStarted(fn (Greets $workflow, PendingStart $pending) => $pending->queue === 'high');
+        Workflow::assertStarted(Greets::class, fn ($workflow, $pending, $key) => $key === 'greeting');
+        Workflow::assertNotStarted(SleepsForAnHour::class);
+        Workflow::assertResumed('expenses.1.decision', 'approved');
+        Workflow::assertNotResumed('expenses.2.decision');
+        Workflow::assertCancelled('run-id');
+    }
+
+    public function test_fake_can_target_specific_workflows()
+    {
+        Queue::fake();
+
+        Workflow::fake([Greets::class]);
+
+        Workflow::start(new Greets('Taylor'));
+        $id = Workflow::start(new SleepsForAnHour);
+
+        Workflow::assertStarted(Greets::class);
+        Workflow::assertNotStarted(SleepsForAnHour::class);
+        $this->assertNotNull(Workflow::find($id));
     }
 }
 
-class CompletesImmediately extends Workflow
+class Greets extends BaseWorkflow
 {
     public function __construct(public string $name)
     {
@@ -171,16 +277,16 @@ class CompletesImmediately extends Workflow
     }
 }
 
-class SleepsThenFinishes extends Workflow
+class SleepsForAnHour extends BaseWorkflow
 {
     public function handle(Run $run): void
     {
         $run->sleep(3600, 'nap');
-        $run->do('after sleep', fn () => null);
+        $run->do('after nap', fn () => null);
     }
 }
 
-class WaitsForApproval extends Workflow
+class WaitsForApproval extends BaseWorkflow
 {
     public function __construct(public int $expenseId)
     {
@@ -188,18 +294,106 @@ class WaitsForApproval extends Workflow
 
     public function handle(Run $run): string
     {
-        return $run->waitFor('expenses.'.$this->expenseId.'.decision');
+        return $run->waitFor("expenses.{$this->expenseId}.decision");
     }
 }
 
-class CompletesWithCounter extends Workflow
+class WaitsBriefly extends BaseWorkflow
+{
+    public function handle(Run $run): string
+    {
+        [$reply, $received] = $run->waitWithin('reply', now()->addDay());
+
+        return $received ? $reply : 'timed out';
+    }
+}
+
+class CountsInvocations extends BaseWorkflow
 {
     public static int $invocations = 0;
 
     public function handle(Run $run): int
     {
-        return $run->step('count', function () {
-            return ++static::$invocations;
+        $count = $run->step('count', fn () => ++static::$invocations);
+
+        $run->sleep(60);
+
+        return $count;
+    }
+}
+
+class InjectsDependencies extends BaseWorkflow
+{
+    public function handle(Run $run, Config $config): array
+    {
+        return $run->step('inspect', fn (Config $config, Attempt $attempt) => [
+            'handle' => $config->get('app.name'),
+            'step' => $config->get('app.name'),
+            'attempt' => $attempt->number,
+        ]);
+    }
+}
+
+#[Tries(3), Backoff(5)]
+class FailsOnce extends BaseWorkflow
+{
+    public function handle(Run $run): int
+    {
+        return $run->step('flaky', function (Attempt $attempt) {
+            if ($attempt->number === 1) {
+                throw new RuntimeException('Try again.');
+            }
+
+            return $attempt->number;
         });
+    }
+}
+
+class FailsPermanently extends BaseWorkflow
+{
+    public function handle(Run $run): void
+    {
+        $run->do('charge', fn (Attempt $attempt) => $attempt->fail(new RuntimeException('Card declined.')));
+    }
+}
+
+class ReleasesStep extends BaseWorkflow
+{
+    public function handle(Run $run): int
+    {
+        return $run->step('poll', function (Attempt $attempt) {
+            if ($attempt->number === 1) {
+                $attempt->release(30);
+            }
+
+            return $attempt->number;
+        }, tries: 1);
+    }
+}
+
+class RepeatsStep extends BaseWorkflow
+{
+    public function handle(Run $run): void
+    {
+        $run->do('twice', fn () => null);
+        $run->do('twice', fn () => null);
+    }
+}
+
+#[Connection('redis'), OnQueue('workflows')]
+class RoutedWorkflow extends BaseWorkflow
+{
+    public function handle(Run $run): void
+    {
+        //
+    }
+}
+
+#[Name('onboarding')]
+class NamedWorkflow extends BaseWorkflow
+{
+    public function handle(Run $run): void
+    {
+        //
     }
 }

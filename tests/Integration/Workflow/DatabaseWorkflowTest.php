@@ -1,0 +1,120 @@
+<?php
+
+namespace Illuminate\Tests\Integration\Workflow;
+
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\File;
+use Illuminate\Support\Facades\Queue;
+use Illuminate\Support\Facades\Workflow;
+use Illuminate\Workflow\Jobs\AdvanceWorkflow;
+use Illuminate\Workflow\Resumed;
+use Illuminate\Workflow\Status;
+use Orchestra\Testbench\TestCase;
+use RuntimeException;
+
+class DatabaseWorkflowTest extends TestCase
+{
+    protected function defineEnvironment($app)
+    {
+        $app['config']->set('database.default', 'testing');
+        $app['config']->set('workflow.default', 'database');
+        $app['config']->set('workflow.stores.database', ['driver' => 'database', 'connection' => null]);
+    }
+
+    protected function defineDatabaseMigrations()
+    {
+        $this->artisan('make:workflow-table')->assertSuccessful();
+
+        $this->loadMigrationsFrom(database_path('migrations'));
+    }
+
+    protected function tearDown(): void
+    {
+        foreach (File::glob(database_path('migrations/*_create_workflows_table.php')) as $migration) {
+            File::delete($migration);
+        }
+
+        parent::tearDown();
+    }
+
+    public function test_runs_advance_through_the_database_store()
+    {
+        Queue::fake();
+
+        $id = Workflow::start(new WaitsForApproval(1));
+
+        Queue::assertPushed(AdvanceWorkflow::class, fn ($job) => $job->runId === $id && $job->store === 'database');
+
+        Workflow::advance($id);
+
+        $this->assertSame(Status::Waiting, Workflow::find($id)['record']->status);
+        $this->assertSame(Resumed::Delivered, Workflow::resume('expenses.1.decision', 'approved'));
+
+        Workflow::advance($id);
+
+        $record = Workflow::find($id)['record'];
+
+        $this->assertSame(Status::Completed, $record->status);
+        $this->assertSame('"approved"', $record->output);
+        $this->assertSame('{"expenseId":1}', $record->input);
+    }
+
+    public function test_runs_started_in_a_rolled_back_transaction_are_discarded()
+    {
+        $this->app['config']->set('queue.default', 'sync');
+
+        $advanced = 0;
+
+        Queue::before(function () use (&$advanced) {
+            $advanced++;
+        });
+
+        try {
+            DB::transaction(function () {
+                Workflow::start(new WaitsForApproval(2));
+
+                throw new RuntimeException('Rolled back.');
+            });
+        } catch (RuntimeException) {
+            //
+        }
+
+        $this->assertSame(0, $advanced);
+        $this->assertSame(0, DB::table('workflow_runs')->count());
+    }
+
+    public function test_runs_advance_after_the_transaction_commits()
+    {
+        $this->app['config']->set('queue.default', 'sync');
+
+        $id = DB::transaction(function () {
+            $id = Workflow::start(new WaitsForApproval(3));
+
+            $this->assertSame(Status::Pending, Workflow::find($id)['record']->status);
+
+            return $id;
+        });
+
+        $this->assertSame(Status::Waiting, Workflow::find($id)['record']->status);
+    }
+
+    public function test_commands_manage_runs()
+    {
+        Queue::fake();
+
+        $id = Workflow::start(new WaitsForApproval(4));
+
+        $this->artisan('workflow:list')->expectsOutputToContain($id)->assertSuccessful();
+        $this->artisan('workflow:show', ['id' => $id])->expectsOutputToContain(WaitsForApproval::class)->assertSuccessful();
+        $this->artisan('workflow:recover')->expectsOutputToContain('Scheduled 1 overdue workflow run.')->assertSuccessful();
+        $this->artisan('workflow:cancel', ['id' => $id])->assertSuccessful();
+
+        $this->assertSame(Status::Cancelled, Workflow::find($id)['record']->status);
+
+        $this->travel(2)->days();
+
+        $this->artisan('workflow:prune')->expectsOutputToContain('1 finished workflow run deleted.')->assertSuccessful();
+
+        $this->assertNull(Workflow::find($id));
+    }
+}
