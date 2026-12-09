@@ -9879,6 +9879,46 @@ class ValidationValidatorTest extends TestCase
         $this->assertSame(['mouse' => null], $validator->invalid());
     }
 
+    #[DataProvider('excludeRulesWithDotsAndAsterisksInKeysProvider')]
+    public function testExcludeRulesRemoveAttributesWhenArrayKeysContainDotsOrAsterisks($key, $rules, $item, $expectedItem)
+    {
+        $validator = new Validator($this->getIlluminateArrayTranslator(), ['items' => [$key => $item]], $rules);
+
+        $this->assertTrue($validator->passes());
+        $this->assertSame(['items' => [$key => $expectedItem]], $validator->validated());
+    }
+
+    public static function excludeRulesWithDotsAndAsterisksInKeysProvider()
+    {
+        $cases = [
+            'exclude' => [['items.*.name' => 'string', 'items.*.role' => 'exclude'], ['name' => 'n', 'role' => 'admin'], ['name' => 'n']],
+            'exclude_if' => [['items.*.type' => 'string', 'items.*.role' => 'exclude_if:items.*.type,guest'], ['type' => 'guest', 'role' => 'admin'], ['type' => 'guest']],
+            'exclude_unless' => [['items.*.type' => 'string', 'items.*.role' => 'exclude_unless:items.*.type,admin'], ['type' => 'guest', 'role' => 'admin'], ['type' => 'guest']],
+            'exclude_with' => [['items.*.type' => 'string', 'items.*.role' => 'exclude_with:items.*.type'], ['type' => 'guest', 'role' => 'admin'], ['type' => 'guest']],
+            'exclude_without' => [['items.*.name' => 'string', 'items.*.role' => 'exclude_without:items.*.type'], ['name' => 'n', 'role' => 'admin'], ['name' => 'n']],
+            'ValidationRule::excludeIf' => [['items.*.name' => 'string', 'items.*.role' => [ValidationRule::excludeIf(true), 'string']], ['name' => 'n', 'role' => 'admin'], ['name' => 'n']],
+            'excluded parent' => [['items.*.name' => 'string', 'items.*.meta' => 'exclude', 'items.*.meta.role' => 'string'], ['name' => 'n', 'meta' => ['role' => 'admin']], ['name' => 'n']],
+        ];
+
+        foreach ($cases as $name => [$rules, $item, $expectedItem]) {
+            foreach (['a.b', '*'] as $key) {
+                yield "{$name} with key {$key}" => [$key, $rules, $item, $expectedItem];
+            }
+        }
+    }
+
+    public function testExcludeRuleForDottedKeyOnlyExcludesItsOwnAttribute()
+    {
+        $validator = new Validator(
+            $this->getIlluminateArrayTranslator(),
+            ['items' => ['x.options.0' => ['custom' => 0, 'price' => 1], 'x' => ['options' => [['price' => -100]]]]],
+            ['items' => 'array', 'items.*.price' => 'exclude_unless:items.*.custom,1', 'items.*.options.*.price' => 'required|integer|min:0']
+        );
+
+        $this->assertTrue($validator->fails());
+        $this->assertSame(['items.x.options.0.price'], $validator->errors()->keys());
+    }
+
     public function testExcludeWithValuesAreReallyRemoved()
     {
         $validator = new Validator(
