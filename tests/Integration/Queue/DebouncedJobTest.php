@@ -419,7 +419,7 @@ class DebouncedTestFailJob implements ShouldQueue
         return $this->entityId;
     }
 
-    public function handle()
+    public function handle(): never
     {
         static::$handled = true;
 

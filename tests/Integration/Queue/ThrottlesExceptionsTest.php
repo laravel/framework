@@ -428,7 +428,7 @@ class CircuitBreakerTestJob
 
     public static $handled = false;
 
-    public function handle()
+    public function handle(): never
     {
         static::$handled = true;
 
@@ -447,7 +447,7 @@ class CircuitBreakerSkipJob
 
     public static $handled = false;
 
-    public function handle()
+    public function handle(): never
     {
         static::$handled = true;
 
@@ -466,7 +466,7 @@ class CircuitBreakerFailedJob
 
     public static $handled = false;
 
-    public function handle()
+    public function handle(): never
     {
         static::$handled = true;
 

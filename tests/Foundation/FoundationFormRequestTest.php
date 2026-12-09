@@ -237,7 +237,7 @@ class FoundationFormRequestTest extends TestCase
                 return [];
             }
 
-            protected function failedValidation(Validator $validator)
+            protected function failedValidation(Validator $validator): never
             {
                 throw new class($validator) extends Exception
                 {

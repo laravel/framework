@@ -2741,7 +2741,7 @@ class RoutingTestNonExistingUserModel extends RoutingTestUserModel
         //
     }
 
-    public function firstOrFail()
+    public function firstOrFail(): never
     {
         throw new ModelNotFoundException;
     }
@@ -2749,7 +2749,7 @@ class RoutingTestNonExistingUserModel extends RoutingTestUserModel
 
 class RoutingTestTeamWithoutUserModel extends RoutingTestTeamModel
 {
-    public function users()
+    public function users(): never
     {
         throw new ModelNotFoundException();
     }

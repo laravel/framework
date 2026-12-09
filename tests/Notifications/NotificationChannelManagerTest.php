@@ -191,7 +191,7 @@ class NotificationChannelManagerTest extends TestCase
             {
             }
 
-            public function send($notifiable, $notification)
+            public function send($notifiable, $notification): never
             {
                 $this->events->dispatch(new NotificationFailed($notifiable, $notification, 'test'));
 

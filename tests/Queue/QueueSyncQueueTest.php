@@ -217,7 +217,7 @@ class SyncQueueTestHandler
 
 class FailingSyncQueueTestHandler
 {
-    public function fire($job, $data)
+    public function fire($job, $data): never
     {
         throw new Exception;
     }
@@ -232,7 +232,7 @@ class FailingSyncQueueJob implements ShouldQueue
 {
     use InteractsWithQueue;
 
-    public function handle()
+    public function handle(): never
     {
         throw new LogicException();
     }
@@ -249,7 +249,7 @@ class SyncQueueJob implements ShouldQueue
 {
     use InteractsWithQueue;
 
-    public function handle()
+    public function handle(): never
     {
         throw new LogicException($this->getValueFromJob('extra'));
     }

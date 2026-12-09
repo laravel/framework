@@ -307,7 +307,7 @@ class ContainerCallContextualConcreteStub extends ContainerCallConcreteStub
 
 class ContainerCallFailingStub
 {
-    public function handle(ContainerCallConcreteStub $stub)
+    public function handle(ContainerCallConcreteStub $stub): never
     {
         throw new RuntimeException('Expected.');
     }

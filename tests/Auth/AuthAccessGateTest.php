@@ -1527,7 +1527,7 @@ class AccessGateTestPolicyWithDeniedResponseObject
 
 class AccessGateTestPolicyThrowingAuthorizationException
 {
-    public function create()
+    public function create(): never
     {
         throw new AuthorizationException('Not allowed.', 'some_code');
     }

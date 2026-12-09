@@ -385,7 +385,7 @@ class UniqueJobTest extends QueueTestCase
             {
                 return new class extends NullQueue
                 {
-                    public function push($job, $data = '', $queue = null)
+                    public function push($job, $data = '', $queue = null): never
                     {
                         throw new RuntimeException('Queue unavailable.');
                     }
@@ -412,7 +412,7 @@ class UniqueJobTest extends QueueTestCase
             {
                 return new class extends NullQueue
                 {
-                    public function push($job, $data = '', $queue = null)
+                    public function push($job, $data = '', $queue = null): never
                     {
                         throw new RuntimeException('Queue unavailable.');
                     }

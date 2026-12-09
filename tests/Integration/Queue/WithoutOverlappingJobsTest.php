@@ -208,7 +208,7 @@ class SkipOverlappingTestJob extends OverlappingTestJob
 
 class FailedOverlappingTestJob extends OverlappingTestJob
 {
-    public function handle()
+    public function handle(): never
     {
         static::$handled = true;
 

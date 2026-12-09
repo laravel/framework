@@ -182,7 +182,7 @@ class CircuitBreakerWithRedisTestJob
     {
     }
 
-    public function handle()
+    public function handle(): never
     {
         static::$handled = true;
 

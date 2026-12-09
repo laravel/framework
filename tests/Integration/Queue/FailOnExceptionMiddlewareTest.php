@@ -108,7 +108,7 @@ class FailOnExceptionMiddlewareTestJob implements ShouldQueue
     {
     }
 
-    public function handle()
+    public function handle(): never
     {
         throw new $this->throws;
     }

@@ -4512,7 +4512,7 @@ class JobThatThrowsWhenInteractedWith extends QueueJob implements JobContract
         ]);
     }
 
-    public function resolveName()
+    public function resolveName(): never
     {
         throw new RuntimeException('Unable to interact with the job.');
     }
@@ -4552,7 +4552,7 @@ class FileBagThatThrows extends FileBag
 
 class RouteThatThrows extends \Illuminate\Routing\Route
 {
-    public function getName()
+    public function getName(): never
     {
         throw new RuntimeException('Unable to retrieve the route.');
     }
@@ -4615,7 +4615,7 @@ class ExceptionHandlerThatThrowsFromContextForException implements ExceptionHand
         //
     }
 
-    public function contextForException(Throwable $e)
+    public function contextForException(Throwable $e): never
     {
         throw new RuntimeException('Context error!');
     }
@@ -4647,7 +4647,7 @@ class UserThatThrowsWhenItsAuthIdentifierIsRetrieved implements \Illuminate\Cont
         return 'id';
     }
 
-    public function getAuthIdentifier()
+    public function getAuthIdentifier(): never
     {
         throw new RuntimeException('Boom while retrieving the auth identifier!');
     }

@@ -1074,7 +1074,7 @@ class BrokenQueueConnection
     ) {
     }
 
-    public function pop($queue)
+    public function pop($queue): never
     {
         throw $this->exception;
     }

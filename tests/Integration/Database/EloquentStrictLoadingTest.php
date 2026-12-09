@@ -202,7 +202,7 @@ class EloquentStrictLoadingTestModel1WithCustomHandler extends Model
         return $this->hasMany(EloquentStrictLoadingTestModel2::class, 'model_1_id');
     }
 
-    protected function handleLazyLoadingViolation($key)
+    protected function handleLazyLoadingViolation($key): never
     {
         throw new RuntimeException("Violated {$key}");
     }

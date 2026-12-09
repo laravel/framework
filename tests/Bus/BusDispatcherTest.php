@@ -305,7 +305,7 @@ class ShouldNotBeDispatched implements ShouldQueue
 {
     use InteractsWithQueue, Queueable;
 
-    public function handle()
+    public function handle(): never
     {
         throw new RuntimeException('This should not be run');
     }

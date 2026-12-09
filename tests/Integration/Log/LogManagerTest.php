@@ -277,7 +277,7 @@ class LogManagerTest extends TestCase
         ]);
         $manager = new class($this->app) extends LogManager
         {
-            protected function createEmergencyLogger()
+            protected function createEmergencyLogger(): never
             {
                 throw new RuntimeException('Emergency logger was created.');
             }

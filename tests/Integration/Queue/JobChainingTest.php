@@ -906,7 +906,7 @@ class JobChainingTestThrowJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable;
 
-    public function handle()
+    public function handle(): never
     {
         throw new \Exception();
     }

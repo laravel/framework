@@ -856,7 +856,7 @@ class FoundationExceptionsHandlerTest extends TestCase
     {
         $handler = new class($this->container) extends Handler
         {
-            protected function throttle($e)
+            protected function throttle($e): never
             {
                 throw new RuntimeException('Something went wrong in the throttle method.');
             }
@@ -922,7 +922,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         {
             public $attempted = false;
 
-            public function attempt($key, $maxAttempts, Closure $callback, $decaySeconds = 60)
+            public function attempt($key, $maxAttempts, Closure $callback, $decaySeconds = 60): never
             {
                 $this->attempted = true;
 
