@@ -47,7 +47,7 @@ class CacheSchedulingMutexTest extends TestCase
         return new Repository(new StorageStore(new ArrayFilesystem, 'cache'));
     }
 
-    protected function mutexName()
+    protected function mutexName(): string
     {
         return $this->event->mutexName().$this->time->format('Hi');
     }

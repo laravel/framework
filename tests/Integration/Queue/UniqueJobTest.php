@@ -437,7 +437,7 @@ class UniqueJobTest extends QueueTestCase
         $this->assertTrue($this->app->get(Cache::class)->lock($lockKey, 10)->get());
     }
 
-    protected function getLockKey($job)
+    protected function getLockKey($job): string
     {
         return 'laravel_unique_job:'.(is_string($job) ? $job : $job::class).':';
     }

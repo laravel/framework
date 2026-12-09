@@ -76,7 +76,7 @@ class Middleware
 
 class Middleware2
 {
-    public function handle()
+    public function handle(): string
     {
         return FluentRoutingTest::$value.'_2';
     }

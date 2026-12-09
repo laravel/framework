@@ -2620,7 +2620,7 @@ class RouteModelBindingNullStub extends Model
 
 class RouteModelBindingClosureStub
 {
-    public function findAlternate($value)
+    public function findAlternate($value): string
     {
         return strtolower($value).'alt';
     }

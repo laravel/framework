@@ -1091,12 +1091,12 @@ class ViewFactoryTest extends TestCase
 
 class ViewComposerStub
 {
-    public function compose($view)
+    public function compose($view): string
     {
         return $view.' composed';
     }
 
-    public function doComposer($view)
+    public function doComposer($view): string
     {
         return $view.' do-composed';
     }

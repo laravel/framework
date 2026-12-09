@@ -407,7 +407,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         return config('cache.stores.database.lock_table') ?: 'cache_locks';
     }
 
-    protected function withCachePrefix(string $key)
+    protected function withCachePrefix(string $key): string
     {
         return config('cache.prefix').$key;
     }

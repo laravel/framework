@@ -2357,7 +2357,7 @@ class QueueTest extends TestCase
                 parent::__construct($app);
             }
 
-            public function getQueue($queue)
+            public function getQueue($queue): string
             {
                 $queue ??= 'default';
 

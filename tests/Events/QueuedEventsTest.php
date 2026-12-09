@@ -1126,7 +1126,7 @@ class TestDispatcherUniqueIdFromMethod implements ShouldQueue, ShouldBeUnique
         //
     }
 
-    public function uniqueId($event)
+    public function uniqueId($event): string
     {
         return 'unique-id-'.$event['id'];
     }

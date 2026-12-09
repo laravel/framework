@@ -819,7 +819,7 @@ class SupportStrTest extends TestCase
 
         $container->instance('translator', new class
         {
-            public function get($key, array $replace = [], $locale = null)
+            public function get($key, array $replace = [], $locale = null): string
             {
                 return str_replace(':name', $replace['name'], $key).' '.$locale;
             }

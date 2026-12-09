@@ -193,7 +193,7 @@ class AuthorizesResourcesWithArrayController extends Controller
 
 class AuthorizesResourcesMiddleware
 {
-    public function handle($request, Closure $next, $method, $parameter, ...$models)
+    public function handle($request, Closure $next, $method, $parameter, ...$models): string
     {
         $params = array_merge([$parameter], $models);
 

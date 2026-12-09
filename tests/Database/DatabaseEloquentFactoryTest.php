@@ -1360,7 +1360,7 @@ class FactoryTestRole extends Eloquent
 
 class FactoryTestGuessModelFactory extends Factory
 {
-    protected static function appNamespace()
+    protected static function appNamespace(): string
     {
         return __NAMESPACE__.'\\';
     }

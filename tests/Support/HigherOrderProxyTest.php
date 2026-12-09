@@ -35,7 +35,7 @@ class HigherOrderProxyTest extends TestCase
             },
             new class
             {
-                public function shout($s)
+                public function shout($s): string
                 {
                     return strtoupper($s).'!';
                 }

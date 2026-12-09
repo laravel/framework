@@ -44,7 +44,7 @@ class CachingTokenProviderTest extends TestCase
         $this->assertSame(1, $inner->calls);
     }
 
-    protected function tokenWithClaims(array $claims)
+    protected function tokenWithClaims(array $claims): string
     {
         $encode = fn ($data) => rtrim(strtr(base64_encode(json_encode($data)), '+/', '-_'), '=');
 
