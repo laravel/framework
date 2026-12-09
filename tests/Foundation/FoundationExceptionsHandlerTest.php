@@ -1099,7 +1099,7 @@ class FakeErrorViewFactory implements ViewFactory
     {
     }
 
-    public function exists($view)
+    public function exists($view): bool
     {
         return in_array($view, $this->views, true);
     }

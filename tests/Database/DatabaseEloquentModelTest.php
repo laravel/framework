@@ -3789,7 +3789,7 @@ class EloquentModelBootingTestStub extends Model
         unset(static::$booted[static::class], static::$bootedCallbacks[static::class]);
     }
 
-    public static function isBooted()
+    public static function isBooted(): bool
     {
         return array_key_exists(static::class, static::$booted);
     }

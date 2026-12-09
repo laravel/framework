@@ -358,7 +358,7 @@ class ValidationPasswordRuleTest extends TestCase
 
         $ruleObject = new class implements RuleContract
         {
-            public function passes($attribute, $value)
+            public function passes($attribute, $value): bool
             {
                 return $value === 'aa';
             }

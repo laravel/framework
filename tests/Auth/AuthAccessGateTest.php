@@ -1275,7 +1275,7 @@ class AccessGateTestClassForGuest
 
 class AccessGateTestStaticClass
 {
-    public static function foo($user)
+    public static function foo($user): bool
     {
         return $user->id === 1;
     }
@@ -1283,7 +1283,7 @@ class AccessGateTestStaticClass
 
 class AccessGateTestClass
 {
-    public function foo($user)
+    public function foo($user): bool
     {
         return $user->id === 1;
     }
@@ -1291,7 +1291,7 @@ class AccessGateTestClass
 
 class AccessGateTestInvokableClass
 {
-    public function __invoke($user)
+    public function __invoke($user): bool
     {
         return $user->id === 1;
     }

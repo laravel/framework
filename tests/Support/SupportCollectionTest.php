@@ -6599,7 +6599,7 @@ class TestSupportCollectionHigherOrderItem
         return $this->name = strtoupper($this->name);
     }
 
-    public function is($name)
+    public function is($name): bool
     {
         return $this->name === $name;
     }
@@ -6612,7 +6612,7 @@ class TestSupportCollectionHigherOrderStaticClass1
         return strtoupper($name);
     }
 
-    public static function matches($name)
+    public static function matches($name): bool
     {
         return str_starts_with($name, 'T');
     }
@@ -6625,7 +6625,7 @@ class TestSupportCollectionHigherOrderStaticClass2
         return trim(chunk_split($name, 1, ' '));
     }
 
-    public static function matches($name)
+    public static function matches($name): bool
     {
         return str_starts_with($name, 'O');
     }
@@ -6650,7 +6650,7 @@ class TestAccessorEloquentTestStub
         return $this->$attribute;
     }
 
-    public function __isset($attribute)
+    public function __isset($attribute): bool
     {
         $accessor = 'get'.lcfirst($attribute).'Attribute';
 

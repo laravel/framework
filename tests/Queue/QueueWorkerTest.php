@@ -1018,7 +1018,7 @@ class InsomniacWorker extends Worker
         return parent::stop($status, $options, $reason, $connectionName, $queue);
     }
 
-    public function daemonShouldRun(WorkerOptions $options, $connectionName, $queue)
+    public function daemonShouldRun(WorkerOptions $options, $connectionName, $queue): bool
     {
         return ! ($this->isDownForMaintenance)();
     }
@@ -1211,7 +1211,7 @@ class WorkerFakeJob implements QueueJobContract
         return $this->released;
     }
 
-    public function isDeletedOrReleased()
+    public function isDeletedOrReleased(): bool
     {
         return $this->deleted || $this->released;
     }

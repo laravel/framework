@@ -13,7 +13,7 @@ class ArrayFilesystem implements Filesystem
         return $path;
     }
 
-    public function exists($path)
+    public function exists($path): bool
     {
         return array_key_exists($path, $this->files) || $this->files($path) !== [];
     }
