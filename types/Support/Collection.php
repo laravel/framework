@@ -538,7 +538,7 @@ assertType('Illuminate\Support\Collection<(int|string), Illuminate\Support\Colle
 assertType('Illuminate\Support\Collection<(int|string), Illuminate\Support\Collection<int, User>>', $collection->groupBy(static fn ($user) => NamedDigit::One));
 assertType('Illuminate\Support\Collection<(int|string), Illuminate\Support\Collection<int, User>>', $collection->groupBy(static fn ($user) => NumberedDigit::One));
 
-assertType("Illuminate\Support\Collection<string, Illuminate\Support\Collection<string, User>>", $collection->keyBy(fn ($user) => 'bar')->groupBy(function ($user): string {
+assertType("Illuminate\Support\Collection<string, Illuminate\Support\Collection<string, User>>", $collection->keyBy(fn ($user): string => 'bar')->groupBy(function ($user): string {
     return 'foo';
 }, preserveKeys: true));
 

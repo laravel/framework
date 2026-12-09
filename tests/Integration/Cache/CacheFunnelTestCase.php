@@ -91,7 +91,7 @@ abstract class CacheFunnelTestCase extends TestCase
             ->releaseAfter(60)
             ->block(0)
             ->then(
-                fn () => 'should not run',
+                fn (): string => 'should not run',
                 function ($e): string {
                     $this->assertInstanceOf(LimiterTimeoutException::class, $e);
 

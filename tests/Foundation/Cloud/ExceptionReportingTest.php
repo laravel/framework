@@ -1685,7 +1685,7 @@ class ExceptionReportingTest extends TestCase
         Config::set('queue.default', 'database');
 
         Route::get('/test', function (): string {
-            ExceptionReportingJobThatReportsException::dispatch(fn () => true);
+            ExceptionReportingJobThatReportsException::dispatch(fn (): bool => true);
 
             return 'ok';
         });
@@ -1702,7 +1702,7 @@ class ExceptionReportingTest extends TestCase
         Config::set('queue.default', 'database');
 
         Route::get('/test', function (): string {
-            ExceptionReportingJobThatReportsException::dispatch(fn () => true);
+            ExceptionReportingJobThatReportsException::dispatch(fn (): bool => true);
 
             Auth::login(new GenericUser(['id' => 'abc123', 'password' => 'secret', 'remember_token' => '']));
 

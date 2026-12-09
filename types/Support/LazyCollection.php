@@ -431,7 +431,7 @@ assertType('Illuminate\Support\LazyCollection<(int|string), Illuminate\Support\L
 assertType('Illuminate\Support\LazyCollection<(int|string), Illuminate\Support\LazyCollection<int, User>>', $collection->groupBy(static fn ($user) => NamedDigit::One));
 assertType('Illuminate\Support\LazyCollection<(int|string), Illuminate\Support\LazyCollection<int, User>>', $collection->groupBy(static fn ($user) => NumberedDigit::One));
 
-assertType("Illuminate\Support\LazyCollection<string, Illuminate\Support\LazyCollection<string, User>>", $collection->keyBy(fn ($user) => 'bar')->groupBy(function ($user): string {
+assertType("Illuminate\Support\LazyCollection<string, Illuminate\Support\LazyCollection<string, User>>", $collection->keyBy(fn ($user): string => 'bar')->groupBy(function ($user): string {
     return 'foo';
 }, preserveKeys: true));
 

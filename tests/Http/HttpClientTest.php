@@ -3065,7 +3065,7 @@ class HttpClientTest extends TestCase
 
         $whenAttempts = collect();
 
-        [$exception] = $this->factory->pool(fn ($pool) => [
+        [$exception] = $this->factory->pool(fn ($pool): array => [
             $pool->retry(2, 1000, function ($exception) use ($whenAttempts): bool {
                 $whenAttempts->push($exception);
 
@@ -3106,7 +3106,7 @@ class HttpClientTest extends TestCase
 
         $whenAttempts = collect();
 
-        [$response] = $this->factory->pool(fn ($pool) => [
+        [$response] = $this->factory->pool(fn ($pool): array => [
             $pool->retry(2, 1000, function ($exception) use ($whenAttempts): bool {
                 $whenAttempts->push($exception);
 
@@ -3131,7 +3131,7 @@ class HttpClientTest extends TestCase
                 ->push(['ok'], 200),
         ]);
 
-        [$response] = $this->factory->pool(fn ($pool) => [
+        [$response] = $this->factory->pool(fn ($pool): array => [
             $pool->retry(2, 1000, function ($exception, $request): bool {
                 $this->assertInstanceOf(PendingRequest::class, $request);
 
@@ -3803,7 +3803,7 @@ class HttpClientTest extends TestCase
 
         $hitThrowCallback = collect();
 
-        [$exception] = $this->factory->pool(fn ($pool) => [
+        [$exception] = $this->factory->pool(fn ($pool): array => [
             $pool->throwIf(function ($response): bool {
                 $this->assertInstanceOf(Response::class, $response);
                 $this->assertSame(403, $response->status());
@@ -3832,7 +3832,7 @@ class HttpClientTest extends TestCase
 
         $hitThrowCallback = collect();
 
-        [$response] = $this->factory->pool(fn ($pool) => [
+        [$response] = $this->factory->pool(fn ($pool): array => [
             $pool->throwIf(function ($response): bool {
                 $this->assertInstanceOf(Response::class, $response);
                 $this->assertSame(403, $response->status());
