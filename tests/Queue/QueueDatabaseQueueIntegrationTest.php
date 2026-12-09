@@ -398,7 +398,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
 
         return [
             [$uuid, new MyTestJob, 'MyTestJob', 'CallQueuedHandler'],
-            [$uuid, fn () => 0, 'Closure', 'CallQueuedHandler'],
+            [$uuid, fn (): int => 0, 'Closure', 'CallQueuedHandler'],
             [$uuid, 'foo', 'foo', 'foo'],
         ];
     }

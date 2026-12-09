@@ -35,7 +35,7 @@ class SubMinuteSchedulingTest extends TestCase
     public function test_it_doesnt_wait_for_sub_minute_events_when_none_are_scheduled()
     {
         $this->schedule
-            ->call(fn () => true)
+            ->call(fn (): bool => true)
             ->everyMinute();
 
         Carbon::setTestNow(Carbon::now()->startOfMinute());
@@ -230,7 +230,7 @@ class SubMinuteSchedulingTest extends TestCase
         $runs = 0;
         $this->schedule->call(function () use (&$runs): void {
             $runs++;
-        })->everySecond()->when(fn () => Carbon::now()->second % 2 === 0);
+        })->everySecond()->when(fn (): bool => Carbon::now()->second % 2 === 0);
 
         Carbon::setTestNow(Carbon::now()->startOfMinute());
         Sleep::fake();

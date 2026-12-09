@@ -12,7 +12,7 @@ class RouteCanBackedEnumTest extends TestCase
 {
     public function testSimpleRouteWithStringBackedEnumCanAbilityGuestForbiddenThroughTheFramework()
     {
-        $gate = Gate::define(AbilityBackedEnum::NotAccessRoute, fn (?User $user) => false);
+        $gate = Gate::define(AbilityBackedEnum::NotAccessRoute, fn (?User $user): bool => false);
         $this->assertArrayHasKey('not-access-route', $gate->abilities());
 
         $route = Route::get('/', function (): string {
@@ -26,7 +26,7 @@ class RouteCanBackedEnumTest extends TestCase
 
     public function testSimpleRouteWithStringBackedEnumCanAbilityGuestAllowedThroughTheFramework()
     {
-        $gate = Gate::define(AbilityBackedEnum::AccessRoute, fn (?User $user) => true);
+        $gate = Gate::define(AbilityBackedEnum::AccessRoute, fn (?User $user): bool => true);
         $this->assertArrayHasKey('access-route', $gate->abilities());
 
         $route = Route::get('/', function (): string {

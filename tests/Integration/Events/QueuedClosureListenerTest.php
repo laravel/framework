@@ -49,7 +49,7 @@ class QueuedClosureListenerTest extends TestCase
 
     public function testAnonymousQueuedListenerIsQueuedWithDeduplicator()
     {
-        $deduplicator = fn ($payload, $queue) => 'deduplicator-1';
+        $deduplicator = fn ($payload, $queue): string => 'deduplicator-1';
 
         Bus::fake();
 

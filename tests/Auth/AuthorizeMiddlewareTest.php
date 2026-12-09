@@ -41,7 +41,7 @@ class AuthorizeMiddlewareTest extends TestCase
 
         $this->router = new Router(new Dispatcher, $this->container);
 
-        $this->container->bind(CallableDispatcherContract::class, fn ($app) => new CallableDispatcher($app));
+        $this->container->bind(CallableDispatcherContract::class, fn ($app): CallableDispatcher => new CallableDispatcher($app));
 
         $this->container->instance(Registrar::class, $this->router);
     }

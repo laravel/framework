@@ -266,7 +266,7 @@ class DatabaseEloquentBuilderCreateOrFirstTest extends TestCase
     {
         $this->seed(['attr' => 'foo', 'val' => 'bar']);
 
-        $result = $this->query()->updateOrCreate(['attr' => 'foo'], fn () => ['val' => 'baz']);
+        $result = $this->query()->updateOrCreate(['attr' => 'foo'], fn (): array => ['val' => 'baz']);
 
         $this->assertFalse($result->wasRecentlyCreated);
         $this->assertSame('baz', $result->val);
@@ -334,7 +334,7 @@ class DatabaseEloquentBuilderCreateOrFirstTest extends TestCase
     {
         return [
             'array' => [['val' => 'bar']],
-            'closure' => [fn () => ['val' => 'bar']],
+            'closure' => [fn (): array => ['val' => 'bar']],
         ];
     }
 
@@ -360,7 +360,7 @@ class DatabaseEloquentBuilderCreateOrFirstTest extends TestCase
     {
         DB::connection('replicated')->getReadPdo()->exec(sprintf(
             'insert into "records" ("attr", "val", "created_at", "updated_at") values (%s)',
-            implode(', ', array_map(fn ($value) => "'{$value}'", [$attributes['attr'], $attributes['val'], '2023-01-01 00:00:00', '2023-01-01 00:00:00']))
+            implode(', ', array_map(fn ($value): string => "'{$value}'", [$attributes['attr'], $attributes['val'], '2023-01-01 00:00:00', '2023-01-01 00:00:00']))
         ));
     }
 

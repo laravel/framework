@@ -30,14 +30,14 @@ class QueuedListenersTest extends TestCase
             0,
             Queue::listenersPushed(
                 QueuedListenersTestListenerShouldQueue::class,
-                fn ($event, $handler, $queue, $data) => $queue === 'not-a-real-queue'
+                fn ($event, $handler, $queue, $data): bool => $queue === 'not-a-real-queue'
             )
         );
         $this->assertCount(
             1,
             Queue::listenersPushed(
                 QueuedListenersTestListenerShouldQueue::class,
-                fn (QueuedListenersTestEvent $event) => $event->value === 100
+                fn (QueuedListenersTestEvent $event): bool => $event->value === 100
             )
         );
 

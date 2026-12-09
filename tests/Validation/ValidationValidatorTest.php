@@ -667,7 +667,7 @@ class ValidationValidatorTest extends TestCase
         $v = new Validator($trans, [
             'users' => [['name' => 'Taylor']],
         ], [
-            'users.*' => ValidationRule::forEach(fn () => ['id' => 'required']),
+            'users.*' => ValidationRule::forEach(fn (): array => ['id' => 'required']),
         ], [], [
             'users.*.id' => 'User ID',
         ]);
@@ -686,7 +686,7 @@ class ValidationValidatorTest extends TestCase
         $v = new Validator($trans, [
             'users' => [['name' => 'Taylor']],
         ], [
-            'users.*' => ValidationRule::forEach(fn () => ['id' => 'required']),
+            'users.*' => ValidationRule::forEach(fn (): array => ['id' => 'required']),
         ]);
         $this->assertFalse($v->passes());
         $v->messages()->setFormat(':message');
@@ -7818,7 +7818,7 @@ class ValidationValidatorTest extends TestCase
         $this->assertFalse($v->fails());
 
         $v = new Validator($trans, ['foo.bar' => 'valid'], []);
-        $v->sometimes('foo\.bar', 'required', fn () => true);
+        $v->sometimes('foo\.bar', 'required', fn (): bool => true);
         $this->assertFalse($v->fails());
 
         $v = new Validator($trans, ['name' => 'ab'], ['name' => 'required']);

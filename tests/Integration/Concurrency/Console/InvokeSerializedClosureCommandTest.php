@@ -45,7 +45,7 @@ class InvokeSerializedClosureCommandTest extends TestCase
     public function testItCanInvokeSerializedClosureFromArgument()
     {
         // Create a simple closure and serialize it
-        $closure = fn () => 'Hello, World!';
+        $closure = fn (): string => 'Hello, World!';
         $serialized = serialize(new SerializableClosure($closure));
 
         // Create a new output buffer
@@ -67,7 +67,7 @@ class InvokeSerializedClosureCommandTest extends TestCase
     public function testItCanInvokeSerializedClosureFromEnvironment()
     {
         // Create a simple closure and serialize it
-        $closure = fn () => 'From Environment';
+        $closure = fn (): string => 'From Environment';
         $serialized = serialize(new SerializableClosure($closure));
 
         // Set the environment variable
@@ -156,7 +156,7 @@ class InvokeSerializedClosureCommandTest extends TestCase
     {
         putenv('LARAVEL_CONCURRENCY_HMAC_KEY='.self::KEY);
 
-        $closure = fn () => [
+        $closure = fn (): array => [
             $_SERVER['LARAVEL_CONCURRENCY_HMAC_KEY'] ?? null,
             $_ENV['LARAVEL_CONCURRENCY_HMAC_KEY'] ?? null,
             getenv('LARAVEL_CONCURRENCY_HMAC_KEY'),

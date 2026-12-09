@@ -265,9 +265,9 @@ class QueuedEventsTest extends TestCase
         $d->dispatch('some.event', ['foo']);
         $d->dispatch('other.event', ['foo']);
 
-        $fakeQueue->assertPushed(CallQueuedListener::class, fn ($job) => $job->class === TestDispatcherCountCrashesAsExceptionsAttribute::class && $job->countCrashesAsExceptions === true);
-        $fakeQueue->assertPushed(CallQueuedListener::class, fn ($job) => $job->class === TestDispatcherCountCrashesAsExceptionsProperty::class && $job->countCrashesAsExceptions === true);
-        $fakeQueue->assertPushed(CallQueuedListener::class, fn ($job) => $job->class === TestDispatcherOptions::class && $job->countCrashesAsExceptions === false);
+        $fakeQueue->assertPushed(CallQueuedListener::class, fn ($job): bool => $job->class === TestDispatcherCountCrashesAsExceptionsAttribute::class && $job->countCrashesAsExceptions === true);
+        $fakeQueue->assertPushed(CallQueuedListener::class, fn ($job): bool => $job->class === TestDispatcherCountCrashesAsExceptionsProperty::class && $job->countCrashesAsExceptions === true);
+        $fakeQueue->assertPushed(CallQueuedListener::class, fn ($job): bool => $job->class === TestDispatcherOptions::class && $job->countCrashesAsExceptions === false);
     }
 
     public function testQueuePropagateTries()
@@ -949,7 +949,7 @@ class TestDispatcherWithDeduplicatorMethod implements ShouldQueue
 
     public function deduplicator($event)
     {
-        return fn ($payload, $queue) => 'deduplicator-method';
+        return fn ($payload, $queue): string => 'deduplicator-method';
     }
 }
 

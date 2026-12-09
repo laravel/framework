@@ -19,7 +19,7 @@ class HasherTest extends TestCase
     protected function setUp(): void
     {
         $container = Container::setInstance(new Container);
-        $container->singleton('config', fn () => new Config());
+        $container->singleton('config', fn (): Config => new Config());
 
         $this->hashManager = new HashManager($container);
     }

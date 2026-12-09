@@ -15,7 +15,7 @@ class RequestDurationThresholdTest extends TestCase
 {
     public function testItCanHandleExceedingRequestDuration()
     {
-        Route::get('test-route', fn () => 'ok');
+        Route::get('test-route', fn (): string => 'ok');
         $request = Request::create('http://localhost/test-route');
         $response = new Response();
         $called = false;
@@ -35,7 +35,7 @@ class RequestDurationThresholdTest extends TestCase
 
     public function testItDoesntCallWhenExactlyThresholdDuration()
     {
-        Route::get('test-route', fn () => 'ok');
+        Route::get('test-route', fn (): string => 'ok');
         $request = Request::create('http://localhost/test-route');
         $response = new Response();
         $called = false;
@@ -55,7 +55,7 @@ class RequestDurationThresholdTest extends TestCase
 
     public function testItProvidesRequestToHandler()
     {
-        Route::get('test-route', fn () => 'ok');
+        Route::get('test-route', fn (): string => 'ok');
         $request = Request::create('http://localhost/test-route');
         $response = new Response();
         $url = null;
@@ -76,7 +76,7 @@ class RequestDurationThresholdTest extends TestCase
     public function testUsesTheConfiguredDateTimezone()
     {
         Config::set('app.timezone', 'UTC');
-        Route::get('test-route', fn () => 'ok');
+        Route::get('test-route', fn (): string => 'ok');
         $kernel = $this->app[Kernel::class];
         $startedAt = null;
         $kernel->whenRequestLifecycleIsLongerThan(CarbonInterval::second(), function ($started) use (&$startedAt): void {
@@ -94,7 +94,7 @@ class RequestDurationThresholdTest extends TestCase
 
     public function testItCanExceedThresholdWhenSpecifyingDurationAsMilliseconds()
     {
-        Route::get('test-route', fn () => 'ok');
+        Route::get('test-route', fn (): string => 'ok');
         $request = Request::create('http://localhost/test-route');
         $response = new Response();
         $called = false;
@@ -114,7 +114,7 @@ class RequestDurationThresholdTest extends TestCase
 
     public function testItCanStayUnderThresholdWhenSpecifyingDurationAsMilliseconds()
     {
-        Route::get('test-route', fn () => 'ok');
+        Route::get('test-route', fn (): string => 'ok');
         $request = Request::create('http://localhost/test-route');
         $response = new Response();
         $called = false;
@@ -134,7 +134,7 @@ class RequestDurationThresholdTest extends TestCase
 
     public function testItCanExceedThresholdWhenSpecifyingDurationAsDateTime()
     {
-        Route::get('test-route', fn () => 'ok');
+        Route::get('test-route', fn (): string => 'ok');
         $request = Request::create('http://localhost/test-route');
         $response = new Response();
         $called = false;
@@ -154,7 +154,7 @@ class RequestDurationThresholdTest extends TestCase
 
     public function testItCanStayUnderThresholdWhenSpecifyingDurationAsDateTime()
     {
-        Route::get('test-route', fn () => 'ok');
+        Route::get('test-route', fn (): string => 'ok');
         $request = Request::create('http://localhost/test-route');
         $response = new Response();
         $called = false;
@@ -175,7 +175,7 @@ class RequestDurationThresholdTest extends TestCase
     public function testItClearsStartTimeAfterHandlingRequest()
     {
         $kernel = $this->app[Kernel::class];
-        Route::get('test-route', fn () => 'ok');
+        Route::get('test-route', fn (): string => 'ok');
         $request = Request::create('http://localhost/test-route');
         $response = new Response();
 

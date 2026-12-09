@@ -172,7 +172,7 @@ class PipelineTest extends TestCase
         $result = (new Pipeline(new Container))
             ->send('foo')
             ->through([
-                fn ($value, $next) => 'm(-_-)m',
+                fn ($value, $next): string => 'm(-_-)m',
                 fn ($value, $next) => $_SERVER['__test.pipe.second'] = 'm(-_-)m',
             ])
             ->then(function ($piped) {

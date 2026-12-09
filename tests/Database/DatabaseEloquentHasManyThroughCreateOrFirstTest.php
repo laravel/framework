@@ -179,7 +179,7 @@ class DatabaseEloquentHasManyThroughCreateOrFirstTest extends TestCase
     {
         return [
             'array' => [['val' => 'bar']],
-            'closure' => [fn () => ['val' => 'bar']],
+            'closure' => [fn (): array => ['val' => 'bar']],
         ];
     }
 

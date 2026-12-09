@@ -52,7 +52,7 @@ class RouteCacheCommandTest extends TestCase
 
         $this->artisan('route:cache')->assertSuccessful();
 
-        $route = collect(Route::getRoutes())->first(fn ($route) => $route->uri() === 'posts');
+        $route = collect(Route::getRoutes())->first(fn ($route): bool => $route->uri() === 'posts');
 
         $this->assertNotNull($route, 'The registered route is no longer reachable through the route facade.');
         $this->assertInstanceOf(RouteCacheCommandTestController::class, $route->getController());

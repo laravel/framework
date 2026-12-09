@@ -520,7 +520,7 @@ assertType('User|null', $collection->firstWhere('string', 'string', 'string'));
 
 assertType('User|null', $collection->value('string'));
 assertType("'string'|User", $collection->value('string', 'string'));
-assertType("'string'|User", $collection->value('string', fn () => 'string'));
+assertType("'string'|User", $collection->value('string', fn (): string => 'string'));
 
 assertType('Illuminate\Support\Collection<string, int>', $collection::make(['string'])->flip());
 
@@ -533,7 +533,7 @@ assertType('Illuminate\Support\Collection<string, Illuminate\Support\Collection<
 
     return 'foo';
 }));
-assertType('Illuminate\Support\Collection<int, Illuminate\Support\Collection<int, User>>', $collection->groupBy(static fn ($user) => 0));
+assertType('Illuminate\Support\Collection<int, Illuminate\Support\Collection<int, User>>', $collection->groupBy(static fn ($user): int => 0));
 assertType('Illuminate\Support\Collection<(int|string), Illuminate\Support\Collection<int, User>>', $collection->groupBy(static fn ($user) => Digit::One));
 assertType('Illuminate\Support\Collection<(int|string), Illuminate\Support\Collection<int, User>>', $collection->groupBy(static fn ($user) => NamedDigit::One));
 assertType('Illuminate\Support\Collection<(int|string), Illuminate\Support\Collection<int, User>>', $collection->groupBy(static fn ($user) => NumberedDigit::One));
@@ -986,8 +986,8 @@ assertType('Illuminate\Support\Collection<int, int|User>', $collection->pad(2, 0
 assertType('Illuminate\Support\Collection<(int|string), int>', $collection::make([1])->countBy());
 assertType('Illuminate\Support\Collection<(int|string), int>', $collection::make(['string' => 'string'])->countBy('string'));
 assertType('Illuminate\Support\Collection<(int|string), int>', $collection::make([new User])->countBy('email'));
-assertType('Illuminate\Support\Collection<(int|string), int>', $collection::make([new User])->countBy(static fn ($user) => 'email'));
-assertType('Illuminate\Support\Collection<(int|string), int>', $collection::make([new User])->countBy(static fn ($user) => 0));
+assertType('Illuminate\Support\Collection<(int|string), int>', $collection::make([new User])->countBy(static fn ($user): string => 'email'));
+assertType('Illuminate\Support\Collection<(int|string), int>', $collection::make([new User])->countBy(static fn ($user): int => 0));
 assertType('Illuminate\Support\Collection<(int|string), int>', $collection::make([new User])->countBy(static fn ($user) => Digit::One));
 assertType('Illuminate\Support\Collection<(int|string), int>', $collection::make([new User])->countBy(static fn ($user) => NamedDigit::One));
 assertType('Illuminate\Support\Collection<(int|string), int>', $collection::make(['string'])->countBy(function ($string, $int) {
@@ -1019,7 +1019,7 @@ assertType("'string'|User", $getOrPutCollection->getOrPut(0, 'string'));
 assertType("Illuminate\Support\Collection<int, 'string'|User>", $getOrPutCollection);
 
 $getOrPutCollection = $collection::make([new User]);
-assertType("'string'|User", $getOrPutCollection->getOrPut(0, fn () => 'string'));
+assertType("'string'|User", $getOrPutCollection->getOrPut(0, fn (): string => 'string'));
 assertType("Illuminate\Support\Collection<int, 'string'|User>", $getOrPutCollection);
 
 assertType('Illuminate\Support\Collection<int, User>', $collection->forget(1));
@@ -1173,7 +1173,7 @@ class Zoo
      */
     public function getWithoutZebras(): Collection
     {
-        return $this->animals->filter(fn (Animal $animal) => ! $animal instanceof Zebra);
+        return $this->animals->filter(fn (Animal $animal): bool => ! $animal instanceof Zebra);
     }
 }
 

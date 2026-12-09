@@ -36,7 +36,7 @@ class CacheRedisTaggedCacheReadTest extends TestCase
             'hit' => ['facet'],
             123 => null,
             'miss' => 'fallback',
-        ], $cache->many(['hit', '123', 'miss' => fn () => 'fallback']));
+        ], $cache->many(['hit', '123', 'miss' => fn (): string => 'fallback']));
     }
 
     public function testManyUsesIndividualReadsWithPredisCluster()

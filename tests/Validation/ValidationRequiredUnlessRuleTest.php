@@ -43,13 +43,13 @@ class ValidationRequiredUnlessRuleTest extends TestCase
 
     public function testClosureConditionTrue()
     {
-        $rule = Rule::requiredUnless(fn () => true);
+        $rule = Rule::requiredUnless(fn (): bool => true);
         $this->assertSame('', (string) $rule);
     }
 
     public function testClosureConditionFalse()
     {
-        $rule = Rule::requiredUnless(fn () => false);
+        $rule = Rule::requiredUnless(fn (): bool => false);
         $this->assertSame('required', (string) $rule);
     }
 

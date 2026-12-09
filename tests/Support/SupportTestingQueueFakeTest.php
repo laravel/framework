@@ -457,7 +457,7 @@ class SupportTestingQueueFakeTest extends TestCase
     {
         // confirm that the default behavior is maintained
         $this->fake->push(new JobWithSerialization('hello'));
-        $this->fake->assertPushed(JobWithSerialization::class, fn ($job) => $job->value === 'hello');
+        $this->fake->assertPushed(JobWithSerialization::class, fn ($job): bool => $job->value === 'hello');
 
         $job = new JobWithSerialization('hello');
 
@@ -467,7 +467,7 @@ class SupportTestingQueueFakeTest extends TestCase
 
         $fake->assertPushed(
             JobWithSerialization::class,
-            fn ($job) => $job->value === 'hello-serialized-unserialized'
+            fn ($job): bool => $job->value === 'hello-serialized-unserialized'
         );
     }
 
@@ -544,7 +544,7 @@ class SupportTestingQueueFakeTest extends TestCase
 
         $fake->assertPushed('JobStub');
         $fake->assertPushed('JobStub', 1);
-        $fake->assertPushed('JobStub', fn ($job, $queue, $payload) => $payload === ['job' => 'payload']);
+        $fake->assertPushed('JobStub', fn ($job, $queue, $payload): bool => $payload === ['job' => 'payload']);
     }
 
     public function testAssertChainUsingClassesOrObjectsArray()
@@ -646,8 +646,8 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->assertCount(2, $pending);
         $this->assertInstanceOf(InspectedJob::class, $pending->first());
         $this->assertCount(2, $pending->pluck('uuid')->unique());
-        $this->assertTrue($pending->contains(fn ($job) => $job->name === JobStub::class));
-        $this->assertTrue($pending->contains(fn ($job) => $job->name === JobToFakeStub::class));
+        $this->assertTrue($pending->contains(fn ($job): bool => $job->name === JobStub::class));
+        $this->assertTrue($pending->contains(fn ($job): bool => $job->name === JobToFakeStub::class));
     }
 
     public function testTotalSize()
@@ -692,8 +692,8 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->assertCount(2, $delayed);
         $this->assertInstanceOf(InspectedJob::class, $delayed->first());
         $this->assertCount(2, $delayed->pluck('uuid')->unique());
-        $this->assertTrue($delayed->contains(fn ($job) => $job->name === JobStub::class));
-        $this->assertTrue($delayed->contains(fn ($job) => $job->name === JobToFakeStub::class));
+        $this->assertTrue($delayed->contains(fn ($job): bool => $job->name === JobStub::class));
+        $this->assertTrue($delayed->contains(fn ($job): bool => $job->name === JobToFakeStub::class));
     }
 
     public function testTotalDelayedSize()
@@ -760,8 +760,8 @@ class SupportTestingQueueFakeTest extends TestCase
 
         $this->assertCount(2, $reserved);
         $this->assertInstanceOf(InspectedJob::class, $reserved->first());
-        $this->assertTrue($reserved->contains(fn ($job) => $job->name === JobStub::class));
-        $this->assertTrue($reserved->contains(fn ($job) => $job->name === JobToFakeStub::class));
+        $this->assertTrue($reserved->contains(fn ($job): bool => $job->name === JobStub::class));
+        $this->assertTrue($reserved->contains(fn ($job): bool => $job->name === JobToFakeStub::class));
     }
 
     public function testTotalReservedSize()
@@ -822,7 +822,7 @@ class SupportTestingQueueFakeTest extends TestCase
         ], $this->fake->rawPushes());
 
         $pushedRaw = $this->fake->pushedRaw(
-            fn ($payload, $queue, $options) => $payload === 'some-payload'
+            fn ($payload, $queue, $options): bool => $payload === 'some-payload'
                 && $queue === 'foo'
                 && $options['options'] === 'yeah'
         );
@@ -837,7 +837,7 @@ class SupportTestingQueueFakeTest extends TestCase
 
         $this->assertCount(2, $this->fake->pushedRaw());
 
-        $pushedRaw = $this->fake->pushedRaw(fn ($payload) => $payload === 'some-payload');
+        $pushedRaw = $this->fake->pushedRaw(fn ($payload): bool => $payload === 'some-payload');
         $this->assertCount(1, $pushedRaw);
         $this->assertEqualsCanonicalizing(
             ['payload' => 'some-payload', 'queue' => null, 'options' => ['options' => 'yeah']],
@@ -845,13 +845,13 @@ class SupportTestingQueueFakeTest extends TestCase
         );
 
         $pushedRaw = $this->fake->pushedRaw(
-            fn ($payload, $queue, $options) => $payload === 'some-other-payload'
+            fn ($payload, $queue, $options): bool => $payload === 'some-other-payload'
                 && $queue === 'my-queue'
                 && $options['options'] === 'also yeah'
         );
         $this->assertCount(1, $pushedRaw);
 
-        $pushedRaw = $this->fake->pushedRaw(fn ($payload, $queue, $options) => $options === []);
+        $pushedRaw = $this->fake->pushedRaw(fn ($payload, $queue, $options): bool => $options === []);
         $this->assertCount(0, $pushedRaw);
     }
 }

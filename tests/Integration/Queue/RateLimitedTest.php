@@ -293,7 +293,7 @@ class RateLimitedTest extends TestCase
     {
         Container::getInstance()->instance(RateLimiter::class, $limiter = new RateLimiter(new Repository(new ArrayStore)));
         $limiter->for('test', fn () => Limit::perMinute(3));
-        $jobFactory = fn () => new class
+        $jobFactory = fn (): object => new class
         {
             public $released = false;
 
@@ -337,7 +337,7 @@ class RateLimitedTest extends TestCase
     {
         Container::getInstance()->instance(RateLimiter::class, $limiter = new RateLimiter(new Repository(new ArrayStore)));
         $limiter->for('test', fn () => Limit::perSecond(3));
-        $jobFactory = fn () => new class
+        $jobFactory = fn (): object => new class
         {
             public $released = false;
 

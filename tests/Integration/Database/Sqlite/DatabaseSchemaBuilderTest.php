@@ -100,13 +100,13 @@ class DatabaseSchemaBuilderTest extends TestCase
         $foreignKeys = collect($schema->getForeignKeys('table2'));
 
         $this->assertTrue($foreignKeys->contains(
-            fn ($fk) => $fk['foreign_table'] === 'example_table1' &&
+            fn ($fk): bool => $fk['foreign_table'] === 'example_table1' &&
                 $fk['foreign_columns'] === ['id'] &&
                 $fk['columns'] === ['author_id'])
         );
 
         $this->assertTrue($foreignKeys->contains(
-            fn ($fk) => $fk['foreign_table'] === 'example_table1' &&
+            fn ($fk): bool => $fk['foreign_table'] === 'example_table1' &&
                 $fk['foreign_columns'] === ['id'] &&
                 $fk['columns'] === ['moderator_id'])
         );
@@ -129,7 +129,7 @@ class DatabaseSchemaBuilderTest extends TestCase
         });
 
         $this->assertTrue(collect(Schema::getForeignKeys('members'))->contains(
-            fn ($fk) => $fk['foreign_table'] === 'group' &&
+            fn ($fk): bool => $fk['foreign_table'] === 'group' &&
                 $fk['foreign_columns'] === ['id'] &&
                 $fk['columns'] === ['group_id']
         ));
@@ -147,7 +147,7 @@ class DatabaseSchemaBuilderTest extends TestCase
         });
 
         $this->assertTrue(collect(Schema::getForeignKeys('items'))->contains(
-            fn ($fk) => $fk['foreign_table'] === 'items' &&
+            fn ($fk): bool => $fk['foreign_table'] === 'items' &&
                 $fk['foreign_columns'] === ['id'] &&
                 $fk['columns'] === ['item_id']
         ));
@@ -155,9 +155,9 @@ class DatabaseSchemaBuilderTest extends TestCase
         $columns = Schema::getColumns('items');
 
         $this->assertTrue(collect($columns)->contains(
-            fn ($column) => $column['name'] === 'flags' && $column['default'] === 'JSON_ARRAY()'
+            fn ($column): bool => $column['name'] === 'flags' && $column['default'] === 'JSON_ARRAY()'
         ));
 
-        $this->assertTrue(collect($columns)->contains(fn ($column) => $column['name'] === 'item_id' && $column['nullable']));
+        $this->assertTrue(collect($columns)->contains(fn ($column): bool => $column['name'] === 'item_id' && $column['nullable']));
     }
 }

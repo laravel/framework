@@ -50,10 +50,10 @@ function test(User $user, Post $post, Comment $comment, Article $article): void
     assertType('User', $user->restoreOrCreate());
     assertType('User', $user->createOrRestore());
 
-    assertType("'foo'", User::withoutEvents(fn () => 'foo'));
-    assertType("'foo'", User::withoutBroadcasting(fn () => 'foo'));
-    assertType("'foo'", User::withoutTimestampsOn([], fn () => 'foo'));
-    assertType("'foo'", User::withoutTimestamps(fn () => 'foo'));
+    assertType("'foo'", User::withoutEvents(fn (): string => 'foo'));
+    assertType("'foo'", User::withoutBroadcasting(fn (): string => 'foo'));
+    assertType("'foo'", User::withoutTimestampsOn([], fn (): string => 'foo'));
+    assertType("'foo'", User::withoutTimestamps(fn (): string => 'foo'));
 }
 
 class Post extends Model

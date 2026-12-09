@@ -31,7 +31,7 @@ class QueueManagerTest extends TestCase
         $app['encrypter'] = new Encrypter(str_repeat('a', 16));
 
         $manager = new QueueManager($app);
-        $manager->addConnector('sync', fn () => new SyncConnector);
+        $manager->addConnector('sync', fn (): SyncConnector => new SyncConnector);
 
         $queue = $manager->connection('sync');
 
@@ -50,7 +50,7 @@ class QueueManagerTest extends TestCase
         $app['encrypter'] = new Encrypter(str_repeat('a', 16));
 
         $manager = new QueueManager($app);
-        $manager->addConnector('bar', fn () => new SyncConnector);
+        $manager->addConnector('bar', fn (): SyncConnector => new SyncConnector);
 
         $queue = $manager->connection('foo');
 
@@ -68,7 +68,7 @@ class QueueManagerTest extends TestCase
         $app['encrypter'] = new Encrypter(str_repeat('a', 16));
 
         $manager = new QueueManager($app);
-        $manager->addConnector('null', fn () => new SyncConnector);
+        $manager->addConnector('null', fn (): SyncConnector => new SyncConnector);
 
         $queue = $manager->connection('null');
 
@@ -87,7 +87,7 @@ class QueueManagerTest extends TestCase
         $app['encrypter'] = new Encrypter(str_repeat('a', 16));
 
         $manager = new QueueManager($app);
-        $manager->addConnector('sync', fn () => new SyncConnector);
+        $manager->addConnector('sync', fn (): SyncConnector => new SyncConnector);
 
         $queue = $manager->connection(QueueConnectionName::Sync);
 
@@ -106,7 +106,7 @@ class QueueManagerTest extends TestCase
         $app['encrypter'] = new Encrypter(str_repeat('a', 16));
 
         $manager = new QueueManager($app);
-        $manager->addConnector('sync', fn () => new SyncConnector);
+        $manager->addConnector('sync', fn (): SyncConnector => new SyncConnector);
 
         $this->assertFalse($manager->connected(QueueConnectionName::Sync));
         $manager->connection(QueueConnectionName::Sync);

@@ -255,7 +255,7 @@ class ScheduleRunCommandTest extends TestCase
     {
         Event::fake([ScheduledTaskSkipped::class]);
 
-        $task = $this->app->make(Schedule::class)->call(fn () => null)->everyMinute()->when(fn () => false);
+        $task = $this->app->make(Schedule::class)->call(fn () => null)->everyMinute()->when(fn (): bool => false);
 
         $this->artisan('schedule:run');
 

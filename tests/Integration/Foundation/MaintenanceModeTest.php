@@ -65,7 +65,7 @@ class MaintenanceModeTest extends TestCase
             $cache, 'maintenance', 'framework:down'
         ));
 
-        Route::get('/foo', fn () => 'Hello World')->middleware(PreventRequestsDuringMaintenance::class);
+        Route::get('/foo', fn (): string => 'Hello World')->middleware(PreventRequestsDuringMaintenance::class);
 
         $this->get('/foo')
             ->assertOk()
@@ -218,7 +218,7 @@ class MaintenanceModeTest extends TestCase
             'retry' => 60,
         ]));
 
-        Route::get('/test', fn () => 'Hello World')->middleware(PreventRequestsDuringMaintenance::class);
+        Route::get('/test', fn (): string => 'Hello World')->middleware(PreventRequestsDuringMaintenance::class);
 
         $response = $this->get('/test');
 
@@ -346,7 +346,7 @@ class MaintenanceModeTest extends TestCase
             'retry' => $expectedHeader,
         ]));
 
-        Route::get('/foo', fn () => 'Hello World')->middleware(PreventRequestsDuringMaintenance::class);
+        Route::get('/foo', fn (): string => 'Hello World')->middleware(PreventRequestsDuringMaintenance::class);
 
         $response = $this->get('/foo');
 

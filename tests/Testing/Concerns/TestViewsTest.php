@@ -29,13 +29,13 @@ class TestViewsTest extends TestCase
         Facade::setFacadeApplication($container);
         ParallelTestingFacade::clearResolvedInstance();
 
-        $container->singleton('config', fn () => new Config([
+        $container->singleton('config', fn (): Config => new Config([
             'view' => [
                 'compiled' => '/path/to/compiled/views',
             ],
         ]));
 
-        $container->singleton(ParallelTesting::class, fn ($app) => new ParallelTesting($app));
+        $container->singleton(ParallelTesting::class, fn ($app): ParallelTesting => new ParallelTesting($app));
 
         $_SERVER['LARAVEL_PARALLEL_TESTING'] = 1;
     }
@@ -51,14 +51,14 @@ class TestViewsTest extends TestCase
 
     public function testCompiledViewPathAppendsToken()
     {
-        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn () => '5');
+        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn (): string => '5');
 
         $this->assertSame('/path/to/compiled/views/test_5', $this->testCompiledViewPath());
     }
 
     public function testCompiledViewPathTrimsTrailingSlash()
     {
-        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn () => '3');
+        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn (): string => '3');
 
         Container::getInstance()['config']->set('view.compiled', '/path/to/compiled/views/');
 
@@ -67,7 +67,7 @@ class TestViewsTest extends TestCase
 
     public function testCompiledViewPathWithDifferentToken()
     {
-        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn () => '42');
+        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn (): string => '42');
 
         Container::getInstance()['config']->set('view.compiled', '/var/www/storage/views');
 
@@ -124,7 +124,7 @@ class TestViewsTest extends TestCase
 
     public function testTearDownProcessDeletesCompiledViewDirectory()
     {
-        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn () => '7');
+        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn (): string => '7');
 
         $instance = new class
         {

@@ -261,7 +261,7 @@ class MemoizedTaggedCacheTest extends TestCase
     {
         $this->assertSame(
             ['missing' => 'fallback'],
-            Cache::memo()->tags(['foo'])->getMultiple(['missing'], fn () => 'fallback'),
+            Cache::memo()->tags(['foo'])->getMultiple(['missing'], fn (): string => 'fallback'),
         );
 
         $this->assertSame(

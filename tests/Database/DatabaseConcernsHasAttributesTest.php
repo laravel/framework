@@ -106,7 +106,7 @@ class HasCacheableAttributeWithAccessor extends Model
     public function cacheableProperty(): Attribute
     {
         return Attribute::make(
-            get: fn () => 'foo'
+            get: fn (): string => 'foo'
         )->shouldCache();
     }
 

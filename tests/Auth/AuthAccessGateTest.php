@@ -643,7 +643,7 @@ class AuthAccessGateTest extends TestCase
     {
         $gate = $this->getBasicGate();
 
-        $gate->define('view-secret', fn () => false);
+        $gate->define('view-secret', fn (): bool => false);
         $gate->defaultDenialResponse(Response::denyAsNotFound('Not found'));
 
         $response = $gate->forUser((object) ['id' => 2])->inspect('view-secret');

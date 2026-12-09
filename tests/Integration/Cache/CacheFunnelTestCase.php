@@ -27,7 +27,7 @@ abstract class CacheFunnelTestCase extends TestCase
             ->limit(2)
             ->releaseAfter(60)
             ->block(0)
-            ->then(fn () => 'hello');
+            ->then(fn (): string => 'hello');
 
         $this->assertSame('hello', $result);
     }
@@ -39,7 +39,7 @@ abstract class CacheFunnelTestCase extends TestCase
                 ->limit(1)
                 ->releaseAfter(60)
                 ->block(0)
-                ->then(fn () => 'ok');
+                ->then(fn (): string => 'ok');
 
             $this->assertSame('ok', $result);
         }
@@ -62,7 +62,7 @@ abstract class CacheFunnelTestCase extends TestCase
             ->limit(1)
             ->releaseAfter(60)
             ->block(0)
-            ->then(fn () => 'recovered');
+            ->then(fn (): string => 'recovered');
 
         $this->assertSame('recovered', $result);
     }
@@ -78,7 +78,7 @@ abstract class CacheFunnelTestCase extends TestCase
             ->limit(2)
             ->releaseAfter(60)
             ->block(0)
-            ->then(fn () => 'should not run');
+            ->then(fn (): string => 'should not run');
     }
 
     public function testFunnelFailureCallbackReceivesException()
@@ -110,7 +110,7 @@ abstract class CacheFunnelTestCase extends TestCase
             ->limit(1)
             ->releaseAfter(60)
             ->block(0)
-            ->then(fn () => 'key-b-ok');
+            ->then(fn (): string => 'key-b-ok');
 
         $this->assertSame('key-b-ok', $result);
     }

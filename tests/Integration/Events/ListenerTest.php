@@ -32,7 +32,7 @@ class ListenerTest extends TestCase
 
     public function testClassListenerRunsNormallyIfNoTransactions()
     {
-        $this->app->singleton('db.transactions', fn () => new DatabaseTransactionsManager);
+        $this->app->singleton('db.transactions', fn (): DatabaseTransactionsManager => new DatabaseTransactionsManager);
 
         Event::listen(ListenerTestEvent::class, ListenerTestListener::class);
 

@@ -181,7 +181,7 @@ class EventFakeTest extends TestCase
 
     public function testMissingMethodsAreForwarded()
     {
-        Event::macro('foo', fn () => 'bar');
+        Event::macro('foo', fn (): string => 'bar');
 
         $this->assertSame('bar', Event::fake()->foo());
     }

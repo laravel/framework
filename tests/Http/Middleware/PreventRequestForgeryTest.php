@@ -28,7 +28,7 @@ class PreventRequestForgeryTest extends TestCase
         $middleware = $this->createMiddleware();
         $request = $this->createRequest(['HTTP_SEC_FETCH_SITE' => 'same-origin']);
 
-        $response = $middleware->handle($request, fn () => new Response('OK'));
+        $response = $middleware->handle($request, fn (): Response => new Response('OK'));
 
         $this->assertSame('OK', $response->getContent());
     }
@@ -40,7 +40,7 @@ class PreventRequestForgeryTest extends TestCase
 
         $this->expectException(TokenMismatchException::class);
 
-        $middleware->handle($request, fn () => new Response('OK'));
+        $middleware->handle($request, fn (): Response => new Response('OK'));
     }
 
     public function test_same_site_header_passes_when_allowed()
@@ -50,7 +50,7 @@ class PreventRequestForgeryTest extends TestCase
         $middleware = $this->createMiddleware();
         $request = $this->createRequest(['HTTP_SEC_FETCH_SITE' => 'same-site']);
 
-        $response = $middleware->handle($request, fn () => new Response('OK'));
+        $response = $middleware->handle($request, fn (): Response => new Response('OK'));
 
         $this->assertSame('OK', $response->getContent());
     }
@@ -60,7 +60,7 @@ class PreventRequestForgeryTest extends TestCase
         $middleware = $this->createMiddleware();
         $request = $this->createRequest(['HTTP_SEC_FETCH_SITE' => 'cross-site'], 'test-token');
 
-        $response = $middleware->handle($request, fn () => new Response('OK'));
+        $response = $middleware->handle($request, fn (): Response => new Response('OK'));
 
         $this->assertSame('OK', $response->getContent());
     }
@@ -72,7 +72,7 @@ class PreventRequestForgeryTest extends TestCase
 
         $this->expectException(TokenMismatchException::class);
 
-        $middleware->handle($request, fn () => new Response('OK'));
+        $middleware->handle($request, fn (): Response => new Response('OK'));
     }
 
     public function test_missing_header_without_token_fails()
@@ -82,7 +82,7 @@ class PreventRequestForgeryTest extends TestCase
 
         $this->expectException(TokenMismatchException::class);
 
-        $middleware->handle($request, fn () => new Response('OK'));
+        $middleware->handle($request, fn (): Response => new Response('OK'));
     }
 
     public function test_origin_only_mode_rejects_cross_site()
@@ -95,7 +95,7 @@ class PreventRequestForgeryTest extends TestCase
 
         $this->expectException(OriginMismatchException::class);
 
-        $middleware->handle($request, fn () => new Response('OK'));
+        $middleware->handle($request, fn (): Response => new Response('OK'));
     }
 
     public function test_origin_only_mode_rejects_missing_header()
@@ -107,7 +107,7 @@ class PreventRequestForgeryTest extends TestCase
 
         $this->expectException(OriginMismatchException::class);
 
-        $middleware->handle($request, fn () => new Response('OK'));
+        $middleware->handle($request, fn (): Response => new Response('OK'));
     }
 
     public function test_origin_only_mode_passes_same_origin()
@@ -117,7 +117,7 @@ class PreventRequestForgeryTest extends TestCase
         $middleware = $this->createMiddleware();
         $request = $this->createRequest(['HTTP_SEC_FETCH_SITE' => 'same-origin']);
 
-        $response = $middleware->handle($request, fn () => new Response('OK'));
+        $response = $middleware->handle($request, fn (): Response => new Response('OK'));
 
         $this->assertSame('OK', $response->getContent());
     }
@@ -129,7 +129,7 @@ class PreventRequestForgeryTest extends TestCase
 
         $this->expectException(TokenMismatchException::class);
 
-        $middleware->handle($request, fn () => new Response('OK'));
+        $middleware->handle($request, fn (): Response => new Response('OK'));
     }
 
     public function test_query_request_with_valid_token_passes()
@@ -137,7 +137,7 @@ class PreventRequestForgeryTest extends TestCase
         $middleware = $this->createMiddleware();
         $request = $this->createRequest(['HTTP_SEC_FETCH_SITE' => 'cross-site'], 'test-token', 'QUERY');
 
-        $response = $middleware->handle($request, fn () => new Response('OK'));
+        $response = $middleware->handle($request, fn (): Response => new Response('OK'));
 
         $this->assertEquals('OK', $response->getContent());
     }

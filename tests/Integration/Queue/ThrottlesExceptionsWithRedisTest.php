@@ -129,10 +129,10 @@ class ThrottlesExceptionsWithRedisTest extends TestCase
         $middleware->report();
         $middleware->handle($job, $next);
 
-        $middleware->report(fn () => true);
+        $middleware->report(fn (): bool => true);
         $middleware->handle($job, $next);
 
-        $middleware->report(fn () => false);
+        $middleware->report(fn (): bool => false);
         $middleware->handle($job, $next);
 
         Exceptions::assertReported(RuntimeException::class);

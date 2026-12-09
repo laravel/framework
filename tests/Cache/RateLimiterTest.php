@@ -44,7 +44,7 @@ class RateLimiterTest extends TestCase
     {
         $rateLimiter = new RateLimiter(new Repository(new ArrayStore));
 
-        $rateLimiter->for('user_limiter', fn (string $userId) => [
+        $rateLimiter->for('user_limiter', fn (string $userId): array => [
             Limit::perSecond(3)->by($userId),
             Limit::perMinute(5)->by($userId),
         ]);
@@ -69,7 +69,7 @@ class RateLimiterTest extends TestCase
 
     public function testMacroable(): void
     {
-        RateLimiter::macro('foo', fn () => 'bar');
+        RateLimiter::macro('foo', fn (): string => 'bar');
 
         $rateLimiter = new RateLimiter($this->createStub(Cache::class));
 

@@ -1704,7 +1704,7 @@ class SupportStringableTest extends TestCase
     {
         Container::setInstance($this->container = new Container);
 
-        $this->container->bind('encrypter', fn () => new Encrypter(str_repeat('b', 16)));
+        $this->container->bind('encrypter', fn (): Encrypter => new Encrypter(str_repeat('b', 16)));
 
         $encrypted = $this->stringable('foo')->encrypt();
 

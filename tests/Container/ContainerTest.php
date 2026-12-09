@@ -393,7 +393,7 @@ class ContainerTest extends TestCase
         $this->assertInstanceOf(ContainerConcreteStub::class, $instance->noDefault);
         $this->assertNull($instance->default);
 
-        $container->bind(ContainerConcreteStub::class, fn () => new ContainerConcreteStub);
+        $container->bind(ContainerConcreteStub::class, fn (): ContainerConcreteStub => new ContainerConcreteStub);
         $instance = $container->make(ContainerClassWithDefaultValueStub::class);
         $this->assertInstanceOf(ContainerConcreteStub::class, $instance->default);
     }
@@ -404,7 +404,7 @@ class ContainerTest extends TestCase
 
         $container->when(ContainerClassWithDefaultValueStub::class)
             ->needs(ContainerConcreteStub::class)
-            ->give(fn () => new ContainerConcreteStub);
+            ->give(fn (): ContainerConcreteStub => new ContainerConcreteStub);
         $instance = $container->make(ContainerClassWithDefaultValueStub::class);
         $this->assertInstanceOf(ContainerConcreteStub::class, $instance->default);
     }
@@ -862,7 +862,7 @@ class ContainerTest extends TestCase
     public function testBindInterfaceToSingleton()
     {
         $container = new Container;
-        $container->resolveEnvironmentUsing(fn ($arr) => true);
+        $container->resolveEnvironmentUsing(fn ($arr): bool => true);
         $firstInstantiation = $container->get(ContainerBindSingletonTestInterface::class);
         $secondInstantiation = $container->get(ContainerBindSingletonTestInterface::class);
 
@@ -872,14 +872,14 @@ class ContainerTest extends TestCase
     public function testBindInterfaceToScoped()
     {
         $container = new Container;
-        $container->resolveEnvironmentUsing(fn ($arr) => $arr === ['test']);
+        $container->resolveEnvironmentUsing(fn ($arr): bool => $arr === ['test']);
         $firstInstantiation = $container->get(ContainerBindScopedTestInterface::class);
         $secondInstantiation = $container->get(ContainerBindScopedTestInterface::class);
 
         $this->assertSame($firstInstantiation, $secondInstantiation);
 
         // With a different environment
-        $container->resolveEnvironmentUsing(fn ($arr) => $arr === ['test2']);
+        $container->resolveEnvironmentUsing(fn ($arr): bool => $arr === ['test2']);
         $thirdInstantiation = $container->get(ContainerBindScopedTestInterface::class);
         $this->assertSame($firstInstantiation, $thirdInstantiation);
 
@@ -909,7 +909,7 @@ class ContainerTest extends TestCase
             // Continue after the expected first resolution failure.
         }
 
-        $container->resolveEnvironmentUsing(fn () => true);
+        $container->resolveEnvironmentUsing(fn (): bool => true);
 
         $this->assertInstanceOf(WildcardConcrete::class, $container->make(WildcardOnlyInterface::class));
     }
@@ -943,7 +943,7 @@ class ContainerTest extends TestCase
         $this->expectException(\InvalidArgumentException::class);
 
         $container = new Container;
-        $container->resolveEnvironmentUsing(fn () => true);
+        $container->resolveEnvironmentUsing(fn (): bool => true);
         $container->make(EmptyEnvInterface::class);
     }
 
@@ -1025,7 +1025,7 @@ class ContainerTest extends TestCase
     public function testBindWhenTakesPrecedenceOverBind(): void
     {
         $container = new Container;
-        $container->resolveEnvironmentUsing(fn () => true);
+        $container->resolveEnvironmentUsing(fn (): bool => true);
 
         $instance = $container->make(BindWhenAndBindInterface::class);
 
@@ -1036,7 +1036,7 @@ class ContainerTest extends TestCase
     public function testBindWhenFallsThroughToBind(): void
     {
         $container = new Container;
-        $container->resolveEnvironmentUsing(fn () => true);
+        $container->resolveEnvironmentUsing(fn (): bool => true);
 
         $instance = $container->make(BindWhenFallbackInterface::class);
 
@@ -1059,7 +1059,7 @@ class ContainerTest extends TestCase
         $this->expectException(BindingResolutionException::class);
 
         $container = new Container;
-        $container->resolveEnvironmentUsing(fn () => false);
+        $container->resolveEnvironmentUsing(fn (): bool => false);
 
         $container->make(ProdEnvOnlyInterface::class);
     }
@@ -1067,7 +1067,7 @@ class ContainerTest extends TestCase
     public function testScopedSingletonWithBind()
     {
         $container = new Container;
-        $container->resolveEnvironmentUsing(fn ($environments) => true);
+        $container->resolveEnvironmentUsing(fn ($environments): bool => true);
 
         $original = $container->make(IsScoped::class);
         $new = $container->make(IsScoped::class);
@@ -1080,7 +1080,7 @@ class ContainerTest extends TestCase
     public function testSingletonWithBind()
     {
         $container = new Container;
-        $container->resolveEnvironmentUsing(fn ($environments) => true);
+        $container->resolveEnvironmentUsing(fn ($environments): bool => true);
 
         $original = $container->make(IsSingleton::class);
         $new = $container->make(IsSingleton::class);

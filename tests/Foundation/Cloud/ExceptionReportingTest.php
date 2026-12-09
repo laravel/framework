@@ -215,7 +215,7 @@ class ExceptionReportingTest extends TestCase
         $inner = $this->app->make(ExceptionHandler::class);
 
         $this->app->forgetInstance(ExceptionHandler::class);
-        $this->app->singleton(ExceptionHandler::class, fn () => new class($inner) implements ExceptionHandler
+        $this->app->singleton(ExceptionHandler::class, fn (): object => new class($inner) implements ExceptionHandler
         {
             public function __construct(protected $inner)
             {
@@ -855,7 +855,7 @@ class ExceptionReportingTest extends TestCase
         $streams = $this->fakeEventsStreams();
 
         // Callback based context...
-        Exceptions::buildContextUsing(fn () => [
+        Exceptions::buildContextUsing(fn (): array => [
             'closure' => 'context',
         ]);
 
@@ -1514,7 +1514,7 @@ class ExceptionReportingTest extends TestCase
 
             Auth::logout();
         });
-        ExceptionReportingJobThatReportsException::dispatch(fn () => true);
+        ExceptionReportingJobThatReportsException::dispatch(fn (): bool => true);
 
         Artisan::call('queue:work', [
             '--max-jobs' => 2,
@@ -1706,7 +1706,7 @@ class ExceptionReportingTest extends TestCase
 
             Auth::login(new GenericUser(['id' => 'abc123', 'password' => 'secret', 'remember_token' => '']));
 
-            ExceptionReportingJobThatReportsException::dispatch(fn () => true);
+            ExceptionReportingJobThatReportsException::dispatch(fn (): bool => true);
 
             return 'ok';
         });
@@ -1729,7 +1729,7 @@ class ExceptionReportingTest extends TestCase
         Route::get('/test', function (): string {
             Auth::logout();
 
-            ExceptionReportingJobThatReportsException::dispatch(fn () => true);
+            ExceptionReportingJobThatReportsException::dispatch(fn (): bool => true);
 
             return 'ok';
         });
@@ -1751,7 +1751,7 @@ class ExceptionReportingTest extends TestCase
 
         Context::addHidden('laravel_cloud_user_id', 'abc123');
         ExceptionReportingJobThatReportsException::dispatch(
-            fn () => ExceptionReportingJobThatReportsException::dispatch(fn () => true)
+            fn () => ExceptionReportingJobThatReportsException::dispatch(fn (): bool => true)
         );
 
         Artisan::call('queue:work', [
@@ -1844,7 +1844,7 @@ class ExceptionReportingTest extends TestCase
         Config::set('queue.default', 'database');
 
         Context::addHidden('laravel_cloud_user_id', 'abc123');
-        ExceptionReportingJobThatReportsException::dispatch(fn () => true);
+        ExceptionReportingJobThatReportsException::dispatch(fn (): bool => true);
 
         Artisan::call('queue:work', [
             '--max-jobs' => 1,
@@ -1986,7 +1986,7 @@ class ExceptionReportingTest extends TestCase
             $this->setRunningInConsole(false);
 
             ExceptionReportingJobThatReportsException::dispatch(
-                fn () => ExceptionReportingJobThatReportsException::dispatch(fn () => true)
+                fn () => ExceptionReportingJobThatReportsException::dispatch(fn (): bool => true)
             );
 
             return 'ok';
@@ -2024,7 +2024,7 @@ class ExceptionReportingTest extends TestCase
         Route::get('/test', function (): string {
             $this->setRunningInConsole(false);
 
-            ExceptionReportingJobThatReportsException::dispatch(fn () => true);
+            ExceptionReportingJobThatReportsException::dispatch(fn (): bool => true);
 
             return 'ok';
         });
@@ -2389,7 +2389,7 @@ class ExceptionReportingTest extends TestCase
         Route::get('/test', function () {
             $this->setRunningInConsole(false);
 
-            request()->setRouteResolver(fn () => new RouteThatThrows('GET', '/test', []));
+            request()->setRouteResolver(fn (): RouteThatThrows => new RouteThatThrows('GET', '/test', []));
 
             throw new RuntimeException('Whoops!');
         });
@@ -3914,7 +3914,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        Exceptions::buildContextUsing(fn () => [
+        Exceptions::buildContextUsing(fn (): array => [
             'unicode' => '😎',
             'float' => 1.0,
             'slashes' => 'https://example.com',
@@ -3990,7 +3990,7 @@ class ExceptionReportingTest extends TestCase
     {
         $this->setupExceptionReporting();
         $this->fakeEventsStreams();
-        Events::$socketFactory = fn () => false;
+        Events::$socketFactory = fn (): bool => false;
         $this->captureErrorLog();
 
         $reporter = new ExceptionReporter(
@@ -4379,7 +4379,7 @@ class FakeStream
             'stream_close' => function (): void {
                 //
             },
-            'stream_seek' => fn () => 0,
+            'stream_seek' => fn (): int => 0,
             'url_stat' => fn (string $path, int $flags): array|false => false,
             default => throw new RuntimeException("FakeTcpStream method not implemented [{$name}]"),
         };

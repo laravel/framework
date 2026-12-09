@@ -26,7 +26,7 @@ class MakesHttpRequestsTest extends TestCase
     {
         $router = $this->app->make(Registrar::class);
 
-        $router->get('previous/url', fn () => 'ok')->name('previous-url');
+        $router->get('previous/url', fn (): string => 'ok')->name('previous-url');
 
         $this->fromRoute('previous-url');
 
@@ -290,7 +290,7 @@ class MakesHttpRequestsTest extends TestCase
         $this->assertSame('true', $this->defaultHeaders['Precognition']);
 
         $this->app->make(Registrar::class)
-            ->get('test-route', fn () => 'ok')->middleware(HandlePrecognitiveRequests::class);
+            ->get('test-route', fn (): string => 'ok')->middleware(HandlePrecognitiveRequests::class);
         $this->get('test-route')
             ->assertStatus(204)
             ->assertHeader('Precognition', 'true')

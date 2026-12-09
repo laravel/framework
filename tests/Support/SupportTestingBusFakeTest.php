@@ -592,8 +592,8 @@ class SupportTestingBusFakeTest extends TestCase
         ])->dispatch();
 
         $this->fake->assertChained([
-            fn (ChainedJobStub $job) => $job->id === 123,
-            fn (ChainedJobStub $job) => $job->id === 456,
+            fn (ChainedJobStub $job): bool => $job->id === 123,
+            fn (ChainedJobStub $job): bool => $job->id === 456,
         ]);
 
         Container::setInstance(null);
@@ -885,13 +885,13 @@ class SupportTestingBusFakeTest extends TestCase
 
         // without setting the serialization, the job should return the value passed in
         $this->fake->{$commandFunctionName}(new BusFakeJobWithSerialization('hello'));
-        $this->fake->{$assertionFunctionName}(BusFakeJobWithSerialization::class, fn ($command) => $command->value === 'hello');
+        $this->fake->{$assertionFunctionName}(BusFakeJobWithSerialization::class, fn ($command): bool => $command->value === 'hello');
 
         // when enabling the serializeAndRestore property, job has value modified
         $serializingBusFake->{$commandFunctionName}(new BusFakeJobWithSerialization('hello'));
         $serializingBusFake->{$assertionFunctionName}(
             BusFakeJobWithSerialization::class,
-            fn ($command) => $command->value === 'hello-serialized-unserialized'
+            fn ($command): bool => $command->value === 'hello-serialized-unserialized'
         );
     }
 
@@ -1024,15 +1024,15 @@ class SupportTestingBusFakeTest extends TestCase
 
         $this->fake->assertBatched(function (PendingBatchFake $batchedCollection) {
             return $batchedCollection->hasJobs([
-                fn (BusFakeJobWithSerialization $job) => $job->value === 'foo',
-                fn (BusFakeJobWithSerialization $job) => $job->value === 'bar',
-                fn (BusFakeJobWithSerialization $job) => $job->value === 'baz',
+                fn (BusFakeJobWithSerialization $job): bool => $job->value === 'foo',
+                fn (BusFakeJobWithSerialization $job): bool => $job->value === 'bar',
+                fn (BusFakeJobWithSerialization $job): bool => $job->value === 'baz',
             ]);
         });
 
         $this->fake->assertBatched(function (PendingBatchFake $batchedCollection) {
             return $batchedCollection->hasJobs([
-                fn (BusFakeJobWithSerialization $job) => $job->value === 'foo',
+                fn (BusFakeJobWithSerialization $job): bool => $job->value === 'foo',
                 BusFakeJobWithSerialization::class,
                 new BusFakeJobWithSerialization('baz'),
             ]);
@@ -1041,9 +1041,9 @@ class SupportTestingBusFakeTest extends TestCase
         try {
             $this->fake->assertBatched(function (PendingBatchFake $batchedCollection) {
                 return $batchedCollection->hasJobs([
-                    fn (BusFakeJobWithSerialization $job) => $job->value === 'foo',
-                    fn (BusFakeJobWithSerialization $job) => $job->value === 'wrong',
-                    fn (BusFakeJobWithSerialization $job) => $job->value === 'baz',
+                    fn (BusFakeJobWithSerialization $job): bool => $job->value === 'foo',
+                    fn (BusFakeJobWithSerialization $job): bool => $job->value === 'wrong',
+                    fn (BusFakeJobWithSerialization $job): bool => $job->value === 'baz',
                 ]);
             });
             $this->fail();
@@ -1054,9 +1054,9 @@ class SupportTestingBusFakeTest extends TestCase
         try {
             $this->fake->assertBatched(function (PendingBatchFake $batchedCollection) {
                 return $batchedCollection->hasJobs([
-                    fn (BusFakeJobWithSerialization $job) => $job->value === 'foo',
-                    fn (BusJobStub $job) => true,
-                    fn (BusFakeJobWithSerialization $job) => $job->value === 'baz',
+                    fn (BusFakeJobWithSerialization $job): bool => $job->value === 'foo',
+                    fn (BusJobStub $job): bool => true,
+                    fn (BusFakeJobWithSerialization $job): bool => $job->value === 'baz',
                 ]);
             });
             $this->fail();

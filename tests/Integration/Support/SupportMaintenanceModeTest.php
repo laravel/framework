@@ -10,7 +10,7 @@ class SupportMaintenanceModeTest extends TestCase
 {
     public function testExtends()
     {
-        MaintenanceMode::extend('test', fn () => new TestMaintenanceMode);
+        MaintenanceMode::extend('test', fn (): TestMaintenanceMode => new TestMaintenanceMode);
 
         $this->app->config->set('app.maintenance.driver', 'test');
 

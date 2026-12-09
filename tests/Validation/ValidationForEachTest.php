@@ -267,7 +267,7 @@ class ValidationForEachTest extends TestCase
                 ],
             ],
             [
-                'foo.*' => Rule::forEach(fn (mixed $value, string $attribute) => [
+                'foo.*' => Rule::forEach(fn (mixed $value, string $attribute): array => [
                     'bar' => Rule::when(true, ['accepted'], ['declined']),
                 ]),
             ]
@@ -289,7 +289,7 @@ class ValidationForEachTest extends TestCase
                 ],
             ],
             [
-                'foo.*.bar' => Rule::forEach(fn (mixed $value, string $attribute) => [
+                'foo.*.bar' => Rule::forEach(fn (mixed $value, string $attribute): array => [
                     Rule::when(true, ['accepted'], ['declined']),
                 ]),
             ]);
@@ -355,7 +355,7 @@ class ValidationForEachTest extends TestCase
         $v = new Validator(
             $this->getIlluminateArrayTranslator(),
             ['items' => ['' => ['name' => 'Taylor']]],
-            ['items.*' => Rule::forEach(fn () => ['name' => 'in:Abigail'])],
+            ['items.*' => Rule::forEach(fn (): array => ['name' => 'in:Abigail'])],
         );
 
         $this->assertFalse($v->passes());

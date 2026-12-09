@@ -80,7 +80,7 @@ class DatabaseEloquentResourceCollectionTest extends TestCase
         $first = new EloquentResourceTestResourceModelWithUseResourceAttribute();
         $second = new EloquentResourceTestResourceModelWithUseResourceAttribute();
 
-        $filtered = (new Collection([$first, $second]))->filter(fn ($model) => $model === $second);
+        $filtered = (new Collection([$first, $second]))->filter(fn ($model): bool => $model === $second);
         $resource = $filtered->toResourceCollection();
 
         $this->assertInstanceOf(AnonymousResourceCollection::class, $resource);

@@ -527,7 +527,7 @@ class DatabaseConnectionTest extends TestCase
         $connection->setReconnector(fn ($connection) => $connection->setPdo($freshPdo));
 
         try {
-            $connection->transaction(fn () => 'first');
+            $connection->transaction(fn (): string => 'first');
 
             $this->fail('The lost connection exception was not rethrown.');
         } catch (PDOException $e) {
@@ -537,7 +537,7 @@ class DatabaseConnectionTest extends TestCase
         $this->assertSame(0, $connection->transactionLevel());
         $this->assertNull($connection->getRawPdo());
 
-        $this->assertSame('second', $connection->transaction(fn () => 'second'));
+        $this->assertSame('second', $connection->transaction(fn (): string => 'second'));
     }
 
     public function testOnLostConnectionPDOIsNotSwappedWithinATransaction()
@@ -776,7 +776,7 @@ class DatabaseConnectionTest extends TestCase
 
         $connection = (new MySqlConnection($writePdo))->setReadPdo($readPdo);
 
-        $this->assertSame('foo', $connection->olap(fn () => 'foo'));
+        $this->assertSame('foo', $connection->olap(fn (): string => 'foo'));
     }
 
     public function testUsingWritePdoUsesWritePdoForReadsWithinCallback()

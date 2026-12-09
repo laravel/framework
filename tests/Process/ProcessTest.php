@@ -318,21 +318,21 @@ class ProcessTest extends TestCase
 
         // Plain string...
         $factory = new Factory;
-        $factory->fake(fn () => 'test output');
+        $factory->fake(fn (): string => 'test output');
 
         $result = $factory->run('ls -la');
         $this->assertSame("test output\n", $result->output());
 
         // Plain array...
         $factory = new Factory;
-        $factory->fake(fn () => ['line 1', 'line 2']);
+        $factory->fake(fn (): array => ['line 1', 'line 2']);
 
         $result = $factory->run('ls -la');
         $this->assertSame("line 1\nline 2\n", $result->output());
 
         // Plain array with empty line...
         $factory = new Factory;
-        $factory->fake(fn () => ['line 1', '', 'line 2']);
+        $factory->fake(fn (): array => ['line 1', '', 'line 2']);
 
         $result = $factory->run('ls -la');
         $this->assertSame("line 1\n\nline 2\n", $result->output());
@@ -616,7 +616,7 @@ class ProcessTest extends TestCase
 
         $factory = new Factory;
 
-        $results = $factory->concurrently(fn ($pool) => [
+        $results = $factory->concurrently(fn ($pool): array => [
             $pool->quietly()->path(__DIR__)->command('exit 1;'),
         ]);
 

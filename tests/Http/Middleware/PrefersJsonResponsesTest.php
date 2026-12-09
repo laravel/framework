@@ -205,6 +205,6 @@ class PrefersJsonResponsesTest extends TestCase
 
     protected function runMiddleware(Request $request): void
     {
-        (new PrefersJsonResponses)->handle($request, fn ($request) => new Response);
+        (new PrefersJsonResponses)->handle($request, fn ($request): Response => new Response);
     }
 }

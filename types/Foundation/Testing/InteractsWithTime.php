@@ -14,16 +14,16 @@ class InteractsWithTimeTestCase
     public function test(): void
     {
         assertType(Carbon::class, $this->freezeTime());
-        assertType('42', $this->freezeTime(fn () => 42));
-        assertType('42', $this->freezeTime(fn (Carbon $date) => 42));
+        assertType('42', $this->freezeTime(fn (): int => 42));
+        assertType('42', $this->freezeTime(fn (Carbon $date): int => 42));
 
         assertType(Carbon::class, $this->freezeSecond());
-        assertType('42', $this->freezeSecond(fn () => 42));
-        assertType('42', $this->freezeSecond(fn (Carbon $date) => 42));
+        assertType('42', $this->freezeSecond(fn (): int => 42));
+        assertType('42', $this->freezeSecond(fn (Carbon $date): int => 42));
 
         // @phpstan-ignore method.void
         assertType('null', $this->travelTo(Carbon::now(), function (): void {
         }));
-        assertType('42', $this->travelTo(Carbon::now(), fn () => 42));
+        assertType('42', $this->travelTo(Carbon::now(), fn (): int => 42));
     }
 }

@@ -620,7 +620,7 @@ class SupportLazyCollectionIsLazyTest extends TestCase
         });
 
         $this->assertEnumeratesCollection(
-            LazyCollection::times(10, fn ($i) => ['age' => $i]),
+            LazyCollection::times(10, fn ($i): array => ['age' => $i]),
             2,
             fn ($collection) => $collection->hasSole('age', '<=', 2),
         );
@@ -637,7 +637,7 @@ class SupportLazyCollectionIsLazyTest extends TestCase
         });
 
         $this->assertEnumeratesCollection(
-            LazyCollection::times(10, fn ($i) => ['age' => $i]),
+            LazyCollection::times(10, fn ($i): array => ['age' => $i]),
             2,
             fn ($collection) => $collection->hasMany('age', '<=', 2),
         );

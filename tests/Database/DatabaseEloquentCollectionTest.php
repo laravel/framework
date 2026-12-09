@@ -790,7 +790,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertEquals([1 => 1, 2 => 2, 3 => 3], $c->pluck('id', 'id')->all());
         $this->assertInstanceOf(BaseCollection::class, $c->pluck('test'));
 
-        $this->assertEquals(['John (US)', 'Jane (NL)', 'Taylor (US)'], $c->pluck(fn (TestEloquentCollectionModel $model) => "{$model->name} ({$model->country})")->all());
+        $this->assertEquals(['John (US)', 'Jane (NL)', 'Taylor (US)'], $c->pluck(fn (TestEloquentCollectionModel $model): string => "{$model->name} ({$model->country})")->all());
     }
 
     /**

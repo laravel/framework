@@ -72,7 +72,7 @@ class ValidationPrimaryAttributeTest extends TestCase
 
         $this->assertSame('items.*.email', $validator->getPrimaryAttribute('items.0.email'));
 
-        $validator->sometimes('items.0.*', 'required', fn () => false);
+        $validator->sometimes('items.0.*', 'required', fn (): bool => false);
 
         $this->assertSame('items.0.*', $validator->getPrimaryAttribute('items.0.email'));
     }

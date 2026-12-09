@@ -27,8 +27,8 @@ class ExceptionsFacadeTest extends TestCase
         report(new RuntimeException('test 2'));
 
         Exceptions::assertReported(RuntimeException::class);
-        Exceptions::assertReported(fn (RuntimeException $e) => $e->getMessage() === 'test 1');
-        Exceptions::assertReported(fn (RuntimeException $e) => $e->getMessage() === 'test 2');
+        Exceptions::assertReported(fn (RuntimeException $e): bool => $e->getMessage() === 'test 1');
+        Exceptions::assertReported(fn (RuntimeException $e): bool => $e->getMessage() === 'test 2');
         Exceptions::assertReportedCount(2);
 
         $reported = Exceptions::reported();
@@ -69,8 +69,8 @@ class ExceptionsFacadeTest extends TestCase
         report(new InvalidArgumentException('test 3'));
 
         Exceptions::assertReported(RuntimeException::class);
-        Exceptions::assertReported(fn (RuntimeException $e) => $e->getMessage() === 'test 1');
-        Exceptions::assertReported(fn (RuntimeException $e) => $e->getMessage() === 'test 2');
+        Exceptions::assertReported(fn (RuntimeException $e): bool => $e->getMessage() === 'test 1');
+        Exceptions::assertReported(fn (RuntimeException $e): bool => $e->getMessage() === 'test 2');
 
         Exceptions::assertNotReported(InvalidArgumentException::class);
         Exceptions::assertReportedCount(2);
@@ -97,7 +97,7 @@ class ExceptionsFacadeTest extends TestCase
         Exceptions::report(new RuntimeException('test 1'));
 
         Exceptions::assertReportedCount(1);
-        Exceptions::assertReported(fn (InvalidArgumentException $e) => $e->getMessage() === 'test 2');
+        Exceptions::assertReported(fn (InvalidArgumentException $e): bool => $e->getMessage() === 'test 2');
     }
 
     public function testFakeAssertReportedWithFakedExceptionsMayFail()
@@ -121,10 +121,10 @@ class ExceptionsFacadeTest extends TestCase
         report(new RuntimeException('test 2'));
 
         Exceptions::assertNotReported(InvalidArgumentException::class);
-        Exceptions::assertNotReported(fn (InvalidArgumentException $e) => $e->getMessage() === 'test 1');
-        Exceptions::assertNotReported(fn (InvalidArgumentException $e) => $e->getMessage() === 'test 2');
-        Exceptions::assertNotReported(fn (InvalidArgumentException $e) => $e->getMessage() === 'test 3');
-        Exceptions::assertNotReported(fn (InvalidArgumentException $e) => $e->getMessage() === 'test 4');
+        Exceptions::assertNotReported(fn (InvalidArgumentException $e): bool => $e->getMessage() === 'test 1');
+        Exceptions::assertNotReported(fn (InvalidArgumentException $e): bool => $e->getMessage() === 'test 2');
+        Exceptions::assertNotReported(fn (InvalidArgumentException $e): bool => $e->getMessage() === 'test 3');
+        Exceptions::assertNotReported(fn (InvalidArgumentException $e): bool => $e->getMessage() === 'test 4');
 
         Exceptions::assertReportedCount(2);
     }
@@ -160,7 +160,7 @@ class ExceptionsFacadeTest extends TestCase
 
         Exceptions::report(new RuntimeException('test 1'));
 
-        Exceptions::assertNotReported(fn (RuntimeException $e) => $e->getMessage() === 'test 1');
+        Exceptions::assertNotReported(fn (RuntimeException $e): bool => $e->getMessage() === 'test 1');
     }
 
     public function testResolvesExceptionHandler()

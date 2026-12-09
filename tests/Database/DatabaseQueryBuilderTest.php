@@ -317,7 +317,7 @@ class DatabaseQueryBuilderTest extends TestCase
     {
         $query = $this->getBuilder();
 
-        $result = $query->pipe(fn (Builder $query) => 5);
+        $result = $query->pipe(fn (Builder $query): int => 5);
         $this->assertSame(5, $result);
 
         $result = $query->pipe(fn (Builder $query) => null);
@@ -4251,9 +4251,9 @@ class DatabaseQueryBuilderTest extends TestCase
             return count($columns) === 3 ? null : $data;
         });
 
-        $this->assertSame($data, $builder->findOr(1, fn () => 'callback result'));
-        $this->assertSame($data, $builder->findOr(1, ['column'], fn () => 'callback result'));
-        $this->assertSame('callback result', $builder->findOr(1, fn () => 'callback result'));
+        $this->assertSame($data, $builder->findOr(1, fn (): string => 'callback result'));
+        $this->assertSame($data, $builder->findOr(1, ['column'], fn (): string => 'callback result'));
+        $this->assertSame('callback result', $builder->findOr(1, fn (): string => 'callback result'));
         $this->assertSame([['*'], ['column'], ['*']], $columns);
     }
 

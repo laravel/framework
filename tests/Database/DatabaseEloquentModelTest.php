@@ -628,7 +628,7 @@ class DatabaseEloquentModelTest extends TestCase
         $query = $this->newBuilder();
         $model->expects($this->once())->method('newModelQuery')->willReturn($query);
         $events = new EventDispatcher;
-        $events->listen('eloquent.saving: '.$model::class, fn () => false);
+        $events->listen('eloquent.saving: '.$model::class, fn (): bool => false);
         $model::setEventDispatcher($events);
         $model->exists = true;
 
@@ -641,7 +641,7 @@ class DatabaseEloquentModelTest extends TestCase
         $query = $this->newBuilder();
         $model->expects($this->once())->method('newModelQuery')->willReturn($query);
         $events = new EventDispatcher;
-        $events->listen('eloquent.updating: '.$model::class, fn () => false);
+        $events->listen('eloquent.updating: '.$model::class, fn (): bool => false);
         $model::setEventDispatcher($events);
         $model->exists = true;
         $model->foo = 'bar';
@@ -655,7 +655,7 @@ class DatabaseEloquentModelTest extends TestCase
         $query = $this->newBuilder();
         $model->expects($this->once())->method('newModelQuery')->willReturn($query);
         $events = new EventDispatcher;
-        $events->listen(EloquentModelSavingEventStub::class, fn () => false);
+        $events->listen(EloquentModelSavingEventStub::class, fn (): bool => false);
         $model::setEventDispatcher($events);
         $model->exists = true;
 
@@ -807,7 +807,7 @@ class DatabaseEloquentModelTest extends TestCase
     {
         $connection = $this->newStubConnection();
         $events = new EventDispatcher;
-        $events->listen('eloquent.creating: '.EloquentModelStub::class, fn () => false);
+        $events->listen('eloquent.creating: '.EloquentModelStub::class, fn (): bool => false);
         Model::setEventDispatcher($events);
 
         $model = new EloquentModelStub;
@@ -1436,7 +1436,7 @@ class DatabaseEloquentModelTest extends TestCase
             protected function settings(): Attribute
             {
                 return Attribute::make(
-                    get: fn ($value) => new Fluent(json_decode($value, true)),
+                    get: fn ($value): Fluent => new Fluent(json_decode($value, true)),
                     set: fn ($value) => json_encode($value),
                 );
             }
@@ -1458,7 +1458,7 @@ class DatabaseEloquentModelTest extends TestCase
         {
             protected function settings(): Attribute
             {
-                return Attribute::get(fn ($value) => new Fluent(json_decode($value, true)));
+                return Attribute::get(fn ($value): Fluent => new Fluent(json_decode($value, true)));
             }
         };
 
@@ -4166,7 +4166,7 @@ class EloquentModelWithPrimitiveCasts extends Model
 
     public function thisIsAlsoFine(): Attribute
     {
-        return Attribute::get(fn () => 'ok');
+        return Attribute::get(fn (): string => 'ok');
     }
 
     public function addressInCaps(): Attribute
@@ -4512,7 +4512,7 @@ class GuardedAttributeTestModel extends Model
     protected function role(): Attribute
     {
         return Attribute::make(
-            set: fn ($value) => ['role' => (string) $value]
+            set: fn ($value): array => ['role' => (string) $value]
         );
     }
 }

@@ -105,7 +105,7 @@ PHP);
         });
 
         $result = (new ProcessDriver($factory))->run([
-            fn () => 'result',
+            fn (): string => 'result',
         ], timeout: 120);
 
         $this->assertSame(['result'], $result);
@@ -204,9 +204,9 @@ PHP);
         $factory = $this->app->make(ProcessFactory::class);
         $factory->fake();
 
-        (new ProcessDriver($factory))->defer([fn () => 'result']);
+        (new ProcessDriver($factory))->defer([fn (): string => 'result']);
 
-        $factory->assertRan(fn ($process) => ($process->environment['__LARAVEL_CONTEXT'] ?? null) === json_encode(Context::dehydrate()));
+        $factory->assertRan(fn ($process): bool => ($process->environment['__LARAVEL_CONTEXT'] ?? null) === json_encode(Context::dehydrate()));
     }
 
     public static function getConcurrencyDrivers(): array

@@ -44,7 +44,7 @@ class AuthPasswordBrokerManagerTest extends TestCase
     {
         $app = new Container;
 
-        $app->singleton('config', fn () => new Config([
+        $app->singleton('config', fn (): Config => new Config([
             'auth' => [
                 'defaults' => ['passwords' => 'users'],
                 'passwords' => [

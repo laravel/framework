@@ -57,7 +57,7 @@ class DummyPromptsValidationCommand extends Command
 
     public function handle()
     {
-        text('What is your name?', validate: fn ($value) => $value == '' ? 'Required!' : null);
+        text('What is your name?', validate: fn ($value): ?string => $value == '' ? 'Required!' : null);
     }
 }
 

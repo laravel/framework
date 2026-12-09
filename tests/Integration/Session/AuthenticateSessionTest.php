@@ -32,7 +32,7 @@ class AuthenticateSessionTest extends TestCase
         $app['config']->set('auth.guards.legacy', ['driver' => 'legacy-session', 'provider' => 'users']);
         $app['config']->set('auth.providers.users.model', User::class);
 
-        Auth::extend('legacy-session', fn ($app, $name, $config) => new LegacySessionGuard(
+        Auth::extend('legacy-session', fn ($app, $name, $config): LegacySessionGuard => new LegacySessionGuard(
             $name, Auth::createUserProvider($config['provider']), $app['session.store']
         ));
 
@@ -52,9 +52,9 @@ class AuthenticateSessionTest extends TestCase
 
     protected function defineRoutes($router)
     {
-        $router->get('login', fn () => 'login')->name('login');
-        $router->get('without-session', fn () => 'ok')->middleware(AuthenticateSession::class);
-        $router->get('protected', fn () => 'ok')->middleware(['web', AuthenticateSession::class]);
+        $router->get('login', fn (): string => 'login')->name('login');
+        $router->get('without-session', fn (): string => 'ok')->middleware(AuthenticateSession::class);
+        $router->get('protected', fn (): string => 'ok')->middleware(['web', AuthenticateSession::class]);
     }
 
     public function testItPassesThroughWithoutASession()
@@ -115,7 +115,7 @@ class AuthenticateSessionTest extends TestCase
         // The default redirect is registered once the HTTP kernel is resolved...
         $this->app->make(Kernel::class);
 
-        AuthenticateSession::redirectUsing(fn () => '/i-wanna-go-home');
+        AuthenticateSession::redirectUsing(fn (): string => '/i-wanna-go-home');
 
         $user = UserFactory::new()->create();
 

@@ -60,7 +60,7 @@ class UniqueJobSchedulingTest extends TestCase
 
     public function testUniqueLockIsReleasedWhenPushingToTheQueueFails(): void
     {
-        Queue::extend('failing', fn () => new class implements ConnectorInterface
+        Queue::extend('failing', fn (): object => new class implements ConnectorInterface
         {
             public function connect(array $config)
             {

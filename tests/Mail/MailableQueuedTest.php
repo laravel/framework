@@ -142,7 +142,7 @@ class MailableQueuedTest extends TestCase
     #[AllowMockObjectsWithoutExpectations]
     public function testQueuedMailableForwardsDeduplicatorToQueueJob(): void
     {
-        $mockedDeduplicator = fn ($payload, $queue) => 'deduplication-id-1';
+        $mockedDeduplicator = fn ($payload, $queue): string => 'deduplication-id-1';
 
         $queueFake = new QueueFake(new Application);
         $mailer = $this->getMockBuilder(Mailer::class)

@@ -34,7 +34,7 @@ class EventListCommandTest extends TestCase
         $this->dispatcher->listen(ExampleEvent::class, ExampleListener::class);
         $this->dispatcher->listen(ExampleEvent::class, ExampleQueueListener::class);
         $this->dispatcher->listen(ExampleBroadcastEvent::class, ExampleBroadcastListener::class);
-        $this->dispatcher->listen(ExampleEvent::class, fn () => '');
+        $this->dispatcher->listen(ExampleEvent::class, fn (): string => '');
         $closureLineNumber = __LINE__ - 1;
         $unixFilePath = str_replace('\\', '/', __FILE__);
 
@@ -74,7 +74,7 @@ class EventListCommandTest extends TestCase
         $this->dispatcher->listen(ExampleEvent::class, ExampleListener::class);
         $this->dispatcher->listen(ExampleEvent::class, ExampleQueueListener::class);
         $this->dispatcher->listen(ExampleBroadcastEvent::class, ExampleBroadcastListener::class);
-        $this->dispatcher->listen(ExampleEvent::class, fn () => '');
+        $this->dispatcher->listen(ExampleEvent::class, fn (): string => '');
         $closureLineNumber = __LINE__ - 1;
         $unixFilePath = str_replace('\\', '/', __FILE__);
 

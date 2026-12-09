@@ -138,7 +138,7 @@ class QueueSqsQueueTest extends TestCase
             $this->handler->append(function (CommandInterface $command) use ($name, $parameters, $result) {
                 $this->assertSame(ucfirst($name), $command->getName());
 
-                $arguments = array_filter($command->toArray(), fn ($key) => ! str_starts_with($key, '@'), ARRAY_FILTER_USE_KEY);
+                $arguments = array_filter($command->toArray(), fn ($key): bool => ! str_starts_with($key, '@'), ARRAY_FILTER_USE_KEY);
 
                 if (is_array($parameters)) {
                     foreach ($parameters as $key => $expected) {
@@ -1204,7 +1204,7 @@ class QueueSqsQueueTest extends TestCase
 
         $this->expectSqsCommand('sendMessageBatch', null, function ($args): Result {
             $successful = array_map(
-                fn ($entry, $i) => ['Id' => $entry['Id'], 'MessageId' => 'mid-'.$i],
+                fn ($entry, $i): array => ['Id' => $entry['Id'], 'MessageId' => 'mid-'.$i],
                 $args['Entries'],
                 array_keys($args['Entries'])
             );
@@ -1214,8 +1214,8 @@ class QueueSqsQueueTest extends TestCase
 
         $queue->bulk(['a', 'b'], 'data', $this->queueName);
 
-        $queueingEvents = array_filter($dispatched, fn ($e) => $e instanceof \Illuminate\Queue\Events\JobQueueing);
-        $queuedEvents = array_filter($dispatched, fn ($e) => $e instanceof \Illuminate\Queue\Events\JobQueued);
+        $queueingEvents = array_filter($dispatched, fn ($e): bool => $e instanceof \Illuminate\Queue\Events\JobQueueing);
+        $queuedEvents = array_filter($dispatched, fn ($e): bool => $e instanceof \Illuminate\Queue\Events\JobQueued);
 
         $this->assertCount(2, $queueingEvents);
         $this->assertCount(2, $queuedEvents);
@@ -1412,7 +1412,7 @@ class QueueSqsQueueTest extends TestCase
     {
         $job = new FakeSqsJob;
         $job->messageGroup = 'group-1';
-        $job->withDeduplicator(static fn ($payload, $queue) => 'dedupe-'.$payload);
+        $job->withDeduplicator(static fn ($payload, $queue): string => 'dedupe-'.$payload);
 
         $stored = null;
         $store = Double::for(CacheRepository::class);
@@ -1470,7 +1470,7 @@ class QueueSqsQueueTest extends TestCase
             if ($calls++ === 0) {
                 return new Result([
                     'Successful' => array_map(
-                        fn ($entry, $i) => ['Id' => $entry['Id'], 'MessageId' => 'mid-'.$i],
+                        fn ($entry, $i): array => ['Id' => $entry['Id'], 'MessageId' => 'mid-'.$i],
                         $args['Entries'],
                         array_keys($args['Entries'])
                     ),
@@ -1490,7 +1490,7 @@ class QueueSqsQueueTest extends TestCase
         }
 
         // The first chunk was queued before the second failed, so its queued events must already have fired.
-        $queuedEvents = array_filter($dispatched, fn ($e) => $e instanceof \Illuminate\Queue\Events\JobQueued);
+        $queuedEvents = array_filter($dispatched, fn ($e): bool => $e instanceof \Illuminate\Queue\Events\JobQueued);
 
         $this->assertCount(10, $queuedEvents);
     }

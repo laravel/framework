@@ -908,7 +908,7 @@ class SupportStrTest extends TestCase
 
     public function testRandomStringFactoryCanBeSet()
     {
-        Str::createRandomStringsUsing(fn ($length) => 'length:'.$length);
+        Str::createRandomStringsUsing(fn ($length): string => 'length:'.$length);
 
         $this->assertSame('length:7', Str::random(7));
         $this->assertSame('length:7', Str::random(7));
@@ -2026,7 +2026,7 @@ class SupportStrTest extends TestCase
 
     public function testResetFactoryState(): void
     {
-        Str::createRandomStringsUsing(fn ($length) => 'random:'.$length);
+        Str::createRandomStringsUsing(fn ($length): string => 'random:'.$length);
         Str::createUuidsUsing(fn () => Str::of('fixed-uuid'));
         Str::createUlidsUsing(fn () => Str::of('fixed-ulid'));
 

@@ -471,7 +471,7 @@ class SupportArrTest extends TestCase
     {
         $arrayObject = new ArrayObject([0, 10, 20]);
 
-        $result = Arr::first($arrayObject, fn ($value) => $value === 0);
+        $result = Arr::first($arrayObject, fn ($value): bool => $value === 0);
 
         $this->assertSame(0, $result);
     }
@@ -490,7 +490,7 @@ class SupportArrTest extends TestCase
             yield from ['Keyboard', 'Mouse'];
         })();
 
-        $this->assertSame('Laptop', Arr::first($products, fn ($product) => $product === 'Laptop'));
+        $this->assertSame('Laptop', Arr::first($products, fn ($product): bool => $product === 'Laptop'));
     }
 
     public function testJoin()
@@ -552,7 +552,7 @@ class SupportArrTest extends TestCase
         $items = new ArrayIterator(['first' => 100, 'second' => 200, 'third' => 300]);
 
         $this->assertSame(300, Arr::last($items));
-        $this->assertSame(200, Arr::last($items, fn ($value, $key) => $key !== 'third'));
+        $this->assertSame(200, Arr::last($items, fn ($value, $key): bool => $key !== 'third'));
         $this->assertSame('default', Arr::last(new ArrayIterator, default: 'default'));
     }
 
@@ -922,7 +922,7 @@ class SupportArrTest extends TestCase
     {
         $items = new ArrayIterator(['first' => 1, 'second' => 2]);
 
-        $this->assertTrue(Arr::every($items, fn ($value, $key) => is_string($key) && $value > 0));
+        $this->assertTrue(Arr::every($items, fn ($value, $key): bool => is_string($key) && $value > 0));
     }
 
     public function testSome()
@@ -936,7 +936,7 @@ class SupportArrTest extends TestCase
     {
         $items = new ArrayIterator(['first' => 1, 'second' => 2]);
 
-        $this->assertTrue(Arr::some($items, fn ($value, $key) => $key === 'second' && $value === 2));
+        $this->assertTrue(Arr::some($items, fn ($value, $key): bool => $key === 'second' && $value === 2));
     }
 
     public function testIsAssoc()
@@ -1462,7 +1462,7 @@ class SupportArrTest extends TestCase
 
         $this->assertSame(
             ['name' => 'foo'],
-            Arr::sole($array, fn (array $value) => $value['name'] === 'foo')
+            Arr::sole($array, fn (array $value): bool => $value['name'] === 'foo')
         );
     }
 
@@ -1470,14 +1470,14 @@ class SupportArrTest extends TestCase
     {
         $this->expectException(ItemNotFoundException::class);
 
-        Arr::sole(['foo'], fn (string $value) => $value === 'baz');
+        Arr::sole(['foo'], fn (string $value): bool => $value === 'baz');
     }
 
     public function testSoleThrowsExceptionIfMoreThanOneItemExists()
     {
         $this->expectExceptionObject(new MultipleItemsFoundException(2));
 
-        Arr::sole(['baz', 'foo', 'baz'], fn (string $value) => $value === 'baz');
+        Arr::sole(['baz', 'foo', 'baz'], fn (string $value): bool => $value === 'baz');
     }
 
     public function testEmptyShuffle()

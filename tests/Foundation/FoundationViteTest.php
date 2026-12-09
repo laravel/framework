@@ -168,7 +168,7 @@ class FoundationViteTest extends TestCase
 
     public function testItCanGenerateCspNonceWithHotFile()
     {
-        Str::createRandomStringsUsing(fn ($length) => "random-string-with-length:{$length}");
+        Str::createRandomStringsUsing(fn ($length): string => "random-string-with-length:{$length}");
         $this->makeViteHotFile();
 
         $nonce = ViteFacade::useCspNonce();
@@ -188,7 +188,7 @@ class FoundationViteTest extends TestCase
 
     public function testItCanGenerateCspNonceWithManifest()
     {
-        Str::createRandomStringsUsing(fn ($length) => "random-string-with-length:{$length}");
+        Str::createRandomStringsUsing(fn ($length): string => "random-string-with-length:{$length}");
         $this->makeViteManifest();
 
         $nonce = ViteFacade::useCspNonce();

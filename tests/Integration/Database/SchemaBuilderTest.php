@@ -352,12 +352,12 @@ class SchemaBuilderTest extends DatabaseTestCase
             $this->assertCount(13, $types);
         }
 
-        $this->assertTrue(collect($types)->contains(fn ($type) => $type['name'] === 'pseudo_foo' && $type['type'] === 'pseudo' && ! $type['implicit']));
-        $this->assertTrue(collect($types)->contains(fn ($type) => $type['name'] === 'comp_foo' && $type['type'] === 'composite' && ! $type['implicit']));
-        $this->assertTrue(collect($types)->contains(fn ($type) => $type['name'] === 'enum_foo' && $type['type'] === 'enum' && ! $type['implicit']));
-        $this->assertTrue(collect($types)->contains(fn ($type) => $type['name'] === 'range_foo' && $type['type'] === 'range' && ! $type['implicit']));
-        $this->assertTrue(collect($types)->contains(fn ($type) => $type['name'] === 'domain_foo' && $type['type'] === 'domain' && ! $type['implicit']));
-        $this->assertTrue(collect($types)->contains(fn ($type) => $type['name'] === 'base_foo' && $type['type'] === 'base' && ! $type['implicit']));
+        $this->assertTrue(collect($types)->contains(fn ($type): bool => $type['name'] === 'pseudo_foo' && $type['type'] === 'pseudo' && ! $type['implicit']));
+        $this->assertTrue(collect($types)->contains(fn ($type): bool => $type['name'] === 'comp_foo' && $type['type'] === 'composite' && ! $type['implicit']));
+        $this->assertTrue(collect($types)->contains(fn ($type): bool => $type['name'] === 'enum_foo' && $type['type'] === 'enum' && ! $type['implicit']));
+        $this->assertTrue(collect($types)->contains(fn ($type): bool => $type['name'] === 'range_foo' && $type['type'] === 'range' && ! $type['implicit']));
+        $this->assertTrue(collect($types)->contains(fn ($type): bool => $type['name'] === 'domain_foo' && $type['type'] === 'domain' && ! $type['implicit']));
+        $this->assertTrue(collect($types)->contains(fn ($type): bool => $type['name'] === 'base_foo' && $type['type'] === 'base' && ! $type['implicit']));
 
         Schema::dropAllTypes();
         $types = Schema::getTypes();
@@ -377,13 +377,13 @@ class SchemaBuilderTest extends DatabaseTestCase
 
         $this->assertCount(3, $columns);
         $this->assertTrue(collect($columns)->contains(
-            fn ($column) => $column['name'] === 'id' && $column['auto_increment'] && ! $column['nullable']
+            fn ($column): bool => $column['name'] === 'id' && $column['auto_increment'] && ! $column['nullable']
         ));
         $this->assertTrue(collect($columns)->contains(
-            fn ($column) => $column['name'] === 'bar' && $column['nullable']
+            fn ($column): bool => $column['name'] === 'bar' && $column['nullable']
         ));
         $this->assertTrue(collect($columns)->contains(
-            fn ($column) => $column['name'] === 'baz' && ! $column['nullable'] && str_contains($column['default'], 'test')
+            fn ($column): bool => $column['name'] === 'baz' && ! $column['nullable'] && str_contains($column['default'], 'test')
         ));
     }
 
@@ -511,10 +511,10 @@ class SchemaBuilderTest extends DatabaseTestCase
 
         $this->assertCount(2, $indexes);
         $this->assertTrue(collect($indexes)->contains(
-            fn ($index) => $index['columns'] === ['id'] && $index['primary']
+            fn ($index): bool => $index['columns'] === ['id'] && $index['primary']
         ));
         $this->assertTrue(collect($indexes)->contains(
-            fn ($index) => $index['name'] === 'foo_baz_bar_unique' && $index['columns'] === ['baz', 'bar'] && $index['unique']
+            fn ($index): bool => $index['name'] === 'foo_baz_bar_unique' && $index['columns'] === ['baz', 'bar'] && $index['unique']
         ));
         $this->assertTrue(Schema::hasIndex('foo', 'foo_baz_bar_unique'));
         $this->assertTrue(Schema::hasIndex('foo', 'foo_baz_bar_unique', 'unique'));
@@ -537,10 +537,10 @@ class SchemaBuilderTest extends DatabaseTestCase
 
         $this->assertCount(2, $indexes);
         $this->assertTrue(collect($indexes)->contains(
-            fn ($index) => $index['columns'] === ['baz', 'key'] && $index['primary']
+            fn ($index): bool => $index['columns'] === ['baz', 'key'] && $index['primary']
         ));
         $this->assertTrue(collect($indexes)->contains(
-            fn ($index) => $index['name'] === 'foo_bar_unique' && $index['columns'] === ['bar'] && $index['unique']
+            fn ($index): bool => $index['name'] === 'foo_bar_unique' && $index['columns'] === ['bar'] && $index['unique']
         ));
     }
 
@@ -558,7 +558,7 @@ class SchemaBuilderTest extends DatabaseTestCase
         $indexes = Schema::getIndexes('articles');
 
         $this->assertCount(2, $indexes);
-        $this->assertTrue(collect($indexes)->contains(fn ($index) => $index['columns'] === ['id'] && $index['primary']));
+        $this->assertTrue(collect($indexes)->contains(fn ($index): bool => $index['columns'] === ['id'] && $index['primary']));
         $this->assertTrue(collect($indexes)->contains('name', 'articles_body_title_fulltext'));
     }
 
@@ -596,7 +596,7 @@ class SchemaBuilderTest extends DatabaseTestCase
 
         $this->assertCount(1, $foreignKeys);
         $this->assertTrue(collect($foreignKeys)->contains(
-            fn ($foreign) => $foreign['columns'] === ['user_id']
+            fn ($foreign): bool => $foreign['columns'] === ['user_id']
                 && $foreign['foreign_table'] === 'users' && $foreign['foreign_columns'] === ['id']
                 && $foreign['on_update'] === 'cascade' && $foreign['on_delete'] === 'set null'
         ));
@@ -623,7 +623,7 @@ class SchemaBuilderTest extends DatabaseTestCase
 
         $this->assertCount(1, $foreignKeys);
         $this->assertTrue(collect($foreignKeys)->contains(
-            fn ($foreign) => $foreign['columns'] === ['d', 'c']
+            fn ($foreign): bool => $foreign['columns'] === ['d', 'c']
                 && $foreign['foreign_table'] === 'parent'
                 && $foreign['foreign_columns'] === ['b', 'a']
         ));
@@ -653,7 +653,7 @@ class SchemaBuilderTest extends DatabaseTestCase
 
         $this->assertCount(1, $foreignKeys);
         $this->assertTrue(collect($foreignKeys)->contains(
-            fn ($foreign) => $foreign['columns'] === ['parent_id']
+            fn ($foreign): bool => $foreign['columns'] === ['parent_id']
                 && $foreign['foreign_table'] === 'parents' && $foreign['foreign_columns'] === ['id']
         ));
     }
@@ -713,19 +713,19 @@ class SchemaBuilderTest extends DatabaseTestCase
         $columns = Schema::getColumns('test');
 
         $this->assertTrue(collect($columns)->contains(
-            fn ($column) => $column['name'] === 'virtual_price' && $column['generation']['type'] === 'virtual'
+            fn ($column): bool => $column['name'] === 'virtual_price' && $column['generation']['type'] === 'virtual'
                 && $column['generation']['expression'] === 'price - 2'
         ));
         $this->assertTrue(collect($columns)->contains(
-            fn ($column) => $column['name'] === 'stored_price' && $column['generation']['type'] === 'stored'
+            fn ($column): bool => $column['name'] === 'stored_price' && $column['generation']['type'] === 'stored'
                 && $column['generation']['expression'] === 'price - 4'
         ));
         $this->assertTrue(collect($columns)->contains(
-            fn ($column) => $column['name'] === 'virtual_price_changed' && $column['generation']['type'] === 'virtual'
+            fn ($column): bool => $column['name'] === 'virtual_price_changed' && $column['generation']['type'] === 'virtual'
                 && $column['generation']['expression'] === 'price - 5'
         ));
         $this->assertTrue(collect($columns)->contains(
-            fn ($column) => $column['name'] === 'stored_price_changed' && $column['generation']['type'] === 'stored'
+            fn ($column): bool => $column['name'] === 'stored_price_changed' && $column['generation']['type'] === 'stored'
                 && $column['generation']['expression'] === 'price - 7'
         ));
     }
@@ -748,10 +748,10 @@ class SchemaBuilderTest extends DatabaseTestCase
         $columns = Schema::getColumns('test');
 
         $this->assertTrue(collect($columns)->contains(
-            fn ($column) => $column['name'] === 'price' && is_null($column['generation'])
+            fn ($column): bool => $column['name'] === 'price' && is_null($column['generation'])
         ));
         $this->assertTrue(collect($columns)->contains(
-            fn ($column) => $column['name'] === 'virtual_price'
+            fn ($column): bool => $column['name'] === 'virtual_price'
                 && $column['generation']['type'] === 'virtual'
                 && match ($this->driver) {
                     'mysql' => $column['generation']['expression'] === '(`price` - 5)',
@@ -762,7 +762,7 @@ class SchemaBuilderTest extends DatabaseTestCase
                 }
         ));
         $this->assertTrue(collect($columns)->contains(
-            fn ($column) => $column['name'] === 'stored_price'
+            fn ($column): bool => $column['name'] === 'stored_price'
                 && $column['generation']['type'] === 'stored'
                 && match ($this->driver) {
                     'mysql' => $column['generation']['expression'] === '(`price` - 10)',
@@ -794,8 +794,8 @@ class SchemaBuilderTest extends DatabaseTestCase
 
         $foreignKeys = Schema::getForeignKeys('posts');
         $this->assertCount(2, $foreignKeys);
-        $this->assertTrue(collect($foreignKeys)->contains(fn ($foreign) => $foreign['columns'] === ['user_id'] && $foreign['foreign_table'] === 'users' && $foreign['foreign_columns'] === ['id']));
-        $this->assertTrue(collect($foreignKeys)->contains(fn ($foreign) => $foreign['columns'] === ['user_name'] && $foreign['foreign_table'] === 'users' && $foreign['foreign_columns'] === ['name']));
+        $this->assertTrue(collect($foreignKeys)->contains(fn ($foreign): bool => $foreign['columns'] === ['user_id'] && $foreign['foreign_table'] === 'users' && $foreign['foreign_columns'] === ['id']));
+        $this->assertTrue(collect($foreignKeys)->contains(fn ($foreign): bool => $foreign['columns'] === ['user_name'] && $foreign['foreign_table'] === 'users' && $foreign['foreign_columns'] === ['name']));
         $this->assertTrue(Schema::hasColumns('posts', ['title', 'user_id', 'user_name']));
         $this->assertTrue(Schema::hasIndex('posts', ['user_id']));
         $this->assertTrue(Schema::hasIndex('posts', ['title'], 'unique'));
@@ -818,8 +818,8 @@ class SchemaBuilderTest extends DatabaseTestCase
 
         $foreignKeys = Schema::getForeignKeys('posts');
         $this->assertCount(2, $foreignKeys);
-        $this->assertTrue(collect($foreignKeys)->contains(fn ($foreign) => $foreign['columns'] === ['user_id'] && $foreign['foreign_table'] === 'users' && $foreign['foreign_columns'] === ['id']));
-        $this->assertTrue(collect($foreignKeys)->contains(fn ($foreign) => $foreign['columns'] === ['user_name'] && $foreign['foreign_table'] === 'users' && $foreign['foreign_columns'] === ['name']));
+        $this->assertTrue(collect($foreignKeys)->contains(fn ($foreign): bool => $foreign['columns'] === ['user_id'] && $foreign['foreign_table'] === 'users' && $foreign['foreign_columns'] === ['id']));
+        $this->assertTrue(collect($foreignKeys)->contains(fn ($foreign): bool => $foreign['columns'] === ['user_name'] && $foreign['foreign_table'] === 'users' && $foreign['foreign_columns'] === ['name']));
         $this->assertTrue(Schema::hasIndex('posts', ['id'], 'primary'));
 
         Schema::table('posts', function (Blueprint $table): void {
@@ -831,7 +831,7 @@ class SchemaBuilderTest extends DatabaseTestCase
 
         $foreignKeys = Schema::getForeignKeys('posts');
         $this->assertCount(1, $foreignKeys);
-        $this->assertTrue(collect($foreignKeys)->contains(fn ($foreign) => $foreign['columns'] === ['user_name'] && $foreign['foreign_table'] === 'users' && $foreign['foreign_columns'] === ['name']));
+        $this->assertTrue(collect($foreignKeys)->contains(fn ($foreign): bool => $foreign['columns'] === ['user_name'] && $foreign['foreign_table'] === 'users' && $foreign['foreign_columns'] === ['name']));
         $this->assertTrue(Schema::hasColumns('posts', ['user_name', 'title']));
         $this->assertTrue(Schema::hasIndex('posts', ['id'], 'primary'));
         $this->assertTrue(Schema::hasIndex('posts', ['title'], 'unique'));
@@ -863,7 +863,7 @@ class SchemaBuilderTest extends DatabaseTestCase
 
         $foreignKeys = Schema::getForeignKeys('posts');
         $this->assertCount(1, $foreignKeys);
-        $this->assertTrue(collect($foreignKeys)->contains(fn ($foreign) => $foreign['columns'] === ['user_name'] && $foreign['foreign_table'] === 'users' && $foreign['foreign_columns'] === ['name']));
+        $this->assertTrue(collect($foreignKeys)->contains(fn ($foreign): bool => $foreign['columns'] === ['user_name'] && $foreign['foreign_table'] === 'users' && $foreign['foreign_columns'] === ['name']));
         $this->assertTrue(Schema::hasColumns('posts', ['user_name', 'title']));
         $this->assertTrue(Schema::hasIndex('posts', ['title'], 'primary'));
         $this->assertTrue(Schema::hasIndex('posts', ['user_name'], 'unique'));
@@ -877,7 +877,7 @@ class SchemaBuilderTest extends DatabaseTestCase
 
         $foreignKeys = Schema::getForeignKeys('posts');
         $this->assertCount(1, $foreignKeys);
-        $this->assertTrue(collect($foreignKeys)->contains(fn ($foreign) => $foreign['columns'] === ['user_name'] && $foreign['foreign_table'] === 'users' && $foreign['foreign_columns'] === ['name']));
+        $this->assertTrue(collect($foreignKeys)->contains(fn ($foreign): bool => $foreign['columns'] === ['user_name'] && $foreign['foreign_table'] === 'users' && $foreign['foreign_columns'] === ['name']));
         $this->assertTrue(Schema::hasColumns('posts', ['user_name', 'title', 'votes']));
         $this->assertFalse(Schema::hasIndex('posts', ['title'], 'primary'));
         $this->assertTrue(Schema::hasIndex('posts', ['user_name'], 'unique'));
@@ -885,7 +885,7 @@ class SchemaBuilderTest extends DatabaseTestCase
 
     public function testAddingMacros()
     {
-        Schema::macro('foo', fn () => 'foo');
+        Schema::macro('foo', fn (): string => 'foo');
 
         $this->assertSame('foo', Schema::foo());
 
