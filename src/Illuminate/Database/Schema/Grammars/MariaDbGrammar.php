@@ -19,7 +19,7 @@ class MariaDbGrammar extends MySqlGrammar
     public function compileColumns($schema, $table)
     {
         $isJson = "c.data_type = 'longtext' and exists (select 1 from information_schema.check_constraints k "
-            .'where k.constraint_schema = c.table_schema and k.table_name = c.table_name '
+            .'where k.constraint_schema = %1$s and k.table_name = %2$s '
             ."and k.check_clause = concat('json_valid(`', replace(c.column_name, '`', '``'), '`)'))";
 
         return sprintf(
@@ -28,7 +28,7 @@ class MariaDbGrammar extends MySqlGrammar
             .'c.collation_name as `collation`, c.is_nullable as `nullable`, '
             .'c.column_default as `default`, c.column_comment as `comment`, '
             .'c.generation_expression as `expression`, c.extra as `extra` '
-            .'from information_schema.columns c where c.table_schema = %s and c.table_name = %s '
+            .'from information_schema.columns c where c.table_schema = %1$s and c.table_name = %2$s '
             .'order by c.ordinal_position asc',
             $schema ? $this->quoteString($schema) : 'schema()',
             $this->quoteString($table)
