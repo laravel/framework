@@ -13,13 +13,14 @@ use Illuminate\Mail\MailManager;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use Illuminate\Support\Traits\Conditionable;
 use Illuminate\Support\Traits\ForwardsCalls;
 use Illuminate\Support\Traits\ReflectsClosures;
 use PHPUnit\Framework\Assert as PHPUnit;
 
 class MailFake implements Factory, Fake, Mailer, MailQueue
 {
-    use ForwardsCalls, ReflectsClosures;
+    use Conditionable, ForwardsCalls, ReflectsClosures;
 
     /**
      * The mailer instance.
