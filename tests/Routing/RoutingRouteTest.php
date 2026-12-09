@@ -1741,7 +1741,7 @@ class RoutingRouteTest extends TestCase
         $container = new Container;
         $router = new Router($events = new Dispatcher, $container);
         $container->instance(Registrar::class, $router);
-        $container->bind(CallableDispatcherContract::class, fn ($app) => new CallableDispatcher($app));
+        $container->bind(CallableDispatcherContract::class, fn ($app): CallableDispatcher => new CallableDispatcher($app));
         $router->get('foo/bar', function (): string {
             return '';
         });

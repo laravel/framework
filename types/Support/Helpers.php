@@ -24,7 +24,7 @@ assertType('null', once(function () { /** @phpstan-ignore function.void (testing
 }));
 
 assertType('Illuminate\Support\Optional', optional());
-assertType('null', optional(null, fn () => 1));
+assertType('null', optional(null, fn (): int => 1));
 assertType('1', optional('foo', function ($value): int {
     assertType("'foo'", $value);
 

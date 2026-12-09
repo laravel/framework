@@ -3,7 +3,7 @@
 use function PHPStan\Testing\assertType;
 
 assertType("'foo'", value('foo', 42));
-assertType('42', value(fn () => 42));
+assertType('42', value(fn (): int => 42));
 assertType('42', value(function ($foo): int {
     assertType('true', $foo);
 
