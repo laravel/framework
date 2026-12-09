@@ -2569,12 +2569,12 @@ class ResponsableResponse implements Responsable
 
 class RouteBindingStub
 {
-    public function bind($value, $route)
+    public function bind($value, $route): string
     {
         return strtoupper($value);
     }
 
-    public function find($value, $route)
+    public function find($value, $route): string
     {
         return strtolower($value);
     }
@@ -2594,7 +2594,7 @@ class RouteModelBindingStub extends Model
         return $this;
     }
 
-    public function first()
+    public function first(): string
     {
         return strtoupper($this->value);
     }

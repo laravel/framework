@@ -95,7 +95,7 @@ class ArrayFilesystem implements Filesystem
         return false;
     }
 
-    public function size($path)
+    public function size($path): int
     {
         return strlen($this->files[$path] ?? '');
     }
@@ -105,7 +105,7 @@ class ArrayFilesystem implements Filesystem
         return 0;
     }
 
-    public function files($directory = null, $recursive = false)
+    public function files($directory = null, $recursive = false): array
     {
         $directory = trim((string) $directory, '/');
 

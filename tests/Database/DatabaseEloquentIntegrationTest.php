@@ -3859,7 +3859,7 @@ class EloquentTestUserWithStringCastId extends EloquentTestUser
 
 class EloquentTestUserWithCustomDateSerialization extends EloquentTestUser
 {
-    protected function serializeDate(DateTimeInterface $date)
+    protected function serializeDate(DateTimeInterface $date): string
     {
         return $date->format('d-m-y');
     }

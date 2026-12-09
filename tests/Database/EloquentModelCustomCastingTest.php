@@ -475,7 +475,7 @@ class StructuredDocumentCaster implements CastsAttributes, ComparesCastableAttri
         return json_decode($value);
     }
 
-    public function set($model, $key, $value, $attributes)
+    public function set($model, $key, $value, $attributes): string|false
     {
         return json_encode($value);
     }

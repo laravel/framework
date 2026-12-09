@@ -416,7 +416,7 @@ class HashCaster implements CastsInboundAttributes
 
 class UppercaseCaster implements CastsAttributes
 {
-    public function get($model, $key, $value, $attributes)
+    public function get($model, $key, $value, $attributes): string
     {
         return strtoupper($value);
     }
@@ -458,7 +458,7 @@ class JsonCaster implements CastsAttributes
         return json_decode($value, true);
     }
 
-    public function set($model, $key, $value, $attributes)
+    public function set($model, $key, $value, $attributes): string|false
     {
         return json_encode($value);
     }
@@ -542,7 +542,7 @@ class ValueObjectCaster implements CastsAttributes
         return unserialize($value);
     }
 
-    public function set($model, $key, $value, $attributes)
+    public function set($model, $key, $value, $attributes): string
     {
         return serialize($value);
     }
@@ -574,12 +574,12 @@ class ValueObject implements Castable
                 return unserialize($value);
             }
 
-            public function set($model, $key, $value, $attributes)
+            public function set($model, $key, $value, $attributes): string
             {
                 return serialize($value);
             }
 
-            public function serialize($model, $key, $value, $attributes)
+            public function serialize($model, $key, $value, $attributes): string
             {
                 return serialize($value);
             }

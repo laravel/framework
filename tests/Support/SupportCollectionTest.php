@@ -6607,7 +6607,7 @@ class TestSupportCollectionHigherOrderItem
 
 class TestSupportCollectionHigherOrderStaticClass1
 {
-    public static function transform($name)
+    public static function transform($name): string
     {
         return strtoupper($name);
     }
@@ -6620,7 +6620,7 @@ class TestSupportCollectionHigherOrderStaticClass1
 
 class TestSupportCollectionHigherOrderStaticClass2
 {
-    public static function transform($name)
+    public static function transform($name): string
     {
         return trim(chunk_split($name, 1, ' '));
     }

@@ -381,7 +381,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         return Cache::store('database');
     }
 
-    protected function countQueries(callable $callback)
+    protected function countQueries(callable $callback): int
     {
         $connection = $this->getStore()->getStore()->getConnection();
 

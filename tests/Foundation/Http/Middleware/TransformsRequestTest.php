@@ -258,7 +258,7 @@ class ManipulateArrayInput extends TransformsRequest
 
 class TruncateInput extends TransformsRequest
 {
-    protected function transform($key, $value)
+    protected function transform($key, $value): string
     {
         return substr($value, 0, -1);
     }

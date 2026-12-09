@@ -279,17 +279,17 @@ class ContainerCallTest extends TestCase
 
 class ContainerTestCallStub
 {
-    public function work()
+    public function work(): array
     {
         return func_get_args();
     }
 
-    public function inject(ContainerCallConcreteStub $stub, $default = 'taylor')
+    public function inject(ContainerCallConcreteStub $stub, $default = 'taylor'): array
     {
         return func_get_args();
     }
 
-    public function unresolvable($foo, $bar)
+    public function unresolvable($foo, $bar): array
     {
         return func_get_args();
     }
@@ -320,7 +320,7 @@ function containerTestInject(ContainerCallConcreteStub $stub, $default = 'taylor
 
 class ContainerStaticMethodStub
 {
-    public static function inject(ContainerCallConcreteStub $stub, $default = 'taylor')
+    public static function inject(ContainerCallConcreteStub $stub, $default = 'taylor'): array
     {
         return func_get_args();
     }
@@ -328,7 +328,7 @@ class ContainerStaticMethodStub
 
 class ContainerCallCallableStub
 {
-    public function __invoke(ContainerCallConcreteStub $stub, $default = 'jeffrey')
+    public function __invoke(ContainerCallConcreteStub $stub, $default = 'jeffrey'): array
     {
         return func_get_args();
     }

@@ -4503,7 +4503,7 @@ class JobThatThrowsWhenInteractedWith extends QueueJob implements JobContract
         return 'job-id';
     }
 
-    public function getRawBody()
+    public function getRawBody(): string|false
     {
         return json_encode([
             'uuid' => '9d3d0e9a-7e3f-4a6d-9a1f-2c0a1f7e8b21',
