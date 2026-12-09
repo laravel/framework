@@ -2374,6 +2374,31 @@ class SupportCollectionTest extends TestCase
     }
 
     #[DataProvider('collectionClassProvider')]
+    public function testStringSortByManyWithNull($collection)
+    {
+        $sortLocaleString = php_version_compare('8.6', '>=') ? 5 : SORT_LOCALE_STRING;
+        $data = new $collection([['name' => 'b'], ['name' => null], ['name' => 'a']]);
+        $deprecations = [];
+
+        set_error_handler(function ($level, $message) use (&$deprecations) {
+            $deprecations[] = $message;
+
+            return true;
+        }, E_DEPRECATED);
+
+        try {
+            foreach ([SORT_STRING, SORT_STRING | SORT_FLAG_CASE, SORT_NATURAL | SORT_FLAG_CASE, $sortLocaleString] as $options) {
+                $this->assertSame([null, 'a', 'b'], $data->sortBy([['name', 'asc']], $options)->pluck('name')->values()->all());
+                $this->assertSame(['b', 'a', null], $data->sortBy([['name', 'desc']], $options)->pluck('name')->values()->all());
+            }
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertSame([], $deprecations);
+    }
+
+    #[DataProvider('collectionClassProvider')]
     public function testSortKeys($collection)
     {
         $data = new $collection(['b' => 'dayle', 'a' => 'taylor']);
