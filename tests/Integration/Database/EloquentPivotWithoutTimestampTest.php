@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Illuminate\Tests\Integration\Database;
 
 use Illuminate\Tests\Integration\Database\Fixtures\EloquentPivotWithoutTimestamp as App;

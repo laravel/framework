@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Illuminate\Tests\Foundation\Cloud;
 
 use Illuminate\Foundation\Cloud\SocketHandler;

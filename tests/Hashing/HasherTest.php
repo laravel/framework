@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Illuminate\Tests\Hashing;
 
 use Illuminate\Config\Repository as Config;
