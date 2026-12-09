@@ -506,7 +506,7 @@ class DecimalCaster implements CastsAttributes, DeviatesCastableAttributes, Seri
         return new Decimal($value);
     }
 
-    public function set($model, $key, $value, $attributes)
+    public function set($model, $key, $value, $attributes): string
     {
         return (string) $value;
     }
@@ -521,7 +521,7 @@ class DecimalCaster implements CastsAttributes, DeviatesCastableAttributes, Seri
         return new Decimal($attributes[$key] - ($value instanceof Decimal ? (string) $value : $value));
     }
 
-    public function serialize($model, $key, $value, $attributes)
+    public function serialize($model, $key, $value, $attributes): string
     {
         return (string) $value;
     }
