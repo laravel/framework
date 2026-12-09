@@ -7,7 +7,7 @@ use function PHPStan\Testing\assertType;
 /** @var PhpRedisConnection $connection */
 $connection = resolve(PhpRedisConnection::class);
 
-assertType("'foo'", $connection->withoutSerializationOrCompression(fn () => 'foo'));
+assertType("'foo'", $connection->withoutSerializationOrCompression(fn (): string => 'foo'));
 assertType('array|false', $connection->transaction(function (Redis $transaction): void {
     $transaction->set('foo', 'bar');
 }));

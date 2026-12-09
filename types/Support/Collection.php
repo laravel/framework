@@ -300,7 +300,7 @@ assertType(
         }
     )
 );
-assertType('Illuminate\Support\Collection<int, User>|null', $collection->when(fn () => 'Taylor', function ($collection, $name): void {
+assertType('Illuminate\Support\Collection<int, User>|null', $collection->when(fn (): string => 'Taylor', function ($collection, $name): void {
     assertType('Illuminate\Support\Collection<int, User>', $collection);
     assertType("'Taylor'", $name);
 }));
@@ -387,7 +387,7 @@ assertType(
         }
     )
 );
-assertType('Illuminate\Support\Collection<int, User>|null', $collection->unless(fn () => 'Taylor', function ($collection, $name): void {
+assertType('Illuminate\Support\Collection<int, User>|null', $collection->unless(fn (): string => 'Taylor', function ($collection, $name): void {
     assertType('Illuminate\Support\Collection<int, User>', $collection);
     assertType("'Taylor'", $name);
 }));

@@ -80,7 +80,7 @@ class LotteryTest extends TestCase
     {
         $result = null;
         Lottery::alwaysWin(function () use (&$result): void {
-            $result = Lottery::odds(1, 2)->winner(fn () => 'winner')->choose(10);
+            $result = Lottery::odds(1, 2)->winner(fn (): string => 'winner')->choose(10);
         });
 
         $this->assertSame([
@@ -93,7 +93,7 @@ class LotteryTest extends TestCase
     {
         $result = null;
         Lottery::alwaysLose(function () use (&$result): void {
-            $result = Lottery::odds(1, 2)->loser(fn () => 'loser')->choose(10);
+            $result = Lottery::odds(1, 2)->loser(fn (): string => 'loser')->choose(10);
         });
 
         $this->assertSame([

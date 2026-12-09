@@ -1954,7 +1954,7 @@ class ExceptionReportingTest extends TestCase
         $_SERVER['LARAVEL_CLOUD_COMMAND_UUID'] = 'comm-465ebb4e-2f86-434f-8e1b-cc364f317cef';
 
         Artisan::command('test-command', function (): void {
-            ExceptionReportingJobThatReportsException::dispatch(fn () => true);
+            ExceptionReportingJobThatReportsException::dispatch(fn (): bool => true);
         });
         $this->artisan('test-command')->assertOk();
 

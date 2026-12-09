@@ -413,7 +413,7 @@ class RoutingRouteTest extends TestCase
     {
         $router = $this->getRouter();
         $router->group(['as' => 'foo.'], function () use ($router): void {
-            $router->get('bar', function () {
+            $router->get('bar', function (): string {
                 return 'bar';
             })->name('bar');
         });
@@ -469,7 +469,7 @@ class RoutingRouteTest extends TestCase
     {
         $router = $this->getRouter();
         $router->macro('webhook', function () use ($router): void {
-            $router->match(['GET', 'POST'], 'webhook', function () {
+            $router->match(['GET', 'POST'], 'webhook', function (): string {
                 return 'OK';
             });
         });
@@ -1263,7 +1263,7 @@ class RoutingRouteTest extends TestCase
         // getPrefix() method
         $router = $this->getRouter();
         $router->group(['prefix' => 'foo'], function () use ($router): void {
-            $router->get('bar', function () {
+            $router->get('bar', function (): string {
                 return 'hello';
             });
         });
@@ -1326,7 +1326,7 @@ class RoutingRouteTest extends TestCase
     {
         $router = $this->getRouter();
         $router->group(['prefix' => 'foo', 'as' => 'Foo::'], function () use ($router): void {
-            $router->get('bar', ['as' => 'bar', function () {
+            $router->get('bar', ['as' => 'bar', function (): string {
                 return 'hello';
             }]);
         });
@@ -1341,7 +1341,7 @@ class RoutingRouteTest extends TestCase
         $router = $this->getRouter();
         $router->group(['prefix' => 'foo', 'as' => 'Foo::'], function () use ($router): void {
             $router->group(['prefix' => 'bar', 'as' => 'Bar::'], function () use ($router): void {
-                $router->get('baz', ['as' => 'baz', function () {
+                $router->get('baz', ['as' => 'baz', function (): string {
                     return 'hello';
                 }]);
             });
@@ -1354,7 +1354,7 @@ class RoutingRouteTest extends TestCase
         $router = $this->getRouter();
         $router->group(['prefix' => 'foo', 'as' => 'Foo::'], function () use ($router): void {
             $router->group(['prefix' => 'bar'], function () use ($router): void {
-                $router->prefix('foz')->get('baz', ['as' => 'baz', function () {
+                $router->prefix('foz')->get('baz', ['as' => 'baz', function (): string {
                     return 'hello';
                 }]);
             });
@@ -1369,7 +1369,7 @@ class RoutingRouteTest extends TestCase
         // nested with layer skipped
         $router = $this->getRouter();
         $router->group(['prefix' => 'foo', 'as' => 'Foo::'], function () use ($router): void {
-            $router->prefix('bar')->get('baz', ['as' => 'baz', function () {
+            $router->prefix('bar')->get('baz', ['as' => 'baz', function (): string {
                 return 'hello';
             }]);
         });
@@ -1382,7 +1382,7 @@ class RoutingRouteTest extends TestCase
     {
         $router = $this->getRouter();
         $router->group(['prefix' => 'foo', 'middleware' => 'boo:foo'], function () use ($router): void {
-            $router->get('bar', function () {
+            $router->get('bar', function (): string {
                 return 'hello';
             })->middleware('baz:gaz');
         });
@@ -2029,7 +2029,7 @@ class RoutingRouteTest extends TestCase
     {
         $router = $this->getRouter();
         $router->as('foo.')
-            ->missing(fn () => new RedirectResponse('/', 302))
+            ->missing(fn (): RedirectResponse => new RedirectResponse('/', 302))
             ->group(function () use ($router): void {
                 $router->get('foo/{bar}', [
                     'middleware' => SubstituteBindings::class,

@@ -3855,7 +3855,7 @@ class HttpClientTest extends TestCase
 
         $flag = collect();
 
-        [$exception] = $this->factory->pool(fn ($pool) => [
+        [$exception] = $this->factory->pool(fn ($pool): array => [
             $pool->throw(function ($exception) use (&$flag): void {
                 $flag->push(true);
             })->get('http://foo.com/get'),
@@ -5098,7 +5098,7 @@ class HttpClientTest extends TestCase
 
         $response = $this->factory
             ->afterResponse(fn (Response $response): TestResponse => new TestResponse($response->toPsrResponse()))
-            ->afterResponse(fn () => 'abc')
+            ->afterResponse(fn (): string => 'abc')
             ->afterResponse(function ($response, $request): void {
                 $this->assertInstanceOf(TestResponse::class, $response);
                 $this->assertInstanceOf(Request::class, $request);

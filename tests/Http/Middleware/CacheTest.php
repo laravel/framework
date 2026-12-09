@@ -72,7 +72,7 @@ class CacheTest extends TestCase
 
     public function testSetHeaderToDownloadResponseEvenWithNoContent()
     {
-        $response = (new Cache)->handle(new Request, function () {
+        $response = (new Cache)->handle(new Request, function (): StreamedResponse {
             return new StreamedResponse(function (): void {
                 $filePath = __DIR__.'/../Fixtures/test.txt';
                 readfile($filePath);

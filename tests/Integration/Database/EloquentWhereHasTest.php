@@ -127,7 +127,7 @@ class EloquentWhereHasTest extends DatabaseTestCase
 
     public static function dataProviderWhereRelationCallback()
     {
-        $callbackArray = function ($value) {
+        $callbackArray = function ($value): array {
             $callbackEloquent = function (EloquentBuilder $builder) use ($value): void {
                 $builder->selectRaw('id')->where('public', $value);
             };

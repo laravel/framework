@@ -149,7 +149,7 @@ PHP);
         config(['app.key' => str_repeat('a', 32)]);
 
         Route::scopeBindings()->group(function (): void {
-            Route::get('/user/{user}/post/{post}', function (ImplicitBindingUser $user, ImplicitBindingPost $post) {
+            Route::get('/user/{user}/post/{post}', function (ImplicitBindingUser $user, ImplicitBindingPost $post): array {
                 return [$user, $post];
             })->middleware(['web']);
         });
@@ -169,7 +169,7 @@ PHP);
 
         config(['app.key' => str_repeat('a', 32)]);
         Route::scopeBindings()->group(function (): void {
-            Route::get('/user/{user}/post/{post}', function (ImplicitBindingUser $user, ImplicitBindingPost $post) {
+            Route::get('/user/{user}/post/{post}', function (ImplicitBindingUser $user, ImplicitBindingPost $post): array {
                 return [$user, $post];
             })->middleware(['web'])->withTrashed();
         });
@@ -221,7 +221,7 @@ PHP);
         config(['app.key' => str_repeat('a', 32)]);
 
         Route::group(['scope_bindings' => false], function (): void {
-            Route::get('/user/{user}/post/{post}', function (ImplicitBindingUser $user, ImplicitBindingPost $post) {
+            Route::get('/user/{user}/post/{post}', function (ImplicitBindingUser $user, ImplicitBindingPost $post): array {
                 return [$user, $post];
             })->middleware(['web']);
         });

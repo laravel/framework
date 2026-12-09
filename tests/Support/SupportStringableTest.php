@@ -572,7 +572,7 @@ class SupportStringableTest extends TestCase
     public function testWhenNotEmpty()
     {
         tap($this->stringable(), function ($stringable): void {
-            $this->assertSame($stringable, $stringable->whenNotEmpty(function ($stringable) {
+            $this->assertSame($stringable, $stringable->whenNotEmpty(function ($stringable): string {
                 return $stringable.'.';
             }));
         });

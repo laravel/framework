@@ -19,7 +19,7 @@ assertType('User', object_get(new User(), null));
 assertType('User', object_get(new User(), ''));
 assertType('mixed', object_get(new User(), 'name'));
 
-assertType('1', once(fn () => 1));
+assertType('1', once(fn (): int => 1));
 assertType('null', once(function (): void { /** @phpstan-ignore function.void (testing void) */
 }));
 

@@ -62,19 +62,19 @@ class SupportLazyCollectionIsLazyTest extends TestCase
         $collection = LazyCollection::make(['A', 'A', 'B', 'B', 'C', 'C', 'C']);
 
         $this->assertDoesNotEnumerateCollection($collection, function ($collection): void {
-            $collection->chunkWhile(function ($current, $key, $chunk) {
+            $collection->chunkWhile(function ($current, $key, $chunk): bool {
                 return $current === $chunk->last();
             });
         });
 
         $this->assertEnumeratesCollection($collection, 3, function ($collection): void {
-            $collection->chunkWhile(function ($current, $key, $chunk) {
+            $collection->chunkWhile(function ($current, $key, $chunk): bool {
                 return $current === $chunk->last();
             })->first();
         });
 
         $this->assertEnumeratesCollectionOnce($collection, function ($collection): void {
-            $collection->chunkWhile(function ($current, $key, $chunk) {
+            $collection->chunkWhile(function ($current, $key, $chunk): bool {
                 return $current === $chunk->last();
             })->all();
         });
@@ -366,7 +366,7 @@ class SupportLazyCollectionIsLazyTest extends TestCase
     public function testEveryIsLazy()
     {
         $this->assertEnumerates(2, function ($collection): void {
-            $collection->every(function ($value) {
+            $collection->every(function ($value): bool {
                 return $value == 1;
             });
         });
@@ -392,13 +392,13 @@ class SupportLazyCollectionIsLazyTest extends TestCase
     public function testFilterIsLazy()
     {
         $this->assertDoesNotEnumerate(function ($collection): void {
-            $collection->filter(function ($value) {
+            $collection->filter(function ($value): bool {
                 return $value > 5;
             });
         });
 
         $this->assertEnumeratesOnce(function ($collection): void {
-            $collection->filter(function ($value) {
+            $collection->filter(function ($value): bool {
                 return $value > 5;
             })->all();
         });
@@ -411,7 +411,7 @@ class SupportLazyCollectionIsLazyTest extends TestCase
         });
 
         $this->assertEnumerates(2, function ($collection): void {
-            $collection->first(function ($value) {
+            $collection->first(function ($value): bool {
                 return $value == 2;
             });
         });
@@ -616,7 +616,7 @@ class SupportLazyCollectionIsLazyTest extends TestCase
         });
 
         $this->assertEnumerates(2, function ($collection): void {
-            $collection->hasSole(fn ($item) => $item <= 2);
+            $collection->hasSole(fn ($item): bool => $item <= 2);
         });
 
         $this->assertEnumeratesCollection(
@@ -633,7 +633,7 @@ class SupportLazyCollectionIsLazyTest extends TestCase
         });
 
         $this->assertEnumerates(2, function ($collection): void {
-            $collection->hasMany(fn ($item) => $item <= 2);
+            $collection->hasMany(fn ($item): bool => $item <= 2);
         });
 
         $this->assertEnumeratesCollection(
@@ -660,13 +660,13 @@ class SupportLazyCollectionIsLazyTest extends TestCase
     public function testKeyByIsLazy()
     {
         $this->assertDoesNotEnumerate(function ($collection): void {
-            $collection->keyBy(function ($value) {
+            $collection->keyBy(function ($value): string {
                 return "key-of-{$value}";
             });
         });
 
         $this->assertEnumerates(2, function ($collection): void {
-            $collection->keyBy(function ($value) {
+            $collection->keyBy(function ($value): string {
                 return "key-of-{$value}";
             })->take(2)->all();
         });
@@ -736,13 +736,13 @@ class SupportLazyCollectionIsLazyTest extends TestCase
     public function testMapToDictionaryIsLazy()
     {
         $this->assertDoesNotEnumerate(function ($collection): void {
-            $collection->mapToDictionary(function ($value, $key) {
+            $collection->mapToDictionary(function ($value, $key): array {
                 return [$value => $key];
             });
         });
 
         $this->assertEnumeratesOnce(function ($collection): void {
-            $collection->mapToDictionary(function ($value, $key) {
+            $collection->mapToDictionary(function ($value, $key): array {
                 return [$value => $key];
             })->all();
         });
@@ -751,13 +751,13 @@ class SupportLazyCollectionIsLazyTest extends TestCase
     public function testMapToGroupsIsLazy()
     {
         $this->assertDoesNotEnumerate(function ($collection): void {
-            $collection->mapToGroups(function ($value, $key) {
+            $collection->mapToGroups(function ($value, $key): array {
                 return [$value => $key];
             });
         });
 
         $this->assertEnumeratesOnce(function ($collection): void {
-            $collection->mapToGroups(function ($value, $key) {
+            $collection->mapToGroups(function ($value, $key): array {
                 return [$value => $key];
             })->all();
         });
@@ -766,13 +766,13 @@ class SupportLazyCollectionIsLazyTest extends TestCase
     public function testMapWithKeysIsLazy()
     {
         $this->assertDoesNotEnumerate(function ($collection): void {
-            $collection->mapWithKeys(function ($value, $key) {
+            $collection->mapWithKeys(function ($value, $key): array {
                 return [$value => $key];
             });
         });
 
         $this->assertEnumerates(2, function ($collection): void {
-            $collection->mapWithKeys(function ($value, $key) {
+            $collection->mapWithKeys(function ($value, $key): array {
                 return [$value => $key];
             })->take(2)->all();
         });
@@ -876,7 +876,7 @@ class SupportLazyCollectionIsLazyTest extends TestCase
     public function testPartitionEnumeratesOnce()
     {
         $this->assertEnumeratesOnce(function ($collection): void {
-            $collection->partition(function ($value) {
+            $collection->partition(function ($value): bool {
                 return $value > 10;
             });
         });
@@ -956,7 +956,7 @@ class SupportLazyCollectionIsLazyTest extends TestCase
         });
 
         $this->assertEnumeratesOnce(function ($collection): void {
-            $collection->reduceSpread(function ($total, $max, $value) {
+            $collection->reduceSpread(function ($total, $max, $value): array {
                 return [$total + $value, max($max, $value)];
             }, 0, 0);
         });
@@ -1098,7 +1098,7 @@ class SupportLazyCollectionIsLazyTest extends TestCase
         });
 
         $this->assertEnumerates(10, function ($collection): void {
-            $collection->skipUntil(function ($item) {
+            $collection->skipUntil(function ($item): bool {
                 return $item === 10;
             })->first();
         });
@@ -1115,7 +1115,7 @@ class SupportLazyCollectionIsLazyTest extends TestCase
         });
 
         $this->assertEnumerates(10, function ($collection): void {
-            $collection->skipWhile(function ($item) {
+            $collection->skipWhile(function ($item): bool {
                 return $item < 10;
             })->first();
         });
@@ -1149,7 +1149,7 @@ class SupportLazyCollectionIsLazyTest extends TestCase
         });
 
         $this->assertEnumerates(1, function ($collection): void {
-            $collection->firstOrFail(function ($item) {
+            $collection->firstOrFail(function ($item): bool {
                 return $item === 1;
             });
         });
@@ -1165,7 +1165,7 @@ class SupportLazyCollectionIsLazyTest extends TestCase
         });
 
         $this->assertEnumerates(2, function ($collection): void {
-            $collection->firstOrFail(function ($item) {
+            $collection->firstOrFail(function ($item): bool {
                 return $item % 2 === 0;
             });
         });
@@ -1174,13 +1174,13 @@ class SupportLazyCollectionIsLazyTest extends TestCase
     public function testSomeIsLazy()
     {
         $this->assertEnumerates(5, function ($collection): void {
-            $collection->some(function ($value) {
+            $collection->some(function ($value): bool {
                 return $value == 5;
             });
         });
 
         $this->assertEnumeratesOnce(function ($collection): void {
-            $collection->some(function ($value) {
+            $collection->some(function ($value): bool {
                 return false;
             });
         });
@@ -1197,7 +1197,7 @@ class SupportLazyCollectionIsLazyTest extends TestCase
         });
 
         $this->assertEnumeratesOnce(function ($collection): void {
-            $collection->sole(function ($item) {
+            $collection->sole(function ($item): bool {
                 return $item === 1;
             });
         });
@@ -1327,7 +1327,7 @@ class SupportLazyCollectionIsLazyTest extends TestCase
         });
 
         $this->assertEnumerates(10, function ($collection): void {
-            $collection->takeUntil(function ($item) {
+            $collection->takeUntil(function ($item): bool {
                 return $item === 10;
             })->all();
         });
@@ -1369,7 +1369,7 @@ class SupportLazyCollectionIsLazyTest extends TestCase
         });
 
         $this->assertEnumerates(10, function ($collection): void {
-            $collection->takeWhile(function ($item) {
+            $collection->takeWhile(function ($item): bool {
                 return $item < 10;
             })->all();
         });

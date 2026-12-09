@@ -169,8 +169,8 @@ class ScheduleGroupTest extends TestCase
 
         Schedule::days([1, 2, 3, 4, 5, 6])->group(function (): void {
             Schedule::between('07:00', '08:00')->group(function (): void {
-                Schedule::call(fn () => 'Task 1')->everyMinute();
-                Schedule::call(fn () => 'Task 2')->everyFiveMinutes();
+                Schedule::call(fn (): string => 'Task 1')->everyMinute();
+                Schedule::call(fn (): string => 'Task 2')->everyFiveMinutes();
             });
 
             Schedule::call(fn () => 'Task 3')->at('08:05');

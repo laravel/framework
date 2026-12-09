@@ -27,7 +27,7 @@ class RouteServiceProviderTest extends TestCase
             ])
             ->withRouting(
                 using: function (): void {
-                    Route::get('login', fn () => 'Login')->name('login');
+                    Route::get('login', fn (): string => 'Login')->name('login');
                 }
             )
             ->withMiddleware(function (Middleware $middleware): void {
@@ -71,7 +71,7 @@ class AppRouteServiceProvider extends RouteServiceProvider
     public function boot()
     {
         $this->routes(function (): void {
-            Route::get('dashboard', fn () => 'Hello')->name('dashboard');
+            Route::get('dashboard', fn (): string => 'Hello')->name('dashboard');
         });
     }
 }
