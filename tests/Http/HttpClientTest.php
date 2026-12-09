@@ -5049,7 +5049,7 @@ class HttpClientTest extends TestCase
         $this->assertSame(0, $batch->failedRequests);
     }
 
-    public static function methodsReceivingArrayableDataProvider()
+    public static function methodsReceivingArrayableDataProvider(): array
     {
         return [
             'patch' => ['patch'],
@@ -5059,7 +5059,7 @@ class HttpClientTest extends TestCase
         ];
     }
 
-    public static function invalidHeaderValuesProvider()
+    public static function invalidHeaderValuesProvider(): array
     {
         return [
             'object' => [new stdClass],
@@ -5070,7 +5070,7 @@ class HttpClientTest extends TestCase
         ];
     }
 
-    public static function invalidMultipartHeaderValuesProvider()
+    public static function invalidMultipartHeaderValuesProvider(): array
     {
         return [
             'array' => [['nested']],
@@ -5079,7 +5079,7 @@ class HttpClientTest extends TestCase
         ];
     }
 
-    public static function invalidFakeResponseHeaderValuesProvider()
+    public static function invalidFakeResponseHeaderValuesProvider(): array
     {
         return [
             'object' => [new stdClass],

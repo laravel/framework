@@ -340,7 +340,7 @@ class HttpResponseTest extends TestCase
 
 class ArrayableStub implements Arrayable
 {
-    public function toArray()
+    public function toArray(): array
     {
         return ['foo' => 'bar'];
     }
@@ -353,7 +353,7 @@ class ArrayableAndJsonableStub implements Arrayable, Jsonable
         return '{"foo":"bar"}';
     }
 
-    public function toArray()
+    public function toArray(): array
     {
         return [];
     }

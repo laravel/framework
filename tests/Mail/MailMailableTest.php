@@ -858,7 +858,7 @@ class MailMailableTest extends TestCase
                 return new Envelope();
             }
 
-            public function attachments()
+            public function attachments(): array
             {
                 return [
                     Attachment::fromData(fn (): string => 'bar')

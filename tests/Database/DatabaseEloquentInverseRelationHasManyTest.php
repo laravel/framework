@@ -261,7 +261,7 @@ class HasManyInverseUserModelFactory extends Factory
 {
     protected $model = HasManyInverseUserModel::class;
 
-    public function definition()
+    public function definition(): array
     {
         return [];
     }
@@ -296,7 +296,7 @@ class HasManyInversePostModelFactory extends Factory
 {
     protected $model = HasManyInversePostModel::class;
 
-    public function definition()
+    public function definition(): array
     {
         return [
             'user_id' => HasManyInverseUserModel::factory(),

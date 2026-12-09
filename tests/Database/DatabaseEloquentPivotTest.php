@@ -186,7 +186,7 @@ class DatabaseEloquentPivotTest extends TestCase
 
 class DatabaseEloquentPivotTestDateStub extends Pivot
 {
-    public function getDates()
+    public function getDates(): array
     {
         return [];
     }

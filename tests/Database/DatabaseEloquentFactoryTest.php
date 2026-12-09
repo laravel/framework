@@ -1194,7 +1194,7 @@ class FactoryTestUserFactory extends Factory
 {
     protected $model = FactoryTestUser::class;
 
-    public function definition()
+    public function definition(): array
     {
         return [
             'name' => $this->faker->name(),
@@ -1252,7 +1252,7 @@ class FactoryTestPostFactory extends Factory
 {
     protected $model = FactoryTestPost::class;
 
-    public function definition()
+    public function definition(): array
     {
         return [
             'user_id' => FactoryTestUserFactory::new(),
@@ -1304,7 +1304,7 @@ class FactoryTestCommentFactory extends Factory
 {
     protected $model = FactoryTestComment::class;
 
-    public function definition()
+    public function definition(): array
     {
         return [
             'commentable_id' => FactoryTestPostFactory::new(),
@@ -1338,7 +1338,7 @@ class FactoryTestRoleFactory extends Factory
 {
     protected $model = FactoryTestRole::class;
 
-    public function definition()
+    public function definition(): array
     {
         return [
             'name' => $this->faker->name(),
@@ -1365,7 +1365,7 @@ class FactoryTestGuessModelFactory extends Factory
         return __NAMESPACE__.'\\';
     }
 
-    public function definition()
+    public function definition(): array
     {
         return [
             'name' => $this->faker->name(),
@@ -1382,7 +1382,7 @@ class FactoryTestGuessModel extends Eloquent
 
 class FactoryTestUseFactoryAttributeFactory extends Factory
 {
-    public function definition()
+    public function definition(): array
     {
         return [
             'name' => $this->faker->name(),
@@ -1400,7 +1400,7 @@ class FactoryTestUserWithArray extends Eloquent
 {
     protected $table = 'users';
 
-    protected function casts()
+    protected function casts(): array
     {
         return ['options' => 'array'];
     }
@@ -1419,7 +1419,7 @@ class FactoryTestUserWithArrayFactory extends Factory
 {
     protected $model = FactoryTestUserWithArray::class;
 
-    public function definition()
+    public function definition(): array
     {
         return [
             'name' => 'killer mike',
@@ -1432,7 +1432,7 @@ class FactoryTestUserWithCallbacksFactory extends Factory
 {
     protected $model = FactoryTestUser::class;
 
-    public function definition()
+    public function definition(): array
     {
         return [
             'name' => $this->faker->name(),

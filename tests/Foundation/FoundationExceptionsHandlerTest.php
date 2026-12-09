@@ -1069,7 +1069,7 @@ class RenderableException extends Exception
 
 class ContextProvidingException extends Exception
 {
-    public function context()
+    public function context(): array
     {
         return [
             'foo' => 'bar',

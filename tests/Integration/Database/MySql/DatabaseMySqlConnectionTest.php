@@ -47,7 +47,7 @@ class DatabaseMySqlConnectionTest extends MySqlTestCase
         );
     }
 
-    public static function floatComparisonsDataProvider()
+    public static function floatComparisonsDataProvider(): array
     {
         return [
             [0.2, '=', true],
@@ -97,7 +97,7 @@ class DatabaseMySqlConnectionTest extends MySqlTestCase
         $this->assertSame(! $expected, DB::table(self::TABLE)->whereNotNull(self::JSON_COL.'->'.$key)->exists());
     }
 
-    public static function jsonWhereNullDataProvider()
+    public static function jsonWhereNullDataProvider(): array
     {
         return [
             'key not exists' => [true, 'invalid'],
@@ -145,7 +145,7 @@ class DatabaseMySqlConnectionTest extends MySqlTestCase
         $this->assertSame($count, DB::table(self::TABLE)->whereJsonContainsKey($column)->count());
     }
 
-    public static function jsonContainsKeyDataProvider()
+    public static function jsonContainsKeyDataProvider(): array
     {
         return [
             'string key' => [4, 'json_col->foo'],

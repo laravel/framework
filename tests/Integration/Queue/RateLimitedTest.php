@@ -413,7 +413,7 @@ class NonAdminTestJob extends RateLimitedTestJob
 
 class RateLimitedDontReleaseTestJob extends RateLimitedTestJob
 {
-    public function middleware()
+    public function middleware(): array
     {
         return [(new RateLimited('test'))->dontRelease()];
     }
@@ -421,7 +421,7 @@ class RateLimitedDontReleaseTestJob extends RateLimitedTestJob
 
 class RateLimitedReleaseAfterTestJob extends RateLimitedTestJob
 {
-    public function middleware()
+    public function middleware(): array
     {
         return [(new RateLimited('test'))->releaseAfter(60)];
     }

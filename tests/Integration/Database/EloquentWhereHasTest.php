@@ -125,7 +125,7 @@ class EloquentWhereHasTest extends DatabaseTestCase
         $this->assertEquals($userOrWhereHas->first()->id, $query->first()->id);
     }
 
-    public static function dataProviderWhereRelationCallback()
+    public static function dataProviderWhereRelationCallback(): array
     {
         $callbackArray = function ($value): array {
             $callbackEloquent = function (EloquentBuilder $builder) use ($value): void {

@@ -3709,7 +3709,7 @@ class EloquentModelCamelStub extends EloquentModelStub
 
 class EloquentDateModelStub extends EloquentModelStub
 {
-    public function getDates()
+    public function getDates(): array
     {
         return ['created_at', 'updated_at'];
     }
@@ -3941,7 +3941,7 @@ class EloquentModelDynamicHiddenStub extends Model
     protected $table = 'stub';
     protected $guarded = [];
 
-    public function getHidden()
+    public function getHidden(): array
     {
         return ['age', 'id'];
     }
@@ -3964,7 +3964,7 @@ class EloquentModelDynamicVisibleStub extends Model
     protected $table = 'stub';
     protected $guarded = [];
 
-    public function getVisible()
+    public function getVisible(): array
     {
         return ['name', 'id'];
     }
@@ -4372,7 +4372,7 @@ class CustomEloquentCollection extends Collection
 
 class EloquentModelWithUseFactoryAttributeFactory extends Factory
 {
-    public function definition()
+    public function definition(): array
     {
         return [];
     }

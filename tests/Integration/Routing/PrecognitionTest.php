@@ -1509,7 +1509,7 @@ class PrecognitionTestRequest extends FormRequest
 
 class NestedPrecognitionTestRequest extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return [
             'nested' => ['required', 'array', 'min:1'],
@@ -1520,7 +1520,7 @@ class NestedPrecognitionTestRequest extends FormRequest
 
 class PrecognitionRequestWithEscapedDots extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return [
             'escaped\.dot' => ['required'],

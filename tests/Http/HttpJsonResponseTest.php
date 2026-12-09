@@ -22,7 +22,7 @@ class HttpJsonResponseTest extends TestCase
         $this->assertSame('bar', $response->getData()->foo);
     }
 
-    public static function setAndRetrieveDataProvider()
+    public static function setAndRetrieveDataProvider(): array
     {
         return [
             'Jsonable data' => [new JsonResponseTestJsonableObject],
@@ -80,7 +80,7 @@ class HttpJsonResponseTest extends TestCase
         new JsonResponse(['data' => $data], 200, [], JSON_PARTIAL_OUTPUT_ON_ERROR);
     }
 
-    public static function jsonErrorDataProvider()
+    public static function jsonErrorDataProvider(): array
     {
         // Resources can't be encoded
         $resource = tmpfile();
@@ -128,7 +128,7 @@ class JsonResponseTestJsonSerializeObject implements JsonSerializable
 
 class JsonResponseTestArrayableObject implements Arrayable
 {
-    public function toArray()
+    public function toArray(): array
     {
         return ['foo' => 'bar'];
     }

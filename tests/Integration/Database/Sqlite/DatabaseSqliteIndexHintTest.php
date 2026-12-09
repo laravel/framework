@@ -37,7 +37,7 @@ class DatabaseSqliteIndexHintTest extends DatabaseTestCase
         $this->assertSame(1, DB::table('posts')->forceIndex($index)->where('user_id', 1)->count());
     }
 
-    public static function forceIndexDataProvider()
+    public static function forceIndexDataProvider(): array
     {
         return [
             'named index' => ['posts_user_id_index'],

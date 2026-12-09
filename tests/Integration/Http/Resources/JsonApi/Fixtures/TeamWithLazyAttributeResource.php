@@ -13,7 +13,7 @@ class TeamWithLazyAttributeResource extends JsonApiResource
         return 'teams';
     }
 
-    public function toAttributes(Request $request)
+    public function toAttributes(Request $request): array
     {
         return [
             'name' => $this->name,

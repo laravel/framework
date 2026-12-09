@@ -281,7 +281,7 @@ class NotifiableEmailLocalePreferredUser extends Model implements HasLocalePrefe
 
 class GreetingMailNotification extends Notification
 {
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return [MailChannel::class];
     }
@@ -296,7 +296,7 @@ class GreetingMailNotification extends Notification
 
 class GreetingMailNotificationWithMailable extends Notification
 {
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return [MailChannel::class];
     }

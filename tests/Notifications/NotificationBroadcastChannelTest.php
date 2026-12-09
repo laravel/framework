@@ -107,7 +107,7 @@ class NotificationBroadcastChannelTest extends TestCase
 
 class NotificationBroadcastChannelTestNotification extends Notification
 {
-    public function toArray($notifiable)
+    public function toArray($notifiable): array
     {
         return ['invoice_id' => 1];
     }
@@ -115,12 +115,12 @@ class NotificationBroadcastChannelTestNotification extends Notification
 
 class CustomChannelsTestNotification extends Notification
 {
-    public function toArray($notifiable)
+    public function toArray($notifiable): array
     {
         return ['invoice_id' => 1];
     }
 
-    public function broadcastOn()
+    public function broadcastOn(): array
     {
         return [new PrivateChannel('custom-channel')];
     }
@@ -128,7 +128,7 @@ class CustomChannelsTestNotification extends Notification
 
 class CustomEventNameTestNotification extends Notification
 {
-    public function toArray($notifiable)
+    public function toArray($notifiable): array
     {
         return ['invoice_id' => 1];
     }
@@ -141,7 +141,7 @@ class CustomEventNameTestNotification extends Notification
 
 class TestNotificationBroadCastedNow extends Notification
 {
-    public function toArray($notifiable)
+    public function toArray($notifiable): array
     {
         return ['invoice_id' => 1];
     }
@@ -154,12 +154,12 @@ class TestNotificationBroadCastedNow extends Notification
 
 class CustomBroadcastWithTestNotification extends Notification
 {
-    public function toArray($notifiable)
+    public function toArray($notifiable): array
     {
         return ['invoice_id' => 1];
     }
 
-    public function broadcastWith()
+    public function broadcastWith(): array
     {
         return ['id' => 1, 'type' => 'custom', 'additional' => 'custom'];
     }

@@ -392,7 +392,7 @@ class LogManagerTest extends TestCase
         $this->assertSame('Y/m/d--test', $dateFormat->getValue($formatter));
     }
 
-    public static function rotatingFileDriverDataProvider()
+    public static function rotatingFileDriverDataProvider(): array
     {
         return [
             'daily' => ['daily', 'Y-m-d', ['2026-01-01', '2026-01-02', '2026-01-03']],

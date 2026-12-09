@@ -16,7 +16,7 @@ class UserResource extends JsonApiResource
     ];
 
     #[\Override]
-    public function toAttributes(Request $request)
+    public function toAttributes(Request $request): array
     {
         return [
             'name' => $this->name,

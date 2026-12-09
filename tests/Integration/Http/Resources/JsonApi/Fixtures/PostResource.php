@@ -18,7 +18,7 @@ class PostResource extends JsonApiResource
     ];
 
     #[\Override]
-    public function toRelationships(Request $request)
+    public function toRelationships(Request $request): array
     {
         return [
             'author' => AuthorResource::class,

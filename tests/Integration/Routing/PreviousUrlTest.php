@@ -32,7 +32,7 @@ class PreviousUrlTest extends TestCase
 
 class DummyFormRequest extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return [
             'foo' => [

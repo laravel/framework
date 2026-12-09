@@ -66,7 +66,7 @@ class SupportJsTest extends TestCase
                 return ['foo' => 'hello', 'bar' => 'world'];
             }
 
-            public function toArray()
+            public function toArray(): array
             {
                 return ['foo' => 'not hello', 'bar' => 'not world'];
             }
@@ -98,7 +98,7 @@ class SupportJsTest extends TestCase
                 return ['foo' => 'not hello', 'bar' => 'not world'];
             }
 
-            public function toArray()
+            public function toArray(): array
             {
                 return ['foo' => 'not hello', 'bar' => 'not world'];
             }
@@ -118,7 +118,7 @@ class SupportJsTest extends TestCase
 
             public $bar = 'not world';
 
-            public function toArray()
+            public function toArray(): array
             {
                 return ['foo' => 'hello', 'bar' => 'world'];
             }
@@ -149,7 +149,7 @@ class SupportJsTest extends TestCase
                 return '<p>Hello, World!</p>';
             }
 
-            public function toArray()
+            public function toArray(): array
             {
                 return ['foo' => 'hello', 'bar' => 'world'];
             }

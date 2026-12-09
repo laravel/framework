@@ -46,7 +46,7 @@ class DeclarativeSubscriber
 {
     public static $string = '';
 
-    public function subscribe()
+    public function subscribe(): array
     {
         return [
             'myEvent1' => [

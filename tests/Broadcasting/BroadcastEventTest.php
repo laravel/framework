@@ -268,7 +268,7 @@ enum TestBroadcastEventName: string
 
 class TestBroadcastEventWithManualData extends TestBroadcastEvent
 {
-    public function broadcastWith()
+    public function broadcastWith(): array
     {
         return ['name' => 'Taylor'];
     }
@@ -286,7 +286,7 @@ class TestBroadcastEventWithSpecificBroadcaster extends TestBroadcastEvent
 
 class TestBroadcastEventWithChannelsPerConnection extends TestBroadcastEvent
 {
-    public function broadcastConnections()
+    public function broadcastConnections(): array
     {
         return [
             'first_connection',
@@ -294,7 +294,7 @@ class TestBroadcastEventWithChannelsPerConnection extends TestBroadcastEvent
         ];
     }
 
-    public function broadcastWith()
+    public function broadcastWith(): array
     {
         return [
             'first_connection' => [
@@ -308,7 +308,7 @@ class TestBroadcastEventWithChannelsPerConnection extends TestBroadcastEvent
         ];
     }
 
-    public function broadcastOn()
+    public function broadcastOn(): array
     {
         return [
             'first_connection' => ['first-channel'],

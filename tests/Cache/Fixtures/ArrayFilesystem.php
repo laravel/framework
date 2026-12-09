@@ -119,12 +119,12 @@ class ArrayFilesystem implements Filesystem
         return $this->files($directory, true);
     }
 
-    public function directories($directory = null, $recursive = false)
+    public function directories($directory = null, $recursive = false): array
     {
         return [];
     }
 
-    public function allDirectories($directory = null)
+    public function allDirectories($directory = null): array
     {
         return [];
     }

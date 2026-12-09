@@ -77,7 +77,7 @@ class CommandTest extends TestCase
             {
             }
 
-            protected function getArguments()
+            protected function getArguments(): array
             {
                 return [
                     new InputArgument('argument-one', InputArgument::REQUIRED, 'first test argument'),
@@ -91,7 +91,7 @@ class CommandTest extends TestCase
                 ];
             }
 
-            protected function getOptions()
+            protected function getOptions(): array
             {
                 return [
                     new InputOption('option-one', 'o', InputOption::VALUE_OPTIONAL, 'first test option'),
@@ -135,7 +135,7 @@ class CommandTest extends TestCase
             {
             }
 
-            protected function getArguments()
+            protected function getArguments(): array
             {
                 return [
                     ['type', InputArgument::OPTIONAL, 'a backed enum argument'],
@@ -144,7 +144,7 @@ class CommandTest extends TestCase
                 ];
             }
 
-            protected function getOptions()
+            protected function getOptions(): array
             {
                 return [
                     ['limit', null, InputOption::VALUE_OPTIONAL, 'an integer option'],

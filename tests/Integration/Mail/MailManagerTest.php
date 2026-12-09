@@ -188,7 +188,7 @@ class MailManagerTest extends TestCase
         $this->assertStringContainsString('To: taylor@laravel.com', $sentMessage->toString());
     }
 
-    public static function emptyTransportConfigDataProvider()
+    public static function emptyTransportConfigDataProvider(): array
     {
         return [
             [null],

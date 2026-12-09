@@ -200,7 +200,7 @@ class OverlappingTestJob
 
 class SkipOverlappingTestJob extends OverlappingTestJob
 {
-    public function middleware()
+    public function middleware(): array
     {
         return [(new WithoutOverlapping)->dontRelease()];
     }

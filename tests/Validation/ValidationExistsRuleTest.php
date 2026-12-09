@@ -279,7 +279,7 @@ class ValidationExistsRuleTest extends TestCase
         $this->assertSame($passes, $v->passes());
     }
 
-    public static function literalWhereValuesProvider()
+    public static function literalWhereValuesProvider(): array
     {
         $breakout = 'x\\",id,NOT_NULL,type,"';
 

@@ -327,7 +327,7 @@ class PredisConnectorTest extends TestCase
         $this->assertCount(1, $client->calls);
     }
 
-    public static function pipelineAndTransactionMethods()
+    public static function pipelineAndTransactionMethods(): array
     {
         return [['pipeline'], ['transaction'], ['Pipeline']];
     }

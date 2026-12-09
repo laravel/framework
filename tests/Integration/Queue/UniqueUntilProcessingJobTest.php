@@ -88,7 +88,7 @@ class UniqueTestJobThatDoesNotRelease implements ShouldQueue, ShouldBeUniqueUnti
 
 class UniqueUntilProcessingJobThatReleases extends UniqueTestJobThatDoesNotRelease
 {
-    public function middleware()
+    public function middleware(): array
     {
         return [
             function ($job) {
@@ -109,7 +109,7 @@ class UniqueUntilProcessingJobThatReleasesOnce extends UniqueTestJobThatDoesNotR
 {
     public $tries = 2;
 
-    public function middleware()
+    public function middleware(): array
     {
         return [
             function ($job, $next) {

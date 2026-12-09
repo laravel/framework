@@ -810,7 +810,7 @@ class JsonApiResourceTest extends TestCase
         Route::get('things-with-merged-attributes/{id}', function ($id) {
             return new class(['id' => (int) $id, 'name' => 'test', 'secret' => 'hidden', 'notes' => 'internal']) extends ArrayBackedJsonApiResource
             {
-                public function toAttributes(Request $request)
+                public function toAttributes(Request $request): array
                 {
                     return [
                         'name' => $this->resource['name'],

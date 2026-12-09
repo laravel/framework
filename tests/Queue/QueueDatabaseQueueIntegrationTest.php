@@ -220,7 +220,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
         $this->assertSame(1, $failed);
     }
 
-    protected function availableJob()
+    protected function availableJob(): array
     {
         return [
             'id' => 1,
@@ -392,7 +392,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
         $this->assertIsNumeric($row->available_at);
     }
 
-    public static function pushJobsDataProvider()
+    public static function pushJobsDataProvider(): array
     {
         $uuid = Str::uuid()->toString();
 

@@ -388,7 +388,7 @@ class DOBCaster implements CastsAttributes
         return Carbon::parse($value);
     }
 
-    public function set($model, $key, $value, $attributes)
+    public function set($model, $key, $value, $attributes): array
     {
         if ($value instanceof Carbon) {
             return [$key => $value->toDateString()];
@@ -408,7 +408,7 @@ class HashCaster implements CastsInboundAttributes
     {
     }
 
-    public function set($model, $key, $value, $attributes)
+    public function set($model, $key, $value, $attributes): array
     {
         return [$key => hash($this->algorithm, $value)];
     }
@@ -421,7 +421,7 @@ class UppercaseCaster implements CastsAttributes
         return strtoupper($value);
     }
 
-    public function set($model, $key, $value, $attributes)
+    public function set($model, $key, $value, $attributes): array
     {
         return [$key => strtoupper($value)];
     }
@@ -438,7 +438,7 @@ class AddressCaster implements CastsAttributes
         return new Address($attributes['address_line_one'], $attributes['address_line_two']);
     }
 
-    public function set($model, $key, $value, $attributes)
+    public function set($model, $key, $value, $attributes): array
     {
         if (is_null($value)) {
             return [

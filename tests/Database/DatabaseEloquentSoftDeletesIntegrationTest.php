@@ -1094,7 +1094,7 @@ class DatabaseEloquentSoftDeletesIntegrationTest extends TestCase
      *
      * @return \Illuminate\Tests\Database\SoftDeletesTestUser[]
      */
-    protected function createUsers()
+    protected function createUsers(): array
     {
         $taylor = SoftDeletesTestUser::create(['id' => 1, 'email' => 'taylorotwell@gmail.com', 'user_id' => 2]);
         $abigail = SoftDeletesTestUser::create(['id' => 2, 'email' => 'abigailotwell@gmail.com']);

@@ -1594,7 +1594,7 @@ class SupportHelpersTest extends TestCase
         $this->assertEquals((object) ['name' => 'Taylor', 'role' => 'Developer'], literal(name: 'Taylor', role: 'Developer'));
     }
 
-    public static function providesPregReplaceArrayData()
+    public static function providesPregReplaceArrayData(): array
     {
         $pointerArray = ['Taylor', 'Otwell'];
 

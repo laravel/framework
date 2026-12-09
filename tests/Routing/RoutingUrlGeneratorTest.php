@@ -584,7 +584,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('http://sub.foo.com/foo/bar', $url->route('foo'));
     }
 
-    public static function providerRouteParameters()
+    public static function providerRouteParameters(): array
     {
         return [
             [['test' => 123]],
@@ -611,7 +611,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('http://www.foo.com:8080/foo?test=123', $url->route('foo', $parameters));
     }
 
-    public static function provideParametersAndExpectedMeaningfulExceptionMessages()
+    public static function provideParametersAndExpectedMeaningfulExceptionMessages(): array
     {
         return [
             'Missing parameters "one", "two" and "three"' => [

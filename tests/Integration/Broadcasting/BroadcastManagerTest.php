@@ -724,7 +724,7 @@ class TestForwardedEvent implements ShouldBroadcast
 
 class TestEventOnMercureAndLog extends TestEvent
 {
-    public function broadcastConnections()
+    public function broadcastConnections(): array
     {
         return ['mercure', 'log'];
     }

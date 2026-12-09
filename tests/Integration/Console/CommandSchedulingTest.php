@@ -98,7 +98,7 @@ class CommandSchedulingTest extends TestCase
         $this->assertLogged(...$expected);
     }
 
-    public static function executionProvider()
+    public static function executionProvider(): array
     {
         return [
             'Foreground' => [false, ['foreground:before', 'handled', 'foreground:after']],

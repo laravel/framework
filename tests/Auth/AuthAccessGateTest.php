@@ -666,7 +666,7 @@ class AuthAccessGateTest extends TestCase
     /**
      * @return array
      */
-    public static function notCallableDataProvider()
+    public static function notCallableDataProvider(): array
     {
         return [
             [1],
@@ -1147,7 +1147,7 @@ class AuthAccessGateTest extends TestCase
         $this->assertEquals($expectedHasValue, $gate->has($abilitiesToCheck));
     }
 
-    public static function hasAbilitiesTestDataProvider()
+    public static function hasAbilitiesTestDataProvider(): array
     {
         $abilities = ['foo' => 'foo', 'bar' => 'bar'];
         $noAbilities = [];

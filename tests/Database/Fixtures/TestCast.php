@@ -26,7 +26,7 @@ class TestCast implements CastsAttributes
     /**
      * @return array
      */
-    public function set(Model $model, string $key, mixed $value, array $attributes)
+    public function set(Model $model, string $key, mixed $value, array $attributes): array
     {
         if (! $value instanceof TestValueObject) {
             return [

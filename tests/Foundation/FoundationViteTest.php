@@ -1834,7 +1834,7 @@ class FoundationViteTest extends TestCase
         $this->cleanViteManifest($buildDir);
     }
 
-    protected function sharedChunksManifest()
+    protected function sharedChunksManifest(): array
     {
         return [
             'resources/js/app.js' => [

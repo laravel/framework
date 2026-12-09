@@ -7,7 +7,7 @@ use Orchestra\Testbench\TestCase;
 
 class FoundationServiceProvidersTest extends TestCase
 {
-    protected function getPackageProviders($app)
+    protected function getPackageProviders($app): array
     {
         return [HeadServiceProvider::class];
     }

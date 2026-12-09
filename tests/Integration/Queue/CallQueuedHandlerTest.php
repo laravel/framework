@@ -213,7 +213,7 @@ abstract class AbstractCallQueuedHandlerTestJobWithMiddleware
 {
     public static $middlewareCommand;
 
-    public function middleware()
+    public function middleware(): array
     {
         return [
             new class

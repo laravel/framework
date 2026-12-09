@@ -19,7 +19,7 @@ class RouteUriTest extends TestCase
     /**
      * @return array
      */
-    public static function uriProvider()
+    public static function uriProvider(): array
     {
         return [
             [

@@ -57,7 +57,7 @@ class ResourceTest extends TestCase
     {
         $resource = new class((new User)->forceFill(['id' => 1, 'name' => 'Taylor Otwell'])) extends JsonResource
         {
-            public function toArray(Request $request)
+            public function toArray(Request $request): array
             {
                 return [
                     'id' => $this->id,

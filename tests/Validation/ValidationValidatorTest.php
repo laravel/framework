@@ -8902,7 +8902,7 @@ class ValidationValidatorTest extends TestCase
                         return $value === 'taylor';
                     }
 
-                    public function message()
+                    public function message(): array
                     {
                         return [':attribute must be taylor', ':attribute must be a first name'];
                     }
@@ -8927,7 +8927,7 @@ class ValidationValidatorTest extends TestCase
                             return $value === 'taylor';
                         }
 
-                        public function message()
+                        public function message(): array
                         {
                             return [':attribute must be taylor', ':attribute must be a first name'];
                         }
@@ -8961,7 +8961,7 @@ class ValidationValidatorTest extends TestCase
                             return $value === $this->data['password_confirmation'];
                         }
 
-                        public function message()
+                        public function message(): array
                         {
                             return ['The :attribute confirmation does not match.'];
                         }
@@ -8991,7 +8991,7 @@ class ValidationValidatorTest extends TestCase
                             return $value === $this->data['password_confirmation'];
                         }
 
-                        public function message()
+                        public function message(): array
                         {
                             return ['The :attribute confirmation does not match.'];
                         }
@@ -9029,7 +9029,7 @@ class ValidationValidatorTest extends TestCase
                             return $value === 2 * $this->validator->getData()['base'];
                         }
 
-                        public function message()
+                        public function message(): array
                         {
                             return ['The :attribute must be the double of base.'];
                         }
@@ -9065,7 +9065,7 @@ class ValidationValidatorTest extends TestCase
                             return $value === 2 * $this->validator->getData()['base'];
                         }
 
-                        public function message()
+                        public function message(): array
                         {
                             return ['The :attribute must be the double of base.'];
                         }
@@ -9102,7 +9102,7 @@ class ValidationValidatorTest extends TestCase
                             return $value === 2 * $this->validator->getData()['base'];
                         }
 
-                        public function message()
+                        public function message(): array
                         {
                             return ['The :attribute must be the double of base.'];
                         }

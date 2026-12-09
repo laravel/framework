@@ -234,7 +234,7 @@ class MorphOneInversePostModelFactory extends Factory
 {
     protected $model = MorphOneInversePostModel::class;
 
-    public function definition()
+    public function definition(): array
     {
         return [];
     }
@@ -262,7 +262,7 @@ class MorphOneInverseImageModelFactory extends Factory
 {
     protected $model = MorphOneInverseImageModel::class;
 
-    public function definition()
+    public function definition(): array
     {
         return [
             'imageable_type' => MorphOneInversePostModel::class,

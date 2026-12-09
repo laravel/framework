@@ -363,7 +363,7 @@ class TestEloquentModelWithNullableCustomCasts extends Model
      *
      * @return array
      */
-    protected function casts()
+    protected function casts(): array
     {
         return [
             'array_object' => AsArrayObject::nullable(),

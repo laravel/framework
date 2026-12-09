@@ -78,7 +78,7 @@ class SendingQueuedMailTestMail extends Mailable
         return $this->view('view');
     }
 
-    public function middleware()
+    public function middleware(): array
     {
         return [new RateLimited('limiter')];
     }

@@ -346,7 +346,7 @@ class ContainerCallCallableClassStringStub
         $this->default = $default;
     }
 
-    public function __invoke(ContainerTestCallStub $dependency)
+    public function __invoke(ContainerTestCallStub $dependency): array
     {
         return [$this->stub, $this->default, $dependency];
     }

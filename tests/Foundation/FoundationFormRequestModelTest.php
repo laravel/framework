@@ -148,7 +148,7 @@ class FoundationFormRequestModelTest extends TestCase
         }));
     }
 
-    public static function emptyInputProvider()
+    public static function emptyInputProvider(): array
     {
         return [
             [[]],
@@ -348,7 +348,7 @@ class FoundationFormRequestModelTest extends TestCase
         $this->assertSame([$post->id], $models->modelKeys());
     }
 
-    public static function collectionKeyProvider()
+    public static function collectionKeyProvider(): array
     {
         return [
             ['blog_post_ids'],

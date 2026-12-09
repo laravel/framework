@@ -83,7 +83,7 @@ class ParallelTestingTest extends TestCase
         $this->assertSame('1', (string) $parallelTesting->token());
     }
 
-    public static function callbacks()
+    public static function callbacks(): array
     {
         return [
             ['setUpProcess'],

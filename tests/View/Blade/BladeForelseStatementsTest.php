@@ -93,7 +93,7 @@ tag empty
         $this->compiler->compileString($string);
     }
 
-    public static function invalidForelseStatementsDataProvider()
+    public static function invalidForelseStatementsDataProvider(): array
     {
         return [
             ['@forelse'],

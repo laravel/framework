@@ -84,7 +84,7 @@ class BroadcastedEventsTest extends TestCase
 
         $event = new class implements ShouldBroadcast
         {
-            public function broadcastOn()
+            public function broadcastOn(): array
             {
                 return ['channel-1', 'channel-2'];
             }
@@ -105,7 +105,7 @@ class BroadcastedEventsTest extends TestCase
         {
             public $connection = 'custom-connection';
 
-            public function broadcastOn()
+            public function broadcastOn(): array
             {
                 return ['test-channel'];
             }
@@ -124,7 +124,7 @@ class BroadcastedEventsTest extends TestCase
 
         $event = new class implements ShouldBroadcast
         {
-            public function broadcastOn()
+            public function broadcastOn(): array
             {
                 return ['test-channel'];
             }
@@ -150,12 +150,12 @@ class BroadcastedEventsTest extends TestCase
         {
             public $customData = 'test-data';
 
-            public function broadcastOn()
+            public function broadcastOn(): array
             {
                 return ['test-channel'];
             }
 
-            public function broadcastWith()
+            public function broadcastWith(): array
             {
                 return ['custom' => $this->customData];
             }
@@ -204,7 +204,7 @@ class PendingBroadcastWithoutDestructor extends PendingBroadcast
 
 class BroadcastEvent implements ShouldBroadcast
 {
-    public function broadcastOn()
+    public function broadcastOn(): array
     {
         return ['test-channel'];
     }
@@ -217,7 +217,7 @@ class BroadcastEvent implements ShouldBroadcast
 
 class AlwaysBroadcastEvent implements ShouldBroadcast
 {
-    public function broadcastOn()
+    public function broadcastOn(): array
     {
         return ['test-channel'];
     }

@@ -94,12 +94,12 @@ class DummyPromptsWithLaravelRulesMessagesAndAttributesCommand extends Command
         text('What is your name?', validate: ['name' => 'required']);
     }
 
-    protected function validationMessages()
+    protected function validationMessages(): array
     {
         return ['name.required' => 'Your :attribute is mandatory.'];
     }
 
-    protected function validationAttributes()
+    protected function validationAttributes(): array
     {
         return ['name' => 'full name'];
     }

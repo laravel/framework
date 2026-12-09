@@ -197,7 +197,7 @@ class ScheduleGroupTest extends TestCase
         );
     }
 
-    public static function scheduleTestCases()
+    public static function scheduleTestCases(): array
     {
         return [
             [

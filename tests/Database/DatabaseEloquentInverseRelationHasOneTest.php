@@ -205,7 +205,7 @@ class HasOneInverseParentModelFactory extends Factory
 {
     protected $model = HasOneInverseParentModel::class;
 
-    public function definition()
+    public function definition(): array
     {
         return [];
     }
@@ -233,7 +233,7 @@ class HasOneInverseChildModelFactory extends Factory
 {
     protected $model = HasOneInverseChildModel::class;
 
-    public function definition()
+    public function definition(): array
     {
         return [
             'parent_id' => HasOneInverseParentModel::factory(),

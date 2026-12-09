@@ -232,7 +232,7 @@ class FoundationFormRequestTest extends TestCase
         {
             public $value = 'value-from-request';
 
-            public function rules()
+            public function rules(): array
             {
                 return [];
             }
@@ -248,7 +248,7 @@ class FoundationFormRequestTest extends TestCase
                 };
             }
 
-            public function after(InjectedDependency $dep)
+            public function after(InjectedDependency $dep): array
             {
                 return [
                     new AfterValidationRule($dep->value),
@@ -842,7 +842,7 @@ class FoundationFormRequestTest extends TestCase
 
 class FoundationTestFormRequestStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['name' => 'required'];
     }
@@ -855,7 +855,7 @@ class FoundationTestFormRequestStub extends FormRequest
 
 class FoundationTestFormRequestNestedStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['nested.foo' => 'required', 'array.*' => 'integer'];
     }
@@ -868,7 +868,7 @@ class FoundationTestFormRequestNestedStub extends FormRequest
 
 class FoundationTestFormRequestNestedChildStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['nested.foo' => 'required'];
     }
@@ -881,7 +881,7 @@ class FoundationTestFormRequestNestedChildStub extends FormRequest
 
 class FoundationTestFormRequestNestedArrayStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['nested.*.bar' => 'required'];
     }
@@ -896,7 +896,7 @@ class FoundationTestFormRequestTwiceStub extends FormRequest
 {
     public static $count = 0;
 
-    public function rules()
+    public function rules(): array
     {
         return ['name' => 'required'];
     }
@@ -924,7 +924,7 @@ class FoundationTestFormRequestForbiddenStub extends FormRequest
 
 class FoundationTestFormRequestHooks extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['name' => 'required'];
     }
@@ -955,7 +955,7 @@ class FoundationTestFormRequestForbiddenWithResponseStub extends FormRequest
 
 class FoundationTestFormRequestPassesWithResponseStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return [];
     }
@@ -969,7 +969,7 @@ class FoundationTestFormRequestPassesWithResponseStub extends FormRequest
 #[ErrorBag('login')]
 class FoundationTestFormRequestWithErrorBagAttribute extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['name' => 'required'];
     }
@@ -986,7 +986,7 @@ class FoundationTestFormRequestWithErrorBagAttribute extends FormRequest
 #[FailOnUnknownFields]
 abstract class FoundationTestFormRequestParentWithAttributesStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['name' => 'required', 'email' => 'required'];
     }
@@ -1081,7 +1081,7 @@ class FoundationTestFormRequestWithGetRules extends FormRequest
 #[FailOnUnknownFields]
 class FoundationTestFormRequestFailOnUnknownFieldsStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['name' => 'required'];
     }
@@ -1095,7 +1095,7 @@ class FoundationTestFormRequestFailOnUnknownFieldsStub extends FormRequest
 #[FailOnUnknownFields(false)]
 class FoundationTestFormRequestSkipUnknownFieldsFailureStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['name' => 'required'];
     }
@@ -1109,7 +1109,7 @@ class FoundationTestFormRequestSkipUnknownFieldsFailureStub extends FormRequest
 #[FailOnUnknownFields]
 class FoundationTestFormRequestFailOnUnknownFieldsWithWildcardStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['items.*.id' => 'required'];
     }
@@ -1123,7 +1123,7 @@ class FoundationTestFormRequestFailOnUnknownFieldsWithWildcardStub extends FormR
 #[FailOnUnknownFields]
 class FoundationTestFormRequestFailOnUnknownFieldsSingleSegmentWildcardStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['items.*' => 'array'];
     }
@@ -1137,7 +1137,7 @@ class FoundationTestFormRequestFailOnUnknownFieldsSingleSegmentWildcardStub exte
 #[FailOnUnknownFields]
 class FoundationTestFormRequestFailOnUnknownFieldsLiteralDotStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['profile.name' => 'sometimes|integer'];
     }
@@ -1151,7 +1151,7 @@ class FoundationTestFormRequestFailOnUnknownFieldsLiteralDotStub extends FormReq
 #[FailOnUnknownFields]
 class FoundationTestFormRequestFailOnUnknownFieldsEscapedDotStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['profile\.name' => 'sometimes|string'];
     }
@@ -1165,7 +1165,7 @@ class FoundationTestFormRequestFailOnUnknownFieldsEscapedDotStub extends FormReq
 #[FailOnUnknownFields]
 class FoundationTestFormRequestFailOnUnknownFieldsSometimesWildcardStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['items.*.id' => 'sometimes|integer'];
     }
@@ -1179,7 +1179,7 @@ class FoundationTestFormRequestFailOnUnknownFieldsSometimesWildcardStub extends 
 #[FailOnUnknownFields]
 class FoundationTestFormRequestFailOnUnknownFieldsSometimesSingleSegmentWildcardStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['items.*' => 'sometimes|integer'];
     }
@@ -1193,7 +1193,7 @@ class FoundationTestFormRequestFailOnUnknownFieldsSometimesSingleSegmentWildcard
 #[FailOnUnknownFields]
 class FoundationTestFormRequestFailOnUnknownFieldsNestedStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['user.name' => 'required'];
     }
@@ -1207,7 +1207,7 @@ class FoundationTestFormRequestFailOnUnknownFieldsNestedStub extends FormRequest
 #[FailOnUnknownFields]
 class FoundationTestFormRequestFailOnUnknownFieldsPrepareForValidationStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['name' => 'required'];
     }
@@ -1226,12 +1226,12 @@ class FoundationTestFormRequestFailOnUnknownFieldsPrepareForValidationStub exten
 #[FailOnUnknownFields]
 class FoundationTestFormRequestFailOnUnknownFieldsValidationDataOverrideStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['name' => 'required'];
     }
 
-    public function validationData()
+    public function validationData(): array
     {
         return ['name' => $this->input('name')];
     }
@@ -1246,7 +1246,7 @@ class FoundationTestFormRequestFailOnUnknownFieldsValidationDataOverrideStub ext
 #[FailOnUnknownFields]
 class FoundationTestFormRequestFailOnUnknownFieldsStopOnFirstFailureStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['name' => 'required'];
     }
@@ -1259,7 +1259,7 @@ class FoundationTestFormRequestFailOnUnknownFieldsStopOnFirstFailureStub extends
 
 class FoundationTestFormRequestConfirmedFieldStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['password' => 'required|confirmed'];
     }
@@ -1272,7 +1272,7 @@ class FoundationTestFormRequestConfirmedFieldStub extends FormRequest
 
 class FoundationTestFormRequestUnconfirmedFieldStub extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return ['password' => 'required'];
     }

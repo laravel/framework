@@ -301,7 +301,7 @@ class SendingMailNotificationsTest extends TestCase
 
 class NotifiableUserWithNamedAddress extends NotifiableUser
 {
-    public function routeNotificationForMail($notification)
+    public function routeNotificationForMail($notification): array
     {
         return [
             $this->email => $this->name,
@@ -312,7 +312,7 @@ class NotifiableUserWithNamedAddress extends NotifiableUser
 
 class NotifiableUserWithMultipleAddresses extends NotifiableUser
 {
-    public function routeNotificationForMail($notification)
+    public function routeNotificationForMail($notification): array
     {
         return [
             'foo_'.$this->email,
@@ -323,7 +323,7 @@ class NotifiableUserWithMultipleAddresses extends NotifiableUser
 
 class TestMailNotification extends Notification
 {
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return [MailChannel::class];
     }
@@ -343,7 +343,7 @@ class TestMailNotification extends Notification
 
 class TestMailNotificationWithSubject extends Notification
 {
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return [MailChannel::class];
     }
@@ -358,7 +358,7 @@ class TestMailNotificationWithSubject extends Notification
 
 class TestMailNotificationWithMailable extends Notification
 {
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return [MailChannel::class];
     }
@@ -384,7 +384,7 @@ class TestNotificationMailable extends Mailable
 
 class TestMailNotificationWithHtmlAndPlain extends Notification
 {
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return [MailChannel::class];
     }
@@ -398,7 +398,7 @@ class TestMailNotificationWithHtmlAndPlain extends Notification
 
 class TestMailNotificationWithHtmlOnly extends Notification
 {
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return [MailChannel::class];
     }
@@ -412,7 +412,7 @@ class TestMailNotificationWithHtmlOnly extends Notification
 
 class TestMailNotificationWithPlainOnly extends Notification
 {
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return [MailChannel::class];
     }
@@ -426,7 +426,7 @@ class TestMailNotificationWithPlainOnly extends Notification
 
 class TestMailNotificationWithCustomTheme extends Notification
 {
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return [MailChannel::class];
     }
