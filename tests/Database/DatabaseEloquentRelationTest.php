@@ -232,7 +232,7 @@ class DatabaseEloquentRelationTest extends TestCase
 
     public function testMacroable()
     {
-        Relation::macro('foo', function () {
+        Relation::macro('foo', function (): string {
             return 'foo';
         });
 

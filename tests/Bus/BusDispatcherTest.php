@@ -187,7 +187,7 @@ class BusDispatcherTest extends TestCase
     public function testOnConnectionOnJobWhenDispatching()
     {
         Container::setInstance($container = new Container);
-        $container->singleton('config', function () {
+        $container->singleton('config', function (): Config {
             return new Config([
                 'queue' => [
                     'default' => 'null',

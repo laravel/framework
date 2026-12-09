@@ -248,7 +248,7 @@ class HandleCorsTest extends TestCase
     protected function addWebRoutes(Router $router)
     {
         $router->post('web/ping', [
-            'uses' => function () {
+            'uses' => function (): string {
                 return 'PONG';
             },
         ]);
@@ -257,13 +257,13 @@ class HandleCorsTest extends TestCase
     protected function addApiRoutes(Router $router)
     {
         $router->post('api/ping', [
-            'uses' => function () {
+            'uses' => function (): string {
                 return 'PONG';
             },
         ]);
 
         $router->put('api/ping', [
-            'uses' => function () {
+            'uses' => function (): string {
                 return 'PONG';
             },
         ]);
@@ -275,7 +275,7 @@ class HandleCorsTest extends TestCase
         ]);
 
         $router->post('api/validation', [
-            'uses' => function (Request $request) {
+            'uses' => function (Request $request): string {
                 $this->validate($request, [
                     'name' => 'required',
                 ]);

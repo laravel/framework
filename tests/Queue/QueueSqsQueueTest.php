@@ -167,7 +167,7 @@ class QueueSqsQueueTest extends TestCase
      */
     protected function isPayloadOf(string $job): Closure
     {
-        return function ($body) use ($job) {
+        return function ($body) use ($job): bool {
             $payload = json_decode($body, true);
 
             return ($payload['displayName'] ?? null) === $job
@@ -576,7 +576,7 @@ class QueueSqsQueueTest extends TestCase
         Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
 
         $calls = 0;
-        FakeSqsJobWithMessageGroup::createMessageGroupsUsing(function () use (&$calls) {
+        FakeSqsJobWithMessageGroup::createMessageGroupsUsing(function () use (&$calls): string {
             $calls++;
 
             return '';
@@ -763,7 +763,7 @@ class QueueSqsQueueTest extends TestCase
 
     public function testPendingDispatchProperlyPushesJobObjectOntoSqsFifoQueueWithDeduplicator()
     {
-        FakeSqsJobWithDeduplication::createDeduplicationIdsUsing(function ($payload, $queue) {
+        FakeSqsJobWithDeduplication::createDeduplicationIdsUsing(function ($payload, $queue): string {
             $this->fail('The deduplicationId method should not be called when a deduplicator callback is provided.');
 
             return 'this-should-not-be-used';
@@ -810,7 +810,7 @@ class QueueSqsQueueTest extends TestCase
         $queue = new SqsQueue($this->sqs, $this->fifoQueueName, $this->prefix);
         $container = $this->createSpyContainer();
         $queue->setContainer($container->instance());
-        $this->expectSqsCommand('sendMessage', function ($args) {
+        $this->expectSqsCommand('sendMessage', function ($args): bool {
             $this->assertIsArray($args);
             $this->assertEqualsCanonicalizing(['QueueUrl', 'MessageBody', 'MessageGroupId', 'MessageDeduplicationId'], array_keys($args));
             $this->assertEquals($this->fifoQueueUrl, $args['QueueUrl']);
@@ -927,7 +927,7 @@ class QueueSqsQueueTest extends TestCase
         ]);
         $queue->setContainer($container->instance());
 
-        $this->expectSqsCommand('sendMessage', function ($args) use ($expectedPointer) {
+        $this->expectSqsCommand('sendMessage', function ($args) use ($expectedPointer): bool {
             return $args['MessageBody'] === $expectedPointer;
         }, $this->mockedSendMessageResponseModel);
 
@@ -946,7 +946,7 @@ class QueueSqsQueueTest extends TestCase
         ]);
         $queue->setContainer(new Container);
 
-        $this->expectSqsCommand('sendMessage', function ($args) use ($smallPayload) {
+        $this->expectSqsCommand('sendMessage', function ($args) use ($smallPayload): bool {
             return $args['MessageBody'] === $smallPayload;
         }, $this->mockedSendMessageResponseModel);
 
@@ -977,7 +977,7 @@ class QueueSqsQueueTest extends TestCase
         ]);
         $queue->setContainer($container->instance());
 
-        $this->expectSqsCommand('sendMessage', function ($args) use ($expectedPointer) {
+        $this->expectSqsCommand('sendMessage', function ($args) use ($expectedPointer): bool {
             return $args['MessageBody'] === $expectedPointer;
         }, $this->mockedSendMessageResponseModel);
 
@@ -991,7 +991,7 @@ class QueueSqsQueueTest extends TestCase
         $queue = new SqsQueue($this->sqs, $this->queueName, $this->prefix);
         $queue->setContainer(new Container);
 
-        $this->expectSqsCommand('sendMessage', function ($args) use ($largePayload) {
+        $this->expectSqsCommand('sendMessage', function ($args) use ($largePayload): bool {
             return $args['MessageBody'] === $largePayload;
         }, $this->mockedSendMessageResponseModel);
 
@@ -1129,7 +1129,7 @@ class QueueSqsQueueTest extends TestCase
 
         $captured = null;
 
-        $this->expectSqsCommand('sendMessageBatch', function ($args) use (&$captured) {
+        $this->expectSqsCommand('sendMessageBatch', function ($args) use (&$captured): bool {
             $captured = $args;
 
             return true;
@@ -1154,7 +1154,7 @@ class QueueSqsQueueTest extends TestCase
 
         $batchSizes = [];
 
-        $this->expectSqsCommand('sendMessageBatch', function ($args) use (&$batchSizes) {
+        $this->expectSqsCommand('sendMessageBatch', function ($args) use (&$batchSizes): bool {
             $batchSizes[] = count($args['Entries']);
 
             return true;
@@ -1174,7 +1174,7 @@ class QueueSqsQueueTest extends TestCase
 
         $batchSizes = [];
 
-        $this->expectSqsCommand('sendMessageBatch', function ($args) use (&$batchSizes) {
+        $this->expectSqsCommand('sendMessageBatch', function ($args) use (&$batchSizes): bool {
             $batchSizes[] = count($args['Entries']);
 
             return true;
@@ -1202,7 +1202,7 @@ class QueueSqsQueueTest extends TestCase
         $queue->setContainer($container->instance());
         $queue->setConnectionName('sqs');
 
-        $this->expectSqsCommand('sendMessageBatch', null, function ($args) {
+        $this->expectSqsCommand('sendMessageBatch', null, function ($args): Result {
             $successful = array_map(
                 fn ($entry, $i) => ['Id' => $entry['Id'], 'MessageId' => 'mid-'.$i],
                 $args['Entries'],
@@ -1255,7 +1255,7 @@ class QueueSqsQueueTest extends TestCase
 
         $captured = null;
 
-        $this->expectSqsCommand('sendMessageBatch', function ($args) use (&$captured) {
+        $this->expectSqsCommand('sendMessageBatch', function ($args) use (&$captured): bool {
             $captured = $args;
 
             return true;
@@ -1274,7 +1274,7 @@ class QueueSqsQueueTest extends TestCase
 
         $captured = null;
 
-        $this->expectSqsCommand('sendMessageBatch', function ($args) use (&$captured) {
+        $this->expectSqsCommand('sendMessageBatch', function ($args) use (&$captured): bool {
             $captured = $args;
 
             return true;
@@ -1291,7 +1291,7 @@ class QueueSqsQueueTest extends TestCase
         $queue = new SqsQueue($this->sqs, $this->queueName, $this->prefix);
         $queue->setContainer(new Container);
 
-        $this->expectSqsCommand('sendMessageBatch', null, function ($args) {
+        $this->expectSqsCommand('sendMessageBatch', null, function ($args): Result {
             return new Result([
                 'Successful' => [],
                 'Failed' => [
@@ -1322,7 +1322,7 @@ class QueueSqsQueueTest extends TestCase
 
         $captured = [];
 
-        $this->expectSqsCommand('sendMessageBatch', function ($args) use (&$captured) {
+        $this->expectSqsCommand('sendMessageBatch', function ($args) use (&$captured): bool {
             $captured[] = $args;
 
             return true;
@@ -1372,7 +1372,7 @@ class QueueSqsQueueTest extends TestCase
 
         $sent = false;
 
-        $this->expectSqsCommand('sendMessageBatch', null, function () use (&$sent) {
+        $this->expectSqsCommand('sendMessageBatch', null, function () use (&$sent): Result {
             $sent = true;
 
             return new Result(['Successful' => [], 'Failed' => []]);
@@ -1432,7 +1432,7 @@ class QueueSqsQueueTest extends TestCase
 
         $captured = null;
 
-        $this->expectSqsCommand('sendMessageBatch', function ($args) use (&$captured) {
+        $this->expectSqsCommand('sendMessageBatch', function ($args) use (&$captured): bool {
             $captured = $args;
 
             return true;
@@ -1466,7 +1466,7 @@ class QueueSqsQueueTest extends TestCase
 
         $calls = 0;
 
-        $this->expectSqsCommand('sendMessageBatch', null, function ($args) use (&$calls) {
+        $this->expectSqsCommand('sendMessageBatch', null, function ($args) use (&$calls): Result {
             if ($calls++ === 0) {
                 return new Result([
                     'Successful' => array_map(

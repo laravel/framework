@@ -315,7 +315,7 @@ class ThrottlesExceptionsTest extends TestCase
             throw $expectedException;
         };
 
-        $middleware = (new ThrottlesExceptions())->backoff(function ($throwable) use (&$receivedException) {
+        $middleware = (new ThrottlesExceptions())->backoff(function ($throwable) use (&$receivedException): int {
             $receivedException = $throwable;
 
             return 5;

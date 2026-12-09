@@ -25,7 +25,7 @@ class SendingQueuedMailTest extends TestCase
 
         Mail::to('test@mail.com')->queue(new SendingQueuedMailTestMail);
 
-        Queue::assertPushed(SendQueuedMailable::class, function ($job) {
+        Queue::assertPushed(SendQueuedMailable::class, function ($job): bool {
             return $job->middleware[0] instanceof RateLimited;
         });
     }
@@ -60,7 +60,7 @@ class SendingQueuedMailTest extends TestCase
 
         Mail::to('test@mail.com')->later($delay, new SendingQueuedMailTestMail);
 
-        Queue::assertPushed(SendQueuedMailable::class, function ($job) use ($delay) {
+        Queue::assertPushed(SendQueuedMailable::class, function ($job) use ($delay): bool {
             return $job->delay === $delay;
         });
     }

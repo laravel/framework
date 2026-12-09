@@ -76,7 +76,7 @@ class ValidationFactoryTest extends TestCase
         unset($_SERVER['__validator.factory']);
         $translator = new Translator(new ArrayLoader, 'en');
         $factory = new Factory($translator);
-        $factory->resolver(function ($translator, $data, $rules) {
+        $factory->resolver(function ($translator, $data, $rules): Validator {
             $_SERVER['__validator.factory'] = true;
 
             return new Validator($translator, $data, $rules);

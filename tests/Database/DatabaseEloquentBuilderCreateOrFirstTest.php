@@ -277,7 +277,7 @@ class DatabaseEloquentBuilderCreateOrFirstTest extends TestCase
     {
         $callCount = 0;
 
-        $result = $this->query()->updateOrCreate(['attr' => 'foo'], function () use (&$callCount) {
+        $result = $this->query()->updateOrCreate(['attr' => 'foo'], function () use (&$callCount): array {
             $callCount++;
 
             return ['val' => 'bar'];
@@ -293,7 +293,7 @@ class DatabaseEloquentBuilderCreateOrFirstTest extends TestCase
 
         $callCount = 0;
 
-        $result = $this->query()->updateOrCreate(['attr' => 'foo'], function () use (&$callCount) {
+        $result = $this->query()->updateOrCreate(['attr' => 'foo'], function () use (&$callCount): array {
             $callCount++;
 
             return ['val' => 'baz'];
@@ -319,7 +319,7 @@ class DatabaseEloquentBuilderCreateOrFirstTest extends TestCase
         $this->seed(['attr' => 'foo', 'val' => 'bar']);
 
         $callCount = 0;
-        $result = $this->query()->firstOrNew(['attr' => 'foo'], function () use (&$callCount) {
+        $result = $this->query()->firstOrNew(['attr' => 'foo'], function () use (&$callCount): array {
             $callCount++;
 
             return ['val' => 'should-not-be-called'];

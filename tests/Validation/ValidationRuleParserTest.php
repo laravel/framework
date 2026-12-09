@@ -51,13 +51,13 @@ class ValidationRuleParserTest extends TestCase
             'password' => Rule::when($isAdmin, 'required|min:2'),
             'username' => ['required', Rule::when($isAdmin, ['min:2'])],
             'address' => ['required', Rule::unless($isAdmin, ['min:2'])],
-            'city' => ['required', Rule::when(function (Fluent $input) {
+            'city' => ['required', Rule::when(function (Fluent $input): bool {
                 return true;
             }, ['min:2'])],
-            'state' => ['required', Rule::when($isAdmin, function (Fluent $input) {
+            'state' => ['required', Rule::when($isAdmin, function (Fluent $input): string {
                 return 'min:2';
             })],
-            'zip' => ['required', Rule::when($isAdmin, function (Fluent $input) {
+            'zip' => ['required', Rule::when($isAdmin, function (Fluent $input): array {
                 return ['min:2'];
             })],
             'when_cb_true' => Rule::when(fn () => true, ['required'], ['nullable']),
@@ -216,7 +216,7 @@ class ValidationRuleParserTest extends TestCase
         ]));
 
         $results = $parser->explode([
-            'users.*.name' => Rule::forEach(function ($value, $attribute, $data, $context) {
+            'users.*.name' => Rule::forEach(function ($value, $attribute, $data, $context): array {
                 $this->assertSame('Taylor Otwell', $value);
                 $this->assertSame('users.0.name', $attribute);
                 $this->assertSame('Taylor Otwell', $data['users.0.name']);
@@ -238,7 +238,7 @@ class ValidationRuleParserTest extends TestCase
         ]));
 
         $results = $parser->explode([
-            'name' => Rule::forEach(function ($value, $attribute, $data, $context) {
+            'name' => Rule::forEach(function ($value, $attribute, $data, $context): string {
                 $this->assertSame('Taylor Otwell', $value);
                 $this->assertSame('name', $attribute);
                 $this->assertEquals(['name' => 'Taylor Otwell', 'email' => 'taylor@laravel.com'], $data);
@@ -284,7 +284,7 @@ class ValidationRuleParserTest extends TestCase
         ]));
 
         $results = $parser->explode([
-            'users.*.name' => Rule::forEach(function ($value, $attribute, $data) {
+            'users.*.name' => Rule::forEach(function ($value, $attribute, $data): array {
                 $this->assertEquals([
                     'users.0.name' => 'Taylor Otwell',
                     'users.1.name' => 'Abigail Otwell',
@@ -329,7 +329,7 @@ class ValidationRuleParserTest extends TestCase
                     $this->assertSame('users.0.name', $attribute);
                     $this->assertEquals(['users.0.name' => 'Taylor Otwell'], $data);
 
-                    return Rule::forEach(function ($value, $attribute, $data) {
+                    return Rule::forEach(function ($value, $attribute, $data): array {
                         $this->assertNull($value);
                         $this->assertSame('users.0.name', $attribute);
                         $this->assertEquals(['users.0.name' => 'Taylor Otwell'], $data);
@@ -354,7 +354,7 @@ class ValidationRuleParserTest extends TestCase
         ]));
 
         $rules = [
-            'items.*' => Rule::forEach(function () {
+            'items.*' => Rule::forEach(function (): array {
                 return ['discounts.*.id' => 'distinct'];
             }),
         ];

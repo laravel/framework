@@ -180,10 +180,10 @@ class PostgresSchemaBuilderTest extends PostgresTestCase
 
         $tables = Schema::getTables();
 
-        $this->assertNotEmpty(array_filter($tables, function ($table) {
+        $this->assertNotEmpty(array_filter($tables, function ($table): bool {
             return $table['name'] === 'table' && $table['schema'] === 'public';
         }));
-        $this->assertNotEmpty(array_filter($tables, function ($table) {
+        $this->assertNotEmpty(array_filter($tables, function ($table): bool {
             return $table['name'] === 'table' && $table['schema'] === 'private';
         }));
     }
@@ -195,10 +195,10 @@ class PostgresSchemaBuilderTest extends PostgresTestCase
 
         $views = Schema::getViews();
 
-        $this->assertNotEmpty(array_filter($views, function ($view) {
+        $this->assertNotEmpty(array_filter($views, function ($view): bool {
             return $view['name'] === 'foo' && $view['schema'] === 'public';
         }));
-        $this->assertNotEmpty(array_filter($views, function ($view) {
+        $this->assertNotEmpty(array_filter($views, function ($view): bool {
             return $view['name'] === 'foo' && $view['schema'] === 'private';
         }));
     }

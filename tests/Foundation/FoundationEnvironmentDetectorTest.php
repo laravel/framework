@@ -11,7 +11,7 @@ class FoundationEnvironmentDetectorTest extends TestCase
     {
         $env = new EnvironmentDetector;
 
-        $result = $env->detect(function () {
+        $result = $env->detect(function (): string {
             return 'foobar';
         });
         $this->assertSame('foobar', $result);
@@ -21,7 +21,7 @@ class FoundationEnvironmentDetectorTest extends TestCase
     {
         $env = new EnvironmentDetector;
 
-        $result = $env->detect(function () {
+        $result = $env->detect(function (): string {
             return 'foobar';
         }, ['--env=local']);
         $this->assertSame('local', $result);
@@ -31,7 +31,7 @@ class FoundationEnvironmentDetectorTest extends TestCase
     {
         $env = new EnvironmentDetector;
 
-        $result = $env->detect(function () {
+        $result = $env->detect(function (): string {
             return 'foobar';
         }, ['--env', 'local']);
         $this->assertSame('local', $result);
@@ -41,7 +41,7 @@ class FoundationEnvironmentDetectorTest extends TestCase
     {
         $env = new EnvironmentDetector;
 
-        $result = $env->detect(function () {
+        $result = $env->detect(function (): string {
             return 'foobar';
         }, ['--env']);
         $this->assertSame('foobar', $result);
@@ -51,7 +51,7 @@ class FoundationEnvironmentDetectorTest extends TestCase
     {
         $env = new EnvironmentDetector;
 
-        $result = $env->detect(function () {
+        $result = $env->detect(function (): string {
             return 'foobar';
         }, ['--envelope=mail']);
         $this->assertSame('foobar', $result);
@@ -61,7 +61,7 @@ class FoundationEnvironmentDetectorTest extends TestCase
     {
         $env = new EnvironmentDetector;
 
-        $result = $env->detect(function () {
+        $result = $env->detect(function (): string {
             return 'foobar';
         }, ['--envelope', 'mail']);
         $this->assertSame('foobar', $result);
@@ -71,7 +71,7 @@ class FoundationEnvironmentDetectorTest extends TestCase
     {
         $env = new EnvironmentDetector;
 
-        $result = $env->detect(function () {
+        $result = $env->detect(function (): string {
             return 'foobar';
         }, ['--envelope']);
         $this->assertSame('foobar', $result);

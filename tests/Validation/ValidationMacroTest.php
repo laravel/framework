@@ -10,7 +10,7 @@ class ValidationMacroTest extends TestCase
     public function testMacroable()
     {
         // Define a phone validation macro
-        Rule::macro('phone', function () {
+        Rule::macro('phone', function (): string {
             return 'regex:/^([0-9\s\-\+\(\)]*)$/';
         });
 
@@ -20,7 +20,7 @@ class ValidationMacroTest extends TestCase
 
     public function testMacroArguments()
     {
-        Rule::macro('maxLength', function (int $length) {
+        Rule::macro('maxLength', function (int $length): string {
             return "max:{$length}";
         });
 
@@ -30,7 +30,7 @@ class ValidationMacroTest extends TestCase
 
     public function testMacroDefaultArguments()
     {
-        Rule::macro('maxLength', function ($length = 255) {
+        Rule::macro('maxLength', function ($length = 255): string {
             return "max:{$length}";
         });
 

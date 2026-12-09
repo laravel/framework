@@ -46,7 +46,7 @@ class InteractsWithAuthenticationTest extends TestCase
 
     public function testActingAsIsProperlyHandledForSessionAuth()
     {
-        Route::get('me', function (Request $request) {
+        Route::get('me', function (Request $request): string {
             return 'Hello '.$request->user()->username;
         })->middleware(['auth']);
 
@@ -60,7 +60,7 @@ class InteractsWithAuthenticationTest extends TestCase
 
     public function testActingAsIsProperlyHandledForAuthViaRequest()
     {
-        Route::get('me', function (Request $request) {
+        Route::get('me', function (Request $request): string {
             return 'Hello '.$request->user()->username;
         })->middleware(['auth:api']);
 
@@ -78,10 +78,10 @@ class InteractsWithAuthenticationTest extends TestCase
 
     public function testActingAsGuestClearsTheUser()
     {
-        Route::get('me', function (Request $request) {
+        Route::get('me', function (Request $request): string {
             return 'Hello '.$request->user()->username;
         })->middleware(['auth']);
-        Route::get('login', function () {
+        Route::get('login', function (): string {
             return 'Login';
         })->name('login');
 

@@ -218,7 +218,7 @@ class PreventsCircularRecursionWithRecursiveMethod
     public function callCallableDefaultStackRepeatedly(): array
     {
         return $this->withoutRecursion(
-            function () {
+            function (): array {
                 static::$globalStack++;
                 $this->instanceStack++;
 

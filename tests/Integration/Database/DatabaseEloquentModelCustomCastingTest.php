@@ -363,7 +363,7 @@ class TestEloquentModelWithCustomCast extends Model
      */
     protected function addressString(): \Illuminate\Database\Eloquent\Casts\Attribute
     {
-        return \Illuminate\Database\Eloquent\Casts\Attribute::get(function () {
+        return \Illuminate\Database\Eloquent\Casts\Attribute::get(function (): string {
             $address = $this->address;
 
             // If mergeAttributesFromClassCasts() hasn't prepared casts properly,

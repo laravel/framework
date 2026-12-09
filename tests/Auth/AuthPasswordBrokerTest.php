@@ -106,7 +106,7 @@ class AuthPasswordBrokerTest extends TestCase
         $mocks['users']->expects('retrieveByCredentials')->with(['password' => 'password'])->returns($user);
         $mocks['tokens']->expects('exists')->with($user, 'token')->returns(true);
         $mocks['tokens']->expects('delete')->with($user);
-        $callback = function ($user, $password) {
+        $callback = function ($user, $password): string {
             $_SERVER['__password.reset.test'] = ['user' => $user, 'password' => $password];
 
             return 'foo';

@@ -64,7 +64,7 @@ class BroadcasterTest extends TestCase
         $container = new Container;
         Container::setInstance($container);
         $binder = Double::for(BindingRegistrar::class);
-        $binder->expects('getBindingCallback')->times(2)->with('model')->returns(function () {
+        $binder->expects('getBindingCallback')->times(2)->with('model')->returns(function (): string {
             return 'bound';
         });
         $container->instance(BindingRegistrar::class, $binder);
@@ -287,7 +287,7 @@ class BroadcasterTest extends TestCase
 
     public function testUserAuthenticationWithValidUser()
     {
-        $this->broadcaster->resolveAuthenticatedUserUsing(function ($request) {
+        $this->broadcaster->resolveAuthenticatedUserUsing(function ($request): array {
             return ['id' => '12345', 'socket' => $request->socket_id];
         });
 

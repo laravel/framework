@@ -401,7 +401,7 @@ class ValidationAnyOfRuleTest extends TestCase
     protected function setUp(): void
     {
         $container = Container::getInstance();
-        $container->bind('translator', function () {
+        $container->bind('translator', function (): Translator {
             return new Translator(
                 new ArrayLoader,
                 'en'

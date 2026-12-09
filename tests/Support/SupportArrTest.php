@@ -426,7 +426,7 @@ class SupportArrTest extends TestCase
         // Callback is null and array is empty
         $this->assertNull(Arr::first([], null));
         $this->assertSame('foo', Arr::first([], null, 'foo'));
-        $this->assertSame('bar', Arr::first([], null, function () {
+        $this->assertSame('bar', Arr::first([], null, function (): string {
             return 'bar';
         }));
 
@@ -434,24 +434,24 @@ class SupportArrTest extends TestCase
         $this->assertEquals(100, Arr::first($array));
 
         // Callback is not null and array is not empty
-        $value = Arr::first($array, function ($value) {
+        $value = Arr::first($array, function ($value): bool {
             return $value >= 150;
         });
         $this->assertEquals(200, $value);
 
         // Callback is not null, array is not empty but no satisfied item
-        $value2 = Arr::first($array, function ($value) {
+        $value2 = Arr::first($array, function ($value): bool {
             return $value > 300;
         });
-        $value3 = Arr::first($array, function ($value) {
+        $value3 = Arr::first($array, function ($value): bool {
             return $value > 300;
         }, 'bar');
-        $value4 = Arr::first($array, function ($value) {
+        $value4 = Arr::first($array, function ($value): bool {
             return $value > 300;
-        }, function () {
+        }, function (): string {
             return 'baz';
         });
-        $value5 = Arr::first($array, function ($value, $key) {
+        $value5 = Arr::first($array, function ($value, $key): bool {
             return $key < 2;
         });
         $this->assertNull($value2);
@@ -513,7 +513,7 @@ class SupportArrTest extends TestCase
         // Callback is null and array is empty
         $this->assertNull(Arr::last([], null));
         $this->assertSame('foo', Arr::last([], null, 'foo'));
-        $this->assertSame('bar', Arr::last([], null, function () {
+        $this->assertSame('bar', Arr::last([], null, function (): string {
             return 'bar';
         }));
 
@@ -521,24 +521,24 @@ class SupportArrTest extends TestCase
         $this->assertEquals(300, Arr::last($array));
 
         // Callback is not null and array is not empty
-        $value = Arr::last($array, function ($value) {
+        $value = Arr::last($array, function ($value): bool {
             return $value < 250;
         });
         $this->assertEquals(200, $value);
 
         // Callback is not null, array is not empty but no satisfied item
-        $value2 = Arr::last($array, function ($value) {
+        $value2 = Arr::last($array, function ($value): bool {
             return $value > 300;
         });
-        $value3 = Arr::last($array, function ($value) {
+        $value3 = Arr::last($array, function ($value): bool {
             return $value > 300;
         }, 'bar');
-        $value4 = Arr::last($array, function ($value) {
+        $value4 = Arr::last($array, function ($value): bool {
             return $value > 300;
-        }, function () {
+        }, function (): string {
             return 'baz';
         });
-        $value5 = Arr::last($array, function ($value, $key) {
+        $value5 = Arr::last($array, function ($value, $key): bool {
             return $key < 2;
         });
         $this->assertNull($value2);
@@ -694,7 +694,7 @@ class SupportArrTest extends TestCase
         // Test return default value for non-existing key.
         $array = ['names' => ['developer' => 'taylor']];
         $this->assertSame('dayle', Arr::get($array, 'names.otherDeveloper', 'dayle'));
-        $this->assertSame('dayle', Arr::get($array, 'names.otherDeveloper', function () {
+        $this->assertSame('dayle', Arr::get($array, 'names.otherDeveloper', function (): string {
             return 'dayle';
         }));
 
@@ -1151,7 +1151,7 @@ class SupportArrTest extends TestCase
     public function testMap()
     {
         $data = ['first' => 'taylor', 'last' => 'otwell'];
-        $mapped = Arr::map($data, function ($value, $key) {
+        $mapped = Arr::map($data, function ($value, $key): string {
             return $key.'-'.strrev($value);
         });
         $this->assertEquals(['first' => 'first-rolyat', 'last' => 'last-llewto'], $mapped);
@@ -1160,7 +1160,7 @@ class SupportArrTest extends TestCase
 
     public function testMapWithEmptyArray()
     {
-        $mapped = Arr::map([], static function ($value, $key) {
+        $mapped = Arr::map([], static function ($value, $key): string {
             return $key.'-'.$value;
         });
         $this->assertSame([], $mapped);
@@ -1169,7 +1169,7 @@ class SupportArrTest extends TestCase
     public function testMapNullValues()
     {
         $data = ['first' => 'taylor', 'last' => null];
-        $mapped = Arr::map($data, static function ($value, $key) {
+        $mapped = Arr::map($data, static function ($value, $key): string {
             return $key.'-'.$value;
         });
         $this->assertEquals(['first' => 'first-taylor', 'last' => 'last-'], $mapped);
@@ -1183,7 +1183,7 @@ class SupportArrTest extends TestCase
             ['name' => 'Dragonair', 'type' => 'Dragon', 'idx' => 148],
         ];
 
-        $data = Arr::mapWithKeys($data, function ($pokemon) {
+        $data = Arr::mapWithKeys($data, function ($pokemon): array {
             return [$pokemon['name'] => $pokemon['type']];
         });
 
@@ -1206,12 +1206,12 @@ class SupportArrTest extends TestCase
     {
         $c = [[1, 'a'], [2, 'b']];
 
-        $result = Arr::mapSpread($c, function ($number, $character) {
+        $result = Arr::mapSpread($c, function ($number, $character): string {
             return "{$number}-{$character}";
         });
         $this->assertEquals(['1-a', '2-b'], $result);
 
-        $result = Arr::mapSpread($c, function ($number, $character, $key) {
+        $result = Arr::mapSpread($c, function ($number, $character, $key): string {
             return "{$number}-{$character}-{$key}";
         });
         $this->assertEquals(['1-a-0', '2-b-1'], $result);
@@ -1692,7 +1692,7 @@ class SupportArrTest extends TestCase
     {
         $array = [100, '200', 300, '400', 500];
 
-        $array = Arr::where($array, function ($value, $key) {
+        $array = Arr::where($array, function ($value, $key): bool {
             return is_string($value);
         });
 
@@ -1703,7 +1703,7 @@ class SupportArrTest extends TestCase
     {
         $array = ['10' => 1, 'foo' => 3, 20 => 2];
 
-        $array = Arr::where($array, function ($value, $key) {
+        $array = Arr::where($array, function ($value, $key): bool {
             return is_numeric($key);
         });
 
@@ -1869,10 +1869,10 @@ class SupportArrTest extends TestCase
 
         // sort using callable
         $sortedWithCallable = array_values(Arr::sort($unsorted, [
-            function ($a, $b) {
+            function ($a, $b): int {
                 return $a['name'] <=> $b['name'];
             },
-            function ($a, $b) {
+            function ($a, $b): int {
                 return $b['age'] <=> $a['age'];
             },
             ['meta.key', true],
@@ -1992,7 +1992,7 @@ class SupportArrTest extends TestCase
         $array = [1, 2, 3, 4, 5, 6];
 
         // Test rejection behavior (removing even numbers)
-        $result = Arr::reject($array, function ($value) {
+        $result = Arr::reject($array, function ($value): bool {
             return $value % 2 === 0;
         });
 
@@ -2005,7 +2005,7 @@ class SupportArrTest extends TestCase
         // Test key preservation with associative array
         $assocArray = ['a' => 1, 'b' => 2, 'c' => 3, 'd' => 4];
 
-        $result = Arr::reject($assocArray, function ($value) {
+        $result = Arr::reject($assocArray, function ($value): bool {
             return $value > 2;
         });
 

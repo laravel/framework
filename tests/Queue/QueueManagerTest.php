@@ -122,7 +122,7 @@ class QueueManagerTest extends TestCase
 
         $manager = new QueueManager($app);
 
-        $manager->createPayloadUsing(function ($connection, $queue, $payload) {
+        $manager->createPayloadUsing(function ($connection, $queue, $payload): array {
             return ['foo' => 'bar'];
         });
 

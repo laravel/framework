@@ -201,7 +201,7 @@ class DatabaseEloquentBelongsToManyCreateOrFirstTest extends TestCase
     {
         $callCount = 0;
 
-        $result = $this->related()->updateOrCreate(['attr' => 'foo'], function () use (&$callCount) {
+        $result = $this->related()->updateOrCreate(['attr' => 'foo'], function () use (&$callCount): array {
             $callCount++;
 
             return ['val' => 'baz'];
@@ -220,7 +220,7 @@ class DatabaseEloquentBelongsToManyCreateOrFirstTest extends TestCase
 
         $callCount = 0;
 
-        $result = $this->related()->updateOrCreate(['attr' => 'foo'], function () use (&$callCount) {
+        $result = $this->related()->updateOrCreate(['attr' => 'foo'], function () use (&$callCount): array {
             $callCount++;
 
             return ['val' => 'baz'];

@@ -43,7 +43,7 @@ class ForgotPasswordWithoutDefaultRoutesTest extends TestCase
 
     protected function defineRoutes($router)
     {
-        $router->get('custom/password/reset/{token}', function ($token) {
+        $router->get('custom/password/reset/{token}', function ($token): string {
             return 'Custom reset password!';
         })->name('custom.password.reset');
     }
@@ -64,7 +64,7 @@ class ForgotPasswordWithoutDefaultRoutesTest extends TestCase
 
         Notification::assertSentTo(
             $user,
-            function (ResetPassword $notification, $channels) use ($user) {
+            function (ResetPassword $notification, $channels) use ($user): bool {
                 $message = $notification->toMail($user);
 
                 return ! is_null($notification->token)
@@ -91,7 +91,7 @@ class ForgotPasswordWithoutDefaultRoutesTest extends TestCase
 
         Notification::assertSentTo(
             $user,
-            function (ResetPassword $notification, $channels) use ($user) {
+            function (ResetPassword $notification, $channels) use ($user): bool {
                 $message = $notification->toMail($user);
 
                 return ! is_null($notification->token)
@@ -122,7 +122,7 @@ class ForgotPasswordWithoutDefaultRoutesTest extends TestCase
 
         Notification::assertSentTo(
             $user,
-            function (ResetPassword $notification, $channels) use ($user) {
+            function (ResetPassword $notification, $channels) use ($user): bool {
                 $message = $notification->toMail($user);
 
                 return ! is_null($notification->token)

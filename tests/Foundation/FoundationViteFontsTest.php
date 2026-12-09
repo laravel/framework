@@ -281,7 +281,7 @@ class FoundationViteFontsTest extends TestCase
 
         $receivedSrc = null;
 
-        ViteFacade::usePreloadTagAttributes(function ($src, $url, $chunk, $manifest) use (&$receivedSrc) {
+        ViteFacade::usePreloadTagAttributes(function ($src, $url, $chunk, $manifest) use (&$receivedSrc): array {
             $receivedSrc = $src;
 
             return [];

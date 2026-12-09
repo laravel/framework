@@ -80,7 +80,7 @@ class DurationLimiterTest extends TestCase
     {
         $limiter = new DurationLimiter($this->redis(), 'key', 1, 1);
 
-        $result = $limiter->block(1, function () {
+        $result = $limiter->block(1, function (): string {
             return 'foo';
         });
 

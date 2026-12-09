@@ -60,7 +60,7 @@ class TranslatorTest extends TestCase
 
     public function testItCanHandleMissingKeysUsingCallback()
     {
-        $this->app['translator']->handleMissingKeysUsing(function ($key) {
+        $this->app['translator']->handleMissingKeysUsing(function ($key): string {
             $_SERVER['__missing_translation_key'] = $key;
 
             return 'callback key';

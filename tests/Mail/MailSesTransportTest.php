@@ -26,7 +26,7 @@ class MailSesTransportTest extends TestCase
     {
         $container = new Container;
 
-        $container->singleton('config', function () {
+        $container->singleton('config', function (): Repository {
             return new Repository([
                 'services.ses' => [
                     'key' => 'foo',
@@ -109,7 +109,7 @@ class MailSesTransportTest extends TestCase
     {
         $container = new Container;
 
-        $container->singleton('config', function () {
+        $container->singleton('config', function (): Repository {
             return new Repository([
                 'mail' => [
                     'mailers' => [

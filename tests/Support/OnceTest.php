@@ -89,7 +89,7 @@ class OnceTest extends TestCase
         {
             public function rand(string $letter)
             {
-                return once(function () use ($letter) {
+                return once(function () use ($letter): string {
                     return $letter.mt_rand(1, 10000000);
                 });
             }

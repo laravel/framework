@@ -75,7 +75,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
 
         $builder = Double::for(Builder::class);
         $builder->expects('getModel')->times(2)->returns(new HasInverseRelationRelatedStub());
-        $builder->expects('afterQuery')->with(Argument::satisfies(function (\Closure $callback) use ($parent) {
+        $builder->expects('afterQuery')->with(Argument::satisfies(function (\Closure $callback) use ($parent): bool {
             $relation = (new \ReflectionFunction($callback))->getClosureThis();
 
             return $relation instanceof HasInverseRelationStub && $relation->getParent() === $parent;
@@ -91,7 +91,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
 
         // Capture the callback so that we can manually call it.
         $afterQuery = null;
-        $builder->expects('afterQuery')->with(Argument::satisfies(function (\Closure $callback) use (&$afterQuery) {
+        $builder->expects('afterQuery')->with(Argument::satisfies(function (\Closure $callback) use (&$afterQuery): bool {
             return (bool) $afterQuery = $callback;
         }))->returns($builder);
 
@@ -121,7 +121,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
 
         // Capture the callback so that we can manually call it.
         $afterQuery = null;
-        $builder->expects('afterQuery')->with(Argument::satisfies(function (\Closure $callback) use (&$afterQuery) {
+        $builder->expects('afterQuery')->with(Argument::satisfies(function (\Closure $callback) use (&$afterQuery): bool {
             return (bool) $afterQuery = $callback;
         }))->returns($builder);
 

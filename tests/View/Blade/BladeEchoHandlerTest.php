@@ -13,7 +13,7 @@ class BladeEchoHandlerTest extends AbstractBladeTestCase
     {
         parent::setUp();
 
-        $this->compiler->stringable(function (Fluent $object) {
+        $this->compiler->stringable(function (Fluent $object): string {
             return 'Hello World';
         });
     }

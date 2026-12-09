@@ -14,7 +14,7 @@ class CliDumperTest extends TestCase
 {
     protected function setUp(): void
     {
-        CliDumper::resolveDumpSourceUsing(function () {
+        CliDumper::resolveDumpSourceUsing(function (): array {
             return [
                 '/my-work-director/app/routes/console.php',
                 'app/routes/console.php',
@@ -199,7 +199,7 @@ class CliDumperTest extends TestCase
 
     public function testUnresolvableLine()
     {
-        CliDumper::resolveDumpSourceUsing(function () {
+        CliDumper::resolveDumpSourceUsing(function (): array {
             return [
                 '/my-work-directory/resources/views/welcome.blade.php',
                 'resources/views/welcome.blade.php',

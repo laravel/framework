@@ -117,7 +117,7 @@ class DatabaseConnectionTest extends TestCase
         $statement->expects($this->once())->method('bindValue')->with(1, 'foo', 2);
         $statement->expects($this->once())->method('execute');
         $statement->expects($this->atLeastOnce())->method('fetchAll')->willReturn(['boom']);
-        $statement->expects($this->atLeastOnce())->method('nextRowset')->willReturnCallback(function () {
+        $statement->expects($this->atLeastOnce())->method('nextRowset')->willReturnCallback(function (): bool {
             static $i = 1;
 
             return ++$i <= 2;
@@ -266,7 +266,7 @@ class DatabaseConnectionTest extends TestCase
     {
         $pdo = $this->createMock(DatabaseConnectionTestMockPDO::class);
         $pdo->expects($this->once())->method('beginTransaction');
-        $pdo->expects($this->exactly(2))->method('exec')->willReturnCallback(function ($sql) {
+        $pdo->expects($this->exactly(2))->method('exec')->willReturnCallback(function ($sql): int {
             static $calls = [];
             $calls[] = $sql;
             $this->assertSame(['SAVEPOINT trans2', 'ROLLBACK TO SAVEPOINT trans2'][count($calls) - 1], $sql);
@@ -452,7 +452,7 @@ class DatabaseConnectionTest extends TestCase
         $pdo->method('inTransaction')->willReturn(true);
         $pdo->expects($this->once())->method('rollBack');
 
-        $result = $mock->transaction(function () {
+        $result = $mock->transaction(function (): string {
             return 'success';
         }, 2);
 
@@ -604,7 +604,7 @@ class DatabaseConnectionTest extends TestCase
 
         $statement = Double::for(PDOStatement::class);
         $executions = 0;
-        $statement->expects('execute')->times(2)->resolves(function () use (&$executions) {
+        $statement->expects('execute')->times(2)->resolves(function () use (&$executions): bool {
             if ($executions++ === 0) {
                 throw new PDOException('server has gone away');
             }
@@ -788,7 +788,7 @@ class DatabaseConnectionTest extends TestCase
 
         $this->assertSame($readPdo, $connection->getReadPdo());
 
-        $this->assertSame('foo', $connection->usingWritePdo(function ($connection) use ($writePdo) {
+        $this->assertSame('foo', $connection->usingWritePdo(function ($connection) use ($writePdo): string {
             $this->assertSame($writePdo, $connection->getReadPdo());
 
             return 'foo';
@@ -1214,7 +1214,7 @@ class DatabaseConnectionTest extends TestCase
     {
         $statement = Double::for(PDOStatement::class);
         $executions = 0;
-        $statement->expects('execute')->times(2)->resolves(function () use (&$executions) {
+        $statement->expects('execute')->times(2)->resolves(function () use (&$executions): bool {
             if ($executions++ === 0) {
                 throw new PDOException('server has gone away');
             }

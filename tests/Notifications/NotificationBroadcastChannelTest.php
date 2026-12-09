@@ -82,7 +82,7 @@ class NotificationBroadcastChannelTest extends TestCase
         $notifiable = new stdClass;
 
         $events = Double::for(Dispatcher::class);
-        $events->expects('dispatch')->with(Argument::satisfies(function ($event) {
+        $events->expects('dispatch')->with(Argument::satisfies(function ($event): bool {
             return $event->connection === 'sync';
         }));
         $channel = new BroadcastChannel($events);

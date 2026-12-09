@@ -244,7 +244,7 @@ class QueuedEventsTest extends TestCase
         $d->listen('some.event', TestDispatcherOptions::class.'@handle');
         $d->dispatch('some.event', ['foo', 'bar']);
 
-        $fakeQueue->assertPushed(CallQueuedListener::class, function ($job) {
+        $fakeQueue->assertPushed(CallQueuedListener::class, function ($job): bool {
             return $job->maxExceptions === 1 && $job->retryUntil !== null;
         });
     }
@@ -283,7 +283,7 @@ class QueuedEventsTest extends TestCase
         $d->listen('some.event', TestDispatcherOptions::class.'@handle');
         $d->dispatch('some.event', ['foo', 'bar']);
 
-        $fakeQueue->assertPushed(CallQueuedListener::class, function ($job) {
+        $fakeQueue->assertPushed(CallQueuedListener::class, function ($job): bool {
             return $job->tries === 5;
         });
     }
@@ -301,7 +301,7 @@ class QueuedEventsTest extends TestCase
         $d->listen('some.event', TestDispatcherWithMessageGroupProperty::class.'@handle');
         $d->dispatch('some.event', ['foo', 'bar']);
 
-        $fakeQueue->assertPushed(CallQueuedListener::class, function ($job) {
+        $fakeQueue->assertPushed(CallQueuedListener::class, function ($job): bool {
             return $job->messageGroup === 'group-property';
         });
     }
@@ -319,7 +319,7 @@ class QueuedEventsTest extends TestCase
         $d->listen('some.event', TestDispatcherWithMessageGroupMethod::class.'@handle');
         $d->dispatch('some.event', ['foo', 'bar']);
 
-        $fakeQueue->assertPushed(CallQueuedListener::class, function ($job) {
+        $fakeQueue->assertPushed(CallQueuedListener::class, function ($job): bool {
             return $job->messageGroup === 'group-method';
         });
     }
@@ -337,7 +337,7 @@ class QueuedEventsTest extends TestCase
         $d->listen('some.event', TestDispatcherWithDeduplicationIdMethod::class.'@handle');
         $d->dispatch('some.event', ['foo', 'bar']);
 
-        $fakeQueue->assertPushed(CallQueuedListener::class, function ($job) {
+        $fakeQueue->assertPushed(CallQueuedListener::class, function ($job): bool {
             $this->assertInstanceOf(SerializableClosure::class, $job->deduplicator);
 
             return is_callable($job->deduplicator) && call_user_func($job->deduplicator, '', null) === 'deduplication-id-method';
@@ -357,7 +357,7 @@ class QueuedEventsTest extends TestCase
         $d->listen('some.event', TestDispatcherWithDeduplicatorMethod::class.'@handle');
         $d->dispatch('some.event', ['foo', 'bar']);
 
-        $fakeQueue->assertPushed(CallQueuedListener::class, function ($job) {
+        $fakeQueue->assertPushed(CallQueuedListener::class, function ($job): bool {
             $this->assertInstanceOf(SerializableClosure::class, $job->deduplicator);
 
             return is_callable($job->deduplicator) && call_user_func($job->deduplicator, '', null) === 'deduplicator-method';
@@ -377,7 +377,7 @@ class QueuedEventsTest extends TestCase
         $d->listen('some.event', TestDispatcherMiddleware::class.'@handle');
         $d->dispatch('some.event', ['foo', 'bar']);
 
-        $fakeQueue->assertPushed(CallQueuedListener::class, function ($job) {
+        $fakeQueue->assertPushed(CallQueuedListener::class, function ($job): bool {
             return count($job->middleware) === 1
                 && $job->middleware[0] instanceof TestMiddleware
                 && $job->middleware[0]->a === 'foo'
@@ -424,7 +424,7 @@ class QueuedEventsTest extends TestCase
         $d->listen('some.event', TestDispatcherShouldBeUnique::class.'@handle');
         $d->dispatch('some.event', ['foo', 'bar']);
 
-        $fakeQueue->assertPushed(CallQueuedListener::class, function ($job) {
+        $fakeQueue->assertPushed(CallQueuedListener::class, function ($job): bool {
             return $job->shouldBeUnique === true
                 && $job->shouldBeUniqueUntilProcessing === false
                 && $job->uniqueId === 'unique-listener-id'
@@ -479,7 +479,7 @@ class QueuedEventsTest extends TestCase
         $d->listen('some.event', TestDispatcherShouldBeUniqueUntilProcessing::class.'@handle');
         $d->dispatch('some.event', ['foo', 'bar']);
 
-        $fakeQueue->assertPushed(CallQueuedListener::class, function ($job) {
+        $fakeQueue->assertPushed(CallQueuedListener::class, function ($job): bool {
             return $job->shouldBeUnique === true
                 && $job->shouldBeUniqueUntilProcessing === true;
         });
@@ -508,7 +508,7 @@ class QueuedEventsTest extends TestCase
         $d->listen('some.event', TestDispatcherUniqueIdFromMethod::class.'@handle');
         $d->dispatch('some.event', [['id' => 'event-123'], 'bar']);
 
-        $fakeQueue->assertPushed(CallQueuedListener::class, function ($job) {
+        $fakeQueue->assertPushed(CallQueuedListener::class, function ($job): bool {
             return $job->uniqueId === 'unique-id-event-123';
         });
     }
@@ -665,7 +665,7 @@ class QueuedEventsTest extends TestCase
 
         $expectedKey = 'laravel_debounced_job:'.hash('xxh128', TestDispatcherDebouncedHandler::class).':event-123';
 
-        $fakeQueue->assertPushed(CallQueuedListener::class, function ($job) use ($cache, $expectedKey) {
+        $fakeQueue->assertPushed(CallQueuedListener::class, function ($job) use ($cache, $expectedKey): bool {
             return $job->debounceId() === 'event-123'
                 && is_string($job->debounceOwner)
                 && $job->debounceOwner !== ''
@@ -687,7 +687,7 @@ class QueuedEventsTest extends TestCase
         $container->instance(Cache::class, $cache);
 
         $factory->expects('connection')->with(null)->returns($queue);
-        $queue->expects('laterOn')->with(null, 20, Argument::satisfies(function ($job) use ($cache) {
+        $queue->expects('laterOn')->with(null, 20, Argument::satisfies(function ($job) use ($cache): bool {
             $expectedKey = 'laravel_debounced_job:'.hash('xxh128', TestDispatcherDebouncedHandlerWithDelay::class).':event-123';
 
             return $job instanceof CallQueuedListener

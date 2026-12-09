@@ -248,7 +248,7 @@ class SendingMailNotificationsTest extends TestCase
     private function expectMailerSend(callable $viewAssertion, callable $messageExpectations): void
     {
         $mailer = Double::for(Mailer::class);
-        $mailer->expects('send')->with(Argument::all(function ($view, $data, $callback) use ($viewAssertion, $messageExpectations) {
+        $mailer->expects('send')->with(Argument::all(function ($view, $data, $callback) use ($viewAssertion, $messageExpectations): bool {
             $viewAssertion($view);
 
             $message = Double::for(Message::class);

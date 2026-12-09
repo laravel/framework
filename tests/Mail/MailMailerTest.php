@@ -89,12 +89,12 @@ class MailMailerTest extends TestCase
 
         $sentMessage = $mailer->send(
             [
-                'html' => function ($data) {
+                'html' => function ($data): HtmlString {
                     $this->assertInstanceOf(Message::class, $data['message']);
 
                     return new HtmlString('<p>Hello Laravel</p>');
                 },
-                'text' => function ($data) {
+                'text' => function ($data): HtmlString {
                     $this->assertInstanceOf(Message::class, $data['message']);
 
                     return new HtmlString('Hello World');
@@ -313,7 +313,7 @@ class MailMailerTest extends TestCase
 
     public function testMacroable(): void
     {
-        Mailer::macro('foo', function () {
+        Mailer::macro('foo', function (): string {
             return 'bar';
         });
 

@@ -559,7 +559,7 @@ class RedisConnectionTest extends TestCase
             $events = Double::for(Dispatcher::class);
             $redis->setEventDispatcher($events);
 
-            $events->expects('dispatch')->with(Argument::satisfies(function ($event) {
+            $events->expects('dispatch')->with(Argument::satisfies(function ($event): bool {
                 $this->assertSame('get', $event->command);
                 $this->assertEquals(['foobar'], $event->parameters);
                 $this->assertSame('default', $event->connectionName);
@@ -784,7 +784,7 @@ class RedisConnectionTest extends TestCase
 
     public function testMacroable()
     {
-        Connection::macro('foo', function () {
+        Connection::macro('foo', function (): string {
             return 'foo';
         });
 

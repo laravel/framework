@@ -110,7 +110,7 @@ PHP);
 
         $this->assertSame(['result'], $result);
 
-        $factory->assertRan(function ($process) {
+        $factory->assertRan(function ($process): bool {
             return $process->timeout === 120;
         });
     }
@@ -223,17 +223,17 @@ PHP);
     public function testRunPreservesCallbackOrder(string $driver)
     {
         [$first, $second, $third] = Concurrency::driver($driver)->run([
-            function () {
+            function (): string {
                 usleep(200000);
 
                 return 'first';
             },
-            function () {
+            function (): string {
                 usleep(100000);
 
                 return 'second';
             },
-            function () {
+            function (): string {
                 usleep(20000);
 
                 return 'third';

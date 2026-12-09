@@ -33,7 +33,7 @@ class ThrottleRequestsTest extends TestCase
     {
         Carbon::setTestNow(Carbon::create(2018, 1, 1, 0, 0, 0));
 
-        Route::get('/', function () {
+        Route::get('/', function (): string {
             return 'yes';
         })->middleware(ThrottleRequests::class.':2,1');
 
@@ -65,13 +65,13 @@ class ThrottleRequestsTest extends TestCase
     {
         $rateLimiter = Container::getInstance()->make(RateLimiter::class);
 
-        $rateLimiter->for('test', function ($request) {
+        $rateLimiter->for('test', function ($request): GlobalLimit {
             return new GlobalLimit(2, 1);
         });
 
         Carbon::setTestNow(Carbon::create(2018, 1, 1, 0, 0, 0));
 
-        Route::get('/', function () {
+        Route::get('/', function (): string {
             return 'yes';
         })->middleware(ThrottleRequests::class.':test');
 

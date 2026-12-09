@@ -15,7 +15,7 @@ class RouteCanBackedEnumTest extends TestCase
         $gate = Gate::define(AbilityBackedEnum::NotAccessRoute, fn (?User $user) => false);
         $this->assertArrayHasKey('not-access-route', $gate->abilities());
 
-        $route = Route::get('/', function () {
+        $route = Route::get('/', function (): string {
             return 'Hello World';
         })->can(AbilityBackedEnum::NotAccessRoute);
         $this->assertEquals(['can:not-access-route'], $route->middleware());
@@ -29,7 +29,7 @@ class RouteCanBackedEnumTest extends TestCase
         $gate = Gate::define(AbilityBackedEnum::AccessRoute, fn (?User $user) => true);
         $this->assertArrayHasKey('access-route', $gate->abilities());
 
-        $route = Route::get('/', function () {
+        $route = Route::get('/', function (): string {
             return 'Hello World';
         })->can(AbilityBackedEnum::AccessRoute);
         $this->assertEquals(['can:access-route'], $route->middleware());

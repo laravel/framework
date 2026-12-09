@@ -330,7 +330,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
 
     public function testCustomPayloadIsExposedOnInspectedJob()
     {
-        Queue::createPayloadUsing(function ($connection, $queue, $payload) {
+        Queue::createPayloadUsing(function ($connection, $queue, $payload): array {
             return ['context' => ['tenant' => 'acme']];
         });
 

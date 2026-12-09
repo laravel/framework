@@ -37,7 +37,7 @@ class UrlSigningTest extends TestCase
 
     public function testSigningUrlWithCustomRouteSlug()
     {
-        Route::get('/foo/{post:slug}', function (Request $request, $slug) {
+        Route::get('/foo/{post:slug}', function (Request $request, $slug): array {
             return ['slug' => $slug, 'valid' => $request->hasValidSignature() ? 'valid' : 'invalid'];
         })->name('foo');
 
@@ -56,7 +56,7 @@ class UrlSigningTest extends TestCase
 
     public function testSigningUrlWithPercentSignInRouteSlug()
     {
-        Route::get('/foo/{post:slug}', function (Request $request, $slug) {
+        Route::get('/foo/{post:slug}', function (Request $request, $slug): array {
             return ['slug' => $slug, 'valid' => $request->hasValidSignature() ? 'valid' : 'invalid'];
         })->name('foo');
 

@@ -32,7 +32,7 @@ class FailoverStoreTest extends TestCase
 
         Cache::put('irrelevant', new CantSerialize());
 
-        Event::assertDispatched(CacheFailedOver::class, function (CacheFailedOver $event) {
+        Event::assertDispatched(CacheFailedOver::class, function (CacheFailedOver $event): bool {
             return $event->storeName === 'failing_array';
         });
         $this->assertInstanceOf(CantSerialize::class, Cache::store('array')->get('irrelevant'));

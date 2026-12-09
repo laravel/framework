@@ -233,8 +233,8 @@ class PrecognitionTest extends TestCase
 
     public function testItCanReturnValuesFromPrecognitionClosure()
     {
-        Route::get('test-route', function () {
-            [$first, $second, $third] = precognitive(function () {
+        Route::get('test-route', function (): array {
+            [$first, $second, $third] = precognitive(function (): array {
                 return ['expected', 'values', 'passed'];
             });
 

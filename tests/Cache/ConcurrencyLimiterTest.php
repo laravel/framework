@@ -194,7 +194,7 @@ class ConcurrencyLimiterTest extends TestCase
             ->limit(2)
             ->releaseAfter(5)
             ->block(2)
-            ->then(function () use (&$store) {
+            ->then(function () use (&$store): string {
                 $store[] = 1;
 
                 return 'ok';
@@ -212,7 +212,7 @@ class ConcurrencyLimiterTest extends TestCase
             ->limit(2)
             ->releaseAfter(5)
             ->block(2)
-            ->then(function () use (&$store) {
+            ->then(function () use (&$store): string {
                 $store[] = 1;
 
                 return 'ok';
@@ -230,7 +230,7 @@ class ConcurrencyLimiterTest extends TestCase
             ->limit(2)
             ->releaseAfter(5)
             ->block(2)
-            ->then(function () use (&$store) {
+            ->then(function () use (&$store): string {
                 $store[] = 1;
 
                 return 'ok';
@@ -254,10 +254,10 @@ class ConcurrencyLimiterTest extends TestCase
             ->releaseAfter(5)
             ->block(0)
             ->then(
-                function () {
+                function (): string {
                     return 'success';
                 },
-                function () {
+                function (): string {
                     return 'failed';
                 }
             );
@@ -297,7 +297,7 @@ class ConcurrencyLimiterTest extends TestCase
                 function () use (&$store): void {
                     $store[] = 'success';
                 },
-                function ($e) use (&$store) {
+                function ($e) use (&$store): string {
                     $this->assertInstanceOf(LimiterTimeoutException::class, $e);
                     $store[] = 'failed';
 

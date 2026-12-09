@@ -41,16 +41,16 @@ class RouteListCommandTest extends TestCase
 
         $laravel->instance(Kernel::class, $kernel);
 
-        $router->get('/example', function () {
+        $router->get('/example', function (): string {
             return 'Hello World';
         })->middleware('exampleMiddleware');
 
-        $router->get('/sub-example', function () {
+        $router->get('/sub-example', function (): string {
             return 'Hello World';
         })->domain('sub')
             ->middleware('exampleMiddleware');
 
-        $router->get('/example-group', function () {
+        $router->get('/example-group', function (): string {
             return 'Hello Group';
         })->middleware(['web', 'auth']);
 

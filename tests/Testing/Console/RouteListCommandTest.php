@@ -33,7 +33,7 @@ class RouteListCommandTest extends TestCase
 
         $this->router = $this->app->make(Registrar::class);
 
-        RouteListCommand::resolveTerminalWidthUsing(function () {
+        RouteListCommand::resolveTerminalWidthUsing(function (): int {
             return 70;
         });
     }
@@ -49,7 +49,7 @@ class RouteListCommandTest extends TestCase
             //
         });
 
-        $this->router->get('closure', function () {
+        $this->router->get('closure', function (): RedirectResponse {
             return new RedirectResponse($this->urlGenerator->signedRoute('signed-route'));
         });
 
@@ -83,7 +83,7 @@ class RouteListCommandTest extends TestCase
         RouteListCommand::resolveTerminalWidthUsing(fn () => 200);
 
         $closureLine = __LINE__ + 1;
-        $this->router->get('closure', function () {
+        $this->router->get('closure', function (): RedirectResponse {
             return new RedirectResponse($this->urlGenerator->signedRoute('signed-route'));
         });
 
@@ -135,7 +135,7 @@ class RouteListCommandTest extends TestCase
     {
         $this->withoutDeprecationHandling();
 
-        RouteListCommand::resolveTerminalWidthUsing(function () {
+        RouteListCommand::resolveTerminalWidthUsing(function (): int {
             return 82;
         });
 

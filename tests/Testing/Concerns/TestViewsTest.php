@@ -228,7 +228,7 @@ class TestViewsTest extends TestCase
     {
         $reporting = error_reporting();
 
-        set_error_handler(function ($severity, $message, $file, $line) use ($reporting) {
+        set_error_handler(function ($severity, $message, $file, $line) use ($reporting): bool {
             // A changed level means the warning was silenced with the @ operator...
             if (error_reporting() !== $reporting) {
                 return false;

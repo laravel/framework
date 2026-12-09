@@ -24,14 +24,14 @@ class FoundationHelpersTest extends TestCase
             'rescued!',
             rescue(function () {
                 throw new Exception;
-            }, function () {
+            }, function (): string {
                 return 'rescued!';
             })
         );
 
         $this->assertSame(
             'no need to rescue',
-            rescue(function () {
+            rescue(function (): string {
                 return 'no need to rescue';
             }, 'rescued!')
         );

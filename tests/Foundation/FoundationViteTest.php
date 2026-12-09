@@ -390,7 +390,7 @@ class FoundationViteTest extends TestCase
         ViteFacade::useScriptTagAttributes([
             'general' => 'attribute',
         ]);
-        ViteFacade::useScriptTagAttributes(function ($src, $url, $chunk, $manifest) {
+        ViteFacade::useScriptTagAttributes(function ($src, $url, $chunk, $manifest): array {
             $this->assertSame('resources/js/app.js', $src);
             $this->assertSame('https://example.com/build/assets/app.versioned.js', $url);
             $this->assertSame([
@@ -461,7 +461,7 @@ class FoundationViteTest extends TestCase
         ViteFacade::useStyleTagAttributes([
             'general' => 'attribute',
         ]);
-        ViteFacade::useStyleTagAttributes(function ($src, $url, $chunk, $manifest) {
+        ViteFacade::useStyleTagAttributes(function ($src, $url, $chunk, $manifest): array {
             $this->assertSame('resources/css/app.css', $src);
             $this->assertSame('https://example.com/build/assets/app.versioned.css', $url);
             $this->assertSame([
@@ -533,7 +533,7 @@ class FoundationViteTest extends TestCase
             ['src' => '@vite/client', 'url' => 'http://localhost:3000/@vite/client'],
             ['src' => 'resources/js/app.js', 'url' => 'http://localhost:3000/resources/js/app.js'],
         ];
-        ViteFacade::useScriptTagAttributes(function ($src, $url, $chunk, $manifest) use (&$expectedArguments) {
+        ViteFacade::useScriptTagAttributes(function ($src, $url, $chunk, $manifest) use (&$expectedArguments): array {
             $args = array_shift($expectedArguments);
 
             $this->assertSame($args['src'], $src);
@@ -565,7 +565,7 @@ class FoundationViteTest extends TestCase
         ViteFacade::useStyleTagAttributes([
             'general' => 'attribute',
         ]);
-        ViteFacade::useStyleTagAttributes(function ($src, $url, $chunk, $manifest) {
+        ViteFacade::useStyleTagAttributes(function ($src, $url, $chunk, $manifest): array {
             $this->assertSame('resources/css/app.css', $src);
             $this->assertSame('http://localhost:3000/resources/css/app.css', $url);
             $this->assertNull($chunk);
@@ -745,7 +745,7 @@ class FoundationViteTest extends TestCase
         $this->assertSame("https://cdn.app.com/{$buildDir}/assets/profile.versioned.png", $vite->asset('resources/images/profile.png'));
 
         // custom behaviour
-        $vite->createAssetPathsUsing(function ($path) {
+        $vite->createAssetPathsUsing(function ($path): string {
             return 'https://tenant-cdn.app.com/'.$path;
         });
         $this->assertSame("https://tenant-cdn.app.com/{$buildDir}/assets/profile.versioned.png", $vite->asset('resources/images/profile.png'));
@@ -869,7 +869,7 @@ class FoundationViteTest extends TestCase
         ViteFacade::usePreloadTagAttributes([
             'general' => 'attribute',
         ]);
-        ViteFacade::usePreloadTagAttributes(function ($src, $url, $chunk, $manifest) use ($buildDir) {
+        ViteFacade::usePreloadTagAttributes(function ($src, $url, $chunk, $manifest) use ($buildDir): array {
             $this->assertSame([
                 'resources/js/app.js' => [
                     'src' => 'resources/js/app.js',

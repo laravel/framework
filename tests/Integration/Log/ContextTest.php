@@ -675,7 +675,7 @@ class ContextTest extends TestCase
         $this->assertSame(1, Context::remember('int', 1));
 
         $closureRunCount = 0;
-        $closure = function () use (&$closureRunCount) {
+        $closure = function () use (&$closureRunCount): string {
             $closureRunCount++;
 
             return 'bar';
@@ -693,7 +693,7 @@ class ContextTest extends TestCase
         $this->assertSame(1, Context::rememberHidden('int', 1));
 
         $closureRunCount = 0;
-        $closure = function () use (&$closureRunCount) {
+        $closure = function () use (&$closureRunCount): string {
             $closureRunCount++;
 
             return 'bar';

@@ -988,7 +988,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
             ['id' => 3, 'email' => 'foo@gmail.com'],
         ]);
 
-        Paginator::currentPageResolver(function () {
+        Paginator::currentPageResolver(function (): int {
             return 1;
         });
         $models = EloquentTestUser::oldest('id')->paginate(2);
@@ -1000,7 +1000,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('taylorotwell@gmail.com', $models[0]->email);
         $this->assertSame('abigailotwell@gmail.com', $models[1]->email);
 
-        Paginator::currentPageResolver(function () {
+        Paginator::currentPageResolver(function (): int {
             return 2;
         });
         $models = EloquentTestUser::oldest('id')->paginate(2);
@@ -1019,7 +1019,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
             ['id' => 3, 'email' => 'foo@gmail.com'],
         ]);
 
-        Paginator::currentPageResolver(function () {
+        Paginator::currentPageResolver(function (): int {
             return 1;
         });
         $models = EloquentTestUser::oldest('id')->paginate(function ($total) {
@@ -1035,7 +1035,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('abigailotwell@gmail.com', $models[1]->email);
         $this->assertSame('foo@gmail.com', $models[2]->email);
 
-        Paginator::currentPageResolver(function () {
+        Paginator::currentPageResolver(function (): int {
             return 2;
         });
         $models = EloquentTestUser::oldest('id')->paginate(function ($total) {
@@ -1047,7 +1047,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
 
         EloquentTestUser::create(['id' => 4, 'email' => 'bar@gmail.com']);
 
-        Paginator::currentPageResolver(function () {
+        Paginator::currentPageResolver(function (): int {
             return 1;
         });
         $models = EloquentTestUser::oldest('id')->paginate(function ($total) {
@@ -1061,7 +1061,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('taylorotwell@gmail.com', $models[0]->email);
         $this->assertSame('abigailotwell@gmail.com', $models[1]->email);
 
-        Paginator::currentPageResolver(function () {
+        Paginator::currentPageResolver(function (): int {
             return 2;
         });
         $models = EloquentTestUser::oldest('id')->paginate(function ($total) {
@@ -1078,7 +1078,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
 
     public function testPaginatedModelCollectionRetrievalWhenNoElements()
     {
-        Paginator::currentPageResolver(function () {
+        Paginator::currentPageResolver(function (): int {
             return 1;
         });
         $models = EloquentTestUser::oldest('id')->paginate(2);
@@ -1086,7 +1086,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertCount(0, $models);
         $this->assertInstanceOf(LengthAwarePaginator::class, $models);
 
-        Paginator::currentPageResolver(function () {
+        Paginator::currentPageResolver(function (): int {
             return 2;
         });
         $models = EloquentTestUser::oldest('id')->paginate(2);
@@ -1158,7 +1158,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertTrue($models->hasMorePages());
         $this->assertTrue($models->hasPages());
 
-        CursorPaginator::currentCursorResolver(function () use ($secondParams) {
+        CursorPaginator::currentCursorResolver(function () use ($secondParams): Cursor {
             return new Cursor($secondParams);
         });
         $models = EloquentTestUser::oldest('id')->cursorPaginate(2);
@@ -1179,7 +1179,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
             $thirdParams = ['id' => 3, 'email' => 'foo@gmail.com'],
         ]);
 
-        CursorPaginator::currentCursorResolver(function () use ($thirdParams) {
+        CursorPaginator::currentCursorResolver(function () use ($thirdParams): Cursor {
             return new Cursor($thirdParams, false);
         });
         $models = EloquentTestUser::oldest('id')->cursorPaginate(2);
@@ -1204,7 +1204,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertCount(0, $models);
         $this->assertInstanceOf(CursorPaginator::class, $models);
 
-        Paginator::currentPageResolver(function () {
+        Paginator::currentPageResolver(function (): Cursor {
             return new Cursor(['id' => 1]);
         });
         $models = EloquentTestUser::oldest('id')->cursorPaginate(2);

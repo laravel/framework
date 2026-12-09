@@ -253,7 +253,7 @@ class FoundationHelpersTest extends TestCase
 
     public function testMixIsSwappableForTests()
     {
-        (new Application)->instance(Mix::class, function () {
+        (new Application)->instance(Mix::class, function (): string {
             return 'expected';
         });
 

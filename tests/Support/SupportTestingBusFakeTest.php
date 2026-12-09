@@ -62,7 +62,7 @@ class SupportTestingBusFakeTest extends TestCase
     {
         $this->fake->dispatch(new BusJobStub);
 
-        $this->fake->assertDispatched(function (BusJobStub $job) {
+        $this->fake->assertDispatched(function (BusJobStub $job): bool {
             return true;
         });
     }
@@ -84,7 +84,7 @@ class SupportTestingBusFakeTest extends TestCase
     public function testAssertDispatchedAfterResponseClosure()
     {
         try {
-            $this->fake->assertDispatchedAfterResponse(function (BusJobStub $job) {
+            $this->fake->assertDispatchedAfterResponse(function (BusJobStub $job): bool {
                 return true;
             });
             $this->fail();
@@ -119,7 +119,7 @@ class SupportTestingBusFakeTest extends TestCase
     public function testAssertDispatchedSyncClosure()
     {
         try {
-            $this->fake->assertDispatchedSync(function (BusJobStub $job) {
+            $this->fake->assertDispatchedSync(function (BusJobStub $job): bool {
                 return true;
             });
             $this->fail();
@@ -186,7 +186,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->fake->dispatchNow(new OtherBusJobStub(1));
 
         try {
-            $this->fake->assertDispatched(OtherBusJobStub::class, function ($job) {
+            $this->fake->assertDispatched(OtherBusJobStub::class, function ($job): bool {
                 return $job->id === 0;
             });
             $this->fail();
@@ -194,11 +194,11 @@ class SupportTestingBusFakeTest extends TestCase
             $this->assertStringContainsString('The expected [Illuminate\Tests\Support\OtherBusJobStub] job was not dispatched.', $e->getMessage());
         }
 
-        $this->fake->assertDispatched(OtherBusJobStub::class, function ($job) {
+        $this->fake->assertDispatched(OtherBusJobStub::class, function ($job): bool {
             return $job->id === null;
         });
 
-        $this->fake->assertDispatched(OtherBusJobStub::class, function ($job) {
+        $this->fake->assertDispatched(OtherBusJobStub::class, function ($job): bool {
             return $job->id === 1;
         });
     }
@@ -209,7 +209,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->fake->dispatchAfterResponse(new OtherBusJobStub(1));
 
         try {
-            $this->fake->assertDispatchedAfterResponse(OtherBusJobStub::class, function ($job) {
+            $this->fake->assertDispatchedAfterResponse(OtherBusJobStub::class, function ($job): bool {
                 return $job->id === 0;
             });
             $this->fail();
@@ -217,11 +217,11 @@ class SupportTestingBusFakeTest extends TestCase
             $this->assertStringContainsString('The expected [Illuminate\Tests\Support\OtherBusJobStub] job was not dispatched after sending the response.', $e->getMessage());
         }
 
-        $this->fake->assertDispatchedAfterResponse(OtherBusJobStub::class, function ($job) {
+        $this->fake->assertDispatchedAfterResponse(OtherBusJobStub::class, function ($job): bool {
             return $job->id === null;
         });
 
-        $this->fake->assertDispatchedAfterResponse(OtherBusJobStub::class, function ($job) {
+        $this->fake->assertDispatchedAfterResponse(OtherBusJobStub::class, function ($job): bool {
             return $job->id === 1;
         });
     }
@@ -233,7 +233,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->fake->dispatchAfterResponse(new OtherBusJobStub(1));
 
         try {
-            $this->fake->assertDispatchedAfterResponseTimes(function (OtherBusJobStub $job) {
+            $this->fake->assertDispatchedAfterResponseTimes(function (OtherBusJobStub $job): bool {
                 return $job->id === 0;
             }, 2);
             $this->fail();
@@ -241,11 +241,11 @@ class SupportTestingBusFakeTest extends TestCase
             $this->assertStringContainsString('The expected [Illuminate\Tests\Support\OtherBusJobStub] job was pushed 1 time instead of 2 times.', $e->getMessage());
         }
 
-        $this->fake->assertDispatchedAfterResponseTimes(function (OtherBusJobStub $job) {
+        $this->fake->assertDispatchedAfterResponseTimes(function (OtherBusJobStub $job): bool {
             return $job->id === 0;
         });
 
-        $this->fake->assertDispatchedAfterResponseTimes(function (OtherBusJobStub $job) {
+        $this->fake->assertDispatchedAfterResponseTimes(function (OtherBusJobStub $job): bool {
             return $job->id === 1;
         }, 2);
     }
@@ -256,7 +256,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->fake->dispatchSync(new OtherBusJobStub(1));
 
         try {
-            $this->fake->assertDispatchedSync(OtherBusJobStub::class, function ($job) {
+            $this->fake->assertDispatchedSync(OtherBusJobStub::class, function ($job): bool {
                 return $job->id === 0;
             });
             $this->fail();
@@ -264,11 +264,11 @@ class SupportTestingBusFakeTest extends TestCase
             $this->assertStringContainsString('The expected [Illuminate\Tests\Support\OtherBusJobStub] job was not dispatched synchronously.', $e->getMessage());
         }
 
-        $this->fake->assertDispatchedSync(OtherBusJobStub::class, function ($job) {
+        $this->fake->assertDispatchedSync(OtherBusJobStub::class, function ($job): bool {
             return $job->id === null;
         });
 
-        $this->fake->assertDispatchedSync(OtherBusJobStub::class, function ($job) {
+        $this->fake->assertDispatchedSync(OtherBusJobStub::class, function ($job): bool {
             return $job->id === 1;
         });
     }
@@ -310,7 +310,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->fake->dispatchAfterResponse(new OtherBusJobStub(1));
 
         try {
-            $this->fake->assertDispatchedTimes(function (OtherBusJobStub $job) {
+            $this->fake->assertDispatchedTimes(function (OtherBusJobStub $job): bool {
                 return $job->id === 0;
             }, 2);
             $this->fail();
@@ -318,11 +318,11 @@ class SupportTestingBusFakeTest extends TestCase
             $this->assertStringContainsString('The expected [Illuminate\Tests\Support\OtherBusJobStub] job was pushed 1 time instead of 2 times.', $e->getMessage());
         }
 
-        $this->fake->assertDispatchedTimes(function (OtherBusJobStub $job) {
+        $this->fake->assertDispatchedTimes(function (OtherBusJobStub $job): bool {
             return $job->id === 0;
         });
 
-        $this->fake->assertDispatchedTimes(function (OtherBusJobStub $job) {
+        $this->fake->assertDispatchedTimes(function (OtherBusJobStub $job): bool {
             return $job->id === 1;
         }, 2);
     }
@@ -364,7 +364,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->fake->dispatchSync(new OtherBusJobStub(1));
 
         try {
-            $this->fake->assertDispatchedSyncTimes(function (OtherBusJobStub $job) {
+            $this->fake->assertDispatchedSyncTimes(function (OtherBusJobStub $job): bool {
                 return $job->id === 0;
             }, 2);
             $this->fail();
@@ -372,11 +372,11 @@ class SupportTestingBusFakeTest extends TestCase
             $this->assertStringContainsString('The expected [Illuminate\Tests\Support\OtherBusJobStub] job was synchronously pushed 1 time instead of 2 times.', $e->getMessage());
         }
 
-        $this->fake->assertDispatchedSyncTimes(function (OtherBusJobStub $job) {
+        $this->fake->assertDispatchedSyncTimes(function (OtherBusJobStub $job): bool {
             return $job->id === 0;
         });
 
-        $this->fake->assertDispatchedSyncTimes(function (OtherBusJobStub $job) {
+        $this->fake->assertDispatchedSyncTimes(function (OtherBusJobStub $job): bool {
             return $job->id === 1;
         }, 2);
     }
@@ -410,7 +410,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->fake->dispatchNow(new BusJobStub);
 
         try {
-            $this->fake->assertNotDispatched(function (BusJobStub $job) {
+            $this->fake->assertNotDispatched(function (BusJobStub $job): bool {
                 return true;
             });
             $this->fail();
@@ -438,7 +438,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->fake->dispatchAfterResponse(new BusJobStub);
 
         try {
-            $this->fake->assertNotDispatchedAfterResponse(function (BusJobStub $job) {
+            $this->fake->assertNotDispatchedAfterResponse(function (BusJobStub $job): bool {
                 return true;
             });
             $this->fail();
@@ -466,7 +466,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->fake->dispatchSync(new BusJobStub);
 
         try {
-            $this->fake->assertNotDispatchedSync(function (BusJobStub $job) {
+            $this->fake->assertNotDispatchedSync(function (BusJobStub $job): bool {
                 return true;
             });
             $this->fail();
@@ -555,7 +555,7 @@ class SupportTestingBusFakeTest extends TestCase
 
         $this->fake->assertChained([
             ChainedJobStub::class,
-            $this->fake->chainedBatch(function ($pendingBatch) {
+            $this->fake->chainedBatch(function ($pendingBatch): bool {
                 return $pendingBatch->jobs->count() === 2;
             }),
             ChainedJobStub::class,
@@ -563,7 +563,7 @@ class SupportTestingBusFakeTest extends TestCase
 
         $this->fake->assertChained([
             new ChainedJobStub,
-            $this->fake->chainedBatch(function ($pendingBatch) {
+            $this->fake->chainedBatch(function ($pendingBatch): bool {
                 return $pendingBatch->jobs->count() === 2;
             }),
             new ChainedJobStub,
@@ -579,7 +579,7 @@ class SupportTestingBusFakeTest extends TestCase
         ])->dispatch();
 
         $this->fake->assertChained([
-            $this->fake->chainedBatch(function ($pendingBatch) {
+            $this->fake->chainedBatch(function ($pendingBatch): bool {
                 return $pendingBatch->jobs->count() === 2;
             }),
             ChainedJobStub::class,
@@ -702,7 +702,7 @@ class SupportTestingBusFakeTest extends TestCase
         });
 
         $fake = new BusFake($dispatcher, [
-            function ($command) {
+            function ($command): bool {
                 return $command instanceof OtherBusJobStub && $command->id === 1;
             },
         ]);
@@ -718,10 +718,10 @@ class SupportTestingBusFakeTest extends TestCase
 
         $fake->assertNotDispatched(BusJobStub::class);
         $fake->assertDispatchedTimes(OtherBusJobStub::class, 2);
-        $fake->assertNotDispatched(OtherBusJobStub::class, function ($job) {
+        $fake->assertNotDispatched(OtherBusJobStub::class, function ($job): bool {
             return $job->id === null;
         });
-        $fake->assertDispatched(OtherBusJobStub::class, function ($job) {
+        $fake->assertDispatched(OtherBusJobStub::class, function ($job): bool {
             return $job->id === 1;
         });
 
@@ -913,7 +913,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->fake->batch([
             new BusFakeJobWithSerialization('hello'),
         ])->dispatch();
-        $this->fake->assertBatched(function (PendingBatchFake $batchedCollection) {
+        $this->fake->assertBatched(function (PendingBatchFake $batchedCollection): bool {
             return $batchedCollection->jobs->count() === 1 && $batchedCollection->jobs->first()->value === 'hello';
         });
 
@@ -922,7 +922,7 @@ class SupportTestingBusFakeTest extends TestCase
             new BusFakeJobWithSerialization('hello'),
         ])->dispatch();
 
-        $serializingBusFake->assertBatched(function (PendingBatchFake $batchedCollection) {
+        $serializingBusFake->assertBatched(function (PendingBatchFake $batchedCollection): bool {
             return $batchedCollection->jobs->count() === 1 && $batchedCollection->jobs->first()->value === 'hello';
         });
     }
@@ -930,7 +930,7 @@ class SupportTestingBusFakeTest extends TestCase
     public function testDispatchAfterResponseWithHandler()
     {
         $job = new BusJobStub;
-        $handler = function () {
+        $handler = function (): string {
             return 'handled';
         };
 

@@ -442,7 +442,7 @@ class AssertTest extends TestCase
             'bar' => 'baz',
         ]);
 
-        $assert->where('bar', function ($value) {
+        $assert->where('bar', function ($value): bool {
             return $value === 'baz';
         });
     }
@@ -455,7 +455,7 @@ class AssertTest extends TestCase
 
         $this->expectExceptionObject(new AssertionFailedError('Property [bar] was marked as invalid using a closure.'));
 
-        $assert->where('bar', function ($value) {
+        $assert->where('bar', function ($value): bool {
             return $value === 'invalid';
         });
     }
@@ -469,7 +469,7 @@ class AssertTest extends TestCase
             ],
         ]);
 
-        $assert->where('bar', function ($value) {
+        $assert->where('bar', function ($value): bool {
             $this->assertInstanceOf(Collection::class, $value);
 
             return $value->count() === 2;
@@ -675,7 +675,7 @@ class AssertTest extends TestCase
 
         $this->expectExceptionObject(new AssertionFailedError('Property [foo] does not contain a value that passes the truth test within the given closure.'));
 
-        $assert->whereContains('foo', [function ($actual) {
+        $assert->whereContains('foo', [function ($actual): bool {
             return $actual === 5;
         }]);
     }
@@ -688,7 +688,7 @@ class AssertTest extends TestCase
 
         $this->expectExceptionObject(new AssertionFailedError('Property [foo] does not contain a value that passes the truth test within the given closure.'));
 
-        $assert->whereContains('foo', [1, function ($actual) {
+        $assert->whereContains('foo', [1, function ($actual): bool {
             return $actual === 5;
         }]);
     }
@@ -701,7 +701,7 @@ class AssertTest extends TestCase
 
         $this->expectExceptionObject(new AssertionFailedError('Property [foo] does not contain [5].'));
 
-        $assert->whereContains('foo', [5, function ($actual) {
+        $assert->whereContains('foo', [5, function ($actual): bool {
             return $actual === 1;
         }]);
     }
@@ -766,7 +766,7 @@ class AssertTest extends TestCase
             'foo' => [1, 2, 3, 4],
         ]);
 
-        $assert->whereContains('foo', function ($actual) {
+        $assert->whereContains('foo', function ($actual): bool {
             return $actual % 3 === 0;
         });
     }
@@ -779,7 +779,7 @@ class AssertTest extends TestCase
             'baz' => 3,
         ]);
 
-        $assert->whereContains('baz', function ($actual) {
+        $assert->whereContains('baz', function ($actual): bool {
             return $actual % 3 === 0;
         });
     }
@@ -791,10 +791,10 @@ class AssertTest extends TestCase
         ]);
 
         $assert->whereContains('foo', [
-            function ($actual) {
+            function ($actual): bool {
                 return $actual % 3 === 0;
             },
-            function ($actual) {
+            function ($actual): bool {
                 return $actual % 2 === 0;
             },
         ]);
@@ -920,7 +920,7 @@ class AssertTest extends TestCase
             'bar' => 'baz',
         ]);
 
-        $assert->whereNot('bar', function ($value) {
+        $assert->whereNot('bar', function ($value): bool {
             return $value === 'foo';
         });
     }
@@ -933,7 +933,7 @@ class AssertTest extends TestCase
 
         $this->expectExceptionObject(new AssertionFailedError('Property [bar] was marked as invalid using a closure.'));
 
-        $assert->whereNot('bar', function ($value) {
+        $assert->whereNot('bar', function ($value): bool {
             return $value === 'baz';
         });
     }
@@ -1317,7 +1317,7 @@ class AssertTest extends TestCase
         $assert->whereAll([
             'foo.bar' => 'value',
             'foo.example' => ArrayableStubObject::make(['hello' => 'world']),
-            'baz' => function ($value) {
+            'baz' => function ($value): bool {
                 return $value === 'another';
             },
         ]);
@@ -1334,7 +1334,7 @@ class AssertTest extends TestCase
 
         $assert->whereAll([
             'foo' => 'bar',
-            'baz' => function ($value) {
+            'baz' => function ($value): bool {
                 return $value === 'foo';
             },
         ]);

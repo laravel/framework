@@ -194,14 +194,14 @@ class PipelineTest extends TestCase
     {
         $result = (new Pipeline(new Container))
             ->send('foo')
-            ->through([function ($value, $next) {
+            ->through([function ($value, $next): string {
                 $value = $next('::not_foo::');
 
                 $_SERVER['__test.pipe.return'] = $value;
 
                 return 'pipe::'.$value;
             }])
-            ->then(function ($piped) {
+            ->then(function ($piped): string {
                 $_SERVER['__test.then.arg'] = $piped;
 
                 return 'then'.$piped;

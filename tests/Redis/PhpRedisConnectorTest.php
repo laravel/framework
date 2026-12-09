@@ -21,7 +21,7 @@ class PhpRedisConnectorTest extends TestCase
         $failedClient = $this->createMock(\Redis::class);
         $failedClient->expects($this->once())->method('set')->with('foo', 'bar')
             ->willThrowException(new RedisException("READONLY You can't write against a read only replica."));
-        $failedClient->expects($this->once())->method('close')->willReturnCallback(function () use (&$closed) {
+        $failedClient->expects($this->once())->method('close')->willReturnCallback(function () use (&$closed): bool {
             $closed = true;
 
             return true;

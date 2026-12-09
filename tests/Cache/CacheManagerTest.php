@@ -296,7 +296,7 @@ class CacheManagerTest extends TestCase
                 ],
             ],
         ]);
-        $cacheManager->extend('forget', function () {
+        $cacheManager->extend('forget', function (): ArrayStore {
             return new ArrayStore;
         });
 

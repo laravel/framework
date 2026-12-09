@@ -221,7 +221,7 @@ class DatabaseEloquentMorphToTest extends TestCase
         $parent->morph_type = 'type_1';
         $parent->foreign_key = 'uuid-value';
 
-        $relation = Relation::noConstraints(function () use ($builder, $parent) {
+        $relation = Relation::noConstraints(function () use ($builder, $parent): EloquentMorphToAccessibleStub {
             return new EloquentMorphToAccessibleStub($builder, $parent, 'foreign_key', null, 'morph_type', 'relation');
         });
 

@@ -61,11 +61,11 @@ class ViewTest extends TestCase
         $view->getFactory()->expects('decrementRender')->times(3);
         $view->getFactory()->expects('flushStateIfDoneRendering')->times(3);
 
-        $this->assertSame('new contents', $view->render(function () {
+        $this->assertSame('new contents', $view->render(function (): string {
             return 'new contents';
         }));
 
-        $this->assertEmpty($view->render(function () {
+        $this->assertEmpty($view->render(function (): string {
             return '';
         }));
 

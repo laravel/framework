@@ -25,7 +25,7 @@ assertType('null', once(function (): void { /** @phpstan-ignore function.void (t
 
 assertType('Illuminate\Support\Optional', optional());
 assertType('null', optional(null, fn () => 1));
-assertType('1', optional('foo', function ($value) {
+assertType('1', optional('foo', function ($value): int {
     assertType("'foo'", $value);
 
     return 1;
@@ -85,16 +85,16 @@ assertType('true', transform('', fn () => 1, fn () => true));
 
 assertType('User', with(new User()));
 assertType('bool', with(new User())->save());
-assertType('10', with(new User(), function ($user) {
+assertType('10', with(new User(), function ($user): int {
     assertType('User', $user);
 
     return 10;
 }));
 
-assertType('SupportLazyClass', lazy(SupportLazyClass::class, function (SupportLazyClass $instance) {
+assertType('SupportLazyClass', lazy(SupportLazyClass::class, function (SupportLazyClass $instance): array {
     return [];
 }));
-assertType('SupportLazyClass', proxy(SupportLazyClass::class, function (SupportLazyClass $proxy) {
+assertType('SupportLazyClass', proxy(SupportLazyClass::class, function (SupportLazyClass $proxy): SupportLazyClass {
     return new SupportLazyClass();
 }));
 assertType('SupportLazyClass', lazy(fn (SupportLazyClass $instance) => []));

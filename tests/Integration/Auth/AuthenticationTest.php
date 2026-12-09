@@ -127,7 +127,7 @@ class AuthenticationTest extends TestCase
         $this->assertFalse($this->app['auth']->check());
         $this->assertNull($this->app['auth']->user());
 
-        Event::assertDispatched(Attempting::class, function ($event) {
+        Event::assertDispatched(Attempting::class, function ($event): bool {
             $this->assertSame('web', $event->guard);
             $this->assertEquals(['email' => 'wrong', 'password' => 'password'], $event->credentials);
 
@@ -135,7 +135,7 @@ class AuthenticationTest extends TestCase
         });
         Event::assertNotDispatched(Validated::class);
 
-        Event::assertDispatched(Failed::class, function ($event) {
+        Event::assertDispatched(Failed::class, function ($event): bool {
             $this->assertSame('web', $event->guard);
             $this->assertEquals(['email' => 'wrong', 'password' => 'password'], $event->credentials);
             $this->assertNull($event->user);
@@ -158,25 +158,25 @@ class AuthenticationTest extends TestCase
             $this->app['session']->get('password_hash_web')
         );
 
-        Event::assertDispatched(Attempting::class, function ($event) {
+        Event::assertDispatched(Attempting::class, function ($event): bool {
             $this->assertSame('web', $event->guard);
             $this->assertEquals(['email' => 'email', 'password' => 'password'], $event->credentials);
 
             return true;
         });
-        Event::assertDispatched(Validated::class, function ($event) {
+        Event::assertDispatched(Validated::class, function ($event): bool {
             $this->assertSame('web', $event->guard);
             $this->assertEquals(1, $event->user->id);
 
             return true;
         });
-        Event::assertDispatched(Login::class, function ($event) {
+        Event::assertDispatched(Login::class, function ($event): bool {
             $this->assertSame('web', $event->guard);
             $this->assertEquals(1, $event->user->id);
 
             return true;
         });
-        Event::assertDispatched(Authenticated::class, function ($event) {
+        Event::assertDispatched(Authenticated::class, function ($event): bool {
             $this->assertSame('web', $event->guard);
             $this->assertEquals(1, $event->user->id);
 
@@ -201,7 +201,7 @@ class AuthenticationTest extends TestCase
 
         $this->app['auth']->logout();
         $this->assertNull($this->app['auth']->user());
-        Event::assertDispatched(Logout::class, function ($event) {
+        Event::assertDispatched(Logout::class, function ($event): bool {
             $this->assertSame('web', $event->guard);
             $this->assertEquals(1, $event->user->id);
 
@@ -222,7 +222,7 @@ class AuthenticationTest extends TestCase
         $this->app['auth']->logoutOtherDevices('password');
         $this->assertEquals(1, $user->id);
 
-        Event::assertDispatched(OtherDeviceLogout::class, function ($event) {
+        Event::assertDispatched(OtherDeviceLogout::class, function ($event): bool {
             $this->assertSame('web', $event->guard);
             $this->assertEquals(1, $event->user->id);
 
@@ -318,7 +318,7 @@ class AuthenticationTest extends TestCase
             'provider' => 'user',
         ];
 
-        Auth::extend('myCustomDriver', function () {
+        Auth::extend('myCustomDriver', function (): MyCustomGuardStub {
             return new MyCustomGuardStub;
         });
 
@@ -338,7 +338,7 @@ class AuthenticationTest extends TestCase
             'provider' => 'user',
         ];
 
-        Auth::extend('myCustomDriver', function () {
+        Auth::extend('myCustomDriver', function (): MyDispatcherLessCustomGuardStub {
             return new MyDispatcherLessCustomGuardStub;
         });
 

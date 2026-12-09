@@ -381,7 +381,7 @@ class DatabaseConnectionFactoryTest extends TestCase
     {
         $warning = null;
 
-        set_error_handler(function ($level, $message) use (&$warning) {
+        set_error_handler(function ($level, $message) use (&$warning): bool {
             $warning = [$level, $message];
 
             return true;

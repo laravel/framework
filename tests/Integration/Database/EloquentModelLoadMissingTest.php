@@ -92,7 +92,7 @@ class Comment extends Model
     public function content(): Attribute
     {
         return new Attribute(function (?string $value) {
-            return preg_replace_callback('/<u:(\d+)>/', function ($matches) {
+            return preg_replace_callback('/<u:(\d+)>/', function ($matches): string {
                 return '@'.$this->mentionsUsers->find($matches[1])?->name;
             }, $value);
         });

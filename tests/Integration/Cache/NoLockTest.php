@@ -24,7 +24,7 @@ class NoLockTest extends TestCase
     public function testLocksCanBlockForSeconds()
     {
         Cache::lock('foo')->forceRelease();
-        $this->assertSame('taylor', Cache::lock('foo', 10)->block(1, function () {
+        $this->assertSame('taylor', Cache::lock('foo', 10)->block(1, function (): string {
             return 'taylor';
         }));
 

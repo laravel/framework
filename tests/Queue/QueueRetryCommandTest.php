@@ -154,7 +154,7 @@ class QueueRetryCommandTest extends TestCase
         $job = $this->failedJob(id: '1', connection: 'database', queue: 'default', payload: ['attempts' => 5]);
 
         $failer->expects('find')->with('1')->returns($job);
-        $queue->expects('pushRaw')->with(Argument::satisfies(function ($payload) {
+        $queue->expects('pushRaw')->with(Argument::satisfies(function ($payload): bool {
             return json_decode($payload, true)['attempts'] === 0;
         }), 'default', []);
         $failer->expects('forget')->with(1);
@@ -176,7 +176,7 @@ class QueueRetryCommandTest extends TestCase
         );
 
         $failer->expects('find')->with('1')->returns($job);
-        $queue->expects('pushRaw')->with(Argument::satisfies(function ($payload) {
+        $queue->expects('pushRaw')->with(Argument::satisfies(function ($payload): bool {
             return json_decode($payload, true)['retryUntil'] === 1234567890;
         }), 'default', []);
         $failer->expects('forget')->with(1);
@@ -200,7 +200,7 @@ class QueueRetryCommandTest extends TestCase
         );
 
         $failer->expects('find')->with('1')->returns($job);
-        $queue->expects('pushRaw')->with(Argument::satisfies(function ($payload) {
+        $queue->expects('pushRaw')->with(Argument::satisfies(function ($payload): bool {
             return json_decode($payload, true)['retryUntil'] === Carbon::now()->addSeconds(90)->getTimestamp();
         }), 'default', []);
         $failer->expects('forget')->with(1);
@@ -318,7 +318,7 @@ class QueueRetryCommandTest extends TestCase
         ]);
 
         $failer->expects('find')->with('batch')->returns($jobs);
-        $queue->expects('pushRaw')->with(Argument::satisfies(function ($payload) {
+        $queue->expects('pushRaw')->with(Argument::satisfies(function ($payload): bool {
             return json_decode($payload, true)['attempts'] === 0;
         }), 'default', []);
         $failer->expects('forget')->with('job-1');
@@ -342,7 +342,7 @@ class QueueRetryCommandTest extends TestCase
         ]);
 
         $failer->expects('find')->with('batch')->returns($jobs);
-        $queue->expects('pushRaw')->with(Argument::satisfies(function ($payload) {
+        $queue->expects('pushRaw')->with(Argument::satisfies(function ($payload): bool {
             return json_decode($payload, true)['retryUntil'] === 1234567890;
         }), 'default', []);
         $failer->expects('forget')->with('job-1');

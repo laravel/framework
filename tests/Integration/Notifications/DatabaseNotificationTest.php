@@ -28,7 +28,7 @@ class DatabaseNotificationTest extends TestCase
 
         $user->notify(new NotificationStub);
 
-        Notification::assertSentTo($user, NotificationStub::class, function ($notification, $channels, $notifiable) use ($user) {
+        Notification::assertSentTo($user, NotificationStub::class, function ($notification, $channels, $notifiable) use ($user): bool {
             return $notifiable === $user;
         });
     }
