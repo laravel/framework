@@ -28,7 +28,7 @@ class RendererTest extends TestCase
     }
 
     #[WithConfig('app.debug', true)]
-    public function testItCanRenderExceptionPage()
+    public function testItCanRenderExceptionPage(): void
     {
         $this->assertTrue($this->app->bound(Renderer::class));
 
@@ -39,7 +39,7 @@ class RendererTest extends TestCase
     }
 
     #[WithConfig('app.debug', false)]
-    public function testItCanRenderExceptionPageUsingSymfonyIfRendererIsNotDefined()
+    public function testItCanRenderExceptionPageUsingSymfonyIfRendererIsNotDefined(): void
     {
         config(['app.debug' => true]);
 
@@ -52,7 +52,7 @@ class RendererTest extends TestCase
     }
 
     #[WithConfig('app.debug', true)]
-    public function testItCanRenderExceptionPageWithRendererWhenDebugEnabled()
+    public function testItCanRenderExceptionPageWithRendererWhenDebugEnabled(): void
     {
         $this->app->singleton(ExceptionRenderer::class, function () {
             return new class() implements ExceptionRenderer
@@ -72,7 +72,7 @@ class RendererTest extends TestCase
     }
 
     #[WithConfig('app.debug', false)]
-    public function testItDoesNotRenderExceptionPageWithRendererWhenDebugDisabled()
+    public function testItDoesNotRenderExceptionPageWithRendererWhenDebugDisabled(): void
     {
         $this->app->singleton(ExceptionRenderer::class, function () {
             return new class() implements ExceptionRenderer
@@ -92,7 +92,7 @@ class RendererTest extends TestCase
     }
 
     #[WithConfig('app.debug', false)]
-    public function testItDoesNotRegisterListenersWhenDebugDisabled()
+    public function testItDoesNotRegisterListenersWhenDebugDisabled(): void
     {
         $this->app->forgetInstance(ExceptionRenderer::class);
         $this->assertFalse($this->app->bound(ExceptionRenderer::class));
@@ -107,7 +107,7 @@ class RendererTest extends TestCase
     }
 
     #[WithConfig('app.debug', true)]
-    public function testItDoesNotRegisterListenersWhenRendererBound()
+    public function testItDoesNotRegisterListenersWhenRendererBound(): void
     {
         $this->app->singleton(ExceptionRenderer::class, function () {
             return new class() implements ExceptionRenderer
@@ -131,7 +131,7 @@ class RendererTest extends TestCase
     }
 
     #[WithConfig('app.debug', true)]
-    public function testItRegistersListenersWhenRendererNotBound()
+    public function testItRegistersListenersWhenRendererNotBound(): void
     {
         $this->app->forgetInstance(ExceptionRenderer::class);
         $this->assertFalse($this->app->bound(ExceptionRenderer::class));
@@ -146,7 +146,7 @@ class RendererTest extends TestCase
     }
 
     #[WithConfig('app.debug', true)]
-    public function testItRendersPreviousExceptions()
+    public function testItRendersPreviousExceptions(): void
     {
         $this->assertTrue($this->app->bound(Renderer::class));
 
@@ -162,7 +162,7 @@ class RendererTest extends TestCase
     }
 
     #[WithConfig('app.debug', true)]
-    public function testItExcludesDecorativeAsciiArtInNonBrowserContexts()
+    public function testItExcludesDecorativeAsciiArtInNonBrowserContexts(): void
     {
         $this->get('/failed')
             ->assertInternalServerError()

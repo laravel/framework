@@ -12,7 +12,7 @@ class ControllerMakeCommandTest extends TestCase
         'tests/Feature/Http/Controllers/FooControllerTest.php',
     ];
 
-    public function testItCanGenerateControllerFile()
+    public function testItCanGenerateControllerFile(): void
     {
         $this->artisan('make:controller', ['name' => 'FooController'])
             ->assertExitCode(0);
@@ -31,7 +31,7 @@ class ControllerMakeCommandTest extends TestCase
         $this->assertFilenameNotExists('tests/Feature/Http/Controllers/FooControllerTest.php');
     }
 
-    public function testItCanGenerateControllerFileWhenBaseControllerExists()
+    public function testItCanGenerateControllerFileWhenBaseControllerExists(): void
     {
         $this->artisan('make:controller', ['name' => 'Controller'])
             ->assertExitCode(0);
@@ -54,7 +54,7 @@ class ControllerMakeCommandTest extends TestCase
         $this->assertFilenameNotExists('tests/Feature/Http/Controllers/FooControllerTest.php');
     }
 
-    public function testItCanGenerateControllerFileWithInvokableTypeOption()
+    public function testItCanGenerateControllerFileWithInvokableTypeOption(): void
     {
         $this->artisan('make:controller', ['name' => 'FooController', '--type' => 'invokable'])
             ->assertExitCode(0);
@@ -67,7 +67,7 @@ class ControllerMakeCommandTest extends TestCase
         ], 'app/Http/Controllers/FooController.php');
     }
 
-    public function testItCanGenerateControllerFileWithInvokableOption()
+    public function testItCanGenerateControllerFileWithInvokableOption(): void
     {
         $this->artisan('make:controller', ['name' => 'FooController', '--invokable' => true])
             ->assertExitCode(0);
@@ -80,7 +80,7 @@ class ControllerMakeCommandTest extends TestCase
         ], 'app/Http/Controllers/FooController.php');
     }
 
-    public function testItCanGenerateControllerFileWithModelOption()
+    public function testItCanGenerateControllerFileWithModelOption(): void
     {
         $this->artisan('make:controller', ['name' => 'FooController', '--model' => 'Foo'])
             ->expectsQuestion('A App\Models\Foo model does not exist. Do you want to generate it?', false)
@@ -99,7 +99,7 @@ class ControllerMakeCommandTest extends TestCase
         ], 'app/Http/Controllers/FooController.php');
     }
 
-    public function testItCanGenerateControllerFileWithModelAndParentOption()
+    public function testItCanGenerateControllerFileWithModelAndParentOption(): void
     {
         $this->artisan('make:controller', ['name' => 'FooController', '--model' => 'Bar', '--parent' => 'Foo'])
             ->expectsQuestion('A App\Models\Foo model does not exist. Do you want to generate it?', false)
@@ -120,7 +120,7 @@ class ControllerMakeCommandTest extends TestCase
         ], 'app/Http/Controllers/FooController.php');
     }
 
-    public function testItCanGenerateControllerFileWithApiOption()
+    public function testItCanGenerateControllerFileWithApiOption(): void
     {
         $this->artisan('make:controller', ['name' => 'FooController', '--api' => true])
             ->assertExitCode(0);
@@ -141,7 +141,7 @@ class ControllerMakeCommandTest extends TestCase
         ], 'app/Http/Controllers/FooController.php');
     }
 
-    public function testItCanGenerateControllerFileWithInvokableIgnoresApiOption()
+    public function testItCanGenerateControllerFileWithInvokableIgnoresApiOption(): void
     {
         $this->artisan('make:controller', ['name' => 'FooController', '--api' => true, '--invokable' => true])
             ->assertExitCode(0);
@@ -161,7 +161,7 @@ class ControllerMakeCommandTest extends TestCase
         ], 'app/Http/Controllers/FooController.php');
     }
 
-    public function testItCanGenerateControllerFileWithApiAndModelOption()
+    public function testItCanGenerateControllerFileWithApiAndModelOption(): void
     {
         $this->artisan('make:controller', ['name' => 'FooController', '--model' => 'Foo', '--api' => true])
             ->expectsQuestion('A App\Models\Foo model does not exist. Do you want to generate it?', false)
@@ -183,7 +183,7 @@ class ControllerMakeCommandTest extends TestCase
         ], 'app/Http/Controllers/FooController.php');
     }
 
-    public function testItCanGenerateControllerFileWithTest()
+    public function testItCanGenerateControllerFileWithTest(): void
     {
         $this->artisan('make:controller', ['name' => 'FooController', '--test' => true])
             ->assertExitCode(0);

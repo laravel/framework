@@ -47,7 +47,7 @@ class SupportFacadesEventTest extends TestCase
         Facade::setFacadeApplication(null);
     }
 
-    public function testFakeFor()
+    public function testFakeFor(): void
     {
         Event::fakeFor(function (): void {
             (new FakeForStub)->dispatch();
@@ -60,7 +60,7 @@ class SupportFacadesEventTest extends TestCase
         (new FakeForStub)->dispatch();
     }
 
-    public function testFakeForSwapsDispatchers()
+    public function testFakeForSwapsDispatchers(): void
     {
         $arrayRepository = Cache::store('array');
 
@@ -75,7 +75,7 @@ class SupportFacadesEventTest extends TestCase
         $this->assertSame($this->events, $arrayRepository->getEventDispatcher());
     }
 
-    public function testFakeSwapsDispatchersInResolvedCacheRepositories()
+    public function testFakeSwapsDispatchersInResolvedCacheRepositories(): void
     {
         $arrayRepository = Cache::store('array');
 
@@ -90,7 +90,7 @@ class SupportFacadesEventTest extends TestCase
         Event::assertDispatched(CacheMissed::class);
     }
 
-    public function testCacheFlushDispatchesEvent()
+    public function testCacheFlushDispatchesEvent(): void
     {
         $arrayRepository = Cache::store('array');
         Event::fake();
@@ -101,7 +101,7 @@ class SupportFacadesEventTest extends TestCase
         Event::assertDispatched(CacheFlushed::class);
     }
 
-    public function testCacheFlushLocksDispatchesEvent()
+    public function testCacheFlushLocksDispatchesEvent(): void
     {
         $arrayRepository = Cache::store('array');
         Event::fake();

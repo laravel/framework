@@ -53,7 +53,7 @@ class DatabaseEloquentWithCastsTest extends TestCase
         });
     }
 
-    public function testWithFirstOrNew()
+    public function testWithFirstOrNew(): void
     {
         $time1 = Time::query()->withCasts(['time' => 'string'])
             ->firstOrNew(['time' => '07:30']);
@@ -67,7 +67,7 @@ class DatabaseEloquentWithCastsTest extends TestCase
         $this->assertSame($time1->time, $time2->time);
     }
 
-    public function testWithFirstOrCreate()
+    public function testWithFirstOrCreate(): void
     {
         $time1 = Time::query()->withCasts(['time' => 'string'])
             ->firstOrCreate(['time' => '07:30']);
@@ -78,7 +78,7 @@ class DatabaseEloquentWithCastsTest extends TestCase
         $this->assertSame($time1->id, $time2->id);
     }
 
-    public function testWithCreateOrFirst()
+    public function testWithCreateOrFirst(): void
     {
         $time1 = UniqueTime::query()->withCasts(['time' => 'string'])
             ->createOrFirst(['time' => '07:30']);
@@ -89,7 +89,7 @@ class DatabaseEloquentWithCastsTest extends TestCase
         $this->assertSame($time1->id, $time2->id);
     }
 
-    public function testWithCastsOnClonedQueryDoesNotAffectOriginalQuery()
+    public function testWithCastsOnClonedQueryDoesNotAffectOriginalQuery(): void
     {
         Time::create(['time' => '07:30']);
 
@@ -99,7 +99,7 @@ class DatabaseEloquentWithCastsTest extends TestCase
         $this->assertInstanceOf(Carbon::class, $query->first()->time);
     }
 
-    public function testWithCastsOnRelationIsAppliedWhenCreatingRelatedModels()
+    public function testWithCastsOnRelationIsAppliedWhenCreatingRelatedModels(): void
     {
         $user = WithCastsUser::create();
 
@@ -111,7 +111,7 @@ class DatabaseEloquentWithCastsTest extends TestCase
         $this->assertSame('{"ip":"127.0.0.1"}', $transaction->fresh()->getRawOriginal('data'));
     }
 
-    public function testWithCastsOnRelationIsAppliedWhenQueryingRelatedModels()
+    public function testWithCastsOnRelationIsAppliedWhenQueryingRelatedModels(): void
     {
         $user = WithCastsUser::create();
         $user->transactions()->create(['data' => '{"ip":"127.0.0.1"}']);
@@ -120,7 +120,7 @@ class DatabaseEloquentWithCastsTest extends TestCase
         $this->assertIsString($user->transactions()->first()->data);
     }
 
-    public function testThrowsExceptionIfCastableAttributeWasNotRetrievedAndPreventMissingAttributesIsEnabled()
+    public function testThrowsExceptionIfCastableAttributeWasNotRetrievedAndPreventMissingAttributesIsEnabled(): void
     {
         Time::create(['time' => Carbon::now()]);
         $originalMode = Model::preventsAccessingMissingAttributes();

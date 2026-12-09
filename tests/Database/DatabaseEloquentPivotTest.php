@@ -17,7 +17,7 @@ class DatabaseEloquentPivotTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testPropertiesAreSetCorrectly()
+    public function testPropertiesAreSetCorrectly(): void
     {
         $parent = Double::for(Model::class)->passthru();
         $parent->expects('getConnectionName')->times(1)->returns('connection');
@@ -38,7 +38,7 @@ class DatabaseEloquentPivotTest extends TestCase
         $this->assertSame($parent, $pivot->pivotParent);
     }
 
-    public function testMutatorsAreCalledFromConstructor()
+    public function testMutatorsAreCalledFromConstructor(): void
     {
         $parent = new DummyModel;
 
@@ -47,7 +47,7 @@ class DatabaseEloquentPivotTest extends TestCase
         $this->assertTrue($pivot->getMutatorCalled());
     }
 
-    public function testFromRawAttributesDoesNotDoubleMutate()
+    public function testFromRawAttributesDoesNotDoubleMutate(): void
     {
         $parent = Double::for(Model::class)->passthru();
         $parent->expects('getConnectionName')->returns('connection');
@@ -57,7 +57,7 @@ class DatabaseEloquentPivotTest extends TestCase
         $this->assertEquals(['name' => 'Taylor'], $pivot->foo);
     }
 
-    public function testFromRawAttributesDoesNotMutate()
+    public function testFromRawAttributesDoesNotMutate(): void
     {
         $parent = Double::for(Model::class)->passthru();
         $parent->expects('getConnectionName')->returns('connection');
@@ -67,7 +67,7 @@ class DatabaseEloquentPivotTest extends TestCase
         $this->assertFalse($pivot->getMutatorCalled());
     }
 
-    public function testPropertiesUnchangedAreNotDirty()
+    public function testPropertiesUnchangedAreNotDirty(): void
     {
         $parent = Double::for(Model::class)->passthru();
         $parent->expects('getConnectionName')->returns('connection');
@@ -76,7 +76,7 @@ class DatabaseEloquentPivotTest extends TestCase
         $this->assertSame([], $pivot->getDirty());
     }
 
-    public function testPropertiesChangedAreDirty()
+    public function testPropertiesChangedAreDirty(): void
     {
         $parent = Double::for(Model::class)->passthru();
         $parent->expects('getConnectionName')->returns('connection');
@@ -86,7 +86,7 @@ class DatabaseEloquentPivotTest extends TestCase
         $this->assertEquals(['shimy' => 'changed'], $pivot->getDirty());
     }
 
-    public function testTimestampPropertyIsSetIfCreatedAtInAttributes()
+    public function testTimestampPropertyIsSetIfCreatedAtInAttributes(): void
     {
         $parent = Double::for(Model::class)->passthru();
         $parent->expects('getConnectionName')->times(2)->returns('connection');
@@ -97,7 +97,7 @@ class DatabaseEloquentPivotTest extends TestCase
         $this->assertFalse($pivot->timestamps);
     }
 
-    public function testTimestampPropertyIsTrueWhenCreatingFromRawAttributes()
+    public function testTimestampPropertyIsTrueWhenCreatingFromRawAttributes(): void
     {
         $parent = Double::for(Model::class)->passthru();
         $parent->expects('getConnectionName')->returns('connection');
@@ -105,7 +105,7 @@ class DatabaseEloquentPivotTest extends TestCase
         $this->assertTrue($pivot->timestamps);
     }
 
-    public function testKeysCanBeSetProperly()
+    public function testKeysCanBeSetProperly(): void
     {
         $parent = new DummyModel;
         $pivot = Pivot::fromAttributes($parent, ['foo' => 'bar'], 'table');
@@ -115,7 +115,7 @@ class DatabaseEloquentPivotTest extends TestCase
         $this->assertSame('other', $pivot->getOtherKey());
     }
 
-    public function testDeleteMethodDeletesModelByKeys()
+    public function testDeleteMethodDeletesModelByKeys(): void
     {
         $pivot = $this->getMockBuilder(Pivot::class)->onlyMethods(['newQueryWithoutRelationships'])->getMock();
         $pivot->setPivotKeys('foreign', 'other');
@@ -130,14 +130,14 @@ class DatabaseEloquentPivotTest extends TestCase
         $this->assertEquals(1, $rowsAffected);
     }
 
-    public function testPivotModelTableNameIsSingular()
+    public function testPivotModelTableNameIsSingular(): void
     {
         $pivot = new Pivot;
 
         $this->assertSame('pivot', $pivot->getTable());
     }
 
-    public function testPivotModelWithParentReturnsParentsTimestampColumns()
+    public function testPivotModelWithParentReturnsParentsTimestampColumns(): void
     {
         $parent = new DatabaseEloquentPivotTestCustomTimestampsModel;
 
@@ -148,7 +148,7 @@ class DatabaseEloquentPivotTest extends TestCase
         $this->assertSame('parent_updated_at', $pivotWithParent->getUpdatedAtColumn());
     }
 
-    public function testPivotModelWithoutParentReturnsModelTimestampColumns()
+    public function testPivotModelWithoutParentReturnsModelTimestampColumns(): void
     {
         $model = new DummyModel;
 
@@ -158,7 +158,7 @@ class DatabaseEloquentPivotTest extends TestCase
         $this->assertEquals($model->getUpdatedAtColumn(), $pivotWithoutParent->getUpdatedAtColumn());
     }
 
-    public function testWithoutRelations()
+    public function testWithoutRelations(): void
     {
         $original = new Pivot;
 

@@ -16,7 +16,7 @@ class DatabaseMigrationCreatorTest extends TestCase
     use VerifiesDoubles;
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testBasicCreateMethodStoresMigrationFile()
+    public function testBasicCreateMethodStoresMigrationFile(): void
     {
         $creator = $this->getCreator();
 
@@ -32,7 +32,7 @@ class DatabaseMigrationCreatorTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testBasicCreateMethodCallsPostCreateHooks()
+    public function testBasicCreateMethodCallsPostCreateHooks(): void
     {
         $table = 'baz';
 
@@ -60,7 +60,7 @@ class DatabaseMigrationCreatorTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testTableUpdateMigrationStoresMigrationFile()
+    public function testTableUpdateMigrationStoresMigrationFile(): void
     {
         $creator = $this->getCreator();
         $creator->method('getDatePrefix')->willReturn('foo');
@@ -75,7 +75,7 @@ class DatabaseMigrationCreatorTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testTableCreationMigrationStoresMigrationFile()
+    public function testTableCreationMigrationStoresMigrationFile(): void
     {
         $creator = $this->getCreator();
         $creator->method('getDatePrefix')->willReturn('foo');
@@ -90,7 +90,7 @@ class DatabaseMigrationCreatorTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testTableUpdateMigrationWontCreateDuplicateClass()
+    public function testTableUpdateMigrationWontCreateDuplicateClass(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('A MigrationCreatorFakeMigration class already exists.'));
 
@@ -102,7 +102,7 @@ class DatabaseMigrationCreatorTest extends TestCase
         $creator->create('migration_creator_fake_migration', 'foo');
     }
 
-    public function testMigrationsCreatedWithinTheSameSecondHaveIncreasingDatePrefixes()
+    public function testMigrationsCreatedWithinTheSameSecondHaveIncreasingDatePrefixes(): void
     {
         Carbon::setTestNow('2026-07-13 14:41:22');
 
@@ -122,7 +122,7 @@ class DatabaseMigrationCreatorTest extends TestCase
         }
     }
 
-    public function testOverriddenDatePrefixRetainsExistingBehavior()
+    public function testOverriddenDatePrefixRetainsExistingBehavior(): void
     {
         $files = new Filesystem;
         $path = sys_get_temp_dir().'/laravel-migration-creator-'.uniqid();
@@ -145,7 +145,7 @@ class DatabaseMigrationCreatorTest extends TestCase
         }
     }
 
-    public function testOverriddenCreateMethodRetainsExistingDatePrefixBehavior()
+    public function testOverriddenCreateMethodRetainsExistingDatePrefixBehavior(): void
     {
         $files = Double::for(Filesystem::class);
         $files->expects('glob')->never();

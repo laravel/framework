@@ -59,7 +59,7 @@ class TestCachesTest extends TestCase
     }
 
     #[DataProvider('cachePrefixes')]
-    public function testCachePrefixAppendsToken(string $prefix, string $token, string $expected)
+    public function testCachePrefixAppendsToken(string $prefix, string $token, string $expected): void
     {
         Container::getInstance()['config']->set('cache.prefix', $prefix);
         Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn () => $token);
@@ -73,7 +73,7 @@ class TestCachesTest extends TestCase
         yield 'empty prefix' => ['', '3', 'test_3_'];
     }
 
-    public function testCachePrefixPreservesOriginalPrefix()
+    public function testCachePrefixPreservesOriginalPrefix(): void
     {
         Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn (): string => '1');
 
@@ -84,14 +84,14 @@ class TestCachesTest extends TestCase
         $this->assertSame('myapp_cache_test_2_', $this->getParallelSafeCachePrefix());
     }
 
-    public function testSwitchToCachePrefixUpdatesConfig()
+    public function testSwitchToCachePrefixUpdatesConfig(): void
     {
         $this->switchToCachePrefix('new_prefix_');
 
         $this->assertSame('new_prefix_', Container::getInstance()['config']->get('cache.prefix'));
     }
 
-    public function testBootTestCacheRegistersSetUpTestCaseCallback()
+    public function testBootTestCacheRegistersSetUpTestCaseCallback(): void
     {
         Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn (): string => '7');
 
@@ -108,7 +108,7 @@ class TestCachesTest extends TestCase
         $this->assertCount(1, $setUpCallbacks);
     }
 
-    public function testBootTestCacheSkipsIsolationIfOptedOut()
+    public function testBootTestCacheSkipsIsolationIfOptedOut(): void
     {
         Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn (): string => '7');
 
@@ -127,7 +127,7 @@ class TestCachesTest extends TestCase
         unset($_SERVER['LARAVEL_PARALLEL_TESTING_WITHOUT_CACHE']);
     }
 
-    public function testSwitchToCachePrefixDoesNotRemoveResolvedDrivers()
+    public function testSwitchToCachePrefixDoesNotRemoveResolvedDrivers(): void
     {
         $container = Container::getInstance();
 

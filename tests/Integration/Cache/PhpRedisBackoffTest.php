@@ -33,7 +33,7 @@ class PhpRedisBackoffTest extends TestCase
     }
 
     #[DataProvider('phpRedisBackoffAlgorithmsProvider')]
-    public function testPhpRedisBackoffAlgorithmParsing($friendlyAlgorithmName, $expectedAlgorithm)
+    public function testPhpRedisBackoffAlgorithmParsing($friendlyAlgorithmName, $expectedAlgorithm): void
     {
         $host = Env::get('REDIS_HOST', '127.0.0.1');
         $port = Env::get('REDIS_PORT', 6379);
@@ -53,7 +53,7 @@ class PhpRedisBackoffTest extends TestCase
     }
 
     #[DataProvider('phpRedisBackoffAlgorithmsProvider')]
-    public function testPhpRedisBackoffAlgorithm($friendlyAlgorithm, $expectedAlgorithm)
+    public function testPhpRedisBackoffAlgorithm($friendlyAlgorithm, $expectedAlgorithm): void
     {
         $host = Env::get('REDIS_HOST', '127.0.0.1');
         $port = Env::get('REDIS_PORT', 6379);
@@ -72,7 +72,7 @@ class PhpRedisBackoffTest extends TestCase
         );
     }
 
-    public function testAnInvalidPhpRedisBackoffAlgorithmIsConvertedToDefault()
+    public function testAnInvalidPhpRedisBackoffAlgorithmIsConvertedToDefault(): void
     {
         $host = Env::get('REDIS_HOST', '127.0.0.1');
         $port = Env::get('REDIS_PORT', 6379);
@@ -91,7 +91,7 @@ class PhpRedisBackoffTest extends TestCase
         );
     }
 
-    public function testItFailsWithAnInvalidPhpRedisAlgorithm()
+    public function testItFailsWithAnInvalidPhpRedisAlgorithm(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('Algorithm [foo] is not a valid PhpRedis backoff algorithm'));
 

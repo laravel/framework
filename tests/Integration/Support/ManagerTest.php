@@ -10,21 +10,21 @@ use stdClass;
 
 class ManagerTest extends TestCase
 {
-    public function testDefaultDriverCannotBeNull()
+    public function testDefaultDriverCannotBeNull(): void
     {
         $this->expectException(InvalidArgumentException::class);
 
         (new NullableManager($this->app))->driver();
     }
 
-    public function testCustomDriverClosureBoundObjectIsManager()
+    public function testCustomDriverClosureBoundObjectIsManager(): void
     {
         $manager = new NullableManager($this->app);
         $manager->extend(__CLASS__, fn () => $this);
         $this->assertSame($manager, $manager->driver(__CLASS__));
     }
 
-    public function testCustomDriverStaticClosure()
+    public function testCustomDriverStaticClosure(): void
     {
         $manager = new NullableManager($this->app);
         $driver = new stdClass;
@@ -33,7 +33,7 @@ class ManagerTest extends TestCase
         $this->assertSame($driver, $manager->driver(__CLASS__));
     }
 
-    public function testInvokableObjectDriverClosure()
+    public function testInvokableObjectDriverClosure(): void
     {
         $manager = new NullableManager($this->app);
         $driver = new stdClass;
@@ -43,7 +43,7 @@ class ManagerTest extends TestCase
         $this->assertSame($driver, $manager->driver(__CLASS__));
     }
 
-    public function testEnumDriverCanBeResolved()
+    public function testEnumDriverCanBeResolved(): void
     {
         $manager = new NullableManager($this->app);
         $driver = new stdClass;
@@ -52,7 +52,7 @@ class ManagerTest extends TestCase
         $this->assertSame($driver, $manager->driver(ManagerDriverName::MyDriver));
     }
 
-    public function testEnumDriverIsCached()
+    public function testEnumDriverIsCached(): void
     {
         $manager = new NullableManager($this->app);
 
@@ -64,7 +64,7 @@ class ManagerTest extends TestCase
         $this->assertSame($driver1, $driver2);
     }
 
-    public function testEnumDriverMatchesStringDriver()
+    public function testEnumDriverMatchesStringDriver(): void
     {
         $manager = new NullableManager($this->app);
 
@@ -76,7 +76,7 @@ class ManagerTest extends TestCase
         $this->assertSame($fromEnum, $fromString);
     }
 
-    public function testUnitEnumDriverCanBeResolved()
+    public function testUnitEnumDriverCanBeResolved(): void
     {
         $manager = new NullableManager($this->app);
         $driver = new stdClass;
@@ -85,7 +85,7 @@ class ManagerTest extends TestCase
         $this->assertSame($driver, $manager->driver(ManagerUnitDriverName::MyDriver));
     }
 
-    public function testDefaultDriverCanBeBackedEnum()
+    public function testDefaultDriverCanBeBackedEnum(): void
     {
         $manager = $this->managerWithDefault(ManagerDriverName::MyDriver);
         $driver = new stdClass;
@@ -97,7 +97,7 @@ class ManagerTest extends TestCase
         $this->assertSame(['my_driver' => $driver], $manager->getDrivers());
     }
 
-    public function testDefaultDriverCanBeUnitEnum()
+    public function testDefaultDriverCanBeUnitEnum(): void
     {
         $manager = $this->managerWithDefault(ManagerUnitDriverName::MyDriver);
         $driver = new stdClass;
@@ -108,7 +108,7 @@ class ManagerTest extends TestCase
         $this->assertSame(['MyDriver' => $driver], $manager->getDrivers());
     }
 
-    public function testDefaultEnumDriverUsesCreateMethod()
+    public function testDefaultEnumDriverUsesCreateMethod(): void
     {
         $manager = $this->managerWithDefault(ManagerDriverName::MyDriver);
 

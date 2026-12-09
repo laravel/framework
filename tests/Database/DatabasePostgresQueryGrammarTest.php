@@ -15,7 +15,7 @@ class DatabasePostgresQueryGrammarTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testToRawSql()
+    public function testToRawSql(): void
     {
         $connection = Double::for(Connection::class);
         $connection->expects('escape')->with('foo', false)->returns("'foo'");
@@ -29,7 +29,7 @@ class DatabasePostgresQueryGrammarTest extends TestCase
         $this->assertSame('select * from "users" where \'{}\' ? \'Hello\\\'\\\'World?\' AND "email" = \'foo\'', $query);
     }
 
-    public function testCustomOperators()
+    public function testCustomOperators(): void
     {
         PostgresGrammar::customOperators(['@@@', '@>', '']);
         PostgresGrammar::customOperators(['@@>', 1]);
@@ -47,7 +47,7 @@ class DatabasePostgresQueryGrammarTest extends TestCase
         $this->assertSame(array_unique($operators), $operators);
     }
 
-    public function testCompileTruncate()
+    public function testCompileTruncate(): void
     {
         $connection = Double::for(Connection::class);
         $connection->expects('getTablePrefix')->times(3)->returns('');

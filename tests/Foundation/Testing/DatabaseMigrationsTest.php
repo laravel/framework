@@ -55,7 +55,7 @@ class DatabaseMigrationsTest extends TestCase
         );
     }
 
-    public function testRefreshTestDatabaseDefault()
+    public function testRefreshTestDatabaseDefault(): void
     {
         $kernel = new ConsoleKernelSpy;
         $this->app->instance(ConsoleKernelContract::class, $kernel);
@@ -78,7 +78,7 @@ class DatabaseMigrationsTest extends TestCase
         ], $kernel->calls);
     }
 
-    public function testRefreshTestDatabaseWithDropViewsOption()
+    public function testRefreshTestDatabaseWithDropViewsOption(): void
     {
         $this->dropViews = true;
 
@@ -99,7 +99,7 @@ class DatabaseMigrationsTest extends TestCase
         ], $kernel->calls);
     }
 
-    public function testRefreshTestDatabaseWithDropTypesOption()
+    public function testRefreshTestDatabaseWithDropTypesOption(): void
     {
         $this->dropTypes = true;
 

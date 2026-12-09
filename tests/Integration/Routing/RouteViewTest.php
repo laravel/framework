@@ -8,7 +8,7 @@ use Orchestra\Testbench\TestCase;
 
 class RouteViewTest extends TestCase
 {
-    public function testRouteView()
+    public function testRouteView(): void
     {
         Route::view('route', 'view', ['foo' => 'bar']);
 
@@ -18,7 +18,7 @@ class RouteViewTest extends TestCase
         $this->assertSame(200, $this->get('/route')->status());
     }
 
-    public function testRouteViewWithParams()
+    public function testRouteViewWithParams(): void
     {
         Route::view('route/{param}/{param2?}', 'view', ['foo' => 'bar']);
 
@@ -40,7 +40,7 @@ class RouteViewTest extends TestCase
         });
     }
 
-    public function testRouteViewWithStatus()
+    public function testRouteViewWithStatus(): void
     {
         Route::view('route', 'view', ['foo' => 'bar'], 418);
 
@@ -49,7 +49,7 @@ class RouteViewTest extends TestCase
         $this->assertSame(418, $this->get('/route')->status());
     }
 
-    public function testRouteViewWithHeaders()
+    public function testRouteViewWithHeaders(): void
     {
         Route::view('route', 'view', ['foo' => 'bar'], 418, ['Framework' => 'Laravel']);
 
@@ -58,7 +58,7 @@ class RouteViewTest extends TestCase
         $this->assertSame('Laravel', $this->get('/route')->headers->get('Framework'));
     }
 
-    public function testRouteViewOverloadingStatusWithHeaders()
+    public function testRouteViewOverloadingStatusWithHeaders(): void
     {
         Route::view('route', 'view', ['foo' => 'bar'], ['Framework' => 'Laravel']);
 

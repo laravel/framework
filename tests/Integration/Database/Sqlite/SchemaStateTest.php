@@ -34,7 +34,7 @@ class SchemaStateTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testSchemaDumpOnSqlite()
+    public function testSchemaDumpOnSqlite(): void
     {
         if ($this->usesSqliteInMemoryDatabaseConnection()) {
             $this->markTestSkipped('Test cannot be run using :in-memory: database connection');
@@ -63,7 +63,7 @@ class SchemaStateTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testSchemaDumpWithoutMigrationDataOnSqlite()
+    public function testSchemaDumpWithoutMigrationDataOnSqlite(): void
     {
         if ($this->usesSqliteInMemoryDatabaseConnection()) {
             $this->markTestSkipped('Test cannot be run using :in-memory: database connection');
@@ -93,7 +93,7 @@ class SchemaStateTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testSchemaDumpWithFullTextSearchTableCanBeLoadedOnSqlite()
+    public function testSchemaDumpWithFullTextSearchTableCanBeLoadedOnSqlite(): void
     {
         if ($this->usesSqliteInMemoryDatabaseConnection()) {
             $this->markTestSkipped('Test cannot be run using :in-memory: database connection');

@@ -14,7 +14,7 @@ class CacheMemcachedConnectorTest extends TestCase
     use VerifiesDoubles;
 
     #[RequiresPhpExtension('memcached')]
-    public function testServersAreAddedCorrectly()
+    public function testServersAreAddedCorrectly(): void
     {
         $memcached = $this->memcachedMockWithAddServer();
 
@@ -29,7 +29,7 @@ class CacheMemcachedConnectorTest extends TestCase
     }
 
     #[RequiresPhpExtension('memcached')]
-    public function testServersAreAddedCorrectlyWithPersistentConnection()
+    public function testServersAreAddedCorrectlyWithPersistentConnection(): void
     {
         $persistentConnectionId = 'persistent_connection_id';
 
@@ -47,7 +47,7 @@ class CacheMemcachedConnectorTest extends TestCase
     }
 
     #[RequiresPhpExtension('memcached')]
-    public function testServersAreAddedCorrectlyWithValidOptions()
+    public function testServersAreAddedCorrectlyWithValidOptions(): void
     {
         $validOptions = [
             Memcached::OPT_NO_BLOCK => true,
@@ -68,7 +68,7 @@ class CacheMemcachedConnectorTest extends TestCase
     }
 
     #[RequiresPhpExtension('memcached')]
-    public function testServersAreAddedCorrectlyWithSaslCredentials()
+    public function testServersAreAddedCorrectlyWithSaslCredentials(): void
     {
         if (! method_exists(Memcached::class, 'setSaslAuthData')) {
             $this->markTestSkipped('The memcached extension was built without SASL support.');

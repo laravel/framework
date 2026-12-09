@@ -36,7 +36,7 @@ class MaintenanceModeTest extends TestCase
         parent::setUp();
     }
 
-    public function testBasicMaintenanceModeResponse()
+    public function testBasicMaintenanceModeResponse(): void
     {
         file_put_contents(storage_path('framework/down'), json_encode([
             'retry' => 60,
@@ -54,7 +54,7 @@ class MaintenanceModeTest extends TestCase
         $response->assertHeader('Refresh', '60');
     }
 
-    public function testCacheMaintenanceModeAllowsRequestWhenDeactivatedWhileReadingPayload()
+    public function testCacheMaintenanceModeAllowsRequestWhenDeactivatedWhileReadingPayload(): void
     {
         $cache = Double::for(Factory::class, Repository::class);
         $cache->allows('store')->with('maintenance')->returns($cache);
@@ -72,7 +72,7 @@ class MaintenanceModeTest extends TestCase
             ->assertSeeText('Hello World');
     }
 
-    public function testMaintenanceModeCanHaveCustomStatus()
+    public function testMaintenanceModeCanHaveCustomStatus(): void
     {
         file_put_contents(storage_path('framework/down'), json_encode([
             'retry' => 60,
@@ -89,7 +89,7 @@ class MaintenanceModeTest extends TestCase
         $response->assertHeader('Retry-After', '60');
     }
 
-    public function testMaintenanceModeCanHaveCustomTemplate()
+    public function testMaintenanceModeCanHaveCustomTemplate(): void
     {
         file_put_contents(storage_path('framework/down'), json_encode([
             'retry' => 60,
@@ -107,7 +107,7 @@ class MaintenanceModeTest extends TestCase
         $this->assertSame('Rendered Content', $response->original);
     }
 
-    public function testMaintenanceModeDoesNotUseCustomTemplateForJsonRequests()
+    public function testMaintenanceModeDoesNotUseCustomTemplateForJsonRequests(): void
     {
         file_put_contents(storage_path('framework/down'), json_encode([
             'retry' => 60,
@@ -125,7 +125,7 @@ class MaintenanceModeTest extends TestCase
         $response->assertJson(['message' => 'Service Unavailable']);
     }
 
-    public function testMaintenanceModeDoesNotRedirectJsonRequests()
+    public function testMaintenanceModeDoesNotRedirectJsonRequests(): void
     {
         file_put_contents(storage_path('framework/down'), json_encode([
             'redirect' => '/maintenance',
@@ -141,7 +141,7 @@ class MaintenanceModeTest extends TestCase
         $response->assertJson(['message' => 'Service Unavailable']);
     }
 
-    public function testPrerenderedMaintenanceFileAllowsJsonRequestsToReachFramework()
+    public function testPrerenderedMaintenanceFileAllowsJsonRequestsToReachFramework(): void
     {
         file_put_contents(storage_path('framework/down'), json_encode([
             'template' => 'Rendered Content',
@@ -168,7 +168,7 @@ class MaintenanceModeTest extends TestCase
         $this->assertSame('', $output);
     }
 
-    public function testMaintenanceModeCanRedirectWithBypassCookie()
+    public function testMaintenanceModeCanRedirectWithBypassCookie(): void
     {
         file_put_contents(storage_path('framework/down'), json_encode([
             'retry' => 60,
@@ -186,7 +186,7 @@ class MaintenanceModeTest extends TestCase
         $response->assertCookie('laravel_maintenance');
     }
 
-    public function testMaintenanceModeCanBeBypassedWithValidCookie()
+    public function testMaintenanceModeCanBeBypassedWithValidCookie(): void
     {
         file_put_contents(storage_path('framework/down'), json_encode([
             'retry' => 60,
@@ -207,7 +207,7 @@ class MaintenanceModeTest extends TestCase
         $this->assertSame('Hello World', $response->original);
     }
 
-    public function testMaintenanceModeCanBeBypassedOnExcludedUrls()
+    public function testMaintenanceModeCanBeBypassedOnExcludedUrls(): void
     {
         $this->app->instance(PreventRequestsDuringMaintenance::class, new class($this->app) extends PreventRequestsDuringMaintenance
         {
@@ -226,7 +226,7 @@ class MaintenanceModeTest extends TestCase
         $this->assertSame('Hello World', $response->original);
     }
 
-    public function testMaintenanceModeCantBeBypassedWithInvalidCookie()
+    public function testMaintenanceModeCantBeBypassedWithInvalidCookie(): void
     {
         file_put_contents(storage_path('framework/down'), json_encode([
             'retry' => 60,
@@ -246,7 +246,7 @@ class MaintenanceModeTest extends TestCase
         $response->assertStatus(503);
     }
 
-    public function testCanCreateBypassCookies()
+    public function testCanCreateBypassCookies(): void
     {
         $cookie = MaintenanceModeBypassCookie::create('test-key');
 
@@ -260,7 +260,7 @@ class MaintenanceModeTest extends TestCase
         $this->assertFalse(MaintenanceModeBypassCookie::isValid($cookie->getValue(), 'test-key'));
     }
 
-    public function testBypassCookieWithMalformedMacIsInvalid()
+    public function testBypassCookieWithMalformedMacIsInvalid(): void
     {
         foreach ([['mac' => []], ['mac' => ['nested']], ['expires_at' => 9999999999]] as $payload) {
             $cookie = base64_encode(json_encode(array_merge(['expires_at' => 9999999999], $payload)));
@@ -269,7 +269,7 @@ class MaintenanceModeTest extends TestCase
         }
     }
 
-    public function testDispatchEventWhenMaintenanceModeIsEnabled()
+    public function testDispatchEventWhenMaintenanceModeIsEnabled(): void
     {
         Event::fake();
 
@@ -278,7 +278,7 @@ class MaintenanceModeTest extends TestCase
         Event::assertDispatched(MaintenanceModeEnabled::class);
     }
 
-    public function testDispatchEventWhenMaintenanceModeIsDisabled()
+    public function testDispatchEventWhenMaintenanceModeIsDisabled(): void
     {
         file_put_contents(storage_path('framework/down'), json_encode([
             'retry' => 60,
@@ -375,7 +375,7 @@ class MaintenanceModeTest extends TestCase
         $this->assertSame($expectedDate, $data['retry']);
     }
 
-    public function testMaintenanceModeCanBeRefreshedWithNewOptions()
+    public function testMaintenanceModeCanBeRefreshedWithNewOptions(): void
     {
         $this->artisan(DownCommand::class, ['--retry' => 60])
             ->expectsOutputToContain('Application is now in maintenance mode.');
@@ -390,7 +390,7 @@ class MaintenanceModeTest extends TestCase
         $this->assertSame(120, $data['retry']);
     }
 
-    public function testMaintenanceModeRespectsBootstrapConfiguredExcludedPaths()
+    public function testMaintenanceModeRespectsBootstrapConfiguredExcludedPaths(): void
     {
         PreventRequestsDuringMaintenance::except([
             '/api/*',

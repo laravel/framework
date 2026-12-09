@@ -17,7 +17,7 @@ class QueueClearCommandTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testClearingDefaultQueue()
+    public function testClearingDefaultQueue(): void
     {
         $queue = new FakeClearableQueue(['default' => 2]);
 
@@ -27,7 +27,7 @@ class QueueClearCommandTest extends TestCase
         $this->assertSame(['default'], $queue->cleared);
     }
 
-    public function testClearingMultipleQueues()
+    public function testClearingMultipleQueues(): void
     {
         $queue = new FakeClearableQueue(['high' => 3, 'low' => 0, 'emails' => 1]);
 
@@ -37,7 +37,7 @@ class QueueClearCommandTest extends TestCase
         $this->assertSame(['high', 'low', 'emails'], $queue->cleared);
     }
 
-    public function testClearingMultipleQueuesWithWhitespace()
+    public function testClearingMultipleQueuesWithWhitespace(): void
     {
         $queue = new FakeClearableQueue(['high' => 3, 'low' => 0]);
 
@@ -47,7 +47,7 @@ class QueueClearCommandTest extends TestCase
         $this->assertSame(['high', 'low'], $queue->cleared);
     }
 
-    public function testClearingMultipleQueuesWithEmptyValues()
+    public function testClearingMultipleQueuesWithEmptyValues(): void
     {
         $queue = new FakeClearableQueue(['high' => 3, 'low' => 0]);
 
@@ -57,7 +57,7 @@ class QueueClearCommandTest extends TestCase
         $this->assertSame(['high', 'low'], $queue->cleared);
     }
 
-    public function testClearingMultipleQueuesWithDuplicates()
+    public function testClearingMultipleQueuesWithDuplicates(): void
     {
         $queue = new FakeClearableQueue(['high' => 3, 'low' => 0]);
 

@@ -15,7 +15,7 @@ class CacheMemcachedStoreTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testGetReturnsNullWhenNotFound()
+    public function testGetReturnsNullWhenNotFound(): void
     {
         $memcache = $this->getMockBuilder(Memcached::class)->onlyMethods(['get', 'getResultCode'])->getMock();
         $memcache->expects($this->once())->method('get')->with('foo:bar')->willReturn(null);
@@ -24,7 +24,7 @@ class CacheMemcachedStoreTest extends TestCase
         $this->assertNull($store->get('bar'));
     }
 
-    public function testMemcacheValueIsReturned()
+    public function testMemcacheValueIsReturned(): void
     {
         $memcache = $this->getMockBuilder(Memcached::class)->onlyMethods(['get', 'getResultCode'])->getMock();
         $memcache->expects($this->once())->method('get')->willReturn('bar');
@@ -33,7 +33,7 @@ class CacheMemcachedStoreTest extends TestCase
         $this->assertSame('bar', $store->get('foo'));
     }
 
-    public function testMemcacheGetMultiValuesAreReturnedWithCorrectKeys()
+    public function testMemcacheGetMultiValuesAreReturnedWithCorrectKeys(): void
     {
         $memcache = $this->getMockBuilder(Memcached::class)->onlyMethods(['getMulti', 'getResultCode'])->getMock();
         $memcache->expects($this->once())->method('getMulti')->with(
@@ -52,7 +52,7 @@ class CacheMemcachedStoreTest extends TestCase
         ]));
     }
 
-    public function testSetMethodProperlyCallsMemcache()
+    public function testSetMethodProperlyCallsMemcache(): void
     {
         Carbon::setTestNow($now = Carbon::now());
         $memcache = $this->getMockBuilder(Memcached::class)->onlyMethods(['set'])->getMock();
@@ -76,7 +76,7 @@ class CacheMemcachedStoreTest extends TestCase
         $this->assertTrue((new MemcachedStore($memcache))->touch($key, $ttl));
     }
 
-    public function testIncrementMethodProperlyCallsMemcache()
+    public function testIncrementMethodProperlyCallsMemcache(): void
     {
         $memcached = Double::for(Memcached::class);
         $memcached->expects('increment')->with('foo', 5)->returns(5);
@@ -85,7 +85,7 @@ class CacheMemcachedStoreTest extends TestCase
         $store->increment('foo', 5);
     }
 
-    public function testDecrementMethodProperlyCallsMemcache()
+    public function testDecrementMethodProperlyCallsMemcache(): void
     {
         $memcached = Double::for(Memcached::class);
         $memcached->expects('decrement')->with('foo', 5)->returns(0);
@@ -94,7 +94,7 @@ class CacheMemcachedStoreTest extends TestCase
         $store->decrement('foo', 5);
     }
 
-    public function testStoreItemForeverProperlyCallsMemcached()
+    public function testStoreItemForeverProperlyCallsMemcached(): void
     {
         $memcache = $this->getMockBuilder(Memcached::class)->onlyMethods(['set'])->getMock();
         $memcache->expects($this->once())->method('set')->with('foo', 'bar', 0)->willReturn(true);
@@ -103,7 +103,7 @@ class CacheMemcachedStoreTest extends TestCase
         $this->assertTrue($result);
     }
 
-    public function testLockAcquireProperlyCallsMemcache()
+    public function testLockAcquireProperlyCallsMemcache(): void
     {
         Carbon::setTestNow($now = Carbon::now());
         $memcache = $this->getMockBuilder(Memcached::class)->onlyMethods(['add'])->getMock();
@@ -112,7 +112,7 @@ class CacheMemcachedStoreTest extends TestCase
         $this->assertTrue($store->lock('foo', 60 * 60 * 24 * 31, 'owner')->acquire());
     }
 
-    public function testLockAcquireWithShortDurationProperlyCallsMemcache()
+    public function testLockAcquireWithShortDurationProperlyCallsMemcache(): void
     {
         $memcache = $this->getMockBuilder(Memcached::class)->onlyMethods(['add'])->getMock();
         $memcache->expects($this->once())->method('add')->with('foo', 'owner', 10)->willReturn(true);
@@ -120,7 +120,7 @@ class CacheMemcachedStoreTest extends TestCase
         $this->assertTrue($store->lock('foo', 10, 'owner')->acquire());
     }
 
-    public function testLockAcquireWithoutExpirationProperlyCallsMemcache()
+    public function testLockAcquireWithoutExpirationProperlyCallsMemcache(): void
     {
         $memcache = $this->getMockBuilder(Memcached::class)->onlyMethods(['add'])->getMock();
         $memcache->expects($this->once())->method('add')->with('foo', 'owner', 0)->willReturn(true);
@@ -128,7 +128,7 @@ class CacheMemcachedStoreTest extends TestCase
         $this->assertTrue($store->lock('foo', 0, 'owner')->acquire());
     }
 
-    public function testLockRefreshProperlyCallsMemcache()
+    public function testLockRefreshProperlyCallsMemcache(): void
     {
         Carbon::setTestNow($now = Carbon::now());
         $memcache = $this->getMockBuilder(Memcached::class)->onlyMethods(['get', 'cas'])->getMock();
@@ -138,7 +138,7 @@ class CacheMemcachedStoreTest extends TestCase
         $this->assertTrue($store->lock('foo', 10, 'owner')->refresh(60 * 60 * 24 * 31));
     }
 
-    public function testLockRefreshWithShortDurationProperlyCallsMemcache()
+    public function testLockRefreshWithShortDurationProperlyCallsMemcache(): void
     {
         $memcache = $this->getMockBuilder(Memcached::class)->onlyMethods(['get', 'cas'])->getMock();
         $memcache->expects($this->once())->method('get')->with('foo', null, Memcached::GET_EXTENDED)->willReturn(['value' => 'owner', 'cas' => 7]);
@@ -147,7 +147,7 @@ class CacheMemcachedStoreTest extends TestCase
         $this->assertTrue($store->lock('foo', 10, 'owner')->refresh(60));
     }
 
-    public function testForgetMethodProperlyCallsMemcache()
+    public function testForgetMethodProperlyCallsMemcache(): void
     {
         $memcache = $this->getMockBuilder(Memcached::class)->onlyMethods(['delete'])->getMock();
         $memcache->expects($this->once())->method('delete')->with('foo');
@@ -155,7 +155,7 @@ class CacheMemcachedStoreTest extends TestCase
         $store->forget('foo');
     }
 
-    public function testFlushesCached()
+    public function testFlushesCached(): void
     {
         $memcache = $this->getMockBuilder(Memcached::class)->onlyMethods(['flush'])->getMock();
         $memcache->expects($this->once())->method('flush')->willReturn(true);
@@ -164,7 +164,7 @@ class CacheMemcachedStoreTest extends TestCase
         $this->assertTrue($result);
     }
 
-    public function testGetAndSetPrefix()
+    public function testGetAndSetPrefix(): void
     {
         $store = new MemcachedStore(new Memcached, 'bar');
         $this->assertSame('bar', $store->getPrefix());

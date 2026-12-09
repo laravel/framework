@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 
 class DynamoDbFailedJobProviderTest extends TestCase
 {
-    public function testCanProperlyLogFailedJob()
+    public function testCanProperlyLogFailedJob(): void
     {
         $uuid = Str::orderedUuid();
 
@@ -54,7 +54,7 @@ class DynamoDbFailedJobProviderTest extends TestCase
         Str::createUuidsNormally();
     }
 
-    public function testCanRetrieveAllFailedJobs()
+    public function testCanRetrieveAllFailedJobs(): void
     {
         $handler = new MockHandler;
         $dynamoDbClient = $this->dynamoDbClient($handler);
@@ -103,7 +103,7 @@ class DynamoDbFailedJobProviderTest extends TestCase
         $this->assertEquals($expectedParams, $this->lastCommandParameters($handler));
     }
 
-    public function testASingleJobCanBeFound()
+    public function testASingleJobCanBeFound(): void
     {
         $handler = new MockHandler;
         $dynamoDbClient = $this->dynamoDbClient($handler);
@@ -148,7 +148,7 @@ class DynamoDbFailedJobProviderTest extends TestCase
         $this->assertEquals($expectedParams, $this->lastCommandParameters($handler));
     }
 
-    public function testNullIsReturnedIfJobNotFound()
+    public function testNullIsReturnedIfJobNotFound(): void
     {
         $handler = new MockHandler;
         $dynamoDbClient = $this->dynamoDbClient($handler);
@@ -171,7 +171,7 @@ class DynamoDbFailedJobProviderTest extends TestCase
         $this->assertEquals($expectedParams, $this->lastCommandParameters($handler));
     }
 
-    public function testJobsCanBeDeleted()
+    public function testJobsCanBeDeleted(): void
     {
         $handler = new MockHandler;
         $dynamoDbClient = $this->dynamoDbClient($handler);

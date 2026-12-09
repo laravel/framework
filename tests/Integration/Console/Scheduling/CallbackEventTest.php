@@ -20,7 +20,7 @@ class CallbackEventTest extends TestCase
         $this->mutex = new FakeEventMutex;
     }
 
-    public function testDefaultResultIsSuccess()
+    public function testDefaultResultIsSuccess(): void
     {
         $success = null;
 
@@ -36,7 +36,7 @@ class CallbackEventTest extends TestCase
         $this->assertTrue($success);
     }
 
-    public function testFalseResponseIsFailure()
+    public function testFalseResponseIsFailure(): void
     {
         $success = null;
 
@@ -53,7 +53,7 @@ class CallbackEventTest extends TestCase
         $this->assertFalse($success);
     }
 
-    public function testExceptionIsFailure()
+    public function testExceptionIsFailure(): void
     {
         $success = null;
 
@@ -73,7 +73,7 @@ class CallbackEventTest extends TestCase
         $this->assertFalse($success);
     }
 
-    public function testExceptionBubbles()
+    public function testExceptionBubbles(): void
     {
         $event = new CallbackEvent($this->mutex, function () {
             throw new Exception;
@@ -84,7 +84,7 @@ class CallbackEventTest extends TestCase
         $event->run($this->app);
     }
 
-    public function testExceptionIsNotRethrownOnSubsequentRuns()
+    public function testExceptionIsNotRethrownOnSubsequentRuns(): void
     {
         $runs = 0;
         $success = null;
@@ -112,7 +112,7 @@ class CallbackEventTest extends TestCase
         $this->assertTrue($success);
     }
 
-    public function testOnSuccessCallbackCanReceiveEvent()
+    public function testOnSuccessCallbackCanReceiveEvent(): void
     {
         $callbackEvent = null;
 
@@ -126,7 +126,7 @@ class CallbackEventTest extends TestCase
         $this->assertSame($event, $callbackEvent);
     }
 
-    public function testOnFailureCallbackCanReceiveEvent()
+    public function testOnFailureCallbackCanReceiveEvent(): void
     {
         $callbackEvent = null;
 
@@ -141,7 +141,7 @@ class CallbackEventTest extends TestCase
         $this->assertSame($event, $callbackEvent);
     }
 
-    public function testOutputCallbackCanReceiveEvent()
+    public function testOutputCallbackCanReceiveEvent(): void
     {
         $callbackEvent = null;
         $outputValue = null;

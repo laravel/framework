@@ -24,7 +24,7 @@ class DatabaseExplainTest extends MySqlTestCase
         Schema::dropIfExists('db_explain_tbl');
     }
 
-    public function testResultIsAnObject()
+    public function testResultIsAnObject(): void
     {
         DB::table('db_explain_tbl')->insert(['name' => 'taylor']);
 

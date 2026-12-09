@@ -4,7 +4,7 @@ namespace Illuminate\Tests\View\Blade;
 
 class BladeSectionMissingTest extends AbstractBladeTestCase
 {
-    public function testSectionMissingStatementsAreCompiled()
+    public function testSectionMissingStatementsAreCompiled(): void
     {
         $string = '@sectionMissing("section")
 breeze

@@ -14,7 +14,7 @@ use stdClass;
 
 class InteractsWithTestCaseLifecycleTest extends TestCase
 {
-    public function testDatabaseConnectionsAreDisconnectedWhenTheTestEnvironmentIsTornDown()
+    public function testDatabaseConnectionsAreDisconnectedWhenTheTestEnvironmentIsTornDown(): void
     {
         $application = new Application;
 
@@ -32,7 +32,7 @@ class InteractsWithTestCaseLifecycleTest extends TestCase
         $this->assertNull($connection->getRawPdo());
     }
 
-    public function testTearDownWithoutDatabaseManager()
+    public function testTearDownWithoutDatabaseManager(): void
     {
         $application = new Application;
 
@@ -43,7 +43,7 @@ class InteractsWithTestCaseLifecycleTest extends TestCase
         $this->assertFalse($application->bound('db'));
     }
 
-    public function testTearDownWithMockedDatabaseManager()
+    public function testTearDownWithMockedDatabaseManager(): void
     {
         $application = new Application;
 

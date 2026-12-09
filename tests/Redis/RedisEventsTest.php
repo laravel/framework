@@ -19,7 +19,7 @@ class RedisEventsTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testCommandFailedEventIsDispatched()
+    public function testCommandFailedEventIsDispatched(): void
     {
         $exception = new Exception('Test exception');
 
@@ -45,7 +45,7 @@ class RedisEventsTest extends TestCase
         });
     }
 
-    public function testCommandExecutedEventIsNotDispatchedWhenCommandFails()
+    public function testCommandExecutedEventIsNotDispatchedWhenCommandFails(): void
     {
         $exception = new Exception('Test exception');
 
@@ -67,7 +67,7 @@ class RedisEventsTest extends TestCase
         $events->assertNotDispatched(CommandExecuted::class);
     }
 
-    public function testCommandFailedEventContainsConnectionName()
+    public function testCommandFailedEventContainsConnectionName(): void
     {
         $exception = new Exception('Test exception');
 
@@ -91,7 +91,7 @@ class RedisEventsTest extends TestCase
         });
     }
 
-    public function testListenForFailuresRegistersCallback()
+    public function testListenForFailuresRegistersCallback(): void
     {
         $client = Double::for(Redis::class);
 

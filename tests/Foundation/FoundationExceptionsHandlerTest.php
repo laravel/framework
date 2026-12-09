@@ -98,7 +98,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         return $logger;
     }
 
-    public function testHandlerReportsExceptionAsContext()
+    public function testHandlerReportsExceptionAsContext(): void
     {
         $logger = $this->getRealLogger();
 
@@ -109,7 +109,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertArrayHasKey('exception', $logger->logs[0]['context']);
     }
 
-    public function testHandlerCallsContextMethodIfPresent()
+    public function testHandlerCallsContextMethodIfPresent(): void
     {
         $logger = $this->getRealLogger();
 
@@ -120,7 +120,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertSame('bar', $logger->logs[0]['context']['foo']);
     }
 
-    public function testHandlerReportsExceptionWhenUnReportable()
+    public function testHandlerReportsExceptionWhenUnReportable(): void
     {
         $logger = $this->getRealLogger();
 
@@ -131,7 +131,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertArrayHasKey('exception', $logger->logs[0]['context']);
     }
 
-    public function testHandlerReportsExceptionWithCustomLogLevel()
+    public function testHandlerReportsExceptionWithCustomLogLevel(): void
     {
         $logger = $this->getRealLogger();
 
@@ -155,7 +155,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertArrayHasKey('exception', $logger->logs[2]['context']);
     }
 
-    public function testHandlerIgnoresNotReportableExceptions()
+    public function testHandlerIgnoresNotReportableExceptions(): void
     {
         $logger = Double::for(LoggerInterface::class);
         $this->container->instance(LoggerInterface::class, $logger);
@@ -166,7 +166,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->handler->report(new RuntimeException('Exception message'));
     }
 
-    public function testHandlerCallsReportMethodWithDependencies()
+    public function testHandlerCallsReportMethodWithDependencies(): void
     {
         $reporter = Double::for(ReportingService::class);
         $this->container->instance(ReportingService::class, $reporter);
@@ -179,7 +179,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->handler->report(new ReportableException('Exception message'));
     }
 
-    public function testHandlerReportsExceptionUsingCallableClass()
+    public function testHandlerReportsExceptionUsingCallableClass(): void
     {
         $reporter = Double::for(ReportingService::class);
         $reporter->expects('send')->with('Exception message');
@@ -193,7 +193,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->handler->report(new CustomException('Exception message'));
     }
 
-    public function testShouldReturnJson()
+    public function testShouldReturnJson(): void
     {
         $e = new Exception('My custom error message');
 
@@ -208,7 +208,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertFalse($shouldReturnJson);
     }
 
-    public function testShouldReturnJsonWhen()
+    public function testShouldReturnJsonWhen(): void
     {
         $this->requestDouble->expects('expectsJson')->never();
         $exception = new Exception('My custom error message');
@@ -238,7 +238,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertSame(6, Assert::getCount());
     }
 
-    public function testReturnsJsonWithStackTraceWhenAjaxRequestAndDebugTrue()
+    public function testReturnsJsonWithStackTraceWhenAjaxRequestAndDebugTrue(): void
     {
         $this->container->instance('config', new Config(['app' => ['debug' => true]]));
 
@@ -253,7 +253,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertStringContainsString('"trace":', $response);
     }
 
-    public function testReturnsCustomResponseFromRenderableCallback()
+    public function testReturnsCustomResponseFromRenderableCallback(): void
     {
         $this->handler->renderable(function (CustomException $e, $request) {
             $this->assertSame($this->request, $request);
@@ -266,7 +266,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertSame('{"response":"My custom exception response"}', $response);
     }
 
-    public function testReturnsCustomResponseFromCallableClass()
+    public function testReturnsCustomResponseFromCallableClass(): void
     {
         $this->handler->renderable(new CustomRenderer);
 
@@ -275,14 +275,14 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertSame('{"response":"The CustomRenderer response"}', $response);
     }
 
-    public function testReturnsResponseFromRenderableException()
+    public function testReturnsResponseFromRenderableException(): void
     {
         $response = $this->handler->render(Request::create('/'), new RenderableException)->getContent();
 
         $this->assertSame('{"response":"My renderable exception response"}', $response);
     }
 
-    public function testReturnsResponseFromMappedRenderableException()
+    public function testReturnsResponseFromMappedRenderableException(): void
     {
         $this->handler->map(RuntimeException::class, RenderableException::class);
 
@@ -291,19 +291,19 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertSame('{"response":"My renderable exception response"}', $response);
     }
 
-    public function testShouldntRetryDefaultsToFalse()
+    public function testShouldntRetryDefaultsToFalse(): void
     {
         $this->assertFalse($this->handler->shouldStopRetries(new CustomException));
     }
 
-    public function testShouldntRetryUsesRegisteredExceptionClass()
+    public function testShouldntRetryUsesRegisteredExceptionClass(): void
     {
         $this->handler->dontRetry(CustomException::class);
 
         $this->assertTrue($this->handler->shouldStopRetries(new CustomException));
     }
 
-    public function testShouldntRetryUsesRegisteredCallback()
+    public function testShouldntRetryUsesRegisteredCallback(): void
     {
         $this->handler->dontRetryWhen(function (CustomException $e): bool {
             return true;
@@ -312,7 +312,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertTrue($this->handler->shouldStopRetries(new CustomException));
     }
 
-    public function testShouldntRetryIgnoresFalseCallbackResult()
+    public function testShouldntRetryIgnoresFalseCallbackResult(): void
     {
         $this->handler->dontRetryWhen(function (CustomException $e): bool {
             return false;
@@ -321,14 +321,14 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertFalse($this->handler->shouldStopRetries(new CustomException));
     }
 
-    public function testReturnsCustomResponseWhenExceptionImplementsResponsable()
+    public function testReturnsCustomResponseWhenExceptionImplementsResponsable(): void
     {
         $response = $this->handler->render($this->request, new ResponsableException)->getContent();
 
         $this->assertSame('{"response":"My responsable exception response"}', $response);
     }
 
-    public function testReturnsJsonWithoutStackTraceWhenAjaxRequestAndDebugFalseAndExceptionMessageIsMasked()
+    public function testReturnsJsonWithoutStackTraceWhenAjaxRequestAndDebugFalseAndExceptionMessageIsMasked(): void
     {
         $this->container->instance('config', new Config(['app' => ['debug' => false]]));
 
@@ -344,7 +344,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertStringNotContainsString('"trace":', $response);
     }
 
-    public function testReturnsJsonWithoutStackTraceWhenAjaxRequestAndDebugFalseAndHttpExceptionErrorIsShown()
+    public function testReturnsJsonWithoutStackTraceWhenAjaxRequestAndDebugFalseAndHttpExceptionErrorIsShown(): void
     {
         $this->container->instance('config', new Config(['app' => ['debug' => false]]));
 
@@ -360,7 +360,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertStringNotContainsString('"trace":', $response);
     }
 
-    public function testReturnsJsonWithoutStackTraceWhenAjaxRequestAndDebugFalseAndAccessDeniedHttpExceptionErrorIsShown()
+    public function testReturnsJsonWithoutStackTraceWhenAjaxRequestAndDebugFalseAndAccessDeniedHttpExceptionErrorIsShown(): void
     {
         $this->container->instance('config', new Config(['app' => ['debug' => false]]));
 
@@ -376,7 +376,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertStringNotContainsString('"trace":', $response);
     }
 
-    public function testValidateFileMethod()
+    public function testValidateFileMethod(): void
     {
         $argumentExpected = ['input' => 'My input value'];
         $argumentActual = null;
@@ -413,7 +413,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertEquals($argumentExpected, $argumentActual);
     }
 
-    public function testInvalidUsesErrorBagWhenStringAndFallsBackWhenNotString()
+    public function testInvalidUsesErrorBagWhenStringAndFallsBackWhenNotString(): void
     {
         $errorBagActual = null;
 
@@ -451,7 +451,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertSame('default_bag', $errorBagActual);
     }
 
-    public function testSuspiciousOperationReturns400WithoutReporting()
+    public function testSuspiciousOperationReturns400WithoutReporting(): void
     {
         $this->config->expects('get')->with('app.debug', null)->returns(true);
         $this->requestDouble->expects('expectsJson')->returns(true);
@@ -468,7 +468,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->handler->report(new SuspiciousOperationException('Invalid method override "__CONSTRUCT"'));
     }
 
-    public function testRecordsNotFoundReturns404WithoutReporting()
+    public function testRecordsNotFoundReturns404WithoutReporting(): void
     {
         $this->config->expects('get')->with('app.debug', null)->returns(true);
         $this->requestDouble->expects('expectsJson')->returns(true);
@@ -485,7 +485,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->handler->report(new RecordsNotFoundException);
     }
 
-    public function testMultipleRecordsFoundIsReported()
+    public function testMultipleRecordsFoundIsReported(): void
     {
         $logger = $this->getRealLogger();
 
@@ -496,7 +496,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertArrayHasKey('exception', $logger->logs[0]['context']);
     }
 
-    public function testItReturnsSpecificErrorViewIfExists()
+    public function testItReturnsSpecificErrorViewIfExists(): void
     {
         $this->container->instance(ViewFactory::class, new FakeErrorViewFactory(['errors::502']));
 
@@ -511,7 +511,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertSame('errors::502', $handler->getErrorView(new HttpException(502)));
     }
 
-    public function testItReturnsFallbackErrorViewIfExists()
+    public function testItReturnsFallbackErrorViewIfExists(): void
     {
         $this->container->instance(ViewFactory::class, new FakeErrorViewFactory(['errors::5xx']));
 
@@ -526,7 +526,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertSame('errors::5xx', $handler->getErrorView(new HttpException(502)));
     }
 
-    public function testItReturnsNullIfNoErrorViewExists()
+    public function testItReturnsNullIfNoErrorViewExists(): void
     {
         $this->container->instance(ViewFactory::class, new FakeErrorViewFactory([]));
 
@@ -570,14 +570,14 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertInstanceOf(SymfonyResponse::class, $handler->getErrorView(new HttpException(404)));
     }
 
-    public function testItDoesNotCrashIfErrorViewThrowsWhileRenderingAndDebugFalse()
+    public function testItDoesNotCrashIfErrorViewThrowsWhileRenderingAndDebugFalse(): void
     {
         // When debug is false, the exception thrown while rendering the error view
         // should not bubble as this may trigger an infinite loop.
         $this->executeScenarioWhereErrorViewThrowsWhileRenderingAndDebugIs(false);
     }
 
-    public function testItDoesNotCrashIfErrorViewThrowsWhileRenderingAndDebugTrue()
+    public function testItDoesNotCrashIfErrorViewThrowsWhileRenderingAndDebugTrue(): void
     {
         // When debug is true, it is OK to bubble the exception thrown while rendering
         // the error view as the debug handler should handle this gracefully.
@@ -586,7 +586,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->executeScenarioWhereErrorViewThrowsWhileRenderingAndDebugIs(true);
     }
 
-    public function testAssertExceptionIsThrown()
+    public function testAssertExceptionIsThrown(): void
     {
         $this->assertThrows(function () {
             throw new Exception;
@@ -670,7 +670,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         }
     }
 
-    public function testAssertNoExceptionIsThrown()
+    public function testAssertNoExceptionIsThrown(): void
     {
         try {
             $this->assertDoesntThrow(function () {
@@ -700,7 +700,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         }
     }
 
-    public function testItReportsDuplicateExceptions()
+    public function testItReportsDuplicateExceptions(): void
     {
         $reported = [];
         $this->handler->reportable(function (\Throwable $e) use (&$reported): bool {
@@ -716,7 +716,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertSame($reported, [$one, $one, $two]);
     }
 
-    public function testItCanDedupeExceptions()
+    public function testItCanDedupeExceptions(): void
     {
         $reported = [];
         $e = new RuntimeException('foo');
@@ -734,7 +734,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertSame($reported, [$one, $two]);
     }
 
-    public function testItCanSkipExceptionReportingUsingCallback()
+    public function testItCanSkipExceptionReportingUsingCallback(): void
     {
         $reported = [];
         $e1 = new RuntimeException('foo');
@@ -757,7 +757,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertSame($reported, [$e2]);
     }
 
-    public function testItDoesNotThrottleExceptionsByDefault()
+    public function testItDoesNotThrottleExceptionsByDefault(): void
     {
         $reported = [];
         $this->handler->reportable(function (\Throwable $e) use (&$reported): bool {
@@ -773,7 +773,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertCount(100, $reported);
     }
 
-    public function testItDoesNotThrottleExceptionsWhenNullReturned()
+    public function testItDoesNotThrottleExceptionsWhenNullReturned(): void
     {
         $handler = new class($this->container) extends Handler
         {
@@ -796,7 +796,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertCount(100, $reported);
     }
 
-    public function testItDoesNotThrottleExceptionsWhenUnlimitedLimit()
+    public function testItDoesNotThrottleExceptionsWhenUnlimitedLimit(): void
     {
         $handler = new class($this->container) extends Handler
         {
@@ -819,7 +819,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertCount(100, $reported);
     }
 
-    public function testItCanSampleExceptionsByClass()
+    public function testItCanSampleExceptionsByClass(): void
     {
         $handler = new class($this->container) extends Handler
         {
@@ -852,7 +852,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertCount(2, $runtimeExceptions);
     }
 
-    public function testItRescuesExceptionsWhileThrottlingAndReports()
+    public function testItRescuesExceptionsWhileThrottlingAndReports(): void
     {
         $handler = new class($this->container) extends Handler
         {
@@ -874,7 +874,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertSame('Something in the app went wrong.', $reported[0]->getMessage());
     }
 
-    public function testItRescuesExceptionsIfThereIsAnIssueResolvingTheRateLimiter()
+    public function testItRescuesExceptionsIfThereIsAnIssueResolvingTheRateLimiter(): void
     {
         $handler = new class($this->container) extends Handler
         {
@@ -903,7 +903,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertSame('Something in the app went wrong.', $reported[0]->getMessage());
     }
 
-    public function testItRescuesExceptionsIfThereIsAnIssueWithTheRateLimiter()
+    public function testItRescuesExceptionsIfThereIsAnIssueWithTheRateLimiter(): void
     {
         $handler = new class($this->container) extends Handler
         {
@@ -937,7 +937,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertSame('Something in the app went wrong.', $reported[0]->getMessage());
     }
 
-    public function testItCanRateLimitExceptions()
+    public function testItCanRateLimitExceptions(): void
     {
         $handler = new class($this->container) extends Handler
         {
@@ -984,7 +984,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertSame('Something in the app went wrong.', $reported[0]->getMessage());
     }
 
-    public function testRateLimitExpiresOnBoundary()
+    public function testRateLimitExpiresOnBoundary(): void
     {
         $handler = new class($this->container) extends Handler
         {

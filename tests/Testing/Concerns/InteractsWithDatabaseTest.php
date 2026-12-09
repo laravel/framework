@@ -23,7 +23,7 @@ class InteractsWithDatabaseTest extends TestCase
         Facade::setFacadeApplication(null);
     }
 
-    public function testCastToJsonSqlite()
+    public function testCastToJsonSqlite(): void
     {
         $grammar = 'SQLite';
 
@@ -46,7 +46,7 @@ class InteractsWithDatabaseTest extends TestCase
         );
     }
 
-    public function testCastToJsonPostgres()
+    public function testCastToJsonPostgres(): void
     {
         $grammar = 'Postgres';
 
@@ -69,7 +69,7 @@ class InteractsWithDatabaseTest extends TestCase
         );
     }
 
-    public function testCastToJsonSqlServer()
+    public function testCastToJsonSqlServer(): void
     {
         $grammar = 'SqlServer';
 
@@ -92,7 +92,7 @@ class InteractsWithDatabaseTest extends TestCase
         );
     }
 
-    public function testCastToJsonMySql()
+    public function testCastToJsonMySql(): void
     {
         $grammar = 'MySql';
 
@@ -115,7 +115,7 @@ class InteractsWithDatabaseTest extends TestCase
         );
     }
 
-    public function testCastToJsonMariaDb()
+    public function testCastToJsonMariaDb(): void
     {
         $grammar = 'MariaDb';
 

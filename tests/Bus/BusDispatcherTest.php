@@ -24,7 +24,7 @@ class BusDispatcherTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testCommandsThatShouldQueueIsQueued()
+    public function testCommandsThatShouldQueueIsQueued(): void
     {
         $container = new Container;
         $container->instance('queue.routes', new QueueRoutes);
@@ -39,7 +39,7 @@ class BusDispatcherTest extends TestCase
         Container::setInstance(null);
     }
 
-    public function testCommandsThatShouldQueueIsQueuedUsingCustomHandler()
+    public function testCommandsThatShouldQueueIsQueuedUsingCustomHandler(): void
     {
         $container = new Container;
         $container->instance('queue.routes', new QueueRoutes);
@@ -54,7 +54,7 @@ class BusDispatcherTest extends TestCase
         Container::setInstance(null);
     }
 
-    public function testCommandsThatShouldQueueIsQueuedUsingCustomQueueAndDelay()
+    public function testCommandsThatShouldQueueIsQueuedUsingCustomQueueAndDelay(): void
     {
         $container = new Container;
         $container->instance('queue.routes', new QueueRoutes);
@@ -71,7 +71,7 @@ class BusDispatcherTest extends TestCase
         Container::setInstance(null);
     }
 
-    public function testCommandsAreQueuedUsingAttributesInheritedFromParentClass()
+    public function testCommandsAreQueuedUsingAttributesInheritedFromParentClass(): void
     {
         $container = new Container;
         $container->instance('queue.routes', new QueueRoutes);
@@ -93,7 +93,7 @@ class BusDispatcherTest extends TestCase
         Container::setInstance(null);
     }
 
-    public function testCommandsAreDispatchedWithQueueRoute()
+    public function testCommandsAreDispatchedWithQueueRoute(): void
     {
         Container::setInstance($container = new Container);
         $queueRoutes = new QueueRoutes;
@@ -110,7 +110,7 @@ class BusDispatcherTest extends TestCase
         Container::setInstance(null);
     }
 
-    public function testCommandsAreForwardedToConnectionByQueueName()
+    public function testCommandsAreForwardedToConnectionByQueueName(): void
     {
         Container::setInstance($container = new Container);
         $queueRoutes = new QueueRoutes;
@@ -134,7 +134,7 @@ class BusDispatcherTest extends TestCase
         Container::setInstance(null);
     }
 
-    public function testExplicitConnectionWinsOverForwardedQueue()
+    public function testExplicitConnectionWinsOverForwardedQueue(): void
     {
         Container::setInstance($container = new Container);
         $queueRoutes = new QueueRoutes;
@@ -159,7 +159,7 @@ class BusDispatcherTest extends TestCase
         Container::setInstance(null);
     }
 
-    public function testDispatchNowShouldNeverQueue()
+    public function testDispatchNowShouldNeverQueue(): void
     {
         $container = new Container;
         $queue = new QueueFake($container);
@@ -170,7 +170,7 @@ class BusDispatcherTest extends TestCase
         $queue->assertNothingPushed();
     }
 
-    public function testDispatcherCanDispatchStandAloneHandler()
+    public function testDispatcherCanDispatchStandAloneHandler(): void
     {
         $container = new Container;
         $queue = new QueueFake($container);
@@ -184,7 +184,7 @@ class BusDispatcherTest extends TestCase
         $queue->assertNothingPushed();
     }
 
-    public function testOnConnectionOnJobWhenDispatching()
+    public function testOnConnectionOnJobWhenDispatching(): void
     {
         Container::setInstance($container = new Container);
         $container->singleton('config', function (): Config {
@@ -212,7 +212,7 @@ class BusDispatcherTest extends TestCase
         Container::setInstance(null);
     }
 
-    public function testDispatchBulk()
+    public function testDispatchBulk(): void
     {
         $container = new Container;
         $container->instance('queue.routes', new QueueRoutes);

@@ -26,7 +26,7 @@ class DatabaseMigrationRefreshCommandTest extends TestCase
         RefreshCommand::prohibit(false);
     }
 
-    public function testRefreshCommandCallsCommandsWithProperArguments()
+    public function testRefreshCommandCallsCommandsWithProperArguments(): void
     {
         $command = new RefreshCommand;
 
@@ -52,7 +52,7 @@ class DatabaseMigrationRefreshCommandTest extends TestCase
         $this->runCommand($command);
     }
 
-    public function testRefreshCommandCallsCommandsWithStep()
+    public function testRefreshCommandCallsCommandsWithStep(): void
     {
         $command = new RefreshCommand;
 
@@ -78,7 +78,7 @@ class DatabaseMigrationRefreshCommandTest extends TestCase
         $this->runCommand($command, ['--step' => 2]);
     }
 
-    public function testRefreshCommandExitsWhenProhibited()
+    public function testRefreshCommandExitsWhenProhibited(): void
     {
         $command = new RefreshCommand;
 

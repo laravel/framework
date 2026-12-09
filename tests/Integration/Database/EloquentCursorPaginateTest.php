@@ -26,7 +26,7 @@ class EloquentCursorPaginateTest extends DatabaseTestCase
         });
     }
 
-    public function testCursorPaginationOnTopOfColumns()
+    public function testCursorPaginationOnTopOfColumns(): void
     {
         for ($i = 1; $i <= 16; $i++) {
             $posts[] = [
@@ -38,7 +38,7 @@ class EloquentCursorPaginateTest extends DatabaseTestCase
         $this->assertCount(15, TestPost::cursorPaginate(15, ['id', 'title']));
     }
 
-    public function testPaginationWithUnion()
+    public function testPaginationWithUnion(): void
     {
         TestPost::fillAndInsert([
             ['title' => 'Hello world', 'user_id' => 1],
@@ -57,7 +57,7 @@ class EloquentCursorPaginateTest extends DatabaseTestCase
         $this->assertSame(['user_id'], $result->getOptions()['parameters']);
     }
 
-    public function testPaginationWithDistinct()
+    public function testPaginationWithDistinct(): void
     {
         for ($i = 1; $i <= 3; $i++) {
             $posts[] = ['title' => 'Hello world'];
@@ -72,7 +72,7 @@ class EloquentCursorPaginateTest extends DatabaseTestCase
         $this->assertCount(6, $query->cursorPaginate()->items());
     }
 
-    public function testPaginationWithWhereClause()
+    public function testPaginationWithWhereClause(): void
     {
         for ($i = 1; $i <= 3; $i++) {
             $posts[] = ['title' => 'Hello world', 'user_id' => null];
@@ -87,7 +87,7 @@ class EloquentCursorPaginateTest extends DatabaseTestCase
         $this->assertCount(3, $query->cursorPaginate()->items());
     }
 
-    public function testPaginationWithHasClause()
+    public function testPaginationWithHasClause(): void
     {
         TestUser::fillAndInsert([[], [], []]);
 
@@ -105,7 +105,7 @@ class EloquentCursorPaginateTest extends DatabaseTestCase
         $this->assertCount(2, $query->cursorPaginate()->items());
     }
 
-    public function testPaginationWithWhereHasClause()
+    public function testPaginationWithWhereHasClause(): void
     {
         TestUser::fillAndInsert([[], [], []]);
         for ($i = 1; $i <= 3; $i++) {
@@ -124,7 +124,7 @@ class EloquentCursorPaginateTest extends DatabaseTestCase
         $this->assertCount(1, $query->cursorPaginate()->items());
     }
 
-    public function testPaginationWithWhereExistsClause()
+    public function testPaginationWithWhereExistsClause(): void
     {
         TestUser::fillAndInsert([[], [], []]);
         for ($i = 1; $i <= 3; $i++) {
@@ -145,7 +145,7 @@ class EloquentCursorPaginateTest extends DatabaseTestCase
         $this->assertCount(2, $query->cursorPaginate()->items());
     }
 
-    public function testPaginationWithMultipleWhereClauses()
+    public function testPaginationWithMultipleWhereClauses(): void
     {
         TestUser::fillAndInsert([[], [], [], []]);
         for ($i = 1; $i <= 4; $i++) {
@@ -178,7 +178,7 @@ class EloquentCursorPaginateTest extends DatabaseTestCase
         );
     }
 
-    public function testPaginationWithMultipleUnionAndMultipleWhereClauses()
+    public function testPaginationWithMultipleUnionAndMultipleWhereClauses(): void
     {
         TestPost::fillAndInsert([
             ['title' => 'Post A', 'user_id' => 100],
@@ -208,7 +208,7 @@ class EloquentCursorPaginateTest extends DatabaseTestCase
         $this->assertSame('Post B', current($result->items())->title, 'Expect the paginated query would return `Post B`');
     }
 
-    public function testPaginationWithMultipleAliases()
+    public function testPaginationWithMultipleAliases(): void
     {
         TestUser::fillAndInsert([
             ['name' => 'A (user)'],
@@ -235,7 +235,7 @@ class EloquentCursorPaginateTest extends DatabaseTestCase
         $this->assertSame('B (post)', current($result->items())->alias, 'Expect the paginated query would return `B (post)`');
     }
 
-    public function testPaginationWithMultipleAliasesAndMultipleOrders()
+    public function testPaginationWithMultipleAliasesAndMultipleOrders(): void
     {
         TestUser::fillAndInsert([['name' => 'A'], ['name' => 'C']]);
         TestPost::fillAndInsert([['title' => 'A', 'user_id' => 2], ['title' => 'B', 'user_id' => 1]]);
@@ -254,7 +254,7 @@ class EloquentCursorPaginateTest extends DatabaseTestCase
         $this->assertEquals(2, current($result->items())->rank);
     }
 
-    public function testPaginationWithUnionAndAliasedExpressions()
+    public function testPaginationWithUnionAndAliasedExpressions(): void
     {
         TestUser::fillAndInsert([['name' => 'alpha'], ['name' => 'bravo']]);
         TestPost::fillAndInsert([['title' => 'bravo'], ['title' => 'charlie']]);
@@ -277,7 +277,7 @@ class EloquentCursorPaginateTest extends DatabaseTestCase
         $this->assertEquals([1, 1], collect($second->items())->pluck('id')->all());
     }
 
-    public function testPaginationWithAliasedOrderBy()
+    public function testPaginationWithAliasedOrderBy(): void
     {
         TestUser::fillAndInsert([[], [], [], [], [], []]);
 
@@ -296,7 +296,7 @@ class EloquentCursorPaginateTest extends DatabaseTestCase
         );
     }
 
-    public function testPaginationWithDistinctColumnsAndSelect()
+    public function testPaginationWithDistinctColumnsAndSelect(): void
     {
         for ($i = 1; $i <= 3; $i++) {
             $posts[] = ['title' => 'Hello world'];
@@ -311,7 +311,7 @@ class EloquentCursorPaginateTest extends DatabaseTestCase
         $this->assertCount(2, $query->cursorPaginate()->items());
     }
 
-    public function testPaginationWithDistinctColumnsAndSelectAndJoin()
+    public function testPaginationWithDistinctColumnsAndSelectAndJoin(): void
     {
         TestUser::fillAndInsert([[], [], [], [], []]);
         $users = TestUser::query()->get();
@@ -335,7 +335,7 @@ class EloquentCursorPaginateTest extends DatabaseTestCase
         $this->assertCount(5, $query->cursorPaginate()->items());
     }
 
-    public function testLatestAndOldestPaginationWithJoin()
+    public function testLatestAndOldestPaginationWithJoin(): void
     {
         $user = TestUser::create(['name' => 'Taylor']);
 
@@ -360,7 +360,7 @@ class EloquentCursorPaginateTest extends DatabaseTestCase
         $this->assertSame(['Title 3'], $secondPage->pluck('title')->all());
     }
 
-    public function testLatestAndOldestWithJoinFromSubquery()
+    public function testLatestAndOldestWithJoinFromSubquery(): void
     {
         $user = TestUser::create(['name' => 'Taylor']);
 

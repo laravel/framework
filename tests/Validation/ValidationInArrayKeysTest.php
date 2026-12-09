@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 class ValidationInArrayKeysTest extends TestCase
 {
-    public function testInArrayKeysValidation()
+    public function testInArrayKeysValidation(): void
     {
         $trans = $this->getIlluminateArrayTranslator();
 
@@ -34,7 +34,7 @@ class ValidationInArrayKeysTest extends TestCase
         $this->assertTrue($v->fails());
     }
 
-    public function testInArrayKeysValidationWithNestedArrays()
+    public function testInArrayKeysValidationWithNestedArrays(): void
     {
         $trans = $this->getIlluminateArrayTranslator();
 
@@ -58,7 +58,7 @@ class ValidationInArrayKeysTest extends TestCase
         $this->assertTrue($v->passes());
     }
 
-    public function testInArrayKeysValidationErrorMessage()
+    public function testInArrayKeysValidationErrorMessage(): void
     {
         $trans = $this->getIlluminateArrayTranslator();
         $trans->addLines([

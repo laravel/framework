@@ -25,7 +25,7 @@ class MailableWithoutSecuredEncodingTest extends MailableTestCase
 
     #[WithMigration]
     #[DataProvider('markdownEncodedTemplateDataProvider')]
-    public function testItCanAssertMarkdownEncodedStringUsingTemplate($given, $expected)
+    public function testItCanAssertMarkdownEncodedStringUsingTemplate($given, $expected): void
     {
         $user = UserFactory::new()->create([
             'name' => $given,
@@ -51,7 +51,7 @@ class MailableWithoutSecuredEncodingTest extends MailableTestCase
 
     #[WithMigration]
     #[DataProvider('markdownEncodedTemplateDataProvider')]
-    public function testItCanAssertMarkdownEncodedStringUsingTemplateWithTable($given, $expected)
+    public function testItCanAssertMarkdownEncodedStringUsingTemplateWithTable($given, $expected): void
     {
         $user = UserFactory::new()->create([
             'name' => $given,

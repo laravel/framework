@@ -47,7 +47,7 @@ class CompiledRouteCollectionTest extends TestCase
         return $this->routeCollection->toCompiledRouteCollection($this->router, $this->app);
     }
 
-    public function testRouteCollectionCanAddRoute()
+    public function testRouteCollectionCanAddRoute(): void
     {
         $this->routeCollection->add($this->newRoute('GET', 'foo', [
             'uses' => 'FooController@index',
@@ -57,7 +57,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertCount(1, $this->collection());
     }
 
-    public function testRouteCollectionAddReturnsTheRoute()
+    public function testRouteCollectionAddReturnsTheRoute(): void
     {
         $outputRoute = $this->collection()->add($inputRoute = $this->newRoute('GET', 'foo', [
             'uses' => 'FooController@index',
@@ -68,7 +68,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertEquals($inputRoute, $outputRoute);
     }
 
-    public function testRouteCollectionCanRetrieveByName()
+    public function testRouteCollectionCanRetrieveByName(): void
     {
         $this->routeCollection->add($routeIndex = $this->newRoute('GET', 'foo/index', [
             'uses' => 'FooController@index',
@@ -82,7 +82,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertEquals($routeIndex, $routes->getByName('route_name'));
     }
 
-    public function testRouteCollectionCanRetrieveByAction()
+    public function testRouteCollectionCanRetrieveByAction(): void
     {
         $this->routeCollection->add($routeIndex = $this->newRoute('GET', 'foo/index', $action = [
             'uses' => 'FooController@index',
@@ -94,7 +94,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertSame($action, Arr::except($route->getAction(), 'as'));
     }
 
-    public function testCompiledAndNonCompiledUrlResolutionHasSamePrecedenceForActions()
+    public function testCompiledAndNonCompiledUrlResolutionHasSamePrecedenceForActions(): void
     {
         $fixtures = dirname(__DIR__, 2).'/Routing/Fixtures';
 
@@ -119,7 +119,7 @@ class CompiledRouteCollectionTest extends TestCase
         unlink($fixtures.'/cache/routes-v7.php');
     }
 
-    public function testCompiledAndNonCompiledUrlResolutionHasSamePrecedenceForNames()
+    public function testCompiledAndNonCompiledUrlResolutionHasSamePrecedenceForNames(): void
     {
         $this->router->get('/foo/{bar}', ['FooController', 'show'])->name('foo.show');
         $this->router->get('/foo/{bar}/{baz}', ['FooController', 'show'])->name('foo.show');
@@ -128,7 +128,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertSame('foo/{bar}', $this->router->getRoutes()->getByName('foo.show')->uri);
     }
 
-    public function testRouteCollectionCanGetIterator()
+    public function testRouteCollectionCanGetIterator(): void
     {
         $this->routeCollection->add($this->newRoute('GET', 'foo/index', [
             'uses' => 'FooController@index',
@@ -138,7 +138,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertInstanceOf(ArrayIterator::class, $this->collection()->getIterator());
     }
 
-    public function testRouteCollectionCanGetIteratorWhenEmpty()
+    public function testRouteCollectionCanGetIteratorWhenEmpty(): void
     {
         $routes = $this->collection();
 
@@ -146,7 +146,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertInstanceOf(ArrayIterator::class, $routes->getIterator());
     }
 
-    public function testRouteCollectionCanGetIteratorWhenRoutesAreAdded()
+    public function testRouteCollectionCanGetIteratorWhenRoutesAreAdded(): void
     {
         $this->routeCollection->add($this->newRoute('GET', 'foo/index', [
             'uses' => 'FooController@index',
@@ -169,7 +169,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertInstanceOf(ArrayIterator::class, $routes->getIterator());
     }
 
-    public function testRouteCollectionCanHandleSameRoute()
+    public function testRouteCollectionCanHandleSameRoute(): void
     {
         $this->routeCollection->add($routeIndex = $this->newRoute('GET', 'foo/index', [
             'uses' => 'FooController@index',
@@ -198,7 +198,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertCount(2, $routes);
     }
 
-    public function testRouteCollectionCanGetAllRoutes()
+    public function testRouteCollectionCanGetAllRoutes(): void
     {
         $this->routeCollection->add($routeIndex = $this->newRoute('GET', 'foo/index', [
             'uses' => 'FooController@index',
@@ -221,7 +221,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertEquals($allRoutes, $this->collection()->getRoutes());
     }
 
-    public function testRouteCollectionCanGetRoutesByName()
+    public function testRouteCollectionCanGetRoutesByName(): void
     {
         $routesByName = [
             'foo_index' => $this->newRoute('GET', 'foo/index', [
@@ -245,7 +245,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertEquals($routesByName, $this->collection()->getRoutesByName());
     }
 
-    public function testRouteCollectionCanGetRoutesByMethod()
+    public function testRouteCollectionCanGetRoutesByMethod(): void
     {
         $routes = [
             'foo_index' => $this->newRoute('GET', 'foo/index', [
@@ -281,7 +281,7 @@ class CompiledRouteCollectionTest extends TestCase
         ], $this->collection()->getRoutesByMethod());
     }
 
-    public function testRouteCollectionCleansUpOverwrittenRoutes()
+    public function testRouteCollectionCleansUpOverwrittenRoutes(): void
     {
         // Create two routes with the same path and method.
         $routeA = $this->newRoute('GET', 'product', ['controller' => 'View@view', 'as' => 'routeA']);
@@ -306,7 +306,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertEquals($routeB, $routes->getByAction('OverwrittenView@view'));
     }
 
-    public function testMatchingThrowsNotFoundExceptionWhenRouteIsNotFound()
+    public function testMatchingThrowsNotFoundExceptionWhenRouteIsNotFound(): void
     {
         $this->routeCollection->add($this->newRoute('GET', '/', ['uses' => 'FooController@index']));
 
@@ -315,7 +315,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->collection()->match(Request::create('/foo'));
     }
 
-    public function testMatchingRespectsHttpsOnlyRoutes()
+    public function testMatchingRespectsHttpsOnlyRoutes(): void
     {
         $this->routeCollection->add($this->newRoute('GET', 'account', ['https', 'uses' => 'FooController@index', 'as' => 'account']));
 
@@ -328,7 +328,7 @@ class CompiledRouteCollectionTest extends TestCase
         $routes->match(Request::create('http://localhost/account'));
     }
 
-    public function testMatchingRespectsHttpOnlyRoutes()
+    public function testMatchingRespectsHttpOnlyRoutes(): void
     {
         $this->routeCollection->add($this->newRoute('GET', 'account', ['http', 'uses' => 'FooController@index', 'as' => 'account']));
 
@@ -341,7 +341,7 @@ class CompiledRouteCollectionTest extends TestCase
         $routes->match(Request::create('https://localhost/account'));
     }
 
-    public function testMatchingThrowsMethodNotAllowedHttpExceptionWhenMethodIsNotAllowed()
+    public function testMatchingThrowsMethodNotAllowedHttpExceptionWhenMethodIsNotAllowed(): void
     {
         $this->routeCollection->add($this->newRoute('GET', '/foo', ['uses' => 'FooController@index']));
 
@@ -350,7 +350,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->collection()->match(Request::create('/foo', 'POST'));
     }
 
-    public function testMatchingThrowsExceptionWhenMethodIsNotAllowedWhileSameRouteIsAddedDynamically()
+    public function testMatchingThrowsExceptionWhenMethodIsNotAllowedWhileSameRouteIsAddedDynamically(): void
     {
         $this->routeCollection->add($this->newRoute('GET', '/', ['uses' => 'FooController@index']));
 
@@ -363,7 +363,7 @@ class CompiledRouteCollectionTest extends TestCase
         $routes->match(Request::create('/', 'PUT'));
     }
 
-    public function testMatchingRouteWithSameDynamicallyAddedRouteAlwaysMatchesCachedOneFirst()
+    public function testMatchingRouteWithSameDynamicallyAddedRouteAlwaysMatchesCachedOneFirst(): void
     {
         $this->routeCollection->add(
             $route = $this->newRoute('GET', '/', ['uses' => 'FooController@index', 'as' => 'foo'])
@@ -376,7 +376,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertSame('foo', $routes->match(Request::create('/', 'GET'))->getName());
     }
 
-    public function testMatchingFindsRouteWithDifferentMethodDynamically()
+    public function testMatchingFindsRouteWithDifferentMethodDynamically(): void
     {
         $this->routeCollection->add($this->newRoute('GET', '/foo', ['uses' => 'FooController@index']));
 
@@ -387,7 +387,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertSame($route, $routes->match(Request::create('/foo', 'POST')));
     }
 
-    public function testMatchingWildcardFromCompiledRoutesAlwaysTakesPrecedent()
+    public function testMatchingWildcardFromCompiledRoutesAlwaysTakesPrecedent(): void
     {
         $this->routeCollection->add(
             $route = $this->newRoute('GET', '{wildcard}', ['uses' => 'FooController@index', 'as' => 'foo'])
@@ -404,7 +404,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertSame('foo', $routes->match(Request::create('/foo', 'GET'))->getName());
     }
 
-    public function testMatchingDynamicallyAddedRoutesTakePrecedenceOverFallbackRoutes()
+    public function testMatchingDynamicallyAddedRoutesTakePrecedenceOverFallbackRoutes(): void
     {
         $this->routeCollection->add($this->fallbackRoute(['uses' => 'FooController@index']));
         $this->routeCollection->add(
@@ -418,7 +418,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertSame('bar', $routes->match(Request::create('/bar/1', 'GET'))->getName());
     }
 
-    public function testMatchingFallbackRouteCatchesAll()
+    public function testMatchingFallbackRouteCatchesAll(): void
     {
         $this->routeCollection->add($this->fallbackRoute(['uses' => 'FooController@index', 'as' => 'fallback']));
         $this->routeCollection->add(
@@ -432,7 +432,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertSame('fallback', $routes->match(Request::create('/baz/1', 'GET'))->getName());
     }
 
-    public function testMatchingCachedFallbackTakesPrecedenceOverDynamicFallback()
+    public function testMatchingCachedFallbackTakesPrecedenceOverDynamicFallback(): void
     {
         $this->routeCollection->add($this->fallbackRoute(['uses' => 'FooController@index', 'as' => 'fallback']));
 
@@ -443,7 +443,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertSame('fallback', $routes->match(Request::create('/baz/1', 'GET'))->getName());
     }
 
-    public function testMatchingCachedFallbackTakesPrecedenceOverDynamicRouteWithWrongMethod()
+    public function testMatchingCachedFallbackTakesPrecedenceOverDynamicRouteWithWrongMethod(): void
     {
         $this->routeCollection->add($this->fallbackRoute(['uses' => 'FooController@index', 'as' => 'fallback']));
 
@@ -454,7 +454,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertSame('fallback', $routes->match(Request::create('/bar/1', 'GET'))->getName());
     }
 
-    public function testSlashPrefixIsProperlyHandled()
+    public function testSlashPrefixIsProperlyHandled(): void
     {
         $this->routeCollection->add($this->newRoute('GET', 'foo/bar', ['uses' => 'FooController@index', 'prefix' => '/']));
 
@@ -463,7 +463,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertSame('foo/bar', $route->uri());
     }
 
-    public function testRouteWithoutNamespaceIsFound()
+    public function testRouteWithoutNamespaceIsFound(): void
     {
         $this->routeCollection->add($this->newRoute('GET', 'foo/bar', ['controller' => '\App\FooController']));
 
@@ -472,7 +472,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertSame('foo/bar', $route->uri());
     }
 
-    public function testGroupPrefixAndRoutePrefixAreProperlyHandled()
+    public function testGroupPrefixAndRoutePrefixAreProperlyHandled(): void
     {
         $this->routeCollection->add($this->newRoute('GET', 'foo/bar', ['uses' => 'FooController@index', 'prefix' => '{locale}'])->prefix('pre'));
 
@@ -481,7 +481,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertSame('pre/{locale}', $route->getPrefix());
     }
 
-    public function testGroupGenerateNameForDuplicateRouteNamesThatEndWithDot()
+    public function testGroupGenerateNameForDuplicateRouteNamesThatEndWithDot(): void
     {
         $this->routeCollection->add($this->newRoute('GET', 'foo', ['uses' => 'FooController@index'])->name('foo.'));
         $this->routeCollection->add($route = $this->newRoute('GET', 'bar', ['uses' => 'BarController@index'])->name('foo.'));
@@ -491,7 +491,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertSame('BarController@index', $routes->match(Request::create('/bar', 'GET'))->getAction()['uses']);
     }
 
-    public function testRouteBindingsAreProperlySaved()
+    public function testRouteBindingsAreProperlySaved(): void
     {
         $this->routeCollection->add($this->newRoute('GET', 'posts/{post:slug}/show', [
             'uses' => 'FooController@index',
@@ -505,7 +505,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertSame(['user' => 'username', 'post' => 'slug'], $route->bindingFields());
     }
 
-    public function testMatchingSlashedRoutes()
+    public function testMatchingSlashedRoutes(): void
     {
         $this->routeCollection->add(
             $route = $this->newRoute('GET', 'foo/bar', ['uses' => 'FooController@index', 'as' => 'foo'])
@@ -514,7 +514,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertSame('foo', $this->collection()->match(Request::create('/foo/bar/'))->getName());
     }
 
-    public function testMatchingUriWithQuery()
+    public function testMatchingUriWithQuery(): void
     {
         $this->routeCollection->add(
             $route = $this->newRoute('GET', 'foo/bar', ['uses' => 'FooController@index', 'as' => 'foo'])
@@ -523,7 +523,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertSame('foo', $this->collection()->match(Request::create('/foo/bar/?foo=bar'))->getName());
     }
 
-    public function testMatchingRootUri()
+    public function testMatchingRootUri(): void
     {
         $this->routeCollection->add(
             $route = $this->newRoute('GET', '/', ['uses' => 'FooController@index', 'as' => 'foo'])
@@ -532,7 +532,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertSame('foo', $this->collection()->match(Request::create('http://example.com'))->getName());
     }
 
-    public function testTrailingSlashIsTrimmedWhenMatchingCachedRoutes()
+    public function testTrailingSlashIsTrimmedWhenMatchingCachedRoutes(): void
     {
         $this->routeCollection->add(
             $this->newRoute('GET', 'foo/bar', ['uses' => 'FooController@index', 'as' => 'foo'])
@@ -546,7 +546,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertSame('foo', $this->collection()->match($request)->getName());
     }
 
-    public function testMatchingRootUriWhenServedFromSubdirectory()
+    public function testMatchingRootUriWhenServedFromSubdirectory(): void
     {
         $this->routeCollection->add(
             $this->newRoute('GET', '/', ['uses' => 'FooController@index', 'as' => 'foo'])
@@ -561,7 +561,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertSame('foo', $this->collection()->match($request)->getName());
     }
 
-    public function testMatchingRootUriWithRepeatedSlashes()
+    public function testMatchingRootUriWithRepeatedSlashes(): void
     {
         $this->routeCollection->add(
             $this->newRoute('GET', '/', ['uses' => 'FooController@index', 'as' => 'foo'])
@@ -578,7 +578,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertSame('foo', $this->collection()->match($request)->getName());
     }
 
-    public function testMatchingUriWhenServedFromSubdirectory()
+    public function testMatchingUriWhenServedFromSubdirectory(): void
     {
         $this->routeCollection->add(
             $this->newRoute('GET', 'foo/bar', ['uses' => 'FooController@index', 'as' => 'foo'])
@@ -593,7 +593,7 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertSame('foo', $this->collection()->match($request)->getName());
     }
 
-    public function testRouteWithSamePathAndSameMethodButDiffDomainNameWithOptionsMethod()
+    public function testRouteWithSamePathAndSameMethodButDiffDomainNameWithOptionsMethod(): void
     {
         $routes = [
             'foo_domain' => $this->newRoute('GET', 'same/path', [

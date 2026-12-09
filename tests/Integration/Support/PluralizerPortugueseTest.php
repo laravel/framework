@@ -22,7 +22,7 @@ class PluralizerPortugueseTest extends TestCase
         parent::tearDown();
     }
 
-    public function testBasicSingular()
+    public function testBasicSingular(): void
     {
         $this->assertSame('herói', Str::singular('heróis'));
         $this->assertSame('irmão', Str::singular('irmãos'));
@@ -34,13 +34,13 @@ class PluralizerPortugueseTest extends TestCase
         $this->assertSame('comissão', Str::singular('comissões'));
     }
 
-    public function testIrregulars()
+    public function testIrregulars(): void
     {
         $this->assertSame('males', Str::plural('mal'));
         $this->assertSame('lápis', Str::singular('lápis'));
     }
 
-    public function testBasicPlural()
+    public function testBasicPlural(): void
     {
         $this->assertSame('fênix', Str::plural('fênix'));
         $this->assertSame('palavras', Str::plural('palavra'));
@@ -50,48 +50,48 @@ class PluralizerPortugueseTest extends TestCase
         $this->assertSame('comissões', Str::plural('comissão'));
     }
 
-    public function testCaseSensitiveSingularUsage()
+    public function testCaseSensitiveSingularUsage(): void
     {
         $this->assertSame('Criança', Str::singular('Crianças'));
         $this->assertSame('CIDADÃO', Str::singular('CIDADÃOS'));
     }
 
-    public function testCaseSensitiveSingularPlural()
+    public function testCaseSensitiveSingularPlural(): void
     {
         $this->assertSame('Crianças', Str::plural('Criança'));
         $this->assertSame('CIDADÃOS', Str::plural('CIDADÃO'));
         $this->assertSame('Testes', Str::plural('Teste'));
     }
 
-    public function testPluralAppliedForStringEndingWithNumericCharacter()
+    public function testPluralAppliedForStringEndingWithNumericCharacter(): void
     {
         $this->assertSame('Usuário1s', Str::plural('Usuário1'));
         $this->assertSame('Usuário2s', Str::plural('Usuário2'));
         $this->assertSame('Usuário3s', Str::plural('Usuário3'));
     }
 
-    public function testPluralSupportsArrays()
+    public function testPluralSupportsArrays(): void
     {
         $this->assertSame('usuários', Str::plural('usuário', []));
         $this->assertSame('usuário', Str::plural('usuário', ['um']));
         $this->assertSame('usuários', Str::plural('usuário', ['um', 'dois']));
     }
 
-    public function testPluralSupportsCollections()
+    public function testPluralSupportsCollections(): void
     {
         $this->assertSame('usuários', Str::plural('usuário', collect()));
         $this->assertSame('usuário', Str::plural('usuário', collect(['um'])));
         $this->assertSame('usuários', Str::plural('usuário', collect(['um', 'dois'])));
     }
 
-    public function testPluralStudlySupportsArrays()
+    public function testPluralStudlySupportsArrays(): void
     {
         $this->assertPluralStudly('AlgumUsuários', 'AlgumUsuário', []);
         $this->assertPluralStudly('AlgumUsuário', 'AlgumUsuário', ['um']);
         $this->assertPluralStudly('AlgumUsuários', 'AlgumUsuário', ['um', 'dois']);
     }
 
-    public function testPluralStudlySupportsCollections()
+    public function testPluralStudlySupportsCollections(): void
     {
         $this->assertPluralStudly('AlgumUsuários', 'AlgumUsuário', collect());
         $this->assertPluralStudly('AlgumUsuário', 'AlgumUsuário', collect(['um']));

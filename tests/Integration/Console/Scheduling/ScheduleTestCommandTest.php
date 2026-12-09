@@ -22,14 +22,14 @@ class ScheduleTestCommandTest extends TestCase
         $this->schedule = $this->app->make(Schedule::class);
     }
 
-    public function testRunNoDefinedCommands()
+    public function testRunNoDefinedCommands(): void
     {
         $this->artisan(ScheduleTestCommand::class)
             ->assertSuccessful()
             ->expectsOutputToContain('No scheduled commands have been defined.');
     }
 
-    public function testRunNoMatchingCommand()
+    public function testRunNoMatchingCommand(): void
     {
         $this->schedule->command(BarCommandStub::class);
 
@@ -38,7 +38,7 @@ class ScheduleTestCommandTest extends TestCase
             ->expectsOutputToContain('No matching scheduled command found.');
     }
 
-    public function testRunUsingNameOption()
+    public function testRunUsingNameOption(): void
     {
         $this->schedule->command(BarCommandStub::class)->name('bar-command');
         $this->schedule->job(BarJobStub::class);
@@ -61,7 +61,7 @@ class ScheduleTestCommandTest extends TestCase
             ->expectsOutputToContain('Running [callback]');
     }
 
-    public function testRunUsingChoices()
+    public function testRunUsingChoices(): void
     {
         $this->schedule->command(BarCommandStub::class)->name('bar-command');
         $this->schedule->job(BarJobStub::class);

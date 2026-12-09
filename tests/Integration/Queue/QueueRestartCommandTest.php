@@ -8,7 +8,7 @@ use Orchestra\Testbench\TestCase;
 
 class QueueRestartCommandTest extends TestCase
 {
-    public function testBroadcastsRestartSignal()
+    public function testBroadcastsRestartSignal(): void
     {
         $this->artisan('queue:restart')
             ->expectsOutputToContain('Broadcasting queue restart signal.')
@@ -17,7 +17,7 @@ class QueueRestartCommandTest extends TestCase
         $this->assertNotNull(Cache::get('illuminate:queue:restart'));
     }
 
-    public function testFailsWhenRestartingIsDisabled()
+    public function testFailsWhenRestartingIsDisabled(): void
     {
         Worker::$restartable = false;
 

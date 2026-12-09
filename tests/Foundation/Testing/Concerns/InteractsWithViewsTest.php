@@ -11,14 +11,14 @@ class InteractsWithViewsTest extends TestCase
 {
     use InteractsWithViews;
 
-    public function testBladeCorrectlyRendersString()
+    public function testBladeCorrectlyRendersString(): void
     {
         $string = (string) $this->blade('@if(true)test @endif');
 
         $this->assertSame('test ', $string);
     }
 
-    public function testComponentCanAccessPublicProperties()
+    public function testComponentCanAccessPublicProperties(): void
     {
         $exampleComponent = new class extends Component
         {
@@ -42,7 +42,7 @@ class InteractsWithViewsTest extends TestCase
         $component->assertSee('content');
     }
 
-    public function testComponentMacroable()
+    public function testComponentMacroable(): void
     {
         TestComponent::macro('foo', fn (): string => 'bar');
 

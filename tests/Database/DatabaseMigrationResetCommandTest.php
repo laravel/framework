@@ -22,7 +22,7 @@ class DatabaseMigrationResetCommandTest extends TestCase
         ResetCommand::prohibit(false);
     }
 
-    public function testResetCommandCallsMigratorWithProperArguments()
+    public function testResetCommandCallsMigratorWithProperArguments(): void
     {
         $migrator = Double::for(Migrator::class);
         $command = new ResetCommand($migrator);
@@ -40,7 +40,7 @@ class DatabaseMigrationResetCommandTest extends TestCase
         $this->runCommand($command);
     }
 
-    public function testResetCommandCanBePretended()
+    public function testResetCommandCanBePretended(): void
     {
         $migrator = Double::for(Migrator::class);
         $command = new ResetCommand($migrator);
@@ -58,7 +58,7 @@ class DatabaseMigrationResetCommandTest extends TestCase
         $this->runCommand($command, ['--pretend' => true, '--database' => 'foo']);
     }
 
-    public function testRefreshCommandExitsWhenProhibited()
+    public function testRefreshCommandExitsWhenProhibited(): void
     {
         $migrator = Double::for(Migrator::class);
         $command = new ResetCommand($migrator);

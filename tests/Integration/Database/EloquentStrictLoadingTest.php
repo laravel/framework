@@ -37,7 +37,7 @@ class EloquentStrictLoadingTest extends DatabaseTestCase
         });
     }
 
-    public function testStrictModeThrowsAnExceptionOnLazyLoading()
+    public function testStrictModeThrowsAnExceptionOnLazyLoading(): void
     {
         $this->expectException(LazyLoadingViolationException::class);
         $this->expectExceptionMessage('Attempted to lazy load');
@@ -50,7 +50,7 @@ class EloquentStrictLoadingTest extends DatabaseTestCase
         $models[0]->modelTwos;
     }
 
-    public function testStrictModeDoesntThrowAnExceptionOnLazyLoadingWithSingleModel()
+    public function testStrictModeDoesntThrowAnExceptionOnLazyLoadingWithSingleModel(): void
     {
         EloquentStrictLoadingTestModel1::create();
 
@@ -59,7 +59,7 @@ class EloquentStrictLoadingTest extends DatabaseTestCase
         $this->assertInstanceOf(Collection::class, $models);
     }
 
-    public function testStrictModeDoesntThrowAnExceptionOnAttributes()
+    public function testStrictModeDoesntThrowAnExceptionOnAttributes(): void
     {
         EloquentStrictLoadingTestModel1::create();
 
@@ -68,7 +68,7 @@ class EloquentStrictLoadingTest extends DatabaseTestCase
         $this->assertNull($models[0]->number);
     }
 
-    public function testStrictModeDoesntThrowAnExceptionOnEagerLoading()
+    public function testStrictModeDoesntThrowAnExceptionOnEagerLoading(): void
     {
         $this->app['config']->set('database.connections.testing.zxc', false);
 
@@ -80,7 +80,7 @@ class EloquentStrictLoadingTest extends DatabaseTestCase
         $this->assertInstanceOf(Collection::class, $models[0]->modelTwos);
     }
 
-    public function testStrictModeDoesntThrowAnExceptionOnLazyEagerLoading()
+    public function testStrictModeDoesntThrowAnExceptionOnLazyEagerLoading(): void
     {
         EloquentStrictLoadingTestModel1::create();
         EloquentStrictLoadingTestModel1::create();
@@ -92,7 +92,7 @@ class EloquentStrictLoadingTest extends DatabaseTestCase
         $this->assertInstanceOf(Collection::class, $models[0]->modelTwos);
     }
 
-    public function testStrictModeDoesntThrowAnExceptionOnSingleModelLoading()
+    public function testStrictModeDoesntThrowAnExceptionOnSingleModelLoading(): void
     {
         $model = EloquentStrictLoadingTestModel1::create();
 
@@ -101,7 +101,7 @@ class EloquentStrictLoadingTest extends DatabaseTestCase
         $this->assertInstanceOf(Collection::class, $model->modelTwos);
     }
 
-    public function testStrictModeThrowsAnExceptionOnLazyLoadingInRelations()
+    public function testStrictModeThrowsAnExceptionOnLazyLoadingInRelations(): void
     {
         $this->expectException(LazyLoadingViolationException::class);
         $this->expectExceptionMessage('Attempted to lazy load');
@@ -115,7 +115,7 @@ class EloquentStrictLoadingTest extends DatabaseTestCase
         $models[0]->modelTwos[0]->modelThrees;
     }
 
-    public function testStrictModeWithCustomCallbackOnLazyLoading()
+    public function testStrictModeWithCustomCallbackOnLazyLoading(): void
     {
         Event::fake();
 
@@ -139,7 +139,7 @@ class EloquentStrictLoadingTest extends DatabaseTestCase
         $this->assertSame(EloquentStrictLoadingTestModel1::class, $callbackException->model);
     }
 
-    public function testStrictModeWithOverriddenHandlerOnLazyLoading()
+    public function testStrictModeWithOverriddenHandlerOnLazyLoading(): void
     {
         $this->expectExceptionObject(new RuntimeException('Violated'));
 
@@ -151,7 +151,7 @@ class EloquentStrictLoadingTest extends DatabaseTestCase
         $models[0]->modelTwos;
     }
 
-    public function testStrictModeDoesntThrowAnExceptionOnManuallyMadeModel()
+    public function testStrictModeDoesntThrowAnExceptionOnManuallyMadeModel(): void
     {
         $model1 = EloquentStrictLoadingTestModel1WithLocalPreventsLazyLoading::make();
         $model2 = EloquentStrictLoadingTestModel2::make();
@@ -160,13 +160,13 @@ class EloquentStrictLoadingTest extends DatabaseTestCase
         $this->assertInstanceOf(Collection::class, $model1->modelTwos);
     }
 
-    public function testStrictModeDoesntThrowAnExceptionOnRecentlyCreatedModel()
+    public function testStrictModeDoesntThrowAnExceptionOnRecentlyCreatedModel(): void
     {
         $model1 = EloquentStrictLoadingTestModel1WithLocalPreventsLazyLoading::create();
         $this->assertInstanceOf(Collection::class, $model1->modelTwos);
     }
 
-    public function testStrictModeThrowsAnExceptionOnLazyLoadingWithCursor()
+    public function testStrictModeThrowsAnExceptionOnLazyLoadingWithCursor(): void
     {
         $this->expectException(LazyLoadingViolationException::class);
         $this->expectExceptionMessage('Attempted to lazy load');

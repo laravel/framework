@@ -8,7 +8,7 @@ use Orchestra\Testbench\TestCase;
 
 class CoreContainerAliasesTest extends TestCase
 {
-    public function testItCanResolveCoreContainerAliases()
+    public function testItCanResolveCoreContainerAliases(): void
     {
         $this->assertInstanceOf(DatabaseManager::class, $this->app->make(ConnectionResolverInterface::class));
     }

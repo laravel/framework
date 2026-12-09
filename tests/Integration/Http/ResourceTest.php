@@ -53,7 +53,7 @@ use Orchestra\Testbench\TestCase;
 
 class ResourceTest extends TestCase
 {
-    public function testResourceMayBeConvetedToArray()
+    public function testResourceMayBeConvetedToArray(): void
     {
         $resource = new class((new User)->forceFill(['id' => 1, 'name' => 'Taylor Otwell'])) extends JsonResource
         {
@@ -96,7 +96,7 @@ class ResourceTest extends TestCase
         });
     }
 
-    public function testResourcesMayBeConvertedToJson()
+    public function testResourcesMayBeConvertedToJson(): void
     {
         Route::get('/', function (): PostResource {
             return new PostResource(new Post([
@@ -120,7 +120,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testResourcesMayBeConvertedToJsonWithToJsonMethod()
+    public function testResourcesMayBeConvertedToJsonWithToJsonMethod(): void
     {
         $resource = new PostResource(new Post([
             'id' => 5,
@@ -131,7 +131,7 @@ class ResourceTest extends TestCase
         $this->assertSame('{"id":5,"title":"Test Title","custom":true}', $resource->toJson());
     }
 
-    public function testAnObjectsMayBeConvertedToJson()
+    public function testAnObjectsMayBeConvertedToJson(): void
     {
         Route::get('/', function () {
             return ObjectResource::make(
@@ -150,7 +150,7 @@ class ResourceTest extends TestCase
             ]);
     }
 
-    public function testArraysWithObjectsMayBeConvertedToJson()
+    public function testArraysWithObjectsMayBeConvertedToJson(): void
     {
         Route::get('/', function () {
             $objects = [
@@ -172,7 +172,7 @@ class ResourceTest extends TestCase
             ]);
     }
 
-    public function testResourcesMayHaveNoWrap()
+    public function testResourcesMayHaveNoWrap(): void
     {
         Route::get('/', function (): PostResourceWithoutWrap {
             return new PostResourceWithoutWrap(new Post([
@@ -191,7 +191,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testResourcesMayHaveOptionalValues()
+    public function testResourcesMayHaveOptionalValues(): void
     {
         Route::get('/', function (): PostResourceWithOptionalData {
             return new PostResourceWithOptionalData(new Post([
@@ -216,7 +216,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testResourcesMayHaveOptionalValuesUsingUnless()
+    public function testResourcesMayHaveOptionalValuesUsingUnless(): void
     {
         Route::get('/', function (): PostResourceWithUnlessOptionalData {
             return new PostResourceWithUnlessOptionalData(new Post([
@@ -241,7 +241,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testResourcesMayHaveOptionalSelectedAttributes()
+    public function testResourcesMayHaveOptionalSelectedAttributes(): void
     {
         Route::get('/', function (): PostResourceWithOptionalAttributes {
             return new PostResourceWithOptionalAttributes(new Post([
@@ -263,7 +263,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testResourcesMayHaveOptionalHasAttributes()
+    public function testResourcesMayHaveOptionalHasAttributes(): void
     {
         Route::get('/', function (): PostResourceWithOptionalHasAttributes {
             $post = new Post([
@@ -293,7 +293,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testResourcesWithOptionalHasAttributesReturnDefaultValuesAndNotMissingValues()
+    public function testResourcesWithOptionalHasAttributesReturnDefaultValuesAndNotMissingValues(): void
     {
         Route::get('/', function (): PostResourceWithOptionalHasAttributes {
             return new PostResourceWithOptionalHasAttributes(new Post([
@@ -317,7 +317,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testResourcesMayHaveOptionalAppendedAttributes()
+    public function testResourcesMayHaveOptionalAppendedAttributes(): void
     {
         Route::get('/', function (): PostResourceWithOptionalAppendedAttributes {
             $post = new Post([
@@ -347,7 +347,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testResourcesWithOptionalAppendedAttributesReturnDefaultValuesAndNotMissingValues()
+    public function testResourcesWithOptionalAppendedAttributesReturnDefaultValuesAndNotMissingValues(): void
     {
         Route::get('/', function (): PostResourceWithOptionalAppendedAttributes {
             return new PostResourceWithOptionalAppendedAttributes(new Post([
@@ -370,7 +370,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testResourcesMayHaveOptionalMerges()
+    public function testResourcesMayHaveOptionalMerges(): void
     {
         Route::get('/', function (): PostResourceWithOptionalMerging {
             return new PostResourceWithOptionalMerging(new Post([
@@ -392,7 +392,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testResourcesMayHaveOptionalRelationships()
+    public function testResourcesMayHaveOptionalRelationships(): void
     {
         Route::get('/', function (): PostResourceWithOptionalRelationship {
             return new PostResourceWithOptionalRelationship(new Post([
@@ -414,7 +414,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testResourcesMayHaveOptionalRelationshipCounts()
+    public function testResourcesMayHaveOptionalRelationshipCounts(): void
     {
         Route::get('/', function (): PostResourceWithOptionalRelationshipCounts {
             $post = new Post([
@@ -439,7 +439,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testResourcesMayLoadOptionalRelationshipCounts()
+    public function testResourcesMayLoadOptionalRelationshipCounts(): void
     {
         Route::get('/', function (): PostResourceWithOptionalRelationshipCounts {
             $post = new Post([
@@ -469,7 +469,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testResourcesMayHaveOptionalRelationshipExists()
+    public function testResourcesMayHaveOptionalRelationshipExists(): void
     {
         Route::get('/', function (): PostResourceWithOptionalRelationshipExists {
             return new PostResourceWithOptionalRelationshipExists(new Post([
@@ -492,7 +492,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testResourcesMayLoadOptionalRelationshipExists()
+    public function testResourcesMayLoadOptionalRelationshipExists(): void
     {
         Route::get('/', function (): PostResourceWithOptionalRelationshipExists {
             $post = new Post([
@@ -522,7 +522,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testResourcesMayLoadOptionalRelationships()
+    public function testResourcesMayLoadOptionalRelationships(): void
     {
         Route::get('/', function (): PostResourceWithOptionalRelationship {
             $post = new Post([
@@ -550,7 +550,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testResourcesMayLoadOptionalRelationshipAggregates()
+    public function testResourcesMayLoadOptionalRelationshipAggregates(): void
     {
         Route::get('/', function (): PostResourceWithOptionalRelationshipAggregates {
             $post = new Post([
@@ -581,7 +581,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testResourcesMayHaveOptionalRelationshipAggregates()
+    public function testResourcesMayHaveOptionalRelationshipAggregates(): void
     {
         Route::get('/', function (): PostResourceWithOptionalRelationshipAggregates {
             $post = new Post([
@@ -607,7 +607,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testResourcesMayShowsNullForLoadedRelationshipWithValueNull()
+    public function testResourcesMayShowsNullForLoadedRelationshipWithValueNull(): void
     {
         Route::get('/', function (): PostResourceWithOptionalRelationship {
             $post = new Post([
@@ -635,7 +635,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testResourcesMayHaveOptionalRelationshipsWithDefaultValues()
+    public function testResourcesMayHaveOptionalRelationshipsWithDefaultValues(): void
     {
         Route::get('/', function (): AuthorResourceWithOptionalRelationship {
             return new AuthorResourceWithOptionalRelationship(new Author([
@@ -658,7 +658,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testResourcesMayHaveOptionalPivotRelationships()
+    public function testResourcesMayHaveOptionalPivotRelationships(): void
     {
         Route::get('/', function (): PostResourceWithOptionalPivotRelationship {
             $post = new Post(['id' => 5]);
@@ -683,7 +683,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testResourceDoesNotThrowErrorWhenUsingEloquentStrictModeAndCheckingOptionalPivotRelationship()
+    public function testResourceDoesNotThrowErrorWhenUsingEloquentStrictModeAndCheckingOptionalPivotRelationship(): void
     {
         Model::shouldBeStrict(true);
 
@@ -710,7 +710,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testWhenLoadedUsingNamedDefaultParameterOnMissingRelation()
+    public function testWhenLoadedUsingNamedDefaultParameterOnMissingRelation(): void
     {
         Route::get('/', function (): PostResourceWithOptionalRelationshipUsingNamedParameters {
             $post = new Post(['id' => 1]);
@@ -733,7 +733,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testWhenLoadedUsingNamedDefaultParameterOnLoadedRelation()
+    public function testWhenLoadedUsingNamedDefaultParameterOnLoadedRelation(): void
     {
         Route::get('/', function (): PostResourceWithOptionalRelationshipUsingNamedParameters {
             $post = new Post(['id' => 1]);
@@ -758,7 +758,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testResourcesMayHaveOptionalPivotRelationshipsWithCustomAccessor()
+    public function testResourcesMayHaveOptionalPivotRelationshipsWithCustomAccessor(): void
     {
         Route::get('/', function (): PostResourceWithOptionalPivotRelationship {
             $post = new Post(['id' => 5]);
@@ -783,7 +783,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testResourceIsUrlRoutable()
+    public function testResourceIsUrlRoutable(): void
     {
         $post = new PostResource(new Post([
             'id' => 5,
@@ -793,7 +793,7 @@ class ResourceTest extends TestCase
         $this->assertSame('http://localhost/post/5', url('/post', $post));
     }
 
-    public function testNamedRoutesAreUrlRoutable()
+    public function testNamedRoutesAreUrlRoutable(): void
     {
         $post = new PostResource(new Post([
             'id' => 5,
@@ -809,7 +809,7 @@ class ResourceTest extends TestCase
         $this->assertSame('http://localhost/post/5', $response->original);
     }
 
-    public function testResourcesMayBeSerializable()
+    public function testResourcesMayBeSerializable(): void
     {
         Route::get('/', function (): SerializablePostResource {
             return new SerializablePostResource(new Post([
@@ -831,7 +831,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testResourcesMayCustomizeResponses()
+    public function testResourcesMayCustomizeResponses(): void
     {
         Route::get('/', function (): PostResource {
             return new PostResource(new Post([
@@ -848,7 +848,7 @@ class ResourceTest extends TestCase
         $response->assertHeader('X-Resource', 'True');
     }
 
-    public function testResourcesMayCustomizeExtraData()
+    public function testResourcesMayCustomizeExtraData(): void
     {
         Route::get('/', function (): PostResourceWithExtraData {
             return new PostResourceWithExtraData(new Post([
@@ -870,7 +870,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testResourcesMayCustomizeExtraDataWhenBuildingResponse()
+    public function testResourcesMayCustomizeExtraDataWhenBuildingResponse(): void
     {
         Route::get('/', function () {
             return (new PostResourceWithExtraData(new Post([
@@ -893,7 +893,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testResourcesMayCustomizeJsonOptions()
+    public function testResourcesMayCustomizeJsonOptions(): void
     {
         Route::get('/', function (): PostResourceWithJsonOptions {
             return new PostResourceWithJsonOptions(new Post([
@@ -913,7 +913,7 @@ class ResourceTest extends TestCase
         );
     }
 
-    public function testCollectionResourcesMayCustomizeJsonOptions()
+    public function testCollectionResourcesMayCustomizeJsonOptions(): void
     {
         Route::get('/', function () {
             return PostResourceWithJsonOptions::collection(collect([
@@ -931,7 +931,7 @@ class ResourceTest extends TestCase
         );
     }
 
-    public function testResourcesMayCustomizeJsonOptionsOnPaginatedResponse()
+    public function testResourcesMayCustomizeJsonOptionsOnPaginatedResponse(): void
     {
         Route::get('/', function () {
             $paginator = new LengthAwarePaginator(
@@ -952,7 +952,7 @@ class ResourceTest extends TestCase
         );
     }
 
-    public function testResourcesMayCustomizeJsonOptionsWithTypeHintedConstructor()
+    public function testResourcesMayCustomizeJsonOptionsWithTypeHintedConstructor(): void
     {
         Route::get('/', function (): PostResourceWithJsonOptionsAndTypeHints {
             return new PostResourceWithJsonOptionsAndTypeHints(new Post([
@@ -972,7 +972,7 @@ class ResourceTest extends TestCase
         );
     }
 
-    public function testCustomHeadersMayBeSetOnResponses()
+    public function testCustomHeadersMayBeSetOnResponses(): void
     {
         Route::get('/', function () {
             return (new PostResource(new Post([
@@ -989,7 +989,7 @@ class ResourceTest extends TestCase
         $response->assertHeader('X-Custom', 'True');
     }
 
-    public function testResourcesMayReceiveProperStatusCodeForFreshModels()
+    public function testResourcesMayReceiveProperStatusCodeForFreshModels(): void
     {
         Route::get('/', function (): PostResource {
             $post = new Post([
@@ -1009,7 +1009,7 @@ class ResourceTest extends TestCase
         $response->assertStatus(201);
     }
 
-    public function testCollectionsAreNotDoubledWrapped()
+    public function testCollectionsAreNotDoubledWrapped(): void
     {
         Route::get('/', function (): PostCollectionResource {
             return new PostCollectionResource(collect([new Post([
@@ -1034,7 +1034,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testPaginatorsReceiveLinks()
+    public function testPaginatorsReceiveLinks(): void
     {
         Route::get('/', function (): PostCollectionResource {
             $paginator = new LengthAwarePaginator(
@@ -1076,7 +1076,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testPaginatorResourceCanPreserveQueryParameters()
+    public function testPaginatorResourceCanPreserveQueryParameters(): void
     {
         Route::get('/', function () {
             $collection = collect([new Post(['id' => 2, 'title' => 'Laravel Nova'])]);
@@ -1118,7 +1118,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testPaginatorResourceCanReceiveQueryParameters()
+    public function testPaginatorResourceCanReceiveQueryParameters(): void
     {
         Route::get('/', function () {
             $collection = collect([new Post(['id' => 2, 'title' => 'Laravel Nova'])]);
@@ -1160,7 +1160,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testCursorPaginatorReceiveLinks()
+    public function testCursorPaginatorReceiveLinks(): void
     {
         Route::get('/', function (): PostCollectionResource {
             $paginator = new CursorPaginator(
@@ -1199,7 +1199,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testCursorPaginatorResourceCanPreserveQueryParameters()
+    public function testCursorPaginatorResourceCanPreserveQueryParameters(): void
     {
         Route::get('/', function () {
             $collection = collect([new Post(['id' => 5, 'title' => 'Test Title']), new Post(['id' => 6, 'title' => 'Hello'])]);
@@ -1236,7 +1236,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testCursorPaginatorResourceCanReceiveQueryParameters()
+    public function testCursorPaginatorResourceCanReceiveQueryParameters(): void
     {
         Route::get('/', function () {
             $collection = collect([new Post(['id' => 5, 'title' => 'Test Title']), new Post(['id' => 6, 'title' => 'Hello'])]);
@@ -1273,7 +1273,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testToJsonMayBeLeftOffOfCollection()
+    public function testToJsonMayBeLeftOffOfCollection(): void
     {
         Route::get('/', function (): EmptyPostCollectionResource {
             return new EmptyPostCollectionResource(new LengthAwarePaginator(
@@ -1314,7 +1314,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testToJsonMayBeLeftOffOfSingleResource()
+    public function testToJsonMayBeLeftOffOfSingleResource(): void
     {
         Route::get('/', function (): ReallyEmptyPostResource {
             return new ReallyEmptyPostResource(new Post([
@@ -1337,7 +1337,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testOriginalOnResponseIsModelWhenSingleResource()
+    public function testOriginalOnResponseIsModelWhenSingleResource(): void
     {
         $createdPost = new Post(['id' => 5, 'title' => 'Test Title']);
         Route::get('/', function () use ($createdPost): ReallyEmptyPostResource {
@@ -1349,7 +1349,7 @@ class ResourceTest extends TestCase
         $this->assertTrue($createdPost->is($response->getOriginalContent()));
     }
 
-    public function testOriginalOnResponseIsCollectionOfModelWhenCollectionResource()
+    public function testOriginalOnResponseIsCollectionOfModelWhenCollectionResource(): void
     {
         $createdPosts = collect([
             new Post(['id' => 5, 'title' => 'Test Title']),
@@ -1366,7 +1366,7 @@ class ResourceTest extends TestCase
         });
     }
 
-    public function testCollectionResourceWithPaginationInformation()
+    public function testCollectionResourceWithPaginationInformation(): void
     {
         $posts = collect([
             new Post(['id' => 5, 'title' => 'Test Title']),
@@ -1397,7 +1397,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testResourceWithPaginationInformation()
+    public function testResourceWithPaginationInformation(): void
     {
         $posts = collect([
             new Post(['id' => 5, 'title' => 'Test Title']),
@@ -1428,7 +1428,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testCollectionResourcesAreCountable()
+    public function testCollectionResourcesAreCountable(): void
     {
         $posts = collect([
             new Post(['id' => 1, 'title' => 'Test title']),
@@ -1441,7 +1441,7 @@ class ResourceTest extends TestCase
         $this->assertCount(2, $collection);
     }
 
-    public function testCollectionResourcesMustCollectResources()
+    public function testCollectionResourcesMustCollectResources(): void
     {
         $posts = collect([
             new Post(['id' => 1, 'title' => 'Test title']),
@@ -1453,7 +1453,7 @@ class ResourceTest extends TestCase
         new PostModelCollectionResource($posts);
     }
 
-    public function testKeysArePreservedIfTheResourceIsFlaggedToPreserveKeys()
+    public function testKeysArePreservedIfTheResourceIsFlaggedToPreserveKeys(): void
     {
         $data = [
             'authorBook' => [
@@ -1491,7 +1491,7 @@ class ResourceTest extends TestCase
         $response->assertJson(['data' => $data]);
     }
 
-    public function testKeysArePreservedInAnAnonymousCollectionIfTheResourceIsFlaggedToPreserveKeys()
+    public function testKeysArePreservedInAnAnonymousCollectionIfTheResourceIsFlaggedToPreserveKeys(): void
     {
         $data = (new Collection([
             [
@@ -1524,7 +1524,7 @@ class ResourceTest extends TestCase
         $response->assertJson(['data' => $data->toArray()]);
     }
 
-    public function testKeysArePreservedInAnAnonymousCollectionUsingPreserveKeysMethod()
+    public function testKeysArePreservedInAnAnonymousCollectionUsingPreserveKeysMethod(): void
     {
         $data = (new Collection([
             ['id' => 1, 'title' => 'Test'],
@@ -1544,7 +1544,7 @@ class ResourceTest extends TestCase
         $response->assertJson(['data' => $data->toArray()]);
     }
 
-    public function testLeadingMergeKeyedValueIsMergedCorrectly()
+    public function testLeadingMergeKeyedValueIsMergedCorrectly(): void
     {
         $filter = new class
         {
@@ -1565,7 +1565,7 @@ class ResourceTest extends TestCase
         ], $results);
     }
 
-    public function testPostTooLargeException()
+    public function testPostTooLargeException(): void
     {
         $request = new Request(server: ['CONTENT_LENGTH' => '4']);
         $post = new ValidatePostSize;
@@ -1578,7 +1578,7 @@ class ResourceTest extends TestCase
         $post->handle($request, fn () => null);
     }
 
-    public function testLeadingMergeKeyedValueIsMergedCorrectlyWhenFirstValueIsMissing()
+    public function testLeadingMergeKeyedValueIsMergedCorrectlyWhenFirstValueIsMissing(): void
     {
         $filter = new class
         {
@@ -1603,7 +1603,7 @@ class ResourceTest extends TestCase
         ], $results);
     }
 
-    public function testLeadingMergeValueIsMergedCorrectly()
+    public function testLeadingMergeValueIsMergedCorrectly(): void
     {
         $filter = new class
         {
@@ -1629,7 +1629,7 @@ class ResourceTest extends TestCase
         ], $results);
     }
 
-    public function testMergeValuesMayBeMissing()
+    public function testMergeValuesMayBeMissing(): void
     {
         $filter = new class
         {
@@ -1655,7 +1655,7 @@ class ResourceTest extends TestCase
         ], $results);
     }
 
-    public function testInitialMergeValuesMayBeMissing()
+    public function testInitialMergeValuesMayBeMissing(): void
     {
         $filter = new class
         {
@@ -1681,7 +1681,7 @@ class ResourceTest extends TestCase
         ], $results);
     }
 
-    public function testMergeValueCanMergeJsonSerializable()
+    public function testMergeValueCanMergeJsonSerializable(): void
     {
         $filter = new class
         {
@@ -1713,7 +1713,7 @@ class ResourceTest extends TestCase
         ], $results);
     }
 
-    public function testMergeValueCanMergeCollectionOfJsonSerializable()
+    public function testMergeValueCanMergeCollectionOfJsonSerializable(): void
     {
         $filter = new class
         {
@@ -1740,7 +1740,7 @@ class ResourceTest extends TestCase
         ], $results);
     }
 
-    public function testAllMergeValuesMayBeMissing()
+    public function testAllMergeValuesMayBeMissing(): void
     {
         $filter = new class
         {
@@ -1766,7 +1766,7 @@ class ResourceTest extends TestCase
         ], $results);
     }
 
-    public function testMergeValuesMayFallbackToDefaults()
+    public function testMergeValuesMayFallbackToDefaults(): void
     {
         $filter = new class
         {
@@ -1789,7 +1789,7 @@ class ResourceTest extends TestCase
         ], $results);
     }
 
-    public function testNestedMerges()
+    public function testNestedMerges(): void
     {
         $filter = new class
         {
@@ -1825,7 +1825,7 @@ class ResourceTest extends TestCase
         ], $results);
     }
 
-    public function testTheResourceCanBeAnArray()
+    public function testTheResourceCanBeAnArray(): void
     {
         $this->assertJsonResourceResponse([
             'user@example.com' => 'John',
@@ -1838,7 +1838,7 @@ class ResourceTest extends TestCase
         ]);
     }
 
-    public function testItWillReturnAsAnArrayWhenStringKeysAreStripped()
+    public function testItWillReturnAsAnArrayWhenStringKeysAreStripped(): void
     {
         $this->assertJsonResourceResponse([
             1 => 'John',
@@ -1859,7 +1859,7 @@ class ResourceTest extends TestCase
         ], ['data' => ['John', 'Hank']]);
     }
 
-    public function testItStripsNumericKeys()
+    public function testItStripsNumericKeys(): void
     {
         $this->assertJsonResourceResponse([
             0 => 'John',
@@ -1878,7 +1878,7 @@ class ResourceTest extends TestCase
         ], ['data' => ['John', 'Hank']]);
     }
 
-    public function testItWontKeysIfAnyOfThemAreStrings()
+    public function testItWontKeysIfAnyOfThemAreStrings(): void
     {
         $this->assertJsonResourceResponse([
             '5' => 'John',
@@ -1893,7 +1893,7 @@ class ResourceTest extends TestCase
         ], ['data' => [0 => 10, 1 => 20, 'total' => 30]]);
     }
 
-    public function testItThrowsNoErrorInStrictModeWhenResourceIsPaginated()
+    public function testItThrowsNoErrorInStrictModeWhenResourceIsPaginated(): void
     {
         $originalMode = Model::preventsAccessingMissingAttributes();
         Model::preventAccessingMissingAttributes();
@@ -1917,7 +1917,7 @@ class ResourceTest extends TestCase
         }
     }
 
-    public function testResourceSkipsWrappingWhenDataKeyExists()
+    public function testResourceSkipsWrappingWhenDataKeyExists(): void
     {
         $resource = new class(['id' => 5, 'title' => 'Test', 'data' => 'some data']) extends JsonResource
         {
@@ -1934,7 +1934,7 @@ class ResourceTest extends TestCase
         ], $content);
     }
 
-    public function testResourceWrapsWhenDataKeyDoesNotExist()
+    public function testResourceWrapsWhenDataKeyDoesNotExist(): void
     {
         $resource = new class(['id' => 5, 'title' => 'Test']) extends JsonResource
         {
@@ -1952,7 +1952,7 @@ class ResourceTest extends TestCase
         ], $content);
     }
 
-    public function testResourceCanOverridesWrapping()
+    public function testResourceCanOverridesWrapping(): void
     {
         $resource = new class(['id' => 5, 'title' => 'Test', 'data' => 'some data']) extends JsonResource
         {
@@ -1974,7 +1974,7 @@ class ResourceTest extends TestCase
         ], $content);
     }
 
-    public function testResourceCollectionCanOverridesWrapping()
+    public function testResourceCollectionCanOverridesWrapping(): void
     {
         $resource = new class([new class(['id' => 5, 'title' => 'Test', 'data' => 'some data']) extends JsonResource
         {
@@ -2000,7 +2000,7 @@ class ResourceTest extends TestCase
         ], $content);
     }
 
-    public function testPaginatedResourceCollectionCanOverridesWrapping()
+    public function testPaginatedResourceCollectionCanOverridesWrapping(): void
     {
         $resource = new class(new LengthAwarePaginator([new class(['id' => 5, 'title' => 'Test', 'data' => 'some data']) extends JsonResource
         {
@@ -2029,7 +2029,7 @@ class ResourceTest extends TestCase
         ], $content['results']);
     }
 
-    public function testEmptyPaginatedResourceCollectionCanOverridesWrapping()
+    public function testEmptyPaginatedResourceCollectionCanOverridesWrapping(): void
     {
         $resource = new class(new LengthAwarePaginator([], 10, 2)) extends ResourceCollection
         {
@@ -2048,7 +2048,7 @@ class ResourceTest extends TestCase
         $this->assertCount(0, $content['results']);
     }
 
-    public function testResourceForceWrapOverridesDataKeyCheck()
+    public function testResourceForceWrapOverridesDataKeyCheck(): void
     {
         $resource = new class(['id' => 5, 'title' => 'Test', 'data' => 'some data']) extends JsonResource
         {

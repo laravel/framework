@@ -18,7 +18,7 @@ abstract class MailableTestCase extends TestCase
     }
 
     #[DataProvider('markdownEncodedDataProvider')]
-    public function testItCanAssertMarkdownEncodedString($given, $expected)
+    public function testItCanAssertMarkdownEncodedString($given, $expected): void
     {
         $mailable = new class($given) extends Mailable
         {

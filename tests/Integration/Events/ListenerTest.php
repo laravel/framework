@@ -16,7 +16,7 @@ class ListenerTest extends TestCase
         parent::tearDown();
     }
 
-    public function testClassListenerRunsImmediatelyInsideTransaction()
+    public function testClassListenerRunsImmediatelyInsideTransaction(): void
     {
         $manager = new DatabaseTransactionsManager;
         $this->app->singleton('db.transactions', fn () => $manager);
@@ -30,7 +30,7 @@ class ListenerTest extends TestCase
         $this->assertTrue(ListenerTestListener::$ran);
     }
 
-    public function testClassListenerRunsNormallyIfNoTransactions()
+    public function testClassListenerRunsNormallyIfNoTransactions(): void
     {
         $this->app->singleton('db.transactions', fn (): DatabaseTransactionsManager => new DatabaseTransactionsManager);
 
@@ -41,7 +41,7 @@ class ListenerTest extends TestCase
         $this->assertTrue(ListenerTestListener::$ran);
     }
 
-    public function testClassListenerDoesntRunInsideTransaction()
+    public function testClassListenerDoesntRunInsideTransaction(): void
     {
         $manager = new DatabaseTransactionsManager;
         $this->app->singleton('db.transactions', fn () => $manager);

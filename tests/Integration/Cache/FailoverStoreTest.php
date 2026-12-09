@@ -18,7 +18,7 @@ class FailoverStoreTest extends TestCase
         CantSerialize::$throwException = true;
     }
 
-    public function testFailoverCacheDispatchesEventOnlyOnce()
+    public function testFailoverCacheDispatchesEventOnlyOnce(): void
     {
         config([
             'cache.stores.failing_array' => array_merge(config('cache.stores.array'), ['serialize' => true]),

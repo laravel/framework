@@ -17,13 +17,13 @@ class ContextIntegrationTest extends TestCase
 {
     use LazilyRefreshDatabase;
 
-    public function test_it_can_hydrate_null()
+    public function test_it_can_hydrate_null(): void
     {
         Context::hydrate(null);
         $this->assertSame([], Context::all());
     }
 
-    public function test_it_handles_eloquent()
+    public function test_it_handles_eloquent(): void
     {
         $user = UserFactory::new()->create(['name' => 'Tim']);
 
@@ -49,7 +49,7 @@ class ContextIntegrationTest extends TestCase
         $this->assertSame(55, Context::get('number'));
     }
 
-    public function test_it_ignores_deleted_models_when_hydrating()
+    public function test_it_ignores_deleted_models_when_hydrating(): void
     {
         $user = UserFactory::new()->create(['name' => 'Tim']);
 
@@ -68,7 +68,7 @@ class ContextIntegrationTest extends TestCase
         $this->assertSame(55, Context::get('number'));
     }
 
-    public function test_it_ignores_deleted_models_within_collections_when_hydrating()
+    public function test_it_ignores_deleted_models_within_collections_when_hydrating(): void
     {
         $user = UserFactory::new()->create(['name' => 'Tim']);
 
@@ -88,7 +88,7 @@ class ContextIntegrationTest extends TestCase
         $this->assertSame(55, Context::get('number'));
     }
 
-    public function test_it_throws_on_incomplete_classes()
+    public function test_it_throws_on_incomplete_classes(): void
     {
         $dehydrated = [
             'data' => [
@@ -102,7 +102,7 @@ class ContextIntegrationTest extends TestCase
         Context::hydrate($dehydrated);
     }
 
-    public function test_it_throws_generic_unserialize_exceptions()
+    public function test_it_throws_generic_unserialize_exceptions(): void
     {
         $dehydrated = [
             'data' => [
@@ -116,7 +116,7 @@ class ContextIntegrationTest extends TestCase
         Context::hydrate($dehydrated);
     }
 
-    public function test_it_can_handle_unserialize_exceptions_manually()
+    public function test_it_can_handle_unserialize_exceptions_manually(): void
     {
         $dehydrated = [
             'data' => [

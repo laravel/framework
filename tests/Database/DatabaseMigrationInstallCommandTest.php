@@ -15,7 +15,7 @@ class DatabaseMigrationInstallCommandTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testFireCallsRepositoryToInstall()
+    public function testFireCallsRepositoryToInstall(): void
     {
         $repo = Double::for(MigrationRepositoryInterface::class);
         $command = new InstallCommand($repo);
@@ -27,7 +27,7 @@ class DatabaseMigrationInstallCommandTest extends TestCase
         $this->runCommand($command, ['--database' => 'foo']);
     }
 
-    public function testFireCallsRepositoryToInstallExists()
+    public function testFireCallsRepositoryToInstallExists(): void
     {
         $repo = Double::for(MigrationRepositoryInterface::class);
         $command = new InstallCommand($repo);

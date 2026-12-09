@@ -40,7 +40,7 @@ class PostgresSchemaBuilderTest extends PostgresTestCase
         parent::destroyDatabaseMigrations();
     }
 
-    public function testDropAllTablesOnAllSchemas()
+    public function testDropAllTablesOnAllSchemas(): void
     {
         Schema::create('public.table', function (Blueprint $table): void {
             $table->increments('id');
@@ -57,7 +57,7 @@ class PostgresSchemaBuilderTest extends PostgresTestCase
         $this->assertFalse(Schema::hasTable('private.table'));
     }
 
-    public function testDropAllTablesUsesDontDropConfigOnAllSchemas()
+    public function testDropAllTablesUsesDontDropConfigOnAllSchemas(): void
     {
         $this->app['config']->set('database.connections.pgsql.dont_drop', ['spatial_ref_sys', 'table']);
         DB::purge('pgsql');
@@ -77,7 +77,7 @@ class PostgresSchemaBuilderTest extends PostgresTestCase
         $this->assertTrue(Schema::hasTable('private.table'));
     }
 
-    public function testDropAllTablesUsesDontDropConfigOnOneSchema()
+    public function testDropAllTablesUsesDontDropConfigOnOneSchema(): void
     {
         $this->app['config']->set('database.connections.pgsql.dont_drop', ['spatial_ref_sys', 'private.table']);
         DB::purge('pgsql');
@@ -97,7 +97,7 @@ class PostgresSchemaBuilderTest extends PostgresTestCase
         $this->assertTrue(Schema::hasTable('private.table'));
     }
 
-    public function testDropAllViewsOnAllSchemas()
+    public function testDropAllViewsOnAllSchemas(): void
     {
         DB::statement('create view public.foo (id) as select 1');
         DB::statement('create view private.foo (id) as select 1');
@@ -111,7 +111,7 @@ class PostgresSchemaBuilderTest extends PostgresTestCase
         $this->assertFalse(Schema::hasView('private.foo'));
     }
 
-    public function testDropIndexOnSchemaQualifiedTable()
+    public function testDropIndexOnSchemaQualifiedTable(): void
     {
         foreach (['public.table', 'private.table'] as $name) {
             Schema::create($name, function (Blueprint $table): void {
@@ -128,7 +128,7 @@ class PostgresSchemaBuilderTest extends PostgresTestCase
         $this->assertFalse(Schema::hasIndex('private.table', 'table_name_index'));
     }
 
-    public function testRenameIndexOnSchemaQualifiedTable()
+    public function testRenameIndexOnSchemaQualifiedTable(): void
     {
         foreach (['public.table', 'private.table'] as $name) {
             Schema::create($name, function (Blueprint $table): void {
@@ -145,7 +145,7 @@ class PostgresSchemaBuilderTest extends PostgresTestCase
         $this->assertTrue(Schema::hasIndex('private.table', 'renamed_index'));
     }
 
-    public function testAddTableCommentOnNewTable()
+    public function testAddTableCommentOnNewTable(): void
     {
         Schema::create('public.posts', function (Blueprint $table): void {
             $table->comment('This is a comment');
@@ -154,7 +154,7 @@ class PostgresSchemaBuilderTest extends PostgresTestCase
         $this->assertSame('This is a comment', DB::selectOne("select obj_description('public.posts'::regclass, 'pg_class')")->obj_description);
     }
 
-    public function testAddTableCommentOnExistingTable()
+    public function testAddTableCommentOnExistingTable(): void
     {
         Schema::create('public.posts', function (Blueprint $table): void {
             $table->id();
@@ -168,7 +168,7 @@ class PostgresSchemaBuilderTest extends PostgresTestCase
         $this->assertSame('This is a new comment', DB::selectOne("select obj_description('public.posts'::regclass, 'pg_class')")->obj_description);
     }
 
-    public function testGetTables()
+    public function testGetTables(): void
     {
         Schema::create('public.table', function (Blueprint $table): void {
             $table->string('name');
@@ -188,7 +188,7 @@ class PostgresSchemaBuilderTest extends PostgresTestCase
         }));
     }
 
-    public function testGetViews()
+    public function testGetViews(): void
     {
         DB::statement('create view public.foo (id) as select 1');
         DB::statement('create view private.foo (id) as select 1');
@@ -204,7 +204,7 @@ class PostgresSchemaBuilderTest extends PostgresTestCase
     }
 
     #[RequiresDatabase('pgsql', '>=11.0')]
-    public function testDropPartitionedTables()
+    public function testDropPartitionedTables(): void
     {
         DB::statement('create table groups (id bigserial, tenant_id bigint, name varchar, primary key (id, tenant_id)) partition by hash (tenant_id)');
         DB::statement('create table groups_1 partition of groups for values with (modulus 2, remainder 0)');
@@ -227,7 +227,7 @@ class PostgresSchemaBuilderTest extends PostgresTestCase
         $this->assertNotContains('groups_2', $tables);
     }
 
-    public function testGetRawIndex()
+    public function testGetRawIndex(): void
     {
         Schema::create('public.table', function (Blueprint $table): void {
             $table->id();
@@ -240,7 +240,7 @@ class PostgresSchemaBuilderTest extends PostgresTestCase
         $this->assertSame([], collect($indexes)->firstWhere('name', 'table_raw_index')['columns']);
     }
 
-    public function testCreateIndexesOnline()
+    public function testCreateIndexesOnline(): void
     {
         Schema::create('public.table', function (Blueprint $table): void {
             $table->id();
@@ -263,7 +263,7 @@ class PostgresSchemaBuilderTest extends PostgresTestCase
         $this->assertContains('table_raw_index', $indexNames);
     }
 
-    public function testDropAllViewsIgnoresViewsOwnedByExtensions()
+    public function testDropAllViewsIgnoresViewsOwnedByExtensions(): void
     {
         DB::statement('create extension if not exists pg_stat_statements schema public');
         DB::statement('create view public.foo (id) as select 1');
@@ -280,7 +280,7 @@ class PostgresSchemaBuilderTest extends PostgresTestCase
         }
     }
 
-    public function testDropAllTablesIgnoresTablesOwnedByExtensions()
+    public function testDropAllTablesIgnoresTablesOwnedByExtensions(): void
     {
         Schema::create('public.table', function (Blueprint $table): void {
             $table->increments('id');

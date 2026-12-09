@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
 
 class ValidationStringRuleTest extends TestCase
 {
-    public function testDefaultStringRule()
+    public function testDefaultStringRule(): void
     {
         $rule = Rule::string();
         $this->assertSame('string', (string) $rule);
@@ -20,31 +20,31 @@ class ValidationStringRuleTest extends TestCase
         $this->assertSame('string', (string) $rule);
     }
 
-    public function testMinRule()
+    public function testMinRule(): void
     {
         $rule = Rule::string()->min(3);
         $this->assertSame('string|min:3', (string) $rule);
     }
 
-    public function testMaxRule()
+    public function testMaxRule(): void
     {
         $rule = Rule::string()->max(255);
         $this->assertSame('string|max:255', (string) $rule);
     }
 
-    public function testBetweenRule()
+    public function testBetweenRule(): void
     {
         $rule = Rule::string()->between(3, 255);
         $this->assertSame('string|between:3,255', (string) $rule);
     }
 
-    public function testExactlyRule()
+    public function testExactlyRule(): void
     {
         $rule = Rule::string()->exactly(10);
         $this->assertSame('string|size:10', (string) $rule);
     }
 
-    public function testAlphaRule()
+    public function testAlphaRule(): void
     {
         $rule = Rule::string()->alpha();
         $this->assertSame('string|alpha', (string) $rule);
@@ -53,7 +53,7 @@ class ValidationStringRuleTest extends TestCase
         $this->assertSame('string|alpha:ascii', (string) $rule);
     }
 
-    public function testAlphaNumericRule()
+    public function testAlphaNumericRule(): void
     {
         $rule = Rule::string()->alphaNumeric();
         $this->assertSame('string|alpha_num', (string) $rule);
@@ -62,7 +62,7 @@ class ValidationStringRuleTest extends TestCase
         $this->assertSame('string|alpha_num:ascii', (string) $rule);
     }
 
-    public function testAlphaDashRule()
+    public function testAlphaDashRule(): void
     {
         $rule = Rule::string()->alphaDash();
         $this->assertSame('string|alpha_dash', (string) $rule);
@@ -71,25 +71,25 @@ class ValidationStringRuleTest extends TestCase
         $this->assertSame('string|alpha_dash:ascii', (string) $rule);
     }
 
-    public function testAsciiRule()
+    public function testAsciiRule(): void
     {
         $rule = Rule::string()->ascii();
         $this->assertSame('string|ascii', (string) $rule);
     }
 
-    public function testUppercaseRule()
+    public function testUppercaseRule(): void
     {
         $rule = Rule::string()->uppercase();
         $this->assertSame('string|uppercase', (string) $rule);
     }
 
-    public function testLowercaseRule()
+    public function testLowercaseRule(): void
     {
         $rule = Rule::string()->lowercase();
         $this->assertSame('string|lowercase', (string) $rule);
     }
 
-    public function testStartsWithRule()
+    public function testStartsWithRule(): void
     {
         $rule = Rule::string()->startsWith('foo');
         $this->assertSame('string|starts_with:foo', (string) $rule);
@@ -98,7 +98,7 @@ class ValidationStringRuleTest extends TestCase
         $this->assertSame('string|starts_with:foo,bar', (string) $rule);
     }
 
-    public function testEndsWithRule()
+    public function testEndsWithRule(): void
     {
         $rule = Rule::string()->endsWith('.com');
         $this->assertSame('string|ends_with:.com', (string) $rule);
@@ -107,7 +107,7 @@ class ValidationStringRuleTest extends TestCase
         $this->assertSame('string|ends_with:.com,.org', (string) $rule);
     }
 
-    public function testDoesntStartWithRule()
+    public function testDoesntStartWithRule(): void
     {
         $rule = Rule::string()->doesntStartWith('foo');
         $this->assertSame('string|doesnt_start_with:foo', (string) $rule);
@@ -116,7 +116,7 @@ class ValidationStringRuleTest extends TestCase
         $this->assertSame('string|doesnt_start_with:foo,bar', (string) $rule);
     }
 
-    public function testDoesntEndWithRule()
+    public function testDoesntEndWithRule(): void
     {
         $rule = Rule::string()->doesntEndWith('.exe');
         $this->assertSame('string|doesnt_end_with:.exe', (string) $rule);
@@ -125,7 +125,7 @@ class ValidationStringRuleTest extends TestCase
         $this->assertSame('string|doesnt_end_with:.exe,.bat', (string) $rule);
     }
 
-    public function testChainedRules()
+    public function testChainedRules(): void
     {
         $rule = Rule::string()
             ->min(3)
@@ -145,7 +145,7 @@ class ValidationStringRuleTest extends TestCase
         $this->assertSame('string|between:1,100|starts_with:prefix', (string) $rule);
     }
 
-    public function testStringValidation()
+    public function testStringValidation(): void
     {
         $trans = new Translator(new ArrayLoader, 'en');
 
@@ -221,7 +221,7 @@ class ValidationStringRuleTest extends TestCase
         $this->assertNotEmpty($validator->errors()->first('field'));
     }
 
-    public function testUniquenessOfConstraints()
+    public function testUniquenessOfConstraints(): void
     {
         $rule = Rule::string()->alpha()->alpha();
         $this->assertSame('string|alpha', (string) $rule);

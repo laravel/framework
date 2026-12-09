@@ -15,7 +15,7 @@ class SessionManagerTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testSetDefaultDriverAcceptsBackedEnum()
+    public function testSetDefaultDriverAcceptsBackedEnum(): void
     {
         $app = new Container;
         $app->singleton('config', fn (): Config => new Config(['session' => ['driver' => 'array']]));
@@ -26,7 +26,7 @@ class SessionManagerTest extends TestCase
         $this->assertSame('array', $app['config']['session.driver']);
     }
 
-    public function testRedisDriverUsesConfiguredSessionPrefix()
+    public function testRedisDriverUsesConfiguredSessionPrefix(): void
     {
         $app = new Container;
         $app->singleton('config', fn (): Config => new Config([
@@ -41,7 +41,7 @@ class SessionManagerTest extends TestCase
         $this->assertSame('some_custom_prefix', $manager->driver()->getHandler()->getCache()->getStore()->getPrefix());
     }
 
-    public function testRedisDriverFallsBackToCachePrefixWhenNoSessionPrefix()
+    public function testRedisDriverFallsBackToCachePrefixWhenNoSessionPrefix(): void
     {
         $app = new Container;
         $app->singleton('config', fn (): Config => new Config([

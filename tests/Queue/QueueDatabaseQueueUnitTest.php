@@ -15,7 +15,7 @@ class QueueDatabaseQueueUnitTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testFailureToCreatePayloadFromObject()
+    public function testFailureToCreatePayloadFromObject(): void
     {
         $this->expectException('InvalidArgumentException');
 
@@ -32,7 +32,7 @@ class QueueDatabaseQueueUnitTest extends TestCase
         ]);
     }
 
-    public function testFailureToCreatePayloadFromArray()
+    public function testFailureToCreatePayloadFromArray(): void
     {
         $this->expectException('InvalidArgumentException');
 
@@ -46,7 +46,7 @@ class QueueDatabaseQueueUnitTest extends TestCase
         ]);
     }
 
-    public function testBuildDatabaseRecordWithPayloadAtTheEnd()
+    public function testBuildDatabaseRecordWithPayloadAtTheEnd(): void
     {
         $queue = new DatabaseQueue($this->connection(), 'table', 'default');
         $class = new ReflectionClass(DatabaseQueue::class);
@@ -55,7 +55,7 @@ class QueueDatabaseQueueUnitTest extends TestCase
         $this->assertArrayHasKey('payload', array_slice($record, -1, 1, true));
     }
 
-    public function testGetLockForPoppingIsCached()
+    public function testGetLockForPoppingIsCached(): void
     {
         $database = Double::for(Connection::class);
         $queue = new DatabaseQueue($database, 'table', 'default');

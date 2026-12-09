@@ -32,7 +32,7 @@ class QueueRetryForAttributeTest extends TestCase
         parent::tearDown();
     }
 
-    public function testJobExpirationIsCalculatedFromTheAttribute()
+    public function testJobExpirationIsCalculatedFromTheAttribute(): void
     {
         $this->assertSame(
             Carbon::now()->addSeconds(90)->getTimestamp(),
@@ -40,7 +40,7 @@ class QueueRetryForAttributeTest extends TestCase
         );
     }
 
-    public function testAttributeAcceptsMinutesAndHours()
+    public function testAttributeAcceptsMinutesAndHours(): void
     {
         $this->assertSame(90, (new RetryFor(90))->retryFor);
         $this->assertSame(90, (new RetryFor(seconds: 90))->retryFor);
@@ -49,7 +49,7 @@ class QueueRetryForAttributeTest extends TestCase
         $this->assertSame(5430, (new RetryFor(seconds: 30, minutes: 30, hours: 1))->retryFor);
     }
 
-    public function testJobExpirationIsCalculatedFromNamedUnits()
+    public function testJobExpirationIsCalculatedFromNamedUnits(): void
     {
         $this->assertSame(
             Carbon::now()->addMinutes(10)->getTimestamp(),
@@ -62,7 +62,7 @@ class QueueRetryForAttributeTest extends TestCase
         );
     }
 
-    public function testJobExpirationIsInheritedFromAParentClassAttribute()
+    public function testJobExpirationIsInheritedFromAParentClassAttribute(): void
     {
         $this->assertSame(
             Carbon::now()->addSeconds(90)->getTimestamp(),
@@ -70,7 +70,7 @@ class QueueRetryForAttributeTest extends TestCase
         );
     }
 
-    public function testRetryUntilMethodTakesPrecedenceOverTheAttribute()
+    public function testRetryUntilMethodTakesPrecedenceOverTheAttribute(): void
     {
         $this->assertSame(
             Carbon::now()->addSeconds(5)->getTimestamp(),
@@ -78,7 +78,7 @@ class QueueRetryForAttributeTest extends TestCase
         );
     }
 
-    public function testRetryUntilPropertyTakesPrecedenceOverTheAttribute()
+    public function testRetryUntilPropertyTakesPrecedenceOverTheAttribute(): void
     {
         $job = new RetryForAttributeJob;
         $job->retryUntil = 1234567890;
@@ -86,12 +86,12 @@ class QueueRetryForAttributeTest extends TestCase
         $this->assertSame(1234567890, (new NullQueue)->getJobExpiration($job));
     }
 
-    public function testJobExpirationIsNullWithoutTheAttribute()
+    public function testJobExpirationIsNullWithoutTheAttribute(): void
     {
         $this->assertNull((new NullQueue)->getJobExpiration(new RetryForAttributeJobWithoutAttribute));
     }
 
-    public function testQueuedMailableUsesTheAttribute()
+    public function testQueuedMailableUsesTheAttribute(): void
     {
         $job = new SendQueuedMailable(new RetryForAttributeMailable);
 
@@ -102,7 +102,7 @@ class QueueRetryForAttributeTest extends TestCase
         );
     }
 
-    public function testQueuedNotificationUsesTheAttribute()
+    public function testQueuedNotificationUsesTheAttribute(): void
     {
         $job = new SendQueuedNotifications('notifiables', new RetryForAttributeNotification);
 
@@ -113,7 +113,7 @@ class QueueRetryForAttributeTest extends TestCase
         );
     }
 
-    public function testQueuedListenerUsesTheAttribute()
+    public function testQueuedListenerUsesTheAttribute(): void
     {
         $dispatcher = new Dispatcher;
         $queue = new QueueFake(new Container);

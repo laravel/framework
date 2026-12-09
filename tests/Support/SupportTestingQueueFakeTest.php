@@ -33,7 +33,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->job = new JobStub;
     }
 
-    public function testAssertPushed()
+    public function testAssertPushed(): void
     {
         try {
             $this->fake->assertPushed(JobStub::class);
@@ -47,7 +47,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->fake->assertPushed(JobStub::class);
     }
 
-    public function testItCanAssertAgainstDataWithPush()
+    public function testItCanAssertAgainstDataWithPush(): void
     {
         $data = null;
         $this->fake->push(JobStub::class, ['foo' => 'bar'], 'redis');
@@ -61,7 +61,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->assertSame(['foo' => 'bar'], $data);
     }
 
-    public function testAssertPushedWithIgnore()
+    public function testAssertPushedWithIgnore(): void
     {
         $job = new JobStub;
 
@@ -78,7 +78,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $fake->assertPushed(JobToFakeStub::class);
     }
 
-    public function testAssertPushedWithClosure()
+    public function testAssertPushedWithClosure(): void
     {
         $this->fake->push($this->job);
 
@@ -87,7 +87,7 @@ class SupportTestingQueueFakeTest extends TestCase
         });
     }
 
-    public function testAssertPushedWithArrayOfProperties()
+    public function testAssertPushedWithArrayOfProperties(): void
     {
         $this->fake->pushOn('high', new JobWithPropertiesStub('pending', new ModelForQueueFakeStub(['id' => 1])));
 
@@ -97,7 +97,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->fake->assertNotPushed(JobWithPropertiesStub::class, ['model' => new ModelForQueueFakeStub(['id' => 2])]);
     }
 
-    public function testAssertPushedWithArrayOfPropertiesDoesNotMatchMissingOrMismatchedProperties()
+    public function testAssertPushedWithArrayOfPropertiesDoesNotMatchMissingOrMismatchedProperties(): void
     {
         $this->fake->push(new JobWithPropertiesStub('pending'));
 
@@ -107,7 +107,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->fake->assertPushed(JobWithPropertiesStub::class, ['model' => null]);
     }
 
-    public function testQueueSize()
+    public function testQueueSize(): void
     {
         $this->assertEquals(0, $this->fake->size());
 
@@ -116,7 +116,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->assertEquals(1, $this->fake->size());
     }
 
-    public function testQueueSizeAcceptsUnitEnums()
+    public function testQueueSizeAcceptsUnitEnums(): void
     {
         $this->fake->push($this->job, '', QueueNameEnumStub::Foo);
 
@@ -125,7 +125,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->assertEquals(0, $this->fake->size(QueueNameEnumStub::Bar));
     }
 
-    public function testAssertNotPushed()
+    public function testAssertNotPushed(): void
     {
         $this->fake->push($this->job);
 
@@ -137,7 +137,7 @@ class SupportTestingQueueFakeTest extends TestCase
         }
     }
 
-    public function testAssertNotPushedWithClosure()
+    public function testAssertNotPushedWithClosure(): void
     {
         $this->fake->assertNotPushed(JobStub::class);
 
@@ -153,7 +153,7 @@ class SupportTestingQueueFakeTest extends TestCase
         }
     }
 
-    public function testAssertPushedOn()
+    public function testAssertPushedOn(): void
     {
         $this->fake->push($this->job, '', 'foo');
 
@@ -169,7 +169,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->fake->assertPushedOn(QueueNameEnumStub::Foo, JobStub::class);
     }
 
-    public function testAssertPushedOnWithClosure()
+    public function testAssertPushedOnWithClosure(): void
     {
         $this->fake->push($this->job, '', 'foo');
 
@@ -187,7 +187,7 @@ class SupportTestingQueueFakeTest extends TestCase
         });
     }
 
-    public function testAssertPushedTimes()
+    public function testAssertPushedTimes(): void
     {
         $this->fake->push($this->job);
         $this->fake->push($this->job);
@@ -202,7 +202,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->fake->assertPushed(JobStub::class, 2);
     }
 
-    public function testAssertCount()
+    public function testAssertCount(): void
     {
         $this->fake->push(function (): void {
             // Do nothing
@@ -214,7 +214,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->fake->assertCount(3);
     }
 
-    public function testAssertNothingPushed()
+    public function testAssertNothingPushed(): void
     {
         $this->fake->assertNothingPushed();
 
@@ -234,7 +234,7 @@ class SupportTestingQueueFakeTest extends TestCase
         }
     }
 
-    public function testAssertPushedUsingBulk()
+    public function testAssertPushedUsingBulk(): void
     {
         $this->fake->assertNothingPushed();
 
@@ -249,7 +249,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->fake->assertPushed(JobStub::class, 2);
     }
 
-    public function testBulkRespectsDelayAttribute()
+    public function testBulkRespectsDelayAttribute(): void
     {
         $this->fake->bulk([
             new JobWithDelayAttributeStub,
@@ -264,7 +264,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->fake->assertPushedOn('redis', JobStub::class);
     }
 
-    public function testBulkRespectsRuntimeDelay()
+    public function testBulkRespectsRuntimeDelay(): void
     {
         $job = (new JobWithRuntimeDelayStub)->delay(30);
 
@@ -274,7 +274,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->fake->assertPushedOn('redis', JobWithRuntimeDelayStub::class);
     }
 
-    public function testPushOnAndLaterOnAcceptUnitEnums()
+    public function testPushOnAndLaterOnAcceptUnitEnums(): void
     {
         $this->fake->pushOn(QueueNameEnumStub::Foo, $this->job);
         $this->fake->laterOn(QueueNameEnumStub::Bar, 10, new JobToFakeStub);
@@ -283,7 +283,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->fake->assertPushedOn('bar', JobToFakeStub::class);
     }
 
-    public function testAssertPushedWithChainUsingClassesOrObjectsArray()
+    public function testAssertPushedWithChainUsingClassesOrObjectsArray(): void
     {
         $this->fake->push(new JobWithChainStub([
             new JobStub,
@@ -298,14 +298,14 @@ class SupportTestingQueueFakeTest extends TestCase
         ]);
     }
 
-    public function testAssertPushedWithoutChain()
+    public function testAssertPushedWithoutChain(): void
     {
         $this->fake->push(new JobWithChainStub([]));
 
         $this->fake->assertPushedWithoutChain(JobWithChainStub::class);
     }
 
-    public function testAssertPushedWithChainSameJobDifferentChains()
+    public function testAssertPushedWithChainSameJobDifferentChains(): void
     {
         $this->fake->push(new JobWithChainStub([
             new JobStub,
@@ -325,7 +325,7 @@ class SupportTestingQueueFakeTest extends TestCase
         ]);
     }
 
-    public function testAssertPushedWithChainUsingCallback()
+    public function testAssertPushedWithChainUsingCallback(): void
     {
         $this->fake->push(new JobWithChainAndParameterStub('first', [
             new JobStub,
@@ -355,7 +355,7 @@ class SupportTestingQueueFakeTest extends TestCase
         }
     }
 
-    public function testAssertPushedWithChainErrorHandling()
+    public function testAssertPushedWithChainErrorHandling(): void
     {
         try {
             $this->fake->assertPushedWithChain(JobWithChainStub::class, []);
@@ -396,7 +396,7 @@ class SupportTestingQueueFakeTest extends TestCase
         }
     }
 
-    public function testCallUndefinedMethodErrorHandling()
+    public function testCallUndefinedMethodErrorHandling(): void
     {
         try {
             $this->fake->undefinedMethod();
@@ -407,7 +407,7 @@ class SupportTestingQueueFakeTest extends TestCase
         }
     }
 
-    public function testAssertClosurePushed()
+    public function testAssertClosurePushed(): void
     {
         $this->fake->push(function (): void {
             // Do nothing
@@ -416,7 +416,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->fake->assertClosurePushed();
     }
 
-    public function testAssertClosurePushedWithTimes()
+    public function testAssertClosurePushedWithTimes(): void
     {
         $this->fake->push(function (): void {
             // Do nothing
@@ -429,14 +429,14 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->fake->assertClosurePushed(2);
     }
 
-    public function testAssertClosureNotPushed()
+    public function testAssertClosureNotPushed(): void
     {
         $this->fake->push($this->job);
 
         $this->fake->assertClosureNotPushed();
     }
 
-    public function testItDoesntFakeJobsPassedViaExcept()
+    public function testItDoesntFakeJobsPassedViaExcept(): void
     {
         $job = new JobStub;
 
@@ -453,7 +453,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $fake->assertPushed(JobToFakeStub::class);
     }
 
-    public function testItCanSerializeAndRestoreJobs()
+    public function testItCanSerializeAndRestoreJobs(): void
     {
         // confirm that the default behavior is maintained
         $this->fake->push(new JobWithSerialization('hello'));
@@ -471,7 +471,7 @@ class SupportTestingQueueFakeTest extends TestCase
         );
     }
 
-    public function testItCanInvokeCallbacksBeforeAndAfterPushingFakedJobs()
+    public function testItCanInvokeCallbacksBeforeAndAfterPushingFakedJobs(): void
     {
         $steps = [];
 
@@ -501,7 +501,7 @@ class SupportTestingQueueFakeTest extends TestCase
         ], $steps);
     }
 
-    public function testItCanInvokeCallbacksBeforeAndAfterPushingDispatchedJobs()
+    public function testItCanInvokeCallbacksBeforeAndAfterPushingDispatchedJobs(): void
     {
         $job = new JobStub;
         $steps = [];
@@ -534,7 +534,7 @@ class SupportTestingQueueFakeTest extends TestCase
         ], $steps);
     }
 
-    public function testItCanFakePushedJobsWithClassAndPayload()
+    public function testItCanFakePushedJobsWithClassAndPayload(): void
     {
         $fake = new QueueFake(new Application, ['JobStub']);
 
@@ -547,7 +547,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $fake->assertPushed('JobStub', fn ($job, $queue, $payload): bool => $payload === ['job' => 'payload']);
     }
 
-    public function testAssertChainUsingClassesOrObjectsArray()
+    public function testAssertChainUsingClassesOrObjectsArray(): void
     {
         $job = new JobWithChainStub([
             new JobStub,
@@ -562,14 +562,14 @@ class SupportTestingQueueFakeTest extends TestCase
         ]);
     }
 
-    public function testAssertNoChain()
+    public function testAssertNoChain(): void
     {
         $job = new JobWithChainStub([]);
 
         $job->assertDoesntHaveChain();
     }
 
-    public function testAssertChainErrorHandling()
+    public function testAssertChainErrorHandling(): void
     {
         $job = new JobWithChainStub([
             new JobStub,
@@ -610,7 +610,7 @@ class SupportTestingQueueFakeTest extends TestCase
         }
     }
 
-    public function testPendingJobs()
+    public function testPendingJobs(): void
     {
         $this->fake->push($this->job, '', 'foo');
         $this->fake->push(new JobToFakeStub, '', 'bar');
@@ -625,7 +625,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->assertSame('foo', $pending->first()->queue);
     }
 
-    public function testPendingJobsAcceptsUnitEnums()
+    public function testPendingJobsAcceptsUnitEnums(): void
     {
         $this->fake->push($this->job, '', QueueNameEnumStub::Foo);
         $this->fake->push(new JobToFakeStub, '', QueueNameEnumStub::Bar);
@@ -636,7 +636,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->assertSame(JobStub::class, $pending->first()->name);
     }
 
-    public function testAllPendingJobs()
+    public function testAllPendingJobs(): void
     {
         $this->fake->push($this->job, '', 'foo');
         $this->fake->push(new JobToFakeStub, '', 'bar');
@@ -650,7 +650,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->assertTrue($pending->contains(fn ($job): bool => $job->name === JobToFakeStub::class));
     }
 
-    public function testTotalSize()
+    public function testTotalSize(): void
     {
         $this->fake->push($this->job, '', 'foo');
         $this->fake->later(10, new JobToFakeStub, '', 'bar');
@@ -659,7 +659,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->assertSame(3, $this->fake->totalSize());
     }
 
-    public function testTotalPendingSize()
+    public function testTotalPendingSize(): void
     {
         $this->fake->push($this->job, '', 'foo');
         $this->fake->push(new JobToFakeStub, '', 'bar');
@@ -667,7 +667,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->assertSame(2, $this->fake->totalPendingSize());
     }
 
-    public function testDelayedJobs()
+    public function testDelayedJobs(): void
     {
         $this->fake->later(10, $this->job, '', 'foo');
         $this->fake->later(10, new JobToFakeStub, '', 'bar');
@@ -682,7 +682,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->assertSame('foo', $delayed->first()->queue);
     }
 
-    public function testAllDelayedJobs()
+    public function testAllDelayedJobs(): void
     {
         $this->fake->later(10, $this->job, '', 'foo');
         $this->fake->later(10, new JobToFakeStub, '', 'bar');
@@ -696,7 +696,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->assertTrue($delayed->contains(fn ($job): bool => $job->name === JobToFakeStub::class));
     }
 
-    public function testTotalDelayedSize()
+    public function testTotalDelayedSize(): void
     {
         $this->fake->later(10, $this->job, '', 'foo');
         $this->fake->later(10, new JobToFakeStub, '', 'bar');
@@ -704,7 +704,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->assertSame(2, $this->fake->totalDelayedSize());
     }
 
-    public function testDelayedSize()
+    public function testDelayedSize(): void
     {
         $this->fake->later(10, $this->job, '', 'foo');
         $this->fake->later(10, new JobToFakeStub, '', 'bar');
@@ -714,14 +714,14 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->assertSame(0, $this->fake->delayedSize('baz'));
     }
 
-    public function testDelayedJobsAreStillPushed()
+    public function testDelayedJobsAreStillPushed(): void
     {
         $this->fake->later(10, $this->job, '', 'foo');
 
         $this->fake->assertPushedOn('foo', JobStub::class);
     }
 
-    public function testCreationTimeOfOldestPendingJob()
+    public function testCreationTimeOfOldestPendingJob(): void
     {
         Carbon::setTestNow($now = Carbon::now());
 
@@ -736,7 +736,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->assertSame($now->getTimestamp(), $this->fake->creationTimeOfOldestPendingJob('foo'));
     }
 
-    public function testReservedJobs()
+    public function testReservedJobs(): void
     {
         $this->fake->reserve($this->job, 'foo');
         $this->fake->reserve(new JobToFakeStub, 'bar');
@@ -751,7 +751,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->assertSame('foo', $reserved->first()->queue);
     }
 
-    public function testAllReservedJobs()
+    public function testAllReservedJobs(): void
     {
         $this->fake->reserve($this->job, 'foo');
         $this->fake->reserve(new JobToFakeStub, 'bar');
@@ -764,7 +764,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->assertTrue($reserved->contains(fn ($job): bool => $job->name === JobToFakeStub::class));
     }
 
-    public function testTotalReservedSize()
+    public function testTotalReservedSize(): void
     {
         $this->fake->reserve($this->job, 'foo');
         $this->fake->reserve(new JobToFakeStub, 'bar');
@@ -772,7 +772,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->assertSame(2, $this->fake->totalReservedSize());
     }
 
-    public function testReservedSize()
+    public function testReservedSize(): void
     {
         $this->fake->reserve($this->job, 'foo');
         $this->fake->reserve(new JobToFakeStub, 'bar');
@@ -782,14 +782,14 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->assertSame(0, $this->fake->reservedSize('baz'));
     }
 
-    public function testReservedJobsAreNotPushed()
+    public function testReservedJobsAreNotPushed(): void
     {
         $this->fake->reserve($this->job, 'foo');
 
         $this->fake->assertNotPushed(JobStub::class);
     }
 
-    public function testClearReserved()
+    public function testClearReserved(): void
     {
         $this->fake->reserve($this->job, 'foo');
         $this->fake->reserve(new JobToFakeStub, 'bar');
@@ -800,7 +800,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->assertSame(0, $this->fake->reservedSize('bar'));
     }
 
-    public function testGetRawPushes()
+    public function testGetRawPushes(): void
     {
         $this->fake->pushRaw('some-payload', null, ['options' => 'yeah']);
         $this->fake->pushRaw('some-other-payload', 'my-queue', ['options' => 'also yeah']);
@@ -813,7 +813,7 @@ class SupportTestingQueueFakeTest extends TestCase
         ], $actualPushedRaw);
     }
 
-    public function testRawPushesAcceptUnitEnums()
+    public function testRawPushesAcceptUnitEnums(): void
     {
         $this->fake->pushRaw('some-payload', QueueNameEnumStub::Foo, ['options' => 'yeah']);
 
@@ -830,7 +830,7 @@ class SupportTestingQueueFakeTest extends TestCase
         $this->assertCount(1, $pushedRaw);
     }
 
-    public function testPushedRaw()
+    public function testPushedRaw(): void
     {
         $this->fake->pushRaw('some-payload', null, ['options' => 'yeah']);
         $this->fake->pushRaw('some-other-payload', 'my-queue', ['options' => 'also yeah']);

@@ -39,7 +39,7 @@ class NotificationChannelManagerTest extends TestCase
         Container::setInstance(null);
     }
 
-    public function testNotificationCanBeDispatchedToDriver()
+    public function testNotificationCanBeDispatchedToDriver(): void
     {
         $container = new Container;
         $container->instance('config', ['app.name' => 'Name', 'app.logo' => 'Logo']);
@@ -61,7 +61,7 @@ class NotificationChannelManagerTest extends TestCase
         $events->assertDispatchedOnce(NotificationSent::class);
     }
 
-    public function testChannelCanBeResolvedUsingBackedEnum()
+    public function testChannelCanBeResolvedUsingBackedEnum(): void
     {
         $container = new Container;
         $container->instance('config', ['app.name' => 'Name', 'app.logo' => 'Logo']);
@@ -72,7 +72,7 @@ class NotificationChannelManagerTest extends TestCase
         $this->assertInstanceOf(NotificationChannelManagerTestCustomChannel::class, $manager->channel(NotificationChannelManagerTestChannelEnum::Test));
     }
 
-    public function testDriverCanBeResolvedUsingBackedEnum()
+    public function testDriverCanBeResolvedUsingBackedEnum(): void
     {
         $container = new Container;
         $container->instance('config', ['app.name' => 'Name', 'app.logo' => 'Logo']);
@@ -82,7 +82,7 @@ class NotificationChannelManagerTest extends TestCase
         $this->assertInstanceOf(NotificationChannelManagerTestCustomChannel::class, $manager->driver(NotificationChannelManagerTestChannelEnum::Custom));
     }
 
-    public function testNotificationNotSentOnHalt()
+    public function testNotificationNotSentOnHalt(): void
     {
         $container = new Container;
         $container->instance('config', ['app.name' => 'Name', 'app.logo' => 'Logo']);
@@ -114,7 +114,7 @@ class NotificationChannelManagerTest extends TestCase
         $this->assertCount(1, $sent);
     }
 
-    public function testNotificationNotSentWhenCancelled()
+    public function testNotificationNotSentWhenCancelled(): void
     {
         $container = new Container;
         $container->instance('config', ['app.name' => 'Name', 'app.logo' => 'Logo']);
@@ -132,7 +132,7 @@ class NotificationChannelManagerTest extends TestCase
         $events->assertNotDispatched(NotificationSent::class);
     }
 
-    public function testNotificationSentWhenNotCancelled()
+    public function testNotificationSentWhenNotCancelled(): void
     {
         $container = new Container;
         $container->instance('config', ['app.name' => 'Name', 'app.logo' => 'Logo']);
@@ -152,7 +152,7 @@ class NotificationChannelManagerTest extends TestCase
         $events->assertDispatchedOnce(NotificationSent::class);
     }
 
-    public function testNotificationNotSentWhenFailed()
+    public function testNotificationNotSentWhenFailed(): void
     {
         $this->expectException(Exception::class);
 
@@ -175,7 +175,7 @@ class NotificationChannelManagerTest extends TestCase
         $events->assertNotDispatched(NotificationSent::class);
     }
 
-    public function testNotificationFailedDispatchedOnlyOnceWhenFailed()
+    public function testNotificationFailedDispatchedOnlyOnceWhenFailed(): void
     {
         $container = new Container;
         $container->instance('config', ['app.name' => 'Name', 'app.logo' => 'Logo']);
@@ -217,7 +217,7 @@ class NotificationChannelManagerTest extends TestCase
         }
     }
 
-    public function testNotificationFailedDispatchedOnlyOnceWhenMultipleFailed()
+    public function testNotificationFailedDispatchedOnlyOnceWhenMultipleFailed(): void
     {
         $this->expectException(Exception::class);
 
@@ -263,7 +263,7 @@ class NotificationChannelManagerTest extends TestCase
         }
     }
 
-    public function testNotificationCanBeQueued()
+    public function testNotificationCanBeQueued(): void
     {
         $container = new Container;
         $container->instance('config', ['app.name' => 'Name', 'app.logo' => 'Logo']);
@@ -282,7 +282,7 @@ class NotificationChannelManagerTest extends TestCase
         $bus->assertDispatched(SendQueuedNotifications::class);
     }
 
-    public function testSendQueuedNotificationsCanBeOverrideViaContainer()
+    public function testSendQueuedNotificationsCanBeOverrideViaContainer(): void
     {
         $container = new Container;
         $container->instance('config', ['app.name' => 'Name', 'app.logo' => 'Logo']);
@@ -302,7 +302,7 @@ class NotificationChannelManagerTest extends TestCase
         $bus->assertDispatched(TestSendQueuedNotifications::class);
     }
 
-    public function testQueuedNotificationForwardsMessageGroupFromMethodToQueueJob()
+    public function testQueuedNotificationForwardsMessageGroupFromMethodToQueueJob(): void
     {
         $mockedMessageGroupId = 'group-1';
 
@@ -328,7 +328,7 @@ class NotificationChannelManagerTest extends TestCase
         $jobs->each(fn ($job) => $this->assertEquals($mockedMessageGroupId, $job->messageGroup));
     }
 
-    public function testQueuedNotificationForwardsMessageGroupFromPropertyOverridingMethodToQueueJob()
+    public function testQueuedNotificationForwardsMessageGroupFromPropertyOverridingMethodToQueueJob(): void
     {
         $mockedMessageGroupId = 'group-1';
 
@@ -356,7 +356,7 @@ class NotificationChannelManagerTest extends TestCase
         $jobs->each(fn ($job) => $this->assertEquals($mockedMessageGroupId, $job->messageGroup));
     }
 
-    public function testQueuedNotificationForwardsMessageGroupSetToQueueJob()
+    public function testQueuedNotificationForwardsMessageGroupSetToQueueJob(): void
     {
         $mockedMessageGroupSet = [
             'test' => 'group-1',
@@ -383,7 +383,7 @@ class NotificationChannelManagerTest extends TestCase
         $jobs->each(fn ($job) => $this->assertEquals($mockedMessageGroupSet[$job->channels[0]], $job->messageGroup));
     }
 
-    public function testQueuedNotificationForwardsMessageGroupSetFromClassToQueueJob()
+    public function testQueuedNotificationForwardsMessageGroupSetFromClassToQueueJob(): void
     {
         $mockedMessageGroupSet = [
             'test' => 'group-1',
@@ -409,7 +409,7 @@ class NotificationChannelManagerTest extends TestCase
         $jobs->each(fn ($job) => $this->assertEquals($mockedMessageGroupSet[$job->channels[0]], $job->messageGroup));
     }
 
-    public function testQueuedNotificationForwardsDeduplicatorToQueueJob()
+    public function testQueuedNotificationForwardsDeduplicatorToQueueJob(): void
     {
         $mockedDeduplicator = fn ($payload, $queue): string => 'deduplication-id-1';
 
@@ -432,7 +432,7 @@ class NotificationChannelManagerTest extends TestCase
         $this->assertEquals($mockedDeduplicator, $job->deduplicator->getClosure());
     }
 
-    public function testQueuedNotificationForwardsDeduplicatorSetToQueueJob()
+    public function testQueuedNotificationForwardsDeduplicatorSetToQueueJob(): void
     {
         $mockedDeduplicatorSet = [
             'test' => fn ($payload, $queue): string => 'deduplication-id-1',
@@ -461,7 +461,7 @@ class NotificationChannelManagerTest extends TestCase
         });
     }
 
-    public function testQueuedNotificationForwardsDeduplicatorSetFromClassToQueueJob()
+    public function testQueuedNotificationForwardsDeduplicatorSetFromClassToQueueJob(): void
     {
         $container = new Container;
         $container->instance('config', ['app.name' => 'Name', 'app.logo' => 'Logo']);
@@ -485,7 +485,7 @@ class NotificationChannelManagerTest extends TestCase
         ));
     }
 
-    public function testQueuedNotificationForwardsDeduplicationIdMethodToQueueJob()
+    public function testQueuedNotificationForwardsDeduplicationIdMethodToQueueJob(): void
     {
         $container = new Container;
         $container->instance('config', ['app.name' => 'Name', 'app.logo' => 'Logo']);
@@ -512,7 +512,7 @@ class NotificationChannelManagerTest extends TestCase
         });
     }
 
-    public function testAfterSendingMethodAfterSendingNotification()
+    public function testAfterSendingMethodAfterSendingNotification(): void
     {
         $container = new Container;
         $container->instance('config', ['app.name' => 'Name', 'app.logo' => 'Logo']);
@@ -536,7 +536,7 @@ class NotificationChannelManagerTest extends TestCase
         $events->assertDispatchedOnce(NotificationSent::class);
     }
 
-    public function testConditionableTraitMethods()
+    public function testConditionableTraitMethods(): void
     {
         $container = new Container;
         $container->instance('config', ['app.name' => 'Name', 'app.logo' => 'Logo']);

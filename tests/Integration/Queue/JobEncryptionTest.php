@@ -37,7 +37,7 @@ class JobEncryptionTest extends DatabaseTestCase
         parent::tearDown();
     }
 
-    public function testEncryptedJobPayloadIsStoredEncrypted()
+    public function testEncryptedJobPayloadIsStoredEncrypted(): void
     {
         Bus::dispatch(new JobEncryptionTestEncryptedJob);
 
@@ -46,7 +46,7 @@ class JobEncryptionTest extends DatabaseTestCase
         );
     }
 
-    public function testNonEncryptedJobPayloadIsStoredRaw()
+    public function testNonEncryptedJobPayloadIsStoredRaw(): void
     {
         Bus::dispatch(new JobEncryptionTestNonEncryptedJob);
 
@@ -59,7 +59,7 @@ class JobEncryptionTest extends DatabaseTestCase
         decrypt(json_decode(DB::table('jobs')->first()->payload)->data->command);
     }
 
-    public function testQueueCanProcessEncryptedJob()
+    public function testQueueCanProcessEncryptedJob(): void
     {
         Bus::dispatch(new JobEncryptionTestEncryptedJob);
 
@@ -68,7 +68,7 @@ class JobEncryptionTest extends DatabaseTestCase
         $this->assertTrue(JobEncryptionTestEncryptedJob::$ran);
     }
 
-    public function testQueueCanProcessUnEncryptedJob()
+    public function testQueueCanProcessUnEncryptedJob(): void
     {
         Bus::dispatch(new JobEncryptionTestNonEncryptedJob);
 

@@ -24,7 +24,7 @@ class ConcurrencyLimiterTest extends TestCase
         $this->repository = new Repository(new ArrayStore);
     }
 
-    public function testItLocksTasksWhenNoSlotAvailable()
+    public function testItLocksTasksWhenNoSlotAvailable(): void
     {
         $store = [];
 
@@ -49,7 +49,7 @@ class ConcurrencyLimiterTest extends TestCase
         $this->assertEquals([1, 2, 4], $store);
     }
 
-    public function testItReleasesLockAfterTaskFinishes()
+    public function testItReleasesLockAfterTaskFinishes(): void
     {
         $store = [];
 
@@ -62,7 +62,7 @@ class ConcurrencyLimiterTest extends TestCase
         $this->assertEquals([1, 2, 3, 4], $store);
     }
 
-    public function testItReleasesLockIfTaskTookTooLong()
+    public function testItReleasesLockIfTaskTookTooLong(): void
     {
         Sleep::fake(syncWithCarbon: true);
         Carbon::setTestNow(Carbon::now()->startOfSecond());
@@ -92,7 +92,7 @@ class ConcurrencyLimiterTest extends TestCase
         $this->assertEquals([1, 3], $store);
     }
 
-    public function testItFailsImmediatelyOrRetriesForAWhileBasedOnAGivenTimeout()
+    public function testItFailsImmediatelyOrRetriesForAWhileBasedOnAGivenTimeout(): void
     {
         Sleep::fake(syncWithCarbon: true);
         Carbon::setTestNow(Carbon::now()->startOfSecond());
@@ -120,7 +120,7 @@ class ConcurrencyLimiterTest extends TestCase
         $this->assertEquals([1, 3], $store);
     }
 
-    public function testItFailsAfterRetryTimeout()
+    public function testItFailsAfterRetryTimeout(): void
     {
         Sleep::fake(syncWithCarbon: true);
         Carbon::setTestNow(Carbon::now()->startOfSecond());
@@ -144,7 +144,7 @@ class ConcurrencyLimiterTest extends TestCase
         $this->assertEquals([1], $store);
     }
 
-    public function testRetryTimeoutRespectsFakedSleep()
+    public function testRetryTimeoutRespectsFakedSleep(): void
     {
         Sleep::fake(syncWithCarbon: true);
         Carbon::setTestNow(Carbon::now()->startOfSecond());
@@ -165,7 +165,7 @@ class ConcurrencyLimiterTest extends TestCase
         }
     }
 
-    public function testItReleasesIfErrorIsThrown()
+    public function testItReleasesIfErrorIsThrown(): void
     {
         $store = [];
 
@@ -186,7 +186,7 @@ class ConcurrencyLimiterTest extends TestCase
         $this->assertEquals([1], $store);
     }
 
-    public function testFunnelMethodOnRepository()
+    public function testFunnelMethodOnRepository(): void
     {
         $store = [];
 
@@ -204,7 +204,7 @@ class ConcurrencyLimiterTest extends TestCase
         $this->assertSame('ok', $result);
     }
 
-    public function testFunnelMethodAcceptsBackedEnum()
+    public function testFunnelMethodAcceptsBackedEnum(): void
     {
         $store = [];
 
@@ -222,7 +222,7 @@ class ConcurrencyLimiterTest extends TestCase
         $this->assertSame('ok', $result);
     }
 
-    public function testFunnelMethodAcceptsUnitEnum()
+    public function testFunnelMethodAcceptsUnitEnum(): void
     {
         $store = [];
 
@@ -240,7 +240,7 @@ class ConcurrencyLimiterTest extends TestCase
         $this->assertSame('ok', $result);
     }
 
-    public function testFunnelBackedEnumSharesKeyWithStringEquivalent()
+    public function testFunnelBackedEnumSharesKeyWithStringEquivalent(): void
     {
         // Fill all slots using the backed enum's string value
         foreach (range(1, 2) as $i) {
@@ -265,7 +265,7 @@ class ConcurrencyLimiterTest extends TestCase
         $this->assertSame('failed', $result);
     }
 
-    public function testFunnelThrowsExceptionWhenStoreDoesNotSupportLocks()
+    public function testFunnelThrowsExceptionWhenStoreDoesNotSupportLocks(): void
     {
         $store = $this->createStub(Store::class);
         $repository = new Repository($store);
@@ -277,7 +277,7 @@ class ConcurrencyLimiterTest extends TestCase
         $repository->funnel('test');
     }
 
-    public function testFunnelWithFailureCallback()
+    public function testFunnelWithFailureCallback(): void
     {
         $store = [];
 

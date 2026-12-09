@@ -23,7 +23,7 @@ class SocketHandlerTest extends TestCase
         @unlink($this->path);
     }
 
-    public function test_it_reconnects_after_a_write_times_out()
+    public function test_it_reconnects_after_a_write_times_out(): void
     {
         $server = stream_socket_server('unix://'.$this->path);
         $handler = new SocketHandler('unix://'.$this->path, persistent: true, timeout: 0.1);

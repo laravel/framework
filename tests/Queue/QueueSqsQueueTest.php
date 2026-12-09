@@ -201,7 +201,7 @@ class QueueSqsQueueTest extends TestCase
         return $container;
     }
 
-    public function testPopProperlyPopsJobOffOfSqs()
+    public function testPopProperlyPopsJobOffOfSqs(): void
     {
         $queue = new SqsQueue($this->sqs, $this->queueName, $this->prefix);
         $queue->setContainer(new Container);
@@ -210,7 +210,7 @@ class QueueSqsQueueTest extends TestCase
         $this->assertInstanceOf(SqsJob::class, $result);
     }
 
-    public function testPopProperlyHandlesEmptyMessage()
+    public function testPopProperlyHandlesEmptyMessage(): void
     {
         $queue = new SqsQueue($this->sqs, $this->queueName, $this->prefix);
         $queue->setContainer(new Container);
@@ -219,7 +219,7 @@ class QueueSqsQueueTest extends TestCase
         $this->assertNull($result);
     }
 
-    public function testDelayedPushWithDateTimeProperlyPushesJobOntoSqs()
+    public function testDelayedPushWithDateTimeProperlyPushesJobOntoSqs(): void
     {
         Carbon::setTestNow($now = Carbon::now());
         $queue = new SqsQueue($this->sqs, $this->queueName, $this->prefix);
@@ -231,7 +231,7 @@ class QueueSqsQueueTest extends TestCase
         $container->received('bound')->with('events')->times(2);
     }
 
-    public function testDelayedPushProperlyPushesJobOntoSqs()
+    public function testDelayedPushProperlyPushesJobOntoSqs(): void
     {
         $queue = new SqsQueue($this->sqs, $this->queueName, $this->prefix);
         $container = Double::for(Container::class, override: true);
@@ -242,7 +242,7 @@ class QueueSqsQueueTest extends TestCase
         $container->received('bound')->with('events')->times(2);
     }
 
-    public function testPushProperlyPushesJobOntoSqs()
+    public function testPushProperlyPushesJobOntoSqs(): void
     {
         $queue = new SqsQueue($this->sqs, $this->queueName, $this->prefix);
         $container = Double::for(Container::class, override: true);
@@ -253,7 +253,7 @@ class QueueSqsQueueTest extends TestCase
         $container->received('bound')->with('events')->times(2);
     }
 
-    public function testSizeProperlyReadsSqsQueueSize()
+    public function testSizeProperlyReadsSqsQueueSize(): void
     {
         $queue = new SqsQueue($this->sqs, $this->queueName, $this->prefix);
 
@@ -277,7 +277,7 @@ class QueueSqsQueueTest extends TestCase
         $this->assertEquals(6, $size); // 1 + 2 + 3
     }
 
-    public function testPendingSizeProperlyReadsSqsQueuePendingSize()
+    public function testPendingSizeProperlyReadsSqsQueuePendingSize(): void
     {
         $queue = new SqsQueue($this->sqs, $this->queueName, $this->prefix);
 
@@ -303,7 +303,7 @@ class QueueSqsQueueTest extends TestCase
         $this->assertEquals(0, $queue->pendingSize($this->queueName));
     }
 
-    public function testDelayedSizeProperlyReadsSqsQueueDelayedSize()
+    public function testDelayedSizeProperlyReadsSqsQueueDelayedSize(): void
     {
         $queue = new SqsQueue($this->sqs, $this->queueName, $this->prefix);
 
@@ -329,7 +329,7 @@ class QueueSqsQueueTest extends TestCase
         $this->assertEquals(0, $queue->delayedSize($this->queueName));
     }
 
-    public function testReservedSizeProperlyReadsSqsQueueReservedSize()
+    public function testReservedSizeProperlyReadsSqsQueueReservedSize(): void
     {
         $queue = new SqsQueue($this->sqs, $this->queueName, $this->prefix);
 
@@ -355,7 +355,7 @@ class QueueSqsQueueTest extends TestCase
         $this->assertEquals(0, $queue->reservedSize($this->queueName));
     }
 
-    public function testGetQueueProperlyResolvesUrlWithPrefix()
+    public function testGetQueueProperlyResolvesUrlWithPrefix(): void
     {
         $queue = new SqsQueue($this->sqs, $this->queueName, $this->prefix);
         $this->assertEquals($this->queueUrl, $queue->getQueue(null));
@@ -363,7 +363,7 @@ class QueueSqsQueueTest extends TestCase
         $this->assertEquals($queueUrl, $queue->getQueue('test'));
     }
 
-    public function testGetQueueProperlyResolvesFifoUrlWithPrefix()
+    public function testGetQueueProperlyResolvesFifoUrlWithPrefix(): void
     {
         $this->queueName = 'emails.fifo';
         $this->queueUrl = $this->prefix.$this->queueName;
@@ -373,7 +373,7 @@ class QueueSqsQueueTest extends TestCase
         $this->assertEquals($queueUrl, $queue->getQueue('test.fifo'));
     }
 
-    public function testGetQueueProperlyResolvesUrlWithoutPrefix()
+    public function testGetQueueProperlyResolvesUrlWithoutPrefix(): void
     {
         $queue = new SqsQueue($this->sqs, $this->queueUrl);
         $this->assertEquals($this->queueUrl, $queue->getQueue(null));
@@ -381,7 +381,7 @@ class QueueSqsQueueTest extends TestCase
         $this->assertEquals($queueUrl, $queue->getQueue($queueUrl));
     }
 
-    public function testGetQueueProperlyResolvesFifoUrlWithoutPrefix()
+    public function testGetQueueProperlyResolvesFifoUrlWithoutPrefix(): void
     {
         $this->queueName = 'emails.fifo';
         $this->queueUrl = $this->prefix.$this->queueName;
@@ -391,7 +391,7 @@ class QueueSqsQueueTest extends TestCase
         $this->assertEquals($fifoQueueUrl, $queue->getQueue($fifoQueueUrl));
     }
 
-    public function testGetQueueProperlyResolvesUrlWithSuffix()
+    public function testGetQueueProperlyResolvesUrlWithSuffix(): void
     {
         $queue = new SqsQueue($this->sqs, $this->queueName, $this->prefix, $suffix = '-staging');
         $this->assertEquals($this->queueUrl.$suffix, $queue->getQueue(null));
@@ -399,7 +399,7 @@ class QueueSqsQueueTest extends TestCase
         $this->assertEquals($queueUrl, $queue->getQueue('test'));
     }
 
-    public function testGetQueueProperlyResolvesFifoUrlWithSuffix()
+    public function testGetQueueProperlyResolvesFifoUrlWithSuffix(): void
     {
         $this->queueName = 'emails.fifo';
         $queue = new SqsQueue($this->sqs, $this->queueName, $this->prefix, $suffix = '-staging');
@@ -408,7 +408,7 @@ class QueueSqsQueueTest extends TestCase
         $this->assertEquals($queueUrl, $queue->getQueue('test.fifo'));
     }
 
-    public function testForwardedQueueNameIsUsedWhenPushing()
+    public function testForwardedQueueNameIsUsedWhenPushing(): void
     {
         Container::setInstance($container = new Container);
         $routes = new QueueRoutes;
@@ -428,7 +428,7 @@ class QueueSqsQueueTest extends TestCase
         Container::setInstance(null);
     }
 
-    public function testGetQueueEnsuresTheQueueIsOnlySuffixedOnce()
+    public function testGetQueueEnsuresTheQueueIsOnlySuffixedOnce(): void
     {
         $queue = new SqsQueue($this->sqs, "{$this->queueName}-staging", $this->prefix, $suffix = '-staging');
         $this->assertEquals($this->queueUrl.$suffix, $queue->getQueue(null));
@@ -436,7 +436,7 @@ class QueueSqsQueueTest extends TestCase
         $this->assertEquals($queueUrl, $queue->getQueue('test-staging'));
     }
 
-    public function testGetFifoQueueEnsuresTheQueueIsOnlySuffixedOnce()
+    public function testGetFifoQueueEnsuresTheQueueIsOnlySuffixedOnce(): void
     {
         $queue = new SqsQueue($this->sqs, "{$this->queueName}-staging.fifo", $this->prefix, $suffix = '-staging');
         $this->assertSame("{$this->prefix}{$this->queueName}{$suffix}.fifo", $queue->getQueue(null));
@@ -444,7 +444,7 @@ class QueueSqsQueueTest extends TestCase
         $this->assertEquals($queueUrl, $queue->getQueue('test-staging.fifo'));
     }
 
-    public function testPushProperlyPushesJobObjectOntoSqs()
+    public function testPushProperlyPushesJobObjectOntoSqs(): void
     {
         $job = new FakeSqsJob();
 
@@ -457,7 +457,7 @@ class QueueSqsQueueTest extends TestCase
         $container->received('bound')->with('events')->times(2);
     }
 
-    public function testPendingDispatchProperlyPushesJobObjectOntoSqs()
+    public function testPendingDispatchProperlyPushesJobObjectOntoSqs(): void
     {
         // Job will not be dispatched until the PendingDispatch object is destroyed.
         $pendingDispatch = FakeSqsJob::dispatch();
@@ -476,7 +476,7 @@ class QueueSqsQueueTest extends TestCase
         $container->received('bound')->with('events')->times(2);
     }
 
-    public function testPushProperlyPushesJobObjectOntoSqsFairQueue()
+    public function testPushProperlyPushesJobObjectOntoSqsFairQueue(): void
     {
         $job = (new FakeSqsJob())->onGroup($this->mockedMessageGroupId);
 
@@ -489,7 +489,7 @@ class QueueSqsQueueTest extends TestCase
         $container->received('bound')->with('events')->times(2);
     }
 
-    public function testPendingDispatchProperlyPushesJobObjectOntoSqsFairQueue()
+    public function testPendingDispatchProperlyPushesJobObjectOntoSqsFairQueue(): void
     {
         $pendingDispatch = FakeSqsJob::dispatch()->onGroup($this->mockedMessageGroupId);
 
@@ -507,7 +507,7 @@ class QueueSqsQueueTest extends TestCase
         $container->received('bound')->with('events')->times(2);
     }
 
-    public function testPushProperlyPushesJobStringOntoSqsFifoQueue()
+    public function testPushProperlyPushesJobStringOntoSqsFifoQueue(): void
     {
         Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
 
@@ -527,7 +527,7 @@ class QueueSqsQueueTest extends TestCase
         Str::createUuidsNormally();
     }
 
-    public function testPushProperlyPushesJobObjectOntoSqsFifoQueue()
+    public function testPushProperlyPushesJobObjectOntoSqsFifoQueue(): void
     {
         Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
 
@@ -549,7 +549,7 @@ class QueueSqsQueueTest extends TestCase
         Str::createUuidsNormally();
     }
 
-    public function testPushProperlyPushesJobObjectWithoutMessageGroupOntoSqsFifoQueue()
+    public function testPushProperlyPushesJobObjectWithoutMessageGroupOntoSqsFifoQueue(): void
     {
         Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
 
@@ -571,7 +571,7 @@ class QueueSqsQueueTest extends TestCase
         Str::createUuidsNormally();
     }
 
-    public function testPushProperlyPushesJobObjectWithEmptyMessageGroupOntoSqsFifoQueue()
+    public function testPushProperlyPushesJobObjectWithEmptyMessageGroupOntoSqsFifoQueue(): void
     {
         Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
 
@@ -601,7 +601,7 @@ class QueueSqsQueueTest extends TestCase
         Str::createUuidsNormally();
     }
 
-    public function testPushProperlyPushesJobObjectOntoSqsFifoQueueWithMessageGroupMethod()
+    public function testPushProperlyPushesJobObjectOntoSqsFifoQueueWithMessageGroupMethod(): void
     {
         Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
 
@@ -623,7 +623,7 @@ class QueueSqsQueueTest extends TestCase
         Str::createUuidsNormally();
     }
 
-    public function testPushProperlyPushesJobObjectOntoSqsFifoQueueWithMessageGroupPropertyOverridingMethod()
+    public function testPushProperlyPushesJobObjectOntoSqsFifoQueueWithMessageGroupPropertyOverridingMethod(): void
     {
         Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
 
@@ -650,7 +650,7 @@ class QueueSqsQueueTest extends TestCase
         Str::createUuidsNormally();
     }
 
-    public function testPushProperlyPushesJobObjectOntoSqsFifoQueueWithDeduplicationId()
+    public function testPushProperlyPushesJobObjectOntoSqsFifoQueueWithDeduplicationId(): void
     {
         $calls = [];
         FakeSqsJobWithDeduplication::createDeduplicationIdsUsing(function ($payload, $queue) use (&$calls) {
@@ -678,7 +678,7 @@ class QueueSqsQueueTest extends TestCase
         $container->received('bound')->with('events')->times(2);
     }
 
-    public function testPushProperlyPushesJobObjectOntoSqsFifoQueueWithDeduplicator()
+    public function testPushProperlyPushesJobObjectOntoSqsFifoQueueWithDeduplicator(): void
     {
         // Ensure the deduplicationId method is not called when a deduplicator callback is provided.
         FakeSqsJobWithDeduplication::createDeduplicationIdsUsing(function (): void {
@@ -707,7 +707,7 @@ class QueueSqsQueueTest extends TestCase
         $container->received('bound')->with('events')->times(2);
     }
 
-    public function testPendingDispatchProperlyPushesJobObjectOntoSqsFifoQueue()
+    public function testPendingDispatchProperlyPushesJobObjectOntoSqsFifoQueue(): void
     {
         Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
 
@@ -734,7 +734,7 @@ class QueueSqsQueueTest extends TestCase
         Str::createUuidsNormally();
     }
 
-    public function testPendingDispatchProperlyPushesJobObjectOntoSqsFifoQueueWithDeduplicationId()
+    public function testPendingDispatchProperlyPushesJobObjectOntoSqsFifoQueueWithDeduplicationId(): void
     {
         FakeSqsJobWithDeduplication::createDeduplicationIdsUsing(fn ($payload, $queue) => $this->mockedDeduplicationId);
 
@@ -761,7 +761,7 @@ class QueueSqsQueueTest extends TestCase
         FakeSqsJobWithDeduplication::createDeduplicationIdsNormally();
     }
 
-    public function testPendingDispatchProperlyPushesJobObjectOntoSqsFifoQueueWithDeduplicator()
+    public function testPendingDispatchProperlyPushesJobObjectOntoSqsFifoQueueWithDeduplicator(): void
     {
         FakeSqsJobWithDeduplication::createDeduplicationIdsUsing(function ($payload, $queue): string {
             $this->fail('The deduplicationId method should not be called when a deduplicator callback is provided.');
@@ -798,7 +798,7 @@ class QueueSqsQueueTest extends TestCase
         FakeSqsJobWithDeduplication::createDeduplicationIdsNormally();
     }
 
-    public function testJobObjectCanBeSerializedOntoSqsFifoQueueWithDeduplicator()
+    public function testJobObjectCanBeSerializedOntoSqsFifoQueueWithDeduplicator(): void
     {
         // Can't reference test case property in serialized closure.
         $deduplicationId = $this->mockedDeduplicationId;
@@ -834,7 +834,7 @@ class QueueSqsQueueTest extends TestCase
         $container->received('bound')->with('events')->times(2);
     }
 
-    public function testDelayedPushProperlyPushesJobStringOntoSqsFifoQueueWithoutDelay()
+    public function testDelayedPushProperlyPushesJobStringOntoSqsFifoQueueWithoutDelay(): void
     {
         Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
 
@@ -854,7 +854,7 @@ class QueueSqsQueueTest extends TestCase
         Str::createUuidsNormally();
     }
 
-    public function testDelayedPushProperlyPushesJobObjectOntoSqsFifoQueueWithoutDelay()
+    public function testDelayedPushProperlyPushesJobObjectOntoSqsFifoQueueWithoutDelay(): void
     {
         Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
 
@@ -876,7 +876,7 @@ class QueueSqsQueueTest extends TestCase
         Str::createUuidsNormally();
     }
 
-    public function testDelayedPendingDispatchProperlyPushesJobObjectOntoSqsFifoQueueWithoutDelay()
+    public function testDelayedPendingDispatchProperlyPushesJobObjectOntoSqsFifoQueueWithoutDelay(): void
     {
         Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
 
@@ -903,7 +903,7 @@ class QueueSqsQueueTest extends TestCase
         Str::createUuidsNormally();
     }
 
-    public function testPushRawStoresPayloadToCacheWhenExceedingThreshold()
+    public function testPushRawStoresPayloadToCacheWhenExceedingThreshold(): void
     {
         $uuid = 'test-uuid-1234';
         $largePayload = json_encode(['uuid' => $uuid, 'job' => 'App\\Jobs\\TestJob', 'data' => str_repeat('x', SqsQueue::MAX_SQS_PAYLOAD_SIZE)]);
@@ -934,7 +934,7 @@ class QueueSqsQueueTest extends TestCase
         $queue->pushRaw($largePayload, $this->queueName);
     }
 
-    public function testPushRawDoesNotStoreToCacheWhenBelowThreshold()
+    public function testPushRawDoesNotStoreToCacheWhenBelowThreshold(): void
     {
         $smallPayload = json_encode(['uuid' => 'test-uuid', 'job' => 'App\\Jobs\\TestJob', 'data' => 'small']);
 
@@ -953,7 +953,7 @@ class QueueSqsQueueTest extends TestCase
         $queue->pushRaw($smallPayload, $this->queueName);
     }
 
-    public function testPushRawAlwaysStoresToCacheWhenAlwaysIsTrue()
+    public function testPushRawAlwaysStoresToCacheWhenAlwaysIsTrue(): void
     {
         $uuid = 'test-uuid-always';
         $smallPayload = json_encode(['uuid' => $uuid, 'job' => 'App\\Jobs\\TestJob', 'data' => 'small']);
@@ -984,7 +984,7 @@ class QueueSqsQueueTest extends TestCase
         $queue->pushRaw($smallPayload, $this->queueName);
     }
 
-    public function testPushRawDoesNotStoreToCacheWhenNotEnabled()
+    public function testPushRawDoesNotStoreToCacheWhenNotEnabled(): void
     {
         $largePayload = json_encode(['uuid' => 'test-uuid', 'job' => 'App\\Jobs\\TestJob', 'data' => str_repeat('x', SqsQueue::MAX_SQS_PAYLOAD_SIZE)]);
 
@@ -998,7 +998,7 @@ class QueueSqsQueueTest extends TestCase
         $queue->pushRaw($largePayload, $this->queueName);
     }
 
-    public function testClearFlushesOverflowStoreWhenFlushOnClearEnabled()
+    public function testClearFlushesOverflowStoreWhenFlushOnClearEnabled(): void
     {
         $store = new Repository(new ArrayStore);
         $store->put('foo', 'bar');
@@ -1033,7 +1033,7 @@ class QueueSqsQueueTest extends TestCase
         $this->assertNull($store->get('foo'));
     }
 
-    public function testClearDoesNotFlushOverflowStoreWhenFlushOnClearDisabled()
+    public function testClearDoesNotFlushOverflowStoreWhenFlushOnClearDisabled(): void
     {
         $container = Double::for(Container::class, override: true);
         $container->expects('make')->never();
@@ -1060,7 +1060,7 @@ class QueueSqsQueueTest extends TestCase
         $this->assertSame(5, $queue->clear($this->queueName));
     }
 
-    public function testClearDoesNotFlushOverflowStoreWhenOverflowDisabled()
+    public function testClearDoesNotFlushOverflowStoreWhenOverflowDisabled(): void
     {
         $container = Double::for(Container::class, override: true);
         $container->expects('make')->never();
@@ -1087,7 +1087,7 @@ class QueueSqsQueueTest extends TestCase
         $this->assertSame(5, $queue->clear($this->queueName));
     }
 
-    public function testClearForwardsConfiguredStoreNameToFactory()
+    public function testClearForwardsConfiguredStoreNameToFactory(): void
     {
         $store = new Repository(new ArrayStore);
         $store->put('foo', 'bar');
@@ -1122,7 +1122,7 @@ class QueueSqsQueueTest extends TestCase
         $this->assertNull($store->get('foo'));
     }
 
-    public function testBulkSendsAllJobsInASingleBatchRequest()
+    public function testBulkSendsAllJobsInASingleBatchRequest(): void
     {
         $queue = new SqsQueue($this->sqs, $this->queueName, $this->prefix);
         $queue->setContainer(new Container);
@@ -1147,7 +1147,7 @@ class QueueSqsQueueTest extends TestCase
         $this->assertSame(['a', 'b', 'c'], array_map(fn ($body) => json_decode($body, true)['job'], array_column($captured['Entries'], 'MessageBody')));
     }
 
-    public function testBulkChunksAtTenMessagesPerBatch()
+    public function testBulkChunksAtTenMessagesPerBatch(): void
     {
         $queue = new SqsQueue($this->sqs, $this->queueName, $this->prefix);
         $queue->setContainer(new Container);
@@ -1165,7 +1165,7 @@ class QueueSqsQueueTest extends TestCase
         $this->assertSame([10, 5], $batchSizes);
     }
 
-    public function testBulkChunksWhenCumulativePayloadSizeExceedsLimit()
+    public function testBulkChunksWhenCumulativePayloadSizeExceedsLimit(): void
     {
         $queue = new SqsQueue($this->sqs, $this->queueName, $this->prefix);
         $queue->setContainer(new Container);
@@ -1185,7 +1185,7 @@ class QueueSqsQueueTest extends TestCase
         $this->assertSame([1, 1], $batchSizes);
     }
 
-    public function testBulkRaisesQueueingAndQueuedEventsForEachJob()
+    public function testBulkRaisesQueueingAndQueuedEventsForEachJob(): void
     {
         $events = Double::for(\Illuminate\Contracts\Events\Dispatcher::class);
         $dispatched = [];
@@ -1222,7 +1222,7 @@ class QueueSqsQueueTest extends TestCase
         $this->assertSame(['mid-0', 'mid-1'], array_map(fn ($e) => $e->id, array_values($queuedEvents)));
     }
 
-    public function testBulkNormalizesEnumQueueNameInEvents()
+    public function testBulkNormalizesEnumQueueNameInEvents(): void
     {
         $container = new Container;
         $container->instance('events', $events = new EventDispatcher);
@@ -1286,7 +1286,7 @@ class QueueSqsQueueTest extends TestCase
         $this->assertArrayNotHasKey('DelaySeconds', $captured['Entries'][1]);
     }
 
-    public function testBulkThrowsWhenSqsReportsFailedEntries()
+    public function testBulkThrowsWhenSqsReportsFailedEntries(): void
     {
         $queue = new SqsQueue($this->sqs, $this->queueName, $this->prefix);
         $queue->setContainer(new Container);
@@ -1315,7 +1315,7 @@ class QueueSqsQueueTest extends TestCase
         }
     }
 
-    public function testBulkSendsFifoBatchesSequentiallyUsingTheQueueNameForMessageGroups()
+    public function testBulkSendsFifoBatchesSequentiallyUsingTheQueueNameForMessageGroups(): void
     {
         $queue = new SqsQueue($this->sqs, $this->fifoQueueName, $this->prefix);
         $queue->setContainer(new Container);
@@ -1336,7 +1336,7 @@ class QueueSqsQueueTest extends TestCase
         $this->assertNotEmpty($captured[0]['Entries'][0]['MessageDeduplicationId']);
     }
 
-    public function testBulkStopsSendingFifoBatchesAfterAFailedRequest()
+    public function testBulkStopsSendingFifoBatchesAfterAFailedRequest(): void
     {
         $queue = new SqsQueue($this->sqs, $this->fifoQueueName, $this->prefix);
         $queue->setContainer(new Container);
@@ -1349,7 +1349,7 @@ class QueueSqsQueueTest extends TestCase
         $queue->bulk(range(1, 15), 'data', $this->fifoQueueName);
     }
 
-    public function testBulkDefersAfterCommitJobsUntilTheTransactionCommits()
+    public function testBulkDefersAfterCommitJobsUntilTheTransactionCommits(): void
     {
         $job = new FakeSqsJob;
         $job->afterCommit = true;
@@ -1389,7 +1389,7 @@ class QueueSqsQueueTest extends TestCase
         $this->assertTrue($sent);
     }
 
-    public function testBulkRegistersRollbackCallbacksForUniqueAfterCommitJobs()
+    public function testBulkRegistersRollbackCallbacksForUniqueAfterCommitJobs(): void
     {
         $job = new SqsQueueTestUniqueJob;
         $job->afterCommit = true;
@@ -1408,7 +1408,7 @@ class QueueSqsQueueTest extends TestCase
         $queue->bulk([$job], 'data', $this->queueName);
     }
 
-    public function testBulkComputesQueueableOptionsBeforeApplyingOverflow()
+    public function testBulkComputesQueueableOptionsBeforeApplyingOverflow(): void
     {
         $job = new FakeSqsJob;
         $job->messageGroup = 'group-1';
@@ -1447,7 +1447,7 @@ class QueueSqsQueueTest extends TestCase
         $this->assertStringStartsWith('{"@pointer":"laravel:sqs-payloads:', $captured['Entries'][0]['MessageBody']);
     }
 
-    public function testBulkFiresQueuedEventsForSuccessfulChunksWhenAnotherChunkFails()
+    public function testBulkFiresQueuedEventsForSuccessfulChunksWhenAnotherChunkFails(): void
     {
         $events = Double::for(\Illuminate\Contracts\Events\Dispatcher::class);
         $dispatched = [];
@@ -1495,7 +1495,7 @@ class QueueSqsQueueTest extends TestCase
         $this->assertCount(10, $queuedEvents);
     }
 
-    public function testBulkRethrowsTheOriginalExceptionWhenASingleBatchRequestFails()
+    public function testBulkRethrowsTheOriginalExceptionWhenASingleBatchRequestFails(): void
     {
         $queue = new SqsQueue($this->sqs, $this->queueName, $this->prefix);
         $queue->setContainer(new Container);
@@ -1507,7 +1507,7 @@ class QueueSqsQueueTest extends TestCase
         $queue->bulk(['a'], 'data', $this->queueName);
     }
 
-    public function testBulkDoesNothingWithEmptyInput()
+    public function testBulkDoesNothingWithEmptyInput(): void
     {
         $queue = new SqsQueue($this->sqs, $this->queueName, $this->account);
         $queue->setContainer(new Container);
@@ -1515,7 +1515,7 @@ class QueueSqsQueueTest extends TestCase
         $queue->bulk([], 'data', $this->queueName);
     }
 
-    public function testPopPassesOverflowStorageOptionsToJob()
+    public function testPopPassesOverflowStorageOptionsToJob(): void
     {
         $overflowStorage = [
             'enabled' => true,

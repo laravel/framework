@@ -16,7 +16,7 @@ class ValidationInArrayRuleTest extends TestCase
     #[TestWith(['1', 1, false])]
     #[TestWith([1, 1, true])]
     #[TestWith(['1', '1', true])]
-    public function testInArrayRuleUsesStrictComparison(mixed $value, mixed $otherValue, bool $expectation)
+    public function testInArrayRuleUsesStrictComparison(mixed $value, mixed $otherValue, bool $expectation): void
     {
         $trans = new Translator(new ArrayLoader, 'en');
 

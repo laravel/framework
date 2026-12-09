@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
 #[RequiresPhpExtension('gd')]
 class HttpTestingFileFactoryTest extends TestCase
 {
-    public function testImagePng()
+    public function testImagePng(): void
     {
         if (! $this->isGDSupported('PNG Support')) {
             $this->markTestSkipped('Requires PNG support.');
@@ -28,7 +28,7 @@ class HttpTestingFileFactoryTest extends TestCase
         $this->assertSame(20, $info[1]);
     }
 
-    public function testImageJpeg()
+    public function testImageJpeg(): void
     {
         if (! $this->isGDSupported('JPEG Support')) {
             $this->markTestSkipped('Requires JPEG support.');
@@ -48,7 +48,7 @@ class HttpTestingFileFactoryTest extends TestCase
         );
     }
 
-    public function testImageGif()
+    public function testImageGif(): void
     {
         if (! $this->isGDSupported('GIF Create Support')) {
             $this->markTestSkipped('Requires GIF Create support.');
@@ -62,7 +62,7 @@ class HttpTestingFileFactoryTest extends TestCase
         );
     }
 
-    public function testImageWebp()
+    public function testImageWebp(): void
     {
         if (! $this->isGDSupported('WebP Support')) {
             $this->markTestSkipped('Requires Webp support.');
@@ -76,7 +76,7 @@ class HttpTestingFileFactoryTest extends TestCase
         );
     }
 
-    public function testImageWbmp()
+    public function testImageWbmp(): void
     {
         if (! $this->isGDSupported('WBMP Support')) {
             $this->markTestSkipped('Requires WBMP support.');
@@ -90,14 +90,14 @@ class HttpTestingFileFactoryTest extends TestCase
         );
     }
 
-    public function testImageBmp()
+    public function testImageBmp(): void
     {
         $image = (new FileFactory)->image('test.bmp');
 
         $this->assertSame('image/bmp', mime_content_type($image->getRealPath()));
     }
 
-    public function testCreateWithMimeType()
+    public function testCreateWithMimeType(): void
     {
         $this->assertSame(
             'audio/webm',
@@ -105,7 +105,7 @@ class HttpTestingFileFactoryTest extends TestCase
         );
     }
 
-    public function testCreateWithoutMimeType()
+    public function testCreateWithoutMimeType(): void
     {
         $this->assertSame(
             'video/webm',
@@ -114,7 +114,7 @@ class HttpTestingFileFactoryTest extends TestCase
     }
 
     #[DataProvider('generateImageDataProvider')]
-    public function testCallingCreateWithoutGDLoadedThrowsAnException(string $fileExtension, string $driver)
+    public function testCallingCreateWithoutGDLoadedThrowsAnException(string $fileExtension, string $driver): void
     {
         if ($this->isGDSupported($driver)) {
             $this->markTestSkipped("Requires no {$driver}");

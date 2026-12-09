@@ -16,14 +16,14 @@ class CacheFailoverStoreTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testImplementsCanFlushLocks()
+    public function testImplementsCanFlushLocks(): void
     {
         $store = $this->makeFailoverStore([]);
 
         $this->assertInstanceOf(CanFlushLocks::class, $store);
     }
 
-    public function testFlushLocksCallsFlushLocksOnAllBackingStores()
+    public function testFlushLocksCallsFlushLocksOnAllBackingStores(): void
     {
         $storeA = new ArrayStore;
         $storeB = new ArrayStore;
@@ -44,7 +44,7 @@ class CacheFailoverStoreTest extends TestCase
         $this->assertEmpty($storeB->locks);
     }
 
-    public function testFlushLocksReturnsTrueWhenNoStoreSupportsIt()
+    public function testFlushLocksReturnsTrueWhenNoStoreSupportsIt(): void
     {
         $store = $this->makeFailoverStore([]);
 

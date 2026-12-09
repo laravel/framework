@@ -25,19 +25,19 @@ class CacheBasedSessionHandlerTest extends TestCase
         Carbon::setTestNow();
     }
 
-    public function test_open()
+    public function test_open(): void
     {
         $result = $this->sessionHandler->open('path', 'session_name');
         $this->assertTrue($result);
     }
 
-    public function test_close()
+    public function test_close(): void
     {
         $result = $this->sessionHandler->close();
         $this->assertTrue($result);
     }
 
-    public function test_it_creates_session_ids()
+    public function test_it_creates_session_ids(): void
     {
         $sessionId = $this->sessionHandler->create_sid();
 
@@ -45,7 +45,7 @@ class CacheBasedSessionHandlerTest extends TestCase
         $this->assertNotEmpty($sessionId);
     }
 
-    public function test_validate_id_checks_cache()
+    public function test_validate_id_checks_cache(): void
     {
         $this->assertFalse($this->sessionHandler->validateId('session_id'));
 
@@ -54,7 +54,7 @@ class CacheBasedSessionHandlerTest extends TestCase
         $this->assertTrue($this->sessionHandler->validateId('session_id'));
     }
 
-    public function test_read_returns_data_from_cache()
+    public function test_read_returns_data_from_cache(): void
     {
         $this->sessionHandler->write(sessionId: 'session_id', data: 'session_data');
 
@@ -62,13 +62,13 @@ class CacheBasedSessionHandlerTest extends TestCase
         $this->assertSame('session_data', $data);
     }
 
-    public function test_read_returns_empty_string_if_no_data()
+    public function test_read_returns_empty_string_if_no_data(): void
     {
         $data = $this->sessionHandler->read(sessionId: 'some_id');
         $this->assertSame('', $data);
     }
 
-    public function test_write_stores_data_in_cache()
+    public function test_write_stores_data_in_cache(): void
     {
         Carbon::setTestNow('2000-01-01 00:00:00');
 
@@ -84,7 +84,7 @@ class CacheBasedSessionHandlerTest extends TestCase
         $this->assertSame('', $this->sessionHandler->read(sessionId: 'session_id'));
     }
 
-    public function test_destroy_removes_data_from_cache()
+    public function test_destroy_removes_data_from_cache(): void
     {
         $this->sessionHandler->write(sessionId: 'session_id', data: 'session_data');
 
@@ -94,14 +94,14 @@ class CacheBasedSessionHandlerTest extends TestCase
         $this->assertSame('', $this->sessionHandler->read(sessionId: 'session_id'));
     }
 
-    public function test_gc_returns_zero()
+    public function test_gc_returns_zero(): void
     {
         $result = $this->sessionHandler->gc(lifetime: 120);
 
         $this->assertEquals(0, $result);
     }
 
-    public function test_get_cache_returns_cache_instance()
+    public function test_get_cache_returns_cache_instance(): void
     {
         $cacheInstance = $this->sessionHandler->getCache();
 

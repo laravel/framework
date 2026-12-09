@@ -25,7 +25,7 @@ class DatabaseSqlServerSchemaBuilderTest extends SqlServerTestCase
         DB::statement('drop view if exists users_view');
     }
 
-    public function testGetTables()
+    public function testGetTables(): void
     {
         DB::statement('create view users_view AS select name, age from users');
 
@@ -46,12 +46,12 @@ class DatabaseSqlServerSchemaBuilderTest extends SqlServerTestCase
         );
     }
 
-    public function testColumnListing()
+    public function testColumnListing(): void
     {
         $this->assertSame(['id', 'name', 'age', 'color'], Schema::getColumnListing('users'));
     }
 
-    public function testDropEnumColumn()
+    public function testDropEnumColumn(): void
     {
         Schema::table('users', function (Blueprint $table): void {
             $table->dropColumn('color');
@@ -60,7 +60,7 @@ class DatabaseSqlServerSchemaBuilderTest extends SqlServerTestCase
         $this->assertFalse(Schema::hasColumn('users', 'color'));
     }
 
-    public function testGetViews()
+    public function testGetViews(): void
     {
         DB::statement('create view users_view AS select name, age from users');
 
@@ -70,12 +70,12 @@ class DatabaseSqlServerSchemaBuilderTest extends SqlServerTestCase
         $this->assertSame('users_view', $rows[0]['name']);
     }
 
-    public function testGetViewsWhenNoneExist()
+    public function testGetViewsWhenNoneExist(): void
     {
         $this->assertSame([], Schema::getViews());
     }
 
-    public function testComputedColumnsListing()
+    public function testComputedColumnsListing(): void
     {
         DB::statement('create table dbo.computed (id int identity (1,1) not null, computed as id + 1)');
 
@@ -83,7 +83,7 @@ class DatabaseSqlServerSchemaBuilderTest extends SqlServerTestCase
         $this->assertNull($userColumns[1]['generation']);
     }
 
-    public function testCreateIndexesOnline()
+    public function testCreateIndexesOnline(): void
     {
         Schema::create('table', function (Blueprint $table): void {
             $table->id();

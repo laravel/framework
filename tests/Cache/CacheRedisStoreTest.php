@@ -12,7 +12,7 @@ class CacheRedisStoreTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testGetAndSetPrefix()
+    public function testGetAndSetPrefix(): void
     {
         $redis = $this->getRedis();
         $this->assertSame('prefix:', $redis->getPrefix());

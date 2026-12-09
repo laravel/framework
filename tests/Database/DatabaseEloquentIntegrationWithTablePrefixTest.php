@@ -76,7 +76,7 @@ class DatabaseEloquentIntegrationWithTablePrefixTest extends TestCase
         Relation::morphMap([], false);
     }
 
-    public function testBasicModelHydration()
+    public function testBasicModelHydration(): void
     {
         EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
         EloquentTestUser::create(['email' => 'abigailotwell@gmail.com']);
@@ -89,7 +89,7 @@ class DatabaseEloquentIntegrationWithTablePrefixTest extends TestCase
         $this->assertCount(1, $models);
     }
 
-    public function testTablePrefixWithClonedConnection()
+    public function testTablePrefixWithClonedConnection(): void
     {
         $originalConnection = $this->connection();
         $originalPrefix = $originalConnection->getTablePrefix();
@@ -112,7 +112,7 @@ class DatabaseEloquentIntegrationWithTablePrefixTest extends TestCase
         $clonedConnection->getSchemaBuilder()->drop('test_table');
     }
 
-    public function testQueryGrammarUsesCorrectPrefixAfterCloning()
+    public function testQueryGrammarUsesCorrectPrefixAfterCloning(): void
     {
         $originalConnection = $this->connection();
 

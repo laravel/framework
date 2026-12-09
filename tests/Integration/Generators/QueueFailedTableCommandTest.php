@@ -6,7 +6,7 @@ use Illuminate\Queue\Console\FailedTableCommand;
 
 class QueueFailedTableCommandTest extends TestCase
 {
-    public function testCreateMakesMigration()
+    public function testCreateMakesMigration(): void
     {
         $this->artisan(FailedTableCommand::class)->assertExitCode(0);
 

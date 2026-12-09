@@ -34,7 +34,7 @@ class WithScheduleTest extends TestCase
             ->create();
     }
 
-    public function testDisplaySchedule()
+    public function testDisplaySchedule(): void
     {
         $this->artisan(ScheduleListCommand::class)
             ->assertSuccessful()
@@ -42,7 +42,7 @@ class WithScheduleTest extends TestCase
             ->expectsOutputToContain('  * * * * *  php artisan schedule:clear-cache .... Next Due: 1 minute from now');
     }
 
-    public function testScheduleCallbackRunsAfterConsoleRoutesAreLoaded()
+    public function testScheduleCallbackRunsAfterConsoleRoutesAreLoaded(): void
     {
         $this->app->make(ConsoleKernel::class)->all();
 
@@ -54,7 +54,7 @@ class WithScheduleTest extends TestCase
         $this->assertSame(['test:inspire', 'schedule:clear-cache'], $commands);
     }
 
-    public function testScheduleIsRegisteredOnceInEachClonedApplication()
+    public function testScheduleIsRegisteredOnceInEachClonedApplication(): void
     {
         $this->app->make(ConsoleKernel::class)->all();
         $expected = count($this->app->make(Schedule::class)->events());
@@ -74,7 +74,7 @@ class WithScheduleTest extends TestCase
         }
     }
 
-    public function testResolvingTheConsoleKernelInAClonedApplicationDoesNotRetainItOnTheBaseApplication()
+    public function testResolvingTheConsoleKernelInAClonedApplicationDoesNotRetainItOnTheBaseApplication(): void
     {
         $this->app->forgetInstance(ConsoleKernel::class);
 

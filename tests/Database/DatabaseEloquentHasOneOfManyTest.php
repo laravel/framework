@@ -84,19 +84,19 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->schema()->drop('soft_deleting_comments');
     }
 
-    public function testItGuessesRelationName()
+    public function testItGuessesRelationName(): void
     {
         $user = HasOneOfManyTestUser::make();
         $this->assertSame('latest_login', $user->latest_login()->getRelationName());
     }
 
-    public function testItGuessesRelationNameAndAddsOfManyWhenTableNameIsRelationName()
+    public function testItGuessesRelationNameAndAddsOfManyWhenTableNameIsRelationName(): void
     {
         $model = HasOneOfManyTestModel::make();
         $this->assertSame('logins_of_many', $model->logins()->getRelationName());
     }
 
-    public function testItUsesTheTableNameWhenOfManyIsCalledInsideAClosure()
+    public function testItUsesTheTableNameWhenOfManyIsCalledInsideAClosure(): void
     {
         HasOneOfManyTestUser::resolveRelationUsing('first_login_from_closure', function ($user) {
             return $user->hasOne(HasOneOfManyTestLogin::class, 'user_id')->ofMany('id', 'min');
@@ -112,7 +112,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertSame('logins_of_many', $user->first_login_from_closure()->getRelationName());
     }
 
-    public function testRelationNameCanBeSet()
+    public function testRelationNameCanBeSet(): void
     {
         $user = HasOneOfManyTestUser::create();
 
@@ -136,7 +136,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertSame('select "logins".* from "logins" inner join (select MAX("logins"."id") as "id_aggregate", "logins"."user_id" from "logins" where "logins"."user_id" = ? and "logins"."user_id" is not null group by "logins"."user_id") as "latest_login" on "latest_login"."id_aggregate" = "logins"."id" and "latest_login"."user_id" = "logins"."user_id" where "logins"."user_id" = ? and "logins"."user_id" is not null', $relation->getQuery()->toSql());
     }
 
-    public function testEagerLoadingAppliesConstraintsToInnerJoinSubQuery()
+    public function testEagerLoadingAppliesConstraintsToInnerJoinSubQuery(): void
     {
         $user = HasOneOfManyTestUser::create();
         $relation = $user->latest_login();
@@ -144,7 +144,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertSame('select MAX("logins"."id") as "id_aggregate", "logins"."user_id" from "logins" where "logins"."user_id" = ? and "logins"."user_id" is not null and "logins"."user_id" in (1) group by "logins"."user_id"', $relation->getOneOfManySubQuery()->toSql());
     }
 
-    public function testGlobalScopeIsNotAppliedWhenRelationIsDefinedWithoutGlobalScope()
+    public function testGlobalScopeIsNotAppliedWhenRelationIsDefinedWithoutGlobalScope(): void
     {
         HasOneOfManyTestLogin::addGlobalScope('test', function ($query): void {
             $query->orderBy('id');
@@ -159,7 +159,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         });
     }
 
-    public function testGlobalScopeIsNotAppliedWhenRelationIsDefinedWithoutGlobalScopeWithComplexQuery()
+    public function testGlobalScopeIsNotAppliedWhenRelationIsDefinedWithoutGlobalScopeWithComplexQuery(): void
     {
         HasOneOfManyTestPrice::addGlobalScope('test', function ($query): void {
             $query->orderBy('id');
@@ -173,20 +173,20 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         });
     }
 
-    public function testQualifyingSubSelectColumn()
+    public function testQualifyingSubSelectColumn(): void
     {
         $user = HasOneOfManyTestUser::create();
         $this->assertSame('latest_login.id', $user->latest_login()->qualifySubSelectColumn('id'));
     }
 
-    public function testItFailsWhenUsingInvalidAggregate()
+    public function testItFailsWhenUsingInvalidAggregate(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('Invalid aggregate [count] used within ofMany relation. Available aggregates: MIN, MAX'));
         $user = HasOneOfManyTestUser::make();
         $user->latest_login_with_invalid_aggregate();
     }
 
-    public function testItGetsCorrectResults()
+    public function testItGetsCorrectResults(): void
     {
         $user = HasOneOfManyTestUser::create();
         $previousLogin = $user->logins()->create();
@@ -197,7 +197,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertSame($latestLogin->id, $result->id);
     }
 
-    public function testResultDoesNotHaveAggregateColumn()
+    public function testResultDoesNotHaveAggregateColumn(): void
     {
         $user = HasOneOfManyTestUser::create();
         $user->logins()->create();
@@ -207,7 +207,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertFalse(isset($result->id_aggregate));
     }
 
-    public function testItGetsCorrectResultsUsingShortcutMethod()
+    public function testItGetsCorrectResultsUsingShortcutMethod(): void
     {
         $user = HasOneOfManyTestUser::create();
         $previousLogin = $user->logins()->create();
@@ -218,7 +218,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertSame($latestLogin->id, $result->id);
     }
 
-    public function testItGetsCorrectResultsUsingShortcutReceivingMultipleColumnsMethod()
+    public function testItGetsCorrectResultsUsingShortcutReceivingMultipleColumnsMethod(): void
     {
         $user = HasOneOfManyTestUser::create();
         $user->prices()->create([
@@ -233,7 +233,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertSame($price->id, $result->id);
     }
 
-    public function testKeyIsAddedToAggregatesWhenMissing()
+    public function testKeyIsAddedToAggregatesWhenMissing(): void
     {
         $user = HasOneOfManyTestUser::create();
         $user->prices()->create([
@@ -248,7 +248,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertSame($price->id, $result->id);
     }
 
-    public function testItGetsWithConstraintsCorrectResults()
+    public function testItGetsWithConstraintsCorrectResults(): void
     {
         $user = HasOneOfManyTestUser::create();
         $previousLogin = $user->logins()->create();
@@ -258,7 +258,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertNull($result);
     }
 
-    public function testItEagerLoadsCorrectModels()
+    public function testItEagerLoadsCorrectModels(): void
     {
         $user = HasOneOfManyTestUser::create();
         $user->logins()->create();
@@ -270,7 +270,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertSame($latestLogin->id, $user->latest_login->id);
     }
 
-    public function testItJoinsOtherTableInSubQuery()
+    public function testItJoinsOtherTableInSubQuery(): void
     {
         $user = HasOneOfManyTestUser::create();
         $user->logins()->create();
@@ -286,7 +286,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertNotNull($user->latest_login_with_foo_state);
     }
 
-    public function testHasNested()
+    public function testHasNested(): void
     {
         $user = HasOneOfManyTestUser::create();
         $previousLogin = $user->logins()->create();
@@ -303,7 +303,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertFalse($found);
     }
 
-    public function testWithHasNested()
+    public function testWithHasNested(): void
     {
         $user = HasOneOfManyTestUser::create();
         $previousLogin = $user->logins()->create();
@@ -324,7 +324,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertFalse($found);
     }
 
-    public function testExistenceQueriesOnSelfReferencingRelation()
+    public function testExistenceQueriesOnSelfReferencingRelation(): void
     {
         $first = HasOneOfManyTestComment::create();
         $second = HasOneOfManyTestComment::create();
@@ -336,7 +336,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertEquals([3, 4], HasOneOfManyTestComment::doesntHave('latestReply')->pluck('id')->all());
     }
 
-    public function testExistenceQueriesOnSelfReferencingRelationWithAggregateColumn()
+    public function testExistenceQueriesOnSelfReferencingRelationWithAggregateColumn(): void
     {
         $first = HasOneOfManyTestComment::create();
         $second = HasOneOfManyTestComment::create();
@@ -348,7 +348,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertEquals([1, 1, 0, 0, 0], HasOneOfManyTestComment::withCount('topReply')->pluck('top_reply_count')->all());
     }
 
-    public function testExistenceQueriesOnSelfReferencingRelationWithSoftDeletes()
+    public function testExistenceQueriesOnSelfReferencingRelationWithSoftDeletes(): void
     {
         $first = HasOneOfManyTestSoftDeletingComment::create();
         $second = HasOneOfManyTestSoftDeletingComment::create();
@@ -359,7 +359,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertEquals([1, 0, 0], HasOneOfManyTestSoftDeletingComment::withCount('latestReply')->pluck('latest_reply_count')->all());
     }
 
-    public function testHasCount()
+    public function testHasCount(): void
     {
         $user = HasOneOfManyTestUser::create();
         $user->logins()->create();
@@ -369,7 +369,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertEquals(1, $user->latest_login_count);
     }
 
-    public function testExists()
+    public function testExists(): void
     {
         $user = HasOneOfManyTestUser::create();
         $previousLogin = $user->logins()->create();
@@ -379,7 +379,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertTrue($user->latest_login()->whereKey($latestLogin->getKey())->exists());
     }
 
-    public function testIsMethod()
+    public function testIsMethod(): void
     {
         $user = HasOneOfManyTestUser::create();
         $login1 = $user->latest_login()->create();
@@ -389,7 +389,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertTrue($user->latest_login()->is($login2));
     }
 
-    public function testIsNotMethod()
+    public function testIsNotMethod(): void
     {
         $user = HasOneOfManyTestUser::create();
         $login1 = $user->latest_login()->create();
@@ -399,7 +399,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertFalse($user->latest_login()->isNot($login2));
     }
 
-    public function testGet()
+    public function testGet(): void
     {
         $user = HasOneOfManyTestUser::create();
         $previousLogin = $user->logins()->create();
@@ -413,7 +413,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertCount(0, $latestLogins);
     }
 
-    public function testCount()
+    public function testCount(): void
     {
         $user = HasOneOfManyTestUser::create();
         $user->logins()->create();
@@ -422,7 +422,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertSame(1, $user->latest_login()->count());
     }
 
-    public function testAggregate()
+    public function testAggregate(): void
     {
         $user = HasOneOfManyTestUser::create();
         $firstLogin = $user->logins()->create();
@@ -432,7 +432,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertSame($firstLogin->id, $user->first_login->id);
     }
 
-    public function testJoinConstraints()
+    public function testJoinConstraints(): void
     {
         $user = HasOneOfManyTestUser::create();
         $user->states()->create([
@@ -452,7 +452,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertSame($currentForState->id, $user->foo_state->id);
     }
 
-    public function testMultipleAggregates()
+    public function testMultipleAggregates(): void
     {
         $user = HasOneOfManyTestUser::create();
 
@@ -467,7 +467,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertSame($price->id, $user->price->id);
     }
 
-    public function testEagerLoadingWithMultipleAggregates()
+    public function testEagerLoadingWithMultipleAggregates(): void
     {
         $user1 = HasOneOfManyTestUser::create();
         $user2 = HasOneOfManyTestUser::create();
@@ -498,7 +498,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertSame($user2Price->id, $users[1]->price->id);
     }
 
-    public function testWithExists()
+    public function testWithExists(): void
     {
         $user = HasOneOfManyTestUser::create();
 
@@ -510,7 +510,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertTrue($user->latest_login_exists);
     }
 
-    public function testWithExistsWithConstraintsInJoinSubSelect()
+    public function testWithExistsWithConstraintsInJoinSubSelect(): void
     {
         $user = HasOneOfManyTestUser::create();
 
@@ -526,7 +526,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertTrue($user->foo_state_exists);
     }
 
-    public function testWithSoftDeletes()
+    public function testWithSoftDeletes(): void
     {
         $user = HasOneOfManyTestUser::create();
         $user->logins()->create();
@@ -534,7 +534,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertNotNull($user->latest_login_with_soft_deletes);
     }
 
-    public function testWithConstraintNotInAggregate()
+    public function testWithConstraintNotInAggregate(): void
     {
         $user = HasOneOfManyTestUser::create();
 
@@ -557,7 +557,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
         $this->assertSame($newFoo->id, $user->last_updated_foo_state->id);
     }
 
-    public function testItGetsCorrectResultUsingAtLeastTwoAggregatesDistinctFromId()
+    public function testItGetsCorrectResultUsingAtLeastTwoAggregatesDistinctFromId(): void
     {
         $user = HasOneOfManyTestUser::create();
 

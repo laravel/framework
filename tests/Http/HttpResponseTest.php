@@ -26,7 +26,7 @@ class HttpResponseTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testConstructorInitializesHeadersWithoutDeprecation()
+    public function testConstructorInitializesHeadersWithoutDeprecation(): void
     {
         $deprecations = [];
         set_error_handler(function ($severity, $message) use (&$deprecations): bool {
@@ -52,7 +52,7 @@ class HttpResponseTest extends TestCase
         $this->assertSame('{"foo":"bar"}', $response->getContent());
     }
 
-    public function testJsonResponsesAreConvertedAndHeadersAreSet()
+    public function testJsonResponsesAreConvertedAndHeadersAreSet(): void
     {
         $response = new Response(new ArrayableStub);
         $this->assertSame('{"foo":"bar"}', $response->getContent());
@@ -84,7 +84,7 @@ class HttpResponseTest extends TestCase
         $this->assertSame('application/json', $response->headers->get('Content-Type'));
     }
 
-    public function testRenderablesAreRendered()
+    public function testRenderablesAreRendered(): void
     {
         $renderable = new class implements Renderable
         {
@@ -97,7 +97,7 @@ class HttpResponseTest extends TestCase
         $this->assertSame('foo', $response->getContent());
     }
 
-    public function testHeader()
+    public function testHeader(): void
     {
         $response = new Response;
         $this->assertNull($response->headers->get('foo'));
@@ -109,7 +109,7 @@ class HttpResponseTest extends TestCase
         $this->assertSame('baz', $response->headers->get('foo'));
     }
 
-    public function testWithCookie()
+    public function testWithCookie(): void
     {
         $response = new Response;
         $this->assertCount(0, $response->headers->getCookies());
@@ -120,7 +120,7 @@ class HttpResponseTest extends TestCase
         $this->assertSame('bar', $cookies[0]->getValue());
     }
 
-    public function testWithCookies()
+    public function testWithCookies(): void
     {
         $response = new Response;
         $this->assertCount(0, $response->headers->getCookies());
@@ -136,7 +136,7 @@ class HttpResponseTest extends TestCase
         $this->assertSame('qux', $cookies[1]->getValue());
     }
 
-    public function testWithoutCookie()
+    public function testWithoutCookie(): void
     {
         $response = new Response;
         $this->assertCount(0, $response->headers->getCookies());
@@ -146,7 +146,7 @@ class HttpResponseTest extends TestCase
         $this->assertSame('foo', $cookies[0]->getName());
     }
 
-    public function testWithoutCookies()
+    public function testWithoutCookies(): void
     {
         $response = new Response;
         $this->assertCount(0, $response->headers->getCookies());
@@ -160,7 +160,7 @@ class HttpResponseTest extends TestCase
         $this->assertSame('baz', $cookies[1]->getName());
     }
 
-    public function testResponseCookiesInheritRequestSecureState()
+    public function testResponseCookiesInheritRequestSecureState(): void
     {
         $cookie = Cookie::create('foo', 'bar');
 
@@ -178,7 +178,7 @@ class HttpResponseTest extends TestCase
         $this->assertTrue($cookie->isSecure());
     }
 
-    public function testGetOriginalContent()
+    public function testGetOriginalContent(): void
     {
         $arr = ['foo' => 'bar'];
         $response = new Response;
@@ -186,7 +186,7 @@ class HttpResponseTest extends TestCase
         $this->assertSame($arr, $response->getOriginalContent());
     }
 
-    public function testGetOriginalContentRetrievesTheFirstOriginalContent()
+    public function testGetOriginalContentRetrievesTheFirstOriginalContent(): void
     {
         $previousResponse = new Response(['foo' => 'bar']);
         $response = new Response($previousResponse);
@@ -194,21 +194,21 @@ class HttpResponseTest extends TestCase
         $this->assertSame(['foo' => 'bar'], $response->getOriginalContent());
     }
 
-    public function testSetAndRetrieveStatusCode()
+    public function testSetAndRetrieveStatusCode(): void
     {
         $response = new Response('foo');
         $response->setStatusCode(404);
         $this->assertSame(404, $response->getStatusCode());
     }
 
-    public function testSetStatusCodeAndRetrieveStatusText()
+    public function testSetStatusCodeAndRetrieveStatusText(): void
     {
         $response = new Response('foo');
         $response->setStatusCode(404);
         $this->assertSame('Not Found', $response->statusText());
     }
 
-    public function testOnlyInputOnRedirect()
+    public function testOnlyInputOnRedirect(): void
     {
         $response = new RedirectResponse('foo.bar');
         $response->setRequest(Request::create('/', 'GET', ['name' => 'Taylor', 'age' => 26]));
@@ -220,7 +220,7 @@ class HttpResponseTest extends TestCase
         $this->assertContains('_old_input', $session->get('_flash.new', []));
     }
 
-    public function testExceptInputOnRedirect()
+    public function testExceptInputOnRedirect(): void
     {
         $response = new RedirectResponse('foo.bar');
         $response->setRequest(Request::create('/', 'GET', ['name' => 'Taylor', 'age' => 26]));
@@ -232,7 +232,7 @@ class HttpResponseTest extends TestCase
         $this->assertContains('_old_input', $session->get('_flash.new', []));
     }
 
-    public function testFlashingErrorsOnRedirect()
+    public function testFlashingErrorsOnRedirect(): void
     {
         $response = new RedirectResponse('foo.bar');
         $response->setRequest(Request::create('/', 'GET', ['name' => 'Taylor', 'age' => 26]));
@@ -248,7 +248,7 @@ class HttpResponseTest extends TestCase
         $this->assertSame(['required'], $errors->getBag('default')->get('name'));
     }
 
-    public function testSettersGettersOnRequest()
+    public function testSettersGettersOnRequest(): void
     {
         $response = new RedirectResponse('foo.bar');
         $this->assertNull($response->getRequest());
@@ -262,7 +262,7 @@ class HttpResponseTest extends TestCase
         $this->assertSame($session, $response->getSession());
     }
 
-    public function testRedirectWithErrorsArrayConvertsToMessageBag()
+    public function testRedirectWithErrorsArrayConvertsToMessageBag(): void
     {
         $response = new RedirectResponse('foo.bar');
         $response->setRequest(Request::create('/', 'GET', ['name' => 'Taylor', 'age' => 26]));
@@ -277,7 +277,7 @@ class HttpResponseTest extends TestCase
         $this->assertSame(['bar'], $errors->getBag('default')->get('foo'));
     }
 
-    public function testWithHeaders()
+    public function testWithHeaders(): void
     {
         $response = new Response(null, 200, ['foo' => 'bar']);
         $this->assertSame('bar', $response->headers->get('foo'));
@@ -297,7 +297,7 @@ class HttpResponseTest extends TestCase
         $this->assertSame('TATA', $response->headers->get('titi'));
     }
 
-    public function testWithoutHeader()
+    public function testWithoutHeader(): void
     {
         $response = new Response(null, 200, ['foo' => 'bar', 'baz' => 'qux', 'zal' => 'ter']);
         $this->assertSame('bar', $response->headers->get('foo'));
@@ -317,7 +317,7 @@ class HttpResponseTest extends TestCase
         $this->assertNull($response->headers->get('zal'));
     }
 
-    public function testMagicCall()
+    public function testMagicCall(): void
     {
         $response = new RedirectResponse('foo.bar');
         $response->setRequest(Request::create('/', 'GET', ['name' => 'Taylor', 'age' => 26]));
@@ -329,7 +329,7 @@ class HttpResponseTest extends TestCase
         $this->assertContains('foo', $session->get('_flash.new', []));
     }
 
-    public function testMagicCallException()
+    public function testMagicCallException(): void
     {
         $this->expectExceptionObject(new BadMethodCallException('Call to undefined method Illuminate\Http\RedirectResponse::doesNotExist()'));
 

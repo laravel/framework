@@ -26,7 +26,7 @@ class EloquentMorphToTouchesTest extends DatabaseTestCase
         Post::create();
     }
 
-    public function testNotNull()
+    public function testNotNull(): void
     {
         $comment = (new Comment)->commentable()->associate(Post::first());
 
@@ -37,7 +37,7 @@ class EloquentMorphToTouchesTest extends DatabaseTestCase
         $this->assertCount(2, DB::getQueryLog());
     }
 
-    public function testNull()
+    public function testNull(): void
     {
         DB::enableQueryLog();
 

@@ -31,14 +31,14 @@ class EloquentMassPrunableTest extends DatabaseTestCase
         });
     }
 
-    public function testPrunableMethodMustBeImplemented()
+    public function testPrunableMethodMustBeImplemented(): void
     {
         $this->expectExceptionObject(new LogicException('Please implement'));
 
         MassPrunableTestModelMissingPrunableMethod::create()->pruneAll();
     }
 
-    public function testPrunesRecords()
+    public function testPrunesRecords(): void
     {
         Event::fake();
 
@@ -55,7 +55,7 @@ class EloquentMassPrunableTest extends DatabaseTestCase
         $this->assertEquals(3500, MassPrunableTestModel::count());
     }
 
-    public function testPrunesSoftDeletedRecords()
+    public function testPrunesSoftDeletedRecords(): void
     {
         Event::fake();
 

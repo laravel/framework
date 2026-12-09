@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 #[RequiresPhpExtension('memcached')]
 class MemcachedTaggedCacheTest extends MemcachedIntegrationTestCase
 {
-    public function testMemcachedCanStoreAndRetrieveTaggedCacheItems()
+    public function testMemcachedCanStoreAndRetrieveTaggedCacheItems(): void
     {
         $store = Cache::store('memcached');
 
@@ -31,7 +31,7 @@ class MemcachedTaggedCacheTest extends MemcachedIntegrationTestCase
         $this->assertNull($store->tags(['people', 'artists'])->get('John'));
     }
 
-    public function testMemcachedCanStoreManyTaggedCacheItems()
+    public function testMemcachedCanStoreManyTaggedCacheItems(): void
     {
         $store = Cache::store('memcached');
 
@@ -51,7 +51,7 @@ class MemcachedTaggedCacheTest extends MemcachedIntegrationTestCase
         $this->assertNull($store->tags(['people', 'artists'])->get('Jane'));
     }
 
-    public function testMemcachedCanStoreAndFlushTaggedCacheItems()
+    public function testMemcachedCanStoreAndFlushTaggedCacheItems(): void
     {
         $store = Cache::store('memcached');
 

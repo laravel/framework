@@ -21,7 +21,7 @@ class OnceHelperTest extends TestCase
         UserFactory::times(2)->unverified()->create();
     }
 
-    public function testItCanCacheStaticMethodWithoutParameters()
+    public function testItCanCacheStaticMethodWithoutParameters(): void
     {
         DB::enableQueryLog();
         DB::flushQueryLog();
@@ -42,7 +42,7 @@ class OnceHelperTest extends TestCase
         DB::disableQueryLog();
     }
 
-    public function testItCanCacheStaticMethodWithParameters()
+    public function testItCanCacheStaticMethodWithParameters(): void
     {
         DB::enableQueryLog();
         DB::flushQueryLog();

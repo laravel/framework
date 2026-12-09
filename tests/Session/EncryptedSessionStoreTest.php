@@ -14,7 +14,7 @@ class EncryptedSessionStoreTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testSessionIsProperlyEncrypted()
+    public function testSessionIsProperlyEncrypted(): void
     {
         $session = $this->getSession();
         $session->getEncrypter()->expects('decrypt')->with(serialize([]))->returns(serialize([]));

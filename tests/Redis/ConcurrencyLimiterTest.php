@@ -16,7 +16,7 @@ class ConcurrencyLimiterTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testAcquireUsesHashTagsOnPhpRedisClusterConnection()
+    public function testAcquireUsesHashTagsOnPhpRedisClusterConnection(): void
     {
         $connection = Double::for(PhpRedisClusterConnection::class)->passthru();
         $connection->expects('isCluster')->returns(true);
@@ -43,7 +43,7 @@ class ConcurrencyLimiterTest extends TestCase
         $this->assertSame('executed', $result);
     }
 
-    public function testAcquireUsesPlainKeysOnNonClusterConnection()
+    public function testAcquireUsesPlainKeysOnNonClusterConnection(): void
     {
         $connection = Double::for(PhpRedisConnection::class)->passthru();
         $connection->expects('isCluster')->returns(false);
@@ -67,7 +67,7 @@ class ConcurrencyLimiterTest extends TestCase
         $this->assertSame('done', $result);
     }
 
-    public function testAcquireUsesHashTagsOnPredisClusterConnection()
+    public function testAcquireUsesHashTagsOnPredisClusterConnection(): void
     {
         $connection = Double::for(PredisClusterConnection::class)->passthru();
         $connection->expects('isCluster')->returns(true);
@@ -93,7 +93,7 @@ class ConcurrencyLimiterTest extends TestCase
         $this->assertSame('ok', $result);
     }
 
-    public function testReleaseKeyMatchesAcquireKeyOnCluster()
+    public function testReleaseKeyMatchesAcquireKeyOnCluster(): void
     {
         $connection = Double::for(PhpRedisClusterConnection::class)->passthru();
         $connection->expects('isCluster')->returns(true);
@@ -113,7 +113,7 @@ class ConcurrencyLimiterTest extends TestCase
         });
     }
 
-    public function testAcquireDoesNotDoubleWrapPreExistingHashTags()
+    public function testAcquireDoesNotDoubleWrapPreExistingHashTags(): void
     {
         $connection = Double::for(PhpRedisClusterConnection::class)->passthru();
         $connection->expects('isCluster')->returns(true);
@@ -137,7 +137,7 @@ class ConcurrencyLimiterTest extends TestCase
         $this->assertSame('ok', $result);
     }
 
-    public function testAcquireWrapsUnmatchedBraceOnCluster()
+    public function testAcquireWrapsUnmatchedBraceOnCluster(): void
     {
         $connection = Double::for(PhpRedisClusterConnection::class)->passthru();
         $connection->expects('isCluster')->returns(true);
@@ -161,7 +161,7 @@ class ConcurrencyLimiterTest extends TestCase
         $this->assertSame('ok', $result);
     }
 
-    public function testAcquireWrapsEmptyBracesOnCluster()
+    public function testAcquireWrapsEmptyBracesOnCluster(): void
     {
         $connection = Double::for(PhpRedisClusterConnection::class)->passthru();
         $connection->expects('isCluster')->returns(true);
@@ -185,7 +185,7 @@ class ConcurrencyLimiterTest extends TestCase
         $this->assertSame('ok', $result);
     }
 
-    public function testAcquireUsesPlainKeysOnPredisNonClusterConnection()
+    public function testAcquireUsesPlainKeysOnPredisNonClusterConnection(): void
     {
         $connection = Double::for(PredisConnection::class)->passthru();
         $connection->expects('isCluster')->returns(false);

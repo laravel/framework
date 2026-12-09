@@ -38,7 +38,7 @@ class AuthenticateMiddlewareTest extends TestCase
         Container::setInstance(null);
     }
 
-    public function testItCanGenerateDefinitionViaStaticMethod()
+    public function testItCanGenerateDefinitionViaStaticMethod(): void
     {
         $signature = Authenticate::using('foo');
         $this->assertSame('Illuminate\Auth\Middleware\Authenticate:foo', $signature);
@@ -50,7 +50,7 @@ class AuthenticateMiddlewareTest extends TestCase
         $this->assertSame('Illuminate\Auth\Middleware\Authenticate:foo,bar,baz', $signature);
     }
 
-    public function testItCanGenerateDefinitionViaStaticMethodForBasic()
+    public function testItCanGenerateDefinitionViaStaticMethodForBasic(): void
     {
         $signature = AuthenticateWithBasicAuth::using('guard');
         $this->assertSame('Illuminate\Auth\Middleware\AuthenticateWithBasicAuth:guard', $signature);
@@ -62,7 +62,7 @@ class AuthenticateMiddlewareTest extends TestCase
         $this->assertSame('Illuminate\Auth\Middleware\AuthenticateWithBasicAuth:,field', $signature);
     }
 
-    public function testDefaultUnauthenticatedThrows()
+    public function testDefaultUnauthenticatedThrows(): void
     {
         $this->expectExceptionObject(new AuthenticationException('Unauthenticated.'));
 
@@ -71,7 +71,7 @@ class AuthenticateMiddlewareTest extends TestCase
         $this->authenticate();
     }
 
-    public function testDefaultUnauthenticatedThrowsWithGuards()
+    public function testDefaultUnauthenticatedThrowsWithGuards(): void
     {
         try {
             $this->registerAuthDriver('default', false);
@@ -86,7 +86,7 @@ class AuthenticateMiddlewareTest extends TestCase
         $this->fail();
     }
 
-    public function testDefaultAuthenticatedKeepsDefaultDriver()
+    public function testDefaultAuthenticatedKeepsDefaultDriver(): void
     {
         $driver = $this->registerAuthDriver('default', true);
 
@@ -95,7 +95,7 @@ class AuthenticateMiddlewareTest extends TestCase
         $this->assertSame($driver, $this->auth->guard());
     }
 
-    public function testSecondaryAuthenticatedUpdatesDefaultDriver()
+    public function testSecondaryAuthenticatedUpdatesDefaultDriver(): void
     {
         $this->registerAuthDriver('default', false);
 
@@ -106,7 +106,7 @@ class AuthenticateMiddlewareTest extends TestCase
         $this->assertSame($secondary, $this->auth->guard());
     }
 
-    public function testMultipleDriversUnauthenticatedThrows()
+    public function testMultipleDriversUnauthenticatedThrows(): void
     {
         $this->expectExceptionObject(new AuthenticationException('Unauthenticated.'));
 
@@ -117,7 +117,7 @@ class AuthenticateMiddlewareTest extends TestCase
         $this->authenticate('default', 'secondary');
     }
 
-    public function testMultipleDriversUnauthenticatedThrowsWithGuards()
+    public function testMultipleDriversUnauthenticatedThrowsWithGuards(): void
     {
         $expectedGuards = ['default', 'secondary'];
 
@@ -136,7 +136,7 @@ class AuthenticateMiddlewareTest extends TestCase
         $this->fail();
     }
 
-    public function testMultipleDriversAuthenticatedUpdatesDefault()
+    public function testMultipleDriversAuthenticatedUpdatesDefault(): void
     {
         $this->registerAuthDriver('default', false);
 
@@ -147,13 +147,13 @@ class AuthenticateMiddlewareTest extends TestCase
         $this->assertSame($secondary, $this->auth->guard());
     }
 
-    public function testCustomDriverClosureBoundObjectIsAuthManager()
+    public function testCustomDriverClosureBoundObjectIsAuthManager(): void
     {
         $this->auth->extend(__CLASS__, fn () => $this);
         $this->assertSame($this->auth, $this->auth->guard(__CLASS__));
     }
 
-    public function testCustomDriverStatic()
+    public function testCustomDriverStatic(): void
     {
         $driver = new stdClass;
 
@@ -161,7 +161,7 @@ class AuthenticateMiddlewareTest extends TestCase
         $this->assertSame($driver, $this->auth->guard(__CLASS__));
     }
 
-    public function testCustomInvokableDriver()
+    public function testCustomInvokableDriver(): void
     {
         $driver = new stdClass;
         $creator = new CustomAuthDriver($driver);
@@ -170,7 +170,7 @@ class AuthenticateMiddlewareTest extends TestCase
         $this->assertSame($driver, $this->auth->guard(__CLASS__));
     }
 
-    public function testAuthManagerCanResolveBackedEnumGuard()
+    public function testAuthManagerCanResolveBackedEnumGuard(): void
     {
         $driver = $this->registerAuthDriver('default', true);
 
@@ -181,7 +181,7 @@ class AuthenticateMiddlewareTest extends TestCase
         $this->assertSame($driver, $guard1);
     }
 
-    public function testShouldUseAcceptsBackedEnum()
+    public function testShouldUseAcceptsBackedEnum(): void
     {
         $this->registerAuthDriver('default', true);
         $secondary = $this->registerAuthDriver('secondary', true);
@@ -192,7 +192,7 @@ class AuthenticateMiddlewareTest extends TestCase
         $this->assertSame($secondary, $this->auth->guard());
     }
 
-    public function testSetDefaultDriverAcceptsBackedEnum()
+    public function testSetDefaultDriverAcceptsBackedEnum(): void
     {
         $this->auth->setDefaultDriver(GuardName::Secondary);
 

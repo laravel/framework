@@ -18,7 +18,7 @@ class AuthDatabaseUserProviderTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testRetrieveByIDReturnsUserWhenUserIsFound()
+    public function testRetrieveByIDReturnsUserWhenUserIsFound(): void
     {
         $provider = $this->newProvider();
         $user = $provider->retrieveById(3);
@@ -28,7 +28,7 @@ class AuthDatabaseUserProviderTest extends TestCase
         $this->assertSame('taylor', $user->name);
     }
 
-    public function testRetrieveByIDReturnsNullWhenUserIsNotFound()
+    public function testRetrieveByIDReturnsNullWhenUserIsNotFound(): void
     {
         $provider = $this->newProvider();
         $user = $provider->retrieveById(99);
@@ -36,7 +36,7 @@ class AuthDatabaseUserProviderTest extends TestCase
         $this->assertNull($user);
     }
 
-    public function testRetrieveByTokenReturnsUser()
+    public function testRetrieveByTokenReturnsUser(): void
     {
         $provider = $this->newProvider();
         $user = $provider->retrieveByToken(3, 'a');
@@ -45,7 +45,7 @@ class AuthDatabaseUserProviderTest extends TestCase
         $this->assertSame(3, $user->getAuthIdentifier());
     }
 
-    public function testRetrieveTokenWithBadIdentifierReturnsNull()
+    public function testRetrieveTokenWithBadIdentifierReturnsNull(): void
     {
         $provider = $this->newProvider();
         $user = $provider->retrieveByToken(99, 'a');
@@ -53,7 +53,7 @@ class AuthDatabaseUserProviderTest extends TestCase
         $this->assertNull($user);
     }
 
-    public function testRetrieveByBadTokenReturnsNull()
+    public function testRetrieveByBadTokenReturnsNull(): void
     {
         $provider = $this->newProvider();
         $user = $provider->retrieveByToken(1, 'a');
@@ -61,7 +61,7 @@ class AuthDatabaseUserProviderTest extends TestCase
         $this->assertNull($user);
     }
 
-    public function testRetrieveByCredentialsReturnsUserWhenUserIsFound()
+    public function testRetrieveByCredentialsReturnsUserWhenUserIsFound(): void
     {
         $provider = $this->newProvider();
         $user = $provider->retrieveByCredentials(['username' => 'dayle', 'password' => 'foo', 'group' => ['one', 'two']]);
@@ -71,7 +71,7 @@ class AuthDatabaseUserProviderTest extends TestCase
         $this->assertSame('taylor', $user->name);
     }
 
-    public function testRetrieveByCredentialsAcceptsCallback()
+    public function testRetrieveByCredentialsAcceptsCallback(): void
     {
         $provider = $this->newProvider();
 
@@ -85,7 +85,7 @@ class AuthDatabaseUserProviderTest extends TestCase
         $this->assertSame('taylor', $user->name);
     }
 
-    public function testRetrieveByCredentialsReturnsNullWhenUserIsFound()
+    public function testRetrieveByCredentialsReturnsNullWhenUserIsFound(): void
     {
         $provider = $this->newProvider();
         $user = $provider->retrieveByCredentials(['username' => 'nobody']);
@@ -93,7 +93,7 @@ class AuthDatabaseUserProviderTest extends TestCase
         $this->assertNull($user);
     }
 
-    public function testRetrieveByCredentialsWithMultiplyPasswordsReturnsNull()
+    public function testRetrieveByCredentialsWithMultiplyPasswordsReturnsNull(): void
     {
         $conn = new Connection(new PDO('sqlite::memory:'));
         $hasher = new BcryptHasher;
@@ -106,7 +106,7 @@ class AuthDatabaseUserProviderTest extends TestCase
         $this->assertNull($user);
     }
 
-    public function testCredentialValidation()
+    public function testCredentialValidation(): void
     {
         $conn = new Connection(new PDO('sqlite::memory:'));
         $hasher = new BcryptHasher(['rounds' => 4]);
@@ -117,7 +117,7 @@ class AuthDatabaseUserProviderTest extends TestCase
         $this->assertTrue($result);
     }
 
-    public function testCredentialValidationFails()
+    public function testCredentialValidationFails(): void
     {
         $conn = new Connection(new PDO('sqlite::memory:'));
         $hasher = new BcryptHasher(['rounds' => 4]);
@@ -128,7 +128,7 @@ class AuthDatabaseUserProviderTest extends TestCase
         $this->assertFalse($result);
     }
 
-    public function testCredentialValidationFailsGracefullyWithNullPassword()
+    public function testCredentialValidationFailsGracefullyWithNullPassword(): void
     {
         $conn = new Connection(new PDO('sqlite::memory:'));
         $hasher = Double::for(Hasher::class);
@@ -141,7 +141,7 @@ class AuthDatabaseUserProviderTest extends TestCase
         $this->assertFalse($result);
     }
 
-    public function testRehashPasswordIfRequired()
+    public function testRehashPasswordIfRequired(): void
     {
         $connection = $this->newConnection();
         $connection->table('foo')->where('id', 3)->update(['password' => (new BcryptHasher(['rounds' => 4]))->make('plain')]);
@@ -155,7 +155,7 @@ class AuthDatabaseUserProviderTest extends TestCase
         $this->assertFalse($hasher->needsRehash($hash));
     }
 
-    public function testDontRehashPasswordIfNotRequired()
+    public function testDontRehashPasswordIfNotRequired(): void
     {
         $hasher = new BcryptHasher(['rounds' => 5]);
         $connection = $this->newConnection();

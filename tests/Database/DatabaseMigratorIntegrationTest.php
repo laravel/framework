@@ -84,7 +84,7 @@ class DatabaseMigratorIntegrationTest extends TestCase
         Facade::setFacadeApplication(null);
     }
 
-    public function testBasicMigrationOfSingleFolder()
+    public function testBasicMigrationOfSingleFolder(): void
     {
         $ran = $this->migrator->run([__DIR__.'/Fixtures/migrations/one']);
 
@@ -95,7 +95,7 @@ class DatabaseMigratorIntegrationTest extends TestCase
         $this->assertStringContainsString('password_resets', $ran[1]);
     }
 
-    public function testMigrationsDefaultConnectionCanBeChanged()
+    public function testMigrationsDefaultConnectionCanBeChanged(): void
     {
         $ran = $this->migrator->usingConnection('sqlite2', function () {
             return $this->migrator->run([__DIR__.'/Fixtures/migrations/one'], ['database' => 'sqllite3']);
@@ -112,7 +112,7 @@ class DatabaseMigratorIntegrationTest extends TestCase
         $this->assertTrue(Str::contains($ran[1], 'password_resets'));
     }
 
-    public function testMigrationsCanEachDefineConnection()
+    public function testMigrationsCanEachDefineConnection(): void
     {
         $ran = $this->migrator->run([__DIR__.'/Fixtures/migrations/connection_configured']);
 
@@ -127,7 +127,7 @@ class DatabaseMigratorIntegrationTest extends TestCase
         $this->assertTrue(Str::contains($ran[1], 'jobs'));
     }
 
-    public function testMigratorCannotChangeDefinedMigrationConnection()
+    public function testMigratorCannotChangeDefinedMigrationConnection(): void
     {
         $ran = $this->migrator->usingConnection('sqlite2', function () {
             return $this->migrator->run([__DIR__.'/Fixtures/migrations/connection_configured']);
@@ -144,7 +144,7 @@ class DatabaseMigratorIntegrationTest extends TestCase
         $this->assertTrue(Str::contains($ran[1], 'jobs'));
     }
 
-    public function testMigrationsCanBeRolledBack()
+    public function testMigrationsCanBeRolledBack(): void
     {
         $this->migrator->run([__DIR__.'/Fixtures/migrations/one']);
         $this->assertTrue($this->db::schema()->hasTable('users'));
@@ -157,7 +157,7 @@ class DatabaseMigratorIntegrationTest extends TestCase
         $this->assertStringContainsString('users', $rolledBack[1]);
     }
 
-    public function testMigrationsCanBeResetUsingAnString()
+    public function testMigrationsCanBeResetUsingAnString(): void
     {
         $this->migrator->run([__DIR__.'/Fixtures/migrations/one']);
         $this->assertTrue($this->db::schema()->hasTable('users'));
@@ -170,7 +170,7 @@ class DatabaseMigratorIntegrationTest extends TestCase
         $this->assertStringContainsString('users', $rolledBack[1]);
     }
 
-    public function testMigrationsCanBeResetUsingAnArray()
+    public function testMigrationsCanBeResetUsingAnArray(): void
     {
         $this->migrator->run([__DIR__.'/Fixtures/migrations/one']);
         $this->assertTrue($this->db::schema()->hasTable('users'));
@@ -183,7 +183,7 @@ class DatabaseMigratorIntegrationTest extends TestCase
         $this->assertStringContainsString('users', $rolledBack[1]);
     }
 
-    public function testNoErrorIsThrownWhenNoOutstandingMigrationsExist()
+    public function testNoErrorIsThrownWhenNoOutstandingMigrationsExist(): void
     {
         $this->migrator->run([__DIR__.'/Fixtures/migrations/one']);
         $this->assertTrue($this->db::schema()->hasTable('users'));
@@ -191,7 +191,7 @@ class DatabaseMigratorIntegrationTest extends TestCase
         $this->migrator->run([__DIR__.'/Fixtures/migrations/one']);
     }
 
-    public function testNoErrorIsThrownWhenNothingToRollback()
+    public function testNoErrorIsThrownWhenNothingToRollback(): void
     {
         $this->migrator->run([__DIR__.'/Fixtures/migrations/one']);
         $this->assertTrue($this->db::schema()->hasTable('users'));
@@ -202,7 +202,7 @@ class DatabaseMigratorIntegrationTest extends TestCase
         $this->migrator->rollback([__DIR__.'/Fixtures/migrations/one']);
     }
 
-    public function testMigrationsCanRunAcrossMultiplePaths()
+    public function testMigrationsCanRunAcrossMultiplePaths(): void
     {
         $this->migrator->run([__DIR__.'/Fixtures/migrations/one', __DIR__.'/Fixtures/migrations/two']);
         $this->assertTrue($this->db::schema()->hasTable('users'));
@@ -210,7 +210,7 @@ class DatabaseMigratorIntegrationTest extends TestCase
         $this->assertTrue($this->db::schema()->hasTable('flights'));
     }
 
-    public function testMigrationsCanBeRolledBackAcrossMultiplePaths()
+    public function testMigrationsCanBeRolledBackAcrossMultiplePaths(): void
     {
         $this->migrator->run([__DIR__.'/Fixtures/migrations/one', __DIR__.'/Fixtures/migrations/two']);
         $this->assertTrue($this->db::schema()->hasTable('users'));
@@ -222,7 +222,7 @@ class DatabaseMigratorIntegrationTest extends TestCase
         $this->assertFalse($this->db::schema()->hasTable('flights'));
     }
 
-    public function testMigrationsCanBeResetAcrossMultiplePaths()
+    public function testMigrationsCanBeResetAcrossMultiplePaths(): void
     {
         $this->migrator->run([__DIR__.'/Fixtures/migrations/one', __DIR__.'/Fixtures/migrations/two']);
         $this->assertTrue($this->db::schema()->hasTable('users'));
@@ -234,7 +234,7 @@ class DatabaseMigratorIntegrationTest extends TestCase
         $this->assertFalse($this->db::schema()->hasTable('flights'));
     }
 
-    public function testMigrationsCanBeProperlySortedAcrossMultiplePaths()
+    public function testMigrationsCanBeProperlySortedAcrossMultiplePaths(): void
     {
         $paths = [__DIR__.'/Fixtures/migrations/multi_path/vendor', __DIR__.'/Fixtures/migrations/multi_path/app'];
 
@@ -256,40 +256,40 @@ class DatabaseMigratorIntegrationTest extends TestCase
         $this->assertEquals($expected, $migrationsFilesFullPaths);
     }
 
-    public function testConnectionPriorToMigrationIsNotChangedAfterMigration()
+    public function testConnectionPriorToMigrationIsNotChangedAfterMigration(): void
     {
         $this->migrator->setConnection('default');
         $this->migrator->run([__DIR__.'/Fixtures/migrations/one'], ['database' => 'sqlite2']);
         $this->assertSame('default', $this->migrator->getConnection());
     }
 
-    public function testConnectionPriorToMigrationIsNotChangedAfterRollback()
-    {
-        $this->migrator->setConnection('default');
-        $this->migrator->run([__DIR__.'/Fixtures/migrations/one'], ['database' => 'sqlite2']);
-        $this->migrator->rollback([__DIR__.'/Fixtures/migrations/one'], ['database' => 'sqlite2']);
-        $this->assertSame('default', $this->migrator->getConnection());
-    }
-
-    public function testConnectionPriorToMigrationIsNotChangedWhenNoOutstandingMigrationsExist()
-    {
-        $this->migrator->setConnection('default');
-        $this->migrator->run([__DIR__.'/Fixtures/migrations/one'], ['database' => 'sqlite2']);
-        $this->migrator->setConnection('default');
-        $this->migrator->run([__DIR__.'/Fixtures/migrations/one'], ['database' => 'sqlite2']);
-        $this->assertSame('default', $this->migrator->getConnection());
-    }
-
-    public function testConnectionPriorToMigrationIsNotChangedWhenNothingToRollback()
+    public function testConnectionPriorToMigrationIsNotChangedAfterRollback(): void
     {
         $this->migrator->setConnection('default');
         $this->migrator->run([__DIR__.'/Fixtures/migrations/one'], ['database' => 'sqlite2']);
         $this->migrator->rollback([__DIR__.'/Fixtures/migrations/one'], ['database' => 'sqlite2']);
+        $this->assertSame('default', $this->migrator->getConnection());
+    }
+
+    public function testConnectionPriorToMigrationIsNotChangedWhenNoOutstandingMigrationsExist(): void
+    {
+        $this->migrator->setConnection('default');
+        $this->migrator->run([__DIR__.'/Fixtures/migrations/one'], ['database' => 'sqlite2']);
+        $this->migrator->setConnection('default');
+        $this->migrator->run([__DIR__.'/Fixtures/migrations/one'], ['database' => 'sqlite2']);
+        $this->assertSame('default', $this->migrator->getConnection());
+    }
+
+    public function testConnectionPriorToMigrationIsNotChangedWhenNothingToRollback(): void
+    {
+        $this->migrator->setConnection('default');
+        $this->migrator->run([__DIR__.'/Fixtures/migrations/one'], ['database' => 'sqlite2']);
+        $this->migrator->rollback([__DIR__.'/Fixtures/migrations/one'], ['database' => 'sqlite2']);
         $this->migrator->rollback([__DIR__.'/Fixtures/migrations/one'], ['database' => 'sqlite2']);
         $this->assertSame('default', $this->migrator->getConnection());
     }
 
-    public function testConnectionPriorToMigrationIsNotChangedAfterMigrateReset()
+    public function testConnectionPriorToMigrationIsNotChangedAfterMigrateReset(): void
     {
         $this->migrator->setConnection('default');
         $this->migrator->run([__DIR__.'/Fixtures/migrations/one'], ['database' => 'sqlite2']);

@@ -35,7 +35,7 @@ class HandleCorsTest extends TestCase
         $this->addApiRoutes($router);
     }
 
-    public function testShouldReturnHeaderAssessControlAllowOriginWhenDontHaveHttpOriginOnRequest()
+    public function testShouldReturnHeaderAssessControlAllowOriginWhenDontHaveHttpOriginOnRequest(): void
     {
         $crawler = $this->call('OPTIONS', 'api/ping', [], [], [], [
             'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'POST',
@@ -45,7 +45,7 @@ class HandleCorsTest extends TestCase
         $this->assertEquals(204, $crawler->getStatusCode());
     }
 
-    public function testOptionsAllowOriginAllowed()
+    public function testOptionsAllowOriginAllowed(): void
     {
         $crawler = $this->call('OPTIONS', 'api/ping', [], [], [], [
             'HTTP_ORIGIN' => 'http://localhost',
@@ -56,7 +56,7 @@ class HandleCorsTest extends TestCase
         $this->assertEquals(204, $crawler->getStatusCode());
     }
 
-    public function testAllowAllOrigins()
+    public function testAllowAllOrigins(): void
     {
         $this->app['config']->set('cors.allowed_origins', ['*']);
 
@@ -69,7 +69,7 @@ class HandleCorsTest extends TestCase
         $this->assertEquals(204, $crawler->getStatusCode());
     }
 
-    public function testAllowAllOriginsWildcard()
+    public function testAllowAllOriginsWildcard(): void
     {
         $this->app['config']->set('cors.allowed_origins', ['*.laravel.com']);
 
@@ -82,7 +82,7 @@ class HandleCorsTest extends TestCase
         $this->assertEquals(204, $crawler->getStatusCode());
     }
 
-    public function testOriginsWildcardIncludesNestedSubdomains()
+    public function testOriginsWildcardIncludesNestedSubdomains(): void
     {
         $this->app['config']->set('cors.allowed_origins', ['*.laravel.com']);
 
@@ -95,7 +95,7 @@ class HandleCorsTest extends TestCase
         $this->assertEquals(204, $crawler->getStatusCode());
     }
 
-    public function testAllowAllOriginsWildcardNoMatch()
+    public function testAllowAllOriginsWildcardNoMatch(): void
     {
         $this->app['config']->set('cors.allowed_origins', ['*.laravel.com']);
 
@@ -107,7 +107,7 @@ class HandleCorsTest extends TestCase
         $this->assertEquals(null, $crawler->headers->get('Access-Control-Allow-Origin'));
     }
 
-    public function testOptionsAllowOriginAllowedNonExistingRoute()
+    public function testOptionsAllowOriginAllowedNonExistingRoute(): void
     {
         $crawler = $this->call('OPTIONS', 'api/pang', [], [], [], [
             'HTTP_ORIGIN' => 'http://localhost',
@@ -118,7 +118,7 @@ class HandleCorsTest extends TestCase
         $this->assertEquals(204, $crawler->getStatusCode());
     }
 
-    public function testOptionsAllowOriginNotAllowed()
+    public function testOptionsAllowOriginNotAllowed(): void
     {
         $crawler = $this->call('OPTIONS', 'api/ping', [], [], [], [
             'HTTP_ORIGIN' => 'http://otherhost',
@@ -128,7 +128,7 @@ class HandleCorsTest extends TestCase
         $this->assertSame('http://localhost', $crawler->headers->get('Access-Control-Allow-Origin'));
     }
 
-    public function testAllowMethodAllowed()
+    public function testAllowMethodAllowed(): void
     {
         $crawler = $this->call('POST', 'web/ping', [], [], [], [
             'HTTP_ORIGIN' => 'http://localhost',
@@ -140,7 +140,7 @@ class HandleCorsTest extends TestCase
         $this->assertSame('PONG', $crawler->getContent());
     }
 
-    public function testAllowMethodNotAllowed()
+    public function testAllowMethodNotAllowed(): void
     {
         $crawler = $this->call('POST', 'web/ping', [], [], [], [
             'HTTP_ORIGIN' => 'http://localhost',
@@ -150,7 +150,7 @@ class HandleCorsTest extends TestCase
         $this->assertEquals(200, $crawler->getStatusCode());
     }
 
-    public function testAllowHeaderAllowedOptions()
+    public function testAllowHeaderAllowedOptions(): void
     {
         $crawler = $this->call('OPTIONS', 'api/ping', [], [], [], [
             'HTTP_ORIGIN' => 'http://localhost',
@@ -163,7 +163,7 @@ class HandleCorsTest extends TestCase
         $this->assertSame('', $crawler->getContent());
     }
 
-    public function testAllowHeaderAllowedWildcardOptions()
+    public function testAllowHeaderAllowedWildcardOptions(): void
     {
         $this->app['config']->set('cors.allowed_headers', ['*']);
 
@@ -178,7 +178,7 @@ class HandleCorsTest extends TestCase
         $this->assertSame('', $crawler->getContent());
     }
 
-    public function testAllowHeaderNotAllowedOptions()
+    public function testAllowHeaderNotAllowedOptions(): void
     {
         $crawler = $this->call('OPTIONS', 'api/ping', [], [], [], [
             'HTTP_ORIGIN' => 'http://localhost',
@@ -188,7 +188,7 @@ class HandleCorsTest extends TestCase
         $this->assertSame('x-custom-1, x-custom-2', $crawler->headers->get('Access-Control-Allow-Headers'));
     }
 
-    public function testAllowHeaderAllowed()
+    public function testAllowHeaderAllowed(): void
     {
         $crawler = $this->call('POST', 'web/ping', [], [], [], [
             'HTTP_ORIGIN' => 'http://localhost',
@@ -200,7 +200,7 @@ class HandleCorsTest extends TestCase
         $this->assertSame('PONG', $crawler->getContent());
     }
 
-    public function testAllowHeaderAllowedWildcard()
+    public function testAllowHeaderAllowedWildcard(): void
     {
         $this->app['config']->set('cors.allowed_headers', ['*']);
 
@@ -214,7 +214,7 @@ class HandleCorsTest extends TestCase
         $this->assertSame('PONG', $crawler->getContent());
     }
 
-    public function testAllowHeaderNotAllowed()
+    public function testAllowHeaderNotAllowed(): void
     {
         $crawler = $this->call('POST', 'web/ping', [], [], [], [
             'HTTP_ORIGIN' => 'http://localhost',
@@ -224,7 +224,7 @@ class HandleCorsTest extends TestCase
         $this->assertEquals(200, $crawler->getStatusCode());
     }
 
-    public function testError()
+    public function testError(): void
     {
         $crawler = $this->call('POST', 'api/error', [], [], [], [
             'HTTP_ORIGIN' => 'http://localhost',
@@ -235,7 +235,7 @@ class HandleCorsTest extends TestCase
         $this->assertEquals(500, $crawler->getStatusCode());
     }
 
-    public function testValidationException()
+    public function testValidationException(): void
     {
         $crawler = $this->call('POST', 'api/validation', [], [], [], [
             'HTTP_ORIGIN' => 'http://localhost',

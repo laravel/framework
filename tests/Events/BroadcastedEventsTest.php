@@ -30,7 +30,7 @@ class BroadcastedEventsTest extends TestCase
         };
     }
 
-    public function testShouldBroadcastSuccess()
+    public function testShouldBroadcastSuccess(): void
     {
         $d = $this->exposedDispatcher();
 
@@ -43,7 +43,7 @@ class BroadcastedEventsTest extends TestCase
         $this->assertTrue($d->shouldBroadcast([$event]));
     }
 
-    public function testShouldBroadcastAsQueuedAndCallNormalListeners()
+    public function testShouldBroadcastAsQueuedAndCallNormalListeners(): void
     {
         unset($_SERVER['__event.test']);
         $container = Double::for(Container::class, override: true);
@@ -61,7 +61,7 @@ class BroadcastedEventsTest extends TestCase
         $this->assertSame($e, $_SERVER['__event.test']);
     }
 
-    public function testShouldBroadcastFail()
+    public function testShouldBroadcastFail(): void
     {
         $d = $this->exposedDispatcher();
 
@@ -74,7 +74,7 @@ class BroadcastedEventsTest extends TestCase
         $this->assertFalse($d->shouldBroadcast([$event]));
     }
 
-    public function testBroadcastWithMultipleChannels()
+    public function testBroadcastWithMultipleChannels(): void
     {
         $container = Double::for(Container::class, override: true);
         $d = new Dispatcher($container->instance());
@@ -93,7 +93,7 @@ class BroadcastedEventsTest extends TestCase
         $d->dispatch($event);
     }
 
-    public function testBroadcastWithCustomConnectionName()
+    public function testBroadcastWithCustomConnectionName(): void
     {
         $container = Double::for(Container::class, override: true);
         $d = new Dispatcher($container->instance());
@@ -114,7 +114,7 @@ class BroadcastedEventsTest extends TestCase
         $d->dispatch($event);
     }
 
-    public function testBroadcastWithCustomEventName()
+    public function testBroadcastWithCustomEventName(): void
     {
         $container = Double::for(Container::class, override: true);
         $d = new Dispatcher($container->instance());
@@ -138,7 +138,7 @@ class BroadcastedEventsTest extends TestCase
         $d->dispatch($event);
     }
 
-    public function testBroadcastWithCustomPayload()
+    public function testBroadcastWithCustomPayload(): void
     {
         $container = Double::for(Container::class, override: true);
         $d = new Dispatcher($container->instance());
@@ -164,7 +164,7 @@ class BroadcastedEventsTest extends TestCase
         $d->dispatch($event);
     }
 
-    public function testEventBroadcastsUsingNamedArguments()
+    public function testEventBroadcastsUsingNamedArguments(): void
     {
         $container = new Container;
         $broadcast = Double::for(BroadcastManager::class);

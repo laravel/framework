@@ -77,7 +77,7 @@ class QueueSqsJobTest extends TestCase
         ];
     }
 
-    public function testFireProperlyCallsTheJobHandler()
+    public function testFireProperlyCallsTheJobHandler(): void
     {
         $job = $this->getJob();
         $handler = new SqsJobTestHandler;
@@ -87,7 +87,7 @@ class QueueSqsJobTest extends TestCase
         $this->assertSame([[$job, ['data']]], $handler->fired);
     }
 
-    public function testDeleteRemovesTheJobFromSqs()
+    public function testDeleteRemovesTheJobFromSqs(): void
     {
         $this->handler->append(new Result([]));
         $job = $this->getJob();
@@ -99,7 +99,7 @@ class QueueSqsJobTest extends TestCase
         $this->assertSame($this->mockedReceiptHandle, $command['ReceiptHandle']);
     }
 
-    public function testReleaseProperlyReleasesTheJobOntoSqs()
+    public function testReleaseProperlyReleasesTheJobOntoSqs(): void
     {
         $this->handler->append(new Result([]));
         $job = $this->getJob();
@@ -113,7 +113,7 @@ class QueueSqsJobTest extends TestCase
         $this->assertSame($this->releaseDelay, $command['VisibilityTimeout']);
     }
 
-    public function testGetRawBodyResolvesPointerFromCache()
+    public function testGetRawBodyResolvesPointerFromCache(): void
     {
         $fullPayload = json_encode(['job' => 'foo', 'data' => ['key' => 'value']]);
         $pointerPath = 'laravel:sqs-payloads:some-uuid';
@@ -140,13 +140,13 @@ class QueueSqsJobTest extends TestCase
         $this->assertEquals($fullPayload, $job->getRawBody());
     }
 
-    public function testGetRawBodyReturnsNormalBodyWithoutPointer()
+    public function testGetRawBodyReturnsNormalBodyWithoutPointer(): void
     {
         $job = $this->getJob();
         $this->assertEquals($this->mockedPayload, $job->getRawBody());
     }
 
-    public function testGetRawBodyReturnsPointerBodyWhenExtendedStoreIsDisabled()
+    public function testGetRawBodyReturnsPointerBodyWhenExtendedStoreIsDisabled(): void
     {
         $pointerBody = json_encode(['@pointer' => 'laravel:sqs-payloads:some-uuid']);
 
@@ -158,7 +158,7 @@ class QueueSqsJobTest extends TestCase
         $this->assertEquals($pointerBody, $job->getRawBody());
     }
 
-    public function testGetRawBodyCachesResult()
+    public function testGetRawBodyCachesResult(): void
     {
         $fullPayload = json_encode(['job' => 'foo', 'data' => ['key' => 'value']]);
         $pointerPath = 'laravel:sqs-payloads:some-uuid';
@@ -187,7 +187,7 @@ class QueueSqsJobTest extends TestCase
         $this->assertEquals($fullPayload, $job->getRawBody());
     }
 
-    public function testDeleteCleansUpCacheKeyWhenCleanupEnabled()
+    public function testDeleteCleansUpCacheKeyWhenCleanupEnabled(): void
     {
         $pointerPath = 'laravel:sqs-payloads:some-uuid';
         $pointerBody = json_encode(['@pointer' => $pointerPath]);
@@ -216,7 +216,7 @@ class QueueSqsJobTest extends TestCase
         $job->delete();
     }
 
-    public function testDeleteDoesNotCleanUpWhenCleanupDisabled()
+    public function testDeleteDoesNotCleanUpWhenCleanupDisabled(): void
     {
         $pointerPath = 'laravel:sqs-payloads:some-uuid';
         $pointerBody = json_encode(['@pointer' => $pointerPath]);
@@ -236,7 +236,7 @@ class QueueSqsJobTest extends TestCase
         $job->delete();
     }
 
-    public function testDeleteDoesNotCleanUpWhenNoPointer()
+    public function testDeleteDoesNotCleanUpWhenNoPointer(): void
     {
         $this->handler->append(new Result([]));
         $sqsClient = $this->mockedSqsClient;

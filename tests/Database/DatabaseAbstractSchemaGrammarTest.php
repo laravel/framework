@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 class DatabaseAbstractSchemaGrammarTest extends TestCase
 {
-    public function testCreateDatabase()
+    public function testCreateDatabase(): void
     {
         $connection = new Connection(new PDO('sqlite::memory:'));
         $grammar = new class($connection) extends Grammar {
@@ -18,7 +18,7 @@ class DatabaseAbstractSchemaGrammarTest extends TestCase
         $this->assertSame('create database "foo"', $grammar->compileCreateDatabase('foo'));
     }
 
-    public function testDropDatabaseIfExists()
+    public function testDropDatabaseIfExists(): void
     {
         $connection = new Connection(new PDO('sqlite::memory:'));
         $grammar = new class($connection) extends Grammar {

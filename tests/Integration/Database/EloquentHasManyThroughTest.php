@@ -51,7 +51,7 @@ class EloquentHasManyThroughTest extends DatabaseTestCase
         });
     }
 
-    public function testEagerLoadingSpecificColumns()
+    public function testEagerLoadingSpecificColumns(): void
     {
         $user = User::create(['name' => Str::random()]);
         $team = Team::create(['owner_id' => $user->id]);
@@ -64,7 +64,7 @@ class EloquentHasManyThroughTest extends DatabaseTestCase
         $this->assertSame('John', $user->teamMates[0]->name);
     }
 
-    public function testBasicCreateAndRetrieve()
+    public function testBasicCreateAndRetrieve(): void
     {
         $user = User::create(['name' => Str::random()]);
 
@@ -106,7 +106,7 @@ class EloquentHasManyThroughTest extends DatabaseTestCase
         );
     }
 
-    public function testGlobalScopeColumns()
+    public function testGlobalScopeColumns(): void
     {
         $user = User::create(['name' => Str::random()]);
 
@@ -121,7 +121,7 @@ class EloquentHasManyThroughTest extends DatabaseTestCase
         $this->assertEquals(['id' => 2, 'laravel_through_key' => 1], $teamMates[0]->getAttributes());
     }
 
-    public function testHasSelf()
+    public function testHasSelf(): void
     {
         $user = User::create(['name' => Str::random()]);
 
@@ -136,7 +136,7 @@ class EloquentHasManyThroughTest extends DatabaseTestCase
         $this->assertCount(1, $users);
     }
 
-    public function testHasSelfCustomOwnerKey()
+    public function testHasSelfCustomOwnerKey(): void
     {
         $user = User::create(['slug' => Str::random(), 'name' => Str::random()]);
 
@@ -151,7 +151,7 @@ class EloquentHasManyThroughTest extends DatabaseTestCase
         $this->assertCount(1, $users);
     }
 
-    public function testCloneKeepsTheRelationQuery()
+    public function testCloneKeepsTheRelationQuery(): void
     {
         $team = Team::create();
         User::create(['name' => Str::random()]);
@@ -161,7 +161,7 @@ class EloquentHasManyThroughTest extends DatabaseTestCase
         $this->assertEquals([$article->id], $team->articles()->clone()->get()->modelKeys());
     }
 
-    public function testHasSameParentAndThroughParentTable()
+    public function testHasSameParentAndThroughParentTable(): void
     {
         Category::create();
         Category::create();
@@ -176,7 +176,7 @@ class EloquentHasManyThroughTest extends DatabaseTestCase
         $this->assertEquals([1], $categories->pluck('id')->all());
     }
 
-    public function testHasOneOfManySameParentAndThroughParentTable()
+    public function testHasOneOfManySameParentAndThroughParentTable(): void
     {
         Category::create();
         Category::create();
@@ -192,7 +192,7 @@ class EloquentHasManyThroughTest extends DatabaseTestCase
         $this->assertEquals([1 => 1, 2 => 0, 3 => 0, 4 => 0], Category::withCount('latestSubProduct')->pluck('latest_sub_product_count', 'id')->all());
     }
 
-    public function testFirstOrNewOnMissingRecord()
+    public function testFirstOrNewOnMissingRecord(): void
     {
         $taylor = User::create(['name' => 'Taylor', 'slug' => 'taylor']);
         $team = Team::create(['owner_id' => $taylor->id]);
@@ -208,7 +208,7 @@ class EloquentHasManyThroughTest extends DatabaseTestCase
         $this->assertSame('Tony', $user1->name);
     }
 
-    public function testFirstOrNewWhenRecordExists()
+    public function testFirstOrNewWhenRecordExists(): void
     {
         $taylor = User::create(['name' => 'Taylor', 'slug' => 'taylor']);
         $team = Team::create(['owner_id' => $taylor->id]);
@@ -229,7 +229,7 @@ class EloquentHasManyThroughTest extends DatabaseTestCase
         $this->assertSame('Tony Messias', $existingTony->name);
     }
 
-    public function testFirstOrCreateWhenModelDoesntExist()
+    public function testFirstOrCreateWhenModelDoesntExist(): void
     {
         $owner = User::create(['name' => 'Taylor']);
         Team::create(['owner_id' => $owner->id]);
@@ -242,7 +242,7 @@ class EloquentHasManyThroughTest extends DatabaseTestCase
         $this->assertSame('adam', $mate->slug);
     }
 
-    public function testFirstOrCreateWhenModelExists()
+    public function testFirstOrCreateWhenModelExists(): void
     {
         $owner = User::create(['name' => 'Taylor']);
         $team = Team::create(['owner_id' => $owner->id]);
@@ -258,7 +258,7 @@ class EloquentHasManyThroughTest extends DatabaseTestCase
         $this->assertSame('adam', $mate->slug);
     }
 
-    public function testFirstOrCreateWithColumnThatAlsoExistsOnIntermediateTable()
+    public function testFirstOrCreateWithColumnThatAlsoExistsOnIntermediateTable(): void
     {
         $team = Team::create();
         $user = $team->members()->create(['name' => 'Taylor', 'slug' => 'taylor']);
@@ -278,7 +278,7 @@ class EloquentHasManyThroughTest extends DatabaseTestCase
         $this->assertSame('eloquent', $created->fresh()->slug);
     }
 
-    public function testFirstOrCreateRegressionIssue()
+    public function testFirstOrCreateRegressionIssue(): void
     {
         $team1 = Team::create();
         $team2 = Team::create();
@@ -305,7 +305,7 @@ class EloquentHasManyThroughTest extends DatabaseTestCase
         $this->assertSame('Jane', $jane->name);
     }
 
-    public function testCreateOrFirstWhenRecordDoesntExist()
+    public function testCreateOrFirstWhenRecordDoesntExist(): void
     {
         $team = Team::create();
         $tony = $team->members()->create(['name' => 'Tony']);
@@ -320,7 +320,7 @@ class EloquentHasManyThroughTest extends DatabaseTestCase
         $this->assertTrue($tony->is($article->user));
     }
 
-    public function testCreateOrFirstWhenRecordExists()
+    public function testCreateOrFirstWhenRecordExists(): void
     {
         $team = Team::create();
         $taylor = $team->members()->create(['name' => 'Taylor']);
@@ -341,7 +341,7 @@ class EloquentHasManyThroughTest extends DatabaseTestCase
         $this->assertTrue($existingArticle->is($newArticle));
     }
 
-    public function testCreateOrFirstWhenRecordExistsInTransaction()
+    public function testCreateOrFirstWhenRecordExistsInTransaction(): void
     {
         $team = Team::create();
         $taylor = $team->members()->create(['name' => 'Taylor']);
@@ -362,7 +362,7 @@ class EloquentHasManyThroughTest extends DatabaseTestCase
         $this->assertTrue($existingArticle->is($newArticle));
     }
 
-    public function testCreateOrFirstRegressionIssue()
+    public function testCreateOrFirstRegressionIssue(): void
     {
         $team1 = Team::create();
 
@@ -387,7 +387,7 @@ class EloquentHasManyThroughTest extends DatabaseTestCase
         $this->assertTrue($tony->is($existingTonyArticle->user));
     }
 
-    public function testUpdateOrCreateAffectingWrongModelsRegression()
+    public function testUpdateOrCreateAffectingWrongModelsRegression(): void
     {
         // On Laravel 10.21.0, a bug was introduced that would update the wrong model when using `updateOrCreate()`,
         // because the UPDATE statement would target a model based on the ID from the parent instead of the actual
@@ -431,7 +431,7 @@ class EloquentHasManyThroughTest extends DatabaseTestCase
         $this->assertSame('jane-slug', $jane->fresh()->slug);
     }
 
-    public function testIncrementOrCreateIncrementsTheRelatedModel()
+    public function testIncrementOrCreateIncrementsTheRelatedModel(): void
     {
         $team = Team::create();
 
@@ -448,7 +448,7 @@ class EloquentHasManyThroughTest extends DatabaseTestCase
         $this->assertEquals(0, $janesArticle->fresh()->views);
     }
 
-    public function testCanReplicateModelLoadedThroughHasManyThrough()
+    public function testCanReplicateModelLoadedThroughHasManyThrough(): void
     {
         $team = Team::create();
         $user = User::create(['team_id' => $team->id, 'name' => 'John']);
@@ -463,7 +463,7 @@ class EloquentHasManyThroughTest extends DatabaseTestCase
         $newArticle->save();
     }
 
-    public function testRestoreWithSoftDeletingThroughParent()
+    public function testRestoreWithSoftDeletingThroughParent(): void
     {
         $category = Category::create();
         $subCategory = Category::create(['parent_id' => $category->id]);

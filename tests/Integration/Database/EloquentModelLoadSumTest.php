@@ -37,7 +37,7 @@ class EloquentModelLoadSumTest extends DatabaseTestCase
         Related2::create(['base_model_id' => 1, 'number' => 12]);
     }
 
-    public function testLoadSumSingleRelation()
+    public function testLoadSumSingleRelation(): void
     {
         $model = BaseModel::first();
 
@@ -49,7 +49,7 @@ class EloquentModelLoadSumTest extends DatabaseTestCase
         $this->assertEquals(21, $model->related1_sum_number);
     }
 
-    public function testLoadSumMultipleRelations()
+    public function testLoadSumMultipleRelations(): void
     {
         $model = BaseModel::first();
 

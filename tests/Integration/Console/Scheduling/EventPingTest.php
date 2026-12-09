@@ -16,7 +16,7 @@ use Throwable;
 
 class EventPingTest extends TestCase
 {
-    public function testPingRescuesTransferExceptions()
+    public function testPingRescuesTransferExceptions(): void
     {
         $handler = new class implements ExceptionHandler
         {

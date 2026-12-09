@@ -43,7 +43,7 @@ class ContextualAttributeBindingTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testDependencyCanBeResolvedFromAttributeBinding()
+    public function testDependencyCanBeResolvedFromAttributeBinding(): void
     {
         $container = new Container;
 
@@ -66,7 +66,7 @@ class ContextualAttributeBindingTest extends TestCase
         $this->assertInstanceOf(ContainerTestImplB::class, $classB->property);
     }
 
-    public function testSimpleDependencyCanBeResolvedCorrectlyFromGiveAttributeBinding()
+    public function testSimpleDependencyCanBeResolvedCorrectlyFromGiveAttributeBinding(): void
     {
         $container = new Container;
 
@@ -77,7 +77,7 @@ class ContextualAttributeBindingTest extends TestCase
         $this->assertInstanceOf(SimpleDependency::class, $resolution->dependency);
     }
 
-    public function testComplexDependencyCanBeResolvedCorrectlyFromGiveAttributeBinding()
+    public function testComplexDependencyCanBeResolvedCorrectlyFromGiveAttributeBinding(): void
     {
         $container = new Container;
 
@@ -89,7 +89,7 @@ class ContextualAttributeBindingTest extends TestCase
         $this->assertTrue($resolution->dependency->param);
     }
 
-    public function testScalarDependencyCanBeResolvedFromAttributeBinding()
+    public function testScalarDependencyCanBeResolvedFromAttributeBinding(): void
     {
         $container = new Container;
         $container->singleton('config', fn (): Repository => new Repository([
@@ -108,7 +108,7 @@ class ContextualAttributeBindingTest extends TestCase
         $this->assertSame('Europe/Paris', $class->timezone);
     }
 
-    public function testScalarDependencyCanBeResolvedFromAttributeResolveMethod()
+    public function testScalarDependencyCanBeResolvedFromAttributeResolveMethod(): void
     {
         $container = new Container;
         $container->singleton('config', fn (): Repository => new Repository([
@@ -123,7 +123,7 @@ class ContextualAttributeBindingTest extends TestCase
         $this->assertSame('production', $class->env);
     }
 
-    public function testDependencyWithAfterCallbackAttributeCanBeResolved()
+    public function testDependencyWithAfterCallbackAttributeCanBeResolved(): void
     {
         $container = new Container;
 
@@ -132,7 +132,7 @@ class ContextualAttributeBindingTest extends TestCase
         $this->assertSame('Developer', $class->person->role);
     }
 
-    public function testAuthedAttribute()
+    public function testAuthedAttribute(): void
     {
         $container = new Container;
         $container->singleton('auth', function () {
@@ -169,7 +169,7 @@ class ContextualAttributeBindingTest extends TestCase
         $container->make(AuthedTest::class);
     }
 
-    public function testCacheAttribute()
+    public function testCacheAttribute(): void
     {
         $container = new Container;
         $container->singleton('cache', function () {
@@ -187,7 +187,7 @@ class ContextualAttributeBindingTest extends TestCase
         $container->make(CacheTest::class);
     }
 
-    public function testConfigAttribute()
+    public function testConfigAttribute(): void
     {
         $container = new Container;
         $container->singleton('config', fn (): Repository => new Repository(['foo' => 'foo', 'bar' => 'bar']));
@@ -198,7 +198,7 @@ class ContextualAttributeBindingTest extends TestCase
         $this->assertSame('bar', $resolved->bar);
     }
 
-    public function testDatabaseAttribute()
+    public function testDatabaseAttribute(): void
     {
         $container = new Container;
         $container->singleton('db', function () {
@@ -212,7 +212,7 @@ class ContextualAttributeBindingTest extends TestCase
         $container->make(DatabaseTest::class);
     }
 
-    public function testAuthAttribute()
+    public function testAuthAttribute(): void
     {
         $container = new Container; //
         $container->singleton('auth', function () {
@@ -228,7 +228,7 @@ class ContextualAttributeBindingTest extends TestCase
         $container->make(GuardTest::class);
     }
 
-    public function testLogAttribute()
+    public function testLogAttribute(): void
     {
         $container = new Container;
         $container->singleton('log', function () {
@@ -242,7 +242,7 @@ class ContextualAttributeBindingTest extends TestCase
         $container->make(LogTest::class);
     }
 
-    public function testRouteParameterAttribute()
+    public function testRouteParameterAttribute(): void
     {
         $container = new Container;
         $container->singleton('request', function () {
@@ -256,7 +256,7 @@ class ContextualAttributeBindingTest extends TestCase
         $container->make(RouteParameterTest::class);
     }
 
-    public function testRouteParameterAttributeWithouthParameterName()
+    public function testRouteParameterAttributeWithouthParameterName(): void
     {
         $container = new Container;
         $container->singleton('request', function () {
@@ -301,7 +301,7 @@ class ContextualAttributeBindingTest extends TestCase
         $container->make(ContextHiddenTest::class);
     }
 
-    public function testStorageAttribute()
+    public function testStorageAttribute(): void
     {
         $container = new Container;
         $container->singleton('filesystem', function () {
@@ -317,7 +317,7 @@ class ContextualAttributeBindingTest extends TestCase
         $container->make(StorageTest::class);
     }
 
-    public function testInjectionWithAttributeOnAppCall()
+    public function testInjectionWithAttributeOnAppCall(): void
     {
         $container = new Container;
 
@@ -328,7 +328,7 @@ class ContextualAttributeBindingTest extends TestCase
         $this->assertSame('Taylor', $person->name);
     }
 
-    public function testAttributeOnAppCall()
+    public function testAttributeOnAppCall(): void
     {
         $container = new Container;
         $container->singleton('config', fn (): Repository => new Repository([
@@ -351,7 +351,7 @@ class ContextualAttributeBindingTest extends TestCase
         $this->assertNull($value);
     }
 
-    public function testNestedAttributeOnAppCall()
+    public function testNestedAttributeOnAppCall(): void
     {
         $container = new Container;
         $container->singleton('config', fn (): Repository => new Repository([
@@ -374,7 +374,7 @@ class ContextualAttributeBindingTest extends TestCase
         $this->assertNull($value->locale);
     }
 
-    public function testTagAttribute()
+    public function testTagAttribute(): void
     {
         $container = new Container;
         $container->bind('one', fn (): int => 1);
@@ -388,7 +388,7 @@ class ContextualAttributeBindingTest extends TestCase
         $this->assertEquals([1, 2], iterator_to_array($value));
     }
 
-    public function testParameterIsPassedToContextualAttributeResolver()
+    public function testParameterIsPassedToContextualAttributeResolver(): void
     {
         $container = new Container;
 
@@ -397,7 +397,7 @@ class ContextualAttributeBindingTest extends TestCase
         $this->assertSame('name', $value->name);
     }
 
-    public function testParameterIsPassedToContextualAttributeResolverOnAppCall()
+    public function testParameterIsPassedToContextualAttributeResolverOnAppCall(): void
     {
         $container = new Container;
 

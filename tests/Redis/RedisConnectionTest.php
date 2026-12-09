@@ -31,7 +31,7 @@ class RedisConnectionTest extends TestCase
         $this->tearDownRedis();
     }
 
-    public function testItSetsValuesWithExpiry()
+    public function testItSetsValuesWithExpiry(): void
     {
         foreach ($this->connections() as $redis) {
             $redis->set('one', 'mohamed', 'EX', 5, 'NX');
@@ -59,7 +59,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItDeletesKeys()
+    public function testItDeletesKeys(): void
     {
         foreach ($this->connections() as $redis) {
             $redis->set('one', 'mohamed');
@@ -79,7 +79,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItChecksForExistence()
+    public function testItChecksForExistence(): void
     {
         foreach ($this->connections() as $redis) {
             $redis->set('one', 'mohamed');
@@ -94,7 +94,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItExpiresKeys()
+    public function testItExpiresKeys(): void
     {
         foreach ($this->connections() as $redis) {
             $redis->set('one', 'mohamed');
@@ -115,7 +115,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItRenamesKeys()
+    public function testItRenamesKeys(): void
     {
         foreach ($this->connections() as $redis) {
             $redis->set('one', 'mohamed');
@@ -137,7 +137,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItAddsMembersToSortedSet()
+    public function testItAddsMembersToSortedSet(): void
     {
         foreach ($this->connections() as $redis) {
             $redis->zadd('set', 1, 'mohamed');
@@ -168,7 +168,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItCountsMembersInSortedSet()
+    public function testItCountsMembersInSortedSet(): void
     {
         foreach ($this->connections() as $redis) {
             $redis->zadd('set', ['jeffrey' => 1, 'matt' => 10]);
@@ -181,7 +181,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItIncrementsScoreOfSortedSet()
+    public function testItIncrementsScoreOfSortedSet(): void
     {
         foreach ($this->connections() as $redis) {
             $redis->zadd('set', ['jeffrey' => 1, 'matt' => 10]);
@@ -192,7 +192,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItSetsKeyIfNotExists()
+    public function testItSetsKeyIfNotExists(): void
     {
         foreach ($this->connections() as $redis) {
             $redis->set('name', 'mohamed');
@@ -207,7 +207,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItSetsHashFieldIfNotExists()
+    public function testItSetsHashFieldIfNotExists(): void
     {
         foreach ($this->connections() as $redis) {
             $redis->hset('person', 'name', 'mohamed');
@@ -222,7 +222,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItCalculatesIntersectionOfSortedSetsAndStores()
+    public function testItCalculatesIntersectionOfSortedSetsAndStores(): void
     {
         foreach ($this->connections() as $redis) {
             $redis->zadd('set1', ['jeffrey' => 1, 'matt' => 2, 'taylor' => 3]);
@@ -251,7 +251,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItCalculatesUnionOfSortedSetsAndStores()
+    public function testItCalculatesUnionOfSortedSetsAndStores(): void
     {
         foreach ($this->connections() as $redis) {
             $redis->zadd('set1', ['jeffrey' => 1, 'matt' => 2, 'taylor' => 3]);
@@ -283,7 +283,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItReturnsRangeInSortedSet()
+    public function testItReturnsRangeInSortedSet(): void
     {
         foreach ($this->connections() as $connector => $redis) {
             $redis->zadd('set', ['jeffrey' => 1, 'matt' => 5, 'taylor' => 10]);
@@ -300,7 +300,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItReturnsRevRangeInSortedSet()
+    public function testItReturnsRevRangeInSortedSet(): void
     {
         foreach ($this->connections() as $connector => $redis) {
             $redis->zadd('set', ['jeffrey' => 1, 'matt' => 5, 'taylor' => 10]);
@@ -317,7 +317,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItReturnsRangeByScoreInSortedSet()
+    public function testItReturnsRangeByScoreInSortedSet(): void
     {
         foreach ($this->connections() as $redis) {
             $redis->zadd('set', ['jeffrey' => 1, 'matt' => 5, 'taylor' => 10]);
@@ -338,7 +338,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItReturnsRevRangeByScoreInSortedSet()
+    public function testItReturnsRevRangeByScoreInSortedSet(): void
     {
         foreach ($this->connections() as $redis) {
             $redis->zadd('set', ['jeffrey' => 1, 'matt' => 5, 'taylor' => 10]);
@@ -359,7 +359,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItReturnsRankInSortedSet()
+    public function testItReturnsRankInSortedSet(): void
     {
         foreach ($this->connections() as $redis) {
             $redis->zadd('set', ['jeffrey' => 1, 'matt' => 5, 'taylor' => 10]);
@@ -371,7 +371,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItReturnsScoreInSortedSet()
+    public function testItReturnsScoreInSortedSet(): void
     {
         foreach ($this->connections() as $redis) {
             $redis->zadd('set', ['jeffrey' => 1, 'matt' => 5, 'taylor' => 10]);
@@ -383,7 +383,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItRemovesMembersInSortedSet()
+    public function testItRemovesMembersInSortedSet(): void
     {
         foreach ($this->connections() as $redis) {
             $redis->zadd('set', ['jeffrey' => 1, 'matt' => 5, 'taylor' => 10, 'adam' => 11]);
@@ -398,7 +398,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItRemovesMembersByScoreInSortedSet()
+    public function testItRemovesMembersByScoreInSortedSet(): void
     {
         foreach ($this->connections() as $redis) {
             $redis->zadd('set', ['jeffrey' => 1, 'matt' => 5, 'taylor' => 10, 'adam' => 11]);
@@ -409,7 +409,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItRemovesMembersByRankInSortedSet()
+    public function testItRemovesMembersByRankInSortedSet(): void
     {
         foreach ($this->connections() as $redis) {
             $redis->zadd('set', ['jeffrey' => 1, 'matt' => 5, 'taylor' => 10, 'adam' => 11]);
@@ -420,7 +420,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItSetsMultipleHashFields()
+    public function testItSetsMultipleHashFields(): void
     {
         foreach ($this->connections() as $redis) {
             $redis->hmset('hash', ['name' => 'mohamed', 'hobby' => 'diving']);
@@ -433,7 +433,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItGetsMultipleHashFields()
+    public function testItGetsMultipleHashFields(): void
     {
         foreach ($this->connections() as $redis) {
             $redis->hmset('hash', ['name' => 'mohamed', 'hobby' => 'diving']);
@@ -450,7 +450,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItGetsMultipleKeys()
+    public function testItGetsMultipleKeys(): void
     {
         $valueSet = ['name' => 'mohamed', 'hobby' => 'diving'];
 
@@ -466,7 +466,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItFlushes()
+    public function testItFlushes(): void
     {
         foreach ($this->connections() as $redis) {
             $redis->set('name', 'Till');
@@ -477,7 +477,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItFlushesAsynchronous()
+    public function testItFlushesAsynchronous(): void
     {
         foreach ($this->connections() as $redis) {
             $redis->set('name', 'Till');
@@ -488,7 +488,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItRunsEval()
+    public function testItRunsEval(): void
     {
         foreach ($this->connections() as $redis) {
             if ($redis instanceof PhpRedisConnection) {
@@ -504,7 +504,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItRunsPipes()
+    public function testItRunsPipes(): void
     {
         foreach ($this->connections() as $redis) {
             $result = $redis->pipeline(function ($pipe): void {
@@ -522,7 +522,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItRunsTransactions()
+    public function testItRunsTransactions(): void
     {
         foreach ($this->connections() as $redis) {
             $result = $redis->transaction(function ($pipe): void {
@@ -540,7 +540,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItRunsRawCommand()
+    public function testItRunsRawCommand(): void
     {
         foreach ($this->connections() as $redis) {
             $redis->executeRaw(['SET', 'test:raw:1', '1']);
@@ -553,7 +553,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItDispatchesQueryEvent()
+    public function testItDispatchesQueryEvent(): void
     {
         foreach ($this->connections() as $redis) {
             $events = Double::for(Dispatcher::class);
@@ -574,7 +574,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItPersistsConnection()
+    public function testItPersistsConnection(): void
     {
         if (PHP_ZTS) {
             $this->markTestSkipped('PhpRedis does not support persistent connections with PHP_ZTS enabled.');
@@ -586,7 +586,7 @@ class RedisConnectionTest extends TestCase
         );
     }
 
-    public function testItScansForKeys()
+    public function testItScansForKeys(): void
     {
         foreach ($this->connections() as $redis) {
             $initialKeys = ['test:scan:1', 'test:scan:2'];
@@ -614,7 +614,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItZscansForKeys()
+    public function testItZscansForKeys(): void
     {
         foreach ($this->connections() as $redis) {
             $members = [100 => 'test:zscan:1', 200 => 'test:zscan:2'];
@@ -655,7 +655,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItHscansForKeys()
+    public function testItHscansForKeys(): void
     {
         foreach ($this->connections() as $redis) {
             $fields = ['name' => 'mohamed', 'hobby' => 'diving'];
@@ -692,7 +692,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItSscansForKeys()
+    public function testItSscansForKeys(): void
     {
         foreach ($this->connections() as $redis) {
             $members = ['test:sscan:1', 'test:sscan:2'];
@@ -727,7 +727,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItSPopsForKeys()
+    public function testItSPopsForKeys(): void
     {
         foreach ($this->connections() as $redis) {
             $members = ['test:spop:1', 'test:spop:2', 'test:spop:3', 'test:spop:4'];
@@ -754,7 +754,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testPhpRedisScanOption()
+    public function testPhpRedisScanOption(): void
     {
         foreach ($this->connections() as $redis) {
             if ($redis->client() instanceof Client) {
@@ -782,7 +782,7 @@ class RedisConnectionTest extends TestCase
         return $client->getOptions()->prefix;
     }
 
-    public function testMacroable()
+    public function testMacroable(): void
     {
         Connection::macro('foo', function (): string {
             return 'foo';
@@ -796,7 +796,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItKeepsTheConnectionUsableWhenATransactionFails()
+    public function testItKeepsTheConnectionUsableWhenATransactionFails(): void
     {
         foreach ($this->connections() as $redis) {
             $redis->set('name', 'taylor');
@@ -817,7 +817,7 @@ class RedisConnectionTest extends TestCase
         }
     }
 
-    public function testItKeepsTheConnectionUsableWhenAPipelineFails()
+    public function testItKeepsTheConnectionUsableWhenAPipelineFails(): void
     {
         foreach ($this->connections() as $redis) {
             $redis->set('name', 'taylor');

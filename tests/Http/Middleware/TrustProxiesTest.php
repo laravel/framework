@@ -48,7 +48,7 @@ class TrustProxiesTest extends TestCase
     #[TestWith(['example.com', false, true, false])]
     #[TestWith(['example.on-forge.com.attacker.com', true, false, false])]
     #[TestWith(['example.on-vapor.com.attacker.com', false, true, false])]
-    public function test_platform_proxy_detection_requires_matching_environment_and_host($host, $forge, $vapor, $trusted)
+    public function test_platform_proxy_detection_requires_matching_environment_and_host($host, $forge, $vapor, $trusted): void
     {
         if ($vapor) {
             $_ENV['VAPOR_SSM_PATH'] = '/vapor/environment';
@@ -81,7 +81,7 @@ class TrustProxiesTest extends TestCase
 
     #[TestWith(['example.on-forge.com'])]
     #[TestWith(['example.on-vapor.com'])]
-    public function test_client_supplied_platform_headers_do_not_enable_proxy_trust($host)
+    public function test_client_supplied_platform_headers_do_not_enable_proxy_trust($host): void
     {
         $container = Container::getInstance();
         Container::setInstance(new Container)->instance('config', new Repository);
@@ -108,7 +108,7 @@ class TrustProxiesTest extends TestCase
     #[TestWith(['example.on-vapor.com', false, true, true])]
     #[TestWith(['example.on-forge.com', false, false, false])]
     #[TestWith(['example.on-vapor.com', false, false, false])]
-    public function test_explicit_proxy_configuration_takes_precedence_over_platform_detection($host, $forge, $vapor, $platform)
+    public function test_explicit_proxy_configuration_takes_precedence_over_platform_detection($host, $forge, $vapor, $platform): void
     {
         if ($vapor) {
             $_ENV['VAPOR_SSM_PATH'] = '/vapor/environment';
@@ -138,7 +138,7 @@ class TrustProxiesTest extends TestCase
         }
     }
 
-    public function test_laravel_cloud_still_trusts_the_calling_proxy_by_default()
+    public function test_laravel_cloud_still_trusts_the_calling_proxy_by_default(): void
     {
         $_SERVER['LARAVEL_CLOUD'] = '1';
 
@@ -166,7 +166,7 @@ class TrustProxiesTest extends TestCase
      * This re-tests Symfony's Request class, but hopefully provides
      * some clarify to developers looking at the tests.
      */
-    public function test_request_does_not_trust()
+    public function test_request_does_not_trust(): void
     {
         $req = $this->createProxiedRequest();
 
@@ -183,7 +183,7 @@ class TrustProxiesTest extends TestCase
      *
      * Again, this re-tests Symfony's Request class.
      */
-    public function test_does_trust_trusted_proxy()
+    public function test_does_trust_trusted_proxy(): void
     {
         $req = $this->createProxiedRequest();
         $req::setTrustedProxies(['192.168.10.10'], $this->headerAll);
@@ -199,7 +199,7 @@ class TrustProxiesTest extends TestCase
      * Test the next most typical usage of TrustedProxies:
      * Trusted X-Forwarded-For header, wildcard for TrustedProxies.
      */
-    public function test_trusted_proxy_sets_trusted_proxies_with_wildcard()
+    public function test_trusted_proxy_sets_trusted_proxies_with_wildcard(): void
     {
         $trustedProxy = $this->createTrustedProxy($this->headerAll, '*');
         $request = $this->createProxiedRequest();
@@ -213,7 +213,7 @@ class TrustProxiesTest extends TestCase
      * Test the next most typical usage of TrustedProxies:
      * Trusted X-Forwarded-For header, wildcard for TrustedProxies.
      */
-    public function test_trusted_proxy_sets_trusted_proxies_with_double_wildcard_for_backwards_compat()
+    public function test_trusted_proxy_sets_trusted_proxies_with_double_wildcard_for_backwards_compat(): void
     {
         $trustedProxy = $this->createTrustedProxy($this->headerAll, '**');
         $request = $this->createProxiedRequest();
@@ -226,7 +226,7 @@ class TrustProxiesTest extends TestCase
     /**
      * Test that the wildcard only trusts the calling proxy in an IPv6 forwarded chain.
      */
-    public function test_trusted_proxy_sets_trusted_proxies_with_wildcard_and_ipv6_chain()
+    public function test_trusted_proxy_sets_trusted_proxies_with_wildcard_and_ipv6_chain(): void
     {
         $trustedProxy = $this->createTrustedProxy($this->headerAll, '*');
         $request = $this->createProxiedRequest([
@@ -245,7 +245,7 @@ class TrustProxiesTest extends TestCase
      * Test the next most typical usage of TrustedProxies:
      * Trusted X-Forwarded-For header, REMOTE_ADDR for TrustedProxies.
      */
-    public function test_trusted_proxy_sets_trusted_proxies_with_REMOTE_ADDR()
+    public function test_trusted_proxy_sets_trusted_proxies_with_REMOTE_ADDR(): void
     {
         $trustedProxy = $this->createTrustedProxy($this->headerAll, 'REMOTE_ADDR');
         $request = $this->createProxiedRequest();
@@ -259,7 +259,7 @@ class TrustProxiesTest extends TestCase
      * Test the most typical usage of TrustProxies:
      * Trusted X-Forwarded-For header.
      */
-    public function test_trusted_proxy_sets_trusted_proxies()
+    public function test_trusted_proxy_sets_trusted_proxies(): void
     {
         $trustedProxy = $this->createTrustedProxy($this->headerAll, ['192.168.10.10']);
         $request = $this->createProxiedRequest();
@@ -272,7 +272,7 @@ class TrustProxiesTest extends TestCase
     /**
      * Test X-Forwarded-For header with multiple IP addresses.
      */
-    public function test_get_client_ips()
+    public function test_get_client_ips(): void
     {
         $trustedProxy = $this->createTrustedProxy($this->headerAll, ['192.168.10.10']);
 
@@ -296,7 +296,7 @@ class TrustProxiesTest extends TestCase
     /**
      * Test X-Forwarded-For header with multiple IP addresses, with some of those being trusted.
      */
-    public function test_get_client_ip_with_multiple_ip_addresses_some_of_which_are_trusted()
+    public function test_get_client_ip_with_multiple_ip_addresses_some_of_which_are_trusted(): void
     {
         $trustedProxy = $this->createTrustedProxy($this->headerAll, ['192.168.10.10', '192.0.2.199']);
 
@@ -321,7 +321,7 @@ class TrustProxiesTest extends TestCase
      *
      * The left-most entries are supplied by the client and must not be used as the client IP.
      */
-    public function test_get_client_ip_with_multiple_ip_addresses_and_wildcard_ignores_spoofed_addresses()
+    public function test_get_client_ip_with_multiple_ip_addresses_and_wildcard_ignores_spoofed_addresses(): void
     {
         $trustedProxy = $this->createTrustedProxy($this->headerAll, '*');
 
@@ -345,7 +345,7 @@ class TrustProxiesTest extends TestCase
     /**
      * Test Forwarded header with multiple IP addresses, with * wildcard trusting the calling proxy.
      */
-    public function test_get_client_ip_with_multiple_ip_addresses_and_wildcard_ignores_spoofed_addresses_using_forwarded_header()
+    public function test_get_client_ip_with_multiple_ip_addresses_and_wildcard_ignores_spoofed_addresses_using_forwarded_header(): void
     {
         $trustedProxy = $this->createTrustedProxy(Request::HEADER_FORWARDED, '*');
 
@@ -367,7 +367,7 @@ class TrustProxiesTest extends TestCase
     /**
      * Test the double wildcard does not trust every address in the forwarded chain.
      */
-    public function test_double_wildcard_ignores_spoofed_addresses()
+    public function test_double_wildcard_ignores_spoofed_addresses(): void
     {
         $trustedProxy = $this->createTrustedProxy($this->headerAll, '**');
         $request = $this->createProxiedRequest(['HTTP_X_FORWARDED_FOR' => '1.2.3.4, 192.0.2.2']);
@@ -392,7 +392,7 @@ class TrustProxiesTest extends TestCase
     #[TestWith(['**', '6.6.6.6, 192.0.2.2'])]
     #[TestWith(['**', '6.6.6.6, 7.7.7.7, 192.0.2.2'])]
     #[Ticket('SECO-694')]
-    public function test_wildcard_proxies_do_not_trust_spoofed_forwarded_for_addresses($proxies, $forwardedFor)
+    public function test_wildcard_proxies_do_not_trust_spoofed_forwarded_for_addresses($proxies, $forwardedFor): void
     {
         $trustedProxy = $this->createTrustedProxy($this->headerAll, $proxies);
         $request = $this->createProxiedRequest(['HTTP_X_FORWARDED_FOR' => $forwardedFor]);
@@ -410,7 +410,7 @@ class TrustProxiesTest extends TestCase
     #[TestWith(['*'])]
     #[TestWith(['**'])]
     #[Ticket('SECO-694')]
-    public function test_wildcard_proxies_do_not_trust_spoofed_forwarded_addresses($proxies)
+    public function test_wildcard_proxies_do_not_trust_spoofed_forwarded_addresses($proxies): void
     {
         $trustedProxy = $this->createTrustedProxy(Request::HEADER_FORWARDED, $proxies);
         $request = $this->createProxiedRequest([
@@ -428,7 +428,7 @@ class TrustProxiesTest extends TestCase
      * Regression test for SECO-694 when the calling proxy connects over IPv6.
      */
     #[Ticket('SECO-694')]
-    public function test_wildcard_proxies_do_not_trust_spoofed_addresses_from_ipv6_proxy()
+    public function test_wildcard_proxies_do_not_trust_spoofed_addresses_from_ipv6_proxy(): void
     {
         $trustedProxy = $this->createTrustedProxy($this->headerAll, '*');
         $request = $this->createProxiedRequest([
@@ -448,7 +448,7 @@ class TrustProxiesTest extends TestCase
     #[TestWith(['*'])]
     #[TestWith(['**'])]
     #[Ticket('SECO-694')]
-    public function test_wildcard_proxies_never_trust_catch_all_ranges($proxies)
+    public function test_wildcard_proxies_never_trust_catch_all_ranges($proxies): void
     {
         $trustedProxy = $this->createTrustedProxy($this->headerAll, $proxies);
         $request = $this->createProxiedRequest(['HTTP_X_FORWARDED_FOR' => '6.6.6.6, 192.0.2.2']);
@@ -470,7 +470,7 @@ class TrustProxiesTest extends TestCase
     #[TestWith(['forge'])]
     #[TestWith(['vapor'])]
     #[Ticket('SECO-694')]
-    public function test_platform_default_proxies_do_not_trust_spoofed_forwarded_for_addresses($platform)
+    public function test_platform_default_proxies_do_not_trust_spoofed_forwarded_for_addresses($platform): void
     {
         $host = match ($platform) {
             'forge' => 'example.on-forge.com',
@@ -507,7 +507,7 @@ class TrustProxiesTest extends TestCase
     /**
      * Test distrusting a header.
      */
-    public function test_can_distrust_headers()
+    public function test_can_distrust_headers(): void
     {
         $trustedProxy = $this->createTrustedProxy(Request::HEADER_FORWARDED, ['192.168.10.10']);
 
@@ -533,7 +533,7 @@ class TrustProxiesTest extends TestCase
     /**
      * Test that only the X-Forwarded-For header is trusted.
      */
-    public function test_x_forwarded_for_header_only_trusted()
+    public function test_x_forwarded_for_header_only_trusted(): void
     {
         $trustedProxy = $this->createTrustedProxy(Request::HEADER_X_FORWARDED_FOR, '*');
 
@@ -554,7 +554,7 @@ class TrustProxiesTest extends TestCase
     /**
      * Test that only the X-Forwarded-Host header is trusted.
      */
-    public function test_x_forwarded_host_header_only_trusted()
+    public function test_x_forwarded_host_header_only_trusted(): void
     {
         $trustedProxy = $this->createTrustedProxy(Request::HEADER_X_FORWARDED_HOST, '*');
 
@@ -575,7 +575,7 @@ class TrustProxiesTest extends TestCase
     /**
      * Test that only the X-Forwarded-Port header is trusted.
      */
-    public function test_x_forwarded_port_header_only_trusted()
+    public function test_x_forwarded_port_header_only_trusted(): void
     {
         $trustedProxy = $this->createTrustedProxy(Request::HEADER_X_FORWARDED_PORT, '*');
 
@@ -596,7 +596,7 @@ class TrustProxiesTest extends TestCase
     /**
      * Test that only the X-Forwarded-Prefix header is trusted.
      */
-    public function test_x_forwarded_prefix_header_only_trusted()
+    public function test_x_forwarded_prefix_header_only_trusted(): void
     {
         $trustedProxy = $this->createTrustedProxy(Request::HEADER_X_FORWARDED_PREFIX, '*');
 
@@ -624,7 +624,7 @@ class TrustProxiesTest extends TestCase
     #[TestWith(['@evil.example', '/@evil.example'])]
     #[TestWith(['.evil.example', '/.evil.example'])]
     #[TestWith(['first, second', '/first'])]
-    public function test_valid_x_forwarded_prefix_is_used($prefix, $expected)
+    public function test_valid_x_forwarded_prefix_is_used($prefix, $expected): void
     {
         $trustedProxy = $this->createTrustedProxy($this->headerAll, '*');
 
@@ -646,7 +646,7 @@ class TrustProxiesTest extends TestCase
     #[TestWith(['\\Q![x](http://evil.example'])]
     #[TestWith(['/![x](http://evil.example'])]
     #[TestWith(['/prefix, /![x](http://evil.example'])]
-    public function test_invalid_x_forwarded_prefix_is_ignored($prefix)
+    public function test_invalid_x_forwarded_prefix_is_ignored($prefix): void
     {
         $trustedProxy = $this->createTrustedProxy($this->headerAll, '*');
 
@@ -662,7 +662,7 @@ class TrustProxiesTest extends TestCase
     /**
      * Test that only the X-Forwarded-Proto header is trusted.
      */
-    public function test_x_forwarded_proto_header_only_trusted()
+    public function test_x_forwarded_proto_header_only_trusted(): void
     {
         $trustedProxy = $this->createTrustedProxy(Request::HEADER_X_FORWARDED_PROTO, '*');
 
@@ -683,7 +683,7 @@ class TrustProxiesTest extends TestCase
     /**
      * Test a combination of individual X-Forwarded-* headers are trusted.
      */
-    public function test_x_forwarded_multiple_individual_headers_trusted()
+    public function test_x_forwarded_multiple_individual_headers_trusted(): void
     {
         $trustedProxy = $this->createTrustedProxy(
             Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_HOST |
@@ -708,7 +708,7 @@ class TrustProxiesTest extends TestCase
     /**
      * Test to ensure it's reading text-based configurations and converting it correctly.
      */
-    public function test_is_reading_text_based_configurations()
+    public function test_is_reading_text_based_configurations(): void
     {
         $request = $this->createProxiedRequest();
 

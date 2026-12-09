@@ -9,7 +9,7 @@ class JobMiddlewareMakeCommandTest extends TestCase
         'tests/Feature/Jobs/Middleware/FooTest.php',
     ];
 
-    public function testItCanGenerateJobFile()
+    public function testItCanGenerateJobFile(): void
     {
         $this->artisan('make:job-middleware', ['name' => 'Foo'])
             ->assertExitCode(0);
@@ -22,7 +22,7 @@ class JobMiddlewareMakeCommandTest extends TestCase
         $this->assertFilenameNotExists('tests/Feature/Jobs/Middleware/FooTest.php');
     }
 
-    public function testItCanGenerateJobFileWithTest()
+    public function testItCanGenerateJobFileWithTest(): void
     {
         $this->artisan('make:job-middleware', ['name' => 'Foo', '--test' => true])
             ->assertExitCode(0);

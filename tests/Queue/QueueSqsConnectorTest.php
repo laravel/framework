@@ -14,7 +14,7 @@ use RuntimeException;
 
 class QueueSqsConnectorTest extends TestCase
 {
-    public function testCredentialsAreWrappedWithASharedCacheProviderWhenCachingIsEnabled()
+    public function testCredentialsAreWrappedWithASharedCacheProviderWhenCachingIsEnabled(): void
     {
         $config = $this->credentials([
             'credential_cache' => ['enabled' => true],
@@ -23,14 +23,14 @@ class QueueSqsConnectorTest extends TestCase
         $this->assertInstanceOf(Closure::class, $config['credentials']);
     }
 
-    public function testCredentialsAreNotWrappedWhenCachingIsNotConfigured()
+    public function testCredentialsAreNotWrappedWhenCachingIsNotConfigured(): void
     {
         $config = $this->credentials([]);
 
         $this->assertArrayNotHasKey('credentials', $config);
     }
 
-    public function testCredentialsAreNotWrappedWhenCachingIsDisabled()
+    public function testCredentialsAreNotWrappedWhenCachingIsDisabled(): void
     {
         $config = $this->credentials([
             'credential_cache' => ['enabled' => false],
@@ -39,7 +39,7 @@ class QueueSqsConnectorTest extends TestCase
         $this->assertArrayNotHasKey('credentials', $config);
     }
 
-    public function testExplicitCredentialsAreLeftUntouched()
+    public function testExplicitCredentialsAreLeftUntouched(): void
     {
         $config = $this->credentials([
             'credentials' => false,
@@ -49,7 +49,7 @@ class QueueSqsConnectorTest extends TestCase
         $this->assertFalse($config['credentials']);
     }
 
-    public function testStaticKeyAndSecretCredentialsAreLeftUntouched()
+    public function testStaticKeyAndSecretCredentialsAreLeftUntouched(): void
     {
         $config = $this->credentials([
             'key' => 'static-key',
@@ -60,7 +60,7 @@ class QueueSqsConnectorTest extends TestCase
         $this->assertSame(['key' => 'static-key', 'secret' => 'static-secret'], $config['credentials']);
     }
 
-    public function testCredentialCacheHitsDoNotInvokeTheUnderlyingProvider()
+    public function testCredentialCacheHitsDoNotInvokeTheUnderlyingProvider(): void
     {
         $repository = new Repository(new ArrayStore);
         $repository->forever('credentials', new Credentials('cached-key', 'cached-secret', 'cached-token', time() + 3600));
@@ -73,7 +73,7 @@ class QueueSqsConnectorTest extends TestCase
         $this->assertSame('cached-key', $provider()->wait()->getAccessKeyId());
     }
 
-    public function testCredentialResolutionRefreshesCredentialsBeforeTheyExpire()
+    public function testCredentialResolutionRefreshesCredentialsBeforeTheyExpire(): void
     {
         $repository = new Repository(new ArrayStore);
         $repository->forever('credentials', new Credentials('expiring-key', 'expiring-secret', expires: time() + 30));
@@ -93,7 +93,7 @@ class QueueSqsConnectorTest extends TestCase
         $this->assertSame('fresh-key', $repository->get('credentials')->getAccessKeyId());
     }
 
-    public function testCredentialResolutionReusesCredentialsRefreshedByAnotherProcess()
+    public function testCredentialResolutionReusesCredentialsRefreshedByAnotherProcess(): void
     {
         $repository = new Repository(new ArrayStore);
         $cache = new AwsCredentialCache(fn () => $repository);
@@ -112,7 +112,7 @@ class QueueSqsConnectorTest extends TestCase
         $this->assertSame('shared-key', $second->getAccessKeyId());
     }
 
-    public function testCredentialResolutionCachesCredentialsWithoutAnExpiration()
+    public function testCredentialResolutionCachesCredentialsWithoutAnExpiration(): void
     {
         $repository = new Repository(new ArrayStore);
         $cache = new AwsCredentialCache(fn () => $repository);
@@ -130,7 +130,7 @@ class QueueSqsConnectorTest extends TestCase
         $this->assertSame('constant-key', $credentials->getAccessKeyId());
     }
 
-    public function testCredentialResolutionFallsBackToADirectFetchWhenTheCacheStoreIsUnavailable()
+    public function testCredentialResolutionFallsBackToADirectFetchWhenTheCacheStoreIsUnavailable(): void
     {
         // A broken cache backend (e.g. Redis down) must behave exactly like a
         // cache miss rather than breaking credential resolution.
@@ -144,7 +144,7 @@ class QueueSqsConnectorTest extends TestCase
         $this->assertSame('direct-key', $provider()->wait()->getAccessKeyId());
     }
 
-    public function testCredentialsAreServedFromTheFallbackStoreWhenThePrimaryStoreIsUnavailable()
+    public function testCredentialsAreServedFromTheFallbackStoreWhenThePrimaryStoreIsUnavailable(): void
     {
         $fallback = new Repository(new ArrayStore);
         $fallback->forever('credentials', new Credentials('fallback-key', 'fallback-secret', 'fallback-token', time() + 3600));
@@ -162,7 +162,7 @@ class QueueSqsConnectorTest extends TestCase
         $this->assertSame('fallback-key', $provider()->wait()->getAccessKeyId());
     }
 
-    public function testCredentialsAreWrittenThroughToTheFallbackStore()
+    public function testCredentialsAreWrittenThroughToTheFallbackStore(): void
     {
         $primary = new Repository(new ArrayStore);
         $fallback = new Repository(new ArrayStore);
@@ -180,7 +180,7 @@ class QueueSqsConnectorTest extends TestCase
         $this->assertSame('shared-key', $fallback->get('credentials')->getAccessKeyId());
     }
 
-    public function testThePrimaryStoreIsPreferredOverTheFallbackStore()
+    public function testThePrimaryStoreIsPreferredOverTheFallbackStore(): void
     {
         $primary = new Repository(new ArrayStore);
         $primary->forever('credentials', new Credentials('primary-key', 'primary-secret', expires: time() + 3600));
@@ -198,7 +198,7 @@ class QueueSqsConnectorTest extends TestCase
         $this->assertSame('primary-key', $credentials->getAccessKeyId());
     }
 
-    public function testCredentialResolutionFallsBackToADirectFetchWhenEveryCacheStoreIsUnavailable()
+    public function testCredentialResolutionFallsBackToADirectFetchWhenEveryCacheStoreIsUnavailable(): void
     {
         $provider = fn () => (new AwsCredentialCache(
             fn () => throw new RuntimeException('Cache store is down.'),
@@ -211,7 +211,7 @@ class QueueSqsConnectorTest extends TestCase
         $this->assertSame('direct-key', $provider()->wait()->getAccessKeyId());
     }
 
-    public function testCredentialsCacheKeyIsScopedToThePodIdentityAndConnection()
+    public function testCredentialsCacheKeyIsScopedToThePodIdentityAndConnection(): void
     {
         $_SERVER['AWS_CONTAINER_CREDENTIALS_FULL_URI'] = 'http://169.254.170.23/v1/credentials';
 

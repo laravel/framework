@@ -35,14 +35,14 @@ class EloquentPrunableTest extends DatabaseTestCase
         });
     }
 
-    public function testPrunableMethodMustBeImplemented()
+    public function testPrunableMethodMustBeImplemented(): void
     {
         $this->expectExceptionObject(new LogicException('Please implement'));
 
         PrunableTestModelMissingPrunableMethod::create()->pruneAll();
     }
 
-    public function testPrunesRecords()
+    public function testPrunesRecords(): void
     {
         Event::fake();
 
@@ -60,7 +60,7 @@ class EloquentPrunableTest extends DatabaseTestCase
         Event::assertDispatched(ModelsPruned::class, 2);
     }
 
-    public function testPrunesSoftDeletedRecords()
+    public function testPrunesSoftDeletedRecords(): void
     {
         Event::fake();
 
@@ -79,7 +79,7 @@ class EloquentPrunableTest extends DatabaseTestCase
         Event::assertDispatched(ModelsPruned::class, 3);
     }
 
-    public function testPruneWithCustomPruneMethod()
+    public function testPruneWithCustomPruneMethod(): void
     {
         Event::fake();
 
@@ -99,7 +99,7 @@ class EloquentPrunableTest extends DatabaseTestCase
         Event::assertDispatched(ModelsPruned::class, 1);
     }
 
-    public function testPruneWithExceptionAtOneOfModels()
+    public function testPruneWithExceptionAtOneOfModels(): void
     {
         Event::fake();
         Exceptions::fake();

@@ -22,7 +22,7 @@ class ListenerTest extends TestCase
         return $capsule->getConnection('testing');
     }
 
-    public function test_queries_returns_expected_shape_after_query_executed()
+    public function test_queries_returns_expected_shape_after_query_executed(): void
     {
         $connection = $this->getRealConnection();
 
@@ -50,7 +50,7 @@ class ListenerTest extends TestCase
         $this->assertEquals(['foo'], $query['bindings']);
     }
 
-    public function test_listener_caps_at_100_queries()
+    public function test_listener_caps_at_100_queries(): void
     {
         $listener = new Listener();
 
@@ -69,7 +69,7 @@ class ListenerTest extends TestCase
         $this->assertSame('select 99', $listener->queries()[99]['sql']);
     }
 
-    public function test_large_sql_is_truncated()
+    public function test_large_sql_is_truncated(): void
     {
         $listener = new Listener();
 
@@ -83,7 +83,7 @@ class ListenerTest extends TestCase
         $this->assertLessThanOrEqual(2000, strlen($listener->queries()[0]['sql']));
     }
 
-    public function test_bindings_match_placeholder_count_in_truncated_sql()
+    public function test_bindings_match_placeholder_count_in_truncated_sql(): void
     {
         $listener = new Listener();
 
@@ -105,7 +105,7 @@ class ListenerTest extends TestCase
         $this->assertCount($storedPlaceholders, $storedQuery['bindings']);
     }
 
-    public function test_excess_bindings_are_trimmed_to_match_placeholders()
+    public function test_excess_bindings_are_trimmed_to_match_placeholders(): void
     {
         $listener = new Listener();
 
@@ -119,7 +119,7 @@ class ListenerTest extends TestCase
         $this->assertCount(1, $listener->queries()[0]['bindings']);
     }
 
-    public function test_short_sql_and_bindings_are_not_modified()
+    public function test_short_sql_and_bindings_are_not_modified(): void
     {
         $listener = new Listener();
 
@@ -134,7 +134,7 @@ class ListenerTest extends TestCase
         $this->assertEquals(['John'], $listener->queries()[0]['bindings']);
     }
 
-    public function test_query_with_no_bindings_is_unchanged()
+    public function test_query_with_no_bindings_is_unchanged(): void
     {
         $listener = new Listener();
 
@@ -148,7 +148,7 @@ class ListenerTest extends TestCase
         $this->assertEmpty($listener->queries()[0]['bindings']);
     }
 
-    public function test_normal_query_skips_truncation()
+    public function test_normal_query_skips_truncation(): void
     {
         $listener = new Listener();
 

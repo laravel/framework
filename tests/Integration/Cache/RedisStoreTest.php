@@ -68,7 +68,7 @@ class RedisStoreTest extends TestCase
         $this->assertNull($store->get('hello'));
     }
 
-    public function testItCanStoreInfinite()
+    public function testItCanStoreInfinite(): void
     {
         Cache::store('redis')->clear();
 
@@ -81,7 +81,7 @@ class RedisStoreTest extends TestCase
         $this->assertSame(-INF, Cache::store('redis')->get('bar'));
     }
 
-    public function testItCanStoreNan()
+    public function testItCanStoreNan(): void
     {
         Cache::store('redis')->clear();
 
@@ -90,7 +90,7 @@ class RedisStoreTest extends TestCase
         $this->assertNan(Cache::store('redis')->get('foo'));
     }
 
-    public function testItCanExpireWithZeroTTL()
+    public function testItCanExpireWithZeroTTL(): void
     {
         Cache::store('redis')->clear();
 
@@ -106,7 +106,7 @@ class RedisStoreTest extends TestCase
 
     #[TestWith(['laravel_cache_'])]
     #[TestWith(['laravel-cache-'])]
-    public function testTagsCanBeAccessed(string $cachePrefix)
+    public function testTagsCanBeAccessed(string $cachePrefix): void
     {
         config(['cache.prefix' => $cachePrefix]);
 
@@ -124,7 +124,7 @@ class RedisStoreTest extends TestCase
         $this->assertCount(0, $keyCount);
     }
 
-    public function testTagEntriesCanBeStoredForever()
+    public function testTagEntriesCanBeStoredForever(): void
     {
         Cache::store('redis')->clear();
 
@@ -140,7 +140,7 @@ class RedisStoreTest extends TestCase
         $this->assertCount(0, $keyCount);
     }
 
-    public function testTagEntriesCanBeIncremented()
+    public function testTagEntriesCanBeIncremented(): void
     {
         Cache::store('redis')->clear();
 
@@ -156,7 +156,7 @@ class RedisStoreTest extends TestCase
         $this->assertEquals(0, Cache::store('redis')->tags(['votes'])->get('person-1'));
     }
 
-    public function testTagEntriesCanBeDecrementedUsingEnumKeys()
+    public function testTagEntriesCanBeDecrementedUsingEnumKeys(): void
     {
         Cache::store('redis')->clear();
 
@@ -170,7 +170,7 @@ class RedisStoreTest extends TestCase
         $this->assertNull(Cache::store('redis')->tags(['votes'])->get(RedisTaggedCacheTestKey::PERSON_1));
     }
 
-    public function testIncrementedTagEntriesProperlyTurnStale()
+    public function testIncrementedTagEntriesProperlyTurnStale(): void
     {
         Cache::store('redis')->clear();
 
@@ -186,7 +186,7 @@ class RedisStoreTest extends TestCase
         $this->assertCount(0, $keyCount);
     }
 
-    public function testPastTtlTagEntriesAreNotAdded()
+    public function testPastTtlTagEntriesAreNotAdded(): void
     {
         Cache::store('redis')->clear();
 
@@ -199,7 +199,7 @@ class RedisStoreTest extends TestCase
         $this->assertCount(0, $keyCount);
     }
 
-    public function testPutPastTtlTagEntriesProperlyTurnStale()
+    public function testPutPastTtlTagEntriesProperlyTurnStale(): void
     {
         Cache::store('redis')->clear();
 
@@ -210,7 +210,7 @@ class RedisStoreTest extends TestCase
         $this->assertCount(0, $keyCount);
     }
 
-    public function testTagsCanBeFlushedBySingleKey()
+    public function testTagsCanBeFlushedBySingleKey(): void
     {
         Cache::store('redis')->clear();
 
@@ -226,7 +226,7 @@ class RedisStoreTest extends TestCase
         $this->assertCount(3, $keyCount); // Sets for people, authors, and actual entry for Sally
     }
 
-    public function testStaleEntriesCanBeFlushed()
+    public function testStaleEntriesCanBeFlushed(): void
     {
         Cache::store('redis')->clear();
 
@@ -244,7 +244,7 @@ class RedisStoreTest extends TestCase
         $this->assertCount(4, $keyCount); // Sets for people, authors, and artists + individual entry for Jennifer
     }
 
-    public function testTouchedTagEntriesAreNotConsideredStale()
+    public function testTouchedTagEntriesAreNotConsideredStale(): void
     {
         Cache::store('redis')->clear();
 
@@ -265,7 +265,7 @@ class RedisStoreTest extends TestCase
         $this->assertCount(0, $keyCount);
     }
 
-    public function testMultipleItemsCanBeSetAndRetrieved()
+    public function testMultipleItemsCanBeSetAndRetrieved(): void
     {
         $store = Cache::store('redis');
         $result = $store->put('foo', 'bar', 10);
@@ -285,7 +285,7 @@ class RedisStoreTest extends TestCase
         $this->assertSame([], $store->many([]));
     }
 
-    public function testPutManyCallsPutWhenClustered()
+    public function testPutManyCallsPutWhenClustered(): void
     {
         $store = Double::for(RedisStore::class)->passthru();
         $store->expects('connection')->returns(Double::for(PhpRedisClusterConnection::class));
@@ -297,7 +297,7 @@ class RedisStoreTest extends TestCase
         ], 10);
     }
 
-    public function testIncrementWithSerializationEnabled()
+    public function testIncrementWithSerializationEnabled(): void
     {
         $this->markTestSkipped('Test makes no sense anymore. Application must explicitly wrap such code in runClean() when used with serialization/compression enabled.');
 
@@ -315,7 +315,7 @@ class RedisStoreTest extends TestCase
         $this->assertEquals(2, $store->get('foo'));
     }
 
-    public function testTagsCanBeFlushedWithLargeNumberOfKeys()
+    public function testTagsCanBeFlushedWithLargeNumberOfKeys(): void
     {
         Cache::store('redis')->clear();
 
@@ -691,7 +691,7 @@ class RedisStoreTest extends TestCase
         };
     }
 
-    public function testFlushingManyTagsOnlyPassesEachEntrysOwnTagToTheScript()
+    public function testFlushingManyTagsOnlyPassesEachEntrysOwnTagToTheScript(): void
     {
         $store = Cache::store('redis');
         $connection = $store->connection();
@@ -746,7 +746,7 @@ class RedisStoreTest extends TestCase
         $this->assertSame(1, $connection->zcard($prefix.'tag:other:entries'));
     }
 
-    public function testFlushingTagsWhileASharedKeyIsRewrittenLeavesNoLiveValueUnindexed()
+    public function testFlushingTagsWhileASharedKeyIsRewrittenLeavesNoLiveValueUnindexed(): void
     {
         $store = Cache::store('redis');
         $connection = $store->connection();
@@ -793,7 +793,7 @@ class RedisStoreTest extends TestCase
         $this->assertSame(0, $connection->zcard($prefix.'tag:artist:entries'));
     }
 
-    public function testLocksCanBeFlushed()
+    public function testLocksCanBeFlushed(): void
     {
         /** @var \Illuminate\Cache\RedisStore $store */
         $store = Cache::store('redis');
@@ -813,7 +813,7 @@ class RedisStoreTest extends TestCase
         $this->assertTrue($store->lock('lock-3', 60)->acquire());
     }
 
-    public function testFlushLocksDoesNotAffectNonLockKeys()
+    public function testFlushLocksDoesNotAffectNonLockKeys(): void
     {
         /** @var \Illuminate\Cache\RedisStore $store */
         $store = Cache::store('redis');
@@ -830,7 +830,7 @@ class RedisStoreTest extends TestCase
         $this->assertSame('bar', $store->get('foo'));
     }
 
-    public function testHasSeparateLockStoreReturnsTrueWhenLockConnectionDiffers()
+    public function testHasSeparateLockStoreReturnsTrueWhenLockConnectionDiffers(): void
     {
         /** @var \Illuminate\Cache\RedisStore $store */
         $store = Cache::store('redis');
@@ -841,7 +841,7 @@ class RedisStoreTest extends TestCase
         $this->assertTrue($store->hasSeparateLockStore());
     }
 
-    public function testHasSeparateLockStoreReturnsFalseWhenLockConnectionIsSame()
+    public function testHasSeparateLockStoreReturnsFalseWhenLockConnectionIsSame(): void
     {
         /** @var \Illuminate\Cache\RedisStore $store */
         $store = Cache::store('redis');
@@ -851,7 +851,7 @@ class RedisStoreTest extends TestCase
         $this->assertFalse($store->hasSeparateLockStore());
     }
 
-    public function testFlushLocksThrowsExceptionWhenLockConnectionIsSame()
+    public function testFlushLocksThrowsExceptionWhenLockConnectionIsSame(): void
     {
         /** @var \Illuminate\Cache\RedisStore $store */
         $store = Cache::store('redis');

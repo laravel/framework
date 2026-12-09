@@ -7,7 +7,7 @@ use PHPUnit\Framework\TestCase;
 
 class SupportTappableTest extends TestCase
 {
-    public function testTappableClassWithCallback()
+    public function testTappableClassWithCallback(): void
     {
         $name = TappableClass::make()->tap(function ($tappable): void {
             $tappable->setName('MyName');
@@ -16,7 +16,7 @@ class SupportTappableTest extends TestCase
         $this->assertSame('MyName', $name);
     }
 
-    public function testTappableClassWithInvokableClass()
+    public function testTappableClassWithInvokableClass(): void
     {
         $name = TappableClass::make()->tap(new class
         {
@@ -29,7 +29,7 @@ class SupportTappableTest extends TestCase
         $this->assertSame('MyName', $name);
     }
 
-    public function testTappableClassWithNoneInvokableClass()
+    public function testTappableClassWithNoneInvokableClass(): void
     {
         $this->expectException('Error');
 
@@ -42,7 +42,7 @@ class SupportTappableTest extends TestCase
         })->getName();
     }
 
-    public function testTappableClassWithoutCallback()
+    public function testTappableClassWithoutCallback(): void
     {
         $name = TappableClass::make()->tap()->setName('MyName')->getName();
 

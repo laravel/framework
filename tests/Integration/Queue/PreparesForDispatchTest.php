@@ -11,7 +11,7 @@ use Orchestra\Testbench\TestCase;
 
 class PreparesForDispatchTest extends TestCase
 {
-    public function test_does_not_dispatch_when_prepare_returns_false()
+    public function test_does_not_dispatch_when_prepare_returns_false(): void
     {
         Queue::fake();
 
@@ -20,7 +20,7 @@ class PreparesForDispatchTest extends TestCase
         Queue::assertNotPushed(PreparesForDispatchFalseJob::class);
     }
 
-    public function test_dispatches_when_prepare_returns_void()
+    public function test_dispatches_when_prepare_returns_void(): void
     {
         Queue::fake();
 

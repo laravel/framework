@@ -6,7 +6,7 @@ use Illuminate\Cache\Console\CacheTableCommand;
 
 class CacheTableCommandTest extends TestCase
 {
-    public function testCreateMakesMigration()
+    public function testCreateMakesMigration(): void
     {
         $this->artisan(CacheTableCommand::class)->assertExitCode(0);
 

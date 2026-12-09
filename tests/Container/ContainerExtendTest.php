@@ -8,7 +8,7 @@ use stdClass;
 
 class ContainerExtendTest extends TestCase
 {
-    public function testExtendedBindings()
+    public function testExtendedBindings(): void
     {
         $container = new Container;
         $container['foo'] = 'foo';
@@ -36,7 +36,7 @@ class ContainerExtendTest extends TestCase
         $this->assertSame($result, $container->make('foo'));
     }
 
-    public function testExtendInstancesArePreserved()
+    public function testExtendInstancesArePreserved(): void
     {
         $container = new Container;
         $container->bind('foo', function () {
@@ -65,7 +65,7 @@ class ContainerExtendTest extends TestCase
         $this->assertSame('foo', $container->make('foo')->baz);
     }
 
-    public function testExtendIsLazyInitialized()
+    public function testExtendIsLazyInitialized(): void
     {
         ContainerLazyExtendStub::$initialized = false;
 
@@ -81,7 +81,7 @@ class ContainerExtendTest extends TestCase
         $this->assertTrue(ContainerLazyExtendStub::$initialized);
     }
 
-    public function testExtendCanBeCalledBeforeBind()
+    public function testExtendCanBeCalledBeforeBind(): void
     {
         $container = new Container;
         $container->extend('foo', function ($old, $container): string {
@@ -92,7 +92,7 @@ class ContainerExtendTest extends TestCase
         $this->assertSame('foobar', $container->make('foo'));
     }
 
-    public function testExtendInstanceRebindingCallback()
+    public function testExtendInstanceRebindingCallback(): void
     {
         $_SERVER['_test_rebind'] = false;
 
@@ -111,7 +111,7 @@ class ContainerExtendTest extends TestCase
         $this->assertTrue($_SERVER['_test_rebind']);
     }
 
-    public function testExtendBindRebindingCallback()
+    public function testExtendBindRebindingCallback(): void
     {
         $_SERVER['_test_rebind'] = false;
 
@@ -134,7 +134,7 @@ class ContainerExtendTest extends TestCase
         $this->assertTrue($_SERVER['_test_rebind']);
     }
 
-    public function testExtensionWorksOnAliasedBindings()
+    public function testExtensionWorksOnAliasedBindings(): void
     {
         $container = new Container;
         $container->singleton('something', function (): string {
@@ -148,7 +148,7 @@ class ContainerExtendTest extends TestCase
         $this->assertSame('some value extended', $container->make('something'));
     }
 
-    public function testMultipleExtends()
+    public function testMultipleExtends(): void
     {
         $container = new Container;
         $container['foo'] = 'foo';
@@ -162,7 +162,7 @@ class ContainerExtendTest extends TestCase
         $this->assertSame('foobarbaz', $container->make('foo'));
     }
 
-    public function testUnsetExtend()
+    public function testUnsetExtend(): void
     {
         $container = new Container;
         $container->bind('foo', function () {
@@ -188,7 +188,7 @@ class ContainerExtendTest extends TestCase
         $this->assertSame('foo', $container->make('foo'));
     }
 
-    public function testExtendContextualBinding()
+    public function testExtendContextualBinding(): void
     {
         $container = new Container();
         $container->when(ContainerExtendConsumesInterfaceStub::class)
@@ -206,7 +206,7 @@ class ContainerExtendTest extends TestCase
     }
 
     // https://github.com/laravel/framework/issues/53501
-    public function testExtendContextualBindingAfterResolution()
+    public function testExtendContextualBindingAfterResolution(): void
     {
         $container = new Container();
         $container->when(ContainerExtendConsumesInterfaceStub::class)

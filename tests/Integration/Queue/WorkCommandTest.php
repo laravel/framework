@@ -42,7 +42,7 @@ class WorkCommandTest extends QueueTestCase
         $this->markTestSkippedWhenUsingSyncQueueDriver();
     }
 
-    public function testRunningOneJob()
+    public function testRunningOneJob(): void
     {
         Queue::push(new FirstJob);
         Queue::push(new SecondJob);
@@ -57,7 +57,7 @@ class WorkCommandTest extends QueueTestCase
         $this->assertFalse(SecondJob::$ran);
     }
 
-    public function testRunTimestampOutputWithDefaultAppTimezone()
+    public function testRunTimestampOutputWithDefaultAppTimezone(): void
     {
         // queue.output_timezone not set at all
         $this->travelTo(Carbon::create(2023, 1, 18, 10, 10, 11));
@@ -70,7 +70,7 @@ class WorkCommandTest extends QueueTestCase
             ->assertExitCode(0);
     }
 
-    public function testRunTimestampOutputWithDifferentLogTimezone()
+    public function testRunTimestampOutputWithDifferentLogTimezone(): void
     {
         $this->app['config']->set('queue.output_timezone', 'Europe/Helsinki');
 
@@ -84,7 +84,7 @@ class WorkCommandTest extends QueueTestCase
             ->assertExitCode(0);
     }
 
-    public function testRunTimestampOutputWithSameAppDefaultAndQueueLogDefault()
+    public function testRunTimestampOutputWithSameAppDefaultAndQueueLogDefault(): void
     {
         $this->app['config']->set('queue.output_timezone', 'UTC');
 
@@ -98,7 +98,7 @@ class WorkCommandTest extends QueueTestCase
             ->assertExitCode(0);
     }
 
-    public function testDaemon()
+    public function testDaemon(): void
     {
         Queue::push(new FirstJob);
         Queue::push(new SecondJob);
@@ -114,7 +114,7 @@ class WorkCommandTest extends QueueTestCase
         $this->assertTrue(SecondJob::$ran);
     }
 
-    public function testWorkerDoesNotFlushStickyConnectionsByDefault()
+    public function testWorkerDoesNotFlushStickyConnectionsByDefault(): void
     {
         Queue::push(new WritingJob);
 
@@ -126,7 +126,7 @@ class WorkCommandTest extends QueueTestCase
         $this->assertTrue(DB::connection()->hasModifiedRecords());
     }
 
-    public function testWorkerCanFlushStickyConnections()
+    public function testWorkerCanFlushStickyConnections(): void
     {
         Worker::$flushStickyConnections = true;
 
@@ -140,7 +140,7 @@ class WorkCommandTest extends QueueTestCase
         $this->assertFalse(DB::connection()->hasModifiedRecords());
     }
 
-    public function testMemoryExceeded()
+    public function testMemoryExceeded(): void
     {
         Queue::push(new FirstJob);
         Queue::push(new SecondJob);
@@ -157,7 +157,7 @@ class WorkCommandTest extends QueueTestCase
         $this->assertFalse(SecondJob::$ran);
     }
 
-    public function testMaxJobsExceeded()
+    public function testMaxJobsExceeded(): void
     {
         $this->markTestSkippedWhenUsingQueueDrivers(['redis', 'beanstalkd']);
 
@@ -176,7 +176,7 @@ class WorkCommandTest extends QueueTestCase
         $this->assertFalse(SecondJob::$ran);
     }
 
-    public function testMaxTimeExceeded()
+    public function testMaxTimeExceeded(): void
     {
         $this->markTestSkippedWhenUsingQueueDrivers(['redis', 'beanstalkd']);
 
@@ -197,7 +197,7 @@ class WorkCommandTest extends QueueTestCase
         $this->assertFalse(SecondJob::$ran);
     }
 
-    public function testMemoryExitCode()
+    public function testMemoryExitCode(): void
     {
         $this->markTestSkippedWhenUsingQueueDrivers(['redis', 'beanstalkd']);
 
@@ -218,7 +218,7 @@ class WorkCommandTest extends QueueTestCase
         Worker::$memoryExceededExitCode = null;
     }
 
-    public function testDisableLastRestartCheck()
+    public function testDisableLastRestartCheck(): void
     {
         $this->markTestSkippedWhenUsingQueueDrivers(['redis', 'beanstalkd']);
 
@@ -245,7 +245,7 @@ class WorkCommandTest extends QueueTestCase
         Worker::$restartable = true;
     }
 
-    public function testDisablePauseQueueCheck()
+    public function testDisablePauseQueueCheck(): void
     {
         $this->markTestSkippedWhenUsingQueueDrivers(['redis', 'beanstalkd']);
 
@@ -272,7 +272,7 @@ class WorkCommandTest extends QueueTestCase
         Worker::$pausable = true;
     }
 
-    public function testFailedJobListenerOnlyRunsOnce()
+    public function testFailedJobListenerOnlyRunsOnce(): void
     {
         $this->markTestSkippedWhenUsingQueueDrivers(['redis', 'beanstalkd']);
 
@@ -287,7 +287,7 @@ class WorkCommandTest extends QueueTestCase
         $this->assertSame(2, substr_count(Artisan::output(), JobWillFail::class));
     }
 
-    public function testReleasedJobIsWrittenAsReleased()
+    public function testReleasedJobIsWrittenAsReleased(): void
     {
         $this->markTestSkippedWhenUsingQueueDrivers(['beanstalkd']);
 
@@ -301,7 +301,7 @@ class WorkCommandTest extends QueueTestCase
             ->assertExitCode(0);
     }
 
-    public function testManuallyFailedJobIsOnlyWrittenAsFailed()
+    public function testManuallyFailedJobIsOnlyWrittenAsFailed(): void
     {
         $this->markTestSkippedWhenUsingQueueDrivers(['beanstalkd']);
 
@@ -315,7 +315,7 @@ class WorkCommandTest extends QueueTestCase
             ->assertExitCode(0);
     }
 
-    public function testStopReasonIsWritten()
+    public function testStopReasonIsWritten(): void
     {
         Queue::push(new FirstJob);
         Queue::push(new SecondJob);
@@ -328,7 +328,7 @@ class WorkCommandTest extends QueueTestCase
             ->assertExitCode(0);
     }
 
-    public function testStopReasonIsWrittenAsJson()
+    public function testStopReasonIsWrittenAsJson(): void
     {
         Queue::push(new FirstJob);
         Queue::push(new SecondJob);
@@ -345,7 +345,7 @@ class WorkCommandTest extends QueueTestCase
             ->assertExitCode(12);
     }
 
-    public function testPausedQueueStatusIsWrittenAsJson()
+    public function testPausedQueueStatusIsWrittenAsJson(): void
     {
         $connection = config('queue.default');
 

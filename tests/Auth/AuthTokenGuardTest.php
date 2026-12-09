@@ -13,7 +13,7 @@ class AuthTokenGuardTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testUserCanBeRetrievedByQueryStringVariable()
+    public function testUserCanBeRetrievedByQueryStringVariable(): void
     {
         $provider = Double::for(UserProvider::class);
         $user = new AuthTokenGuardTestUser;
@@ -31,7 +31,7 @@ class AuthTokenGuardTest extends TestCase
         $this->assertSame(1, $guard->id());
     }
 
-    public function testTokenCanBeHashed()
+    public function testTokenCanBeHashed(): void
     {
         $provider = Double::for(UserProvider::class);
         $user = new AuthTokenGuardTestUser;
@@ -49,7 +49,7 @@ class AuthTokenGuardTest extends TestCase
         $this->assertSame(1, $guard->id());
     }
 
-    public function testUserCannotBeRetrievedWithNonStringToken()
+    public function testUserCannotBeRetrievedWithNonStringToken(): void
     {
         $provider = Double::for(UserProvider::class);
         $provider->expects('retrieveByCredentials')->never();
@@ -60,7 +60,7 @@ class AuthTokenGuardTest extends TestCase
         $this->assertNull($guard->user());
     }
 
-    public function testUserCanBeRetrievedByAuthHeaders()
+    public function testUserCanBeRetrievedByAuthHeaders(): void
     {
         $provider = Double::for(UserProvider::class);
         $provider->expects('retrieveByCredentials')->with(['api_token' => 'foo'])->returns((object) ['id' => 1]);
@@ -73,7 +73,7 @@ class AuthTokenGuardTest extends TestCase
         $this->assertSame(1, $user->id);
     }
 
-    public function testUserCanBeRetrievedByBearerToken()
+    public function testUserCanBeRetrievedByBearerToken(): void
     {
         $provider = Double::for(UserProvider::class);
         $provider->expects('retrieveByCredentials')->with(['api_token' => 'foo'])->returns((object) ['id' => 1]);
@@ -86,7 +86,7 @@ class AuthTokenGuardTest extends TestCase
         $this->assertSame(1, $user->id);
     }
 
-    public function testValidateCanDetermineIfCredentialsAreValid()
+    public function testValidateCanDetermineIfCredentialsAreValid(): void
     {
         $provider = Double::for(UserProvider::class);
         $user = new AuthTokenGuardTestUser;
@@ -99,7 +99,7 @@ class AuthTokenGuardTest extends TestCase
         $this->assertTrue($guard->validate(['api_token' => 'foo']));
     }
 
-    public function testValidateHashesTokenWhenHashingIsEnabled()
+    public function testValidateHashesTokenWhenHashingIsEnabled(): void
     {
         $provider = Double::for(UserProvider::class);
         $user = new AuthTokenGuardTestUser;
@@ -112,7 +112,7 @@ class AuthTokenGuardTest extends TestCase
         $this->assertTrue($guard->validate(['api_token' => 'foo']));
     }
 
-    public function testValidateCanDetermineIfCredentialsAreInvalid()
+    public function testValidateCanDetermineIfCredentialsAreInvalid(): void
     {
         $provider = Double::for(UserProvider::class);
         $provider->expects('retrieveByCredentials')->with(['api_token' => 'foo'])->returns(null);
@@ -123,7 +123,7 @@ class AuthTokenGuardTest extends TestCase
         $this->assertFalse($guard->validate(['api_token' => 'foo']));
     }
 
-    public function testValidateIfApiTokenIsEmpty()
+    public function testValidateIfApiTokenIsEmpty(): void
     {
         $provider = Double::for(UserProvider::class);
         $request = Request::create('/', 'GET', ['api_token' => '']);
@@ -133,7 +133,7 @@ class AuthTokenGuardTest extends TestCase
         $this->assertFalse($guard->validate(['api_token' => '']));
     }
 
-    public function testValidateRejectsNonStringToken()
+    public function testValidateRejectsNonStringToken(): void
     {
         $provider = Double::for(UserProvider::class);
         $provider->expects('retrieveByCredentials')->never();
@@ -144,7 +144,7 @@ class AuthTokenGuardTest extends TestCase
         $this->assertFalse($guard->validate(['api_token' => [0]]));
     }
 
-    public function testItAllowsToPassCustomRequestInSetterAndUseItForValidation()
+    public function testItAllowsToPassCustomRequestInSetterAndUseItForValidation(): void
     {
         $provider = Double::for(UserProvider::class);
         $user = new AuthTokenGuardTestUser;
@@ -160,7 +160,7 @@ class AuthTokenGuardTest extends TestCase
         $this->assertSame(1, $user->id);
     }
 
-    public function testUserCanBeRetrievedByBearerTokenWithCustomKey()
+    public function testUserCanBeRetrievedByBearerTokenWithCustomKey(): void
     {
         $provider = Double::for(UserProvider::class);
         $provider->expects('retrieveByCredentials')->with(['custom_token_field' => 'foo'])->returns((object) ['id' => 1]);
@@ -173,7 +173,7 @@ class AuthTokenGuardTest extends TestCase
         $this->assertSame(1, $user->id);
     }
 
-    public function testUserCanBeRetrievedByQueryStringVariableWithCustomKey()
+    public function testUserCanBeRetrievedByQueryStringVariableWithCustomKey(): void
     {
         $provider = Double::for(UserProvider::class);
         $user = new AuthTokenGuardTestUser;
@@ -191,7 +191,7 @@ class AuthTokenGuardTest extends TestCase
         $this->assertSame(1, $guard->id());
     }
 
-    public function testUserCanBeRetrievedByAuthHeadersWithCustomField()
+    public function testUserCanBeRetrievedByAuthHeadersWithCustomField(): void
     {
         $provider = Double::for(UserProvider::class);
         $provider->expects('retrieveByCredentials')->with(['custom_token_field' => 'foo'])->returns((object) ['id' => 1]);
@@ -204,7 +204,7 @@ class AuthTokenGuardTest extends TestCase
         $this->assertSame(1, $user->id);
     }
 
-    public function testValidateCanDetermineIfCredentialsAreValidWithCustomKey()
+    public function testValidateCanDetermineIfCredentialsAreValidWithCustomKey(): void
     {
         $provider = Double::for(UserProvider::class);
         $user = new AuthTokenGuardTestUser;
@@ -217,7 +217,7 @@ class AuthTokenGuardTest extends TestCase
         $this->assertTrue($guard->validate(['custom_token_field' => 'foo']));
     }
 
-    public function testValidateCanDetermineIfCredentialsAreInvalidWithCustomKey()
+    public function testValidateCanDetermineIfCredentialsAreInvalidWithCustomKey(): void
     {
         $provider = Double::for(UserProvider::class);
         $provider->expects('retrieveByCredentials')->with(['custom_token_field' => 'foo'])->returns(null);
@@ -228,7 +228,7 @@ class AuthTokenGuardTest extends TestCase
         $this->assertFalse($guard->validate(['custom_token_field' => 'foo']));
     }
 
-    public function testValidateIfApiTokenIsEmptyWithCustomKey()
+    public function testValidateIfApiTokenIsEmptyWithCustomKey(): void
     {
         $provider = Double::for(UserProvider::class);
         $request = Request::create('/', 'GET', ['custom_token_field' => '']);

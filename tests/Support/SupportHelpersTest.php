@@ -46,7 +46,7 @@ class SupportHelpersTest extends TestCase
         }
     }
 
-    public function testE()
+    public function testE(): void
     {
         $str = 'A \'quote\' is <b>bold</b>';
         $this->assertSame('A &#039;quote&#039; is &lt;b&gt;bold&lt;/b&gt;', e($str));
@@ -65,13 +65,13 @@ class SupportHelpersTest extends TestCase
         $this->assertEquals($str, e($html));
     }
 
-    public function testEWithInvalidCodePoints()
+    public function testEWithInvalidCodePoints(): void
     {
         $str = mb_convert_encoding('føø bar', 'ISO-8859-1', 'UTF-8');
         $this->assertSame('f�� bar', e($str));
     }
 
-    public function testEWithEnums()
+    public function testEWithEnums(): void
     {
         $enumValue = StringBackedEnum::ADMIN_LABEL;
         $this->assertSame('I am &#039;admin&#039;', e($enumValue));
@@ -80,7 +80,7 @@ class SupportHelpersTest extends TestCase
         $this->assertSame('1', e($enumValue));
     }
 
-    public function testEDoubleEncodingAndCustomEncoder()
+    public function testEDoubleEncodingAndCustomEncoder(): void
     {
         $this->assertSame('&amp; &amp;amp; &quot;', e('& &amp; "'));
         $this->assertSame('&amp; &amp; &quot;', e('& &amp; "', false));
@@ -94,7 +94,7 @@ class SupportHelpersTest extends TestCase
         }
     }
 
-    public function testBlank()
+    public function testBlank(): void
     {
         $this->assertTrue(blank(null));
         $this->assertTrue(blank(''));
@@ -112,7 +112,7 @@ class SupportHelpersTest extends TestCase
         $this->assertTrue(blank($object));
     }
 
-    public function testBlankDoesntJsonSerializeModels()
+    public function testBlankDoesntJsonSerializeModels(): void
     {
         $model = new class extends Model
         {
@@ -125,7 +125,7 @@ class SupportHelpersTest extends TestCase
         $this->assertFalse(blank($model));
     }
 
-    public function testClassBasename()
+    public function testClassBasename(): void
     {
         $this->assertSame('Baz', class_basename('Foo\Bar\Baz'));
         $this->assertSame('Baz', class_basename('Baz'));
@@ -150,7 +150,7 @@ class SupportHelpersTest extends TestCase
         $this->assertSame('..', class_basename('\Foo\Bar\Baz\\..\\'));
     }
 
-    public function testWhen()
+    public function testWhen(): void
     {
         $this->assertSame('Hello', when(true, 'Hello'));
         $this->assertNull(when(false, 'Hello'));
@@ -174,7 +174,7 @@ class SupportHelpersTest extends TestCase
         $this->assertSame('World', when(fn (): bool => false, 'Hello', 'World')); // lazy evaluation condition
     }
 
-    public function testFilled()
+    public function testFilled(): void
     {
         $this->assertFalse(filled(null));
         $this->assertFalse(filled(''));
@@ -192,7 +192,7 @@ class SupportHelpersTest extends TestCase
         $this->assertFalse(filled($object));
     }
 
-    public function testValue()
+    public function testValue(): void
     {
         $callable = new class
         {
@@ -212,7 +212,7 @@ class SupportHelpersTest extends TestCase
         }, 'foo'));
     }
 
-    public function testObjectGet()
+    public function testObjectGet(): void
     {
         $class = new stdClass;
         $class->name = new stdClass;
@@ -222,7 +222,7 @@ class SupportHelpersTest extends TestCase
         $this->assertSame('Taylor', object_get($class, 'name.first', 'default'));
     }
 
-    public function testObjectGetDefaultValue()
+    public function testObjectGetDefaultValue(): void
     {
         $class = new stdClass;
         $class->name = new stdClass;
@@ -232,7 +232,7 @@ class SupportHelpersTest extends TestCase
         $this->assertNull(object_get($class, 'name.family'));
     }
 
-    public function testObjectGetWhenKeyIsNullOrEmpty()
+    public function testObjectGetWhenKeyIsNullOrEmpty(): void
     {
         $object = new stdClass;
 
@@ -242,7 +242,7 @@ class SupportHelpersTest extends TestCase
         $this->assertEquals($object, object_get($object, '  '));
     }
 
-    public function testDataHas()
+    public function testDataHas(): void
     {
         $object = (object) ['users' => ['name' => ['Taylor', 'Otwell']]];
         $array = [(object) ['users' => [(object) ['name' => 'Taylor']]]];
@@ -278,7 +278,7 @@ class SupportHelpersTest extends TestCase
         $this->assertFalse(data_has($plainArray, null));
     }
 
-    public function testDataGet()
+    public function testDataGet(): void
     {
         $object = (object) ['users' => ['name' => ['Taylor', 'Otwell']]];
         $array = [(object) ['users' => [(object) ['name' => 'Taylor']]]];
@@ -304,7 +304,7 @@ class SupportHelpersTest extends TestCase
         $this->assertNull(data_get($arrayAccess, 'email', 'Not found'));
     }
 
-    public function testDataGetWithNestedArrays()
+    public function testDataGetWithNestedArrays(): void
     {
         $array = [
             ['name' => 'taylor', 'email' => 'taylorotwell@gmail.com'],
@@ -338,7 +338,7 @@ class SupportHelpersTest extends TestCase
         $this->assertNull(data_get($array, 'posts.*.date'));
     }
 
-    public function testDataGetWithDoubleNestedArraysCollapsesResult()
+    public function testDataGetWithDoubleNestedArraysCollapsesResult(): void
     {
         $array = [
             'posts' => [
@@ -369,7 +369,7 @@ class SupportHelpersTest extends TestCase
         $this->assertSame([], data_get($array, 'posts.*.users.*.name'));
     }
 
-    public function testDataGetFirstLastDirectives()
+    public function testDataGetFirstLastDirectives(): void
     {
         $array = [
             'flights' => [
@@ -407,7 +407,7 @@ class SupportHelpersTest extends TestCase
         $this->assertSame('Not found', data_get($array, 'empty.{last}', 'Not found'));
     }
 
-    public function testDataGetFirstLastDirectivesOnArrayAccessIterable()
+    public function testDataGetFirstLastDirectivesOnArrayAccessIterable(): void
     {
         $arrayAccessIterable = [
             'flights' => new SupportTestArrayAccessIterable([
@@ -445,7 +445,7 @@ class SupportHelpersTest extends TestCase
         $this->assertSame('Not found', data_get($arrayAccessIterable, 'empty.{last}', 'Not found'));
     }
 
-    public function testDataGetFirstLastDirectivesOnKeyedArrays()
+    public function testDataGetFirstLastDirectivesOnKeyedArrays(): void
     {
         $array = [
             'numericKeys' => [
@@ -467,7 +467,7 @@ class SupportHelpersTest extends TestCase
         $this->assertSame('last', data_get($array, 'stringKeys.{last}'));
     }
 
-    public function testDataGetEscapedSegmentKeys()
+    public function testDataGetEscapedSegmentKeys(): void
     {
         $array = [
             'symbols' => [
@@ -485,7 +485,7 @@ class SupportHelpersTest extends TestCase
         $this->assertSame('caret', data_get($array, 'symbols.{last}.description'));
     }
 
-    public function testDataGetStar()
+    public function testDataGetStar(): void
     {
         $data = ['foo' => 'bar'];
         $this->assertEquals(['bar'], data_get($data, '*'));
@@ -494,7 +494,7 @@ class SupportHelpersTest extends TestCase
         $this->assertEquals(['bar'], data_get($data, '*'));
     }
 
-    public function testDataGetNullKey()
+    public function testDataGetNullKey(): void
     {
         $data = ['foo' => 'bar'];
 
@@ -506,7 +506,7 @@ class SupportHelpersTest extends TestCase
         $this->assertEquals(['foo' => 'bar', 'baz' => 42], data_get($data, [null, 'foo']));
     }
 
-    public function testDataFill()
+    public function testDataFill(): void
     {
         $data = ['foo' => 'bar'];
 
@@ -519,7 +519,7 @@ class SupportHelpersTest extends TestCase
         );
     }
 
-    public function testDataFillWithStar()
+    public function testDataFillWithStar(): void
     {
         $data = ['foo' => 'bar'];
 
@@ -544,7 +544,7 @@ class SupportHelpersTest extends TestCase
         );
     }
 
-    public function testDataFillWithDoubleStar()
+    public function testDataFillWithDoubleStar(): void
     {
         $data = [
             'posts' => [
@@ -583,7 +583,7 @@ class SupportHelpersTest extends TestCase
         ], $data);
     }
 
-    public function testDataSet()
+    public function testDataSet(): void
     {
         $data = ['foo' => 'bar'];
 
@@ -618,7 +618,7 @@ class SupportHelpersTest extends TestCase
         );
     }
 
-    public function testDataSetWithStar()
+    public function testDataSetWithStar(): void
     {
         $data = ['foo' => 'bar'];
 
@@ -643,7 +643,7 @@ class SupportHelpersTest extends TestCase
         );
     }
 
-    public function testDataSetWithDoubleStar()
+    public function testDataSetWithDoubleStar(): void
     {
         $data = [
             'posts' => [
@@ -682,7 +682,7 @@ class SupportHelpersTest extends TestCase
         ], $data);
     }
 
-    public function testDataRemove()
+    public function testDataRemove(): void
     {
         $data = ['foo' => 'bar', 'hello' => 'world'];
 
@@ -706,7 +706,7 @@ class SupportHelpersTest extends TestCase
         );
     }
 
-    public function testDataRemoveWithStar()
+    public function testDataRemoveWithStar(): void
     {
         $data = [
             'article' => [
@@ -732,7 +732,7 @@ class SupportHelpersTest extends TestCase
         );
     }
 
-    public function testDataRemoveWithDoubleStar()
+    public function testDataRemoveWithDoubleStar(): void
     {
         $data = [
             'posts' => [
@@ -771,19 +771,19 @@ class SupportHelpersTest extends TestCase
         ], $data);
     }
 
-    public function testHead()
+    public function testHead(): void
     {
         $array = ['a', 'b', 'c'];
         $this->assertSame('a', head($array));
     }
 
-    public function testLast()
+    public function testLast(): void
     {
         $array = ['a', 'b', 'c'];
         $this->assertSame('c', last($array));
     }
 
-    public function testClassUsesRecursiveShouldReturnTraitsOnParentClasses()
+    public function testClassUsesRecursiveShouldReturnTraitsOnParentClasses(): void
     {
         $this->assertSame(
             [
@@ -794,7 +794,7 @@ class SupportHelpersTest extends TestCase
         );
     }
 
-    public function testClassUsesRecursiveAcceptsObject()
+    public function testClassUsesRecursiveAcceptsObject(): void
     {
         $this->assertSame(
             [
@@ -805,7 +805,7 @@ class SupportHelpersTest extends TestCase
         );
     }
 
-    public function testClassUsesRecursiveReturnParentTraitsFirst()
+    public function testClassUsesRecursiveReturnParentTraitsFirst(): void
     {
         $this->assertSame(
             [
@@ -817,7 +817,7 @@ class SupportHelpersTest extends TestCase
         );
     }
 
-    public function testTraitUsesRecursive()
+    public function testTraitUsesRecursive(): void
     {
         $this->assertSame(
             [
@@ -830,7 +830,7 @@ class SupportHelpersTest extends TestCase
         $this->assertSame([], trait_uses_recursive(SupportTestClassTwo::class));
     }
 
-    public function testStr()
+    public function testStr(): void
     {
         $stringable = str('string-value');
 
@@ -850,7 +850,7 @@ class SupportHelpersTest extends TestCase
         $this->assertSame('', (string) $strAccessor);
     }
 
-    public function testTap()
+    public function testTap(): void
     {
         $object = (object) ['id' => 1];
         $this->assertEquals(2, tap($object, function ($object): void {
@@ -861,96 +861,96 @@ class SupportHelpersTest extends TestCase
         $this->assertSame($collection, tap($collection)->all());
     }
 
-    public function testThrow()
+    public function testThrow(): void
     {
         $this->expectException(LogicException::class);
 
         throw_if(true, new LogicException);
     }
 
-    public function testThrowDefaultException()
+    public function testThrowDefaultException(): void
     {
         $this->expectException(RuntimeException::class);
 
         throw_if(true);
     }
 
-    public function testThrowExceptionWithMessage()
+    public function testThrowExceptionWithMessage(): void
     {
         $this->expectExceptionObject(new RuntimeException('test'));
 
         throw_if(true, 'test');
     }
 
-    public function testThrowExceptionAsStringWithMessage()
+    public function testThrowExceptionAsStringWithMessage(): void
     {
         $this->expectExceptionObject(new LogicException('test'));
 
         throw_if(true, LogicException::class, 'test');
     }
 
-    public function testThrowClosureException()
+    public function testThrowClosureException(): void
     {
         $this->expectExceptionObject(new Exception('test'));
 
         throw_if(true, fn (): Exception => new Exception('test'));
     }
 
-    public function testThrowClosureWithParamsException()
+    public function testThrowClosureWithParamsException(): void
     {
         $this->expectExceptionObject(new Exception('test'));
 
         throw_if(true, fn (string $message): Exception => new Exception($message), 'test');
     }
 
-    public function testThrowClosureStringWithParamsException()
+    public function testThrowClosureStringWithParamsException(): void
     {
         $this->expectExceptionObject(new Exception('test'));
 
         throw_if(true, fn () => Exception::class, 'test');
     }
 
-    public function testThrowUnless()
+    public function testThrowUnless(): void
     {
         $this->expectException(LogicException::class);
 
         throw_unless(false, new LogicException);
     }
 
-    public function testThrowUnlessDefaultException()
+    public function testThrowUnlessDefaultException(): void
     {
         $this->expectException(RuntimeException::class);
 
         throw_unless(false);
     }
 
-    public function testThrowUnlessExceptionWithMessage()
+    public function testThrowUnlessExceptionWithMessage(): void
     {
         $this->expectExceptionObject(new RuntimeException('test'));
 
         throw_unless(false, 'test');
     }
 
-    public function testThrowUnlessExceptionAsStringWithMessage()
+    public function testThrowUnlessExceptionAsStringWithMessage(): void
     {
         $this->expectExceptionObject(new LogicException('test'));
 
         throw_unless(false, LogicException::class, 'test');
     }
 
-    public function testThrowReturnIfNotThrown()
+    public function testThrowReturnIfNotThrown(): void
     {
         $this->assertSame('foo', throw_unless('foo', new RuntimeException));
     }
 
-    public function testThrowWithString()
+    public function testThrowWithString(): void
     {
         $this->expectExceptionObject(new RuntimeException('Test Message'));
 
         throw_if(true, RuntimeException::class, 'Test Message');
     }
 
-    public function testOptional()
+    public function testOptional(): void
     {
         $this->assertNull(optional(null)->something());
 
@@ -963,7 +963,7 @@ class SupportHelpersTest extends TestCase
         })->something());
     }
 
-    public function testOptionalWithCallback()
+    public function testOptionalWithCallback(): void
     {
         $this->assertNull(optional(null, function () {
             throw new RuntimeException(
@@ -976,28 +976,28 @@ class SupportHelpersTest extends TestCase
         }));
     }
 
-    public function testOptionalWithArray()
+    public function testOptionalWithArray(): void
     {
         $this->assertSame('here', optional(['present' => 'here'])['present']);
         $this->assertNull(optional(null)['missing']);
         $this->assertNull(optional(['present' => 'here'])->missing);
     }
 
-    public function testOptionalReturnsObjectPropertyOrNull()
+    public function testOptionalReturnsObjectPropertyOrNull(): void
     {
         $this->assertSame('bar', optional((object) ['foo' => 'bar'])->foo);
         $this->assertNull(optional(['foo' => 'bar'])->foo);
         $this->assertNull(optional((object) ['foo' => 'bar'])->bar);
     }
 
-    public function testOptionalDeterminesWhetherKeyIsSet()
+    public function testOptionalDeterminesWhetherKeyIsSet(): void
     {
         $this->assertTrue(isset(optional(['foo' => 'bar'])['foo']));
         $this->assertFalse(isset(optional(['foo' => 'bar'])['bar']));
         $this->assertFalse(isset(optional()['bar']));
     }
 
-    public function testOptionalAllowsToSetKey()
+    public function testOptionalAllowsToSetKey(): void
     {
         $optional = optional([]);
         $optional['foo'] = 'bar';
@@ -1008,7 +1008,7 @@ class SupportHelpersTest extends TestCase
         $this->assertFalse(isset($optional['foo']));
     }
 
-    public function testOptionalAllowToUnsetKey()
+    public function testOptionalAllowToUnsetKey(): void
     {
         $optional = optional(['foo' => 'bar']);
         $this->assertTrue(isset($optional['foo']));
@@ -1021,7 +1021,7 @@ class SupportHelpersTest extends TestCase
         $this->assertFalse(isset($optional['foo']));
     }
 
-    public function testOptionalIsMacroable()
+    public function testOptionalIsMacroable(): void
     {
         Optional::macro('present', function () {
             if (is_object($this->value)) {
@@ -1048,7 +1048,7 @@ class SupportHelpersTest extends TestCase
         })->present()->something());
     }
 
-    public function testRetry()
+    public function testRetry(): void
     {
         Sleep::fake();
 
@@ -1071,7 +1071,7 @@ class SupportHelpersTest extends TestCase
         ]);
     }
 
-    public function testRetryWithCarbonIntervalSleep()
+    public function testRetryWithCarbonIntervalSleep(): void
     {
         Sleep::fake();
 
@@ -1094,7 +1094,7 @@ class SupportHelpersTest extends TestCase
         ]);
     }
 
-    public function testRetryWithPassingSleepCallback()
+    public function testRetryWithPassingSleepCallback(): void
     {
         Sleep::fake();
 
@@ -1122,7 +1122,7 @@ class SupportHelpersTest extends TestCase
         ]);
     }
 
-    public function testRetryWithPassingWhenCallback()
+    public function testRetryWithPassingWhenCallback(): void
     {
         Sleep::fake();
 
@@ -1147,7 +1147,7 @@ class SupportHelpersTest extends TestCase
         ]);
     }
 
-    public function testRetryWithFailingWhenCallback()
+    public function testRetryWithFailingWhenCallback(): void
     {
         $this->expectException(RuntimeException::class);
 
@@ -1162,7 +1162,7 @@ class SupportHelpersTest extends TestCase
         });
     }
 
-    public function testRetryWithBackoff()
+    public function testRetryWithBackoff(): void
     {
         Sleep::fake();
 
@@ -1186,7 +1186,7 @@ class SupportHelpersTest extends TestCase
         ]);
     }
 
-    public function testRetryWithAThrowableBase()
+    public function testRetryWithAThrowableBase(): void
     {
         Sleep::fake();
 
@@ -1209,7 +1209,7 @@ class SupportHelpersTest extends TestCase
         ]);
     }
 
-    public function testTransform()
+    public function testTransform(): void
     {
         $this->assertEquals(10, transform(5, function ($value) {
             return $value * 2;
@@ -1220,7 +1220,7 @@ class SupportHelpersTest extends TestCase
         }));
     }
 
-    public function testTransformDefaultWhenBlank()
+    public function testTransformDefaultWhenBlank(): void
     {
         $this->assertSame('baz', transform(null, function (): string {
             return 'bar';
@@ -1233,7 +1233,7 @@ class SupportHelpersTest extends TestCase
         }));
     }
 
-    public function testWith()
+    public function testWith(): void
     {
         $this->assertEquals(10, with(10));
 
@@ -1242,7 +1242,7 @@ class SupportHelpersTest extends TestCase
         }));
     }
 
-    public function testAppendConfig()
+    public function testAppendConfig(): void
     {
         $this->assertSame([10000 => 'name', 10001 => 'family'], append_config([1 => 'name', 2 => 'family']));
         $this->assertSame([10000 => 'name', 10001 => 'family'], append_config(['name', 'family']));
@@ -1251,14 +1251,14 @@ class SupportHelpersTest extends TestCase
         $this->assertSame($array, append_config($array));
     }
 
-    public function testEnv()
+    public function testEnv(): void
     {
         $_SERVER['foo'] = 'bar';
         $this->assertSame('bar', env('foo'));
         $this->assertSame('bar', Env::get('foo'));
     }
 
-    public function testEnvTrue()
+    public function testEnvTrue(): void
     {
         $_SERVER['foo'] = 'true';
         $this->assertTrue(env('foo'));
@@ -1267,7 +1267,7 @@ class SupportHelpersTest extends TestCase
         $this->assertTrue(env('foo'));
     }
 
-    public function testEnvFalse()
+    public function testEnvFalse(): void
     {
         $_SERVER['foo'] = 'false';
         $this->assertFalse(env('foo'));
@@ -1276,7 +1276,7 @@ class SupportHelpersTest extends TestCase
         $this->assertFalse(env('foo'));
     }
 
-    public function testEnvEmpty()
+    public function testEnvEmpty(): void
     {
         $_SERVER['foo'] = '';
         $this->assertSame('', env('foo'));
@@ -1288,7 +1288,7 @@ class SupportHelpersTest extends TestCase
         $this->assertSame('', env('foo'));
     }
 
-    public function testEnvNull()
+    public function testEnvNull(): void
     {
         $_SERVER['foo'] = 'null';
         $this->assertNull(env('foo'));
@@ -1297,7 +1297,7 @@ class SupportHelpersTest extends TestCase
         $this->assertNull(env('foo'));
     }
 
-    public function testEnvDefault()
+    public function testEnvDefault(): void
     {
         $_SERVER['foo'] = 'bar';
         $this->assertSame('bar', env('foo', 'default'));
@@ -1312,7 +1312,7 @@ class SupportHelpersTest extends TestCase
         $this->assertSame('default', env('foo', 'default'));
     }
 
-    public function testEnvEscapedString()
+    public function testEnvEscapedString(): void
     {
         $_SERVER['foo'] = '"null"';
         $this->assertSame('null', env('foo'));
@@ -1324,7 +1324,7 @@ class SupportHelpersTest extends TestCase
         $this->assertSame('x"null"x', env('foo'));
     }
 
-    public function testWriteArrayOfEnvVariablesToFile()
+    public function testWriteArrayOfEnvVariablesToFile(): void
     {
         $filesystem = new Filesystem;
         $path = __DIR__.'/tmp/env-test-file';
@@ -1365,7 +1365,7 @@ class SupportHelpersTest extends TestCase
         );
     }
 
-    public function testWriteArrayOfEnvVariablesToFileAndOverwrite()
+    public function testWriteArrayOfEnvVariablesToFileAndOverwrite(): void
     {
         $filesystem = new Filesystem;
         $path = __DIR__.'/tmp/env-test-file';
@@ -1402,7 +1402,7 @@ class SupportHelpersTest extends TestCase
         );
     }
 
-    public function testWillNotOverwriteArrayOfVariables()
+    public function testWillNotOverwriteArrayOfVariables(): void
     {
         $filesystem = new Filesystem;
         $path = __DIR__.'/tmp/env-test-file';
@@ -1439,7 +1439,7 @@ class SupportHelpersTest extends TestCase
         );
     }
 
-    public function testWriteVariableToFile()
+    public function testWriteVariableToFile(): void
     {
         $filesystem = new Filesystem;
         $path = __DIR__.'/tmp/env-test-file';
@@ -1472,7 +1472,7 @@ class SupportHelpersTest extends TestCase
         );
     }
 
-    public function testWillNotOverwriteVariable()
+    public function testWillNotOverwriteVariable(): void
     {
         $filesystem = new Filesystem;
         $path = __DIR__.'/tmp/env-test-file';
@@ -1506,7 +1506,7 @@ class SupportHelpersTest extends TestCase
         );
     }
 
-    public function testWriteVariableToFileAndOverwrite()
+    public function testWriteVariableToFileAndOverwrite(): void
     {
         $filesystem = new Filesystem;
         $path = __DIR__.'/tmp/env-test-file';
@@ -1540,7 +1540,7 @@ class SupportHelpersTest extends TestCase
         );
     }
 
-    public function testWriteVariableQuotesValuesWithSpecialCharacters()
+    public function testWriteVariableQuotesValuesWithSpecialCharacters(): void
     {
         $filesystem = new Filesystem;
         $path = __DIR__.'/tmp/env-test-file';
@@ -1567,7 +1567,7 @@ class SupportHelpersTest extends TestCase
         ], 'missing-file');
     }
 
-    public function testGetFromSERVERFirst()
+    public function testGetFromSERVERFirst(): void
     {
         $_ENV['foo'] = 'From $_ENV';
         $_SERVER['foo'] = 'From $_SERVER';
@@ -1620,7 +1620,7 @@ class SupportHelpersTest extends TestCase
     }
 
     #[DataProvider('providesPregReplaceArrayData')]
-    public function testPregReplaceArray($pattern, $replacements, $subject, $expectedOutput)
+    public function testPregReplaceArray($pattern, $replacements, $subject, $expectedOutput): void
     {
         $this->assertSame(
             $expectedOutput,

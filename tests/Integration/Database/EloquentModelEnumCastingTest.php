@@ -36,7 +36,7 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
         });
     }
 
-    public function testEnumsAreCastable()
+    public function testEnumsAreCastable(): void
     {
         DB::table('enum_casts')->insert([
             'string_status' => 'pending',
@@ -59,7 +59,7 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
         $this->assertEquals(ArrayableStatus::pending, $model->arrayable_status);
     }
 
-    public function testEnumsReturnNullWhenNull()
+    public function testEnumsReturnNullWhenNull(): void
     {
         DB::table('enum_casts')->insert([
             'string_status' => null,
@@ -82,7 +82,7 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
         $this->assertEquals(null, $model->arrayable_status);
     }
 
-    public function testEnumsAreCastableToArray()
+    public function testEnumsAreCastableToArray(): void
     {
         $model = new EloquentModelEnumCastingTestModel([
             'string_status' => StringStatus::pending,
@@ -109,7 +109,7 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
         ], $model->toArray());
     }
 
-    public function testEnumsAreCastableToArrayWhenNull()
+    public function testEnumsAreCastableToArrayWhenNull(): void
     {
         $model = new EloquentModelEnumCastingTestModel([
             'string_status' => null,
@@ -132,7 +132,7 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
         ], $model->toArray());
     }
 
-    public function testEnumsAreConvertedOnSave()
+    public function testEnumsAreConvertedOnSave(): void
     {
         $model = new EloquentModelEnumCastingTestModel([
             'string_status' => StringStatus::pending,
@@ -160,7 +160,7 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
         })->all());
     }
 
-    public function testEnumsAreNotConvertedOnSaveWhenAlreadyCorrect()
+    public function testEnumsAreNotConvertedOnSaveWhenAlreadyCorrect(): void
     {
         $model = new EloquentModelEnumCastingTestModel([
             'string_status' => 'pending',
@@ -188,7 +188,7 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
         })->all());
     }
 
-    public function testEnumsAcceptNullOnSave()
+    public function testEnumsAcceptNullOnSave(): void
     {
         $model = new EloquentModelEnumCastingTestModel([
             'string_status' => null,
@@ -214,7 +214,7 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
         ], DB::table('enum_casts')->where('id', $model->id)->first());
     }
 
-    public function testEnumsAcceptBackedValueOnSave()
+    public function testEnumsAcceptBackedValueOnSave(): void
     {
         $model = new EloquentModelEnumCastingTestModel([
             'string_status' => 'pending',
@@ -231,7 +231,7 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
         $this->assertEquals(ArrayableStatus::pending, $model->arrayable_status);
     }
 
-    public function testFirstOrNew()
+    public function testFirstOrNew(): void
     {
         DB::table('enum_casts')->insert([
             'string_status' => 'pending',
@@ -255,7 +255,7 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
         $this->assertEquals(StringStatus::done, $model2->string_status);
     }
 
-    public function testFirstOrCreate()
+    public function testFirstOrCreate(): void
     {
         DB::table('enum_casts')->insert([
             'string_status' => 'pending',
@@ -307,7 +307,7 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
         $this->assertEquals(StringStatus::pending, $model->non_enum_status);
     }
 
-    public function testCreateOrFirst()
+    public function testCreateOrFirst(): void
     {
         $model1 = EloquentModelEnumCastingUniqueTestModel::createOrFirst([
             'string_status' => StringStatus::pending,

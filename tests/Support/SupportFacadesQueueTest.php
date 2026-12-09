@@ -36,7 +36,7 @@ class SupportFacadesQueueTest extends TestCase
         Queue::setFacadeApplication(null);
     }
 
-    public function testFakeFor()
+    public function testFakeFor(): void
     {
         Queue::fakeFor(function (): void {
             (new QueueForStub)->pushJob();
@@ -49,7 +49,7 @@ class SupportFacadesQueueTest extends TestCase
         (new QueueForStub)->pushJob();
     }
 
-    public function testFakeForSwapsQueueManager()
+    public function testFakeForSwapsQueueManager(): void
     {
         Queue::fakeFor(function (): void {
             $this->assertInstanceOf(QueueFake::class, Queue::getFacadeRoot());
@@ -58,7 +58,7 @@ class SupportFacadesQueueTest extends TestCase
         $this->assertSame($this->queueManager, Queue::getFacadeRoot());
     }
 
-    public function testFakeExcept()
+    public function testFakeExcept(): void
     {
         $fake = Queue::fakeExcept(QueueJobStub::class);
 
@@ -66,7 +66,7 @@ class SupportFacadesQueueTest extends TestCase
         $this->assertSame($fake, Queue::getFacadeRoot());
     }
 
-    public function testFakeExceptFor()
+    public function testFakeExceptFor(): void
     {
         Queue::fakeExceptFor(function (): void {
             $this->assertInstanceOf(QueueFake::class, Queue::getFacadeRoot());
@@ -75,7 +75,7 @@ class SupportFacadesQueueTest extends TestCase
         $this->assertSame($this->queueManager, Queue::getFacadeRoot());
     }
 
-    public function testFakeExceptForSwapsQueueManager()
+    public function testFakeExceptForSwapsQueueManager(): void
     {
         Queue::fakeExceptFor(function (): void {
             $this->assertInstanceOf(QueueFake::class, Queue::getFacadeRoot());
@@ -84,7 +84,7 @@ class SupportFacadesQueueTest extends TestCase
         $this->assertSame($this->queueManager, Queue::getFacadeRoot());
     }
 
-    public function testFakeExceptForReturnValue()
+    public function testFakeExceptForReturnValue(): void
     {
         $result = Queue::fakeExceptFor(function (): string {
             return 'test-result';
@@ -93,7 +93,7 @@ class SupportFacadesQueueTest extends TestCase
         $this->assertSame('test-result', $result);
     }
 
-    public function testFakeForReturnValue()
+    public function testFakeForReturnValue(): void
     {
         $result = Queue::fakeFor(function (): string {
             return 'test-result';

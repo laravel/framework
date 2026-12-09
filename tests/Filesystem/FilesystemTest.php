@@ -44,21 +44,21 @@ class FilesystemTest extends TestCase
         $files->deleteDirectory(self::$tempDir, $preserve = true);
     }
 
-    public function testGetRetrievesFiles()
+    public function testGetRetrievesFiles(): void
     {
         file_put_contents(self::$tempDir.'/file.txt', 'Hello World');
         $files = new Filesystem;
         $this->assertSame('Hello World', $files->get(self::$tempDir.'/file.txt'));
     }
 
-    public function testPutStoresFiles()
+    public function testPutStoresFiles(): void
     {
         $files = new Filesystem;
         $files->put(self::$tempDir.'/file.txt', 'Hello World');
         $this->assertStringEqualsFile(self::$tempDir.'/file.txt', 'Hello World');
     }
 
-    public function testLines()
+    public function testLines(): void
     {
         $path = self::$tempDir.'/file.txt';
 
@@ -78,14 +78,14 @@ class FilesystemTest extends TestCase
         $this->assertSame([''], $files->lines($path)->all());
     }
 
-    public function testLinesThrowsExceptionNonexisitingFile()
+    public function testLinesThrowsExceptionNonexisitingFile(): void
     {
         $this->expectExceptionObject(new FileNotFoundException('File does not exist at path '.__DIR__.'/unknown-file.txt.'));
 
         (new Filesystem)->lines(__DIR__.'/unknown-file.txt');
     }
 
-    public function testReplaceCreatesFile()
+    public function testReplaceCreatesFile(): void
     {
         $tempFile = self::$tempDir.'/file.txt';
 
@@ -95,7 +95,7 @@ class FilesystemTest extends TestCase
         $this->assertStringEqualsFile($tempFile, 'Hello World');
     }
 
-    public function testReplaceInFileCorrectlyReplaces()
+    public function testReplaceInFileCorrectlyReplaces(): void
     {
         $tempFile = self::$tempDir.'/file.txt';
 
@@ -107,7 +107,7 @@ class FilesystemTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testReplaceWhenUnixSymlinkExists()
+    public function testReplaceWhenUnixSymlinkExists(): void
     {
         $tempFile = self::$tempDir.'/file.txt';
         $symlinkDir = self::$tempDir.'/symlink_dir';
@@ -146,7 +146,7 @@ class FilesystemTest extends TestCase
         chmod($symlinkDir, 0777 - $originalUmask);
     }
 
-    public function testSetChmod()
+    public function testSetChmod(): void
     {
         file_put_contents(self::$tempDir.'/file.txt', 'Hello World');
         $files = new Filesystem;
@@ -156,7 +156,7 @@ class FilesystemTest extends TestCase
         $this->assertEquals($expectedPermissions, $filePermission);
     }
 
-    public function testGetChmod()
+    public function testGetChmod(): void
     {
         file_put_contents(self::$tempDir.'/file.txt', 'Hello World');
         chmod(self::$tempDir.'/file.txt', 0755);
@@ -167,7 +167,7 @@ class FilesystemTest extends TestCase
         $this->assertEquals($expectedPermissions, $filePermission);
     }
 
-    public function testDeleteRemovesFiles()
+    public function testDeleteRemovesFiles(): void
     {
         file_put_contents(self::$tempDir.'/file1.txt', 'Hello World');
         file_put_contents(self::$tempDir.'/file2.txt', 'Hello World');
@@ -182,7 +182,7 @@ class FilesystemTest extends TestCase
         Assert::assertFileDoesNotExist(self::$tempDir.'/file3.txt');
     }
 
-    public function testPrependExistingFiles()
+    public function testPrependExistingFiles(): void
     {
         $files = new Filesystem;
         $files->put(self::$tempDir.'/file.txt', 'World');
@@ -190,34 +190,34 @@ class FilesystemTest extends TestCase
         $this->assertStringEqualsFile(self::$tempDir.'/file.txt', 'Hello World');
     }
 
-    public function testPrependNewFiles()
+    public function testPrependNewFiles(): void
     {
         $files = new Filesystem;
         $files->prepend(self::$tempDir.'/file.txt', 'Hello World');
         $this->assertStringEqualsFile(self::$tempDir.'/file.txt', 'Hello World');
     }
 
-    public function testMissingFile()
+    public function testMissingFile(): void
     {
         $files = new Filesystem;
         $this->assertTrue($files->missing(self::$tempDir.'/file.txt'));
     }
 
-    public function testExistsReturnsFalseForPharUri()
+    public function testExistsReturnsFalseForPharUri(): void
     {
         $files = new Filesystem;
         $this->assertFalse($files->exists('phar:///some/archive.phar/entry'));
         $this->assertFalse($files->exists('PHAR:///some/archive.phar/entry'));
     }
 
-    public function testIsFileReturnsFalseForPharUri()
+    public function testIsFileReturnsFalseForPharUri(): void
     {
         $files = new Filesystem;
         $this->assertFalse($files->isFile('phar:///some/archive.phar/entry'));
         $this->assertFalse($files->isFile('PHAR:///some/archive.phar/entry'));
     }
 
-    public function testGetThrowsExceptionForPharUri()
+    public function testGetThrowsExceptionForPharUri(): void
     {
         $files = new Filesystem;
         $this->expectException(FileNotFoundException::class);
@@ -225,7 +225,7 @@ class FilesystemTest extends TestCase
     }
 
     #[RequiresPhpExtension('phar')]
-    public function testFilesInsideTheRunningPharCanBeRead()
+    public function testFilesInsideTheRunningPharCanBeRead(): void
     {
         $phar = self::$tempDir.'/app.phar';
 
@@ -268,7 +268,7 @@ class FilesystemTest extends TestCase
         $this->assertSame('Hello from phar|Hello from nested|[true,true,true,false,false,false,false]', exec(escapeshellarg(PHP_BINARY).' '.escapeshellarg($phar)));
     }
 
-    public function testDeleteDirectory()
+    public function testDeleteDirectory(): void
     {
         mkdir(self::$tempDir.'/foo');
         file_put_contents(self::$tempDir.'/foo/file.txt', 'Hello World');
@@ -278,7 +278,7 @@ class FilesystemTest extends TestCase
         Assert::assertFileDoesNotExist(self::$tempDir.'/foo/file.txt');
     }
 
-    public function testDeleteDirectoryReturnFalseWhenNotADirectory()
+    public function testDeleteDirectoryReturnFalseWhenNotADirectory(): void
     {
         mkdir(self::$tempDir.'/bar');
         file_put_contents(self::$tempDir.'/bar/file.txt', 'Hello World');
@@ -286,7 +286,7 @@ class FilesystemTest extends TestCase
         $this->assertFalse($files->deleteDirectory(self::$tempDir.'/bar/file.txt'));
     }
 
-    public function testCleanDirectory()
+    public function testCleanDirectory(): void
     {
         mkdir(self::$tempDir.'/baz');
         file_put_contents(self::$tempDir.'/baz/file.txt', 'Hello World');
@@ -296,7 +296,7 @@ class FilesystemTest extends TestCase
         Assert::assertFileDoesNotExist(self::$tempDir.'/baz/file.txt');
     }
 
-    public function testMacro()
+    public function testMacro(): void
     {
         file_put_contents(self::$tempDir.'/foo.txt', 'Hello World');
         $files = new Filesystem;
@@ -307,7 +307,7 @@ class FilesystemTest extends TestCase
         $this->assertSame('Hello World', $files->getFoo());
     }
 
-    public function testFilesMethod()
+    public function testFilesMethod(): void
     {
         mkdir(self::$tempDir.'/views');
         file_put_contents(self::$tempDir.'/views/1.txt', '1');
@@ -320,13 +320,13 @@ class FilesystemTest extends TestCase
         unset($files);
     }
 
-    public function testCopyDirectoryReturnsFalseIfSourceIsntDirectory()
+    public function testCopyDirectoryReturnsFalseIfSourceIsntDirectory(): void
     {
         $files = new Filesystem;
         $this->assertFalse($files->copyDirectory(self::$tempDir.'/breeze/boom/foo/bar/baz', self::$tempDir));
     }
 
-    public function testCopyDirectoryMovesEntireDirectory()
+    public function testCopyDirectoryMovesEntireDirectory(): void
     {
         mkdir(self::$tempDir.'/tmp', 0777, true);
         file_put_contents(self::$tempDir.'/tmp/foo.txt', '');
@@ -343,7 +343,7 @@ class FilesystemTest extends TestCase
         $this->assertFileExists(self::$tempDir.'/tmp2/nested/baz.txt');
     }
 
-    public function testMoveDirectoryMovesEntireDirectory()
+    public function testMoveDirectoryMovesEntireDirectory(): void
     {
         mkdir(self::$tempDir.'/tmp2', 0777, true);
         file_put_contents(self::$tempDir.'/tmp2/foo.txt', '');
@@ -361,7 +361,7 @@ class FilesystemTest extends TestCase
         Assert::assertDirectoryDoesNotExist(self::$tempDir.'/tmp2');
     }
 
-    public function testMoveDirectoryMovesEntireDirectoryAndOverwrites()
+    public function testMoveDirectoryMovesEntireDirectoryAndOverwrites(): void
     {
         mkdir(self::$tempDir.'/tmp4', 0777, true);
         file_put_contents(self::$tempDir.'/tmp4/foo.txt', '');
@@ -384,7 +384,7 @@ class FilesystemTest extends TestCase
         Assert::assertDirectoryDoesNotExist(self::$tempDir.'/tmp4');
     }
 
-    public function testMoveDirectoryReturnsFalseWhileOverwritingAndUnableToDeleteDestinationDirectory()
+    public function testMoveDirectoryReturnsFalseWhileOverwritingAndUnableToDeleteDestinationDirectory(): void
     {
         mkdir(self::$tempDir.'/tmp6', 0777, true);
         file_put_contents(self::$tempDir.'/tmp6/foo.txt', '');
@@ -395,42 +395,42 @@ class FilesystemTest extends TestCase
         $this->assertFalse($files->moveDirectory(self::$tempDir.'/tmp6', self::$tempDir.'/tmp7', true));
     }
 
-    public function testGetThrowsExceptionNonexisitingFile()
+    public function testGetThrowsExceptionNonexisitingFile(): void
     {
         $this->expectExceptionObject(new FileNotFoundException('File does not exist at path '.self::$tempDir.'/unknown-file.txt.'));
 
         (new Filesystem)->get(self::$tempDir.'/unknown-file.txt');
     }
 
-    public function testGetRequireReturnsProperly()
+    public function testGetRequireReturnsProperly(): void
     {
         file_put_contents(self::$tempDir.'/file.php', '<?php return "Howdy?"; ?>');
         $files = new Filesystem;
         $this->assertSame('Howdy?', $files->getRequire(self::$tempDir.'/file.php'));
     }
 
-    public function testGetRequireThrowsExceptionNonExistingFile()
+    public function testGetRequireThrowsExceptionNonExistingFile(): void
     {
         $this->expectExceptionObject(new FileNotFoundException('File does not exist at path '.self::$tempDir.'/unknown-file.txt.'));
 
         (new Filesystem)->getRequire(self::$tempDir.'/unknown-file.txt');
     }
 
-    public function testJsonReturnsDecodedJsonData()
+    public function testJsonReturnsDecodedJsonData(): void
     {
         file_put_contents(self::$tempDir.'/file.json', '{"foo": "bar"}');
         $files = new Filesystem;
         $this->assertSame(['foo' => 'bar'], $files->json(self::$tempDir.'/file.json'));
     }
 
-    public function testJsonReturnsNullIfJsonDataIsInvalid()
+    public function testJsonReturnsNullIfJsonDataIsInvalid(): void
     {
         file_put_contents(self::$tempDir.'/file.json', '{"foo":');
         $files = new Filesystem;
         $this->assertNull($files->json(self::$tempDir.'/file.json'));
     }
 
-    public function testAppendAddsDataToFile()
+    public function testAppendAddsDataToFile(): void
     {
         file_put_contents(self::$tempDir.'/file.txt', 'foo');
         $files = new Filesystem;
@@ -440,7 +440,7 @@ class FilesystemTest extends TestCase
         $this->assertStringEqualsFile(self::$tempDir.'/file.txt', 'foobar');
     }
 
-    public function testMoveMovesFiles()
+    public function testMoveMovesFiles(): void
     {
         file_put_contents(self::$tempDir.'/foo.txt', 'foo');
         $files = new Filesystem;
@@ -449,49 +449,49 @@ class FilesystemTest extends TestCase
         Assert::assertFileDoesNotExist(self::$tempDir.'/foo.txt');
     }
 
-    public function testNameReturnsName()
+    public function testNameReturnsName(): void
     {
         file_put_contents(self::$tempDir.'/foobar.txt', 'foo');
         $filesystem = new Filesystem;
         $this->assertSame('foobar', $filesystem->name(self::$tempDir.'/foobar.txt'));
     }
 
-    public function testExtensionReturnsExtension()
+    public function testExtensionReturnsExtension(): void
     {
         file_put_contents(self::$tempDir.'/foo.txt', 'foo');
         $files = new Filesystem;
         $this->assertSame('txt', $files->extension(self::$tempDir.'/foo.txt'));
     }
 
-    public function testBasenameReturnsBasename()
+    public function testBasenameReturnsBasename(): void
     {
         file_put_contents(self::$tempDir.'/foo.txt', 'foo');
         $files = new Filesystem;
         $this->assertSame('foo.txt', $files->basename(self::$tempDir.'/foo.txt'));
     }
 
-    public function testDirnameReturnsDirectory()
+    public function testDirnameReturnsDirectory(): void
     {
         file_put_contents(self::$tempDir.'/foo.txt', 'foo');
         $files = new Filesystem;
         $this->assertEquals(self::$tempDir, $files->dirname(self::$tempDir.'/foo.txt'));
     }
 
-    public function testTypeIdentifiesFile()
+    public function testTypeIdentifiesFile(): void
     {
         file_put_contents(self::$tempDir.'/foo.txt', 'foo');
         $files = new Filesystem;
         $this->assertSame('file', $files->type(self::$tempDir.'/foo.txt'));
     }
 
-    public function testTypeIdentifiesDirectory()
+    public function testTypeIdentifiesDirectory(): void
     {
         mkdir(self::$tempDir.'/foo-dir');
         $files = new Filesystem;
         $this->assertSame('dir', $files->type(self::$tempDir.'/foo-dir'));
     }
 
-    public function testSizeOutputsSize()
+    public function testSizeOutputsSize(): void
     {
         $size = file_put_contents(self::$tempDir.'/foo.txt', 'foo');
         $files = new Filesystem;
@@ -499,14 +499,14 @@ class FilesystemTest extends TestCase
     }
 
     #[RequiresPhpExtension('fileinfo')]
-    public function testMimeTypeOutputsMimeType()
+    public function testMimeTypeOutputsMimeType(): void
     {
         file_put_contents(self::$tempDir.'/foo.txt', 'foo');
         $files = new Filesystem;
         $this->assertSame('text/plain', $files->mimeType(self::$tempDir.'/foo.txt'));
     }
 
-    public function testIsWritable()
+    public function testIsWritable(): void
     {
         file_put_contents(self::$tempDir.'/foo.txt', 'foo');
         $files = new Filesystem;
@@ -516,7 +516,7 @@ class FilesystemTest extends TestCase
         $this->assertTrue($files->isWritable(self::$tempDir.'/foo.txt'));
     }
 
-    public function testIsReadable()
+    public function testIsReadable(): void
     {
         file_put_contents(self::$tempDir.'/foo.txt', 'foo');
         $files = new Filesystem;
@@ -532,7 +532,7 @@ class FilesystemTest extends TestCase
         $this->assertFalse($files->isReadable(self::$tempDir.'/doesnotexist.txt'));
     }
 
-    public function testIsDirEmpty()
+    public function testIsDirEmpty(): void
     {
         mkdir(self::$tempDir.'/foo-dir');
         file_put_contents(self::$tempDir.'/foo-dir/.hidden', 'foo');
@@ -555,7 +555,7 @@ class FilesystemTest extends TestCase
         $this->assertFalse($files->isEmptyDirectory(self::$tempDir.'/quz-dir'));
     }
 
-    public function testGlobFindsFiles()
+    public function testGlobFindsFiles(): void
     {
         file_put_contents(self::$tempDir.'/foo.txt', 'foo');
         file_put_contents(self::$tempDir.'/bar.txt', 'bar');
@@ -565,7 +565,7 @@ class FilesystemTest extends TestCase
         $this->assertContains(self::$tempDir.'/bar.txt', $glob);
     }
 
-    public function testAllFilesFindsFiles()
+    public function testAllFilesFindsFiles(): void
     {
         file_put_contents(self::$tempDir.'/foo.txt', 'foo');
         file_put_contents(self::$tempDir.'/bar.txt', 'bar');
@@ -578,7 +578,7 @@ class FilesystemTest extends TestCase
         $this->assertContains('bar.txt', $allFiles);
     }
 
-    public function testDirectoriesFindsDirectories()
+    public function testDirectoriesFindsDirectories(): void
     {
         mkdir(self::$tempDir.'/film');
         mkdir(self::$tempDir.'/music');
@@ -588,7 +588,7 @@ class FilesystemTest extends TestCase
         $this->assertContains(self::$tempDir.DIRECTORY_SEPARATOR.'music', $directories);
     }
 
-    public function testAllDirectoriesFindsDirectories()
+    public function testAllDirectoriesFindsDirectories(): void
     {
         mkdir(self::$tempDir.'/film');
         mkdir(self::$tempDir.'/music');
@@ -603,7 +603,7 @@ class FilesystemTest extends TestCase
         $this->assertContains(self::$tempDir.DIRECTORY_SEPARATOR.'music'.DIRECTORY_SEPARATOR.'blues', $directories);
     }
 
-    public function testMakeDirectory()
+    public function testMakeDirectory(): void
     {
         $files = new Filesystem;
         $this->assertTrue($files->makeDirectory(self::$tempDir.'/created'));
@@ -612,7 +612,7 @@ class FilesystemTest extends TestCase
 
     #[RequiresOperatingSystem('Linux|Darwin')]
     #[RequiresPhpExtension('pcntl')]
-    public function testSharedGet()
+    public function testSharedGet(): void
     {
         $content = str_repeat('123456', 1000000);
         $result = 1;
@@ -639,7 +639,7 @@ class FilesystemTest extends TestCase
         $this->assertSame(1, $result);
     }
 
-    public function testRequireOnceRequiresFileProperly()
+    public function testRequireOnceRequiresFileProperly(): void
     {
         $filesystem = new Filesystem;
         mkdir(self::$tempDir.'/scripts');
@@ -651,14 +651,14 @@ class FilesystemTest extends TestCase
         $this->assertFalse(function_exists('random_function_xyz_changed'));
     }
 
-    public function testRequireOnceThrowsExceptionNonexisitingFile()
+    public function testRequireOnceThrowsExceptionNonexisitingFile(): void
     {
         $this->expectExceptionObject(new FileNotFoundException('File does not exist at path '.__DIR__.'/unknown-file.txt.'));
 
         (new Filesystem)->requireOnce(__DIR__.'/unknown-file.txt');
     }
 
-    public function testCopyCopiesFileProperly()
+    public function testCopyCopiesFileProperly(): void
     {
         $filesystem = new Filesystem;
         $data = 'contents';
@@ -669,7 +669,7 @@ class FilesystemTest extends TestCase
         $this->assertEquals($data, file_get_contents(self::$tempDir.'/text/foo2.txt'));
     }
 
-    public function testHasSameHashChecksFileHashes()
+    public function testHasSameHashChecksFileHashes(): void
     {
         $filesystem = new Filesystem;
 
@@ -684,7 +684,7 @@ class FilesystemTest extends TestCase
         $this->assertFalse($filesystem->hasSameHash(self::$tempDir.'/text/foo.txt', self::$tempDir.'/text/foo4.txt'));
     }
 
-    public function testIsFileChecksFilesProperly()
+    public function testIsFileChecksFilesProperly(): void
     {
         $filesystem = new Filesystem;
         mkdir(self::$tempDir.'/help');
@@ -693,7 +693,7 @@ class FilesystemTest extends TestCase
         $this->assertFalse($filesystem->isFile(self::$tempDir.'./help'));
     }
 
-    public function testFilesMethodReturnsFileInfoObjects()
+    public function testFilesMethodReturnsFileInfoObjects(): void
     {
         mkdir(self::$tempDir.'/objects');
         file_put_contents(self::$tempDir.'/objects/1.txt', '1');
@@ -704,7 +704,7 @@ class FilesystemTest extends TestCase
         unset($files);
     }
 
-    public function testAllFilesReturnsFileInfoObjects()
+    public function testAllFilesReturnsFileInfoObjects(): void
     {
         file_put_contents(self::$tempDir.'/foo.txt', 'foo');
         file_put_contents(self::$tempDir.'/bar.txt', 'bar');
@@ -712,14 +712,14 @@ class FilesystemTest extends TestCase
         $this->assertContainsOnlyInstancesOf(SplFileInfo::class, $files->allFiles(self::$tempDir));
     }
 
-    public function testHashWithDefaultValue()
+    public function testHashWithDefaultValue(): void
     {
         file_put_contents(self::$tempDir.'/foo.txt', 'foo');
         $filesystem = new Filesystem;
         $this->assertSame('acbd18db4cc2f85cedef654fccc4a4d8', $filesystem->hash(self::$tempDir.'/foo.txt'));
     }
 
-    public function testHash()
+    public function testHash(): void
     {
         file_put_contents(self::$tempDir.'/foo.txt', 'foo');
         $filesystem = new Filesystem;
@@ -727,7 +727,7 @@ class FilesystemTest extends TestCase
         $this->assertSame('76d3bc41c9f588f7fcd0d5bf4718f8f84b1c41b20882703100b9eb9413807c01', $filesystem->hash(self::$tempDir.'/foo.txt', 'sha3-256'));
     }
 
-    public function testLastModifiedReturnsTimestamp()
+    public function testLastModifiedReturnsTimestamp(): void
     {
         $path = self::$tempDir.'/timestamp.txt';
         file_put_contents($path, 'test content');
@@ -752,7 +752,7 @@ class FilesystemTest extends TestCase
         return (int) base_convert($filePerms, 8, 10);
     }
 
-    public function testFileCreationAndContentVerification()
+    public function testFileCreationAndContentVerification(): void
     {
         $files = new Filesystem;
 
@@ -766,7 +766,7 @@ class FilesystemTest extends TestCase
         $this->assertEquals(strlen($testContent), $files->size($filePath));
     }
 
-    public function testDirectoryOperationsWithSubdirectories()
+    public function testDirectoryOperationsWithSubdirectories(): void
     {
         $files = new Filesystem;
 

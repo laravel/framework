@@ -20,7 +20,7 @@ class SupportMacroableTest extends TestCase
         return new EmptyMacroable;
     }
 
-    public function testRegisterMacro()
+    public function testRegisterMacro(): void
     {
         $macroable = $this->macroable;
         $macroable::macro(__CLASS__, function (): string {
@@ -29,7 +29,7 @@ class SupportMacroableTest extends TestCase
         $this->assertSame('Taylor', $macroable::{__CLASS__}());
     }
 
-    public function testHasMacro()
+    public function testHasMacro(): void
     {
         $macroable = $this->macroable;
         $macroable::macro('foo', function (): string {
@@ -39,7 +39,7 @@ class SupportMacroableTest extends TestCase
         $this->assertFalse($macroable::hasMacro('bar'));
     }
 
-    public function testRegisterMacroAndCallWithoutStatic()
+    public function testRegisterMacroAndCallWithoutStatic(): void
     {
         $macroable = $this->macroable;
         $macroable::macro(__CLASS__, function (): string {
@@ -48,7 +48,7 @@ class SupportMacroableTest extends TestCase
         $this->assertSame('Taylor', $macroable->{__CLASS__}());
     }
 
-    public function testWhenCallingMacroClosureIsBoundToObject()
+    public function testWhenCallingMacroClosureIsBoundToObject(): void
     {
         TestMacroable::macro('tryInstance', function () {
             return $this->protectedVariable;
@@ -65,14 +65,14 @@ class SupportMacroableTest extends TestCase
         $this->assertSame('static', $result);
     }
 
-    public function testClassBasedMacros()
+    public function testClassBasedMacros(): void
     {
         TestMacroable::mixin(new TestMixin);
         $instance = new TestMacroable;
         $this->assertSame('instance-Adam', $instance->methodOne('Adam'));
     }
 
-    public function testClassBasedMacrosNoReplace()
+    public function testClassBasedMacrosNoReplace(): void
     {
         TestMacroable::macro('methodThree', function (): string {
             return 'bar';
@@ -85,7 +85,7 @@ class SupportMacroableTest extends TestCase
         $this->assertSame('foo', $instance->methodThree());
     }
 
-    public function testFlushMacros()
+    public function testFlushMacros(): void
     {
         TestMacroable::macro('flushMethod', function (): string {
             return 'flushMethod';
@@ -102,7 +102,7 @@ class SupportMacroableTest extends TestCase
         $instance->flushMethod();
     }
 
-    public function testFlushMacrosStatic()
+    public function testFlushMacrosStatic(): void
     {
         TestMacroable::macro('flushMethod', function (): string {
             return 'flushMethod';
@@ -119,7 +119,7 @@ class SupportMacroableTest extends TestCase
         $instance::flushMethod();
     }
 
-    public function testMacroWithArguments()
+    public function testMacroWithArguments(): void
     {
         $this->macroable::macro('concatenate', function ($arg1, $arg2): string {
             return $arg1.' '.$arg2;
@@ -129,7 +129,7 @@ class SupportMacroableTest extends TestCase
         $this->assertSame('Hello World', $result);
     }
 
-    public function testMacroWithDefaultArguments()
+    public function testMacroWithDefaultArguments(): void
     {
         $this->macroable::macro('greet', function ($name = 'Guest'): string {
             return 'Hello, '.$name;
@@ -139,14 +139,14 @@ class SupportMacroableTest extends TestCase
         $this->assertSame('Hello, Saleh', $this->macroable::greet('Saleh'));
     }
 
-    public function testCallingUndefinedMacroThrowsException()
+    public function testCallingUndefinedMacroThrowsException(): void
     {
         $this->expectException(BadMethodCallException::class);
 
         $this->macroable::nonExistentMacro();
     }
 
-    public function testMethodConflictDoesNotThrowException()
+    public function testMethodConflictDoesNotThrowException(): void
     {
         $this->macroable::macro('existingMethod', function (): string {
             return 'oldMethod';
@@ -160,7 +160,7 @@ class SupportMacroableTest extends TestCase
         $this->assertSame('newMethod', $this->macroable::existingMethod());
     }
 
-    public function testStaticCallOfNonStaticClosure()
+    public function testStaticCallOfNonStaticClosure(): void
     {
         $this->macroable::macro('nonStaticClosure', function (): string {
             return 'Taylor';
@@ -169,7 +169,7 @@ class SupportMacroableTest extends TestCase
         $this->assertSame('Taylor', $this->macroable::nonStaticClosure());
     }
 
-    public function testNonStaticCallOfNonStaticClosure()
+    public function testNonStaticCallOfNonStaticClosure(): void
     {
         $this->macroable::macro('nonStaticClosure', function (): string {
             return 'Taylor';
@@ -178,7 +178,7 @@ class SupportMacroableTest extends TestCase
         $this->assertSame('Taylor', $this->macroable->nonStaticClosure());
     }
 
-    public function testStaticCallOfStaticClosure()
+    public function testStaticCallOfStaticClosure(): void
     {
         $this->macroable::macro('staticClosure', static function (): string {
             return 'Taylor';
@@ -187,7 +187,7 @@ class SupportMacroableTest extends TestCase
         $this->assertSame('Taylor', $this->macroable::staticClosure());
     }
 
-    public function testNonStaticCallOfStaticClosure()
+    public function testNonStaticCallOfStaticClosure(): void
     {
         $this->macroable::macro('staticClosure', static function (): string {
             return 'Taylor';

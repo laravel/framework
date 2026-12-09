@@ -18,14 +18,14 @@ class CloudManagerTest extends TestCase
     #[TestWith([null, false])]
     #[TestWith(['sqs', false])]
     #[TestWith(['cloud', true])]
-    public function testUsesManagedQueuesReflectsTheCloudConnectionDriver(?string $driver, bool $managed)
+    public function testUsesManagedQueuesReflectsTheCloudConnectionDriver(?string $driver, bool $managed): void
     {
         config(['queue.connections.cloud.driver' => $driver]);
 
         $this->assertSame($managed, Cloud::usesManagedQueues());
     }
 
-    public function testQueueThrowsWhenManagedQueuesAreNotConfigured()
+    public function testQueueThrowsWhenManagedQueuesAreNotConfigured(): void
     {
         $this->expectExceptionObject(new RuntimeException(
             'Laravel Cloud managed queues are not configured for this application.'
@@ -36,7 +36,7 @@ class CloudManagerTest extends TestCase
 
     #[TestWith(['emails', true])]
     #[TestWith(['exports', false])]
-    public function testIsManagedQueueChecksTheConfiguredManagedQueues(string $queue, bool $managed)
+    public function testIsManagedQueueChecksTheConfiguredManagedQueues(string $queue, bool $managed): void
     {
         $cloudQueue = Double::for(CloudQueue::class);
         $cloudQueue->allows('managedQueues')->returns(['emails']);
@@ -48,12 +48,12 @@ class CloudManagerTest extends TestCase
         $this->assertSame($managed, Cloud::isManagedQueue($queue));
     }
 
-    public function testFacadeResolvesTheCloudManager()
+    public function testFacadeResolvesTheCloudManager(): void
     {
         $this->assertInstanceOf(CloudManager::class, Cloud::getFacadeRoot());
     }
 
-    public function testCloudManagerIsMacroable()
+    public function testCloudManagerIsMacroable(): void
     {
         CloudManager::macro('foo', fn (): string => 'bar');
 

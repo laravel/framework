@@ -22,7 +22,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testBuilderCallbackIsNotAppliedWhenInverseRelationIsNotSet()
+    public function testBuilderCallbackIsNotAppliedWhenInverseRelationIsNotSet(): void
     {
         $builder = Double::for(Builder::class);
         $builder->expects('getModel')->returns(new HasInverseRelationRelatedStub());
@@ -31,7 +31,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
         new HasInverseRelationStub($builder, new HasInverseRelationParentStub());
     }
 
-    public function testBuilderCallbackIsNotSetIfInverseRelationIsEmptyString()
+    public function testBuilderCallbackIsNotSetIfInverseRelationIsEmptyString(): void
     {
         $builder = Double::for(Builder::class);
         $builder->expects('getModel')->times(2)->returns(new HasInverseRelationRelatedStub());
@@ -42,7 +42,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
         (new HasInverseRelationStub($builder, new HasInverseRelationParentStub()))->inverse('');
     }
 
-    public function testBuilderCallbackIsNotSetIfInverseRelationshipDoesNotExist()
+    public function testBuilderCallbackIsNotSetIfInverseRelationshipDoesNotExist(): void
     {
         $builder = Double::for(Builder::class);
         $builder->expects('getModel')->times(3)->returns(new HasInverseRelationRelatedStub());
@@ -53,7 +53,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
         (new HasInverseRelationStub($builder, new HasInverseRelationParentStub()))->inverse('foo');
     }
 
-    public function testWithoutInverseMethodRemovesInverseRelation()
+    public function testWithoutInverseMethodRemovesInverseRelation(): void
     {
         $builder = Double::for(Builder::class);
         $builder->expects('getModel')->times(2)->returns(new HasInverseRelationRelatedStub());
@@ -69,7 +69,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
         $this->assertNull($relation->getInverseRelationship());
     }
 
-    public function testBuilderCallbackIsAppliedWhenInverseRelationIsSet()
+    public function testBuilderCallbackIsAppliedWhenInverseRelationIsSet(): void
     {
         $parent = new HasInverseRelationParentStub();
 
@@ -84,7 +84,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
         (new HasInverseRelationStub($builder, $parent))->inverse('test');
     }
 
-    public function testBuilderCallbackAppliesInverseRelationToAllModelsInResult()
+    public function testBuilderCallbackAppliesInverseRelationToAllModelsInResult(): void
     {
         $builder = Double::for(Builder::class);
         $builder->expects('getModel')->times(2)->returns(new HasInverseRelationRelatedStub());
@@ -114,7 +114,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
         }
     }
 
-    public function testInverseRelationIsNotSetIfInverseRelationIsUnset()
+    public function testInverseRelationIsNotSetIfInverseRelationIsUnset(): void
     {
         $builder = Double::for(Builder::class);
         $builder->expects('getModel')->times(2)->returns(new HasInverseRelationRelatedStub());
@@ -151,7 +151,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
         }
     }
 
-    public function testProvidesPossibleInverseRelationBasedOnParent()
+    public function testProvidesPossibleInverseRelationBasedOnParent(): void
     {
         $builder = Double::for(Builder::class);
         $builder->allows('getModel')->returns(new HasInverseRelationRelatedStub);
@@ -162,7 +162,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
         $this->assertSame($possibleRelations, array_values($relation->exposeGetPossibleInverseRelations()));
     }
 
-    public function testProvidesPossibleInverseRelationBasedOnForeignKey()
+    public function testProvidesPossibleInverseRelationBasedOnForeignKey(): void
     {
         $builder = Double::for(Builder::class);
         $builder->expects('getModel')->times(2)->returns(new HasInverseRelationParentStub);
@@ -172,7 +172,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
         $this->assertContains('test', $relation->exposeGetPossibleInverseRelations());
     }
 
-    public function testProvidesPossibleRecursiveRelationsIfRelatedIsTheSameClassAsParent()
+    public function testProvidesPossibleRecursiveRelationsIfRelatedIsTheSameClassAsParent(): void
     {
         $builder = Double::for(Builder::class);
         $builder->expects('getModel')->times(2)->returns(new HasInverseRelationParentStub);
@@ -183,7 +183,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
     }
 
     #[DataProvider('guessedParentRelationsDataProvider')]
-    public function testGuessesInverseRelationBasedOnParent($guessedRelation)
+    public function testGuessesInverseRelationBasedOnParent($guessedRelation): void
     {
         $related = Double::for(Model::class);
         $related->allows('isRelation')->resolves(fn ($relation): bool => $relation === $guessedRelation);
@@ -196,7 +196,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
         $this->assertSame($guessedRelation, $relation->exposeGuessInverseRelation());
     }
 
-    public function testGuessesPossibleInverseRelationBasedOnForeignKey()
+    public function testGuessesPossibleInverseRelationBasedOnForeignKey(): void
     {
         $related = Double::for(Model::class);
         $related->expects('isRelation')->resolves(fn ($relation): bool => $relation === 'test');
@@ -209,7 +209,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
         $this->assertSame('test', $relation->exposeGuessInverseRelation());
     }
 
-    public function testGuessesRecursiveInverseRelationsIfRelatedIsSameClassAsParent()
+    public function testGuessesRecursiveInverseRelationsIfRelatedIsSameClassAsParent(): void
     {
         $related = Double::for(Model::class);
         $related->expects('isRelation')->times(4)->resolves(fn ($relation): bool => $relation === 'parent');
@@ -227,7 +227,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
     }
 
     #[DataProvider('guessedParentRelationsDataProvider')]
-    public function testSetsGuessedInverseRelationBasedOnParent($guessedRelation)
+    public function testSetsGuessedInverseRelationBasedOnParent($guessedRelation): void
     {
         $related = Double::for(Model::class);
         $related->allows('isRelation')->resolves(fn ($relation): bool => $relation === $guessedRelation);
@@ -241,7 +241,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
         $this->assertSame($guessedRelation, $relation->getInverseRelationship());
     }
 
-    public function testSetsRecursiveInverseRelationsIfRelatedIsSameClassAsParent()
+    public function testSetsRecursiveInverseRelationsIfRelatedIsSameClassAsParent(): void
     {
         $related = Double::for(Model::class);
         $related->expects('isRelation')->times(5)->resolves(fn ($relation): bool => $relation === 'parent');
@@ -259,7 +259,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
         $this->assertSame('parent', $relation->getInverseRelationship());
     }
 
-    public function testSetsGuessedInverseRelationBasedOnForeignKey()
+    public function testSetsGuessedInverseRelationBasedOnForeignKey(): void
     {
         $related = Double::for(Model::class);
         $related->expects('isRelation')->times(2)->resolves(fn ($relation): bool => $relation === 'test');
@@ -273,7 +273,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
         $this->assertSame('test', $relation->getInverseRelationship());
     }
 
-    public function testOnlyHydratesInverseRelationOnModels()
+    public function testOnlyHydratesInverseRelationOnModels(): void
     {
         $builder = (new Builder((new SQLiteConnection(new PDO('sqlite::memory:')))->query()))->setModel(new HasInverseRelationRelatedStub);
         $parent = new HasInverseRelationParentStub();

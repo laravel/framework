@@ -16,7 +16,7 @@ class QueueForgetFailedCommandTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testItForgetsASingleJob()
+    public function testItForgetsASingleJob(): void
     {
         $container = new Application;
         $failer = Double::for(FailedJobProviderInterface::class);
@@ -32,7 +32,7 @@ class QueueForgetFailedCommandTest extends TestCase
         $this->assertStringContainsString('Failed job [5] deleted successfully.', $output->fetch());
     }
 
-    public function testItForgetsMultipleJobs()
+    public function testItForgetsMultipleJobs(): void
     {
         $container = new Application;
         $failer = Double::for(FailedJobProviderInterface::class);
@@ -53,7 +53,7 @@ class QueueForgetFailedCommandTest extends TestCase
         $this->assertStringContainsString('Failed job [6] deleted successfully.', $output);
     }
 
-    public function testItFailsWhenAJobCannotBeFound()
+    public function testItFailsWhenAJobCannotBeFound(): void
     {
         $container = new Application;
         $failer = Double::for(FailedJobProviderInterface::class);
@@ -69,7 +69,7 @@ class QueueForgetFailedCommandTest extends TestCase
         $this->assertStringContainsString('No failed job matches the ID [5].', $output->fetch());
     }
 
-    public function testItForgetsTheRemainingJobsWhenOneCannotBeFound()
+    public function testItForgetsTheRemainingJobsWhenOneCannotBeFound(): void
     {
         $container = new Application;
         $failer = Double::for(FailedJobProviderInterface::class);

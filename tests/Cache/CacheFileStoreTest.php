@@ -41,14 +41,14 @@ class CacheFileStoreTest extends TestCase
         (new Filesystem)->deleteDirectory(self::$tempDir, $preserve = true);
     }
 
-    public function testNullIsReturnedIfFileDoesntExist()
+    public function testNullIsReturnedIfFileDoesntExist(): void
     {
         $store = new FileStore(new Filesystem, self::$tempDir);
         $value = $store->get('foo');
         $this->assertNull($value);
     }
 
-    public function testPutCreatesMissingDirectories()
+    public function testPutCreatesMissingDirectories(): void
     {
         $files = $this->mockFilesystem();
         $hash = sha1('foo');
@@ -61,7 +61,7 @@ class CacheFileStoreTest extends TestCase
         $this->assertTrue($result);
     }
 
-    public function testPutWillConsiderZeroAsEternalTime()
+    public function testPutWillConsiderZeroAsEternalTime(): void
     {
         $files = $this->mockFilesystem();
 
@@ -80,7 +80,7 @@ class CacheFileStoreTest extends TestCase
         (new FileStore($files, __DIR__))->put('O--L / key', 'gold', 0);
     }
 
-    public function testPutWillConsiderBigValuesAsEternalTime()
+    public function testPutWillConsiderBigValuesAsEternalTime(): void
     {
         $files = $this->mockFilesystem();
 
@@ -97,7 +97,7 @@ class CacheFileStoreTest extends TestCase
         (new FileStore($files, __DIR__))->put('O--L / key', 'gold', (int) $ten9s + 1);
     }
 
-    public function testExpiredItemsReturnNullAndGetDeleted()
+    public function testExpiredItemsReturnNullAndGetDeleted(): void
     {
         $store = new FileStore(new Filesystem, self::$tempDir);
         $path = $store->path('foo');
@@ -110,7 +110,7 @@ class CacheFileStoreTest extends TestCase
         $this->assertFileDoesNotExist($path);
     }
 
-    public function testValidItemReturnsContents()
+    public function testValidItemReturnsContents(): void
     {
         $store = new FileStore(new Filesystem, self::$tempDir);
         $store->put('foo', 'Hello World', 10);
@@ -118,7 +118,7 @@ class CacheFileStoreTest extends TestCase
         $this->assertSame('Hello World', $store->get('foo'));
     }
 
-    public function testStoreItemProperlyStoresValues()
+    public function testStoreItemProperlyStoresValues(): void
     {
         $files = $this->mockFilesystem();
         $store = $this->getMockBuilder(FileStore::class)->onlyMethods(['expiration'])->setConstructorArgs([$files, __DIR__])->getMock();
@@ -131,7 +131,7 @@ class CacheFileStoreTest extends TestCase
         $this->assertTrue($result);
     }
 
-    public function testPutPadsShortTimestampsToTenDigits()
+    public function testPutPadsShortTimestampsToTenDigits(): void
     {
         $files = $this->mockFilesystem();
         $store = $this->getMockBuilder(FileStore::class)->onlyMethods(['expiration'])->setConstructorArgs([$files, __DIR__])->getMock();
@@ -144,7 +144,7 @@ class CacheFileStoreTest extends TestCase
         $this->assertTrue($result);
     }
 
-    public function testGetPayloadReadsZeroPaddedTimestampsCorrectly()
+    public function testGetPayloadReadsZeroPaddedTimestampsCorrectly(): void
     {
         Carbon::setTestNow(Carbon::createFromTimestampUTC(990464400));
 
@@ -190,7 +190,7 @@ class CacheFileStoreTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testStoreItemProperlySetsPermissions()
+    public function testStoreItemProperlySetsPermissions(): void
     {
         $files = Double::for(Filesystem::class);
         $store = $this->getMockBuilder(FileStore::class)->onlyMethods(['expiration'])->setConstructorArgs([$files, __DIR__, 0644])->getMock();
@@ -211,7 +211,7 @@ class CacheFileStoreTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testStoreItemDirectoryProperlySetsPermissions()
+    public function testStoreItemDirectoryProperlySetsPermissions(): void
     {
         $files = Double::for(Filesystem::class);
         $store = $this->getMockBuilder(FileStore::class)->onlyMethods(['expiration'])->setConstructorArgs([$files, __DIR__, 0606])->getMock();
@@ -235,7 +235,7 @@ class CacheFileStoreTest extends TestCase
         $this->assertTrue($result);
     }
 
-    public function testForeversAreStoredWithHighTimestamp()
+    public function testForeversAreStoredWithHighTimestamp(): void
     {
         $files = $this->mockFilesystem();
         $contents = '9999999999'.serialize('Hello World');
@@ -247,7 +247,7 @@ class CacheFileStoreTest extends TestCase
         $this->assertTrue($result);
     }
 
-    public function testForeversAreNotRemovedOnIncrement()
+    public function testForeversAreNotRemovedOnIncrement(): void
     {
         Carbon::setTestNow($now = Carbon::now());
 
@@ -260,7 +260,7 @@ class CacheFileStoreTest extends TestCase
         $this->assertSame(2, $store->get('foo'));
     }
 
-    public function testIncrementExpiredKeys()
+    public function testIncrementExpiredKeys(): void
     {
         Carbon::setTestNow($now = Carbon::now());
 
@@ -276,7 +276,7 @@ class CacheFileStoreTest extends TestCase
         $result = $store->increment('foo', 3);
     }
 
-    public function testIncrementCanAtomicallyJump()
+    public function testIncrementCanAtomicallyJump(): void
     {
         $filePath = $this->getCachePath('foo');
         $files = $this->mockFilesystem();
@@ -291,7 +291,7 @@ class CacheFileStoreTest extends TestCase
         $this->assertEquals(4, $result);
     }
 
-    public function testDecrementCanAtomicallyJump()
+    public function testDecrementCanAtomicallyJump(): void
     {
         $filePath = $this->getCachePath('foo');
 
@@ -307,7 +307,7 @@ class CacheFileStoreTest extends TestCase
         $this->assertEquals(0, $result);
     }
 
-    public function testIncrementNonNumericValues()
+    public function testIncrementNonNumericValues(): void
     {
         $filePath = $this->getCachePath('foo');
 
@@ -322,7 +322,7 @@ class CacheFileStoreTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testIncrementNonExistentKeys()
+    public function testIncrementNonExistentKeys(): void
     {
         $filePath = $this->getCachePath('foo');
 
@@ -337,7 +337,7 @@ class CacheFileStoreTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testIncrementDoesNotExtendCacheLife()
+    public function testIncrementDoesNotExtendCacheLife(): void
     {
         Carbon::setTestNow($now = Carbon::now());
 
@@ -353,7 +353,7 @@ class CacheFileStoreTest extends TestCase
         $store->increment('foo');
     }
 
-    public function testRemoveDeletesFileDoesntExist()
+    public function testRemoveDeletesFileDoesntExist(): void
     {
         $files = $this->mockFilesystem();
         $hash = sha1('foobull');
@@ -363,7 +363,7 @@ class CacheFileStoreTest extends TestCase
         $store->forget('foobull');
     }
 
-    public function testRemoveDeletesFile()
+    public function testRemoveDeletesFile(): void
     {
         $files = new Filesystem;
         $store = new FileStore($files, self::$tempDir);
@@ -376,7 +376,7 @@ class CacheFileStoreTest extends TestCase
         $this->assertFileDoesNotExist($store->path('foobar'));
     }
 
-    public function testFlushCleansDirectory()
+    public function testFlushCleansDirectory(): void
     {
         $files = $this->mockFilesystem();
         $files->expects($this->once())->method('isDirectory')->with(__DIR__)->willReturn(true);
@@ -388,7 +388,7 @@ class CacheFileStoreTest extends TestCase
         $this->assertTrue($result, 'Flush failed');
     }
 
-    public function testFlushFailsDirectoryClean()
+    public function testFlushFailsDirectoryClean(): void
     {
         $files = $this->mockFilesystem();
         $files->expects($this->once())->method('isDirectory')->with(__DIR__)->willReturn(true);
@@ -400,7 +400,7 @@ class CacheFileStoreTest extends TestCase
         $this->assertFalse($result, 'Flush should not have cleared directories');
     }
 
-    public function testFlushIgnoreNonExistingDirectory()
+    public function testFlushIgnoreNonExistingDirectory(): void
     {
         $files = $this->mockFilesystem();
         $files->expects($this->once())->method('isDirectory')->with(__DIR__.'--wrong')->willReturn(false);
@@ -410,7 +410,7 @@ class CacheFileStoreTest extends TestCase
         $this->assertFalse($result, 'Flush should not clean directory');
     }
 
-    public function testFlushingLocksCleansDirectory()
+    public function testFlushingLocksCleansDirectory(): void
     {
         $lockDir = __DIR__.'/locks';
         $files = $this->mockFilesystem();
@@ -424,7 +424,7 @@ class CacheFileStoreTest extends TestCase
         $this->assertTrue($result, 'Flushing locks failed');
     }
 
-    public function testFlushingLocksFailsDirectoryClean()
+    public function testFlushingLocksFailsDirectoryClean(): void
     {
         $lockDir = __DIR__.'/locks';
         $files = $this->mockFilesystem();
@@ -438,7 +438,7 @@ class CacheFileStoreTest extends TestCase
         $this->assertFalse($result, 'Flushing locks should not have cleared directories');
     }
 
-    public function testFlushingLocksIgnoreNonExistingDirectory()
+    public function testFlushingLocksIgnoreNonExistingDirectory(): void
     {
         $lockDir = __DIR__.'/locks';
         $files = $this->mockFilesystem();
@@ -450,7 +450,7 @@ class CacheFileStoreTest extends TestCase
         $this->assertFalse($result, 'Flushing locks should not clean locks directory');
     }
 
-    public function testHasSeparateLockStoreReturnsTrueWhenLockDirectoryDiffers()
+    public function testHasSeparateLockStoreReturnsTrueWhenLockDirectoryDiffers(): void
     {
         $store = new FileStore(new Filesystem, self::$tempDir);
         $store->setLockDirectory('/locks');
@@ -458,7 +458,7 @@ class CacheFileStoreTest extends TestCase
         $this->assertTrue($store->hasSeparateLockStore());
     }
 
-    public function testHasSeparateLockStoreReturnsFalseWhenLockDirectoryIsSame()
+    public function testHasSeparateLockStoreReturnsFalseWhenLockDirectoryIsSame(): void
     {
         $store = new FileStore(new Filesystem, self::$tempDir);
         $store->setLockDirectory(self::$tempDir);
@@ -466,7 +466,7 @@ class CacheFileStoreTest extends TestCase
         $this->assertFalse($store->hasSeparateLockStore());
     }
 
-    public function testHasSeparateLockStoreReturnsFalseWhenLockDirectoryIsNull()
+    public function testHasSeparateLockStoreReturnsFalseWhenLockDirectoryIsNull(): void
     {
         $store = new FileStore(new Filesystem, self::$tempDir);
         $store->setLockDirectory(null);
@@ -474,7 +474,7 @@ class CacheFileStoreTest extends TestCase
         $this->assertFalse($store->hasSeparateLockStore());
     }
 
-    public function testFlushLocksThrowsExceptionWhenLockDirectoryIsSame()
+    public function testFlushLocksThrowsExceptionWhenLockDirectoryIsSame(): void
     {
         $store = new FileStore(new Filesystem, self::$tempDir);
         $store->setLockDirectory(self::$tempDir);
@@ -484,7 +484,7 @@ class CacheFileStoreTest extends TestCase
         $store->flushLocks();
     }
 
-    public function testItHandlesForgettingNonFlexibleKeys()
+    public function testItHandlesForgettingNonFlexibleKeys(): void
     {
         $store = new FileStore(new Filesystem, self::$tempDir);
 

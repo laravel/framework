@@ -60,7 +60,7 @@ class DatabaseEloquentBelongsToManyOrFailTest extends TestCase
         ]);
     }
 
-    public function testSyncOrFail()
+    public function testSyncOrFail(): void
     {
         $this->seedData();
 
@@ -74,7 +74,7 @@ class DatabaseEloquentBelongsToManyOrFailTest extends TestCase
         $this->assertCount(2, $user->roles);
     }
 
-    public function testSyncWithoutDetachingOrFail()
+    public function testSyncWithoutDetachingOrFail(): void
     {
         $this->seedData();
 
@@ -88,7 +88,7 @@ class DatabaseEloquentBelongsToManyOrFailTest extends TestCase
         $this->assertCount(3, $user->roles()->get());
     }
 
-    public function testAttachOrFail()
+    public function testAttachOrFail(): void
     {
         $this->seedData();
 
@@ -99,7 +99,7 @@ class DatabaseEloquentBelongsToManyOrFailTest extends TestCase
         $this->assertCount(1, $user->roles);
     }
 
-    public function testAttachOrFailWithAttributes()
+    public function testAttachOrFailWithAttributes(): void
     {
         $this->seedData();
 
@@ -110,7 +110,7 @@ class DatabaseEloquentBelongsToManyOrFailTest extends TestCase
         $this->assertEquals(1, $pivot->active);
     }
 
-    public function testDetachOrFail()
+    public function testDetachOrFail(): void
     {
         $this->seedData();
 
@@ -123,7 +123,7 @@ class DatabaseEloquentBelongsToManyOrFailTest extends TestCase
         $this->assertCount(1, $user->roles()->get());
     }
 
-    public function testDetachOrFailAll()
+    public function testDetachOrFailAll(): void
     {
         $this->seedData();
 
@@ -136,7 +136,7 @@ class DatabaseEloquentBelongsToManyOrFailTest extends TestCase
         $this->assertCount(0, $user->roles()->get());
     }
 
-    public function testToggleOrFail()
+    public function testToggleOrFail(): void
     {
         $this->seedData();
 
@@ -150,7 +150,7 @@ class DatabaseEloquentBelongsToManyOrFailTest extends TestCase
         $this->assertCount(1, $user->roles()->get());
     }
 
-    public function testSyncWithPivotValuesOrFail()
+    public function testSyncWithPivotValuesOrFail(): void
     {
         $this->seedData();
 
@@ -166,7 +166,7 @@ class DatabaseEloquentBelongsToManyOrFailTest extends TestCase
         $this->assertEquals(1, $pivot->active);
     }
 
-    public function testUpdateExistingPivotOrFail()
+    public function testUpdateExistingPivotOrFail(): void
     {
         $this->seedData();
 

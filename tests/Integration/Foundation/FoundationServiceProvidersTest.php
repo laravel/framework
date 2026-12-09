@@ -12,7 +12,7 @@ class FoundationServiceProvidersTest extends TestCase
         return [HeadServiceProvider::class];
     }
 
-    public function testItCanBootServiceProviderRegisteredFromAnotherServiceProvider()
+    public function testItCanBootServiceProviderRegisteredFromAnotherServiceProvider(): void
     {
         $this->assertTrue($this->app['tail.registered']);
         $this->assertTrue($this->app['tail.booted']);

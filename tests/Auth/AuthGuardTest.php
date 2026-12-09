@@ -33,7 +33,7 @@ class AuthGuardTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testBasicReturnsNullOnValidAttempt()
+    public function testBasicReturnsNullOnValidAttempt(): void
     {
         [$guard, $provider, $session] = $this->getRealGuard();
 
@@ -49,7 +49,7 @@ class AuthGuardTest extends TestCase
         $this->assertSame(10, $session->get($guard->getName()));
     }
 
-    public function testBasicReturnsNullWhenAlreadyLoggedIn()
+    public function testBasicReturnsNullWhenAlreadyLoggedIn(): void
     {
         [$guard, $provider] = $this->getRealGuard();
 
@@ -62,7 +62,7 @@ class AuthGuardTest extends TestCase
         $this->assertSame($user, $guard->user());
     }
 
-    public function testBasicReturnsResponseOnFailure()
+    public function testBasicReturnsResponseOnFailure(): void
     {
         $this->expectException(UnauthorizedHttpException::class);
 
@@ -78,7 +78,7 @@ class AuthGuardTest extends TestCase
         $guard->basic('email');
     }
 
-    public function testBasicWithExtraConditions()
+    public function testBasicWithExtraConditions(): void
     {
         [$guard, $provider, $session] = $this->getRealGuard();
 
@@ -94,7 +94,7 @@ class AuthGuardTest extends TestCase
         $this->assertSame(10, $session->get($guard->getName()));
     }
 
-    public function testBasicWithExtraArrayConditions()
+    public function testBasicWithExtraArrayConditions(): void
     {
         [$guard, $provider, $session] = $this->getRealGuard();
 
@@ -110,7 +110,7 @@ class AuthGuardTest extends TestCase
         $this->assertSame(10, $session->get($guard->getName()));
     }
 
-    public function testAttemptCallsRetrieveByCredentials()
+    public function testAttemptCallsRetrieveByCredentials(): void
     {
         $guard = $this->getGuard();
         $events = new EventFake(new Dispatcher);
@@ -128,7 +128,7 @@ class AuthGuardTest extends TestCase
         $events->assertNotDispatched(Validated::class);
     }
 
-    public function testAttemptReturnsUserInterface()
+    public function testAttemptReturnsUserInterface(): void
     {
         [$guard, $provider] = $this->getRealGuard();
         $events = new EventFake(new Dispatcher);
@@ -144,7 +144,7 @@ class AuthGuardTest extends TestCase
         $events->assertDispatchedOnce(Validated::class);
     }
 
-    public function testAttemptReturnsFalseIfUserNotGiven()
+    public function testAttemptReturnsFalseIfUserNotGiven(): void
     {
         $mock = $this->getGuard();
         $events = new EventFake(new Dispatcher);
@@ -162,7 +162,7 @@ class AuthGuardTest extends TestCase
         $events->assertNotDispatched(Validated::class);
     }
 
-    public function testAttemptAndWithCallbacks()
+    public function testAttemptAndWithCallbacks(): void
     {
         [$mock, $provider, $session] = $this->getRealGuard();
         $events = new EventFake(new Dispatcher);
@@ -202,7 +202,7 @@ class AuthGuardTest extends TestCase
         $events->assertDispatchedTimes(Failed::class, 2);
     }
 
-    public function testAttemptRehashesPasswordWhenRequired()
+    public function testAttemptRehashesPasswordWhenRequired(): void
     {
         [$guard, $provider] = $this->getRealGuard();
         $events = new EventFake(new Dispatcher);
@@ -218,7 +218,7 @@ class AuthGuardTest extends TestCase
         $events->assertDispatchedOnce(Validated::class);
     }
 
-    public function testAttemptDoesntRehashPasswordWhenDisabled()
+    public function testAttemptDoesntRehashPasswordWhenDisabled(): void
     {
         $provider = Double::for(UserProvider::class);
         $guard = new SessionGuard('default', $provider, new Store('test', new ArraySessionHandler(10)), rehashOnLogin: false, timeboxDuration: 0);
@@ -235,7 +235,7 @@ class AuthGuardTest extends TestCase
         $events->assertDispatchedOnce(Validated::class);
     }
 
-    public function testLoginStoresIdentifierInSession()
+    public function testLoginStoresIdentifierInSession(): void
     {
         [$guard, , $session] = $this->getRealGuard();
         $sessionId = $session->getId();
@@ -244,7 +244,7 @@ class AuthGuardTest extends TestCase
         $this->assertNotSame($sessionId, $session->getId());
     }
 
-    public function testLoginStoresPasswordHashInSession()
+    public function testLoginStoresPasswordHashInSession(): void
     {
         [$guard, , $session] = $this->getRealGuard();
         $sessionId = $session->getId();
@@ -260,7 +260,7 @@ class AuthGuardTest extends TestCase
         $this->assertNotSame($sessionId, $session->getId());
     }
 
-    public function testLoginWithGenericUserWithoutPasswordDoesNotStorePasswordHash()
+    public function testLoginWithGenericUserWithoutPasswordDoesNotStorePasswordHash(): void
     {
         [$guard, , $session] = $this->getRealGuard();
         $user = new GenericUser(['id' => 'foo']);
@@ -283,7 +283,7 @@ class AuthGuardTest extends TestCase
         $this->assertFalse($session->has('password_hash_default'));
     }
 
-    public function testLoginWithUserWithoutPasswordRemovesPreviousPasswordHash()
+    public function testLoginWithUserWithoutPasswordRemovesPreviousPasswordHash(): void
     {
         [, $provider, $request] = $this->getMocks();
         $session = new Store('test', new ArraySessionHandler(10));
@@ -298,7 +298,7 @@ class AuthGuardTest extends TestCase
         $this->assertFalse($session->has('password_hash_default'));
     }
 
-    public function testSessionGuardIsMacroable()
+    public function testSessionGuardIsMacroable(): void
     {
         $guard = $this->getGuard();
 
@@ -311,7 +311,7 @@ class AuthGuardTest extends TestCase
         );
     }
 
-    public function testLoginFiresLoginAndAuthenticatedEvents()
+    public function testLoginFiresLoginAndAuthenticatedEvents(): void
     {
         [$guard] = $this->getRealGuard();
         $events = new EventFake(new Dispatcher);
@@ -322,7 +322,7 @@ class AuthGuardTest extends TestCase
         $events->assertDispatchedOnce(Authenticated::class);
     }
 
-    public function testFailedAttemptFiresFailedEvent()
+    public function testFailedAttemptFiresFailedEvent(): void
     {
         $guard = $this->getGuard();
         $events = new EventFake(new Dispatcher);
@@ -340,7 +340,7 @@ class AuthGuardTest extends TestCase
         $events->assertNotDispatched(Validated::class);
     }
 
-    public function testAuthenticateReturnsUserWhenUserIsNotNull()
+    public function testAuthenticateReturnsUserWhenUserIsNotNull(): void
     {
         $user = new GenericUser([]);
         $guard = $this->getGuard();
@@ -349,7 +349,7 @@ class AuthGuardTest extends TestCase
         $this->assertEquals($user, $guard->authenticate());
     }
 
-    public function testSetUserFiresAuthenticatedEvent()
+    public function testSetUserFiresAuthenticatedEvent(): void
     {
         $user = new GenericUser([]);
         $guard = $this->getGuard();
@@ -360,7 +360,7 @@ class AuthGuardTest extends TestCase
         $events->assertDispatchedOnce(Authenticated::class);
     }
 
-    public function testAuthenticateThrowsWhenUserIsNull()
+    public function testAuthenticateThrowsWhenUserIsNull(): void
     {
         $this->expectExceptionObject(new AuthenticationException('Unauthenticated.'));
 
@@ -369,7 +369,7 @@ class AuthGuardTest extends TestCase
         $guard->authenticate();
     }
 
-    public function testHasUserReturnsTrueWhenUserIsNotNull()
+    public function testHasUserReturnsTrueWhenUserIsNotNull(): void
     {
         $user = new GenericUser([]);
         $guard = $this->getGuard();
@@ -378,7 +378,7 @@ class AuthGuardTest extends TestCase
         $this->assertTrue($guard->hasUser());
     }
 
-    public function testHasUserReturnsFalseWhenUserIsNull()
+    public function testHasUserReturnsFalseWhenUserIsNull(): void
     {
         $guard = $this->getGuard();
         $guard->getSession()->expects('get')->never();
@@ -386,7 +386,7 @@ class AuthGuardTest extends TestCase
         $this->assertFalse($guard->hasUser());
     }
 
-    public function testIsAuthedReturnsTrueWhenUserIsNotNull()
+    public function testIsAuthedReturnsTrueWhenUserIsNotNull(): void
     {
         $user = new GenericUser([]);
         $mock = $this->getGuard();
@@ -395,7 +395,7 @@ class AuthGuardTest extends TestCase
         $this->assertFalse($mock->guest());
     }
 
-    public function testIsAuthedReturnsFalseWhenUserIsNull()
+    public function testIsAuthedReturnsFalseWhenUserIsNull(): void
     {
         [$guard] = $this->getRealGuard();
 
@@ -403,7 +403,7 @@ class AuthGuardTest extends TestCase
         $this->assertTrue($guard->guest());
     }
 
-    public function testUserMethodReturnsCachedUser()
+    public function testUserMethodReturnsCachedUser(): void
     {
         $user = new GenericUser([]);
         $mock = $this->getGuard();
@@ -411,14 +411,14 @@ class AuthGuardTest extends TestCase
         $this->assertSame($user, $mock->user());
     }
 
-    public function testNullIsReturnedForUserIfNoUserFound()
+    public function testNullIsReturnedForUserIfNoUserFound(): void
     {
         [$guard] = $this->getRealGuard();
 
         $this->assertNull($guard->user());
     }
 
-    public function testUserIsSetToRetrievedUser()
+    public function testUserIsSetToRetrievedUser(): void
     {
         [$guard, $provider, $session] = $this->getRealGuard();
         $session->put($guard->getName(), 1);
@@ -429,7 +429,7 @@ class AuthGuardTest extends TestCase
         $this->assertSame($user, $guard->getUser());
     }
 
-    public function testLogoutRemovesSessionTokenAndRememberMeCookie()
+    public function testLogoutRemovesSessionTokenAndRememberMeCookie(): void
     {
         [$guard, $provider, $session] = $this->getRealGuard();
         $guard->setCookieJar($cookies = $this->getCookieJar());
@@ -448,7 +448,7 @@ class AuthGuardTest extends TestCase
         $this->assertSame('', (string) $cookies->queued($guard->getRecallerName())->getValue());
     }
 
-    public function testLogoutDoesNotEnqueueRememberMeCookieForDeletionIfCookieDoesntExist()
+    public function testLogoutDoesNotEnqueueRememberMeCookieForDeletionIfCookieDoesntExist(): void
     {
         [$guard, , $session] = $this->getRealGuard();
         $guard->setCookieJar($cookies = $this->getCookieJar());
@@ -463,7 +463,7 @@ class AuthGuardTest extends TestCase
         $this->assertFalse($cookies->hasQueued($guard->getRecallerName()));
     }
 
-    public function testLogoutFiresLogoutEvent()
+    public function testLogoutFiresLogoutEvent(): void
     {
         [$guard, , $session] = $this->getRealGuard();
         $guard->setCookieJar($this->getCookieJar());
@@ -479,7 +479,7 @@ class AuthGuardTest extends TestCase
         $events->assertDispatchedOnce(Logout::class);
     }
 
-    public function testLogoutDoesNotSetRememberTokenIfNotPreviouslySet()
+    public function testLogoutDoesNotSetRememberTokenIfNotPreviouslySet(): void
     {
         [$guard, $provider] = $this->getRealGuard();
         $guard->setCookieJar($this->getCookieJar());
@@ -494,7 +494,7 @@ class AuthGuardTest extends TestCase
         $this->assertNull($user->getRememberToken());
     }
 
-    public function testLogoutCurrentDeviceRemovesRememberMeCookie()
+    public function testLogoutCurrentDeviceRemovesRememberMeCookie(): void
     {
         [$guard, , $session] = $this->getRealGuard();
         $guard->setCookieJar($cookies = $this->getCookieJar());
@@ -511,7 +511,7 @@ class AuthGuardTest extends TestCase
         $this->assertSame('', (string) $cookies->queued($guard->getRecallerName())->getValue());
     }
 
-    public function testLogoutCurrentDeviceDoesNotEnqueueRememberMeCookieForDeletionIfCookieDoesntExist()
+    public function testLogoutCurrentDeviceDoesNotEnqueueRememberMeCookieForDeletionIfCookieDoesntExist(): void
     {
         [$guard, , $session] = $this->getRealGuard();
         $guard->setCookieJar($cookies = $this->getCookieJar());
@@ -526,7 +526,7 @@ class AuthGuardTest extends TestCase
         $this->assertFalse($cookies->hasQueued($guard->getRecallerName()));
     }
 
-    public function testLogoutCurrentDeviceFiresLogoutEvent()
+    public function testLogoutCurrentDeviceFiresLogoutEvent(): void
     {
         [$guard, , $session] = $this->getRealGuard();
         $guard->setCookieJar($this->getCookieJar());
@@ -542,7 +542,7 @@ class AuthGuardTest extends TestCase
         $events->assertDispatchedOnce(CurrentDeviceLogout::class);
     }
 
-    public function testLoginMethodQueuesCookieWhenRemembering()
+    public function testLoginMethodQueuesCookieWhenRemembering(): void
     {
         [$guard, $provider, $session] = $this->getRealGuard();
         $guard->setCookieJar($cookies = $this->getCookieJar());
@@ -559,7 +559,7 @@ class AuthGuardTest extends TestCase
         $this->assertSame('recaller', $user->getRememberToken());
     }
 
-    public function testLoginMethodQueuesCookieWhenRememberingAndAllowsOverride()
+    public function testLoginMethodQueuesCookieWhenRememberingAndAllowsOverride(): void
     {
         [$guard, $provider] = $this->getRealGuard();
         $guard->setRememberDuration(5000);
@@ -575,7 +575,7 @@ class AuthGuardTest extends TestCase
         $this->assertSame('recaller', $user->getRememberToken());
     }
 
-    public function testLoginMethodCreatesRememberTokenIfOneDoesntExist()
+    public function testLoginMethodCreatesRememberTokenIfOneDoesntExist(): void
     {
         [$guard, $provider, $session] = $this->getRealGuard();
         $guard->setCookieJar($cookies = $this->getCookieJar());
@@ -592,7 +592,7 @@ class AuthGuardTest extends TestCase
         $this->assertSame($expectedHash, $session->get('password_hash_default'));
     }
 
-    public function testLoginUsingIdLogsInWithUser()
+    public function testLoginUsingIdLogsInWithUser(): void
     {
         [$guard, $provider, $session] = $this->getRealGuard();
 
@@ -604,7 +604,7 @@ class AuthGuardTest extends TestCase
         $this->assertSame(10, $session->get($guard->getName()));
     }
 
-    public function testLoginUsingIdFailure()
+    public function testLoginUsingIdFailure(): void
     {
         [$guard, $provider, $session] = $this->getRealGuard();
 
@@ -615,7 +615,7 @@ class AuthGuardTest extends TestCase
         $this->assertNull($session->get($guard->getName()));
     }
 
-    public function testOnceUsingIdSetsUser()
+    public function testOnceUsingIdSetsUser(): void
     {
         [$guard, $provider, $session] = $this->getRealGuard();
 
@@ -627,7 +627,7 @@ class AuthGuardTest extends TestCase
         $this->assertNull($session->get($guard->getName()));
     }
 
-    public function testOnceUsingIdFailure()
+    public function testOnceUsingIdFailure(): void
     {
         [$guard, $provider] = $this->getRealGuard();
 
@@ -637,7 +637,7 @@ class AuthGuardTest extends TestCase
         $this->assertNull($guard->user());
     }
 
-    public function testUserUsesRememberCookieIfItExists()
+    public function testUserUsesRememberCookieIfItExists(): void
     {
         [$guard, $provider, $session] = $this->getRealGuard();
         $sessionId = $session->getId();
@@ -651,7 +651,7 @@ class AuthGuardTest extends TestCase
         $this->assertNotSame($sessionId, $session->getId());
     }
 
-    public function testUserReturnsNullWhenRememberCookieTokenDoesNotMatchAnyUser()
+    public function testUserReturnsNullWhenRememberCookieTokenDoesNotMatchAnyUser(): void
     {
         $guard = $this->getGuard();
         [$session, $provider, $request, $cookie] = $this->getMocks();
@@ -663,7 +663,7 @@ class AuthGuardTest extends TestCase
         $this->assertFalse($guard->viaRemember());
     }
 
-    public function testUserReturnsNullWhenRememberCookieHasEmptyToken()
+    public function testUserReturnsNullWhenRememberCookieHasEmptyToken(): void
     {
         $guard = $this->getGuard();
         [$session, $provider, $request, $cookie] = $this->getMocks();
@@ -675,7 +675,7 @@ class AuthGuardTest extends TestCase
         $this->assertFalse($guard->viaRemember());
     }
 
-    public function testUserReturnsNullWhenRecallerUserHasNullPassword()
+    public function testUserReturnsNullWhenRecallerUserHasNullPassword(): void
     {
         $guard = $this->getGuard();
         [$session, $provider, $request, $cookie] = $this->getMocks();
@@ -687,7 +687,7 @@ class AuthGuardTest extends TestCase
         $this->assertNull($guard->user());
     }
 
-    public function testHashPasswordForCookieAcceptsNullPassword()
+    public function testHashPasswordForCookieAcceptsNullPassword(): void
     {
         $guard = $this->getGuard();
         $deprecations = [];
@@ -708,7 +708,7 @@ class AuthGuardTest extends TestCase
         $this->assertSame($guard->hashPasswordForCookie(''), $hash);
     }
 
-    public function testLoginOnceSetsUser()
+    public function testLoginOnceSetsUser(): void
     {
         [$guard, $provider, $session] = $this->getRealGuard();
 
@@ -722,7 +722,7 @@ class AuthGuardTest extends TestCase
         $this->assertNull($session->get($guard->getName()));
     }
 
-    public function testLoginOnceFailure()
+    public function testLoginOnceFailure(): void
     {
         [$guard, $provider] = $this->getRealGuard();
 
@@ -735,7 +735,7 @@ class AuthGuardTest extends TestCase
         $this->assertNull($guard->user());
     }
 
-    public function testForgetUserSetsUserToNull()
+    public function testForgetUserSetsUserToNull(): void
     {
         $user = new GenericUser([]);
         $guard = $this->getGuard();

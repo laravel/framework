@@ -14,7 +14,7 @@ class DatabasePostgresSchemaBuilderTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testHasTable()
+    public function testHasTable(): void
     {
         $connection = Double::for(Connection::class);
         $grammar = new PostgresGrammar($connection);
@@ -28,7 +28,7 @@ class DatabasePostgresSchemaBuilderTest extends TestCase
         $this->assertTrue($builder->hasTable('public.table'));
     }
 
-    public function testGetColumnListing()
+    public function testGetColumnListing(): void
     {
         $connection = Double::for(Connection::class);
         $grammar = new PostgresGrammar($connection);

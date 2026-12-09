@@ -21,7 +21,7 @@ class DatabaseQueryExceptionTest extends TestCase
         DB::clearResolvedInstance('db');
     }
 
-    public function testIfItEmbedsBindingsIntoSql()
+    public function testIfItEmbedsBindingsIntoSql(): void
     {
         $connection = $this->getConnection();
 
@@ -39,7 +39,7 @@ class DatabaseQueryExceptionTest extends TestCase
         $this->assertSame($expectedSql, $result);
     }
 
-    public function testIfItReturnsSameSqlWhenThereAreNoBindings()
+    public function testIfItReturnsSameSqlWhenThereAreNoBindings(): void
     {
         $connection = $this->getConnection();
 
@@ -57,7 +57,7 @@ class DatabaseQueryExceptionTest extends TestCase
         $this->assertSame($expectedSql, $result);
     }
 
-    public function testMessageIncludesConnectionInfo()
+    public function testMessageIncludesConnectionInfo(): void
     {
         $pdoException = new PDOException('SQLSTATE[HY000] [2002] No such file or directory');
         $exception = new QueryException('mysql::read', 'SELECT * FROM users', [], $pdoException, [
@@ -75,7 +75,7 @@ class DatabaseQueryExceptionTest extends TestCase
         $this->assertStringContainsString('Connection: mysql::read', $exception->getMessage());
     }
 
-    public function testMessageIncludesUnixSocket()
+    public function testMessageIncludesUnixSocket(): void
     {
         $pdoException = new PDOException('SQLSTATE[HY000] [2002] No such file or directory');
         $exception = new QueryException('mysql', 'SELECT * FROM users', [], $pdoException, [
@@ -89,7 +89,7 @@ class DatabaseQueryExceptionTest extends TestCase
         $this->assertStringNotContainsString('Host:', $exception->getMessage());
     }
 
-    public function testMessageHandlesArrayHosts()
+    public function testMessageHandlesArrayHosts(): void
     {
         $pdoException = new PDOException('SQLSTATE[HY000] [2002] No such file or directory');
         $exception = new QueryException('mysql::read', 'SELECT * FROM users', [], $pdoException, [
@@ -102,7 +102,7 @@ class DatabaseQueryExceptionTest extends TestCase
         $this->assertStringContainsString('Host: 192.168.1.10, 192.168.1.11', $exception->getMessage());
     }
 
-    public function testMessageHandlesEmptyConnectionInfo()
+    public function testMessageHandlesEmptyConnectionInfo(): void
     {
         $pdoException = new PDOException('SQLSTATE[HY000] [2002] No such file or directory');
         $exception = new QueryException('mysql', 'SELECT * FROM users', [], $pdoException, [
@@ -116,7 +116,7 @@ class DatabaseQueryExceptionTest extends TestCase
         $this->assertStringContainsString('Database: ', $exception->getMessage());
     }
 
-    public function testMessageForSqliteOnlyShowsDatabase()
+    public function testMessageForSqliteOnlyShowsDatabase(): void
     {
         $pdoException = new PDOException('SQLSTATE[HY000]: General error: 1 no such table');
         $exception = new QueryException('sqlite', 'SELECT * FROM users', [], $pdoException, [
@@ -133,7 +133,7 @@ class DatabaseQueryExceptionTest extends TestCase
         $this->assertStringNotContainsString('Port:', $exception->getMessage());
     }
 
-    public function testGetConnectionInfoReturnsConnectionInfo()
+    public function testGetConnectionInfoReturnsConnectionInfo(): void
     {
         $pdoException = new PDOException('Mock error');
         $connectionInfo = [
@@ -149,7 +149,7 @@ class DatabaseQueryExceptionTest extends TestCase
         $this->assertSame($connectionInfo, $exception->getConnectionDetails());
     }
 
-    public function testBackwardCompatibilityWithoutConnectionInfo()
+    public function testBackwardCompatibilityWithoutConnectionInfo(): void
     {
         $pdoException = new PDOException('Mock SQL error');
         $exception = new QueryException('mysql', 'SELECT * FROM users WHERE id = ?', [1], $pdoException);
@@ -158,7 +158,7 @@ class DatabaseQueryExceptionTest extends TestCase
         $this->assertSame([], $exception->getConnectionDetails());
     }
 
-    public function testBindingsAreEmbeddedInTheMessageByDefault()
+    public function testBindingsAreEmbeddedInTheMessageByDefault(): void
     {
         $pdoException = new PDOException('Mock SQL error');
         $exception = new QueryException('mysql', 'SELECT * FROM users WHERE email = ?', ['foo@example.com'], $pdoException);
@@ -166,7 +166,7 @@ class DatabaseQueryExceptionTest extends TestCase
         $this->assertSame('Mock SQL error (Connection: mysql, SQL: SELECT * FROM users WHERE email = foo@example.com)', $exception->getMessage());
     }
 
-    public function testBindingsCanBeMaskedInTheMessage()
+    public function testBindingsCanBeMaskedInTheMessage(): void
     {
         $pdoException = new PDOException('Mock SQL error');
         $exception = new QueryException('mysql', 'SELECT * FROM users WHERE email = ?', ['foo@example.com'], $pdoException, [], null, true);
@@ -174,7 +174,7 @@ class DatabaseQueryExceptionTest extends TestCase
         $this->assertSame('Mock SQL error (Connection: mysql, SQL: SELECT * FROM users WHERE email = ?)', $exception->getMessage());
     }
 
-    public function testMaskingBindingsDoesNotAffectTheAccessors()
+    public function testMaskingBindingsDoesNotAffectTheAccessors(): void
     {
         $pdoException = new PDOException('Mock SQL error');
         $exception = new QueryException('mysql', 'SELECT * FROM users WHERE email = ?', ['foo@example.com'], $pdoException, [], null, true);

@@ -42,7 +42,7 @@ class FulltextTest extends PostgresTestCase
         ]);
     }
 
-    public function testWhereFulltext()
+    public function testWhereFulltext(): void
     {
         $articles = DB::table('articles')->whereFullText(['title', 'body'], 'database')->orderBy('id')->get();
 
@@ -52,21 +52,21 @@ class FulltextTest extends PostgresTestCase
     }
 
     #[RequiresDatabase('pgsql', '>=11.0')]
-    public function testWhereFulltextWithWebsearch()
+    public function testWhereFulltextWithWebsearch(): void
     {
         $articles = DB::table('articles')->whereFullText(['title', 'body'], '+PostgreSQL -YourSQL', ['mode' => 'websearch'])->get();
 
         $this->assertCount(5, $articles);
     }
 
-    public function testWhereFulltextWithPlain()
+    public function testWhereFulltextWithPlain(): void
     {
         $articles = DB::table('articles')->whereFullText(['title', 'body'], 'PostgreSQL tutorial', ['mode' => 'plain'])->get();
 
         $this->assertCount(2, $articles);
     }
 
-    public function testWhereFulltextWithPhrase()
+    public function testWhereFulltextWithPhrase(): void
     {
         $articles = DB::table('articles')->whereFullText(['title', 'body'], 'PostgreSQL tutorial', ['mode' => 'phrase'])->get();
 

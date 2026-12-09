@@ -50,14 +50,14 @@ class QueuePauseResumeTest extends TestCase
         return new QueueManager($app);
     }
 
-    public function testPauseQueueWithConnection()
+    public function testPauseQueueWithConnection(): void
     {
         $this->manager->pause('redis', 'default');
 
         $this->assertTrue($this->manager->isPaused('redis', 'default'));
     }
 
-    public function testPauseQueueWithTTL()
+    public function testPauseQueueWithTTL(): void
     {
         $this->manager->pauseFor('redis', 'default', 30);
 
@@ -67,7 +67,7 @@ class QueuePauseResumeTest extends TestCase
         $this->assertFalse($this->manager->isPaused('redis', 'default'));
     }
 
-    public function testPauseQueueIndefinitely()
+    public function testPauseQueueIndefinitely(): void
     {
         $this->manager->pause('redis', 'default');
 
@@ -77,7 +77,7 @@ class QueuePauseResumeTest extends TestCase
         $this->assertTrue($this->manager->isPaused('redis', 'default'));
     }
 
-    public function testResumeQueue()
+    public function testResumeQueue(): void
     {
         $this->manager->pause('redis', 'default');
         $this->assertTrue($this->manager->isPaused('redis', 'default'));
@@ -86,7 +86,7 @@ class QueuePauseResumeTest extends TestCase
         $this->assertFalse($this->manager->isPaused('redis', 'default'));
     }
 
-    public function testPausingQueueOnOneConnectionDoesNotAffectAnother()
+    public function testPausingQueueOnOneConnectionDoesNotAffectAnother(): void
     {
         $this->manager->pause('redis', 'default');
 
@@ -94,7 +94,7 @@ class QueuePauseResumeTest extends TestCase
         $this->assertFalse($this->manager->isPaused('database', 'default'));
     }
 
-    public function testPausingDifferentQueuesOnSameConnection()
+    public function testPausingDifferentQueuesOnSameConnection(): void
     {
         $this->manager->pause('redis', 'emails');
         $this->manager->pause('redis', 'notifications');
@@ -104,7 +104,7 @@ class QueuePauseResumeTest extends TestCase
         $this->assertFalse($this->manager->isPaused('redis', 'default'));
     }
 
-    public function testResumingOnlyAffectsSpecificQueue()
+    public function testResumingOnlyAffectsSpecificQueue(): void
     {
         $this->manager->pause('redis', 'emails');
         $this->manager->pause('redis', 'notifications');
@@ -115,7 +115,7 @@ class QueuePauseResumeTest extends TestCase
         $this->assertTrue($this->manager->isPaused('redis', 'notifications'));
     }
 
-    public function testPauseDispatchesQueuePausedEvent()
+    public function testPauseDispatchesQueuePausedEvent(): void
     {
         $dispatchedEvent = null;
 
@@ -133,7 +133,7 @@ class QueuePauseResumeTest extends TestCase
         $this->assertNull($dispatchedEvent->ttl);
     }
 
-    public function testPauseForDispatchesQueuePausedEventWithTTL()
+    public function testPauseForDispatchesQueuePausedEventWithTTL(): void
     {
         $dispatchedEvent = null;
 
@@ -151,7 +151,7 @@ class QueuePauseResumeTest extends TestCase
         $this->assertSame(60, $dispatchedEvent->ttl);
     }
 
-    public function testResumeDispatchesQueueResumedEvent()
+    public function testResumeDispatchesQueueResumedEvent(): void
     {
         $dispatchedEvent = null;
 
@@ -168,7 +168,7 @@ class QueuePauseResumeTest extends TestCase
         $this->assertSame('notifications', $dispatchedEvent->queue);
     }
 
-    public function testGetPausedQueues()
+    public function testGetPausedQueues(): void
     {
         $this->assertSame([], $this->manager->getPausedQueues('redis', ['default', 'emails']));
 
@@ -181,7 +181,7 @@ class QueuePauseResumeTest extends TestCase
         );
     }
 
-    public function testPauseAllPausesEveryQueueAndResumeAllResumesThem()
+    public function testPauseAllPausesEveryQueueAndResumeAllResumesThem(): void
     {
         $this->manager->pauseAll();
 
@@ -198,7 +198,7 @@ class QueuePauseResumeTest extends TestCase
         $this->assertSame([], $this->manager->getPausedQueues('redis', ['default', 'emails']));
     }
 
-    public function testPauseChecksDoNotBatchTheGlobalKeyWithQueueKeys()
+    public function testPauseChecksDoNotBatchTheGlobalKeyWithQueueKeys(): void
     {
         $store = new class extends ArrayStore
         {
@@ -223,7 +223,7 @@ class QueuePauseResumeTest extends TestCase
         $this->assertSame(['default'], $manager->getPausedQueues('redis', ['default']));
     }
 
-    public function testPauseAllDispatchesQueuesPausedEvent()
+    public function testPauseAllDispatchesQueuesPausedEvent(): void
     {
         $dispatchedEvent = null;
 
@@ -238,7 +238,7 @@ class QueuePauseResumeTest extends TestCase
         $this->assertInstanceOf(QueuesPaused::class, $dispatchedEvent);
     }
 
-    public function testParsingQueueString()
+    public function testParsingQueueString(): void
     {
         $parser = new class()
         {
@@ -260,7 +260,7 @@ class QueuePauseResumeTest extends TestCase
         $this->assertSame(['redis', 'foo:bar'], $parser->parse('redis:foo:bar'));
     }
 
-    public function testEnumsAreAccepted()
+    public function testEnumsAreAccepted(): void
     {
         $this->manager->pause(PauseQueueConnection::Redis, PauseQueueName::Emails);
         $this->assertTrue($this->manager->isPaused('redis', 'emails'));
@@ -272,7 +272,7 @@ class QueuePauseResumeTest extends TestCase
         $this->assertTrue($this->manager->isPaused('redis', 'emails'));
     }
 
-    public function testEnumsAreAcceptedWhenCheckingIfAQueueIsPaused()
+    public function testEnumsAreAcceptedWhenCheckingIfAQueueIsPaused(): void
     {
         $this->assertFalse($this->manager->isPaused(PauseQueueConnection::Redis, PauseQueueName::Emails));
 

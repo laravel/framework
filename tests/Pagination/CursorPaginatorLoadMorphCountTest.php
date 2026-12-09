@@ -12,7 +12,7 @@ class CursorPaginatorLoadMorphCountTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testCollectionLoadMorphCountCanChainOnThePaginator()
+    public function testCollectionLoadMorphCountCanChainOnThePaginator(): void
     {
         $relations = [
             'App\\User' => 'photos',

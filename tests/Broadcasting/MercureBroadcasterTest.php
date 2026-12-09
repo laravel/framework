@@ -75,7 +75,7 @@ class MercureBroadcasterTest extends TestCase
         parent::tearDown();
     }
 
-    public function testConstructingRegistersTheHubsCookieNameAsNeverEncrypted()
+    public function testConstructingRegistersTheHubsCookieNameAsNeverEncrypted(): void
     {
         $neverEncrypt = (new ReflectionClass(EncryptCookies::class))
             ->getProperty('neverEncrypt')
@@ -84,7 +84,7 @@ class MercureBroadcasterTest extends TestCase
         $this->assertContains('__Secure-mercure_access_token', $neverEncrypt);
     }
 
-    public function testSettingAHubRegistersItsCookieNameAsNeverEncrypted()
+    public function testSettingAHubRegistersItsCookieNameAsNeverEncrypted(): void
     {
         $hub = Double::for(HubInterface::class);
         $hub->expects('getCookieName')->returns('custom_mercure_cookie');
@@ -98,28 +98,28 @@ class MercureBroadcasterTest extends TestCase
         $this->assertContains('custom_mercure_cookie', $neverEncrypt);
     }
 
-    public function testAuthThrowsAccessDeniedWhenNoChannelIsRequested()
+    public function testAuthThrowsAccessDeniedWhenNoChannelIsRequested(): void
     {
         $this->expectException(AccessDeniedHttpException::class);
 
         $this->broadcaster->auth($this->requestFor([], 1));
     }
 
-    public function testAuthThrowsAccessDeniedForNonStringChannelNames()
+    public function testAuthThrowsAccessDeniedForNonStringChannelNames(): void
     {
         $this->expectException(AccessDeniedHttpException::class);
 
         $this->broadcaster->auth($this->requestFor([['nested']], 1));
     }
 
-    public function testAuthThrowsAccessDeniedForOversizedChannelBatches()
+    public function testAuthThrowsAccessDeniedForOversizedChannelBatches(): void
     {
         $this->expectException(AccessDeniedHttpException::class);
 
         $this->broadcaster->auth($this->requestFor(array_map(fn ($i): string => 'news.'.$i, range(1, 101)), 1));
     }
 
-    public function testAuthDeduplicatesRequestedChannels()
+    public function testAuthDeduplicatesRequestedChannels(): void
     {
         $this->broadcaster->channel('room.1', fn (): bool => true);
 
@@ -133,7 +133,7 @@ class MercureBroadcasterTest extends TestCase
         $this->assertSame([['match' => 'https://laravel.alt/echo/whisper/private-room.1']], $claims['authorization_details'][1]['topics']);
     }
 
-    public function testAuthStillMintsATokenWithNoGrantsWhenEveryChannelIsPublic()
+    public function testAuthStillMintsATokenWithNoGrantsWhenEveryChannelIsPublic(): void
     {
         $response = $this->broadcaster->auth($this->requestFor(['news'], 1));
 
@@ -147,7 +147,7 @@ class MercureBroadcasterTest extends TestCase
         $this->assertArrayNotHasKey('authorization_details', $claims);
     }
 
-    public function testAuthFlagsAGuardedChannelDeniedForAGuest()
+    public function testAuthFlagsAGuardedChannelDeniedForAGuest(): void
     {
         $response = $this->broadcaster->auth($this->requestFor(['private-room.1'], null));
 
@@ -158,7 +158,7 @@ class MercureBroadcasterTest extends TestCase
         $this->assertArrayNotHasKey('authorization_details', $claims);
     }
 
-    public function testAuthFlagsADeniedChannelAndKeepsTheGrantedOnes()
+    public function testAuthFlagsADeniedChannelAndKeepsTheGrantedOnes(): void
     {
         $this->broadcaster->channel('secret', fn (): bool => false);
         $this->broadcaster->channel('room.1', fn (): bool => true);
@@ -176,7 +176,7 @@ class MercureBroadcasterTest extends TestCase
         $this->assertSame([['match' => 'https://laravel.alt/echo/whisper/private-room.1']], $details[1]['topics']);
     }
 
-    public function testAuthExcludesPublicChannelsAndGrantsOnlyGuardedOnes()
+    public function testAuthExcludesPublicChannelsAndGrantsOnlyGuardedOnes(): void
     {
         $this->broadcaster->channel('room.1', fn (): bool => true);
 
@@ -202,7 +202,7 @@ class MercureBroadcasterTest extends TestCase
         $this->assertSame('https://app.example.com', $claims['iss']);
     }
 
-    public function testAuthGrantsPresenceChannelWithPayloadAndSubscriptionEventsPattern()
+    public function testAuthGrantsPresenceChannelWithPayloadAndSubscriptionEventsPattern(): void
     {
         $this->broadcaster->channel('room.1', fn ($user): array => ['id' => $user->getAuthIdentifier(), 'name' => 'alice']);
 
@@ -221,7 +221,7 @@ class MercureBroadcasterTest extends TestCase
         ], $detail['topics']);
     }
 
-    public function testAuthSetsTheCookieProvidedByTheHub()
+    public function testAuthSetsTheCookieProvidedByTheHub(): void
     {
         $this->broadcaster->channel('room.1', fn (): bool => true);
 
@@ -251,7 +251,7 @@ class MercureBroadcasterTest extends TestCase
         return $updates;
     }
 
-    public function testBroadcastPublishesOneUnprivatedUpdateWhenEveryChannelIsPublic()
+    public function testBroadcastPublishesOneUnprivatedUpdateWhenEveryChannelIsPublic(): void
     {
         $this->hub->expects('publish')->with(Argument::satisfies(function (Update $update): bool {
             $data = json_decode($update->getData(), true);
@@ -264,7 +264,7 @@ class MercureBroadcasterTest extends TestCase
         $this->broadcaster->broadcast(['news', 'weather'], 'Tick', ['time' => 'now']);
     }
 
-    public function testBroadcastPublishesOnePrivateUpdatePerGuardedChannel()
+    public function testBroadcastPublishesOnePrivateUpdatePerGuardedChannel(): void
     {
         $updates = $this->capturePublishedUpdates();
 
@@ -281,7 +281,7 @@ class MercureBroadcasterTest extends TestCase
         }
     }
 
-    public function testBroadcastStripsTheSocketKeyFromThePayloadAndEmbedsItInTheEnvelope()
+    public function testBroadcastStripsTheSocketKeyFromThePayloadAndEmbedsItInTheEnvelope(): void
     {
         $this->hub->expects('publish')->with(Argument::satisfies(function (Update $update): bool {
             $data = json_decode($update->getData(), true);
@@ -292,7 +292,7 @@ class MercureBroadcasterTest extends TestCase
         $this->broadcaster->broadcast(['news'], 'MessageSent', ['text' => 'hi', 'socket' => 'abcd.1234']);
     }
 
-    public function testBroadcastOmitsTheSocketKeyFromTheEnvelopeWhenAbsent()
+    public function testBroadcastOmitsTheSocketKeyFromTheEnvelopeWhenAbsent(): void
     {
         $this->hub->expects('publish')->with(Argument::satisfies(function (Update $update): bool {
             return ! array_key_exists('socket', json_decode($update->getData(), true));
@@ -301,7 +301,7 @@ class MercureBroadcasterTest extends TestCase
         $this->broadcaster->broadcast(['news'], 'Tick', ['time' => 'now']);
     }
 
-    public function testBroadcastSplitsAMixedBatchIntoTwoUpdates()
+    public function testBroadcastSplitsAMixedBatchIntoTwoUpdates(): void
     {
         $updates = $this->capturePublishedUpdates();
 
@@ -314,7 +314,7 @@ class MercureBroadcasterTest extends TestCase
         $this->assertTrue($updates[1]->isPrivate());
     }
 
-    public function testTopicsEncodeChannelNamesIntoASinglePathSegment()
+    public function testTopicsEncodeChannelNamesIntoASinglePathSegment(): void
     {
         $this->hub->expects('publish')->with(Argument::satisfies(function (Update $update): bool {
             return $update->getTopics() === ['https://laravel.alt/echo/channel/order%2F1%20%2A%27%28%29%21'];
@@ -323,7 +323,7 @@ class MercureBroadcasterTest extends TestCase
         $this->broadcaster->broadcast(['order/1 *\'()!'], 'Tick');
     }
 
-    public function testBroadcastWrapsHubExceptionsIntoABroadcastException()
+    public function testBroadcastWrapsHubExceptionsIntoABroadcastException(): void
     {
         $this->expectException(BroadcastException::class);
 
@@ -332,7 +332,7 @@ class MercureBroadcasterTest extends TestCase
         $this->broadcaster->broadcast(['news'], 'Tick');
     }
 
-    public function testBroadcastSurfacesTheUnderlyingCauseAndChainsTheHubException()
+    public function testBroadcastSurfacesTheUnderlyingCauseAndChainsTheHubException(): void
     {
         $hubException = new MercureRuntimeException(
             'Failed to send an update.', 0, new RuntimeException('HTTP/2 401 from the hub')
@@ -349,7 +349,7 @@ class MercureBroadcasterTest extends TestCase
         }
     }
 
-    public function testBroadcastWrapsBuiltInHubRuntimeExceptionsIntoABroadcastException()
+    public function testBroadcastWrapsBuiltInHubRuntimeExceptionsIntoABroadcastException(): void
     {
         $hubException = new RuntimeException('No Mercure hub configured');
 
@@ -364,7 +364,7 @@ class MercureBroadcasterTest extends TestCase
         }
     }
 
-    public function testAuthMintsAnAnonymousTokenForAGuestOnPublicOnlyChannels()
+    public function testAuthMintsAnAnonymousTokenForAGuestOnPublicOnlyChannels(): void
     {
         $response = $this->broadcaster->auth($this->requestFor(['news'], null));
 
@@ -374,7 +374,7 @@ class MercureBroadcasterTest extends TestCase
         $this->assertArrayNotHasKey('authorization_details', $claims);
     }
 
-    public function testAuthGrantsEachPresenceChannelItsOwnPayload()
+    public function testAuthGrantsEachPresenceChannelItsOwnPayload(): void
     {
         $this->broadcaster->channel('room.{room}', fn ($user, $room): array => ['id' => $user->getAuthIdentifier(), 'room' => $room]);
         $this->broadcaster->channel('inbox.{id}', fn (): bool => true);
@@ -412,7 +412,7 @@ class MercureBroadcasterTest extends TestCase
         $this->assertArrayNotHasKey('payload', $details[3]);
     }
 
-    public function testAuthDeniesAGuestBeforeRevealingEncryptionConfigurationState()
+    public function testAuthDeniesAGuestBeforeRevealingEncryptionConfigurationState(): void
     {
         $response = $this->broadcaster->auth($this->requestFor(['private-encrypted-room.1'], null));
 
@@ -421,7 +421,7 @@ class MercureBroadcasterTest extends TestCase
         $this->assertSame([['name' => 'private-encrypted-room.1', 'denied' => true]], $response->getData(true)['channel_names']);
     }
 
-    public function testCookieSubMatchesTheChannelGuardResolvedUser()
+    public function testCookieSubMatchesTheChannelGuardResolvedUser(): void
     {
         $this->broadcaster->channel('room.1', fn (): bool => true, ['guards' => ['admin']]);
 
@@ -435,7 +435,7 @@ class MercureBroadcasterTest extends TestCase
         $this->assertSame('7', $claims['sub']);
     }
 
-    public function testAuthRejectsEncryptedChannelsWithoutAnEncryptionKey()
+    public function testAuthRejectsEncryptedChannelsWithoutAnEncryptionKey(): void
     {
         $this->broadcaster->channel('room.1', fn (): bool => true);
 
@@ -447,7 +447,7 @@ class MercureBroadcasterTest extends TestCase
         }
     }
 
-    public function testBroadcastRejectsEncryptedChannelsWithoutAnEncryptionKey()
+    public function testBroadcastRejectsEncryptedChannelsWithoutAnEncryptionKey(): void
     {
         try {
             $this->broadcaster->broadcast(['private-encrypted-room.1'], 'MessageSent');
@@ -457,7 +457,7 @@ class MercureBroadcasterTest extends TestCase
         }
     }
 
-    public function testAuthReturnsAJwkForEachEncryptedChannel()
+    public function testAuthReturnsAJwkForEachEncryptedChannel(): void
     {
         $broadcaster = $this->encryptedBroadcaster();
         $broadcaster->channel('orders.{id}', fn (): bool => true);
@@ -479,7 +479,7 @@ class MercureBroadcasterTest extends TestCase
         $this->assertSame(['name' => 'private-room.1'], $channels[1]);
     }
 
-    public function testAuthGrantsEncryptedChannelsInTheSharedPrivateGrant()
+    public function testAuthGrantsEncryptedChannelsInTheSharedPrivateGrant(): void
     {
         $broadcaster = $this->encryptedBroadcaster();
         $broadcaster->channel('orders.{id}', fn (): bool => true);
@@ -509,7 +509,7 @@ class MercureBroadcasterTest extends TestCase
         ], $claims['authorization_details']);
     }
 
-    public function testAuthDeniesAnEncryptedChannelLikeAnyGuardedOne()
+    public function testAuthDeniesAnEncryptedChannelLikeAnyGuardedOne(): void
     {
         $broadcaster = $this->encryptedBroadcaster();
         $broadcaster->channel('orders.{id}', fn (): bool => false);
@@ -520,7 +520,7 @@ class MercureBroadcasterTest extends TestCase
         $this->assertSame([['name' => 'private-encrypted-orders.1', 'denied' => true]], $response->getData(true)['channel_names']);
     }
 
-    public function testBroadcastPublishesOnePrivateUpdatePerEncryptedChannel()
+    public function testBroadcastPublishesOnePrivateUpdatePerEncryptedChannel(): void
     {
         $broadcaster = $this->encryptedBroadcaster();
 
@@ -546,7 +546,7 @@ class MercureBroadcasterTest extends TestCase
         }
     }
 
-    public function testBroadcastEncryptedUpdateRoundTrips()
+    public function testBroadcastEncryptedUpdateRoundTrips(): void
     {
         $broadcaster = $this->encryptedBroadcaster();
 
@@ -570,7 +570,7 @@ class MercureBroadcasterTest extends TestCase
         $this->assertSame(['alg' => 'dir', 'enc' => 'A256GCM'], $jwe->getSharedProtectedHeader());
     }
 
-    public function testBroadcastEncryptedChannelsUseDistinctKeys()
+    public function testBroadcastEncryptedChannelsUseDistinctKeys(): void
     {
         $broadcaster = $this->encryptedBroadcaster();
 
@@ -589,7 +589,7 @@ class MercureBroadcasterTest extends TestCase
         $this->assertFalse($decrypter->decryptUsingKey($jwe, $this->channelJwk('private-encrypted-b'), 0));
     }
 
-    public function testCookieDomainIsOmittedWhenTheHubSharesTheAppHost()
+    public function testCookieDomainIsOmittedWhenTheHubSharesTheAppHost(): void
     {
         $this->broadcaster->channel('room.1', fn (): bool => true);
 
@@ -598,7 +598,7 @@ class MercureBroadcasterTest extends TestCase
         $this->assertNull($response->headers->getCookies()[0]->getDomain());
     }
 
-    public function testCookieDomainCoversAHubOnASubdomainOfTheApp()
+    public function testCookieDomainCoversAHubOnASubdomainOfTheApp(): void
     {
         $broadcaster = $this->broadcasterForHub('https://hub.example.com/.well-known/mercure');
         $broadcaster->channel('room.1', fn (): bool => true);
@@ -611,7 +611,7 @@ class MercureBroadcasterTest extends TestCase
         $this->assertSame('example.com', $response->headers->getCookies()[0]->getDomain());
     }
 
-    public function testCookieDomainCoversAHubAndAppOnSiblingSubdomains()
+    public function testCookieDomainCoversAHubAndAppOnSiblingSubdomains(): void
     {
         $broadcaster = $this->broadcasterForHub('https://hub.example.com/.well-known/mercure');
         $broadcaster->channel('room.1', fn (): bool => true);
@@ -624,7 +624,7 @@ class MercureBroadcasterTest extends TestCase
         $this->assertSame('.example.com', $response->headers->getCookies()[0]->getDomain());
     }
 
-    public function testAuthRejectsASecurePrefixedCookieNameOnAPlainHttpHub()
+    public function testAuthRejectsASecurePrefixedCookieNameOnAPlainHttpHub(): void
     {
         $broadcaster = $this->broadcasterForHub('http://localhost/.well-known/mercure');
 
@@ -633,7 +633,7 @@ class MercureBroadcasterTest extends TestCase
         $broadcaster->auth($this->requestFor(['news'], null));
     }
 
-    public function testAuthRejectsAHubOnADifferentSecondLevelDomain()
+    public function testAuthRejectsAHubOnADifferentSecondLevelDomain(): void
     {
         $broadcaster = $this->broadcasterForHub('https://hub.other.com/.well-known/mercure');
         $broadcaster->channel('room.1', fn (): bool => true);
@@ -651,7 +651,7 @@ class MercureBroadcasterTest extends TestCase
         }
     }
 
-    public function testAuthOmitsTheWhisperGrantWhenClientEventsAreDisabled()
+    public function testAuthOmitsTheWhisperGrantWhenClientEventsAreDisabled(): void
     {
         $broadcaster = new MercureBroadcaster($this->hub, clientEvents: false);
         $broadcaster->channel('room.1', fn (): bool => true);
@@ -666,7 +666,7 @@ class MercureBroadcasterTest extends TestCase
         $this->assertSame(['subscribe'], $details[0]['actions']);
     }
 
-    public function testAuthAndBroadcastHonorACustomTopicPrefix()
+    public function testAuthAndBroadcastHonorACustomTopicPrefix(): void
     {
         $broadcaster = new MercureBroadcaster($this->hub, topicPrefix: 'https://app.example.com/broadcasting/');
         $broadcaster->channel('room.1', fn (): bool => true);

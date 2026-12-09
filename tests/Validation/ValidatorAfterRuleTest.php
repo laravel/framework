@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 class ValidatorAfterRuleTest extends TestCase
 {
-    public function testAfterAcceptsArrayOfRules()
+    public function testAfterAcceptsArrayOfRules(): void
     {
         $validator = new Validator(new Translator(new ArrayLoader, 'en'), [], []);
 

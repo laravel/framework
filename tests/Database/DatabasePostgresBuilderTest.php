@@ -14,7 +14,7 @@ class DatabasePostgresBuilderTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testCreateDatabase()
+    public function testCreateDatabase(): void
     {
         $connection = Double::for(Connection::class);
         $grammar = new PostgresGrammar($connection);
@@ -27,7 +27,7 @@ class DatabasePostgresBuilderTest extends TestCase
         $builder->createDatabase('my_temporary_database');
     }
 
-    public function testDropDatabaseIfExists()
+    public function testDropDatabaseIfExists(): void
     {
         $connection = Double::for(Connection::class);
         $grammar = new PostgresGrammar($connection);
@@ -40,7 +40,7 @@ class DatabasePostgresBuilderTest extends TestCase
         $builder->dropDatabaseIfExists('my_database_a');
     }
 
-    public function testHasTableWhenSchemaUnqualifiedAndSearchPathMissing()
+    public function testHasTableWhenSchemaUnqualifiedAndSearchPathMissing(): void
     {
         $connection = $this->getConnection();
         $grammar = Double::for(PostgresGrammar::class);
@@ -54,7 +54,7 @@ class DatabasePostgresBuilderTest extends TestCase
         $this->assertTrue($builder->hasTable('public.foo'));
     }
 
-    public function testHasTableWhenSchemaUnqualifiedAndSearchPathFilled()
+    public function testHasTableWhenSchemaUnqualifiedAndSearchPathFilled(): void
     {
         $connection = $this->getConnection();
         $grammar = Double::for(PostgresGrammar::class);
@@ -68,7 +68,7 @@ class DatabasePostgresBuilderTest extends TestCase
         $this->assertTrue($builder->hasTable('myapp.foo'));
     }
 
-    public function testHasTableWhenSchemaUnqualifiedAndSearchPathFallbackFilled()
+    public function testHasTableWhenSchemaUnqualifiedAndSearchPathFallbackFilled(): void
     {
         $connection = $this->getConnection();
         $grammar = Double::for(PostgresGrammar::class);
@@ -82,7 +82,7 @@ class DatabasePostgresBuilderTest extends TestCase
         $this->assertTrue($builder->hasTable('myapp.foo'));
     }
 
-    public function testHasTableWhenSchemaUnqualifiedAndSearchPathIsUserVariable()
+    public function testHasTableWhenSchemaUnqualifiedAndSearchPathIsUserVariable(): void
     {
         $connection = $this->getConnection();
         $grammar = Double::for(PostgresGrammar::class);
@@ -96,7 +96,7 @@ class DatabasePostgresBuilderTest extends TestCase
         $this->assertTrue($builder->hasTable('foouser.foo'));
     }
 
-    public function testHasTableWhenSchemaQualifiedAndSearchPathMismatches()
+    public function testHasTableWhenSchemaQualifiedAndSearchPathMismatches(): void
     {
         $connection = $this->getConnection();
         $grammar = new PostgresGrammar($connection);
@@ -108,7 +108,7 @@ class DatabasePostgresBuilderTest extends TestCase
         $this->assertTrue($builder->hasTable('myapp.foo'));
     }
 
-    public function testHasTableWhenDatabaseAndSchemaQualifiedAndSearchPathMismatches()
+    public function testHasTableWhenDatabaseAndSchemaQualifiedAndSearchPathMismatches(): void
     {
         $this->expectException(\InvalidArgumentException::class);
 
@@ -120,7 +120,7 @@ class DatabasePostgresBuilderTest extends TestCase
         $builder->hasTable('mydatabase.myapp.foo');
     }
 
-    public function testGetColumnListingWhenSchemaUnqualifiedAndSearchPathMissing()
+    public function testGetColumnListingWhenSchemaUnqualifiedAndSearchPathMissing(): void
     {
         $connection = $this->getConnection();
         $grammar = new PostgresGrammar($connection);
@@ -136,7 +136,7 @@ class DatabasePostgresBuilderTest extends TestCase
         $this->assertSame(['some_column'], $builder->getColumnListing('foo'));
     }
 
-    public function testGetColumnListingWhenSchemaUnqualifiedAndSearchPathFilled()
+    public function testGetColumnListingWhenSchemaUnqualifiedAndSearchPathFilled(): void
     {
         $connection = $this->getConnection();
         $grammar = new PostgresGrammar($connection);
@@ -152,7 +152,7 @@ class DatabasePostgresBuilderTest extends TestCase
         $this->assertSame(['some_column'], $builder->getColumnListing('foo'));
     }
 
-    public function testGetColumnListingWhenSchemaUnqualifiedAndSearchPathIsUserVariable()
+    public function testGetColumnListingWhenSchemaUnqualifiedAndSearchPathIsUserVariable(): void
     {
         $connection = $this->getConnection();
         $grammar = new PostgresGrammar($connection);
@@ -168,7 +168,7 @@ class DatabasePostgresBuilderTest extends TestCase
         $this->assertSame(['some_column'], $builder->getColumnListing('foo'));
     }
 
-    public function testGetColumnListingWhenSchemaQualifiedAndSearchPathMismatches()
+    public function testGetColumnListingWhenSchemaQualifiedAndSearchPathMismatches(): void
     {
         $connection = $this->getConnection();
         $grammar = new PostgresGrammar($connection);
@@ -184,7 +184,7 @@ class DatabasePostgresBuilderTest extends TestCase
         $this->assertSame(['some_column'], $builder->getColumnListing('myapp.foo'));
     }
 
-    public function testGetColumnWhenDatabaseAndSchemaQualifiedAndSearchPathMismatches()
+    public function testGetColumnWhenDatabaseAndSchemaQualifiedAndSearchPathMismatches(): void
     {
         $this->expectException(\InvalidArgumentException::class);
 
@@ -196,7 +196,7 @@ class DatabasePostgresBuilderTest extends TestCase
         $builder->getColumnListing('mydatabase.myapp.foo');
     }
 
-    public function testDropAllTablesWhenSearchPathIsString()
+    public function testDropAllTablesWhenSearchPathIsString(): void
     {
         $connection = $this->getConnection();
         $connection->expects('getConfig')->with('search_path')->returns('public');
@@ -212,7 +212,7 @@ class DatabasePostgresBuilderTest extends TestCase
         $builder->dropAllTables();
     }
 
-    public function testDropAllTablesWhenSearchPathIsStringOfMany()
+    public function testDropAllTablesWhenSearchPathIsStringOfMany(): void
     {
         $connection = $this->getConnection();
         $connection->expects('getConfig')->with('username')->returns('foouser');
@@ -229,7 +229,7 @@ class DatabasePostgresBuilderTest extends TestCase
         $builder->dropAllTables();
     }
 
-    public function testDropAllTablesWhenSearchPathIsArrayOfMany()
+    public function testDropAllTablesWhenSearchPathIsArrayOfMany(): void
     {
         $connection = $this->getConnection();
         $connection->expects('getConfig')->with('username')->returns('foouser');

@@ -33,7 +33,7 @@ class DatabaseEloquentMorphToTest extends TestCase
 
     protected $related;
 
-    public function testLookupDictionaryIsProperlyConstructedForEnums()
+    public function testLookupDictionaryIsProperlyConstructedForEnums(): void
     {
         $relation = $this->getRelation();
         $relation->addEagerConstraints([
@@ -50,7 +50,7 @@ class DatabaseEloquentMorphToTest extends TestCase
         }
     }
 
-    public function testLookupDictionaryIsProperlyConstructed()
+    public function testLookupDictionaryIsProperlyConstructed(): void
     {
         $stringish = new class
         {
@@ -86,7 +86,7 @@ class DatabaseEloquentMorphToTest extends TestCase
         ], $dictionary);
     }
 
-    public function testMorphToWithDefault()
+    public function testMorphToWithDefault(): void
     {
         $relation = $this->getRelation()->withDefault();
 
@@ -97,7 +97,7 @@ class DatabaseEloquentMorphToTest extends TestCase
         $this->assertEquals($newModel, $relation->getResults());
     }
 
-    public function testMorphToWithDynamicDefault()
+    public function testMorphToWithDynamicDefault(): void
     {
         $relation = $this->getRelation()->withDefault(function ($newModel): void {
             $newModel->username = 'taylor';
@@ -115,7 +115,7 @@ class DatabaseEloquentMorphToTest extends TestCase
         $this->assertSame('taylor', $result->username);
     }
 
-    public function testMorphToWithArrayDefault()
+    public function testMorphToWithArrayDefault(): void
     {
         $relation = $this->getRelation()->withDefault(['username' => 'taylor']);
 
@@ -151,7 +151,7 @@ class DatabaseEloquentMorphToTest extends TestCase
         $parent->relation();
     }
 
-    public function testMorphToWithSpecifiedClassDefault()
+    public function testMorphToWithSpecifiedClassDefault(): void
     {
         $parent = new EloquentMorphToModelStub;
         $parent->relation_type = EloquentMorphToRelatedStub::class;
@@ -165,7 +165,7 @@ class DatabaseEloquentMorphToTest extends TestCase
         $this->assertEquals($newModel, $result);
     }
 
-    public function testAssociateMethodSetsForeignKeyAndTypeOnModel()
+    public function testAssociateMethodSetsForeignKeyAndTypeOnModel(): void
     {
         $relation = $this->getRelationWithRealQuery();
         $associate = new EloquentMorphToRelatedStub;
@@ -178,7 +178,7 @@ class DatabaseEloquentMorphToTest extends TestCase
         $this->assertSame($associate, $parent->getRelation('relation'));
     }
 
-    public function testAssociateMethodIgnoresNullValue()
+    public function testAssociateMethodIgnoresNullValue(): void
     {
         $relation = $this->getRelationWithRealQuery();
 
@@ -189,7 +189,7 @@ class DatabaseEloquentMorphToTest extends TestCase
         $this->assertNull($parent->getRelation('relation'));
     }
 
-    public function testDissociateMethodDeletesUnsetsKeyAndTypeOnModel()
+    public function testDissociateMethodDeletesUnsetsKeyAndTypeOnModel(): void
     {
         $relation = $this->getRelationWithRealQuery();
         $relation->getParent()->setAttribute('foreign_key', 5);
@@ -203,7 +203,7 @@ class DatabaseEloquentMorphToTest extends TestCase
         $this->assertNull($parent->getRelation('relation'));
     }
 
-    public function testMatchToMorphParentsNormalizesKeyWhenOwnerKeyIsNullAndResultKeyIsObject()
+    public function testMatchToMorphParentsNormalizesKeyWhenOwnerKeyIsNullAndResultKeyIsObject(): void
     {
         $uuidObject = new class
         {
@@ -235,7 +235,7 @@ class DatabaseEloquentMorphToTest extends TestCase
         $this->assertSame($result, $parent->getRelation('relation'));
     }
 
-    public function testCreateModelByTypeThrowsWhenTypeNotInMorphMapAndRequireMorphMapIsOn()
+    public function testCreateModelByTypeThrowsWhenTypeNotInMorphMapAndRequireMorphMapIsOn(): void
     {
         $this->expectException(ClassMorphViolationException::class);
 

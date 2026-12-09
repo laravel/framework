@@ -31,7 +31,7 @@ class QueueSyncQueueTest extends TestCase
         Container::setInstance(null);
     }
 
-    public function testPushShouldFireJobInstantly()
+    public function testPushShouldFireJobInstantly(): void
     {
         unset($_SERVER['__sync.test']);
 
@@ -44,7 +44,7 @@ class QueueSyncQueueTest extends TestCase
         $this->assertEquals(['foo' => 'bar'], $_SERVER['__sync.test'][1]);
     }
 
-    public function testFailedJobGetsHandledWhenAnExceptionIsThrown()
+    public function testFailedJobGetsHandledWhenAnExceptionIsThrown(): void
     {
         unset($_SERVER['__sync.failed']);
 
@@ -71,7 +71,7 @@ class QueueSyncQueueTest extends TestCase
         Container::setInstance();
     }
 
-    public function testDurationIsPassedToJobEvents()
+    public function testDurationIsPassedToJobEvents(): void
     {
         $sync = new SyncQueue;
         $container = new Container;
@@ -90,7 +90,7 @@ class QueueSyncQueueTest extends TestCase
         $this->assertTrue($dispatched[JobAttempted::class]->successful());
     }
 
-    public function testFailedJobHasAccessToJobInstance()
+    public function testFailedJobHasAccessToJobInstance(): void
     {
         unset($_SERVER['__sync.failed']);
 
@@ -112,7 +112,7 @@ class QueueSyncQueueTest extends TestCase
         }
     }
 
-    public function testCreatesPayloadObject()
+    public function testCreatesPayloadObject(): void
     {
         $sync = new SyncQueue;
         $container = new Container;
@@ -132,7 +132,7 @@ class QueueSyncQueueTest extends TestCase
         }
     }
 
-    public function testItAddsATransactionCallbackForAfterCommitJobs()
+    public function testItAddsATransactionCallbackForAfterCommitJobs(): void
     {
         $sync = new SyncQueue;
         $container = new Container;
@@ -146,7 +146,7 @@ class QueueSyncQueueTest extends TestCase
         $sync->push(new SyncQueueAfterCommitJob());
     }
 
-    public function testItAddsATransactionCallbackForInterfaceBasedAfterCommitJobs()
+    public function testItAddsATransactionCallbackForInterfaceBasedAfterCommitJobs(): void
     {
         $sync = new SyncQueue;
         $container = new Container;
@@ -160,7 +160,7 @@ class QueueSyncQueueTest extends TestCase
         $sync->push(new SyncQueueAfterCommitInterfaceJob());
     }
 
-    public function testItAddsATransactionCallbackForAfterCommitUniqueJobs()
+    public function testItAddsATransactionCallbackForAfterCommitUniqueJobs(): void
     {
         $sync = new SyncQueue;
         $container = new Container;
@@ -174,7 +174,7 @@ class QueueSyncQueueTest extends TestCase
         $sync->push(new SyncQueueAfterCommitUniqueJob());
     }
 
-    public function testItAddsATransactionCallbackForInterfaceBasedAfterCommitUniqueJobs()
+    public function testItAddsATransactionCallbackForInterfaceBasedAfterCommitUniqueJobs(): void
     {
         $sync = new SyncQueue;
         $container = new Container;

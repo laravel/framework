@@ -36,7 +36,7 @@ class EloquentMorphCountLazyEagerLoadingTest extends DatabaseTestCase
         (new Comment)->commentable()->associate($post)->save();
     }
 
-    public function testLazyEagerLoading()
+    public function testLazyEagerLoading(): void
     {
         $comment = Comment::first();
 

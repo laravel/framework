@@ -20,7 +20,7 @@ class SessionStoreTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testSessionIsLoadedFromHandler()
+    public function testSessionIsLoadedFromHandler(): void
     {
         $session = $this->getSession();
         $session->getHandler()->expects('read')->with($this->getSessionId())->returns(serialize(['foo' => 'bar', 'bagged' => ['name' => 'taylor'], '123' => 'bax']));
@@ -38,7 +38,7 @@ class SessionStoreTest extends TestCase
         $this->assertTrue($session->has('baz'));
     }
 
-    public function testSessionMigration()
+    public function testSessionMigration(): void
     {
         $session = $this->getSession();
         $oldId = $session->getId();
@@ -53,7 +53,7 @@ class SessionStoreTest extends TestCase
         $this->assertNotEquals($oldId, $session->getId());
     }
 
-    public function testSessionRegeneration()
+    public function testSessionRegeneration(): void
     {
         $session = $this->getSession();
         $oldId = $session->getId();
@@ -62,7 +62,7 @@ class SessionStoreTest extends TestCase
         $this->assertNotEquals($oldId, $session->getId());
     }
 
-    public function testCantSetInvalidId()
+    public function testCantSetInvalidId(): void
     {
         $session = $this->getSession();
         $this->assertTrue($session->isValidId($session->getId()));
@@ -78,7 +78,7 @@ class SessionStoreTest extends TestCase
         $this->assertNotSame('wrong', $session->getId());
     }
 
-    public function testSessionInvalidate()
+    public function testSessionInvalidate(): void
     {
         $session = $this->getSession();
         $oldId = $session->getId();
@@ -97,7 +97,7 @@ class SessionStoreTest extends TestCase
         $this->assertCount(0, $session->all());
     }
 
-    public function testBrandNewSessionIsProperlySaved()
+    public function testBrandNewSessionIsProperlySaved(): void
     {
         $session = $this->getSession();
         $session->getHandler()->expects('read')->returns(serialize([]));
@@ -122,7 +122,7 @@ class SessionStoreTest extends TestCase
         $this->assertFalse($session->isStarted());
     }
 
-    public function testSessionIsProperlyUpdated()
+    public function testSessionIsProperlyUpdated(): void
     {
         $session = $this->getSession();
         $session->getHandler()->expects('read')->returns(serialize([
@@ -153,7 +153,7 @@ class SessionStoreTest extends TestCase
         $this->assertFalse($session->isStarted());
     }
 
-    public function testSessionIsReSavedWhenNothingHasChanged()
+    public function testSessionIsReSavedWhenNothingHasChanged(): void
     {
         $session = $this->getSession();
         $session->getHandler()->expects('read')->returns(serialize([
@@ -185,7 +185,7 @@ class SessionStoreTest extends TestCase
         $this->assertFalse($session->isStarted());
     }
 
-    public function testSessionIsReSavedWhenNothingHasChangedExceptSessionId()
+    public function testSessionIsReSavedWhenNothingHasChangedExceptSessionId(): void
     {
         $session = $this->getSession();
         $oldId = $session->getId();
@@ -225,7 +225,7 @@ class SessionStoreTest extends TestCase
         $this->assertFalse($session->isStarted());
     }
 
-    public function testOldInputFlashing()
+    public function testOldInputFlashing(): void
     {
         $session = $this->getSession();
         $session->put('boom', 'baz');
@@ -247,7 +247,7 @@ class SessionStoreTest extends TestCase
         $this->assertNull($session->getOldInput('name', 'default'));
     }
 
-    public function testDataFlashing()
+    public function testDataFlashing(): void
     {
         $session = $this->getSession();
         $session->flash('foo', 'bar');
@@ -271,7 +271,7 @@ class SessionStoreTest extends TestCase
         $this->assertNull($session->get('foo'));
     }
 
-    public function testDataFlashingNow()
+    public function testDataFlashingNow(): void
     {
         $session = $this->getSession();
         $session->now('foo', 'bar');
@@ -287,7 +287,7 @@ class SessionStoreTest extends TestCase
         $this->assertNull($session->get('foo'));
     }
 
-    public function testDataMergeNewFlashes()
+    public function testDataMergeNewFlashes(): void
     {
         $session = $this->getSession();
         $session->flash('foo', 'bar');
@@ -302,7 +302,7 @@ class SessionStoreTest extends TestCase
         $this->assertNotContains('qu', $session->get('_flash.old'));
     }
 
-    public function testReflash()
+    public function testReflash(): void
     {
         $session = $this->getSession();
         $session->flash('foo', 'bar');
@@ -312,7 +312,7 @@ class SessionStoreTest extends TestCase
         $this->assertNotContains('foo', $session->get('_flash.old'));
     }
 
-    public function testReflashWithNow()
+    public function testReflashWithNow(): void
     {
         $session = $this->getSession();
         $session->now('foo', 'bar');
@@ -321,7 +321,7 @@ class SessionStoreTest extends TestCase
         $this->assertNotContains('foo', $session->get('_flash.old'));
     }
 
-    public function testOnly()
+    public function testOnly(): void
     {
         $session = $this->getSession();
         $session->put('foo', 'bar');
@@ -330,7 +330,7 @@ class SessionStoreTest extends TestCase
         $this->assertEquals(['qu' => 'ux'], $session->only(['qu']));
     }
 
-    public function testExcept()
+    public function testExcept(): void
     {
         $session = $this->getSession();
         $session->put('foo', 'bar');
@@ -341,7 +341,7 @@ class SessionStoreTest extends TestCase
         $this->assertEquals(['bar' => 'baz', 'qu' => 'ux'], $session->except(['foo']));
     }
 
-    public function testReplace()
+    public function testReplace(): void
     {
         $session = $this->getSession();
         $session->put('foo', 'bar');
@@ -351,7 +351,7 @@ class SessionStoreTest extends TestCase
         $this->assertSame('ux', $session->get('qu'));
     }
 
-    public function testRemove()
+    public function testRemove(): void
     {
         $session = $this->getSession();
         $session->put('foo', 'bar');
@@ -360,7 +360,7 @@ class SessionStoreTest extends TestCase
         $this->assertSame('bar', $pulled);
     }
 
-    public function testClear()
+    public function testClear(): void
     {
         $session = $this->getSession();
         $session->put('foo', 'bar');
@@ -374,7 +374,7 @@ class SessionStoreTest extends TestCase
         $this->assertFalse($session->has('foo'));
     }
 
-    public function testIncrement()
+    public function testIncrement(): void
     {
         $session = $this->getSession();
 
@@ -391,7 +391,7 @@ class SessionStoreTest extends TestCase
         $this->assertEquals(1, $session->get('bar'));
     }
 
-    public function testDecrement()
+    public function testDecrement(): void
     {
         $session = $this->getSession();
 
@@ -408,7 +408,7 @@ class SessionStoreTest extends TestCase
         $this->assertEquals(-1, $session->get('bar'));
     }
 
-    public function testHasOldInputWithoutKey()
+    public function testHasOldInputWithoutKey(): void
     {
         $session = $this->getSession();
         $session->flash('boom', 'baz');
@@ -418,7 +418,7 @@ class SessionStoreTest extends TestCase
         $this->assertTrue($session->hasOldInput());
     }
 
-    public function testHandlerNeedsRequest()
+    public function testHandlerNeedsRequest(): void
     {
         $session = $this->getSession();
         $this->assertFalse($session->handlerNeedsRequest());
@@ -430,13 +430,13 @@ class SessionStoreTest extends TestCase
         $session->setRequestOnHandler($request);
     }
 
-    public function testToken()
+    public function testToken(): void
     {
         $session = $this->getSession();
         $this->assertEquals($session->token(), $session->token());
     }
 
-    public function testRegenerateToken()
+    public function testRegenerateToken(): void
     {
         $session = $this->getSession();
         $token = $session->token();
@@ -444,7 +444,7 @@ class SessionStoreTest extends TestCase
         $this->assertNotEquals($token, $session->token());
     }
 
-    public function testName()
+    public function testName(): void
     {
         $session = $this->getSession();
         $this->assertEquals($session->getName(), $this->getSessionName());
@@ -452,7 +452,7 @@ class SessionStoreTest extends TestCase
         $this->assertSame('foo', $session->getName());
     }
 
-    public function testForget()
+    public function testForget(): void
     {
         $session = $this->getSession();
         $session->put('foo', 'bar');
@@ -467,7 +467,7 @@ class SessionStoreTest extends TestCase
         $this->assertFalse($session->has('bar'));
     }
 
-    public function testSetPreviousUrl()
+    public function testSetPreviousUrl(): void
     {
         $session = $this->getSession();
         $session->setPreviousUrl('https://example.com/foo/bar');
@@ -479,7 +479,7 @@ class SessionStoreTest extends TestCase
         $this->assertSame('https://example.com/foo/bar', $url);
     }
 
-    public function testPasswordConfirmed()
+    public function testPasswordConfirmed(): void
     {
         $session = $this->getSession();
         $this->assertFalse($session->has('auth.password_confirmed_at'));
@@ -487,7 +487,7 @@ class SessionStoreTest extends TestCase
         $this->assertTrue($session->has('auth.password_confirmed_at'));
     }
 
-    public function testKeyPush()
+    public function testKeyPush(): void
     {
         $session = $this->getSession();
         $session->put('language', ['PHP' => ['Laravel']]);
@@ -496,7 +496,7 @@ class SessionStoreTest extends TestCase
         $this->assertEquals(['PHP' => ['Laravel', 'Symfony']], $session->get('language'));
     }
 
-    public function testKeyPull()
+    public function testKeyPull(): void
     {
         $session = $this->getSession();
         $session->put('name', 'Taylor');
@@ -506,7 +506,7 @@ class SessionStoreTest extends TestCase
         $this->assertNull($session->pull('name'));
     }
 
-    public function testKeyHas()
+    public function testKeyHas(): void
     {
         $session = $this->getSession();
         $session->put('first_name', 'Mehdi');
@@ -521,7 +521,7 @@ class SessionStoreTest extends TestCase
         $this->assertFalse($session->has('foo', 'bar'));
     }
 
-    public function testKeyHasAny()
+    public function testKeyHasAny(): void
     {
         $session = $this->getSession();
         $session->put('first_name', 'Mahmoud');
@@ -537,7 +537,7 @@ class SessionStoreTest extends TestCase
         $this->assertFalse($session->hasAny(['foo', 'bar']));
     }
 
-    public function testKeyExists()
+    public function testKeyExists(): void
     {
         $session = $this->getSession();
         $session->put('foo', 'bar');
@@ -553,7 +553,7 @@ class SessionStoreTest extends TestCase
         $this->assertFalse($session->exists(['hulk.two']));
     }
 
-    public function testKeyMissing()
+    public function testKeyMissing(): void
     {
         $session = $this->getSession();
         $session->put('foo', 'bar');
@@ -569,7 +569,7 @@ class SessionStoreTest extends TestCase
         $this->assertTrue($session->missing(['hulk.two']));
     }
 
-    public function testBackedEnumKeyPut()
+    public function testBackedEnumKeyPut(): void
     {
         $session = $this->getSession();
         $session->put(SessionTestKey::User, 'Taylor');
@@ -578,7 +578,7 @@ class SessionStoreTest extends TestCase
         $this->assertSame('Taylor', $session->get(SessionTestKey::User));
     }
 
-    public function testBackedEnumKeyGet()
+    public function testBackedEnumKeyGet(): void
     {
         $session = $this->getSession();
         $session->put('user', 'Taylor');
@@ -587,7 +587,7 @@ class SessionStoreTest extends TestCase
         $this->assertSame('default', $session->get(SessionTestKey::Settings, 'default'));
     }
 
-    public function testBackedEnumKeyHas()
+    public function testBackedEnumKeyHas(): void
     {
         $session = $this->getSession();
         $session->put(SessionTestKey::User, 'Taylor');
@@ -599,7 +599,7 @@ class SessionStoreTest extends TestCase
         $this->assertFalse($session->has(SessionTestKey::Preference));
     }
 
-    public function testBackedEnumKeyHasAny()
+    public function testBackedEnumKeyHasAny(): void
     {
         $session = $this->getSession();
         $session->put(SessionTestKey::User, 'Taylor');
@@ -616,7 +616,7 @@ class SessionStoreTest extends TestCase
         $this->assertFalse($session->hasAny([SessionTestKey::Preference, 'foo']));
     }
 
-    public function testBackedEnumKeyExists()
+    public function testBackedEnumKeyExists(): void
     {
         $session = $this->getSession();
         $session->put(SessionTestKey::User, 'Taylor');
@@ -630,7 +630,7 @@ class SessionStoreTest extends TestCase
         $this->assertFalse($session->exists('preference'));
     }
 
-    public function testBackedEnumKeyMissing()
+    public function testBackedEnumKeyMissing(): void
     {
         $session = $this->getSession();
         $session->put(SessionTestKey::User, 'Taylor');
@@ -644,7 +644,7 @@ class SessionStoreTest extends TestCase
         $this->assertTrue($session->missing('preference'));
     }
 
-    public function testBackedEnumKeyForget()
+    public function testBackedEnumKeyForget(): void
     {
         $session = $this->getSession();
         $session->put(SessionTestKey::User, 'Taylor');
@@ -660,7 +660,7 @@ class SessionStoreTest extends TestCase
         $this->assertFalse($session->has('settings'));
     }
 
-    public function testBackedEnumKeyPull()
+    public function testBackedEnumKeyPull(): void
     {
         $session = $this->getSession();
         $session->put(SessionTestKey::User, 'Taylor');
@@ -670,7 +670,7 @@ class SessionStoreTest extends TestCase
         $this->assertSame('default', $session->pull(SessionTestKey::User, 'default'));
     }
 
-    public function testBackedEnumKeyRemember()
+    public function testBackedEnumKeyRemember(): void
     {
         $session = $this->getSession();
 
@@ -681,7 +681,7 @@ class SessionStoreTest extends TestCase
         $this->assertSame('Taylor', $session->remember(SessionTestKey::User, fn (): string => 'Otwell'));
     }
 
-    public function testBackedEnumKeyPush()
+    public function testBackedEnumKeyPush(): void
     {
         $session = $this->getSession();
         $session->put(SessionTestKey::User, ['Taylor']);
@@ -690,7 +690,7 @@ class SessionStoreTest extends TestCase
         $this->assertSame(['Taylor', 'Otwell'], $session->get('user'));
     }
 
-    public function testBackedEnumKeyIncrement()
+    public function testBackedEnumKeyIncrement(): void
     {
         $session = $this->getSession();
         $session->put(SessionTestKey::User, 5);
@@ -702,7 +702,7 @@ class SessionStoreTest extends TestCase
         $this->assertSame(10, $session->get('user'));
     }
 
-    public function testBackedEnumKeyDecrement()
+    public function testBackedEnumKeyDecrement(): void
     {
         $session = $this->getSession();
         $session->put(SessionTestKey::User, 5);
@@ -711,7 +711,7 @@ class SessionStoreTest extends TestCase
         $this->assertSame(4, $session->get('user'));
     }
 
-    public function testBackedEnumKeyRemove()
+    public function testBackedEnumKeyRemove(): void
     {
         $session = $this->getSession();
         $session->put(SessionTestKey::User, 'Taylor');
@@ -720,21 +720,21 @@ class SessionStoreTest extends TestCase
         $this->assertFalse($session->has('user'));
     }
 
-    public function testBackedEnumKeyFlash()
+    public function testBackedEnumKeyFlash(): void
     {
         $session = $this->getSession();
         $session->flash(SessionTestKey::User, 'Taylor');
         $this->assertTrue($session->has(SessionTestKey::User));
     }
 
-    public function testBackedEnumKeyNow()
+    public function testBackedEnumKeyNow(): void
     {
         $session = $this->getSession();
         $session->now(SessionTestKey::User, 'Taylor');
         $this->assertTrue($session->has(SessionTestKey::User));
     }
 
-    public function testRememberMethodCallsPutAndReturnsDefault()
+    public function testRememberMethodCallsPutAndReturnsDefault(): void
     {
         $session = $this->getSession();
         $result = $session->remember('foo', function (): string {
@@ -744,7 +744,7 @@ class SessionStoreTest extends TestCase
         $this->assertSame('bar', $result);
     }
 
-    public function testRememberMethodReturnsPreviousValueIfItAlreadySets()
+    public function testRememberMethodReturnsPreviousValueIfItAlreadySets(): void
     {
         $session = $this->getSession();
         $session->put('key', 'foo');
@@ -755,7 +755,7 @@ class SessionStoreTest extends TestCase
         $this->assertSame('foo', $result);
     }
 
-    public function testValidationErrorsCanBeSerializedAsJson()
+    public function testValidationErrorsCanBeSerializedAsJson(): void
     {
         $session = $this->getSession('json');
         $session->getHandler()->expects('read')->returns(serialize([]));
@@ -796,7 +796,7 @@ class SessionStoreTest extends TestCase
         $this->assertFalse($session->isStarted());
     }
 
-    public function testValidationErrorsCanBeReadAsJson()
+    public function testValidationErrorsCanBeReadAsJson(): void
     {
         $session = $this->getSession('json');
         $session->getHandler()->expects('read')->with($this->getSessionId())->returns(json_encode([
@@ -825,7 +825,7 @@ class SessionStoreTest extends TestCase
         ]], $errors->getBags()['default']->getMessages());
     }
 
-    public function testInvalidUtf8DoesNotEmptyJsonSerializedSession()
+    public function testInvalidUtf8DoesNotEmptyJsonSerializedSession(): void
     {
         $session = new Store('name', $handler = new ArraySessionHandler(10), $this->getSessionId(), 'json');
         $session->start();
@@ -842,7 +842,7 @@ class SessionStoreTest extends TestCase
         $this->assertSame("https://laravel.com/\u{FFFD}", $session->get('url.intended'));
     }
 
-    public function testItIsMacroable()
+    public function testItIsMacroable(): void
     {
         $this->getSession()->macro('foo', function (): string {
             return 'macroable';

@@ -28,7 +28,7 @@ use stdClass;
 
 class BroadcastManagerTest extends TestCase
 {
-    public function testEventCanBeBroadcastNow()
+    public function testEventCanBeBroadcastNow(): void
     {
         Bus::fake();
         Queue::fake();
@@ -39,7 +39,7 @@ class BroadcastManagerTest extends TestCase
         Queue::assertNotPushed(BroadcastEvent::class);
     }
 
-    public function testEventsCanBeBroadcast()
+    public function testEventsCanBeBroadcast(): void
     {
         Bus::fake();
         Queue::fake();
@@ -50,7 +50,7 @@ class BroadcastManagerTest extends TestCase
         Queue::assertPushed(BroadcastEvent::class);
     }
 
-    public function testEventsCanBeBroadcastUsingQueueRoutes()
+    public function testEventsCanBeBroadcastUsingQueueRoutes(): void
     {
         Bus::fake();
         Queue::fake();
@@ -62,7 +62,7 @@ class BroadcastManagerTest extends TestCase
         Queue::connection('broadcast-connection')->assertPushedOn('broadcast-queue', BroadcastEvent::class);
     }
 
-    public function testEventsCanBeBroadcastWhenForwardingQueue()
+    public function testEventsCanBeBroadcastWhenForwardingQueue(): void
     {
         Bus::fake();
         Queue::fake();
@@ -74,7 +74,7 @@ class BroadcastManagerTest extends TestCase
         Queue::connection('broadcast-connection')->assertPushedOn('broadcast-queue', BroadcastEvent::class);
     }
 
-    public function testEventsCanBeRescued()
+    public function testEventsCanBeRescued(): void
     {
         Bus::fake();
         Queue::fake();
@@ -85,7 +85,7 @@ class BroadcastManagerTest extends TestCase
         Queue::assertPushed(BroadcastEvent::class);
     }
 
-    public function testNowEventsCanBeRescued()
+    public function testNowEventsCanBeRescued(): void
     {
         Bus::fake();
         Queue::fake();
@@ -96,7 +96,7 @@ class BroadcastManagerTest extends TestCase
         Queue::assertNotPushed(BroadcastEvent::class);
     }
 
-    public function testUniqueEventsCanBeBroadcast()
+    public function testUniqueEventsCanBeBroadcast(): void
     {
         Bus::fake();
         Queue::fake();
@@ -110,7 +110,7 @@ class BroadcastManagerTest extends TestCase
         $this->assertFalse($this->app->get(Cache::class)->lock($lockKey, 10)->get());
     }
 
-    public function testUniqueEventsCanBeBroadcastWithUniqueIdFromProperty()
+    public function testUniqueEventsCanBeBroadcastWithUniqueIdFromProperty(): void
     {
         Bus::fake();
         Queue::fake();
@@ -124,7 +124,7 @@ class BroadcastManagerTest extends TestCase
         $this->assertFalse($this->app->get(Cache::class)->lock($lockKey, 10)->get());
     }
 
-    public function testUniqueEventsCanBeBroadcastWithUniqueIdFromMethod()
+    public function testUniqueEventsCanBeBroadcastWithUniqueIdFromMethod(): void
     {
         Bus::fake();
         Queue::fake();
@@ -138,7 +138,7 @@ class BroadcastManagerTest extends TestCase
         $this->assertFalse($this->app->get(Cache::class)->lock($lockKey, 10)->get());
     }
 
-    public function testUniqueEventsUseInheritedUniqueForAttribute()
+    public function testUniqueEventsUseInheritedUniqueForAttribute(): void
     {
         Queue::fake();
 
@@ -154,7 +154,7 @@ class BroadcastManagerTest extends TestCase
         Queue::assertPushed(UniqueBroadcastEvent::class, 2);
     }
 
-    public function testUniqueEventsEmitUniqueJobSkippedEventWhenLockNotAcquired()
+    public function testUniqueEventsEmitUniqueJobSkippedEventWhenLockNotAcquired(): void
     {
         Queue::fake();
 
@@ -176,7 +176,7 @@ class BroadcastManagerTest extends TestCase
         $this->assertInstanceOf(TestEventUnique::class, $skipped[0]->event);
     }
 
-    public function testUniqueForAttributeDoesNotMakeEventsUniqueWithoutTheContract()
+    public function testUniqueForAttributeDoesNotMakeEventsUniqueWithoutTheContract(): void
     {
         Queue::fake();
 
@@ -187,7 +187,7 @@ class BroadcastManagerTest extends TestCase
         Queue::assertNotPushed(UniqueBroadcastEvent::class);
     }
 
-    public function testThrowExceptionWhenUnknownStoreIsUsed()
+    public function testThrowExceptionWhenUnknownStoreIsUsed(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('Broadcast connection [alien_connection] is not defined.'));
 
@@ -208,7 +208,7 @@ class BroadcastManagerTest extends TestCase
         $broadcastManager->connection('alien_connection');
     }
 
-    public function testCustomDriverClosureBoundObjectIsBroadcastManager()
+    public function testCustomDriverClosureBoundObjectIsBroadcastManager(): void
     {
         $manager = new BroadcastManager($this->getApp([
             'broadcasting' => [
@@ -223,7 +223,7 @@ class BroadcastManagerTest extends TestCase
         $this->assertSame($manager, $manager->connection(__CLASS__));
     }
 
-    public function testCustomDriverStaticClosure()
+    public function testCustomDriverStaticClosure(): void
     {
         $manager = new BroadcastManager($this->getApp([
             'broadcasting' => [
@@ -241,7 +241,7 @@ class BroadcastManagerTest extends TestCase
         $this->assertSame($driver, $manager->connection(__CLASS__));
     }
 
-    public function testInvokableObjectDriverClosure()
+    public function testInvokableObjectDriverClosure(): void
     {
         $manager = new BroadcastManager($this->getApp([
             'broadcasting' => [
@@ -260,7 +260,7 @@ class BroadcastManagerTest extends TestCase
         $this->assertSame($driver, $manager->connection(__CLASS__));
     }
 
-    public function test_throw_exception_when_driver_creation_fails()
+    public function test_throw_exception_when_driver_creation_fails(): void
     {
         $userConfig = [
             'broadcasting' => [
@@ -360,7 +360,7 @@ class BroadcastManagerTest extends TestCase
         $this->assertNotSame($instance1, $instance2);
     }
 
-    public function testMercureWithoutAUrlResolvesOutsideFrankenPhp()
+    public function testMercureWithoutAUrlResolvesOutsideFrankenPhp(): void
     {
         $manager = new BroadcastManager($this->getApp([
             'broadcasting' => ['connections' => ['mercure' => ['driver' => 'mercure', 'secret' => str_repeat('s', 32)]]],
@@ -376,7 +376,7 @@ class BroadcastManagerTest extends TestCase
         $broadcaster->broadcast(['chat'], 'message');
     }
 
-    public function testAsyncMercureRequiresAUrl()
+    public function testAsyncMercureRequiresAUrl(): void
     {
         $manager = new BroadcastManager($this->getApp([
             'broadcasting' => ['connections' => ['mercure' => ['driver' => 'mercure', 'secret' => str_repeat('s', 32), 'async' => true]]],
@@ -388,7 +388,7 @@ class BroadcastManagerTest extends TestCase
         $manager->connection('mercure');
     }
 
-    public function testMercureEventsAreBroadcastNow()
+    public function testMercureEventsAreBroadcastNow(): void
     {
         Bus::fake();
         Queue::fake();
@@ -404,7 +404,7 @@ class BroadcastManagerTest extends TestCase
         Queue::assertNotPushed(BroadcastEvent::class);
     }
 
-    public function testAsyncMercureEventsAreQueued()
+    public function testAsyncMercureEventsAreQueued(): void
     {
         Bus::fake();
         Queue::fake();
@@ -420,7 +420,7 @@ class BroadcastManagerTest extends TestCase
         Queue::assertPushed(BroadcastEvent::class);
     }
 
-    public function testEventsBroadcastToMercureAndOtherConnectionsAreQueued()
+    public function testEventsBroadcastToMercureAndOtherConnectionsAreQueued(): void
     {
         Bus::fake();
         Queue::fake();
@@ -437,7 +437,7 @@ class BroadcastManagerTest extends TestCase
         Queue::assertPushed(BroadcastEvent::class);
     }
 
-    public function testMercureRequiresASecret()
+    public function testMercureRequiresASecret(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('"secret"');
@@ -445,7 +445,7 @@ class BroadcastManagerTest extends TestCase
         (new BroadcastManager($this->getApp([])))->mercure(['url' => 'https://hub.test/.well-known/mercure']);
     }
 
-    public function testMercureRejectsAShortHmacSecret()
+    public function testMercureRejectsAShortHmacSecret(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('at least 32 bytes');
@@ -453,7 +453,7 @@ class BroadcastManagerTest extends TestCase
         (new BroadcastManager($this->getApp([])))->mercure($this->mercureConfig(['secret' => 'too-short']));
     }
 
-    public function testMercureRejectsANegativePublishExpiration()
+    public function testMercureRejectsANegativePublishExpiration(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('publish_expiration');
@@ -461,7 +461,7 @@ class BroadcastManagerTest extends TestCase
         (new BroadcastManager($this->getApp([])))->mercure($this->mercureConfig(['publish_expiration' => -1]));
     }
 
-    public function testMercureRejectsAPublishExpirationTruncatingToZeroSeconds()
+    public function testMercureRejectsAPublishExpirationTruncatingToZeroSeconds(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('publish_expiration');
@@ -469,14 +469,14 @@ class BroadcastManagerTest extends TestCase
         (new BroadcastManager($this->getApp([])))->mercure($this->mercureConfig(['publish_expiration' => 0.01]));
     }
 
-    public function testMercureAcceptsASubMinutePublishExpiration()
+    public function testMercureAcceptsASubMinutePublishExpiration(): void
     {
         $hub = (new BroadcastManager($this->getApp([])))->mercure($this->mercureConfig(['publish_expiration' => 0.5]));
 
         $this->assertNotNull($hub->getProvider()->getJwt());
     }
 
-    public function testMercureRejectsANonPositiveSubscribeExpiration()
+    public function testMercureRejectsANonPositiveSubscribeExpiration(): void
     {
         $manager = new BroadcastManager($this->getApp([
             'broadcasting' => ['connections' => ['mercure' => $this->mercureConfig(['driver' => 'mercure', 'subscribe_expiration' => 0])]],
@@ -488,7 +488,7 @@ class BroadcastManagerTest extends TestCase
         $manager->connection('mercure');
     }
 
-    public function testMercureRejectsASubscribeExpirationTruncatingToZeroSeconds()
+    public function testMercureRejectsASubscribeExpirationTruncatingToZeroSeconds(): void
     {
         $manager = new BroadcastManager($this->getApp([
             'broadcasting' => ['connections' => ['mercure' => $this->mercureConfig(['driver' => 'mercure', 'subscribe_expiration' => 0.01])]],
@@ -500,7 +500,7 @@ class BroadcastManagerTest extends TestCase
         $manager->connection('mercure');
     }
 
-    public function testMercureAcceptsASubMinuteSubscribeExpiration()
+    public function testMercureAcceptsASubMinuteSubscribeExpiration(): void
     {
         $manager = new BroadcastManager($this->getApp([
             'broadcasting' => ['connections' => ['mercure' => $this->mercureConfig(['driver' => 'mercure', 'subscribe_expiration' => 0.5])]],
@@ -509,7 +509,7 @@ class BroadcastManagerTest extends TestCase
         $this->assertInstanceOf(MercureBroadcaster::class, $manager->connection('mercure'));
     }
 
-    public function testMercureRejectsAMalformedEncryptionKey()
+    public function testMercureRejectsAMalformedEncryptionKey(): void
     {
         $manager = new BroadcastManager($this->getApp([
             'broadcasting' => ['connections' => ['mercure' => $this->mercureConfig(['driver' => 'mercure', 'encryption_key' => 'not-a-valid-key'])]],
@@ -521,7 +521,7 @@ class BroadcastManagerTest extends TestCase
         $manager->connection('mercure');
     }
 
-    public function testMercureRejectsASecurePrefixedCookieOverAPlainHttpPublicUrl()
+    public function testMercureRejectsASecurePrefixedCookieOverAPlainHttpPublicUrl(): void
     {
         $manager = new BroadcastManager($this->getApp([
             'broadcasting' => ['connections' => ['mercure' => $this->mercureConfig([
@@ -536,7 +536,7 @@ class BroadcastManagerTest extends TestCase
         $manager->connection('mercure');
     }
 
-    public function testMercureAcceptsAPlainHttpPublicUrlWithAnUnprefixedCookieName()
+    public function testMercureAcceptsAPlainHttpPublicUrlWithAnUnprefixedCookieName(): void
     {
         $manager = new BroadcastManager($this->getApp([
             'broadcasting' => ['connections' => ['mercure' => $this->mercureConfig([
@@ -549,7 +549,7 @@ class BroadcastManagerTest extends TestCase
         $this->assertInstanceOf(MercureBroadcaster::class, $manager->connection('mercure'));
     }
 
-    public function testMercureAcceptsABase64PrefixedEncryptionKey()
+    public function testMercureAcceptsABase64PrefixedEncryptionKey(): void
     {
         $manager = new BroadcastManager($this->getApp([
             'broadcasting' => ['connections' => ['mercure' => $this->mercureConfig([
@@ -561,7 +561,7 @@ class BroadcastManagerTest extends TestCase
         $this->assertInstanceOf(MercureBroadcaster::class, $manager->connection('mercure'));
     }
 
-    public function testMercureDefaultsTheRfc9068Claims()
+    public function testMercureDefaultsTheRfc9068Claims(): void
     {
         $manager = new BroadcastManager($this->getApp(['app' => ['url' => 'https://app.test']]));
 
@@ -581,7 +581,7 @@ class BroadcastManagerTest extends TestCase
         $this->assertSame('https://hub.test/.well-known/mercure', $publishClaims['aud']);
     }
 
-    public function testMercureTokensTargetTheUrlTheyAreSentTo()
+    public function testMercureTokensTargetTheUrlTheyAreSentTo(): void
     {
         $manager = new BroadcastManager($this->getApp(['app' => ['url' => 'https://app.test']]));
 
@@ -594,7 +594,7 @@ class BroadcastManagerTest extends TestCase
         $this->assertSame('http://mercure:3000/.well-known/mercure', $this->decodeJwtClaims($hub->getProvider()->getJwt())['aud']);
     }
 
-    public function testMercureTreatsABlankPublicUrlAsUnset()
+    public function testMercureTreatsABlankPublicUrlAsUnset(): void
     {
         $manager = new BroadcastManager($this->getApp(['app' => ['url' => 'https://app.test']]));
 
@@ -604,7 +604,7 @@ class BroadcastManagerTest extends TestCase
         $this->assertSame($hub->getPublicUrl(), $this->decodeJwtClaims($hub->getFactory()->create())['aud']);
     }
 
-    public function testMercurePublishTokenTargetsTheResolvedRelativeHubUrl()
+    public function testMercurePublishTokenTargetsTheResolvedRelativeHubUrl(): void
     {
         $manager = new BroadcastManager($this->getApp(['app' => ['url' => 'https://app.test']]));
 
@@ -615,7 +615,7 @@ class BroadcastManagerTest extends TestCase
         $this->assertSame($hub->getPublicUrl(), $this->decodeJwtClaims($hub->getFactory()->create())['aud']);
     }
 
-    public function testMercureSubscriberTokenTargetsTheResolvedRelativePublicUrl()
+    public function testMercureSubscriberTokenTargetsTheResolvedRelativePublicUrl(): void
     {
         $manager = new BroadcastManager($this->getApp(['app' => ['url' => 'https://app.test']]));
 
@@ -626,7 +626,7 @@ class BroadcastManagerTest extends TestCase
         $this->assertSame('https://hub.test/.well-known/mercure', $this->decodeJwtClaims($hub->getProvider()->getJwt())['aud']);
     }
 
-    public function testMercureExplicitClaimsWinOverTheDefaults()
+    public function testMercureExplicitClaimsWinOverTheDefaults(): void
     {
         $manager = new BroadcastManager($this->getApp(['app' => ['url' => 'https://app.test']]));
 
@@ -642,7 +642,7 @@ class BroadcastManagerTest extends TestCase
         $this->assertSame('https://audience.test', $this->decodeJwtClaims($hub->getProvider()->getJwt())['aud']);
     }
 
-    public function testMercureSideSpecificSecretsTakePrecedence()
+    public function testMercureSideSpecificSecretsTakePrecedence(): void
     {
         $manager = new BroadcastManager($this->getApp([]));
 

@@ -29,7 +29,7 @@ class JobDispatchingTest extends QueueTestCase
         parent::setUp();
     }
 
-    public function testJobCanUseCustomMethodsAfterDispatch()
+    public function testJobCanUseCustomMethodsAfterDispatch(): void
     {
         Job::dispatch('test')->replaceValue('new-test');
 
@@ -39,7 +39,7 @@ class JobDispatchingTest extends QueueTestCase
         $this->assertSame('new-test', Job::$value);
     }
 
-    public function testDispatchesConditionallyWithBoolean()
+    public function testDispatchesConditionallyWithBoolean(): void
     {
         Job::dispatchIf(false, 'test')->replaceValue('new-test');
 
@@ -56,7 +56,7 @@ class JobDispatchingTest extends QueueTestCase
         $this->assertSame('new-test', Job::$value);
     }
 
-    public function testDispatchesConditionallyWithClosure()
+    public function testDispatchesConditionallyWithClosure(): void
     {
         Job::dispatchIf(fn ($job): int => $job instanceof Job ? 0 : 1, 'test')->replaceValue('new-test');
 
@@ -71,7 +71,7 @@ class JobDispatchingTest extends QueueTestCase
         $this->assertTrue(Job::$ran);
     }
 
-    public function testDoesNotDispatchConditionallyWithBoolean()
+    public function testDoesNotDispatchConditionallyWithBoolean(): void
     {
         Job::dispatchUnless(true, 'test')->replaceValue('new-test');
 
@@ -88,7 +88,7 @@ class JobDispatchingTest extends QueueTestCase
         $this->assertSame('new-test', Job::$value);
     }
 
-    public function testDoesNotDispatchConditionallyWithClosure()
+    public function testDoesNotDispatchConditionallyWithClosure(): void
     {
         Job::dispatchUnless(fn ($job): int => $job instanceof Job ? 1 : 0, 'test')->replaceValue('new-test');
 
@@ -103,7 +103,7 @@ class JobDispatchingTest extends QueueTestCase
         $this->assertTrue(Job::$ran);
     }
 
-    public function testUniqueJobLockIsReleasedForJobDispatchedAfterResponse()
+    public function testUniqueJobLockIsReleasedForJobDispatchedAfterResponse(): void
     {
         // get initial terminatingCallbacks
         $terminatingCallbacksReflectionProperty = (new \ReflectionObject($this->app))->getProperty('terminatingCallbacks');
@@ -140,7 +140,7 @@ class JobDispatchingTest extends QueueTestCase
         $this->assertFalse(UniqueJob::$ran);
     }
 
-    public function testQueueMayBeNullForJobQueueingAndJobQueuedEvent()
+    public function testQueueMayBeNullForJobQueueingAndJobQueuedEvent(): void
     {
         Config::set('queue.default', 'database');
         $events = [];
@@ -167,7 +167,7 @@ class JobDispatchingTest extends QueueTestCase
         $this->assertNull($events[3]->queue);
     }
 
-    public function testQueuedClosureCanBeNamed()
+    public function testQueuedClosureCanBeNamed(): void
     {
         Config::set('queue.default', 'database');
         $events = [];
@@ -185,7 +185,7 @@ class JobDispatchingTest extends QueueTestCase
         $this->assertStringContainsString('custom name', $events[0]->job->displayName());
     }
 
-    public function testCanDisableDispatchingAfterResponse()
+    public function testCanDisableDispatchingAfterResponse(): void
     {
         Job::dispatchAfterResponse('test');
 
@@ -216,7 +216,7 @@ class JobDispatchingTest extends QueueTestCase
         $this->assertTrue(Job::$ran);
     }
 
-    public function testQueueAttributeWithEnumNormalizesToStringInJobQueuedEvent()
+    public function testQueueAttributeWithEnumNormalizesToStringInJobQueuedEvent(): void
     {
         Config::set('queue.default', 'database');
         $events = [];
@@ -236,7 +236,7 @@ class JobDispatchingTest extends QueueTestCase
         $this->assertSame('default', $events[1]->queue);
     }
 
-    public function testQueueAttributeOnTraitIsResolved()
+    public function testQueueAttributeOnTraitIsResolved(): void
     {
         Config::set('queue.default', 'database');
         $events = [];
@@ -250,7 +250,7 @@ class JobDispatchingTest extends QueueTestCase
         $this->assertSame('notifications', $events[0]->queue);
     }
 
-    public function testClassQueueAttributeTakesPrecedenceOverTrait()
+    public function testClassQueueAttributeTakesPrecedenceOverTrait(): void
     {
         Config::set('queue.default', 'database');
         $events = [];

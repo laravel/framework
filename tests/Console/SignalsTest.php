@@ -25,7 +25,7 @@ class SignalsTest extends TestCase
         $this->state = null;
     }
 
-    public function testRegister()
+    public function testRegister(): void
     {
         $this->signals->register('my-signal', function (): void {
             $this->state .= 'otwell';
@@ -40,7 +40,7 @@ class SignalsTest extends TestCase
         $this->assertSame('taylorotwell', $this->state);
     }
 
-    public function testUnregister()
+    public function testUnregister(): void
     {
         $this->signals->register('my-signal', function (): void {
             $this->state .= 'otwell';

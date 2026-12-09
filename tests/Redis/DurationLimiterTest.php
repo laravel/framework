@@ -22,7 +22,7 @@ class DurationLimiterTest extends TestCase
         $this->tearDownRedis();
     }
 
-    public function testItLocksTasksWhenNoSlotAvailable()
+    public function testItLocksTasksWhenNoSlotAvailable(): void
     {
         $store = [];
 
@@ -53,7 +53,7 @@ class DurationLimiterTest extends TestCase
         $this->assertEquals([1, 2, 3], $store);
     }
 
-    public function testItFailsImmediatelyOrRetriesForAWhileBasedOnAGivenTimeout()
+    public function testItFailsImmediatelyOrRetriesForAWhileBasedOnAGivenTimeout(): void
     {
         $store = [];
 
@@ -76,7 +76,7 @@ class DurationLimiterTest extends TestCase
         $this->assertEquals([1, 3], $store);
     }
 
-    public function testItReturnsTheCallbackResult()
+    public function testItReturnsTheCallbackResult(): void
     {
         $limiter = new DurationLimiter($this->redis(), 'key', 1, 1);
 
@@ -87,7 +87,7 @@ class DurationLimiterTest extends TestCase
         $this->assertSame('foo', $result);
     }
 
-    public function testAcquireSetsDecaysAtAndRemaining()
+    public function testAcquireSetsDecaysAtAndRemaining(): void
     {
         $limiter = new DurationLimiter($this->redis(), 'acquire-key', 2, 2);
 
@@ -105,7 +105,7 @@ class DurationLimiterTest extends TestCase
         $this->assertSame(0, $limiter->remaining);
     }
 
-    public function testTooManyAttemptsReportsCorrectly()
+    public function testTooManyAttemptsReportsCorrectly(): void
     {
         $limiter = new DurationLimiter($this->redis(), 'too-many-key', 2, 1);
 
@@ -127,7 +127,7 @@ class DurationLimiterTest extends TestCase
         $this->assertFalse($limiter->tooManyAttempts());
     }
 
-    public function testClearResetsLimiter()
+    public function testClearResetsLimiter(): void
     {
         $limiter = new DurationLimiter($this->redis(), 'clear-key', 1, 2);
 
@@ -139,14 +139,14 @@ class DurationLimiterTest extends TestCase
         $this->assertTrue($limiter->acquire());
     }
 
-    public function testBlockReturnsTrueWithoutCallback()
+    public function testBlockReturnsTrueWithoutCallback(): void
     {
         $limiter = new DurationLimiter($this->redis(), 'no-callback-key', 1, 1);
 
         $this->assertTrue($limiter->block(1));
     }
 
-    public function testAcquireResetsAfterDecay()
+    public function testAcquireResetsAfterDecay(): void
     {
         $limiter = new DurationLimiter($this->redis(), 'reset-after-decay-key', 1, 1);
 

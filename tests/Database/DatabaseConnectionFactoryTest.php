@@ -51,7 +51,7 @@ class DatabaseConnectionFactoryTest extends TestCase
         $this->db->setAsGlobal();
     }
 
-    public function testConnectionCanBeCreated()
+    public function testConnectionCanBeCreated(): void
     {
         $this->assertInstanceOf(PDO::class, $this->db->getConnection()->getPdo());
         $this->assertInstanceOf(PDO::class, $this->db->getConnection()->getReadPdo());
@@ -61,7 +61,7 @@ class DatabaseConnectionFactoryTest extends TestCase
         $this->assertInstanceOf(PDO::class, $this->db->getConnection('url')->getReadPdo());
     }
 
-    public function testConnectionFromUrlHasProperConfig()
+    public function testConnectionFromUrlHasProperConfig(): void
     {
         $this->db->addConnection([
             'url' => 'mysql://root:pass@db/local?strict=true',
@@ -91,7 +91,7 @@ class DatabaseConnectionFactoryTest extends TestCase
         ], $this->db->getConnection('url-config')->getConfig());
     }
 
-    public function testSqlServerDsnFromEnvironmentOverridesPhpUnitConfiguredDriver()
+    public function testSqlServerDsnFromEnvironmentOverridesPhpUnitConfiguredDriver(): void
     {
         $this->db->addConnection([
             'driver' => 'sqlite',
@@ -108,7 +108,7 @@ class DatabaseConnectionFactoryTest extends TestCase
         $this->assertSame(1433, $connection->getConfig('port'));
     }
 
-    public function testSingleConnectionNotCreatedUntilNeeded()
+    public function testSingleConnectionNotCreatedUntilNeeded(): void
     {
         $connection = $this->db->getConnection();
         $pdo = new ReflectionProperty($connection::class, 'pdo');
@@ -118,7 +118,7 @@ class DatabaseConnectionFactoryTest extends TestCase
         $this->assertNotInstanceOf(PDO::class, $readPdo->getValue($connection));
     }
 
-    public function testReadWriteConnectionsNotCreatedUntilNeeded()
+    public function testReadWriteConnectionsNotCreatedUntilNeeded(): void
     {
         $connection = $this->db->getConnection('read_write');
         $pdo = new ReflectionProperty($connection::class, 'pdo');
@@ -128,7 +128,7 @@ class DatabaseConnectionFactoryTest extends TestCase
         $this->assertNotInstanceOf(PDO::class, $readPdo->getValue($connection));
     }
 
-    public function testReadWriteConnectionSetsReadPdoConfig()
+    public function testReadWriteConnectionSetsReadPdoConfig(): void
     {
         $connection = $this->db->getConnection('read_write');
 
@@ -141,7 +141,7 @@ class DatabaseConnectionFactoryTest extends TestCase
         $this->assertSame(':memory:', $config['database']);
     }
 
-    public function testQueryExceptionReportsTheReplicaUsedByTheReadConnection()
+    public function testQueryExceptionReportsTheReplicaUsedByTheReadConnection(): void
     {
         $replicas = [
             ['host' => 'replica-a', 'port' => 5432],
@@ -184,7 +184,7 @@ class DatabaseConnectionFactoryTest extends TestCase
         $this->assertSame($connectedConfig['port'], $connectionDetails['port']);
     }
 
-    public function testPostgresDirectConnectionConfigurationIsAttached()
+    public function testPostgresDirectConnectionConfigurationIsAttached(): void
     {
         $this->db->addConnection([
             'driver' => 'pgsql',
@@ -226,7 +226,7 @@ class DatabaseConnectionFactoryTest extends TestCase
         $this->assertArrayNotHasKey('connect_via_port', $directConfig);
     }
 
-    public function testPostgresDirectConnectionConfigurationInheritsBaseCredentialsWhenNotConfigured()
+    public function testPostgresDirectConnectionConfigurationInheritsBaseCredentialsWhenNotConfigured(): void
     {
         $this->db->addConnection([
             'driver' => 'pgsql',
@@ -248,7 +248,7 @@ class DatabaseConnectionFactoryTest extends TestCase
         $this->assertSame('pooler-password', $directConfig['password']);
     }
 
-    public function testPostgresDirectConnectionConfigurationCanOverridePortAndUsernameWithoutHost()
+    public function testPostgresDirectConnectionConfigurationCanOverridePortAndUsernameWithoutHost(): void
     {
         $this->db->addConnection([
             'driver' => 'pgsql',
@@ -272,7 +272,7 @@ class DatabaseConnectionFactoryTest extends TestCase
         $this->assertSame('shared-password', $directConfig['password']);
     }
 
-    public function testNonPostgresDirectConfigurationIsIgnored()
+    public function testNonPostgresDirectConfigurationIsIgnored(): void
     {
         $this->db->addConnection([
             'driver' => 'sqlite',
@@ -286,7 +286,7 @@ class DatabaseConnectionFactoryTest extends TestCase
     }
 
     #[DataProvider('pooledPostgresEmulatePreparesProvider')]
-    public function testPooledPostgresEmulatePreparesPrecedence($baseOption, $directOption, $expectedPooledOption, $expectedDirectOption)
+    public function testPooledPostgresEmulatePreparesPrecedence($baseOption, $directOption, $expectedPooledOption, $expectedDirectOption): void
     {
         $config = [
             'driver' => 'pgsql',
@@ -332,7 +332,7 @@ class DatabaseConnectionFactoryTest extends TestCase
         ];
     }
 
-    public function testPooledPostgresOptionsAreAppliedToReadAndWriteConfigurations()
+    public function testPooledPostgresOptionsAreAppliedToReadAndWriteConfigurations(): void
     {
         $config = $this->callConnectionFactoryMethod('ensurePooledPostgresIsProperlyConfigured', [
             'driver' => 'pgsql',
@@ -377,7 +377,7 @@ class DatabaseConnectionFactoryTest extends TestCase
         $this->assertArrayNotHasKey('write', $directConfig);
     }
 
-    public function testPooledPostgresWithoutDirectEndpointEmitsWarning()
+    public function testPooledPostgresWithoutDirectEndpointEmitsWarning(): void
     {
         $warning = null;
 
@@ -407,7 +407,7 @@ class DatabaseConnectionFactoryTest extends TestCase
         $this->assertTrue($config['options'][PDO::ATTR_EMULATE_PREPARES]);
     }
 
-    public function testIfDriverIsntSetExceptionIsThrown()
+    public function testIfDriverIsntSetExceptionIsThrown(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('A driver must be specified.'));
 
@@ -416,7 +416,7 @@ class DatabaseConnectionFactoryTest extends TestCase
         $factory->createConnector(['foo']);
     }
 
-    public function testExceptionIsThrownOnUnsupportedDriver()
+    public function testExceptionIsThrownOnUnsupportedDriver(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('Unsupported driver [foo]'));
 
@@ -426,7 +426,7 @@ class DatabaseConnectionFactoryTest extends TestCase
         $factory->createConnector(['driver' => 'foo']);
     }
 
-    public function testCustomConnectorsCanBeResolvedViaContainer()
+    public function testCustomConnectorsCanBeResolvedViaContainer(): void
     {
         $container = Double::for(Container::class, override: true);
         $container->expects('bound')->with('db.connector.foo')->returns(true);
@@ -436,7 +436,7 @@ class DatabaseConnectionFactoryTest extends TestCase
         $this->assertSame('connector', $factory->createConnector(['driver' => 'foo']));
     }
 
-    public function testSqliteForeignKeyConstraints()
+    public function testSqliteForeignKeyConstraints(): void
     {
         $this->db->addConnection([
             'url' => 'sqlite:///:memory:?foreign_key_constraints=true',
@@ -447,7 +447,7 @@ class DatabaseConnectionFactoryTest extends TestCase
         $this->assertEquals(1, $this->db->getConnection('constraints_set')->select('PRAGMA foreign_keys')[0]->foreign_keys);
     }
 
-    public function testSqliteBusyTimeout()
+    public function testSqliteBusyTimeout(): void
     {
         $this->db->addConnection([
             'url' => 'sqlite:///:memory:?busy_timeout=1234',
@@ -459,7 +459,7 @@ class DatabaseConnectionFactoryTest extends TestCase
         $this->assertSame(1234, $this->db->getConnection('busy_timeout_set')->select('PRAGMA busy_timeout')[0]->timeout);
     }
 
-    public function testSqliteSynchronous()
+    public function testSqliteSynchronous(): void
     {
         $this->db->addConnection([
             'url' => 'sqlite:///:memory:?synchronous=NORMAL',

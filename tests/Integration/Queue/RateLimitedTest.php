@@ -23,7 +23,7 @@ class RateLimitedTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testUnlimitedJobsAreExecuted()
+    public function testUnlimitedJobsAreExecuted(): void
     {
         $rateLimiter = $this->app->make(RateLimiter::class);
 
@@ -35,7 +35,7 @@ class RateLimitedTest extends TestCase
         $this->assertJobRanSuccessfully(RateLimitedTestJob::class);
     }
 
-    public function testUnlimitedJobsAreExecutedUsingBackedEnum()
+    public function testUnlimitedJobsAreExecutedUsingBackedEnum(): void
     {
         $rateLimiter = $this->app->make(RateLimiter::class);
 
@@ -47,7 +47,7 @@ class RateLimitedTest extends TestCase
         $this->assertJobRanSuccessfully(RateLimitedTestJobUsingBackedEnum::class);
     }
 
-    public function testUnlimitedJobsAreExecutedUsingUnitEnum()
+    public function testUnlimitedJobsAreExecutedUsingUnitEnum(): void
     {
         $rateLimiter = $this->app->make(RateLimiter::class);
 
@@ -59,7 +59,7 @@ class RateLimitedTest extends TestCase
         $this->assertJobRanSuccessfully(RateLimitedTestJobUsingUnitEnum::class);
     }
 
-    public function testRateLimitedJobsAreNotExecutedOnLimitReached2()
+    public function testRateLimitedJobsAreNotExecutedOnLimitReached2(): void
     {
         $cache = Double::for(Cache::class);
         $cache->expects('get')->times(3)->returns(0, 1, null);
@@ -94,7 +94,7 @@ class RateLimitedTest extends TestCase
         $this->assertFalse(RateLimitedTestJob::$handled);
     }
 
-    public function testRateLimitedJobsAreNotExecutedOnLimitReached()
+    public function testRateLimitedJobsAreNotExecutedOnLimitReached(): void
     {
         $rateLimiter = $this->app->make(RateLimiter::class);
 
@@ -106,7 +106,7 @@ class RateLimitedTest extends TestCase
         $this->assertJobWasReleased(RateLimitedTestJob::class);
     }
 
-    public function testRateLimitedJobsCanBeSkippedOnLimitReached()
+    public function testRateLimitedJobsCanBeSkippedOnLimitReached(): void
     {
         $rateLimiter = $this->app->make(RateLimiter::class);
 
@@ -118,7 +118,7 @@ class RateLimitedTest extends TestCase
         $this->assertJobWasSkipped(RateLimitedDontReleaseTestJob::class);
     }
 
-    public function testJobsCanHaveConditionalRateLimits()
+    public function testJobsCanHaveConditionalRateLimits(): void
     {
         $rateLimiter = $this->app->make(RateLimiter::class);
 
@@ -137,7 +137,7 @@ class RateLimitedTest extends TestCase
         $this->assertJobWasReleased(NonAdminTestJob::class);
     }
 
-    public function testRateLimitedJobsCanBeSkippedOnLimitReachedAndReleasedAfter()
+    public function testRateLimitedJobsCanBeSkippedOnLimitReachedAndReleasedAfter(): void
     {
         $rateLimiter = $this->app->make(RateLimiter::class);
 
@@ -149,7 +149,7 @@ class RateLimitedTest extends TestCase
         $this->assertJobWasReleasedAfter(RateLimitedReleaseAfterTestJob::class, 60);
     }
 
-    public function testLimitsAreNotHitWhenAnotherLimitIsReached()
+    public function testLimitsAreNotHitWhenAnotherLimitIsReached(): void
     {
         $rateLimiter = $this->app->make(RateLimiter::class);
 
@@ -168,7 +168,7 @@ class RateLimitedTest extends TestCase
         $this->assertSame(1, $rateLimiter->attempts(md5('test'.'tenant')));
     }
 
-    public function testLimitsAreNotHitWhenAnotherLimitIsReachedAndJobIsSkipped()
+    public function testLimitsAreNotHitWhenAnotherLimitIsReachedAndJobIsSkipped(): void
     {
         $rateLimiter = $this->app->make(RateLimiter::class);
 
@@ -187,7 +187,7 @@ class RateLimitedTest extends TestCase
         $this->assertSame(1, $rateLimiter->attempts(md5('test'.'tenant')));
     }
 
-    public function testMiddlewareSerialization()
+    public function testMiddlewareSerialization(): void
     {
         $rateLimited = new RateLimited('limiterName');
         $rateLimited->shouldRelease = false;
@@ -203,7 +203,7 @@ class RateLimitedTest extends TestCase
         $this->assertInstanceOf(RateLimiter::class, $fetch('limiter'));
     }
 
-    public function testReleaseAfterIsSurvivedThroughSerialization()
+    public function testReleaseAfterIsSurvivedThroughSerialization(): void
     {
         $rateLimited = (new RateLimited('limiterName'))->releaseAfter(120);
 
@@ -212,7 +212,7 @@ class RateLimitedTest extends TestCase
         $this->assertSame(120, $restoredRateLimited->releaseAfter);
     }
 
-    public function testCustomReleaseAfterIsRespectedWhenMiddlewareIsStoredAsJobProperty()
+    public function testCustomReleaseAfterIsRespectedWhenMiddlewareIsStoredAsJobProperty(): void
     {
         $rateLimiter = $this->app->make(RateLimiter::class);
 
@@ -289,7 +289,7 @@ class RateLimitedTest extends TestCase
         $this->assertFalse($class::$handled);
     }
 
-    public function testItCanLimitPerMinute()
+    public function testItCanLimitPerMinute(): void
     {
         Container::getInstance()->instance(RateLimiter::class, $limiter = new RateLimiter(new Repository(new ArrayStore)));
         $limiter->for('test', fn () => Limit::perMinute(3));
@@ -333,7 +333,7 @@ class RateLimitedTest extends TestCase
         $this->assertFalse($job->released);
     }
 
-    public function testItCanLimitPerSecond()
+    public function testItCanLimitPerSecond(): void
     {
         Container::getInstance()->instance(RateLimiter::class, $limiter = new RateLimiter(new Repository(new ArrayStore)));
         $limiter->for('test', fn () => Limit::perSecond(3));

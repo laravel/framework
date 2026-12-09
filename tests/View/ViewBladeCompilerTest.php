@@ -14,21 +14,21 @@ class ViewBladeCompilerTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testIsExpiredReturnsTrueIfCompiledFileDoesntExist()
+    public function testIsExpiredReturnsTrueIfCompiledFileDoesntExist(): void
     {
         $compiler = new BladeCompiler($files = $this->getFiles(), __DIR__);
         $files->expects('exists')->with(__DIR__.'/'.hash('xxh128', 'v2foo').'.php')->returns(false);
         $this->assertTrue($compiler->isExpired('foo'));
     }
 
-    public function testCannotConstructWithBadCachePath()
+    public function testCannotConstructWithBadCachePath(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('Please provide a valid cache path.'));
 
         new BladeCompiler($this->getFiles(), null);
     }
 
-    public function testIsExpiredReturnsTrueWhenModificationTimesWarrant()
+    public function testIsExpiredReturnsTrueWhenModificationTimesWarrant(): void
     {
         $compiler = new BladeCompiler($files = $this->getFiles(), __DIR__);
         $files->expects('exists')->with(__DIR__.'/'.hash('xxh128', 'v2foo').'.php')->returns(true);
@@ -37,7 +37,7 @@ class ViewBladeCompilerTest extends TestCase
         $this->assertTrue($compiler->isExpired('foo'));
     }
 
-    public function testIsExpiredReturnsFalseWhenUseCacheIsTrueAndNoFileModification()
+    public function testIsExpiredReturnsFalseWhenUseCacheIsTrueAndNoFileModification(): void
     {
         $compiler = new BladeCompiler($files = $this->getFiles(), __DIR__);
         $files->expects('exists')->with(__DIR__.'/'.hash('xxh128', 'v2foo').'.php')->returns(true);
@@ -46,26 +46,26 @@ class ViewBladeCompilerTest extends TestCase
         $this->assertFalse($compiler->isExpired('foo'));
     }
 
-    public function testIsExpiredReturnsTrueWhenUseCacheIsFalse()
+    public function testIsExpiredReturnsTrueWhenUseCacheIsFalse(): void
     {
         $compiler = new BladeCompiler($this->getFiles(), __DIR__, shouldCache: false);
         $this->assertTrue($compiler->isExpired('foo'));
     }
 
-    public function testIsExpiredReturnsFalseWhenIgnoreCacheTimestampsIsTrue()
+    public function testIsExpiredReturnsFalseWhenIgnoreCacheTimestampsIsTrue(): void
     {
         $compiler = new BladeCompiler($files = $this->getFiles(), __DIR__, shouldCheckTimestamps: false);
         $files->expects('exists')->with(__DIR__.'/'.hash('xxh128', 'v2foo').'.php')->returns(true);
         $this->assertFalse($compiler->isExpired('foo'));
     }
 
-    public function testCompilePathIsProperlyCreated()
+    public function testCompilePathIsProperlyCreated(): void
     {
         $compiler = new BladeCompiler($this->getFiles(), __DIR__);
         $this->assertEquals(__DIR__.'/'.hash('xxh128', 'v2foo').'.php', $compiler->getCompiledPath('foo'));
     }
 
-    public function testCompileCompilesFileAndReturnsContents()
+    public function testCompileCompilesFileAndReturnsContents(): void
     {
         $compiler = new BladeCompiler($files = $this->getFiles(), __DIR__);
         $files->expects('get')->with('foo')->returns('Hello World');
@@ -75,7 +75,7 @@ class ViewBladeCompilerTest extends TestCase
         $compiler->compile('foo');
     }
 
-    public function testCompileCompilesFileAndReturnsContentsCreatingDirectory()
+    public function testCompileCompilesFileAndReturnsContentsCreatingDirectory(): void
     {
         $compiler = new BladeCompiler($files = $this->getFiles(), __DIR__);
         $files->expects('get')->with('foo')->returns('Hello World');
@@ -85,7 +85,7 @@ class ViewBladeCompilerTest extends TestCase
         $compiler->compile('foo');
     }
 
-    public function testCompileUpdatesCacheIfChanged()
+    public function testCompileUpdatesCacheIfChanged(): void
     {
         $compiledPath = __DIR__.'/'.hash('xxh128', 'v2foo').'.php';
         $compiler = new BladeCompiler($files = $this->getFiles(), __DIR__);
@@ -97,7 +97,7 @@ class ViewBladeCompilerTest extends TestCase
         $compiler->compile('foo');
     }
 
-    public function testCompileKeepsCacheIfUnchanged()
+    public function testCompileKeepsCacheIfUnchanged(): void
     {
         $compiledPath = __DIR__.'/'.hash('xxh128', 'v2foo').'.php';
         $compiler = new BladeCompiler($files = $this->getFiles(), __DIR__);
@@ -111,7 +111,7 @@ class ViewBladeCompilerTest extends TestCase
         $compiler->compile('foo');
     }
 
-    public function testCompileRefreshesCacheTimestampIfUnchangedButExpired()
+    public function testCompileRefreshesCacheTimestampIfUnchangedButExpired(): void
     {
         $files = new Filesystem;
         $directory = sys_get_temp_dir().'/laravel-blade-compiler-test-'.uniqid();
@@ -150,7 +150,7 @@ class ViewBladeCompilerTest extends TestCase
         }
     }
 
-    public function testCompileCompilesAndGetThePath()
+    public function testCompileCompilesAndGetThePath(): void
     {
         $compiler = new BladeCompiler($files = $this->getFiles(), __DIR__);
         $files->expects('get')->with('foo')->returns('Hello World');
@@ -161,14 +161,14 @@ class ViewBladeCompilerTest extends TestCase
         $this->assertSame('foo', $compiler->getPath());
     }
 
-    public function testCompileSetAndGetThePath()
+    public function testCompileSetAndGetThePath(): void
     {
         $compiler = new BladeCompiler($this->getFiles(), __DIR__);
         $compiler->setPath('foo');
         $this->assertSame('foo', $compiler->getPath());
     }
 
-    public function testCompileWithPathSetBefore()
+    public function testCompileWithPathSetBefore(): void
     {
         $compiler = new BladeCompiler($files = $this->getFiles(), __DIR__);
         $files->expects('get')->with('foo')->returns('Hello World');
@@ -182,7 +182,7 @@ class ViewBladeCompilerTest extends TestCase
         $this->assertSame('foo', $compiler->getPath());
     }
 
-    public function testRawTagsCanBeSetToLegacyValues()
+    public function testRawTagsCanBeSetToLegacyValues(): void
     {
         $compiler = new BladeCompiler($this->getFiles(), __DIR__);
         $compiler->setEchoFormat('%s');
@@ -199,7 +199,7 @@ class ViewBladeCompilerTest extends TestCase
      * @param  string  $compiled
      */
     #[DataProvider('appendViewPathDataProvider')]
-    public function testIncludePathToTemplate($content, $compiled)
+    public function testIncludePathToTemplate($content, $compiled): void
     {
         $compiler = new BladeCompiler($files = $this->getFiles(), __DIR__);
         $files->expects('get')->with('foo')->returns($content);
@@ -255,7 +255,7 @@ class ViewBladeCompilerTest extends TestCase
         ];
     }
 
-    public function testDontIncludeEmptyPath()
+    public function testDontIncludeEmptyPath(): void
     {
         $compiler = new BladeCompiler($files = $this->getFiles(), __DIR__);
         $files->expects('get')->with('')->returns('Hello World');
@@ -266,7 +266,7 @@ class ViewBladeCompilerTest extends TestCase
         $compiler->compile();
     }
 
-    public function testDontIncludeNullPath()
+    public function testDontIncludeNullPath(): void
     {
         $compiler = new BladeCompiler($files = $this->getFiles(), __DIR__);
         $files->expects('get')->with(null)->returns('Hello World');
@@ -277,7 +277,7 @@ class ViewBladeCompilerTest extends TestCase
         $compiler->compile();
     }
 
-    public function testShouldStartFromStrictTypesDeclaration()
+    public function testShouldStartFromStrictTypesDeclaration(): void
     {
         $compiler = new BladeCompiler($this->getFiles(), __DIR__);
         $strictTypeDecl = "<?php\ndeclare(strict_types = 1);";
@@ -285,7 +285,7 @@ class ViewBladeCompilerTest extends TestCase
             0, strlen($strictTypeDecl)), $strictTypeDecl);
     }
 
-    public function testComponentAliasesCanBeConventionallyDetermined()
+    public function testComponentAliasesCanBeConventionallyDetermined(): void
     {
         $compiler = new BladeCompiler($files = $this->getFiles(), __DIR__);
 
@@ -308,7 +308,7 @@ class ViewBladeCompilerTest extends TestCase
         $this->assertEquals(['prefix-forms:input' => 'App\View\Components\Forms\Input'], $compiler->getClassComponentAliases());
     }
 
-    public function testAnonymousComponentNamespacesCanBeStored()
+    public function testAnonymousComponentNamespacesCanBeStored(): void
     {
         $compiler = new BladeCompiler($files = $this->getFiles(), __DIR__);
 

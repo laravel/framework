@@ -11,7 +11,7 @@ use function Illuminate\Support\seconds;
 
 class SupportDurationFunctionsTest extends TestCase
 {
-    public function testDurationFunctionsAcceptIntegers()
+    public function testDurationFunctionsAcceptIntegers(): void
     {
         $this->assertEquals(90, seconds(90)->totalSeconds);
         $this->assertEquals(300, minutes(5)->totalSeconds);
@@ -19,7 +19,7 @@ class SupportDurationFunctionsTest extends TestCase
         $this->assertEquals(172800, days(2)->totalSeconds);
     }
 
-    public function testDurationFunctionsKeepFractionalValues()
+    public function testDurationFunctionsKeepFractionalValues(): void
     {
         $this->assertEquals(1400, seconds(1.4)->totalMilliseconds);
         $this->assertEquals(90, minutes(1.5)->totalSeconds);

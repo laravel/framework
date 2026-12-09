@@ -22,7 +22,7 @@ class CacheManagerTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testCustomDriverClosureBoundObjectIsCacheManager()
+    public function testCustomDriverClosureBoundObjectIsCacheManager(): void
     {
         $manager = new CacheManager($this->getApp([
             'cache' => [
@@ -37,7 +37,7 @@ class CacheManagerTest extends TestCase
         $this->assertSame($manager, $manager->store(__CLASS__));
     }
 
-    public function testCustomDriverStaticClosure()
+    public function testCustomDriverStaticClosure(): void
     {
         $manager = new CacheManager($this->getApp([
             'cache' => [
@@ -55,7 +55,7 @@ class CacheManagerTest extends TestCase
         $this->assertSame($driver, $manager->store(__CLASS__));
     }
 
-    public function testInvokableObjectDriverClosure()
+    public function testInvokableObjectDriverClosure(): void
     {
         $manager = new CacheManager($this->getApp([
             'cache' => [
@@ -74,7 +74,7 @@ class CacheManagerTest extends TestCase
         $this->assertSame($driver, $manager->store(__CLASS__));
     }
 
-    public function test_custom_driver_overrides_internal_drivers()
+    public function test_custom_driver_overrides_internal_drivers(): void
     {
         $userConfig = [
             'cache' => [
@@ -97,7 +97,7 @@ class CacheManagerTest extends TestCase
         $this->assertSame('mm(u_u)mm', $driver->flag);
     }
 
-    public function testItCanBuildRepositories()
+    public function testItCanBuildRepositories(): void
     {
         $app = $this->getApp([]);
         $cacheManager = new CacheManager($app);
@@ -109,7 +109,7 @@ class CacheManagerTest extends TestCase
         $this->assertInstanceOf(NullStore::class, $nullCache->getStore());
     }
 
-    public function testItCanCreateStorageDriver()
+    public function testItCanCreateStorageDriver(): void
     {
         $disk = new ArrayFilesystem;
 
@@ -139,7 +139,7 @@ class CacheManagerTest extends TestCase
         $this->assertSame('cache:', $store->getPrefix());
     }
 
-    public function testItMakesRepositoryWhenContainerHasNoDispatcher()
+    public function testItMakesRepositoryWhenContainerHasNoDispatcher(): void
     {
         $userConfig = [
             'cache' => [
@@ -172,7 +172,7 @@ class CacheManagerTest extends TestCase
         $this->assertNotNull($repo->getEventDispatcher());
     }
 
-    public function testItRefreshesDispatcherOnAllStores()
+    public function testItRefreshesDispatcherOnAllStores(): void
     {
         $userConfig = [
             'cache' => [
@@ -205,7 +205,7 @@ class CacheManagerTest extends TestCase
         $this->assertSame($dispatcher, $repo2->getEventDispatcher());
     }
 
-    public function testItSetsDefaultDriverChangesGlobalConfig()
+    public function testItSetsDefaultDriverChangesGlobalConfig(): void
     {
         $userConfig = [
             'cache' => [
@@ -229,7 +229,7 @@ class CacheManagerTest extends TestCase
         $this->assertSame('><((((@>', $app->get('config')->get('cache.default'));
     }
 
-    public function testItPurgesMemoizedStoreObjects()
+    public function testItPurgesMemoizedStoreObjects(): void
     {
         $userConfig = [
             'cache' => [
@@ -270,7 +270,7 @@ class CacheManagerTest extends TestCase
         $this->assertSame($repo3, $repo7);
     }
 
-    public function testForgetDriver()
+    public function testForgetDriver(): void
     {
         $cacheManager = Double::for(CacheManager::class)->passthru();
 
@@ -287,7 +287,7 @@ class CacheManagerTest extends TestCase
         }
     }
 
-    public function testForgetDriverForgets()
+    public function testForgetDriverForgets(): void
     {
         $cacheManager = new CacheManager([
             'config' => [
@@ -306,7 +306,7 @@ class CacheManagerTest extends TestCase
         $this->assertNull($cacheManager->store('forget')->get('foo'));
     }
 
-    public function testThrowExceptionWhenUnknownDriverIsUsed()
+    public function testThrowExceptionWhenUnknownDriverIsUsed(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('Driver [unknown_taxi_driver] is not supported.'));
 
@@ -327,7 +327,7 @@ class CacheManagerTest extends TestCase
         $cacheManager->store('my_store');
     }
 
-    public function testThrowExceptionWhenUnknownStoreIsUsed()
+    public function testThrowExceptionWhenUnknownStoreIsUsed(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('Cache store [alien_store] is not defined.'));
 
@@ -348,7 +348,7 @@ class CacheManagerTest extends TestCase
         $cacheManager->store('alien_store');
     }
 
-    public function testMakesRepositoryWithoutDispatcherWhenEventsDisabled()
+    public function testMakesRepositoryWithoutDispatcherWhenEventsDisabled(): void
     {
         $userConfig = [
             'cache' => [
@@ -378,7 +378,7 @@ class CacheManagerTest extends TestCase
         $this->assertNull($repoWithoutEvents->getEventDispatcher());
     }
 
-    public function testEnumStoreCanBeResolved()
+    public function testEnumStoreCanBeResolved(): void
     {
         $userConfig = [
             'cache' => [
@@ -399,7 +399,7 @@ class CacheManagerTest extends TestCase
         $this->assertSame($store, $cacheManager->store(CacheStoreName::ArrayStore));
     }
 
-    public function testEnumDriverCanBeResolved()
+    public function testEnumDriverCanBeResolved(): void
     {
         $userConfig = [
             'cache' => [
@@ -419,7 +419,7 @@ class CacheManagerTest extends TestCase
         $this->assertInstanceOf(ArrayStore::class, $store->getStore());
     }
 
-    public function testForgetDriverAcceptsEnum()
+    public function testForgetDriverAcceptsEnum(): void
     {
         $userConfig = [
             'cache' => [
@@ -441,7 +441,7 @@ class CacheManagerTest extends TestCase
         $this->assertNotSame($repo1, $repo2);
     }
 
-    public function testPurgeAcceptsEnum()
+    public function testPurgeAcceptsEnum(): void
     {
         $userConfig = [
             'cache' => [
@@ -463,7 +463,7 @@ class CacheManagerTest extends TestCase
         $this->assertNotSame($repo1, $repo2);
     }
 
-    public function testSetDefaultDriverAcceptsEnum()
+    public function testSetDefaultDriverAcceptsEnum(): void
     {
         $userConfig = [
             'cache' => [

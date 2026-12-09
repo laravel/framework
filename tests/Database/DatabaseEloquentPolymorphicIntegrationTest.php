@@ -71,7 +71,7 @@ class DatabaseEloquentPolymorphicIntegrationTest extends TestCase
         $this->schema()->drop('comments');
     }
 
-    public function testItLoadsRelationshipsAutomatically()
+    public function testItLoadsRelationshipsAutomatically(): void
     {
         $this->seedData();
 
@@ -81,7 +81,7 @@ class DatabaseEloquentPolymorphicIntegrationTest extends TestCase
         $this->assertEquals(TestComment::first(), $like->likeable);
     }
 
-    public function testItLoadsChainedRelationshipsAutomatically()
+    public function testItLoadsChainedRelationshipsAutomatically(): void
     {
         $this->seedData();
 
@@ -91,7 +91,7 @@ class DatabaseEloquentPolymorphicIntegrationTest extends TestCase
         $this->assertEquals(TestPost::first(), $like->likeable->commentable);
     }
 
-    public function testItLoadsNestedRelationshipsAutomatically()
+    public function testItLoadsNestedRelationshipsAutomatically(): void
     {
         $this->seedData();
 
@@ -103,7 +103,7 @@ class DatabaseEloquentPolymorphicIntegrationTest extends TestCase
         $this->assertEquals(TestUser::first(), $like->likeable->owner);
     }
 
-    public function testItLoadsNestedRelationshipsOnDemand()
+    public function testItLoadsNestedRelationshipsOnDemand(): void
     {
         $this->seedData();
 
@@ -115,7 +115,7 @@ class DatabaseEloquentPolymorphicIntegrationTest extends TestCase
         $this->assertEquals(TestUser::first(), $like->likeable->owner);
     }
 
-    public function testItLoadsNestedMorphRelationshipsOnDemand()
+    public function testItLoadsNestedMorphRelationshipsOnDemand(): void
     {
         $this->seedData();
 
@@ -135,7 +135,7 @@ class DatabaseEloquentPolymorphicIntegrationTest extends TestCase
         $this->assertTrue($likes[1]->likeable->relationLoaded('comments'));
     }
 
-    public function testItLoadsNestedMorphRelationshipCountsOnDemand()
+    public function testItLoadsNestedMorphRelationshipCountsOnDemand(): void
     {
         $this->seedData();
 
@@ -160,7 +160,7 @@ class DatabaseEloquentPolymorphicIntegrationTest extends TestCase
         $this->assertEquals(2, $likes[2]->likeable->likes_count);
     }
 
-    public function testFindOrNewReturnsNewMorphModelWithMorphKeysSet()
+    public function testFindOrNewReturnsNewMorphModelWithMorphKeysSet(): void
     {
         $post = $this->createPost();
 
@@ -171,7 +171,7 @@ class DatabaseEloquentPolymorphicIntegrationTest extends TestCase
         $this->assertSame(TestPost::class, $comment->commentable_type);
     }
 
-    public function testFindOrNewReturnsExistingMorphModel()
+    public function testFindOrNewReturnsExistingMorphModel(): void
     {
         $post = $this->createPost();
         $existing = $post->comments()->create(['body' => 'foo', 'user_id' => 1]);
@@ -182,7 +182,7 @@ class DatabaseEloquentPolymorphicIntegrationTest extends TestCase
         $this->assertSame($existing->id, $comment->id);
     }
 
-    public function testFirstOrNewReturnsNewMorphModelWithMorphKeysSet()
+    public function testFirstOrNewReturnsNewMorphModelWithMorphKeysSet(): void
     {
         $post = $this->createPost();
 
@@ -196,7 +196,7 @@ class DatabaseEloquentPolymorphicIntegrationTest extends TestCase
         $this->assertSame(0, DB::table('comments')->count());
     }
 
-    public function testFirstOrCreateCreatesMorphModelWithMorphKeysSet()
+    public function testFirstOrCreateCreatesMorphModelWithMorphKeysSet(): void
     {
         $post = $this->createPost();
 
@@ -211,7 +211,7 @@ class DatabaseEloquentPolymorphicIntegrationTest extends TestCase
         $this->assertSame(1, DB::table('comments')->count());
     }
 
-    public function testFirstOrCreateIgnoresRowsOfAnotherMorphType()
+    public function testFirstOrCreateIgnoresRowsOfAnotherMorphType(): void
     {
         $post = $this->createPost();
         DB::table('comments')->insert(['commentable_id' => $post->id, 'commentable_type' => 'other', 'body' => 'foo', 'user_id' => 9]);
@@ -223,7 +223,7 @@ class DatabaseEloquentPolymorphicIntegrationTest extends TestCase
         $this->assertSame(2, DB::table('comments')->count());
     }
 
-    public function testCreateOrFirstCreatesMorphModelWithMorphKeysSet()
+    public function testCreateOrFirstCreatesMorphModelWithMorphKeysSet(): void
     {
         $post = $this->createPost();
 
@@ -233,7 +233,7 @@ class DatabaseEloquentPolymorphicIntegrationTest extends TestCase
         $this->assertMorphRow($post);
     }
 
-    public function testUpdateOrCreateCreatesMorphModelWithMorphKeysSet()
+    public function testUpdateOrCreateCreatesMorphModelWithMorphKeysSet(): void
     {
         $post = $this->createPost();
 

@@ -43,7 +43,7 @@ class DatabaseTruncationTest extends TestCase
         $this->exceptTables = null;
     }
 
-    public function testTruncateTables()
+    public function testTruncateTables(): void
     {
         $connection = $this->arrangeConnection($truncatedTables, [
             ['schema' => null, 'name' => 'foo', 'schema_qualified_name' => 'foo'],
@@ -55,7 +55,7 @@ class DatabaseTruncationTest extends TestCase
         $this->assertEquals(['foo', 'bar'], $truncatedTables);
     }
 
-    public function testTruncateTablesWithTablesToTruncateProperty()
+    public function testTruncateTablesWithTablesToTruncateProperty(): void
     {
         $this->tablesToTruncate = ['foo', 'bar', 'qux'];
 
@@ -71,7 +71,7 @@ class DatabaseTruncationTest extends TestCase
         $this->assertEquals(['foo', 'bar'], $truncatedTables);
     }
 
-    public function testTruncateTablesWithExceptTablesProperty()
+    public function testTruncateTablesWithExceptTablesProperty(): void
     {
         $this->exceptTables = ['baz', 'qux'];
 
@@ -87,7 +87,7 @@ class DatabaseTruncationTest extends TestCase
         $this->assertEquals(['foo', 'bar'], $truncatedTables);
     }
 
-    public function testTruncateTablesWithSchema()
+    public function testTruncateTablesWithSchema(): void
     {
         $connection = $this->arrangeConnection($truncatedTables, [
             ['schema' => 'public', 'name' => 'migrations', 'schema_qualified_name' => 'public.migrations'],
@@ -103,7 +103,7 @@ class DatabaseTruncationTest extends TestCase
         $this->assertEquals(['public.foo', 'public.bar', 'private.foo', 'private.baz'], $truncatedTables);
     }
 
-    public function testTruncateTablesWithSchemaTablesToTruncateProperty()
+    public function testTruncateTablesWithSchemaTablesToTruncateProperty(): void
     {
         $this->tablesToTruncate = ['foo', 'public.bar'];
 
@@ -122,7 +122,7 @@ class DatabaseTruncationTest extends TestCase
         $this->assertEquals(['public.foo', 'public.bar', 'private.foo'], $truncatedTables);
     }
 
-    public function testTruncateTablesWithSchemaAndExceptTablesProperty()
+    public function testTruncateTablesWithSchemaAndExceptTablesProperty(): void
     {
         $this->exceptTables = ['foo', 'public.bar'];
 
@@ -141,7 +141,7 @@ class DatabaseTruncationTest extends TestCase
         $this->assertEquals(['public.baz', 'private.bar'], $truncatedTables);
     }
 
-    public function testTruncateTablesWithConnectionPrefix()
+    public function testTruncateTablesWithConnectionPrefix(): void
     {
         $connection = $this->arrangeConnection($truncatedTables, [
             ['schema' => 'public', 'name' => 'my_migrations', 'schema_qualified_name' => 'public.my_migrations'],
@@ -156,7 +156,7 @@ class DatabaseTruncationTest extends TestCase
         $this->assertEquals(['public.my_foo', 'public.my_baz', 'private.my_foo'], $truncatedTables);
     }
 
-    public function testTruncateTablesOnPgsqlWithSearchPath()
+    public function testTruncateTablesOnPgsqlWithSearchPath(): void
     {
         $connection = $this->arrangeConnection($truncatedTables, [
             ['schema' => 'public', 'name' => 'migrations', 'schema_qualified_name' => 'public.migrations'],
@@ -174,7 +174,7 @@ class DatabaseTruncationTest extends TestCase
         $this->assertEquals(['public.foo', 'public.bar', 'my_schema.foo', 'my_schema.baz'], $truncatedTables);
     }
 
-    public function testTruncateTablesInChunks()
+    public function testTruncateTablesInChunks(): void
     {
         $connection = $this->arrangeConnection($truncatedTables, array_map(
             fn ($i): array => ['schema' => null, 'name' => "foo_{$i}", 'schema_qualified_name' => "foo_{$i}"], range(1, 101)

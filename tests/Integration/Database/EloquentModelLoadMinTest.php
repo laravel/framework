@@ -38,7 +38,7 @@ class EloquentModelLoadMinTest extends DatabaseTestCase
         Related2::create(['base_model_id' => 1, 'number' => 13]);
     }
 
-    public function testLoadMinSingleRelation()
+    public function testLoadMinSingleRelation(): void
     {
         $model = BaseModel::first();
 
@@ -50,7 +50,7 @@ class EloquentModelLoadMinTest extends DatabaseTestCase
         $this->assertEquals(10, $model->related1_min_number);
     }
 
-    public function testLoadMinMultipleRelations()
+    public function testLoadMinMultipleRelations(): void
     {
         $model = BaseModel::first();
 

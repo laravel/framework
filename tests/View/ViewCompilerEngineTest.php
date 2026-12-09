@@ -18,7 +18,7 @@ class ViewCompilerEngineTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testViewsMayBeRecompiledAndRendered()
+    public function testViewsMayBeRecompiledAndRendered(): void
     {
         $engine = $this->getEngine();
         $engine->getCompiler()->expects('getCompiledPath')->with(__DIR__.'/Fixtures/foo.php')->returns(__DIR__.'/Fixtures/basic.php');
@@ -30,7 +30,7 @@ class ViewCompilerEngineTest extends TestCase
 ', $results);
     }
 
-    public function testViewsAreNotRecompiledIfTheyAreNotExpired()
+    public function testViewsAreNotRecompiledIfTheyAreNotExpired(): void
     {
         $engine = $this->getEngine();
         $engine->getCompiler()->expects('getCompiledPath')->with(__DIR__.'/Fixtures/foo.php')->returns(__DIR__.'/Fixtures/basic.php');
@@ -42,7 +42,7 @@ class ViewCompilerEngineTest extends TestCase
 ', $results);
     }
 
-    public function testRegularExceptionsAreReThrownAsViewExceptions()
+    public function testRegularExceptionsAreReThrownAsViewExceptions(): void
     {
         $engine = $this->getEngine();
         $engine->getCompiler()->expects('getCompiledPath')->with(__DIR__.'/Fixtures/foo.php')->returns(__DIR__.'/Fixtures/regular-exception.php');
@@ -53,7 +53,7 @@ class ViewCompilerEngineTest extends TestCase
         $engine->get(__DIR__.'/Fixtures/foo.php');
     }
 
-    public function testHttpExceptionsAreNotReThrownAsViewExceptions()
+    public function testHttpExceptionsAreNotReThrownAsViewExceptions(): void
     {
         $engine = $this->getEngine();
         $engine->getCompiler()->expects('getCompiledPath')->with(__DIR__.'/Fixtures/foo.php')->returns(__DIR__.'/Fixtures/http-exception.php');
@@ -64,7 +64,7 @@ class ViewCompilerEngineTest extends TestCase
         $engine->get(__DIR__.'/Fixtures/foo.php');
     }
 
-    public function testThatViewsAreNotAskTwiceIfTheyAreExpired()
+    public function testThatViewsAreNotAskTwiceIfTheyAreExpired(): void
     {
         $engine = $this->getEngine();
         $engine->getCompiler()->expects('getCompiledPath')->times(4)->with(__DIR__.'/Fixtures/foo.php')->returns(__DIR__.'/Fixtures/basic.php');
@@ -80,7 +80,7 @@ class ViewCompilerEngineTest extends TestCase
         $engine->get(__DIR__.'/Fixtures/foo.php');
     }
 
-    public function testViewsAreRecompiledWhenCompiledViewIsMissingViaFileNotFoundException()
+    public function testViewsAreRecompiledWhenCompiledViewIsMissingViaFileNotFoundException(): void
     {
         $compiled = __DIR__.'/Fixtures/basic.php';
         $path = __DIR__.'/Fixtures/foo.php';
@@ -112,7 +112,7 @@ class ViewCompilerEngineTest extends TestCase
         $engine->get($path);
     }
 
-    public function testViewsAreRecompiledWhenCompiledViewIsMissingViaRequireException()
+    public function testViewsAreRecompiledWhenCompiledViewIsMissingViaRequireException(): void
     {
         $compiled = __DIR__.'/Fixtures/basic.php';
         $path = __DIR__.'/Fixtures/foo.php';
@@ -144,7 +144,7 @@ class ViewCompilerEngineTest extends TestCase
         $engine->get($path);
     }
 
-    public function testViewsAreRecompiledJustOnceWhenCompiledViewIsMissing()
+    public function testViewsAreRecompiledJustOnceWhenCompiledViewIsMissing(): void
     {
         $compiled = __DIR__.'/Fixtures/basic.php';
         $path = __DIR__.'/Fixtures/foo.php';
@@ -176,7 +176,7 @@ class ViewCompilerEngineTest extends TestCase
         $engine->get($path);
     }
 
-    public function testViewsAreNotRecompiledOnRegularViewException()
+    public function testViewsAreNotRecompiledOnRegularViewException(): void
     {
         $compiled = __DIR__.'/Fixtures/basic.php';
         $path = __DIR__.'/Fixtures/foo.php';
@@ -198,7 +198,7 @@ class ViewCompilerEngineTest extends TestCase
         $engine->get($path);
     }
 
-    public function testViewsAreNotRecompiledIfTheyWereJustCompiled()
+    public function testViewsAreNotRecompiledIfTheyWereJustCompiled(): void
     {
         $compiled = __DIR__.'/Fixtures/basic.php';
         $path = __DIR__.'/Fixtures/foo.php';

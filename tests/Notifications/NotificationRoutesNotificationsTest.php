@@ -21,7 +21,7 @@ class NotificationRoutesNotificationsTest extends TestCase
         Container::setInstance(null);
     }
 
-    public function testNotificationCanBeDispatched()
+    public function testNotificationCanBeDispatched(): void
     {
         $container = new Container;
         $factory = Double::for(Dispatcher::class);
@@ -34,7 +34,7 @@ class NotificationRoutesNotificationsTest extends TestCase
         $notifiable->notify($instance);
     }
 
-    public function testNotificationCanBeSentNow()
+    public function testNotificationCanBeSentNow(): void
     {
         $container = new Container;
         $factory = Double::for(Dispatcher::class);
@@ -47,14 +47,14 @@ class NotificationRoutesNotificationsTest extends TestCase
         $notifiable->notifyNow($instance);
     }
 
-    public function testNotificationOptionRouting()
+    public function testNotificationOptionRouting(): void
     {
         $instance = new RoutesNotificationsTestInstance;
         $this->assertSame('bar', $instance->routeNotificationFor('foo'));
         $this->assertSame('taylor@laravel.com', $instance->routeNotificationFor('mail'));
     }
 
-    public function testOnDemandNotificationsCannotUseDatabaseChannel()
+    public function testOnDemandNotificationsCannotUseDatabaseChannel(): void
     {
         $this->expectExceptionObject(
             new InvalidArgumentException('The database channel does not support on-demand notifications.')

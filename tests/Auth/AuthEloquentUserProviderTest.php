@@ -19,7 +19,7 @@ class AuthEloquentUserProviderTest extends TestCase
     use RestoresConnectionResolver;
     use VerifiesDoubles;
 
-    public function testRetrieveByIDReturnsUser()
+    public function testRetrieveByIDReturnsUser(): void
     {
         $user = $this->newProvider()->retrieveById(3);
 
@@ -27,7 +27,7 @@ class AuthEloquentUserProviderTest extends TestCase
         $this->assertSame('taylor', $user->name);
     }
 
-    public function testRetrieveByTokenReturnsUser()
+    public function testRetrieveByTokenReturnsUser(): void
     {
         $user = $this->newProvider()->retrieveByToken(3, 'a');
 
@@ -35,19 +35,19 @@ class AuthEloquentUserProviderTest extends TestCase
         $this->assertSame('taylor', $user->name);
     }
 
-    public function testRetrieveTokenWithBadIdentifierReturnsNull()
+    public function testRetrieveTokenWithBadIdentifierReturnsNull(): void
     {
         $this->assertNull($this->newProvider()->retrieveByToken(99, 'a'));
     }
 
-    public function testRetrievingWithOnlyPasswordCredentialReturnsNull()
+    public function testRetrievingWithOnlyPasswordCredentialReturnsNull(): void
     {
         $user = $this->newProvider()->retrieveByCredentials(['api_password' => 'foo']);
 
         $this->assertNull($user);
     }
 
-    public function testRetrieveByBadTokenReturnsNull()
+    public function testRetrieveByBadTokenReturnsNull(): void
     {
         $provider = $this->newProvider();
 
@@ -55,7 +55,7 @@ class AuthEloquentUserProviderTest extends TestCase
         $this->assertNull($provider->retrieveByToken(3, 'b'));
     }
 
-    public function testRetrieveByCredentialsReturnsUser()
+    public function testRetrieveByCredentialsReturnsUser(): void
     {
         $user = $this->newProvider()->retrieveByCredentials(['username' => 'dayle', 'password' => 'foo', 'group' => ['one', 'two']]);
 
@@ -63,7 +63,7 @@ class AuthEloquentUserProviderTest extends TestCase
         $this->assertSame('taylor', $user->name);
     }
 
-    public function testRetrieveByCredentialsAcceptsCallback()
+    public function testRetrieveByCredentialsAcceptsCallback(): void
     {
         $user = $this->newProvider()->retrieveByCredentials([function ($builder): void {
             $builder->where('username', 'dayle');
@@ -73,7 +73,7 @@ class AuthEloquentUserProviderTest extends TestCase
         $this->assertSame('taylor', $user->name);
     }
 
-    public function testRetrieveByCredentialsWithMultiplyPasswordsReturnsNull()
+    public function testRetrieveByCredentialsWithMultiplyPasswordsReturnsNull(): void
     {
         $user = $this->newProvider()->retrieveByCredentials([
             'password' => 'dayle',
@@ -83,7 +83,7 @@ class AuthEloquentUserProviderTest extends TestCase
         $this->assertNull($user);
     }
 
-    public function testCredentialValidation()
+    public function testCredentialValidation(): void
     {
         $hasher = new BcryptHasher(['rounds' => 4]);
         $provider = new EloquentUserProvider($hasher, 'foo');
@@ -93,7 +93,7 @@ class AuthEloquentUserProviderTest extends TestCase
         $this->assertTrue($result);
     }
 
-    public function testCredentialValidationFailed()
+    public function testCredentialValidationFailed(): void
     {
         $hasher = new BcryptHasher(['rounds' => 4]);
         $provider = new EloquentUserProvider($hasher, 'foo');
@@ -103,7 +103,7 @@ class AuthEloquentUserProviderTest extends TestCase
         $this->assertFalse($result);
     }
 
-    public function testCredentialValidationFailsGracefullyWithNullPassword()
+    public function testCredentialValidationFailsGracefullyWithNullPassword(): void
     {
         $hasher = Double::for(Hasher::class);
         $hasher->expects('check')->never();
@@ -115,7 +115,7 @@ class AuthEloquentUserProviderTest extends TestCase
         $this->assertFalse($result);
     }
 
-    public function testRehashPasswordIfRequired()
+    public function testRehashPasswordIfRequired(): void
     {
         $hasher = new BcryptHasher(['rounds' => 5]);
         $provider = $this->newProvider($hasher);
@@ -129,7 +129,7 @@ class AuthEloquentUserProviderTest extends TestCase
         $this->assertFalse($hasher->needsRehash($hash));
     }
 
-    public function testDontRehashPasswordIfNotRequired()
+    public function testDontRehashPasswordIfNotRequired(): void
     {
         $hasher = Double::for(Hasher::class);
         $hasher->expects('needsRehash')->with('hash')->returns(false);
@@ -142,7 +142,7 @@ class AuthEloquentUserProviderTest extends TestCase
         $this->assertSame('hash', $user->fresh()->password);
     }
 
-    public function testModelsCanBeCreated()
+    public function testModelsCanBeCreated(): void
     {
         $hasher = new BcryptHasher;
         $provider = new EloquentUserProvider($hasher, EloquentProviderUserStub::class);
@@ -151,7 +151,7 @@ class AuthEloquentUserProviderTest extends TestCase
         $this->assertInstanceOf(EloquentProviderUserStub::class, $model);
     }
 
-    public function testRegistersQueryHandler()
+    public function testRegistersQueryHandler(): void
     {
         $callback = function ($builder): void {
             $builder->whereIn('group', ['one', 'two']);

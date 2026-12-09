@@ -13,7 +13,7 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 #[RequiresPhpExtension('pdo_mysql')]
 class DatabaseMySqlSchemaBuilderTest extends MySqlTestCase
 {
-    public function testAddCommentToTable()
+    public function testAddCommentToTable(): void
     {
         Schema::create('users', function (Blueprint $table): void {
             $table->id();
@@ -32,7 +32,7 @@ class DatabaseMySqlSchemaBuilderTest extends MySqlTestCase
     }
 
     #[RequiresDatabase('mysql', '>=8.0.13')]
-    public function testGetRawIndex()
+    public function testGetRawIndex(): void
     {
         Schema::create('table', function (Blueprint $table): void {
             $table->id();

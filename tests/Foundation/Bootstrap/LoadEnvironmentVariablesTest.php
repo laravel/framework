@@ -37,7 +37,7 @@ class LoadEnvironmentVariablesTest extends TestCase
         return $app->instance();
     }
 
-    public function testCanLoad()
+    public function testCanLoad(): void
     {
         $this->expectOutputString('');
 
@@ -49,7 +49,7 @@ class LoadEnvironmentVariablesTest extends TestCase
         $this->assertSame('BAR', $_SERVER['FOO']);
     }
 
-    public function testCanFailSilent()
+    public function testCanFailSilent(): void
     {
         $this->expectOutputString('');
 

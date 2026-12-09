@@ -43,7 +43,7 @@ class EloquentUpdateTest extends DatabaseTestCase
         });
     }
 
-    public function testBasicUpdate()
+    public function testBasicUpdate(): void
     {
         TestUpdateModel1::create([
             'name' => Str::random(),
@@ -55,7 +55,7 @@ class EloquentUpdateTest extends DatabaseTestCase
         $this->assertCount(0, TestUpdateModel1::all());
     }
 
-    public function testUpdateWithLimitsAndOrders()
+    public function testUpdateWithLimitsAndOrders(): void
     {
         if ($this->driver === 'sqlsrv') {
             $this->markTestSkipped('The limit keyword is not supported on MSSQL.');
@@ -71,7 +71,7 @@ class EloquentUpdateTest extends DatabaseTestCase
         $this->assertNotSame('Dr.', TestUpdateModel1::find(7)->title);
     }
 
-    public function testUpdatedAtWithJoins()
+    public function testUpdatedAtWithJoins(): void
     {
         TestUpdateModel1::create([
             'name' => 'Abdul',
@@ -92,7 +92,7 @@ class EloquentUpdateTest extends DatabaseTestCase
         $this->assertSame('Engineer: Abdul', $record->job.': '.$record->name);
     }
 
-    public function testTouchQualifiesUpdatedAtColumnOnQueriesWithJoins()
+    public function testTouchQualifiesUpdatedAtColumnOnQueriesWithJoins(): void
     {
         TestUpdateModel2::forceCreate([
             'name' => Str::random(),
@@ -111,7 +111,7 @@ class EloquentUpdateTest extends DatabaseTestCase
         $this->assertSame('2000-01-01 00:00:00', TestUpdateModel3::find(1)->updated_at->toDateTimeString());
     }
 
-    public function testSoftDeleteWithJoins()
+    public function testSoftDeleteWithJoins(): void
     {
         TestUpdateModel1::create([
             'name' => Str::random(),
@@ -130,7 +130,7 @@ class EloquentUpdateTest extends DatabaseTestCase
         $this->assertCount(0, TestUpdateModel2::all());
     }
 
-    public function testIncrement()
+    public function testIncrement(): void
     {
         TestUpdateModel3::create([
             'counter' => 0,
@@ -147,7 +147,7 @@ class EloquentUpdateTest extends DatabaseTestCase
         $this->assertEquals(0, $models[1]->counter);
     }
 
-    public function testIncrementOrDecrementIgnoresGlobalScopes()
+    public function testIncrementOrDecrementIgnoresGlobalScopes(): void
     {
         /** @var TestUpdateModel3 $deletedModel */
         $deletedModel = tap(TestUpdateModel3::create([
@@ -165,7 +165,7 @@ class EloquentUpdateTest extends DatabaseTestCase
         $this->assertEquals(0, $deletedModel->fresh()->counter);
     }
 
-    public function testUpdateSyncsPrevious()
+    public function testUpdateSyncsPrevious(): void
     {
         $model = TestUpdateModel1::create([
             'name' => Str::random(),
@@ -180,7 +180,7 @@ class EloquentUpdateTest extends DatabaseTestCase
         $this->assertSame(['title' => 'Ms.'], $model->getPrevious());
     }
 
-    public function testSaveSyncsPrevious()
+    public function testSaveSyncsPrevious(): void
     {
         $model = TestUpdateModel1::create([
             'name' => Str::random(),
@@ -196,7 +196,7 @@ class EloquentUpdateTest extends DatabaseTestCase
         $this->assertSame(['title' => 'Ms.'], $model->getPrevious());
     }
 
-    public function testIncrementSyncsPrevious()
+    public function testIncrementSyncsPrevious(): void
     {
         $model = TestUpdateModel3::create([
             'counter' => 0,
@@ -209,7 +209,7 @@ class EloquentUpdateTest extends DatabaseTestCase
         $this->assertSame(['counter' => 0], $model->getPrevious());
     }
 
-    public function testIncrementEachOnModelInstanceOnlyAffectsThatRow()
+    public function testIncrementEachOnModelInstanceOnlyAffectsThatRow(): void
     {
         $post1 = TestUpdateModel4::create(['views' => 10, 'likes' => 5]);
         $post2 = TestUpdateModel4::create(['views' => 50, 'likes' => 20]);
@@ -226,7 +226,7 @@ class EloquentUpdateTest extends DatabaseTestCase
         $this->assertEquals(40, $post3->fresh()->likes);
     }
 
-    public function testDecrementEachOnModelInstanceOnlyAffectsThatRow()
+    public function testDecrementEachOnModelInstanceOnlyAffectsThatRow(): void
     {
         $post1 = TestUpdateModel4::create(['views' => 10, 'likes' => 5]);
         $post2 = TestUpdateModel4::create(['views' => 50, 'likes' => 20]);
@@ -240,7 +240,7 @@ class EloquentUpdateTest extends DatabaseTestCase
         $this->assertEquals(20, $post2->fresh()->likes);
     }
 
-    public function testIncrementEachViaQueryBuilderStillAffectsAllMatchingRows()
+    public function testIncrementEachViaQueryBuilderStillAffectsAllMatchingRows(): void
     {
         TestUpdateModel4::create(['views' => 10, 'likes' => 5]);
         TestUpdateModel4::create(['views' => 50, 'likes' => 20]);
@@ -252,7 +252,7 @@ class EloquentUpdateTest extends DatabaseTestCase
         $this->assertEquals(51, $models[1]->views);
     }
 
-    public function testIncrementEachOnModelInstanceUpdatesTimestamps()
+    public function testIncrementEachOnModelInstanceUpdatesTimestamps(): void
     {
         $post = TestUpdateModel4::create(['views' => 0, 'likes' => 0]);
         $originalUpdatedAt = $post->updated_at;
@@ -264,7 +264,7 @@ class EloquentUpdateTest extends DatabaseTestCase
         $this->assertNotEquals($originalUpdatedAt, $post->fresh()->updated_at);
     }
 
-    public function testIncrementEachOnSoftDeletedModelIgnoresGlobalScopes()
+    public function testIncrementEachOnSoftDeletedModelIgnoresGlobalScopes(): void
     {
         $post = tap(TestUpdateModel4::create([
             'views' => 10, 'likes' => 5,
@@ -280,7 +280,7 @@ class EloquentUpdateTest extends DatabaseTestCase
         $this->assertEquals(6, $fresh->likes);
     }
 
-    public function testIncrementEachDoesNotResetUnrelatedDirtyAttributes()
+    public function testIncrementEachDoesNotResetUnrelatedDirtyAttributes(): void
     {
         $post = TestUpdateModel4::create(['views' => 10, 'likes' => 5, 'name' => 'Original']);
 
@@ -292,7 +292,7 @@ class EloquentUpdateTest extends DatabaseTestCase
         $this->assertFalse($post->isDirty('views'));
     }
 
-    public function testIncrementEachSyncsPrevious()
+    public function testIncrementEachSyncsPrevious(): void
     {
         $post = TestUpdateModel4::create(['views' => 10, 'likes' => 5]);
 
@@ -304,7 +304,7 @@ class EloquentUpdateTest extends DatabaseTestCase
         $this->assertArrayHasKey('likes', $post->getChanges());
     }
 
-    public function testIncrementCastsExtraAttributes()
+    public function testIncrementCastsExtraAttributes(): void
     {
         config(['app.key' => str_repeat('a', 32)]);
 

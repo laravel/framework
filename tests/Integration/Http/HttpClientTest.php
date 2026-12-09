@@ -42,7 +42,7 @@ class HttpClientTest extends TestCase
         $this->assertCount(2, Http::getGlobalMiddleware());
     }
 
-    public function testPoolCanForwardToUnderlyingPromise()
+    public function testPoolCanForwardToUnderlyingPromise(): void
     {
         Http::fake([
             'https://laravel.com*' => Http::response('Laravel'),
@@ -72,7 +72,7 @@ class HttpClientTest extends TestCase
         $this->assertCount(3, Http::recorded());
     }
 
-    public function testForwardsCallsToPromise()
+    public function testForwardsCallsToPromise(): void
     {
         Http::fake(['*' => Http::response('faked response')]);
 
@@ -90,7 +90,7 @@ class HttpClientTest extends TestCase
         $this->assertSame('stub', $r);
     }
 
-    public function testCanSetRequestAttributes()
+    public function testCanSetRequestAttributes(): void
     {
         Http::fake([
             '*' => fn (Request $request) => match ($request->attributes()['name'] ?? null) {
@@ -111,7 +111,7 @@ class HttpClientTest extends TestCase
         $this->assertSame('unnamed', $response4->body());
     }
 
-    public function testAsyncCanHandleThrownException()
+    public function testAsyncCanHandleThrownException(): void
     {
         Http::fake(
             ['*' => Http::response(['luke' => 'kuzmish'])]

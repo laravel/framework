@@ -48,14 +48,14 @@ class CommandMutexTest extends TestCase
         $this->command->setLaravel($app);
     }
 
-    public function testCanRunIsolatedCommandIfNotBlocked()
+    public function testCanRunIsolatedCommandIfNotBlocked(): void
     {
         $this->runCommand();
 
         $this->assertEquals(1, $this->command->ran);
     }
 
-    public function testCannotRunIsolatedCommandIfBlocked()
+    public function testCannotRunIsolatedCommandIfBlocked(): void
     {
         $this->commandMutex->create($this->command);
 
@@ -64,7 +64,7 @@ class CommandMutexTest extends TestCase
         $this->assertEquals(0, $this->command->ran);
     }
 
-    public function testCanRunCommandAgainAfterOtherCommandFinished()
+    public function testCanRunCommandAgainAfterOtherCommandFinished(): void
     {
         $this->runCommand();
         $this->runCommand();
@@ -72,7 +72,7 @@ class CommandMutexTest extends TestCase
         $this->assertEquals(2, $this->command->ran);
     }
 
-    public function testCanRunCommandAgainNonAutomated()
+    public function testCanRunCommandAgainNonAutomated(): void
     {
         $this->commandMutex->create($this->command);
 

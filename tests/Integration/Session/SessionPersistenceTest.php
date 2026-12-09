@@ -13,7 +13,7 @@ use Orchestra\Testbench\TestCase;
 
 class SessionPersistenceTest extends TestCase
 {
-    public function testSessionIsPersistedEvenIfExceptionIsThrownFromRoute()
+    public function testSessionIsPersistedEvenIfExceptionIsThrownFromRoute(): void
     {
         $handler = new FakeNullSessionHandler;
         $this->assertFalse($handler->written);

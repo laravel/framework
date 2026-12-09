@@ -16,7 +16,7 @@ class DatabaseManagerTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testParseConnectionNameRecognizesDirectType()
+    public function testParseConnectionNameRecognizesDirectType(): void
     {
         $manager = new DatabaseManagerTestManager(new Container, Double::for(ConnectionFactory::class));
 
@@ -25,7 +25,7 @@ class DatabaseManagerTest extends TestCase
         $this->assertSame(['pgsql', null], $manager->parseConnectionNamePublic('pgsql'));
     }
 
-    public function testSetPdoForDirectTypeSetsReadAndWritePdosToDirectPdo()
+    public function testSetPdoForDirectTypeSetsReadAndWritePdosToDirectPdo(): void
     {
         $manager = new DatabaseManagerTestManager(new Container, Double::for(ConnectionFactory::class));
         $connection = new Connection(new DatabaseManagerTestMockPDO);
@@ -39,7 +39,7 @@ class DatabaseManagerTest extends TestCase
         $this->assertSame($directPdo, $connection->getReadPdo());
     }
 
-    public function testRefreshPdoConnectionsRefreshesDirectPdo()
+    public function testRefreshPdoConnectionsRefreshesDirectPdo(): void
     {
         $manager = new DatabaseManagerTestManager(new Container, Double::for(ConnectionFactory::class));
         $connection = new Connection(new DatabaseManagerTestMockPDO, 'database', '', ['name' => 'pgsql']);
@@ -59,7 +59,7 @@ class DatabaseManagerTest extends TestCase
         $this->assertSame($freshDirectPdo, $connection->getDirectPdo());
     }
 
-    public function testSetDefaultConnectionAcceptsEnums()
+    public function testSetDefaultConnectionAcceptsEnums(): void
     {
         $container = new Container;
         $container->instance('config', new Repository(['database' => ['default' => 'sqlite']]));
@@ -76,7 +76,7 @@ class DatabaseManagerTest extends TestCase
         $this->assertSame('analytics', $manager->getDefaultConnection());
     }
 
-    public function testUsingConnectionAcceptsEnumsAndRestoresTheDefaultConnection()
+    public function testUsingConnectionAcceptsEnumsAndRestoresTheDefaultConnection(): void
     {
         $container = new Container;
         $container->instance('config', new Repository(['database' => ['default' => 'sqlite']]));

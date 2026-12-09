@@ -15,7 +15,7 @@ class ListFailedCommandTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testItDisplaysEmptyFailedJobsAsJson()
+    public function testItDisplaysEmptyFailedJobsAsJson(): void
     {
         $output = $this->runCommandWithFailedJobs([], ['--json' => true]);
 
@@ -23,7 +23,7 @@ class ListFailedCommandTest extends TestCase
         $this->assertJsonStringEqualsJsonString('[]', $output);
     }
 
-    public function testItDisplaysFailedJobsAsJson()
+    public function testItDisplaysFailedJobsAsJson(): void
     {
         $output = $this->runCommandWithFailedJobs([
             (object) [
@@ -53,7 +53,7 @@ class ListFailedCommandTest extends TestCase
         ]), $output);
     }
 
-    public function testItFiltersFailedJobsByQueue()
+    public function testItFiltersFailedJobsByQueue(): void
     {
         $payload = json_encode([
             'job' => 'Illuminate\Queue\CallQueuedHandler@call',

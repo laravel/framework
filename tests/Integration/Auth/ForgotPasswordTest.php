@@ -53,7 +53,7 @@ class ForgotPasswordTest extends TestCase
         })->name('custom.password.reset');
     }
 
-    public function testItCanSendForgotPasswordEmail()
+    public function testItCanSendForgotPasswordEmail(): void
     {
         Notification::fake();
 
@@ -76,7 +76,7 @@ class ForgotPasswordTest extends TestCase
         );
     }
 
-    public function testItCanTriggerPasswordResetSentEvent()
+    public function testItCanTriggerPasswordResetSentEvent(): void
     {
         Event::fake([PasswordResetLinkSent::class]);
 
@@ -95,7 +95,7 @@ class ForgotPasswordTest extends TestCase
         });
     }
 
-    public function testItCanSendForgotPasswordEmailViaCreateUrlUsing()
+    public function testItCanSendForgotPasswordEmailViaCreateUrlUsing(): void
     {
         Notification::fake();
 
@@ -122,7 +122,7 @@ class ForgotPasswordTest extends TestCase
         );
     }
 
-    public function testItCanSendForgotPasswordEmailViaToMailUsing()
+    public function testItCanSendForgotPasswordEmailViaToMailUsing(): void
     {
         Notification::fake();
 

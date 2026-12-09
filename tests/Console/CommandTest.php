@@ -34,7 +34,7 @@ class CommandTest extends TestCase
         Prompt::setOutput(new NullOutput);
     }
 
-    public function testCallingClassCommandResolveCommandViaApplicationResolution()
+    public function testCallingClassCommandResolveCommandViaApplicationResolution(): void
     {
         $command = new class extends Command
         {
@@ -69,7 +69,7 @@ class CommandTest extends TestCase
         $command->run($input, $output);
     }
 
-    public function testGettingCommandArgumentsAndOptionsByClass()
+    public function testGettingCommandArgumentsAndOptionsByClass(): void
     {
         $command = new class extends Command
         {
@@ -127,7 +127,7 @@ class CommandTest extends TestCase
         $this->assertSame('third-option-default', $command->option('option-three'));
     }
 
-    public function testGettingCommandInputAsFluentData()
+    public function testGettingCommandInputAsFluentData(): void
     {
         $command = new class extends Command
         {
@@ -183,7 +183,7 @@ class CommandTest extends TestCase
         $this->assertSame('user', $commandInput->options()['role']);
     }
 
-    public function testTheInputSetterOverwrite()
+    public function testTheInputSetterOverwrite(): void
     {
         $command = new Command;
         $command->setInput(new ArrayInput([]));
@@ -191,7 +191,7 @@ class CommandTest extends TestCase
         $this->assertFalse($command->hasArgument('foo'));
     }
 
-    public function testTheOutputSetterOverwrite()
+    public function testTheOutputSetterOverwrite(): void
     {
         $output = Double::for(OutputStyle::class);
         $output->expects('writeln')->with('<info>foo</info>', Argument::remaining());
@@ -202,7 +202,7 @@ class CommandTest extends TestCase
         $command->info('foo');
     }
 
-    public function testSetHidden()
+    public function testSetHidden(): void
     {
         $command = new class extends Command
         {
@@ -221,7 +221,7 @@ class CommandTest extends TestCase
         $this->assertTrue($command->parentIsHidden());
     }
 
-    public function testHiddenProperty()
+    public function testHiddenProperty(): void
     {
         $command = new class extends Command
         {
@@ -242,7 +242,7 @@ class CommandTest extends TestCase
         $this->assertFalse($command->parentIsHidden());
     }
 
-    public function testAliasesProperty()
+    public function testAliasesProperty(): void
     {
         $command = new class extends Command
         {
@@ -254,7 +254,7 @@ class CommandTest extends TestCase
         $this->assertSame(['bar:baz', 'baz:qux'], $command->getAliases());
     }
 
-    public function testChoiceIsSingleSelectByDefault()
+    public function testChoiceIsSingleSelectByDefault(): void
     {
         $command = new Command;
         $command->setOutput($this->outputStyleWithAnswer('yes'));
@@ -264,7 +264,7 @@ class CommandTest extends TestCase
         $this->assertSame('yes', $answer);
     }
 
-    public function testChoiceWithMultiselect()
+    public function testChoiceWithMultiselect(): void
     {
         $command = new Command;
         $command->setOutput($this->outputStyleWithAnswer('option-1,option-2'));
@@ -274,7 +274,7 @@ class CommandTest extends TestCase
         $this->assertSame(['option-1', 'option-2'], $answer);
     }
 
-    public function testSignatureAttributeCanSetAliases()
+    public function testSignatureAttributeCanSetAliases(): void
     {
         $command = new SignatureWithAliasesCommand;
 
@@ -282,7 +282,7 @@ class CommandTest extends TestCase
         $this->assertSame(['bar:baz', 'baz:qux'], $command->getAliases());
     }
 
-    public function testAliasesAttributeCanSetAliases()
+    public function testAliasesAttributeCanSetAliases(): void
     {
         $command = new AliasesAttributeCommand;
 
@@ -290,7 +290,7 @@ class CommandTest extends TestCase
         $this->assertSame(['bar:baz', 'baz:qux'], $command->getAliases());
     }
 
-    public function testAliasesAttributeOverridesSignatureAliases()
+    public function testAliasesAttributeOverridesSignatureAliases(): void
     {
         $command = new AliasesAttributeOverridesSignatureCommand;
 
@@ -298,21 +298,21 @@ class CommandTest extends TestCase
         $this->assertSame(['override:alias'], $command->getAliases());
     }
 
-    public function testHiddenAttributeHidesCommand()
+    public function testHiddenAttributeHidesCommand(): void
     {
         $command = new HiddenCommand;
 
         $this->assertTrue($command->isHidden());
     }
 
-    public function testHelpAttributeCanSetHelp()
+    public function testHelpAttributeCanSetHelp(): void
     {
         $command = new HelpCommand;
 
         $this->assertSame('Extended help text.', $command->getHelp());
     }
 
-    public function testUsageAttributeCanSetUsages()
+    public function testUsageAttributeCanSetUsages(): void
     {
         $command = new UsageCommand;
 

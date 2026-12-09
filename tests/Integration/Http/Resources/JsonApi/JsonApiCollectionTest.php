@@ -13,7 +13,7 @@ use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\UserWithLazyTea
 
 class JsonApiCollectionTest extends TestCase
 {
-    public function testItCanGenerateJsonApiResponse()
+    public function testItCanGenerateJsonApiResponse(): void
     {
         $users = User::factory()->times(5)->create();
 
@@ -32,7 +32,7 @@ class JsonApiCollectionTest extends TestCase
             )->assertJsonMissing(['jsonapi', 'included']);
     }
 
-    public function testItCanGenerateJsonApiResponseWithSparseFieldsets()
+    public function testItCanGenerateJsonApiResponseWithSparseFieldsets(): void
     {
         $users = User::factory()->times(5)->create();
 
@@ -50,7 +50,7 @@ class JsonApiCollectionTest extends TestCase
             )->assertJsonMissing(['jsonapi', 'included']);
     }
 
-    public function testItCanGenerateJsonApiResponseWithEmptyRelationshipsUsingSparseIncluded()
+    public function testItCanGenerateJsonApiResponseWithEmptyRelationshipsUsingSparseIncluded(): void
     {
         $users = User::factory()->times(5)->create();
 
@@ -74,7 +74,7 @@ class JsonApiCollectionTest extends TestCase
             )->assertJsonMissing(['jsonapi', 'included']);
     }
 
-    public function testItCanGenerateJsonApiResponseWithRelationshipsUsingSparseIncluded()
+    public function testItCanGenerateJsonApiResponseWithRelationshipsUsingSparseIncluded(): void
     {
         $now = $this->freezeSecond();
 
@@ -210,7 +210,7 @@ class JsonApiCollectionTest extends TestCase
             );
     }
 
-    public function testItIncludesIdenticalBelongsToManyResourcesOnce()
+    public function testItIncludesIdenticalBelongsToManyResourcesOnce(): void
     {
         $users = User::factory()->times(2)->create();
 
@@ -234,7 +234,7 @@ class JsonApiCollectionTest extends TestCase
             ]);
     }
 
-    public function testItIncludesIdenticalBelongsToManyResourcesWithLazyAttributesOnce()
+    public function testItIncludesIdenticalBelongsToManyResourcesWithLazyAttributesOnce(): void
     {
         $users = User::factory()->times(2)->create();
 
@@ -262,7 +262,7 @@ class JsonApiCollectionTest extends TestCase
             ]);
     }
 
-    public function testItEagerLoadsIncludesForAllResourcesAtOnce()
+    public function testItEagerLoadsIncludesForAllResourcesAtOnce(): void
     {
         $users = User::factory()->times(3)->create();
 
@@ -281,7 +281,7 @@ class JsonApiCollectionTest extends TestCase
         $this->assertCount(4, DB::getQueryLog());
     }
 
-    public function testItCanGenerateJsonApiResponseForObjectBackedResources()
+    public function testItCanGenerateJsonApiResponseForObjectBackedResources(): void
     {
         Route::get('things', function () {
             return ObjectBackedJsonApiResource::collection([(object) ['id' => 99, 'name' => 'test']]);

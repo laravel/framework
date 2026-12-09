@@ -27,7 +27,7 @@ class EloquentMorphOneIsTest extends DatabaseTestCase
         $post->attachment()->create();
     }
 
-    public function testChildIsNotNull()
+    public function testChildIsNotNull(): void
     {
         $parent = Post::first();
         $child = null;
@@ -36,7 +36,7 @@ class EloquentMorphOneIsTest extends DatabaseTestCase
         $this->assertTrue($parent->attachment()->isNot($child));
     }
 
-    public function testChildIsModel()
+    public function testChildIsModel(): void
     {
         $parent = Post::first();
         $child = Attachment::first();
@@ -45,7 +45,7 @@ class EloquentMorphOneIsTest extends DatabaseTestCase
         $this->assertFalse($parent->attachment()->isNot($child));
     }
 
-    public function testChildIsNotAnotherModel()
+    public function testChildIsNotAnotherModel(): void
     {
         $parent = Post::first();
         $child = new Attachment;
@@ -55,7 +55,7 @@ class EloquentMorphOneIsTest extends DatabaseTestCase
         $this->assertTrue($parent->attachment()->isNot($child));
     }
 
-    public function testNullChildIsNotModel()
+    public function testNullChildIsNotModel(): void
     {
         $parent = Post::first();
         $child = Attachment::first();
@@ -66,7 +66,7 @@ class EloquentMorphOneIsTest extends DatabaseTestCase
         $this->assertTrue($parent->attachment()->isNot($child));
     }
 
-    public function testChildIsNotModelWithAnotherTable()
+    public function testChildIsNotModelWithAnotherTable(): void
     {
         $parent = Post::first();
         $child = Attachment::first();
@@ -76,7 +76,7 @@ class EloquentMorphOneIsTest extends DatabaseTestCase
         $this->assertTrue($parent->attachment()->isNot($child));
     }
 
-    public function testChildIsNotModelWithAnotherConnection()
+    public function testChildIsNotModelWithAnotherConnection(): void
     {
         $parent = Post::first();
         $child = Attachment::first();

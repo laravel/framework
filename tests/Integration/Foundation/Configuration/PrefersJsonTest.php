@@ -24,7 +24,7 @@ class PrefersJsonTest extends TestCase
             ->create();
     }
 
-    public function testArrayRouteReturnsJsonUnderWildcardAccept()
+    public function testArrayRouteReturnsJsonUnderWildcardAccept(): void
     {
         Route::get('payload', fn (): array => ['message' => 'hello']);
 
@@ -34,7 +34,7 @@ class PrefersJsonTest extends TestCase
             ->assertExactJson(['message' => 'hello']);
     }
 
-    public function testThrownExceptionRendersAsJsonUnderWildcardAccept()
+    public function testThrownExceptionRendersAsJsonUnderWildcardAccept(): void
     {
         Route::get('boom', fn () => throw new Exception('boom'));
 
@@ -44,7 +44,7 @@ class PrefersJsonTest extends TestCase
             ->assertJsonStructure(['message']);
     }
 
-    public function testUnauthenticatedRouteReturnsJsonUnderWildcardAccept()
+    public function testUnauthenticatedRouteReturnsJsonUnderWildcardAccept(): void
     {
         Route::get('protected', fn (): string => 'secret')->middleware(Authenticate::class);
 
@@ -54,7 +54,7 @@ class PrefersJsonTest extends TestCase
             ->assertJson(['message' => 'Unauthenticated.']);
     }
 
-    public function testRequirePasswordMiddlewareReturnsJsonUnderWildcardAccept()
+    public function testRequirePasswordMiddlewareReturnsJsonUnderWildcardAccept(): void
     {
         Route::get('password-confirm', fn (): string => 'page')->name('password.confirm');
 
@@ -67,7 +67,7 @@ class PrefersJsonTest extends TestCase
             ->assertJson(['message' => 'Password confirmation required.']);
     }
 
-    public function testEnsureEmailIsVerifiedMiddlewareReturnsJsonUnderWildcardAccept()
+    public function testEnsureEmailIsVerifiedMiddlewareReturnsJsonUnderWildcardAccept(): void
     {
         Route::get('verification-notice', fn (): string => 'page')->name('verification.notice');
 
@@ -83,7 +83,7 @@ class PrefersJsonTest extends TestCase
             ->assertHeader('Content-Type', 'application/json');
     }
 
-    public function testValidationExceptionRendersAsJsonUnderWildcardAccept()
+    public function testValidationExceptionRendersAsJsonUnderWildcardAccept(): void
     {
         Route::get('validate', function () {
             throw ValidationException::withMessages(['email' => 'The email field is required.']);
@@ -95,7 +95,7 @@ class PrefersJsonTest extends TestCase
             ->assertJsonValidationErrors(['email' => 'The email field is required.']);
     }
 
-    public function testExplicitHtmlAcceptHeaderStillReceivesHtml()
+    public function testExplicitHtmlAcceptHeaderStillReceivesHtml(): void
     {
         Route::get('plain', fn (): string => 'hello');
 

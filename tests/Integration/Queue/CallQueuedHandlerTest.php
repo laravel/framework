@@ -23,7 +23,7 @@ class CallQueuedHandlerTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testJobCanBeDispatched()
+    public function testJobCanBeDispatched(): void
     {
         CallQueuedHandlerTestJob::$handled = false;
 
@@ -40,7 +40,7 @@ class CallQueuedHandlerTest extends TestCase
         $this->assertTrue(CallQueuedHandlerTestJob::$handled);
     }
 
-    public function testJobCanBeDispatchedThroughMiddleware()
+    public function testJobCanBeDispatchedThroughMiddleware(): void
     {
         CallQueuedHandlerTestJobWithMiddleware::$handled = false;
         CallQueuedHandlerTestJobWithMiddleware::$middlewareCommand = null;
@@ -59,7 +59,7 @@ class CallQueuedHandlerTest extends TestCase
         $this->assertTrue(CallQueuedHandlerTestJobWithMiddleware::$handled);
     }
 
-    public function testJobCanBeDispatchedThroughMiddlewareOnDispatch()
+    public function testJobCanBeDispatchedThroughMiddlewareOnDispatch(): void
     {
         $_SERVER['__test.dispatchMiddleware'] = false;
         CallQueuedHandlerTestJobWithMiddleware::$handled = false;
@@ -83,7 +83,7 @@ class CallQueuedHandlerTest extends TestCase
         $this->assertTrue($_SERVER['__test.dispatchMiddleware']);
     }
 
-    public function testJobIsMarkedAsFailedIfModelNotFoundExceptionIsThrown()
+    public function testJobIsMarkedAsFailedIfModelNotFoundExceptionIsThrown(): void
     {
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);
 
@@ -98,7 +98,7 @@ class CallQueuedHandlerTest extends TestCase
         $this->assertFalse($job->isDeleted());
     }
 
-    public function testJobIsDeletedIfHasDeleteProperty()
+    public function testJobIsDeletedIfHasDeleteProperty(): void
     {
         Event::fake();
 
@@ -118,7 +118,7 @@ class CallQueuedHandlerTest extends TestCase
         Event::assertNotDispatched(JobFailed::class);
     }
 
-    public function testJobIsDeletedIfHasDeleteAttribute()
+    public function testJobIsDeletedIfHasDeleteAttribute(): void
     {
         Event::fake();
 
@@ -138,7 +138,7 @@ class CallQueuedHandlerTest extends TestCase
         Event::assertNotDispatched(JobFailed::class);
     }
 
-    public function testBatchJobIsRecordedWhenDeletedDueToMissingModel()
+    public function testBatchJobIsRecordedWhenDeletedDueToMissingModel(): void
     {
         Event::fake();
 
@@ -174,7 +174,7 @@ class CallQueuedHandlerTest extends TestCase
         Event::assertNotDispatched(JobFailed::class);
     }
 
-    public function testBatchJobIsRecordedAsFailedWhenModelIsMissing()
+    public function testBatchJobIsRecordedAsFailedWhenModelIsMissing(): void
     {
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);
 

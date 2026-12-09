@@ -25,7 +25,7 @@ class RedisCacheLockTest extends TestCase
         parent::tearDown();
     }
 
-    public function testRedisLocksCanBeAcquiredAndReleased()
+    public function testRedisLocksCanBeAcquiredAndReleased(): void
     {
         Cache::store('redis')->lock('foo')->forceRelease();
 
@@ -40,14 +40,14 @@ class RedisCacheLockTest extends TestCase
         Cache::store('redis')->lock('foo')->release();
     }
 
-    public function testRedisLockCanHaveASeparateConnection()
+    public function testRedisLockCanHaveASeparateConnection(): void
     {
         $this->app['config']->set('cache.stores.redis.lock_connection', 'default');
 
         $this->assertSame('default', Cache::store('redis')->lock('foo')->getConnectionName());
     }
 
-    public function testRedisLocksCanBlockForSeconds()
+    public function testRedisLocksCanBlockForSeconds(): void
     {
         Cache::store('redis')->lock('foo')->forceRelease();
         $this->assertSame('taylor', Cache::store('redis')->lock('foo', 10)->block(1, function (): string {
@@ -58,7 +58,7 @@ class RedisCacheLockTest extends TestCase
         $this->assertTrue(Cache::store('redis')->lock('foo', 10)->block(1));
     }
 
-    public function testConcurrentRedisLocksAreReleasedSafely()
+    public function testConcurrentRedisLocksAreReleasedSafely(): void
     {
         Cache::store('redis')->lock('foo')->forceRelease();
 
@@ -74,7 +74,7 @@ class RedisCacheLockTest extends TestCase
         $this->assertFalse(Cache::store('redis')->lock('foo')->get());
     }
 
-    public function testRedisLocksWithFailedBlockCallbackAreReleased()
+    public function testRedisLocksWithFailedBlockCallbackAreReleased(): void
     {
         Cache::store('redis')->lock('foo')->forceRelease();
 
@@ -95,7 +95,7 @@ class RedisCacheLockTest extends TestCase
         $this->assertTrue($secondLock->get());
     }
 
-    public function testRedisLocksCanBeReleasedUsingOwnerToken()
+    public function testRedisLocksCanBeReleasedUsingOwnerToken(): void
     {
         Cache::store('redis')->lock('foo')->forceRelease();
 
@@ -109,7 +109,7 @@ class RedisCacheLockTest extends TestCase
         $this->assertTrue(Cache::store('redis')->lock('foo')->get());
     }
 
-    public function testOwnerStatusCanBeCheckedAfterRestoringLock()
+    public function testOwnerStatusCanBeCheckedAfterRestoringLock(): void
     {
         Cache::store('redis')->lock('foo')->forceRelease();
 
@@ -121,7 +121,7 @@ class RedisCacheLockTest extends TestCase
         $this->assertTrue($secondLock->isOwnedByCurrentProcess());
     }
 
-    public function testIsLocked()
+    public function testIsLocked(): void
     {
         Cache::store('redis')->lock('foo')->forceRelease();
 
@@ -135,7 +135,7 @@ class RedisCacheLockTest extends TestCase
         $this->assertFalse($lock->isLocked());
     }
 
-    public function testOtherOwnerDoesNotOwnLockAfterRestore()
+    public function testOtherOwnerDoesNotOwnLockAfterRestore(): void
     {
         Cache::store('redis')->lock('foo')->forceRelease();
 
@@ -149,7 +149,7 @@ class RedisCacheLockTest extends TestCase
         $this->assertFalse($secondLock->isOwnedByCurrentProcess());
     }
 
-    public function testRedisLockCanBeRefreshed()
+    public function testRedisLockCanBeRefreshed(): void
     {
         Cache::store('redis')->lock('foo')->forceRelease();
 
@@ -165,7 +165,7 @@ class RedisCacheLockTest extends TestCase
         $lock->release();
     }
 
-    public function testRedisLockCannotBeRefreshedByAnotherOwner()
+    public function testRedisLockCannotBeRefreshedByAnotherOwner(): void
     {
         Cache::store('redis')->lock('foo')->forceRelease();
 
@@ -184,7 +184,7 @@ class RedisCacheLockTest extends TestCase
         $firstLock->release();
     }
 
-    public function testRedisLockRefreshWithDefaultSeconds()
+    public function testRedisLockRefreshWithDefaultSeconds(): void
     {
         Cache::store('redis')->lock('foo')->forceRelease();
 
@@ -200,7 +200,7 @@ class RedisCacheLockTest extends TestCase
         $lock->release();
     }
 
-    public function testRedisLockRefreshWithNoExpirationDoesNotReleaseLock()
+    public function testRedisLockRefreshWithNoExpirationDoesNotReleaseLock(): void
     {
         Cache::store('redis')->lock('foo')->forceRelease();
 
@@ -212,7 +212,7 @@ class RedisCacheLockTest extends TestCase
         $lock->release();
     }
 
-    public function testRedisLockRefreshWithZeroSecondsRemovesExpirationWithoutReleasingLock()
+    public function testRedisLockRefreshWithZeroSecondsRemovesExpirationWithoutReleasingLock(): void
     {
         Cache::store('redis')->lock('foo')->forceRelease();
 

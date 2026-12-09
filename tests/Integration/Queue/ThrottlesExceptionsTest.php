@@ -17,21 +17,21 @@ use RuntimeException;
 
 class ThrottlesExceptionsTest extends TestCase
 {
-    public function testCircuitIsOpenedForJobErrors()
+    public function testCircuitIsOpenedForJobErrors(): void
     {
         $this->assertJobWasReleasedImmediately(CircuitBreakerTestJob::class);
         $this->assertJobWasReleasedImmediately(CircuitBreakerTestJob::class);
         $this->assertJobWasReleasedWithDelay(CircuitBreakerTestJob::class);
     }
 
-    public function testCircuitStaysClosedForSuccessfulJobs()
+    public function testCircuitStaysClosedForSuccessfulJobs(): void
     {
         $this->assertJobRanSuccessfully(CircuitBreakerSuccessfulJob::class);
         $this->assertJobRanSuccessfully(CircuitBreakerSuccessfulJob::class);
         $this->assertJobRanSuccessfully(CircuitBreakerSuccessfulJob::class);
     }
 
-    public function testCircuitResetsAfterSuccess()
+    public function testCircuitResetsAfterSuccess(): void
     {
         $this->assertJobWasReleasedImmediately(CircuitBreakerTestJob::class);
         $this->assertJobRanSuccessfully(CircuitBreakerSuccessfulJob::class);
@@ -40,12 +40,12 @@ class ThrottlesExceptionsTest extends TestCase
         $this->assertJobWasReleasedWithDelay(CircuitBreakerTestJob::class);
     }
 
-    public function testCircuitCanSkipJob()
+    public function testCircuitCanSkipJob(): void
     {
         $this->assertJobWasDeleted(CircuitBreakerSkipJob::class);
     }
 
-    public function testCircuitCanFailJob()
+    public function testCircuitCanFailJob(): void
     {
         $this->assertJobWasFailed(CircuitBreakerFailedJob::class);
     }
@@ -134,7 +134,7 @@ class ThrottlesExceptionsTest extends TestCase
         $this->assertTrue($class::$handled);
     }
 
-    public function testItCanLimitPerMinute()
+    public function testItCanLimitPerMinute(): void
     {
         $jobFactory = fn (): object => new class
         {
@@ -188,7 +188,7 @@ class ThrottlesExceptionsTest extends TestCase
         $this->assertTrue($job->handled);
     }
 
-    public function testItCanLimitPerSecond()
+    public function testItCanLimitPerSecond(): void
     {
         $jobFactory = fn (): object => new class
         {
@@ -242,7 +242,7 @@ class ThrottlesExceptionsTest extends TestCase
         $this->assertTrue($job->handled);
     }
 
-    public function testLimitingWithDefaultValues()
+    public function testLimitingWithDefaultValues(): void
     {
         $jobFactory = fn (): object => new class
         {
@@ -296,7 +296,7 @@ class ThrottlesExceptionsTest extends TestCase
         $this->assertTrue($job->handled);
     }
 
-    public function testItCanBackoffUsingException()
+    public function testItCanBackoffUsingException(): void
     {
         $job = new class
         {
@@ -328,7 +328,7 @@ class ThrottlesExceptionsTest extends TestCase
         $this->assertSame(300, $job->releasedAfter);
     }
 
-    public function testReportingExceptions()
+    public function testReportingExceptions(): void
     {
         Exceptions::fake();
 
@@ -358,7 +358,7 @@ class ThrottlesExceptionsTest extends TestCase
         Exceptions::assertReportedCount(2);
     }
 
-    public function testUsesJobClassNameForCacheKey()
+    public function testUsesJobClassNameForCacheKey(): void
     {
         $rateLimiter = $this->app->make(RateLimiter::class);
 
@@ -387,7 +387,7 @@ class ThrottlesExceptionsTest extends TestCase
         $this->assertSame(1, $rateLimiter->attempts($expectedKey));
     }
 
-    public function testUsesDisplayNameForCacheKeyWhenAvailable()
+    public function testUsesDisplayNameForCacheKeyWhenAvailable(): void
     {
         $rateLimiter = $this->app->make(RateLimiter::class);
 

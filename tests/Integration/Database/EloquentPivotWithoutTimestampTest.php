@@ -17,7 +17,7 @@ class EloquentPivotWithoutTimestampTest extends DatabaseTestCase
         App\migrate();
     }
 
-    public function testAttachingModelWithoutTimestamps()
+    public function testAttachingModelWithoutTimestamps(): void
     {
         $now = $this->freezeSecond();
 

@@ -9,28 +9,28 @@ use PHPUnit\Framework\TestCase;
 class TranslationMessageSelectorTest extends TestCase
 {
     #[DataProvider('chooseTestData')]
-    public function testChoose($expected, $id, $number)
+    public function testChoose($expected, $id, $number): void
     {
         $selector = new MessageSelector;
 
         $this->assertEquals($expected, $selector->choose($id, $number, 'en'));
     }
 
-    public function testChooseWithFloatDoesNotTriggerDeprecation()
+    public function testChooseWithFloatDoesNotTriggerDeprecation(): void
     {
         $selector = new MessageSelector;
 
         $this->assertSame('many', $selector->choose('{0} zero|{1} one|[2,*] many', 2.75, 'pl'));
     }
 
-    public function testChoosePluralizesFloats()
+    public function testChoosePluralizesFloats(): void
     {
         $selector = new MessageSelector;
 
         $this->assertSame('plural', $selector->choose('singular|plural', 0.5, 'en'));
     }
 
-    public function testChooseUsesAbsoluteValueForPluralRules()
+    public function testChooseUsesAbsoluteValueForPluralRules(): void
     {
         $selector = new MessageSelector;
 

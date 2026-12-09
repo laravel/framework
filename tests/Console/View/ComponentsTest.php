@@ -12,7 +12,7 @@ class ComponentsTest extends TestCase
 {
     use CreatesAnsweredOutputStyles;
 
-    public function testAlert()
+    public function testAlert(): void
     {
         $output = new BufferedOutput();
 
@@ -24,7 +24,7 @@ class ComponentsTest extends TestCase
         );
     }
 
-    public function testBulletList()
+    public function testBulletList(): void
     {
         $output = new BufferedOutput();
 
@@ -39,7 +39,7 @@ class ComponentsTest extends TestCase
         $this->assertStringContainsString('⇂ php artisan inspire', $output);
     }
 
-    public function testSuccess()
+    public function testSuccess(): void
     {
         $output = new BufferedOutput();
 
@@ -48,7 +48,7 @@ class ComponentsTest extends TestCase
         $this->assertStringContainsString('SUCCESS  The application is in the [production] environment.', $output->fetch());
     }
 
-    public function testError()
+    public function testError(): void
     {
         $output = new BufferedOutput();
 
@@ -57,7 +57,7 @@ class ComponentsTest extends TestCase
         $this->assertStringContainsString('ERROR  The application is in the [production] environment.', $output->fetch());
     }
 
-    public function testInfo()
+    public function testInfo(): void
     {
         $output = new BufferedOutput();
 
@@ -66,7 +66,7 @@ class ComponentsTest extends TestCase
         $this->assertStringContainsString('INFO  The application is in the [production] environment.', $output->fetch());
     }
 
-    public function testConfirm()
+    public function testConfirm(): void
     {
         $result = (new Components\Confirm($this->outputStyleWithAnswer('')))->render('Question?');
         $this->assertFalse($result);
@@ -75,13 +75,13 @@ class ComponentsTest extends TestCase
         $this->assertTrue($result);
     }
 
-    public function testChoice()
+    public function testChoice(): void
     {
         $result = (new Components\Choice($this->outputStyleWithAnswer('a')))->render('Question?', ['a', 'b']);
         $this->assertSame('a', $result);
     }
 
-    public function testTask()
+    public function testTask(): void
     {
         $output = new BufferedOutput();
 
@@ -101,7 +101,7 @@ class ComponentsTest extends TestCase
         $this->assertStringContainsString('SKIPPED', $result);
     }
 
-    public function testTaskAlignsMultibyteDescriptions()
+    public function testTaskAlignsMultibyteDescriptions(): void
     {
         $output = new BufferedOutput();
 
@@ -113,7 +113,7 @@ class ComponentsTest extends TestCase
         $this->assertSame(mb_strwidth($ascii), mb_strwidth($multibyte));
     }
 
-    public function testTwoColumnDetail()
+    public function testTwoColumnDetail(): void
     {
         $output = new BufferedOutput();
 
@@ -123,7 +123,7 @@ class ComponentsTest extends TestCase
         $this->assertStringContainsString('Second', $result);
     }
 
-    public function testTwoColumnDetailPreservesTrailingPunctuationInValue()
+    public function testTwoColumnDetailPreservesTrailingPunctuationInValue(): void
     {
         $output = new BufferedOutput();
 
@@ -132,7 +132,7 @@ class ComponentsTest extends TestCase
         $this->assertStringContainsString('value!', $result);
     }
 
-    public function testWarn()
+    public function testWarn(): void
     {
         $output = new BufferedOutput();
 

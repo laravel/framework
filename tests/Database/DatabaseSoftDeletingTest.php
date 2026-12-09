@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 class DatabaseSoftDeletingTest extends TestCase
 {
-    public function testDeletedAtIsAddedToCastsAsDefaultType()
+    public function testDeletedAtIsAddedToCastsAsDefaultType(): void
     {
         $model = new SoftDeletingModel;
 
@@ -17,7 +17,7 @@ class DatabaseSoftDeletingTest extends TestCase
         $this->assertSame('datetime', $model->getCasts()['deleted_at']);
     }
 
-    public function testDeletedAtIsCastToCarbonInstance()
+    public function testDeletedAtIsCastToCarbonInstance(): void
     {
         $expected = Carbon::createFromFormat('Y-m-d H:i:s', '2018-12-29 13:59:39');
         $model = new SoftDeletingModel(['deleted_at' => $expected->format('Y-m-d H:i:s')]);
@@ -26,7 +26,7 @@ class DatabaseSoftDeletingTest extends TestCase
         $this->assertTrue($expected->eq($model->deleted_at));
     }
 
-    public function testExistingCastOverridesAddedDateCast()
+    public function testExistingCastOverridesAddedDateCast(): void
     {
         $model = new class(['deleted_at' => '2018-12-29 13:59:39']) extends SoftDeletingModel
         {
@@ -36,7 +36,7 @@ class DatabaseSoftDeletingTest extends TestCase
         $this->assertTrue($model->deleted_at);
     }
 
-    public function testExistingMutatorOverridesAddedDateCast()
+    public function testExistingMutatorOverridesAddedDateCast(): void
     {
         $model = new class(['deleted_at' => '2018-12-29 13:59:39']) extends SoftDeletingModel
         {
@@ -49,7 +49,7 @@ class DatabaseSoftDeletingTest extends TestCase
         $this->assertSame('expected', $model->deleted_at);
     }
 
-    public function testCastingToStringOverridesAutomaticDateCastingToRetainPreviousBehaviour()
+    public function testCastingToStringOverridesAutomaticDateCastingToRetainPreviousBehaviour(): void
     {
         $model = new class(['deleted_at' => '2018-12-29 13:59:39']) extends SoftDeletingModel
         {

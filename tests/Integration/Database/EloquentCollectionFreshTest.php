@@ -18,7 +18,7 @@ class EloquentCollectionFreshTest extends DatabaseTestCase
         });
     }
 
-    public function testEloquentCollectionFresh()
+    public function testEloquentCollectionFresh(): void
     {
         User::insert([
             ['email' => 'laravel@framework.com'],

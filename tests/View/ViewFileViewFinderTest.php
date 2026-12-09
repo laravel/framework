@@ -14,7 +14,7 @@ class ViewFileViewFinderTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testBasicViewFinding()
+    public function testBasicViewFinding(): void
     {
         $finder = $this->getFinder();
         $finder->getFilesystem()->expects('exists')->with(__DIR__.'/foo.blade.php')->returns(true);
@@ -22,7 +22,7 @@ class ViewFileViewFinderTest extends TestCase
         $this->assertEquals(__DIR__.'/foo.blade.php', $finder->find('foo'));
     }
 
-    public function testCascadingFileLoading()
+    public function testCascadingFileLoading(): void
     {
         $finder = $this->getFinder();
         $finder->getFilesystem()->expects('exists')->with(__DIR__.'/foo.blade.php')->returns(false);
@@ -31,7 +31,7 @@ class ViewFileViewFinderTest extends TestCase
         $this->assertEquals(__DIR__.'/foo.php', $finder->find('foo'));
     }
 
-    public function testDirectoryCascadingFileLoading()
+    public function testDirectoryCascadingFileLoading(): void
     {
         $finder = $this->getFinder();
         $finder->addLocation(__DIR__.'/nested');
@@ -44,7 +44,7 @@ class ViewFileViewFinderTest extends TestCase
         $this->assertEquals(__DIR__.'/nested/foo.blade.php', $finder->find('foo'));
     }
 
-    public function testNamespacedBasicFileLoading()
+    public function testNamespacedBasicFileLoading(): void
     {
         $finder = $this->getFinder();
         $finder->addNamespace('foo', __DIR__.'/foo');
@@ -53,7 +53,7 @@ class ViewFileViewFinderTest extends TestCase
         $this->assertEquals(__DIR__.'/foo/bar/baz.blade.php', $finder->find('foo::bar.baz'));
     }
 
-    public function testCascadingNamespacedFileLoading()
+    public function testCascadingNamespacedFileLoading(): void
     {
         $finder = $this->getFinder();
         $finder->addNamespace('foo', __DIR__.'/foo');
@@ -63,7 +63,7 @@ class ViewFileViewFinderTest extends TestCase
         $this->assertEquals(__DIR__.'/foo/bar/baz.php', $finder->find('foo::bar.baz'));
     }
 
-    public function testDirectoryCascadingNamespacedFileLoading()
+    public function testDirectoryCascadingNamespacedFileLoading(): void
     {
         $finder = $this->getFinder();
         $finder->addNamespace('foo', [__DIR__.'/foo', __DIR__.'/bar']);
@@ -76,7 +76,7 @@ class ViewFileViewFinderTest extends TestCase
         $this->assertEquals(__DIR__.'/bar/bar/baz.blade.php', $finder->find('foo::bar.baz'));
     }
 
-    public function testExceptionThrownWhenViewNotFound()
+    public function testExceptionThrownWhenViewNotFound(): void
     {
         $this->expectException(InvalidArgumentException::class);
 
@@ -89,7 +89,7 @@ class ViewFileViewFinderTest extends TestCase
         $finder->find('foo');
     }
 
-    public function testExceptionThrownOnInvalidViewName()
+    public function testExceptionThrownOnInvalidViewName(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('No hint path defined for [name].'));
 
@@ -97,7 +97,7 @@ class ViewFileViewFinderTest extends TestCase
         $finder->find('name::');
     }
 
-    public function testExceptionThrownWhenNoHintPathIsRegistered()
+    public function testExceptionThrownWhenNoHintPathIsRegistered(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('No hint path defined for [name].'));
 
@@ -105,7 +105,7 @@ class ViewFileViewFinderTest extends TestCase
         $finder->find('name::foo');
     }
 
-    public function testAddingExtensionPrependsNotAppends()
+    public function testAddingExtensionPrependsNotAppends(): void
     {
         $finder = $this->getFinder();
         $finder->addExtension('baz');
@@ -113,7 +113,7 @@ class ViewFileViewFinderTest extends TestCase
         $this->assertSame('baz', reset($extensions));
     }
 
-    public function testAddingExtensionsReplacesOldOnes()
+    public function testAddingExtensionsReplacesOldOnes(): void
     {
         $finder = $this->getFinder();
         $finder->addExtension('baz');
@@ -122,21 +122,21 @@ class ViewFileViewFinderTest extends TestCase
         $this->assertCount(5, $finder->getExtensions());
     }
 
-    public function testPassingViewWithHintReturnsTrue()
+    public function testPassingViewWithHintReturnsTrue(): void
     {
         $finder = $this->getFinder();
 
         $this->assertTrue($finder->hasHintInformation('hint::foo.bar'));
     }
 
-    public function testPassingViewWithoutHintReturnsFalse()
+    public function testPassingViewWithoutHintReturnsFalse(): void
     {
         $finder = $this->getFinder();
 
         $this->assertFalse($finder->hasHintInformation('foo.bar'));
     }
 
-    public function testPassingViewWithFalseHintReturnsFalse()
+    public function testPassingViewWithFalseHintReturnsFalse(): void
     {
         $finder = $this->getFinder();
 
@@ -151,7 +151,7 @@ class ViewFileViewFinderTest extends TestCase
     }
 
     #[DataProvider('pathsProvider')]
-    public function testNormalizedPaths($originalPath, $exceptedPath)
+    public function testNormalizedPaths($originalPath, $exceptedPath): void
     {
         $finder = $this->getFinder();
         $finder->prependLocation($originalPath);
@@ -159,7 +159,7 @@ class ViewFileViewFinderTest extends TestCase
         $this->assertSame($exceptedPath, $normalizedPath);
     }
 
-    public function testNormalizedNamespaceHints()
+    public function testNormalizedNamespaceHints(): void
     {
         $finder = $this->getFinder();
         $finder->addNamespace('foo', __DIR__.'/Fixtures/../Fixtures/nested');

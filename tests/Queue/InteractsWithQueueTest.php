@@ -15,7 +15,7 @@ class InteractsWithQueueTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testCreatesAnExceptionFromString()
+    public function testCreatesAnExceptionFromString(): void
     {
         $queueJob = Double::for(Job::class);
         $queueJob->expects('fail')->with(Argument::satisfies(function ($e): bool {
@@ -36,7 +36,7 @@ class InteractsWithQueueTest extends TestCase
         $job->fail('Whoops!');
     }
 
-    public function testReleaseUsingBackoffUsesTheDelayForTheCurrentAttempt()
+    public function testReleaseUsingBackoffUsesTheDelayForTheCurrentAttempt(): void
     {
         $job = $this->jobWithBackoff('10,30,60', attempts: 2);
 
@@ -45,7 +45,7 @@ class InteractsWithQueueTest extends TestCase
         $this->assertSame(30, $job->job->releaseDelay);
     }
 
-    public function testReleaseUsingBackoffUsesTheLastDelayWhenAttemptsExceedTheSchedule()
+    public function testReleaseUsingBackoffUsesTheLastDelayWhenAttemptsExceedTheSchedule(): void
     {
         $job = $this->jobWithBackoff('10,30,60', attempts: 5);
 
@@ -54,7 +54,7 @@ class InteractsWithQueueTest extends TestCase
         $this->assertSame(60, $job->job->releaseDelay);
     }
 
-    public function testReleaseUsingBackoffSupportsASingleValue()
+    public function testReleaseUsingBackoffSupportsASingleValue(): void
     {
         $job = $this->jobWithBackoff(15, attempts: 3);
 
@@ -63,7 +63,7 @@ class InteractsWithQueueTest extends TestCase
         $this->assertSame(15, $job->job->releaseDelay);
     }
 
-    public function testReleaseUsingBackoffReleasesImmediatelyWithoutABackoff()
+    public function testReleaseUsingBackoffReleasesImmediatelyWithoutABackoff(): void
     {
         $job = $this->jobWithBackoff(null, attempts: 1);
 

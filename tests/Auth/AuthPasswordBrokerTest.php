@@ -26,7 +26,7 @@ class AuthPasswordBrokerTest extends TestCase
         Sleep::fake();
     }
 
-    public function testIfUserIsNotFoundErrorRedirectIsReturned()
+    public function testIfUserIsNotFoundErrorRedirectIsReturned(): void
     {
         $broker = $this->getBroker($mocks = $this->getMocks());
         $mocks['users']->expects('retrieveByCredentials')->with(['credentials'])->returns(null);
@@ -34,7 +34,7 @@ class AuthPasswordBrokerTest extends TestCase
         $this->assertSame(PasswordBrokerContract::INVALID_USER, $broker->sendResetLink(['credentials']));
     }
 
-    public function testIfTokenIsRecentlyCreated()
+    public function testIfTokenIsRecentlyCreated(): void
     {
         $broker = $this->getBroker($mocks = $this->getMocks());
         $user = new User;
@@ -44,7 +44,7 @@ class AuthPasswordBrokerTest extends TestCase
         $this->assertSame(PasswordBrokerContract::RESET_THROTTLED, $broker->sendResetLink(['foo']));
     }
 
-    public function testGetUserThrowsExceptionIfUserDoesntImplementCanResetPassword()
+    public function testGetUserThrowsExceptionIfUserDoesntImplementCanResetPassword(): void
     {
         $this->expectExceptionObject(new UnexpectedValueException('User must implement CanResetPassword interface.'));
 
@@ -54,7 +54,7 @@ class AuthPasswordBrokerTest extends TestCase
         $broker->getUser(['foo']);
     }
 
-    public function testUserIsRetrievedByCredentials()
+    public function testUserIsRetrievedByCredentials(): void
     {
         $broker = $this->getBroker($mocks = $this->getMocks());
         $user = new User;
@@ -63,7 +63,7 @@ class AuthPasswordBrokerTest extends TestCase
         $this->assertEquals($user, $broker->getUser(['foo']));
     }
 
-    public function testBrokerCreatesTokenAndRedirectsWithoutError()
+    public function testBrokerCreatesTokenAndRedirectsWithoutError(): void
     {
         $broker = $this->getBroker($mocks = $this->getMocks());
         $user = Double::for(CanResetPassword::class);
@@ -75,7 +75,7 @@ class AuthPasswordBrokerTest extends TestCase
         $this->assertSame(PasswordBrokerContract::RESET_LINK_SENT, $broker->sendResetLink(['foo']));
     }
 
-    public function testRedirectIsReturnedByResetWhenUserCredentialsInvalid()
+    public function testRedirectIsReturnedByResetWhenUserCredentialsInvalid(): void
     {
         $broker = $this->getBroker($mocks = $this->getMocks());
         $mocks['users']->expects('retrieveByCredentials')->with(['creds'])->returns(null);
@@ -85,7 +85,7 @@ class AuthPasswordBrokerTest extends TestCase
         }));
     }
 
-    public function testRedirectReturnedByRemindWhenRecordDoesntExistInTable()
+    public function testRedirectReturnedByRemindWhenRecordDoesntExistInTable(): void
     {
         $creds = ['token' => 'token'];
         $broker = $this->getBroker($mocks = $this->getMocks());
@@ -98,7 +98,7 @@ class AuthPasswordBrokerTest extends TestCase
         }));
     }
 
-    public function testResetRemovesRecordOnReminderTableAndCallsCallback()
+    public function testResetRemovesRecordOnReminderTableAndCallsCallback(): void
     {
         unset($_SERVER['__password.reset.test']);
         $broker = $this->getBroker($mocks = $this->getMocks());
@@ -116,7 +116,7 @@ class AuthPasswordBrokerTest extends TestCase
         $this->assertEquals(['user' => $user, 'password' => 'password'], $_SERVER['__password.reset.test']);
     }
 
-    public function testExecutesCallbackInsteadOfSendingNotification()
+    public function testExecutesCallbackInsteadOfSendingNotification(): void
     {
         $executed = false;
 

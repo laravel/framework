@@ -37,7 +37,7 @@ class ConsoleApplicationTest extends TestCase
         Prompt::setOutput(new NullOutput);
     }
 
-    public function testAddSetsLaravelInstance()
+    public function testAddSetsLaravelInstance(): void
     {
         $artisan = $this->getMockConsole(['addToParent']);
         $command = Double::for(Command::class);
@@ -48,7 +48,7 @@ class ConsoleApplicationTest extends TestCase
         $this->assertSame($command, $result);
     }
 
-    public function testLaravelNotSetOnSymfonyCommands()
+    public function testLaravelNotSetOnSymfonyCommands(): void
     {
         $artisan = $this->getMockConsole(['addToParent']);
         $command = new SymfonyCommand('foo');
@@ -58,7 +58,7 @@ class ConsoleApplicationTest extends TestCase
         $this->assertSame($command, $result);
     }
 
-    public function testResolveAddsCommandViaApplicationResolution()
+    public function testResolveAddsCommandViaApplicationResolution(): void
     {
         $artisan = $this->getMockConsole(['addToParent']);
         $command = new SymfonyCommand('foo');
@@ -69,7 +69,7 @@ class ConsoleApplicationTest extends TestCase
         $this->assertSame($command, $result);
     }
 
-    public function testResolvingCommandsWithAliasViaAttribute()
+    public function testResolvingCommandsWithAliasViaAttribute(): void
     {
         $container = new FoundationApplication();
         $artisan = new Application($container, new EventsDispatcher($container), $container->version());
@@ -82,7 +82,7 @@ class ConsoleApplicationTest extends TestCase
         $this->assertArrayHasKey('command-alias', $artisan->all());
     }
 
-    public function testResolvingCommandsWithAliasViaProperty()
+    public function testResolvingCommandsWithAliasViaProperty(): void
     {
         $container = new FoundationApplication();
         $artisan = new Application($container, new EventsDispatcher($container), $container->version());
@@ -95,7 +95,7 @@ class ConsoleApplicationTest extends TestCase
         $this->assertArrayHasKey('command-alias', $artisan->all());
     }
 
-    public function testResolvingCommandsWithNoAliasViaAttribute()
+    public function testResolvingCommandsWithNoAliasViaAttribute(): void
     {
         $container = new FoundationApplication();
         $artisan = new Application($container, new EventsDispatcher($container), $container->version());
@@ -113,7 +113,7 @@ class ConsoleApplicationTest extends TestCase
         $this->assertArrayNotHasKey('command-alias', $artisan->all());
     }
 
-    public function testResolvingCommandsWithNoAliasViaProperty()
+    public function testResolvingCommandsWithNoAliasViaProperty(): void
     {
         $container = new FoundationApplication();
         $artisan = new Application($container, new EventsDispatcher($container), $container->version());
@@ -131,7 +131,7 @@ class ConsoleApplicationTest extends TestCase
         $this->assertArrayNotHasKey('command-alias', $artisan->all());
     }
 
-    public function testCallFullyStringCommandLine()
+    public function testCallFullyStringCommandLine(): void
     {
         $artisan = new Application(
             $app = new FoundationApplication,
@@ -158,7 +158,7 @@ class ConsoleApplicationTest extends TestCase
         $this->assertSame($outputOfCallingArrayInput, $outputOfCallingStringInput);
     }
 
-    public function testCommandInputPromptsWhenRequiredArgumentIsMissing()
+    public function testCommandInputPromptsWhenRequiredArgumentIsMissing(): void
     {
         $artisan = new Application(
             $laravel = new FoundationApplication(__DIR__),
@@ -177,7 +177,7 @@ class ConsoleApplicationTest extends TestCase
         $this->assertSame(0, $exitCode);
     }
 
-    public function testCommandInputDoesntPromptWhenRequiredArgumentIsPassed()
+    public function testCommandInputDoesntPromptWhenRequiredArgumentIsPassed(): void
     {
         $artisan = new Application(
             $laravel = new FoundationApplication(__DIR__),
@@ -196,7 +196,7 @@ class ConsoleApplicationTest extends TestCase
         $this->assertSame(0, $exitCode);
     }
 
-    public function testCommandInputPromptsWhenRequiredArgumentsAreMissing()
+    public function testCommandInputPromptsWhenRequiredArgumentsAreMissing(): void
     {
         $artisan = new Application(
             $laravel = new FoundationApplication(__DIR__),
@@ -215,7 +215,7 @@ class ConsoleApplicationTest extends TestCase
         $this->assertSame(0, $exitCode);
     }
 
-    public function testCommandInputDoesntPromptWhenRequiredArgumentsArePassed()
+    public function testCommandInputDoesntPromptWhenRequiredArgumentsArePassed(): void
     {
         $artisan = new Application(
             $laravel = new FoundationApplication(__DIR__),
@@ -234,7 +234,7 @@ class ConsoleApplicationTest extends TestCase
         $this->assertSame(0, $exitCode);
     }
 
-    public function testCallMethodCanCallArtisanCommandUsingCommandClassObject()
+    public function testCallMethodCanCallArtisanCommandUsingCommandClassObject(): void
     {
         $artisan = new Application(
             $laravel = new FoundationApplication(__DIR__),
@@ -254,7 +254,7 @@ class ConsoleApplicationTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    public function testLoadIgnoresTestFiles()
+    public function testLoadIgnoresTestFiles(): void
     {
         $files = new Filesystem;
 

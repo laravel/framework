@@ -80,7 +80,7 @@ class ScheduleWorkCommandTest extends TestCase
         }
     }
 
-    public function test_in_flight_executions_finish_before_the_worker_quits()
+    public function test_in_flight_executions_finish_before_the_worker_quits(): void
     {
         $execution = Double::for(Process::class);
         $execution->expects('getIncrementalOutput')->times(2)->returns('scheduled task ran', '');
@@ -108,7 +108,7 @@ class ScheduleWorkCommandTest extends TestCase
         $this->assertStringContainsString('scheduled task ran', $buffer->fetch());
     }
 
-    public function test_no_new_executions_are_started_after_a_stop_signal()
+    public function test_no_new_executions_are_started_after_a_stop_signal(): void
     {
         // A new run would normally be started on the zero second of the minute.
         Carbon::setTestNow(Carbon::create(2026, 6, 27, 12, 0, 0));

@@ -15,7 +15,7 @@ include_once 'Fixtures/Enums.php';
 
 class ValidationArrayKeysRuleTest extends TestCase
 {
-    public function testItCorrectlyFormatsAStringVersionOfTheRule()
+    public function testItCorrectlyFormatsAStringVersionOfTheRule(): void
     {
         $rule = Rule::arrayKeys('key_1', 'key_2', 'key_3');
 
@@ -42,7 +42,7 @@ class ValidationArrayKeysRuleTest extends TestCase
         $this->assertSame('array_keys:1,2,3', (string) $rule);
     }
 
-    public function testArrayKeysValidation()
+    public function testArrayKeysValidation(): void
     {
         $trans = new Translator(new ArrayLoader, 'en');
 
@@ -80,7 +80,7 @@ class ValidationArrayKeysRuleTest extends TestCase
         $this->assertTrue($v->passes());
     }
 
-    public function testArrayKeysValidationRequiresAtLeastOneKey()
+    public function testArrayKeysValidationRequiresAtLeastOneKey(): void
     {
         $trans = new Translator(new ArrayLoader, 'en');
 
@@ -91,7 +91,7 @@ class ValidationArrayKeysRuleTest extends TestCase
         $v->passes();
     }
 
-    public function testArrayKeysValidationErrorMessage()
+    public function testArrayKeysValidationErrorMessage(): void
     {
         $trans = new Translator(new ArrayLoader, 'en');
 
@@ -109,7 +109,7 @@ class ValidationArrayKeysRuleTest extends TestCase
         $this->assertSame(['ArrayKeys' => ['key_1', 'key_2']], $v->failed()['foo']);
     }
 
-    public function testArrayKeysValidationErrorMessageCanReferenceTheUnexpectedKeys()
+    public function testArrayKeysValidationErrorMessageCanReferenceTheUnexpectedKeys(): void
     {
         $trans = new Translator(new ArrayLoader, 'en');
 
@@ -127,7 +127,7 @@ class ValidationArrayKeysRuleTest extends TestCase
         );
     }
 
-    public function testUnexpectedKeysArePlaceholderSafeAndEmptyForNonArrays()
+    public function testUnexpectedKeysArePlaceholderSafeAndEmptyForNonArrays(): void
     {
         $trans = new Translator(new ArrayLoader, 'en');
 

@@ -55,14 +55,14 @@ class DatabaseQueryBuilderTest extends TestCase
 
     protected $called;
 
-    public function testBasicSelect()
+    public function testBasicSelect(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users');
         $this->assertSame('select * from "users"', $builder->toSql());
     }
 
-    public function testBasicSelectWithGetColumns()
+    public function testBasicSelectWithGetColumns(): void
     {
         $builder = $this->getBuilder();
         $queries = [];
@@ -90,7 +90,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertNull($builder->columns);
     }
 
-    public function testBasicSelectUseWritePdo()
+    public function testBasicSelectUseWritePdo(): void
     {
         $builder = $this->getMySqlBuilderWithProcessor();
         $builder->getConnection()->expects('select')
@@ -103,49 +103,49 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->select('*')->from('users')->get();
     }
 
-    public function testBasicTableWrappingProtectsQuotationMarks()
+    public function testBasicTableWrappingProtectsQuotationMarks(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('some"table');
         $this->assertSame('select * from "some""table"', $builder->toSql());
     }
 
-    public function testAliasWrappingAsWholeConstant()
+    public function testAliasWrappingAsWholeConstant(): void
     {
         $builder = $this->getBuilder();
         $builder->select('x.y as foo.bar')->from('baz');
         $this->assertSame('select "x"."y" as "foo.bar" from "baz"', $builder->toSql());
     }
 
-    public function testAliasWrappingWithSpacesInDatabaseName()
+    public function testAliasWrappingWithSpacesInDatabaseName(): void
     {
         $builder = $this->getBuilder();
         $builder->select('w x.y.z as foo.bar')->from('baz');
         $this->assertSame('select "w x"."y"."z" as "foo.bar" from "baz"', $builder->toSql());
     }
 
-    public function testAddingSelects()
+    public function testAddingSelects(): void
     {
         $builder = $this->getBuilder();
         $builder->select('foo')->addSelect('bar')->addSelect(['baz', 'boom'])->addSelect('bar')->from('users');
         $this->assertSame('select "foo", "bar", "baz", "boom" from "users"', $builder->toSql());
     }
 
-    public function testBasicSelectWithPrefix()
+    public function testBasicSelectWithPrefix(): void
     {
         $builder = $this->getBuilder(prefix: 'prefix_');
         $builder->select('*')->from('users');
         $this->assertSame('select * from "prefix_users"', $builder->toSql());
     }
 
-    public function testBasicSelectDistinct()
+    public function testBasicSelectDistinct(): void
     {
         $builder = $this->getBuilder();
         $builder->distinct()->select('foo', 'bar')->from('users');
         $this->assertSame('select distinct "foo", "bar" from "users"', $builder->toSql());
     }
 
-    public function testBasicSelectDistinctOnColumns()
+    public function testBasicSelectDistinctOnColumns(): void
     {
         $builder = $this->getBuilder();
         $builder->distinct('foo')->select('foo', 'bar')->from('users');
@@ -156,35 +156,35 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select distinct on ("foo") "foo", "bar" from "users"', $builder->toSql());
     }
 
-    public function testBasicAlias()
+    public function testBasicAlias(): void
     {
         $builder = $this->getBuilder();
         $builder->select('foo as bar')->from('users');
         $this->assertSame('select "foo" as "bar" from "users"', $builder->toSql());
     }
 
-    public function testAliasWithPrefix()
+    public function testAliasWithPrefix(): void
     {
         $builder = $this->getBuilder(prefix: 'prefix_');
         $builder->select('*')->from('users as people');
         $this->assertSame('select * from "prefix_users" as "prefix_people"', $builder->toSql());
     }
 
-    public function testJoinAliasesWithPrefix()
+    public function testJoinAliasesWithPrefix(): void
     {
         $builder = $this->getBuilder(prefix: 'prefix_');
         $builder->select('*')->from('services')->join('translations AS t', 't.item_id', '=', 'services.id');
         $this->assertSame('select * from "prefix_services" inner join "prefix_translations" as "prefix_t" on "prefix_t"."item_id" = "prefix_services"."id"', $builder->toSql());
     }
 
-    public function testBasicTableWrapping()
+    public function testBasicTableWrapping(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('public.users');
         $this->assertSame('select * from "public"."users"', $builder->toSql());
     }
 
-    public function testWhenCallback()
+    public function testWhenCallback(): void
     {
         $callback = function ($query, $condition): void {
             $this->assertTrue($condition);
@@ -201,7 +201,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select * from "users" where "email" = ?', $builder->toSql());
     }
 
-    public function testWhenCallbackWithReturn()
+    public function testWhenCallbackWithReturn(): void
     {
         $callback = function ($query, $condition) {
             $this->assertTrue($condition);
@@ -218,7 +218,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select * from "users" where "email" = ?', $builder->toSql());
     }
 
-    public function testWhenCallbackWithDefault()
+    public function testWhenCallbackWithDefault(): void
     {
         $callback = function ($query, $condition): void {
             $this->assertSame('truthy', $condition);
@@ -243,7 +243,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 2, 1 => 'foo'], $builder->getBindings());
     }
 
-    public function testUnlessCallback()
+    public function testUnlessCallback(): void
     {
         $callback = function ($query, $condition): void {
             $this->assertFalse($condition);
@@ -260,7 +260,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select * from "users" where "email" = ?', $builder->toSql());
     }
 
-    public function testUnlessCallbackWithReturn()
+    public function testUnlessCallbackWithReturn(): void
     {
         $callback = function ($query, $condition) {
             $this->assertFalse($condition);
@@ -277,7 +277,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select * from "users" where "email" = ?', $builder->toSql());
     }
 
-    public function testUnlessCallbackWithDefault()
+    public function testUnlessCallbackWithDefault(): void
     {
         $callback = function ($query, $condition): void {
             $this->assertEquals(0, $condition);
@@ -302,7 +302,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 2, 1 => 'foo'], $builder->getBindings());
     }
 
-    public function testTapCallback()
+    public function testTapCallback(): void
     {
         $callback = function ($query) {
             return $query->where('id', '=', 1);
@@ -313,7 +313,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select * from "users" where "id" = ? and "email" = ?', $builder->toSql());
     }
 
-    public function testPipeCallback()
+    public function testPipeCallback(): void
     {
         $query = $this->getBuilder();
 
@@ -334,7 +334,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertCount(1, $query->wheres);
     }
 
-    public function testBasicWheres()
+    public function testBasicWheres(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('id', '=', 1);
@@ -342,7 +342,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1], $builder->getBindings());
     }
 
-    public function testBasicWhereNot()
+    public function testBasicWhereNot(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereNot('name', 'foo')->whereNot('name', '<>', 'bar');
@@ -350,7 +350,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['foo', 'bar'], $builder->getBindings());
     }
 
-    public function testWheresWithArrayValue()
+    public function testWheresWithArrayValue(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('id', [12]);
@@ -378,14 +378,14 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 12], $builder->getBindings());
     }
 
-    public function testMySqlWrappingProtectsQuotationMarks()
+    public function testMySqlWrappingProtectsQuotationMarks(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->From('some`table');
         $this->assertSame('select * from `some``table`', $builder->toSql());
     }
 
-    public function testDateBasedWheresAcceptsTwoArguments()
+    public function testDateBasedWheresAcceptsTwoArguments(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->whereDate('created_at', 1);
@@ -404,7 +404,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select * from `users` where year(`created_at`) = ?', $builder->toSql());
     }
 
-    public function testDateBasedOrWheresAcceptsTwoArguments()
+    public function testDateBasedOrWheresAcceptsTwoArguments(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->where('id', 1)->orWhereDate('created_at', 1);
@@ -423,7 +423,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select * from `users` where `id` = ? or year(`created_at`) = ?', $builder->toSql());
     }
 
-    public function testDateBasedWheresExpressionIsNotBound()
+    public function testDateBasedWheresExpressionIsNotBound(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereDate('created_at', new Raw('NOW()'))->where('admin', true);
@@ -442,7 +442,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame([], $builder->getBindings());
     }
 
-    public function testWhereDateMySql()
+    public function testWhereDateMySql(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->whereDate('created_at', '=', '2015-12-21');
@@ -454,7 +454,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select * from `users` where date(`created_at`) = NOW()', $builder->toSql());
     }
 
-    public function testWhereDayMySql()
+    public function testWhereDayMySql(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->whereDay('created_at', '=', 1);
@@ -462,7 +462,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1], $builder->getBindings());
     }
 
-    public function testOrWhereDayMySql()
+    public function testOrWhereDayMySql(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->whereDay('created_at', '=', 1)->orWhereDay('created_at', '=', 2);
@@ -470,7 +470,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => 2], $builder->getBindings());
     }
 
-    public function testOrWhereDayPostgres()
+    public function testOrWhereDayPostgres(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->select('*')->from('users')->whereDay('created_at', '=', 1)->orWhereDay('created_at', '=', 2);
@@ -478,7 +478,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => 2], $builder->getBindings());
     }
 
-    public function testOrWhereDaySqlServer()
+    public function testOrWhereDaySqlServer(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->select('*')->from('users')->whereDay('created_at', '=', 1)->orWhereDay('created_at', '=', 2);
@@ -486,7 +486,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => 2], $builder->getBindings());
     }
 
-    public function testWhereMonthMySql()
+    public function testWhereMonthMySql(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->whereMonth('created_at', '=', 5);
@@ -494,7 +494,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 5], $builder->getBindings());
     }
 
-    public function testOrWhereMonthMySql()
+    public function testOrWhereMonthMySql(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->whereMonth('created_at', '=', 5)->orWhereMonth('created_at', '=', 6);
@@ -502,7 +502,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 5, 1 => 6], $builder->getBindings());
     }
 
-    public function testOrWhereMonthPostgres()
+    public function testOrWhereMonthPostgres(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->select('*')->from('users')->whereMonth('created_at', '=', 5)->orWhereMonth('created_at', '=', 6);
@@ -510,7 +510,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 5, 1 => 6], $builder->getBindings());
     }
 
-    public function testOrWhereMonthSqlServer()
+    public function testOrWhereMonthSqlServer(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->select('*')->from('users')->whereMonth('created_at', '=', 5)->orWhereMonth('created_at', '=', 6);
@@ -518,7 +518,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 5, 1 => 6], $builder->getBindings());
     }
 
-    public function testWhereYearMySql()
+    public function testWhereYearMySql(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->whereYear('created_at', '=', 2014);
@@ -526,7 +526,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 2014], $builder->getBindings());
     }
 
-    public function testOrWhereYearMySql()
+    public function testOrWhereYearMySql(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->whereYear('created_at', '=', 2014)->orWhereYear('created_at', '=', 2015);
@@ -534,7 +534,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 2014, 1 => 2015], $builder->getBindings());
     }
 
-    public function testOrWhereYearPostgres()
+    public function testOrWhereYearPostgres(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->select('*')->from('users')->whereYear('created_at', '=', 2014)->orWhereYear('created_at', '=', 2015);
@@ -542,7 +542,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 2014, 1 => 2015], $builder->getBindings());
     }
 
-    public function testOrWhereYearSqlServer()
+    public function testOrWhereYearSqlServer(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->select('*')->from('users')->whereYear('created_at', '=', 2014)->orWhereYear('created_at', '=', 2015);
@@ -550,7 +550,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 2014, 1 => 2015], $builder->getBindings());
     }
 
-    public function testWhereTimeMySql()
+    public function testWhereTimeMySql(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->whereTime('created_at', '>=', '22:00');
@@ -558,7 +558,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => '22:00'], $builder->getBindings());
     }
 
-    public function testWhereTimeOperatorOptionalMySql()
+    public function testWhereTimeOperatorOptionalMySql(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->whereTime('created_at', '22:00');
@@ -566,7 +566,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => '22:00'], $builder->getBindings());
     }
 
-    public function testWhereTimeOperatorOptionalPostgres()
+    public function testWhereTimeOperatorOptionalPostgres(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->select('*')->from('users')->whereTime('created_at', '22:00');
@@ -574,7 +574,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => '22:00'], $builder->getBindings());
     }
 
-    public function testWhereTimeSqlServer()
+    public function testWhereTimeSqlServer(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->select('*')->from('users')->whereTime('created_at', '22:00');
@@ -587,7 +587,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame([], $builder->getBindings());
     }
 
-    public function testOrWhereTimeMySql()
+    public function testOrWhereTimeMySql(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->whereTime('created_at', '<=', '10:00')->orWhereTime('created_at', '>=', '22:00');
@@ -595,7 +595,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => '10:00', 1 => '22:00'], $builder->getBindings());
     }
 
-    public function testOrWhereTimePostgres()
+    public function testOrWhereTimePostgres(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->select('*')->from('users')->whereTime('created_at', '<=', '10:00')->orWhereTime('created_at', '>=', '22:00');
@@ -603,7 +603,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => '10:00', 1 => '22:00'], $builder->getBindings());
     }
 
-    public function testOrWhereTimeSqlServer()
+    public function testOrWhereTimeSqlServer(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->select('*')->from('users')->whereTime('created_at', '<=', '10:00')->orWhereTime('created_at', '>=', '22:00');
@@ -616,7 +616,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => '10:00'], $builder->getBindings());
     }
 
-    public function testWhereDatePostgres()
+    public function testWhereDatePostgres(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->select('*')->from('users')->whereDate('created_at', '=', '2015-12-21');
@@ -640,7 +640,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select * from "users" where ("result"->>\'created_at\')::date = NOW()', $builder->toSql());
     }
 
-    public function testWhereDayPostgres()
+    public function testWhereDayPostgres(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->select('*')->from('users')->whereDay('created_at', '=', 1);
@@ -648,7 +648,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1], $builder->getBindings());
     }
 
-    public function testWhereMonthPostgres()
+    public function testWhereMonthPostgres(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->select('*')->from('users')->whereMonth('created_at', '=', 5);
@@ -656,7 +656,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 5], $builder->getBindings());
     }
 
-    public function testWhereYearPostgres()
+    public function testWhereYearPostgres(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->select('*')->from('users')->whereYear('created_at', '=', 2014);
@@ -664,7 +664,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 2014], $builder->getBindings());
     }
 
-    public function testWhereTimePostgres()
+    public function testWhereTimePostgres(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->select('*')->from('users')->whereTime('created_at', '>=', '22:00');
@@ -687,7 +687,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => '22:00'], $builder->getBindings());
     }
 
-    public function testWherePast()
+    public function testWherePast(): void
     {
         Carbon::setTestNow('2022-04-20 23:45:06.123456');
 
@@ -704,7 +704,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => $testDate], $builder->getBindings());
     }
 
-    public function testWherePastUsesArray()
+    public function testWherePastUsesArray(): void
     {
         Carbon::setTestNow('2022-04-20 12:34:56.123456');
 
@@ -721,7 +721,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => $testDate, 2 => $testDate], $builder->getBindings());
     }
 
-    public function testWhereTodayMySQL()
+    public function testWhereTodayMySQL(): void
     {
         Carbon::setTestNow('2022-04-20 12:34:56.123456');
 
@@ -736,7 +736,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => '2022-04-20'], $builder->getBindings());
     }
 
-    public function testPassingArrayToWhereTodayMySQL()
+    public function testPassingArrayToWhereTodayMySQL(): void
     {
         Carbon::setTestNow('2022-04-20 12:34:56.123456');
 
@@ -751,7 +751,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => '2022-04-20', 2 => '2022-04-20'], $builder->getBindings());
     }
 
-    public function testWhereTodaySqlServer()
+    public function testWhereTodaySqlServer(): void
     {
         Carbon::setTestNow('2022-04-20 12:34:56.123456');
 
@@ -766,7 +766,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => '2022-04-20'], $builder->getBindings());
     }
 
-    public function testPassingArrayToWhereTodaySqlServer()
+    public function testPassingArrayToWhereTodaySqlServer(): void
     {
         Carbon::setTestNow('2022-04-20 12:34:56.123456');
 
@@ -781,7 +781,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => '2022-04-20', 2 => '2022-04-20'], $builder->getBindings());
     }
 
-    public function testWhereFuture()
+    public function testWhereFuture(): void
     {
         Carbon::setTestNow('2022-04-22 21:01:23.123456');
 
@@ -798,7 +798,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => $testDate], $builder->getBindings());
     }
 
-    public function testPassingArrayToWhereFuture()
+    public function testPassingArrayToWhereFuture(): void
     {
         Carbon::setTestNow('2022-04-22 01:23:45.123456');
 
@@ -815,7 +815,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => $testDate, 2 => $testDate], $builder->getBindings());
     }
 
-    public function testWhereNowOrPast()
+    public function testWhereNowOrPast(): void
     {
         Carbon::setTestNow('2022-04-20 23:45:06.123456');
 
@@ -832,7 +832,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => $testDate], $builder->getBindings());
     }
 
-    public function testWhereNowOrPastUsesArray()
+    public function testWhereNowOrPastUsesArray(): void
     {
         Carbon::setTestNow('2022-04-20 12:34:56.123456');
 
@@ -849,7 +849,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => $testDate, 2 => $testDate], $builder->getBindings());
     }
 
-    public function testWhereNowOrFuture()
+    public function testWhereNowOrFuture(): void
     {
         Carbon::setTestNow('2022-04-22 21:01:23.123456');
 
@@ -866,7 +866,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => $testDate], $builder->getBindings());
     }
 
-    public function testWhereNowOrFutureUsesArray()
+    public function testWhereNowOrFutureUsesArray(): void
     {
         Carbon::setTestNow('2022-04-22 01:23:45.123456');
 
@@ -883,7 +883,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => $testDate, 2 => $testDate], $builder->getBindings());
     }
 
-    public function testWhereBeforeTodayMySQL()
+    public function testWhereBeforeTodayMySQL(): void
     {
         Carbon::setTestNow('2022-04-20 12:34:56.123456');
 
@@ -898,7 +898,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => '2022-04-20'], $builder->getBindings());
     }
 
-    public function testWhereTodayOrBeforeMySQL()
+    public function testWhereTodayOrBeforeMySQL(): void
     {
         Carbon::setTestNow('2022-04-20 12:34:56.123456');
 
@@ -913,7 +913,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => '2022-04-20'], $builder->getBindings());
     }
 
-    public function testWhereAfterTodayMySQL()
+    public function testWhereAfterTodayMySQL(): void
     {
         Carbon::setTestNow('2022-04-20 12:34:56.123456');
 
@@ -928,7 +928,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => '2022-04-20'], $builder->getBindings());
     }
 
-    public function testWhereTodayOrAfterMySQL()
+    public function testWhereTodayOrAfterMySQL(): void
     {
         Carbon::setTestNow('2022-04-20 12:34:56.123456');
 
@@ -943,7 +943,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => '2022-04-20'], $builder->getBindings());
     }
 
-    public function testPassingArrayToTodayRelativeWhereMySQL()
+    public function testPassingArrayToTodayRelativeWhereMySQL(): void
     {
         Carbon::setTestNow('2022-04-20 12:34:56.123456');
 
@@ -958,7 +958,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => '2022-04-20', 1 => '2022-04-20'], $builder->getBindings());
     }
 
-    public function testTodayRelativeWhereClausesSqlServer()
+    public function testTodayRelativeWhereClausesSqlServer(): void
     {
         Carbon::setTestNow('2022-04-20 12:34:56.123456');
 
@@ -983,7 +983,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => '2022-04-20'], $builder->getBindings());
     }
 
-    public function testPassingArrayToTodayRelativeWhereSqlServer()
+    public function testPassingArrayToTodayRelativeWhereSqlServer(): void
     {
         Carbon::setTestNow('2022-04-20 12:34:56.123456');
 
@@ -993,7 +993,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => '2022-04-20', 1 => '2022-04-20'], $builder->getBindings());
     }
 
-    public function testWhereBinaryClauseMariaDb()
+    public function testWhereBinaryClauseMariaDb(): void
     {
         $builder = $this->getMariaDbBuilder();
         $builder->select('*')->from('users')->whereBinary('name', 'john');
@@ -1006,7 +1006,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 'john'], $builder->getBindings());
     }
 
-    public function testWhereBinaryClauseMysql()
+    public function testWhereBinaryClauseMysql(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->whereBinary('name', 'john');
@@ -1029,7 +1029,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => 'john'], $builder->getBindings());
     }
 
-    public function testWhereBinaryClausePostgres()
+    public function testWhereBinaryClausePostgres(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->select('*')->from('users')->whereBinary('name', 'john');
@@ -1040,7 +1040,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->toSql();
     }
 
-    public function testWhereBinaryClauseSqlite()
+    public function testWhereBinaryClauseSqlite(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->select('*')->from('users')->whereBinary('name', 'john');
@@ -1051,7 +1051,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->toSql();
     }
 
-    public function testWhereBinaryClauseSqlServer()
+    public function testWhereBinaryClauseSqlServer(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->select('*')->from('users')->whereBinary('name', 'john');
@@ -1062,7 +1062,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->toSql();
     }
 
-    public function testWhereLikePostgres()
+    public function testWhereLikePostgres(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->select('*')->from('users')->where('id', 'like', '1');
@@ -1090,7 +1090,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => '1'], $builder->getBindings());
     }
 
-    public function testWhereLikeClausePostgres()
+    public function testWhereLikeClausePostgres(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->select('*')->from('users')->whereLike('id', '1');
@@ -1123,7 +1123,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => '1'], $builder->getBindings());
     }
 
-    public function testWhereLikeClauseMysql()
+    public function testWhereLikeClauseMysql(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->whereLike('id', '1');
@@ -1156,7 +1156,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => '1'], $builder->getBindings());
     }
 
-    public function testWhereLikeClauseSqlite()
+    public function testWhereLikeClauseSqlite(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->select('*')->from('users')->whereLike('id', '1');
@@ -1194,7 +1194,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 'John%', 1 => 'Jane*'], $builder->getBindings());
     }
 
-    public function testWhereLikeClauseSqlServer()
+    public function testWhereLikeClauseSqlServer(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->select('*')->from('users')->whereLike('id', '1');
@@ -1212,7 +1212,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => '1'], $builder->getBindings());
     }
 
-    public function testWhereDateSqlite()
+    public function testWhereDateSqlite(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->select('*')->from('users')->whereDate('created_at', '=', '2015-12-21');
@@ -1224,7 +1224,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select * from "users" where strftime(\'%Y-%m-%d\', "created_at") = cast(NOW() as text)', $builder->toSql());
     }
 
-    public function testWhereDaySqlite()
+    public function testWhereDaySqlite(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->select('*')->from('users')->whereDay('created_at', '=', 1);
@@ -1232,7 +1232,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1], $builder->getBindings());
     }
 
-    public function testWhereMonthSqlite()
+    public function testWhereMonthSqlite(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->select('*')->from('users')->whereMonth('created_at', '=', 5);
@@ -1240,7 +1240,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 5], $builder->getBindings());
     }
 
-    public function testWhereYearSqlite()
+    public function testWhereYearSqlite(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->select('*')->from('users')->whereYear('created_at', '=', 2014);
@@ -1248,7 +1248,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 2014], $builder->getBindings());
     }
 
-    public function testWhereTimeSqlite()
+    public function testWhereTimeSqlite(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->select('*')->from('users')->whereTime('created_at', '>=', '22:00');
@@ -1256,7 +1256,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => '22:00'], $builder->getBindings());
     }
 
-    public function testWhereTimeOperatorOptionalSqlite()
+    public function testWhereTimeOperatorOptionalSqlite(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->select('*')->from('users')->whereTime('created_at', '22:00');
@@ -1264,7 +1264,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => '22:00'], $builder->getBindings());
     }
 
-    public function testWhereDateSqlServer()
+    public function testWhereDateSqlServer(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->select('*')->from('users')->whereDate('created_at', '=', '2015-12-21');
@@ -1276,7 +1276,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select * from [users] where cast([created_at] as date) = NOW()', $builder->toSql());
     }
 
-    public function testWhereDaySqlServer()
+    public function testWhereDaySqlServer(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->select('*')->from('users')->whereDay('created_at', '=', 1);
@@ -1284,7 +1284,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1], $builder->getBindings());
     }
 
-    public function testWhereMonthSqlServer()
+    public function testWhereMonthSqlServer(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->select('*')->from('users')->whereMonth('created_at', '=', 5);
@@ -1292,7 +1292,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 5], $builder->getBindings());
     }
 
-    public function testWhereYearSqlServer()
+    public function testWhereYearSqlServer(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->select('*')->from('users')->whereYear('created_at', '=', 2014);
@@ -1300,7 +1300,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 2014], $builder->getBindings());
     }
 
-    public function testWhereNullSafeEquals()
+    public function testWhereNullSafeEquals(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereNullSafeEquals('foo', 'bar');
@@ -1313,7 +1313,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['bar', 'qux'], $builder->getBindings());
     }
 
-    public function testOrWhereNullSafeEquals()
+    public function testOrWhereNullSafeEquals(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('foo', 'bar')->orWhereNullSafeEquals('baz', 'qux');
@@ -1321,7 +1321,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['bar', 'qux'], $builder->getBindings());
     }
 
-    public function testWhereNullSafeEqualsViaNullSafeOperator()
+    public function testWhereNullSafeEqualsViaNullSafeOperator(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('foo', '<=>', 'bar');
@@ -1329,14 +1329,14 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['bar'], $builder->getBindings());
     }
 
-    public function testWhereNullSafeEqualsWithNullViaOperator()
+    public function testWhereNullSafeEqualsWithNullViaOperator(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('foo', '<=>', null);
         $this->assertSame('select * from "users" where "foo" is null', $builder->toSql());
     }
 
-    public function testWhereNullSafeEqualsMySql()
+    public function testWhereNullSafeEqualsMySql(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->whereNullSafeEquals('foo', 'bar');
@@ -1349,7 +1349,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['bar'], $builder->getBindings());
     }
 
-    public function testWhereNullSafeEqualsSQLite()
+    public function testWhereNullSafeEqualsSQLite(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->select('*')->from('users')->whereNullSafeEquals('foo', 'bar');
@@ -1362,7 +1362,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['bar'], $builder->getBindings());
     }
 
-    public function testWhereNullSafeEqualsPostgres()
+    public function testWhereNullSafeEqualsPostgres(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->select('*')->from('users')->whereNullSafeEquals('foo', 'bar');
@@ -1375,7 +1375,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['bar'], $builder->getBindings());
     }
 
-    public function testWhereNullSafeEqualsSqlServer()
+    public function testWhereNullSafeEqualsSqlServer(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->select('*')->from('users')->whereNullSafeEquals('foo', 'bar');
@@ -1388,7 +1388,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['bar'], $builder->getBindings());
     }
 
-    public function testWhereBetweens()
+    public function testWhereBetweens(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereBetween('id', [1, 2]);
@@ -1460,7 +1460,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 'published', 1 => 1, 2 => 2], $builder->getBindings());
     }
 
-    public function testOrWhereBetween()
+    public function testOrWhereBetween(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('id', '=', 1)->orWhereBetween('id', [3, 5]);
@@ -1493,7 +1493,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1], $builder->getBindings());
     }
 
-    public function testOrWhereNotBetween()
+    public function testOrWhereNotBetween(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('id', '=', 1)->orWhereNotBetween('id', [3, 5]);
@@ -1526,7 +1526,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1], $builder->getBindings());
     }
 
-    public function testWhereBetweenColumns()
+    public function testWhereBetweenColumns(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereBetweenColumns('id', ['users.created_at', 'users.updated_at']);
@@ -1551,7 +1551,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 'published'], $builder->getBindings());
     }
 
-    public function testOrWhereBetweenColumns()
+    public function testOrWhereBetweenColumns(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('id', 2)->orWhereBetweenColumns('id', ['users.created_at', 'users.updated_at']);
@@ -1569,7 +1569,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 2], $builder->getBindings());
     }
 
-    public function testOrWhereNotBetweenColumns()
+    public function testOrWhereNotBetweenColumns(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('id', 2)->orWhereNotBetweenColumns('id', ['users.created_at', 'users.updated_at']);
@@ -1587,7 +1587,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 2], $builder->getBindings());
     }
 
-    public function testWhereValueBetween()
+    public function testWhereValueBetween(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereValueBetween('2020-01-01 19:30:00', ['created_at', 'updated_at']);
@@ -1610,7 +1610,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([], $builder->getBindings());
     }
 
-    public function testOrWhereValueBetween()
+    public function testOrWhereValueBetween(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('id', 2)->orWhereValueBetween('2020-01-01 19:30:00', ['created_at', 'updated_at']);
@@ -1633,7 +1633,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 2], $builder->getBindings());
     }
 
-    public function testWhereValueNotBetween()
+    public function testWhereValueNotBetween(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereValueNotBetween('2020-01-01 19:30:00', ['created_at', 'updated_at']);
@@ -1656,7 +1656,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([], $builder->getBindings());
     }
 
-    public function testOrWhereValueNotBetween()
+    public function testOrWhereValueNotBetween(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('id', 2)->orWhereValueNotBetween('2020-01-01 19:30:00', ['created_at', 'updated_at']);
@@ -1679,7 +1679,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 2], $builder->getBindings());
     }
 
-    public function testBasicOrWheres()
+    public function testBasicOrWheres(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('id', '=', 1)->orWhere('email', '=', 'foo');
@@ -1687,7 +1687,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => 'foo'], $builder->getBindings());
     }
 
-    public function testBasicOrWhereNot()
+    public function testBasicOrWhereNot(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->orWhereNot('name', 'foo')->orWhereNot('name', '<>', 'bar');
@@ -1695,7 +1695,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['foo', 'bar'], $builder->getBindings());
     }
 
-    public function testRawWheres()
+    public function testRawWheres(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereRaw('id = ? or email = ?', [1, 'foo']);
@@ -1703,7 +1703,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => 'foo'], $builder->getBindings());
     }
 
-    public function testRawOrWheres()
+    public function testRawOrWheres(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('id', '=', 1)->orWhereRaw('email = ?', ['foo']);
@@ -1711,7 +1711,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => 'foo'], $builder->getBindings());
     }
 
-    public function testBasicWhereIns()
+    public function testBasicWhereIns(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereIn('id', [1, 2, 3]);
@@ -1744,7 +1744,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => 1, 2 => 2, 3 => 3], $builder->getBindings());
     }
 
-    public function testBasicWhereInsException()
+    public function testBasicWhereInsException(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $builder = $this->getBuilder();
@@ -1758,7 +1758,7 @@ class DatabaseQueryBuilderTest extends TestCase
         ]);
     }
 
-    public function testBasicWhereNotIns()
+    public function testBasicWhereNotIns(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereNotIn('id', [1, 2, 3]);
@@ -1771,7 +1771,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => 1, 2 => 2, 3 => 3], $builder->getBindings());
     }
 
-    public function testRawWhereIns()
+    public function testRawWhereIns(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereIn('id', [new Raw(1)]);
@@ -1783,7 +1783,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1], $builder->getBindings());
     }
 
-    public function testEmptyWhereIns()
+    public function testEmptyWhereIns(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereIn('id', []);
@@ -1796,7 +1796,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1], $builder->getBindings());
     }
 
-    public function testEmptyWhereNotIns()
+    public function testEmptyWhereNotIns(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereNotIn('id', []);
@@ -1809,7 +1809,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1], $builder->getBindings());
     }
 
-    public function testWhereIntegerInRaw()
+    public function testWhereIntegerInRaw(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereIntegerInRaw('id', [
@@ -1829,7 +1829,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame([], $builder->getBindings());
     }
 
-    public function testOrWhereIntegerInRaw()
+    public function testOrWhereIntegerInRaw(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('id', '=', 1)->orWhereIntegerInRaw('id', ['1a', 2]);
@@ -1837,7 +1837,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1], $builder->getBindings());
     }
 
-    public function testWhereIntegerNotInRaw()
+    public function testWhereIntegerNotInRaw(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereIntegerNotInRaw('id', ['1a', 2]);
@@ -1845,7 +1845,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame([], $builder->getBindings());
     }
 
-    public function testOrWhereIntegerNotInRaw()
+    public function testOrWhereIntegerNotInRaw(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('id', '=', 1)->orWhereIntegerNotInRaw('id', ['1a', 2]);
@@ -1853,7 +1853,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1], $builder->getBindings());
     }
 
-    public function testEmptyWhereIntegerInRaw()
+    public function testEmptyWhereIntegerInRaw(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereIntegerInRaw('id', []);
@@ -1861,7 +1861,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame([], $builder->getBindings());
     }
 
-    public function testEmptyWhereIntegerNotInRaw()
+    public function testEmptyWhereIntegerNotInRaw(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereIntegerNotInRaw('id', []);
@@ -1869,7 +1869,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame([], $builder->getBindings());
     }
 
-    public function testBasicWhereColumn()
+    public function testBasicWhereColumn(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereColumn('first_name', 'last_name')->orWhereColumn('first_name', 'middle_name');
@@ -1882,7 +1882,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame([], $builder->getBindings());
     }
 
-    public function testArrayWhereColumn()
+    public function testArrayWhereColumn(): void
     {
         $conditions = [
             ['first_name', 'last_name'],
@@ -1895,7 +1895,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame([], $builder->getBindings());
     }
 
-    public function testWhereFulltextMySql()
+    public function testWhereFulltextMySql(): void
     {
         $builder = $this->getMySqlBuilderWithProcessor();
         $builder->select('*')->from('users')->whereFullText('body', 'Hello World');
@@ -1923,7 +1923,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['Car,Plane'], $builder->getBindings());
     }
 
-    public function testWhereFulltextPostgres()
+    public function testWhereFulltextPostgres(): void
     {
         $builder = $this->getPostgresBuilderWithProcessor();
         $builder->select('*')->from('users')->whereFullText('body', 'Hello World');
@@ -1998,7 +1998,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['Car Plane'], $builder->getBindings());
     }
 
-    public function testWhereAll()
+    public function testWhereAll(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereAll(['last_name', 'email'], '%Otwell%');
@@ -2019,7 +2019,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['%Otwell%', '%Otwell%'], $builder->getBindings());
     }
 
-    public function testOrWhereAll()
+    public function testOrWhereAll(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('first_name', 'like', '%Taylor%')->orWhereAll(['last_name', 'email'], 'like', '%Otwell%');
@@ -2045,7 +2045,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['%Taylor%', '%Otwell%', '%Otwell%'], $builder->getBindings());
     }
 
-    public function testWhereAny()
+    public function testWhereAny(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereAny(['last_name', 'email'], 'like', '%Otwell%');
@@ -2066,7 +2066,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['%Otwell%', '%Otwell%'], $builder->getBindings());
     }
 
-    public function testOrWhereAny()
+    public function testOrWhereAny(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('first_name', 'like', '%Taylor%')->orWhereAny(['last_name', 'email'], 'like', '%Otwell%');
@@ -2092,7 +2092,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['%Taylor%', '%Otwell%', '%Otwell%'], $builder->getBindings());
     }
 
-    public function testWhereNone()
+    public function testWhereNone(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereNone(['last_name', 'email'], 'like', '%Otwell%');
@@ -2118,7 +2118,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['%Otwell%', '%Otwell%'], $builder->getBindings());
     }
 
-    public function testOrWhereNone()
+    public function testOrWhereNone(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('first_name', 'like', '%Taylor%')->orWhereNone(['last_name', 'email'], 'like', '%Otwell%');
@@ -2144,7 +2144,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['%Taylor%', '%Otwell%', '%Otwell%'], $builder->getBindings());
     }
 
-    public function testUnions()
+    public function testUnions(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('id', '=', 1);
@@ -2193,7 +2193,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => 2], $builder->getBindings());
     }
 
-    public function testUnionAlls()
+    public function testUnionAlls(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('id', '=', 1);
@@ -2216,7 +2216,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => 2], $builder->getBindings());
     }
 
-    public function testMultipleUnions()
+    public function testMultipleUnions(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('id', '=', 1);
@@ -2226,7 +2226,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => 2, 2 => 3], $builder->getBindings());
     }
 
-    public function testMultipleUnionAlls()
+    public function testMultipleUnionAlls(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('id', '=', 1);
@@ -2236,7 +2236,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => 2, 2 => 3], $builder->getBindings());
     }
 
-    public function testUnionOrderBys()
+    public function testUnionOrderBys(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('id', '=', 1);
@@ -2246,7 +2246,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => 2], $builder->getBindings());
     }
 
-    public function testUnionLimitsAndOffsets()
+    public function testUnionLimitsAndOffsets(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users');
@@ -2269,7 +2269,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals($expectedSql, $builder->toSql());
     }
 
-    public function testUnionWithJoin()
+    public function testUnionWithJoin(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users');
@@ -2281,7 +2281,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1], $builder->getBindings());
     }
 
-    public function testMySqlUnionOrderBys()
+    public function testMySqlUnionOrderBys(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->where('id', '=', 1);
@@ -2291,7 +2291,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => 2], $builder->getBindings());
     }
 
-    public function testMySqlUnionLimitsAndOffsets()
+    public function testMySqlUnionLimitsAndOffsets(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users');
@@ -2300,7 +2300,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('(select * from `users`) union (select * from `dogs`) limit 10 offset 5', $builder->toSql());
     }
 
-    public function testUnionAggregate()
+    public function testUnionAggregate(): void
     {
         $expected = 'select count(*) as `aggregate` from ((select * from `posts`) union (select * from `videos`)) as `temp_table`';
         $builder = $this->getMySqlBuilder();
@@ -2333,7 +2333,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->from('posts')->union($this->getSqlServerBuilder()->from('videos'))->count();
     }
 
-    public function testHavingAggregate()
+    public function testHavingAggregate(): void
     {
         $expected = 'select count(*) as `aggregate` from (select (select `count(*)` from `videos` where `posts`.`id` = `videos`.`post_id`) as `videos_count` from `posts` having `videos_count` > ?) as `temp_table`';
         $builder = $this->getMySqlBuilder();
@@ -2353,7 +2353,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => 2], $builder->getBindings());
     }
 
-    public function testSubSelectWhereIns()
+    public function testSubSelectWhereIns(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereIn('id', function ($q): void {
@@ -2370,7 +2370,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([25], $builder->getBindings());
     }
 
-    public function testBasicWhereNulls()
+    public function testBasicWhereNulls(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereNull('id');
@@ -2383,7 +2383,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1], $builder->getBindings());
     }
 
-    public function testBasicWhereNullExpressionsMysql()
+    public function testBasicWhereNullExpressionsMysql(): void
     {
         $builder = $this->getMysqlBuilder();
         $builder->select('*')->from('users')->whereNull(new Raw('id'));
@@ -2396,35 +2396,35 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1], $builder->getBindings());
     }
 
-    public function testJsonWhereNullMysql()
+    public function testJsonWhereNullMysql(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->whereNull('items->id');
         $this->assertSame('select * from `users` where (json_extract(`items`, \'$."id"\') is null OR json_type(json_extract(`items`, \'$."id"\')) = json_type(\'null\'))', $builder->toSql());
     }
 
-    public function testJsonWhereNotNullMysql()
+    public function testJsonWhereNotNullMysql(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->whereNotNull('items->id');
         $this->assertSame('select * from `users` where (json_extract(`items`, \'$."id"\') is not null AND json_type(json_extract(`items`, \'$."id"\')) != json_type(\'null\'))', $builder->toSql());
     }
 
-    public function testJsonWhereNullExpressionMysql()
+    public function testJsonWhereNullExpressionMysql(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->whereNull(new Raw('items->id'));
         $this->assertSame('select * from `users` where (json_extract(`items`, \'$."id"\') is null OR json_type(json_extract(`items`, \'$."id"\')) = json_type(\'null\'))', $builder->toSql());
     }
 
-    public function testJsonWhereNotNullExpressionMysql()
+    public function testJsonWhereNotNullExpressionMysql(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->whereNotNull(new Raw('items->id'));
         $this->assertSame('select * from `users` where (json_extract(`items`, \'$."id"\') is not null AND json_type(json_extract(`items`, \'$."id"\')) != json_type(\'null\'))', $builder->toSql());
     }
 
-    public function testArrayWhereNulls()
+    public function testArrayWhereNulls(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereNull(['id', 'expires_at']);
@@ -2437,7 +2437,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1], $builder->getBindings());
     }
 
-    public function testBasicWhereNotNulls()
+    public function testBasicWhereNotNulls(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereNotNull('id');
@@ -2450,7 +2450,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1], $builder->getBindings());
     }
 
-    public function testArrayWhereNotNulls()
+    public function testArrayWhereNotNulls(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereNotNull(['id', 'expires_at']);
@@ -2463,7 +2463,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1], $builder->getBindings());
     }
 
-    public function testGroupBys()
+    public function testGroupBys(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->groupBy('email');
@@ -2491,7 +2491,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['whereRawBinding', 'groupByRawBinding', 'havingRawBinding'], $builder->getBindings());
     }
 
-    public function testOrderBys()
+    public function testOrderBys(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->orderBy('email')->orderBy('age', 'desc');
@@ -2520,7 +2520,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([1, 1, 'news', 'opinion'], $builder->getBindings());
     }
 
-    public function testLatest()
+    public function testLatest(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->latest();
@@ -2535,7 +2535,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select * from "users" order by "updated_at" desc', $builder->toSql());
     }
 
-    public function testOldest()
+    public function testOldest(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->oldest();
@@ -2550,42 +2550,42 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select * from "users" order by "updated_at" asc', $builder->toSql());
     }
 
-    public function testInRandomOrderMySql()
+    public function testInRandomOrderMySql(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->inRandomOrder();
         $this->assertSame('select * from "users" order by RANDOM()', $builder->toSql());
     }
 
-    public function testInRandomOrderMySqlGrammarWithoutSeed()
+    public function testInRandomOrderMySqlGrammarWithoutSeed(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->inRandomOrder();
         $this->assertSame('select * from `users` order by RAND()', $builder->toSql());
     }
 
-    public function testInRandomOrderMySqlGrammarWithSeed()
+    public function testInRandomOrderMySqlGrammarWithSeed(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->inRandomOrder(123);
         $this->assertSame('select * from `users` order by RAND(123)', $builder->toSql());
     }
 
-    public function testInRandomOrderPostgres()
+    public function testInRandomOrderPostgres(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->select('*')->from('users')->inRandomOrder();
         $this->assertSame('select * from "users" order by RANDOM()', $builder->toSql());
     }
 
-    public function testInRandomOrderSqlServer()
+    public function testInRandomOrderSqlServer(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->select('*')->from('users')->inRandomOrder();
         $this->assertSame('select * from [users] order by NEWID()', $builder->toSql());
     }
 
-    public function testInOrderOf()
+    public function testInOrderOf(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->inOrderOf('status', ['active', 'pending', 'inactive']);
@@ -2593,7 +2593,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['active', 'pending', 'inactive'], $builder->getBindings());
     }
 
-    public function testInOrderOfWithExistingOrders()
+    public function testInOrderOfWithExistingOrders(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->inOrderOf('status', ['active', 'pending'])->orderBy('name');
@@ -2601,14 +2601,14 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['active', 'pending'], $builder->getBindings());
     }
 
-    public function testInOrderOfWithEmptyValues()
+    public function testInOrderOfWithEmptyValues(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->inOrderOf('status', []);
         $this->assertSame('select * from "users"', $builder->toSql());
     }
 
-    public function testInOrderOfWithSingleValue()
+    public function testInOrderOfWithSingleValue(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->inOrderOf('status', ['active']);
@@ -2616,7 +2616,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['active'], $builder->getBindings());
     }
 
-    public function testInOrderOfMySql()
+    public function testInOrderOfMySql(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->inOrderOf('status', ['active', 'pending']);
@@ -2624,7 +2624,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['active', 'pending'], $builder->getBindings());
     }
 
-    public function testInOrderOfPostgres()
+    public function testInOrderOfPostgres(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->select('*')->from('users')->inOrderOf('status', ['active', 'pending']);
@@ -2632,7 +2632,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['active', 'pending'], $builder->getBindings());
     }
 
-    public function testInOrderOfSqlServer()
+    public function testInOrderOfSqlServer(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->select('*')->from('users')->inOrderOf('status', ['active', 'pending']);
@@ -2640,7 +2640,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['active', 'pending'], $builder->getBindings());
     }
 
-    public function testInOrderOfWithIntegerValues()
+    public function testInOrderOfWithIntegerValues(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->inOrderOf('id', [5, 2, 8]);
@@ -2648,7 +2648,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([5, 2, 8], $builder->getBindings());
     }
 
-    public function testInOrderOfWithWhereClause()
+    public function testInOrderOfWithWhereClause(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('active', true)->inOrderOf('status', ['pending', 'approved']);
@@ -2656,7 +2656,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([true, 'pending', 'approved'], $builder->getBindings());
     }
 
-    public function testInOrderOfWithBackedEnumValues()
+    public function testInOrderOfWithBackedEnumValues(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->inOrderOf('status', [StringStatus::pending, StringStatus::done, StringStatus::draft]);
@@ -2664,7 +2664,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['pending', 'done', 'draft'], $builder->getBindings());
     }
 
-    public function testInOrderOfWithIntegerBackedEnumValues()
+    public function testInOrderOfWithIntegerBackedEnumValues(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->inOrderOf('status', [IntegerStatus::done, IntegerStatus::pending]);
@@ -2672,7 +2672,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([2, 1], $builder->getBindings());
     }
 
-    public function testOrderBysSqlServer()
+    public function testOrderBysSqlServer(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->select('*')->from('users')->orderBy('email')->orderBy('age', 'desc');
@@ -2706,7 +2706,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select * from [users] order by [email] desc offset 25 rows fetch next 10 rows only', $builder->toSql());
     }
 
-    public function testReorder()
+    public function testReorder(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->orderBy('name');
@@ -2735,7 +2735,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame([], $builder->getBindings());
     }
 
-    public function testOrderBySubQueries()
+    public function testOrderBySubQueries(): void
     {
         $expected = 'select * from "users" order by (select "created_at" from "logins" where "user_id" = "users"."id" limit 1)';
         $subQuery = function ($query) {
@@ -2759,7 +2759,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([1, 1, 'news', 'opinion'], $builder->getBindings());
     }
 
-    public function testOrderByInvalidDirectionParam()
+    public function testOrderByInvalidDirectionParam(): void
     {
         $this->expectException(InvalidArgumentException::class);
 
@@ -2767,7 +2767,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->select('*')->from('users')->orderBy('age', 'asec');
     }
 
-    public function testHavings()
+    public function testHavings(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->having('email', '>', 1);
@@ -2796,7 +2796,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select "category", count(*) as "total" from "item" where "department" = ? group by "category" having "total" > ?', $builder->toSql());
     }
 
-    public function testNestedHavings()
+    public function testNestedHavings(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->having('email', '=', 'foo')->orHaving(function ($q): void {
@@ -2806,7 +2806,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 'foo', 1 => 'bar', 2 => 25], $builder->getBindings());
     }
 
-    public function testNestedHavingBindings()
+    public function testNestedHavingBindings(): void
     {
         $builder = $this->getBuilder();
         $builder->having('email', '=', 'foo')->having(function ($q): void {
@@ -2815,7 +2815,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 'foo', 1 => 'bar'], $builder->getBindings());
     }
 
-    public function testHavingBetweens()
+    public function testHavingBetweens(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->havingBetween('id', [1, 2, 3]);
@@ -2828,7 +2828,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => 2], $builder->getBindings());
     }
 
-    public function testHavingNull()
+    public function testHavingNull(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->havingNull('email');
@@ -2863,7 +2863,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select "category", count(*) as "total" from "item" where "department" = ? group by "category" having "total" is null', $builder->toSql());
     }
 
-    public function testHavingNotNull()
+    public function testHavingNotNull(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->havingNotNull('email');
@@ -2898,7 +2898,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select "category", count(*) as "total" from "item" where "department" = ? group by "category" having "total" is not null', $builder->toSql());
     }
 
-    public function testHavingExpression()
+    public function testHavingExpression(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->having(
@@ -2914,14 +2914,14 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame([], $builder->getBindings());
     }
 
-    public function testHavingShortcut()
+    public function testHavingShortcut(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->having('email', 1)->orHaving('email', 2);
         $this->assertSame('select * from "users" having "email" = ? or "email" = ?', $builder->toSql());
     }
 
-    public function testHavingFollowedBySelectGet()
+    public function testHavingFollowedBySelectGet(): void
     {
         $builder = $this->getBuilder();
         $query = 'select "category", count(*) as "total" from "item" where "department" = ? group by "category" having "total" > ?';
@@ -2945,7 +2945,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([['category' => 'rock', 'total' => 5]], $result->all());
     }
 
-    public function testRawHavings()
+    public function testRawHavings(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->havingRaw('user_foo < user_bar');
@@ -2960,7 +2960,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select * from "users" having "last_login_date" between ? and ? or user_foo < user_bar', $builder->toSql());
     }
 
-    public function testLimitsAndOffsets()
+    public function testLimitsAndOffsets(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->offset(5)->limit(10);
@@ -2995,7 +2995,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select * from "users" offset 5', $builder->toSql());
     }
 
-    public function testForPage()
+    public function testForPage(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->forPage(2, 15);
@@ -3022,7 +3022,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select * from "users" limit 0 offset 0', $builder->toSql());
     }
 
-    public function testForPageBeforeId()
+    public function testForPageBeforeId(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->forPageBeforeId(15, null);
@@ -3033,7 +3033,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select * from "users" where "id" < ? order by "id" desc limit 15', $builder->toSql());
     }
 
-    public function testForPageAfterId()
+    public function testForPageAfterId(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->forPageAfterId(15, null);
@@ -3044,7 +3044,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select * from "users" where "id" > ? order by "id" asc limit 15', $builder->toSql());
     }
 
-    public function testGetCountForPaginationWithBindings()
+    public function testGetCountForPaginationWithBindings(): void
     {
         $builder = $this->getBuilder();
         $builder->from('users')->selectSub(function ($q): void {
@@ -3061,7 +3061,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([4], $builder->getBindings());
     }
 
-    public function testGetCountForPaginationWithColumnAliases()
+    public function testGetCountForPaginationWithColumnAliases(): void
     {
         $builder = $this->getBuilder();
         $columns = ['body as post_body', 'teaser', 'posts.created as published'];
@@ -3076,7 +3076,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $count);
     }
 
-    public function testGetCountForPaginationWithUnion()
+    public function testGetCountForPaginationWithUnion(): void
     {
         $builder = $this->getBuilder();
         $builder->from('posts')->select('id')->union($this->getBuilder()->from('videos')->select('id'));
@@ -3090,7 +3090,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $count);
     }
 
-    public function testGetCountForPaginationWithUnionOrders()
+    public function testGetCountForPaginationWithUnionOrders(): void
     {
         $builder = $this->getBuilder();
         $builder->from('posts')->select('id')->union($this->getBuilder()->from('videos')->select('id'))->latest();
@@ -3104,7 +3104,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $count);
     }
 
-    public function testGetCountForPaginationWithUnionLimitAndOffset()
+    public function testGetCountForPaginationWithUnionLimitAndOffset(): void
     {
         $builder = $this->getBuilder();
         $builder->from('posts')->select('id')->union($this->getBuilder()->from('videos')->select('id'))->limit(15)->offset(1);
@@ -3118,7 +3118,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $count);
     }
 
-    public function testGetCountForPaginationWithGroupedUnionLimitAndOffset()
+    public function testGetCountForPaginationWithGroupedUnionLimitAndOffset(): void
     {
         $builder = $this->getBuilder();
         $builder->from('posts')->select('category')->groupBy('category')->unionAll($this->getBuilder()->from('videos')->select('category'))->limit(15)->offset(1);
@@ -3132,7 +3132,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $count);
     }
 
-    public function testGetCountForPaginationWithGroupedUnionOrders()
+    public function testGetCountForPaginationWithGroupedUnionOrders(): void
     {
         $builder = $this->getBuilder();
         $builder->from('posts')->select('category')->groupBy('category')->unionAll($this->getBuilder()->from('videos')->select('category'))->orderBy('category')->orderByRaw('field(category, ?)', ['news']);
@@ -3147,7 +3147,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame(['news'], $builder->getRawBindings()['unionOrder']);
     }
 
-    public function testWhereShortcut()
+    public function testWhereShortcut(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('id', 1)->orWhere('name', 'foo');
@@ -3155,7 +3155,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => 'foo'], $builder->getBindings());
     }
 
-    public function testOrWheresHaveConsistentResults()
+    public function testOrWheresHaveConsistentResults(): void
     {
         $queries = [];
         $builder = $this->getBuilder();
@@ -3186,7 +3186,7 @@ class DatabaseQueryBuilderTest extends TestCase
         ], $queries);
     }
 
-    public function testWhereWithArrayConditions()
+    public function testWhereWithArrayConditions(): void
     {
         // where(key, value)
 
@@ -3465,7 +3465,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 'xxxx', 1 => 2, 2 => 2], $builder->getBindings());
     }
 
-    public function testNestedWheres()
+    public function testNestedWheres(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('email', '=', 'foo')->orWhere(function ($q): void {
@@ -3475,7 +3475,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 'foo', 1 => 'bar', 2 => 25], $builder->getBindings());
     }
 
-    public function testNestedWhereBindings()
+    public function testNestedWhereBindings(): void
     {
         $builder = $this->getBuilder();
         $builder->where('email', '=', 'foo')->where(function ($q): void {
@@ -3484,7 +3484,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 'foo', 1 => 'bar'], $builder->getBindings());
     }
 
-    public function testWhereWithNamedValueAndNoOperator()
+    public function testWhereWithNamedValueAndNoOperator(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('email', value: 'foo');
@@ -3522,7 +3522,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['foo'], $builder->getBindings());
     }
 
-    public function testHavingWithNamedValueAndNoOperator()
+    public function testHavingWithNamedValueAndNoOperator(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->groupBy('email')->having('email', value: 'foo');
@@ -3535,7 +3535,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['foo'], $builder->getBindings());
     }
 
-    public function testWhereColumnWithNamedSecondAndNoOperator()
+    public function testWhereColumnWithNamedSecondAndNoOperator(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereColumn('first_name', second: 'last_name');
@@ -3546,7 +3546,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select * from "users" where "first_name" = "last_name"', $builder->toSql());
     }
 
-    public function testWhereNot()
+    public function testWhereNot(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereNot(function ($q): void {
@@ -3571,7 +3571,7 @@ class DatabaseQueryBuilderTest extends TestCase
     }
 
     #[DataProvider('operatorLikeValuesProvider')]
-    public function testShortFormWhereHelpersTreatSecondArgumentAsValue($value)
+    public function testShortFormWhereHelpersTreatSecondArgumentAsValue($value): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereNot('email', $value);
@@ -3616,7 +3616,7 @@ class DatabaseQueryBuilderTest extends TestCase
         ];
     }
 
-    public function testShortFormWhereNotTreatsNullAsValue()
+    public function testShortFormWhereNotTreatsNullAsValue(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereNot('email', null);
@@ -3624,21 +3624,21 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([], $builder->getBindings());
     }
 
-    public function testIncrementManyArgumentValidation1()
+    public function testIncrementManyArgumentValidation1(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('Non-numeric value passed as increment amount for column: \'col\'.'));
         $builder = $this->getBuilder();
         $builder->from('users')->incrementEach(['col' => 'a']);
     }
 
-    public function testIncrementManyArgumentValidation2()
+    public function testIncrementManyArgumentValidation2(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('Non-associative array passed to incrementEach method.'));
         $builder = $this->getBuilder();
         $builder->from('users')->incrementEach([11 => 11]);
     }
 
-    public function testWhereNotWithArrayConditions()
+    public function testWhereNotWithArrayConditions(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereNot([['foo', 1], ['bar', 2]]);
@@ -3656,7 +3656,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 1, 1 => 2], $builder->getBindings());
     }
 
-    public function testFullSubSelects()
+    public function testFullSubSelects(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('email', '=', 'foo')->orWhere('id', '=', function ($q): void {
@@ -3667,7 +3667,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 'foo', 1 => 'bar'], $builder->getBindings());
     }
 
-    public function testWhereExists()
+    public function testWhereExists(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('orders')->whereExists(function ($q): void {
@@ -3724,7 +3724,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select * from "orders" where exists (select * from "products" where "products"."id" = "orders"."id")', $builder->toSql());
     }
 
-    public function testBasicJoins()
+    public function testBasicJoins(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->join('contacts', 'users.id', 'contacts.id');
@@ -3740,7 +3740,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['bar', 'foo'], $builder->getBindings());
     }
 
-    public function testCrossJoins()
+    public function testCrossJoins(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('sizes')->crossJoin('colors');
@@ -3755,14 +3755,14 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select * from "tableB" cross join "tableA" on "tableA"."column1" = "tableB"."column2"', $builder->toSql());
     }
 
-    public function testCrossJoinSubs()
+    public function testCrossJoinSubs(): void
     {
         $builder = $this->getBuilder();
         $builder->selectRaw('(sale / overall.sales) * 100 AS percent_of_total')->from('sales')->crossJoinSub($this->getBuilder()->selectRaw('SUM(sale) AS sales')->from('sales'), 'overall');
         $this->assertSame('select (sale / overall.sales) * 100 AS percent_of_total from "sales" cross join (select SUM(sale) AS sales from "sales") as "overall"', $builder->toSql());
     }
 
-    public function testComplexJoin()
+    public function testComplexJoin(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->join('contacts', function ($j): void {
@@ -3782,7 +3782,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['foo', 'bar'], $builder->getBindings());
     }
 
-    public function testJoinWhereNull()
+    public function testJoinWhereNull(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->join('contacts', function ($j): void {
@@ -3797,7 +3797,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select * from "users" inner join "contacts" on "users"."id" = "contacts"."id" or "contacts"."deleted_at" is null', $builder->toSql());
     }
 
-    public function testJoinWhereNotNull()
+    public function testJoinWhereNotNull(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->join('contacts', function ($j): void {
@@ -3812,7 +3812,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select * from "users" inner join "contacts" on "users"."id" = "contacts"."id" or "contacts"."deleted_at" is not null', $builder->toSql());
     }
 
-    public function testJoinWhereIn()
+    public function testJoinWhereIn(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->join('contacts', function ($j): void {
@@ -3829,7 +3829,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([48, 'baz', null], $builder->getBindings());
     }
 
-    public function testJoinWhereInSubquery()
+    public function testJoinWhereInSubquery(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->join('contacts', function ($j): void {
@@ -3850,7 +3850,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['baz'], $builder->getBindings());
     }
 
-    public function testJoinWhereNotIn()
+    public function testJoinWhereNotIn(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->join('contacts', function ($j): void {
@@ -3867,7 +3867,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([48, 'baz', null], $builder->getBindings());
     }
 
-    public function testJoinsWithNestedConditions()
+    public function testJoinsWithNestedConditions(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->leftJoin('contacts', function ($j): void {
@@ -3892,7 +3892,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([1, 'UK', 'US'], $builder->getBindings());
     }
 
-    public function testJoinsWithAdvancedConditions()
+    public function testJoinsWithAdvancedConditions(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->leftJoin('contacts', function ($j): void {
@@ -3906,7 +3906,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['admin'], $builder->getBindings());
     }
 
-    public function testJoinsWithSubqueryCondition()
+    public function testJoinsWithSubqueryCondition(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->leftJoin('contacts', function ($j): void {
@@ -3932,7 +3932,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['1'], $builder->getBindings());
     }
 
-    public function testJoinsWithAdvancedSubqueryCondition()
+    public function testJoinsWithAdvancedSubqueryCondition(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->leftJoin('contacts', function ($j): void {
@@ -3951,7 +3951,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['1', true], $builder->getBindings());
     }
 
-    public function testJoinsWithNestedJoins()
+    public function testJoinsWithNestedJoins(): void
     {
         $builder = $this->getBuilder();
         $builder->select('users.id', 'contacts.id', 'contact_types.id')->from('users')->leftJoin('contacts', function ($j): void {
@@ -3960,7 +3960,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select "users"."id", "contacts"."id", "contact_types"."id" from "users" left join ("contacts" inner join "contact_types" on "contacts"."contact_type_id" = "contact_types"."id") on "users"."id" = "contacts"."id"', $builder->toSql());
     }
 
-    public function testJoinsWithMultipleNestedJoins()
+    public function testJoinsWithMultipleNestedJoins(): void
     {
         $builder = $this->getBuilder();
         $builder->select('users.id', 'contacts.id', 'contact_types.id', 'countries.id', 'planets.id')->from('users')->leftJoin('contacts', function ($j): void {
@@ -3979,7 +3979,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['1', 10000], $builder->getBindings());
     }
 
-    public function testJoinsWithNestedJoinWithAdvancedSubqueryCondition()
+    public function testJoinsWithNestedJoinWithAdvancedSubqueryCondition(): void
     {
         $builder = $this->getBuilder();
         $builder->select('users.id', 'contacts.id', 'contact_types.id')->from('users')->leftJoin('contacts', function ($j): void {
@@ -3999,7 +3999,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['1', 10000], $builder->getBindings());
     }
 
-    public function testJoinWithNestedOnCondition()
+    public function testJoinWithNestedOnCondition(): void
     {
         $builder = $this->getBuilder();
         $builder->select('users.id')->from('users')->join('contacts', function (JoinClause $j) {
@@ -4011,7 +4011,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([1], $builder->getBindings());
     }
 
-    public function testJoinSub()
+    public function testJoinSub(): void
     {
         $builder = $this->getBuilder();
         $builder->from('users')->joinSub('select * from "contacts"', 'sub', 'users.id', '=', 'sub.id');
@@ -4045,14 +4045,14 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->from('users')->joinSub(['foo'], 'sub', 'users.id', '=', 'sub.id');
     }
 
-    public function testJoinSubWithPrefix()
+    public function testJoinSubWithPrefix(): void
     {
         $builder = $this->getBuilder(prefix: 'prefix_');
         $builder->from('users')->joinSub('select * from "contacts"', 'sub', 'users.id', '=', 'sub.id');
         $this->assertSame('select * from "prefix_users" inner join (select * from "contacts") as "prefix_sub" on "prefix_users"."id" = "prefix_sub"."id"', $builder->toSql());
     }
 
-    public function testLeftJoinSub()
+    public function testLeftJoinSub(): void
     {
         $builder = $this->getBuilder();
         $builder->from('users')->leftJoinSub($this->getBuilder()->from('contacts'), 'sub', 'users.id', '=', 'sub.id');
@@ -4063,7 +4063,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->from('users')->leftJoinSub(['foo'], 'sub', 'users.id', '=', 'sub.id');
     }
 
-    public function testRightJoinSub()
+    public function testRightJoinSub(): void
     {
         $builder = $this->getBuilder();
         $builder->from('users')->rightJoinSub($this->getBuilder()->from('contacts'), 'sub', 'users.id', '=', 'sub.id');
@@ -4074,7 +4074,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->from('users')->rightJoinSub(['foo'], 'sub', 'users.id', '=', 'sub.id');
     }
 
-    public function testStraightJoin()
+    public function testStraightJoin(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->straightJoin('contacts', 'users.id', 'contacts.id');
@@ -4090,7 +4090,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['bar', 'foo'], $builder->getBindings());
     }
 
-    public function testStraightJoinNoSupport()
+    public function testStraightJoinNoSupport(): void
     {
         $this->expectException(RuntimeException::class);
         $builder = $this->getBuilder();
@@ -4098,7 +4098,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->toSql();
     }
 
-    public function testStraightJoinSub()
+    public function testStraightJoinSub(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->from('users')->straightJoinSub($this->getBuilder()->from('contacts'), 'sub', 'users.id', '=', 'sub.id');
@@ -4109,7 +4109,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->from('users')->straightJoinSub(['foo'], 'sub', 'users.id', '=', 'sub.id');
     }
 
-    public function testStraightJoinSubNoSupport()
+    public function testStraightJoinSubNoSupport(): void
     {
         $this->expectException(RuntimeException::class);
         $builder = $this->getBuilder();
@@ -4117,7 +4117,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->toSql();
     }
 
-    public function testJoinLateral()
+    public function testJoinLateral(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->from('users')->joinLateral('select * from `contacts` where `contracts`.`user_id` = `users`.`id`', 'sub');
@@ -4156,7 +4156,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->from('users')->joinLateral(['foo'], 'sub');
     }
 
-    public function testJoinLateralMariaDb()
+    public function testJoinLateralMariaDb(): void
     {
         $this->expectException(RuntimeException::class);
         $builder = $this->getMariaDbBuilder();
@@ -4165,7 +4165,7 @@ class DatabaseQueryBuilderTest extends TestCase
         }, 'sub')->toSql();
     }
 
-    public function testJoinLateralSQLite()
+    public function testJoinLateralSQLite(): void
     {
         $this->expectException(RuntimeException::class);
         $builder = $this->getSQLiteBuilder();
@@ -4174,7 +4174,7 @@ class DatabaseQueryBuilderTest extends TestCase
         }, 'sub')->toSql();
     }
 
-    public function testJoinLateralPostgres()
+    public function testJoinLateralPostgres(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->from('users')->joinLateral(function ($q): void {
@@ -4183,7 +4183,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select * from "users" inner join lateral (select * from "contacts" where "contracts"."user_id" = "users"."id") as "sub" on true', $builder->toSql());
     }
 
-    public function testJoinLateralSqlServer()
+    public function testJoinLateralSqlServer(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->from('users')->joinLateral(function ($q): void {
@@ -4192,14 +4192,14 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select * from [users] cross apply (select * from [contacts] where [contracts].[user_id] = [users].[id]) as [sub]', $builder->toSql());
     }
 
-    public function testJoinLateralWithPrefix()
+    public function testJoinLateralWithPrefix(): void
     {
         $builder = $this->getMySqlBuilder(prefix: 'prefix_');
         $builder->from('users')->joinLateral('select * from `contacts` where `contracts`.`user_id` = `users`.`id`', 'sub');
         $this->assertSame('select * from `prefix_users` inner join lateral (select * from `contacts` where `contracts`.`user_id` = `users`.`id`) as `prefix_sub` on true', $builder->toSql());
     }
 
-    public function testLeftJoinLateral()
+    public function testLeftJoinLateral(): void
     {
         $builder = $this->getMySqlBuilder();
 
@@ -4213,7 +4213,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->from('users')->leftJoinLateral(['foo'], 'sub');
     }
 
-    public function testLeftJoinLateralSqlServer()
+    public function testLeftJoinLateralSqlServer(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->from('users')->leftJoinLateral(function ($q): void {
@@ -4222,14 +4222,14 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select * from [users] outer apply (select * from [contacts] where [contracts].[user_id] = [users].[id]) as [sub]', $builder->toSql());
     }
 
-    public function testRawExpressionsInSelect()
+    public function testRawExpressionsInSelect(): void
     {
         $builder = $this->getBuilder();
         $builder->select(new Raw('substr(foo, 6)'))->from('users');
         $this->assertSame('select substr(foo, 6) from "users"', $builder->toSql());
     }
 
-    public function testFindReturnsFirstResultByID()
+    public function testFindReturnsFirstResultByID(): void
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('select')->with('select * from "users" where "id" = ? limit 1', [1], true, [])->returns([['foo' => 'bar']]);
@@ -4240,7 +4240,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['foo' => 'bar'], $results);
     }
 
-    public function testFindOrReturnsFirstResultByID()
+    public function testFindOrReturnsFirstResultByID(): void
     {
         $builder = $this->getMockQueryBuilder();
         $data = new stdClass;
@@ -4257,7 +4257,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame([['*'], ['column'], ['*']], $columns);
     }
 
-    public function testFirstMethodReturnsFirstResult()
+    public function testFirstMethodReturnsFirstResult(): void
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('select')->with('select * from "users" where "id" = ? limit 1', [1], true, [])->returns([['foo' => 'bar']]);
@@ -4268,7 +4268,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['foo' => 'bar'], $results);
     }
 
-    public function testFirstOrFailMethodReturnsFirstResult()
+    public function testFirstOrFailMethodReturnsFirstResult(): void
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('select')->with('select * from "users" where "id" = ? limit 1', [1], true, [])->returns([['foo' => 'bar']]);
@@ -4279,7 +4279,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['foo' => 'bar'], $results);
     }
 
-    public function testFirstOrFailMethodThrowsRecordNotFoundException()
+    public function testFirstOrFailMethodThrowsRecordNotFoundException(): void
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('select')->with('select * from "users" where "id" = ? limit 1', [1], true, [])->returns([]);
@@ -4291,7 +4291,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->from('users')->where('id', '=', 1)->firstOrFail();
     }
 
-    public function testPluckMethodGetsCollectionOfColumnValues()
+    public function testPluckMethodGetsCollectionOfColumnValues(): void
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('select')->returns([['foo' => 'bar'], ['foo' => 'baz']]);
@@ -4310,7 +4310,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([1 => 'bar', 10 => 'baz'], $results->all());
     }
 
-    public function testPluckAvoidsDuplicateColumnSelection()
+    public function testPluckAvoidsDuplicateColumnSelection(): void
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('select')->with('select "foo" from "users" where "id" = ?', [1], true, [])->returns([['foo' => 'bar']]);
@@ -4321,7 +4321,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['bar' => 'bar'], $results->all());
     }
 
-    public function testImplode()
+    public function testImplode(): void
     {
         // Test without glue.
         $builder = $this->getBuilder();
@@ -4342,7 +4342,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('bar,baz', $results);
     }
 
-    public function testValueMethodReturnsSingleColumn()
+    public function testValueMethodReturnsSingleColumn(): void
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('select')->with('select "foo" from "users" where "id" = ? limit 1', [1], true, [])->returns([['foo' => 'bar']]);
@@ -4351,7 +4351,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('bar', $results);
     }
 
-    public function testRawValueMethodReturnsSingleColumn()
+    public function testRawValueMethodReturnsSingleColumn(): void
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('select')->with('select UPPER("foo") from "users" where "id" = ? limit 1', [1], true, [])->returns([['UPPER("foo")' => 'BAR']]);
@@ -4360,7 +4360,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('BAR', $results);
     }
 
-    public function testAggregateFunctions()
+    public function testAggregateFunctions(): void
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('select')->with('select count(*) as "aggregate" from "users"', [], true, [])->returns([['aggregate' => 1]]);
@@ -4421,7 +4421,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $results);
     }
 
-    public function testSqlServerExists()
+    public function testSqlServerExists(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->getConnection()->expects('select')->with('select top 1 1 [exists] from [users]', [], true)->returns([['exists' => 1]]);
@@ -4429,7 +4429,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertTrue($results);
     }
 
-    public function testExistsOr()
+    public function testExistsOr(): void
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('select')->returns([['exists' => 1]]);
@@ -4445,7 +4445,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertTrue($results);
     }
 
-    public function testDoesntExistsOr()
+    public function testDoesntExistsOr(): void
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('select')->returns([['exists' => 0]]);
@@ -4461,7 +4461,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertTrue($results);
     }
 
-    public function testAggregateResetFollowedByGet()
+    public function testAggregateResetFollowedByGet(): void
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('select')->with('select count(*) as "aggregate" from "users"', [], true, [])->returns([['aggregate' => 1]]);
@@ -4479,7 +4479,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([['column1' => 'foo', 'column2' => 'bar']], $result->all());
     }
 
-    public function testAggregateResetFollowedBySelectGet()
+    public function testAggregateResetFollowedBySelectGet(): void
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('select')->with('select count("column1") as "aggregate" from "users"', [], true, [])->returns([['aggregate' => 1]]);
@@ -4494,7 +4494,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([['column2' => 'foo', 'column3' => 'bar']], $result->all());
     }
 
-    public function testAggregateResetFollowedByGetWithColumns()
+    public function testAggregateResetFollowedByGetWithColumns(): void
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('select')->with('select count("column1") as "aggregate" from "users"', [], true, [])->returns([['aggregate' => 1]]);
@@ -4509,7 +4509,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([['column2' => 'foo', 'column3' => 'bar']], $result->all());
     }
 
-    public function testAggregateWithSubSelect()
+    public function testAggregateWithSubSelect(): void
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('select')->with('select count(*) as "aggregate" from "users"', [], true, [])->returns([['aggregate' => 1]]);
@@ -4525,7 +4525,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['foo'], $builder->getBindings());
     }
 
-    public function testSubqueriesBindings()
+    public function testSubqueriesBindings(): void
     {
         $builder = $this->getBuilder();
         $second = $this->getBuilder()->select('*')->from('users')->orderByRaw('id = ?', 2);
@@ -4542,7 +4542,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([0 => 'bar', 1 => 4, 2 => '%.com', 3 => 'foo', 4 => 5], $builder->getBindings());
     }
 
-    public function testInsertMethod()
+    public function testInsertMethod(): void
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('insert')->with('insert into "users" ("email") values (?)', ['foo'])->returns(true);
@@ -4550,7 +4550,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertTrue($result);
     }
 
-    public function testInsertUsingMethod()
+    public function testInsertUsingMethod(): void
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('affectingStatement')->with('insert into "table1" ("foo") select "bar" from "table2" where "foreign_id" = ?', [5])->returns(1);
@@ -4565,7 +4565,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testInsertUsingWithEmptyColumns()
+    public function testInsertUsingWithEmptyColumns(): void
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('affectingStatement')->with('insert into "table1" select * from "table2" where "foreign_id" = ?', [5])->returns(1);
@@ -4580,21 +4580,21 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testInsertUsingInvalidSubquery()
+    public function testInsertUsingInvalidSubquery(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $builder = $this->getBuilder();
         $builder->from('table1')->insertUsing(['foo'], ['bar']);
     }
 
-    public function testInsertOrIgnoreMethod()
+    public function testInsertOrIgnoreMethod(): void
     {
         $this->expectExceptionObject(new RuntimeException('does not support'));
         $builder = $this->getBuilder();
         $builder->from('users')->insertOrIgnore(['email' => 'foo']);
     }
 
-    public function testMySqlInsertOrIgnoreMethod()
+    public function testMySqlInsertOrIgnoreMethod(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->getConnection()->expects('affectingStatement')->with('insert ignore into `users` (`email`) values (?)', ['foo'])->returns(1);
@@ -4602,7 +4602,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testPostgresInsertOrIgnoreMethod()
+    public function testPostgresInsertOrIgnoreMethod(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->getConnection()->expects('affectingStatement')->with('insert into "users" ("email") values (?) on conflict do nothing', ['foo'])->returns(1);
@@ -4610,7 +4610,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testSQLiteInsertOrIgnoreMethod()
+    public function testSQLiteInsertOrIgnoreMethod(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->getConnection()->expects('affectingStatement')->with('insert or ignore into "users" ("email") values (?)', ['foo'])->returns(1);
@@ -4618,21 +4618,21 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testSqlServerInsertOrIgnoreMethod()
+    public function testSqlServerInsertOrIgnoreMethod(): void
     {
         $this->expectExceptionObject(new RuntimeException('does not support'));
         $builder = $this->getSqlServerBuilder();
         $builder->from('users')->insertOrIgnore(['email' => 'foo']);
     }
 
-    public function testInsertOrIgnoreReturningMethod()
+    public function testInsertOrIgnoreReturningMethod(): void
     {
         $this->expectExceptionObject(new RuntimeException('does not support'));
         $builder = $this->getBuilder();
         $builder->from('users')->insertOrIgnoreReturning(['email' => 'foo']);
     }
 
-    public function testInsertOrIgnoreReturningMethodWithEmptyValues()
+    public function testInsertOrIgnoreReturningMethodWithEmptyValues(): void
     {
         $builder = $this->getPostgresBuilder();
         $result = $builder->from('users')->insertOrIgnoreReturning([]);
@@ -4640,14 +4640,14 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertTrue($result->isEmpty());
     }
 
-    public function testMySqlInsertOrIgnoreReturningMethod()
+    public function testMySqlInsertOrIgnoreReturningMethod(): void
     {
         $this->expectExceptionObject(new RuntimeException('does not support'));
         $builder = $this->getMySqlBuilder();
         $builder->from('users')->insertOrIgnoreReturning(['email' => 'foo']);
     }
 
-    public function testMariaDbInsertOrIgnoreReturningMethod()
+    public function testMariaDbInsertOrIgnoreReturningMethod(): void
     {
         $builder = $this->getMariaDbBuilder();
         $builder->getConnection()->expects('recordsHaveBeenModified');
@@ -4658,7 +4658,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([['id' => 1]], $result->all());
     }
 
-    public function testMariaDbInsertOrIgnoreReturningMethodWithMultipleRecords()
+    public function testMariaDbInsertOrIgnoreReturningMethodWithMultipleRecords(): void
     {
         $builder = $this->getMariaDbBuilder();
         $builder->getConnection()->expects('recordsHaveBeenModified');
@@ -4671,14 +4671,14 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([['id' => 1, 'email' => 'foo', 'name' => 'Foo']], $result->all());
     }
 
-    public function testMariaDbInsertOrIgnoreReturningMethodWithUniqueByColumn()
+    public function testMariaDbInsertOrIgnoreReturningMethodWithUniqueByColumn(): void
     {
         $this->expectExceptionObject(new RuntimeException('does not support unique columns'));
         $builder = $this->getMariaDbBuilder();
         $builder->from('users')->insertOrIgnoreReturning(['email' => 'foo'], ['id'], 'email');
     }
 
-    public function testPostgresInsertOrIgnoreReturningMethod()
+    public function testPostgresInsertOrIgnoreReturningMethod(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->getConnection()->expects('recordsHaveBeenModified');
@@ -4689,7 +4689,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([['id' => 1]], $result->all());
     }
 
-    public function testPostgresInsertOrIgnoreReturningMethodWithUniqueByColumn()
+    public function testPostgresInsertOrIgnoreReturningMethodWithUniqueByColumn(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->getConnection()->expects('recordsHaveBeenModified');
@@ -4700,7 +4700,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([['id' => 1, 'email' => 'foo', 'name' => 'bar']], $result->all());
     }
 
-    public function testPostgresInsertOrIgnoreReturningMethodWithUniqueByColumns()
+    public function testPostgresInsertOrIgnoreReturningMethodWithUniqueByColumns(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->getConnection()->expects('recordsHaveBeenModified');
@@ -4711,7 +4711,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([['id' => 1, 'email' => 'foo', 'name' => 'bar']], $result->all());
     }
 
-    public function testPostgresInsertOrIgnoreReturningMethodWithMultipleRecords()
+    public function testPostgresInsertOrIgnoreReturningMethodWithMultipleRecords(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->getConnection()->expects('recordsHaveBeenModified');
@@ -4725,7 +4725,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([['id' => 1, 'email' => 'foo']], $result->all());
     }
 
-    public function testSqliteInsertOrIgnoreReturningMethod()
+    public function testSqliteInsertOrIgnoreReturningMethod(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->getConnection()->expects('recordsHaveBeenModified');
@@ -4736,7 +4736,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([['id' => 1]], $result->all());
     }
 
-    public function testSqliteInsertOrIgnoreReturningMethodWithUniqueByColumn()
+    public function testSqliteInsertOrIgnoreReturningMethodWithUniqueByColumn(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->getConnection()->expects('recordsHaveBeenModified');
@@ -4747,7 +4747,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([['id' => 1, 'email' => 'foo', 'name' => 'bar']], $result->all());
     }
 
-    public function testSqliteInsertOrIgnoreReturningMethodWithUniqueByColumns()
+    public function testSqliteInsertOrIgnoreReturningMethodWithUniqueByColumns(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->getConnection()->expects('recordsHaveBeenModified');
@@ -4758,7 +4758,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([['id' => 1, 'email' => 'foo', 'name' => 'bar']], $result->all());
     }
 
-    public function testSqliteInsertOrIgnoreReturningMethodWithMultipleRecords()
+    public function testSqliteInsertOrIgnoreReturningMethodWithMultipleRecords(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->getConnection()->expects('recordsHaveBeenModified');
@@ -4772,35 +4772,35 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals([['id' => 1, 'email' => 'foo']], $result->all());
     }
 
-    public function testSqlServerInsertOrIgnoreReturningMethod()
+    public function testSqlServerInsertOrIgnoreReturningMethod(): void
     {
         $this->expectExceptionObject(new RuntimeException('does not support'));
         $builder = $this->getSqlServerBuilder();
         $builder->from('users')->insertOrIgnoreReturning(['email' => 'foo']);
     }
 
-    public function testInsertOrIgnoreReturningWithEmptyUniqueByArray()
+    public function testInsertOrIgnoreReturningWithEmptyUniqueByArray(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('The unique columns must not be empty.'));
         $builder = $this->getPostgresBuilder();
         $builder->from('users')->insertOrIgnoreReturning(['email' => 'foo'], ['*'], []);
     }
 
-    public function testInsertOrIgnoreReturningWithEmptyUniqueByString()
+    public function testInsertOrIgnoreReturningWithEmptyUniqueByString(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('The unique columns must not be empty.'));
         $builder = $this->getPostgresBuilder();
         $builder->from('users')->insertOrIgnoreReturning(['email' => 'foo'], ['*'], '');
     }
 
-    public function testInsertOrIgnoreReturningWithEmptyReturning()
+    public function testInsertOrIgnoreReturningWithEmptyReturning(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('The returning columns must not be empty.'));
         $builder = $this->getPostgresBuilder();
         $builder->from('users')->insertOrIgnoreReturning(['email' => 'foo'], []);
     }
 
-    public function testInsertOrIgnoreReturningDoesNotMarkRecordsModifiedWhenNoRowsWereInserted()
+    public function testInsertOrIgnoreReturningDoesNotMarkRecordsModifiedWhenNoRowsWereInserted(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->getConnection()->expects('selectFromWriteConnection')->with('insert into "users" ("email") values (?) on conflict do nothing returning *',
@@ -4811,21 +4811,21 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertTrue($result->isEmpty());
     }
 
-    public function testInsertOrIgnoreUsingMethod()
+    public function testInsertOrIgnoreUsingMethod(): void
     {
         $this->expectExceptionObject(new RuntimeException('does not support'));
         $builder = $this->getBuilder();
         $builder->from('users')->insertOrIgnoreUsing(['email' => 'foo'], 'bar');
     }
 
-    public function testSqlServerInsertOrIgnoreUsingMethod()
+    public function testSqlServerInsertOrIgnoreUsingMethod(): void
     {
         $this->expectExceptionObject(new RuntimeException('does not support'));
         $builder = $this->getSqlServerBuilder();
         $builder->from('users')->insertOrIgnoreUsing(['email' => 'foo'], 'bar');
     }
 
-    public function testMySqlInsertOrIgnoreUsingMethod()
+    public function testMySqlInsertOrIgnoreUsingMethod(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->getConnection()->expects('affectingStatement')->with('insert ignore into `table1` (`foo`) select `bar` from `table2` where `foreign_id` = ?', [0 => 5])->returns(1);
@@ -4840,7 +4840,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testMySqlInsertOrIgnoreUsingWithEmptyColumns()
+    public function testMySqlInsertOrIgnoreUsingWithEmptyColumns(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->getConnection()->expects('affectingStatement')->with('insert ignore into `table1` select * from `table2` where `foreign_id` = ?', [0 => 5])->returns(1);
@@ -4855,14 +4855,14 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testMySqlInsertOrIgnoreUsingInvalidSubquery()
+    public function testMySqlInsertOrIgnoreUsingInvalidSubquery(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $builder = $this->getMySqlBuilder();
         $builder->from('table1')->insertOrIgnoreUsing(['foo'], ['bar']);
     }
 
-    public function testPostgresInsertOrIgnoreUsingMethod()
+    public function testPostgresInsertOrIgnoreUsingMethod(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->getConnection()->expects('affectingStatement')->with('insert into "table1" ("foo") select "bar" from "table2" where "foreign_id" = ? on conflict do nothing', [5])->returns(1);
@@ -4877,7 +4877,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testPostgresInsertOrIgnoreUsingWithEmptyColumns()
+    public function testPostgresInsertOrIgnoreUsingWithEmptyColumns(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->getConnection()->expects('affectingStatement')->with('insert into "table1" select * from "table2" where "foreign_id" = ? on conflict do nothing', [5])->returns(1);
@@ -4892,14 +4892,14 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testPostgresInsertOrIgnoreUsingInvalidSubquery()
+    public function testPostgresInsertOrIgnoreUsingInvalidSubquery(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $builder = $this->getPostgresBuilder();
         $builder->from('table1')->insertOrIgnoreUsing(['foo'], ['bar']);
     }
 
-    public function testSQLiteInsertOrIgnoreUsingMethod()
+    public function testSQLiteInsertOrIgnoreUsingMethod(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->getConnection()->expects('affectingStatement')->with('insert or ignore into "table1" ("foo") select "bar" from "table2" where "foreign_id" = ?', [5])->returns(1);
@@ -4914,7 +4914,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testSQLiteInsertOrIgnoreUsingWithEmptyColumns()
+    public function testSQLiteInsertOrIgnoreUsingWithEmptyColumns(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->getConnection()->expects('affectingStatement')->with('insert or ignore into "table1" select * from "table2" where "foreign_id" = ?', [5])->returns(1);
@@ -4929,14 +4929,14 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testSQLiteInsertOrIgnoreUsingInvalidSubquery()
+    public function testSQLiteInsertOrIgnoreUsingInvalidSubquery(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $builder = $this->getSQLiteBuilder();
         $builder->from('table1')->insertOrIgnoreUsing(['foo'], ['bar']);
     }
 
-    public function testInsertGetIdMethod()
+    public function testInsertGetIdMethod(): void
     {
         $builder = $this->getBuilder();
         $builder->getProcessor()->expects('processInsertGetId')->with($builder, 'insert into "users" ("email") values (?)', ['foo'], 'id')->returns(1);
@@ -4944,7 +4944,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testInsertGetIdMethodRemovesExpressions()
+    public function testInsertGetIdMethodRemovesExpressions(): void
     {
         $builder = $this->getBuilder();
         $builder->getProcessor()->expects('processInsertGetId')->with($builder, 'insert into "users" ("email", "bar") values (?, bar)', ['foo'], 'id')->returns(1);
@@ -4952,7 +4952,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testInsertGetIdWithEmptyValues()
+    public function testInsertGetIdWithEmptyValues(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->getProcessor()->expects('processInsertGetId')->with($builder, 'insert into `users` () values ()', [], null);
@@ -4971,7 +4971,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->from('users')->insertGetId([]);
     }
 
-    public function testInsertMethodRespectsRawBindings()
+    public function testInsertMethodRespectsRawBindings(): void
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('insert')->with('insert into "users" ("email") values (CURRENT TIMESTAMP)', [])->returns(true);
@@ -4979,7 +4979,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertTrue($result);
     }
 
-    public function testMultipleInsertsWithExpressionValues()
+    public function testMultipleInsertsWithExpressionValues(): void
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('insert')->with('insert into "users" ("email") values (UPPER(\'Foo\')), (LOWER(\'Foo\'))', [])->returns(true);
@@ -4987,7 +4987,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertTrue($result);
     }
 
-    public function testUpdateMethod()
+    public function testUpdateMethod(): void
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('update')->with('update "users" set "email" = ?, "name" = ? where "id" = ?', ['foo', 'bar', 1])->returns(1);
@@ -5020,7 +5020,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testUpsertMethod()
+    public function testUpsertMethod(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->getConnection()->expects('getConfig')->with('use_upsert_alias')->returns(false);
@@ -5050,7 +5050,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(2, $result);
     }
 
-    public function testUpsertMethodWithUpdateColumns()
+    public function testUpsertMethodWithUpdateColumns(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->getConnection()->expects('getConfig')->with('use_upsert_alias')->returns(false);
@@ -5080,21 +5080,21 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(2, $result);
     }
 
-    public function testUpsertMethodWithEmptyUniqueByArray()
+    public function testUpsertMethodWithEmptyUniqueByArray(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('The unique columns must not be empty.'));
         $builder = $this->getPostgresBuilder();
         $builder->from('users')->upsert([['email' => 'foo', 'name' => 'bar']], []);
     }
 
-    public function testUpsertMethodWithEmptyUniqueByString()
+    public function testUpsertMethodWithEmptyUniqueByString(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('The unique columns must not be empty.'));
         $builder = $this->getPostgresBuilder();
         $builder->from('users')->upsert([['email' => 'foo', 'name' => 'bar']], '');
     }
 
-    public function testUpdateMethodWithJoins()
+    public function testUpdateMethodWithJoins(): void
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('update')->with('update "users" inner join "orders" on "users"."id" = "orders"."user_id" set "email" = ?, "name" = ? where "users"."id" = ?', ['foo', 'bar', 1])->returns(1);
@@ -5110,7 +5110,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testUpdateMethodWithJoinsOnSqlServer()
+    public function testUpdateMethodWithJoinsOnSqlServer(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->getConnection()->expects('update')->with('update [users] set [email] = ?, [name] = ? from [users] inner join [orders] on [users].[id] = [orders].[user_id] where [users].[id] = ?', ['foo', 'bar', 1])->returns(1);
@@ -5126,7 +5126,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testUpdateMethodWithJoinsOnMySql()
+    public function testUpdateMethodWithJoinsOnMySql(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->getConnection()->expects('update')->with('update `users` inner join `orders` on `users`.`id` = `orders`.`user_id` set `email` = ?, `name` = ? where `users`.`id` = ?', ['foo', 'bar', 1])->returns(1);
@@ -5142,7 +5142,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testUpdateMethodWithJoinsOnSQLite()
+    public function testUpdateMethodWithJoinsOnSQLite(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->getConnection()->expects('update')->with('update "users" set "email" = ?, "name" = ? where "rowid" in (select "users"."rowid" from "users" where "users"."id" > ? order by "id" asc limit 3)', ['foo', 'bar', 1])->returns(1);
@@ -5168,7 +5168,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testUpdateMethodWithJoinsAndAliasesOnSqlServer()
+    public function testUpdateMethodWithJoinsAndAliasesOnSqlServer(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->getConnection()->expects('update')->with('update [u] set [email] = ?, [name] = ? from [users] as [u] inner join [orders] on [u].[id] = [orders].[user_id] where [u].[id] = ?', ['foo', 'bar', 1])->returns(1);
@@ -5176,7 +5176,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testUpdateMethodWithoutJoinsOnPostgres()
+    public function testUpdateMethodWithoutJoinsOnPostgres(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->getConnection()->expects('update')->with('update "users" set "email" = ?, "name" = ? where "id" = ?', ['foo', 'bar', 1])->returns(1);
@@ -5194,7 +5194,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testUpdateMethodWithJoinsOnPostgres()
+    public function testUpdateMethodWithJoinsOnPostgres(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->getConnection()->expects('update')->with('update "users" set "email" = ?, "name" = ? where "ctid" in (select "users"."ctid" from "users" inner join "orders" on "users"."id" = "orders"."user_id" where "users"."id" = ?)', ['foo', 'bar', 1])->returns(1);
@@ -5220,7 +5220,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testUpdateFromMethodWithJoinsOnPostgres()
+    public function testUpdateFromMethodWithJoinsOnPostgres(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->getConnection()->expects('update')->with('update "users" set "email" = ?, "name" = ? from "orders" where "users"."id" = ? and "users"."id" = "orders"."user_id"', ['foo', 'bar', 1])->returns(1);
@@ -5246,7 +5246,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testUpdateMethodRespectsRaw()
+    public function testUpdateMethodRespectsRaw(): void
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('update')->with('update "users" set "email" = foo, "name" = ? where "id" = ?', ['bar', 1])->returns(1);
@@ -5254,7 +5254,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testUpdateMethodWorksWithQueryAsValue()
+    public function testUpdateMethodWorksWithQueryAsValue(): void
     {
         $builder = $this->getBuilder();
         $subQueryBuilder = $this->getBuilder();
@@ -5269,7 +5269,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testUpdateOrInsertMethod()
+    public function testUpdateOrInsertMethod(): void
     {
         $connection = new Connection(new PDO('sqlite::memory:'));
         $builder = Double::for(Builder::class)->passthru(new Builder($connection,
@@ -5294,7 +5294,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertTrue($builder->updateOrInsert(['email' => 'foo'], ['name' => 'bar']));
     }
 
-    public function testUpdateOrInsertMethodWorksWithEmptyUpdateValues()
+    public function testUpdateOrInsertMethodWorksWithEmptyUpdateValues(): void
     {
         $connection = new Connection(new PDO('sqlite::memory:'));
         $builder = Double::for(Builder::class)->passthru(new Builder($connection,
@@ -5308,7 +5308,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->received('update')->never();
     }
 
-    public function testDeleteMethod()
+    public function testDeleteMethod(): void
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('delete')->with('delete from "users" where "email" = ?', ['foo'])->returns(1);
@@ -5351,7 +5351,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testDeleteWithJoinMethod()
+    public function testDeleteWithJoinMethod(): void
     {
         $builder = $this->getSqliteBuilder();
         $builder->getConnection()->expects('delete')->with('delete from "users" where "rowid" in (select "users"."rowid" from "users" inner join "contacts" on "users"."id" = "contacts"."id" where "users"."email" = ? order by "users"."id" asc limit 1)', ['foo'])->returns(1);
@@ -5424,7 +5424,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testTruncateMethod()
+    public function testTruncateMethod(): void
     {
         $builder = $this->getBuilder();
         $connection = $builder->getConnection();
@@ -5442,7 +5442,7 @@ class DatabaseQueryBuilderTest extends TestCase
         ], $builder->getGrammar()->compileTruncate($builder));
     }
 
-    public function testTruncateMethodWithPrefix()
+    public function testTruncateMethodWithPrefix(): void
     {
         $builder = $this->getBuilder(prefix: 'prefix_');
         $connection = $builder->getConnection();
@@ -5460,7 +5460,7 @@ class DatabaseQueryBuilderTest extends TestCase
         ], $builder->getGrammar()->compileTruncate($builder));
     }
 
-    public function testTruncateMethodWithPrefixAndSchema()
+    public function testTruncateMethodWithPrefixAndSchema(): void
     {
         $builder = $this->getBuilder(prefix: 'prefix_');
         $connection = $builder->getConnection();
@@ -5478,7 +5478,7 @@ class DatabaseQueryBuilderTest extends TestCase
         ], $builder->getGrammar()->compileTruncate($builder));
     }
 
-    public function testPreserveAddsClosureToArray()
+    public function testPreserveAddsClosureToArray(): void
     {
         $builder = $this->getBuilder();
         $builder->beforeQuery(function (): void {
@@ -5487,7 +5487,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertInstanceOf(Closure::class, $builder->beforeQueryCallbacks[0]);
     }
 
-    public function testApplyPreserveCleansArray()
+    public function testApplyPreserveCleansArray(): void
     {
         $builder = $this->getBuilder();
         $builder->beforeQuery(function (): void {
@@ -5497,7 +5497,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertCount(0, $builder->beforeQueryCallbacks);
     }
 
-    public function testPreservedAreAppliedByToSql()
+    public function testPreservedAreAppliedByToSql(): void
     {
         $builder = $this->getBuilder();
         $builder->beforeQuery(function ($builder): void {
@@ -5507,7 +5507,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(['bar'], $builder->getBindings());
     }
 
-    public function testPreservedAreAppliedByInsert()
+    public function testPreservedAreAppliedByInsert(): void
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('insert')->with('insert into "users" ("email") values (?)', ['foo']);
@@ -5517,7 +5517,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->insert(['email' => 'foo']);
     }
 
-    public function testPreservedAreAppliedByInsertGetId()
+    public function testPreservedAreAppliedByInsertGetId(): void
     {
         $this->called = false;
         $builder = $this->getBuilder();
@@ -5528,7 +5528,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->insertGetId(['email' => 'foo'], 'id');
     }
 
-    public function testPreservedAreAppliedByInsertUsing()
+    public function testPreservedAreAppliedByInsertUsing(): void
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('affectingStatement')->with('insert into "users" ("email") select *', []);
@@ -5538,7 +5538,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->insertUsing(['email'], $this->getBuilder());
     }
 
-    public function testPreservedAreAppliedByUpsert()
+    public function testPreservedAreAppliedByUpsert(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->getConnection()->expects('getConfig')->with('use_upsert_alias')->returns(false);
@@ -5557,7 +5557,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->upsert(['email' => 'foo'], 'id');
     }
 
-    public function testPreservedAreAppliedByUpdate()
+    public function testPreservedAreAppliedByUpdate(): void
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('update')->with('update "users" set "email" = ? where "id" = ?', ['foo', 1]);
@@ -5567,7 +5567,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->update(['email' => 'foo']);
     }
 
-    public function testPreservedAreAppliedByDelete()
+    public function testPreservedAreAppliedByDelete(): void
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('delete')->with('delete from "users"', []);
@@ -5577,7 +5577,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->delete();
     }
 
-    public function testPreservedAreAppliedByTruncate()
+    public function testPreservedAreAppliedByTruncate(): void
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('statement')->with('truncate table "users"', []);
@@ -5587,7 +5587,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->truncate();
     }
 
-    public function testPreservedAreAppliedByExists()
+    public function testPreservedAreAppliedByExists(): void
     {
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('select')->with('select exists(select * from "users") as "exists"', [], true);
@@ -5597,7 +5597,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->exists();
     }
 
-    public function testPostgresInsertGetId()
+    public function testPostgresInsertGetId(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->getProcessor()->expects('processInsertGetId')->with($builder, 'insert into "users" ("email") values (?) returning "id"', ['foo'], 'id')->returns(1);
@@ -5605,14 +5605,14 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testMySqlWrapping()
+    public function testMySqlWrapping(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users');
         $this->assertSame('select * from `users`', $builder->toSql());
     }
 
-    public function testMySqlUpdateWrappingJson()
+    public function testMySqlUpdateWrappingJson(): void
     {
         $connection = $this->createMock(Connection::class);
         $grammar = new MySqlGrammar($connection);
@@ -5630,7 +5630,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->from('users')->where('active', '=', 1)->update(['name->first_name' => 'John', 'name->last_name' => 'Doe']);
     }
 
-    public function testMySqlUpdateWrappingNestedJson()
+    public function testMySqlUpdateWrappingNestedJson(): void
     {
         $connection = $this->createMock(Connection::class);
         $grammar = new MySqlGrammar($connection);
@@ -5648,7 +5648,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->from('users')->where('active', '=', 1)->update(['meta->name->first_name' => 'John', 'meta->name->last_name' => 'Doe']);
     }
 
-    public function testMySqlUpdateWrappingJsonArray()
+    public function testMySqlUpdateWrappingJsonArray(): void
     {
         $connection = $this->createMock(Connection::class);
         $grammar = new MySqlGrammar($connection);
@@ -5675,7 +5675,7 @@ class DatabaseQueryBuilderTest extends TestCase
         ]);
     }
 
-    public function testMariaDbUpdateWrappingJsonArray()
+    public function testMariaDbUpdateWrappingJsonArray(): void
     {
         $connection = $this->createMock(Connection::class);
         $grammar = new MariaDbGrammar($connection);
@@ -5694,7 +5694,7 @@ class DatabaseQueryBuilderTest extends TestCase
         ]);
     }
 
-    public function testMySqlUpdateWrappingJsonPathArrayIndex()
+    public function testMySqlUpdateWrappingJsonPathArrayIndex(): void
     {
         $connection = $this->createMock(Connection::class);
         $grammar = new MySqlGrammar($connection);
@@ -5717,7 +5717,7 @@ class DatabaseQueryBuilderTest extends TestCase
         ]);
     }
 
-    public function testMySqlUpdateWithJsonPreparesBindingsCorrectly()
+    public function testMySqlUpdateWithJsonPreparesBindingsCorrectly(): void
     {
         $connection = $this->getConnection();
         $grammar = new MySqlGrammar($connection);
@@ -5748,7 +5748,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->from('users')->update(['options->size' => new Raw('45')]);
     }
 
-    public function testPostgresUpdateWrappingJson()
+    public function testPostgresUpdateWrappingJson(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->getConnection()->expects('update')
@@ -5761,7 +5761,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->from('users')->update(['options->language' => new Raw("'null'")]);
     }
 
-    public function testPostgresUpdateWrappingJsonArray()
+    public function testPostgresUpdateWrappingJsonArray(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->getConnection()->expects('update')
@@ -5779,7 +5779,7 @@ class DatabaseQueryBuilderTest extends TestCase
         ]);
     }
 
-    public function testPostgresUpdateWrappingJsonPathArrayIndex()
+    public function testPostgresUpdateWrappingJsonPathArrayIndex(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->getConnection()->expects('update')
@@ -5794,7 +5794,7 @@ class DatabaseQueryBuilderTest extends TestCase
         ]);
     }
 
-    public function testSQLiteUpdateWrappingJsonArray()
+    public function testSQLiteUpdateWrappingJsonArray(): void
     {
         $builder = $this->getSQLiteBuilder();
 
@@ -5811,7 +5811,7 @@ class DatabaseQueryBuilderTest extends TestCase
         ]);
     }
 
-    public function testSQLiteUpdateWrappingNestedJsonArray()
+    public function testSQLiteUpdateWrappingNestedJsonArray(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->getConnection()->expects('update')
@@ -5829,7 +5829,7 @@ class DatabaseQueryBuilderTest extends TestCase
         ]);
     }
 
-    public function testSQLiteUpdateWrappingJsonPathArrayIndex()
+    public function testSQLiteUpdateWrappingJsonPathArrayIndex(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->getConnection()->expects('update')
@@ -5844,7 +5844,7 @@ class DatabaseQueryBuilderTest extends TestCase
         ]);
     }
 
-    public function testMySqlWrappingJsonWithString()
+    public function testMySqlWrappingJsonWithString(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->where('items->sku', '=', 'foo-bar');
@@ -5853,21 +5853,21 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('foo-bar', $builder->getRawBindings()['where'][0]);
     }
 
-    public function testMySqlWrappingJsonWithInteger()
+    public function testMySqlWrappingJsonWithInteger(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->where('items->price', '=', 1);
         $this->assertSame('select * from `users` where json_unquote(json_extract(`items`, \'$."price"\')) = ?', $builder->toSql());
     }
 
-    public function testMySqlWrappingJsonWithDouble()
+    public function testMySqlWrappingJsonWithDouble(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->where('items->price', '=', 1.5);
         $this->assertSame('select * from `users` where json_unquote(json_extract(`items`, \'$."price"\')) = ?', $builder->toSql());
     }
 
-    public function testMySqlWrappingJsonWithBoolean()
+    public function testMySqlWrappingJsonWithBoolean(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->where('items->available', '=', true);
@@ -5878,14 +5878,14 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame("select * from `users` where items->'$.available' = true", $builder->toSql());
     }
 
-    public function testMySqlWrappingJsonWithBooleanAndIntegerThatLooksLikeOne()
+    public function testMySqlWrappingJsonWithBooleanAndIntegerThatLooksLikeOne(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->where('items->available', '=', true)->where('items->active', '=', false)->where('items->number_available', '=', 0);
         $this->assertSame('select * from `users` where json_extract(`items`, \'$."available"\') = true and json_extract(`items`, \'$."active"\') = false and json_unquote(json_extract(`items`, \'$."number_available"\')) = ?', $builder->toSql());
     }
 
-    public function testJsonPathEscaping()
+    public function testJsonPathEscaping(): void
     {
         $expectedWithJsonEscaped = <<<'SQL'
 select json_unquote(json_extract(`json`, '$."''))#"'))
@@ -5908,7 +5908,7 @@ SQL;
         $this->assertEquals($expectedWithJsonEscaped, $builder->toSql());
     }
 
-    public function testPostgresJsonPathEscaping()
+    public function testPostgresJsonPathEscaping(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->select("json->'))#");
@@ -5927,7 +5927,7 @@ SQL;
         $this->assertSame('select * from "users" where jsonb_array_length(("json"->\'\'\'))#\')::jsonb) = ?', $builder->toSql());
     }
 
-    public function testPostgresUpdateJsonPathEscaping()
+    public function testPostgresUpdateJsonPathEscaping(): void
     {
         // The update path delimits its attributes with double quotes, but the
         // resulting path is still nested within a single quoted string literal,
@@ -5949,7 +5949,7 @@ SQL;
         $this->assertSame('select * from `users` where coalesce(json_value(`items`, \'$."price"."in_usd"\'), json_query(`items`, \'$."price"."in_usd"\')) = ?', $builder->toSql());
     }
 
-    public function testMySqlWrappingJson()
+    public function testMySqlWrappingJson(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->whereRaw('items->\'$."price"\' = 1');
@@ -5968,7 +5968,7 @@ SQL;
         $this->assertSame('select * from `users` where json_unquote(json_extract(`items`, \'$."price"."in_usd"\')) = ? and json_unquote(json_extract(`items`, \'$."age"\')) = ?', $builder->toSql());
     }
 
-    public function testPostgresWrappingJson()
+    public function testPostgresWrappingJson(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->select('items->price')->from('users')->where('users.items->price', '=', 1)->orderBy('items->price');
@@ -5991,7 +5991,7 @@ SQL;
         $this->assertSame('select * from "users" where ("items"->\'available\')::jsonb = \'true\'::jsonb', $builder->toSql());
     }
 
-    public function testSqlServerWrappingJson()
+    public function testSqlServerWrappingJson(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->select('items->price')->from('users')->where('users.items->price', '=', 1)->orderBy('items->price');
@@ -6010,7 +6010,7 @@ SQL;
         $this->assertSame('select * from [users] where json_value([items], \'$."available"\') = \'true\'', $builder->toSql());
     }
 
-    public function testSqliteWrappingJson()
+    public function testSqliteWrappingJson(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->select('items->price')->from('users')->where('users.items->price', '=', 1)->orderBy('items->price');
@@ -6029,14 +6029,14 @@ SQL;
         $this->assertSame('select * from "users" where json_extract("items", \'$."available"\') = true', $builder->toSql());
     }
 
-    public function testSQLiteOrderBy()
+    public function testSQLiteOrderBy(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->select('*')->from('users')->orderBy('email', 'desc');
         $this->assertSame('select * from "users" order by "email" desc', $builder->toSql());
     }
 
-    public function testSqlServerLimitsAndOffsets()
+    public function testSqlServerLimitsAndOffsets(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->select('*')->from('users')->limit(10);
@@ -6075,7 +6075,7 @@ SQL;
         $this->assertSame('select * from [users]', $builder->toSql());
     }
 
-    public function testMySqlSoundsLikeOperator()
+    public function testMySqlSoundsLikeOperator(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->where('name', 'sounds like', 'John Doe');
@@ -6083,7 +6083,7 @@ SQL;
         $this->assertEquals(['John Doe'], $builder->getBindings());
     }
 
-    public function testBitwiseOperators()
+    public function testBitwiseOperators(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('bar', '&', 1);
@@ -6118,7 +6118,7 @@ SQL;
         $this->assertSame('select * from [users] having ([bar] & ?) != 0', $builder->toSql());
     }
 
-    public function testMergeWheresCanMergeWheresAndBindings()
+    public function testMergeWheresCanMergeWheresAndBindings(): void
     {
         $builder = $this->getBuilder();
         $builder->wheres = ['foo'];
@@ -6127,7 +6127,7 @@ SQL;
         $this->assertEquals(['foo', 'bar'], $builder->getBindings());
     }
 
-    public function testPrepareValueAndOperator()
+    public function testPrepareValueAndOperator(): void
     {
         $builder = $this->getBuilder();
         [$value, $operator] = $builder->prepareValueAndOperator('>', '20');
@@ -6140,7 +6140,7 @@ SQL;
         $this->assertSame('=', $operator);
     }
 
-    public function testPrepareValueAndOperatorExpectException()
+    public function testPrepareValueAndOperatorExpectException(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('Illegal operator and value combination.'));
 
@@ -6148,7 +6148,7 @@ SQL;
         $builder->prepareValueAndOperator(null, 'like');
     }
 
-    public function testProvidingNullWithOperatorsBuildsCorrectly()
+    public function testProvidingNullWithOperatorsBuildsCorrectly(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('foo', null);
@@ -6171,7 +6171,7 @@ SQL;
         $this->assertSame('select * from "users" where "foo" is null', $builder->toSql());
     }
 
-    public function testDynamicWhere()
+    public function testDynamicWhere(): void
     {
         $method = 'whereFooBarAndBazOrQux';
         $parameters = ['corge', 'waldo', 'fred'];
@@ -6184,7 +6184,7 @@ SQL;
         $this->assertEquals($builder, $builder->dynamicWhere($method, $parameters));
     }
 
-    public function testDynamicWhereIsNotGreedy()
+    public function testDynamicWhereIsNotGreedy(): void
     {
         $method = 'whereIosVersionAndAndroidVersionOrOrientation';
         $parameters = ['6.1', '4.2', 'Vertical'];
@@ -6197,7 +6197,7 @@ SQL;
         $builder->dynamicWhere($method, $parameters);
     }
 
-    public function testCallTriggersDynamicWhere()
+    public function testCallTriggersDynamicWhere(): void
     {
         $builder = $this->getBuilder();
 
@@ -6205,7 +6205,7 @@ SQL;
         $this->assertCount(2, $builder->wheres);
     }
 
-    public function testBuilderThrowsExpectedExceptionWithUndefinedMethod()
+    public function testBuilderThrowsExpectedExceptionWithUndefinedMethod(): void
     {
         $this->expectException(BadMethodCallException::class);
 
@@ -6214,7 +6214,7 @@ SQL;
         $builder->noValidMethodHere();
     }
 
-    public function testMySqlLock()
+    public function testMySqlLock(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('foo')->where('bar', '=', 'baz')->lock();
@@ -6237,7 +6237,7 @@ SQL;
         $this->assertEquals(['baz'], $builder->getBindings());
     }
 
-    public function testPostgresLock()
+    public function testPostgresLock(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->select('*')->from('foo')->where('bar', '=', 'baz')->lock();
@@ -6260,7 +6260,7 @@ SQL;
         $this->assertEquals(['baz'], $builder->getBindings());
     }
 
-    public function testSqlServerLock()
+    public function testSqlServerLock(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->select('*')->from('foo')->where('bar', '=', 'baz')->lock();
@@ -6283,7 +6283,7 @@ SQL;
         $this->assertEquals(['baz'], $builder->getBindings());
     }
 
-    public function testSelectWithLockUsesWritePdo()
+    public function testSelectWithLockUsesWritePdo(): void
     {
         $builder = $this->getMySqlBuilderWithProcessor();
         $builder->getConnection()->expects('select')
@@ -6296,7 +6296,7 @@ SQL;
         $builder->select('*')->from('foo')->where('bar', '=', 'baz')->lock(false)->get();
     }
 
-    public function testBindingOrder()
+    public function testBindingOrder(): void
     {
         $expectedSql = 'select * from "users" inner join "othertable" on "bar" = ? where "registered" = ? group by "city" having "population" > ? order by match ("foo") against(?)';
         $expectedBindings = ['foo', 1, 3, 'bar'];
@@ -6317,7 +6317,7 @@ SQL;
         $this->assertEquals($expectedBindings, $builder->getBindings());
     }
 
-    public function testAddBindingWithArrayMergesBindings()
+    public function testAddBindingWithArrayMergesBindings(): void
     {
         $builder = $this->getBuilder();
         $builder->addBinding(['foo', 'bar']);
@@ -6325,7 +6325,7 @@ SQL;
         $this->assertEquals(['foo', 'bar', 'baz'], $builder->getBindings());
     }
 
-    public function testAddBindingWithArrayMergesBindingsInCorrectOrder()
+    public function testAddBindingWithArrayMergesBindingsInCorrectOrder(): void
     {
         $builder = $this->getBuilder();
         $builder->addBinding(['bar', 'baz'], 'having');
@@ -6333,7 +6333,7 @@ SQL;
         $this->assertEquals(['foo', 'bar', 'baz'], $builder->getBindings());
     }
 
-    public function testAddBindingWithEnum()
+    public function testAddBindingWithEnum(): void
     {
         $builder = $this->getBuilder();
         $builder->addBinding(IntegerStatus::done);
@@ -6341,7 +6341,7 @@ SQL;
         $this->assertEquals([2, 'done'], $builder->getBindings());
     }
 
-    public function testMergeBuilders()
+    public function testMergeBuilders(): void
     {
         $builder = $this->getBuilder();
         $builder->addBinding(['foo', 'bar']);
@@ -6351,7 +6351,7 @@ SQL;
         $this->assertEquals(['foo', 'bar', 'baz'], $builder->getBindings());
     }
 
-    public function testMergeBuildersBindingOrder()
+    public function testMergeBuildersBindingOrder(): void
     {
         $builder = $this->getBuilder();
         $builder->addBinding('foo', 'where');
@@ -6362,7 +6362,7 @@ SQL;
         $this->assertEquals(['foo', 'bar', 'baz'], $builder->getBindings());
     }
 
-    public function testSubSelect()
+    public function testSubSelect(): void
     {
         $expectedSql = 'select "foo", "bar", (select "baz" from "two" where "subkey" = ?) as "sub" from "one" where "key" = ?';
         $expectedBindings = ['subval', 'val'];
@@ -6388,7 +6388,7 @@ SQL;
         $builder->selectSub(['foo'], 'sub');
     }
 
-    public function testSubSelectResetBindings()
+    public function testSubSelectResetBindings(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->from('one')->selectSub(function ($query): void {
@@ -6404,7 +6404,7 @@ SQL;
         $this->assertSame([], $builder->getBindings());
     }
 
-    public function testSelectExpression()
+    public function testSelectExpression(): void
     {
         $builder = $this->getBuilder();
         $builder->from('one')
@@ -6414,7 +6414,7 @@ SQL;
         $this->assertSame('select (1 + 1) as "expr", (2 + 2) as "expr2" from "one"', $builder->toSql());
     }
 
-    public function testSelect()
+    public function testSelect(): void
     {
         $builder = $this->getBuilder();
         $builder->from('one')->select([
@@ -6427,7 +6427,7 @@ SQL;
         $this->assertSame('select "two", "threee" as "threeee", (select "col" from "tbl") as "four", 1 + 1 from "one"', $builder->toSql());
     }
 
-    public function testSqlServerWhereDate()
+    public function testSqlServerWhereDate(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->select('*')->from('users')->whereDate('created_at', '=', '2015-09-23');
@@ -6435,28 +6435,28 @@ SQL;
         $this->assertEquals([0 => '2015-09-23'], $builder->getBindings());
     }
 
-    public function testUppercaseLeadingBooleansAreRemoved()
+    public function testUppercaseLeadingBooleansAreRemoved(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('name', '=', 'Taylor', 'AND');
         $this->assertSame('select * from "users" where "name" = ?', $builder->toSql());
     }
 
-    public function testLowercaseLeadingBooleansAreRemoved()
+    public function testLowercaseLeadingBooleansAreRemoved(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('name', '=', 'Taylor', 'and');
         $this->assertSame('select * from "users" where "name" = ?', $builder->toSql());
     }
 
-    public function testCaseInsensitiveLeadingBooleansAreRemoved()
+    public function testCaseInsensitiveLeadingBooleansAreRemoved(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('name', '=', 'Taylor', 'And');
         $this->assertSame('select * from "users" where "name" = ?', $builder->toSql());
     }
 
-    public function testTableValuedFunctionAsTableInSqlServer()
+    public function testTableValuedFunctionAsTableInSqlServer(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->select('*')->from('users()');
@@ -6467,7 +6467,7 @@ SQL;
         $this->assertSame('select * from [users](1,2)', $builder->toSql());
     }
 
-    public function testChunkWithLastChunkComplete()
+    public function testChunkWithLastChunkComplete(): void
     {
         $builder = $this->getMockQueryBuilder();
         $builder->orders[] = ['column' => 'foobar', 'direction' => 'asc'];
@@ -6493,7 +6493,7 @@ SQL;
         $this->assertSame([$chunk1, $chunk2], $seen);
     }
 
-    public function testChunkWithLastChunkPartial()
+    public function testChunkWithLastChunkPartial(): void
     {
         $builder = $this->getMockQueryBuilder();
         $builder->orders[] = ['column' => 'foobar', 'direction' => 'asc'];
@@ -6517,7 +6517,7 @@ SQL;
         $this->assertSame([$chunk1, $chunk2], $seen);
     }
 
-    public function testChunkCanBeStoppedByReturningFalse()
+    public function testChunkCanBeStoppedByReturningFalse(): void
     {
         $builder = $this->getMockQueryBuilder();
         $builder->orders[] = ['column' => 'foobar', 'direction' => 'asc'];
@@ -6541,7 +6541,7 @@ SQL;
         $this->assertSame([$chunk1], $seen);
     }
 
-    public function testChunkWithCountZero()
+    public function testChunkWithCountZero(): void
     {
         $builder = $this->getMockQueryBuilder();
         $builder->orders[] = ['column' => 'foobar', 'direction' => 'asc'];
@@ -6557,7 +6557,7 @@ SQL;
         });
     }
 
-    public function testChunkByIdOnArrays()
+    public function testChunkByIdOnArrays(): void
     {
         $builder = $this->getMockQueryBuilder();
         $builder->orders[] = ['column' => 'foobar', 'direction' => 'asc'];
@@ -6579,7 +6579,7 @@ SQL;
         $this->assertSame([$chunk1, $chunk2], $seen);
     }
 
-    public function testChunkPaginatesUsingIdWithLastChunkComplete()
+    public function testChunkPaginatesUsingIdWithLastChunkComplete(): void
     {
         $builder = $this->getMockQueryBuilder();
         $builder->orders[] = ['column' => 'foobar', 'direction' => 'asc'];
@@ -6601,7 +6601,7 @@ SQL;
         $this->assertSame([$chunk1, $chunk2], $seen);
     }
 
-    public function testChunkPaginatesUsingIdWithLastChunkPartial()
+    public function testChunkPaginatesUsingIdWithLastChunkPartial(): void
     {
         $builder = $this->getMockQueryBuilder();
         $builder->orders[] = ['column' => 'foobar', 'direction' => 'asc'];
@@ -6621,7 +6621,7 @@ SQL;
         $this->assertSame([$chunk1, $chunk2], $seen);
     }
 
-    public function testChunkPaginatesUsingIdWithCountZero()
+    public function testChunkPaginatesUsingIdWithCountZero(): void
     {
         $builder = $this->getMockQueryBuilder();
         $builder->orders[] = ['column' => 'foobar', 'direction' => 'asc'];
@@ -6634,7 +6634,7 @@ SQL;
         }, 'someIdField');
     }
 
-    public function testChunkPaginatesUsingIdWithAlias()
+    public function testChunkPaginatesUsingIdWithAlias(): void
     {
         $builder = $this->getMockQueryBuilder();
         $builder->orders[] = ['column' => 'foobar', 'direction' => 'asc'];
@@ -6654,7 +6654,7 @@ SQL;
         $this->assertSame([$chunk1], $seen);
     }
 
-    public function testChunkPaginatesUsingIdDesc()
+    public function testChunkPaginatesUsingIdDesc(): void
     {
         $builder = $this->getMockQueryBuilder();
         $builder->orders[] = ['column' => 'foobar', 'direction' => 'desc'];
@@ -6674,7 +6674,7 @@ SQL;
         $this->assertSame([$chunk1], $seen);
     }
 
-    public function testPaginate()
+    public function testPaginate(): void
     {
         $perPage = 16;
         $columns = ['test'];
@@ -6701,7 +6701,7 @@ SQL;
         ]), $result);
     }
 
-    public function testPaginateWithDefaultArguments()
+    public function testPaginateWithDefaultArguments(): void
     {
         $perPage = 15;
         $pageName = 'page';
@@ -6731,7 +6731,7 @@ SQL;
         ]), $result);
     }
 
-    public function testPaginateWhenNoResults()
+    public function testPaginateWhenNoResults(): void
     {
         $perPage = 15;
         $pageName = 'page';
@@ -6761,7 +6761,7 @@ SQL;
         ]), $result);
     }
 
-    public function testPaginateWithSpecificColumns()
+    public function testPaginateWithSpecificColumns(): void
     {
         $perPage = 16;
         $columns = ['id', 'name'];
@@ -6788,7 +6788,7 @@ SQL;
         ]), $result);
     }
 
-    public function testPaginateWithTotalOverride()
+    public function testPaginateWithTotalOverride(): void
     {
         $perPage = 16;
         $columns = ['id', 'name'];
@@ -6812,7 +6812,7 @@ SQL;
         $this->assertEquals(10, $result->total());
     }
 
-    public function testCursorPaginate()
+    public function testCursorPaginate(): void
     {
         $perPage = 16;
         $columns = ['test'];
@@ -6850,7 +6850,7 @@ SQL;
         ]), $result);
     }
 
-    public function testCursorPaginateMultipleOrderColumns()
+    public function testCursorPaginateMultipleOrderColumns(): void
     {
         $perPage = 16;
         $columns = ['test', 'another'];
@@ -6889,7 +6889,7 @@ SQL;
         ]), $result);
     }
 
-    public function testCursorPaginateWrapsOrderColumnsContainingParentheses()
+    public function testCursorPaginateWrapsOrderColumnsContainingParentheses(): void
     {
         $perPage = 16;
         $columns = ['*'];
@@ -6923,7 +6923,7 @@ SQL;
         $builder->cursorPaginate($perPage, $columns, $cursorName, $cursor);
     }
 
-    public function testCursorPaginateWithDefaultArguments()
+    public function testCursorPaginateWithDefaultArguments(): void
     {
         $perPage = 15;
         $cursorName = 'cursor';
@@ -6964,7 +6964,7 @@ SQL;
         ]), $result);
     }
 
-    public function testCursorPaginateWhenNoResults()
+    public function testCursorPaginateWhenNoResults(): void
     {
         $perPage = 15;
         $cursorName = 'cursor';
@@ -6992,7 +6992,7 @@ SQL;
         ]), $result);
     }
 
-    public function testCursorPaginateWithSpecificColumns()
+    public function testCursorPaginateWithSpecificColumns(): void
     {
         $perPage = 16;
         $columns = ['id', 'name'];
@@ -7030,7 +7030,7 @@ SQL;
         ]), $result);
     }
 
-    public function testCursorPaginateWithMixedOrders()
+    public function testCursorPaginateWithMixedOrders(): void
     {
         $perPage = 16;
         $columns = ['foo', 'bar', 'baz'];
@@ -7069,7 +7069,7 @@ SQL;
         ]), $result);
     }
 
-    public function testCursorPaginateWithDynamicColumnInSelectRaw()
+    public function testCursorPaginateWithDynamicColumnInSelectRaw(): void
     {
         $perPage = 15;
         $cursorName = 'cursor';
@@ -7110,7 +7110,7 @@ SQL;
         ]), $result);
     }
 
-    public function testCursorPaginateWithDynamicColumnWithCastInSelectRaw()
+    public function testCursorPaginateWithDynamicColumnWithCastInSelectRaw(): void
     {
         $perPage = 15;
         $cursorName = 'cursor';
@@ -7151,7 +7151,7 @@ SQL;
         ]), $result);
     }
 
-    public function testCursorPaginateWithDynamicColumnInSelectSub()
+    public function testCursorPaginateWithDynamicColumnInSelectSub(): void
     {
         $perPage = 15;
         $cursorName = 'cursor';
@@ -7192,7 +7192,7 @@ SQL;
         ]), $result);
     }
 
-    public function testCursorPaginateWithUnionWheres()
+    public function testCursorPaginateWithUnionWheres(): void
     {
         $ts = Carbon::now()->toDateTimeString();
 
@@ -7235,7 +7235,7 @@ SQL;
         ]), $result);
     }
 
-    public function testCursorPaginateWithUnionSelectAndJoinBindings()
+    public function testCursorPaginateWithUnionSelectAndJoinBindings(): void
     {
         $ts = Carbon::now()->toDateTimeString();
 
@@ -7279,7 +7279,7 @@ SQL;
         ]), $result);
     }
 
-    public function testCursorPaginateWithMultipleUnionsAndMultipleWheres()
+    public function testCursorPaginateWithMultipleUnionsAndMultipleWheres(): void
     {
         $ts = Carbon::now()->toDateTimeString();
 
@@ -7324,7 +7324,7 @@ SQL;
         ]), $result);
     }
 
-    public function testCursorPaginateWithUnionMultipleWheresMultipleOrders()
+    public function testCursorPaginateWithUnionMultipleWheresMultipleOrders(): void
     {
         $ts = Carbon::now()->toDateTimeString();
 
@@ -7370,7 +7370,7 @@ SQL;
         ]), $result);
     }
 
-    public function testCursorPaginateWithUnionWheresWithRawOrderExpression()
+    public function testCursorPaginateWithUnionWheresWithRawOrderExpression(): void
     {
         $ts = Carbon::now()->toDateTimeString();
 
@@ -7413,7 +7413,7 @@ SQL;
         ]), $result);
     }
 
-    public function testCursorPaginateWithUnionWheresReverseOrder()
+    public function testCursorPaginateWithUnionWheresReverseOrder(): void
     {
         $ts = Carbon::now()->toDateTimeString();
 
@@ -7456,7 +7456,7 @@ SQL;
         ]), $result);
     }
 
-    public function testCursorPaginateWithUnionWheresMultipleOrders()
+    public function testCursorPaginateWithUnionWheresMultipleOrders(): void
     {
         $ts = Carbon::now()->toDateTimeString();
 
@@ -7499,7 +7499,7 @@ SQL;
         ]), $result);
     }
 
-    public function testCursorPaginateWithUnionWheresAndAliassedOrderColumns()
+    public function testCursorPaginateWithUnionWheresAndAliassedOrderColumns(): void
     {
         $ts = Carbon::now()->toDateTimeString();
 
@@ -7544,7 +7544,7 @@ SQL;
         ]), $result);
     }
 
-    public function testWhereExpression()
+    public function testWhereExpression(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('orders')->where(
@@ -7560,7 +7560,7 @@ SQL;
         $this->assertSame([], $builder->getBindings());
     }
 
-    public function testWhereRowValues()
+    public function testWhereRowValues(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('orders')->whereRowValues(['last_update', 'order_number'], '<', [1, 2]);
@@ -7576,7 +7576,7 @@ SQL;
         $this->assertEquals([1], $builder->getBindings());
     }
 
-    public function testWhereRowValuesArityMismatch()
+    public function testWhereRowValuesArityMismatch(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('The number of columns must match the number of values'));
 
@@ -7584,7 +7584,7 @@ SQL;
         $builder->select('*')->from('orders')->whereRowValues(['last_update'], '<', [1, 2]);
     }
 
-    public function testWhereRowValuesInvalidOperator()
+    public function testWhereRowValuesInvalidOperator(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('Invalid operator passed to whereRowValues method.'));
 
@@ -7592,7 +7592,7 @@ SQL;
         $builder->select('*')->from('orders')->whereRowValues(['last_update', 'order_number'], '< (1, 2) or 1=1 or (1, 2) <', [1, 2]);
     }
 
-    public function testWhereJsonContainsMySql()
+    public function testWhereJsonContainsMySql(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->whereJsonContains('options', ['en']);
@@ -7610,7 +7610,7 @@ SQL;
         $this->assertEquals([1], $builder->getBindings());
     }
 
-    public function testWhereJsonOverlapsMySql()
+    public function testWhereJsonOverlapsMySql(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->whereJsonOverlaps('options', ['en', 'fr']);
@@ -7628,7 +7628,7 @@ SQL;
         $this->assertEquals([1], $builder->getBindings());
     }
 
-    public function testWhereJsonContainsPostgres()
+    public function testWhereJsonContainsPostgres(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->select('*')->from('users')->whereJsonContains('options', ['en']);
@@ -7646,7 +7646,7 @@ SQL;
         $this->assertEquals([1], $builder->getBindings());
     }
 
-    public function testWhereJsonContainsSqlite()
+    public function testWhereJsonContainsSqlite(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->select('*')->from('users')->whereJsonContains('options', 'en')->toSql();
@@ -7659,7 +7659,7 @@ SQL;
         $this->assertEquals(['en'], $builder->getBindings());
     }
 
-    public function testWhereJsonContainsSqlServer()
+    public function testWhereJsonContainsSqlServer(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->select('*')->from('users')->whereJsonContains('options', true);
@@ -7677,7 +7677,7 @@ SQL;
         $this->assertEquals([1], $builder->getBindings());
     }
 
-    public function testWhereJsonDoesntContainMySql()
+    public function testWhereJsonDoesntContainMySql(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->whereJsonDoesntContain('options->languages', ['en']);
@@ -7690,7 +7690,7 @@ SQL;
         $this->assertEquals([1], $builder->getBindings());
     }
 
-    public function testWhereJsonDoesntOverlapMySql()
+    public function testWhereJsonDoesntOverlapMySql(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->whereJsonDoesntOverlap('options->languages', ['en', 'fr']);
@@ -7703,7 +7703,7 @@ SQL;
         $this->assertEquals([1], $builder->getBindings());
     }
 
-    public function testWhereJsonDoesntContainPostgres()
+    public function testWhereJsonDoesntContainPostgres(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->select('*')->from('users')->whereJsonDoesntContain('options->languages', ['en']);
@@ -7716,7 +7716,7 @@ SQL;
         $this->assertEquals([1], $builder->getBindings());
     }
 
-    public function testWhereJsonDoesntContainSqlite()
+    public function testWhereJsonDoesntContainSqlite(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->select('*')->from('users')->whereJsonDoesntContain('options', 'en')->toSql();
@@ -7729,7 +7729,7 @@ SQL;
         $this->assertEquals(['en'], $builder->getBindings());
     }
 
-    public function testWhereJsonDoesntContainSqlServer()
+    public function testWhereJsonDoesntContainSqlServer(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->select('*')->from('users')->whereJsonDoesntContain('options->languages', 'en');
@@ -7742,7 +7742,7 @@ SQL;
         $this->assertEquals([1], $builder->getBindings());
     }
 
-    public function testWhereJsonContainsKeyMySql()
+    public function testWhereJsonContainsKeyMySql(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->whereJsonContainsKey('users.options->languages');
@@ -7761,7 +7761,7 @@ SQL;
         $this->assertSame('select * from `users` where ifnull(json_contains_path(`options`, \'one\', \'$."languages"[0][1]\'), 0)', $builder->toSql());
     }
 
-    public function testWhereJsonContainsKeyPostgres()
+    public function testWhereJsonContainsKeyPostgres(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->select('*')->from('users')->whereJsonContainsKey('users.options->languages');
@@ -7784,7 +7784,7 @@ SQL;
         $this->assertSame('select * from "users" where case when jsonb_typeof(("options"->\'languages\')::jsonb) = \'array\' then jsonb_array_length(("options"->\'languages\')::jsonb) >= 1 else false end', $builder->toSql());
     }
 
-    public function testWhereJsonContainsKeySqlite()
+    public function testWhereJsonContainsKeySqlite(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->select('*')->from('users')->whereJsonContainsKey('users.options->languages');
@@ -7803,7 +7803,7 @@ SQL;
         $this->assertSame('select * from "users" where json_type("options", \'$."languages"[0][1]\') is not null', $builder->toSql());
     }
 
-    public function testWhereJsonContainsKeySqlServer()
+    public function testWhereJsonContainsKeySqlServer(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->select('*')->from('users')->whereJsonContainsKey('users.options->languages');
@@ -7822,7 +7822,7 @@ SQL;
         $this->assertSame('select * from [users] where 1 in (select [key] from openjson([options], \'$."languages"[0]\'))', $builder->toSql());
     }
 
-    public function testWhereJsonDoesntContainKeyMySql()
+    public function testWhereJsonDoesntContainKeyMySql(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->whereJsonDoesntContainKey('options->languages');
@@ -7837,7 +7837,7 @@ SQL;
         $this->assertSame('select * from `users` where not ifnull(json_contains_path(`options`, \'one\', \'$."languages"[0][1]\'), 0)', $builder->toSql());
     }
 
-    public function testWhereJsonDoesntContainKeyPostgres()
+    public function testWhereJsonDoesntContainKeyPostgres(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->select('*')->from('users')->whereJsonDoesntContainKey('options->languages');
@@ -7856,7 +7856,7 @@ SQL;
         $this->assertSame('select * from "users" where not case when jsonb_typeof(("options"->\'languages\')::jsonb) = \'array\' then jsonb_array_length(("options"->\'languages\')::jsonb) >= 1 else false end', $builder->toSql());
     }
 
-    public function testWhereJsonDoesntContainKeySqlite()
+    public function testWhereJsonDoesntContainKeySqlite(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->select('*')->from('users')->whereJsonDoesntContainKey('options->languages');
@@ -7871,7 +7871,7 @@ SQL;
         $this->assertSame('select * from "users" where "id" = ? or not json_type("options", \'$."languages"[0][1]\') is not null', $builder->toSql());
     }
 
-    public function testWhereJsonDoesntContainKeySqlServer()
+    public function testWhereJsonDoesntContainKeySqlServer(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->select('*')->from('users')->whereJsonDoesntContainKey('options->languages');
@@ -7886,7 +7886,7 @@ SQL;
         $this->assertSame('select * from [users] where [id] = ? or not 1 in (select [key] from openjson([options], \'$."languages"[0]\'))', $builder->toSql());
     }
 
-    public function testWhereJsonLengthMySql()
+    public function testWhereJsonLengthMySql(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('*')->from('users')->whereJsonLength('options', 0);
@@ -7909,7 +7909,7 @@ SQL;
         $this->assertEquals([1], $builder->getBindings());
     }
 
-    public function testWhereJsonLengthPostgres()
+    public function testWhereJsonLengthPostgres(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->select('*')->from('users')->whereJsonLength('options', 0);
@@ -7932,7 +7932,7 @@ SQL;
         $this->assertEquals([1], $builder->getBindings());
     }
 
-    public function testWhereJsonLengthSqlite()
+    public function testWhereJsonLengthSqlite(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->select('*')->from('users')->whereJsonLength('options', 0);
@@ -7955,7 +7955,7 @@ SQL;
         $this->assertEquals([1], $builder->getBindings());
     }
 
-    public function testWhereJsonLengthSqlServer()
+    public function testWhereJsonLengthSqlServer(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->select('*')->from('users')->whereJsonLength('options', 0);
@@ -7978,7 +7978,7 @@ SQL;
         $this->assertEquals([1], $builder->getBindings());
     }
 
-    public function testFrom()
+    public function testFrom(): void
     {
         $builder = $this->getBuilder();
         $builder->from($this->getBuilder()->from('users'), 'u');
@@ -7990,7 +7990,7 @@ SQL;
         $this->assertSame('select * from (select * from "users") as "u"', $builder->toSql());
     }
 
-    public function testFromSubWithoutAlias()
+    public function testFromSubWithoutAlias(): void
     {
         $errorReporting = error_reporting(E_ALL);
 
@@ -8015,7 +8015,7 @@ SQL;
         }
     }
 
-    public function testFromSub()
+    public function testFromSub(): void
     {
         $builder = $this->getBuilder();
         $builder->fromSub(function ($query): void {
@@ -8029,7 +8029,7 @@ SQL;
         $builder->fromSub(['invalid'], 'sessions')->where('bar', '<', '10');
     }
 
-    public function testFromSubWithPrefix()
+    public function testFromSubWithPrefix(): void
     {
         $builder = $this->getBuilder(prefix: 'prefix_');
         $builder->fromSub(function ($query): void {
@@ -8039,7 +8039,7 @@ SQL;
         $this->assertEquals(['1', '10'], $builder->getBindings());
     }
 
-    public function testFromSubWithoutBindings()
+    public function testFromSubWithoutBindings(): void
     {
         $builder = $this->getBuilder();
         $builder->fromSub(function ($query): void {
@@ -8052,21 +8052,21 @@ SQL;
         $builder->fromSub(['invalid'], 'sessions');
     }
 
-    public function testFromRaw()
+    public function testFromRaw(): void
     {
         $builder = $this->getBuilder();
         $builder->fromRaw(new Raw('(select max(last_seen_at) as last_seen_at from "user_sessions") as "sessions"'));
         $this->assertSame('select * from (select max(last_seen_at) as last_seen_at from "user_sessions") as "sessions"', $builder->toSql());
     }
 
-    public function testFromRawOnSqlServer()
+    public function testFromRawOnSqlServer(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->fromRaw('dbo.[SomeNameWithRoundBrackets (test)]');
         $this->assertSame('select * from dbo.[SomeNameWithRoundBrackets (test)]', $builder->toSql());
     }
 
-    public function testFromRawWithWhereOnTheMainQuery()
+    public function testFromRawWithWhereOnTheMainQuery(): void
     {
         $builder = $this->getBuilder();
         $builder->fromRaw(new Raw('(select max(last_seen_at) as last_seen_at from "sessions") as "last_seen_at"'))->where('last_seen_at', '>', '1520652582');
@@ -8074,7 +8074,7 @@ SQL;
         $this->assertEquals(['1520652582'], $builder->getBindings());
     }
 
-    public function testFromQuestionMarkOperatorOnPostgres()
+    public function testFromQuestionMarkOperatorOnPostgres(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->select('*')->from('users')->where('roles', '?', 'superuser');
@@ -8089,7 +8089,7 @@ SQL;
         $this->assertSame('select * from "users" where "roles" ??& ?', $builder->toSql());
     }
 
-    public function testWhereColumnQuestionMarkOperatorOnPostgres()
+    public function testWhereColumnQuestionMarkOperatorOnPostgres(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->select('*')->from('users')->whereColumn('foo', '?', '_foo');
@@ -8104,63 +8104,63 @@ SQL;
         $this->assertSame('select * from "users" where "foo" ??& "_foo"', $builder->toSql());
     }
 
-    public function testJoinQuestionMarkOperatorOnPostgres()
+    public function testJoinQuestionMarkOperatorOnPostgres(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->select(['countries.*', new Raw('count(users.*) as "users"')])->from('countries')->join('users', 'users.country_codes', '?', 'countries.code');
         $this->assertSame('select "countries".*, count(users.*) as "users" from "countries" inner join "users" on "users"."country_codes" ?? "countries"."code"', $builder->toSql());
     }
 
-    public function testUseIndexMySql()
+    public function testUseIndexMySql(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('foo')->from('users')->useIndex('test_index');
         $this->assertSame('select `foo` from `users` use index (test_index)', $builder->toSql());
     }
 
-    public function testForceIndexMySql()
+    public function testForceIndexMySql(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('foo')->from('users')->forceIndex('test_index');
         $this->assertSame('select `foo` from `users` force index (test_index)', $builder->toSql());
     }
 
-    public function testIgnoreIndexMySql()
+    public function testIgnoreIndexMySql(): void
     {
         $builder = $this->getMySqlBuilder();
         $builder->select('foo')->from('users')->ignoreIndex('test_index');
         $this->assertSame('select `foo` from `users` ignore index (test_index)', $builder->toSql());
     }
 
-    public function testUseIndexSqlite()
+    public function testUseIndexSqlite(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->select('foo')->from('users')->useIndex('test_index');
         $this->assertSame('select "foo" from "users"', $builder->toSql());
     }
 
-    public function testForceIndexSqlite()
+    public function testForceIndexSqlite(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->select('foo')->from('users')->forceIndex('test_index');
         $this->assertSame('select "foo" from "users" indexed by test_index', $builder->toSql());
     }
 
-    public function testForceIndexSqliteIgnoresPrimaryKey()
+    public function testForceIndexSqliteIgnoresPrimaryKey(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->select('foo')->from('users')->forceIndex('PRIMARY');
         $this->assertSame('select "foo" from "users"', $builder->toSql());
     }
 
-    public function testForceIndexSqliteIgnoresMultipleIndexes()
+    public function testForceIndexSqliteIgnoresMultipleIndexes(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->select('foo')->from('users')->forceIndex('test_index, other_index');
         $this->assertSame('select "foo" from "users"', $builder->toSql());
     }
 
-    public function testForceIndexSqliteRejectsInvalidIndexNames()
+    public function testForceIndexSqliteRejectsInvalidIndexNames(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Index name contains invalid characters.');
@@ -8169,35 +8169,35 @@ SQL;
         $builder->select('foo')->from('users')->forceIndex('test_index, other index')->toSql();
     }
 
-    public function testIgnoreIndexSqlite()
+    public function testIgnoreIndexSqlite(): void
     {
         $builder = $this->getSQLiteBuilder();
         $builder->select('foo')->from('users')->ignoreIndex('test_index');
         $this->assertSame('select "foo" from "users"', $builder->toSql());
     }
 
-    public function testUseIndexSqlServer()
+    public function testUseIndexSqlServer(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->select('foo')->from('users')->useIndex('test_index');
         $this->assertSame('select [foo] from [users]', $builder->toSql());
     }
 
-    public function testForceIndexSqlServer()
+    public function testForceIndexSqlServer(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->select('foo')->from('users')->forceIndex('test_index');
         $this->assertSame('select [foo] from [users] with (index([test_index]))', $builder->toSql());
     }
 
-    public function testIgnoreIndexSqlServer()
+    public function testIgnoreIndexSqlServer(): void
     {
         $builder = $this->getSqlServerBuilder();
         $builder->select('foo')->from('users')->ignoreIndex('test_index');
         $this->assertSame('select [foo] from [users]', $builder->toSql());
     }
 
-    public function testClone()
+    public function testClone(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users');
@@ -8208,7 +8208,7 @@ SQL;
         $this->assertSame('select * from "users" where "email" = ?', $clone->toSql());
     }
 
-    public function testCloneWithout()
+    public function testCloneWithout(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('email', 'foo')->orderBy('email');
@@ -8218,7 +8218,7 @@ SQL;
         $this->assertSame('select * from "users" where "email" = ?', $clone->toSql());
     }
 
-    public function testCloneWithoutBindings()
+    public function testCloneWithoutBindings(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('email', 'foo')->orderBy('email');
@@ -8231,7 +8231,7 @@ SQL;
         $this->assertSame([], $clone->getBindings());
     }
 
-    public function testWhereVectorSimilarToOnPostgres()
+    public function testWhereVectorSimilarToOnPostgres(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->select('*')->from('documents')->whereVectorSimilarTo('embedding', [1, 2, 3], minSimilarity: 0.4)->limit(10);
@@ -8243,7 +8243,7 @@ SQL;
         $this->assertEquals(['[1,2,3]', 0.6, '[1,2,3]'], $builder->getBindings());
     }
 
-    public function testWhereVectorSimilarToOnMariaDb()
+    public function testWhereVectorSimilarToOnMariaDb(): void
     {
         $builder = $this->getMariaDbBuilder();
         $builder->select('*')->from('documents')->whereVectorSimilarTo('embedding', [1, 2, 3], minSimilarity: 0.4)->limit(10);
@@ -8255,7 +8255,7 @@ SQL;
         $this->assertEquals(['[1,2,3]', 0.6, '[1,2,3]'], $builder->getBindings());
     }
 
-    public function testWhereVectorSimilarToThrowsOnUnsupportedGrammar()
+    public function testWhereVectorSimilarToThrowsOnUnsupportedGrammar(): void
     {
         $this->expectException(RuntimeException::class);
         $this->expectExceptionMessage('Vector distance queries are only supported by Postgres and MariaDB.');
@@ -8264,7 +8264,7 @@ SQL;
         $builder->select('*')->from('documents')->whereVectorSimilarTo('embedding', [1, 2, 3]);
     }
 
-    public function testWhereVectorDistanceLessThanOnPostgres()
+    public function testWhereVectorDistanceLessThanOnPostgres(): void
     {
         $builder = $this->getPostgresBuilder();
         $builder->select('*')->from('documents')->whereVectorDistanceLessThan('embedding', [1, 2, 3], 0.5);
@@ -8273,7 +8273,7 @@ SQL;
         $this->assertEquals(['[1,2,3]', 0.5], $builder->getBindings());
     }
 
-    public function testWhereVectorDistanceLessThanOnMariaDb()
+    public function testWhereVectorDistanceLessThanOnMariaDb(): void
     {
         $builder = $this->getMariaDbBuilder();
         $builder->select('*')->from('documents')->whereVectorDistanceLessThan('embedding', [1, 2, 3], 0.5);
@@ -8282,7 +8282,7 @@ SQL;
         $this->assertEquals(['[1,2,3]', 0.5], $builder->getBindings());
     }
 
-    public function testOrderByVectorDistanceOnMariaDb()
+    public function testOrderByVectorDistanceOnMariaDb(): void
     {
         $builder = $this->getMariaDbBuilder();
         $builder->select('*')->from('documents')->orderByVectorDistance('embedding', [1, 2, 3]);
@@ -8291,7 +8291,7 @@ SQL;
         $this->assertEquals(['[1,2,3]'], $builder->getBindings());
     }
 
-    public function testSelectVectorDistanceOnMariaDb()
+    public function testSelectVectorDistanceOnMariaDb(): void
     {
         $builder = $this->getMariaDbBuilder();
         $builder->from('documents')->selectVectorDistance('embedding', [1, 2, 3]);
@@ -8300,7 +8300,7 @@ SQL;
         $this->assertEquals(['[1,2,3]'], $builder->getBindings());
     }
 
-    public function testToRawSql()
+    public function testToRawSql(): void
     {
         $connection = $this->getConnection();
         $connection->expects('prepareBindings')->with(['foo'])->returns(['foo']);

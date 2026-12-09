@@ -16,7 +16,7 @@ class DatabaseMySqlQueryGrammarTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testToRawSql()
+    public function testToRawSql(): void
     {
         $connection = Double::for(Connection::class);
         $connection->expects('escape')->with('foo', false)->returns("'foo'");
@@ -30,7 +30,7 @@ class DatabaseMySqlQueryGrammarTest extends TestCase
         $this->assertSame('select * from "users" where \'Hello\\\'World?\' IS NOT NULL AND "email" = \'foo\'', $query);
     }
 
-    public function testTimeout()
+    public function testTimeout(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->where('email', 'like', '%test%')->timeout(60);
@@ -40,7 +40,7 @@ class DatabaseMySqlQueryGrammarTest extends TestCase
         );
     }
 
-    public function testTimeoutWithDistinct()
+    public function testTimeoutWithDistinct(): void
     {
         $builder = $this->getBuilder();
         $builder->distinct()->select('*')->from('users')->timeout(30);
@@ -50,7 +50,7 @@ class DatabaseMySqlQueryGrammarTest extends TestCase
         );
     }
 
-    public function testTimeoutWithAggregate()
+    public function testTimeoutWithAggregate(): void
     {
         $builder = $this->getBuilder();
         $builder->from('users')->timeout(10);
@@ -61,14 +61,14 @@ class DatabaseMySqlQueryGrammarTest extends TestCase
         );
     }
 
-    public function testTimeoutNullRemovesTimeout()
+    public function testTimeoutNullRemovesTimeout(): void
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->timeout(60)->timeout(null);
         $this->assertSame('select * from `users`', $builder->toSql());
     }
 
-    public function testTimeoutThrowsExceptionForNegativeValue()
+    public function testTimeoutThrowsExceptionForNegativeValue(): void
     {
         $this->expectException(InvalidArgumentException::class);
 

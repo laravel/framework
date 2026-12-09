@@ -15,14 +15,14 @@ class SupportComposerTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testDumpAutoloadRunsTheCorrectCommand()
+    public function testDumpAutoloadRunsTheCorrectCommand(): void
     {
         $composer = $this->mockComposer(['composer', 'dump-autoload']);
 
         $composer->dumpAutoloads();
     }
 
-    public function testDumpAutoloadRunsTheCorrectCommandWhenCustomComposerPharIsPresent()
+    public function testDumpAutoloadRunsTheCorrectCommandWhenCustomComposerPharIsPresent(): void
     {
         $expectedProcessArguments = [php_binary(),  'composer.phar', 'dump-autoload'];
         $customComposerPhar = true;
@@ -32,28 +32,28 @@ class SupportComposerTest extends TestCase
         $composer->dumpAutoloads();
     }
 
-    public function testDumpAutoloadRunsTheCorrectCommandWithExtraArguments()
+    public function testDumpAutoloadRunsTheCorrectCommandWithExtraArguments(): void
     {
         $composer = $this->mockComposer(['composer', 'dump-autoload', '--no-scripts']);
 
         $composer->dumpAutoloads('--no-scripts');
     }
 
-    public function testDumpOptimizedTheCorrectCommand()
+    public function testDumpOptimizedTheCorrectCommand(): void
     {
         $composer = $this->mockComposer(['composer', 'dump-autoload', '--optimize']);
 
         $composer->dumpOptimized();
     }
 
-    public function testRequirePackagesRunsTheCorrectCommand()
+    public function testRequirePackagesRunsTheCorrectCommand(): void
     {
         $composer = $this->mockComposer(['composer', 'require', 'pestphp/pest:^2.0', 'pestphp/pest-plugin-laravel:^2.0', '--dev']);
 
         $composer->requirePackages(['pestphp/pest:^2.0', 'pestphp/pest-plugin-laravel:^2.0'], true);
     }
 
-    public function testRemovePackagesRunsTheCorrectCommand()
+    public function testRemovePackagesRunsTheCorrectCommand(): void
     {
         $composer = $this->mockComposer(['composer', 'remove', 'phpunit/phpunit', '--dev']);
 

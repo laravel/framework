@@ -36,7 +36,7 @@ class EloquentMorphLazyEagerLoadingTest extends DatabaseTestCase
         (new Comment)->commentable()->associate($post)->save();
     }
 
-    public function testLazyEagerLoading()
+    public function testLazyEagerLoading(): void
     {
         $comment = Comment::first();
 
@@ -48,7 +48,7 @@ class EloquentMorphLazyEagerLoadingTest extends DatabaseTestCase
         $this->assertTrue($comment->commentable->relationLoaded('user'));
     }
 
-    public function testLazyEagerLoadingWithMorphMap()
+    public function testLazyEagerLoadingWithMorphMap(): void
     {
         Relation::morphMap(['post' => Post::class]);
 

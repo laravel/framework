@@ -13,7 +13,7 @@ class ViewComponentAttributeBagTest extends TestCase
 {
     use TestsInteractsWithDataContract;
 
-    public function testAttributeRetrieval()
+    public function testAttributeRetrieval(): void
     {
         $bag = new ComponentAttributeBag(['class' => 'font-bold', 'name' => 'test']);
 
@@ -109,7 +109,7 @@ class ViewComponentAttributeBagTest extends TestCase
         ]));
     }
 
-    public function testOnly()
+    public function testOnly(): void
     {
         $bag = new ComponentAttributeBag(['class' => 'font-bold', 'name' => 'test', 'id' => 'my-id']);
 
@@ -122,7 +122,7 @@ class ViewComponentAttributeBagTest extends TestCase
         $this->assertSame(['class' => 'font-bold'], $bag->all('class'));
     }
 
-    public function testExcept()
+    public function testExcept(): void
     {
         $bag = new ComponentAttributeBag(['class' => 'font-bold', 'name' => 'test', 'id' => 'my-id']);
 
@@ -134,78 +134,78 @@ class ViewComponentAttributeBagTest extends TestCase
         $this->assertSame('class="font-bold" name="test" id="my-id"', (string) $bag->except(null));
     }
 
-    public function testHas()
+    public function testHas(): void
     {
         $this->assertDataHasContract();
     }
 
-    public function testHasAny()
+    public function testHasAny(): void
     {
         $this->assertDataHasAnyContract();
     }
 
-    public function testWhenEnum()
+    public function testWhenEnum(): void
     {
         $this->assertDataWhenEnumContract();
     }
 
-    public function testMissing()
+    public function testMissing(): void
     {
         $this->assertDataMissingContract();
     }
 
-    public function testStr()
+    public function testStr(): void
     {
         $this->assertDataStrContract();
     }
 
-    public function testClamp()
+    public function testClamp(): void
     {
         $this->assertDataClampContract();
     }
 
-    public function testDate()
+    public function testDate(): void
     {
         $this->assertDataDateContract();
     }
 
-    public function testInterval()
+    public function testInterval(): void
     {
         $this->assertDataIntervalContract();
     }
 
-    public function testUuid()
+    public function testUuid(): void
     {
         $this->assertDataUuidContract();
     }
 
-    public function testUlid()
+    public function testUlid(): void
     {
         $this->assertDataUlidContract();
     }
 
-    public function testEnum()
+    public function testEnum(): void
     {
         $this->assertDataEnumContract();
     }
 
-    public function testEnums()
+    public function testEnums(): void
     {
         $this->assertDataEnumsContract();
     }
 
-    public function testArray()
+    public function testArray(): void
     {
         $this->assertDataArrayContract();
         $this->assertDataArrayArrayableContract();
     }
 
-    public function testCollect()
+    public function testCollect(): void
     {
         $this->assertDataCollectContract();
     }
 
-    public function testNullValues()
+    public function testNullValues(): void
     {
         $this->assertDataNullValuesContract();
 
@@ -217,7 +217,7 @@ class ViewComponentAttributeBagTest extends TestCase
         $this->assertSame(4.2, $bag->float('city', 4.2));
     }
 
-    public function testMergeTerminatesDefaultStyleWithSemicolon()
+    public function testMergeTerminatesDefaultStyleWithSemicolon(): void
     {
         $bag = new ComponentAttributeBag(['style' => 'color: blue']);
 
@@ -236,7 +236,7 @@ class ViewComponentAttributeBagTest extends TestCase
         $this->assertSame('style="color: blue;"', (string) $bag->merge([]));
     }
 
-    public function testAttributeRetrievalUsingDotNotation()
+    public function testAttributeRetrievalUsingDotNotation(): void
     {
         $bag = new ComponentAttributeBag([
             'data.config' => 'value1',
@@ -262,7 +262,7 @@ class ViewComponentAttributeBagTest extends TestCase
         $this->assertSame('search', $bag->get('wire:model.debounce.500ms'));
     }
 
-    public function testItMakesAnExceptionForAlpineXdata()
+    public function testItMakesAnExceptionForAlpineXdata(): void
     {
         $bag = new ComponentAttributeBag([
             'required' => true,
@@ -272,7 +272,7 @@ class ViewComponentAttributeBagTest extends TestCase
         $this->assertSame('required="required" x-data=""', (string) $bag);
     }
 
-    public function testItMakesAnExceptionForLivewireWireAttributes()
+    public function testItMakesAnExceptionForLivewireWireAttributes(): void
     {
         $bag = new ComponentAttributeBag([
             'wire:loading' => true,
@@ -283,21 +283,21 @@ class ViewComponentAttributeBagTest extends TestCase
         $this->assertSame('wire:loading="" wire:loading.remove="" wire:poll=""', (string) $bag);
     }
 
-    public function testAttributeIsEmpty()
+    public function testAttributeIsEmpty(): void
     {
         $bag = new ComponentAttributeBag([]);
 
         $this->assertTrue((bool) $bag->isEmpty());
     }
 
-    public function testAttributeIsNotEmpty()
+    public function testAttributeIsNotEmpty(): void
     {
         $bag = new ComponentAttributeBag(['name' => 'test']);
 
         $this->assertTrue((bool) $bag->isNotEmpty());
     }
 
-    public function testAttributeIsArray()
+    public function testAttributeIsArray(): void
     {
         $bag = new ComponentAttributeBag([
             'name' => 'test',
@@ -308,62 +308,62 @@ class ViewComponentAttributeBagTest extends TestCase
         $this->assertEquals(['name' => 'test', 'class' => 'font-bold'], $bag->toArray());
     }
 
-    public function testFilled()
+    public function testFilled(): void
     {
         $this->assertDataFilledContract();
     }
 
-    public function testIsNotFilled()
+    public function testIsNotFilled(): void
     {
         $this->assertDataIsNotFilledContract();
     }
 
-    public function testAnyFilled()
+    public function testAnyFilled(): void
     {
         $this->assertDataAnyFilledContract();
     }
 
-    public function testWhenFilled()
+    public function testWhenFilled(): void
     {
         $this->assertDataWhenFilledContract();
     }
 
-    public function testWhenHas()
+    public function testWhenHas(): void
     {
         $this->assertDataWhenHasContract();
     }
 
-    public function testWhenMissing()
+    public function testWhenMissing(): void
     {
         $this->assertDataWhenMissingContract();
     }
 
-    public function testString()
+    public function testString(): void
     {
         $this->assertDataStringContract();
         $this->assertDataStringStrictContract();
     }
 
-    public function testBoolean()
+    public function testBoolean(): void
     {
         $this->assertDataBooleanContract();
         $this->assertDataBooleanStrictContract();
         $this->assertDataBooleanStrictNativeValuesContract();
     }
 
-    public function testInteger()
+    public function testInteger(): void
     {
         $this->assertDataIntegerContract();
         $this->assertDataIntegerStrictContract();
     }
 
-    public function testFloat()
+    public function testFloat(): void
     {
         $this->assertDataFloatContract();
         $this->assertDataFloatStrictContract();
     }
 
-    public function testExists()
+    public function testExists(): void
     {
         $this->assertDataExistsContract();
     }
@@ -373,7 +373,7 @@ class ViewComponentAttributeBagTest extends TestCase
         return new ComponentAttributeBag($data);
     }
 
-    public function testStringableAttributesAreEscaped()
+    public function testStringableAttributesAreEscaped(): void
     {
         $xssPayload = 'x" onmouseover=alert(1) data-x="';
 
@@ -388,7 +388,7 @@ class ViewComponentAttributeBagTest extends TestCase
         $this->assertSame('title="x&quot; onmouseover=alert(1) data-x=&quot;"', (string) $bag);
     }
 
-    public function testHtmlableAttributesAreNotEscaped()
+    public function testHtmlableAttributesAreNotEscaped(): void
     {
         // Htmlable objects should not be escaped
         $bag = new ComponentAttributeBag();
@@ -396,7 +396,7 @@ class ViewComponentAttributeBagTest extends TestCase
         $this->assertSame('title="<em>safe</em>"', (string) $bag);
     }
 
-    public function testMergePreservesClosureDefaults()
+    public function testMergePreservesClosureDefaults(): void
     {
         $callback = fn (): string => 'foo';
 
@@ -405,7 +405,7 @@ class ViewComponentAttributeBagTest extends TestCase
         $this->assertSame($callback, $bag->get('callback'));
     }
 
-    public function testStringableAttributesInPrependsAreEscaped()
+    public function testStringableAttributesInPrependsAreEscaped(): void
     {
         $xssPayload = 'x" onmouseover=alert(1) data-x="';
 
@@ -414,7 +414,7 @@ class ViewComponentAttributeBagTest extends TestCase
         $this->assertStringContainsString('x&quot; onmouseover=alert(1) data-x=&quot;', (string) $bag);
     }
 
-    public function testPrependsAreEscapedWhenAttributeIsNotPresent()
+    public function testPrependsAreEscapedWhenAttributeIsNotPresent(): void
     {
         $xssPayload = 'x" onmouseover=alert(1) data-x="';
 
@@ -426,7 +426,7 @@ class ViewComponentAttributeBagTest extends TestCase
         $this->assertSame('data-foo="<em>raw</em>"', (string) $bag->merge(['data-foo' => $bag->prepends('<em>raw</em>')], false));
     }
 
-    public function testHtmlableAttributesInPrependsAreNotEscaped()
+    public function testHtmlableAttributesInPrependsAreNotEscaped(): void
     {
         $bag = new ComponentAttributeBag(['class' => 'bar']);
         $bag = $bag->merge(['class' => $bag->prepends(new HtmlString('<em>safe</em>'))]);

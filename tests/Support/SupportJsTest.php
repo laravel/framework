@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
 
 class SupportJsTest extends TestCase
 {
-    public function testScalars()
+    public function testScalars(): void
     {
         $this->assertSame('false', (string) Js::from(false));
         $this->assertSame('true', (string) Js::from(true));
@@ -30,7 +30,7 @@ class SupportJsTest extends TestCase
         );
     }
 
-    public function testArrays()
+    public function testArrays(): void
     {
         $this->assertSame(
             "JSON.parse('[\\u0022hello\\u0022,\\u0022world\\u0022]')",
@@ -43,7 +43,7 @@ class SupportJsTest extends TestCase
         );
     }
 
-    public function testObjects()
+    public function testObjects(): void
     {
         $this->assertSame(
             "JSON.parse('{\\u0022foo\\u0022:\\u0022hello\\u0022,\\u0022bar\\u0022:\\u0022world\\u0022}')",
@@ -51,7 +51,7 @@ class SupportJsTest extends TestCase
         );
     }
 
-    public function testJsonSerializable()
+    public function testJsonSerializable(): void
     {
         // JsonSerializable should take precedence over Arrayable, so we'll
         // implement both and make sure the correct data is used.
@@ -78,7 +78,7 @@ class SupportJsTest extends TestCase
         );
     }
 
-    public function testJsonable()
+    public function testJsonable(): void
     {
         // Jsonable should take precedence over JsonSerializable and Arrayable, so we'll
         // implement all three and make sure the correct data is used.
@@ -110,7 +110,7 @@ class SupportJsTest extends TestCase
         );
     }
 
-    public function testArrayable()
+    public function testArrayable(): void
     {
         $data = new class() implements Arrayable
         {
@@ -130,7 +130,7 @@ class SupportJsTest extends TestCase
         );
     }
 
-    public function testHtmlable()
+    public function testHtmlable(): void
     {
         $data = new class implements Htmlable
         {
@@ -197,7 +197,7 @@ class SupportJsTest extends TestCase
         );
     }
 
-    public function testBackedEnums()
+    public function testBackedEnums(): void
     {
         $this->assertSame('2', (string) Js::from(IntBackedEnum::TWO));
         $this->assertSame("'Hello world'", (string) Js::from(StringBackedEnum::HELLO_WORLD));

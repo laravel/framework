@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\Response;
 
 class PrefersJsonResponsesTest extends TestCase
 {
-    public function testItRewritesMissingAcceptHeader()
+    public function testItRewritesMissingAcceptHeader(): void
     {
         $request = Request::create('/', 'GET');
         $request->headers->remove('Accept');
@@ -22,7 +22,7 @@ class PrefersJsonResponsesTest extends TestCase
         $this->assertTrue($request->expectsJson());
     }
 
-    public function testItRewritesEmptyAcceptHeader()
+    public function testItRewritesEmptyAcceptHeader(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => '']);
 
@@ -31,7 +31,7 @@ class PrefersJsonResponsesTest extends TestCase
         $this->assertSame('application/json', $request->headers->get('Accept'));
     }
 
-    public function testItRewritesStarSlashStarAcceptHeader()
+    public function testItRewritesStarSlashStarAcceptHeader(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => '*/*']);
 
@@ -42,7 +42,7 @@ class PrefersJsonResponsesTest extends TestCase
         $this->assertTrue($request->wantsJson());
     }
 
-    public function testItDoesNotRewriteBareStarAcceptHeader()
+    public function testItDoesNotRewriteBareStarAcceptHeader(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => '*']);
 
@@ -52,7 +52,7 @@ class PrefersJsonResponsesTest extends TestCase
         $this->assertFalse($request->headers->has('X-Original-Accept'));
     }
 
-    public function testItRewritesApplicationWildcardAcceptHeader()
+    public function testItRewritesApplicationWildcardAcceptHeader(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => 'application/*']);
 
@@ -61,7 +61,7 @@ class PrefersJsonResponsesTest extends TestCase
         $this->assertSame('application/json', $request->headers->get('Accept'));
     }
 
-    public function testItRewritesBroadAcceptHeaderWithQualityParameter()
+    public function testItRewritesBroadAcceptHeaderWithQualityParameter(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => '*/*;q=0.8']);
 
@@ -70,7 +70,7 @@ class PrefersJsonResponsesTest extends TestCase
         $this->assertSame('application/json', $request->headers->get('Accept'));
     }
 
-    public function testItRewritesMultipleBroadMarkers()
+    public function testItRewritesMultipleBroadMarkers(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => 'application/*, */*;q=0.5']);
 
@@ -80,7 +80,7 @@ class PrefersJsonResponsesTest extends TestCase
         $this->assertSame('application/*, */*;q=0.5', $request->headers->get('X-Original-Accept'));
     }
 
-    public function testItInvokesNextAndReturnsItsResponse()
+    public function testItInvokesNextAndReturnsItsResponse(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => '*/*']);
 
@@ -98,7 +98,7 @@ class PrefersJsonResponsesTest extends TestCase
         $this->assertSame($expected, $result);
     }
 
-    public function testItLeavesExplicitHtmlAcceptHeader()
+    public function testItLeavesExplicitHtmlAcceptHeader(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => 'text/html']);
 
@@ -108,7 +108,7 @@ class PrefersJsonResponsesTest extends TestCase
         $this->assertFalse($request->wantsJson());
     }
 
-    public function testItLeavesExplicitXmlAcceptHeader()
+    public function testItLeavesExplicitXmlAcceptHeader(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => 'application/xml']);
 
@@ -117,7 +117,7 @@ class PrefersJsonResponsesTest extends TestCase
         $this->assertSame('application/xml', $request->headers->get('Accept'));
     }
 
-    public function testItLeavesExplicitPlainTextAcceptHeader()
+    public function testItLeavesExplicitPlainTextAcceptHeader(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => 'text/plain']);
 
@@ -126,7 +126,7 @@ class PrefersJsonResponsesTest extends TestCase
         $this->assertSame('text/plain', $request->headers->get('Accept'));
     }
 
-    public function testItLeavesMultiValueExplicitAcceptList()
+    public function testItLeavesMultiValueExplicitAcceptList(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => 'text/html, text/plain']);
 
@@ -136,7 +136,7 @@ class PrefersJsonResponsesTest extends TestCase
         $this->assertFalse($request->wantsJson());
     }
 
-    public function testItLeavesMixedBroadAndExplicitAcceptList()
+    public function testItLeavesMixedBroadAndExplicitAcceptList(): void
     {
         $request = Request::create('/', 'GET', [], [], [], [
             'HTTP_ACCEPT' => 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8',
@@ -151,7 +151,7 @@ class PrefersJsonResponsesTest extends TestCase
         $this->assertFalse($request->headers->has('X-Original-Accept'));
     }
 
-    public function testItLeavesWildcardFirstMixedAcceptList()
+    public function testItLeavesWildcardFirstMixedAcceptList(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => '*/*, text/html']);
 
@@ -160,7 +160,7 @@ class PrefersJsonResponsesTest extends TestCase
         $this->assertSame('*/*, text/html', $request->headers->get('Accept'));
     }
 
-    public function testItLeavesExplicitJsonAcceptHeader()
+    public function testItLeavesExplicitJsonAcceptHeader(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => 'application/json']);
 
@@ -170,7 +170,7 @@ class PrefersJsonResponsesTest extends TestCase
         $this->assertTrue($request->wantsJson());
     }
 
-    public function testItDoesNotMutateBodyMethodUriQueryOrOtherHeaders()
+    public function testItDoesNotMutateBodyMethodUriQueryOrOtherHeaders(): void
     {
         $request = Request::create(
             '/resource?page=2',

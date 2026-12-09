@@ -16,7 +16,7 @@ use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\User;
 
 class JsonApiResourceTest extends TestCase
 {
-    public function testItCanGenerateJsonApiResponse()
+    public function testItCanGenerateJsonApiResponse(): void
     {
         $user = User::factory()->create();
 
@@ -35,7 +35,7 @@ class JsonApiResourceTest extends TestCase
             ->assertJsonMissing(['jsonapi', 'included']);
     }
 
-    public function testItCanGenerateJsonApiResponseWithSparseFieldsets()
+    public function testItCanGenerateJsonApiResponseWithSparseFieldsets(): void
     {
         $user = User::factory()->create();
 
@@ -53,7 +53,7 @@ class JsonApiResourceTest extends TestCase
             ->assertJsonMissing(['jsonapi', 'included']);
     }
 
-    public function testItCanGenerateJsonApiResponseWithEmptySparseFieldsets()
+    public function testItCanGenerateJsonApiResponseWithEmptySparseFieldsets(): void
     {
         $user = User::factory()->create();
 
@@ -68,7 +68,7 @@ class JsonApiResourceTest extends TestCase
             ->assertJsonMissing(['jsonapi', 'included']);
     }
 
-    public function testItCanGenerateJsonApiResponseWithEmptyRelationshipsUsingSparseIncluded()
+    public function testItCanGenerateJsonApiResponseWithEmptyRelationshipsUsingSparseIncluded(): void
     {
         $user = User::factory()->create();
 
@@ -92,7 +92,7 @@ class JsonApiResourceTest extends TestCase
             ->assertJsonMissing(['jsonapi', 'included']);
     }
 
-    public function testItCanGenerateJsonApiResponseWithRelationshipsUsingSparseIncluded()
+    public function testItCanGenerateJsonApiResponseWithRelationshipsUsingSparseIncluded(): void
     {
         $now = $this->freezeSecond();
 
@@ -209,7 +209,7 @@ class JsonApiResourceTest extends TestCase
             ]);
     }
 
-    public function testItCanGenerateJsonApiResponseWithRelationshipsUsingSparseIncludedAndSparseFieldsets()
+    public function testItCanGenerateJsonApiResponseWithRelationshipsUsingSparseIncludedAndSparseFieldsets(): void
     {
         $now = $this->freezeSecond();
 
@@ -290,7 +290,7 @@ class JsonApiResourceTest extends TestCase
             ->assertJsonMissing(['jsonapi']);
     }
 
-    public function testItCanResolveRelationshipWithCustomNameAndResourceClass()
+    public function testItCanResolveRelationshipWithCustomNameAndResourceClass(): void
     {
         $now = $this->freezeSecond();
 
@@ -344,7 +344,7 @@ class JsonApiResourceTest extends TestCase
             ->assertJsonMissing(['jsonapi']);
     }
 
-    public function testItCanResolveRelationshipWithNestedRelationship()
+    public function testItCanResolveRelationshipWithNestedRelationship(): void
     {
         $now = $this->freezeSecond();
 
@@ -426,7 +426,7 @@ class JsonApiResourceTest extends TestCase
             ->assertJsonMissing(['jsonapi']);
     }
 
-    public function testItCanResolveNestedRelationshipThroughClosureReturningResourceCollection()
+    public function testItCanResolveNestedRelationshipThroughClosureReturningResourceCollection(): void
     {
         $user = User::factory()->create();
 
@@ -459,7 +459,7 @@ class JsonApiResourceTest extends TestCase
         ));
     }
 
-    public function testItIgnoresNestedIncludesThatAreNotResourceRelationships()
+    public function testItIgnoresNestedIncludesThatAreNotResourceRelationships(): void
     {
         $user = User::factory()->create();
         $otherUser = User::factory()->create();
@@ -479,7 +479,7 @@ class JsonApiResourceTest extends TestCase
         $this->assertSame(2, Comment::count());
     }
 
-    public function testItIgnoresDeeplyNestedIncludesThatAreNotResourceRelationships()
+    public function testItIgnoresDeeplyNestedIncludesThatAreNotResourceRelationships(): void
     {
         $user = User::factory()->create();
         $post = Post::factory()->create([
@@ -500,7 +500,7 @@ class JsonApiResourceTest extends TestCase
         $this->assertSame(2, Comment::count());
     }
 
-    public function testItEagerLoadsNestedIncludesForAllRelatedModelsAtOnce()
+    public function testItEagerLoadsNestedIncludesForAllRelatedModelsAtOnce(): void
     {
         $user = User::factory()->create();
 
@@ -525,7 +525,7 @@ class JsonApiResourceTest extends TestCase
         $this->assertCount(3, DB::getQueryLog());
     }
 
-    public function testItResolvesEachRelationshipClosureOnceWhenIncludingNestedRelationships()
+    public function testItResolvesEachRelationshipClosureOnceWhenIncludingNestedRelationships(): void
     {
         $user = User::factory()->create();
 
@@ -550,7 +550,7 @@ class JsonApiResourceTest extends TestCase
         $this->assertSame(2, PostResource::$commentsResolutionCount);
     }
 
-    public function testItCanResolveRelationshipWithRecursiveNestedRelationship()
+    public function testItCanResolveRelationshipWithRecursiveNestedRelationship(): void
     {
         $now = $this->freezeSecond();
 
@@ -610,7 +610,7 @@ class JsonApiResourceTest extends TestCase
             ->assertJsonMissing(['jsonapi']);
     }
 
-    public function testItCanResolveRelationshipWithRecursiveNestedRelationshipLimitedToDepthConfiguration()
+    public function testItCanResolveRelationshipWithRecursiveNestedRelationshipLimitedToDepthConfiguration(): void
     {
         JsonApiResource::maxRelationshipDepth(2);
 
@@ -667,7 +667,7 @@ class JsonApiResourceTest extends TestCase
             ->assertJsonMissing(['jsonapi']);
     }
 
-    public function testItCanResolveRelationshipWithoutRedundantIncludedRelationship()
+    public function testItCanResolveRelationshipWithoutRedundantIncludedRelationship(): void
     {
         $now = $this->freezeSecond();
 
@@ -749,7 +749,7 @@ class JsonApiResourceTest extends TestCase
             ->assertJsonMissing(['jsonapi']);
     }
 
-    public function testItHandlesBidirectionalRelationshipsWithChaperoneWithoutInfiniteLoop()
+    public function testItHandlesBidirectionalRelationshipsWithChaperoneWithoutInfiniteLoop(): void
     {
         $user = User::factory()->create();
 
@@ -775,7 +775,7 @@ class JsonApiResourceTest extends TestCase
             ->assertJsonCount(2, 'included');
     }
 
-    public function testIncludedResourcesCanBeArrayBackedCustomResources()
+    public function testIncludedResourcesCanBeArrayBackedCustomResources(): void
     {
         $user = User::factory()->create();
 
@@ -789,7 +789,7 @@ class JsonApiResourceTest extends TestCase
             ->assertJsonCount(1, 'included');
     }
 
-    public function testTopLevelArrayBackedCustomResourceCanGenerateJsonApiResponse()
+    public function testTopLevelArrayBackedCustomResourceCanGenerateJsonApiResponse(): void
     {
         $this->getJson('/things/99')
             ->assertHeader('Content-type', 'application/vnd.api+json')
@@ -805,7 +805,7 @@ class JsonApiResourceTest extends TestCase
             ->assertJsonMissing(['jsonapi', 'included']);
     }
 
-    public function testAttributesCanBeConditionallyMerged()
+    public function testAttributesCanBeConditionallyMerged(): void
     {
         Route::get('things-with-merged-attributes/{id}', function ($id) {
             return new class(['id' => (int) $id, 'name' => 'test', 'secret' => 'hidden', 'notes' => 'internal']) extends ArrayBackedJsonApiResource
@@ -835,7 +835,7 @@ class JsonApiResourceTest extends TestCase
             ]);
     }
 
-    public function testSameModelWithTheSameResourceTypeIsDeduplicated()
+    public function testSameModelWithTheSameResourceTypeIsDeduplicated(): void
     {
         $user = User::factory()->create();
 
@@ -871,7 +871,7 @@ class JsonApiResourceTest extends TestCase
         $this->assertCount(1, array_filter($types, fn (string $t): bool => $t === 'users'));
     }
 
-    public function testDifferentModelInstancesWithSameTypeAndIdAreDeduplicated()
+    public function testDifferentModelInstancesWithSameTypeAndIdAreDeduplicated(): void
     {
         $user = User::factory()->create();
 
@@ -888,7 +888,7 @@ class JsonApiResourceTest extends TestCase
         $this->assertSame((string) $user->getKey(), $included[0]['id']);
     }
 
-    public function testSameModelOnDifferentResourcesIsNotDeduplicated()
+    public function testSameModelOnDifferentResourcesIsNotDeduplicated(): void
     {
         $user = User::factory()->create();
 

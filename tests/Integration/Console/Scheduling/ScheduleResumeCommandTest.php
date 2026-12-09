@@ -8,7 +8,7 @@ use Orchestra\Testbench\TestCase;
 
 class ScheduleResumeCommandTest extends TestCase
 {
-    public function testDispatchesEvent()
+    public function testDispatchesEvent(): void
     {
         Event::fake();
 

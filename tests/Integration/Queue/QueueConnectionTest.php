@@ -28,7 +28,7 @@ class QueueConnectionTest extends TestCase
         parent::tearDown();
     }
 
-    public function testJobWontGetDispatchedInsideATransaction()
+    public function testJobWontGetDispatchedInsideATransaction(): void
     {
         $this->app->singleton('db.transactions', function () {
             $transactionManager = Double::for(DatabaseTransactionsManager::class);
@@ -41,7 +41,7 @@ class QueueConnectionTest extends TestCase
         Bus::dispatch(new QueueConnectionTestJob);
     }
 
-    public function testJobWillGetDispatchedInsideATransactionWhenExplicitlyIndicated()
+    public function testJobWillGetDispatchedInsideATransactionWhenExplicitlyIndicated(): void
     {
         $this->app->singleton('db.transactions', function () {
             $transactionManager = Double::for(DatabaseTransactionsManager::class);
@@ -58,7 +58,7 @@ class QueueConnectionTest extends TestCase
         }
     }
 
-    public function testJobWontGetDispatchedInsideATransactionWhenExplicitlyIndicated()
+    public function testJobWontGetDispatchedInsideATransactionWhenExplicitlyIndicated(): void
     {
         $this->app['config']->set('queue.connections.sqs.after_commit', false);
 
@@ -77,7 +77,7 @@ class QueueConnectionTest extends TestCase
         }
     }
 
-    public function testUniqueJobWontGetDispatchedInsideATransaction()
+    public function testUniqueJobWontGetDispatchedInsideATransaction(): void
     {
         $this->app->singleton('db.transactions', function () {
             $transactionManager = Double::for(DatabaseTransactionsManager::class);
@@ -90,7 +90,7 @@ class QueueConnectionTest extends TestCase
         Bus::dispatch(new QueueConnectionTestUniqueJob);
     }
 
-    public function testUniqueJobWillGetDispatchedInsideATransactionWhenExplicitlyIndicated()
+    public function testUniqueJobWillGetDispatchedInsideATransactionWhenExplicitlyIndicated(): void
     {
         $this->app->singleton('db.transactions', function () {
             $transactionManager = Double::for(DatabaseTransactionsManager::class);
@@ -107,7 +107,7 @@ class QueueConnectionTest extends TestCase
         }
     }
 
-    public function testUniqueJobWontGetDispatchedInsideATransactionWhenExplicitlyIndicated()
+    public function testUniqueJobWontGetDispatchedInsideATransactionWhenExplicitlyIndicated(): void
     {
         $this->app['config']->set('queue.connections.sqs.after_commit', false);
 

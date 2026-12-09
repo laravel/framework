@@ -28,7 +28,7 @@ use RuntimeException;
 
 class LogManagerTest extends TestCase
 {
-    public function testLogManagerCachesLoggerInstances()
+    public function testLogManagerCachesLoggerInstances(): void
     {
         $manager = new LogManager($this->app);
 
@@ -38,7 +38,7 @@ class LogManagerTest extends TestCase
         $this->assertSame($logger1, $logger2);
     }
 
-    public function testLogManagerGetDefaultDriver()
+    public function testLogManagerGetDefaultDriver(): void
     {
         $config = $this->app['config'];
         $config->set('logging.default', 'single');
@@ -52,7 +52,7 @@ class LogManagerTest extends TestCase
         $this->assertSame('single', $manager->getDefaultDriver());
     }
 
-    public function testStackChannel()
+    public function testStackChannel(): void
     {
         $config = $this->app['config'];
 
@@ -99,7 +99,7 @@ class LogManagerTest extends TestCase
         $this->assertTrue($handlers[1]->getBubble());
     }
 
-    public function testParsingStackChannels()
+    public function testParsingStackChannels(): void
     {
         $config = $this->app['config'];
 
@@ -118,7 +118,7 @@ class LogManagerTest extends TestCase
         );
     }
 
-    public function testLogManagerCreatesConfiguredMonologHandler()
+    public function testLogManagerCreatesConfiguredMonologHandler(): void
     {
         $config = $this->app['config'];
         $config->set('logging.channels.nonbubblingstream', [
@@ -166,7 +166,7 @@ class LogManagerTest extends TestCase
         $this->assertSame('123456789', $logToken->getValue($handlers[0]));
     }
 
-    public function testLogManagerCreatesMonologHandlerWithConfiguredFormatter()
+    public function testLogManagerCreatesMonologHandlerWithConfiguredFormatter(): void
     {
         $config = $this->app['config'];
         $config->set('logging.channels.newrelic', [
@@ -207,7 +207,7 @@ class LogManagerTest extends TestCase
         $this->assertSame('Y/m/d--test', $dateFormat->getValue($formatter));
     }
 
-    public function testLogManagerCreatesMonologHandlerWithProperFormatter()
+    public function testLogManagerCreatesMonologHandlerWithProperFormatter(): void
     {
         $config = $this->app->make('config');
         $config->set('logging.channels.null', [
@@ -235,7 +235,7 @@ class LogManagerTest extends TestCase
         $this->assertInstanceOf(NullHandler::class, $handler);
     }
 
-    public function testLogManagerCreatesMonologHandlerWithProcessors()
+    public function testLogManagerCreatesMonologHandlerWithProcessors(): void
     {
         $config = $this->app->make('config');
         $config->set('logging.channels.memory', [
@@ -267,7 +267,7 @@ class LogManagerTest extends TestCase
         $this->assertTrue($removeUsedContextFields->getValue($processors[2]));
     }
 
-    public function testItUtilisesTheNullDriverDuringTestsWhenNullDriverUsed()
+    public function testItUtilisesTheNullDriverDuringTestsWhenNullDriverUsed(): void
     {
         $config = $this->app->make('config');
         $config->set('logging.default', null);
@@ -302,7 +302,7 @@ class LogManagerTest extends TestCase
         }
     }
 
-    public function testLogManagerCreateSingleDriverWithConfiguredFormatter()
+    public function testLogManagerCreateSingleDriverWithConfiguredFormatter(): void
     {
         $config = $this->app['config'];
         $config->set('logging.channels.defaultsingle', [
@@ -347,7 +347,7 @@ class LogManagerTest extends TestCase
         $this->assertSame('Y/m/d--test', $dateFormat->getValue($formatter));
     }
 
-    public function testLogManagerCreateDailyDriverWithConfiguredFormatter()
+    public function testLogManagerCreateDailyDriverWithConfiguredFormatter(): void
     {
         $config = $this->app['config'];
         $config->set('logging.channels.defaultdaily', [
@@ -401,7 +401,7 @@ class LogManagerTest extends TestCase
     }
 
     #[DataProvider('rotatingFileDriverDataProvider')]
-    public function testRotatingFileDriversLogToADateStampedFileAndPruneOldOnes($driver, $dateFormat, $staleDates)
+    public function testRotatingFileDriversLogToADateStampedFileAndPruneOldOnes($driver, $dateFormat, $staleDates): void
     {
         foreach (glob(storage_path("logs/rotating-$driver-*.log")) as $file) {
             unlink($file);
@@ -446,7 +446,7 @@ class LogManagerTest extends TestCase
         unlink($stalePaths[2]);
     }
 
-    public function testLogManagerCreateSyslogDriverWithConfiguredFormatter()
+    public function testLogManagerCreateSyslogDriverWithConfiguredFormatter(): void
     {
         $config = $this->app['config'];
         $config->set('logging.channels.defaultsyslog', [
@@ -489,7 +489,7 @@ class LogManagerTest extends TestCase
         $this->assertSame('Y/m/d--test', $dateFormat->getValue($formatter));
     }
 
-    public function testLogManagerPurgeResolvedChannels()
+    public function testLogManagerPurgeResolvedChannels(): void
     {
         $manager = new LogManager($this->app);
 
@@ -504,7 +504,7 @@ class LogManagerTest extends TestCase
         $this->assertEmpty($manager->getChannels());
     }
 
-    public function testLogManagerCanBuildOnDemandChannel()
+    public function testLogManagerCanBuildOnDemandChannel(): void
     {
         $manager = new LogManager($this->app);
 
@@ -521,7 +521,7 @@ class LogManagerTest extends TestCase
         $this->assertSame(storage_path('logs/on-demand.log'), $url->getValue($handler));
     }
 
-    public function testLogManagerCanUseOnDemandChannelInOnDemandStack()
+    public function testLogManagerCanUseOnDemandChannelInOnDemandStack(): void
     {
         $manager = new LogManager($this->app);
         $this->app['config']->set('logging.channels.test', [
@@ -556,7 +556,7 @@ class LogManagerTest extends TestCase
         $this->assertSame(storage_path('logs/custom.log'), $url->getValue($handler));
     }
 
-    public function testLogManagerCanSetChannelNameForOnDemandStack()
+    public function testLogManagerCanSetChannelNameForOnDemandStack(): void
     {
         $manager = new LogManager($this->app);
 
@@ -565,7 +565,7 @@ class LogManagerTest extends TestCase
         $this->assertSame('custom', $logger->getName());
     }
 
-    public function testWrappingHandlerInFingersCrossedWhenActionLevelIsUsed()
+    public function testWrappingHandlerInFingersCrossedWhenActionLevelIsUsed(): void
     {
         $config = $this->app['config'];
 
@@ -610,7 +610,7 @@ class LogManagerTest extends TestCase
         $this->assertEquals(Level::Debug, $expectedStreamHandler->getLevel());
     }
 
-    public function testFingersCrossedHandlerStopsRecordBufferingAfterFirstFlushByDefault()
+    public function testFingersCrossedHandlerStopsRecordBufferingAfterFirstFlushByDefault(): void
     {
         $config = $this->app['config'];
 
@@ -639,7 +639,7 @@ class LogManagerTest extends TestCase
         $this->assertTrue($stopBufferingValue);
     }
 
-    public function testFingersCrossedHandlerCanBeConfiguredToResumeBufferingAfterFlushing()
+    public function testFingersCrossedHandlerCanBeConfiguredToResumeBufferingAfterFlushing(): void
     {
         $config = $this->app['config'];
 
@@ -669,7 +669,7 @@ class LogManagerTest extends TestCase
         $this->assertFalse($stopBufferingValue);
     }
 
-    public function testItSharesContextWithAlreadyResolvedChannels()
+    public function testItSharesContextWithAlreadyResolvedChannels(): void
     {
         $manager = new LogManager($this->app);
         $channel = $manager->channel('single');
@@ -686,7 +686,7 @@ class LogManagerTest extends TestCase
         $this->assertSame(['invocation-id' => 'expected-id'], $context);
     }
 
-    public function testItSharesContextWithFreshlyResolvedChannels()
+    public function testItSharesContextWithFreshlyResolvedChannels(): void
     {
         $manager = new LogManager($this->app);
         $context = null;
@@ -702,7 +702,7 @@ class LogManagerTest extends TestCase
         $this->assertSame(['invocation-id' => 'expected-id'], $context);
     }
 
-    public function testContextCanBePubliclyAccessedByOtherLoggingSystems()
+    public function testContextCanBePubliclyAccessedByOtherLoggingSystems(): void
     {
         $manager = new LogManager($this->app);
         $context = null;
@@ -714,7 +714,7 @@ class LogManagerTest extends TestCase
         $this->assertSame(['invocation-id' => 'expected-id'], $manager->sharedContext());
     }
 
-    public function testItSharesContextWithStacksWhenTheyAreResolved()
+    public function testItSharesContextWithStacksWhenTheyAreResolved(): void
     {
         $manager = new LogManager($this->app);
         $context = null;
@@ -731,7 +731,7 @@ class LogManagerTest extends TestCase
         $this->assertSame(['invocation-id' => 'expected-id'], $context);
     }
 
-    public function testItMergesSharedContextRatherThanReplacing()
+    public function testItMergesSharedContextRatherThanReplacing(): void
     {
         $manager = new LogManager($this->app);
         $context = null;
@@ -760,7 +760,7 @@ class LogManagerTest extends TestCase
         ], $manager->sharedContext());
     }
 
-    public function testFlushSharedContext()
+    public function testFlushSharedContext(): void
     {
         $manager = new LogManager($this->app);
 
@@ -773,7 +773,7 @@ class LogManagerTest extends TestCase
         $this->assertEmpty($manager->sharedContext());
     }
 
-    public function testLogManagerCreateCustomFormatterWithTap()
+    public function testLogManagerCreateCustomFormatterWithTap(): void
     {
         $config = $this->app['config'];
         $config->set('logging.channels.custom', [
@@ -796,7 +796,7 @@ class LogManagerTest extends TestCase
             rtrim($format->getValue($formatter)));
     }
 
-    public function testDriverUsersPsrLoggerManagerReturnsLogger()
+    public function testDriverUsersPsrLoggerManagerReturnsLogger(): void
     {
         // Given
         $config = $this->app['config'];
@@ -818,7 +818,7 @@ class LogManagerTest extends TestCase
         $this->assertSame('some alert', $loggerSpy->logs[0]['message']);
     }
 
-    public function testCustomDriverClosureBoundObjectIsLogManager()
+    public function testCustomDriverClosureBoundObjectIsLogManager(): void
     {
         $config = $this->app['config'];
         $config->set('logging.channels.'.__CLASS__, [
@@ -830,7 +830,7 @@ class LogManagerTest extends TestCase
         $this->assertSame($manager, $manager->channel(__CLASS__)->getLogger());
     }
 
-    public function testLogManagerCanResolveBackedEnumChannel()
+    public function testLogManagerCanResolveBackedEnumChannel(): void
     {
         $manager = new LogManager($this->app);
 
@@ -840,7 +840,7 @@ class LogManagerTest extends TestCase
         $this->assertSame($logger1, $logger2);
     }
 
-    public function testLogManagerCanResolveBackedEnumDriver()
+    public function testLogManagerCanResolveBackedEnumDriver(): void
     {
         $manager = new LogManager($this->app);
 
@@ -850,7 +850,7 @@ class LogManagerTest extends TestCase
         $this->assertSame($logger1, $logger2);
     }
 
-    public function testSetDefaultDriverAcceptsBackedEnum()
+    public function testSetDefaultDriverAcceptsBackedEnum(): void
     {
         $manager = new LogManager($this->app);
         $manager->setDefaultDriver(LogChannelName::Single);

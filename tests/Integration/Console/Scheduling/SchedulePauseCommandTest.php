@@ -9,7 +9,7 @@ use Orchestra\Testbench\TestCase;
 
 class SchedulePauseCommandTest extends TestCase
 {
-    public function testDispatchesEvent()
+    public function testDispatchesEvent(): void
     {
         Event::fake();
 
@@ -18,7 +18,7 @@ class SchedulePauseCommandTest extends TestCase
         Event::assertDispatched(SchedulePaused::class);
     }
 
-    public function testFailsWhenPausingIsDisabled()
+    public function testFailsWhenPausingIsDisabled(): void
     {
         Event::fake();
 

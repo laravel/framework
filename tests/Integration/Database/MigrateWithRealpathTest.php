@@ -27,12 +27,12 @@ class MigrateWithRealpathTest extends TestCase
         });
     }
 
-    public function testRealpathMigrationHasProperlyExecuted()
+    public function testRealpathMigrationHasProperlyExecuted(): void
     {
         $this->assertTrue(Schema::hasTable('members'));
     }
 
-    public function testMigrationsHasTheMigratedTable()
+    public function testMigrationsHasTheMigratedTable(): void
     {
         $this->assertDatabaseHas('migrations', [
             'id' => 1,

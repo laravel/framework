@@ -12,7 +12,7 @@ class DatabaseConcernsPreventsCircularRecursionTest extends TestCase
         PreventsCircularRecursionWithRecursiveMethod::$globalStack = 0;
     }
 
-    public function testRecursiveCallsArePreventedWithoutPreventingSubsequentCalls()
+    public function testRecursiveCallsArePreventedWithoutPreventingSubsequentCalls(): void
     {
         $instance = new PreventsCircularRecursionWithRecursiveMethod();
 
@@ -28,7 +28,7 @@ class DatabaseConcernsPreventsCircularRecursionTest extends TestCase
         $this->assertEquals(2, $instance->instanceStack);
     }
 
-    public function testRecursiveDefaultCallbackIsCalledOnlyOnRecursion()
+    public function testRecursiveDefaultCallbackIsCalledOnlyOnRecursion(): void
     {
         $instance = new PreventsCircularRecursionWithRecursiveMethod();
 
@@ -47,7 +47,7 @@ class DatabaseConcernsPreventsCircularRecursionTest extends TestCase
         $this->assertEquals(2, $instance->defaultStack);
     }
 
-    public function testRecursiveDefaultCallbackIsCalledOnlyOncePerCallStack()
+    public function testRecursiveDefaultCallbackIsCalledOnlyOncePerCallStack(): void
     {
         $instance = new PreventsCircularRecursionWithRecursiveMethod();
 
@@ -80,7 +80,7 @@ class DatabaseConcernsPreventsCircularRecursionTest extends TestCase
         $this->assertEquals(2, $instance->defaultStack);
     }
 
-    public function testRecursiveCallsAreLimitedToIndividualInstances()
+    public function testRecursiveCallsAreLimitedToIndividualInstances(): void
     {
         $instance = new PreventsCircularRecursionWithRecursiveMethod();
         $other = $instance->other;
@@ -110,7 +110,7 @@ class DatabaseConcernsPreventsCircularRecursionTest extends TestCase
         $this->assertEquals(2, $other->instanceStack);
     }
 
-    public function testRecursiveCallsToCircularReferenceCallsOtherInstanceOnce()
+    public function testRecursiveCallsToCircularReferenceCallsOtherInstanceOnce(): void
     {
         $instance = new PreventsCircularRecursionWithRecursiveMethod();
         $other = $instance->other;
@@ -140,7 +140,7 @@ class DatabaseConcernsPreventsCircularRecursionTest extends TestCase
         $this->assertEquals(4, $instance->instanceStack);
     }
 
-    public function testRecursiveCallsToCircularLinkedListCallsEachInstanceOnce()
+    public function testRecursiveCallsToCircularLinkedListCallsEachInstanceOnce(): void
     {
         $instance = new PreventsCircularRecursionWithRecursiveMethod();
         $second = $instance->other;

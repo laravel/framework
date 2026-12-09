@@ -47,7 +47,7 @@ class CacheCommandMutexTest extends TestCase
         };
     }
 
-    public function testCanCreateMutex()
+    public function testCanCreateMutex(): void
     {
         $this->mockUsingCacheStore();
         $this->cacheRepository->expects('add')->returns(true);
@@ -56,7 +56,7 @@ class CacheCommandMutexTest extends TestCase
         $this->assertTrue($actual);
     }
 
-    public function testCannotCreateMutexIfAlreadyExist()
+    public function testCannotCreateMutexIfAlreadyExist(): void
     {
         $this->mockUsingCacheStore();
         $this->cacheRepository->expects('add')->returns(false);
@@ -65,7 +65,7 @@ class CacheCommandMutexTest extends TestCase
         $this->assertFalse($actual);
     }
 
-    public function testCanCreateMutexWithCustomConnection()
+    public function testCanCreateMutexWithCustomConnection(): void
     {
         $this->cacheFactory->expects('store')->with('test')->returns($this->cacheRepository);
         $this->cacheRepository->expects('getStore')->returns(null);
@@ -77,7 +77,7 @@ class CacheCommandMutexTest extends TestCase
         $this->assertFalse($actual);
     }
 
-    public function testCanCreateMutexWithLockProvider()
+    public function testCanCreateMutexWithLockProvider(): void
     {
         $this->cacheFactory->expects('store')->returns($this->cacheRepository);
         $this->cacheRepository->expects('getStore')->times(2)->returns(new ArrayStore);
@@ -87,7 +87,7 @@ class CacheCommandMutexTest extends TestCase
         $this->assertTrue($actual);
     }
 
-    public function testCannotCreateMutexIfAlreadyExistWithLockProvider()
+    public function testCannotCreateMutexIfAlreadyExistWithLockProvider(): void
     {
         $store = new ArrayStore;
         $this->cacheFactory->expects('store')->times(2)->returns($this->cacheRepository);
@@ -99,7 +99,7 @@ class CacheCommandMutexTest extends TestCase
         $this->assertFalse($actual);
     }
 
-    public function testCanCreateMutexWithCustomConnectionWithLockProvider()
+    public function testCanCreateMutexWithCustomConnectionWithLockProvider(): void
     {
         $this->cacheFactory->expects('store')->with('test')->returns($this->cacheRepository);
         $this->cacheRepository->expects('getStore')->times(2)->returns(new ArrayStore);
@@ -116,7 +116,7 @@ class CacheCommandMutexTest extends TestCase
         $this->cacheRepository->expects('getStore')->returns(null);
     }
 
-    public function testCommandMutexNameWithoutIsolatedMutexNameMethod()
+    public function testCommandMutexNameWithoutIsolatedMutexNameMethod(): void
     {
         $this->mockUsingCacheStore();
 
@@ -127,7 +127,7 @@ class CacheCommandMutexTest extends TestCase
         $this->mutex->create($this->command);
     }
 
-    public function testCommandMutexNameWithIsolatedMutexNameMethod()
+    public function testCommandMutexNameWithIsolatedMutexNameMethod(): void
     {
         $command = new class extends Command
         {

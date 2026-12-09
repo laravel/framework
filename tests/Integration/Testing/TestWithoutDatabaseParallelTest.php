@@ -38,7 +38,7 @@ class TestWithoutDatabaseParallelTest extends TestCase
         });
     }
 
-    public function testRunningParallelTestWithoutDatabaseShouldNotCrashOnDefaultConnection()
+    public function testRunningParallelTestWithoutDatabaseShouldNotCrashOnDefaultConnection(): void
     {
         // We should not create a database connection to check if it's SQLite or not.
         ParallelTesting::callSetUpProcessCallbacks();

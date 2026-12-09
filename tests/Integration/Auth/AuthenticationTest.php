@@ -76,12 +76,12 @@ class AuthenticationTest extends TestCase
         ]);
     }
 
-    public function testBasicAuthProtectsRoute()
+    public function testBasicAuthProtectsRoute(): void
     {
         $this->get('basic')->assertStatus(401);
     }
 
-    public function testBasicAuthPassesOnCorrectCredentials()
+    public function testBasicAuthPassesOnCorrectCredentials(): void
     {
         $response = $this->get('basic', [
             'Authorization' => 'Basic '.base64_encode('email:password'),
@@ -91,7 +91,7 @@ class AuthenticationTest extends TestCase
         $this->assertSame('email', $response->json()['email']);
     }
 
-    public function testBasicAuthRespectsAdditionalConditions()
+    public function testBasicAuthRespectsAdditionalConditions(): void
     {
         AuthenticationTestUser::create([
             'username' => 'username2',
@@ -109,14 +109,14 @@ class AuthenticationTest extends TestCase
         ])->assertStatus(200);
     }
 
-    public function testBasicAuthFailsOnWrongCredentials()
+    public function testBasicAuthFailsOnWrongCredentials(): void
     {
         $this->get('basic', [
             'Authorization' => 'Basic '.base64_encode('email:wrong_password'),
         ])->assertStatus(401);
     }
 
-    public function testLoggingInFailsViaAttempt()
+    public function testLoggingInFailsViaAttempt(): void
     {
         Event::fake();
 
@@ -144,7 +144,7 @@ class AuthenticationTest extends TestCase
         });
     }
 
-    public function testLoggingInSucceedsViaAttempt()
+    public function testLoggingInSucceedsViaAttempt(): void
     {
         Event::fake();
 
@@ -184,7 +184,7 @@ class AuthenticationTest extends TestCase
         });
     }
 
-    public function testLoggingInUsingId()
+    public function testLoggingInUsingId(): void
     {
         $this->app['auth']->loginUsingId(1);
         $this->assertEquals(1, $this->app['auth']->user()->id);
@@ -192,7 +192,7 @@ class AuthenticationTest extends TestCase
         $this->assertFalse($this->app['auth']->loginUsingId(1000));
     }
 
-    public function testLoggingOut()
+    public function testLoggingOut(): void
     {
         Event::fake();
 
@@ -209,7 +209,7 @@ class AuthenticationTest extends TestCase
         });
     }
 
-    public function testLoggingOutOtherDevices()
+    public function testLoggingOutOtherDevices(): void
     {
         Event::fake();
 
@@ -230,7 +230,7 @@ class AuthenticationTest extends TestCase
         });
     }
 
-    public function testPasswordMustBeValidToLogOutOtherDevices()
+    public function testPasswordMustBeValidToLogOutOtherDevices(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('current password'));
 
@@ -243,7 +243,7 @@ class AuthenticationTest extends TestCase
         $this->app['auth']->logoutOtherDevices('adifferentpassword');
     }
 
-    public function testLoggingInOutViaAttemptRemembering()
+    public function testLoggingInOutViaAttemptRemembering(): void
     {
         $this->assertTrue(
             $this->app['auth']->attempt(['email' => 'email', 'password' => 'password'], true)
@@ -261,7 +261,7 @@ class AuthenticationTest extends TestCase
         $this->assertNotEquals($oldToken, $user->getRememberToken());
     }
 
-    public function testLoggingInOutCurrentDeviceViaRemembering()
+    public function testLoggingInOutCurrentDeviceViaRemembering(): void
     {
         $this->assertTrue(
             $this->app['auth']->attempt(['email' => 'email', 'password' => 'password'], true)
@@ -279,7 +279,7 @@ class AuthenticationTest extends TestCase
         $this->assertEquals($oldToken, $user->getRememberToken());
     }
 
-    public function testAuthViaAttemptRemembering()
+    public function testAuthViaAttemptRemembering(): void
     {
         $provider = new EloquentUserProvider(app('hash'), AuthenticationTestUser::class);
 
@@ -300,7 +300,7 @@ class AuthenticationTest extends TestCase
         $this->assertNull($provider->retrieveByToken($user->id, $token));
     }
 
-    public function testDispatcherChangesIfThereIsOneOnTheAuthGuard()
+    public function testDispatcherChangesIfThereIsOneOnTheAuthGuard(): void
     {
         $this->assertInstanceOf(SessionGuard::class, $this->app['auth']->guard());
         $this->assertInstanceOf(Dispatcher::class, $this->app['auth']->guard()->getDispatcher());
@@ -311,7 +311,7 @@ class AuthenticationTest extends TestCase
         $this->assertInstanceOf(EventFake::class, $this->app['auth']->guard()->getDispatcher());
     }
 
-    public function testDispatcherChangesIfThereIsOneOnTheCustomAuthGuard()
+    public function testDispatcherChangesIfThereIsOneOnTheCustomAuthGuard(): void
     {
         $this->app['config']['auth.guards.myGuard'] = [
             'driver' => 'myCustomDriver',
@@ -331,7 +331,7 @@ class AuthenticationTest extends TestCase
         $this->assertInstanceOf(EventFake::class, $this->app['auth']->guard()->getDispatcher());
     }
 
-    public function testHasNoProblemIfThereIsNoDispatchingTheAuthCustomGuard()
+    public function testHasNoProblemIfThereIsNoDispatchingTheAuthCustomGuard(): void
     {
         $this->app['config']['auth.guards.myGuard'] = [
             'driver' => 'myCustomDriver',

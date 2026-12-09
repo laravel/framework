@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 class RoutingControllerAttributeTest extends TestCase
 {
-    public function testControllerMiddlewareAttributesAreInherited()
+    public function testControllerMiddlewareAttributesAreInherited(): void
     {
         $route = new Route('GET', 'foo', ['uses' => InheritMiddlewareController::class.'@index']);
         $route->setContainer(new Container);
@@ -20,7 +20,7 @@ class RoutingControllerAttributeTest extends TestCase
         $this->assertEquals(['auth', 'log'], $route->gatherMiddleware());
     }
 
-    public function testControllerMiddlewareAttributesAreInheritedInDeclarationOrder()
+    public function testControllerMiddlewareAttributesAreInheritedInDeclarationOrder(): void
     {
         $route = new Route('GET', 'foo', ['uses' => InheritMiddlewareDeclarationOrderController::class.'@index']);
         $route->setContainer(new Container);
@@ -28,7 +28,7 @@ class RoutingControllerAttributeTest extends TestCase
         $this->assertEquals(['middleware1', 'middleware2', 'middleware3'], $route->gatherMiddleware());
     }
 
-    public function testControllerMiddlewareMergesWithAttributeMiddleware()
+    public function testControllerMiddlewareMergesWithAttributeMiddleware(): void
     {
         $route = new Route('GET', 'foo', ['uses' => StaticMiddlewareController::class.'@index']);
         $route->setContainer(new Container);

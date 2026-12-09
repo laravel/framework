@@ -6,7 +6,7 @@ use Illuminate\View\ComponentAttributeBag;
 
 class BladePropsTest extends AbstractBladeTestCase
 {
-    public function testPropsAreCompiled()
+    public function testPropsAreCompiled(): void
     {
         $this->assertSame('<?php $attributes ??= new \Illuminate\View\ComponentAttributeBag;
 
@@ -39,7 +39,7 @@ foreach ($attributes->all() as $__key => $__value) {
 unset($__defined_vars, $__key, $__value); ?>', $this->compiler->compileString('@props([\'one\' => true, \'two\' => \'string\'])'));
     }
 
-    public function testPropsAreExtractedFromParentAttributesCorrectly()
+    public function testPropsAreExtractedFromParentAttributesCorrectly(): void
     {
         $test1 = $test2 = $test4 = null;
 

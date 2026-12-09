@@ -25,7 +25,7 @@ class DatabaseEloquentGlobalScopesTest extends TestCase
         Model::unsetConnectionResolver();
     }
 
-    public function testGlobalScopeIsApplied()
+    public function testGlobalScopeIsApplied(): void
     {
         $model = new EloquentGlobalScopesTestModel;
         $query = $model->newQuery();
@@ -33,7 +33,7 @@ class DatabaseEloquentGlobalScopesTest extends TestCase
         $this->assertEquals([1], $query->getBindings());
     }
 
-    public function testGlobalScopeCanBeRemoved()
+    public function testGlobalScopeCanBeRemoved(): void
     {
         $model = new EloquentGlobalScopesTestModel;
         $query = $model->newQuery()->withoutGlobalScope(ActiveScope::class);
@@ -41,7 +41,7 @@ class DatabaseEloquentGlobalScopesTest extends TestCase
         $this->assertSame([], $query->getBindings());
     }
 
-    public function testClassNameGlobalScopeIsApplied()
+    public function testClassNameGlobalScopeIsApplied(): void
     {
         $model = new EloquentClassNameGlobalScopesTestModel;
         $query = $model->newQuery();
@@ -49,7 +49,7 @@ class DatabaseEloquentGlobalScopesTest extends TestCase
         $this->assertEquals([1], $query->getBindings());
     }
 
-    public function testGlobalScopeInAttributeIsApplied()
+    public function testGlobalScopeInAttributeIsApplied(): void
     {
         $model = new EloquentGlobalScopeInAttributeTestModel;
         $query = $model->newQuery();
@@ -57,7 +57,7 @@ class DatabaseEloquentGlobalScopesTest extends TestCase
         $this->assertEquals([1], $query->getBindings());
     }
 
-    public function testGlobalScopeInInheritedAttributeIsApplied()
+    public function testGlobalScopeInInheritedAttributeIsApplied(): void
     {
         $model = new EloquentGlobalScopeInInheritedAttributeTestModel;
         $query = $model->newQuery();
@@ -65,7 +65,7 @@ class DatabaseEloquentGlobalScopesTest extends TestCase
         $this->assertEquals([1], $query->getBindings());
     }
 
-    public function testGlobalScopeInParentClassAttributeIsApplied()
+    public function testGlobalScopeInParentClassAttributeIsApplied(): void
     {
         $model = new EloquentGlobalScopeInAttributeChildTestModel;
         $query = $model->newQuery();
@@ -73,7 +73,7 @@ class DatabaseEloquentGlobalScopesTest extends TestCase
         $this->assertEquals([1], $query->getBindings());
     }
 
-    public function testClosureGlobalScopeIsApplied()
+    public function testClosureGlobalScopeIsApplied(): void
     {
         $model = new EloquentClosureGlobalScopesTestModel;
         $query = $model->newQuery();
@@ -81,7 +81,7 @@ class DatabaseEloquentGlobalScopesTest extends TestCase
         $this->assertEquals([1], $query->getBindings());
     }
 
-    public function testGlobalScopesCanBeRegisteredViaArray()
+    public function testGlobalScopesCanBeRegisteredViaArray(): void
     {
         $model = new EloquentGlobalScopesArrayTestModel;
         $query = $model->newQuery();
@@ -89,7 +89,7 @@ class DatabaseEloquentGlobalScopesTest extends TestCase
         $this->assertEquals([1], $query->getBindings());
     }
 
-    public function testClosureGlobalScopeCanBeRemoved()
+    public function testClosureGlobalScopeCanBeRemoved(): void
     {
         $model = new EloquentClosureGlobalScopesTestModel;
         $query = $model->newQuery()->withoutGlobalScope('active_scope');
@@ -97,7 +97,7 @@ class DatabaseEloquentGlobalScopesTest extends TestCase
         $this->assertSame([], $query->getBindings());
     }
 
-    public function testGlobalScopeCanBeRemovedAfterTheQueryIsExecuted()
+    public function testGlobalScopeCanBeRemovedAfterTheQueryIsExecuted(): void
     {
         $model = new EloquentClosureGlobalScopesTestModel;
         $query = $model->newQuery();
@@ -109,7 +109,7 @@ class DatabaseEloquentGlobalScopesTest extends TestCase
         $this->assertSame([], $query->getBindings());
     }
 
-    public function testAllGlobalScopesCanBeRemoved()
+    public function testAllGlobalScopesCanBeRemoved(): void
     {
         $model = new EloquentClosureGlobalScopesTestModel;
         $query = $model->newQuery()->withoutGlobalScopes();
@@ -121,7 +121,7 @@ class DatabaseEloquentGlobalScopesTest extends TestCase
         $this->assertSame([], $query->getBindings());
     }
 
-    public function testAllGlobalScopesCanBeRemovedExceptSpecified()
+    public function testAllGlobalScopesCanBeRemovedExceptSpecified(): void
     {
         $model = new EloquentClosureGlobalScopesTestModel;
         $query = $model->newQuery()->withoutGlobalScopesExcept(['active_scope']);
@@ -133,7 +133,7 @@ class DatabaseEloquentGlobalScopesTest extends TestCase
         $this->assertEquals([1], $query->getBindings());
     }
 
-    public function testGlobalScopesWithOrWhereConditionsAreNested()
+    public function testGlobalScopesWithOrWhereConditionsAreNested(): void
     {
         $model = new EloquentClosureGlobalScopesWithOrTestModel;
 
@@ -146,7 +146,7 @@ class DatabaseEloquentGlobalScopesTest extends TestCase
         $this->assertEquals(['val1', 'val2', 'taylor@gmail.com', 'someone@else.com', 1], $query->getBindings());
     }
 
-    public function testRegularScopesWithOrWhereConditionsAreNested()
+    public function testRegularScopesWithOrWhereConditionsAreNested(): void
     {
         $query = EloquentClosureGlobalScopesTestModel::withoutGlobalScopes()->where('foo', 'foo')->orWhere('bar', 'bar')->approved();
 
@@ -154,7 +154,7 @@ class DatabaseEloquentGlobalScopesTest extends TestCase
         $this->assertEquals(['foo', 'bar', 1, 0], $query->getBindings());
     }
 
-    public function testScopesStartingWithOrBooleanArePreserved()
+    public function testScopesStartingWithOrBooleanArePreserved(): void
     {
         $query = EloquentClosureGlobalScopesTestModel::withoutGlobalScopes()->where('foo', 'foo')->orWhere('bar', 'bar')->orApproved();
 
@@ -162,7 +162,7 @@ class DatabaseEloquentGlobalScopesTest extends TestCase
         $this->assertEquals(['foo', 'bar', 1, 0], $query->getBindings());
     }
 
-    public function testHasQueryWhereBothModelsHaveGlobalScopes()
+    public function testHasQueryWhereBothModelsHaveGlobalScopes(): void
     {
         $query = EloquentGlobalScopesWithRelationModel::has('related')->where('bar', 'baz');
 
@@ -173,7 +173,7 @@ class DatabaseEloquentGlobalScopesTest extends TestCase
         $this->assertEquals(['bar', 1, 'baz', 1], $query->getBindings());
     }
 
-    public function testRegularScopesThatRemoveGlobalScopes()
+    public function testRegularScopesThatRemoveGlobalScopes(): void
     {
         $query = EloquentClosureGlobalScopesTestModel::where('foo', 'foo')->approved()->notApproved();
 
@@ -181,7 +181,7 @@ class DatabaseEloquentGlobalScopesTest extends TestCase
         $this->assertEquals(['foo', 1, 0, 0, 1], $query->getBindings());
     }
 
-    public function testRegularScopesThatRemoveGlobalScopesCalledInNestedWhereCondition()
+    public function testRegularScopesThatRemoveGlobalScopesCalledInNestedWhereCondition(): void
     {
         $query = EloquentClosureGlobalScopesTestModel::where('foo', 'foo')->where(function ($query): void {
             $query->approved();
@@ -194,7 +194,7 @@ class DatabaseEloquentGlobalScopesTest extends TestCase
         $this->assertEquals(['foo', 1, 0, 0, 1], $query->getBindings());
     }
 
-    public function testRemovingGlobalScopeInNestedWhereCondition()
+    public function testRemovingGlobalScopeInNestedWhereCondition(): void
     {
         $query = EloquentClosureGlobalScopesTestModel::where('foo', 'foo')->where(function ($query): void {
             $query->approved();

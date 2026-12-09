@@ -21,7 +21,7 @@ class RetryBatchCommandTest extends TestCase
     {
     }
 
-    public function testItFailsWhenTheBatchCannotBeFound()
+    public function testItFailsWhenTheBatchCannotBeFound(): void
     {
         $container = new Application;
         $repository = Double::for(BatchRepository::class);
@@ -37,7 +37,7 @@ class RetryBatchCommandTest extends TestCase
         $this->assertStringContainsString('Unable to find a batch with ID [missing-batch-id].', $output->fetch());
     }
 
-    public function testItFailsWhenTheBatchHasNoFailedJobs()
+    public function testItFailsWhenTheBatchHasNoFailedJobs(): void
     {
         $container = new Application;
         $repository = Double::for(BatchRepository::class);
@@ -60,7 +60,7 @@ class RetryBatchCommandTest extends TestCase
         $this->assertStringNotContainsString('Pushing failed queue jobs of the batch', $output);
     }
 
-    public function testItCanBeRunInIsolation()
+    public function testItCanBeRunInIsolation(): void
     {
         $container = new Application;
         $repository = Double::for(BatchRepository::class);

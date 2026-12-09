@@ -33,7 +33,7 @@ class QueueRetryCommandTest extends TestCase
     {
     }
 
-    public function testRetriesSingleJobByPushingItsRawPayload()
+    public function testRetriesSingleJobByPushingItsRawPayload(): void
     {
         $failer = Double::for(FailedJobProviderInterface::class);
         $queue = Double::for(QueueContract::class);
@@ -47,7 +47,7 @@ class QueueRetryCommandTest extends TestCase
         $this->runRetryCommand(['id' => ['5']], $failer, ['database' => $queue]);
     }
 
-    public function testRetriesSingleJobByPushingItsRawPayloadWithOptions()
+    public function testRetriesSingleJobByPushingItsRawPayloadWithOptions(): void
     {
         $failer = Double::for(FailedJobProviderInterface::class);
         $queue = Double::for(SqsQueue::class);
@@ -62,7 +62,7 @@ class QueueRetryCommandTest extends TestCase
         $this->runRetryCommand(['id' => ['5']], $failer, ['database' => $queue]);
     }
 
-    public function testDisplaysErrorWhenJobIsNotFound()
+    public function testDisplaysErrorWhenJobIsNotFound(): void
     {
         $failer = Double::for(FailedJobProviderInterface::class);
         $failer->expects('find')->with('123')->returns(null);
@@ -72,7 +72,7 @@ class QueueRetryCommandTest extends TestCase
         $this->assertStringContainsString('Unable to find failed job with ID [123].', $output);
     }
 
-    public function testRetriesAllFailedJobsUsingTheProvidersIds()
+    public function testRetriesAllFailedJobsUsingTheProvidersIds(): void
     {
         $failer = Double::for(FailedJobProviderInterface::class);
         $queue = Double::for(QueueContract::class);
@@ -93,7 +93,7 @@ class QueueRetryCommandTest extends TestCase
         $this->assertStringContainsString('DONE', $output);
     }
 
-    public function testRetriesJobsOnTheSpecifiedQueue()
+    public function testRetriesJobsOnTheSpecifiedQueue(): void
     {
         $failer = Double::for(FailedJobProviderInterface::class);
         $queue = Double::for(QueueContract::class);
@@ -106,7 +106,7 @@ class QueueRetryCommandTest extends TestCase
         $this->runRetryCommand(['--queue' => 'emails'], $failer, ['database' => $queue]);
     }
 
-    public function testDisplaysErrorWhenTheSpecifiedQueueHasNoFailedJobs()
+    public function testDisplaysErrorWhenTheSpecifiedQueueHasNoFailedJobs(): void
     {
         $failer = Double::for(FailedJobProviderInterface::class);
         $failer->expects('ids')->with('emails')->returns([]);
@@ -117,7 +117,7 @@ class QueueRetryCommandTest extends TestCase
         $this->assertStringContainsString('No retryable jobs found.', $output);
     }
 
-    public function testRetriesJobsWithinTheGivenIdRange()
+    public function testRetriesJobsWithinTheGivenIdRange(): void
     {
         $failer = Double::for(FailedJobProviderInterface::class);
         $queue = Double::for(QueueContract::class);
@@ -137,7 +137,7 @@ class QueueRetryCommandTest extends TestCase
         $this->runRetryCommand(['--range' => ['1-3']], $failer, ['database' => $queue]);
     }
 
-    public function testDisplaysInfoWhenThereAreNoJobsToRetry()
+    public function testDisplaysInfoWhenThereAreNoJobsToRetry(): void
     {
         $failer = new NullFailedJobProvider;
 
@@ -146,7 +146,7 @@ class QueueRetryCommandTest extends TestCase
         $this->assertStringContainsString('No retryable jobs found.', $output);
     }
 
-    public function testItResetsAttemptsCountWhenRetryingAJob()
+    public function testItResetsAttemptsCountWhenRetryingAJob(): void
     {
         $failer = Double::for(FailedJobProviderInterface::class);
         $queue = Double::for(QueueContract::class);
@@ -162,7 +162,7 @@ class QueueRetryCommandTest extends TestCase
         $this->runRetryCommand(['id' => ['1']], $failer, ['database' => $queue]);
     }
 
-    public function testRefreshesTheRetryUntilTimestampWhenTheJobDefinesRetryUntil()
+    public function testRefreshesTheRetryUntilTimestampWhenTheJobDefinesRetryUntil(): void
     {
         $failer = Double::for(FailedJobProviderInterface::class);
         $queue = Double::for(QueueContract::class);
@@ -184,7 +184,7 @@ class QueueRetryCommandTest extends TestCase
         $this->runRetryCommand(['id' => ['1']], $failer, ['database' => $queue]);
     }
 
-    public function testRefreshesTheRetryUntilTimestampWhenTheJobDefinesRetryForAttribute()
+    public function testRefreshesTheRetryUntilTimestampWhenTheJobDefinesRetryForAttribute(): void
     {
         Carbon::setTestNow('2026-01-01 00:00:00');
 
@@ -210,7 +210,7 @@ class QueueRetryCommandTest extends TestCase
         Carbon::setTestNow();
     }
 
-    public function testPassesQueueableOptionsToTheQueueWhenRetryingASingleJob()
+    public function testPassesQueueableOptionsToTheQueueWhenRetryingASingleJob(): void
     {
         $failer = Double::for(FailedJobProviderInterface::class);
         $queue = Double::for(SqsQueue::class);
@@ -225,7 +225,7 @@ class QueueRetryCommandTest extends TestCase
         $this->runRetryCommand(['id' => ['1']], $failer, ['sqs' => $queue]);
     }
 
-    public function testDispatchesRetryRequestedEventWhenRetryingASingleJob()
+    public function testDispatchesRetryRequestedEventWhenRetryingASingleJob(): void
     {
         $failer = Double::for(FailedJobProviderInterface::class);
         $queue = Double::for(QueueContract::class);
@@ -241,7 +241,7 @@ class QueueRetryCommandTest extends TestCase
         $this->runRetryCommand(['id' => ['1']], $failer, ['database' => $queue], $events);
     }
 
-    public function testRetriesCollectionOfJobs()
+    public function testRetriesCollectionOfJobs(): void
     {
         $failer = Double::for(FailedJobProviderInterface::class);
         $queue = Double::for(QueueContract::class);
@@ -262,7 +262,7 @@ class QueueRetryCommandTest extends TestCase
         $this->runRetryCommand(['id' => ['batch']], $failer, ['database' => $queue]);
     }
 
-    public function testRetriesALazyCollectionOfJobsAndDoesNotResolveThemAllEagerly()
+    public function testRetriesALazyCollectionOfJobsAndDoesNotResolveThemAllEagerly(): void
     {
         $failer = Double::for(FailedJobProviderInterface::class);
         $queue = Double::for(QueueContract::class);
@@ -308,7 +308,7 @@ class QueueRetryCommandTest extends TestCase
         $this->assertSame(0, $unresolvedCounts[2]);
     }
 
-    public function testItResetsAttemptsCountWhenRetryingACollectionOfJobs()
+    public function testItResetsAttemptsCountWhenRetryingACollectionOfJobs(): void
     {
         $failer = Double::for(FailedJobProviderInterface::class);
         $queue = Double::for(QueueContract::class);
@@ -326,7 +326,7 @@ class QueueRetryCommandTest extends TestCase
         $this->runRetryCommand(['id' => ['batch']], $failer, ['database' => $queue]);
     }
 
-    public function testRefreshesTheRetryUntilTimestampWhenRetryingACollectionOfJobs()
+    public function testRefreshesTheRetryUntilTimestampWhenRetryingACollectionOfJobs(): void
     {
         $failer = Double::for(FailedJobProviderInterface::class);
         $queue = Double::for(QueueContract::class);
@@ -350,7 +350,7 @@ class QueueRetryCommandTest extends TestCase
         $this->runRetryCommand(['id' => ['batch']], $failer, ['database' => $queue]);
     }
 
-    public function testDisplaysErrorWhenTheGivenIdResolvesToAnEmptyCollection()
+    public function testDisplaysErrorWhenTheGivenIdResolvesToAnEmptyCollection(): void
     {
         $failer = Double::for(FailedJobProviderInterface::class);
         $failer->expects('find')->with('batch')->returns(new Collection);
@@ -362,7 +362,7 @@ class QueueRetryCommandTest extends TestCase
         $this->assertStringNotContainsString('No retryable jobs found.', $output);
     }
 
-    public function testDisplaysErrorWhenTheGivenIdResolvesToAnEmptyLazyCollection()
+    public function testDisplaysErrorWhenTheGivenIdResolvesToAnEmptyLazyCollection(): void
     {
         $failer = Double::for(FailedJobProviderInterface::class);
 
@@ -383,7 +383,7 @@ class QueueRetryCommandTest extends TestCase
         $this->assertStringNotContainsString('No retryable jobs found.', $output);
     }
 
-    public function testContinuesRetryingRemainingJobsAfterAJobIsNotFound()
+    public function testContinuesRetryingRemainingJobsAfterAJobIsNotFound(): void
     {
         $failer = Double::for(FailedJobProviderInterface::class);
         $queue = Double::for(QueueContract::class);
@@ -400,7 +400,7 @@ class QueueRetryCommandTest extends TestCase
         $this->assertStringContainsString('DONE', $output);
     }
 
-    public function testContinuesRetryingRemainingJobsAfterAnIdResolvesToAnEmptyCollection()
+    public function testContinuesRetryingRemainingJobsAfterAnIdResolvesToAnEmptyCollection(): void
     {
         $failer = Double::for(FailedJobProviderInterface::class);
         $queue = Double::for(QueueContract::class);
@@ -417,7 +417,7 @@ class QueueRetryCommandTest extends TestCase
         $this->assertStringContainsString('DONE', $output);
     }
 
-    public function testRetriesAMixtureOfSingleJobsAndCollectionsOfJobs()
+    public function testRetriesAMixtureOfSingleJobsAndCollectionsOfJobs(): void
     {
         $failer = Double::for(FailedJobProviderInterface::class);
         $queue = Double::for(QueueContract::class);
@@ -441,7 +441,7 @@ class QueueRetryCommandTest extends TestCase
         $this->runRetryCommand(['id' => ['batch', '9']], $failer, ['database' => $queue]);
     }
 
-    public function testForgetsJobsUsingTheCollectionKeyRatherThanTheJobId()
+    public function testForgetsJobsUsingTheCollectionKeyRatherThanTheJobId(): void
     {
         $failer = Double::for(FailedJobProviderInterface::class);
         $queue = Double::for(QueueContract::class);
@@ -460,7 +460,7 @@ class QueueRetryCommandTest extends TestCase
         $this->assertMatchesRegularExpression('/^  '.preg_quote($key, '/').' \.+/m', $output);
     }
 
-    public function testForgetsJobsUsingTheCollectionKeyWhenTheCollectionIsNotKeyed()
+    public function testForgetsJobsUsingTheCollectionKeyWhenTheCollectionIsNotKeyed(): void
     {
         $failer = Double::for(FailedJobProviderInterface::class);
         $queue = Double::for(QueueContract::class);
@@ -479,7 +479,7 @@ class QueueRetryCommandTest extends TestCase
         $this->runRetryCommand(['id' => ['batch']], $failer, ['database' => $queue]);
     }
 
-    public function testDispatchesRetryRequestedEventForEveryJobInACollection()
+    public function testDispatchesRetryRequestedEventForEveryJobInACollection(): void
     {
         $failer = Double::for(FailedJobProviderInterface::class);
         $queue = Double::for(QueueContract::class);
@@ -507,7 +507,7 @@ class QueueRetryCommandTest extends TestCase
         $this->assertSame(['job-1', 'job-2'], $dispatched);
     }
 
-    public function testStopsRetryingWhenAJobInACollectionFailsToBePushed()
+    public function testStopsRetryingWhenAJobInACollectionFailsToBePushed(): void
     {
         $failer = Double::for(FailedJobProviderInterface::class);
         $queue = Double::for(QueueContract::class);
@@ -550,7 +550,7 @@ class QueueRetryCommandTest extends TestCase
         $this->assertSame(['job-3'], array_keys($pendingJobs));
     }
 
-    public function testRetriesRemainingJobsWhenAJobsModelNoLongerExists()
+    public function testRetriesRemainingJobsWhenAJobsModelNoLongerExists(): void
     {
         $failer = Double::for(FailedJobProviderInterface::class);
         $queue = Double::for(QueueContract::class);
@@ -573,7 +573,7 @@ class QueueRetryCommandTest extends TestCase
         $this->runRetryCommand(['id' => ['batch']], $failer, ['database' => $queue]);
     }
 
-    public function testRetriesJobWithoutQueueableOptionsWhenItsModelNoLongerExists()
+    public function testRetriesJobWithoutQueueableOptionsWhenItsModelNoLongerExists(): void
     {
         $failer = Double::for(FailedJobProviderInterface::class);
         $queue = Double::for(SqsQueue::class);
@@ -587,7 +587,7 @@ class QueueRetryCommandTest extends TestCase
         $this->runRetryCommand(['id' => ['1']], $failer, ['sqs' => $queue]);
     }
 
-    public function testDispatchesTheEventBeforePushingAndForgetsTheJobAfterwards()
+    public function testDispatchesTheEventBeforePushingAndForgetsTheJobAfterwards(): void
     {
         $failer = Double::for(FailedJobProviderInterface::class);
         $queue = Double::for(QueueContract::class);
@@ -618,7 +618,7 @@ class QueueRetryCommandTest extends TestCase
         $this->assertSame(['dispatch', 'push', 'forget'], $sequence);
     }
 
-    public function testOutputsAnEntryForEveryJobInACollection()
+    public function testOutputsAnEntryForEveryJobInACollection(): void
     {
         $failer = Double::for(FailedJobProviderInterface::class);
         $queue = Double::for(QueueContract::class);
@@ -642,7 +642,7 @@ class QueueRetryCommandTest extends TestCase
         $this->assertSame(2, substr_count($output, 'DONE'));
     }
 
-    public function testRetriesCollectionsOfJobsWhenRetryingAllFailedJobs()
+    public function testRetriesCollectionsOfJobsWhenRetryingAllFailedJobs(): void
     {
         $failer = Double::for(FailedJobProviderInterface::class);
         $queue = Double::for(QueueContract::class);
@@ -666,7 +666,7 @@ class QueueRetryCommandTest extends TestCase
         $this->runRetryCommand(['id' => ['all']], $failer, ['database' => $queue]);
     }
 
-    public function testRetriesTheSameJobTwiceWhenItAppearsInTwoCollections()
+    public function testRetriesTheSameJobTwiceWhenItAppearsInTwoCollections(): void
     {
         $failer = Double::for(FailedJobProviderInterface::class);
         $queue = Double::for(QueueContract::class);

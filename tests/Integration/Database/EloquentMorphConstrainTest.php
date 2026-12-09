@@ -43,7 +43,7 @@ class EloquentMorphConstrainTest extends DatabaseTestCase
         (new Comment)->commentable()->associate($video2)->save();
     }
 
-    public function testMorphConstraints()
+    public function testMorphConstraints(): void
     {
         $comments = Comment::query()
             ->with(['commentable' => function (MorphTo $morphTo): void {
@@ -64,7 +64,7 @@ class EloquentMorphConstrainTest extends DatabaseTestCase
         $this->assertNull($comments[3]->commentable);
     }
 
-    public function testMorphConstraintsWithMorphMap()
+    public function testMorphConstraintsWithMorphMap(): void
     {
         Relation::morphMap(['post' => Post::class, 'video' => Video::class]);
 

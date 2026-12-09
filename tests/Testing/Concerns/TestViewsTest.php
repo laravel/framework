@@ -49,14 +49,14 @@ class TestViewsTest extends TestCase
         unset($_SERVER['LARAVEL_PARALLEL_TESTING']);
     }
 
-    public function testCompiledViewPathAppendsToken()
+    public function testCompiledViewPathAppendsToken(): void
     {
         Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn (): string => '5');
 
         $this->assertSame('/path/to/compiled/views/test_5', $this->testCompiledViewPath());
     }
 
-    public function testCompiledViewPathTrimsTrailingSlash()
+    public function testCompiledViewPathTrimsTrailingSlash(): void
     {
         Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn (): string => '3');
 
@@ -65,7 +65,7 @@ class TestViewsTest extends TestCase
         $this->assertSame('/path/to/compiled/views/test_3', $this->testCompiledViewPath());
     }
 
-    public function testCompiledViewPathWithDifferentToken()
+    public function testCompiledViewPathWithDifferentToken(): void
     {
         Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn (): string => '42');
 
@@ -74,21 +74,21 @@ class TestViewsTest extends TestCase
         $this->assertSame('/var/www/storage/views/test_42', $this->testCompiledViewPath());
     }
 
-    public function testCompiledViewPathReturnsNullWhenEmpty()
+    public function testCompiledViewPathReturnsNullWhenEmpty(): void
     {
         Container::getInstance()['config']->set('view.compiled', '');
 
         $this->assertNull($this->testCompiledViewPath());
     }
 
-    public function testSwitchToCompiledViewPathUpdatesConfig()
+    public function testSwitchToCompiledViewPathUpdatesConfig(): void
     {
         $this->switchToCompiledViewPath('/new/compiled/path');
 
         $this->assertSame('/new/compiled/path', Container::getInstance()['config']->get('view.compiled'));
     }
 
-    public function testSwitchToCompiledViewPathUpdatesCompilerCachePath()
+    public function testSwitchToCompiledViewPathUpdatesCompilerCachePath(): void
     {
         $container = Container::getInstance();
         $compiler = new BladeCompiler(Double::for(Filesystem::class), '/original/path');
@@ -122,7 +122,7 @@ class TestViewsTest extends TestCase
         return $method->invoke($instance);
     }
 
-    public function testTearDownProcessDeletesCompiledViewDirectory()
+    public function testTearDownProcessDeletesCompiledViewDirectory(): void
     {
         Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn (): string => '7');
 
@@ -149,7 +149,7 @@ class TestViewsTest extends TestCase
         $this->assertCount(1, $tearDownCallbacks);
     }
 
-    public function testSetUpProcessToleratesDirectoryCreatedByConcurrentRun()
+    public function testSetUpProcessToleratesDirectoryCreatedByConcurrentRun(): void
     {
         $compiled = sys_get_temp_dir().'/laravel-test-views-'.uniqid();
         $path = $compiled.'/test_9';
@@ -176,7 +176,7 @@ class TestViewsTest extends TestCase
         }
     }
 
-    public function testTearDownProcessToleratesDirectoryRemovedByConcurrentRun()
+    public function testTearDownProcessToleratesDirectoryRemovedByConcurrentRun(): void
     {
         $compiled = sys_get_temp_dir().'/laravel-test-views-'.uniqid();
         $path = $compiled.'/test_9';

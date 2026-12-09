@@ -10,7 +10,7 @@ use stdClass;
 
 class AssertTest extends TestCase
 {
-    public function testArraySubset()
+    public function testArraySubset(): void
     {
         Assert::assertArraySubset([
             'string' => 'string',

@@ -15,7 +15,7 @@ class ValidationRuleBuilderMethodTest extends TestCase
     /**
      * Test the simple rule factory methods.
      */
-    public function testSimpleRuleBuilders()
+    public function testSimpleRuleBuilders(): void
     {
         $this->assertSame('accepted', Rule::accepted());
         $this->assertSame('active_url', Rule::activeUrl());
@@ -43,7 +43,7 @@ class ValidationRuleBuilderMethodTest extends TestCase
     /**
      * Test the conditional rule factory methods.
      */
-    public function testConditionalRuleBuilders()
+    public function testConditionalRuleBuilders(): void
     {
         $this->assertSame('accepted_if:user,null', (string) Rule::acceptedIf('user', null));
         $this->assertSame('declined_if:user,foo', (string) Rule::declinedIf('user', 'foo'));
@@ -62,7 +62,7 @@ class ValidationRuleBuilderMethodTest extends TestCase
     /**
      * Test the additional rule factory methods.
      */
-    public function testAdditionalRuleBuilders()
+    public function testAdditionalRuleBuilders(): void
     {
         $this->assertSame('confirmed', (string) Rule::confirmed());
         $this->assertSame('confirmed:email_confirmation', (string) Rule::confirmed()->customField('email_confirmation'));
@@ -118,7 +118,7 @@ class ValidationRuleBuilderMethodTest extends TestCase
      * Test that conditional rule parameters survive parsing without serialization.
      */
     #[DataProvider('conditionalRuleParametersProvider')]
-    public function testConditionalRuleParametersArePreserved($method, $value)
+    public function testConditionalRuleParametersArePreserved($method, $value): void
     {
         $rule = Rule::$method('other\\",field', $value);
 
@@ -140,7 +140,7 @@ class ValidationRuleBuilderMethodTest extends TestCase
     /**
      * Test that escaped values trigger conditional validation.
      */
-    public function testConditionalRulesValidateEscapedValues()
+    public function testConditionalRulesValidateEscapedValues(): void
     {
         $translator = new Translator(new ArrayLoader, 'en');
 
@@ -162,7 +162,7 @@ class ValidationRuleBuilderMethodTest extends TestCase
      * Test that CSV metacharacters cannot bypass conditional validation.
      */
     #[DataProvider('conditionalRuleParametersProvider')]
-    public function testConditionalRuleParametersCannotBypassValidation($method, $value)
+    public function testConditionalRuleParametersCannotBypassValidation($method, $value): void
     {
         $translator = new Translator(new ArrayLoader, 'en');
         $rule = Rule::$method('other', $value);
@@ -188,7 +188,7 @@ class ValidationRuleBuilderMethodTest extends TestCase
     /**
      * Test that wildcard and nested rules preserve conditional parameters.
      */
-    public function testConditionalRuleParametersArePreservedForWildcardAndNestedRules()
+    public function testConditionalRuleParametersArePreservedForWildcardAndNestedRules(): void
     {
         $translator = new Translator(new ArrayLoader, 'en');
         $value = 'foo\\",bar';
@@ -206,7 +206,7 @@ class ValidationRuleBuilderMethodTest extends TestCase
     /**
      * Test that field and key lists survive parsing.
      */
-    public function testFieldAndKeyParametersAreEscaped()
+    public function testFieldAndKeyParametersAreEscaped(): void
     {
         foreach ([
             'excludeWithout', 'inArrayKeys', 'missingWith', 'missingWithAll',
@@ -233,7 +233,7 @@ class ValidationRuleBuilderMethodTest extends TestCase
     /**
      * Test that array key builders validate literal comma-containing keys.
      */
-    public function testArrayKeyRulesValidateEscapedKeys()
+    public function testArrayKeyRulesValidateEscapedKeys(): void
     {
         $translator = new Translator(new ArrayLoader, 'en');
 
@@ -250,7 +250,7 @@ class ValidationRuleBuilderMethodTest extends TestCase
     /**
      * Test that associative parameter arrays become positional parameter lists.
      */
-    public function testAssociativeRuleParametersAreNormalized()
+    public function testAssociativeRuleParametersAreNormalized(): void
     {
         $this->assertSame(['other', 'foo,bar'], ValidationRuleParser::parse(Rule::acceptedIf('other', ['value' => 'foo,bar']))[1]);
         $this->assertSame(['foo,bar'], ValidationRuleParser::parse(Rule::requiredWith(['field' => 'foo,bar']))[1]);
@@ -260,7 +260,7 @@ class ValidationRuleBuilderMethodTest extends TestCase
     /**
      * Test that numeric conditional values retain their existing string representation.
      */
-    public function testConditionalRulesPreserveScalarSemantics()
+    public function testConditionalRulesPreserveScalarSemantics(): void
     {
         $translator = new Translator(new ArrayLoader, 'en');
 
@@ -278,7 +278,7 @@ class ValidationRuleBuilderMethodTest extends TestCase
     /**
      * Test that distinct options remain active when chained.
      */
-    public function testDistinctRulesValidateCombinedOptions()
+    public function testDistinctRulesValidateCombinedOptions(): void
     {
         $translator = new Translator(new ArrayLoader, 'en');
 
@@ -294,7 +294,7 @@ class ValidationRuleBuilderMethodTest extends TestCase
     /**
      * Test that zero is retained as a custom confirmation field.
      */
-    public function testConfirmedRuleValidatesZeroField()
+    public function testConfirmedRuleValidatesZeroField(): void
     {
         $translator = new Translator(new ArrayLoader, 'en');
         $rules = ['password' => [Rule::confirmed()->customField('0')]];
@@ -306,7 +306,7 @@ class ValidationRuleBuilderMethodTest extends TestCase
     /**
      * Test that strict boolean validation rejects non-boolean values.
      */
-    public function testBooleanRuleValidatesStrictly()
+    public function testBooleanRuleValidatesStrictly(): void
     {
         $translator = new Translator(new ArrayLoader, 'en');
 

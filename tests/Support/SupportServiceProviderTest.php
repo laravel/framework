@@ -41,7 +41,7 @@ class SupportServiceProviderTest extends TestCase
         }
     }
 
-    public function testPublishableServiceProviders()
+    public function testPublishableServiceProviders(): void
     {
         $toPublish = ServiceProvider::publishableProviders();
         $expected = [
@@ -51,7 +51,7 @@ class SupportServiceProviderTest extends TestCase
         $this->assertEquals($expected, $toPublish, 'Publishable service providers do not return expected set of providers.');
     }
 
-    public function testPublishableGroups()
+    public function testPublishableGroups(): void
     {
         $toPublish = ServiceProvider::publishableGroups();
         $this->assertEquals([
@@ -64,7 +64,7 @@ class SupportServiceProviderTest extends TestCase
         ], $toPublish, 'Publishable groups do not return expected set of groups.');
     }
 
-    public function testSimpleAssetsArePublishedCorrectly()
+    public function testSimpleAssetsArePublishedCorrectly(): void
     {
         $toPublish = ServiceProvider::pathsToPublish(ServiceProviderForTestingOne::class);
         $this->assertArrayHasKey('source/unmarked/one', $toPublish, 'Service provider does not return expected published path key.');
@@ -79,7 +79,7 @@ class SupportServiceProviderTest extends TestCase
         ], $toPublish, 'Service provider does not return expected set of published paths.');
     }
 
-    public function testMultipleAssetsArePublishedCorrectly()
+    public function testMultipleAssetsArePublishedCorrectly(): void
     {
         $toPublish = ServiceProvider::pathsToPublish(ServiceProviderForTestingTwo::class);
         $this->assertArrayHasKey('source/unmarked/two/a', $toPublish, 'Service provider does not return expected published path key.');
@@ -97,7 +97,7 @@ class SupportServiceProviderTest extends TestCase
         $this->assertEquals($expected, $toPublish, 'Service provider does not return expected set of published paths.');
     }
 
-    public function testSimpleTaggedAssetsArePublishedCorrectly()
+    public function testSimpleTaggedAssetsArePublishedCorrectly(): void
     {
         $toPublish = ServiceProvider::pathsToPublish(ServiceProviderForTestingOne::class, 'some_tag');
         $this->assertArrayNotHasKey('source/tagged/two/a', $toPublish, 'Service provider does return unexpected tagged path key.');
@@ -106,7 +106,7 @@ class SupportServiceProviderTest extends TestCase
         $this->assertEquals(['source/tagged/one' => 'destination/tagged/one'], $toPublish, 'Service provider does not return expected set of published tagged paths.');
     }
 
-    public function testMultipleTaggedAssetsArePublishedCorrectly()
+    public function testMultipleTaggedAssetsArePublishedCorrectly(): void
     {
         $toPublish = ServiceProvider::pathsToPublish(ServiceProviderForTestingTwo::class, 'some_tag');
         $this->assertArrayHasKey('source/tagged/two/a', $toPublish, 'Service provider does not return expected tagged path key.');
@@ -120,7 +120,7 @@ class SupportServiceProviderTest extends TestCase
         $this->assertEquals($expected, $toPublish, 'Service provider does not return expected set of published tagged paths.');
     }
 
-    public function testMultipleTaggedAssetsAreMergedCorrectly()
+    public function testMultipleTaggedAssetsAreMergedCorrectly(): void
     {
         $toPublish = ServiceProvider::pathsToPublish(null, 'some_tag');
         $this->assertArrayHasKey('source/tagged/two/a', $toPublish, 'Service provider does not return expected tagged path key.');
@@ -135,7 +135,7 @@ class SupportServiceProviderTest extends TestCase
         $this->assertEquals($expected, $toPublish, 'Service provider does not return expected set of published tagged paths.');
     }
 
-    public function testPublishesMigrations()
+    public function testPublishesMigrations(): void
     {
         $serviceProvider = new ServiceProviderForTestingOne($this->app);
 
@@ -166,7 +166,7 @@ class SupportServiceProviderTest extends TestCase
         $this->assertNotContains('source/tagged/five', ServiceProvider::publishableMigrationPaths());
     }
 
-    public function testLoadTranslationsFromWithoutNamespace()
+    public function testLoadTranslationsFromWithoutNamespace(): void
     {
         $translator = Double::for(Translator::class);
         $translator->expects('addPath')->with(__DIR__.'/translations');
@@ -177,7 +177,7 @@ class SupportServiceProviderTest extends TestCase
         $provider->loadTranslationsFrom(__DIR__.'/translations');
     }
 
-    public function testLoadTranslationsFromWithNamespace()
+    public function testLoadTranslationsFromWithNamespace(): void
     {
         $translator = Double::for(Translator::class);
         $translator->expects('addNamespace')->with('namespace', __DIR__.'/translations');
@@ -188,7 +188,7 @@ class SupportServiceProviderTest extends TestCase
         $provider->loadTranslationsFrom(__DIR__.'/translations', 'namespace');
     }
 
-    public function test_can_remove_provider()
+    public function test_can_remove_provider(): void
     {
         $this->tempFile = __DIR__.'/providers.php';
         file_put_contents($this->tempFile, $contents = <<< PHP

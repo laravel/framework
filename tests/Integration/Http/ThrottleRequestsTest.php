@@ -29,7 +29,7 @@ class ThrottleRequestsTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function testLockOpensImmediatelyAfterDecay()
+    public function testLockOpensImmediatelyAfterDecay(): void
     {
         Carbon::setTestNow(Carbon::create(2018, 1, 1, 0, 0, 0));
 
@@ -61,7 +61,7 @@ class ThrottleRequestsTest extends TestCase
         }
     }
 
-    public function testLimitingUsingNamedLimiter()
+    public function testLimitingUsingNamedLimiter(): void
     {
         $rateLimiter = Container::getInstance()->make(RateLimiter::class);
 
@@ -99,7 +99,7 @@ class ThrottleRequestsTest extends TestCase
         }
     }
 
-    public function testItCanGenerateDefinitionViaStaticMethod()
+    public function testItCanGenerateDefinitionViaStaticMethod(): void
     {
         $signature = (string) ThrottleRequests::using('gold-tier');
         $this->assertSame('Illuminate\Routing\Middleware\ThrottleRequests:gold-tier', $signature);
@@ -130,7 +130,7 @@ class ThrottleRequestsTest extends TestCase
     }
 
     #[DataProvider('perMinuteThrottlingDataSet')]
-    public function testItCanThrottlePerMinute(string $middleware)
+    public function testItCanThrottlePerMinute(string $middleware): void
     {
         $rateLimiter = Container::getInstance()->make(RateLimiter::class);
         $rateLimiter->for('test', fn () => Limit::perMinute(3));
@@ -188,7 +188,7 @@ class ThrottleRequestsTest extends TestCase
         $response->assertOk();
     }
 
-    public function testItCanThrottlePerSecond()
+    public function testItCanThrottlePerSecond(): void
     {
         $rateLimiter = Container::getInstance()->make(RateLimiter::class);
         $rateLimiter->for('test', fn () => Limit::perSecond(3));
@@ -245,7 +245,7 @@ class ThrottleRequestsTest extends TestCase
         $response->assertOk();
     }
 
-    public function testItCanCombineRateLimitsWithoutSpecifyingUniqueKeys()
+    public function testItCanCombineRateLimitsWithoutSpecifyingUniqueKeys(): void
     {
         $rateLimiter = Container::getInstance()->make(RateLimiter::class);
         $rateLimiter->for('test', fn (): array => [
@@ -324,7 +324,7 @@ class ThrottleRequestsTest extends TestCase
         $response->assertHeader('X-RateLimit-Remaining', 0);
     }
 
-    public function testItFailsIfNamedLimiterDoesNotExist()
+    public function testItFailsIfNamedLimiterDoesNotExist(): void
     {
         $this->expectExceptionObject(new MissingRateLimiterException('Rate limiter [test] is not defined.'));
 
@@ -333,7 +333,7 @@ class ThrottleRequestsTest extends TestCase
         $this->withoutExceptionHandling()->get('/');
     }
 
-    public function testItFailsIfNamedLimiterDoesNotExistAndAuthenticatedUserDoesNotHaveFallbackProperty()
+    public function testItFailsIfNamedLimiterDoesNotExistAndAuthenticatedUserDoesNotHaveFallbackProperty(): void
     {
         $this->expectExceptionObject(new MissingRateLimiterException('Rate limiter ['.User::class.'::rateLimiting] is not defined.'));
 
@@ -352,7 +352,7 @@ class ThrottleRequestsTest extends TestCase
         $this->withoutExceptionHandling()->actingAs($user)->get('/');
     }
 
-    public function testItFallbacksToUserPropertyWhenThereIsNoNamedLimiterWhenAuthenticated()
+    public function testItFallbacksToUserPropertyWhenThereIsNoNamedLimiterWhenAuthenticated(): void
     {
         $user = User::make()->forceFill([
             'rateLimiting' => 1,
@@ -383,7 +383,7 @@ class ThrottleRequestsTest extends TestCase
         }
     }
 
-    public function testItFallbacksToUserAccessorWhenThereIsNoNamedLimiterWhenAuthenticated()
+    public function testItFallbacksToUserAccessorWhenThereIsNoNamedLimiterWhenAuthenticated(): void
     {
         $user = UserWithAccessor::make();
 
@@ -412,7 +412,7 @@ class ThrottleRequestsTest extends TestCase
         }
     }
 
-    public function testMultipleDistinctKeysDoNotOverThrottle()
+    public function testMultipleDistinctKeysDoNotOverThrottle(): void
     {
         $rateLimiter = Container::getInstance()->make(RateLimiter::class);
         $rateLimiter->for('test', fn (): array => [
@@ -459,7 +459,7 @@ class ThrottleRequestsTest extends TestCase
         $this->get('/')->assertStatus(429);
     }
 
-    public function testLimitOrderDoesNotAffectBehavior()
+    public function testLimitOrderDoesNotAffectBehavior(): void
     {
         $rateLimiter = Container::getInstance()->make(RateLimiter::class);
         $rateLimiter->for('test', fn (): array => [
@@ -489,7 +489,7 @@ class ThrottleRequestsTest extends TestCase
         $this->get('/')->assertOk();
     }
 
-    public function testItCanThrottleBasedOnResponse()
+    public function testItCanThrottleBasedOnResponse(): void
     {
         RateLimiterFacade::for('throttle-not-found', function (Request $request) {
             return Limit::perMinute(1)->after(fn ($response): bool => $response->status() === 404);
@@ -523,7 +523,7 @@ class ThrottleRequestsTest extends TestCase
         $this->get('?status=404')->assertTooManyRequests();
     }
 
-    public function testItDoesNotHitLimiterUntilResponseHasBeenGenerated()
+    public function testItDoesNotHitLimiterUntilResponseHasBeenGenerated(): void
     {
         ThrottleRequests::shouldHashKeys(false);
         RateLimiterFacade::for('throttle-not-found', function (Request $request) {

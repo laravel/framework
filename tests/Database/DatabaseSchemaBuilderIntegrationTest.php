@@ -38,7 +38,7 @@ class DatabaseSchemaBuilderIntegrationTest extends TestCase
         Facade::setFacadeApplication(null);
     }
 
-    public function testHasColumnWithTablePrefix()
+    public function testHasColumnWithTablePrefix(): void
     {
         $this->db::connection()->setTablePrefix('test_');
 
@@ -50,7 +50,7 @@ class DatabaseSchemaBuilderIntegrationTest extends TestCase
         $this->assertTrue($this->db::connection()->getSchemaBuilder()->hasColumn('table1', 'name'));
     }
 
-    public function testHasColumnAndIndexWithPrefixIndexDisabled()
+    public function testHasColumnAndIndexWithPrefixIndexDisabled(): void
     {
         $this->db->addConnection([
             'driver' => 'sqlite',
@@ -67,7 +67,7 @@ class DatabaseSchemaBuilderIntegrationTest extends TestCase
         $this->assertTrue($this->schemaBuilder()->hasIndex('table1', 'table1_name_index'));
     }
 
-    public function testHasColumnAndIndexWithPrefixIndexEnabled()
+    public function testHasColumnAndIndexWithPrefixIndexEnabled(): void
     {
         $this->db->addConnection([
             'driver' => 'sqlite',
@@ -84,7 +84,7 @@ class DatabaseSchemaBuilderIntegrationTest extends TestCase
         $this->assertTrue($this->schemaBuilder()->hasIndex('table1', 'example_table1_name_index'));
     }
 
-    public function testHasForeignKeyWithSQLiteForeignKeys()
+    public function testHasForeignKeyWithSQLiteForeignKeys(): void
     {
         $this->schemaBuilder()->create('users', function (Blueprint $table): void {
             $table->id();
@@ -100,7 +100,7 @@ class DatabaseSchemaBuilderIntegrationTest extends TestCase
         $this->assertFalse($this->schemaBuilder()->hasForeignKey('posts', ['missing_id']));
     }
 
-    public function testHasForeignKeyCanMatchForeignKeyNamesAndColumns()
+    public function testHasForeignKeyCanMatchForeignKeyNamesAndColumns(): void
     {
         $builder = new ForeignKeySchemaBuilderStub([
             [
@@ -115,7 +115,7 @@ class DatabaseSchemaBuilderIntegrationTest extends TestCase
         $this->assertFalse($builder->hasForeignKey('posts', ['missing_id']));
     }
 
-    public function testDropColumnWithTablePrefix()
+    public function testDropColumnWithTablePrefix(): void
     {
         $this->db::connection()->setTablePrefix('test_');
 

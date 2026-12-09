@@ -11,7 +11,7 @@ use Psr\Log\LoggerInterface;
 
 class ContextualAttributesBindingIntegrationTest extends TestCase
 {
-    public function testLogAttributeCanSetName()
+    public function testLogAttributeCanSetName(): void
     {
         config(['logging.default' => 'testing']);
         config(['logging.channels' => [

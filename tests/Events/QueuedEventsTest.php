@@ -38,7 +38,7 @@ class QueuedEventsTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testQueuedEventHandlersAreQueued()
+    public function testQueuedEventHandlersAreQueued(): void
     {
         $d = new Dispatcher;
 
@@ -54,7 +54,7 @@ class QueuedEventsTest extends TestCase
         $fakeQueue->assertPushedOn(null, CallQueuedListener::class);
     }
 
-    public function testCustomizedQueuedEventHandlersAreQueued()
+    public function testCustomizedQueuedEventHandlersAreQueued(): void
     {
         $d = new Dispatcher;
 
@@ -70,7 +70,7 @@ class QueuedEventsTest extends TestCase
         $fakeQueue->assertPushedOn('my_queue', CallQueuedListener::class);
     }
 
-    public function testQueueIsSetByGetQueue()
+    public function testQueueIsSetByGetQueue(): void
     {
         $d = new Dispatcher;
 
@@ -86,7 +86,7 @@ class QueuedEventsTest extends TestCase
         $fakeQueue->assertPushedOn('some_other_queue', CallQueuedListener::class);
     }
 
-    public function testQueueIsSetByGetConnection()
+    public function testQueueIsSetByGetConnection(): void
     {
         $d = new Dispatcher;
         $queue = Double::for(Queue::class);
@@ -104,7 +104,7 @@ class QueuedEventsTest extends TestCase
         $d->dispatch('some.event', ['foo', 'bar']);
     }
 
-    public function testDelayIsSetByWithDelay()
+    public function testDelayIsSetByWithDelay(): void
     {
         $d = new Dispatcher;
         $queue = Double::for(Queue::class);
@@ -122,7 +122,7 @@ class QueuedEventsTest extends TestCase
         $d->dispatch('some.event', ['foo', 'bar']);
     }
 
-    public function testQueueIsSetByGetQueueDynamically()
+    public function testQueueIsSetByGetQueueDynamically(): void
     {
         $d = new Dispatcher;
 
@@ -138,7 +138,7 @@ class QueuedEventsTest extends TestCase
         $fakeQueue->assertPushedOn('p0', CallQueuedListener::class);
     }
 
-    public function testQueueIsSetByGetConnectionDynamically()
+    public function testQueueIsSetByGetConnectionDynamically(): void
     {
         $d = new Dispatcher;
         $queueManager = $this->createMock(QueueManager::class);
@@ -164,7 +164,7 @@ class QueuedEventsTest extends TestCase
         ]);
     }
 
-    public function testQueueIsSetUsingQueueRoutes()
+    public function testQueueIsSetUsingQueueRoutes(): void
     {
         $container = new Container;
         $d = new Dispatcher($container);
@@ -189,7 +189,7 @@ class QueuedEventsTest extends TestCase
         Container::setInstance(null);
     }
 
-    public function testConnectionIsSetUsingForwardedQueue()
+    public function testConnectionIsSetUsingForwardedQueue(): void
     {
         $container = new Container;
         $d = new Dispatcher($container);
@@ -214,7 +214,7 @@ class QueuedEventsTest extends TestCase
         Container::setInstance(null);
     }
 
-    public function testDelayIsSetByWithDelayDynamically()
+    public function testDelayIsSetByWithDelayDynamically(): void
     {
         $d = new Dispatcher;
         $queue = Double::for(Queue::class);
@@ -232,7 +232,7 @@ class QueuedEventsTest extends TestCase
         $d->dispatch('some.event', [['useHighDelay' => true], 'bar']);
     }
 
-    public function testQueuePropagateRetryUntilAndMaxExceptions()
+    public function testQueuePropagateRetryUntilAndMaxExceptions(): void
     {
         $d = new Dispatcher;
 
@@ -250,7 +250,7 @@ class QueuedEventsTest extends TestCase
         });
     }
 
-    public function testQueuePropagatesCountCrashesAsExceptions()
+    public function testQueuePropagatesCountCrashesAsExceptions(): void
     {
         $d = new Dispatcher;
 
@@ -271,7 +271,7 @@ class QueuedEventsTest extends TestCase
         $fakeQueue->assertPushed(CallQueuedListener::class, fn ($job): bool => $job->class === TestDispatcherOptions::class && $job->countCrashesAsExceptions === false);
     }
 
-    public function testQueuePropagateTries()
+    public function testQueuePropagateTries(): void
     {
         $d = new Dispatcher;
 
@@ -289,7 +289,7 @@ class QueuedEventsTest extends TestCase
         });
     }
 
-    public function testQueuePropagateMessageGroupProperty()
+    public function testQueuePropagateMessageGroupProperty(): void
     {
         $d = new Dispatcher;
 
@@ -307,7 +307,7 @@ class QueuedEventsTest extends TestCase
         });
     }
 
-    public function testQueuePropagateMessageGroupMethodOverProperty()
+    public function testQueuePropagateMessageGroupMethodOverProperty(): void
     {
         $d = new Dispatcher;
 
@@ -325,7 +325,7 @@ class QueuedEventsTest extends TestCase
         });
     }
 
-    public function testQueuePropagateDeduplicationIdMethod()
+    public function testQueuePropagateDeduplicationIdMethod(): void
     {
         $d = new Dispatcher;
 
@@ -345,7 +345,7 @@ class QueuedEventsTest extends TestCase
         });
     }
 
-    public function testQueuePropagateDeduplicatorMethodOverDeduplicationIdMethod()
+    public function testQueuePropagateDeduplicatorMethodOverDeduplicationIdMethod(): void
     {
         $d = new Dispatcher;
 
@@ -365,7 +365,7 @@ class QueuedEventsTest extends TestCase
         });
     }
 
-    public function testQueuePropagateMiddleware()
+    public function testQueuePropagateMiddleware(): void
     {
         $d = new Dispatcher;
 
@@ -386,7 +386,7 @@ class QueuedEventsTest extends TestCase
         });
     }
 
-    public function testDispatchesOnQueueDefinedWithEnum()
+    public function testDispatchesOnQueueDefinedWithEnum(): void
     {
         $d = new Dispatcher;
 
@@ -402,7 +402,7 @@ class QueuedEventsTest extends TestCase
         $fakeQueue->assertPushedOn('enumerated-queue', CallQueuedListener::class);
     }
 
-    public function testQueuePropagatesShouldBeUnique()
+    public function testQueuePropagatesShouldBeUnique(): void
     {
         $container = new Container;
         $d = new Dispatcher($container);
@@ -433,7 +433,7 @@ class QueuedEventsTest extends TestCase
         });
     }
 
-    public function testUniqueListenerNotQueuedWhenLockNotAcquired()
+    public function testUniqueListenerNotQueuedWhenLockNotAcquired(): void
     {
         $container = new Container;
         $d = new Dispatcher($container);
@@ -479,7 +479,7 @@ class QueuedEventsTest extends TestCase
         $this->assertSame(1, $skipped);
     }
 
-    public function testQueuePropagatesShouldBeUniqueUntilProcessing()
+    public function testQueuePropagatesShouldBeUniqueUntilProcessing(): void
     {
         $container = new Container;
         $d = new Dispatcher($container);
@@ -508,7 +508,7 @@ class QueuedEventsTest extends TestCase
         });
     }
 
-    public function testQueuePropagatesUniqueIdFromMethod()
+    public function testQueuePropagatesUniqueIdFromMethod(): void
     {
         $container = new Container;
         $d = new Dispatcher($container);
@@ -536,7 +536,7 @@ class QueuedEventsTest extends TestCase
         });
     }
 
-    public function testUniqueLockKeyUsesListenerClassName()
+    public function testUniqueLockKeyUsesListenerClassName(): void
     {
         $listener = new CallQueuedListener(TestDispatcherShouldBeUnique::class, 'handle', []);
         $listener->shouldBeUnique = true;
@@ -549,7 +549,7 @@ class QueuedEventsTest extends TestCase
         );
     }
 
-    public function testUniqueLockIsAcquiredWithListenerClassName()
+    public function testUniqueLockIsAcquiredWithListenerClassName(): void
     {
         $container = new Container;
         $d = new Dispatcher($container);
@@ -577,7 +577,7 @@ class QueuedEventsTest extends TestCase
         $fakeQueue->assertPushed(CallQueuedListener::class);
     }
 
-    public function testUniqueViaUsesListenerCacheRepository()
+    public function testUniqueViaUsesListenerCacheRepository(): void
     {
         $container = new Container;
         $d = new Dispatcher($container);
@@ -610,7 +610,7 @@ class QueuedEventsTest extends TestCase
         $fakeQueue->assertPushed(CallQueuedListener::class);
     }
 
-    public function testUniqueLockIsReleasedOnProcessingWithListenerClassName()
+    public function testUniqueLockIsReleasedOnProcessingWithListenerClassName(): void
     {
         $container = new Container;
         $cache = Double::for(Cache::class, LockProvider::class);
@@ -637,7 +637,7 @@ class QueuedEventsTest extends TestCase
         $this->assertTrue($job->isDeleted());
     }
 
-    public function testUniqueUntilProcessingLockIsReleasedBeforeHandling()
+    public function testUniqueUntilProcessingLockIsReleasedBeforeHandling(): void
     {
         $container = new Container;
         $cache = Double::for(Cache::class, LockProvider::class);
@@ -669,7 +669,7 @@ class QueuedEventsTest extends TestCase
         $this->assertTrue(TestDispatcherShouldBeUniqueUntilProcessing::$lockReleasedBeforeHandling);
     }
 
-    public function testQueuePropagatesDebounceOptions()
+    public function testQueuePropagatesDebounceOptions(): void
     {
         $container = new Container;
         $d = new Dispatcher($container);
@@ -698,7 +698,7 @@ class QueuedEventsTest extends TestCase
         $this->assertSame(1, $fakeQueue->delayedSize());
     }
 
-    public function testExplicitListenerDelayTakesPrecedenceOverDebounceDelay()
+    public function testExplicitListenerDelayTakesPrecedenceOverDebounceDelay(): void
     {
         $container = new Container;
         $d = new Dispatcher($container);
@@ -726,7 +726,7 @@ class QueuedEventsTest extends TestCase
         $d->dispatch('some.event', [['id' => 'event-123'], 'bar']);
     }
 
-    public function testDebouncedListenerMaxWaitForcesImmediateExecution()
+    public function testDebouncedListenerMaxWaitForcesImmediateExecution(): void
     {
         Carbon::setTestNow('2026-01-01 00:00:00');
 
@@ -755,7 +755,7 @@ class QueuedEventsTest extends TestCase
         $d->dispatch('some.event', [['id' => 'event-123'], 'bar']);
     }
 
-    public function testDebounceViaUsesListenerCacheRepository()
+    public function testDebounceViaUsesListenerCacheRepository(): void
     {
         $container = new Container;
         $d = new Dispatcher($container);
@@ -788,7 +788,7 @@ class QueuedEventsTest extends TestCase
         }
     }
 
-    public function testDebouncedListenerCannotAlsoBeUnique()
+    public function testDebouncedListenerCannotAlsoBeUnique(): void
     {
         $container = new Container;
         $d = new Dispatcher($container);

@@ -27,7 +27,7 @@ class ImageManagerTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function test_default_driver_returns_configured_value()
+    public function test_default_driver_returns_configured_value(): void
     {
         $app = $this->makeApp(['images.default' => 'imagick']);
 
@@ -36,7 +36,7 @@ class ImageManagerTest extends TestCase
         $this->assertSame('imagick', $manager->getDefaultDriver());
     }
 
-    public function test_default_driver_falls_back_to_gd()
+    public function test_default_driver_falls_back_to_gd(): void
     {
         $app = $this->makeApp([]);
 
@@ -45,7 +45,7 @@ class ImageManagerTest extends TestCase
         $this->assertSame('gd', $manager->getDefaultDriver());
     }
 
-    public function test_extend_registers_custom_driver()
+    public function test_extend_registers_custom_driver(): void
     {
         $app = $this->makeApp(['images.default' => 'custom']);
 
@@ -59,7 +59,7 @@ class ImageManagerTest extends TestCase
         $this->assertSame($mockDriver, $manager->driver('custom'));
     }
 
-    public function test_driver_caches_resolved_instances()
+    public function test_driver_caches_resolved_instances(): void
     {
         $app = $this->makeApp([]);
 
@@ -76,7 +76,7 @@ class ImageManagerTest extends TestCase
         $this->assertSame($first, $second);
     }
 
-    public function test_throws_for_unsupported_driver()
+    public function test_throws_for_unsupported_driver(): void
     {
         $app = $this->makeApp([]);
 
@@ -87,7 +87,7 @@ class ImageManagerTest extends TestCase
         $manager->driver('nonexistent');
     }
 
-    public function test_from_bytes_returns_image_with_contents()
+    public function test_from_bytes_returns_image_with_contents(): void
     {
         $app = $this->makeApp([]);
         $manager = new ImageManager($app);
@@ -99,7 +99,7 @@ class ImageManagerTest extends TestCase
         $this->assertSame($contents, $image->toBytes());
     }
 
-    public function test_from_path_returns_image_from_file_path()
+    public function test_from_path_returns_image_from_file_path(): void
     {
         $file = UploadedFile::fake()->image('test.jpg', 100, 100);
         $path = $file->getRealPath();
@@ -114,7 +114,7 @@ class ImageManagerTest extends TestCase
         $this->assertNotEmpty($image->toBytes());
     }
 
-    public function test_from_path_is_lazy()
+    public function test_from_path_is_lazy(): void
     {
         $filesystem = Double::for(Filesystem::class);
         $filesystem->expects('get')->never();
@@ -127,7 +127,7 @@ class ImageManagerTest extends TestCase
         $this->assertInstanceOf(Image::class, $image);
     }
 
-    public function test_from_storage_returns_image_from_storage_disk_path()
+    public function test_from_storage_returns_image_from_storage_disk_path(): void
     {
         $contents = $this->fakeImageContents();
 
@@ -147,7 +147,7 @@ class ImageManagerTest extends TestCase
         $this->assertSame($contents, $image->toBytes());
     }
 
-    public function test_from_storage_accepts_backed_enum_disk()
+    public function test_from_storage_accepts_backed_enum_disk(): void
     {
         $contents = $this->fakeImageContents();
 
@@ -167,7 +167,7 @@ class ImageManagerTest extends TestCase
         $this->assertSame($contents, $image->toBytes());
     }
 
-    public function test_from_storage_is_lazy()
+    public function test_from_storage_is_lazy(): void
     {
         $filesystem = Double::for(FilesystemFactory::class);
         $filesystem->expects('disk')->never();
@@ -180,7 +180,7 @@ class ImageManagerTest extends TestCase
         $this->assertInstanceOf(Image::class, $image);
     }
 
-    public function test_from_stream_returns_image()
+    public function test_from_stream_returns_image(): void
     {
         $contents = $this->fakeImageContents();
         $stream = fopen('php://memory', 'r+');
@@ -197,7 +197,7 @@ class ImageManagerTest extends TestCase
         fclose($stream);
     }
 
-    public function test_from_stream_is_lazy()
+    public function test_from_stream_is_lazy(): void
     {
         $contents = $this->fakeImageContents();
         $stream = fopen('php://memory', 'r+');
@@ -214,7 +214,7 @@ class ImageManagerTest extends TestCase
         fclose($stream);
     }
 
-    public function test_from_stream_contents_are_only_read_once()
+    public function test_from_stream_contents_are_only_read_once(): void
     {
         $contents = $this->fakeImageContents();
         $stream = fopen('php://memory', 'r+');
@@ -232,7 +232,7 @@ class ImageManagerTest extends TestCase
         fclose($stream);
     }
 
-    public function test_from_stream_contents_are_shared_between_clones()
+    public function test_from_stream_contents_are_shared_between_clones(): void
     {
         $contents = $this->fakeImageContents();
         $stream = fopen('php://memory', 'r+');
@@ -252,7 +252,7 @@ class ImageManagerTest extends TestCase
         fclose($stream);
     }
 
-    public function test_lazy_contents_are_not_shared_between_different_images()
+    public function test_lazy_contents_are_not_shared_between_different_images(): void
     {
         $app = $this->makeApp([]);
         $manager = new ImageManager($app);
@@ -265,7 +265,7 @@ class ImageManagerTest extends TestCase
         $this->assertSame('first', $first->toBytes());
     }
 
-    public function test_lazy_images_are_freed_without_waiting_for_the_garbage_collector()
+    public function test_lazy_images_are_freed_without_waiting_for_the_garbage_collector(): void
     {
         $app = $this->makeApp([]);
         $manager = new ImageManager($app);
@@ -285,7 +285,7 @@ class ImageManagerTest extends TestCase
         }
     }
 
-    public function test_from_url_is_only_fetched_once()
+    public function test_from_url_is_only_fetched_once(): void
     {
         $contents = $this->fakeImageContents();
 
@@ -307,7 +307,7 @@ class ImageManagerTest extends TestCase
         $http->assertSentCount(1);
     }
 
-    public function test_from_stream_throws_for_invalid_data()
+    public function test_from_stream_throws_for_invalid_data(): void
     {
         $stream = fopen('php://memory', 'r+');
 
@@ -321,7 +321,7 @@ class ImageManagerTest extends TestCase
         fclose($stream);
     }
 
-    public function test_from_upload_returns_image_from_uploaded_file()
+    public function test_from_upload_returns_image_from_uploaded_file(): void
     {
         $file = UploadedFile::fake()->image('avatar.jpg', 100, 100);
 
@@ -334,7 +334,7 @@ class ImageManagerTest extends TestCase
         $this->assertSame($file, $image->file());
     }
 
-    public function test_from_url_returns_image()
+    public function test_from_url_returns_image(): void
     {
         $contents = $this->fakeImageContents();
 
@@ -357,7 +357,7 @@ class ImageManagerTest extends TestCase
         $this->assertSame($contents, $image->toBytes());
     }
 
-    public function test_from_url_throws_for_unsuccessful_response()
+    public function test_from_url_throws_for_unsuccessful_response(): void
     {
         $http = new HttpFactory;
         $http->fake([
@@ -377,7 +377,7 @@ class ImageManagerTest extends TestCase
         $image->toBytes();
     }
 
-    public function test_from_url_is_lazy()
+    public function test_from_url_is_lazy(): void
     {
         $http = new HttpFactory;
         $http->fake();
@@ -393,7 +393,7 @@ class ImageManagerTest extends TestCase
         $http->assertNothingSent();
     }
 
-    public function test_from_base64_returns_image()
+    public function test_from_base64_returns_image(): void
     {
         $contents = $this->fakeImageContents();
         $base64 = base64_encode($contents);
@@ -407,7 +407,7 @@ class ImageManagerTest extends TestCase
         $this->assertSame($contents, $image->toBytes());
     }
 
-    public function test_from_base64_throws_for_invalid_data()
+    public function test_from_base64_throws_for_invalid_data(): void
     {
         $app = $this->makeApp([]);
         $manager = new ImageManager($app);
@@ -417,7 +417,7 @@ class ImageManagerTest extends TestCase
         $manager->fromBase64('!!!not-base64!!!')->toBytes();
     }
 
-    public function test_extend_overwrites_previous_registration()
+    public function test_extend_overwrites_previous_registration(): void
     {
         $app = $this->makeApp([]);
 
@@ -431,7 +431,7 @@ class ImageManagerTest extends TestCase
         $this->assertSame($secondDriver, $manager->driver('custom'));
     }
 
-    public function test_driver_caches_separately_by_name()
+    public function test_driver_caches_separately_by_name(): void
     {
         $app = $this->makeApp([]);
 
@@ -447,7 +447,7 @@ class ImageManagerTest extends TestCase
         $this->assertNotSame($manager->driver('one'), $manager->driver('two'));
     }
 
-    public function test_transform_using_applies_handlers_to_new_driver_instances()
+    public function test_transform_using_applies_handlers_to_new_driver_instances(): void
     {
         $app = $this->makeApp([]);
         $driver = new class implements Driver
@@ -488,7 +488,7 @@ class ImageManagerTest extends TestCase
         $this->assertSame($callback, $manager->driver('custom')->handlers[$transformation::class]);
     }
 
-    public function test_transform_using_applies_handlers_to_resolved_driver_instances()
+    public function test_transform_using_applies_handlers_to_resolved_driver_instances(): void
     {
         $app = $this->makeApp([]);
         $driver = new class implements Driver

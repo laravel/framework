@@ -18,35 +18,35 @@ class BroadcastEventTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testUniqueBroadcastEventReadsUniqueForAttribute()
+    public function testUniqueBroadcastEventReadsUniqueForAttribute(): void
     {
         $job = new UniqueBroadcastEvent(new TestBroadcastEventWithUniqueForAttribute);
 
         $this->assertSame(60, $job->uniqueFor);
     }
 
-    public function testUniqueBroadcastEventReadsInheritedUniqueForAttribute()
+    public function testUniqueBroadcastEventReadsInheritedUniqueForAttribute(): void
     {
         $job = new UniqueBroadcastEvent(new TestBroadcastEventWithInheritedUniqueFor);
 
         $this->assertSame(60, $job->uniqueFor);
     }
 
-    public function testUniqueBroadcastEventUniqueForMethodOverridesAttribute()
+    public function testUniqueBroadcastEventUniqueForMethodOverridesAttribute(): void
     {
         $job = new UniqueBroadcastEvent(new TestBroadcastEventWithUniqueForMethod);
 
         $this->assertSame(120, $job->uniqueFor);
     }
 
-    public function testUniqueBroadcastEventChildPropertyOverridesInheritedAttribute()
+    public function testUniqueBroadcastEventChildPropertyOverridesInheritedAttribute(): void
     {
         $job = new UniqueBroadcastEvent(new TestBroadcastEventWithUniqueForProperty);
 
         $this->assertSame(180, $job->uniqueFor);
     }
 
-    public function testBasicEventBroadcastParameterFormatting()
+    public function testBasicEventBroadcastParameterFormatting(): void
     {
         $broadcaster = Double::for(Broadcaster::class);
 
@@ -63,7 +63,7 @@ class BroadcastEventTest extends TestCase
         (new BroadcastEvent($event))->handle($manager);
     }
 
-    public function testManualParameterSpecification()
+    public function testManualParameterSpecification(): void
     {
         $broadcaster = Double::for(Broadcaster::class);
 
@@ -80,7 +80,7 @@ class BroadcastEventTest extends TestCase
         (new BroadcastEvent($event))->handle($manager);
     }
 
-    public function testSpecificBroadcasterGiven()
+    public function testSpecificBroadcasterGiven(): void
     {
         $broadcaster = Double::for(Broadcaster::class);
 
@@ -95,7 +95,7 @@ class BroadcastEventTest extends TestCase
         (new BroadcastEvent($event))->handle($manager);
     }
 
-    public function testSpecificChannelsPerConnection()
+    public function testSpecificChannelsPerConnection(): void
     {
         $broadcaster = Double::for(Broadcaster::class);
 
@@ -117,7 +117,7 @@ class BroadcastEventTest extends TestCase
         (new BroadcastEvent($event))->handle($manager);
     }
 
-    public function testBroadcastAsStringIsUsedAsEventName()
+    public function testBroadcastAsStringIsUsedAsEventName(): void
     {
         $broadcaster = Double::for(Broadcaster::class);
 
@@ -134,7 +134,7 @@ class BroadcastEventTest extends TestCase
         (new BroadcastEvent($event))->handle($manager);
     }
 
-    public function testBroadcastAsBackedEnumResolvesToValue()
+    public function testBroadcastAsBackedEnumResolvesToValue(): void
     {
         $broadcaster = Double::for(Broadcaster::class);
 
@@ -151,7 +151,7 @@ class BroadcastEventTest extends TestCase
         (new BroadcastEvent($event))->handle($manager);
     }
 
-    public function testMiddlewareProxiesMiddlewareFromUnderlyingEvent()
+    public function testMiddlewareProxiesMiddlewareFromUnderlyingEvent(): void
     {
         $event = new class
         {
@@ -166,14 +166,14 @@ class BroadcastEventTest extends TestCase
         $this->assertSame(['foo', 'bar'], $job->middleware());
     }
 
-    public function testDeletesWhenMissingModelsByDefault()
+    public function testDeletesWhenMissingModelsByDefault(): void
     {
         $job = new BroadcastEvent(new TestBroadcastEvent);
 
         $this->assertTrue($job->deleteWhenMissingModels);
     }
 
-    public function testDeletingWhenMissingModelsCanBeDisabled()
+    public function testDeletingWhenMissingModelsCanBeDisabled(): void
     {
         $event = new class
         {
@@ -185,7 +185,7 @@ class BroadcastEventTest extends TestCase
         $this->assertFalse($job->deleteWhenMissingModels);
     }
 
-    public function testMiddlewareProxiesFailedHandlerFromUnderlyingEvent()
+    public function testMiddlewareProxiesFailedHandlerFromUnderlyingEvent(): void
     {
         $event = new class
         {

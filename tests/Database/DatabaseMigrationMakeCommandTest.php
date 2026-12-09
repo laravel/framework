@@ -16,7 +16,7 @@ class DatabaseMigrationMakeCommandTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testBasicCreateDumpsAutoload()
+    public function testBasicCreateDumpsAutoload(): void
     {
         $creator = Double::for(MigrationCreator::class);
         $composer = Double::for(Composer::class);
@@ -29,7 +29,7 @@ class DatabaseMigrationMakeCommandTest extends TestCase
         $this->runCommand($command, ['name' => 'create_foo']);
     }
 
-    public function testBasicCreateGivesCreatorProperArguments()
+    public function testBasicCreateGivesCreatorProperArguments(): void
     {
         $creator = Double::for(MigrationCreator::class);
         $command = new MigrateMakeCommand(
@@ -44,7 +44,7 @@ class DatabaseMigrationMakeCommandTest extends TestCase
         $this->runCommand($command, ['name' => 'create_foo']);
     }
 
-    public function testBasicCreateGivesCreatorProperArgumentsWhenNameIsStudlyCase()
+    public function testBasicCreateGivesCreatorProperArgumentsWhenNameIsStudlyCase(): void
     {
         $creator = Double::for(MigrationCreator::class);
         $command = new MigrateMakeCommand(
@@ -59,7 +59,7 @@ class DatabaseMigrationMakeCommandTest extends TestCase
         $this->runCommand($command, ['name' => 'CreateFoo']);
     }
 
-    public function testBasicCreateGivesCreatorProperArgumentsWhenTableIsSet()
+    public function testBasicCreateGivesCreatorProperArgumentsWhenTableIsSet(): void
     {
         $creator = Double::for(MigrationCreator::class);
         $command = new MigrateMakeCommand(
@@ -74,7 +74,7 @@ class DatabaseMigrationMakeCommandTest extends TestCase
         $this->runCommand($command, ['name' => 'create_foo', '--create' => 'users']);
     }
 
-    public function testBasicCreateGivesCreatorProperArgumentsWhenCreateTablePatternIsFound()
+    public function testBasicCreateGivesCreatorProperArgumentsWhenCreateTablePatternIsFound(): void
     {
         $creator = Double::for(MigrationCreator::class);
         $command = new MigrateMakeCommand(
@@ -89,7 +89,7 @@ class DatabaseMigrationMakeCommandTest extends TestCase
         $this->runCommand($command, ['name' => 'create_users_table']);
     }
 
-    public function testCanSpecifyPathToCreateMigrationsIn()
+    public function testCanSpecifyPathToCreateMigrationsIn(): void
     {
         $creator = Double::for(MigrationCreator::class);
         $command = new MigrateMakeCommand(

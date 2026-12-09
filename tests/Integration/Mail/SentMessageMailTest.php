@@ -28,7 +28,7 @@ class SentMessageMailTest extends TestCase
         Schema::dropIfExists('sent_message_users');
     }
 
-    public function testDispatchesNotificationSent()
+    public function testDispatchesNotificationSent(): void
     {
         $notificationWasSent = false;
 

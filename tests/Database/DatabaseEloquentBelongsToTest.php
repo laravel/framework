@@ -24,7 +24,7 @@ class DatabaseEloquentBelongsToTest extends TestCase
 
     protected $related;
 
-    public function testBelongsToWithDefault()
+    public function testBelongsToWithDefault(): void
     {
         $relation = $this->getRelation()->withDefault();
 
@@ -37,7 +37,7 @@ class DatabaseEloquentBelongsToTest extends TestCase
         $this->assertSame($newModel, $relation->getResults());
     }
 
-    public function testBelongsToWithDynamicDefault()
+    public function testBelongsToWithDynamicDefault(): void
     {
         $relation = $this->getRelation()->withDefault(function ($newModel): void {
             $newModel->username = 'taylor';
@@ -54,7 +54,7 @@ class DatabaseEloquentBelongsToTest extends TestCase
         $this->assertSame('taylor', $newModel->username);
     }
 
-    public function testBelongsToWithArrayDefault()
+    public function testBelongsToWithArrayDefault(): void
     {
         $relation = $this->getRelation()->withDefault(['username' => 'taylor']);
 
@@ -69,7 +69,7 @@ class DatabaseEloquentBelongsToTest extends TestCase
         $this->assertSame('taylor', $newModel->username);
     }
 
-    public function testEagerConstraintsAreProperlyAdded()
+    public function testEagerConstraintsAreProperlyAdded(): void
     {
         $relation = $this->getRelationWithRealQuery();
         $models = [$this->newModelWithKey(1), $this->newModelWithKey(2), $this->newModelWithKey(1)];
@@ -78,7 +78,7 @@ class DatabaseEloquentBelongsToTest extends TestCase
         $this->assertSame('select * from "relation" where "relation"."id" = ? and "relation"."id" in (1, 2)', $relation->toSql());
     }
 
-    public function testIdsInEagerConstraintsCanBeZero()
+    public function testIdsInEagerConstraintsCanBeZero(): void
     {
         $relation = $this->getRelationWithRealQuery();
         $relation->addEagerConstraints([$this->newModelWithKey(1), new EloquentBelongsToModelStubWithZeroId]);
@@ -86,7 +86,7 @@ class DatabaseEloquentBelongsToTest extends TestCase
         $this->assertSame('select * from "relation" where "relation"."id" = ? and "relation"."id" in (0, 1)', $relation->toSql());
     }
 
-    public function testIdsInEagerConstraintsCanBeBackedEnum()
+    public function testIdsInEagerConstraintsCanBeBackedEnum(): void
     {
         $relation = $this->getRelationWithRealQuery();
         $relation->addEagerConstraints([$this->newModelWithKey(1), new EloquentBelongsToModelStubWithBackedEnumCast]);
@@ -94,7 +94,7 @@ class DatabaseEloquentBelongsToTest extends TestCase
         $this->assertSame('select * from "relation" where "relation"."id" = ? and "relation"."id" in (1, 5)', $relation->toSql());
     }
 
-    public function testRelationIsProperlyInitialized()
+    public function testRelationIsProperlyInitialized(): void
     {
         $relation = $this->getRelation();
         $model = Double::for(Model::class);
@@ -104,7 +104,7 @@ class DatabaseEloquentBelongsToTest extends TestCase
         $this->assertEquals([$model], $models);
     }
 
-    public function testModelsAreProperlyMatchedToParents()
+    public function testModelsAreProperlyMatchedToParents(): void
     {
         $relation = $this->getRelation();
 
@@ -163,7 +163,7 @@ class DatabaseEloquentBelongsToTest extends TestCase
         $this->assertEquals(5, $models[3]->foo->getAttribute('id')->value);
     }
 
-    public function testAssociateMethodSetsForeignKeyOnModel()
+    public function testAssociateMethodSetsForeignKeyOnModel(): void
     {
         $relation = $this->getRelationWithRealQuery();
         $associate = new EloquentBelongsToRelatedStub;
@@ -175,7 +175,7 @@ class DatabaseEloquentBelongsToTest extends TestCase
         $this->assertSame($associate, $child->getRelation('relation'));
     }
 
-    public function testDissociateMethodUnsetsForeignKeyOnModel()
+    public function testDissociateMethodUnsetsForeignKeyOnModel(): void
     {
         $relation = $this->getRelationWithRealQuery();
         $relation->getChild()->setAttribute('foreign_key', 5);
@@ -188,7 +188,7 @@ class DatabaseEloquentBelongsToTest extends TestCase
         $this->assertNull($child->getRelation('relation'));
     }
 
-    public function testAssociateMethodSetsForeignKeyOnModelById()
+    public function testAssociateMethodSetsForeignKeyOnModelById(): void
     {
         $relation = $this->getRelationWithRealQuery();
         $relation->getChild()->setRelation('relation', new EloquentBelongsToRelatedStub);
@@ -200,7 +200,7 @@ class DatabaseEloquentBelongsToTest extends TestCase
         $this->assertFalse($child->relationLoaded('relation'));
     }
 
-    public function testDefaultEagerConstraintsWhenIncrementing()
+    public function testDefaultEagerConstraintsWhenIncrementing(): void
     {
         $relation = $this->getRelationWithRealQuery();
         $relation->addEagerConstraints([new MissingEloquentBelongsToModelStub, new MissingEloquentBelongsToModelStub]);
@@ -208,7 +208,7 @@ class DatabaseEloquentBelongsToTest extends TestCase
         $this->assertSame('select * from "relation" where "relation"."id" = ? and 0 = 1', $relation->toSql());
     }
 
-    public function testDefaultEagerConstraintsWhenIncrementingAndNonIntKeyType()
+    public function testDefaultEagerConstraintsWhenIncrementingAndNonIntKeyType(): void
     {
         $relation = $this->getRelationWithRealQuery('string');
         $relation->addEagerConstraints([$this->newModelWithKey('abc'), $this->newModelWithKey('1abc')]);

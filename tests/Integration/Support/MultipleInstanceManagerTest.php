@@ -8,7 +8,7 @@ use RuntimeException;
 
 class MultipleInstanceManagerTest extends TestCase
 {
-    public function test_configurable_instances_can_be_resolved()
+    public function test_configurable_instances_can_be_resolved(): void
     {
         $manager = new MultipleInstanceManager($this->app);
 
@@ -29,7 +29,7 @@ class MultipleInstanceManagerTest extends TestCase
         $this->assertEquals(spl_object_id($mysqlInstance), spl_object_id($duplicateMysqlInstance));
     }
 
-    public function test_unresolvable_instances_throw_errors()
+    public function test_unresolvable_instances_throw_errors(): void
     {
         $this->expectException(RuntimeException::class);
 
@@ -38,7 +38,7 @@ class MultipleInstanceManagerTest extends TestCase
         $instance = $manager->instance('missing');
     }
 
-    public function test_custom_driver_closure_bound_object_is_multiple_instance_manager()
+    public function test_custom_driver_closure_bound_object_is_multiple_instance_manager(): void
     {
         $manager = new MultipleInstanceManager($this->app);
         $manager->extend('custom', fn () => $this);

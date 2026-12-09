@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
 
 class ImageTest extends TestCase
 {
-    public function test_cover_returns_new_instance()
+    public function test_cover_returns_new_instance(): void
     {
         $image = $this->makeImage();
         $result = $image->cover(100, 200);
@@ -36,7 +36,7 @@ class ImageTest extends TestCase
         $this->assertNotSame($image, $result);
     }
 
-    public function test_scale_returns_new_instance()
+    public function test_scale_returns_new_instance(): void
     {
         $image = $this->makeImage();
         $result = $image->scale(800, 600);
@@ -44,7 +44,7 @@ class ImageTest extends TestCase
         $this->assertNotSame($image, $result);
     }
 
-    public function test_contain_returns_new_instance()
+    public function test_contain_returns_new_instance(): void
     {
         $image = $this->makeImage();
         $result = $image->contain(800, 600);
@@ -52,7 +52,7 @@ class ImageTest extends TestCase
         $this->assertNotSame($image, $result);
     }
 
-    public function test_crop_returns_new_instance()
+    public function test_crop_returns_new_instance(): void
     {
         $image = $this->makeImage();
         $result = $image->crop(100, 100);
@@ -60,7 +60,7 @@ class ImageTest extends TestCase
         $this->assertNotSame($image, $result);
     }
 
-    public function test_resize_returns_new_instance()
+    public function test_resize_returns_new_instance(): void
     {
         $image = $this->makeImage();
         $result = $image->resize(800, 600);
@@ -68,7 +68,7 @@ class ImageTest extends TestCase
         $this->assertNotSame($image, $result);
     }
 
-    public function test_rotate_returns_new_instance()
+    public function test_rotate_returns_new_instance(): void
     {
         $image = $this->makeImage();
         $result = $image->rotate(90);
@@ -76,7 +76,7 @@ class ImageTest extends TestCase
         $this->assertNotSame($image, $result);
     }
 
-    public function test_orient_returns_new_instance()
+    public function test_orient_returns_new_instance(): void
     {
         $image = $this->makeImage();
         $result = $image->orient();
@@ -84,7 +84,7 @@ class ImageTest extends TestCase
         $this->assertNotSame($image, $result);
     }
 
-    public function test_blur_returns_new_instance()
+    public function test_blur_returns_new_instance(): void
     {
         $image = $this->makeImage();
         $result = $image->blur(10);
@@ -92,7 +92,7 @@ class ImageTest extends TestCase
         $this->assertNotSame($image, $result);
     }
 
-    public function test_grayscale_returns_new_instance()
+    public function test_grayscale_returns_new_instance(): void
     {
         $image = $this->makeImage();
         $result = $image->grayscale();
@@ -100,7 +100,7 @@ class ImageTest extends TestCase
         $this->assertNotSame($image, $result);
     }
 
-    public function test_optimize_returns_new_instance()
+    public function test_optimize_returns_new_instance(): void
     {
         $image = $this->makeImage();
         $result = $image->optimize('webp');
@@ -108,7 +108,7 @@ class ImageTest extends TestCase
         $this->assertNotSame($image, $result);
     }
 
-    public function test_quality_returns_new_instance()
+    public function test_quality_returns_new_instance(): void
     {
         $image = $this->makeImage();
         $result = $image->quality(80);
@@ -116,63 +116,63 @@ class ImageTest extends TestCase
         $this->assertNotSame($image, $result);
     }
 
-    public function test_to_webp_returns_new_instance()
+    public function test_to_webp_returns_new_instance(): void
     {
         $image = $this->makeImage();
 
         $this->assertNotSame($image, $image->toWebp());
     }
 
-    public function test_to_jpg_returns_new_instance()
+    public function test_to_jpg_returns_new_instance(): void
     {
         $image = $this->makeImage();
 
         $this->assertNotSame($image, $image->toJpg());
     }
 
-    public function test_to_png_returns_new_instance()
+    public function test_to_png_returns_new_instance(): void
     {
         $image = $this->makeImage();
 
         $this->assertNotSame($image, $image->toPng());
     }
 
-    public function test_to_gif_returns_new_instance()
+    public function test_to_gif_returns_new_instance(): void
     {
         $image = $this->makeImage();
 
         $this->assertNotSame($image, $image->toGif());
     }
 
-    public function test_to_avif_returns_new_instance()
+    public function test_to_avif_returns_new_instance(): void
     {
         $image = $this->makeImage();
 
         $this->assertNotSame($image, $image->toAvif());
     }
 
-    public function test_to_heic_returns_new_instance()
+    public function test_to_heic_returns_new_instance(): void
     {
         $image = $this->makeImage();
 
         $this->assertNotSame($image, $image->toHeic());
     }
 
-    public function test_to_jxl_returns_new_instance()
+    public function test_to_jxl_returns_new_instance(): void
     {
         $image = $this->makeImage();
 
         $this->assertNotSame($image, $image->toJxl());
     }
 
-    public function test_to_bmp_returns_new_instance()
+    public function test_to_bmp_returns_new_instance(): void
     {
         $image = $this->makeImage();
 
         $this->assertNotSame($image, $image->toBmp());
     }
 
-    public function test_using_returns_new_instance()
+    public function test_using_returns_new_instance(): void
     {
         $image = $this->makeImage();
         $result = $image->using('imagick');
@@ -180,7 +180,7 @@ class ImageTest extends TestCase
         $this->assertNotSame($image, $result);
     }
 
-    public function test_original_is_not_mutated()
+    public function test_original_is_not_mutated(): void
     {
         $image = $this->makeImage();
         $originalOptions = clone $this->getOptions($image);
@@ -190,7 +190,7 @@ class ImageTest extends TestCase
         $this->assertEquals($originalOptions, $this->getOptions($image));
     }
 
-    public function test_chained_operations_accumulate()
+    public function test_chained_operations_accumulate(): void
     {
         $image = $this->makeImage();
         $result = $image->cover(100, 100)->optimize('webp', 90)->blur(5);
@@ -204,7 +204,7 @@ class ImageTest extends TestCase
         $this->assertSame(5, $options->blur);
     }
 
-    public function test_variants_from_same_source_are_independent()
+    public function test_variants_from_same_source_are_independent(): void
     {
         $image = $this->makeImage();
 
@@ -221,7 +221,7 @@ class ImageTest extends TestCase
         $this->assertSame(800, $largeOptions->scaleWidth);
     }
 
-    public function test_to_bytes_returns_string()
+    public function test_to_bytes_returns_string(): void
     {
         $contents = $this->fakeImageContents();
         $image = new Image($contents);
@@ -229,7 +229,7 @@ class ImageTest extends TestCase
         $this->assertSame($contents, $image->toBytes());
     }
 
-    public function test_to_bytes_with_closure()
+    public function test_to_bytes_with_closure(): void
     {
         $contents = $this->fakeImageContents();
         $image = new Image(fn () => $contents);
@@ -237,7 +237,7 @@ class ImageTest extends TestCase
         $this->assertSame($contents, $image->toBytes());
     }
 
-    public function test_closure_is_not_called_until_to_bytes()
+    public function test_closure_is_not_called_until_to_bytes(): void
     {
         $called = false;
 
@@ -254,14 +254,14 @@ class ImageTest extends TestCase
         $this->assertTrue($called);
     }
 
-    public function test_mime_type_detects_jpeg()
+    public function test_mime_type_detects_jpeg(): void
     {
         $image = new Image($this->fakeImageContents());
 
         $this->assertSame('image/jpeg', $image->mimeType());
     }
 
-    public function test_extension_returns_jpg_for_jpeg()
+    public function test_extension_returns_jpg_for_jpeg(): void
     {
         $image = new Image($this->fakeImageContents());
 
@@ -308,14 +308,14 @@ class ImageTest extends TestCase
         $this->assertSame('jxl', $image->extension());
     }
 
-    public function test_dimensions_returns_width_and_height()
+    public function test_dimensions_returns_width_and_height(): void
     {
         $image = new Image($this->fakeImageContents(300, 200));
 
         $this->assertSame([300, 200], $image->dimensions());
     }
 
-    public function test_dimensions_throws_when_dimensions_cannot_be_determined()
+    public function test_dimensions_throws_when_dimensions_cannot_be_determined(): void
     {
         $image = new Image('not-an-image');
 
@@ -324,7 +324,7 @@ class ImageTest extends TestCase
         $image->dimensions();
     }
 
-    public function test_dimensions_defers_to_the_driver_for_heic_images()
+    public function test_dimensions_defers_to_the_driver_for_heic_images(): void
     {
         $container = new Container;
         $container->instance('config', new Repository(['images' => ['default' => 'fake']]));
@@ -368,7 +368,7 @@ class ImageTest extends TestCase
         }
     }
 
-    public function test_dimensions_falls_back_to_native_reader_when_the_driver_cannot_decode_heic()
+    public function test_dimensions_falls_back_to_native_reader_when_the_driver_cannot_decode_heic(): void
     {
         $container = new Container;
         $container->instance('config', new Repository(['images' => ['default' => 'fake']]));
@@ -411,7 +411,7 @@ class ImageTest extends TestCase
         }
     }
 
-    public function test_hash_name_returns_name_with_extension()
+    public function test_hash_name_returns_name_with_extension(): void
     {
         $image = new Image($this->fakeImageContents());
 
@@ -420,7 +420,7 @@ class ImageTest extends TestCase
         $this->assertMatchesRegularExpression('/^[a-zA-Z0-9]{40}\.jpg$/', $name);
     }
 
-    public function test_hash_name_with_path()
+    public function test_hash_name_with_path(): void
     {
         $image = new Image($this->fakeImageContents());
 
@@ -430,7 +430,7 @@ class ImageTest extends TestCase
         $this->assertMatchesRegularExpression('/^avatars\/[a-zA-Z0-9]{40}\.jpg$/', $name);
     }
 
-    public function test_file_returns_uploaded_file_when_provided()
+    public function test_file_returns_uploaded_file_when_provided(): void
     {
         $file = UploadedFile::fake()->image('avatar.jpg');
         $image = new Image(fn () => $file->getContent(), $file);
@@ -438,14 +438,14 @@ class ImageTest extends TestCase
         $this->assertSame($file, $image->file());
     }
 
-    public function test_file_returns_null_when_not_provided()
+    public function test_file_returns_null_when_not_provided(): void
     {
         $image = new Image($this->fakeImageContents());
 
         $this->assertNull($image->file());
     }
 
-    public function test_clone_preserves_uploaded_file()
+    public function test_clone_preserves_uploaded_file(): void
     {
         $file = UploadedFile::fake()->image('avatar.jpg');
         $image = new Image(fn () => $file->getContent(), $file);
@@ -455,7 +455,7 @@ class ImageTest extends TestCase
         $this->assertSame($file, $cloned->file());
     }
 
-    public function test_optimize_has_defaults()
+    public function test_optimize_has_defaults(): void
     {
         $image = $this->makeImage();
         $result = $image->optimize();
@@ -466,7 +466,7 @@ class ImageTest extends TestCase
         $this->assertSame(70, $options->quality);
     }
 
-    public function test_optimize_throws_for_unsupported_format()
+    public function test_optimize_throws_for_unsupported_format(): void
     {
         $image = $this->makeImage();
 
@@ -475,7 +475,7 @@ class ImageTest extends TestCase
         $image->optimize('tiff');
     }
 
-    public function test_quality_sets_option()
+    public function test_quality_sets_option(): void
     {
         $image = $this->makeImage();
         $result = $image->quality(60);
@@ -483,70 +483,70 @@ class ImageTest extends TestCase
         $this->assertSame(60, $this->getOptions($result)->quality);
     }
 
-    public function test_to_webp_sets_format()
+    public function test_to_webp_sets_format(): void
     {
         $image = $this->makeImage();
 
         $this->assertSame('webp', $this->getOptions($image->toWebp())->format);
     }
 
-    public function test_to_jpg_sets_format()
+    public function test_to_jpg_sets_format(): void
     {
         $image = $this->makeImage();
 
         $this->assertSame('jpg', $this->getOptions($image->toJpg())->format);
     }
 
-    public function test_to_jpeg_is_alias_for_to_jpg()
+    public function test_to_jpeg_is_alias_for_to_jpg(): void
     {
         $image = $this->makeImage();
 
         $this->assertSame('jpg', $this->getOptions($image->toJpeg())->format);
     }
 
-    public function test_to_png_sets_format()
+    public function test_to_png_sets_format(): void
     {
         $image = $this->makeImage();
 
         $this->assertSame('png', $this->getOptions($image->toPng())->format);
     }
 
-    public function test_to_gif_sets_format()
+    public function test_to_gif_sets_format(): void
     {
         $image = $this->makeImage();
 
         $this->assertSame('gif', $this->getOptions($image->toGif())->format);
     }
 
-    public function test_to_avif_sets_format()
+    public function test_to_avif_sets_format(): void
     {
         $image = $this->makeImage();
 
         $this->assertSame('avif', $this->getOptions($image->toAvif())->format);
     }
 
-    public function test_to_heic_sets_format()
+    public function test_to_heic_sets_format(): void
     {
         $image = $this->makeImage();
 
         $this->assertSame('heic', $this->getOptions($image->toHeic())->format);
     }
 
-    public function test_to_jxl_sets_format()
+    public function test_to_jxl_sets_format(): void
     {
         $image = $this->makeImage();
 
         $this->assertSame('jxl', $this->getOptions($image->toJxl())->format);
     }
 
-    public function test_to_bmp_sets_format()
+    public function test_to_bmp_sets_format(): void
     {
         $image = $this->makeImage();
 
         $this->assertSame('bmp', $this->getOptions($image->toBmp())->format);
     }
 
-    public function test_quality_survives_format_conversion()
+    public function test_quality_survives_format_conversion(): void
     {
         $image = $this->makeImage();
 
@@ -554,7 +554,7 @@ class ImageTest extends TestCase
         $this->assertSame(90, $this->getOptions($image->quality(90)->toWebp())->quality);
     }
 
-    public function test_format_and_quality_can_be_set_separately()
+    public function test_format_and_quality_can_be_set_separately(): void
     {
         $image = $this->makeImage();
         $result = $image->toWebp()->quality(60);
@@ -565,7 +565,7 @@ class ImageTest extends TestCase
         $this->assertSame(60, $options->quality);
     }
 
-    public function test_blur_has_default()
+    public function test_blur_has_default(): void
     {
         $image = $this->makeImage();
         $result = $image->blur();
@@ -573,70 +573,70 @@ class ImageTest extends TestCase
         $this->assertSame(5, $this->getOptions($result)->blur);
     }
 
-    public function test_sharpen_returns_new_instance()
+    public function test_sharpen_returns_new_instance(): void
     {
         $image = $this->makeImage();
 
         $this->assertNotSame($image, $image->sharpen());
     }
 
-    public function test_sharpen_sets_option()
+    public function test_sharpen_sets_option(): void
     {
         $image = $this->makeImage();
 
         $this->assertSame(20, $this->getOptions($image->sharpen(20))->sharpen);
     }
 
-    public function test_sharpen_has_default()
+    public function test_sharpen_has_default(): void
     {
         $image = $this->makeImage();
 
         $this->assertSame(10, $this->getOptions($image->sharpen())->sharpen);
     }
 
-    public function test_flip_vertically_returns_new_instance()
+    public function test_flip_vertically_returns_new_instance(): void
     {
         $image = $this->makeImage();
 
         $this->assertNotSame($image, $image->flipVertically());
     }
 
-    public function test_flip_vertically_sets_option()
+    public function test_flip_vertically_sets_option(): void
     {
         $image = $this->makeImage();
 
         $this->assertTrue($this->getOptions($image->flipVertically())->flipVertically);
     }
 
-    public function test_flip_horizontally_returns_new_instance()
+    public function test_flip_horizontally_returns_new_instance(): void
     {
         $image = $this->makeImage();
 
         $this->assertNotSame($image, $image->flipHorizontally());
     }
 
-    public function test_flip_horizontally_sets_option()
+    public function test_flip_horizontally_sets_option(): void
     {
         $image = $this->makeImage();
 
         $this->assertTrue($this->getOptions($image->flipHorizontally())->flipHorizontally);
     }
 
-    public function test_width_returns_int()
+    public function test_width_returns_int(): void
     {
         $image = new Image($this->fakeImageContents(300, 200));
 
         $this->assertSame(300, $image->width());
     }
 
-    public function test_height_returns_int()
+    public function test_height_returns_int(): void
     {
         $image = new Image($this->fakeImageContents(300, 200));
 
         $this->assertSame(200, $image->height());
     }
 
-    public function test_to_base64_returns_encoded_string()
+    public function test_to_base64_returns_encoded_string(): void
     {
         $contents = $this->fakeImageContents();
         $image = new Image($contents);
@@ -644,7 +644,7 @@ class ImageTest extends TestCase
         $this->assertSame(base64_encode($contents), $image->toBase64());
     }
 
-    public function test_to_data_uri_returns_data_uri()
+    public function test_to_data_uri_returns_data_uri(): void
     {
         $image = new Image($this->fakeImageContents());
 
@@ -653,7 +653,7 @@ class ImageTest extends TestCase
         $this->assertStringStartsWith('data:image/jpeg;base64,', $dataUri);
     }
 
-    public function test_driver_exception_is_wrapped_in_image_exception()
+    public function test_driver_exception_is_wrapped_in_image_exception(): void
     {
         $image = new Image($this->fakeImageContents());
 
@@ -663,7 +663,7 @@ class ImageTest extends TestCase
         $image->using('nonexistent')->cover(100, 100)->toBytes();
     }
 
-    public function test_wrapped_exception_preserves_original()
+    public function test_wrapped_exception_preserves_original(): void
     {
         $image = new Image($this->fakeImageContents());
 
@@ -678,7 +678,7 @@ class ImageTest extends TestCase
         $this->fail('ImageException was not thrown.');
     }
 
-    public function test_to_bytes_returns_same_result_on_multiple_calls()
+    public function test_to_bytes_returns_same_result_on_multiple_calls(): void
     {
         $image = new Image($this->fakeImageContents());
 
@@ -688,7 +688,7 @@ class ImageTest extends TestCase
         $this->assertSame($first, $second);
     }
 
-    public function test_to_bytes_without_operations_returns_original()
+    public function test_to_bytes_without_operations_returns_original(): void
     {
         $contents = $this->fakeImageContents();
         $image = new Image($contents);
@@ -696,7 +696,7 @@ class ImageTest extends TestCase
         $this->assertSame($contents, $image->toBytes());
     }
 
-    public function test_has_changes_with_only_quality_set()
+    public function test_has_changes_with_only_quality_set(): void
     {
         $image = $this->makeImage();
         $result = $image->quality(50);
@@ -704,7 +704,7 @@ class ImageTest extends TestCase
         $this->assertTrue($this->getPipeline($result)->hasChanges());
     }
 
-    public function test_clone_does_not_share_hash_name_cache()
+    public function test_clone_does_not_share_hash_name_cache(): void
     {
         $image = $this->makeImage();
         $name1 = $image->hashName();
@@ -716,28 +716,28 @@ class ImageTest extends TestCase
         $this->assertSame($name1, $name2);
     }
 
-    public function test_hash_name_is_consistent_on_same_instance()
+    public function test_hash_name_is_consistent_on_same_instance(): void
     {
         $image = $this->makeImage();
 
         $this->assertSame($image->hashName(), $image->hashName());
     }
 
-    public function test_flip_alias_sets_vertical_option()
+    public function test_flip_alias_sets_vertical_option(): void
     {
         $image = $this->makeImage();
 
         $this->assertTrue($this->getOptions($image->flip())->flipVertically);
     }
 
-    public function test_flop_alias_sets_horizontal_option()
+    public function test_flop_alias_sets_horizontal_option(): void
     {
         $image = $this->makeImage();
 
         $this->assertTrue($this->getOptions($image->flop())->flipHorizontally);
     }
 
-    public function test_flip_vertically_and_horizontally_together()
+    public function test_flip_vertically_and_horizontally_together(): void
     {
         $image = $this->makeImage();
         $result = $image->flipVertically()->flipHorizontally();
@@ -746,7 +746,7 @@ class ImageTest extends TestCase
         $this->assertTrue($this->getOptions($result)->flipHorizontally);
     }
 
-    public function test_multiple_operations_chained()
+    public function test_multiple_operations_chained(): void
     {
         $image = $this->makeImage();
         $result = $image->orient()->cover(200, 200)->blur(10)->grayscale()->sharpen(5)->toWebp()->quality(75);
@@ -763,7 +763,7 @@ class ImageTest extends TestCase
         $this->assertSame(75, $options->quality);
     }
 
-    public function test_later_operation_overrides_earlier()
+    public function test_later_operation_overrides_earlier(): void
     {
         $image = $this->makeImage();
         $result = $image->cover(200, 200)->cover(100, 100);
@@ -774,14 +774,14 @@ class ImageTest extends TestCase
         $this->assertSame(100, $options->coverHeight);
     }
 
-    public function test_extension_returns_bin_for_unknown_mime()
+    public function test_extension_returns_bin_for_unknown_mime(): void
     {
         $image = new Image('not-an-image');
 
         $this->assertSame('bin', $image->extension());
     }
 
-    public function test_file_returns_null_for_non_upload()
+    public function test_file_returns_null_for_non_upload(): void
     {
         $image = Image::class;
         $instance = new $image($this->fakeImageContents());
@@ -789,7 +789,7 @@ class ImageTest extends TestCase
         $this->assertNull($instance->file());
     }
 
-    public function test_using_gd_shortcut()
+    public function test_using_gd_shortcut(): void
     {
         $image = $this->makeImage();
         $result = $image->usingGd();
@@ -799,7 +799,7 @@ class ImageTest extends TestCase
         $this->assertSame('gd', $driver);
     }
 
-    public function test_using_imagick_shortcut()
+    public function test_using_imagick_shortcut(): void
     {
         $image = $this->makeImage();
         $result = $image->usingImagick();
@@ -809,7 +809,7 @@ class ImageTest extends TestCase
         $this->assertSame('imagick', $driver);
     }
 
-    public function test_dimensions_on_tiny_image()
+    public function test_dimensions_on_tiny_image(): void
     {
         $image = new Image($this->fakeImageContents(1, 1));
 
@@ -818,7 +818,7 @@ class ImageTest extends TestCase
         $this->assertSame(1, $image->height());
     }
 
-    public function test_to_data_uri_contains_valid_base64()
+    public function test_to_data_uri_contains_valid_base64(): void
     {
         $image = new Image($this->fakeImageContents());
 
@@ -828,7 +828,7 @@ class ImageTest extends TestCase
         $this->assertNotFalse(base64_decode($base64Part, true));
     }
 
-    public function test_optimize_throws_for_jpg_with_wrong_spelling()
+    public function test_optimize_throws_for_jpg_with_wrong_spelling(): void
     {
         $image = $this->makeImage();
 
@@ -837,14 +837,14 @@ class ImageTest extends TestCase
         $image->optimize('jpge');
     }
 
-    public function test_optimize_allows_png()
+    public function test_optimize_allows_png(): void
     {
         $result = $this->makeImage()->optimize('png');
 
         $this->assertSame('png', $this->getOptions($result)->format);
     }
 
-    public function test_serialization_throws_exception()
+    public function test_serialization_throws_exception(): void
     {
         $image = new Image($this->fakeImageContents());
 
@@ -853,14 +853,14 @@ class ImageTest extends TestCase
         serialize($image);
     }
 
-    public function test_image_pipeline_has_no_changes_by_default()
+    public function test_image_pipeline_has_no_changes_by_default(): void
     {
         $pipeline = new ImagePipeline;
 
         $this->assertFalse($pipeline->hasChanges());
     }
 
-    public function test_image_pipeline_has_changes_with_zero_quality()
+    public function test_image_pipeline_has_changes_with_zero_quality(): void
     {
         $pipeline = new ImagePipeline;
         $pipeline->output->quality = 0;
@@ -868,7 +868,7 @@ class ImageTest extends TestCase
         $this->assertTrue($pipeline->hasChanges());
     }
 
-    public function test_image_pipeline_has_changes_with_zero_blur()
+    public function test_image_pipeline_has_changes_with_zero_blur(): void
     {
         $pipeline = new ImagePipeline;
         $pipeline->add(new Blur(0));
@@ -876,7 +876,7 @@ class ImageTest extends TestCase
         $this->assertTrue($pipeline->hasChanges());
     }
 
-    public function test_image_pipeline_has_changes_with_zero_sharpen()
+    public function test_image_pipeline_has_changes_with_zero_sharpen(): void
     {
         $pipeline = new ImagePipeline;
         $pipeline->add(new Sharpen(0));
@@ -884,12 +884,12 @@ class ImageTest extends TestCase
         $this->assertTrue($pipeline->hasChanges());
     }
 
-    public function test_image_output_options_default_quality_constant()
+    public function test_image_output_options_default_quality_constant(): void
     {
         $this->assertSame(70, ImageOutputOptions::DEFAULT_QUALITY);
     }
 
-    public function test_cover_sets_both_dimensions()
+    public function test_cover_sets_both_dimensions(): void
     {
         $image = $this->makeImage();
         $result = $image->cover(300, 150);
@@ -900,7 +900,7 @@ class ImageTest extends TestCase
         $this->assertSame(150, $options->coverHeight);
     }
 
-    public function test_scale_sets_both_dimensions()
+    public function test_scale_sets_both_dimensions(): void
     {
         $image = $this->makeImage();
         $result = $image->scale(1200, 800);
@@ -911,7 +911,7 @@ class ImageTest extends TestCase
         $this->assertSame(800, $options->scaleHeight);
     }
 
-    public function test_contain_sets_dimensions_and_background()
+    public function test_contain_sets_dimensions_and_background(): void
     {
         $image = $this->makeImage();
         $result = $image->contain(1200, 800, '#ffffff');
@@ -923,7 +923,7 @@ class ImageTest extends TestCase
         $this->assertSame('#ffffff', $options->containBackground);
     }
 
-    public function test_contain_sets_dominant_background()
+    public function test_contain_sets_dominant_background(): void
     {
         $image = $this->makeImage();
         $result = $image->contain(1200, 800, 'dominant');
@@ -935,7 +935,7 @@ class ImageTest extends TestCase
         $this->assertSame('dominant', $options->containBackground);
     }
 
-    public function test_crop_sets_dimensions_and_position()
+    public function test_crop_sets_dimensions_and_position(): void
     {
         $image = $this->makeImage();
         $result = $image->crop(300, 200, 10, 20);
@@ -948,7 +948,7 @@ class ImageTest extends TestCase
         $this->assertSame(20, $options->cropY);
     }
 
-    public function test_resize_sets_both_dimensions()
+    public function test_resize_sets_both_dimensions(): void
     {
         $image = $this->makeImage();
         $result = $image->resize(1200, 800);
@@ -959,7 +959,7 @@ class ImageTest extends TestCase
         $this->assertSame(800, $options->resizeHeight);
     }
 
-    public function test_resize_sets_width_only()
+    public function test_resize_sets_width_only(): void
     {
         $image = $this->makeImage();
         $result = $image->resize(width: 1200);
@@ -970,7 +970,7 @@ class ImageTest extends TestCase
         $this->assertNull($options->resizeHeight);
     }
 
-    public function test_resize_sets_height_only()
+    public function test_resize_sets_height_only(): void
     {
         $image = $this->makeImage();
         $result = $image->resize(height: 800);
@@ -981,14 +981,14 @@ class ImageTest extends TestCase
         $this->assertSame(800, $options->resizeHeight);
     }
 
-    public function test_resize_requires_at_least_one_dimension()
+    public function test_resize_requires_at_least_one_dimension(): void
     {
         $this->expectExceptionObject(new ImageException('At least one resize dimension must be specified.'));
 
         $this->makeImage()->resize();
     }
 
-    public function test_rotate_sets_angle_and_background()
+    public function test_rotate_sets_angle_and_background(): void
     {
         $image = $this->makeImage();
         $result = $image->rotate(90, '#ffffff');
@@ -999,7 +999,7 @@ class ImageTest extends TestCase
         $this->assertSame('#ffffff', $options->rotateBackground);
     }
 
-    public function test_rotate_sets_dominant_background()
+    public function test_rotate_sets_dominant_background(): void
     {
         $image = $this->makeImage();
         $result = $image->rotate(45, 'dominant');
@@ -1010,7 +1010,7 @@ class ImageTest extends TestCase
         $this->assertSame('dominant', $options->rotateBackground);
     }
 
-    public function test_scale_sets_width_only()
+    public function test_scale_sets_width_only(): void
     {
         $image = $this->makeImage();
         $result = $image->scale(width: 1200);
@@ -1021,7 +1021,7 @@ class ImageTest extends TestCase
         $this->assertNull($options->scaleHeight);
     }
 
-    public function test_scale_sets_height_only()
+    public function test_scale_sets_height_only(): void
     {
         $image = $this->makeImage();
         $result = $image->scale(height: 800);
@@ -1032,14 +1032,14 @@ class ImageTest extends TestCase
         $this->assertSame(800, $options->scaleHeight);
     }
 
-    public function test_scale_requires_at_least_one_dimension()
+    public function test_scale_requires_at_least_one_dimension(): void
     {
         $this->expectExceptionObject(new ImageException('At least one scale dimension must be specified.'));
 
         $this->makeImage()->scale();
     }
 
-    public function test_orient_sets_option()
+    public function test_orient_sets_option(): void
     {
         $image = $this->makeImage();
         $result = $image->orient();
@@ -1047,7 +1047,7 @@ class ImageTest extends TestCase
         $this->assertTrue($this->getOptions($result)->orient);
     }
 
-    public function test_optimize_sets_both_format_and_quality()
+    public function test_optimize_sets_both_format_and_quality(): void
     {
         $image = $this->makeImage();
         $result = $image->optimize('jpg', 90);
@@ -1058,42 +1058,42 @@ class ImageTest extends TestCase
         $this->assertSame(90, $options->quality);
     }
 
-    public function test_optimize_allows_gif()
+    public function test_optimize_allows_gif(): void
     {
         $result = $this->makeImage()->optimize('gif');
 
         $this->assertSame('gif', $this->getOptions($result)->format);
     }
 
-    public function test_optimize_allows_avif()
+    public function test_optimize_allows_avif(): void
     {
         $result = $this->makeImage()->optimize('avif');
 
         $this->assertSame('avif', $this->getOptions($result)->format);
     }
 
-    public function test_optimize_allows_heic()
+    public function test_optimize_allows_heic(): void
     {
         $result = $this->makeImage()->optimize('heic');
 
         $this->assertSame('heic', $this->getOptions($result)->format);
     }
 
-    public function test_optimize_allows_jxl()
+    public function test_optimize_allows_jxl(): void
     {
         $result = $this->makeImage()->optimize('jxl');
 
         $this->assertSame('jxl', $this->getOptions($result)->format);
     }
 
-    public function test_optimize_normalizes_heif_to_heic()
+    public function test_optimize_normalizes_heif_to_heic(): void
     {
         $result = $this->makeImage()->optimize('heif');
 
         $this->assertSame('heic', $this->getOptions($result)->format);
     }
 
-    public function test_optimize_allows_jpeg_spelling()
+    public function test_optimize_allows_jpeg_spelling(): void
     {
         $image = $this->makeImage();
         $result = $image->optimize('jpeg', 90);
@@ -1101,7 +1101,7 @@ class ImageTest extends TestCase
         $this->assertSame('jpeg', $this->getOptions($result)->format);
     }
 
-    public function test_scale_does_not_set_cover()
+    public function test_scale_does_not_set_cover(): void
     {
         $image = $this->makeImage();
         $result = $image->scale(800, 600);
@@ -1112,7 +1112,7 @@ class ImageTest extends TestCase
         $this->assertNull($options->coverHeight);
     }
 
-    public function test_cover_does_not_set_scale()
+    public function test_cover_does_not_set_scale(): void
     {
         $image = $this->makeImage();
         $result = $image->cover(200, 200);
@@ -1123,7 +1123,7 @@ class ImageTest extends TestCase
         $this->assertNull($options->scaleHeight);
     }
 
-    public function test_three_variants_from_same_source()
+    public function test_three_variants_from_same_source(): void
     {
         $image = $this->makeImage();
 
@@ -1144,7 +1144,7 @@ class ImageTest extends TestCase
         $this->assertSame(10, $this->getOptions($c)->blur);
     }
 
-    public function test_clone_resets_processed_flag()
+    public function test_clone_resets_processed_flag(): void
     {
         $image = $this->makeImage();
         $clone = $image->cover(100, 100);
@@ -1154,7 +1154,7 @@ class ImageTest extends TestCase
         $this->assertFalse($processed);
     }
 
-    public function test_using_sets_driver_string()
+    public function test_using_sets_driver_string(): void
     {
         $image = $this->makeImage();
         $result = $image->using('custom-driver');
@@ -1164,42 +1164,42 @@ class ImageTest extends TestCase
         $this->assertSame('custom-driver', $driver);
     }
 
-    public function test_implements_stringable()
+    public function test_implements_stringable(): void
     {
         $image = new Image($this->fakeImageContents());
 
         $this->assertInstanceOf(\Stringable::class, $image);
     }
 
-    public function test_to_string_returns_data_uri()
+    public function test_to_string_returns_data_uri(): void
     {
         $image = new Image($this->fakeImageContents());
 
         $this->assertSame($image->toDataUri(), $image->toString());
     }
 
-    public function test_magic_to_string_returns_data_uri()
+    public function test_magic_to_string_returns_data_uri(): void
     {
         $image = new Image($this->fakeImageContents());
 
         $this->assertSame($image->toDataUri(), (string) $image);
     }
 
-    public function test_image_exception_extends_runtime_exception()
+    public function test_image_exception_extends_runtime_exception(): void
     {
         $exception = new ImageException('test');
 
         $this->assertInstanceOf(\RuntimeException::class, $exception);
     }
 
-    public function test_implements_responsable()
+    public function test_implements_responsable(): void
     {
         $image = new Image($this->fakeImageContents());
 
         $this->assertInstanceOf(\Illuminate\Contracts\Support\Responsable::class, $image);
     }
 
-    public function test_to_response_returns_response_with_image_bytes()
+    public function test_to_response_returns_response_with_image_bytes(): void
     {
         $contents = $this->fakeImageContents();
         $image = new Image($contents);
@@ -1211,7 +1211,7 @@ class ImageTest extends TestCase
         $this->assertSame(200, $response->getStatusCode());
     }
 
-    public function test_to_response_sets_content_type_header()
+    public function test_to_response_sets_content_type_header(): void
     {
         $image = new Image($this->fakeImageContents());
 

@@ -14,7 +14,7 @@ class DatabaseProcessorTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testInsertGetIdProcessing()
+    public function testInsertGetIdProcessing(): void
     {
         $pdo = $this->createMock(ProcessorTestPDOStub::class);
         $pdo->expects($this->once())->method('lastInsertId')->with('id')->willReturn('1');

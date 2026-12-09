@@ -12,21 +12,21 @@ use PHPUnit\Framework\TestCase;
 
 class SupportNodePackageManagerTest extends TestCase
 {
-    public function testNpmRunCommand()
+    public function testNpmRunCommand(): void
     {
         $npm = new Npm;
 
         $this->assertSame('npm run dev', $npm->getRunCommand('dev'));
     }
 
-    public function testNpmExecCommand()
+    public function testNpmExecCommand(): void
     {
         $npm = new Npm;
 
         $this->assertSame('npx concurrently', $npm->getExecCommand('concurrently'));
     }
 
-    public function testNpmMatches()
+    public function testNpmMatches(): void
     {
         $dir = sys_get_temp_dir().'/npm_test_'.uniqid();
         mkdir($dir);
@@ -44,7 +44,7 @@ class SupportNodePackageManagerTest extends TestCase
         }
     }
 
-    public function testNpmDoesNotMatchWithoutLockFile()
+    public function testNpmDoesNotMatchWithoutLockFile(): void
     {
         $dir = sys_get_temp_dir().'/npm_test_'.uniqid();
         mkdir($dir);
@@ -60,21 +60,21 @@ class SupportNodePackageManagerTest extends TestCase
         }
     }
 
-    public function testYarnRunCommand()
+    public function testYarnRunCommand(): void
     {
         $yarn = new Yarn;
 
         $this->assertSame('yarn run dev', $yarn->getRunCommand('dev'));
     }
 
-    public function testYarnExecCommand()
+    public function testYarnExecCommand(): void
     {
         $yarn = new Yarn;
 
         $this->assertSame('yarn dlx concurrently', $yarn->getExecCommand('concurrently'));
     }
 
-    public function testYarnMatches()
+    public function testYarnMatches(): void
     {
         $dir = sys_get_temp_dir().'/yarn_test_'.uniqid();
         mkdir($dir);
@@ -92,21 +92,21 @@ class SupportNodePackageManagerTest extends TestCase
         }
     }
 
-    public function testPnpmRunCommand()
+    public function testPnpmRunCommand(): void
     {
         $pnpm = new Pnpm;
 
         $this->assertSame('pnpm run dev', $pnpm->getRunCommand('dev'));
     }
 
-    public function testPnpmExecCommand()
+    public function testPnpmExecCommand(): void
     {
         $pnpm = new Pnpm;
 
         $this->assertSame('pnpm dlx concurrently', $pnpm->getExecCommand('concurrently'));
     }
 
-    public function testPnpmMatches()
+    public function testPnpmMatches(): void
     {
         $dir = sys_get_temp_dir().'/pnpm_test_'.uniqid();
         mkdir($dir);
@@ -124,21 +124,21 @@ class SupportNodePackageManagerTest extends TestCase
         }
     }
 
-    public function testBunRunCommand()
+    public function testBunRunCommand(): void
     {
         $bun = new Bun;
 
         $this->assertSame('bun run dev', $bun->getRunCommand('dev'));
     }
 
-    public function testBunExecCommand()
+    public function testBunExecCommand(): void
     {
         $bun = new Bun;
 
         $this->assertSame('bunx concurrently', $bun->getExecCommand('concurrently'));
     }
 
-    public function testBunMatchesWithBunLock()
+    public function testBunMatchesWithBunLock(): void
     {
         $dir = sys_get_temp_dir().'/bun_test_'.uniqid();
         mkdir($dir);
@@ -156,7 +156,7 @@ class SupportNodePackageManagerTest extends TestCase
         }
     }
 
-    public function testBunMatchesWithBunLockb()
+    public function testBunMatchesWithBunLockb(): void
     {
         $dir = sys_get_temp_dir().'/bun_test_'.uniqid();
         mkdir($dir);
@@ -174,7 +174,7 @@ class SupportNodePackageManagerTest extends TestCase
         }
     }
 
-    public function testManagerDelegatesToInjectedPackageManager()
+    public function testManagerDelegatesToInjectedPackageManager(): void
     {
         $mock = new class implements NodePackageManagerContract
         {
@@ -200,7 +200,7 @@ class SupportNodePackageManagerTest extends TestCase
         $this->assertSame('custom exec vite', $manager->getExecCommand('vite'));
     }
 
-    public function testManagerDetectsPackageManagerWhenNoneInjected()
+    public function testManagerDetectsPackageManagerWhenNoneInjected(): void
     {
         $dir = sys_get_temp_dir().'/detect_test_'.uniqid();
         mkdir($dir);
@@ -221,7 +221,7 @@ class SupportNodePackageManagerTest extends TestCase
         }
     }
 
-    public function testDetectionPriorityBunOverNpm()
+    public function testDetectionPriorityBunOverNpm(): void
     {
         $dir = sys_get_temp_dir().'/priority_test_'.uniqid();
         mkdir($dir);
@@ -243,7 +243,7 @@ class SupportNodePackageManagerTest extends TestCase
         }
     }
 
-    public function testDetectionFallsBackToNpm()
+    public function testDetectionFallsBackToNpm(): void
     {
         $dir = sys_get_temp_dir().'/fallback_test_'.uniqid();
         mkdir($dir);
@@ -261,7 +261,7 @@ class SupportNodePackageManagerTest extends TestCase
         }
     }
 
-    public function testPackageManagerMethodReturnsDetectedManager()
+    public function testPackageManagerMethodReturnsDetectedManager(): void
     {
         $dir = sys_get_temp_dir().'/pm_method_test_'.uniqid();
         mkdir($dir);

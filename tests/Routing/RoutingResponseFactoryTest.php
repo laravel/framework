@@ -13,7 +13,7 @@ class RoutingResponseFactoryTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testStreamDownloadFilenameWithoutAsciiEquivalent()
+    public function testStreamDownloadFilenameWithoutAsciiEquivalent(): void
     {
         $factory = new ResponseFactory(Double::for(ViewFactory::class), Double::for(Redirector::class));
         $response = $factory->streamDownload(fn () => null, '請求書');

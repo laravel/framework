@@ -21,7 +21,7 @@ class EventTest extends TestCase
     use VerifiesDoubles;
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testBuildCommandUsingUnix()
+    public function testBuildCommandUsingUnix(): void
     {
         $event = new Event(new FakeEventMutex, 'php -i');
 
@@ -29,7 +29,7 @@ class EventTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Windows')]
-    public function testBuildCommandUsingWindows()
+    public function testBuildCommandUsingWindows(): void
     {
         $event = new Event(new FakeEventMutex, 'php -i');
 
@@ -37,7 +37,7 @@ class EventTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testBuildCommandInBackgroundUsingUnix()
+    public function testBuildCommandInBackgroundUsingUnix(): void
     {
         $event = new Event(new FakeEventMutex, 'php -i');
         $event->runInBackground();
@@ -48,7 +48,7 @@ class EventTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Windows')]
-    public function testBuildCommandInBackgroundUsingWindows()
+    public function testBuildCommandInBackgroundUsingWindows(): void
     {
         $event = new Event(new FakeEventMutex, 'php -i');
         $event->runInBackground();
@@ -59,7 +59,7 @@ class EventTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testBuildCommandWithUserUsingUnix()
+    public function testBuildCommandWithUserUsingUnix(): void
     {
         $event = new Event(new FakeEventMutex, 'php -i');
         $event->user('forge');
@@ -68,7 +68,7 @@ class EventTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testBuildCommandWithUserAndSpacesInOutputPathUsingUnix()
+    public function testBuildCommandWithUserAndSpacesInOutputPathUsingUnix(): void
     {
         $event = new Event(new FakeEventMutex, 'php -i');
         $event->user('forge')->sendOutputTo('/my folder/foo.log');
@@ -77,7 +77,7 @@ class EventTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testBuildCommandWithUserAndSingleQuotesInOutputPathUsingUnix()
+    public function testBuildCommandWithUserAndSingleQuotesInOutputPathUsingUnix(): void
     {
         $event = new Event(new FakeEventMutex, 'php -i');
         $event->user('forge')->sendOutputTo("/tmp/o'brien.log");
@@ -86,7 +86,7 @@ class EventTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testBuildCommandInBackgroundWithUserUsingUnix()
+    public function testBuildCommandInBackgroundWithUserUsingUnix(): void
     {
         $event = new Event(new FakeEventMutex, 'php -i');
         $event->user('forge')->runInBackground();
@@ -98,7 +98,7 @@ class EventTest extends TestCase
         $this->assertSame('sudo -u forge -- sh -c '.ProcessUtils::escapeArgument($background), $event->buildCommand());
     }
 
-    public function testBuildCommandSendOutputTo()
+    public function testBuildCommandSendOutputTo(): void
     {
         $quote = (DIRECTORY_SEPARATOR === '\\') ? '"' : "'";
 
@@ -113,7 +113,7 @@ class EventTest extends TestCase
         $this->assertSame("php -i > {$quote}/my folder/foo.log{$quote} 2>&1", $event->buildCommand());
     }
 
-    public function testBuildCommandAppendOutput()
+    public function testBuildCommandAppendOutput(): void
     {
         $quote = (DIRECTORY_SEPARATOR === '\\') ? '"' : "'";
 
@@ -123,7 +123,7 @@ class EventTest extends TestCase
         $this->assertSame("php -i >> {$quote}/dev/null{$quote} 2>&1", $event->buildCommand());
     }
 
-    public function testNextRunDate()
+    public function testNextRunDate(): void
     {
         $event = new Event(new FakeEventMutex, 'php -i');
         $event->dailyAt('10:15');
@@ -131,7 +131,7 @@ class EventTest extends TestCase
         $this->assertSame('10:15:00', $event->nextRunDate()->toTimeString());
     }
 
-    public function testCustomMutexName()
+    public function testCustomMutexName(): void
     {
         $event = new Event(new FakeEventMutex, 'php -i');
         $event->description('Fancy command description');
@@ -145,7 +145,7 @@ class EventTest extends TestCase
         $this->assertSame('fancy-command-description', $event->mutexName());
     }
 
-    public function testBeforeAndAfterCallbacksCanReceiveEvent()
+    public function testBeforeAndAfterCallbacksCanReceiveEvent(): void
     {
         $container = new Container;
         $beforeEvent = null;
@@ -167,7 +167,7 @@ class EventTest extends TestCase
         $this->assertSame($event, $afterEvent);
     }
 
-    public function testFilterCallbacksCanReceiveEvent()
+    public function testFilterCallbacksCanReceiveEvent(): void
     {
         $container = new Container;
         $filterEvent = null;
@@ -191,7 +191,7 @@ class EventTest extends TestCase
         $this->assertSame($event, $rejectEvent);
     }
 
-    public function testEventCallbackResolvesByTypeRegardlessOfParameterName()
+    public function testEventCallbackResolvesByTypeRegardlessOfParameterName(): void
     {
         $container = new Container;
         $beforeEvent = null;
@@ -215,7 +215,7 @@ class EventTest extends TestCase
         $this->assertSame($event, $filterEvent);
     }
 
-    public function testEventCallbackDoesNotInjectIntoUnrelatedTypedParameters()
+    public function testEventCallbackDoesNotInjectIntoUnrelatedTypedParameters(): void
     {
         $container = new Container;
         $stringValue = null;
@@ -232,7 +232,7 @@ class EventTest extends TestCase
         $this->assertSame('injected-string', $stringValue);
     }
 
-    public function testFilterCallbacksMayBeInvokableObjects()
+    public function testFilterCallbacksMayBeInvokableObjects(): void
     {
         $container = new Container;
         $filter = new class
@@ -267,7 +267,7 @@ class EventTest extends TestCase
         $this->assertSame(1, $reject->calls);
     }
 
-    public function testRunIndicatesWhenSkippedBecauseOverlapping()
+    public function testRunIndicatesWhenSkippedBecauseOverlapping(): void
     {
         $container = new Container;
         $beforeCallbackCalled = false;
@@ -295,7 +295,7 @@ class EventTest extends TestCase
         $this->assertFalse($beforeCallbackCalled);
     }
 
-    public function testRunResetsSkippedBecauseOverlapping()
+    public function testRunResetsSkippedBecauseOverlapping(): void
     {
         $container = new Container;
         $mutex = Double::for(EventMutex::class);
@@ -325,7 +325,7 @@ class EventTest extends TestCase
         $this->assertSame(1, $event->executions);
     }
 
-    public function testDaysOfMonthMethod()
+    public function testDaysOfMonthMethod(): void
     {
         $event = new Event(new FakeEventMutex, 'php -i');
 
@@ -337,14 +337,14 @@ class EventTest extends TestCase
         $this->assertSame('0 0 1,10,20,30 * *', $event->getExpression());
     }
 
-    public function testEventDoesNotRunWhenPausedByDefault()
+    public function testEventDoesNotRunWhenPausedByDefault(): void
     {
         $event = new Event(new FakeEventMutex, 'php -i');
 
         $this->assertFalse($event->runsWhenPaused());
     }
 
-    public function testEventRunsWhenMarkedAsEvenWhenPaused()
+    public function testEventRunsWhenMarkedAsEvenWhenPaused(): void
     {
         $event = new Event(new FakeEventMutex, 'php -i');
         $event->evenWhenPaused();

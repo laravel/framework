@@ -14,7 +14,7 @@ class DatabaseEloquentCollectionQueueableTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testSerializesPivotsEntitiesId()
+    public function testSerializesPivotsEntitiesId(): void
     {
         $spy = Double::for(Pivot::class);
 
@@ -25,7 +25,7 @@ class DatabaseEloquentCollectionQueueableTest extends TestCase
         $spy->received('getQueueableId')->with(Argument::none())->times(1);
     }
 
-    public function testSerializesModelEntitiesById()
+    public function testSerializesModelEntitiesById(): void
     {
         $spy = Double::for(Model::class);
 
@@ -39,7 +39,7 @@ class DatabaseEloquentCollectionQueueableTest extends TestCase
     /**
      * @throws \Exception
      */
-    public function testJsonSerializationOfCollectionQueueableIdsWorks()
+    public function testJsonSerializationOfCollectionQueueableIdsWorks(): void
     {
         // When the ID of a Model is binary instead of int or string, the Collection
         // serialization + JSON encoding breaks because of UTF-8 issues. Encoding

@@ -20,7 +20,7 @@ use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
 #[WithEnv('APP_KEY', 'AckfSECXIvnK5r28GVIWUAxmbBSjTsmF')]
 class ConcurrencyTest extends TestCase
 {
-    public function testWorkCanBeDistributed()
+    public function testWorkCanBeDistributed(): void
     {
         $this->defineCacheRoutes(<<<PHP
 <?php
@@ -44,7 +44,7 @@ PHP);
         $this->assertEquals(4, $second);
     }
 
-    public function testRunHandlerProcessErrorCode()
+    public function testRunHandlerProcessErrorCode(): void
     {
         $this->expectException(Exception::class);
         $app = new Application(__DIR__);
@@ -54,7 +54,7 @@ PHP);
         ]);
     }
 
-    public function testOutputIsMappedToArrayInput()
+    public function testOutputIsMappedToArrayInput(): void
     {
         $input = [
             'first' => fn () => 1 + 1,
@@ -89,7 +89,7 @@ PHP);
         // $this->assertEquals(4, $forkOutput['second']);
     }
 
-    public function testProcessDriverRunMayUseCustomTimeout()
+    public function testProcessDriverRunMayUseCustomTimeout(): void
     {
         $factory = $this->app->make(ProcessFactory::class);
 
@@ -115,7 +115,7 @@ PHP);
         });
     }
 
-    public function testDriverCanBeResolvedUsingBackedEnum()
+    public function testDriverCanBeResolvedUsingBackedEnum(): void
     {
         $this->assertInstanceOf(
             SyncDriver::class,
@@ -123,7 +123,7 @@ PHP);
         );
     }
 
-    public function testRunHandlerProcessErrorWithDefaultExceptionWithoutParam()
+    public function testRunHandlerProcessErrorWithDefaultExceptionWithoutParam(): void
     {
         $this->expectExceptionObject(new Exception('This is a different exception'));
 
@@ -134,7 +134,7 @@ PHP);
         ]);
     }
 
-    public function testRunHandlerProcessErrorWithCustomExceptionWithoutParam()
+    public function testRunHandlerProcessErrorWithCustomExceptionWithoutParam(): void
     {
         $this->expectExceptionObject(new ExceptionWithoutParam('Test'));
         Concurrency::run([
@@ -142,7 +142,7 @@ PHP);
         ]);
     }
 
-    public function testRunHandlerProcessErrorWithCustomExceptionWithParam()
+    public function testRunHandlerProcessErrorWithCustomExceptionWithParam(): void
     {
         $this->expectException(ExceptionWithParam::class);
         $this->expectExceptionMessage('API request to https://api.example.com failed with status 400 Bad Request');
@@ -157,7 +157,7 @@ PHP);
     }
 
     #[DataProvider('falseyExceptionParameters')]
-    public function testRunHandlerProcessErrorWithFalseyParam(int|bool|string $value)
+    public function testRunHandlerProcessErrorWithFalseyParam(int|bool|string $value): void
     {
         try {
             Concurrency::run([
@@ -181,7 +181,7 @@ PHP);
         ];
     }
 
-    public function testContextIsPropagatedToConcurrentProcesses()
+    public function testContextIsPropagatedToConcurrentProcesses(): void
     {
         Context::add('task', 'concurrency');
         Context::addHidden('token', 'secret');
@@ -195,7 +195,7 @@ PHP);
         $this->assertSame('secret', $token);
     }
 
-    public function testContextIsPropagatedToDeferredConcurrentProcesses()
+    public function testContextIsPropagatedToDeferredConcurrentProcesses(): void
     {
         $this->withoutDefer();
 
@@ -220,7 +220,7 @@ PHP);
     }
 
     #[DataProvider('getConcurrencyDrivers')]
-    public function testRunPreservesCallbackOrder(string $driver)
+    public function testRunPreservesCallbackOrder(string $driver): void
     {
         [$first, $second, $third] = Concurrency::driver($driver)->run([
             function (): string {

@@ -14,7 +14,7 @@ class DatabaseSchemaBuilderTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testCreateDatabase()
+    public function testCreateDatabase(): void
     {
         $connection = Double::for(Connection::class);
         $grammar = new class($connection) extends Grammar {
@@ -26,7 +26,7 @@ class DatabaseSchemaBuilderTest extends TestCase
         $this->assertTrue($builder->createDatabase('foo'));
     }
 
-    public function testDropDatabaseIfExists()
+    public function testDropDatabaseIfExists(): void
     {
         $connection = Double::for(Connection::class);
         $grammar = new class($connection) extends Grammar {
@@ -38,7 +38,7 @@ class DatabaseSchemaBuilderTest extends TestCase
         $this->assertTrue($builder->dropDatabaseIfExists('foo'));
     }
 
-    public function testHasTableCorrectlyCallsGrammar()
+    public function testHasTableCorrectlyCallsGrammar(): void
     {
         $connection = Double::for(Connection::class);
         $grammar = Double::for(Grammar::class);
@@ -55,7 +55,7 @@ class DatabaseSchemaBuilderTest extends TestCase
         $this->assertTrue($builder->hasTable('table'));
     }
 
-    public function testTableHasColumns()
+    public function testTableHasColumns(): void
     {
         $connection = Double::for(Connection::class);
         $grammar = Double::for(Grammar::class);
@@ -67,7 +67,7 @@ class DatabaseSchemaBuilderTest extends TestCase
         $this->assertFalse($builder->hasColumns('users', ['id', 'address']));
     }
 
-    public function testGetColumnTypeAddsPrefix()
+    public function testGetColumnTypeAddsPrefix(): void
     {
         $connection = Double::for(Connection::class);
         $grammar = new class($connection) extends Grammar

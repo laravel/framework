@@ -9,12 +9,12 @@ use SessionHandlerInterface;
 
 class ArraySessionHandlerTest extends TestCase
 {
-    public function test_it_implements_the_session_handler_interface()
+    public function test_it_implements_the_session_handler_interface(): void
     {
         $this->assertInstanceOf(SessionHandlerInterface::class, new ArraySessionHandler(10));
     }
 
-    public function test_it_creates_session_ids()
+    public function test_it_creates_session_ids(): void
     {
         $sessionId = (new ArraySessionHandler(10))->create_sid();
 
@@ -22,14 +22,14 @@ class ArraySessionHandlerTest extends TestCase
         $this->assertNotEmpty($sessionId);
     }
 
-    public function test_it_initializes_the_session()
+    public function test_it_initializes_the_session(): void
     {
         $handler = new ArraySessionHandler(10);
 
         $this->assertTrue($handler->open('', ''));
     }
 
-    public function test_it_validates_session_ids()
+    public function test_it_validates_session_ids(): void
     {
         $handler = new ArraySessionHandler(10);
 
@@ -40,14 +40,14 @@ class ArraySessionHandlerTest extends TestCase
         $this->assertTrue($handler->validateId('foo'));
     }
 
-    public function test_it_closes_the_session()
+    public function test_it_closes_the_session(): void
     {
         $handler = new ArraySessionHandler(10);
 
         $this->assertTrue($handler->close());
     }
 
-    public function test_it_reads_data_from_the_session()
+    public function test_it_reads_data_from_the_session(): void
     {
         $handler = new ArraySessionHandler(10);
 
@@ -56,7 +56,7 @@ class ArraySessionHandlerTest extends TestCase
         $this->assertSame('bar', $handler->read('foo'));
     }
 
-    public function test_it_reads_data_from_an_almost_expired_session()
+    public function test_it_reads_data_from_an_almost_expired_session(): void
     {
         $handler = new ArraySessionHandler(10);
 
@@ -67,7 +67,7 @@ class ArraySessionHandlerTest extends TestCase
         $this->assertSame('bar', $handler->read('foo'));
     }
 
-    public function test_it_reads_data_from_an_expired_session()
+    public function test_it_reads_data_from_an_expired_session(): void
     {
         $handler = new ArraySessionHandler(10);
 
@@ -78,14 +78,14 @@ class ArraySessionHandlerTest extends TestCase
         $this->assertSame('', $handler->read('foo'));
     }
 
-    public function test_it_reads_data_from_a_non_existing_session()
+    public function test_it_reads_data_from_a_non_existing_session(): void
     {
         $handler = new ArraySessionHandler(10);
 
         $this->assertSame('', $handler->read('foo'));
     }
 
-    public function test_it_writes_session_data()
+    public function test_it_writes_session_data(): void
     {
         $handler = new ArraySessionHandler(10);
 
@@ -96,7 +96,7 @@ class ArraySessionHandlerTest extends TestCase
         $this->assertSame('baz', $handler->read('foo'));
     }
 
-    public function test_it_destroys_a_session()
+    public function test_it_destroys_a_session(): void
     {
         $handler = new ArraySessionHandler(10);
 
@@ -108,7 +108,7 @@ class ArraySessionHandlerTest extends TestCase
         $this->assertSame('', $handler->read('foo'));
     }
 
-    public function test_it_cleans_up_old_sessions()
+    public function test_it_cleans_up_old_sessions(): void
     {
         $handler = new ArraySessionHandler(10);
 

@@ -48,7 +48,7 @@ class DatabaseEloquentBelongsToManyPivotEnumKeyTest extends TestCase
         $this->schema()->drop('role_user');
     }
 
-    public function testSyncAcceptsBackedEnumIds()
+    public function testSyncAcceptsBackedEnumIds(): void
     {
         $user = PivotEnumKeyTestUser::create();
         PivotEnumKeyTestRole::insert([
@@ -65,7 +65,7 @@ class DatabaseEloquentBelongsToManyPivotEnumKeyTest extends TestCase
         );
     }
 
-    public function testToggleAcceptsBackedEnumIds()
+    public function testToggleAcceptsBackedEnumIds(): void
     {
         $user = PivotEnumKeyTestUser::create();
         PivotEnumKeyTestRole::insert([

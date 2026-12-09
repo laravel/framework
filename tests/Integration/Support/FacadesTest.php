@@ -19,7 +19,7 @@ class FacadesTest extends TestCase
         parent::tearDown();
     }
 
-    public function testFacadeResolvedCanResolveCallback()
+    public function testFacadeResolvedCanResolveCallback(): void
     {
         Auth::resolved(function (AuthManager $auth, Application $app): void {
             $_SERVER['__laravel.authResolved'] = true;
@@ -32,7 +32,7 @@ class FacadesTest extends TestCase
         $this->assertTrue(isset($_SERVER['__laravel.authResolved']));
     }
 
-    public function testFacadeResolvedCanResolveCallbackAfterAccessRootHasBeenResolved()
+    public function testFacadeResolvedCanResolveCallbackAfterAccessRootHasBeenResolved(): void
     {
         $this->app->make('auth');
 
@@ -45,7 +45,7 @@ class FacadesTest extends TestCase
         $this->assertTrue(isset($_SERVER['__laravel.authResolved']));
     }
 
-    public function testDefaultAliases()
+    public function testDefaultAliases(): void
     {
         $defaultAliases = Facade::defaultAliases();
 

@@ -27,7 +27,7 @@ class SeedCommandTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testHandle()
+    public function testHandle(): void
     {
         $input = new ArrayInput(['--force' => true, '--database' => 'sqlite']);
         $output = new NullOutput;
@@ -59,7 +59,7 @@ class SeedCommandTest extends TestCase
         $container->received('call')->with([$command, 'handle']);
     }
 
-    public function testFailedSeederRestoresPreviousDefaultConnection()
+    public function testFailedSeederRestoresPreviousDefaultConnection(): void
     {
         $input = new ArrayInput(['--force' => true, '--database' => 'sqlite']);
         $output = new NullOutput;
@@ -97,7 +97,7 @@ class SeedCommandTest extends TestCase
         Assert::assertSame(['sqlite', 'mysql'], $resolver->log);
     }
 
-    public function testWithoutModelEvents()
+    public function testWithoutModelEvents(): void
     {
         $input = new ArrayInput([
             '--force' => true,
@@ -138,7 +138,7 @@ class SeedCommandTest extends TestCase
         $container->received('call')->with([$command, 'handle']);
     }
 
-    public function testProhibitable()
+    public function testProhibitable(): void
     {
         $input = new ArrayInput([]);
         $output = new NullOutput;

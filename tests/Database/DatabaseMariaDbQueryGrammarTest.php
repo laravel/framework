@@ -12,7 +12,7 @@ class DatabaseMariaDbQueryGrammarTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testToRawSql()
+    public function testToRawSql(): void
     {
         $connection = Double::for(Connection::class);
         $connection->expects('escape')->with('foo', false)->returns("'foo'");

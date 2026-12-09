@@ -22,7 +22,7 @@ class RedisConnectorTest extends TestCase
         $this->tearDownRedis();
     }
 
-    public function testDefaultConfiguration()
+    public function testDefaultConfiguration(): void
     {
         $host = env('REDIS_HOST', '127.0.0.1');
         $port = env('REDIS_PORT', 6379);
@@ -39,7 +39,7 @@ class RedisConnectorTest extends TestCase
         $this->assertSame('default', $phpRedisClient->client('GETNAME'));
     }
 
-    public function testUrl()
+    public function testUrl(): void
     {
         $host = env('REDIS_HOST', '127.0.0.1');
         $port = env('REDIS_PORT', 6379);
@@ -77,7 +77,7 @@ class RedisConnectorTest extends TestCase
         $this->assertEquals($port, $phpRedisClient->getPort());
     }
 
-    public function testUrlWithScheme()
+    public function testUrlWithScheme(): void
     {
         $host = env('REDIS_HOST', '127.0.0.1');
         $port = env('REDIS_PORT', 6379);
@@ -115,7 +115,7 @@ class RedisConnectorTest extends TestCase
         $this->assertEquals($port, $phpRedisClient->getPort());
     }
 
-    public function testScheme()
+    public function testScheme(): void
     {
         $host = env('REDIS_HOST', '127.0.0.1');
         $port = env('REDIS_PORT', 6379);
@@ -157,7 +157,7 @@ class RedisConnectorTest extends TestCase
         $this->assertEquals($port, $phpRedisClient->getPort());
     }
 
-    public function testPredisConfigurationWithUsername()
+    public function testPredisConfigurationWithUsername(): void
     {
         $host = env('REDIS_HOST', '127.0.0.1');
         $port = env('REDIS_PORT', 6379);
@@ -180,7 +180,7 @@ class RedisConnectorTest extends TestCase
         $this->assertEquals($password, $parameters->password);
     }
 
-    public function testPredisConfigurationWithSentinel()
+    public function testPredisConfigurationWithSentinel(): void
     {
         $host = env('REDIS_HOST', '127.0.0.1');
         $port = env('REDIS_PORT', 6379);
@@ -206,7 +206,7 @@ class RedisConnectorTest extends TestCase
         $this->assertEquals($host, $parameters->host);
     }
 
-    public function testPhpRedisTcpKeepalive()
+    public function testPhpRedisTcpKeepalive(): void
     {
         $host = env('REDIS_HOST', '127.0.0.1');
         $port = env('REDIS_PORT', 6379);
@@ -226,7 +226,7 @@ class RedisConnectorTest extends TestCase
         $this->assertEquals(1, $phpRedisClient->getOption(Redis::OPT_TCP_KEEPALIVE));
     }
 
-    public function testPrefixOverrideBehaviour()
+    public function testPrefixOverrideBehaviour(): void
     {
         $host = env('REDIS_HOST', '127.0.0.1');
         $port = env('REDIS_PORT', 6379);

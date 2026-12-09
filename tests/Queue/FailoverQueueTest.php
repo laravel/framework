@@ -23,7 +23,7 @@ class FailoverQueueTest extends TestCase
         Container::setInstance(null);
     }
 
-    public function test_push_fails_over_on_exception()
+    public function test_push_fails_over_on_exception(): void
     {
         $queue = Double::for(QueueManager::class);
         $events = new Dispatcher;
@@ -54,7 +54,7 @@ class FailoverQueueTest extends TestCase
         $this->assertSame('error', $failedOver[0]->exception->getMessage());
     }
 
-    public function test_bulk_respects_job_delays()
+    public function test_bulk_respects_job_delays(): void
     {
         $queue = Double::for(QueueManager::class);
         $failover = new FailoverQueue($queue, new Dispatcher, ['sync']);

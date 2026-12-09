@@ -24,7 +24,7 @@ class EloquentPaginateTest extends DatabaseTestCase
         });
     }
 
-    public function testPaginationOnTopOfColumns()
+    public function testPaginationOnTopOfColumns(): void
     {
         for ($i = 1; $i <= 50; $i++) {
             Post::create([
@@ -35,7 +35,7 @@ class EloquentPaginateTest extends DatabaseTestCase
         $this->assertCount(15, Post::paginate(15, ['id', 'title']));
     }
 
-    public function testPaginationWithDistinct()
+    public function testPaginationWithDistinct(): void
     {
         for ($i = 1; $i <= 3; $i++) {
             Post::create(['title' => 'Hello world']);
@@ -49,7 +49,7 @@ class EloquentPaginateTest extends DatabaseTestCase
         $this->assertEquals(6, $query->paginate()->total());
     }
 
-    public function testPaginationWithDistinctAndSelect()
+    public function testPaginationWithDistinctAndSelect(): void
     {
         // This is the 'broken' behaviour, but this test is added to show backwards compatibility.
         for ($i = 1; $i <= 3; $i++) {
@@ -64,7 +64,7 @@ class EloquentPaginateTest extends DatabaseTestCase
         $this->assertEquals(6, $query->paginate()->total());
     }
 
-    public function testPaginationWithDistinctColumnsAndSelect()
+    public function testPaginationWithDistinctColumnsAndSelect(): void
     {
         for ($i = 1; $i <= 3; $i++) {
             Post::create(['title' => 'Hello world']);
@@ -78,7 +78,7 @@ class EloquentPaginateTest extends DatabaseTestCase
         $this->assertEquals(2, $query->paginate()->total());
     }
 
-    public function testPaginationWithDistinctColumnsAndSelectAndJoin()
+    public function testPaginationWithDistinctColumnsAndSelectAndJoin(): void
     {
         for ($i = 1; $i <= 5; $i++) {
             $user = User::create();

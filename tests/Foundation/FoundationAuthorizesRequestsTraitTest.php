@@ -17,7 +17,7 @@ class FoundationAuthorizesRequestsTraitTest extends TestCase
         Container::setInstance(null);
     }
 
-    public function testBasicGateCheck()
+    public function testBasicGateCheck(): void
     {
         unset($_SERVER['_test.authorizes.trait']);
 
@@ -35,7 +35,7 @@ class FoundationAuthorizesRequestsTraitTest extends TestCase
         $this->assertTrue($_SERVER['_test.authorizes.trait']);
     }
 
-    public function testAcceptsBackedEnumAsAbility()
+    public function testAcceptsBackedEnumAsAbility(): void
     {
         unset($_SERVER['_test.authorizes.trait.enum']);
 
@@ -53,7 +53,7 @@ class FoundationAuthorizesRequestsTraitTest extends TestCase
         $this->assertTrue($_SERVER['_test.authorizes.trait.enum']);
     }
 
-    public function testExceptionIsThrownIfGateCheckFails()
+    public function testExceptionIsThrownIfGateCheckFails(): void
     {
         $this->expectExceptionObject(new AuthorizationException('This action is unauthorized.'));
 
@@ -66,7 +66,7 @@ class FoundationAuthorizesRequestsTraitTest extends TestCase
         (new FoundationTestAuthorizeTraitClass)->authorize('baz');
     }
 
-    public function testPoliciesMayBeCalled()
+    public function testPoliciesMayBeCalled(): void
     {
         unset($_SERVER['_test.authorizes.trait.policy']);
 
@@ -80,7 +80,7 @@ class FoundationAuthorizesRequestsTraitTest extends TestCase
         $this->assertTrue($_SERVER['_test.authorizes.trait.policy']);
     }
 
-    public function testPolicyMethodMayBeGuessedPassingModelInstance()
+    public function testPolicyMethodMayBeGuessedPassingModelInstance(): void
     {
         unset($_SERVER['_test.authorizes.trait.policy']);
 
@@ -94,7 +94,7 @@ class FoundationAuthorizesRequestsTraitTest extends TestCase
         $this->assertTrue($_SERVER['_test.authorizes.trait.policy']);
     }
 
-    public function testPolicyMethodMayBeGuessedPassingClassName()
+    public function testPolicyMethodMayBeGuessedPassingClassName(): void
     {
         unset($_SERVER['_test.authorizes.trait.policy']);
 
@@ -108,7 +108,7 @@ class FoundationAuthorizesRequestsTraitTest extends TestCase
         $this->assertTrue($_SERVER['_test.authorizes.trait.policy']);
     }
 
-    public function testPolicyMethodMayBeGuessedAndNormalized()
+    public function testPolicyMethodMayBeGuessedAndNormalized(): void
     {
         unset($_SERVER['_test.authorizes.trait.policy']);
 

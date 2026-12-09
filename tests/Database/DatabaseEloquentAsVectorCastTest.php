@@ -24,7 +24,7 @@ class DatabaseEloquentAsVectorCastTest extends TestCase
         Model::unsetConnectionResolver();
     }
 
-    public function testGetDecodesBinaryVector()
+    public function testGetDecodesBinaryVector(): void
     {
         $this->useGrammar(MariaDbGrammar::class);
 
@@ -34,7 +34,7 @@ class DatabaseEloquentAsVectorCastTest extends TestCase
         $this->assertSame([0.5, -1.25, 3.0], $model->embedding);
     }
 
-    public function testGetDecodesBinaryVectorBeginningWithOpeningBracketByte()
+    public function testGetDecodesBinaryVectorBeginningWithOpeningBracketByte(): void
     {
         $this->useGrammar(MariaDbGrammar::class);
 
@@ -44,7 +44,7 @@ class DatabaseEloquentAsVectorCastTest extends TestCase
         $this->assertSame([1.0000108480453491], $model->embedding);
     }
 
-    public function testGetDecodesTextVector()
+    public function testGetDecodesTextVector(): void
     {
         $this->useGrammar(PostgresGrammar::class);
 
@@ -54,7 +54,7 @@ class DatabaseEloquentAsVectorCastTest extends TestCase
         $this->assertSame([0.5, -1.25, 3.0], $model->embedding);
     }
 
-    public function testGetReturnsNullForNullValue()
+    public function testGetReturnsNullForNullValue(): void
     {
         $this->useGrammar(MariaDbGrammar::class);
 
@@ -64,7 +64,7 @@ class DatabaseEloquentAsVectorCastTest extends TestCase
         $this->assertNull($model->embedding);
     }
 
-    public function testSetOnMariaDbWrapsVectorInVecFromText()
+    public function testSetOnMariaDbWrapsVectorInVecFromText(): void
     {
         $grammar = $this->useGrammar(MariaDbGrammar::class);
 
@@ -77,7 +77,7 @@ class DatabaseEloquentAsVectorCastTest extends TestCase
         $this->assertSame("vec_fromtext('[0.5,-1.25,3.75]')", $attribute->getValue($grammar));
     }
 
-    public function testSetOnPostgresStoresJson()
+    public function testSetOnPostgresStoresJson(): void
     {
         $this->useGrammar(PostgresGrammar::class);
 
@@ -87,7 +87,7 @@ class DatabaseEloquentAsVectorCastTest extends TestCase
         $this->assertSame('[0.5,-1.25,3.75]', $model->getAttributes()['embedding']);
     }
 
-    public function testSetAcceptsArrayable()
+    public function testSetAcceptsArrayable(): void
     {
         $this->useGrammar(PostgresGrammar::class);
 
@@ -97,7 +97,7 @@ class DatabaseEloquentAsVectorCastTest extends TestCase
         $this->assertSame('[0.5,-1.25,3.75]', $model->getAttributes()['embedding']);
     }
 
-    public function testSetStoresNullAsNull()
+    public function testSetStoresNullAsNull(): void
     {
         $this->useGrammar(MariaDbGrammar::class);
 
@@ -107,7 +107,7 @@ class DatabaseEloquentAsVectorCastTest extends TestCase
         $this->assertNull($model->getAttributes()['embedding']);
     }
 
-    public function testSetRejectsNonArrayValues()
+    public function testSetRejectsNonArrayValues(): void
     {
         $this->useGrammar(MariaDbGrammar::class);
 
@@ -118,7 +118,7 @@ class DatabaseEloquentAsVectorCastTest extends TestCase
         $model->embedding = 'not a vector';
     }
 
-    public function testVectorCanBeReadBackBeforeSavingOnMariaDb()
+    public function testVectorCanBeReadBackBeforeSavingOnMariaDb(): void
     {
         $this->useGrammar(MariaDbGrammar::class);
 
@@ -128,7 +128,7 @@ class DatabaseEloquentAsVectorCastTest extends TestCase
         $this->assertSame([0.5, -1.25, 3.0], $model->embedding);
     }
 
-    public function testVectorCanBeReadBackBeforeSavingOnPostgres()
+    public function testVectorCanBeReadBackBeforeSavingOnPostgres(): void
     {
         $this->useGrammar(PostgresGrammar::class);
 

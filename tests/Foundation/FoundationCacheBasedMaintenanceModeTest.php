@@ -13,7 +13,7 @@ class FoundationCacheBasedMaintenanceModeTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function test_it_determines_whether_maintenance_mode_is_active()
+    public function test_it_determines_whether_maintenance_mode_is_active(): void
     {
         $cache = Double::for(Factory::class, Repository::class);
         $cache->expects('store')->times(2)->with('store-key')->returns($cache);
@@ -26,7 +26,7 @@ class FoundationCacheBasedMaintenanceModeTest extends TestCase
         $this->assertTrue($manager->active());
     }
 
-    public function test_it_retrieves_payload_from_cache()
+    public function test_it_retrieves_payload_from_cache(): void
     {
         $cache = Double::for(Factory::class, Repository::class);
         $cache->expects('store')->with('store-key')->returns($cache);
@@ -37,7 +37,7 @@ class FoundationCacheBasedMaintenanceModeTest extends TestCase
         $this->assertSame(['payload'], $manager->data());
     }
 
-    public function test_it_stores_payload_in_cache()
+    public function test_it_stores_payload_in_cache(): void
     {
         $cache = Double::for(Factory::class, Repository::class);
         $cache->expects('store')->with('store-key')->returns($cache);
@@ -48,7 +48,7 @@ class FoundationCacheBasedMaintenanceModeTest extends TestCase
         $cache->received('put')->times(1)->with('key', ['payload']);
     }
 
-    public function test_it_removes_payload_from_cache()
+    public function test_it_removes_payload_from_cache(): void
     {
         $cache = Double::for(Factory::class, Repository::class);
         $cache->expects('store')->with('store-key')->returns($cache);

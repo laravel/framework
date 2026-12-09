@@ -13,7 +13,7 @@ use Orchestra\Testbench\TestCase;
 #[RequiresEnv('DYNAMODB_CACHE_TABLE')]
 class DynamoDbStoreTest extends TestCase
 {
-    public function testItemsCanBeStoredAndRetrieved()
+    public function testItemsCanBeStoredAndRetrieved(): void
     {
         Cache::driver('dynamodb')->put('name', 'Taylor', 10);
         $this->assertSame('Taylor', Cache::driver('dynamodb')->get('name'));
@@ -32,7 +32,7 @@ class DynamoDbStoreTest extends TestCase
         $this->assertNull(Cache::driver('dynamodb')->get('name'));
     }
 
-    public function testItemsCanBeAtomicallyAdded()
+    public function testItemsCanBeAtomicallyAdded(): void
     {
         $key = Str::random(6);
 
@@ -40,7 +40,7 @@ class DynamoDbStoreTest extends TestCase
         $this->assertFalse(Cache::driver('dynamodb')->add($key, 'Taylor', 10));
     }
 
-    public function testItemsCanBeIncrementedAndDecremented()
+    public function testItemsCanBeIncrementedAndDecremented(): void
     {
         Cache::driver('dynamodb')->put('counter', 0, 10);
         Cache::driver('dynamodb')->increment('counter');
@@ -52,7 +52,7 @@ class DynamoDbStoreTest extends TestCase
         $this->assertEquals(0, Cache::driver('dynamodb')->get('counter'));
     }
 
-    public function testLocksCanBeAcquired()
+    public function testLocksCanBeAcquired(): void
     {
         Cache::driver('dynamodb')->lock('lock', 10)->get(function (): void {
             $this->assertFalse(Cache::driver('dynamodb')->lock('lock', 10)->get());

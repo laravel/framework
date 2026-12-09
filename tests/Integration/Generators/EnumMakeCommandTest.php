@@ -11,7 +11,7 @@ class EnumMakeCommandTest extends TestCase
         'app/*/OrderStatusEnum.php',
     ];
 
-    public function testItCanGenerateEnumFile()
+    public function testItCanGenerateEnumFile(): void
     {
         $this->artisan('make:enum', ['name' => 'StatusEnum'])
             ->assertExitCode(0);
@@ -22,7 +22,7 @@ class EnumMakeCommandTest extends TestCase
         ], 'app/StatusEnum.php');
     }
 
-    public function testItCanGenerateEnumFileWithString()
+    public function testItCanGenerateEnumFileWithString(): void
     {
         $this->artisan('make:enum', ['name' => 'StringEnum', '--string' => true])
             ->assertExitCode(0);
@@ -33,7 +33,7 @@ class EnumMakeCommandTest extends TestCase
         ], 'app/StringEnum.php');
     }
 
-    public function testItCanGenerateEnumFileWithInt()
+    public function testItCanGenerateEnumFileWithInt(): void
     {
         $this->artisan('make:enum', ['name' => 'IntEnum', '--int' => true])
             ->assertExitCode(0);
@@ -44,7 +44,7 @@ class EnumMakeCommandTest extends TestCase
         ], 'app/IntEnum.php');
     }
 
-    public function testItCanGenerateEnumFileInEnumsFolder()
+    public function testItCanGenerateEnumFileInEnumsFolder(): void
     {
         $enumsFolderPath = app_path('Enums');
 
@@ -64,7 +64,7 @@ class EnumMakeCommandTest extends TestCase
         $files->deleteDirectory($enumsFolderPath);
     }
 
-    public function testItCanGenerateEnumFileInEnumerationsFolder()
+    public function testItCanGenerateEnumFileInEnumerationsFolder(): void
     {
         $enumerationsFolderPath = app_path('Enumerations');
 

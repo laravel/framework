@@ -16,7 +16,7 @@ class ValidationDatabasePresenceVerifierTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testBasicCount()
+    public function testBasicCount(): void
     {
         $conn = Double::for(ConnectionInterface::class);
         $db = new ConnectionResolver;
@@ -38,7 +38,7 @@ class ValidationDatabasePresenceVerifierTest extends TestCase
         $this->assertEquals(100, $verifier->getCount('table', 'column', 'value', null, null, $extra));
     }
 
-    public function testBasicCountWithClosures()
+    public function testBasicCountWithClosures(): void
     {
         $conn = Double::for(ConnectionInterface::class);
         $db = new ConnectionResolver;
@@ -67,7 +67,7 @@ class ValidationDatabasePresenceVerifierTest extends TestCase
         $this->assertEquals(100, $verifier->getCount('table', 'column', 'value', null, null, $extra));
     }
 
-    public function testGetCountWithValidExcludeId()
+    public function testGetCountWithValidExcludeId(): void
     {
         $conn = Double::for(ConnectionInterface::class);
         $db = new ConnectionResolver;
@@ -84,7 +84,7 @@ class ValidationDatabasePresenceVerifierTest extends TestCase
         $this->assertEquals(100, $verifier->getCount('table', 'column', 'value', 123, 'id', []));
     }
 
-    public function testIntegersAndBooleansAreComparedAsStrings()
+    public function testIntegersAndBooleansAreComparedAsStrings(): void
     {
         $conn = Double::for(ConnectionInterface::class);
         $db = new ConnectionResolver;

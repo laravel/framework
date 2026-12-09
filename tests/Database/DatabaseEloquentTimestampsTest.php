@@ -64,7 +64,7 @@ class DatabaseEloquentTimestampsTest extends TestCase
     /**
      * Tests...
      */
-    public function testUserWithCreatedAtAndUpdatedAt()
+    public function testUserWithCreatedAtAndUpdatedAt(): void
     {
         Carbon::setTestNow($now = Carbon::now());
 
@@ -76,7 +76,7 @@ class DatabaseEloquentTimestampsTest extends TestCase
         $this->assertEquals($now->toDateTimeString(), $user->updated_at->toDateTimeString());
     }
 
-    public function testUserWithCreatedAt()
+    public function testUserWithCreatedAt(): void
     {
         Carbon::setTestNow($now = Carbon::now());
 
@@ -87,7 +87,7 @@ class DatabaseEloquentTimestampsTest extends TestCase
         $this->assertEquals($now->toDateTimeString(), $user->created_at->toDateTimeString());
     }
 
-    public function testUserWithUpdatedAt()
+    public function testUserWithUpdatedAt(): void
     {
         Carbon::setTestNow($now = Carbon::now());
 
@@ -98,7 +98,7 @@ class DatabaseEloquentTimestampsTest extends TestCase
         $this->assertEquals($now->toDateTimeString(), $user->updated_at->toDateTimeString());
     }
 
-    public function testWithoutTimestamp()
+    public function testWithoutTimestamp(): void
     {
         Carbon::setTestNow($now = Carbon::now()->setYear(1995)->startOfYear());
         $user = UserWithCreatedAndUpdated::create(['email' => 'foo@example.com']);
@@ -124,7 +124,7 @@ class DatabaseEloquentTimestampsTest extends TestCase
         $this->assertSame('bar@example.com', $user->email);
     }
 
-    public function testWithoutTimestampWhenAlreadyIgnoringTimestamps()
+    public function testWithoutTimestampWhenAlreadyIgnoringTimestamps(): void
     {
         Carbon::setTestNow($now = Carbon::now()->setYear(1995)->startOfYear());
         $user = UserWithCreatedAndUpdated::create(['email' => 'foo@example.com']);
@@ -146,7 +146,7 @@ class DatabaseEloquentTimestampsTest extends TestCase
         $this->assertSame('bar@example.com', $user->email);
     }
 
-    public function testWithoutTimestampRestoresWhenClosureThrowsException()
+    public function testWithoutTimestampRestoresWhenClosureThrowsException(): void
     {
         $user = UserWithCreatedAndUpdated::create(['email' => 'foo@example.com']);
 
@@ -165,7 +165,7 @@ class DatabaseEloquentTimestampsTest extends TestCase
         $this->assertTrue($user->timestamps);
     }
 
-    public function testWithoutTimestampsRespectsClasses()
+    public function testWithoutTimestampsRespectsClasses(): void
     {
         $a = new UserWithCreatedAndUpdated();
         $b = new UserWithCreatedAndUpdated();

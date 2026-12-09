@@ -18,12 +18,12 @@ class WithCommandRoutingTest extends TestCase
             ->create();
     }
 
-    public function testCommandRoutesAreLoaded()
+    public function testCommandRoutesAreLoaded(): void
     {
         $this->assertArrayHasKey('test:inspire', $this->app->make(ConsoleKernel::class)->all());
     }
 
-    public function testResolvingTheConsoleKernelInAClonedApplicationDoesNotRetainItOnTheBaseApplication()
+    public function testResolvingTheConsoleKernelInAClonedApplicationDoesNotRetainItOnTheBaseApplication(): void
     {
         $this->app->forgetInstance(ConsoleKernel::class);
 

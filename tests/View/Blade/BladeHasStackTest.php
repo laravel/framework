@@ -4,7 +4,7 @@ namespace Illuminate\Tests\View\Blade;
 
 class BladeHasStackTest extends AbstractBladeTestCase
 {
-    public function testHasStackStatementsAreCompiled()
+    public function testHasStackStatementsAreCompiled(): void
     {
         $string = '@hasStack("stack")
 breeze

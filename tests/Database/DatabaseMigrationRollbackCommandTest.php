@@ -15,7 +15,7 @@ class DatabaseMigrationRollbackCommandTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testRollbackCommandCallsMigratorWithProperArguments()
+    public function testRollbackCommandCallsMigratorWithProperArguments(): void
     {
         $migrator = Double::for(Migrator::class);
         $command = new RollbackCommand($migrator);
@@ -32,7 +32,7 @@ class DatabaseMigrationRollbackCommandTest extends TestCase
         $this->runCommand($command);
     }
 
-    public function testRollbackCommandCallsMigratorWithStepOption()
+    public function testRollbackCommandCallsMigratorWithStepOption(): void
     {
         $migrator = Double::for(Migrator::class);
         $command = new RollbackCommand($migrator);
@@ -49,7 +49,7 @@ class DatabaseMigrationRollbackCommandTest extends TestCase
         $this->runCommand($command, ['--step' => 2]);
     }
 
-    public function testRollbackCommandCanBePretended()
+    public function testRollbackCommandCanBePretended(): void
     {
         $migrator = Double::for(Migrator::class);
         $command = new RollbackCommand($migrator);
@@ -66,7 +66,7 @@ class DatabaseMigrationRollbackCommandTest extends TestCase
         $this->runCommand($command, ['--pretend' => true, '--database' => 'foo']);
     }
 
-    public function testRollbackCommandCanBePretendedWithStepOption()
+    public function testRollbackCommandCanBePretendedWithStepOption(): void
     {
         $migrator = Double::for(Migrator::class);
         $command = new RollbackCommand($migrator);

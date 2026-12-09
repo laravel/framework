@@ -17,7 +17,7 @@ class FoundationProviderRepositoryTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testServicesAreRegisteredWhenManifestIsNotRecompiled()
+    public function testServicesAreRegisteredWhenManifestIsNotRecompiled(): void
     {
         $app = new Application;
 
@@ -41,7 +41,7 @@ class FoundationProviderRepositoryTest extends TestCase
         unlink($base);
     }
 
-    public function testManifestIsProperlyRecompiled()
+    public function testManifestIsProperlyRecompiled(): void
     {
         $app = new Application;
 
@@ -67,7 +67,7 @@ class FoundationProviderRepositoryTest extends TestCase
         unlink($base);
     }
 
-    public function testShouldRecompileReturnsCorrectValue()
+    public function testShouldRecompileReturnsCorrectValue(): void
     {
         $repo = new ProviderRepository(new Application, new Filesystem, __DIR__.'/services.php');
         $this->assertTrue($repo->shouldRecompile(null, []));
@@ -75,7 +75,7 @@ class FoundationProviderRepositoryTest extends TestCase
         $this->assertFalse($repo->shouldRecompile(['providers' => ['foo']], ['foo']));
     }
 
-    public function testLoadManifestReturnsParsedJSON()
+    public function testLoadManifestReturnsParsedJSON(): void
     {
         $base = tempnam(sys_get_temp_dir(), 'services');
         $manifestPath = $base.'.php';
@@ -90,7 +90,7 @@ class FoundationProviderRepositoryTest extends TestCase
         unlink($base);
     }
 
-    public function testWriteManifestStoresToProperLocation()
+    public function testWriteManifestStoresToProperLocation(): void
     {
         $base = tempnam(sys_get_temp_dir(), 'services');
         $manifestPath = $base.'.php';
@@ -106,7 +106,7 @@ class FoundationProviderRepositoryTest extends TestCase
         unlink($base);
     }
 
-    public function testWriteManifestThrowsExceptionIfManifestDirDoesntExist()
+    public function testWriteManifestThrowsExceptionIfManifestDirDoesntExist(): void
     {
         $this->expectException(Exception::class);
         $this->expectExceptionMessageMatches('/^The (.*) directory must be present and writable.$/');

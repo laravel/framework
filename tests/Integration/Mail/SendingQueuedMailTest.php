@@ -19,7 +19,7 @@ class SendingQueuedMailTest extends TestCase
         $app['view']->addLocation(__DIR__.'/Fixtures');
     }
 
-    public function testMailIsSentWithDefaultLocale()
+    public function testMailIsSentWithDefaultLocale(): void
     {
         Queue::fake();
 
@@ -30,7 +30,7 @@ class SendingQueuedMailTest extends TestCase
         });
     }
 
-    public function testMailIsSentWhenRoutingQueue()
+    public function testMailIsSentWhenRoutingQueue(): void
     {
         Queue::fake();
 
@@ -41,7 +41,7 @@ class SendingQueuedMailTest extends TestCase
         Queue::connection('mail-connection')->assertPushedOn('mail-queue', SendQueuedMailable::class);
     }
 
-    public function testMailIsSentWhenForwardingQueue()
+    public function testMailIsSentWhenForwardingQueue(): void
     {
         Queue::fake();
 
@@ -52,7 +52,7 @@ class SendingQueuedMailTest extends TestCase
         Queue::connection('mail-connection')->assertPushedOn('mail-queue', SendQueuedMailable::class);
     }
 
-    public function testMailIsSentWithDelay()
+    public function testMailIsSentWithDelay(): void
     {
         Queue::fake();
 

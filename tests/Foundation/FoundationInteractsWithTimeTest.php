@@ -10,7 +10,7 @@ class FoundationInteractsWithTimeTest extends TestCase
 {
     use InteractsWithTime;
 
-    public function testFreezeTimeReturnsFrozenTime()
+    public function testFreezeTimeReturnsFrozenTime(): void
     {
         $actual = $this->freezeTime();
 
@@ -19,7 +19,7 @@ class FoundationInteractsWithTimeTest extends TestCase
         $this->assertTrue(Carbon::getTestNow()->eq($actual));
     }
 
-    public function testFreezeTimeReturnsCallbackResult()
+    public function testFreezeTimeReturnsCallbackResult(): void
     {
         $actual = $this->freezeTime(function (): int {
             return 12345;
@@ -29,7 +29,7 @@ class FoundationInteractsWithTimeTest extends TestCase
         $this->assertFalse(Carbon::hasTestNow());
     }
 
-    public function testFreezeTimeReturnsCallbackResultEvenWhenNull()
+    public function testFreezeTimeReturnsCallbackResultEvenWhenNull(): void
     {
         $actual = $this->freezeTime(function () {
             return null;
@@ -39,7 +39,7 @@ class FoundationInteractsWithTimeTest extends TestCase
         $this->assertFalse(Carbon::hasTestNow());
     }
 
-    public function testFreezeSecondReturnsFrozenTime()
+    public function testFreezeSecondReturnsFrozenTime(): void
     {
         $actual = $this->freezeSecond();
 
@@ -49,7 +49,7 @@ class FoundationInteractsWithTimeTest extends TestCase
         $this->assertSame(0, $actual->milliseconds);
     }
 
-    public function testFreezeSecondReturnsCallbackResult()
+    public function testFreezeSecondReturnsCallbackResult(): void
     {
         $actual = $this->freezeSecond(function (): int {
             return 12345;
@@ -59,7 +59,7 @@ class FoundationInteractsWithTimeTest extends TestCase
         $this->assertFalse(Carbon::hasTestNow());
     }
 
-    public function testFreezeSecondReturnsCallbackResultEvenWhenNull()
+    public function testFreezeSecondReturnsCallbackResultEvenWhenNull(): void
     {
         $actual = $this->freezeSecond(function () {
             return null;

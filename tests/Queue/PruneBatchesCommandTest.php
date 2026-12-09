@@ -16,7 +16,7 @@ class PruneBatchesCommandTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testAllowPruningAllUnfinishedBatches()
+    public function testAllowPruningAllUnfinishedBatches(): void
     {
         $container = new Application;
         $repo = Double::for(DatabaseBatchRepository::class);
@@ -30,7 +30,7 @@ class PruneBatchesCommandTest extends TestCase
         $repo->received('pruneUnfinished')->times(1);
     }
 
-    public function testAllowPruningAllCancelledBatches()
+    public function testAllowPruningAllCancelledBatches(): void
     {
         $container = new Application;
         $repo = Double::for(DatabaseBatchRepository::class);

@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 class ValidationRequiredIfTest extends TestCase
 {
-    public function testItClosureReturnsFormatsAStringVersionOfTheRule()
+    public function testItClosureReturnsFormatsAStringVersionOfTheRule(): void
     {
         $rule = new RequiredIf(function (): bool {
             return true;
@@ -35,7 +35,7 @@ class ValidationRequiredIfTest extends TestCase
         $this->assertSame('', (string) $rule);
     }
 
-    public function testItOnlyCallableAndBooleanAreAcceptableArgumentsOfTheRule()
+    public function testItOnlyCallableAndBooleanAreAcceptableArgumentsOfTheRule(): void
     {
         $rule = new RequiredIf(false);
 
@@ -46,7 +46,7 @@ class ValidationRequiredIfTest extends TestCase
         $rule = new RequiredIf('phpinfo');
     }
 
-    public function testItReturnedRuleIsNotSerializable()
+    public function testItReturnedRuleIsNotSerializable(): void
     {
         $this->expectException(Exception::class);
 
@@ -55,7 +55,7 @@ class ValidationRequiredIfTest extends TestCase
         }));
     }
 
-    public function testRequiredIfRuleValidation()
+    public function testRequiredIfRuleValidation(): void
     {
         $trans = new Translator(new ArrayLoader, 'en');
 

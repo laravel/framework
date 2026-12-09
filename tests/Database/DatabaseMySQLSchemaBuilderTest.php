@@ -14,7 +14,7 @@ class DatabaseMySQLSchemaBuilderTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testHasTable()
+    public function testHasTable(): void
     {
         $connection = Double::for(Connection::class);
         $grammar = new MySqlGrammar($connection);
@@ -26,7 +26,7 @@ class DatabaseMySQLSchemaBuilderTest extends TestCase
         $this->assertTrue($builder->hasTable('table'));
     }
 
-    public function testGetColumnListing()
+    public function testGetColumnListing(): void
     {
         $connection = Double::for(Connection::class);
         $grammar = new MySqlGrammar($connection);

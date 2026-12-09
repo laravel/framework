@@ -29,7 +29,7 @@ class DatabaseSQLiteBuilderTest extends TestCase
         Facade::setFacadeApplication(null);
     }
 
-    public function testCreateDatabase()
+    public function testCreateDatabase(): void
     {
         $connection = new SQLiteConnection(new PDO('sqlite::memory:'));
 
@@ -48,7 +48,7 @@ class DatabaseSQLiteBuilderTest extends TestCase
         $this->assertFalse($builder->createDatabase('my_temporary_database_b'));
     }
 
-    public function testDropDatabaseIfExists()
+    public function testDropDatabaseIfExists(): void
     {
         $connection = new SQLiteConnection(new PDO('sqlite::memory:'));
 

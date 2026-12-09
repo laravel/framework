@@ -23,7 +23,7 @@ class QueueBeanstalkdJobTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testFireProperlyCallsTheJobHandler()
+    public function testFireProperlyCallsTheJobHandler(): void
     {
         $job = $this->getJob(json_encode(['job' => 'foo', 'data' => ['data']]));
         $handler = new BeanstalkdJobTestHandler;
@@ -34,7 +34,7 @@ class QueueBeanstalkdJobTest extends TestCase
         $this->assertSame([[$job, ['data']]], $handler->fired);
     }
 
-    public function testFailProperlyCallsTheJobHandler()
+    public function testFailProperlyCallsTheJobHandler(): void
     {
         $job = $this->getJob(json_encode(['job' => 'foo', 'uuid' => 'test-uuid', 'data' => ['data']]));
         $handler = new BeanstalkdJobTestFailedTest;
@@ -60,7 +60,7 @@ class QueueBeanstalkdJobTest extends TestCase
         $this->assertSame($exception, $failed[0]->exception);
     }
 
-    public function testDeleteRemovesTheJobFromBeanstalkd()
+    public function testDeleteRemovesTheJobFromBeanstalkd(): void
     {
         $job = $this->getJob();
         $job->getPheanstalk()->expects('delete')->with($job->getPheanstalkJob());
@@ -68,7 +68,7 @@ class QueueBeanstalkdJobTest extends TestCase
         $job->delete();
     }
 
-    public function testReleaseProperlyReleasesJobOntoBeanstalkd()
+    public function testReleaseProperlyReleasesJobOntoBeanstalkd(): void
     {
         $job = $this->getJob();
         $job->getPheanstalk()->expects('release')->with($job->getPheanstalkJob(), Pheanstalk::DEFAULT_PRIORITY, 0);
@@ -76,7 +76,7 @@ class QueueBeanstalkdJobTest extends TestCase
         $job->release();
     }
 
-    public function testBuryProperlyBuryTheJobFromBeanstalkd()
+    public function testBuryProperlyBuryTheJobFromBeanstalkd(): void
     {
         $job = $this->getJob();
         $job->getPheanstalk()->expects('bury')->with($job->getPheanstalkJob());

@@ -30,7 +30,7 @@ class DatabaseSchemaBuilderTest extends TestCase
         ]);
     }
 
-    public function testDropAllTablesWorksWithForeignKeys()
+    public function testDropAllTablesWorksWithForeignKeys(): void
     {
         Schema::create('table1', function (Blueprint $table): void {
             $table->integer('id');
@@ -52,7 +52,7 @@ class DatabaseSchemaBuilderTest extends TestCase
         $this->assertFalse(Schema::hasTable('table2'));
     }
 
-    public function testHasColumnAndIndexWithPrefixIndexDisabled()
+    public function testHasColumnAndIndexWithPrefixIndexDisabled(): void
     {
         $connection = DB::connection('sqlite-with-prefix');
 
@@ -66,7 +66,7 @@ class DatabaseSchemaBuilderTest extends TestCase
         $this->assertContains('table1_name_index', $indexes, 'name');
     }
 
-    public function testHasColumnAndIndexWithPrefixIndexEnabled()
+    public function testHasColumnAndIndexWithPrefixIndexEnabled(): void
     {
         $connection = DB::connection('sqlite-with-indexed-prefix');
 
@@ -80,7 +80,7 @@ class DatabaseSchemaBuilderTest extends TestCase
         $this->assertContains('example_table1_name_index', $indexes);
     }
 
-    public function testAlterTableAddForeignKeyWithPrefix()
+    public function testAlterTableAddForeignKeyWithPrefix(): void
     {
         $schema = Schema::connection('sqlite-with-prefix');
 
@@ -112,7 +112,7 @@ class DatabaseSchemaBuilderTest extends TestCase
         );
     }
 
-    public function testAlterTableWithForeignKeyToTableNameThatNeedsQuoting()
+    public function testAlterTableWithForeignKeyToTableNameThatNeedsQuoting(): void
     {
         Schema::create('group', function (Blueprint $table): void {
             $table->id();
@@ -135,7 +135,7 @@ class DatabaseSchemaBuilderTest extends TestCase
         ));
     }
 
-    public function testAlterTableAddForeignKeyWithExpressionDefault()
+    public function testAlterTableAddForeignKeyWithExpressionDefault(): void
     {
         Schema::create('items', function (Blueprint $table): void {
             $table->id();

@@ -38,7 +38,7 @@ class MigratorTest extends TestCase
         parent::tearDown();
     }
 
-    public function testMigrate()
+    public function testMigrate(): void
     {
         $this->expectInfo('Running migrations.');
 
@@ -56,7 +56,7 @@ class MigratorTest extends TestCase
         $this->assertFalse(DB::getSchemaBuilder()->hasColumn('people', 'age'));
     }
 
-    public function testMigrateWithoutOutput()
+    public function testMigrateWithoutOutput(): void
     {
         $this->app->forgetInstance('migrator');
         $this->subject = $this->app->make('migrator');
@@ -69,7 +69,7 @@ class MigratorTest extends TestCase
         $this->assertFalse(DB::getSchemaBuilder()->hasColumn('people', 'age'));
     }
 
-    public function testWithSkippedMigrations()
+    public function testWithSkippedMigrations(): void
     {
         $this->app->forgetInstance('migrator');
         $this->subject = $this->app->make('migrator');
@@ -88,13 +88,13 @@ class MigratorTest extends TestCase
         $this->assertTrue(DB::getSchemaBuilder()->hasColumn('people', 'last_name'));
     }
 
-    public function testShouldSkip()
+    public function testShouldSkip(): void
     {
         $this->assertFalse($this->subject->shouldSkip(__DIR__.'/Fixtures/2014_10_12_000000_create_people_table.php'));
         $this->assertTrue($this->subject->shouldSkip(__DIR__.'/Fixtures/2017_10_04_000000_add_age_to_people.php'));
     }
 
-    public function testRollback()
+    public function testRollback(): void
     {
         $this->getConnection()->statement('CREATE TABLE people(id INT, first_name VARCHAR, last_name VARCHAR);');
         $this->subject->getRepository()->log('2014_10_12_000000_create_people_table', 1);
@@ -113,7 +113,7 @@ class MigratorTest extends TestCase
         $this->assertFalse(DB::getSchemaBuilder()->hasTable('people'));
     }
 
-    public function testMigrateWithVerboseOutput()
+    public function testMigrateWithVerboseOutput(): void
     {
         $this->output->setVerbosity(OutputInterface::VERBOSITY_VERBOSE);
 
@@ -133,7 +133,7 @@ class MigratorTest extends TestCase
         $this->assertTrue(DB::getSchemaBuilder()->hasColumn('people', 'last_name'));
     }
 
-    public function testMigrateWithVerboseOutputWhenMigrationFails()
+    public function testMigrateWithVerboseOutputWhenMigrationFails(): void
     {
         $this->output->setVerbosity(OutputInterface::VERBOSITY_VERBOSE);
 
@@ -151,7 +151,7 @@ class MigratorTest extends TestCase
         );
     }
 
-    public function testRollbackWithVerboseOutput()
+    public function testRollbackWithVerboseOutput(): void
     {
         $this->getConnection()->statement('CREATE TABLE people(id INT, first_name VARCHAR, last_name VARCHAR);');
         $this->subject->getRepository()->log('2014_10_12_000000_create_people_table', 1);
@@ -170,7 +170,7 @@ class MigratorTest extends TestCase
         $this->assertFalse(DB::getSchemaBuilder()->hasTable('people'));
     }
 
-    public function testPretendMigrate()
+    public function testPretendMigrate(): void
     {
         $this->expectInfo('Running migrations.');
 
@@ -192,7 +192,7 @@ class MigratorTest extends TestCase
         $this->assertFalse(DB::getSchemaBuilder()->hasTable('people'));
     }
 
-    public function testIgnorePretendModeForCallbackData()
+    public function testIgnorePretendModeForCallbackData(): void
     {
         // Create two tables with different columns so that we can query it later
         // with the new method DB::withoutPretending().
@@ -259,7 +259,7 @@ class MigratorTest extends TestCase
         Schema::dropIfExists('table_2');
     }
 
-    public function testIgnorePretendModeForCallbackOutputDynamicContentIsShown()
+    public function testIgnorePretendModeForCallbackOutputDynamicContentIsShown(): void
     {
         // Persist data to table we can work with.
         $this->expectInfo('Running migrations.');
@@ -289,7 +289,7 @@ class MigratorTest extends TestCase
         Schema::dropIfExists('people');
     }
 
-    public function testIgnorePretendModeForCallbackOutputDynamicContentNotShown()
+    public function testIgnorePretendModeForCallbackOutputDynamicContentNotShown(): void
     {
         // Persist data to table we can work with.
         $this->expectInfo('Running migrations.');

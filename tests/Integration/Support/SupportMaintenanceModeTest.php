@@ -8,7 +8,7 @@ use Orchestra\Testbench\TestCase;
 
 class SupportMaintenanceModeTest extends TestCase
 {
-    public function testExtends()
+    public function testExtends(): void
     {
         MaintenanceMode::extend('test', fn (): TestMaintenanceMode => new TestMaintenanceMode);
 

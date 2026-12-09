@@ -30,7 +30,7 @@ class EloquentHasOneOfManyTest extends DatabaseTestCase
         });
     }
 
-    public function testItOnlyEagerLoadsRequiredModels()
+    public function testItOnlyEagerLoadsRequiredModels(): void
     {
         $this->retrievedLogins = 0;
         User::getEventDispatcher()->listen('eloquent.retrieved:*', function ($event, $models): void {
@@ -53,7 +53,7 @@ class EloquentHasOneOfManyTest extends DatabaseTestCase
         $this->assertSame(2, $this->retrievedLogins);
     }
 
-    public function testItEagerLoadsSpecificColumns()
+    public function testItEagerLoadsSpecificColumns(): void
     {
         $user = User::create();
         $user->latest_login()->create();
@@ -65,7 +65,7 @@ class EloquentHasOneOfManyTest extends DatabaseTestCase
         $this->assertSame(['id', 'user_id'], array_keys($user->latest_login->getAttributes()));
     }
 
-    public function testItGetsCorrectResultUsingAtLeastTwoAggregatesDistinctFromId()
+    public function testItGetsCorrectResultUsingAtLeastTwoAggregatesDistinctFromId(): void
     {
         $user = User::create();
 

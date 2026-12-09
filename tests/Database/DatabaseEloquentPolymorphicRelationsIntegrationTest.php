@@ -66,7 +66,7 @@ class DatabaseEloquentPolymorphicRelationsIntegrationTest extends TestCase
         Relation::morphMap([], false);
     }
 
-    public function testCreation()
+    public function testCreation(): void
     {
         $post = EloquentManyToManyPolymorphicTestPost::create();
         $image = EloquentManyToManyPolymorphicTestImage::create();
@@ -85,7 +85,7 @@ class DatabaseEloquentPolymorphicRelationsIntegrationTest extends TestCase
         $this->assertCount(0, $tag2->images);
     }
 
-    public function testEagerLoading()
+    public function testEagerLoading(): void
     {
         $post = EloquentManyToManyPolymorphicTestPost::create();
         $tag = EloquentManyToManyPolymorphicTestTag::create();
@@ -100,7 +100,7 @@ class DatabaseEloquentPolymorphicRelationsIntegrationTest extends TestCase
         $this->assertEquals($post->id, $tag->posts->first()->id);
     }
 
-    public function testChunkById()
+    public function testChunkById(): void
     {
         $post = EloquentManyToManyPolymorphicTestPost::create();
         $tag1 = EloquentManyToManyPolymorphicTestTag::create();

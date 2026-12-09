@@ -47,7 +47,7 @@ class RoutingRedirectorTest extends TestCase
         $this->redirect->setSession($this->session);
     }
 
-    public function testBasicRedirectTo()
+    public function testBasicRedirectTo(): void
     {
         $response = $this->redirect->to('bar');
 
@@ -57,7 +57,7 @@ class RoutingRedirectorTest extends TestCase
         $this->assertEquals($this->session, $response->getSession());
     }
 
-    public function testComplexRedirectTo()
+    public function testComplexRedirectTo(): void
     {
         $response = $this->redirect->to('bar', 303, ['X-RateLimit-Limit' => 60, 'X-RateLimit-Remaining' => 59], true);
 
@@ -67,7 +67,7 @@ class RoutingRedirectorTest extends TestCase
         $this->assertEquals(59, $response->headers->get('X-RateLimit-Remaining'));
     }
 
-    public function testRedirectToWithUri()
+    public function testRedirectToWithUri(): void
     {
         $response = $this->redirect->to(Uri::of('bar'));
 
@@ -79,7 +79,7 @@ class RoutingRedirectorTest extends TestCase
         $this->assertSame('https://foo.com/bar', $response->getTargetUrl());
     }
 
-    public function testGuestPutCurrentUrlInSession()
+    public function testGuestPutCurrentUrlInSession(): void
     {
         $this->url->expects('full')->returns('http://foo.com/bar');
 
@@ -89,7 +89,7 @@ class RoutingRedirectorTest extends TestCase
         $this->assertSame('http://foo.com/bar', $this->session->get('url.intended'));
     }
 
-    public function testGuestPutPreviousUrlInSession()
+    public function testGuestPutPreviousUrlInSession(): void
     {
         $this->request->setMethod('POST');
         $this->url->expects('previous')->returns('http://foo.com/bar');
@@ -100,7 +100,7 @@ class RoutingRedirectorTest extends TestCase
         $this->assertSame('http://foo.com/bar', $this->session->get('url.intended'));
     }
 
-    public function testIntendedRedirectToIntendedUrlInSession()
+    public function testIntendedRedirectToIntendedUrlInSession(): void
     {
         $this->session->put('url.intended', 'http://foo.com/bar');
 
@@ -110,7 +110,7 @@ class RoutingRedirectorTest extends TestCase
         $this->assertNull($this->session->get('url.intended'));
     }
 
-    public function testIntendedWithoutIntendedUrlInSession()
+    public function testIntendedWithoutIntendedUrlInSession(): void
     {
         // without fallback url
         $response = $this->redirect->intended();
@@ -121,7 +121,7 @@ class RoutingRedirectorTest extends TestCase
         $this->assertSame('http://foo.com/bar', $response->getTargetUrl());
     }
 
-    public function testRefreshRedirectToCurrentUrl()
+    public function testRefreshRedirectToCurrentUrl(): void
     {
         $this->url->expects('getRequest')->returns(Request::create('/bar'));
 
@@ -129,40 +129,40 @@ class RoutingRedirectorTest extends TestCase
         $this->assertSame('http://foo.com/bar', $response->getTargetUrl());
     }
 
-    public function testBackRedirectToHttpReferer()
+    public function testBackRedirectToHttpReferer(): void
     {
         $this->url->expects('previous')->returns('http://foo.com/bar');
         $response = $this->redirect->back();
         $this->assertSame('http://foo.com/bar', $response->getTargetUrl());
     }
 
-    public function testAwayDoesntValidateTheUrl()
+    public function testAwayDoesntValidateTheUrl(): void
     {
         $response = $this->redirect->away('bar');
         $this->assertSame('bar', $response->getTargetUrl());
     }
 
-    public function testAwayWithUri()
+    public function testAwayWithUri(): void
     {
         $response = $this->redirect->away(Uri::of('https://example.com/path?foo=bar'));
 
         $this->assertSame('https://example.com/path?foo=bar', $response->getTargetUrl());
     }
 
-    public function testSecureRedirectToHttpsUrl()
+    public function testSecureRedirectToHttpsUrl(): void
     {
         $response = $this->redirect->secure('bar');
         $this->assertSame('https://foo.com/bar', $response->getTargetUrl());
     }
 
-    public function testAction()
+    public function testAction(): void
     {
         $this->url->expects('action')->with('bar@index', [])->returns('http://foo.com/bar');
         $response = $this->redirect->action('bar@index');
         $this->assertSame('http://foo.com/bar', $response->getTargetUrl());
     }
 
-    public function testRoute()
+    public function testRoute(): void
     {
         $this->url->expects('route')->with('home', [])->returns('http://foo.com/bar');
 
@@ -170,7 +170,7 @@ class RoutingRedirectorTest extends TestCase
         $this->assertSame('http://foo.com/bar', $response->getTargetUrl());
     }
 
-    public function testSignedRoute()
+    public function testSignedRoute(): void
     {
         $this->url->expects('signedRoute')->with('home', [], null)->returns('http://foo.com/bar?signature=secret');
 
@@ -178,7 +178,7 @@ class RoutingRedirectorTest extends TestCase
         $this->assertSame('http://foo.com/bar?signature=secret', $response->getTargetUrl());
     }
 
-    public function testTemporarySignedRoute()
+    public function testTemporarySignedRoute(): void
     {
         $this->url->expects('temporarySignedRoute')->with('home', 10, [])->returns('http://foo.com/bar?signature=secret');
 
@@ -186,7 +186,7 @@ class RoutingRedirectorTest extends TestCase
         $this->assertSame('http://foo.com/bar?signature=secret', $response->getTargetUrl());
     }
 
-    public function testItSetsAndGetsValidIntendedUrl()
+    public function testItSetsAndGetsValidIntendedUrl(): void
     {
         $result = $this->redirect->setIntendedUrl('http://foo.com/bar');
         $this->assertInstanceOf(Redirector::class, $result);

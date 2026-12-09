@@ -235,7 +235,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
     /**
      * Tests...
      */
-    public function testBasicModelRetrieval()
+    public function testBasicModelRetrieval(): void
     {
         EloquentTestUser::insert([['id' => 1, 'email' => 'taylorotwell@gmail.com'], ['id' => 2, 'email' => 'abigailotwell@gmail.com']]);
 
@@ -285,7 +285,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         }
     }
 
-    public function testConfiguredAttributesAreRefreshedAfterInsertAndUpdate()
+    public function testConfiguredAttributesAreRefreshedAfterInsertAndUpdate(): void
     {
         $user = EloquentTestGeneratedUser::create([
             'first_name' => 'Taylor',
@@ -302,7 +302,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertTrue($user->wasChanged('name'));
     }
 
-    public function testConfiguredAttributesAreRefreshedAfterIncrementAndDecrement()
+    public function testConfiguredAttributesAreRefreshedAfterIncrementAndDecrement(): void
     {
         $user = EloquentTestGeneratedUser::create([
             'first_name' => 'Taylor',
@@ -353,7 +353,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $user->save();
     }
 
-    public function testHasManyUpsertFillsTheForeignKey()
+    public function testHasManyUpsertFillsTheForeignKey(): void
     {
         $user = EloquentTestUser::create(['id' => 1, 'email' => 'taylorotwell@gmail.com']);
         $this->schema()->table('posts', fn ($table) => $table->unique('name'));
@@ -367,7 +367,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame([1, 1], $posts->pluck('user_id')->all());
     }
 
-    public function testMorphManyUpsertFillsTheMorphColumns()
+    public function testMorphManyUpsertFillsTheMorphColumns(): void
     {
         $user = EloquentTestUser::create(['id' => 1, 'email' => 'taylorotwell@gmail.com']);
         $this->schema()->table('photos', fn ($table) => $table->unique('name'));
@@ -382,7 +382,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame([EloquentTestUser::class, EloquentTestUser::class], $photos->pluck('imageable_type')->all());
     }
 
-    public function testMorphToManyAttachInsertsThePivotRecordWithTheMorphColumns()
+    public function testMorphToManyAttachInsertsThePivotRecordWithTheMorphColumns(): void
     {
         $post = EloquentTestPost::create(['name' => 'Post', 'user_id' => 1]);
         $tag = EloquentTestTag::create(['name' => 'php']);
@@ -399,7 +399,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         ], $this->connection()->table('taggables')->get()->all());
     }
 
-    public function testMorphToManyDetachOnlyRemovesTheOwnersPivotRecords()
+    public function testMorphToManyDetachOnlyRemovesTheOwnersPivotRecords(): void
     {
         $post = EloquentTestPost::create(['name' => 'Post', 'user_id' => 1]);
         $tags = [
@@ -427,7 +427,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame(3, $this->connection()->table('taggables')->where('taggable_type', EloquentTestPhoto::class)->count());
     }
 
-    public function testMorphToManyPivotClausesAcceptExpressions()
+    public function testMorphToManyPivotClausesAcceptExpressions(): void
     {
         $post = EloquentTestPost::create(['name' => 'Post', 'user_id' => 1]);
         // The tag ids and the taxonomies sort in opposite orders...
@@ -453,7 +453,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame([$b->id], $ids($post->tags()->withPivotValue($column, 'B')));
     }
 
-    public function testBelongsToManyMatchesStringablePivotKeysToTheirParents()
+    public function testBelongsToManyMatchesStringablePivotKeysToTheirParents(): void
     {
         $first = EloquentTestUser::create(['id' => 1, 'email' => 'first@example.com']);
         $second = EloquentTestUser::create(['id' => 2, 'email' => 'second@example.com']);
@@ -467,7 +467,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertCount(0, $models[1]->friends);
     }
 
-    public function testHasOneWithDefaultReturnsAnUnsavedModelWithTheForeignKeySet()
+    public function testHasOneWithDefaultReturnsAnUnsavedModelWithTheForeignKeySet(): void
     {
         $user = EloquentTestUser::create(['id' => 7, 'email' => 'taylorotwell@gmail.com']);
 
@@ -479,7 +479,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame(0, EloquentTestPost::count());
     }
 
-    public function testHasOneWithDefaultCanBeCustomizedWithAClosureOrArray()
+    public function testHasOneWithDefaultCanBeCustomizedWithAClosureOrArray(): void
     {
         $user = EloquentTestUser::create(['id' => 7, 'email' => 'taylorotwell@gmail.com']);
 
@@ -496,7 +496,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame(7, $post->user_id);
     }
 
-    public function testHasOneWithDefaultIsIgnoredWhenTheRelatedModelExists()
+    public function testHasOneWithDefaultIsIgnoredWhenTheRelatedModelExists(): void
     {
         $user = EloquentTestUser::create(['id' => 7, 'email' => 'taylorotwell@gmail.com']);
         $user->post()->create(['name' => 'Real Post']);
@@ -507,7 +507,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('Real Post', $post->name);
     }
 
-    public function testHasManyCreatingMethodsFillTheForeignKey()
+    public function testHasManyCreatingMethodsFillTheForeignKey(): void
     {
         $user = EloquentTestUser::create(['id' => 7, 'email' => 'taylorotwell@gmail.com']);
 
@@ -529,7 +529,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame([7, 7, 7, 7, 7], $posts->pluck('user_id')->all());
     }
 
-    public function testHasManyFindingOrCreatingMethodsFillTheForeignKey()
+    public function testHasManyFindingOrCreatingMethodsFillTheForeignKey(): void
     {
         $user = EloquentTestUser::create(['id' => 7, 'email' => 'taylorotwell@gmail.com']);
         $existing = $user->posts()->create(['name' => 'existing']);
@@ -557,7 +557,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame(7, $created->user_id);
     }
 
-    public function testHasOneCreatingMethodsFillTheForeignKey()
+    public function testHasOneCreatingMethodsFillTheForeignKey(): void
     {
         $user = EloquentTestUser::create(['id' => 7, 'email' => 'taylorotwell@gmail.com']);
 
@@ -573,7 +573,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame([7, 7, 7], EloquentTestPost::pluck('user_id')->all());
     }
 
-    public function testHasOneWithDynamicDefaultReceivesTheParent()
+    public function testHasOneWithDynamicDefaultReceivesTheParent(): void
     {
         $user = EloquentTestUser::create(['id' => 7, 'email' => 'taylorotwell@gmail.com']);
 
@@ -584,7 +584,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('taylorotwell@gmail.com', $post->name);
     }
 
-    public function testMorphManyCreatingMethodsFillTheMorphColumns()
+    public function testMorphManyCreatingMethodsFillTheMorphColumns(): void
     {
         $user = EloquentTestUser::create(['id' => 7, 'email' => 'taylorotwell@gmail.com']);
 
@@ -603,7 +603,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame(array_fill(0, 3, EloquentTestUser::class), $photos->pluck('imageable_type')->all());
     }
 
-    public function testMorphManyUsesTheMorphMapAlias()
+    public function testMorphManyUsesTheMorphMapAlias(): void
     {
         Relation::morphMap(['user' => EloquentTestUser::class]);
 
@@ -618,7 +618,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         }
     }
 
-    public function testMorphManyFindingOrCreatingMethodsFillTheMorphColumns()
+    public function testMorphManyFindingOrCreatingMethodsFillTheMorphColumns(): void
     {
         $user = EloquentTestUser::create(['id' => 7, 'email' => 'taylorotwell@gmail.com']);
         $existing = $user->photos()->create(['name' => 'existing']);
@@ -649,7 +649,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         }
     }
 
-    public function testFindOrReturnsTheModelOrTheCallbackResult()
+    public function testFindOrReturnsTheModelOrTheCallbackResult(): void
     {
         $user = EloquentTestUser::create(['id' => 1, 'email' => 'first@example.com']);
 
@@ -660,7 +660,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('callback result', EloquentTestUser::findOr(2, ['email'], fn (): string => 'callback result'));
     }
 
-    public function testFindOrWithManyIdentifiersReturnsACollection()
+    public function testFindOrWithManyIdentifiersReturnsACollection(): void
     {
         EloquentTestUser::create(['id' => 1, 'email' => 'first@example.com']);
         EloquentTestUser::create(['id' => 2, 'email' => 'second@example.com']);
@@ -677,7 +677,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertNull($found->first()->name);
     }
 
-    public function testDestroyAcceptsVariousIdentifierShapes()
+    public function testDestroyAcceptsVariousIdentifierShapes(): void
     {
         foreach ([1, 2, 3, 4, 5, 6, 7, 8] as $id) {
             EloquentTestUser::create(['id' => $id, 'email' => "user{$id}@example.com"]);
@@ -694,7 +694,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame([8], EloquentTestUser::pluck('id')->all());
     }
 
-    public function testDestroyWithNoIdentifiersDeletesNothing()
+    public function testDestroyWithNoIdentifiersDeletesNothing(): void
     {
         EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
 
@@ -702,7 +702,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame(1, EloquentTestUser::count());
     }
 
-    public function testOnWriteConnectionFindsRecordsTheReplicaHasNotSeenYet()
+    public function testOnWriteConnectionFindsRecordsTheReplicaHasNotSeenYet(): void
     {
         $this->db->addConnection([
             'driver' => 'sqlite',
@@ -723,7 +723,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('taylorotwell@gmail.com', EloquentTestReplicatedUser::onWriteConnection()->find(1)->email);
     }
 
-    public function testIncrementAndDecrementAreScopedToTheModelKey()
+    public function testIncrementAndDecrementAreScopedToTheModelKey(): void
     {
         $counter = EloquentTestCounter::create(['foo' => 2]);
         $other = EloquentTestCounter::create(['foo' => 2]);
@@ -742,7 +742,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame(2, $other->fresh()->foo);
     }
 
-    public function testIncrementAndDecrementEachAreScopedToTheModelKey()
+    public function testIncrementAndDecrementEachAreScopedToTheModelKey(): void
     {
         $counter = EloquentTestCounter::create(['foo' => 2, 'bar' => 5]);
         $other = EloquentTestCounter::create(['foo' => 2, 'bar' => 5]);
@@ -766,7 +766,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame(5, $other->fresh()->bar);
     }
 
-    public function testIncrementEachWithExtraColumns()
+    public function testIncrementEachWithExtraColumns(): void
     {
         $counter = EloquentTestCounter::create(['foo' => 2]);
 
@@ -778,7 +778,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame(7, $counter->fresh()->foo);
     }
 
-    public function testIncrementEachOnANonExistingModelUpdatesEveryRow()
+    public function testIncrementEachOnANonExistingModelUpdatesEveryRow(): void
     {
         EloquentTestCounter::create(['foo' => 1]);
         EloquentTestCounter::create(['foo' => 2]);
@@ -788,7 +788,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame([2, 3], EloquentTestCounter::orderBy('id')->pluck('foo')->all());
     }
 
-    public function testIncrementAndDecrementFireModelEvents()
+    public function testIncrementAndDecrementFireModelEvents(): void
     {
         $counter = EloquentTestCounter::create(['foo' => 1]);
         $events = $this->recordEvents();
@@ -806,7 +806,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         ], $events->getArrayCopy());
     }
 
-    public function testQuietIncrementAndDecrementDoNotFireModelEvents()
+    public function testQuietIncrementAndDecrementDoNotFireModelEvents(): void
     {
         $counter = EloquentTestCounter::create(['foo' => 4, 'bar' => 4]);
         $events = $this->recordEvents();
@@ -824,7 +824,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertFalse($counter->isDirty());
     }
 
-    public function testQuietIncrementAndDecrementWithExtraColumnsLeaveTheExtraColumnsDirty()
+    public function testQuietIncrementAndDecrementWithExtraColumnsLeaveTheExtraColumnsDirty(): void
     {
         $counter = EloquentTestCounter::create(['foo' => 4, 'bar' => 4]);
         $events = $this->recordEvents();
@@ -844,7 +844,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame([], $events->getArrayCopy());
     }
 
-    public function testIncrementEachReturnsFalseWhenTheUpdatingEventIsCancelled()
+    public function testIncrementEachReturnsFalseWhenTheUpdatingEventIsCancelled(): void
     {
         $counter = EloquentTestCounter::create(['foo' => 1]);
 
@@ -861,7 +861,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame(1, $counter->fresh()->foo);
     }
 
-    public function testUpdateOnlyWritesDirtyAttributesAndFiresEvents()
+    public function testUpdateOnlyWritesDirtyAttributesAndFiresEvents(): void
     {
         $counter = EloquentTestCounter::create(['foo' => 1, 'name' => 'taylor']);
         $events = $this->recordEvents();
@@ -877,7 +877,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame(99, $counter->fresh()->foo);
     }
 
-    public function testUpdateUsesTheOriginalPrimaryKey()
+    public function testUpdateUsesTheOriginalPrimaryKey(): void
     {
         $counter = EloquentTestCounter::create(['foo' => 1]);
         $originalKey = $counter->id;
@@ -890,7 +890,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame(2, EloquentTestCounter::find(100)->foo);
     }
 
-    public function testUpdateDoesNotOverrideExplicitTimestamps()
+    public function testUpdateDoesNotOverrideExplicitTimestamps(): void
     {
         $counter = EloquentTestCounter::create(['foo' => 1]);
 
@@ -904,7 +904,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('2020-01-02 00:00:00', $counter->updated_at->toDateTimeString());
     }
 
-    public function testUpdateWithoutTimestampsLeavesTheUpdatedAtColumnAlone()
+    public function testUpdateWithoutTimestampsLeavesTheUpdatedAtColumnAlone(): void
     {
         $counter = EloquentTestCounter::create(['foo' => 1]);
         $counter->newQuery()->toBase()->update(['updated_at' => '2020-01-02 00:00:00']);
@@ -918,7 +918,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('taylor', $counter->fresh()->name);
     }
 
-    public function testDeleteRemovesTheModelOnly()
+    public function testDeleteRemovesTheModelOnly(): void
     {
         $counter = EloquentTestCounter::create(['foo' => 1]);
         $other = EloquentTestCounter::create(['foo' => 2]);
@@ -946,7 +946,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         return $log;
     }
 
-    public function testConfiguredAttributesAreExcludedWhenReplicating()
+    public function testConfiguredAttributesAreExcludedWhenReplicating(): void
     {
         $user = EloquentTestGeneratedUser::create([
             'first_name' => 'Taylor',
@@ -966,7 +966,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('Taylor Otwell', $quietReplica->name);
     }
 
-    public function testBasicModelCollectionRetrieval()
+    public function testBasicModelCollectionRetrieval(): void
     {
         EloquentTestUser::insert([['id' => 1, 'email' => 'taylorotwell@gmail.com'], ['id' => 2, 'email' => 'abigailotwell@gmail.com']]);
 
@@ -980,7 +980,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('abigailotwell@gmail.com', $models[1]->email);
     }
 
-    public function testPaginatedModelCollectionRetrieval()
+    public function testPaginatedModelCollectionRetrieval(): void
     {
         EloquentTestUser::insert([
             ['id' => 1, 'email' => 'taylorotwell@gmail.com'],
@@ -1011,7 +1011,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('foo@gmail.com', $models[0]->email);
     }
 
-    public function testPaginatedModelCollectionRetrievalUsingCallablePerPage()
+    public function testPaginatedModelCollectionRetrievalUsingCallablePerPage(): void
     {
         EloquentTestUser::insert([
             ['id' => 1, 'email' => 'taylorotwell@gmail.com'],
@@ -1076,7 +1076,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('bar@gmail.com', $models[1]->email);
     }
 
-    public function testPaginatedModelCollectionRetrievalWhenNoElements()
+    public function testPaginatedModelCollectionRetrievalWhenNoElements(): void
     {
         Paginator::currentPageResolver(function (): int {
             return 1;
@@ -1094,7 +1094,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertCount(0, $models);
     }
 
-    public function testPaginatedModelCollectionRetrievalWhenNoElementsAndDefaultPerPage()
+    public function testPaginatedModelCollectionRetrievalWhenNoElementsAndDefaultPerPage(): void
     {
         $models = EloquentTestUser::oldest('id')->paginate();
 
@@ -1102,7 +1102,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertInstanceOf(LengthAwarePaginator::class, $models);
     }
 
-    public function testCountForPaginationWithGrouping()
+    public function testCountForPaginationWithGrouping(): void
     {
         EloquentTestUser::insert([
             ['id' => 1, 'email' => 'taylorotwell@gmail.com'],
@@ -1116,7 +1116,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals(3, $query->getCountForPagination());
     }
 
-    public function testCountForPaginationWithGroupingAndSubSelects()
+    public function testCountForPaginationWithGroupingAndSubSelects(): void
     {
         EloquentTestUser::insert([
             ['id' => 1, 'email' => 'taylorotwell@gmail.com'],
@@ -1136,7 +1136,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals(4, $query->getCountForPagination());
     }
 
-    public function testCursorPaginatedModelCollectionRetrieval()
+    public function testCursorPaginatedModelCollectionRetrieval(): void
     {
         EloquentTestUser::insert([
             ['id' => 1, 'email' => 'taylorotwell@gmail.com'],
@@ -1171,7 +1171,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertTrue($models->hasPages());
     }
 
-    public function testPreviousCursorPaginatedModelCollectionRetrieval()
+    public function testPreviousCursorPaginatedModelCollectionRetrieval(): void
     {
         EloquentTestUser::insert([
             ['id' => 1, 'email' => 'taylorotwell@gmail.com'],
@@ -1194,7 +1194,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertTrue($models->hasPages());
     }
 
-    public function testCursorPaginatedModelCollectionRetrievalWhenNoElements()
+    public function testCursorPaginatedModelCollectionRetrievalWhenNoElements(): void
     {
         CursorPaginator::currentCursorResolver(function () {
             return null;
@@ -1212,7 +1212,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertCount(0, $models);
     }
 
-    public function testCursorPaginatedModelCollectionRetrievalWhenNoElementsAndDefaultPerPage()
+    public function testCursorPaginatedModelCollectionRetrievalWhenNoElementsAndDefaultPerPage(): void
     {
         $models = EloquentTestUser::oldest('id')->cursorPaginate();
 
@@ -1220,7 +1220,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertInstanceOf(CursorPaginator::class, $models);
     }
 
-    public function testFirstOrNew()
+    public function testFirstOrNew(): void
     {
         $user1 = EloquentTestUser::firstOrNew(
             ['name' => 'Dries Vints'],
@@ -1230,7 +1230,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('Nuno Maduro', $user1->name);
     }
 
-    public function testFirstOrCreate()
+    public function testFirstOrCreate(): void
     {
         $user1 = EloquentTestUser::firstOrCreate(['email' => 'taylorotwell@gmail.com']);
 
@@ -1263,7 +1263,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('Nuno Maduro', $user4->name);
     }
 
-    public function testCreateOrFirst()
+    public function testCreateOrFirst(): void
     {
         $user1 = EloquentTestUniqueUser::createOrFirst(['email' => 'taylorotwell@gmail.com']);
 
@@ -1296,7 +1296,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('Nuno Maduro', $user4->name);
     }
 
-    public function testCreateOrFirstNonAttributeFieldViolation()
+    public function testCreateOrFirstNonAttributeFieldViolation(): void
     {
         // 'email' and 'screen_name' are unique and independent of each other.
         EloquentTestUniqueUser::create([
@@ -1317,7 +1317,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         );
     }
 
-    public function testCreateOrFirstWithinTransaction()
+    public function testCreateOrFirstWithinTransaction(): void
     {
         $user1 = EloquentTestUniqueUser::create(['email' => 'taylorotwell@gmail.com']);
 
@@ -1333,7 +1333,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         });
     }
 
-    public function testUpdateOrCreate()
+    public function testUpdateOrCreate(): void
     {
         $user1 = EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
 
@@ -1355,7 +1355,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals(2, EloquentTestUser::count());
     }
 
-    public function testUpdateOrCreateOnDifferentConnection()
+    public function testUpdateOrCreateOnDifferentConnection(): void
     {
         EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
 
@@ -1373,7 +1373,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals(2, EloquentTestUser::on('second_connection')->count());
     }
 
-    public function testCheckAndCreateMethodsOnMultiConnections()
+    public function testCheckAndCreateMethodsOnMultiConnections(): void
     {
         EloquentTestUser::create(['id' => 1, 'email' => 'taylorotwell@gmail.com']);
         EloquentTestUser::on('second_connection')->find(
@@ -1402,7 +1402,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals(2, EloquentTestUser::on('second_connection')->count());
     }
 
-    public function testCreatingModelWithEmptyAttributes()
+    public function testCreatingModelWithEmptyAttributes(): void
     {
         $model = EloquentTestNonIncrementing::create([]);
 
@@ -1410,7 +1410,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertFalse($model->wasRecentlyCreated);
     }
 
-    public function testChunk()
+    public function testChunk(): void
     {
         EloquentTestUser::insert([
             ['name' => 'First', 'email' => 'first@example.com'],
@@ -1436,7 +1436,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals(2, $chunks);
     }
 
-    public function testChunksWithLimitsWhereLimitIsLessThanTotal()
+    public function testChunksWithLimitsWhereLimitIsLessThanTotal(): void
     {
         EloquentTestUser::insert([
             ['name' => 'First', 'email' => 'first@example.com'],
@@ -1461,7 +1461,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals(1, $chunks);
     }
 
-    public function testChunksWithLimitsWhereLimitIsMoreThanTotal()
+    public function testChunksWithLimitsWhereLimitIsMoreThanTotal(): void
     {
         EloquentTestUser::insert([
             ['name' => 'First', 'email' => 'first@example.com'],
@@ -1489,7 +1489,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals(2, $chunks);
     }
 
-    public function testChunksWithOffset()
+    public function testChunksWithOffset(): void
     {
         EloquentTestUser::insert([
             ['name' => 'First', 'email' => 'first@example.com'],
@@ -1514,7 +1514,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals(1, $chunks);
     }
 
-    public function testChunksWithOffsetWhereMoreThanTotal()
+    public function testChunksWithOffsetWhereMoreThanTotal(): void
     {
         EloquentTestUser::insert([
             ['name' => 'First', 'email' => 'first@example.com'],
@@ -1531,7 +1531,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals(0, $chunks);
     }
 
-    public function testChunksWithLimitsAndOffsets()
+    public function testChunksWithLimitsAndOffsets(): void
     {
         EloquentTestUser::insert([
             ['name' => 'First', 'email' => 'first@example.com'],
@@ -1563,7 +1563,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals(2, $chunks);
     }
 
-    public function testChunkByIdWithLimits()
+    public function testChunkByIdWithLimits(): void
     {
         EloquentTestUser::insert([
             ['name' => 'First', 'email' => 'first@example.com'],
@@ -1588,7 +1588,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals(1, $chunks);
     }
 
-    public function testChunkByIdWithOffsets()
+    public function testChunkByIdWithOffsets(): void
     {
         EloquentTestUser::insert([
             ['name' => 'First', 'email' => 'first@example.com'],
@@ -1613,7 +1613,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals(1, $chunks);
     }
 
-    public function testChunkByIdWithLimitsAndOffsets()
+    public function testChunkByIdWithLimitsAndOffsets(): void
     {
         EloquentTestUser::insert([
             ['name' => 'First', 'email' => 'first@example.com'],
@@ -1645,7 +1645,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals(2, $chunks);
     }
 
-    public function testLazyWithLimits()
+    public function testLazyWithLimits(): void
     {
         EloquentTestUser::insert([
             ['name' => 'First', 'email' => 'first@example.com'],
@@ -1661,7 +1661,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertCount(1, DB::getQueryLog());
     }
 
-    public function testLazyWithLimitsAndOffsets()
+    public function testLazyWithLimitsAndOffsets(): void
     {
         EloquentTestUser::insert([
             ['name' => 'First', 'email' => 'first@example.com'],
@@ -1678,7 +1678,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame(['Third', 'Fourth', 'Fifth'], $users->pluck('name')->all());
     }
 
-    public function testLazyByIdWithLimits()
+    public function testLazyByIdWithLimits(): void
     {
         EloquentTestUser::insert([
             ['name' => 'First', 'email' => 'first@example.com'],
@@ -1694,7 +1694,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertCount(1, DB::getQueryLog());
     }
 
-    public function testLazyByIdWithLimitsAndOffsets()
+    public function testLazyByIdWithLimitsAndOffsets(): void
     {
         EloquentTestUser::insert([
             ['name' => 'First', 'email' => 'first@example.com'],
@@ -1711,7 +1711,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame(['Third', 'Fourth', 'Fifth'], $users->pluck('name')->all());
     }
 
-    public function testChunkByIdWithNonIncrementingKey()
+    public function testChunkByIdWithNonIncrementingKey(): void
     {
         EloquentTestNonIncrementingSecond::insert([
             ['name' => ' First'],
@@ -1732,7 +1732,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals(2, $i);
     }
 
-    public function testEachByIdWithNonIncrementingKey()
+    public function testEachByIdWithNonIncrementingKey(): void
     {
         EloquentTestNonIncrementingSecond::insert([
             ['name' => ' First'],
@@ -1748,7 +1748,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame([[' First', 0], [' Second', 1], [' Third', 2]], $users);
     }
 
-    public function testPluck()
+    public function testPluck(): void
     {
         EloquentTestUser::insert([
             ['id' => 1, 'email' => 'taylorotwell@gmail.com'],
@@ -1762,7 +1762,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals([1 => 'taylorotwell@gmail.com', 2 => 'abigailotwell@gmail.com'], $keyed);
     }
 
-    public function testPluckWithJoin()
+    public function testPluckWithJoin(): void
     {
         $user1 = EloquentTestUser::create(['id' => 1, 'email' => 'taylorotwell@gmail.com']);
         $user2 = EloquentTestUser::create(['id' => 2, 'email' => 'abigailotwell@gmail.com']);
@@ -1777,7 +1777,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals(['abigailotwell@gmail.com' => 'First post', 'taylorotwell@gmail.com' => 'Second post'], $query->pluck('posts.name', 'users.email AS user_email')->all());
     }
 
-    public function testPluckWithColumnNameContainingASpace()
+    public function testPluckWithColumnNameContainingASpace(): void
     {
         EloquentTestUserWithSpaceInColumnName::insert([
             ['id' => 1, 'email address' => 'taylorotwell@gmail.com'],
@@ -1791,7 +1791,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals([1 => 'taylorotwell@gmail.com', 2 => 'abigailotwell@gmail.com'], $keyed);
     }
 
-    public function testModelKeys()
+    public function testModelKeys(): void
     {
         EloquentTestUser::insert([
             ['id' => 1, 'email' => 'taylorotwell@gmail.com'],
@@ -1801,7 +1801,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame([1, 2], EloquentTestUser::oldest('id')->modelKeys());
     }
 
-    public function testModelKeysWithCastPrimaryKey()
+    public function testModelKeysWithCastPrimaryKey(): void
     {
         EloquentTestUserWithStringCastId::insert([
             ['id' => 1, 'email' => 'taylorotwell@gmail.com'],
@@ -1811,7 +1811,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame(['1', '2'], EloquentTestUserWithStringCastId::oldest('id')->modelKeys());
     }
 
-    public function testModelKeysWithCustomPrimaryKey()
+    public function testModelKeysWithCustomPrimaryKey(): void
     {
         EloquentTestUniqueUserWithCustomKey::insert([
             ['screen_name' => 'first', 'email' => 'taylorotwell@gmail.com'],
@@ -1821,7 +1821,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame(['first', 'second'], EloquentTestUniqueUserWithCustomKey::orderBy('screen_name')->modelKeys());
     }
 
-    public function testModelKeysWithQueryConstraints()
+    public function testModelKeysWithQueryConstraints(): void
     {
         EloquentTestUser::insert([
             ['id' => 1, 'email' => 'taylorotwell@gmail.com'],
@@ -1833,7 +1833,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame([1], EloquentTestUser::oldest('id')->take(1)->modelKeys());
     }
 
-    public function testModelKeysWithRelationshipAndJoin()
+    public function testModelKeysWithRelationshipAndJoin(): void
     {
         $user1 = EloquentTestUser::create(['id' => 1, 'email' => 'taylorotwell@gmail.com']);
         $user2 = EloquentTestUser::create(['id' => 2, 'email' => 'abigailotwell@gmail.com']);
@@ -1849,7 +1849,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals([1, 1], $join->modelKeys());
     }
 
-    public function testFindOrFail()
+    public function testFindOrFail(): void
     {
         EloquentTestUser::insert([
             ['id' => 1, 'email' => 'taylorotwell@gmail.com'],
@@ -1866,7 +1866,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertInstanceOf(EloquentTestUser::class, $multiple[1]);
     }
 
-    public function testFindOrFailWithSingleIdThrowsModelNotFoundException()
+    public function testFindOrFailWithSingleIdThrowsModelNotFoundException(): void
     {
         $this->expectExceptionObject(new ModelNotFoundException('No query results for model [Illuminate\Tests\Database\EloquentTestUser] 1'));
         $this->expectExceptionObject(
@@ -1876,7 +1876,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         EloquentTestUser::findOrFail(1);
     }
 
-    public function testFindOrFailWithMultipleIdsThrowsModelNotFoundException()
+    public function testFindOrFailWithMultipleIdsThrowsModelNotFoundException(): void
     {
         $this->expectExceptionObject(new ModelNotFoundException('No query results for model [Illuminate\Tests\Database\EloquentTestUser] 2, 3'));
         $this->expectExceptionObject(
@@ -1887,7 +1887,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         EloquentTestUser::findOrFail([1, 2, 3]);
     }
 
-    public function testFindOrFailWithMultipleIdsUsingCollectionThrowsModelNotFoundException()
+    public function testFindOrFailWithMultipleIdsUsingCollectionThrowsModelNotFoundException(): void
     {
         $this->expectExceptionObject(new ModelNotFoundException('No query results for model [Illuminate\Tests\Database\EloquentTestUser] 2, 3'));
         $this->expectExceptionObject(
@@ -1898,7 +1898,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         EloquentTestUser::findOrFail(new Collection([1, 1, 2, 3]));
     }
 
-    public function testBelongsToManyFindOrFailAndFindOrWithEnumIds()
+    public function testBelongsToManyFindOrFailAndFindOrWithEnumIds(): void
     {
         $user = EloquentTestUser::create(['id' => 1, 'email' => 'taylorotwell@gmail.com']);
         EloquentTestUser::create(['id' => 5, 'email' => 'first@example.com']);
@@ -1927,7 +1927,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         }
     }
 
-    public function testOneToOneRelationship()
+    public function testOneToOneRelationship(): void
     {
         $user = EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
         $user->post()->create(['name' => 'First Post']);
@@ -1942,7 +1942,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('First Post', $post->name);
     }
 
-    public function testIssetLoadsInRelationshipIfItIsntLoadedAlready()
+    public function testIssetLoadsInRelationshipIfItIsntLoadedAlready(): void
     {
         $user = EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
         $user->post()->create(['name' => 'First Post']);
@@ -1950,7 +1950,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertTrue(isset($user->post->name));
     }
 
-    public function testOneToManyRelationship()
+    public function testOneToManyRelationship(): void
     {
         $user = EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
         $user->posts()->create(['name' => 'First Post']);
@@ -1969,7 +1969,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('taylorotwell@gmail.com', $post2->user->email);
     }
 
-    public function testBasicModelHydration()
+    public function testBasicModelHydration(): void
     {
         $user = new EloquentTestUser(['email' => 'taylorotwell@gmail.com']);
         $user->setConnection('second_connection');
@@ -1988,7 +1988,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertCount(1, $models);
     }
 
-    public function testFirstOrNewOnHasOneRelationShip()
+    public function testFirstOrNewOnHasOneRelationShip(): void
     {
         $user1 = EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
         $post1 = $user1->post()->firstOrNew(['name' => 'First Post'], ['name' => 'New Post']);
@@ -2003,7 +2003,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame($post->id, $post2->id);
     }
 
-    public function testFirstOrCreateOnHasOneRelationShip()
+    public function testFirstOrCreateOnHasOneRelationShip(): void
     {
         $user1 = EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
         $post1 = $user1->post()->firstOrCreate(['name' => 'First Post'], ['name' => 'New Post']);
@@ -2018,7 +2018,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame($post->id, $post2->id);
     }
 
-    public function testHasOnSelfReferencingBelongsToManyRelationship()
+    public function testHasOnSelfReferencingBelongsToManyRelationship(): void
     {
         $user = EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
         $user->friends()->create(['email' => 'abigailotwell@gmail.com']);
@@ -2031,7 +2031,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('taylorotwell@gmail.com', $results->first()->email);
     }
 
-    public function testWhereHasOnSelfReferencingBelongsToManyRelationship()
+    public function testWhereHasOnSelfReferencingBelongsToManyRelationship(): void
     {
         $user = EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
         $user->friends()->create(['email' => 'abigailotwell@gmail.com']);
@@ -2044,7 +2044,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('taylorotwell@gmail.com', $results->first()->email);
     }
 
-    public function testWithWhereHasOnSelfReferencingBelongsToManyRelationship()
+    public function testWithWhereHasOnSelfReferencingBelongsToManyRelationship(): void
     {
         $user = EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
         $user->friends()->create(['email' => 'abigailotwell@gmail.com']);
@@ -2059,7 +2059,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame(['abigailotwell@gmail.com'], $results->first()->friends->pluck('email')->unique()->toArray());
     }
 
-    public function testWithWhereHasWithSpecificColumnsAndCallback()
+    public function testWithWhereHasWithSpecificColumnsAndCallback(): void
     {
         $user = EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
         $user->friends()->create(['email' => 'abigailotwell@gmail.com']);
@@ -2076,7 +2076,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('abigailotwell@gmail.com', $results->first()->friends->first()->email);
     }
 
-    public function testHasOnNestedSelfReferencingBelongsToManyRelationship()
+    public function testHasOnNestedSelfReferencingBelongsToManyRelationship(): void
     {
         $user = EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
         $friend = $user->friends()->create(['email' => 'abigailotwell@gmail.com']);
@@ -2088,7 +2088,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('taylorotwell@gmail.com', $results->first()->email);
     }
 
-    public function testWhereHasOnNestedSelfReferencingBelongsToManyRelationship()
+    public function testWhereHasOnNestedSelfReferencingBelongsToManyRelationship(): void
     {
         $user = EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
         $friend = $user->friends()->create(['email' => 'abigailotwell@gmail.com']);
@@ -2102,7 +2102,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('taylorotwell@gmail.com', $results->first()->email);
     }
 
-    public function testWithWhereHasOnNestedSelfReferencingBelongsToManyRelationship()
+    public function testWithWhereHasOnNestedSelfReferencingBelongsToManyRelationship(): void
     {
         $user = EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
         $friend = $user->friends()->create(['email' => 'abigailotwell@gmail.com']);
@@ -2119,7 +2119,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame(['foo@gmail.com'], $results->first()->friends->pluck('friends')->flatten()->pluck('email')->unique()->toArray());
     }
 
-    public function testHasOnSelfReferencingBelongsToManyRelationshipWithWherePivot()
+    public function testHasOnSelfReferencingBelongsToManyRelationshipWithWherePivot(): void
     {
         $user = EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
         $user->friends()->create(['email' => 'abigailotwell@gmail.com']);
@@ -2130,7 +2130,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('taylorotwell@gmail.com', $results->first()->email);
     }
 
-    public function testHasOnNestedSelfReferencingBelongsToManyRelationshipWithWherePivot()
+    public function testHasOnNestedSelfReferencingBelongsToManyRelationshipWithWherePivot(): void
     {
         $user = EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
         $friend = $user->friends()->create(['email' => 'abigailotwell@gmail.com']);
@@ -2142,7 +2142,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('taylorotwell@gmail.com', $results->first()->email);
     }
 
-    public function testHasOnSelfReferencingBelongsToRelationship()
+    public function testHasOnSelfReferencingBelongsToRelationship(): void
     {
         $parentPost = EloquentTestPost::create(['name' => 'Parent Post', 'user_id' => 1]);
         EloquentTestPost::create(['name' => 'Child Post', 'parent_id' => $parentPost->id, 'user_id' => 2]);
@@ -2153,7 +2153,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('Child Post', $results->first()->name);
     }
 
-    public function testAggregatedValuesOfDatetimeField()
+    public function testAggregatedValuesOfDatetimeField(): void
     {
         EloquentTestUser::insert([
             ['id' => 1, 'email' => 'test1@test.test', 'created_at' => '2016-08-10 09:21:00', 'updated_at' => Carbon::now()],
@@ -2164,7 +2164,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('2016-08-01 12:00:00', EloquentTestUser::min('created_at'));
     }
 
-    public function testWhereHasOnSelfReferencingBelongsToRelationship()
+    public function testWhereHasOnSelfReferencingBelongsToRelationship(): void
     {
         $parentPost = EloquentTestPost::create(['name' => 'Parent Post', 'user_id' => 1]);
         EloquentTestPost::create(['name' => 'Child Post', 'parent_id' => $parentPost->id, 'user_id' => 2]);
@@ -2177,7 +2177,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('Child Post', $results->first()->name);
     }
 
-    public function testWithWhereHasOnSelfReferencingBelongsToRelationship()
+    public function testWithWhereHasOnSelfReferencingBelongsToRelationship(): void
     {
         $parentPost = EloquentTestPost::create(['name' => 'Parent Post', 'user_id' => 1]);
         EloquentTestPost::create(['name' => 'Child Post', 'parent_id' => $parentPost->id, 'user_id' => 2]);
@@ -2192,7 +2192,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('Parent Post', $results->first()->parentPost->name);
     }
 
-    public function testHasOnNestedSelfReferencingBelongsToRelationship()
+    public function testHasOnNestedSelfReferencingBelongsToRelationship(): void
     {
         $grandParentPost = EloquentTestPost::create(['name' => 'Grandparent Post', 'user_id' => 1]);
         $parentPost = EloquentTestPost::create(['name' => 'Parent Post', 'parent_id' => $grandParentPost->id, 'user_id' => 2]);
@@ -2204,7 +2204,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('Child Post', $results->first()->name);
     }
 
-    public function testWhereHasOnNestedSelfReferencingBelongsToRelationship()
+    public function testWhereHasOnNestedSelfReferencingBelongsToRelationship(): void
     {
         $grandParentPost = EloquentTestPost::create(['name' => 'Grandparent Post', 'user_id' => 1]);
         $parentPost = EloquentTestPost::create(['name' => 'Parent Post', 'parent_id' => $grandParentPost->id, 'user_id' => 2]);
@@ -2218,7 +2218,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('Child Post', $results->first()->name);
     }
 
-    public function testWithWhereHasOnNestedSelfReferencingBelongsToRelationship()
+    public function testWithWhereHasOnNestedSelfReferencingBelongsToRelationship(): void
     {
         $grandParentPost = EloquentTestPost::create(['name' => 'Grandparent Post', 'user_id' => 1]);
         $parentPost = EloquentTestPost::create(['name' => 'Parent Post', 'parent_id' => $grandParentPost->id, 'user_id' => 2]);
@@ -2236,7 +2236,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('Grandparent Post', $results->first()->parentPost->parentPost->name);
     }
 
-    public function testHasOnSelfReferencingHasManyRelationship()
+    public function testHasOnSelfReferencingHasManyRelationship(): void
     {
         $parentPost = EloquentTestPost::create(['name' => 'Parent Post', 'user_id' => 1]);
         EloquentTestPost::create(['name' => 'Child Post', 'parent_id' => $parentPost->id, 'user_id' => 2]);
@@ -2247,7 +2247,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('Parent Post', $results->first()->name);
     }
 
-    public function testWhereHasOnSelfReferencingHasManyRelationship()
+    public function testWhereHasOnSelfReferencingHasManyRelationship(): void
     {
         $parentPost = EloquentTestPost::create(['name' => 'Parent Post', 'user_id' => 1]);
         EloquentTestPost::create(['name' => 'Child Post', 'parent_id' => $parentPost->id, 'user_id' => 2]);
@@ -2260,7 +2260,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('Parent Post', $results->first()->name);
     }
 
-    public function testWithWhereHasOnSelfReferencingHasManyRelationship()
+    public function testWithWhereHasOnSelfReferencingHasManyRelationship(): void
     {
         $parentPost = EloquentTestPost::create(['name' => 'Parent Post', 'user_id' => 1]);
         EloquentTestPost::create(['name' => 'Child Post', 'parent_id' => $parentPost->id, 'user_id' => 2]);
@@ -2275,7 +2275,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame(['Child Post'], $results->first()->childPosts->pluck('name')->unique()->toArray());
     }
 
-    public function testHasOnNestedSelfReferencingHasManyRelationship()
+    public function testHasOnNestedSelfReferencingHasManyRelationship(): void
     {
         $grandParentPost = EloquentTestPost::create(['name' => 'Grandparent Post', 'user_id' => 1]);
         $parentPost = EloquentTestPost::create(['name' => 'Parent Post', 'parent_id' => $grandParentPost->id, 'user_id' => 2]);
@@ -2287,7 +2287,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('Grandparent Post', $results->first()->name);
     }
 
-    public function testWhereHasOnNestedSelfReferencingHasManyRelationship()
+    public function testWhereHasOnNestedSelfReferencingHasManyRelationship(): void
     {
         $grandParentPost = EloquentTestPost::create(['name' => 'Grandparent Post', 'user_id' => 1]);
         $parentPost = EloquentTestPost::create(['name' => 'Parent Post', 'parent_id' => $grandParentPost->id, 'user_id' => 2]);
@@ -2301,7 +2301,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('Grandparent Post', $results->first()->name);
     }
 
-    public function testWithWhereHasOnNestedSelfReferencingHasManyRelationship()
+    public function testWithWhereHasOnNestedSelfReferencingHasManyRelationship(): void
     {
         $grandParentPost = EloquentTestPost::create(['name' => 'Grandparent Post', 'user_id' => 1]);
         $parentPost = EloquentTestPost::create(['name' => 'Parent Post', 'parent_id' => $grandParentPost->id, 'user_id' => 2]);
@@ -2318,7 +2318,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame(['Child Post'], $results->first()->childPosts->pluck('childPosts')->flatten()->pluck('name')->unique()->toArray());
     }
 
-    public function testHasWithNonWhereBindings()
+    public function testHasWithNonWhereBindings(): void
     {
         $user = EloquentTestUser::create(['id' => 1, 'email' => 'taylorotwell@gmail.com']);
 
@@ -2333,7 +2333,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals($questionMarksCount, $bindingsCount);
     }
 
-    public function testHasOnMorphToRelationship()
+    public function testHasOnMorphToRelationship(): void
     {
         $post = EloquentTestPost::create(['name' => 'Morph Post', 'user_id' => 1]);
         (new EloquentTestPhoto)->imageable()->associate($post)->fill(['name' => 'Morph Photo'])->save();
@@ -2343,7 +2343,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals(1, $photos->count());
     }
 
-    public function testBelongsToManyRelationshipModelsAreProperlyHydratedWithSoleQuery()
+    public function testBelongsToManyRelationshipModelsAreProperlyHydratedWithSoleQuery(): void
     {
         $user = EloquentTestUserWithCustomFriendPivot::create(['email' => 'taylorotwell@gmail.com']);
         $user->friends()->create(['email' => 'abigailotwell@gmail.com']);
@@ -2357,14 +2357,14 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertInstanceOf(EloquentTestFriendPivot::class, $soleFriend->pivot);
     }
 
-    public function testBelongsToManyRelationshipMissingModelExceptionWithSoleQueryWorks()
+    public function testBelongsToManyRelationshipMissingModelExceptionWithSoleQueryWorks(): void
     {
         $this->expectException(ModelNotFoundException::class);
         $user = EloquentTestUserWithCustomFriendPivot::create(['email' => 'taylorotwell@gmail.com']);
         $user->friends()->where('email', 'abigailotwell@gmail.com')->sole();
     }
 
-    public function testBelongsToManyRelationshipModelsAreProperlyHydratedOverChunkedRequest()
+    public function testBelongsToManyRelationshipModelsAreProperlyHydratedOverChunkedRequest(): void
     {
         $user = EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
         $friend = $user->friends()->create(['email' => 'abigailotwell@gmail.com']);
@@ -2377,7 +2377,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         });
     }
 
-    public function testBelongsToManyRelationshipModelsAreProperlyHydratedOverEachRequest()
+    public function testBelongsToManyRelationshipModelsAreProperlyHydratedOverEachRequest(): void
     {
         $user = EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
         $friend = $user->friends()->create(['email' => 'abigailotwell@gmail.com']);
@@ -2389,7 +2389,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         });
     }
 
-    public function testBelongsToManyRelationshipModelsAreProperlyHydratedOverChunkMapRequest()
+    public function testBelongsToManyRelationshipModelsAreProperlyHydratedOverChunkMapRequest(): void
     {
         $user = EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
         $friend = $user->friends()->create(['email' => 'abigailotwell@gmail.com']);
@@ -2402,7 +2402,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals($friend->id, $results->first()->pivot->friend_id);
     }
 
-    public function testCursorDoesNotCreateExtraModelInstancesForEachRecord()
+    public function testCursorDoesNotCreateExtraModelInstancesForEachRecord(): void
     {
         EloquentTestUser::insert([
             ['email' => 'taylorotwell@gmail.com'],
@@ -2420,7 +2420,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame(4, EloquentTestUserWithInstanceCount::$instances);
     }
 
-    public function testBelongsToManyRelationshipModelsAreProperlyHydratedOverCursorRequest()
+    public function testBelongsToManyRelationshipModelsAreProperlyHydratedOverCursorRequest(): void
     {
         $user = EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
         $friend = $user->friends()->create(['email' => 'abigailotwell@gmail.com']);
@@ -2432,7 +2432,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         }
     }
 
-    public function testWhereAttachedTo()
+    public function testWhereAttachedTo(): void
     {
         EloquentTestUser::insert([
             ['email' => 'user1@gmail.com'],
@@ -2464,7 +2464,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertTrue($achievedByUser1or2->contains($achievement3));
     }
 
-    public function testBasicHasManyEagerLoading()
+    public function testBasicHasManyEagerLoading(): void
     {
         $user = EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
         $user->posts()->create(['name' => 'First Post']);
@@ -2476,7 +2476,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('taylorotwell@gmail.com', $post->first()->user->email);
     }
 
-    public function testBasicNestedSelfReferencingHasManyEagerLoading()
+    public function testBasicNestedSelfReferencingHasManyEagerLoading(): void
     {
         $user = EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
         $post = $user->posts()->create(['name' => 'First Post']);
@@ -2496,7 +2496,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('taylorotwell@gmail.com', $post->first()->parentPost->user->email);
     }
 
-    public function testBasicMorphManyRelationship()
+    public function testBasicMorphManyRelationship(): void
     {
         $user = EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
         $user->photos()->create(['name' => 'Avatar 1']);
@@ -2526,7 +2526,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('First Post', $photos[3]->imageable->name);
     }
 
-    public function testMorphMapIsUsedForCreatingAndFetchingThroughRelation()
+    public function testMorphMapIsUsedForCreatingAndFetchingThroughRelation(): void
     {
         Relation::morphMap([
             'user' => EloquentTestUser::class,
@@ -2557,7 +2557,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('post', $post->photos[1]->imageable_type);
     }
 
-    public function testMorphMapIsUsedWhenFetchingParent()
+    public function testMorphMapIsUsedWhenFetchingParent(): void
     {
         Relation::morphMap([
             'user' => EloquentTestUser::class,
@@ -2572,7 +2572,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertInstanceOf(EloquentTestUser::class, $photo->imageable);
     }
 
-    public function testMorphMapIsMergedByDefault()
+    public function testMorphMapIsMergedByDefault(): void
     {
         $map1 = [
             'user' => EloquentTestUser::class,
@@ -2587,7 +2587,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals(array_merge($map1, $map2), Relation::morphMap());
     }
 
-    public function testMorphMapOverwritesCurrentMap()
+    public function testMorphMapOverwritesCurrentMap(): void
     {
         $map1 = [
             'user' => EloquentTestUser::class,
@@ -2602,14 +2602,14 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals($map2, Relation::morphMap());
     }
 
-    public function testEmptyMorphToRelationship()
+    public function testEmptyMorphToRelationship(): void
     {
         $photo = new EloquentTestPhoto;
 
         $this->assertNull($photo->imageable);
     }
 
-    public function testSaveOrFail()
+    public function testSaveOrFail(): void
     {
         $date = '1970-01-01';
         $post = new EloquentTestPost([
@@ -2620,7 +2620,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals(1, EloquentTestPost::count());
     }
 
-    public function testSavingJSONFields()
+    public function testSavingJSONFields(): void
     {
         $model = EloquentTestWithJSON::create(['json' => ['x' => 0]]);
         $this->assertEquals(['x' => 0], $model->json);
@@ -2636,7 +2636,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals(['x' => 0, 'y' => 1, 'a' => ['b' => 3]], $model->json);
     }
 
-    public function testSaveOrFailWithDuplicatedEntry()
+    public function testSaveOrFailWithDuplicatedEntry(): void
     {
         $this->expectException(QueryException::class);
         $this->expectExceptionMessage('SQLSTATE[23000]:');
@@ -2653,7 +2653,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $post->saveOrFail();
     }
 
-    public function testMultiInsertsWithDifferentValues()
+    public function testMultiInsertsWithDifferentValues(): void
     {
         $date = '1970-01-01';
         $result = EloquentTestPost::insert([
@@ -2665,7 +2665,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals(2, EloquentTestPost::count());
     }
 
-    public function testMultiInsertsWithSameValues()
+    public function testMultiInsertsWithSameValues(): void
     {
         $date = '1970-01-01';
         $result = EloquentTestPost::insert([
@@ -2677,7 +2677,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals(2, EloquentTestPost::count());
     }
 
-    public function testNestedTransactions()
+    public function testNestedTransactions(): void
     {
         $user = EloquentTestUser::create(['email' => 'taylor@laravel.com']);
         $this->connection()->transaction(function () use ($user): void {
@@ -2695,7 +2695,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         });
     }
 
-    public function testNestedTransactionsUsingSaveOrFailWillSucceed()
+    public function testNestedTransactionsUsingSaveOrFailWillSucceed(): void
     {
         $user = EloquentTestUser::create(['email' => 'taylor@laravel.com']);
         $this->connection()->transaction(function () use ($user): void {
@@ -2712,7 +2712,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         });
     }
 
-    public function testNestedTransactionsUsingSaveOrFailWillFails()
+    public function testNestedTransactionsUsingSaveOrFailWillFails(): void
     {
         $user = EloquentTestUser::create(['email' => 'taylor@laravel.com']);
         $this->connection()->transaction(function () use ($user): void {
@@ -2730,7 +2730,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         });
     }
 
-    public function testToArrayIncludesDefaultFormattedTimestamps()
+    public function testToArrayIncludesDefaultFormattedTimestamps(): void
     {
         $model = new EloquentTestUser;
 
@@ -2745,7 +2745,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('2012-12-05T00:00:00.000000Z', $array['updated_at']);
     }
 
-    public function testToArrayIncludesCustomFormattedTimestamps()
+    public function testToArrayIncludesCustomFormattedTimestamps(): void
     {
         $model = new EloquentTestUserWithCustomDateSerialization;
 
@@ -2760,7 +2760,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('05-12-12', $array['updated_at']);
     }
 
-    public function testIncrementingPrimaryKeysAreCastToIntegersByDefault()
+    public function testIncrementingPrimaryKeysAreCastToIntegersByDefault(): void
     {
         EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
 
@@ -2768,7 +2768,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertIsInt($user->id);
     }
 
-    public function testDefaultIncrementingPrimaryKeyIntegerCastCanBeOverwritten()
+    public function testDefaultIncrementingPrimaryKeyIntegerCastCanBeOverwritten(): void
     {
         EloquentTestUserWithStringCastId::create(['email' => 'taylorotwell@gmail.com']);
 
@@ -2776,7 +2776,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertIsString($user->id);
     }
 
-    public function testRelationsArePreloadedInGlobalScope()
+    public function testRelationsArePreloadedInGlobalScope(): void
     {
         $user = EloquentTestUserWithGlobalScope::create(['email' => 'taylorotwell@gmail.com']);
         $user->posts()->create(['name' => 'My Post']);
@@ -2786,14 +2786,14 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertCount(1, $result->getRelations());
     }
 
-    public function testModelIgnoredByGlobalScopeCanBeRefreshed()
+    public function testModelIgnoredByGlobalScopeCanBeRefreshed(): void
     {
         $user = EloquentTestUserWithOmittingGlobalScope::create(['id' => 1, 'email' => 'taylorotwell@gmail.com']);
 
         $this->assertNotNull($user->fresh());
     }
 
-    public function testGlobalScopeCanBeRemovedByOtherGlobalScope()
+    public function testGlobalScopeCanBeRemovedByOtherGlobalScope(): void
     {
         $user = EloquentTestUserWithGlobalScopeRemovingOtherScope::create(['id' => 1, 'email' => 'taylorotwell@gmail.com']);
         $user->delete();
@@ -2801,7 +2801,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertNotNull(EloquentTestUserWithGlobalScopeRemovingOtherScope::find($user->id));
     }
 
-    public function testForPageBeforeIdCorrectlyPaginates()
+    public function testForPageBeforeIdCorrectlyPaginates(): void
     {
         EloquentTestUser::insert([
             ['id' => 1, 'email' => 'taylorotwell@gmail.com'],
@@ -2817,7 +2817,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals(1, $results->first()->id);
     }
 
-    public function testForPageAfterIdCorrectlyPaginates()
+    public function testForPageAfterIdCorrectlyPaginates(): void
     {
         EloquentTestUser::insert([
             ['id' => 1, 'email' => 'taylorotwell@gmail.com'],
@@ -2833,7 +2833,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals(2, $results->first()->id);
     }
 
-    public function testMorphToRelationsAcrossDatabaseConnections()
+    public function testMorphToRelationsAcrossDatabaseConnections(): void
     {
         $item = null;
 
@@ -2848,7 +2848,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertInstanceOf(EloquentTestItem::class, $item);
     }
 
-    public function testEagerLoadedMorphToRelationsOnAnotherDatabaseConnection()
+    public function testEagerLoadedMorphToRelationsOnAnotherDatabaseConnection(): void
     {
         EloquentTestPost::create(['id' => 1, 'name' => 'Default Connection Post', 'user_id' => 1]);
         EloquentTestPhoto::create(['id' => 1, 'imageable_type' => EloquentTestPost::class, 'imageable_id' => 1, 'name' => 'Photo']);
@@ -2865,7 +2865,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('Second Connection Post', $secondConnectionPost->name);
     }
 
-    public function testBelongsToManyCustomPivot()
+    public function testBelongsToManyCustomPivot(): void
     {
         $john = EloquentTestUserWithCustomFriendPivot::create(['id' => 1, 'name' => 'John Doe', 'email' => 'johndoe@example.com']);
         $jane = EloquentTestUserWithCustomFriendPivot::create(['id' => 2, 'name' => 'Jane Doe', 'email' => 'janedoe@example.com']);
@@ -2889,7 +2889,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('Jule Doe', $johnWithFriends->friends->find(4)->pivot->friend->name);
     }
 
-    public function testIsAfterRetrievingTheSameModel()
+    public function testIsAfterRetrievingTheSameModel(): void
     {
         $saved = EloquentTestUser::create(['id' => 1, 'email' => 'taylorotwell@gmail.com']);
         $retrieved = EloquentTestUser::find(1);
@@ -2897,7 +2897,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertTrue($saved->is($retrieved));
     }
 
-    public function testFreshMethodOnModel()
+    public function testFreshMethodOnModel(): void
     {
         $now = Carbon::now()->startOfSecond();
         $nowSerialized = $now->toJSON();
@@ -2972,7 +2972,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertNull($freshNotStoredUser);
     }
 
-    public function testFreshMethodOnCollection()
+    public function testFreshMethodOnCollection(): void
     {
         EloquentTestUser::insert([['id' => 1, 'email' => 'taylorotwell@gmail.com'], ['id' => 2, 'email' => 'taylorotwell@gmail.com']]);
 
@@ -2993,7 +2993,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('dev@mathieutu.ovh', $refreshedUsers[1]->email);
     }
 
-    public function testTimestampsUsingDefaultDateFormat()
+    public function testTimestampsUsingDefaultDateFormat(): void
     {
         $model = new EloquentTestUser;
         $model->setDateFormat('Y-m-d H:i:s'); // Default MySQL/PostgreSQL/SQLite date format
@@ -3004,7 +3004,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('2017-11-14 08:23:19', $model->fromDateTime($model->getAttribute('created_at')));
     }
 
-    public function testTimestampsUsingDefaultSqlServerDateFormat()
+    public function testTimestampsUsingDefaultSqlServerDateFormat(): void
     {
         $model = new EloquentTestUser;
         $model->setDateFormat('Y-m-d H:i:s.v'); // Default SQL Server date format
@@ -3017,7 +3017,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('2017-11-14 08:23:19.734', $model->fromDateTime($model->getAttribute('updated_at')));
     }
 
-    public function testTimestampsUsingCustomDateFormat()
+    public function testTimestampsUsingCustomDateFormat(): void
     {
         // Simulating using custom precisions with timestamps(4)
         $model = new EloquentTestUser;
@@ -3032,7 +3032,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('2017-11-14 08:23:19.734800', $model->fromDateTime($model->getAttribute('updated_at')));
     }
 
-    public function testTimestampsUsingOldSqlServerDateFormat()
+    public function testTimestampsUsingOldSqlServerDateFormat(): void
     {
         $model = new EloquentTestUser;
         $model->setDateFormat('Y-m-d H:i:s.000'); // Old SQL Server date format
@@ -3060,7 +3060,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertFalse(Carbon::hasFormat('2017-11-14 08:23:19.734', $model->getDateFormat()));
     }
 
-    public function testSpecialFormats()
+    public function testSpecialFormats(): void
     {
         $model = new EloquentTestUser;
         $model->setDateFormat('!Y-d-m \\Y');
@@ -3088,7 +3088,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('2020-09-11 00:00:00.000000', $date->format('Y-m-d H:i:s.u'), 'the date should respect the whole format');
     }
 
-    public function testUpdatingChildModelTouchesParent()
+    public function testUpdatingChildModelTouchesParent(): void
     {
         $before = Carbon::now();
 
@@ -3106,7 +3106,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertTrue($future->isSameDay($user->fresh()->updated_at), 'It is not touching models related timestamps.');
     }
 
-    public function testMultiLevelTouchingWorks()
+    public function testMultiLevelTouchingWorks(): void
     {
         $before = Carbon::now();
 
@@ -3124,7 +3124,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertTrue($future->isSameDay($user->fresh()->updated_at), 'It is not touching models related timestamps.');
     }
 
-    public function testTouchingIsSkippedWhenTheOwnerDoesNotExist()
+    public function testTouchingIsSkippedWhenTheOwnerDoesNotExist(): void
     {
         $before = Carbon::now();
 
@@ -3142,7 +3142,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertFalse($future->isSameDay($post->fresh()->updated_at));
     }
 
-    public function testDeletingChildModelTouchesParentTimestamps()
+    public function testDeletingChildModelTouchesParentTimestamps(): void
     {
         $before = Carbon::now();
 
@@ -3159,7 +3159,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertTrue($future->isSameDay($user->fresh()->updated_at), 'It is not touching models related timestamps.');
     }
 
-    public function testTouchingChildModelUpdatesParentsTimestamps()
+    public function testTouchingChildModelUpdatesParentsTimestamps(): void
     {
         $before = Carbon::now();
 
@@ -3177,7 +3177,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertTrue($future->isSameDay($user->fresh()->updated_at), 'It is not touching models related timestamps.');
     }
 
-    public function testTouchingChildModelRespectsParentNoTouching()
+    public function testTouchingChildModelRespectsParentNoTouching(): void
     {
         $before = Carbon::now();
 
@@ -3204,7 +3204,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         );
     }
 
-    public function testUpdatingChildPostRespectsNoTouchingDefinition()
+    public function testUpdatingChildPostRespectsNoTouchingDefinition(): void
     {
         $before = Carbon::now();
 
@@ -3224,7 +3224,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertTrue($before->isSameDay($user->fresh()->updated_at), 'It is touching models relationships when it should be disabled.');
     }
 
-    public function testUpdatingModelInTheDisabledScopeTouchesItsOwnTimestamps()
+    public function testUpdatingModelInTheDisabledScopeTouchesItsOwnTimestamps(): void
     {
         $before = Carbon::now();
 
@@ -3244,7 +3244,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertTrue($before->isSameDay($user->fresh()->updated_at), 'It is touching models when it should be disabled.');
     }
 
-    public function testDeletingChildModelRespectsTheNoTouchingRule()
+    public function testDeletingChildModelRespectsTheNoTouchingRule(): void
     {
         $before = Carbon::now();
 
@@ -3263,7 +3263,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertTrue($before->isSameDay($user->fresh()->updated_at), 'It is touching models when it should be disabled.');
     }
 
-    public function testRespectedMultiLevelTouchingChain()
+    public function testRespectedMultiLevelTouchingChain(): void
     {
         $before = Carbon::now();
 
@@ -3283,7 +3283,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertTrue($before->isSameDay($user->fresh()->updated_at), 'It is touching models when it should be disabled.');
     }
 
-    public function testTouchesGreatParentEvenWhenParentIsInNoTouchScope()
+    public function testTouchesGreatParentEvenWhenParentIsInNoTouchScope(): void
     {
         $before = Carbon::now();
 
@@ -3303,7 +3303,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertTrue($future->isSameDay($user->fresh()->updated_at), 'It is touching models when it should be disabled.');
     }
 
-    public function testCanNestCallsOfNoTouching()
+    public function testCanNestCallsOfNoTouching(): void
     {
         $before = Carbon::now();
 
@@ -3325,7 +3325,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertTrue($before->isSameDay($user->fresh()->updated_at), 'It is touching models when it should be disabled.');
     }
 
-    public function testCanPassArrayOfModelsToIgnore()
+    public function testCanPassArrayOfModelsToIgnore(): void
     {
         $before = Carbon::now();
 
@@ -3345,7 +3345,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertTrue($before->isSameDay($user->fresh()->updated_at), 'It is touching models when it should be disabled.');
     }
 
-    public function testWhenBaseModelIsIgnoredAllChildModelsAreIgnored()
+    public function testWhenBaseModelIsIgnoredAllChildModelsAreIgnored(): void
     {
         $this->assertFalse(Model::isIgnoringTouch());
         $this->assertFalse(User::isIgnoringTouch());
@@ -3359,7 +3359,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertFalse(Model::isIgnoringTouch());
     }
 
-    public function testChildModelsAreIgnored()
+    public function testChildModelsAreIgnored(): void
     {
         $this->assertFalse(Model::isIgnoringTouch());
         $this->assertFalse(User::isIgnoringTouch());
@@ -3376,7 +3376,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertFalse(Model::isIgnoringTouch());
     }
 
-    public function testPivotsCanBeRefreshed()
+    public function testPivotsCanBeRefreshed(): void
     {
         EloquentTestFriendLevel::create(['id' => 1, 'level' => 'acquaintance']);
         EloquentTestFriendLevel::create(['id' => 2, 'level' => 'friend']);
@@ -3398,7 +3398,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertEquals(2, $pivot->friend_level_id);
     }
 
-    public function testMorphPivotsCanBeRefreshed()
+    public function testMorphPivotsCanBeRefreshed(): void
     {
         $post = EloquentTestPost::create(['name' => 'MorphToMany Post', 'user_id' => 1]);
         $post->tags()->create(['id' => 1, 'name' => 'News']);
@@ -3423,7 +3423,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('primary', $pivot->taxonomy);
     }
 
-    public function testTouchingChaperonedChildModelUpdatesParentTimestamps()
+    public function testTouchingChaperonedChildModelUpdatesParentTimestamps(): void
     {
         $before = Carbon::now();
 
@@ -3441,7 +3441,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertTrue($future->isSameDay($one->fresh()->updated_at), 'It is not touching chaperoned models related timestamps.');
     }
 
-    public function testTouchingBiDirectionalChaperonedModelUpdatesAllRelatedTimestamps()
+    public function testTouchingBiDirectionalChaperonedModelUpdatesAllRelatedTimestamps(): void
     {
         $before = Carbon::now();
 
@@ -3478,7 +3478,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         }
     }
 
-    public function testCanFillAndInsert()
+    public function testCanFillAndInsert(): void
     {
         DB::enableQueryLog();
         Carbon::setTestNow('2025-03-15T07:32:00Z');
@@ -3524,7 +3524,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         });
     }
 
-    public function testCanFillAndInsertWithUniqueStringIds()
+    public function testCanFillAndInsertWithUniqueStringIds(): void
     {
         Str::createUuidsUsingSequence([
             '00000000-0000-7000-0000-000000000000',
@@ -3571,7 +3571,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('22222222-0000-7000-0000-000000000000', $chris->uuid);
     }
 
-    public function testFillAndInsertOrIgnore()
+    public function testFillAndInsertOrIgnore(): void
     {
         Str::createUuidsUsingSequence([
             '00000000-0000-7000-0000-000000000000',
@@ -3602,7 +3602,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         );
     }
 
-    public function testFillAndInsertGetId()
+    public function testFillAndInsertGetId(): void
     {
         Str::createUuidsUsingSequence([
             '00000000-0000-7000-0000-000000000000',

@@ -33,7 +33,7 @@ class ConsoleScheduledEventTest extends TestCase
         date_default_timezone_set($this->defaultTimezone);
     }
 
-    public function testBasicCronCompilation()
+    public function testBasicCronCompilation(): void
     {
         $appDouble = Double::for(ApplicationContract::class, override: true);
         $appDouble->expects('isDownForMaintenance')->times(3)->returns(false);
@@ -79,7 +79,7 @@ class ConsoleScheduledEventTest extends TestCase
             $eventB->hourly()->weekdays()->getExpression());
     }
 
-    public function testEventIsDueCheck()
+    public function testEventIsDueCheck(): void
     {
         $appDouble = Double::for(ApplicationContract::class, override: true);
         $appDouble->expects('isDownForMaintenance')->times(2)->returns(false);
@@ -96,7 +96,7 @@ class ConsoleScheduledEventTest extends TestCase
         $this->assertTrue($event->isDue($app));
     }
 
-    public function testTimeBetweenChecks()
+    public function testTimeBetweenChecks(): void
     {
         $app = new Application;
 
@@ -121,7 +121,7 @@ class ConsoleScheduledEventTest extends TestCase
         $this->assertFalse($event->between('10:00', '8:00')->filtersPass($app));
     }
 
-    public function testTimeBetweenChecksTimezoneCallOrder()
+    public function testTimeBetweenChecksTimezoneCallOrder(): void
     {
         $app = new Application;
 
@@ -140,7 +140,7 @@ class ConsoleScheduledEventTest extends TestCase
         $this->assertFalse($event->unlessBetween('10:00', '12:00')->timezone('Europe/Rome')->filtersPass($app));
     }
 
-    public function testTimeUnlessBetweenChecks()
+    public function testTimeUnlessBetweenChecks(): void
     {
         $app = new Application;
 
@@ -165,7 +165,7 @@ class ConsoleScheduledEventTest extends TestCase
         $this->assertTrue($event->unlessBetween('10:00', '8:00')->filtersPass($app));
     }
 
-    public function testEnvironmentsWithEnums()
+    public function testEnvironmentsWithEnums(): void
     {
         $event = new Event(new FakeEventMutex, 'php foo');
 

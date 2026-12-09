@@ -24,7 +24,7 @@ class ReceiveFileTest extends TestCase
         parent::setUp();
     }
 
-    public function testItCanReceiveAFile()
+    public function testItCanReceiveAFile(): void
     {
         $result = Storage::temporaryUploadUrl('receive-file-test.txt', Carbon::now()->addMinute());
 
@@ -34,7 +34,7 @@ class ReceiveFileTest extends TestCase
         Storage::assertExists('receive-file-test.txt', 'Hello World');
     }
 
-    public function testItWill403OnWrongSignature()
+    public function testItWill403OnWrongSignature(): void
     {
         $result = Storage::temporaryUploadUrl('receive-file-test.txt', Carbon::now()->addMinute());
 
@@ -46,7 +46,7 @@ class ReceiveFileTest extends TestCase
         Storage::assertMissing('receive-file-test.txt');
     }
 
-    public function testItWill403OnExpiredUrl()
+    public function testItWill403OnExpiredUrl(): void
     {
         $result = Storage::temporaryUploadUrl('receive-file-test.txt', Carbon::now()->subMinute());
 
@@ -56,7 +56,7 @@ class ReceiveFileTest extends TestCase
         Storage::assertMissing('receive-file-test.txt');
     }
 
-    public function testDownloadUrlCannotBeUsedForUpload()
+    public function testDownloadUrlCannotBeUsedForUpload(): void
     {
         Storage::put('receive-file-test.txt', 'Original Content');
 
@@ -68,7 +68,7 @@ class ReceiveFileTest extends TestCase
         $this->assertSame('Original Content', Storage::get('receive-file-test.txt'));
     }
 
-    public function testUploadUrlCannotBeUsedForDownload()
+    public function testUploadUrlCannotBeUsedForDownload(): void
     {
         Storage::put('receive-file-test.txt', 'Secret Content');
 
@@ -80,7 +80,7 @@ class ReceiveFileTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testItCanReceiveAFileWithUriDelimitersInThePath()
+    public function testItCanReceiveAFileWithUriDelimitersInThePath(): void
     {
         $result = Storage::temporaryUploadUrl('receive-file-test.txt?pad=x', Carbon::now()->addMinute());
 
@@ -92,7 +92,7 @@ class ReceiveFileTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testTemporaryUploadUrlPreservesPathSeparatorsInNestedPaths()
+    public function testTemporaryUploadUrlPreservesPathSeparatorsInNestedPaths(): void
     {
         $result = Storage::temporaryUploadUrl('nested/folder/receive-file-test.txt', Carbon::now()->addMinute());
 
@@ -100,7 +100,7 @@ class ReceiveFileTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testUriDelimitersInThePathCannotHideAnExpiredUploadUrl()
+    public function testUriDelimitersInThePathCannotHideAnExpiredUploadUrl(): void
     {
         $result = Storage::temporaryUploadUrl('receive-file-test.txt?pad=x', Carbon::now()->subMinute());
 

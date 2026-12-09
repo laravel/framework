@@ -29,7 +29,7 @@ class ProcessDriverWithoutFacadesTest extends TestCase
         parent::tearDown();
     }
 
-    public function testRunPassesContextWhenFacadesAreNotRegistered()
+    public function testRunPassesContextWhenFacadesAreNotRegistered(): void
     {
         $app = new Application(__DIR__);
         $app->make(ContextRepository::class)->add('foo', 'bar');
@@ -46,7 +46,7 @@ class ProcessDriverWithoutFacadesTest extends TestCase
         });
     }
 
-    public function testDeferPassesContextWhenFacadesAreNotRegistered()
+    public function testDeferPassesContextWhenFacadesAreNotRegistered(): void
     {
         $app = new Application(__DIR__);
         $app->make(ContextRepository::class)->add('foo', 'bar');

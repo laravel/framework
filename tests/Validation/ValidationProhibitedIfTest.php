@@ -15,7 +15,7 @@ use stdClass;
 
 class ValidationProhibitedIfTest extends TestCase
 {
-    public function testItReturnsStringVersionOfRuleWhenCast()
+    public function testItReturnsStringVersionOfRuleWhenCast(): void
     {
         $rule = new ProhibitedIf(function (): bool {
             return true;
@@ -66,7 +66,7 @@ class ValidationProhibitedIfTest extends TestCase
         yield 'object' => [new stdClass];
     }
 
-    public function testItThrowsExceptionIfRuleIsNotSerializable()
+    public function testItThrowsExceptionIfRuleIsNotSerializable(): void
     {
         $this->expectException(Exception::class);
 
@@ -75,7 +75,7 @@ class ValidationProhibitedIfTest extends TestCase
         }));
     }
 
-    public function testProhibitedIfRuleValidation()
+    public function testProhibitedIfRuleValidation(): void
     {
         $trans = new Translator(new ArrayLoader, 'en');
 

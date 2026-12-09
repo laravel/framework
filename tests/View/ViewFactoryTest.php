@@ -31,7 +31,7 @@ class ViewFactoryTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testMakeCreatesNewViewInstanceWithProperPathAndEngine()
+    public function testMakeCreatesNewViewInstanceWithProperPathAndEngine(): void
     {
         unset($_SERVER['__test.view']);
 
@@ -53,7 +53,7 @@ class ViewFactoryTest extends TestCase
         unset($_SERVER['__test.view']);
     }
 
-    public function testExistsPassesAndFailsViews()
+    public function testExistsPassesAndFailsViews(): void
     {
         $factory = $this->getFactory();
         $factory->getFinder()->expects('find')->with('foo')->throws(new InvalidArgumentException());
@@ -63,7 +63,7 @@ class ViewFactoryTest extends TestCase
         $this->assertTrue($factory->exists('bar'));
     }
 
-    public function testRenderingOnceChecks()
+    public function testRenderingOnceChecks(): void
     {
         $factory = $this->getFactory();
         $this->assertFalse($factory->hasRenderedOnce('foo'));
@@ -73,7 +73,7 @@ class ViewFactoryTest extends TestCase
         $this->assertFalse($factory->hasRenderedOnce('foo'));
     }
 
-    public function testFirstCreatesNewViewInstanceWithProperPath()
+    public function testFirstCreatesNewViewInstanceWithProperPath(): void
     {
         unset($_SERVER['__test.view']);
 
@@ -97,7 +97,7 @@ class ViewFactoryTest extends TestCase
         unset($_SERVER['__test.view']);
     }
 
-    public function testFirstThrowsInvalidArgumentExceptionIfNoneFound()
+    public function testFirstThrowsInvalidArgumentExceptionIfNoneFound(): void
     {
         $this->expectException(InvalidArgumentException::class);
 
@@ -110,7 +110,7 @@ class ViewFactoryTest extends TestCase
         $factory->first(['bar', 'view'], ['foo' => 'bar'], ['baz' => 'boom']);
     }
 
-    public function testRenderEachCreatesViewForEachItemInArray()
+    public function testRenderEachCreatesViewForEachItemInArray(): void
     {
         $factory = Double::for(Factory::class)->passthru(new Factory(...$this->getFactoryArgs()));
         $mockView1 = Double::for(ViewContract::class);
@@ -127,7 +127,7 @@ class ViewFactoryTest extends TestCase
         $this->assertSame('daylerees', $result);
     }
 
-    public function testEmptyViewsCanBeReturnedFromRenderEach()
+    public function testEmptyViewsCanBeReturnedFromRenderEach(): void
     {
         $factory = Double::for(Factory::class)->passthru(new Factory(...$this->getFactoryArgs()));
         $mockView = Double::for(ViewContract::class);
@@ -137,12 +137,12 @@ class ViewFactoryTest extends TestCase
         $this->assertSame('empty', $factory->renderEach('view', [], 'iterator', 'foo'));
     }
 
-    public function testRawStringsMayBeReturnedFromRenderEach()
+    public function testRawStringsMayBeReturnedFromRenderEach(): void
     {
         $this->assertSame('foo', $this->getFactory()->renderEach('foo', [], 'item', 'raw|foo'));
     }
 
-    public function testEnvironmentAddsExtensionWithCustomResolver()
+    public function testEnvironmentAddsExtensionWithCustomResolver(): void
     {
         $factory = $this->getFactory();
 
@@ -163,7 +163,7 @@ class ViewFactoryTest extends TestCase
         $this->assertSame($engine, $view->getEngine());
     }
 
-    public function testAddingExtensionPrependsNotAppends()
+    public function testAddingExtensionPrependsNotAppends(): void
     {
         $factory = $this->getFactory();
         $factory->getFinder()->expects('addExtension')->with('foo');
@@ -175,7 +175,7 @@ class ViewFactoryTest extends TestCase
         $this->assertSame('foo', key($extensions));
     }
 
-    public function testPrependedExtensionOverridesExistingExtensions()
+    public function testPrependedExtensionOverridesExistingExtensions(): void
     {
         $factory = $this->getFactory();
         $factory->getFinder()->expects('addExtension')->with('foo');
@@ -189,7 +189,7 @@ class ViewFactoryTest extends TestCase
         $this->assertSame('baz', key($extensions));
     }
 
-    public function testCallCreatorsDoesDispatchEventsWhenIsNecessary()
+    public function testCallCreatorsDoesDispatchEventsWhenIsNecessary(): void
     {
         $factory = $this->getFactory();
 
@@ -211,7 +211,7 @@ class ViewFactoryTest extends TestCase
         $factory->callCreator($view);
     }
 
-    public function testCallCreatorsDoesDispatchEventsWhenIsNecessaryUsingNamespacedWildcards()
+    public function testCallCreatorsDoesDispatchEventsWhenIsNecessaryUsingNamespacedWildcards(): void
     {
         $factory = $this->getFactory();
 
@@ -233,7 +233,7 @@ class ViewFactoryTest extends TestCase
         $factory->callCreator($view);
     }
 
-    public function testCallCreatorsDoesDispatchEventsWhenIsNecessaryUsingNamespacedNestedWildcards()
+    public function testCallCreatorsDoesDispatchEventsWhenIsNecessaryUsingNamespacedNestedWildcards(): void
     {
         $factory = $this->getFactory();
 
@@ -259,7 +259,7 @@ class ViewFactoryTest extends TestCase
         $factory->callCreator($view);
     }
 
-    public function testCallCreatorsDoesDispatchEventsWhenIsNecessaryUsingWildcards()
+    public function testCallCreatorsDoesDispatchEventsWhenIsNecessaryUsingWildcards(): void
     {
         $factory = $this->getFactory();
 
@@ -281,7 +281,7 @@ class ViewFactoryTest extends TestCase
         $factory->callCreator($view);
     }
 
-    public function testCallCreatorsDoesDispatchEventsWhenIsNecessaryUsingNormalizedNames()
+    public function testCallCreatorsDoesDispatchEventsWhenIsNecessaryUsingNormalizedNames(): void
     {
         $factory = $this->getFactory();
 
@@ -303,7 +303,7 @@ class ViewFactoryTest extends TestCase
         $factory->callCreator($view);
     }
 
-    public function testCallComposerDoesDispatchEventsWhenIsNecessary()
+    public function testCallComposerDoesDispatchEventsWhenIsNecessary(): void
     {
         $factory = $this->getFactory();
 
@@ -325,7 +325,7 @@ class ViewFactoryTest extends TestCase
         $factory->callComposer($view);
     }
 
-    public function testCallComposerDoesDispatchEventsWhenIsNecessaryAndUsingTheArrayFormat()
+    public function testCallComposerDoesDispatchEventsWhenIsNecessaryAndUsingTheArrayFormat(): void
     {
         $factory = $this->getFactory();
 
@@ -347,7 +347,7 @@ class ViewFactoryTest extends TestCase
         $factory->callComposer($view);
     }
 
-    public function testCallComposersDoesDispatchEventsWhenIsNecessaryUsingNamespacedWildcards()
+    public function testCallComposersDoesDispatchEventsWhenIsNecessaryUsingNamespacedWildcards(): void
     {
         $factory = $this->getFactory();
 
@@ -369,7 +369,7 @@ class ViewFactoryTest extends TestCase
         $factory->callComposer($view);
     }
 
-    public function testCallComposersDoesDispatchEventsWhenIsNecessaryUsingNamespacedNestedWildcards()
+    public function testCallComposersDoesDispatchEventsWhenIsNecessaryUsingNamespacedNestedWildcards(): void
     {
         $factory = $this->getFactory();
         $factory->getDispatcher()
@@ -394,7 +394,7 @@ class ViewFactoryTest extends TestCase
         $factory->callComposer($view);
     }
 
-    public function testCallComposersDoesDispatchEventsWhenIsNecessaryUsingWildcards()
+    public function testCallComposersDoesDispatchEventsWhenIsNecessaryUsingWildcards(): void
     {
         $factory = $this->getFactory();
 
@@ -416,7 +416,7 @@ class ViewFactoryTest extends TestCase
         $factory->callComposer($view);
     }
 
-    public function testCallComposersDoesDispatchEventsWhenIsNecessaryUsingNormalizedNames()
+    public function testCallComposersDoesDispatchEventsWhenIsNecessaryUsingNormalizedNames(): void
     {
         $factory = $this->getFactory();
 
@@ -438,7 +438,7 @@ class ViewFactoryTest extends TestCase
         $factory->callComposer($view);
     }
 
-    public function testComposersAreProperlyRegistered()
+    public function testComposersAreProperlyRegistered(): void
     {
         $factory = $this->getFactory();
         $factory->getDispatcher()->expects('listen')->with('composing: foo', Argument::type(Closure::class));
@@ -450,7 +450,7 @@ class ViewFactoryTest extends TestCase
         $this->assertSame('bar', $callback());
     }
 
-    public function testComposersCanBeMassRegistered()
+    public function testComposersCanBeMassRegistered(): void
     {
         $factory = $this->getFactory();
         $factory->getDispatcher()->expects('listen')->with('composing: bar', Argument::type(Closure::class));
@@ -470,7 +470,7 @@ class ViewFactoryTest extends TestCase
         $this->assertEquals(['class' => 'baz', 'method' => 'baz'], $reflections[1]->getStaticVariables());
     }
 
-    public function testClassCallbacks()
+    public function testClassCallbacks(): void
     {
         $factory = $this->getFactory();
         $factory->getDispatcher()->expects('listen')->with('composing: foo', Argument::type(Closure::class));
@@ -481,7 +481,7 @@ class ViewFactoryTest extends TestCase
         $this->assertSame('view composed', $callback('view'));
     }
 
-    public function testClassCallbacksWithMethods()
+    public function testClassCallbacksWithMethods(): void
     {
         $factory = $this->getFactory();
         $factory->getDispatcher()->expects('listen')->with('composing: foo', Argument::type(Closure::class));
@@ -492,7 +492,7 @@ class ViewFactoryTest extends TestCase
         $this->assertSame('view do-composed', $callback('view'));
     }
 
-    public function testCallComposerCallsProperEvent()
+    public function testCallComposerCallsProperEvent(): void
     {
         $factory = $this->getFactory();
         $view = Double::for(View::class);
@@ -511,7 +511,7 @@ class ViewFactoryTest extends TestCase
         $factory->callComposer($view);
     }
 
-    public function testComposersAreRegisteredWithSlashAndDot()
+    public function testComposersAreRegisteredWithSlashAndDot(): void
     {
         $factory = $this->getFactory();
         $factory->getDispatcher()->expects('listen')->with('composing: foo.bar', Argument::any())->times(2);
@@ -519,7 +519,7 @@ class ViewFactoryTest extends TestCase
         $factory->composer('foo/bar', '');
     }
 
-    public function testRenderCountHandling()
+    public function testRenderCountHandling(): void
     {
         $factory = $this->getFactory();
         $factory->incrementRender();
@@ -528,19 +528,19 @@ class ViewFactoryTest extends TestCase
         $this->assertTrue($factory->doneRendering());
     }
 
-    public function testYieldDefault()
+    public function testYieldDefault(): void
     {
         $factory = $this->getFactory();
         $this->assertSame('hi', $factory->yieldContent('foo', 'hi'));
     }
 
-    public function testYieldDefaultIsEscaped()
+    public function testYieldDefaultIsEscaped(): void
     {
         $factory = $this->getFactory();
         $this->assertSame('&lt;p&gt;hi&lt;/p&gt;', $factory->yieldContent('foo', '<p>hi</p>'));
     }
 
-    public function testYieldDefaultViewIsNotEscapedTwice()
+    public function testYieldDefaultViewIsNotEscapedTwice(): void
     {
         $factory = $this->getFactory();
         $view = Double::for(View::class);
@@ -548,7 +548,7 @@ class ViewFactoryTest extends TestCase
         $this->assertSame('<p>hi</p>&lt;p&gt;already escaped&lt;/p&gt;', $factory->yieldContent('foo', $view));
     }
 
-    public function testBasicFragmentHandling()
+    public function testBasicFragmentHandling(): void
     {
         $factory = $this->getFactory();
         $factory->startFragment('foo');
@@ -556,7 +556,7 @@ class ViewFactoryTest extends TestCase
         $this->assertSame('hi', $factory->stopFragment());
     }
 
-    public function testBasicSectionHandling()
+    public function testBasicSectionHandling(): void
     {
         $factory = $this->getFactory();
         $factory->startSection('foo');
@@ -565,21 +565,21 @@ class ViewFactoryTest extends TestCase
         $this->assertSame('hi', $factory->yieldContent('foo'));
     }
 
-    public function testBasicSectionDefault()
+    public function testBasicSectionDefault(): void
     {
         $factory = $this->getFactory();
         $factory->startSection('foo', 'hi');
         $this->assertSame('hi', $factory->yieldContent('foo'));
     }
 
-    public function testBasicSectionDefaultIsEscaped()
+    public function testBasicSectionDefaultIsEscaped(): void
     {
         $factory = $this->getFactory();
         $factory->startSection('foo', '<p>hi</p>');
         $this->assertSame('&lt;p&gt;hi&lt;/p&gt;', $factory->yieldContent('foo'));
     }
 
-    public function testBasicSectionDefaultViewIsNotEscapedTwice()
+    public function testBasicSectionDefaultViewIsNotEscapedTwice(): void
     {
         $factory = $this->getFactory();
         $view = Double::for(View::class);
@@ -588,7 +588,7 @@ class ViewFactoryTest extends TestCase
         $this->assertSame('<p>hi</p>&lt;p&gt;already escaped&lt;/p&gt;', $factory->yieldContent('foo'));
     }
 
-    public function testSectionExtending()
+    public function testSectionExtending(): void
     {
         $placeholder = Factory::parentPlaceholder('foo');
         $factory = $this->getFactory();
@@ -601,7 +601,7 @@ class ViewFactoryTest extends TestCase
         $this->assertSame('hi there', $factory->yieldContent('foo'));
     }
 
-    public function testSectionMultipleExtending()
+    public function testSectionMultipleExtending(): void
     {
         $placeholder = Factory::parentPlaceholder('foo');
         $factory = $this->getFactory();
@@ -617,7 +617,7 @@ class ViewFactoryTest extends TestCase
         $this->assertSame('hello my friend nice to see you my friend', $factory->yieldContent('foo'));
     }
 
-    public function testComponentHandling()
+    public function testComponentHandling(): void
     {
         $factory = $this->getFactory();
         $factory->getFinder()->expects('find')->returns(__DIR__.'/Fixtures/component.php');
@@ -633,7 +633,7 @@ class ViewFactoryTest extends TestCase
         $this->assertSame('title<hr> component Taylor laravel.com', $contents);
     }
 
-    public function testComponentHandlingUsingViewObject()
+    public function testComponentHandlingUsingViewObject(): void
     {
         $factory = $this->getFactory();
         $factory->getFinder()->expects('find')->returns(__DIR__.'/Fixtures/component.php');
@@ -649,7 +649,7 @@ class ViewFactoryTest extends TestCase
         $this->assertSame('title<hr> component Taylor laravel.com', $contents);
     }
 
-    public function testComponentHandlingUsingClosure()
+    public function testComponentHandlingUsingClosure(): void
     {
         $factory = $this->getFactory();
         $factory->getFinder()->expects('find')->returns(__DIR__.'/Fixtures/component.php');
@@ -670,7 +670,7 @@ class ViewFactoryTest extends TestCase
         $this->assertSame('title<hr> component Taylor laravel.com', $contents);
     }
 
-    public function testComponentHandlingUsingHtmlable()
+    public function testComponentHandlingUsingHtmlable(): void
     {
         $factory = $this->getFactory();
         $factory->startComponent(new HtmlString('laravel.com'));
@@ -678,7 +678,7 @@ class ViewFactoryTest extends TestCase
         $this->assertSame('laravel.com', $contents);
     }
 
-    public function testFlushStateResetsSlots()
+    public function testFlushStateResetsSlots(): void
     {
         $factory = $this->getFactory();
 
@@ -692,7 +692,7 @@ class ViewFactoryTest extends TestCase
         $this->assertSame([], (fn () => $this->slotStack)->call($factory));
     }
 
-    public function testTranslation()
+    public function testTranslation(): void
     {
         $container = new Container;
         $translator = Double::for(Translator::class);
@@ -707,7 +707,7 @@ class ViewFactoryTest extends TestCase
         $this->assertSame('Bar', $string);
     }
 
-    public function testSingleStackPush()
+    public function testSingleStackPush(): void
     {
         $factory = $this->getFactory();
         $factory->startPush('foo');
@@ -716,7 +716,7 @@ class ViewFactoryTest extends TestCase
         $this->assertSame('hi', $factory->yieldPushContent('foo'));
     }
 
-    public function testMultipleStackPush()
+    public function testMultipleStackPush(): void
     {
         $factory = $this->getFactory();
         $factory->startPush('foo');
@@ -728,7 +728,7 @@ class ViewFactoryTest extends TestCase
         $this->assertSame('hi, Hello!', $factory->yieldPushContent('foo'));
     }
 
-    public function testSingleStackPrepend()
+    public function testSingleStackPrepend(): void
     {
         $factory = $this->getFactory();
         $factory->startPrepend('foo');
@@ -737,7 +737,7 @@ class ViewFactoryTest extends TestCase
         $this->assertSame('hi', $factory->yieldPushContent('foo'));
     }
 
-    public function testMultipleStackPrepend()
+    public function testMultipleStackPrepend(): void
     {
         $factory = $this->getFactory();
         $factory->startPrepend('foo');
@@ -749,7 +749,7 @@ class ViewFactoryTest extends TestCase
         $this->assertSame('hi, Hello!', $factory->yieldPushContent('foo'));
     }
 
-    public function testSessionAppending()
+    public function testSessionAppending(): void
     {
         $factory = $this->getFactory();
         $factory->startSection('foo');
@@ -761,7 +761,7 @@ class ViewFactoryTest extends TestCase
         $this->assertSame('hithere', $factory->yieldContent('foo'));
     }
 
-    public function testYieldSectionStopsAndYields()
+    public function testYieldSectionStopsAndYields(): void
     {
         $factory = $this->getFactory();
         $factory->startSection('foo');
@@ -769,20 +769,20 @@ class ViewFactoryTest extends TestCase
         $this->assertSame('hi', $factory->yieldSection());
     }
 
-    public function testInjectStartsSectionWithContent()
+    public function testInjectStartsSectionWithContent(): void
     {
         $factory = $this->getFactory();
         $factory->inject('foo', 'hi');
         $this->assertSame('hi', $factory->yieldContent('foo'));
     }
 
-    public function testEmptyStringIsReturnedForNonSections()
+    public function testEmptyStringIsReturnedForNonSections(): void
     {
         $factory = $this->getFactory();
         $this->assertEmpty($factory->yieldContent('foo'));
     }
 
-    public function testSectionFlushing()
+    public function testSectionFlushing(): void
     {
         $factory = $this->getFactory();
         $factory->startSection('foo');
@@ -796,7 +796,7 @@ class ViewFactoryTest extends TestCase
         $this->assertCount(0, $factory->getSections());
     }
 
-    public function testHasSection()
+    public function testHasSection(): void
     {
         $factory = $this->getFactory();
         $factory->startSection('foo');
@@ -807,7 +807,7 @@ class ViewFactoryTest extends TestCase
         $this->assertFalse($factory->hasSection('bar'));
     }
 
-    public function testSectionMissing()
+    public function testSectionMissing(): void
     {
         $factory = $this->getFactory();
         $factory->startSection('foo');
@@ -818,7 +818,7 @@ class ViewFactoryTest extends TestCase
         $this->assertFalse($factory->sectionMissing('foo'));
     }
 
-    public function testGetSection()
+    public function testGetSection(): void
     {
         $factory = $this->getFactory();
         $factory->startSection('foo');
@@ -830,7 +830,7 @@ class ViewFactoryTest extends TestCase
         $this->assertSame('default', $factory->getSection('bar', 'default'));
     }
 
-    public function testMakeWithSlashAndDot()
+    public function testMakeWithSlashAndDot(): void
     {
         $factory = $this->getFactory();
         $factory->getFinder()->expects('find')->times(2)->with('foo.bar')->returns('path.php');
@@ -840,7 +840,7 @@ class ViewFactoryTest extends TestCase
         $factory->make('foo.bar');
     }
 
-    public function testNamespacedViewNamesAreNormalizedProperly()
+    public function testNamespacedViewNamesAreNormalizedProperly(): void
     {
         $factory = $this->getFactory();
         $factory->getFinder()->expects('find')->times(2)->with('vendor/package::foo.bar')->returns('path.php');
@@ -850,7 +850,7 @@ class ViewFactoryTest extends TestCase
         $factory->make('vendor/package::foo.bar');
     }
 
-    public function testExceptionIsThrownForUnknownExtension()
+    public function testExceptionIsThrownForUnknownExtension(): void
     {
         $this->expectException(InvalidArgumentException::class);
 
@@ -859,7 +859,7 @@ class ViewFactoryTest extends TestCase
         $factory->make('view');
     }
 
-    public function testExceptionsInSectionsAreThrown()
+    public function testExceptionsInSectionsAreThrown(): void
     {
         $this->expectExceptionObject(new ErrorException('section exception message'));
 
@@ -877,7 +877,7 @@ class ViewFactoryTest extends TestCase
         $factory->make('view')->render();
     }
 
-    public function testExtraStopSectionCallThrowsException()
+    public function testExtraStopSectionCallThrowsException(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('Cannot end a section without first starting one.'));
 
@@ -888,7 +888,7 @@ class ViewFactoryTest extends TestCase
         $factory->stopSection();
     }
 
-    public function testExtraAppendSectionCallThrowsException()
+    public function testExtraAppendSectionCallThrowsException(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('Cannot end a section without first starting one.'));
 
@@ -899,7 +899,7 @@ class ViewFactoryTest extends TestCase
         $factory->appendSection();
     }
 
-    public function testAddingLoops()
+    public function testAddingLoops(): void
     {
         $factory = $this->getFactory();
 
@@ -941,7 +941,7 @@ class ViewFactoryTest extends TestCase
         $this->assertEquals([$expectedLoop], $factory->getLoopStack());
     }
 
-    public function testAddingLoopDoesNotCloseGenerator()
+    public function testAddingLoopDoesNotCloseGenerator(): void
     {
         $factory = $this->getFactory();
 
@@ -962,7 +962,7 @@ class ViewFactoryTest extends TestCase
         }
     }
 
-    public function testAddingUncountableLoop()
+    public function testAddingUncountableLoop(): void
     {
         $factory = $this->getFactory();
 
@@ -984,7 +984,7 @@ class ViewFactoryTest extends TestCase
         $this->assertEquals([$expectedLoop], $factory->getLoopStack());
     }
 
-    public function testAddingLazyCollection()
+    public function testAddingLazyCollection(): void
     {
         $factory = $this->getFactory();
 
@@ -1008,7 +1008,7 @@ class ViewFactoryTest extends TestCase
         $this->assertEquals([$expectedLoop], $factory->getLoopStack());
     }
 
-    public function testIncrementingLoopIndices()
+    public function testIncrementingLoopIndices(): void
     {
         $factory = $this->getFactory();
 
@@ -1031,7 +1031,7 @@ class ViewFactoryTest extends TestCase
         $this->assertTrue($factory->getLoopStack()[0]['even']);
     }
 
-    public function testReachingEndOfLoop()
+    public function testReachingEndOfLoop(): void
     {
         $factory = $this->getFactory();
 
@@ -1044,7 +1044,7 @@ class ViewFactoryTest extends TestCase
         $this->assertTrue($factory->getLoopStack()[0]['last']);
     }
 
-    public function testIncrementingLoopIndicesOfUncountable()
+    public function testIncrementingLoopIndicesOfUncountable(): void
     {
         $factory = $this->getFactory();
 
@@ -1061,7 +1061,7 @@ class ViewFactoryTest extends TestCase
         $this->assertNull($factory->getLoopStack()[0]['last']);
     }
 
-    public function testMacro()
+    public function testMacro(): void
     {
         $factory = $this->getFactory();
         $factory->macro('getFoo', function (): string {

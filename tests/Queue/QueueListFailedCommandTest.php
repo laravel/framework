@@ -16,7 +16,7 @@ class QueueListFailedCommandTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testQueuedListenerShowsUnderlyingListenerClassNotWrapper()
+    public function testQueuedListenerShowsUnderlyingListenerClassNotWrapper(): void
     {
         // CallQueuedListener is the wrapper class Laravel uses to dispatch
         // queued event listeners. The legacy regex matched the wrapper out
@@ -35,7 +35,7 @@ class QueueListFailedCommandTest extends TestCase
         $this->assertStringNotContainsString('CallQueuedListener', $output);
     }
 
-    public function testRegularQueuedJobStillShowsJobClass()
+    public function testRegularQueuedJobStillShowsJobClass(): void
     {
         // Regression: the common ShouldQueue path must keep showing the job class.
         $output = $this->runListFailedCommandWith([
@@ -51,7 +51,7 @@ class QueueListFailedCommandTest extends TestCase
         $this->assertStringContainsString('App\\Jobs\\ProcessPodcast', $output);
     }
 
-    public function testLegacyPayloadWithoutDisplayNameFallsBackToRegex()
+    public function testLegacyPayloadWithoutDisplayNameFallsBackToRegex(): void
     {
         // Pre-5.6 failed_jobs rows have no displayName. The legacy regex path
         // must still extract the first quoted class from data.command.
@@ -67,7 +67,7 @@ class QueueListFailedCommandTest extends TestCase
         $this->assertStringContainsString('App\\Jobs\\LegacyJob', $output);
     }
 
-    public function testEncryptedJobShowsUnderlyingClass()
+    public function testEncryptedJobShowsUnderlyingClass(): void
     {
         // Encrypted queue payloads store ciphertext in data.command, so the
         // legacy regex falls back to CallQueuedHandler@call (the value at
@@ -87,7 +87,7 @@ class QueueListFailedCommandTest extends TestCase
         $this->assertStringNotContainsString('CallQueuedHandler', $output);
     }
 
-    public function testMalformedPayloadDoesNotThrow()
+    public function testMalformedPayloadDoesNotThrow(): void
     {
         // Malformed JSON in the payload column must not bubble up an exception;
         // the row should render with an empty Class cell.

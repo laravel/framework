@@ -42,7 +42,7 @@ class InvokeSerializedClosureCommandTest extends TestCase
         parent::tearDown();
     }
 
-    public function testItCanInvokeSerializedClosureFromArgument()
+    public function testItCanInvokeSerializedClosureFromArgument(): void
     {
         // Create a simple closure and serialize it
         $closure = fn (): string => 'Hello, World!';
@@ -64,7 +64,7 @@ class InvokeSerializedClosureCommandTest extends TestCase
         $this->assertSame('Hello, World!', unserialize($result['result']));
     }
 
-    public function testItCanInvokeSerializedClosureFromEnvironment()
+    public function testItCanInvokeSerializedClosureFromEnvironment(): void
     {
         // Create a simple closure and serialize it
         $closure = fn (): string => 'From Environment';
@@ -90,7 +90,7 @@ class InvokeSerializedClosureCommandTest extends TestCase
         unset($_SERVER['LARAVEL_INVOKABLE_CLOSURE']);
     }
 
-    public function testItReturnsNullWhenNoClosureIsProvided()
+    public function testItReturnsNullWhenNoClosureIsProvided(): void
     {
         // Create a new output buffer
         $output = new BufferedOutput;
@@ -106,7 +106,7 @@ class InvokeSerializedClosureCommandTest extends TestCase
         $this->assertNull(unserialize($result['result']));
     }
 
-    public function testItHandlesExceptionsGracefully()
+    public function testItHandlesExceptionsGracefully(): void
     {
         // Create a closure that throws an exception
         $closure = fn () => throw new RuntimeException('Test exception');
@@ -129,7 +129,7 @@ class InvokeSerializedClosureCommandTest extends TestCase
         $this->assertSame('Test exception', $result['message']);
     }
 
-    public function testItHandlesCustomExceptionWithParameters()
+    public function testItHandlesCustomExceptionWithParameters(): void
     {
         // Create a closure that throws an exception with parameters
         $closure = fn () => throw new CustomParameterException('Test param');
@@ -152,7 +152,7 @@ class InvokeSerializedClosureCommandTest extends TestCase
         $this->assertSame('Test param', $result['parameters']['customParam'] ?? null);
     }
 
-    public function testEnvelopeKeyIsRemovedFromTheEnvironmentBeforeTheTaskRuns()
+    public function testEnvelopeKeyIsRemovedFromTheEnvironmentBeforeTheTaskRuns(): void
     {
         putenv('LARAVEL_CONCURRENCY_HMAC_KEY='.self::KEY);
 

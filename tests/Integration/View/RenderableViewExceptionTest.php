@@ -10,7 +10,7 @@ use Orchestra\Testbench\TestCase;
 
 class RenderableViewExceptionTest extends TestCase
 {
-    public function testRenderMethodOfExceptionThrownInViewGetsHandled()
+    public function testRenderMethodOfExceptionThrownInViewGetsHandled(): void
     {
         Route::get('/', function () {
             return View::make('renderable-exception');

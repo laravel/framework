@@ -114,21 +114,21 @@ class FoundationAuthenticationTest extends TestCase
         return $guard;
     }
 
-    public function testAssertAuthenticated()
+    public function testAssertAuthenticated(): void
     {
         $this->getRealGuard(new GenericUser(['id' => 1]));
 
         $this->assertAuthenticated();
     }
 
-    public function testAssertGuest()
+    public function testAssertGuest(): void
     {
         $this->getRealGuard();
 
         $this->assertGuest();
     }
 
-    public function testAssertAuthenticatedAs()
+    public function testAssertAuthenticatedAs(): void
     {
         $this->getRealGuard(new GenericUser(['id' => 1]));
 
@@ -150,14 +150,14 @@ class FoundationAuthenticationTest extends TestCase
         $this->mockGuard()->expects('getProvider')->returns($provider);
     }
 
-    public function testAssertCredentials()
+    public function testAssertCredentials(): void
     {
         $this->setupProvider($this->credentials);
 
         $this->assertCredentials($this->credentials);
     }
 
-    public function testAssertCredentialsMissing()
+    public function testAssertCredentialsMissing(): void
     {
         $credentials = [
             'email' => 'invalid',

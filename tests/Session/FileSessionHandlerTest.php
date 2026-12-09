@@ -28,17 +28,17 @@ class FileSessionHandlerTest extends TestCase
         $this->sessionHandler = new FileSessionHandler($this->files, '/path/to/sessions', 30);
     }
 
-    public function test_open()
+    public function test_open(): void
     {
         $this->assertTrue($this->sessionHandler->open('/path/to/sessions', 'session_name'));
     }
 
-    public function test_close()
+    public function test_close(): void
     {
         $this->assertTrue($this->sessionHandler->close());
     }
 
-    public function test_it_creates_session_ids()
+    public function test_it_creates_session_ids(): void
     {
         $sessionId = $this->sessionHandler->create_sid();
 
@@ -46,7 +46,7 @@ class FileSessionHandlerTest extends TestCase
         $this->assertNotEmpty($sessionId);
     }
 
-    public function test_validate_id_checks_file_exists()
+    public function test_validate_id_checks_file_exists(): void
     {
         $sessionId = 'session_id';
         $path = '/path/to/sessions/'.$sessionId;
@@ -56,7 +56,7 @@ class FileSessionHandlerTest extends TestCase
         $this->assertTrue($this->sessionHandler->validateId($sessionId));
     }
 
-    public function test_read_returns_data_when_file_exists_and_is_valid()
+    public function test_read_returns_data_when_file_exists_and_is_valid(): void
     {
         $sessionId = 'session_id';
         $path = '/path/to/sessions/'.$sessionId;
@@ -73,7 +73,7 @@ class FileSessionHandlerTest extends TestCase
         $this->assertSame('session_data', $result);
     }
 
-    public function test_read_returns_data_when_file_exists_but_expired()
+    public function test_read_returns_data_when_file_exists_but_expired(): void
     {
         $sessionId = 'session_id';
         $path = '/path/to/sessions/'.$sessionId;
@@ -90,7 +90,7 @@ class FileSessionHandlerTest extends TestCase
         $this->assertSame('', $result);
     }
 
-    public function test_read_returns_empty_string_when_file_does_not_exist()
+    public function test_read_returns_empty_string_when_file_does_not_exist(): void
     {
         $sessionId = 'non_existing_session_id';
         $path = '/path/to/sessions/'.$sessionId;
@@ -103,7 +103,7 @@ class FileSessionHandlerTest extends TestCase
         $this->assertSame('', $result);
     }
 
-    public function test_write_stores_data()
+    public function test_write_stores_data(): void
     {
         $sessionId = 'session_id';
         $data = 'session_data';
@@ -116,7 +116,7 @@ class FileSessionHandlerTest extends TestCase
         $this->assertTrue($result);
     }
 
-    public function test_destroy_deletes_session_file()
+    public function test_destroy_deletes_session_file(): void
     {
         $sessionId = 'session_id';
 
@@ -128,7 +128,7 @@ class FileSessionHandlerTest extends TestCase
         $this->assertTrue($result);
     }
 
-    public function test_gc_deletes_old_session_files()
+    public function test_gc_deletes_old_session_files(): void
     {
         $session = new FileSessionHandler($this->files, join_paths(__DIR__, 'tmp'), 30);
         // Set up expectations for Filesystem

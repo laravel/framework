@@ -44,7 +44,7 @@ class EloquentModelEncryptedCastingTest extends DatabaseTestCase
         });
     }
 
-    public function testStringsAreCastable()
+    public function testStringsAreCastable(): void
     {
         $this->encrypter->expects('encrypt')
             ->with('this is a secret string', false)
@@ -65,7 +65,7 @@ class EloquentModelEncryptedCastingTest extends DatabaseTestCase
         ]);
     }
 
-    public function testArraysAreCastable()
+    public function testArraysAreCastable(): void
     {
         $this->encrypter->expects('encrypt')
             ->with('{"key1":"value1"}', false)
@@ -86,7 +86,7 @@ class EloquentModelEncryptedCastingTest extends DatabaseTestCase
         ]);
     }
 
-    public function testJsonIsCastable()
+    public function testJsonIsCastable(): void
     {
         $this->encrypter->expects('encrypt')
             ->with('{"key1":"value1"}', false)
@@ -107,7 +107,7 @@ class EloquentModelEncryptedCastingTest extends DatabaseTestCase
         ]);
     }
 
-    public function testJsonAttributeIsCastable()
+    public function testJsonAttributeIsCastable(): void
     {
         $this->encrypter->expects('encrypt')
             ->with('{"key1":"value1"}', false)
@@ -137,7 +137,7 @@ class EloquentModelEncryptedCastingTest extends DatabaseTestCase
         ]);
     }
 
-    public function testObjectIsCastable()
+    public function testObjectIsCastable(): void
     {
         $object = new stdClass;
         $object->key1 = 'value1';
@@ -163,7 +163,7 @@ class EloquentModelEncryptedCastingTest extends DatabaseTestCase
         ]);
     }
 
-    public function testCollectionIsCastable()
+    public function testCollectionIsCastable(): void
     {
         $this->encrypter->expects('encrypt')
             ->with('{"key1":"value1"}', false)
@@ -186,7 +186,7 @@ class EloquentModelEncryptedCastingTest extends DatabaseTestCase
         ]);
     }
 
-    public function testAsEncryptedCollection()
+    public function testAsEncryptedCollection(): void
     {
         $this->encrypter->expects('encryptString')
             ->times(2)
@@ -235,7 +235,7 @@ class EloquentModelEncryptedCastingTest extends DatabaseTestCase
         $this->assertNull($subject->fresh()->secret_collection);
     }
 
-    public function testAsEncryptedCollectionMap()
+    public function testAsEncryptedCollectionMap(): void
     {
         $this->encrypter->expects('encryptString')
             ->times(2)
@@ -286,7 +286,7 @@ class EloquentModelEncryptedCastingTest extends DatabaseTestCase
         $this->assertNull($subject->fresh()->secret_collection);
     }
 
-    public function testAsEncryptedArrayObject()
+    public function testAsEncryptedArrayObject(): void
     {
         $this->encrypter->expects('encryptString')
             ->with('{"key1":"value1"}')
@@ -337,7 +337,7 @@ class EloquentModelEncryptedCastingTest extends DatabaseTestCase
         $this->assertNull($subject->fresh()->secret_array);
     }
 
-    public function testAsEncryptedArrayObjectJsonAttributeIsCastable()
+    public function testAsEncryptedArrayObjectJsonAttributeIsCastable(): void
     {
         $this->encrypter->allows('encryptString')
             ->with('{"key1":"value1"}')
@@ -367,7 +367,7 @@ class EloquentModelEncryptedCastingTest extends DatabaseTestCase
         ]);
     }
 
-    public function testAsEncryptedCollectionJsonAttributeIsCastable()
+    public function testAsEncryptedCollectionJsonAttributeIsCastable(): void
     {
         $this->encrypter->allows('encryptString')
             ->with('{"key1":"value1"}')
@@ -397,7 +397,7 @@ class EloquentModelEncryptedCastingTest extends DatabaseTestCase
         ]);
     }
 
-    public function testCustomEncrypterCanBeSpecified()
+    public function testCustomEncrypterCanBeSpecified(): void
     {
         $customEncrypter = Double::for(Encrypter::class);
 

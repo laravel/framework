@@ -48,7 +48,7 @@ class ForgotPasswordWithoutDefaultRoutesTest extends TestCase
         })->name('custom.password.reset');
     }
 
-    public function testItCannotSendForgotPasswordEmail()
+    public function testItCannotSendForgotPasswordEmail(): void
     {
         $this->expectExceptionObject(new RouteNotFoundException('Route [password.reset] not defined.'));
 
@@ -73,7 +73,7 @@ class ForgotPasswordWithoutDefaultRoutesTest extends TestCase
         );
     }
 
-    public function testItCanSendForgotPasswordEmailViaCreateUrlUsing()
+    public function testItCanSendForgotPasswordEmailViaCreateUrlUsing(): void
     {
         Notification::fake();
 
@@ -100,7 +100,7 @@ class ForgotPasswordWithoutDefaultRoutesTest extends TestCase
         );
     }
 
-    public function testItCanSendForgotPasswordEmailViaToMailUsing()
+    public function testItCanSendForgotPasswordEmailViaToMailUsing(): void
     {
         Notification::fake();
 

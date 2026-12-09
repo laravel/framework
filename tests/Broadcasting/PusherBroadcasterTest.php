@@ -29,7 +29,7 @@ class PusherBroadcasterTest extends TestCase
         $this->broadcaster = new PusherBroadcaster($this->pusher->instance());
     }
 
-    public function testAuthCallValidAuthenticationResponseWithPrivateChannelWhenCallbackReturnTrue()
+    public function testAuthCallValidAuthenticationResponseWithPrivateChannelWhenCallbackReturnTrue(): void
     {
         $this->broadcaster->channel('test', function (): bool {
             return true;
@@ -44,7 +44,7 @@ class PusherBroadcasterTest extends TestCase
         ));
     }
 
-    public function testAuthThrowAccessDeniedHttpExceptionWithPrivateChannelWhenCallbackReturnFalse()
+    public function testAuthThrowAccessDeniedHttpExceptionWithPrivateChannelWhenCallbackReturnFalse(): void
     {
         $this->expectException(AccessDeniedHttpException::class);
 
@@ -57,7 +57,7 @@ class PusherBroadcasterTest extends TestCase
         );
     }
 
-    public function testAuthRejectsArrayChannelName()
+    public function testAuthRejectsArrayChannelName(): void
     {
         $this->expectException(AccessDeniedHttpException::class);
 
@@ -68,7 +68,7 @@ class PusherBroadcasterTest extends TestCase
         $this->broadcaster->auth($request);
     }
 
-    public function testAuthThrowAccessDeniedHttpExceptionWithPrivateChannelWhenRequestUserNotFound()
+    public function testAuthThrowAccessDeniedHttpExceptionWithPrivateChannelWhenRequestUserNotFound(): void
     {
         $this->expectException(AccessDeniedHttpException::class);
 
@@ -81,7 +81,7 @@ class PusherBroadcasterTest extends TestCase
         );
     }
 
-    public function testAuthCallValidAuthenticationResponseWithPresenceChannelWhenCallbackReturnAnArray()
+    public function testAuthCallValidAuthenticationResponseWithPresenceChannelWhenCallbackReturnAnArray(): void
     {
         $returnData = [1, 2, 3, 4];
         $this->broadcaster->channel('test', function () use ($returnData) {
@@ -97,7 +97,7 @@ class PusherBroadcasterTest extends TestCase
         ));
     }
 
-    public function testAuthThrowAccessDeniedHttpExceptionWithPresenceChannelWhenCallbackReturnNull()
+    public function testAuthThrowAccessDeniedHttpExceptionWithPresenceChannelWhenCallbackReturnNull(): void
     {
         $this->expectException(AccessDeniedHttpException::class);
 
@@ -110,7 +110,7 @@ class PusherBroadcasterTest extends TestCase
         );
     }
 
-    public function testAuthThrowAccessDeniedHttpExceptionWithPresenceChannelWhenRequestUserNotFound()
+    public function testAuthThrowAccessDeniedHttpExceptionWithPresenceChannelWhenRequestUserNotFound(): void
     {
         $this->expectException(AccessDeniedHttpException::class);
 
@@ -123,7 +123,7 @@ class PusherBroadcasterTest extends TestCase
         );
     }
 
-    public function testBroadcastTriggersEncryptedChannelsSeparately()
+    public function testBroadcastTriggersEncryptedChannelsSeparately(): void
     {
         $this->pusher->expects('trigger')->with(['private-a', 'b'], 'event', ['foo' => 'bar'], []);
         $this->pusher->expects('trigger')->with(['private-encrypted-c'], 'event', ['foo' => 'bar'], []);
@@ -134,7 +134,7 @@ class PusherBroadcasterTest extends TestCase
         );
     }
 
-    public function testValidAuthenticationResponseCallPusherSocketAuthMethodWithPrivateChannel()
+    public function testValidAuthenticationResponseCallPusherSocketAuthMethodWithPrivateChannel(): void
     {
         $request = $this->getMockRequestWithUserForChannel('private-test');
 
@@ -150,7 +150,7 @@ class PusherBroadcasterTest extends TestCase
         );
     }
 
-    public function testValidAuthenticationResponseCallPusherPresenceAuthMethodWithPresenceChannel()
+    public function testValidAuthenticationResponseCallPusherPresenceAuthMethodWithPresenceChannel(): void
     {
         $request = $this->getMockRequestWithUserForChannel('presence-test');
 
@@ -170,7 +170,7 @@ class PusherBroadcasterTest extends TestCase
         );
     }
 
-    public function testUserAuthenticationForPusher()
+    public function testUserAuthenticationForPusher(): void
     {
         $this->pusher->expects('getSettings')->returns([
             'auth_key' => '278d425bdf160c739803',

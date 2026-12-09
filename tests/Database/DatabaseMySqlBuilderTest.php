@@ -30,7 +30,7 @@ class DatabaseMySqlBuilderTest extends TestCase
         $builder->createDatabase('my_temporary_database');
     }
 
-    public function testDropDatabaseIfExists()
+    public function testDropDatabaseIfExists(): void
     {
         $connection = Double::for(Connection::class);
         $grammar = new MySqlGrammarSchema($connection);

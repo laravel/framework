@@ -13,7 +13,7 @@ class AboutCommandTest extends TestCase
      * @param  mixed  $expected
      */
     #[DataProvider('cliDataProvider')]
-    public function testItCanFormatForCliInterface($format, $expected)
+    public function testItCanFormatForCliInterface($format, $expected): void
     {
         $this->assertSame($expected, value($format, false));
     }
@@ -29,7 +29,7 @@ class AboutCommandTest extends TestCase
      * @param  mixed  $expected
      */
     #[DataProvider('jsonDataProvider')]
-    public function testItCanFormatForJsonInterface($format, $expected)
+    public function testItCanFormatForJsonInterface($format, $expected): void
     {
         $this->assertSame($expected, value($format, true));
     }

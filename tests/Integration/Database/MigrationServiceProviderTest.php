@@ -6,7 +6,7 @@ use Illuminate\Database\Migrations\Migrator;
 
 class MigrationServiceProviderTest extends DatabaseTestCase
 {
-    public function testContainerCanBuildMigrator()
+    public function testContainerCanBuildMigrator(): void
     {
         $fromString = $this->app->make('migrator');
         $fromClass = $this->app->make(Migrator::class);

@@ -77,7 +77,7 @@ class RedisQueueTest extends TestCase
      * @param  string  $driver
      */
     #[DataProvider('redisDriverProvider')]
-    public function testExpiredJobsArePopped($driver)
+    public function testExpiredJobsArePopped($driver): void
     {
         $default = config('queue.connections.redis.queue', 'default');
         $this->setQueue($driver, $default);
@@ -111,7 +111,7 @@ class RedisQueueTest extends TestCase
      */
     #[DataProvider('redisDriverProvider')]
     #[RequiresPhpExtension('pcntl')]
-    public function testBlockingPop($driver)
+    public function testBlockingPop($driver): void
     {
         $this->tearDownRedis();
 
@@ -152,7 +152,7 @@ class RedisQueueTest extends TestCase
      * @param  string  $driver
      */
     #[DataProvider('redisDriverProvider')]
-    public function testPopProperlyPopsJobOffOfRedis($driver)
+    public function testPopProperlyPopsJobOffOfRedis($driver): void
     {
         $default = config('queue.connections.redis.queue', 'default');
         $this->setQueue($driver, $default);
@@ -188,7 +188,7 @@ class RedisQueueTest extends TestCase
      * @param  string  $driver
      */
     #[DataProvider('redisDriverProvider')]
-    public function testPopProperlyPopsDelayedJobOffOfRedis($driver)
+    public function testPopProperlyPopsDelayedJobOffOfRedis($driver): void
     {
         $default = config('queue.connections.redis.queue', 'default');
         $this->setQueue($driver, $default);
@@ -216,7 +216,7 @@ class RedisQueueTest extends TestCase
      * @param  string  $driver
      */
     #[DataProvider('redisDriverProvider')]
-    public function testPopPopsDelayedJobOffOfRedisWhenExpireNull($driver)
+    public function testPopPopsDelayedJobOffOfRedisWhenExpireNull($driver): void
     {
         $default = config('queue.connections.redis.queue', 'default');
         $this->setQueue($driver, $default, null, null);
@@ -247,7 +247,7 @@ class RedisQueueTest extends TestCase
      * @param  string  $driver
      */
     #[DataProvider('redisDriverProvider')]
-    public function testBlockingPopProperlyPopsJobOffOfRedis($driver)
+    public function testBlockingPopProperlyPopsJobOffOfRedis($driver): void
     {
         $default = config('queue.connections.redis.queue', 'default');
         $this->setQueue($driver, $default, null, 60, 5);
@@ -268,7 +268,7 @@ class RedisQueueTest extends TestCase
      * @param  string  $driver
      */
     #[DataProvider('redisDriverProvider')]
-    public function testBlockingPopProperlyPopsExpiredJobs($driver)
+    public function testBlockingPopProperlyPopsExpiredJobs($driver): void
     {
         Str::createUuidsUsing(function (): string {
             return 'uuid';
@@ -300,7 +300,7 @@ class RedisQueueTest extends TestCase
      * @param  string  $driver
      */
     #[DataProvider('redisDriverProvider')]
-    public function testNotExpireJobsWhenExpireNull($driver)
+    public function testNotExpireJobsWhenExpireNull($driver): void
     {
         $default = config('queue.connections.redis.queue', 'default');
         $this->setQueue($driver, $default, null, null);
@@ -349,7 +349,7 @@ class RedisQueueTest extends TestCase
      * @param  string  $driver
      */
     #[DataProvider('redisDriverProvider')]
-    public function testExpireJobsWhenExpireSet($driver)
+    public function testExpireJobsWhenExpireSet($driver): void
     {
         $default = config('queue.connections.redis.queue', 'default');
         $this->setQueue($driver, $default, null, 30);
@@ -379,7 +379,7 @@ class RedisQueueTest extends TestCase
      * @param  string  $driver
      */
     #[DataProvider('redisDriverProvider')]
-    public function testRelease($driver)
+    public function testRelease($driver): void
     {
         $default = config('queue.connections.redis.queue', 'default');
         $this->setQueue($driver, $default);
@@ -421,7 +421,7 @@ class RedisQueueTest extends TestCase
      * @param  string  $driver
      */
     #[DataProvider('redisDriverProvider')]
-    public function testReleaseInThePast($driver)
+    public function testReleaseInThePast($driver): void
     {
         $default = config('queue.connections.redis.queue', 'default');
         $this->setQueue($driver, $default);
@@ -439,7 +439,7 @@ class RedisQueueTest extends TestCase
      * @param  string  $driver
      */
     #[DataProvider('redisDriverProvider')]
-    public function testDelete($driver)
+    public function testDelete($driver): void
     {
         $default = config('queue.connections.redis.queue', 'default');
         $this->setQueue($driver, $default);
@@ -464,7 +464,7 @@ class RedisQueueTest extends TestCase
      * @param  string  $driver
      */
     #[DataProvider('redisDriverProvider')]
-    public function testClear($driver)
+    public function testClear($driver): void
     {
         $default = config('queue.connections.redis.queue', 'default');
         $this->setQueue($driver, $default);
@@ -485,7 +485,7 @@ class RedisQueueTest extends TestCase
      * @param  string  $driver
      */
     #[DataProvider('redisDriverProvider')]
-    public function testSize($driver)
+    public function testSize($driver): void
     {
         $default = config('queue.connections.redis.queue', 'default');
         $this->setQueue($driver, $default);
@@ -506,7 +506,7 @@ class RedisQueueTest extends TestCase
      * @param  string  $driver
      */
     #[DataProvider('redisDriverProvider')]
-    public function testPushJobQueueingAndJobQueuedEvents($driver)
+    public function testPushJobQueueingAndJobQueuedEvents($driver): void
     {
         $dispatched = [];
 
@@ -536,7 +536,7 @@ class RedisQueueTest extends TestCase
      * @param  string  $driver
      */
     #[DataProvider('redisDriverProvider')]
-    public function testBulkJobQueuedEvent($driver)
+    public function testBulkJobQueuedEvent($driver): void
     {
         $events = Double::for(Dispatcher::class);
         $events->expects('dispatch')->with(Argument::type(JobQueueing::class))->returns(null)->times(3);
@@ -613,7 +613,7 @@ class RedisQueueTest extends TestCase
     }
 
     #[DataProvider('redisDriverProvider')]
-    public function testPendingJobs($driver)
+    public function testPendingJobs($driver): void
     {
         $default = config('queue.connections.redis.queue', 'default');
         $this->setQueue($driver, $default);
@@ -633,7 +633,7 @@ class RedisQueueTest extends TestCase
     }
 
     #[DataProvider('redisDriverProvider')]
-    public function testDelayedJobs($driver)
+    public function testDelayedJobs($driver): void
     {
         $default = config('queue.connections.redis.queue', 'default');
         $this->setQueue($driver, $default);
@@ -653,7 +653,7 @@ class RedisQueueTest extends TestCase
     }
 
     #[DataProvider('redisDriverProvider')]
-    public function testReservedJobs($driver)
+    public function testReservedJobs($driver): void
     {
         $default = config('queue.connections.redis.queue', 'default');
         $this->setQueue($driver, $default);
@@ -674,7 +674,7 @@ class RedisQueueTest extends TestCase
     }
 
     #[DataProvider('redisDriverProvider')]
-    public function testAllPendingJobs($driver)
+    public function testAllPendingJobs($driver): void
     {
         $default = config('queue.connections.redis.queue', 'default');
         $this->setQueue($driver, $default);
@@ -694,7 +694,7 @@ class RedisQueueTest extends TestCase
     }
 
     #[DataProvider('redisDriverProvider')]
-    public function testAllDelayedJobs($driver)
+    public function testAllDelayedJobs($driver): void
     {
         $default = config('queue.connections.redis.queue', 'default');
         $this->setQueue($driver, $default);
@@ -714,7 +714,7 @@ class RedisQueueTest extends TestCase
     }
 
     #[DataProvider('redisDriverProvider')]
-    public function testAllReservedJobs($driver)
+    public function testAllReservedJobs($driver): void
     {
         $default = config('queue.connections.redis.queue', 'default');
         $this->setQueue($driver, $default);
@@ -736,7 +736,7 @@ class RedisQueueTest extends TestCase
     }
 
     #[DataProvider('redisDriverProvider')]
-    public function testTotalSize($driver)
+    public function testTotalSize($driver): void
     {
         $this->setQueue($driver, config('queue.connections.redis.queue', 'default'));
 
@@ -748,7 +748,7 @@ class RedisQueueTest extends TestCase
     }
 
     #[DataProvider('redisDriverProvider')]
-    public function testTotalPendingSize($driver)
+    public function testTotalPendingSize($driver): void
     {
         $this->setQueue($driver, config('queue.connections.redis.queue', 'default'));
 
@@ -759,7 +759,7 @@ class RedisQueueTest extends TestCase
     }
 
     #[DataProvider('redisDriverProvider')]
-    public function testTotalDelayedSize($driver)
+    public function testTotalDelayedSize($driver): void
     {
         $this->setQueue($driver, config('queue.connections.redis.queue', 'default'));
 
@@ -770,7 +770,7 @@ class RedisQueueTest extends TestCase
     }
 
     #[DataProvider('redisDriverProvider')]
-    public function testTotalReservedSize($driver)
+    public function testTotalReservedSize($driver): void
     {
         $this->setQueue($driver, config('queue.connections.redis.queue', 'default'));
 
@@ -783,7 +783,7 @@ class RedisQueueTest extends TestCase
     }
 
     #[DataProvider('redisDriverProvider')]
-    public function testBulkPushesAllJobsOntoQueue($driver)
+    public function testBulkPushesAllJobsOntoQueue($driver): void
     {
         $this->setQueue($driver, 'default');
 
@@ -808,7 +808,7 @@ class RedisQueueTest extends TestCase
     }
 
     #[DataProvider('redisDriverProvider')]
-    public function testPayloadHooksAreAppliedToTheQueuedPayload($driver)
+    public function testPayloadHooksAreAppliedToTheQueuedPayload($driver): void
     {
         $default = config('queue.connections.redis.queue', 'default');
         $this->setQueue($driver, $default);
@@ -843,7 +843,7 @@ class RedisQueueTest extends TestCase
     }
 
     #[DataProvider('redisDriverProvider')]
-    public function testLaterAcceptsADateTimeDelay($driver)
+    public function testLaterAcceptsADateTimeDelay($driver): void
     {
         $default = config('queue.connections.redis.queue', 'default');
         $this->setQueue($driver, $default);
@@ -862,7 +862,7 @@ class RedisQueueTest extends TestCase
     }
 
     #[DataProvider('redisDriverProvider')]
-    public function testQueueNamesCanBeEnums($driver)
+    public function testQueueNamesCanBeEnums($driver): void
     {
         $this->setQueue($driver, 'default');
 
@@ -876,7 +876,7 @@ class RedisQueueTest extends TestCase
     }
 
     #[DataProvider('redisDriverProvider')]
-    public function testBulkPushesDelayedJobsOntoDelayedQueue($driver)
+    public function testBulkPushesDelayedJobsOntoDelayedQueue($driver): void
     {
         $this->setQueue($driver, 'default');
 
@@ -892,7 +892,7 @@ class RedisQueueTest extends TestCase
     }
 
     #[DataProvider('redisDriverProvider')]
-    public function testBulkPushesManyJobsOntoQueue($driver)
+    public function testBulkPushesManyJobsOntoQueue($driver): void
     {
         $this->setQueue($driver, 'default');
 
@@ -911,7 +911,7 @@ class RedisQueueTest extends TestCase
     }
 
     #[DataProvider('bulkPushNotificationCountProvider')]
-    public function testBulkPushScriptCreatesOneNotificationPerJob(int $count)
+    public function testBulkPushScriptCreatesOneNotificationPerJob(int $count): void
     {
         $connection = $this->redis['phpredis']->connection();
         $key = "queues:{bulk-script-{$count}}";
@@ -941,7 +941,7 @@ class RedisQueueTest extends TestCase
     }
 
     #[DataProvider('redisDriverProvider')]
-    public function testAllQueueNamesReturnsQueuesAcrossMultipleQueues($driver)
+    public function testAllQueueNamesReturnsQueuesAcrossMultipleQueues($driver): void
     {
         $default = config('queue.connections.redis.queue', 'default');
         $this->setQueue($driver, $default);

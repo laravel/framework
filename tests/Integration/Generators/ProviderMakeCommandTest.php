@@ -8,7 +8,7 @@ class ProviderMakeCommandTest extends TestCase
         'app/Providers/FooServiceProvider.php',
     ];
 
-    public function testItCanGenerateServiceProviderFile()
+    public function testItCanGenerateServiceProviderFile(): void
     {
         $this->artisan('make:provider', ['name' => 'FooServiceProvider'])
             ->assertExitCode(0);

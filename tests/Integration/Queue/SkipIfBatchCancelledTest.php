@@ -17,7 +17,7 @@ class SkipIfBatchCancelledTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testJobsAreSkippedOnceBatchIsCancelled()
+    public function testJobsAreSkippedOnceBatchIsCancelled(): void
     {
         [$beforeCancelled] = (new SkipCancelledBatchableTestJob())->withFakeBatch();
         [$afterCancelled] = (new SkipCancelledBatchableTestJob())->withFakeBatch(

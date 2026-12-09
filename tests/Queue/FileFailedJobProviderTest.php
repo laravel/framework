@@ -20,7 +20,7 @@ class FileFailedJobProviderTest extends TestCase
         $this->provider = new FileFailedJobProvider($this->path);
     }
 
-    public function testCanLogFailedJobs()
+    public function testCanLogFailedJobs(): void
     {
         [$uuid, $exception] = $this->logFailedJob();
 
@@ -39,7 +39,7 @@ class FileFailedJobProviderTest extends TestCase
         ], $failedJobs);
     }
 
-    public function testCanRetrieveAllFailedJobs()
+    public function testCanRetrieveAllFailedJobs(): void
     {
         Carbon::setTestNow(Carbon::now());
 
@@ -70,7 +70,7 @@ class FileFailedJobProviderTest extends TestCase
         ], $failedJobs);
     }
 
-    public function testCanFindFailedJobs()
+    public function testCanFindFailedJobs(): void
     {
         [$uuid, $exception] = $this->logFailedJob();
 
@@ -87,7 +87,7 @@ class FileFailedJobProviderTest extends TestCase
         ], $failedJob);
     }
 
-    public function testNullIsReturnedIfJobNotFound()
+    public function testNullIsReturnedIfJobNotFound(): void
     {
         $uuid = Str::uuid();
 
@@ -96,7 +96,7 @@ class FileFailedJobProviderTest extends TestCase
         $this->assertNull($failedJob);
     }
 
-    public function testCanForgetFailedJobs()
+    public function testCanForgetFailedJobs(): void
     {
         [$uuid] = $this->logFailedJob();
 
@@ -107,7 +107,7 @@ class FileFailedJobProviderTest extends TestCase
         $this->assertNull($failedJob);
     }
 
-    public function testCanFlushFailedJobs()
+    public function testCanFlushFailedJobs(): void
     {
         $this->logFailedJob();
         $this->logFailedJob();
@@ -119,7 +119,7 @@ class FileFailedJobProviderTest extends TestCase
         $this->assertEmpty($failedJobs);
     }
 
-    public function testCanFlushFailedJobsForASingleQueue()
+    public function testCanFlushFailedJobsForASingleQueue(): void
     {
         $this->logFailedJob('connection', 'emails');
         $this->logFailedJob('connection', 'emails');
@@ -133,7 +133,7 @@ class FileFailedJobProviderTest extends TestCase
         $this->assertSame('default', $failedJobs[0]->queue);
     }
 
-    public function testCanFlushFailedJobsForASingleQueueByHours()
+    public function testCanFlushFailedJobsForASingleQueueByHours(): void
     {
         Carbon::setTestNow($now = Carbon::now());
 
@@ -151,7 +151,7 @@ class FileFailedJobProviderTest extends TestCase
         $this->assertSame(1, $this->provider->count(queue: 'default'));
     }
 
-    public function testCanPruneFailedJobs()
+    public function testCanPruneFailedJobs(): void
     {
         $this->logFailedJob();
         $this->logFailedJob();
@@ -168,7 +168,7 @@ class FileFailedJobProviderTest extends TestCase
         $this->assertCount(2, $failedJobs);
     }
 
-    public function testCanPruneFailedJobsWithRelativeHours()
+    public function testCanPruneFailedJobsWithRelativeHours(): void
     {
         $this->logFailedJob();
         $this->logFailedJob();
@@ -185,14 +185,14 @@ class FileFailedJobProviderTest extends TestCase
         $this->assertCount(2, $failedJobs);
     }
 
-    public function testEmptyFailedJobsByDefault()
+    public function testEmptyFailedJobsByDefault(): void
     {
         $failedJobs = $this->provider->all();
 
         $this->assertEmpty($failedJobs);
     }
 
-    public function testJobsCanBeCounted()
+    public function testJobsCanBeCounted(): void
     {
         $this->assertSame(0, $this->provider->count());
 
@@ -204,7 +204,7 @@ class FileFailedJobProviderTest extends TestCase
         $this->assertSame(3, $this->provider->count());
     }
 
-    public function testJobsCanBeCountedByConnection()
+    public function testJobsCanBeCountedByConnection(): void
     {
         $this->logFailedJob('connection-1', 'default');
         $this->logFailedJob('connection-2', 'default');
@@ -216,7 +216,7 @@ class FileFailedJobProviderTest extends TestCase
         $this->assertSame(1, $this->provider->count('connection-2'));
     }
 
-    public function testJobsCanBeCountedByQueue()
+    public function testJobsCanBeCountedByQueue(): void
     {
         $this->logFailedJob('database', 'queue-1');
         $this->logFailedJob('database', 'queue-2');
@@ -228,7 +228,7 @@ class FileFailedJobProviderTest extends TestCase
         $this->assertSame(1, $this->provider->count(queue: 'queue-2'));
     }
 
-    public function testJobsCanBeCountedByQueueAndConnection()
+    public function testJobsCanBeCountedByQueueAndConnection(): void
     {
         $this->logFailedJob('connection-1', 'queue-99');
         $this->logFailedJob('connection-1', 'queue-99');

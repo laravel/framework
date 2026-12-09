@@ -4,7 +4,7 @@ namespace Illuminate\Tests\View\Blade;
 
 class BladeContextTest extends AbstractBladeTestCase
 {
-    public function testContextsAreCompiled()
+    public function testContextsAreCompiled(): void
     {
         $string = '
 @context(\'foo\')

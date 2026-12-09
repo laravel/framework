@@ -23,7 +23,7 @@ class PreventRequestForgeryTest extends TestCase
         PreventRequestForgery::flushState();
     }
 
-    public function test_same_origin_header_passes()
+    public function test_same_origin_header_passes(): void
     {
         $middleware = $this->createMiddleware();
         $request = $this->createRequest(['HTTP_SEC_FETCH_SITE' => 'same-origin']);
@@ -33,7 +33,7 @@ class PreventRequestForgeryTest extends TestCase
         $this->assertSame('OK', $response->getContent());
     }
 
-    public function test_same_site_header_rejected_by_default()
+    public function test_same_site_header_rejected_by_default(): void
     {
         $middleware = $this->createMiddleware();
         $request = $this->createRequest(['HTTP_SEC_FETCH_SITE' => 'same-site']);
@@ -43,7 +43,7 @@ class PreventRequestForgeryTest extends TestCase
         $middleware->handle($request, fn (): Response => new Response('OK'));
     }
 
-    public function test_same_site_header_passes_when_allowed()
+    public function test_same_site_header_passes_when_allowed(): void
     {
         PreventRequestForgery::allowSameSite();
 
@@ -55,7 +55,7 @@ class PreventRequestForgeryTest extends TestCase
         $this->assertSame('OK', $response->getContent());
     }
 
-    public function test_cross_site_with_valid_token_passes()
+    public function test_cross_site_with_valid_token_passes(): void
     {
         $middleware = $this->createMiddleware();
         $request = $this->createRequest(['HTTP_SEC_FETCH_SITE' => 'cross-site'], 'test-token');
@@ -65,7 +65,7 @@ class PreventRequestForgeryTest extends TestCase
         $this->assertSame('OK', $response->getContent());
     }
 
-    public function test_cross_site_without_token_fails()
+    public function test_cross_site_without_token_fails(): void
     {
         $middleware = $this->createMiddleware();
         $request = $this->createRequest(['HTTP_SEC_FETCH_SITE' => 'cross-site']);
@@ -75,7 +75,7 @@ class PreventRequestForgeryTest extends TestCase
         $middleware->handle($request, fn (): Response => new Response('OK'));
     }
 
-    public function test_missing_header_without_token_fails()
+    public function test_missing_header_without_token_fails(): void
     {
         $middleware = $this->createMiddleware();
         $request = $this->createRequest();
@@ -85,7 +85,7 @@ class PreventRequestForgeryTest extends TestCase
         $middleware->handle($request, fn (): Response => new Response('OK'));
     }
 
-    public function test_origin_only_mode_rejects_cross_site()
+    public function test_origin_only_mode_rejects_cross_site(): void
     {
         PreventRequestForgery::useOriginOnly();
 
@@ -98,7 +98,7 @@ class PreventRequestForgeryTest extends TestCase
         $middleware->handle($request, fn (): Response => new Response('OK'));
     }
 
-    public function test_origin_only_mode_rejects_missing_header()
+    public function test_origin_only_mode_rejects_missing_header(): void
     {
         PreventRequestForgery::useOriginOnly();
 
@@ -110,7 +110,7 @@ class PreventRequestForgeryTest extends TestCase
         $middleware->handle($request, fn (): Response => new Response('OK'));
     }
 
-    public function test_origin_only_mode_passes_same_origin()
+    public function test_origin_only_mode_passes_same_origin(): void
     {
         PreventRequestForgery::useOriginOnly();
 
@@ -122,7 +122,7 @@ class PreventRequestForgeryTest extends TestCase
         $this->assertSame('OK', $response->getContent());
     }
 
-    public function test_query_request_without_token_fails()
+    public function test_query_request_without_token_fails(): void
     {
         $middleware = $this->createMiddleware();
         $request = $this->createRequest(['HTTP_SEC_FETCH_SITE' => 'cross-site'], method: 'QUERY');
@@ -132,7 +132,7 @@ class PreventRequestForgeryTest extends TestCase
         $middleware->handle($request, fn (): Response => new Response('OK'));
     }
 
-    public function test_query_request_with_valid_token_passes()
+    public function test_query_request_with_valid_token_passes(): void
     {
         $middleware = $this->createMiddleware();
         $request = $this->createRequest(['HTTP_SEC_FETCH_SITE' => 'cross-site'], 'test-token', 'QUERY');

@@ -14,7 +14,7 @@ use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 class TransformsRequestTest extends TestCase
 {
     #[DataProvider('middlewareProvider')]
-    public function testUnchangedNestedArraysAreNotCopied($middlewareClass)
+    public function testUnchangedNestedArraysAreNotCopied($middlewareClass): void
     {
         $request = Request::create('/', 'POST', [], [], [], ['CONTENT_TYPE' => 'application/json'], '['.str_repeat('[0],', 19999).'[0]]');
         $original = $request->json()->all();
@@ -36,7 +36,7 @@ class TransformsRequestTest extends TestCase
     }
 
     #[DataProvider('amplifiedInputProvider')]
-    public function testRejectsAmplifiedJsonKeys($middlewareClass, $value)
+    public function testRejectsAmplifiedJsonKeys($middlewareClass, $value): void
     {
         $key = str_repeat('è', 197499);
         $request = Request::create('/', 'POST', [], [], [], ['CONTENT_TYPE' => 'application/json'], json_encode([
@@ -63,7 +63,7 @@ class TransformsRequestTest extends TestCase
         }
     }
 
-    public function testKeyBudgetIncludesNestedPathsAndPreservesDottedKeys()
+    public function testKeyBudgetIncludesNestedPathsAndPreservesDottedKeys(): void
     {
         $middleware = new class extends TransformsRequest
         {
@@ -85,7 +85,7 @@ class TransformsRequestTest extends TestCase
         $middleware->handle(new Request(['foo' => ['bars' => 'value']]), fn () => null);
     }
 
-    public function testKeyBudgetIsSharedAcrossParameterBags()
+    public function testKeyBudgetIsSharedAcrossParameterBags(): void
     {
         $middleware = new class extends TransformsRequest
         {
@@ -100,7 +100,7 @@ class TransformsRequestTest extends TestCase
         $middleware->handle($request, fn () => null);
     }
 
-    public function testKeyBudgetIsSharedAcrossQueryAndFormParameters()
+    public function testKeyBudgetIsSharedAcrossQueryAndFormParameters(): void
     {
         $middleware = new class extends TransformsRequest
         {
@@ -114,7 +114,7 @@ class TransformsRequestTest extends TestCase
         $middleware->handle($request, fn () => null);
     }
 
-    public function testKeyBudgetResetsWhenMiddlewareIsReused()
+    public function testKeyBudgetResetsWhenMiddlewareIsReused(): void
     {
         $middleware = new class extends TransformsRequest
         {
@@ -140,7 +140,7 @@ class TransformsRequestTest extends TestCase
         });
     }
 
-    public function testTransformOncePerKeyWhenMethodIsGet()
+    public function testTransformOncePerKeyWhenMethodIsGet(): void
     {
         $middleware = new TruncateInput;
         $symfonyRequest = new SymfonyRequest([
@@ -156,7 +156,7 @@ class TransformsRequestTest extends TestCase
         });
     }
 
-    public function testTransformOncePerKeyWhenMethodIsPost()
+    public function testTransformOncePerKeyWhenMethodIsPost(): void
     {
         $middleware = new ManipulateInput;
         $symfonyRequest = new SymfonyRequest(
@@ -176,7 +176,7 @@ class TransformsRequestTest extends TestCase
         });
     }
 
-    public function testTransformOncePerArrayKeysWhenMethodIsPost()
+    public function testTransformOncePerArrayKeysWhenMethodIsPost(): void
     {
         $middleware = new ManipulateArrayInput;
         $symfonyRequest = new SymfonyRequest(
@@ -198,7 +198,7 @@ class TransformsRequestTest extends TestCase
         });
     }
 
-    public function testTransformOncePerKeyWhenContentTypeIsJson()
+    public function testTransformOncePerKeyWhenContentTypeIsJson(): void
     {
         $middleware = new ManipulateInput;
         $symfonyRequest = new SymfonyRequest(

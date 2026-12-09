@@ -18,7 +18,7 @@ use RuntimeException;
 
 class DatabaseConnectionsTest extends DatabaseTestCase
 {
-    public function testBuildDatabaseConnection()
+    public function testBuildDatabaseConnection(): void
     {
         /** @var \Illuminate\Database\DatabaseManager $manager */
         $manager = $this->app->make(DatabaseManager::class);
@@ -31,7 +31,7 @@ class DatabaseConnectionsTest extends DatabaseTestCase
         $this->assertInstanceOf(SQLiteConnection::class, $connection);
     }
 
-    public function testEstablishDatabaseConnection()
+    public function testEstablishDatabaseConnection(): void
     {
         /** @var \Illuminate\Database\DatabaseManager $manager */
         $manager = $this->app->make(DatabaseManager::class);
@@ -50,7 +50,7 @@ class DatabaseConnectionsTest extends DatabaseTestCase
         $this->assertSame(1, $result->total);
     }
 
-    public function testThrowExceptionIfConnectionAlreadyExists()
+    public function testThrowExceptionIfConnectionAlreadyExists(): void
     {
         /** @var \Illuminate\Database\DatabaseManager $manager */
         $manager = $this->app->make(DatabaseManager::class);
@@ -68,7 +68,7 @@ class DatabaseConnectionsTest extends DatabaseTestCase
         ]);
     }
 
-    public function testOverrideExistingConnection()
+    public function testOverrideExistingConnection(): void
     {
         /** @var \Illuminate\Database\DatabaseManager $manager */
         $manager = $this->app->make(DatabaseManager::class);
@@ -97,7 +97,7 @@ class DatabaseConnectionsTest extends DatabaseTestCase
         $this->assertEmpty($resultAfterOverride);
     }
 
-    public function testEstablishingAConnectionWillDispatchAnEvent()
+    public function testEstablishingAConnectionWillDispatchAnEvent(): void
     {
         /** @var \Illuminate\Events\Dispatcher $dispatcher */
         $dispatcher = $this->app->make(Dispatcher::class);
@@ -125,7 +125,7 @@ class DatabaseConnectionsTest extends DatabaseTestCase
         $this->assertSame('my-phpunit-connection', $event->connectionName);
     }
 
-    public function testTablePrefix()
+    public function testTablePrefix(): void
     {
         DB::setTablePrefix('prefix_');
         $this->assertSame('prefix_', DB::getTablePrefix());
@@ -140,7 +140,7 @@ class DatabaseConnectionsTest extends DatabaseTestCase
         $this->assertSame('', DB::getTablePrefix());
     }
 
-    public function testDynamicConnectionDoesntFailOnReconnect()
+    public function testDynamicConnectionDoesntFailOnReconnect(): void
     {
         $connection = DB::build([
             'name' => 'projects',
@@ -159,7 +159,7 @@ class DatabaseConnectionsTest extends DatabaseTestCase
         }
     }
 
-    public function testDynamicConnectionWithNoNameDoesntFailOnReconnect()
+    public function testDynamicConnectionWithNoNameDoesntFailOnReconnect(): void
     {
         $connection = DB::build([
             'driver' => 'sqlite',
@@ -178,7 +178,7 @@ class DatabaseConnectionsTest extends DatabaseTestCase
     }
 
     #[DataProvider('readWriteExpectations')]
-    public function testReadWriteTypeIsProvidedInQueryExecutedEventAndQueryLog(string $connectionName, array $expectedTypes, ?string $loggedType)
+    public function testReadWriteTypeIsProvidedInQueryExecutedEventAndQueryLog(string $connectionName, array $expectedTypes, ?string $loggedType): void
     {
         $readPath = __DIR__.'/read.sqlite';
         $writePath = __DIR__.'/write.sqlite';
@@ -235,7 +235,7 @@ class DatabaseConnectionsTest extends DatabaseTestCase
         yield 'sqlite::write' => ['sqlite::write', ['write', 'write', 'write', 'write'], 'write'];
     }
 
-    public function testConnectionsWithoutReadWriteConfigurationAlwaysShowAsWrite()
+    public function testConnectionsWithoutReadWriteConfigurationAlwaysShowAsWrite(): void
     {
         $writePath = __DIR__.'/write.sqlite';
         Config::set('database.connections.sqlite', [
@@ -266,7 +266,7 @@ class DatabaseConnectionsTest extends DatabaseTestCase
         }
     }
 
-    public function testQueryExceptionsProviderReadWriteType()
+    public function testQueryExceptionsProviderReadWriteType(): void
     {
         $readPath = __DIR__.'/read.sqlite';
         $writePath = __DIR__.'/write.sqlite';
@@ -318,7 +318,7 @@ class DatabaseConnectionsTest extends DatabaseTestCase
     }
 
     #[DataProvider('readWriteExpectations')]
-    public function testQueryInEventListenerCannotInterfereWithReadWriteType(string $connectionName, array $expectedTypes, ?string $loggedType)
+    public function testQueryInEventListenerCannotInterfereWithReadWriteType(string $connectionName, array $expectedTypes, ?string $loggedType): void
     {
         $readPath = __DIR__.'/read.sqlite';
         $writePath = __DIR__.'/write.sqlite';

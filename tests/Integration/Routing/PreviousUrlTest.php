@@ -9,7 +9,7 @@ use Orchestra\Testbench\TestCase;
 
 class PreviousUrlTest extends TestCase
 {
-    public function testPreviousUrlWithoutSession()
+    public function testPreviousUrlWithoutSession(): void
     {
         Route::post('/previous-url', function (DummyFormRequest $request): string {
             return 'OK';

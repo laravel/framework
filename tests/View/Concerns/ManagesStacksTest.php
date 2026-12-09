@@ -7,12 +7,12 @@ use PHPUnit\Framework\TestCase;
 
 class ManagesStacksTest extends TestCase
 {
-    public function testStackIsEmpty()
+    public function testStackIsEmpty(): void
     {
         $this->assertTrue((new FakeViewFactory)->isStackEmpty('my-stack'));
     }
 
-    public function testStackIsNotEmptyWithPushedContent()
+    public function testStackIsNotEmptyWithPushedContent(): void
     {
         $object = new FakeViewFactory;
         $object->startPush('my-stack', 'some pushed content');
@@ -20,7 +20,7 @@ class ManagesStacksTest extends TestCase
         $this->assertFalse($object->isStackEmpty('my-stack'));
     }
 
-    public function testStackIsNotEmptyWithPrependedContent()
+    public function testStackIsNotEmptyWithPrependedContent(): void
     {
         $object = new FakeViewFactory;
         $object->startPrepend('my-stack', 'some prepended content');

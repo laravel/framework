@@ -46,7 +46,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->useInMemoryConnection();
     }
 
-    public function testFindMethod()
+    public function testFindMethod(): void
     {
         $builder = Double::for(Builder::class)->passthru(new Builder($this->getMockQueryBuilder()));
         $model = $this->getMockModel();
@@ -59,7 +59,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('baz', $result);
     }
 
-    public function testFindSoleMethod()
+    public function testFindSoleMethod(): void
     {
         $builder = Double::for(Builder::class)->passthru(new Builder($this->getMockQueryBuilder()));
         $model = $this->getMockModel();
@@ -72,7 +72,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('baz', $result);
     }
 
-    public function testFindManyMethod()
+    public function testFindManyMethod(): void
     {
         // ids are not empty
         $builder = Double::for(Builder::class)->passthru(new Builder($this->getMockQueryBuilder()));
@@ -108,7 +108,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('emptycollection', $result);
     }
 
-    public function testFindOrFailMethodThrowsModelNotFoundException()
+    public function testFindOrFailMethodThrowsModelNotFoundException(): void
     {
         $this->expectException(ModelNotFoundException::class);
 
@@ -121,7 +121,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $builder->findOrFail('bar', ['column']);
     }
 
-    public function testFindOrFailMethodThrowsModelNotFoundExceptionWithBackedEnum()
+    public function testFindOrFailMethodThrowsModelNotFoundExceptionWithBackedEnum(): void
     {
         $exception = new ModelNotFoundException;
         $exception->setModel('Foo', EloquentBuilderTestBackedEnum::Bar);
@@ -130,7 +130,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame(['bar'], $exception->getIds());
     }
 
-    public function testFindOrFailMethodThrowsModelNotFoundExceptionWithUnitEnum()
+    public function testFindOrFailMethodThrowsModelNotFoundExceptionWithUnitEnum(): void
     {
         $exception = new ModelNotFoundException;
         $exception->setModel('Foo', EloquentBuilderTestUnitEnum::Baz);
@@ -139,7 +139,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame(['Baz'], $exception->getIds());
     }
 
-    public function testFindOrFailMethodWithManyThrowsModelNotFoundException()
+    public function testFindOrFailMethodWithManyThrowsModelNotFoundException(): void
     {
         $this->expectException(ModelNotFoundException::class);
 
@@ -154,7 +154,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $builder->findOrFail([1, 2], ['column']);
     }
 
-    public function testFindOrFailMethodWithManyUsingCollectionThrowsModelNotFoundException()
+    public function testFindOrFailMethodWithManyUsingCollectionThrowsModelNotFoundException(): void
     {
         $this->expectException(ModelNotFoundException::class);
 
@@ -170,7 +170,7 @@ class DatabaseEloquentBuilderTest extends TestCase
     }
 
     #[DataProvider('enumIdsProvider')]
-    public function testFindOrFailWithEnumIds($id, $value, $useCollection)
+    public function testFindOrFailWithEnumIds($id, $value, $useCollection): void
     {
         $model = new EloquentBuilderTestStub;
         $model->setAttribute($model->getKeyName(), $value);
@@ -186,7 +186,7 @@ class DatabaseEloquentBuilderTest extends TestCase
     }
 
     #[DataProvider('enumIdsProvider')]
-    public function testFindOrFailWithMissingEnumIds($id, $value, $useCollection)
+    public function testFindOrFailWithMissingEnumIds($id, $value, $useCollection): void
     {
         $model = new EloquentBuilderTestStub;
         $model->setKeyType('string');
@@ -215,7 +215,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         }
     }
 
-    public function testFirstOrFailMethodThrowsModelNotFoundException()
+    public function testFirstOrFailMethodThrowsModelNotFoundException(): void
     {
         $this->expectException(ModelNotFoundException::class);
 
@@ -225,7 +225,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $builder->firstOrFail(['column']);
     }
 
-    public function testFindWithMany()
+    public function testFindWithMany(): void
     {
         $builder = Double::for(Builder::class)->passthru(new Builder($this->getMockQueryBuilder()));
         $model = $this->getMockModel();
@@ -238,7 +238,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('baz', $result);
     }
 
-    public function testFindWithManyUsingCollection()
+    public function testFindWithManyUsingCollection(): void
     {
         $ids = collect([1, 2]);
         $builder = Double::for(Builder::class)->passthru(new Builder($this->getMockQueryBuilder()));
@@ -252,7 +252,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('baz', $result);
     }
 
-    public function testFirstMethod()
+    public function testFirstMethod(): void
     {
         $connection = $this->newConnection();
         $builder = $this->newBuilder($connection);
@@ -263,7 +263,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select * from "table" limit 1', $connection->getQueryLog()[0]['query']);
     }
 
-    public function testQualifyColumn()
+    public function testQualifyColumn(): void
     {
         $builder = new Builder(Double::for(BaseBuilder::class));
         $builder->expects('from')->with('foo_table');
@@ -273,7 +273,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('foo_table.column', $builder->qualifyColumn('column'));
     }
 
-    public function testQualifyColumns()
+    public function testQualifyColumns(): void
     {
         $builder = new Builder(Double::for(BaseBuilder::class));
         $builder->expects('from')->with('foo_table');
@@ -283,7 +283,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['foo_table.column', 'foo_table.name'], $builder->qualifyColumns(['column', 'name']));
     }
 
-    public function testQualifyColumnWithTableAlias()
+    public function testQualifyColumnWithTableAlias(): void
     {
         $query = Double::for(BaseBuilder::class);
         $query->expects('from')->with('foo_table');
@@ -298,7 +298,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['alias.column', 'alias.name'], $builder->qualifyColumns(['column', 'name']));
     }
 
-    public function testGetMethodLoadsModelsAndHydratesEagerRelations()
+    public function testGetMethodLoadsModelsAndHydratesEagerRelations(): void
     {
         $builder = Double::for(Builder::class)->passthru(new Builder($this->getMockQueryBuilder()));
         $builder->expects('getModels')->with(['foo'])->returns(['bar']);
@@ -310,7 +310,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['bar', 'baz'], $results->all());
     }
 
-    public function testGetMethodDoesntHydrateEagerRelationsWhenNoResultsAreReturned()
+    public function testGetMethodDoesntHydrateEagerRelationsWhenNoResultsAreReturned(): void
     {
         $builder = Double::for(Builder::class)->passthru(new Builder($this->getMockQueryBuilder()));
         $builder->expects('getModels')->with(['foo'])->returns([]);
@@ -322,7 +322,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame([], $results->all());
     }
 
-    public function testValueMethodWithModelFound()
+    public function testValueMethodWithModelFound(): void
     {
         $builder = Double::for(Builder::class)->passthru(new Builder($this->getMockQueryBuilder()));
         $mockModel = new stdClass;
@@ -332,7 +332,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('foo', $builder->value('name'));
     }
 
-    public function testValueMethodWithModelNotFound()
+    public function testValueMethodWithModelNotFound(): void
     {
         $builder = Double::for(Builder::class)->passthru(new Builder($this->getMockQueryBuilder()));
         $builder->expects('first')->with(['name'])->returns(null);
@@ -340,7 +340,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertNull($builder->value('name'));
     }
 
-    public function testValueOrFailMethodWithModelFound()
+    public function testValueOrFailMethodWithModelFound(): void
     {
         $builder = Double::for(Builder::class)->passthru(new Builder($this->getMockQueryBuilder()));
         $mockModel = new stdClass;
@@ -350,7 +350,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('foo', $builder->valueOrFail('name'));
     }
 
-    public function testValueOrFailMethodWithModelNotFoundThrowsModelNotFoundException()
+    public function testValueOrFailMethodWithModelNotFoundThrowsModelNotFoundException(): void
     {
         $this->expectException(ModelNotFoundException::class);
 
@@ -363,7 +363,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $builder->whereKey('bar')->valueOrFail('column');
     }
 
-    public function testChunkWithLastChunkComplete()
+    public function testChunkWithLastChunkComplete(): void
     {
         [$connection, $builder] = $this->newPagedBuilder([1, 2, 3, 4]);
 
@@ -380,7 +380,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         ], array_column($connection->getQueryLog(), 'query'));
     }
 
-    public function testChunkWithLastChunkPartial()
+    public function testChunkWithLastChunkPartial(): void
     {
         [$connection, $builder] = $this->newPagedBuilder([1, 2, 3]);
 
@@ -396,7 +396,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         ], array_column($connection->getQueryLog(), 'query'));
     }
 
-    public function testChunkCanBeStoppedByReturningFalse()
+    public function testChunkCanBeStoppedByReturningFalse(): void
     {
         [$connection, $builder] = $this->newPagedBuilder([1, 2, 3]);
 
@@ -413,7 +413,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         ], array_column($connection->getQueryLog(), 'query'));
     }
 
-    public function testChunkWithCountZero()
+    public function testChunkWithCountZero(): void
     {
         [$connection, $builder] = $this->newPagedBuilder([1, 2, 3]);
 
@@ -424,7 +424,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame([], $connection->getQueryLog());
     }
 
-    public function testChunkPaginatesUsingIdWithLastChunkComplete()
+    public function testChunkPaginatesUsingIdWithLastChunkComplete(): void
     {
         [$connection, $builder] = $this->newPagedBuilder([1, 2, 10, 11], 'someIdField');
 
@@ -438,7 +438,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame(['select * from "table" where "someIdField" is not null order by "someIdField" asc limit 2', 'select * from "table" where "someIdField" > ? order by "someIdField" asc limit 2', 'select * from "table" where "someIdField" > ? order by "someIdField" asc limit 2'], array_column($connection->getQueryLog(), 'query'));
     }
 
-    public function testChunkPaginatesUsingIdWithLastChunkPartial()
+    public function testChunkPaginatesUsingIdWithLastChunkPartial(): void
     {
         [$connection, $builder] = $this->newPagedBuilder([1, 2, 10], 'someIdField');
 
@@ -452,7 +452,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame(['select * from "table" where "someIdField" is not null order by "someIdField" asc limit 2', 'select * from "table" where "someIdField" > ? order by "someIdField" asc limit 2'], array_column($connection->getQueryLog(), 'query'));
     }
 
-    public function testChunkPaginatesUsingIdWithCountZero()
+    public function testChunkPaginatesUsingIdWithCountZero(): void
     {
         [$connection, $builder] = $this->newPagedBuilder([1, 2, 10], 'someIdField');
 
@@ -463,7 +463,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame([], $connection->getQueryLog());
     }
 
-    public function testLazyWithLastChunkComplete()
+    public function testLazyWithLastChunkComplete(): void
     {
         [$connection, $builder] = $this->newPagedBuilder([1, 2, 3, 4]);
 
@@ -475,7 +475,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         ], array_column($connection->getQueryLog(), 'query'));
     }
 
-    public function testLazyWithLastChunkPartial()
+    public function testLazyWithLastChunkPartial(): void
     {
         [$connection, $builder] = $this->newPagedBuilder([1, 2, 3]);
 
@@ -486,7 +486,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         ], array_column($connection->getQueryLog(), 'query'));
     }
 
-    public function testLazyIsLazy()
+    public function testLazyIsLazy(): void
     {
         [$connection, $builder] = $this->newPagedBuilder([1, 2, 3, 4]);
 
@@ -496,7 +496,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         ], array_column($connection->getQueryLog(), 'query'));
     }
 
-    public function testLazyByIdWithLastChunkComplete()
+    public function testLazyByIdWithLastChunkComplete(): void
     {
         [$connection, $builder] = $this->newPagedBuilder([1, 2, 10, 11], 'someIdField');
 
@@ -504,7 +504,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame([[], [2], [11]], $this->pagedBindings($connection));
     }
 
-    public function testLazyByIdWithLastChunkPartial()
+    public function testLazyByIdWithLastChunkPartial(): void
     {
         [$connection, $builder] = $this->newPagedBuilder([1, 2, 10], 'someIdField');
 
@@ -512,7 +512,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame([[], [2]], $this->pagedBindings($connection));
     }
 
-    public function testLazyByIdIsLazy()
+    public function testLazyByIdIsLazy(): void
     {
         [$connection, $builder] = $this->newPagedBuilder([1, 2, 10, 11], 'someIdField');
 
@@ -520,7 +520,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame([[]], $this->pagedBindings($connection));
     }
 
-    public function testChunkByIdUsesTheRawKeyOfCastModels()
+    public function testChunkByIdUsesTheRawKeyOfCastModels(): void
     {
         [$connection, $builder, $ids] = $this->newBinaryUuidPagedBuilder();
 
@@ -535,7 +535,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame([[], [hex2bin(str_replace('-', '', $ids[1]))]], $this->pagedBindings($connection));
     }
 
-    public function testLazyByIdUsesTheRawKeyOfCastModels()
+    public function testLazyByIdUsesTheRawKeyOfCastModels(): void
     {
         [$connection, $builder, $ids] = $this->newBinaryUuidPagedBuilder();
 
@@ -543,7 +543,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame([[], [hex2bin(str_replace('-', '', $ids[1]))]], $this->pagedBindings($connection));
     }
 
-    public function testPluckReturnsTheMutatedAttributesOfAModel()
+    public function testPluckReturnsTheMutatedAttributesOfAModel(): void
     {
         $builder = $this->getBuilder();
         $builder->getQuery()->expects('pluck')->with('name', null)->returns(new BaseCollection(['bar', 'baz']));
@@ -554,7 +554,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['foo_bar', 'foo_baz'], $builder->pluck('name')->all());
     }
 
-    public function testPluckReturnsTheCastedAttributesOfAModel()
+    public function testPluckReturnsTheCastedAttributesOfAModel(): void
     {
         $builder = $this->getBuilder();
         $builder->getQuery()->expects('pluck')->with('name', null)->returns(new BaseCollection(['bar', 'baz']));
@@ -566,7 +566,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['foo_bar', 'foo_baz'], $builder->pluck('name')->all());
     }
 
-    public function testPluckReturnsTheDateAttributesOfAModel()
+    public function testPluckReturnsTheDateAttributesOfAModel(): void
     {
         $builder = $this->getBuilder();
         $builder->getQuery()->expects('pluck')->with('created_at', null)->returns(new BaseCollection(['2010-01-01 00:00:00', '2011-01-01 00:00:00']));
@@ -579,7 +579,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['date_2010-01-01 00:00:00', 'date_2011-01-01 00:00:00'], $builder->pluck('created_at')->all());
     }
 
-    public function testQualifiedPluckReturnsTheMutatedAttributesOfAModel()
+    public function testQualifiedPluckReturnsTheMutatedAttributesOfAModel(): void
     {
         $model = $this->getMockModel();
         $model->expects('qualifyColumn')->times(2)->with('name')->returns('foo_table.name');
@@ -593,7 +593,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['foo_bar', 'foo_baz'], $builder->pluck($model->qualifyColumn('name'))->all());
     }
 
-    public function testQualifiedPluckReturnsTheCastedAttributesOfAModel()
+    public function testQualifiedPluckReturnsTheCastedAttributesOfAModel(): void
     {
         $model = $this->getMockModel();
         $model->expects('qualifyColumn')->times(2)->with('name')->returns('foo_table.name');
@@ -608,7 +608,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['foo_bar', 'foo_baz'], $builder->pluck($model->qualifyColumn('name'))->all());
     }
 
-    public function testQualifiedPluckReturnsTheDateAttributesOfAModel()
+    public function testQualifiedPluckReturnsTheDateAttributesOfAModel(): void
     {
         $model = $this->getMockModel();
         $model->expects('qualifyColumn')->times(2)->with('created_at')->returns('foo_table.created_at');
@@ -624,7 +624,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['date_2010-01-01 00:00:00', 'date_2011-01-01 00:00:00'], $builder->pluck($model->qualifyColumn('created_at'))->all());
     }
 
-    public function testPluckWithoutModelGetterJustReturnsTheAttributesFoundInDatabase()
+    public function testPluckWithoutModelGetterJustReturnsTheAttributesFoundInDatabase(): void
     {
         $builder = $this->getBuilder();
         $builder->getQuery()->expects('pluck')->with('name', null)->returns(new BaseCollection(['bar', 'baz']));
@@ -636,7 +636,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['bar', 'baz'], $builder->pluck('name')->all());
     }
 
-    public function testGlobalMacrosAreCalledOnBuilder()
+    public function testGlobalMacrosAreCalledOnBuilder(): void
     {
         Builder::macro('foo', function ($bar) {
             return $bar;
@@ -653,14 +653,14 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals($builder->bam(), $builder->getQuery());
     }
 
-    public function testMissingStaticMacrosThrowsProperException()
+    public function testMissingStaticMacrosThrowsProperException(): void
     {
         $this->expectExceptionObject(new BadMethodCallException('Call to undefined method Illuminate\Database\Eloquent\Builder::missingMacro()'));
 
         Builder::missingMacro();
     }
 
-    public function testGetModelsProperlyHydratesModels()
+    public function testGetModelsProperlyHydratesModels(): void
     {
         $builder = $this->newBuilder($this->newConnection());
 
@@ -671,7 +671,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame(28, $models[1]->age);
     }
 
-    public function testEagerLoadRelationsCanBeFlushed()
+    public function testEagerLoadRelationsCanBeFlushed(): void
     {
         $builder = new Builder($this->getMockQueryBuilder());
 
@@ -684,7 +684,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEmpty($builder->getEagerLoads());
     }
 
-    public function testRelationshipEagerLoadProcess()
+    public function testRelationshipEagerLoadProcess(): void
     {
         $builder = Double::for(Builder::class)->passthru(new Builder($this->getMockQueryBuilder()));
         $builder->setEagerLoads(['orders' => function ($query): void {
@@ -703,7 +703,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         unset($_SERVER['__eloquent.constrain']);
     }
 
-    public function testRelationshipEagerLoadProcessForImplicitlyEmpty()
+    public function testRelationshipEagerLoadProcessForImplicitlyEmpty(): void
     {
         $model = new EloquentBuilderTestModelSelfRelatedStub;
         $this->mockConnectionForModel($model, 'SQLite');
@@ -724,7 +724,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertNull($models[1]->parentFoo);
     }
 
-    public function testGetRelationProperlySetsNestedRelationships()
+    public function testGetRelationProperlySetsNestedRelationships(): void
     {
         $model = new EloquentBuilderTestModelSelfRelatedStub;
         $this->mockConnectionForModel($model, 'SQLite');
@@ -736,7 +736,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame(['parentFoo', 'parentFoo.childFoo'], array_keys($relation->getQuery()->getEagerLoads()));
     }
 
-    public function testGetRelationProperlySetsNestedRelationshipsWithSimilarNames()
+    public function testGetRelationProperlySetsNestedRelationshipsWithSimilarNames(): void
     {
         $model = new EloquentBuilderTestModelSelfRelatedStub;
         $this->mockConnectionForModel($model, 'SQLite');
@@ -750,7 +750,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame(['parentFoo', 'parentFoo.childFoo'], array_keys($groupsRelation->getQuery()->getEagerLoads()));
     }
 
-    public function testGetRelationThrowsException()
+    public function testGetRelationThrowsException(): void
     {
         $this->expectException(RelationNotFoundException::class);
 
@@ -760,7 +760,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $model->newQuery()->getRelation('invalid');
     }
 
-    public function testEagerLoadParsingSetsProperRelationships()
+    public function testEagerLoadParsingSetsProperRelationships(): void
     {
         $builder = $this->getBuilder();
         $builder->with(['orders', 'orders.lines']);
@@ -822,7 +822,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('foo', $eagers['orders.lines']($this->getBuilder()));
     }
 
-    public function testQueryPassThru()
+    public function testQueryPassThru(): void
     {
         BaseBuilder::macro('foobar', fn (): string => 'foo');
 
@@ -870,7 +870,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('foo', $builder->raw('bar'));
     }
 
-    public function testRealNestedWhereWithScopes()
+    public function testRealNestedWhereWithScopes(): void
     {
         $model = new EloquentBuilderTestNestedStub;
         $this->mockConnectionForModel($model, 'SQLite');
@@ -881,7 +881,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['bar', 9000], $query->getBindings());
     }
 
-    public function testRealNestedWhereWithScopesMacro()
+    public function testRealNestedWhereWithScopesMacro(): void
     {
         $model = new EloquentBuilderTestNestedStub;
         $this->mockConnectionForModel($model, 'SQLite');
@@ -892,7 +892,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['bar', 9000], $query->getBindings());
     }
 
-    public function testRealNestedWhereWithMultipleScopesAndOneDeadScope()
+    public function testRealNestedWhereWithMultipleScopesAndOneDeadScope(): void
     {
         $model = new EloquentBuilderTestNestedStub;
         $this->mockConnectionForModel($model, 'SQLite');
@@ -903,7 +903,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['bar', 9000], $query->getBindings());
     }
 
-    public function testSimpleWhereNot()
+    public function testSimpleWhereNot(): void
     {
         $model = new EloquentBuilderTestStub();
         $this->mockConnectionForModel($model, 'SQLite');
@@ -912,7 +912,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['foo', 'bar'], $query->getBindings());
     }
 
-    public function testWhereNotWithClosure()
+    public function testWhereNotWithClosure(): void
     {
         $model = new EloquentBuilderTestStub();
         $this->mockConnectionForModel($model, 'SQLite');
@@ -924,7 +924,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals([9000], $query->getBindings());
     }
 
-    public function testSimpleOrWhereNot()
+    public function testSimpleOrWhereNot(): void
     {
         $model = new EloquentBuilderTestStub();
         $this->mockConnectionForModel($model, 'SQLite');
@@ -933,7 +933,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['foo', 'bar'], $query->getBindings());
     }
 
-    public function testWhereNotWithArrayConditions()
+    public function testWhereNotWithArrayConditions(): void
     {
         $model = new EloquentBuilderTestStub;
         $this->mockConnectionForModel($model, 'SQLite');
@@ -951,7 +951,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals([3, 1, 2], $query->getBindings());
     }
 
-    public function testOrWhereNotWithClosure()
+    public function testOrWhereNotWithClosure(): void
     {
         $model = new EloquentBuilderTestStub();
         $this->mockConnectionForModel($model, 'SQLite');
@@ -963,7 +963,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['bar', 9000], $query->getBindings());
     }
 
-    public function testRealQueryDynamicScopesWithNamedArguments()
+    public function testRealQueryDynamicScopesWithNamedArguments(): void
     {
         $model = new EloquentBuilderTestDynamicScopeStub;
         $this->mockConnectionForModel($model, 'SQLite');
@@ -972,7 +972,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['baz'], $query->getBindings());
     }
 
-    public function testRealQueryHigherOrderOrWhereScopes()
+    public function testRealQueryHigherOrderOrWhereScopes(): void
     {
         $model = new EloquentBuilderTestHigherOrderWhereScopeStub;
         $this->mockConnectionForModel($model, 'SQLite');
@@ -980,7 +980,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select * from "table" where "one" = ? or ("two" = ?)', $query->toSql());
     }
 
-    public function testRealQueryChainedHigherOrderOrWhereScopes()
+    public function testRealQueryChainedHigherOrderOrWhereScopes(): void
     {
         $model = new EloquentBuilderTestHigherOrderWhereScopeStub;
         $this->mockConnectionForModel($model, 'SQLite');
@@ -988,7 +988,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select * from "table" where "one" = ? or ("two" = ?) or ("three" = ?)', $query->toSql());
     }
 
-    public function testRealQueryHigherOrderWhereNotScopes()
+    public function testRealQueryHigherOrderWhereNotScopes(): void
     {
         $model = new EloquentBuilderTestHigherOrderWhereScopeStub;
         $this->mockConnectionForModel($model, 'SQLite');
@@ -996,7 +996,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select * from "table" where "one" = ? and not ("two" = ?)', $query->toSql());
     }
 
-    public function testRealQueryChainedHigherOrderWhereNotScopes()
+    public function testRealQueryChainedHigherOrderWhereNotScopes(): void
     {
         $model = new EloquentBuilderTestHigherOrderWhereScopeStub;
         $this->mockConnectionForModel($model, 'SQLite');
@@ -1004,7 +1004,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select * from "table" where "one" = ? and not ("two" = ?) and not ("three" = ?)', $query->toSql());
     }
 
-    public function testRealQueryHigherOrderOrWhereNotScopes()
+    public function testRealQueryHigherOrderOrWhereNotScopes(): void
     {
         $model = new EloquentBuilderTestHigherOrderWhereScopeStub;
         $this->mockConnectionForModel($model, 'SQLite');
@@ -1012,7 +1012,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select * from "table" where "one" = ? or not ("two" = ?)', $query->toSql());
     }
 
-    public function testRealQueryChainedHigherOrderOrWhereNotScopes()
+    public function testRealQueryChainedHigherOrderOrWhereNotScopes(): void
     {
         $model = new EloquentBuilderTestHigherOrderWhereScopeStub;
         $this->mockConnectionForModel($model, 'SQLite');
@@ -1020,7 +1020,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select * from "table" where "one" = ? or not ("two" = ?) or not ("three" = ?)', $query->toSql());
     }
 
-    public function testWhereBelongsTo()
+    public function testWhereBelongsTo(): void
     {
         $related = new EloquentBuilderTestWhereBelongsToStub([
             'id' => 1,
@@ -1073,7 +1073,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals($result, $builder);
     }
 
-    public function testWhereAttachedTo()
+    public function testWhereAttachedTo(): void
     {
         $related = new EloquentBuilderTestModelFarRelatedStub;
         $related->id = 49;
@@ -1084,7 +1084,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select * from "eloquent_builder_test_model_parent_stubs" where exists (select * from "eloquent_builder_test_model_far_related_stubs" inner join "user_role" on "eloquent_builder_test_model_far_related_stubs"."id" = "user_role"."related_id" where "eloquent_builder_test_model_parent_stubs"."id" = "user_role"."self_id" and "eloquent_builder_test_model_far_related_stubs"."id" in (49))', $builder->toSql());
     }
 
-    public function testWhereAttachedToCollection()
+    public function testWhereAttachedToCollection(): void
     {
         $model1 = new EloquentBuilderTestModelParentStub;
         $model1->id = 3;
@@ -1099,7 +1099,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select * from "eloquent_builder_test_model_far_related_stubs" where exists (select * from "eloquent_builder_test_model_parent_stubs" inner join "user_role" on "eloquent_builder_test_model_parent_stubs"."id" = "user_role"."self_id" where "eloquent_builder_test_model_far_related_stubs"."id" = "user_role"."related_id" and "eloquent_builder_test_model_parent_stubs"."id" in (3, 4))', $builder->toSql());
     }
 
-    public function testDeleteOverride()
+    public function testDeleteOverride(): void
     {
         $builder = $this->getBuilder();
         $builder->onDelete(function ($builder): array {
@@ -1108,7 +1108,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['foo' => $builder], $builder->delete());
     }
 
-    public function testWithCount()
+    public function testWithCount(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1117,7 +1117,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select "eloquent_builder_test_model_parent_stubs".*, (select count(*) from "eloquent_builder_test_model_close_related_stubs" where "eloquent_builder_test_model_parent_stubs"."foo_id" = "eloquent_builder_test_model_close_related_stubs"."id") as "foo_count" from "eloquent_builder_test_model_parent_stubs"', $builder->toSql());
     }
 
-    public function testWithCountAndSelect()
+    public function testWithCountAndSelect(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1126,7 +1126,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select "id", (select count(*) from "eloquent_builder_test_model_close_related_stubs" where "eloquent_builder_test_model_parent_stubs"."foo_id" = "eloquent_builder_test_model_close_related_stubs"."id") as "foo_count" from "eloquent_builder_test_model_parent_stubs"', $builder->toSql());
     }
 
-    public function testWithCountSecondRelationWithClosure()
+    public function testWithCountSecondRelationWithClosure(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1137,7 +1137,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select "eloquent_builder_test_model_parent_stubs".*, (select count(*) from "eloquent_builder_test_model_close_related_stubs" where "eloquent_builder_test_model_parent_stubs"."foo_id" = "eloquent_builder_test_model_close_related_stubs"."id") as "address_count", (select count(*) from "eloquent_builder_test_model_close_related_stubs" where "eloquent_builder_test_model_parent_stubs"."foo_id" = "eloquent_builder_test_model_close_related_stubs"."id" and "active" = ?) as "foo_count" from "eloquent_builder_test_model_parent_stubs"', $builder->toSql());
     }
 
-    public function testWithCountAndMergedWheres()
+    public function testWithCountAndMergedWheres(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1149,7 +1149,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['qux', true], $builder->getBindings());
     }
 
-    public function testWithCountAndGlobalScope()
+    public function testWithCountAndGlobalScope(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         EloquentBuilderTestModelCloseRelatedStub::addGlobalScope('withCount', function ($query) {
@@ -1166,7 +1166,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select "id", (select count(*) from "eloquent_builder_test_model_close_related_stubs" where "eloquent_builder_test_model_parent_stubs"."foo_id" = "eloquent_builder_test_model_close_related_stubs"."id") as "foo_count" from "eloquent_builder_test_model_parent_stubs"', $builder->toSql());
     }
 
-    public function testWithMin()
+    public function testWithMin(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1175,7 +1175,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select "eloquent_builder_test_model_parent_stubs".*, (select min("eloquent_builder_test_model_close_related_stubs"."price") from "eloquent_builder_test_model_close_related_stubs" where "eloquent_builder_test_model_parent_stubs"."foo_id" = "eloquent_builder_test_model_close_related_stubs"."id") as "foo_min_price" from "eloquent_builder_test_model_parent_stubs"', $builder->toSql());
     }
 
-    public function testWithMinExpression()
+    public function testWithMinExpression(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1184,7 +1184,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select "eloquent_builder_test_model_parent_stubs".*, (select min(price - discount) from "eloquent_builder_test_model_close_related_stubs" where "eloquent_builder_test_model_parent_stubs"."foo_id" = "eloquent_builder_test_model_close_related_stubs"."id") as "foo_min_price_discount" from "eloquent_builder_test_model_parent_stubs"', $builder->toSql());
     }
 
-    public function testWithMinOnBelongsToMany()
+    public function testWithMinOnBelongsToMany(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1193,7 +1193,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select "eloquent_builder_test_model_parent_stubs".*, (select min("eloquent_builder_test_model_far_related_stubs"."id") from "eloquent_builder_test_model_far_related_stubs" inner join "user_role" on "eloquent_builder_test_model_far_related_stubs"."id" = "user_role"."related_id" where "eloquent_builder_test_model_parent_stubs"."id" = "user_role"."self_id") as "roles_min_id" from "eloquent_builder_test_model_parent_stubs"', $builder->toSql());
     }
 
-    public function testWithMinOnSelfRelated()
+    public function testWithMinOnSelfRelated(): void
     {
         $model = new EloquentBuilderTestModelSelfRelatedStub;
 
@@ -1208,7 +1208,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select "self_related_stubs".*, (select min("self_alias_hash"."created_at") from "self_related_stubs" as "self_alias_hash" where "self_related_stubs"."id" = "self_alias_hash"."parent_id") as "child_foos_min_created_at" from "self_related_stubs"', $sql);
     }
 
-    public function testWithMax()
+    public function testWithMax(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1217,7 +1217,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select "eloquent_builder_test_model_parent_stubs".*, (select max("eloquent_builder_test_model_close_related_stubs"."price") from "eloquent_builder_test_model_close_related_stubs" where "eloquent_builder_test_model_parent_stubs"."foo_id" = "eloquent_builder_test_model_close_related_stubs"."id") as "foo_max_price" from "eloquent_builder_test_model_parent_stubs"', $builder->toSql());
     }
 
-    public function testWithMaxExpression()
+    public function testWithMaxExpression(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1226,7 +1226,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select "eloquent_builder_test_model_parent_stubs".*, (select max(price - discount) from "eloquent_builder_test_model_close_related_stubs" where "eloquent_builder_test_model_parent_stubs"."foo_id" = "eloquent_builder_test_model_close_related_stubs"."id") as "foo_max_price_discount" from "eloquent_builder_test_model_parent_stubs"', $builder->toSql());
     }
 
-    public function testWithAvg()
+    public function testWithAvg(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1235,7 +1235,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select "eloquent_builder_test_model_parent_stubs".*, (select avg("eloquent_builder_test_model_close_related_stubs"."price") from "eloquent_builder_test_model_close_related_stubs" where "eloquent_builder_test_model_parent_stubs"."foo_id" = "eloquent_builder_test_model_close_related_stubs"."id") as "foo_avg_price" from "eloquent_builder_test_model_parent_stubs"', $builder->toSql());
     }
 
-    public function testWitAvgExpression()
+    public function testWitAvgExpression(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1244,7 +1244,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select "eloquent_builder_test_model_parent_stubs".*, (select avg(price - discount) from "eloquent_builder_test_model_close_related_stubs" where "eloquent_builder_test_model_parent_stubs"."foo_id" = "eloquent_builder_test_model_close_related_stubs"."id") as "foo_avg_price_discount" from "eloquent_builder_test_model_parent_stubs"', $builder->toSql());
     }
 
-    public function testWithCountAndConstraintsAndHaving()
+    public function testWithCountAndConstraintsAndHaving(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1257,7 +1257,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['qux', 'baz', 1], $builder->getBindings());
     }
 
-    public function testWithCountAndRename()
+    public function testWithCountAndRename(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1266,7 +1266,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select "eloquent_builder_test_model_parent_stubs".*, (select count(*) from "eloquent_builder_test_model_close_related_stubs" where "eloquent_builder_test_model_parent_stubs"."foo_id" = "eloquent_builder_test_model_close_related_stubs"."id") as "foo_bar" from "eloquent_builder_test_model_parent_stubs"', $builder->toSql());
     }
 
-    public function testWithCountMultipleAndPartialRename()
+    public function testWithCountMultipleAndPartialRename(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1275,7 +1275,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select "eloquent_builder_test_model_parent_stubs".*, (select count(*) from "eloquent_builder_test_model_close_related_stubs" where "eloquent_builder_test_model_parent_stubs"."foo_id" = "eloquent_builder_test_model_close_related_stubs"."id") as "foo_bar", (select count(*) from "eloquent_builder_test_model_close_related_stubs" where "eloquent_builder_test_model_parent_stubs"."foo_id" = "eloquent_builder_test_model_close_related_stubs"."id") as "foo_count" from "eloquent_builder_test_model_parent_stubs"', $builder->toSql());
     }
 
-    public function testWithAggregateAlias()
+    public function testWithAggregateAlias(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1287,7 +1287,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         );
     }
 
-    public function testWithAggregateAndSelfRelationConstrain()
+    public function testWithAggregateAndSelfRelationConstrain(): void
     {
         EloquentBuilderTestStub::resolveRelationUsing('children', function ($model) {
             return $model->hasMany(EloquentBuilderTestStub::class, 'parent_id', 'id')->where('enum_value', new stdClass);
@@ -1302,7 +1302,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame(vsprintf('select "table".*, (select count(*) from "table" as "%s" where "table"."id" = "%s"."parent_id" and "enum_value" = ?) as "children_count" from "table"', [$relationHash, $relationHash]), $builder->toSql());
     }
 
-    public function testWithExists()
+    public function testWithExists(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1311,7 +1311,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select "eloquent_builder_test_model_parent_stubs".*, exists(select * from "eloquent_builder_test_model_close_related_stubs" where "eloquent_builder_test_model_parent_stubs"."foo_id" = "eloquent_builder_test_model_close_related_stubs"."id") as "foo_exists" from "eloquent_builder_test_model_parent_stubs"', $builder->toSql());
     }
 
-    public function testWithExistsAndSelect()
+    public function testWithExistsAndSelect(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1320,7 +1320,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select "id", exists(select * from "eloquent_builder_test_model_close_related_stubs" where "eloquent_builder_test_model_parent_stubs"."foo_id" = "eloquent_builder_test_model_close_related_stubs"."id") as "foo_exists" from "eloquent_builder_test_model_parent_stubs"', $builder->toSql());
     }
 
-    public function testWithExistsAndMergedWheres()
+    public function testWithExistsAndMergedWheres(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1332,7 +1332,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['qux', true], $builder->getBindings());
     }
 
-    public function testWithExistsAndGlobalScope()
+    public function testWithExistsAndGlobalScope(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         EloquentBuilderTestModelCloseRelatedStub::addGlobalScope('withExists', function ($query) {
@@ -1349,7 +1349,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select "id", exists(select * from "eloquent_builder_test_model_close_related_stubs" where "eloquent_builder_test_model_parent_stubs"."foo_id" = "eloquent_builder_test_model_close_related_stubs"."id") as "foo_exists" from "eloquent_builder_test_model_parent_stubs"', $builder->toSql());
     }
 
-    public function testWithExistsOnBelongsToMany()
+    public function testWithExistsOnBelongsToMany(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1358,7 +1358,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select "eloquent_builder_test_model_parent_stubs".*, exists(select * from "eloquent_builder_test_model_far_related_stubs" inner join "user_role" on "eloquent_builder_test_model_far_related_stubs"."id" = "user_role"."related_id" where "eloquent_builder_test_model_parent_stubs"."id" = "user_role"."self_id") as "roles_exists" from "eloquent_builder_test_model_parent_stubs"', $builder->toSql());
     }
 
-    public function testWithExistsOnSelfRelated()
+    public function testWithExistsOnSelfRelated(): void
     {
         $model = new EloquentBuilderTestModelSelfRelatedStub;
 
@@ -1373,7 +1373,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select "self_related_stubs".*, exists(select * from "self_related_stubs" as "self_alias_hash" where "self_related_stubs"."id" = "self_alias_hash"."parent_id") as "child_foos_exists" from "self_related_stubs"', $sql);
     }
 
-    public function testWithExistsAndRename()
+    public function testWithExistsAndRename(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1382,7 +1382,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select "eloquent_builder_test_model_parent_stubs".*, exists(select * from "eloquent_builder_test_model_close_related_stubs" where "eloquent_builder_test_model_parent_stubs"."foo_id" = "eloquent_builder_test_model_close_related_stubs"."id") as "foo_bar" from "eloquent_builder_test_model_parent_stubs"', $builder->toSql());
     }
 
-    public function testWithExistsMultipleAndPartialRename()
+    public function testWithExistsMultipleAndPartialRename(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1391,7 +1391,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select "eloquent_builder_test_model_parent_stubs".*, exists(select * from "eloquent_builder_test_model_close_related_stubs" where "eloquent_builder_test_model_parent_stubs"."foo_id" = "eloquent_builder_test_model_close_related_stubs"."id") as "foo_bar", exists(select * from "eloquent_builder_test_model_close_related_stubs" where "eloquent_builder_test_model_parent_stubs"."foo_id" = "eloquent_builder_test_model_close_related_stubs"."id") as "foo_exists" from "eloquent_builder_test_model_parent_stubs"', $builder->toSql());
     }
 
-    public function testHasWithConstraintsAndHavingInSubquery()
+    public function testHasWithConstraintsAndHavingInSubquery(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1404,7 +1404,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['baz', 'qux', 'quuux'], $builder->getBindings());
     }
 
-    public function testHasWithConstraintsWithOrWhereAndHavingInSubquery()
+    public function testHasWithConstraintsWithOrWhereAndHavingInSubquery(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1419,7 +1419,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['larry', '90210', '90220', 'fooside dr', 29], $builder->getBindings());
     }
 
-    public function testHasWithConstraintsWithOrWhereAndSubqueryInRelationFromClause()
+    public function testHasWithConstraintsWithOrWhereAndSubqueryInRelationFromClause(): void
     {
         EloquentBuilderTestModelParentStub::resolveRelationUsing('addressAsExpression', function ($model) {
             return $model->address()->fromSub(EloquentBuilderTestModelCloseRelatedStub::query(), 'eloquent_builder_test_model_close_related_stubs');
@@ -1438,7 +1438,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['larry', '90210', '90220', 'fooside dr', 29], $builder->getBindings());
     }
 
-    public function testHasWithConstraintsAndJoinAndHavingInSubquery()
+    public function testHasWithConstraintsAndJoinAndHavingInSubquery(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $builder = $model->where('bar', 'baz');
@@ -1453,7 +1453,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['baz', 'quuuuuux', 'qux', 'quuux'], $builder->getBindings());
     }
 
-    public function testHasWithConstraintsAndHavingInSubqueryWithCount()
+    public function testHasWithConstraintsAndHavingInSubqueryWithCount(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1466,7 +1466,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['baz', 'qux', 'quuux'], $builder->getBindings());
     }
 
-    public function testWithCountAndConstraintsWithBindingInSelectSub()
+    public function testWithCountAndConstraintsWithBindingInSelectSub(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1479,7 +1479,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame([], $builder->getBindings());
     }
 
-    public function testWithExistsAndConstraintsWithBindingInSelectSub()
+    public function testWithExistsAndConstraintsWithBindingInSelectSub(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1492,7 +1492,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame([], $builder->getBindings());
     }
 
-    public function testHasNestedWithConstraints()
+    public function testHasNestedWithConstraints(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1509,7 +1509,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals($builder, $result);
     }
 
-    public function testHasNested()
+    public function testHasNested(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1522,7 +1522,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals($builder->toSql(), $result);
     }
 
-    public function testHasNestedWithMorphTo()
+    public function testHasNestedWithMorphTo(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $connection = $this->mockConnectionForModel($model, '');
@@ -1551,7 +1551,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame($builderSql, $results);
     }
 
-    public function testHasNestedWithMorphToAndMultipleSubRelations()
+    public function testHasNestedWithMorphToAndMultipleSubRelations(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $connection = $this->mockConnectionForModel($model, '');
@@ -1580,7 +1580,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame($builderSql, $results);
     }
 
-    public function testOrHasNested()
+    public function testOrHasNested(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1595,7 +1595,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals($builder->toSql(), $result);
     }
 
-    public function testSelfHasNested()
+    public function testSelfHasNested(): void
     {
         $model = new EloquentBuilderTestModelSelfRelatedStub;
 
@@ -1615,7 +1615,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals($nestedSql, $dotSql);
     }
 
-    public function testSelfHasNestedUsesAlias()
+    public function testSelfHasNestedUsesAlias(): void
     {
         $model = new EloquentBuilderTestModelSelfRelatedStub;
 
@@ -1630,7 +1630,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertStringContainsString('"self_alias_hash"."id" = "self_related_stubs"."parent_id"', $sql);
     }
 
-    public function testDoesntHave()
+    public function testDoesntHave(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1639,7 +1639,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select * from "eloquent_builder_test_model_parent_stubs" where not exists (select * from "eloquent_builder_test_model_close_related_stubs" where "eloquent_builder_test_model_parent_stubs"."foo_id" = "eloquent_builder_test_model_close_related_stubs"."id")', $builder->toSql());
     }
 
-    public function testDoesntHaveNested()
+    public function testDoesntHaveNested(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1648,7 +1648,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select * from "eloquent_builder_test_model_parent_stubs" where not exists (select * from "eloquent_builder_test_model_close_related_stubs" where "eloquent_builder_test_model_parent_stubs"."foo_id" = "eloquent_builder_test_model_close_related_stubs"."id" and exists (select * from "eloquent_builder_test_model_far_related_stubs" where "eloquent_builder_test_model_close_related_stubs"."id" = "eloquent_builder_test_model_far_related_stubs"."eloquent_builder_test_model_close_related_stub_id"))', $builder->toSql());
     }
 
-    public function testOrDoesntHave()
+    public function testOrDoesntHave(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1658,7 +1658,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['baz'], $builder->getBindings());
     }
 
-    public function testWhereDoesntHave()
+    public function testWhereDoesntHave(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1670,7 +1670,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['baz'], $builder->getBindings());
     }
 
-    public function testOrWhereDoesntHave()
+    public function testOrWhereDoesntHave(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
 
@@ -1682,7 +1682,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['baz', 'quux'], $builder->getBindings());
     }
 
-    public function testWhereMorphedTo()
+    public function testWhereMorphedTo(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $this->mockConnectionForModel($model, '');
@@ -1696,7 +1696,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals([$relatedModel->getMorphClass(), $relatedModel->getKey()], $builder->getBindings());
     }
 
-    public function testWhereMorphedToWithCustomOwnerKey()
+    public function testWhereMorphedToWithCustomOwnerKey(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $this->mockConnectionForModel($model, '');
@@ -1711,7 +1711,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals([$relatedModel->getMorphClass(), 'related-uuid'], $builder->getBindings());
     }
 
-    public function testWhereMorphedToCollectionWithCustomOwnerKey()
+    public function testWhereMorphedToCollectionWithCustomOwnerKey(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $this->mockConnectionForModel($model, '');
@@ -1730,7 +1730,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals([$firstRelatedModel->getMorphClass(), 'first-uuid', 'second-uuid'], $builder->getBindings());
     }
 
-    public function testWhereMorphedToCollection()
+    public function testWhereMorphedToCollection(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $this->mockConnectionForModel($model, '');
@@ -1747,7 +1747,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals([$firstRelatedModel->getMorphClass(), $firstRelatedModel->getKey(), $secondRelatedModel->getKey()], $builder->getBindings());
     }
 
-    public function testWhereMorphedToCollectionWithDifferentModels()
+    public function testWhereMorphedToCollectionWithDifferentModels(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $this->mockConnectionForModel($model, '');
@@ -1767,7 +1767,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals([$firstRelatedModel->getMorphClass(), $firstRelatedModel->getKey(), $thirdRelatedModel->getKey(), $secondRelatedModel->getMorphClass(), $secondRelatedModel->id], $builder->getBindings());
     }
 
-    public function testWhereMorphedToNull()
+    public function testWhereMorphedToNull(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $this->mockConnectionForModel($model, '');
@@ -1776,7 +1776,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select * from "eloquent_builder_test_model_parent_stubs" where "eloquent_builder_test_model_parent_stubs"."morph_type" is null', $builder->toSql());
     }
 
-    public function testWhereNotMorphedTo()
+    public function testWhereNotMorphedTo(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $this->mockConnectionForModel($model, '');
@@ -1790,7 +1790,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals([$relatedModel->getMorphClass(), $relatedModel->getKey()], $builder->getBindings());
     }
 
-    public function testWhereNotMorphedToWithCustomOwnerKey()
+    public function testWhereNotMorphedToWithCustomOwnerKey(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $this->mockConnectionForModel($model, '');
@@ -1805,7 +1805,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals([$relatedModel->getMorphClass(), 'related-uuid'], $builder->getBindings());
     }
 
-    public function testWhereNotMorphedToCollection()
+    public function testWhereNotMorphedToCollection(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $this->mockConnectionForModel($model, '');
@@ -1822,7 +1822,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals([$firstRelatedModel->getMorphClass(), $firstRelatedModel->getKey(), $secondRelatedModel->getKey()], $builder->getBindings());
     }
 
-    public function testWhereNotMorphedToCollectionWithDifferentModels()
+    public function testWhereNotMorphedToCollectionWithDifferentModels(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $this->mockConnectionForModel($model, '');
@@ -1842,7 +1842,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals([$firstRelatedModel->getMorphClass(), $firstRelatedModel->getKey(), $thirdRelatedModel->getKey(), $secondRelatedModel->getMorphClass(), $secondRelatedModel->id], $builder->getBindings());
     }
 
-    public function testOrWhereMorphedTo()
+    public function testOrWhereMorphedTo(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $this->mockConnectionForModel($model, '');
@@ -1856,7 +1856,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['baz', $relatedModel->getMorphClass(), $relatedModel->getKey()], $builder->getBindings());
     }
 
-    public function testOrWhereMorphedToCollection()
+    public function testOrWhereMorphedToCollection(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $this->mockConnectionForModel($model, '');
@@ -1873,7 +1873,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['baz', $firstRelatedModel->getMorphClass(), $firstRelatedModel->getKey(), $secondRelatedModel->getKey()], $builder->getBindings());
     }
 
-    public function testOrWhereMorphedToCollectionWithDifferentModels()
+    public function testOrWhereMorphedToCollectionWithDifferentModels(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $this->mockConnectionForModel($model, '');
@@ -1893,7 +1893,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['baz', $firstRelatedModel->getMorphClass(), $firstRelatedModel->getKey(), $thirdRelatedModel->getKey(), $secondRelatedModel->getMorphClass(), $secondRelatedModel->id], $builder->getBindings());
     }
 
-    public function testOrWhereMorphedToNull()
+    public function testOrWhereMorphedToNull(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $this->mockConnectionForModel($model, '');
@@ -1904,7 +1904,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['baz'], $builder->getBindings());
     }
 
-    public function testOrWhereNotMorphedTo()
+    public function testOrWhereNotMorphedTo(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $this->mockConnectionForModel($model, '');
@@ -1918,7 +1918,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['baz', $relatedModel->getMorphClass(), $relatedModel->getKey()], $builder->getBindings());
     }
 
-    public function testOrWhereNotMorphedToCollection()
+    public function testOrWhereNotMorphedToCollection(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $this->mockConnectionForModel($model, '');
@@ -1935,7 +1935,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['baz', $firstRelatedModel->getMorphClass(), $firstRelatedModel->getKey(), $secondRelatedModel->getKey()], $builder->getBindings());
     }
 
-    public function testOrWhereNotMorphedToCollectionWithDifferentModels()
+    public function testOrWhereNotMorphedToCollectionWithDifferentModels(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $this->mockConnectionForModel($model, '');
@@ -1955,7 +1955,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['baz', $firstRelatedModel->getMorphClass(), $firstRelatedModel->getKey(), $thirdRelatedModel->getKey(), $secondRelatedModel->getMorphClass(), $secondRelatedModel->id], $builder->getBindings());
     }
 
-    public function testWhereMorphedToClass()
+    public function testWhereMorphedToClass(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $this->mockConnectionForModel($model, '');
@@ -1966,7 +1966,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals([EloquentBuilderTestModelCloseRelatedStub::class], $builder->getBindings());
     }
 
-    public function testWhereNotMorphedToClass()
+    public function testWhereNotMorphedToClass(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $this->mockConnectionForModel($model, '');
@@ -1977,7 +1977,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals([EloquentBuilderTestModelCloseRelatedStub::class], $builder->getBindings());
     }
 
-    public function testOrWhereMorphedToClass()
+    public function testOrWhereMorphedToClass(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $this->mockConnectionForModel($model, '');
@@ -1988,7 +1988,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['baz', EloquentBuilderTestModelCloseRelatedStub::class], $builder->getBindings());
     }
 
-    public function testOrWhereNotMorphedToClass()
+    public function testOrWhereNotMorphedToClass(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $this->mockConnectionForModel($model, '');
@@ -1999,7 +1999,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(['baz', EloquentBuilderTestModelCloseRelatedStub::class], $builder->getBindings());
     }
 
-    public function testWhereNotMorphedToWithSQLite()
+    public function testWhereNotMorphedToWithSQLite(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $this->mockConnectionForModel($model, 'SQLite');
@@ -2013,7 +2013,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals([$relatedModel->getMorphClass(), $relatedModel->getKey()], $builder->getBindings());
     }
 
-    public function testWhereNotMorphedToClassWithSQLite()
+    public function testWhereNotMorphedToClassWithSQLite(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $this->mockConnectionForModel($model, 'SQLite');
@@ -2024,7 +2024,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals([EloquentBuilderTestModelCloseRelatedStub::class], $builder->getBindings());
     }
 
-    public function testWhereNotMorphedToWithMySQL()
+    public function testWhereNotMorphedToWithMySQL(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $this->mockConnectionForModel($model, 'MySql');
@@ -2038,7 +2038,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals([$relatedModel->getMorphClass(), $relatedModel->getKey()], $builder->getBindings());
     }
 
-    public function testWhereNotMorphedToClassWithMySQL()
+    public function testWhereNotMorphedToClassWithMySQL(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $this->mockConnectionForModel($model, 'MySql');
@@ -2049,7 +2049,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals([EloquentBuilderTestModelCloseRelatedStub::class], $builder->getBindings());
     }
 
-    public function testWhereNotMorphedToWithPostgres()
+    public function testWhereNotMorphedToWithPostgres(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $this->mockConnectionForModel($model, 'Postgres');
@@ -2063,7 +2063,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals([$relatedModel->getMorphClass(), $relatedModel->getKey()], $builder->getBindings());
     }
 
-    public function testWhereNotMorphedToClassWithPostgres()
+    public function testWhereNotMorphedToClassWithPostgres(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $this->mockConnectionForModel($model, 'Postgres');
@@ -2074,7 +2074,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals([EloquentBuilderTestModelCloseRelatedStub::class], $builder->getBindings());
     }
 
-    public function testWhereNotMorphedToWithSqlServer()
+    public function testWhereNotMorphedToWithSqlServer(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $this->mockConnectionForModel($model, 'SqlServer');
@@ -2088,7 +2088,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals([$relatedModel->getMorphClass(), $relatedModel->getKey()], $builder->getBindings());
     }
 
-    public function testWhereNotMorphedToClassWithSqlServer()
+    public function testWhereNotMorphedToClassWithSqlServer(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $this->mockConnectionForModel($model, 'SqlServer');
@@ -2099,7 +2099,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals([EloquentBuilderTestModelCloseRelatedStub::class], $builder->getBindings());
     }
 
-    public function testWhereMorphedToAlias()
+    public function testWhereMorphedToAlias(): void
     {
         $model = new EloquentBuilderTestModelParentStub;
         $this->mockConnectionForModel($model, '');
@@ -2116,7 +2116,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         Relation::morphMap([], false);
     }
 
-    public function testWhereKeyMethodWithInt()
+    public function testWhereKeyMethodWithInt(): void
     {
         $model = $this->getMockModel();
         $builder = $this->getBuilder()->setModel($model);
@@ -2130,7 +2130,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $builder->whereKey($int);
     }
 
-    public function testWhereKeyMethodWithStringZero()
+    public function testWhereKeyMethodWithStringZero(): void
     {
         $model = new EloquentBuilderTestStubStringPrimaryKey;
         $builder = $this->getBuilder()->setModel($model);
@@ -2143,7 +2143,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $builder->whereKey($int);
     }
 
-    public function testWhereKeyMethodWithStringNull()
+    public function testWhereKeyMethodWithStringNull(): void
     {
         $model = new EloquentBuilderTestStubStringPrimaryKey;
         $builder = $this->getBuilder()->setModel($model);
@@ -2156,7 +2156,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $builder->whereKey(null);
     }
 
-    public function testWhereKeyMethodWithModel()
+    public function testWhereKeyMethodWithModel(): void
     {
         $model = new EloquentBuilderTestStubStringPrimaryKey;
         $builder = $this->getBuilder()->setModel($model);
@@ -2172,7 +2172,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         });
     }
 
-    public function testWhereKeyNotMethodWithStringZero()
+    public function testWhereKeyNotMethodWithStringZero(): void
     {
         $model = new EloquentBuilderTestStubStringPrimaryKey;
         $builder = $this->getBuilder()->setModel($model);
@@ -2185,7 +2185,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $builder->whereKeyNot($int);
     }
 
-    public function testWhereKeyNotMethodWithStringNull()
+    public function testWhereKeyNotMethodWithStringNull(): void
     {
         $model = new EloquentBuilderTestStubStringPrimaryKey;
         $builder = $this->getBuilder()->setModel($model);
@@ -2198,7 +2198,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $builder->whereKeyNot(null);
     }
 
-    public function testWhereKeyNotMethodWithInt()
+    public function testWhereKeyNotMethodWithInt(): void
     {
         $model = $this->getMockModel();
         $builder = $this->getBuilder()->setModel($model);
@@ -2212,7 +2212,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $builder->whereKeyNot($int);
     }
 
-    public function testWhereKeyNotMethodWithModel()
+    public function testWhereKeyNotMethodWithModel(): void
     {
         $model = new EloquentBuilderTestStubStringPrimaryKey;
         $builder = $this->getBuilder()->setModel($model);
@@ -2228,7 +2228,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         });
     }
 
-    public function testOrWhereKeyMethodWithInt()
+    public function testOrWhereKeyMethodWithInt(): void
     {
         $model = new EloquentBuilderTestStub;
         $this->mockConnectionForModel($model, 'SQLite');
@@ -2239,7 +2239,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals([1, 2], $query->getBindings());
     }
 
-    public function testWhereKeyMethodWithArrayAndCollection()
+    public function testWhereKeyMethodWithArrayAndCollection(): void
     {
         $model = new EloquentBuilderTestStub;
         $this->mockConnectionForModel($model, 'SQLite');
@@ -2248,7 +2248,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select * from "table" where "table"."id" in (1, 2, 3)', $model->newQuery()->whereKey(new Collection([1, 2, 3]))->toSql());
     }
 
-    public function testWhereKeyNotMethodWithArrayAndCollection()
+    public function testWhereKeyNotMethodWithArrayAndCollection(): void
     {
         $model = new EloquentBuilderTestStub;
         $this->mockConnectionForModel($model, 'SQLite');
@@ -2257,7 +2257,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select * from "table" where "table"."id" not in (1, 2, 3)', $model->newQuery()->whereKeyNot(new Collection([1, 2, 3]))->toSql());
     }
 
-    public function testOrWhereKeyMethodWithArray()
+    public function testOrWhereKeyMethodWithArray(): void
     {
         $model = new EloquentBuilderTestStub;
         $this->mockConnectionForModel($model, 'SQLite');
@@ -2268,7 +2268,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals([1], $query->getBindings());
     }
 
-    public function testOrWhereKeyMethodWithCollection()
+    public function testOrWhereKeyMethodWithCollection(): void
     {
         $model = new EloquentBuilderTestStub;
         $this->mockConnectionForModel($model, 'SQLite');
@@ -2279,7 +2279,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals([1], $query->getBindings());
     }
 
-    public function testOrWhereKeyNotMethodWithInt()
+    public function testOrWhereKeyNotMethodWithInt(): void
     {
         $model = new EloquentBuilderTestStub;
         $this->mockConnectionForModel($model, 'SQLite');
@@ -2290,7 +2290,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals([1, 2], $query->getBindings());
     }
 
-    public function testOrWhereKeyNotMethodWithArray()
+    public function testOrWhereKeyNotMethodWithArray(): void
     {
         $model = new EloquentBuilderTestStub;
         $this->mockConnectionForModel($model, 'SQLite');
@@ -2301,7 +2301,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals([1], $query->getBindings());
     }
 
-    public function testOrWhereKeyNotMethodWithCollection()
+    public function testOrWhereKeyNotMethodWithCollection(): void
     {
         $model = new EloquentBuilderTestStub;
         $this->mockConnectionForModel($model, 'SQLite');
@@ -2312,7 +2312,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals([1], $query->getBindings());
     }
 
-    public function testOrWhereKeyMethodsHonorWhereKeyOverrides()
+    public function testOrWhereKeyMethodsHonorWhereKeyOverrides(): void
     {
         $model = new EloquentBuilderTestWhereKeyOverrideStub;
         $this->mockConnectionForModel($model, 'SQLite');
@@ -2323,7 +2323,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals([1, 1, 2, 2, 3, 3], $query->getBindings());
     }
 
-    public function testExceptMethodWithModel()
+    public function testExceptMethodWithModel(): void
     {
         $model = new EloquentBuilderTestStubStringPrimaryKey;
         $builder = $this->getBuilder()->setModel($model);
@@ -2339,7 +2339,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         });
     }
 
-    public function testExceptMethodWithCollectionOfModel()
+    public function testExceptMethodWithCollectionOfModel(): void
     {
         $model = new EloquentBuilderTestStubStringPrimaryKey;
         $builder = $this->getBuilder()->setModel($model);
@@ -2363,7 +2363,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $builder->except($models);
     }
 
-    public function testExceptMethodWithArrayOfModel()
+    public function testExceptMethodWithArrayOfModel(): void
     {
         $model = new EloquentBuilderTestStubStringPrimaryKey;
         $builder = $this->getBuilder()->setModel($model);
@@ -2387,7 +2387,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $builder->except($models);
     }
 
-    public function testWhereIn()
+    public function testWhereIn(): void
     {
         $model = new EloquentBuilderTestNestedStub;
         $this->mockConnectionForModel($model, '');
@@ -2396,7 +2396,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals($expected, $query->toSql());
     }
 
-    public function testLatestWithoutColumnWithCreatedAt()
+    public function testLatestWithoutColumnWithCreatedAt(): void
     {
         $model = $this->getMockModel();
         $model->expects('getCreatedAtColumn')->returns('foo');
@@ -2407,7 +2407,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $builder->latest();
     }
 
-    public function testLatestWithoutColumnWithoutCreatedAt()
+    public function testLatestWithoutColumnWithoutCreatedAt(): void
     {
         $model = $this->getMockModel();
         $model->expects('getCreatedAtColumn')->returns(null);
@@ -2418,7 +2418,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $builder->latest();
     }
 
-    public function testLatestWithColumn()
+    public function testLatestWithColumn(): void
     {
         $model = $this->getMockModel();
         $builder = $this->getBuilder()->setModel($model);
@@ -2428,7 +2428,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $builder->latest('foo');
     }
 
-    public function testOldestWithoutColumnWithCreatedAt()
+    public function testOldestWithoutColumnWithCreatedAt(): void
     {
         $model = $this->getMockModel();
         $model->expects('getCreatedAtColumn')->returns('foo');
@@ -2439,7 +2439,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $builder->oldest();
     }
 
-    public function testOldestWithoutColumnWithoutCreatedAt()
+    public function testOldestWithoutColumnWithoutCreatedAt(): void
     {
         $model = $this->getMockModel();
         $model->expects('getCreatedAtColumn')->returns(null);
@@ -2450,7 +2450,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $builder->oldest();
     }
 
-    public function testOldestWithColumn()
+    public function testOldestWithColumn(): void
     {
         $model = $this->getMockModel();
         $builder = $this->getBuilder()->setModel($model);
@@ -2460,7 +2460,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $builder->oldest('foo');
     }
 
-    public function testUpdate()
+    public function testUpdate(): void
     {
         Carbon::setTestNow($now = '2017-10-10 10:10:10');
 
@@ -2477,7 +2477,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testUpdateWithTimestampValue()
+    public function testUpdateWithTimestampValue(): void
     {
         $connection = Double::for(Connection::class);
         $connection->expects('getTablePrefix')->times(2)->returns('');
@@ -2492,7 +2492,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testUpdateWithQualifiedTimestampValue()
+    public function testUpdateWithQualifiedTimestampValue(): void
     {
         $connection = Double::for(Connection::class);
         $connection->allows('getTablePrefix')->returns('');
@@ -2507,7 +2507,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testUpdateWithoutTimestamp()
+    public function testUpdateWithoutTimestamp(): void
     {
         $connection = Double::for(Connection::class);
         $connection->expects('getTablePrefix')->returns('');
@@ -2522,7 +2522,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testUpdateWithAlias()
+    public function testUpdateWithAlias(): void
     {
         Carbon::setTestNow($now = '2017-10-10 10:10:10');
 
@@ -2539,7 +2539,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testUpdateWithAliasWithQualifiedTimestampValue()
+    public function testUpdateWithAliasWithQualifiedTimestampValue(): void
     {
         Carbon::setTestNow($now = '2017-10-10 10:10:10');
 
@@ -2556,7 +2556,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testUpsert()
+    public function testUpsert(): void
     {
         Carbon::setTestNow($now = '2017-10-10 10:10:10');
 
@@ -2620,7 +2620,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testTouch()
+    public function testTouch(): void
     {
         Carbon::setTestNow($now = '2017-10-10 10:10:10');
 
@@ -2639,7 +2639,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(2, $result);
     }
 
-    public function testTouchWithCustomColumn()
+    public function testTouchWithCustomColumn(): void
     {
         Carbon::setTestNow($now = '2017-10-10 10:10:10');
 
@@ -2658,7 +2658,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(2, $result);
     }
 
-    public function testTouchWithMultipleColumns()
+    public function testTouchWithMultipleColumns(): void
     {
         Carbon::setTestNow($now = '2017-10-10 10:10:10');
 
@@ -2677,7 +2677,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(2, $result);
     }
 
-    public function testTouchWithoutUpdatedAtColumn()
+    public function testTouchWithoutUpdatedAtColumn(): void
     {
         $query = Double::for(BaseBuilder::class);
         $query->expects('from')->with('table')->returns('table');
@@ -2694,7 +2694,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertFalse($result);
     }
 
-    public function testClone()
+    public function testClone(): void
     {
         $connection = Double::for(Connection::class);
         $connection->expects('getTablePrefix')->times(2)->returns('');
@@ -2708,7 +2708,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select * from "users" where "email" = ?', $clone->toSql());
     }
 
-    public function testCloneModelMakesAFreshCopyOfTheModel()
+    public function testCloneModelMakesAFreshCopyOfTheModel(): void
     {
         $connection = Double::for(Connection::class);
         $connection->expects('getTablePrefix')->times(2)->returns('');
@@ -2736,7 +2736,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame($onCloneQuery, $clone);
     }
 
-    public function testToRawSql()
+    public function testToRawSql(): void
     {
         $query = Double::for(BaseBuilder::class);
         $query->expects('toRawSql')->returns('select * from "users" where "email" = \'foo\'');
@@ -2746,7 +2746,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select * from "users" where "email" = \'foo\'', $builder->toRawSql());
     }
 
-    public function testPassthruMethodsCallsAreNotCaseSensitive()
+    public function testPassthruMethodsCallsAreNotCaseSensitive(): void
     {
         $query = Double::for(BaseBuilder::class);
 
@@ -2760,7 +2760,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertSame('select 1', $builder->toRawSQL());
     }
 
-    public function testPassthruArrayElementsMustAllBeLowercase()
+    public function testPassthruArrayElementsMustAllBeLowercase(): void
     {
         $builder = new class(Double::for(BaseBuilder::class)) extends Builder
         {
@@ -2785,7 +2785,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         }
     }
 
-    public function testPipeCallback()
+    public function testPipeCallback(): void
     {
         $query = new Builder(new BaseBuilder(
             $connection = new Connection(new PDO('sqlite::memory:')),
@@ -2837,7 +2837,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         return new Builder($this->getMockQueryBuilder());
     }
 
-    public function testIncrementEachCallsToBaseWithUpdatedAt()
+    public function testIncrementEachCallsToBaseWithUpdatedAt(): void
     {
         $query = Double::for(BaseBuilder::class);
         $query->expects('from')->with('foo_table');
@@ -2860,7 +2860,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testDecrementEachCallsToBaseWithUpdatedAt()
+    public function testDecrementEachCallsToBaseWithUpdatedAt(): void
     {
         $query = Double::for(BaseBuilder::class);
         $query->expects('from')->with('foo_table');
@@ -2883,7 +2883,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(1, $result);
     }
 
-    public function testIncrementEachWithoutTimestamps()
+    public function testIncrementEachWithoutTimestamps(): void
     {
         $query = Double::for(BaseBuilder::class);
         $query->expects('from')->with('foo_table');

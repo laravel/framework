@@ -33,7 +33,7 @@ class AfterQueryTest extends DatabaseTestCase
         });
     }
 
-    public function testAfterQueryOnEloquentBuilder()
+    public function testAfterQueryOnEloquentBuilder(): void
     {
         AfterQueryUser::create();
         AfterQueryUser::create();
@@ -52,7 +52,7 @@ class AfterQueryTest extends DatabaseTestCase
         $this->assertEqualsCanonicalizing($afterQueryIds->toArray(), $users->pluck('id')->toArray());
     }
 
-    public function testAfterQueryOnBaseBuilder()
+    public function testAfterQueryOnBaseBuilder(): void
     {
         AfterQueryUser::create();
         AfterQueryUser::create();
@@ -74,7 +74,7 @@ class AfterQueryTest extends DatabaseTestCase
         $this->assertEqualsCanonicalizing($afterQueryIds->toArray(), $users->pluck('id')->toArray());
     }
 
-    public function testAfterQueryOnEloquentCursor()
+    public function testAfterQueryOnEloquentCursor(): void
     {
         AfterQueryUser::create();
         AfterQueryUser::create();
@@ -93,7 +93,7 @@ class AfterQueryTest extends DatabaseTestCase
         $this->assertEqualsCanonicalizing($afterQueryIds->toArray(), $users->pluck('id')->toArray());
     }
 
-    public function testAfterQueryOnBaseBuilderCursor()
+    public function testAfterQueryOnBaseBuilderCursor(): void
     {
         AfterQueryUser::create();
         AfterQueryUser::create();
@@ -115,7 +115,7 @@ class AfterQueryTest extends DatabaseTestCase
         $this->assertEqualsCanonicalizing($afterQueryIds->toArray(), $users->pluck('id')->toArray());
     }
 
-    public function testAfterQueryOnEloquentPluck()
+    public function testAfterQueryOnEloquentPluck(): void
     {
         AfterQueryUser::create();
         AfterQueryUser::create();
@@ -136,7 +136,7 @@ class AfterQueryTest extends DatabaseTestCase
         $this->assertEqualsCanonicalizing($afterQueryIds->toArray(), $userIds->toArray());
     }
 
-    public function testAfterQueryOnBaseBuilderPluck()
+    public function testAfterQueryOnBaseBuilderPluck(): void
     {
         AfterQueryUser::create();
         AfterQueryUser::create();
@@ -158,7 +158,7 @@ class AfterQueryTest extends DatabaseTestCase
         $this->assertEqualsCanonicalizing($afterQueryIds->toArray(), $userIds->toArray());
     }
 
-    public function testAfterQueryHookOnBelongsToManyRelationship()
+    public function testAfterQueryHookOnBelongsToManyRelationship(): void
     {
         $user = AfterQueryUser::create();
         $firstPost = AfterQueryPost::create();
@@ -181,7 +181,7 @@ class AfterQueryTest extends DatabaseTestCase
         $this->assertEqualsCanonicalizing($afterQueryIds->toArray(), $posts->pluck('id')->toArray());
     }
 
-    public function testAfterQueryKeyByOnEagerBelongsToManyRelationship()
+    public function testAfterQueryKeyByOnEagerBelongsToManyRelationship(): void
     {
         $user = AfterQueryUser::create();
         $firstPost = AfterQueryPost::create();
@@ -195,7 +195,7 @@ class AfterQueryTest extends DatabaseTestCase
         $this->assertEqualsCanonicalizing($posts->pluck('id')->toArray(), $posts->keys()->toArray());
     }
 
-    public function testAfterQueryHookOnHasManyThroughRelationship()
+    public function testAfterQueryHookOnHasManyThroughRelationship(): void
     {
         $user = AfterQueryUser::create();
         $team = AfterQueryTeam::create(['owner_id' => $user->id]);
@@ -217,7 +217,7 @@ class AfterQueryTest extends DatabaseTestCase
         $this->assertEqualsCanonicalizing($afterQueryIds->toArray(), $teamMates->pluck('id')->toArray());
     }
 
-    public function testAfterQueryOnEloquentBuilderCanAlterReturnedResult()
+    public function testAfterQueryOnEloquentBuilderCanAlterReturnedResult(): void
     {
         $firstUser = AfterQueryUser::create();
         $secondUser = AfterQueryUser::create();
@@ -283,7 +283,7 @@ class AfterQueryTest extends DatabaseTestCase
         $this->assertEquals(collect(['foo', 'bar']), $teamMates);
     }
 
-    public function testAfterQueryOnBaseBuilderCanAlterReturnedResult()
+    public function testAfterQueryOnBaseBuilderCanAlterReturnedResult(): void
     {
         $firstUser = AfterQueryUser::create();
         $secondUser = AfterQueryUser::create();

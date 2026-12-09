@@ -23,7 +23,7 @@ class FoundationDevListCommandTest extends TestCase
         $ref->getProperty('colorCount')->setValue(null, 0);
     }
 
-    public function testListsRegisteredCommands()
+    public function testListsRegisteredCommands(): void
     {
         DevCommands::register('echo hello', 'greeter');
         DevCommands::register('php artisan serve', 'server');
@@ -35,7 +35,7 @@ class FoundationDevListCommandTest extends TestCase
             ->assertSuccessful();
     }
 
-    public function testShowsSingularCommandLabel()
+    public function testShowsSingularCommandLabel(): void
     {
         DevCommands::register('echo hello', 'greeter');
 
@@ -44,7 +44,7 @@ class FoundationDevListCommandTest extends TestCase
             ->assertSuccessful();
     }
 
-    public function testJsonOutputContainsAllFields()
+    public function testJsonOutputContainsAllFields(): void
     {
         DevCommands::register('echo hello', 'greeter');
 
@@ -58,7 +58,7 @@ class FoundationDevListCommandTest extends TestCase
             ->assertSuccessful();
     }
 
-    public function testFilterByName()
+    public function testFilterByName(): void
     {
         DevCommands::register('echo hello', 'greeter');
         DevCommands::register('php artisan serve', 'server');
@@ -67,7 +67,7 @@ class FoundationDevListCommandTest extends TestCase
             ->assertSuccessful();
     }
 
-    public function testFilterByCommand()
+    public function testFilterByCommand(): void
     {
         DevCommands::register('echo hello', 'greeter');
         DevCommands::register('php artisan serve', 'server');
@@ -76,7 +76,7 @@ class FoundationDevListCommandTest extends TestCase
             ->assertSuccessful();
     }
 
-    public function testFilterReturnsFailureWhenNoMatch()
+    public function testFilterReturnsFailureWhenNoMatch(): void
     {
         DevCommands::register('echo hello', 'greeter');
 
@@ -84,14 +84,14 @@ class FoundationDevListCommandTest extends TestCase
             ->assertFailed();
     }
 
-    public function testEmptyStateWithNoCommands()
+    public function testEmptyStateWithNoCommands(): void
     {
         $this->artisan('dev:list')
             ->expectsOutputToContain("doesn't have any dev processes")
             ->assertSuccessful();
     }
 
-    public function testEmptyStateWithFilterReturnsFailure()
+    public function testEmptyStateWithFilterReturnsFailure(): void
     {
         DevCommands::register('echo hello', 'greeter');
 
@@ -100,7 +100,7 @@ class FoundationDevListCommandTest extends TestCase
             ->assertFailed();
     }
 
-    public function testExceptVendorExcludesVendorCommands()
+    public function testExceptVendorExcludesVendorCommands(): void
     {
         DevCommands::register('echo hello', 'app-cmd');
 
@@ -110,7 +110,7 @@ class FoundationDevListCommandTest extends TestCase
             ->assertSuccessful();
     }
 
-    public function testOnlyVendorWithNoVendorCommandsReturnsEmpty()
+    public function testOnlyVendorWithNoVendorCommandsReturnsEmpty(): void
     {
         DevCommands::register('echo hello', 'app-cmd');
 
@@ -118,7 +118,7 @@ class FoundationDevListCommandTest extends TestCase
             ->assertFailed();
     }
 
-    public function testJsonOutputWithFilterContainsOnlyMatchingCommands()
+    public function testJsonOutputWithFilterContainsOnlyMatchingCommands(): void
     {
         DevCommands::register('echo hello', 'greeter');
         DevCommands::register('php artisan serve', 'server');
@@ -131,7 +131,7 @@ class FoundationDevListCommandTest extends TestCase
         $this->assertSame('queue', $output[1]['name']);
     }
 
-    public function testJsonOutputIncludesSource()
+    public function testJsonOutputIncludesSource(): void
     {
         DevCommands::register('echo hello', 'greeter');
 
@@ -141,7 +141,7 @@ class FoundationDevListCommandTest extends TestCase
         $this->assertStringContainsString(__CLASS__, $output[0]['source']);
     }
 
-    public function testFormatSourceWithClassAndFunction()
+    public function testFormatSourceWithClassAndFunction(): void
     {
         $command = new DevListCommand();
 
@@ -158,7 +158,7 @@ class FoundationDevListCommandTest extends TestCase
         $this->assertSame('App\\Providers\\AppServiceProvider@boot', $result);
     }
 
-    public function testFormatSourceWithFileAndLine()
+    public function testFormatSourceWithFileAndLine(): void
     {
         $command = new DevListCommand();
 
@@ -173,7 +173,7 @@ class FoundationDevListCommandTest extends TestCase
         $this->assertSame('/app/routes/console.php:15', $result);
     }
 
-    public function testFormatSourceWithEmptyArray()
+    public function testFormatSourceWithEmptyArray(): void
     {
         $command = new DevListCommand();
 
@@ -185,7 +185,7 @@ class FoundationDevListCommandTest extends TestCase
         $this->assertSame('', $result);
     }
 
-    public function testCombinedFilterAndVendorOptions()
+    public function testCombinedFilterAndVendorOptions(): void
     {
         DevCommands::register('echo hello', 'greeter');
         DevCommands::register('php artisan serve', 'server');

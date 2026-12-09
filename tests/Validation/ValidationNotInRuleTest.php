@@ -18,7 +18,7 @@ include_once 'Fixtures/Enums.php';
 
 class ValidationNotInRuleTest extends TestCase
 {
-    public function testItCorrectlyFormatsAStringVersionOfTheRule()
+    public function testItCorrectlyFormatsAStringVersionOfTheRule(): void
     {
         $rule = new NotIn(['Laravel', 'Framework', 'PHP']);
 
@@ -73,7 +73,7 @@ class ValidationNotInRuleTest extends TestCase
         $this->assertSame('not_in:"one"', (string) $rule);
     }
 
-    public function testNotInRuleValidation()
+    public function testNotInRuleValidation(): void
     {
         $trans = new Translator(new ArrayLoader, 'en');
 
@@ -91,7 +91,7 @@ class ValidationNotInRuleTest extends TestCase
     }
 
     #[DataProvider('numericallyEqualValuesProvider')]
-    public function testNotInRuleRejectsNumericallyEqualValues($rule, $value)
+    public function testNotInRuleRejectsNumericallyEqualValues($rule, $value): void
     {
         $trans = new Translator(new ArrayLoader, 'en');
 
@@ -123,7 +123,7 @@ class ValidationNotInRuleTest extends TestCase
     }
 
     #[DataProvider('differentValuesProvider')]
-    public function testNotInRuleAcceptsValuesThatAreNotListed($rule, $value)
+    public function testNotInRuleAcceptsValuesThatAreNotListed($rule, $value): void
     {
         $trans = new Translator(new ArrayLoader, 'en');
 
@@ -149,7 +149,7 @@ class ValidationNotInRuleTest extends TestCase
         ];
     }
 
-    public function testNotInRuleRejectsArraysContainingAListedValue()
+    public function testNotInRuleRejectsArraysContainingAListedValue(): void
     {
         $trans = new Translator(new ArrayLoader, 'en');
 
@@ -175,7 +175,7 @@ class ValidationNotInRuleTest extends TestCase
         $this->assertTrue($v->passes());
     }
 
-    public function testInRuleRemainsStrict()
+    public function testInRuleRemainsStrict(): void
     {
         $trans = new Translator(new ArrayLoader, 'en');
 

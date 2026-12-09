@@ -21,7 +21,7 @@ class ViewTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testDataCanBeSetOnView()
+    public function testDataCanBeSetOnView(): void
     {
         $view = $this->getView();
         $view->with('foo', 'bar');
@@ -33,7 +33,7 @@ class ViewTest extends TestCase
         $this->assertEquals(['foo' => 'bar', 'baz' => 'boom'], $view->getData());
     }
 
-    public function testRenderProperlyRendersView()
+    public function testRenderProperlyRendersView(): void
     {
         $view = $this->getView(['foo' => 'bar']);
         $view->getFactory()->expects('incrementRender')->ordered();
@@ -51,7 +51,7 @@ class ViewTest extends TestCase
         $this->assertSame('contents', $view->render($callback));
     }
 
-    public function testRenderHandlingCallbackReturnValues()
+    public function testRenderHandlingCallbackReturnValues(): void
     {
         $view = $this->getView();
         $view->getFactory()->expects('incrementRender')->times(3);
@@ -74,7 +74,7 @@ class ViewTest extends TestCase
         }));
     }
 
-    public function testRenderSectionsReturnsEnvironmentSections()
+    public function testRenderSectionsReturnsEnvironmentSections(): void
     {
         $view = Double::for(View::class)->passthru(new View(Double::for(Factory::class),
             Double::for(Engine::class),
@@ -87,7 +87,7 @@ class ViewTest extends TestCase
         $this->assertEquals($sections, $view->renderSections());
     }
 
-    public function testSectionsAreNotFlushedWhenNotDoneRendering()
+    public function testSectionsAreNotFlushedWhenNotDoneRendering(): void
     {
         $view = $this->getView(['foo' => 'bar']);
         $view->getFactory()->expects('incrementRender')->times(2);
@@ -101,7 +101,7 @@ class ViewTest extends TestCase
         $this->assertSame('contents', (string) $view);
     }
 
-    public function testViewNestBindsASubView()
+    public function testViewNestBindsASubView(): void
     {
         $view = $this->getView();
         $view->getFactory()->expects('make')->with('foo', ['data']);
@@ -110,7 +110,7 @@ class ViewTest extends TestCase
         $this->assertInstanceOf(View::class, $result);
     }
 
-    public function testViewAcceptsArrayableImplementations()
+    public function testViewAcceptsArrayableImplementations(): void
     {
         $arrayable = new class implements Arrayable
         {
@@ -126,7 +126,7 @@ class ViewTest extends TestCase
         $this->assertEquals(['qux', 'corge'], $view->baz);
     }
 
-    public function testViewGettersSetters()
+    public function testViewGettersSetters(): void
     {
         $view = $this->getView(['foo' => 'bar']);
         $this->assertSame('view', $view->name());
@@ -137,7 +137,7 @@ class ViewTest extends TestCase
         $this->assertSame('newPath', $view->getPath());
     }
 
-    public function testViewArrayAccess()
+    public function testViewArrayAccess(): void
     {
         $view = $this->getView(['foo' => 'bar']);
         $this->assertInstanceOf(ArrayAccess::class, $view);
@@ -149,7 +149,7 @@ class ViewTest extends TestCase
         $this->assertFalse($view->offsetExists('foo'));
     }
 
-    public function testViewConstructedWithObjectData()
+    public function testViewConstructedWithObjectData(): void
     {
         $view = $this->getView(new DataObjectStub);
         $this->assertInstanceOf(ArrayAccess::class, $view);
@@ -161,7 +161,7 @@ class ViewTest extends TestCase
         $this->assertFalse($view->offsetExists('foo'));
     }
 
-    public function testViewMagicMethods()
+    public function testViewMagicMethods(): void
     {
         $view = $this->getView(['foo' => 'bar']);
         $this->assertTrue(isset($view->foo));
@@ -174,7 +174,7 @@ class ViewTest extends TestCase
         $this->assertFalse($view->offsetExists('foo'));
     }
 
-    public function testViewBadMethod()
+    public function testViewBadMethod(): void
     {
         $this->expectExceptionObject(new BadMethodCallException('Method Illuminate\View\View::badMethodCall does not exist.'));
 
@@ -182,7 +182,7 @@ class ViewTest extends TestCase
         $view->badMethodCall();
     }
 
-    public function testViewGatherDataWithRenderable()
+    public function testViewGatherDataWithRenderable(): void
     {
         $view = $this->getView();
         $view->getFactory()->expects('incrementRender')->ordered();
@@ -197,7 +197,7 @@ class ViewTest extends TestCase
         $this->assertSame('contents', $view->render());
     }
 
-    public function testViewRenderSections()
+    public function testViewRenderSections(): void
     {
         $view = $this->getView();
         $view->getFactory()->expects('incrementRender')->ordered();
@@ -213,7 +213,7 @@ class ViewTest extends TestCase
         $this->assertSame('bar', $sections[1]);
     }
 
-    public function testWithErrors()
+    public function testWithErrors(): void
     {
         $view = $this->getView();
         $errors = ['foo' => 'bar', 'qu' => 'ux'];

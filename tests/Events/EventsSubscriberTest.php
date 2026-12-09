@@ -11,7 +11,7 @@ class EventsSubscriberTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testEventSubscribeCanAcceptObject()
+    public function testEventSubscribeCanAcceptObject(): void
     {
         $d = new Dispatcher;
         $subs = Double::for(ExampleSubscriber::class);
@@ -20,7 +20,7 @@ class EventsSubscriberTest extends TestCase
         $d->subscribe($subs);
     }
 
-    public function testEventSubscribeCanReturnMappings()
+    public function testEventSubscribeCanReturnMappings(): void
     {
         $d = new Dispatcher;
         $d->subscribe(DeclarativeSubscriber::class);

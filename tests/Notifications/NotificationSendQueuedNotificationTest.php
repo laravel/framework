@@ -20,7 +20,7 @@ class NotificationSendQueuedNotificationTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testNotificationsCanBeSent()
+    public function testNotificationsCanBeSent(): void
     {
         $notification = new TestNotification;
         $job = new SendQueuedNotifications('notifiables', $notification);
@@ -33,7 +33,7 @@ class NotificationSendQueuedNotificationTest extends TestCase
         $job->handle($manager);
     }
 
-    public function testSerializationOfNotifiableModel()
+    public function testSerializationOfNotifiableModel(): void
     {
         $identifier = new ModelIdentifier(NotifiableUser::class, [null], [], null);
         $serializedIdentifier = serialize($identifier);
@@ -44,7 +44,7 @@ class NotificationSendQueuedNotificationTest extends TestCase
         $this->assertStringContainsString($serializedIdentifier, $serialized);
     }
 
-    public function testSerializationOfNormalNotifiable()
+    public function testSerializationOfNormalNotifiable(): void
     {
         $notifiable = new AnonymousNotifiable;
         $serializedNotifiable = serialize($notifiable);
@@ -55,7 +55,7 @@ class NotificationSendQueuedNotificationTest extends TestCase
         $this->assertStringContainsString($serializedNotifiable, $serialized);
     }
 
-    public function testNotificationCanSetMaxExceptions()
+    public function testNotificationCanSetMaxExceptions(): void
     {
         $notifiable = new NotifiableUser;
         $notification = new class
@@ -68,14 +68,14 @@ class NotificationSendQueuedNotificationTest extends TestCase
         $this->assertEquals(23, $job->maxExceptions);
     }
 
-    public function testNotificationRespectsFailOnTimeoutAttribute()
+    public function testNotificationRespectsFailOnTimeoutAttribute(): void
     {
         $job = new SendQueuedNotifications(new NotifiableUser, new FailOnTimeoutNotification);
 
         $this->assertTrue($job->failOnTimeout);
     }
 
-    public function testNotificationRespectsCountCrashesAsExceptions()
+    public function testNotificationRespectsCountCrashesAsExceptions(): void
     {
         $this->assertTrue((new SendQueuedNotifications(new NotifiableUser, new CountCrashesAttributeNotification))->countCrashesAsExceptions);
         $this->assertTrue((new SendQueuedNotifications(new NotifiableUser, new CountCrashesPropertyNotification))->countCrashesAsExceptions);

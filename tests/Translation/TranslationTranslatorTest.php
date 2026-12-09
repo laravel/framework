@@ -20,7 +20,7 @@ class TranslationTranslatorTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testSetLocaleRejectsPathTraversal()
+    public function testSetLocaleRejectsPathTraversal(): void
     {
         $t = new Translator($this->getLoader(), 'en');
 
@@ -37,7 +37,7 @@ class TranslationTranslatorTest extends TestCase
         $this->assertSame('en', $t->getLocale());
     }
 
-    public function testHasMethodReturnsFalseWhenReturnedTranslationIsNull()
+    public function testHasMethodReturnsFalseWhenReturnedTranslationIsNull(): void
     {
         $t = $this->getMockBuilder(Translator::class)->onlyMethods(['get'])->setConstructorArgs([$this->getLoader(), 'en'])->getMock();
         $t->expects($this->once())->method('get')->with('foo', [], 'bar')->willReturn('foo');
@@ -66,7 +66,7 @@ class TranslationTranslatorTest extends TestCase
         $this->assertFalse($t->hasForLocale('foo'));
     }
 
-    public function testGetMethodProperlyLoadsAndRetrievesItem()
+    public function testGetMethodProperlyLoadsAndRetrievesItem(): void
     {
         $t = new Translator($this->getLoader(), 'en');
         $t->getLoader()->expects('load')->with('en', '*', '*')->returns([]);
@@ -76,7 +76,7 @@ class TranslationTranslatorTest extends TestCase
         $this->assertSame('foo', $t->get('foo::bar.foo'));
     }
 
-    public function testGetMethodProperlyLoadsAndRetrievesArrayItem()
+    public function testGetMethodProperlyLoadsAndRetrievesArrayItem(): void
     {
         $t = new Translator($this->getLoader(), 'en');
         $t->getLoader()->expects('load')->with('en', '*', '*')->returns([]);
@@ -86,7 +86,7 @@ class TranslationTranslatorTest extends TestCase
         $this->assertSame('foo', $t->get('foo::bar.foo'));
     }
 
-    public function testStringMethodProperlyLoadsAndRetrievesStringItem()
+    public function testStringMethodProperlyLoadsAndRetrievesStringItem(): void
     {
         $t = new Translator($this->getLoader(), 'en');
         $t->getLoader()->expects('load')->with('en', '*', '*')->returns([]);
@@ -94,7 +94,7 @@ class TranslationTranslatorTest extends TestCase
         $this->assertSame('breeze bar', $t->string('foo::bar.baz', ['foo' => 'bar'], 'en'));
     }
 
-    public function testStringMethodThrowsExceptionForArrayItem()
+    public function testStringMethodThrowsExceptionForArrayItem(): void
     {
         $t = new Translator($this->getLoader(), 'en');
         $t->getLoader()->expects('load')->with('en', '*', '*')->returns([]);
@@ -104,7 +104,7 @@ class TranslationTranslatorTest extends TestCase
         $t->string('foo::bar.baz', [], 'en');
     }
 
-    public function testArrayMethodProperlyLoadsAndRetrievesArrayItem()
+    public function testArrayMethodProperlyLoadsAndRetrievesArrayItem(): void
     {
         $t = new Translator($this->getLoader(), 'en');
         $t->getLoader()->expects('load')->with('en', '*', '*')->returns([]);
@@ -112,7 +112,7 @@ class TranslationTranslatorTest extends TestCase
         $this->assertSame(['breeze bar'], $t->array('foo::bar.baz', ['foo' => 'bar'], 'en'));
     }
 
-    public function testArrayMethodThrowsExceptionForStringItem()
+    public function testArrayMethodThrowsExceptionForStringItem(): void
     {
         $t = new Translator($this->getLoader(), 'en');
         $t->getLoader()->expects('load')->with('en', '*', '*')->returns([]);
@@ -122,7 +122,7 @@ class TranslationTranslatorTest extends TestCase
         $t->array('foo::bar.baz', [], 'en');
     }
 
-    public function testGetMethodForNonExistingReturnsSameKey()
+    public function testGetMethodForNonExistingReturnsSameKey(): void
     {
         $t = new Translator($this->getLoader(), 'en');
         $t->getLoader()->expects('load')->with('en', '*', '*')->returns([]);
@@ -133,7 +133,7 @@ class TranslationTranslatorTest extends TestCase
         $this->assertSame('foo::unknown.bar', $t->get('foo::unknown.bar'));
     }
 
-    public function testTransMethodProperlyLoadsAndRetrievesItemWithHTMLInTheMessage()
+    public function testTransMethodProperlyLoadsAndRetrievesItemWithHTMLInTheMessage(): void
     {
         $t = new Translator($this->getLoader(), 'en');
         $t->getLoader()->expects('load')->with('en', '*', '*')->returns([]);
@@ -142,7 +142,7 @@ class TranslationTranslatorTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testGetMethodProperlyLoadsAndRetrievesItemWithCapitalization()
+    public function testGetMethodProperlyLoadsAndRetrievesItemWithCapitalization(): void
     {
         $t = $this->getMockBuilder(Translator::class)->onlyMethods([])->setConstructorArgs([$this->getLoader(), 'en'])->getMock();
         $t->getLoader()->expects('load')->with('en', '*', '*')->returns([]);
@@ -151,7 +151,7 @@ class TranslationTranslatorTest extends TestCase
         $this->assertSame('foo', $t->get('foo::bar.foo'));
     }
 
-    public function testGetMethodProperlyLoadsAndRetrievesItemWithLongestReplacementsFirst()
+    public function testGetMethodProperlyLoadsAndRetrievesItemWithLongestReplacementsFirst(): void
     {
         $t = new Translator($this->getLoader(), 'en');
         $t->getLoader()->expects('load')->with('en', '*', '*')->returns([]);
@@ -161,7 +161,7 @@ class TranslationTranslatorTest extends TestCase
         $this->assertSame('foo', $t->get('foo::bar.foo'));
     }
 
-    public function testGetMethodProperlyLoadsAndRetrievesItemForFallback()
+    public function testGetMethodProperlyLoadsAndRetrievesItemForFallback(): void
     {
         $t = new Translator($this->getLoader(), 'en');
         $t->setFallback('lv');
@@ -172,7 +172,7 @@ class TranslationTranslatorTest extends TestCase
         $this->assertSame('foo', $t->get('foo::bar.foo'));
     }
 
-    public function testGetDoesNotCallGetLineTwiceForMissingKeyWhenLocaleMatchesFallback()
+    public function testGetDoesNotCallGetLineTwiceForMissingKeyWhenLocaleMatchesFallback(): void
     {
         $t = $this->getMockBuilder(Translator::class)->onlyMethods(['getLine'])->setConstructorArgs([$this->getLoader(), 'en'])->getMock();
         $t->setFallback('en');
@@ -183,7 +183,7 @@ class TranslationTranslatorTest extends TestCase
         $t->get('messages.test', [], 'en');
     }
 
-    public function testGetMethodProperlyLoadsAndRetrievesItemForGlobalNamespace()
+    public function testGetMethodProperlyLoadsAndRetrievesItemForGlobalNamespace(): void
     {
         $t = new Translator($this->getLoader(), 'en');
         $t->getLoader()->expects('load')->with('en', '*', '*')->returns([]);
@@ -191,7 +191,7 @@ class TranslationTranslatorTest extends TestCase
         $this->assertSame('breeze bar', $t->get('foo.bar', ['foo' => 'bar']));
     }
 
-    public function testChoiceMethodProperlyLoadsAndRetrievesItemForAnInt()
+    public function testChoiceMethodProperlyLoadsAndRetrievesItemForAnInt(): void
     {
         $t = $this->getMockBuilder(Translator::class)->onlyMethods(['get', 'localeForChoice'])->setConstructorArgs([$this->getLoader(), 'en'])->getMock();
         $t->expects($this->once())->method('get')->with('foo', [], 'en')->willReturn('line');
@@ -203,7 +203,7 @@ class TranslationTranslatorTest extends TestCase
         $t->choice('foo', 10, ['replace']);
     }
 
-    public function testChoiceMethodProperlyLoadsAndRetrievesItemForAFloat()
+    public function testChoiceMethodProperlyLoadsAndRetrievesItemForAFloat(): void
     {
         $t = $this->getMockBuilder(Translator::class)->onlyMethods(['get', 'localeForChoice'])->setConstructorArgs([$this->getLoader(), 'en'])->getMock();
         $t->expects($this->once())->method('get')->with('foo', [], 'en')->willReturn('line');
@@ -215,7 +215,7 @@ class TranslationTranslatorTest extends TestCase
         $t->choice('foo', 1.2, ['replace']);
     }
 
-    public function testChoiceMethodProperlyCountsCollectionsAndLoadsAndRetrievesItem()
+    public function testChoiceMethodProperlyCountsCollectionsAndLoadsAndRetrievesItem(): void
     {
         $selector = Double::for(MessageSelector::class);
         $selector->expects('choose')->times(2)->with('line', 3, 'en')->returns('choiced');
@@ -231,7 +231,7 @@ class TranslationTranslatorTest extends TestCase
         $t->choice('foo', $values, ['replace']);
     }
 
-    public function testChoiceMethodProperlySelectsLocaleForChoose()
+    public function testChoiceMethodProperlySelectsLocaleForChoose(): void
     {
         $t = $this->getMockBuilder(Translator::class)->onlyMethods(['get', 'hasForLocale'])->setConstructorArgs([$this->getLoader(), 'cs'])->getMock();
         $t->setFallback('en');
@@ -247,7 +247,7 @@ class TranslationTranslatorTest extends TestCase
         $t->choice('foo', 10, ['replace']);
     }
 
-    public function testChoiceMethodUsesLocalesFromDetermineLocalesUsing()
+    public function testChoiceMethodUsesLocalesFromDetermineLocalesUsing(): void
     {
         $t = $this->getMockBuilder(Translator::class)->onlyMethods(['get', 'hasForLocale'])->setConstructorArgs([$this->getLoader(), 'fr_CA'])->getMock();
         $t->setFallback('en');
@@ -266,7 +266,7 @@ class TranslationTranslatorTest extends TestCase
         $this->assertSame('choiced', $t->choice('foo', 3));
     }
 
-    public function testChoiceMethodProperlyUsesCustomCountReplacement()
+    public function testChoiceMethodProperlyUsesCustomCountReplacement(): void
     {
         $t = $this->getMockBuilder(Translator::class)->onlyMethods(['get', 'localeForChoice'])->setConstructorArgs([$this->getLoader(), 'en'])->getMock();
         $t->expects($this->once())->method('get')->with(':count foos', [], 'en')->willReturn('{1} :count foos|[2,*] :count foos');
@@ -278,42 +278,42 @@ class TranslationTranslatorTest extends TestCase
         $this->assertSame('1,234 foos', $t->choice(':count foos', 1234, ['count' => '1,234']));
     }
 
-    public function testGetJson()
+    public function testGetJson(): void
     {
         $t = new Translator($this->getLoader(), 'en');
         $t->getLoader()->expects('load')->with('en', '*', '*')->returns(['foo' => 'one']);
         $this->assertSame('one', $t->get('foo'));
     }
 
-    public function testGetJsonReplaces()
+    public function testGetJsonReplaces(): void
     {
         $t = new Translator($this->getLoader(), 'en');
         $t->getLoader()->expects('load')->with('en', '*', '*')->returns(['foo :i:c :u' => 'bar :i:c :u']);
         $this->assertSame('bar onetwo three', $t->get('foo :i:c :u', ['i' => 'one', 'c' => 'two', 'u' => 'three']));
     }
 
-    public function testGetJsonHasAtomicReplacements()
+    public function testGetJsonHasAtomicReplacements(): void
     {
         $t = new Translator($this->getLoader(), 'en');
         $t->getLoader()->expects('load')->with('en', '*', '*')->returns(['Hello :foo!' => 'Hello :foo!']);
         $this->assertSame('Hello baz:bar!', $t->get('Hello :foo!', ['foo' => 'baz:bar', 'bar' => 'abcdef']));
     }
 
-    public function testGetJsonReplacesForAssociativeInput()
+    public function testGetJsonReplacesForAssociativeInput(): void
     {
         $t = new Translator($this->getLoader(), 'en');
         $t->getLoader()->expects('load')->with('en', '*', '*')->returns(['foo :i :c' => 'bar :i :c']);
         $this->assertSame('bar eye see', $t->get('foo :i :c', ['i' => 'eye', 'c' => 'see']));
     }
 
-    public function testGetJsonPreservesOrder()
+    public function testGetJsonPreservesOrder(): void
     {
         $t = new Translator($this->getLoader(), 'en');
         $t->getLoader()->expects('load')->with('en', '*', '*')->returns(['to :name I give :greeting' => ':greeting :name']);
         $this->assertSame('Greetings David', $t->get('to :name I give :greeting', ['name' => 'David', 'greeting' => 'Greetings']));
     }
 
-    public function testGetJsonForNonExistingJsonKeyLooksForRegularKeys()
+    public function testGetJsonForNonExistingJsonKeyLooksForRegularKeys(): void
     {
         $t = new Translator($this->getLoader(), 'en');
         $t->getLoader()->expects('load')->with('en', '*', '*')->returns([]);
@@ -321,7 +321,7 @@ class TranslationTranslatorTest extends TestCase
         $this->assertSame('one', $t->get('foo.bar'));
     }
 
-    public function testGetJsonForNonExistingJsonKeyLooksForRegularKeysAndReplace()
+    public function testGetJsonForNonExistingJsonKeyLooksForRegularKeysAndReplace(): void
     {
         $t = new Translator($this->getLoader(), 'en');
         $t->getLoader()->expects('load')->with('en', '*', '*')->returns([]);
@@ -329,7 +329,7 @@ class TranslationTranslatorTest extends TestCase
         $this->assertSame('one two', $t->get('foo.bar', ['message' => 'two']));
     }
 
-    public function testGetJsonForNonExistingReturnsSameKey()
+    public function testGetJsonForNonExistingReturnsSameKey(): void
     {
         $t = new Translator($this->getLoader(), 'en');
         $t->getLoader()->expects('load')->with('en', '*', '*')->returns([]);
@@ -337,7 +337,7 @@ class TranslationTranslatorTest extends TestCase
         $this->assertSame('Foo that bar', $t->get('Foo that bar'));
     }
 
-    public function testGetJsonForNonExistingReturnsSameKeyAndReplaces()
+    public function testGetJsonForNonExistingReturnsSameKeyAndReplaces(): void
     {
         $t = new Translator($this->getLoader(), 'en');
         $t->getLoader()->expects('load')->with('en', '*', '*')->returns([]);
@@ -345,7 +345,7 @@ class TranslationTranslatorTest extends TestCase
         $this->assertSame('foo baz', $t->get('foo :message', ['message' => 'baz']));
     }
 
-    public function testEmptyFallbacks()
+    public function testEmptyFallbacks(): void
     {
         $t = new Translator($this->getLoader(), 'en');
         $t->getLoader()->expects('load')->with('en', '*', '*')->returns([]);
@@ -353,7 +353,7 @@ class TranslationTranslatorTest extends TestCase
         $this->assertSame('foo ', $t->get('foo :message', ['message' => null]));
     }
 
-    public function testGetJsonReplacesWithStringable()
+    public function testGetJsonReplacesWithStringable(): void
     {
         $t = new Translator($this->getLoader(), 'en');
         $t->getLoader()->expects('load')->with('en', '*', '*')->returns(['test' => 'the date is :date']);
@@ -374,7 +374,7 @@ class TranslationTranslatorTest extends TestCase
         );
     }
 
-    public function testGetJsonReplacesWithEnums()
+    public function testGetJsonReplacesWithEnums(): void
     {
         $t = new Translator($this->getLoader(), 'en');
         $t->getLoader()->expects('load')->with('en', '*', '*')->returns([
@@ -399,7 +399,7 @@ class TranslationTranslatorTest extends TestCase
         );
     }
 
-    public function testTagReplacements()
+    public function testTagReplacements(): void
     {
         $t = new Translator($this->getLoader(), 'en');
 
@@ -417,7 +417,7 @@ class TranslationTranslatorTest extends TestCase
         );
     }
 
-    public function testTagReplacementsHandleMultipleOfSameTag()
+    public function testTagReplacementsHandleMultipleOfSameTag(): void
     {
         $t = new Translator($this->getLoader(), 'en');
 
@@ -435,7 +435,7 @@ class TranslationTranslatorTest extends TestCase
         );
     }
 
-    public function testDetermineLocalesUsingMethod()
+    public function testDetermineLocalesUsingMethod(): void
     {
         $t = new Translator($this->getLoader(), 'en');
         $t->determineLocalesUsing(function ($locales): array {

@@ -4,7 +4,7 @@ namespace Illuminate\Tests\View\Blade;
 
 class BladeElseStatementsTest extends AbstractBladeTestCase
 {
-    public function testElseStatementsAreCompiled()
+    public function testElseStatementsAreCompiled(): void
     {
         $string = '@if (name(foo(bar)))
 breeze

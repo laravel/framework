@@ -56,7 +56,7 @@ class PruneCommandTest extends TestCase
         ]);
     }
 
-    public function testPrunableModelWithPrunableRecords()
+    public function testPrunableModelWithPrunableRecords(): void
     {
         $output = $this->artisan(['--model' => Fixtures\Pruning\Models\PrunableTestModelWithPrunableRecords::class]);
 
@@ -83,7 +83,7 @@ class PruneCommandTest extends TestCase
         );
     }
 
-    public function testPrunableTestModelWithoutPrunableRecords()
+    public function testPrunableTestModelWithoutPrunableRecords(): void
     {
         $output = $this->artisan(['--model' => Fixtures\Pruning\Models\PrunableTestModelWithoutPrunableRecords::class]);
 
@@ -93,7 +93,7 @@ class PruneCommandTest extends TestCase
         );
     }
 
-    public function testPrunableSoftDeletedModelWithPrunableRecords()
+    public function testPrunableSoftDeletedModelWithPrunableRecords(): void
     {
         $db = new DB;
         $db->addConnection([
@@ -130,7 +130,7 @@ class PruneCommandTest extends TestCase
         $this->assertEquals(2, Fixtures\Pruning\Models\PrunableTestSoftDeletedModelWithPrunableRecords::withTrashed()->count());
     }
 
-    public function testNonPrunableTest()
+    public function testNonPrunableTest(): void
     {
         $output = $this->artisan(['--model' => Fixtures\Pruning\Models\NonPrunableTestModel::class]);
 
@@ -140,7 +140,7 @@ class PruneCommandTest extends TestCase
         );
     }
 
-    public function testNonPrunableTestWithATrait()
+    public function testNonPrunableTestWithATrait(): void
     {
         $output = $this->artisan(['--model' => Fixtures\Pruning\Models\NonPrunableTrait::class]);
 
@@ -150,7 +150,7 @@ class PruneCommandTest extends TestCase
         );
     }
 
-    public function testNonModelFilesAreIgnoredTest()
+    public function testNonModelFilesAreIgnoredTest(): void
     {
         $db = new DB;
         $db->addConnection([
@@ -185,7 +185,7 @@ class PruneCommandTest extends TestCase
         );
     }
 
-    public function testTheCommandMayBePretended()
+    public function testTheCommandMayBePretended(): void
     {
         $db = new DB;
         $db->addConnection([
@@ -219,7 +219,7 @@ class PruneCommandTest extends TestCase
         $this->assertEquals(5, Fixtures\Pruning\Models\PrunableTestModelWithPrunableRecords::count());
     }
 
-    public function testTheCommandMayBePretendedOnSoftDeletedModel()
+    public function testTheCommandMayBePretendedOnSoftDeletedModel(): void
     {
         $db = new DB;
         $db->addConnection([
@@ -252,7 +252,7 @@ class PruneCommandTest extends TestCase
         $this->assertEquals(4, Fixtures\Pruning\Models\PrunableTestSoftDeletedModelWithPrunableRecords::withTrashed()->count());
     }
 
-    public function testTheCommandDispatchesEvents()
+    public function testTheCommandDispatchesEvents(): void
     {
         $dispatcher = Double::for(DispatcherContract::class);
 

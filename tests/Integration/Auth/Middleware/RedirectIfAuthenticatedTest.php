@@ -47,7 +47,7 @@ class RedirectIfAuthenticatedTest extends TestCase
         $this->loadLaravelMigrations();
     }
 
-    public function testWhenDashboardNamedRouteIsAvailable()
+    public function testWhenDashboardNamedRouteIsAvailable(): void
     {
         $this->router->get('/named-dashboard', function () {
             return response('Named Dashboard');
@@ -58,7 +58,7 @@ class RedirectIfAuthenticatedTest extends TestCase
         $response->assertRedirect('/named-dashboard');
     }
 
-    public function testWhenHomeNamedRouteIsAvailable()
+    public function testWhenHomeNamedRouteIsAvailable(): void
     {
         $this->router->get('/named-home', function () {
             return response('Named Home');
@@ -69,7 +69,7 @@ class RedirectIfAuthenticatedTest extends TestCase
         $response->assertRedirect('/named-home');
     }
 
-    public function testWhenDashboardSlugIsAvailable()
+    public function testWhenDashboardSlugIsAvailable(): void
     {
         $this->router->get('/dashboard', function () {
             return response('My Dashboard');
@@ -80,7 +80,7 @@ class RedirectIfAuthenticatedTest extends TestCase
         $response->assertRedirect('/dashboard');
     }
 
-    public function testWhenHomeSlugIsAvailable()
+    public function testWhenHomeSlugIsAvailable(): void
     {
         $this->router->get('/home', function () {
             return response('My Home');
@@ -91,14 +91,14 @@ class RedirectIfAuthenticatedTest extends TestCase
         $response->assertRedirect('/home');
     }
 
-    public function testWhenHomeOrDashboardAreNotAvailable()
+    public function testWhenHomeOrDashboardAreNotAvailable(): void
     {
         $response = $this->actingAs($this->user)->get('/login');
 
         $response->assertRedirect('/');
     }
 
-    public function testWhenGuest()
+    public function testWhenGuest(): void
     {
         $response = $this->get('/login');
 

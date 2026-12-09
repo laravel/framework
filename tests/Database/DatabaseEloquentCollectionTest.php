@@ -65,26 +65,26 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->schema()->drop('comments');
     }
 
-    public function testAddingItemsToCollection()
+    public function testAddingItemsToCollection(): void
     {
         $c = new Collection(['foo']);
         $c->add('bar')->add('baz');
         $this->assertEquals(['foo', 'bar', 'baz'], $c->all());
     }
 
-    public function testGettingMaxItemsFromCollection()
+    public function testGettingMaxItemsFromCollection(): void
     {
         $c = new Collection([(object) ['foo' => 10], (object) ['foo' => 20]]);
         $this->assertEquals(20, $c->max('foo'));
     }
 
-    public function testGettingMinItemsFromCollection()
+    public function testGettingMinItemsFromCollection(): void
     {
         $c = new Collection([(object) ['foo' => 10], (object) ['foo' => 20]]);
         $this->assertEquals(10, $c->min('foo'));
     }
 
-    public function testContainsWithMultipleArguments()
+    public function testContainsWithMultipleArguments(): void
     {
         $c = new Collection([['id' => 1], ['id' => 2]]);
 
@@ -97,7 +97,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertTrue($c->doesntContain('id', '>', 2));
     }
 
-    public function testContainsIndicatesIfModelInArray()
+    public function testContainsIndicatesIfModelInArray(): void
     {
         $mockModel = (new TestEloquentCollectionModel)->forceFill(['id' => 1]);
         $mockModel2 = (new TestEloquentCollectionModel)->forceFill(['id' => 2]);
@@ -113,7 +113,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertTrue($c->doesntContain($mockModel3));
     }
 
-    public function testContainsIndicatesIfDifferentModelInArray()
+    public function testContainsIndicatesIfDifferentModelInArray(): void
     {
         $mockModelFoo = (new TestEloquentCollectionModel)->forceFill(['id' => 1]);
         $mockModelBar = (new EloquentTestUserModel)->forceFill(['id' => 1]);
@@ -126,7 +126,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertTrue($c->doesntContain($mockModelBar));
     }
 
-    public function testContainsIndicatesIfKeyedModelInArray()
+    public function testContainsIndicatesIfKeyedModelInArray(): void
     {
         $mockModel = (new TestEloquentCollectionModel)->forceFill(['id' => '1']);
         $c = new Collection([$mockModel]);
@@ -142,7 +142,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertTrue($c->doesntContain(3));
     }
 
-    public function testContainsKeyAndValueIndicatesIfModelInArray()
+    public function testContainsKeyAndValueIndicatesIfModelInArray(): void
     {
         $mockModel1 = (new TestEloquentCollectionModel)->forceFill(['name' => 'Taylor']);
         $mockModel2 = (new TestEloquentCollectionModel)->forceFill(['name' => 'Abigail']);
@@ -157,7 +157,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertTrue($c->doesntContain('name', 'Dayle'));
     }
 
-    public function testContainsClosureIndicatesIfModelInArray()
+    public function testContainsClosureIndicatesIfModelInArray(): void
     {
         $mockModel1 = (new TestEloquentCollectionModel)->forceFill(['id' => 1]);
         $mockModel2 = (new TestEloquentCollectionModel)->forceFill(['id' => 2]);
@@ -178,7 +178,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         }));
     }
 
-    public function testFindMethodFindsModelById()
+    public function testFindMethodFindsModelById(): void
     {
         $mockModel = (new TestEloquentCollectionModel)->forceFill(['id' => 1]);
         $c = new Collection([$mockModel]);
@@ -187,7 +187,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertSame('taylor', $c->find(2, 'taylor'));
     }
 
-    public function testFindMethodFindsManyModelsById()
+    public function testFindMethodFindsManyModelsById(): void
     {
         $model1 = (new TestEloquentCollectionModel)->forceFill(['id' => 1]);
         $model2 = (new TestEloquentCollectionModel)->forceFill(['id' => 2]);
@@ -211,7 +211,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertEquals([2, 3], $c->find([2, 3, 4])->pluck('id')->all());
     }
 
-    public function testFindOrFailFindsModelById()
+    public function testFindOrFailFindsModelById(): void
     {
         $mockModel = (new TestEloquentCollectionModel)->forceFill(['id' => 1]);
         $c = new Collection([$mockModel]);
@@ -219,7 +219,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertSame($mockModel, $c->findOrFail(1));
     }
 
-    public function testFindOrFailFindsManyModelsById()
+    public function testFindOrFailFindsManyModelsById(): void
     {
         $model1 = (new TestEloquentCollectionModel)->forceFill(['id' => 1]);
         $model2 = (new TestEloquentCollectionModel)->forceFill(['id' => 2]);
@@ -240,7 +240,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $c->findOrFail([1, 2, 3]);
     }
 
-    public function testFindOrFailFindsManyModelsByArrayableIds()
+    public function testFindOrFailFindsManyModelsByArrayableIds(): void
     {
         $model1 = (new TestEloquentCollectionModel)->forceFill(['id' => 1]);
         $model2 = (new TestEloquentCollectionModel)->forceFill(['id' => 2]);
@@ -254,7 +254,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $c->findOrFail(new BaseCollection([1, 3]));
     }
 
-    public function testFindOrFailFindsModelByModelInstance()
+    public function testFindOrFailFindsModelByModelInstance(): void
     {
         $model1 = (new TestEloquentCollectionModel)->forceFill(['id' => 1]);
         $model2 = (new TestEloquentCollectionModel)->forceFill(['id' => 2]);
@@ -268,7 +268,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $c->findOrFail($model2);
     }
 
-    public function testFindOrFailThrowsExceptionWithMessageWhenOtherModelsArePresent()
+    public function testFindOrFailThrowsExceptionWithMessageWhenOtherModelsArePresent(): void
     {
         $model = (new TestEloquentCollectionModel)->forceFill(['id' => 1]);
 
@@ -279,7 +279,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $c->findOrFail(2);
     }
 
-    public function testFindOrFailThrowsExceptionWithoutMessageWhenOtherModelsAreNotPresent()
+    public function testFindOrFailThrowsExceptionWithoutMessageWhenOtherModelsAreNotPresent(): void
     {
         $c = new Collection();
 
@@ -288,7 +288,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $c->findOrFail(1);
     }
 
-    public function testLoadMethodEagerLoadsGivenRelationships()
+    public function testLoadMethodEagerLoadsGivenRelationships(): void
     {
         $model = Double::for(Model::class);
         $builder = Double::for(Builder::class);
@@ -301,7 +301,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertEquals(['results'], $c->all());
     }
 
-    public function testLoadMissingWithoutRelationsDoesNotBuildAQuery()
+    public function testLoadMissingWithoutRelationsDoesNotBuildAQuery(): void
     {
         $model = Double::for(Model::class);
         $model->expects('newQueryWithoutRelationships')->never();
@@ -310,7 +310,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertSame($c, $c->loadMissing([]));
     }
 
-    public function testCollectionDictionaryReturnsModelKeys()
+    public function testCollectionDictionaryReturnsModelKeys(): void
     {
         $one = (new TestEloquentCollectionModel)->forceFill(['id' => 1]);
 
@@ -323,7 +323,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertEquals([1, 2, 3], $c->modelKeys());
     }
 
-    public function testCollectionMergesWithGivenCollection()
+    public function testCollectionMergesWithGivenCollection(): void
     {
         $one = (new TestEloquentCollectionModel)->forceFill(['id' => 1]);
 
@@ -337,7 +337,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertEquals(new Collection([$one, $two, $three]), $c1->merge($c2));
     }
 
-    public function testMap()
+    public function testMap(): void
     {
         $one = new TestEloquentCollectionModel;
         $two = new TestEloquentCollectionModel;
@@ -352,7 +352,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertInstanceOf(Collection::class, $cAfterMap);
     }
 
-    public function testMappingToNonModelsReturnsABaseCollection()
+    public function testMappingToNonModelsReturnsABaseCollection(): void
     {
         $one = new TestEloquentCollectionModel;
         $two = new TestEloquentCollectionModel;
@@ -364,7 +364,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertInstanceOf(BaseCollection::class, $c);
     }
 
-    public function testMapWithKeys()
+    public function testMapWithKeys(): void
     {
         $one = new TestEloquentCollectionModel;
         $two = new TestEloquentCollectionModel;
@@ -380,7 +380,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertInstanceOf(Collection::class, $cAfterMap);
     }
 
-    public function testMapWithKeysToNonModelsReturnsABaseCollection()
+    public function testMapWithKeysToNonModelsReturnsABaseCollection(): void
     {
         $one = new TestEloquentCollectionModel;
         $two = new TestEloquentCollectionModel;
@@ -393,7 +393,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertInstanceOf(BaseCollection::class, $c);
     }
 
-    public function testCollectionDiffsWithGivenCollection()
+    public function testCollectionDiffsWithGivenCollection(): void
     {
         $one = (new TestEloquentCollectionModel)->forceFill(['id' => 1]);
 
@@ -407,7 +407,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertEquals(new Collection([$one]), $c1->diff($c2));
     }
 
-    public function testCollectionReturnsDuplicateBasedOnlyOnKeys()
+    public function testCollectionReturnsDuplicateBasedOnlyOnKeys(): void
     {
         $one = new TestEloquentCollectionModel;
         $two = new TestEloquentCollectionModel;
@@ -429,7 +429,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertSame([1 => $two, 2 => $three], $duplicates);
     }
 
-    public function testCollectionDuplicatesWithKey()
+    public function testCollectionDuplicatesWithKey(): void
     {
         $one = new TestEloquentCollectionModel;
         $two = new TestEloquentCollectionModel;
@@ -446,7 +446,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertSame([2 => '1'], $duplicates);
     }
 
-    public function testCollectionIntersectWithNull()
+    public function testCollectionIntersectWithNull(): void
     {
         $one = (new TestEloquentCollectionModel)->forceFill(['id' => 1]);
 
@@ -459,7 +459,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertSame([], $c1->intersect(null)->all());
     }
 
-    public function testCollectionIntersectsWithGivenCollection()
+    public function testCollectionIntersectsWithGivenCollection(): void
     {
         $one = (new TestEloquentCollectionModel)->forceFill(['id' => 1]);
 
@@ -473,7 +473,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertEquals(new Collection([$two]), $c1->intersect($c2));
     }
 
-    public function testCollectionReturnsUniqueItems()
+    public function testCollectionReturnsUniqueItems(): void
     {
         $one = (new TestEloquentCollectionModel)->forceFill(['id' => 1]);
 
@@ -484,7 +484,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertEquals(new Collection([$one, $two]), $c->unique());
     }
 
-    public function testCollectionReturnsUniqueStrictBasedOnKeysOnly()
+    public function testCollectionReturnsUniqueStrictBasedOnKeysOnly(): void
     {
         $one = new TestEloquentCollectionModel;
         $two = new TestEloquentCollectionModel;
@@ -506,7 +506,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertSame([$three, $four], $uniques);
     }
 
-    public function testOnlyReturnsCollectionWithGivenModelKeys()
+    public function testOnlyReturnsCollectionWithGivenModelKeys(): void
     {
         $one = (new TestEloquentCollectionModel)->forceFill(['id' => 1]);
 
@@ -521,7 +521,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertEquals(new Collection([$two, $three]), $c->only([2, 3]));
     }
 
-    public function testExceptReturnsCollectionWithoutGivenModelKeys()
+    public function testExceptReturnsCollectionWithoutGivenModelKeys(): void
     {
         $one = (new TestEloquentCollectionModel)->forceFill(['id' => 1]);
 
@@ -536,7 +536,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertEquals(new Collection([$one]), $c->except([2, 3]));
     }
 
-    public function testMakeHiddenAddsHiddenOnEntireCollection()
+    public function testMakeHiddenAddsHiddenOnEntireCollection(): void
     {
         $c = new Collection([new TestEloquentCollectionModel]);
         $c = $c->makeHidden(['visible']);
@@ -544,7 +544,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertEquals(['hidden', 'visible'], $c[0]->getHidden());
     }
 
-    public function testMakeVisibleRemovesHiddenFromEntireCollection()
+    public function testMakeVisibleRemovesHiddenFromEntireCollection(): void
     {
         $c = new Collection([new TestEloquentCollectionModel]);
         $c = $c->makeVisible(['hidden']);
@@ -552,7 +552,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertSame([], $c[0]->getHidden());
     }
 
-    public function testMergeHiddenAddsHiddenOnEntireCollection()
+    public function testMergeHiddenAddsHiddenOnEntireCollection(): void
     {
         $c = new Collection([new TestEloquentCollectionModel]);
         $c = $c->mergeHidden(['merged']);
@@ -560,7 +560,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertEquals(['hidden', 'merged'], $c[0]->getHidden());
     }
 
-    public function testMergeVisibleRemovesHiddenFromEntireCollection()
+    public function testMergeVisibleRemovesHiddenFromEntireCollection(): void
     {
         $c = new Collection([new TestEloquentCollectionModel]);
         $c = $c->mergeVisible(['merged']);
@@ -568,7 +568,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertEquals(['visible', 'merged'], $c[0]->getVisible());
     }
 
-    public function testSetVisibleReplacesVisibleOnEntireCollection()
+    public function testSetVisibleReplacesVisibleOnEntireCollection(): void
     {
         $c = new Collection([new TestEloquentCollectionModel]);
         $c = $c->setVisible(['hidden']);
@@ -576,7 +576,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertEquals(['hidden'], $c[0]->getVisible());
     }
 
-    public function testSetHiddenReplacesHiddenOnEntireCollection()
+    public function testSetHiddenReplacesHiddenOnEntireCollection(): void
     {
         $c = new Collection([new TestEloquentCollectionModel]);
         $c = $c->setHidden(['visible']);
@@ -584,7 +584,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertEquals(['visible'], $c[0]->getHidden());
     }
 
-    public function testAppendsAddsTestOnEntireCollection()
+    public function testAppendsAddsTestOnEntireCollection(): void
     {
         $c = new Collection([new TestEloquentCollectionModel]);
         $c = $c->makeVisible('test');
@@ -593,7 +593,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertEquals(['test' => 'test'], $c[0]->toArray());
     }
 
-    public function testSetAppendsSetsAppendedPropertiesOnEntireCollection()
+    public function testSetAppendsSetsAppendedPropertiesOnEntireCollection(): void
     {
         $c = new Collection([new EloquentAppendingTestUserModel]);
         $c->setAppends(['other_appended_field']);
@@ -604,7 +604,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         );
     }
 
-    public function testWithoutAppendsRemovesAppendsOnEntireCollection()
+    public function testWithoutAppendsRemovesAppendsOnEntireCollection(): void
     {
         $this->seedData();
         $c = EloquentAppendingTestUserModel::query()->get();
@@ -614,7 +614,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertArrayNotHasKey('appended_field', $c->toArray()[0]);
     }
 
-    public function testNonModelRelatedMethods()
+    public function testNonModelRelatedMethods(): void
     {
         $a = new Collection([['foo' => 'bar'], ['foo' => 'baz']]);
         $b = new Collection(['a', 'b', 'c']);
@@ -629,7 +629,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertInstanceOf(BaseCollection::class, $a->partition('foo', 'bar'));
     }
 
-    public function testMakeVisibleRemovesHiddenAndIncludesVisible()
+    public function testMakeVisibleRemovesHiddenAndIncludesVisible(): void
     {
         $c = new Collection([new TestEloquentCollectionModel]);
         $c = $c->makeVisible('hidden');
@@ -638,7 +638,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertEquals(['visible', 'hidden'], $c[0]->getVisible());
     }
 
-    public function testMultiply()
+    public function testMultiply(): void
     {
         $a = new TestEloquentCollectionModel();
         $b = new TestEloquentCollectionModel();
@@ -653,13 +653,13 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertEquals([$a, $b, $a, $b, $a, $b], $c->multiply(3)->all());
     }
 
-    public function testQueueableCollectionImplementation()
+    public function testQueueableCollectionImplementation(): void
     {
         $c = new Collection([new TestEloquentCollectionModel, new TestEloquentCollectionModel]);
         $this->assertEquals(TestEloquentCollectionModel::class, $c->getQueueableClass());
     }
 
-    public function testQueueableCollectionImplementationThrowsExceptionOnMultipleModelTypes()
+    public function testQueueableCollectionImplementationThrowsExceptionOnMultipleModelTypes(): void
     {
         $this->expectExceptionObject(new LogicException('Queueing collections with multiple model types is not supported.'));
 
@@ -667,7 +667,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $c->getQueueableClass();
     }
 
-    public function testQueueableRelationshipsReturnsOnlyRelationsCommonToAllModels()
+    public function testQueueableRelationshipsReturnsOnlyRelationsCommonToAllModels(): void
     {
         // This is needed to prevent loading non-existing relationships on polymorphic model collections (#26126)
         $c = new Collection([
@@ -690,7 +690,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertEquals(['user'], $c->getQueueableRelations());
     }
 
-    public function testQueueableRelationshipsIgnoreCollectionKeys()
+    public function testQueueableRelationshipsIgnoreCollectionKeys(): void
     {
         $c = new Collection([
             'foo' => new class
@@ -712,13 +712,13 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertSame([], $c->getQueueableRelations());
     }
 
-    public function testEmptyCollectionStayEmptyOnFresh()
+    public function testEmptyCollectionStayEmptyOnFresh(): void
     {
         $c = new Collection;
         $this->assertEquals($c, $c->fresh());
     }
 
-    public function testCanConvertCollectionOfModelsToEloquentQueryBuilder()
+    public function testCanConvertCollectionOfModelsToEloquentQueryBuilder(): void
     {
         $one = Double::for(Model::class);
         $one->allows('getKey')->returns(1);
@@ -734,7 +734,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertInstanceOf(Builder::class, $c->toQuery());
     }
 
-    public function testConvertingEmptyCollectionToQueryThrowsException()
+    public function testConvertingEmptyCollectionToQueryThrowsException(): void
     {
         $this->expectException(LogicException::class);
 
@@ -742,7 +742,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $c->toQuery();
     }
 
-    public function testLoadExistsShouldCastBool()
+    public function testLoadExistsShouldCastBool(): void
     {
         $this->seedData();
         $user = EloquentTestUserModel::with('articles')->first();
@@ -756,7 +756,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         }
     }
 
-    public function testWithNonScalarKey()
+    public function testWithNonScalarKey(): void
     {
         $fooKey = new EloquentTestKey('foo');
         $foo = (new EloquentTestNonIncrementingModel)->forceFill(['id' => $fooKey]);
@@ -773,7 +773,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertSame($bar, $collection->except($fooKey)->first());
     }
 
-    public function testPluck()
+    public function testPluck(): void
     {
         $model1 = (new TestEloquentCollectionModel)->forceFill(['id' => 1, 'name' => 'John', 'country' => 'US']);
         $model2 = (new TestEloquentCollectionModel)->forceFill(['id' => 2, 'name' => 'Jane', 'country' => 'NL']);

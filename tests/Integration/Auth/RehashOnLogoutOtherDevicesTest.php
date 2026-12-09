@@ -25,7 +25,7 @@ class RehashOnLogoutOtherDevicesTest extends TestCase
         })->middleware(['web', 'auth']);
     }
 
-    public function testItRehashThePasswordUsingLogoutOtherDevices()
+    public function testItRehashThePasswordUsingLogoutOtherDevices(): void
     {
         $this->withoutExceptionHandling();
 

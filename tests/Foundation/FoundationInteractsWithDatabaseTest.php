@@ -37,21 +37,21 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         $this->connection = Double::for(Connection::class);
     }
 
-    public function testSeeInDatabaseFindsResults()
+    public function testSeeInDatabaseFindsResults(): void
     {
         $this->mockCountBuilder(true);
 
         $this->assertDatabaseHas($this->table, $this->data);
     }
 
-    public function testAssertDatabaseHasSupportsModelClass()
+    public function testAssertDatabaseHasSupportsModelClass(): void
     {
         $this->mockCountBuilder(true);
 
         $this->assertDatabaseHas(ProductStub::class, $this->data);
     }
 
-    public function testAssertDatabaseHasConstrainsToModel()
+    public function testAssertDatabaseHasConstrainsToModel(): void
     {
         $data = $this->data;
 
@@ -65,7 +65,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         $this->assertDatabaseHas(new ProductStub(['id' => 1]), $data);
     }
 
-    public function testAssertDatabaseSupportsArrays()
+    public function testAssertDatabaseSupportsArrays(): void
     {
         $builder = Double::for(Builder::class);
         $expectedConditions = [
@@ -87,7 +87,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         ]);
     }
 
-    public function testSeeInDatabaseDoesNotFindResults()
+    public function testSeeInDatabaseDoesNotFindResults(): void
     {
         $this->expectExceptionObject(new ExpectationFailedException('The table is empty.'));
 
@@ -96,7 +96,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         $this->assertDatabaseHas($this->table, $this->data);
     }
 
-    public function testSeeInDatabaseFindsNotMatchingResults()
+    public function testSeeInDatabaseFindsNotMatchingResults(): void
     {
         $row = ['title' => 'Spark', 'name' => 'Forge'];
 
@@ -107,7 +107,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         $this->assertDatabaseHas($this->table, $this->data);
     }
 
-    public function testSeeInDatabaseFindsManyNotMatchingResults()
+    public function testSeeInDatabaseFindsManyNotMatchingResults(): void
     {
         $row = ['title' => 'Spark', 'name' => 'Forge'];
 
@@ -118,7 +118,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         $this->assertDatabaseHas($this->table, $this->data);
     }
 
-    public function testAssertDatabaseMissingSupportsArrays()
+    public function testAssertDatabaseMissingSupportsArrays(): void
     {
         $builder = Double::for(Builder::class);
         $expectedConditions = [
@@ -140,21 +140,21 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         ]);
     }
 
-    public function testDontSeeInDatabaseDoesNotFindResults()
+    public function testDontSeeInDatabaseDoesNotFindResults(): void
     {
         $this->mockCountBuilder(false);
 
         $this->assertDatabaseMissing($this->table, $this->data);
     }
 
-    public function testAssertDatabaseMissingSupportsModelClass()
+    public function testAssertDatabaseMissingSupportsModelClass(): void
     {
         $this->mockCountBuilder(false);
 
         $this->assertDatabaseMissing(ProductStub::class, $this->data);
     }
 
-    public function testAssertDatabaseMissingConstrainsToModel()
+    public function testAssertDatabaseMissingConstrainsToModel(): void
     {
         $data = $this->data;
 
@@ -168,7 +168,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         $this->assertDatabaseMissing(new ProductStub(['id' => 1]), $data);
     }
 
-    public function testDontSeeInDatabaseFindsResults()
+    public function testDontSeeInDatabaseFindsResults(): void
     {
         $this->expectException(ExpectationFailedException::class);
 
@@ -177,14 +177,14 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         $this->assertDatabaseMissing($this->table, $this->data);
     }
 
-    public function testAssertTableEntriesCount()
+    public function testAssertTableEntriesCount(): void
     {
         $this->mockCountBuilder(true);
 
         $this->assertDatabaseCount($this->table, 1);
     }
 
-    public function testAssertDatabaseCountSupportModels()
+    public function testAssertDatabaseCountSupportModels(): void
     {
         $this->mockCountBuilder(true);
 
@@ -192,7 +192,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         $this->assertDatabaseCount(new ProductStub, 1);
     }
 
-    public function testAssertDatabaseCountSupportsArraysOfTablesAndCounts()
+    public function testAssertDatabaseCountSupportsArraysOfTablesAndCounts(): void
     {
         $connection = $this->useInMemoryConnection();
         $connection->table('products')->insert([
@@ -207,7 +207,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         ]);
     }
 
-    public function testAssertDatabaseEmpty()
+    public function testAssertDatabaseEmpty(): void
     {
         $this->mockCountBuilder(false);
 
@@ -215,7 +215,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         $this->assertDatabaseEmpty(new ProductStub);
     }
 
-    public function testAssertDatabaseEmptySupportsArrays()
+    public function testAssertDatabaseEmptySupportsArrays(): void
     {
         $builder = Double::for(Builder::class);
         $builder->expects('count')->times(2)->returns(0);
@@ -226,7 +226,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         $this->assertDatabaseEmpty([ProductStub::class, OrderStub::class]);
     }
 
-    public function testAssertTableEntriesCountWrong()
+    public function testAssertTableEntriesCountWrong(): void
     {
         $this->expectExceptionObject(new ExpectationFailedException('Failed asserting that table [products] matches expected entries count of 3. Entries found: 1.'));
         $this->mockCountBuilder(true);
@@ -234,7 +234,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         $this->assertDatabaseCount($this->table, 3);
     }
 
-    public function testAssertSoftDeletedSupportsArrays()
+    public function testAssertSoftDeletedSupportsArrays(): void
     {
         $builder = Double::for(Builder::class);
         $expectedConditions = [
@@ -257,7 +257,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         ]);
     }
 
-    public function testAssertNotSoftDeletedSupportsArrays()
+    public function testAssertNotSoftDeletedSupportsArrays(): void
     {
         $builder = Double::for(Builder::class);
         $expectedConditions = [
@@ -280,7 +280,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         ]);
     }
 
-    public function testAssertSoftDeletedTableSupportsIterablesWithCustomDeletedAtColumn()
+    public function testAssertSoftDeletedTableSupportsIterablesWithCustomDeletedAtColumn(): void
     {
         $builder = Double::for(Builder::class);
         $builder->expects('where')->with($this->data)->times(2)->returns($builder);
@@ -293,7 +293,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         $this->assertSoftDeleted(['products', 'orders'], $this->data, deletedAtColumn: 'removed_at');
     }
 
-    public function testAssertNotSoftDeletedTableSupportsIterablesWithCustomDeletedAtColumn()
+    public function testAssertNotSoftDeletedTableSupportsIterablesWithCustomDeletedAtColumn(): void
     {
         $builder = Double::for(Builder::class);
         $builder->expects('where')->with($this->data)->times(2)->returns($builder);
@@ -306,14 +306,14 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         $this->assertNotSoftDeleted(['products', 'orders'], $this->data, deletedAtColumn: 'removed_at');
     }
 
-    public function testAssertDatabaseMissingPassesWhenDoesNotFindResults()
+    public function testAssertDatabaseMissingPassesWhenDoesNotFindResults(): void
     {
         $this->mockCountBuilder(false);
 
         $this->assertDatabaseMissing($this->table, $this->data);
     }
 
-    public function testAssertDatabaseMissingFailsWhenFindsResults()
+    public function testAssertDatabaseMissingFailsWhenFindsResults(): void
     {
         $this->expectException(ExpectationFailedException::class);
 
@@ -322,14 +322,14 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         $this->assertDatabaseMissing($this->table, $this->data);
     }
 
-    public function testAssertModelMissingPassesWhenDoesNotFindModelResults()
+    public function testAssertModelMissingPassesWhenDoesNotFindModelResults(): void
     {
         $this->useInMemoryConnection();
 
         $this->assertModelMissing(new ProductStub(['id' => 1]));
     }
 
-    public function testAssertModelMissingFailsWhenFindsModelResults()
+    public function testAssertModelMissingFailsWhenFindsModelResults(): void
     {
         $this->expectException(ExpectationFailedException::class);
 
@@ -338,7 +338,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         $this->assertModelMissing(new ProductStub(['id' => 1]));
     }
 
-    public function testAssertModelExistsFailsWhenDoesNotFindModelResults()
+    public function testAssertModelExistsFailsWhenDoesNotFindModelResults(): void
     {
         $this->expectException(ExpectationFailedException::class);
 
@@ -347,21 +347,21 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         $this->assertModelExists(new ProductStub(['id' => 1]));
     }
 
-    public function testAssertSoftDeletedInDatabaseFindsResults()
+    public function testAssertSoftDeletedInDatabaseFindsResults(): void
     {
         $this->mockCountBuilder(true);
 
         $this->assertSoftDeleted($this->table, $this->data);
     }
 
-    public function testAssertSoftDeletedSupportModelStrings()
+    public function testAssertSoftDeletedSupportModelStrings(): void
     {
         $this->mockCountBuilder(true);
 
         $this->assertSoftDeleted(ProductStub::class, $this->data);
     }
 
-    public function testAssertSoftDeletedInDatabaseDoesNotFindResults()
+    public function testAssertSoftDeletedInDatabaseDoesNotFindResults(): void
     {
         $this->expectExceptionObject(new ExpectationFailedException('The table is empty.'));
 
@@ -370,7 +370,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         $this->assertSoftDeleted($this->table, $this->data);
     }
 
-    public function testAssertSoftDeletedInDatabaseDoesNotFindModelResults()
+    public function testAssertSoftDeletedInDatabaseDoesNotFindModelResults(): void
     {
         $this->expectExceptionObject(new ExpectationFailedException('The table is empty.'));
 
@@ -379,7 +379,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         $this->assertSoftDeleted(new ProductStub(['id' => 1]));
     }
 
-    public function testAssertSoftDeletedInDatabaseDoesNotFindModelWithCustomColumnResults()
+    public function testAssertSoftDeletedInDatabaseDoesNotFindModelWithCustomColumnResults(): void
     {
         $this->expectExceptionObject(new ExpectationFailedException('The table is empty.'));
 
@@ -390,7 +390,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         $this->assertSoftDeleted($model, ['name' => 'Tailwind']);
     }
 
-    public function testAssertSoftDeletedInDatabaseDoesNotFindModePassedViaFcnWithCustomColumnResults()
+    public function testAssertSoftDeletedInDatabaseDoesNotFindModePassedViaFcnWithCustomColumnResults(): void
     {
         $this->expectExceptionObject(new ExpectationFailedException('The table is empty.'));
 
@@ -401,21 +401,21 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         $this->assertSoftDeleted(CustomProductStub::class, ['id' => $model->id]);
     }
 
-    public function testAssertNotSoftDeletedInDatabaseFindsResults()
+    public function testAssertNotSoftDeletedInDatabaseFindsResults(): void
     {
         $this->mockCountBuilder(true);
 
         $this->assertNotSoftDeleted($this->table, $this->data);
     }
 
-    public function testAssertNotSoftDeletedSupportModelStrings()
+    public function testAssertNotSoftDeletedSupportModelStrings(): void
     {
         $this->mockCountBuilder(true);
 
         $this->assertNotSoftDeleted(ProductStub::class, $this->data);
     }
 
-    public function testAssertNotSoftDeletedOnlyFindsMatchingModels()
+    public function testAssertNotSoftDeletedOnlyFindsMatchingModels(): void
     {
         $this->expectExceptionObject(new ExpectationFailedException('Failed asserting that any existing row'));
 
@@ -424,7 +424,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         $this->assertNotSoftDeleted(ProductStub::class, $this->data);
     }
 
-    public function testAssertNotSoftDeletedInDatabaseDoesNotFindResults()
+    public function testAssertNotSoftDeletedInDatabaseDoesNotFindResults(): void
     {
         $this->expectExceptionObject(new ExpectationFailedException('The table is empty.'));
 
@@ -433,7 +433,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         $this->assertNotSoftDeleted($this->table, $this->data);
     }
 
-    public function testAssertNotSoftDeletedInDatabaseDoesNotFindModelResults()
+    public function testAssertNotSoftDeletedInDatabaseDoesNotFindModelResults(): void
     {
         $this->expectExceptionObject(new ExpectationFailedException('The table is empty.'));
 
@@ -442,7 +442,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         $this->assertNotSoftDeleted(new ProductStub(['id' => 1]));
     }
 
-    public function testAssertNotSoftDeletedInDatabaseDoesNotFindModelWithCustomColumnResults()
+    public function testAssertNotSoftDeletedInDatabaseDoesNotFindModelWithCustomColumnResults(): void
     {
         $this->expectExceptionObject(new ExpectationFailedException('The table is empty.'));
 
@@ -453,7 +453,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         $this->assertNotSoftDeleted($model, ['name' => 'Tailwind']);
     }
 
-    public function testAssertNotSoftDeletedInDatabaseDoesNotFindModelPassedViaFcnWithCustomColumnResults()
+    public function testAssertNotSoftDeletedInDatabaseDoesNotFindModelPassedViaFcnWithCustomColumnResults(): void
     {
         $this->expectExceptionObject(new ExpectationFailedException('The table is empty.'));
 
@@ -464,14 +464,14 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         $this->assertNotSoftDeleted(CustomProductStub::class, ['id' => $model->id]);
     }
 
-    public function testAssertExistsPassesWhenFindsResults()
+    public function testAssertExistsPassesWhenFindsResults(): void
     {
         $this->useInMemoryConnection()->table($this->table)->insert(['id' => 1, 'title' => 'Spark', 'name' => 'Laravel']);
 
         $this->assertModelExists(new ProductStub(['id' => 1]));
     }
 
-    public function testGetTableNameFromModel()
+    public function testGetTableNameFromModel(): void
     {
         $this->assertEquals($this->table, $this->getTable(ProductStub::class));
         $this->assertEquals($this->table, $this->getTable(new ProductStub));
@@ -479,26 +479,26 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         $this->assertSame('all_products', $this->getTable((new ProductStub)->setTable('all_products')));
     }
 
-    public function testGetTableConnectionNameFromModel()
+    public function testGetTableConnectionNameFromModel(): void
     {
         $this->assertNull($this->getTableConnection(ProductStub::class));
         $this->assertNull($this->getTableConnection(new ProductStub));
         $this->assertSame('mysql', $this->getTableConnection((new ProductStub)->setConnection('mysql')));
     }
 
-    public function testGetTableCustomizedDeletedAtColumnName()
+    public function testGetTableCustomizedDeletedAtColumnName(): void
     {
         $this->assertSame('trashed_at', $this->getDeletedAtColumn(CustomProductStub::class));
         $this->assertSame('trashed_at', $this->getDeletedAtColumn(new CustomProductStub()));
     }
 
-    public function testExpectsDatabaseQueryCount()
+    public function testExpectsDatabaseQueryCount(): void
     {
         $case = new class('foo') extends TestingTestCase
         {
             use CreatesApplication;
 
-            public function testExpectsDatabaseQueryCount()
+            public function testExpectsDatabaseQueryCount(): void
             {
                 $this->expectsDatabaseQueryCount(0);
             }
@@ -512,7 +512,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         {
             use CreatesApplication;
 
-            public function testExpectsDatabaseQueryCount()
+            public function testExpectsDatabaseQueryCount(): void
             {
                 $this->expectsDatabaseQueryCount(3);
             }
@@ -532,7 +532,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         {
             use CreatesApplication;
 
-            public function testExpectsDatabaseQueryCount()
+            public function testExpectsDatabaseQueryCount(): void
             {
                 $this->expectsDatabaseQueryCount(3);
 
@@ -559,7 +559,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         {
             use CreatesApplication;
 
-            public function testExpectsDatabaseQueryCount()
+            public function testExpectsDatabaseQueryCount(): void
             {
                 $this->expectsDatabaseQueryCount(4);
                 $this->expectsDatabaseQueryCount(1, 'mysql');

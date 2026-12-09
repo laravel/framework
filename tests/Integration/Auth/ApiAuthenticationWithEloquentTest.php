@@ -36,7 +36,7 @@ class ApiAuthenticationWithEloquentTest extends TestCase
         ]);
     }
 
-    public function testAuthenticationViaApiWithEloquentUsingWrongDatabaseCredentialsShouldNotCauseInfiniteLoop()
+    public function testAuthenticationViaApiWithEloquentUsingWrongDatabaseCredentialsShouldNotCauseInfiniteLoop(): void
     {
         Route::get('/auth', function (): string {
             return 'success';

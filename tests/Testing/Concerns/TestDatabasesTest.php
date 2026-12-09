@@ -33,7 +33,7 @@ class TestDatabasesTest extends TestCase
         $_SERVER['LARAVEL_PARALLEL_TESTING'] = 1;
     }
 
-    public function testSwitchToDatabaseWithoutUrl()
+    public function testSwitchToDatabaseWithoutUrl(): void
     {
         DB::expects('purge');
 
@@ -46,7 +46,7 @@ class TestDatabasesTest extends TestCase
     }
 
     #[DataProvider('databaseUrls')]
-    public function testSwitchToDatabaseWithUrl($testDatabase, $url, $testUrl)
+    public function testSwitchToDatabaseWithUrl($testDatabase, $url, $testUrl): void
     {
         DB::expects('purge');
 

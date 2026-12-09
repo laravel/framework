@@ -18,7 +18,7 @@ class SupportBinaryCodecTest extends TestCase
         $property->setValue(null, []);
     }
 
-    public function testFormatsReturnsDefaultFormats()
+    public function testFormatsReturnsDefaultFormats(): void
     {
         $formats = BinaryCodec::formats();
 
@@ -26,14 +26,14 @@ class SupportBinaryCodecTest extends TestCase
         $this->assertContains('ulid', $formats);
     }
 
-    public function testRegisterAddsCustomFormat()
+    public function testRegisterAddsCustomFormat(): void
     {
         BinaryCodec::register('hex', fn ($v) => bin2hex($v ?? ''), fn ($v) => hex2bin($v ?? ''));
 
         $this->assertContains('hex', BinaryCodec::formats());
     }
 
-    public function testRegisterOverridesDefaultFormat()
+    public function testRegisterOverridesDefaultFormat(): void
     {
         BinaryCodec::register('uuid', fn ($v): string => 'custom-encode', fn ($v): string => 'custom-decode');
 
@@ -42,14 +42,14 @@ class SupportBinaryCodecTest extends TestCase
     }
 
     #[DataProvider('nullAndEmptyProvider')]
-    public function testEncodeReturnsNullForNullAndEmpty($value)
+    public function testEncodeReturnsNullForNullAndEmpty($value): void
     {
         $this->assertNull(BinaryCodec::encode($value, 'uuid'));
         $this->assertNull(BinaryCodec::encode($value, 'ulid'));
     }
 
     #[DataProvider('nullAndEmptyProvider')]
-    public function testDecodeReturnsNullForNullAndEmpty($value)
+    public function testDecodeReturnsNullForNullAndEmpty($value): void
     {
         $this->assertNull(BinaryCodec::decode($value, 'uuid'));
         $this->assertNull(BinaryCodec::decode($value, 'ulid'));
@@ -63,42 +63,42 @@ class SupportBinaryCodecTest extends TestCase
         ];
     }
 
-    public function testEncodeThrowsOnInvalidFormat()
+    public function testEncodeThrowsOnInvalidFormat(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('Format [invalid] is invalid.'));
 
         BinaryCodec::encode('value', 'invalid');
     }
 
-    public function testDecodeThrowsOnInvalidFormat()
+    public function testDecodeThrowsOnInvalidFormat(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('Format [invalid] is invalid.'));
 
         BinaryCodec::decode('value', 'invalid');
     }
 
-    public function testUuidEncodeFromString()
+    public function testUuidEncodeFromString(): void
     {
         $uuid = '550e8400-e29b-41d4-a716-446655440000';
 
         $this->assertSame(Uuid::fromString($uuid)->getBytes(), BinaryCodec::encode($uuid, 'uuid'));
     }
 
-    public function testUuidEncodeFromBinary()
+    public function testUuidEncodeFromBinary(): void
     {
         $bytes = Uuid::fromString('550e8400-e29b-41d4-a716-446655440000')->getBytes();
 
         $this->assertSame($bytes, BinaryCodec::encode($bytes, 'uuid'));
     }
 
-    public function testUuidEncodeFromInstance()
+    public function testUuidEncodeFromInstance(): void
     {
         $uuid = Uuid::fromString('550e8400-e29b-41d4-a716-446655440000');
 
         $this->assertSame($uuid->getBytes(), BinaryCodec::encode($uuid, 'uuid'));
     }
 
-    public function testUuidDecodeFromBinary()
+    public function testUuidDecodeFromBinary(): void
     {
         $uuid = '550e8400-e29b-41d4-a716-446655440000';
         $bytes = Uuid::fromString($uuid)->getBytes();
@@ -106,35 +106,35 @@ class SupportBinaryCodecTest extends TestCase
         $this->assertSame($uuid, BinaryCodec::decode($bytes, 'uuid'));
     }
 
-    public function testUuidDecodeFromString()
+    public function testUuidDecodeFromString(): void
     {
         $uuid = '550e8400-e29b-41d4-a716-446655440000';
 
         $this->assertSame($uuid, BinaryCodec::decode($uuid, 'uuid'));
     }
 
-    public function testUlidEncodeFromString()
+    public function testUlidEncodeFromString(): void
     {
         $ulid = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
 
         $this->assertSame(Ulid::fromString($ulid)->toBinary(), BinaryCodec::encode($ulid, 'ulid'));
     }
 
-    public function testUlidEncodeFromBinary()
+    public function testUlidEncodeFromBinary(): void
     {
         $bytes = Ulid::fromString('01ARZ3NDEKTSV4RRFFQ69G5FAV')->toBinary();
 
         $this->assertSame($bytes, BinaryCodec::encode($bytes, 'ulid'));
     }
 
-    public function testUlidEncodeFromInstance()
+    public function testUlidEncodeFromInstance(): void
     {
         $ulid = Ulid::fromString('01ARZ3NDEKTSV4RRFFQ69G5FAV');
 
         $this->assertSame($ulid->toBinary(), BinaryCodec::encode($ulid, 'ulid'));
     }
 
-    public function testUlidDecodeFromBinary()
+    public function testUlidDecodeFromBinary(): void
     {
         $ulid = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
         $bytes = Ulid::fromString($ulid)->toBinary();
@@ -142,14 +142,14 @@ class SupportBinaryCodecTest extends TestCase
         $this->assertSame($ulid, BinaryCodec::decode($bytes, 'ulid'));
     }
 
-    public function testUlidDecodeFromString()
+    public function testUlidDecodeFromString(): void
     {
         $ulid = '01ARZ3NDEKTSV4RRFFQ69G5FAV';
 
         $this->assertSame($ulid, BinaryCodec::decode($ulid, 'ulid'));
     }
 
-    public function testIsBinary()
+    public function testIsBinary(): void
     {
         // Non-string values
         $this->assertFalse(BinaryCodec::isBinary(null));

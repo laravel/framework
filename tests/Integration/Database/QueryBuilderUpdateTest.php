@@ -33,7 +33,7 @@ class QueryBuilderUpdateTest extends DatabaseTestCase
 
     #[DataProvider('jsonValuesDataProvider')]
     #[RequiresDatabase(['sqlite', 'mysql', 'mariadb'])]
-    public function testBasicUpdateForJson($column, $given, $expected)
+    public function testBasicUpdateForJson($column, $given, $expected): void
     {
         DB::table('example')->insert([
             ['name' => 'Taylor Otwell', 'title' => 'Mr.'],
@@ -51,7 +51,7 @@ class QueryBuilderUpdateTest extends DatabaseTestCase
     }
 
     #[RequiresDatabase(['sqlite', 'mysql', 'mariadb', 'pgsql'])]
-    public function testUpdateJsonPathWithArray()
+    public function testUpdateJsonPathWithArray(): void
     {
         DB::table('example')->insert([
             ['name' => 'Taylor Otwell', 'payload' => json_encode(['tags' => [], 'active' => true])],
@@ -68,7 +68,7 @@ class QueryBuilderUpdateTest extends DatabaseTestCase
     }
 
     #[RequiresDatabase(['sqlite', 'mysql', 'mariadb', 'pgsql'])]
-    public function testUpdateJsonPathWithCollection()
+    public function testUpdateJsonPathWithCollection(): void
     {
         DB::table('example')->insert([
             ['name' => 'Taylor Otwell', 'payload' => json_encode(['tags' => [], 'active' => true])],
@@ -85,7 +85,7 @@ class QueryBuilderUpdateTest extends DatabaseTestCase
     }
 
     #[RequiresDatabase(['sqlite', 'mysql', 'mariadb'])]
-    public function testSubqueryUpdate()
+    public function testSubqueryUpdate(): void
     {
         DB::table('example')->insert([
             ['name' => 'Taylor Otwell', 'title' => 'Mr.'],
@@ -126,7 +126,7 @@ class QueryBuilderUpdateTest extends DatabaseTestCase
         ]);
     }
 
-    public function testUpdateWithOrderAndLimit()
+    public function testUpdateWithOrderAndLimit(): void
     {
         DB::table('example')->insert([
             ['name' => 'A', 'credits' => 30],
@@ -140,7 +140,7 @@ class QueryBuilderUpdateTest extends DatabaseTestCase
         $this->assertSame(['B', 'D'], DB::table('example')->where('title', 'Low')->orderBy('name')->pluck('name')->all());
     }
 
-    public function testDeleteWithOrderAndLimit()
+    public function testDeleteWithOrderAndLimit(): void
     {
         DB::table('example')->insert([
             ['name' => 'A', 'credits' => 30],

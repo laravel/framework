@@ -24,7 +24,7 @@ class MigratorEventsTest extends TestCase
         ];
     }
 
-    public function testMigrationEventsAreFired()
+    public function testMigrationEventsAreFired(): void
     {
         Event::fake();
 
@@ -38,7 +38,7 @@ class MigratorEventsTest extends TestCase
         Event::assertDispatched(MigrationSkipped::class, 1);
     }
 
-    public function testMigrationEventsContainTheOptionsAndPretendFalse()
+    public function testMigrationEventsContainTheOptionsAndPretendFalse(): void
     {
         Event::fake();
 
@@ -71,7 +71,7 @@ class MigratorEventsTest extends TestCase
         });
     }
 
-    public function testMigrationEventsContainTheOptionsAndPretendTrue()
+    public function testMigrationEventsContainTheOptionsAndPretendTrue(): void
     {
         Event::fake();
 
@@ -93,7 +93,7 @@ class MigratorEventsTest extends TestCase
         });
     }
 
-    public function testMigrationEventsContainTheMigrationAndMethod()
+    public function testMigrationEventsContainTheMigrationAndMethod(): void
     {
         Event::fake();
 
@@ -135,7 +135,7 @@ class MigratorEventsTest extends TestCase
         });
     }
 
-    public function testMigrationEndedEventContainsTheDuration()
+    public function testMigrationEndedEventContainsTheDuration(): void
     {
         Event::fake();
 
@@ -154,7 +154,7 @@ class MigratorEventsTest extends TestCase
         });
     }
 
-    public function testTheNoMigrationEventIsFiredWhenNothingToMigrate()
+    public function testTheNoMigrationEventIsFiredWhenNothingToMigrate(): void
     {
         Event::fake();
 
@@ -169,7 +169,7 @@ class MigratorEventsTest extends TestCase
         });
     }
 
-    public function testMigrationSkippedEventIsFired()
+    public function testMigrationSkippedEventIsFired(): void
     {
         Event::fake();
 
@@ -183,7 +183,7 @@ class MigratorEventsTest extends TestCase
         });
     }
 
-    public function testMigrationFailedEventIsFired()
+    public function testMigrationFailedEventIsFired(): void
     {
         Event::fake();
 

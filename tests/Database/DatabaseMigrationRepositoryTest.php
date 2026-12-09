@@ -18,7 +18,7 @@ class DatabaseMigrationRepositoryTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testGetRanMigrationsListMigrationsByPackage()
+    public function testGetRanMigrationsListMigrationsByPackage(): void
     {
         $query = Double::for(QueryBuilder::class);
         $connectionMock = Double::for(Connection::class);
@@ -32,7 +32,7 @@ class DatabaseMigrationRepositoryTest extends TestCase
         $this->assertEquals(['bar'], $repo->getRan());
     }
 
-    public function testGetLastMigrationsGetsAllMigrationsWithTheLatestBatchNumber()
+    public function testGetLastMigrationsGetsAllMigrationsWithTheLatestBatchNumber(): void
     {
         $connectionMock = Double::for(Connection::class);
         $repo = $this->getMockBuilder(DatabaseMigrationRepository::class)->onlyMethods(['getLastBatchNumber'])->setConstructorArgs([
@@ -49,7 +49,7 @@ class DatabaseMigrationRepositoryTest extends TestCase
         $this->assertEquals(['foo'], $repo->getLast());
     }
 
-    public function testLogMethodInsertsRecordIntoMigrationTable()
+    public function testLogMethodInsertsRecordIntoMigrationTable(): void
     {
         $query = Double::for(QueryBuilder::class);
         $connectionMock = Double::for(Connection::class);
@@ -61,7 +61,7 @@ class DatabaseMigrationRepositoryTest extends TestCase
         $repo->log('bar', 1);
     }
 
-    public function testDeleteMethodRemovesAMigrationFromTheTable()
+    public function testDeleteMethodRemovesAMigrationFromTheTable(): void
     {
         $query = Double::for(QueryBuilder::class);
         $connectionMock = Double::for(Connection::class);
@@ -75,7 +75,7 @@ class DatabaseMigrationRepositoryTest extends TestCase
         $repo->delete($migration);
     }
 
-    public function testGetNextBatchNumberReturnsLastBatchNumberPlusOne()
+    public function testGetNextBatchNumberReturnsLastBatchNumberPlusOne(): void
     {
         $repo = $this->getMockBuilder(DatabaseMigrationRepository::class)->onlyMethods(['getLastBatchNumber'])->setConstructorArgs([
             $this->resolver(), 'migrations',
@@ -85,7 +85,7 @@ class DatabaseMigrationRepositoryTest extends TestCase
         $this->assertEquals(2, $repo->getNextBatchNumber());
     }
 
-    public function testGetLastBatchNumberReturnsMaxBatch()
+    public function testGetLastBatchNumberReturnsMaxBatch(): void
     {
         $query = Double::for(QueryBuilder::class);
         $connectionMock = Double::for(Connection::class);
@@ -97,7 +97,7 @@ class DatabaseMigrationRepositoryTest extends TestCase
         $this->assertEquals(1, $repo->getLastBatchNumber());
     }
 
-    public function testCreateRepositoryCreatesProperDatabaseTable()
+    public function testCreateRepositoryCreatesProperDatabaseTable(): void
     {
         $schema = Double::for(SchemaBuilder::class);
         $connectionMock = Double::for(Connection::class);

@@ -8,7 +8,7 @@ use Symfony\Component\Mercure\Jwt\TokenProviderInterface;
 
 class CachingTokenProviderTest extends TestCase
 {
-    public function testItMintsOnceWhileTheTokenIsFresh()
+    public function testItMintsOnceWhileTheTokenIsFresh(): void
     {
         $provider = new CachingTokenProvider(new CountingTokenProvider(
             $this->tokenWithClaims(['exp' => time() + 3600])
@@ -20,7 +20,7 @@ class CachingTokenProviderTest extends TestCase
         $this->assertSame($first, $provider->getJwt());
     }
 
-    public function testItReMintsOnceTheTokenNearsItsExpiry()
+    public function testItReMintsOnceTheTokenNearsItsExpiry(): void
     {
         $inner = new CountingTokenProvider($this->tokenWithClaims(['exp' => time() + 10]));
 
@@ -32,7 +32,7 @@ class CachingTokenProviderTest extends TestCase
         $this->assertSame(2, $inner->calls);
     }
 
-    public function testATokenWithoutExpIsCachedForever()
+    public function testATokenWithoutExpIsCachedForever(): void
     {
         $inner = new CountingTokenProvider($this->tokenWithClaims(['sub' => 'app']));
 

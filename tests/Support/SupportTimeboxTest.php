@@ -12,7 +12,7 @@ class SupportTimeboxTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testMakeExecutesCallback()
+    public function testMakeExecutesCallback(): void
     {
         $callback = function (): void {
             $this->assertTrue(true);
@@ -21,7 +21,7 @@ class SupportTimeboxTest extends TestCase
         (new Timebox)->call($callback, 0);
     }
 
-    public function testMakeWaitsForMicroseconds()
+    public function testMakeWaitsForMicroseconds(): void
     {
         $mock = Double::for(Timebox::class)->passthru();
         $mock->expects('usleep');
@@ -32,7 +32,7 @@ class SupportTimeboxTest extends TestCase
         $mock->received('usleep')->times(1);
     }
 
-    public function testMakeShouldNotSleepWhenEarlyReturnHasBeenFlagged()
+    public function testMakeShouldNotSleepWhenEarlyReturnHasBeenFlagged(): void
     {
         $mock = Double::for(Timebox::class)->passthru();
         $mock->call(function ($timebox): void {
@@ -42,7 +42,7 @@ class SupportTimeboxTest extends TestCase
         $mock->received('usleep')->never();
     }
 
-    public function testMakeShouldSleepWhenDontEarlyReturnHasBeenFlagged()
+    public function testMakeShouldSleepWhenDontEarlyReturnHasBeenFlagged(): void
     {
         $mock = Double::for(Timebox::class)->passthru();
         $mock->expects('usleep');
@@ -55,7 +55,7 @@ class SupportTimeboxTest extends TestCase
         $mock->received('usleep')->times(1);
     }
 
-    public function testMakeWaitsForMicrosecondsWhenExceptionIsThrown()
+    public function testMakeWaitsForMicrosecondsWhenExceptionIsThrown(): void
     {
         $mock = Double::for(Timebox::class)->passthru();
         $mock->expects('usleep');
@@ -71,7 +71,7 @@ class SupportTimeboxTest extends TestCase
         }
     }
 
-    public function testMakeShouldNotSleepWhenEarlyReturnHasBeenFlaggedAndExceptionIsThrown()
+    public function testMakeShouldNotSleepWhenEarlyReturnHasBeenFlaggedAndExceptionIsThrown(): void
     {
         $mock = Double::for(Timebox::class)->passthru();
 

@@ -14,7 +14,7 @@ class BusBatchableTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function test_batch_may_be_retrieved()
+    public function test_batch_may_be_retrieved(): void
     {
         $class = new class
         {
@@ -35,7 +35,7 @@ class BusBatchableTest extends TestCase
         Container::setInstance(null);
     }
 
-    public function test_with_fake_batch_sets_and_returns_fake()
+    public function test_with_fake_batch_sets_and_returns_fake(): void
     {
         $job = new class
         {
@@ -52,7 +52,7 @@ class BusBatchableTest extends TestCase
         $this->assertSame(3, $job->batch()->totalJobs);
     }
 
-    public function test_batching_reflects_cancelled_state()
+    public function test_batching_reflects_cancelled_state(): void
     {
         $job = new class
         {
@@ -69,7 +69,7 @@ class BusBatchableTest extends TestCase
         $this->assertFalse($job->batching());
     }
 
-    public function test_batching_returns_false_when_batch_is_finished()
+    public function test_batching_returns_false_when_batch_is_finished(): void
     {
         $job = new class
         {

@@ -27,7 +27,7 @@ class HttpRedirectResponseTest extends TestCase
         $this->assertSame($response, $response->toResponse(Request::create('/')));
     }
 
-    public function testHeaderOnRedirect()
+    public function testHeaderOnRedirect(): void
     {
         $response = new RedirectResponse('foo.bar');
         $this->assertNull($response->headers->get('foo'));
@@ -39,7 +39,7 @@ class HttpRedirectResponseTest extends TestCase
         $this->assertSame('baz', $response->headers->get('foo'));
     }
 
-    public function testWithOnRedirect()
+    public function testWithOnRedirect(): void
     {
         $response = new RedirectResponse('foo.bar');
         $response->setRequest(Request::create('/', 'GET', ['name' => 'Taylor', 'age' => 26]));
@@ -49,7 +49,7 @@ class HttpRedirectResponseTest extends TestCase
         $response->with(['name', 'age']);
     }
 
-    public function testWithCookieOnRedirect()
+    public function testWithCookieOnRedirect(): void
     {
         $response = new RedirectResponse('foo.bar');
         $this->assertCount(0, $response->headers->getCookies());
@@ -60,7 +60,7 @@ class HttpRedirectResponseTest extends TestCase
         $this->assertSame('bar', $cookies[0]->getValue());
     }
 
-    public function testFragmentIdentifierOnRedirect()
+    public function testFragmentIdentifierOnRedirect(): void
     {
         $response = new RedirectResponse('foo.bar');
 
@@ -74,7 +74,7 @@ class HttpRedirectResponseTest extends TestCase
         $this->assertNull(parse_url($response->getTargetUrl(), PHP_URL_FRAGMENT));
     }
 
-    public function testInputOnRedirect()
+    public function testInputOnRedirect(): void
     {
         $response = new RedirectResponse('foo.bar');
         $response->setRequest(Request::create('/', 'GET', ['name' => 'Taylor', 'age' => 26]));
@@ -86,7 +86,7 @@ class HttpRedirectResponseTest extends TestCase
         $this->assertContains('_old_input', $session->get('_flash.new', []));
     }
 
-    public function testWithCookies()
+    public function testWithCookies(): void
     {
         $response = new RedirectResponse('foo.bar');
         $response->setRequest(Request::create('/', 'GET', ['name' => 'Taylor', 'age' => 26]));
@@ -98,7 +98,7 @@ class HttpRedirectResponseTest extends TestCase
         $this->assertSame('milwad', $response->headers->getCookies()[0]->getValue());
     }
 
-    public function testOnlyInputOnRedirect()
+    public function testOnlyInputOnRedirect(): void
     {
         $response = new RedirectResponse('foo.bar');
         $response->setRequest(Request::create('/', 'GET', ['name' => 'Taylor', 'age' => 26]));
@@ -110,7 +110,7 @@ class HttpRedirectResponseTest extends TestCase
         $this->assertContains('_old_input', $session->get('_flash.new', []));
     }
 
-    public function testExceptInputOnRedirect()
+    public function testExceptInputOnRedirect(): void
     {
         $response = new RedirectResponse('foo.bar');
         $response->setRequest(Request::create('/', 'GET', ['name' => 'Taylor', 'age' => 26]));
@@ -122,7 +122,7 @@ class HttpRedirectResponseTest extends TestCase
         $this->assertContains('_old_input', $session->get('_flash.new', []));
     }
 
-    public function testFlashingErrorsOnRedirect()
+    public function testFlashingErrorsOnRedirect(): void
     {
         $response = new RedirectResponse('foo.bar');
         $response->setRequest(Request::create('/', 'GET', ['name' => 'Taylor', 'age' => 26]));
@@ -138,7 +138,7 @@ class HttpRedirectResponseTest extends TestCase
         $this->assertSame(['required'], $errors->getBag('default')->get('name'));
     }
 
-    public function testCanEnforceSameOriginWhenSameOrigin()
+    public function testCanEnforceSameOriginWhenSameOrigin(): void
     {
         $response = new RedirectResponse('https://example.com/foo/bar');
         $response->setRequest(Request::create('https://example.com/baz/buzz'));
@@ -147,7 +147,7 @@ class HttpRedirectResponseTest extends TestCase
         $this->assertSame('https://example.com/foo/bar', $response->getTargetUrl());
     }
 
-    public function testCanEnforceSameOriginWhenSameOriginAndCustomPort()
+    public function testCanEnforceSameOriginWhenSameOriginAndCustomPort(): void
     {
         $response = new RedirectResponse('https://example.com:1/foo/bar');
         $response->setRequest(Request::create('https://example.com:1/baz/buzz'));
@@ -156,7 +156,7 @@ class HttpRedirectResponseTest extends TestCase
         $this->assertSame('https://example.com:1/foo/bar', $response->getTargetUrl());
     }
 
-    public function testCanEnforceSameOriginWhenNotSameScheme()
+    public function testCanEnforceSameOriginWhenNotSameScheme(): void
     {
         $response = new RedirectResponse('https://example.com/foo/bar');
         $response->setRequest(Request::create('http://example.com/baz/buzz'));
@@ -165,7 +165,7 @@ class HttpRedirectResponseTest extends TestCase
         $this->assertSame('fallback', $response->getTargetUrl());
     }
 
-    public function testCanEnforceSameOriginWhenNotSameHostname()
+    public function testCanEnforceSameOriginWhenNotSameHostname(): void
     {
         $response = new RedirectResponse('https://example.com/foo/bar');
         $response->setRequest(Request::create('https://example2.com/baz/buzz'));
@@ -174,7 +174,7 @@ class HttpRedirectResponseTest extends TestCase
         $this->assertSame('fallback', $response->getTargetUrl());
     }
 
-    public function testCanEnforceSameOriginWhenNotSamePort()
+    public function testCanEnforceSameOriginWhenNotSamePort(): void
     {
         $response = new RedirectResponse('https://example.com:1/foo/bar');
         $response->setRequest(Request::create('https://example.com:2/baz/buzz'));
@@ -183,7 +183,7 @@ class HttpRedirectResponseTest extends TestCase
         $this->assertSame('fallback', $response->getTargetUrl());
     }
 
-    public function testCanEnforceSameOriginWhenNotSameSchemeAndSchemeValidationIsDisabled()
+    public function testCanEnforceSameOriginWhenNotSameSchemeAndSchemeValidationIsDisabled(): void
     {
         $response = new RedirectResponse('https://example.com/foo/bar');
         $response->setRequest(Request::create('http://example.com/baz/buzz'));
@@ -192,7 +192,7 @@ class HttpRedirectResponseTest extends TestCase
         $this->assertSame('https://example.com/foo/bar', $response->getTargetUrl());
     }
 
-    public function testCanEnforceSameOriginWhenNotSamePortAndPortValidationIsDisabled()
+    public function testCanEnforceSameOriginWhenNotSamePortAndPortValidationIsDisabled(): void
     {
         $response = new RedirectResponse('https://example.com:1/foo/bar');
         $response->setRequest(Request::create('https://example.com:2/baz/buzz'));
@@ -202,7 +202,7 @@ class HttpRedirectResponseTest extends TestCase
     }
 
     #[DataProvider('ambiguousTargetUrlProvider')]
-    public function testEnforceSameOriginRejectsTargetsBrowsersMayResolveToAnotherHost(string $url)
+    public function testEnforceSameOriginRejectsTargetsBrowsersMayResolveToAnotherHost(string $url): void
     {
         $response = new RedirectResponse('https://example.com');
         $response->setTargetUrl($url);
@@ -228,7 +228,7 @@ class HttpRedirectResponseTest extends TestCase
         ];
     }
 
-    public function testEnforceSameOriginRemovesUserInfoContainingPercentEncodedBackslash()
+    public function testEnforceSameOriginRemovesUserInfoContainingPercentEncodedBackslash(): void
     {
         $response = new RedirectResponse('https://evil.com%5C@example.com/foo');
         $response->setRequest(Request::create('https://example.com/baz/buzz'));
@@ -239,7 +239,7 @@ class HttpRedirectResponseTest extends TestCase
     }
 
     #[DataProvider('sameOriginTargetUrlProvider')]
-    public function testEnforceSameOriginRebuildsTargetFromParsedComponents(string $url, string $expected)
+    public function testEnforceSameOriginRebuildsTargetFromParsedComponents(string $url, string $expected): void
     {
         $response = new RedirectResponse('https://example.com');
         $response->setTargetUrl($url);
@@ -264,7 +264,7 @@ class HttpRedirectResponseTest extends TestCase
         ];
     }
 
-    public function testEnforceSameOriginUsesCurrentHostWhenPortValidationIsDisabled()
+    public function testEnforceSameOriginUsesCurrentHostWhenPortValidationIsDisabled(): void
     {
         $response = new RedirectResponse('https://user@example.com:1/foo');
         $response->setRequest(Request::create('https://example.com:2/baz/buzz'));
@@ -273,7 +273,7 @@ class HttpRedirectResponseTest extends TestCase
         $this->assertSame('https://example.com:1/foo', $response->getTargetUrl());
     }
 
-    public function testEnforceSameOriginUsesCurrentHostWhenSchemeValidationIsDisabled()
+    public function testEnforceSameOriginUsesCurrentHostWhenSchemeValidationIsDisabled(): void
     {
         $response = new RedirectResponse('http://user@example.com/foo');
         $response->setRequest(Request::create('https://example.com/baz/buzz'));
@@ -282,7 +282,7 @@ class HttpRedirectResponseTest extends TestCase
         $this->assertSame('http://example.com/foo', $response->getTargetUrl());
     }
 
-    public function testEnforceSameOriginWithIpv6Host()
+    public function testEnforceSameOriginWithIpv6Host(): void
     {
         $response = new RedirectResponse('https://user@[::1]:8000/foo');
         $response->setRequest(Request::create('https://[::1]:8000/baz/buzz'));
@@ -291,7 +291,7 @@ class HttpRedirectResponseTest extends TestCase
         $this->assertSame('https://[::1]:8000/foo', $response->getTargetUrl());
     }
 
-    public function testEnforceSameOriginFallsBackForRelativeTarget()
+    public function testEnforceSameOriginFallsBackForRelativeTarget(): void
     {
         $response = new RedirectResponse('/foo');
         $response->setRequest(Request::create('https://example.com/baz/buzz'));
@@ -300,7 +300,7 @@ class HttpRedirectResponseTest extends TestCase
         $this->assertSame('fallback', $response->getTargetUrl());
     }
 
-    public function testEnforceSameOriginFallsBackWhenTargetCannotBeParsed()
+    public function testEnforceSameOriginFallsBackWhenTargetCannotBeParsed(): void
     {
         $response = new RedirectResponse('https://example.com');
         $response->setTargetUrl('https://[invalid');
@@ -310,7 +310,7 @@ class HttpRedirectResponseTest extends TestCase
         $this->assertSame('fallback', $response->getTargetUrl());
     }
 
-    public function testSettersGettersOnRequest()
+    public function testSettersGettersOnRequest(): void
     {
         $response = new RedirectResponse('foo.bar');
         $this->assertNull($response->getRequest());
@@ -324,7 +324,7 @@ class HttpRedirectResponseTest extends TestCase
         $this->assertSame($session, $response->getSession());
     }
 
-    public function testRedirectWithErrorsArrayConvertsToMessageBag()
+    public function testRedirectWithErrorsArrayConvertsToMessageBag(): void
     {
         $response = new RedirectResponse('foo.bar');
         $response->setRequest(Request::create('/', 'GET', ['name' => 'Taylor', 'age' => 26]));
@@ -339,7 +339,7 @@ class HttpRedirectResponseTest extends TestCase
         $this->assertSame(['bar'], $errors->getBag('default')->get('foo'));
     }
 
-    public function testMagicCall()
+    public function testMagicCall(): void
     {
         $response = new RedirectResponse('foo.bar');
         $response->setRequest(Request::create('/', 'GET', ['name' => 'Taylor', 'age' => 26]));
@@ -351,7 +351,7 @@ class HttpRedirectResponseTest extends TestCase
         $this->assertContains('foo', $session->get('_flash.new', []));
     }
 
-    public function testMagicCallException()
+    public function testMagicCallException(): void
     {
         $this->expectExceptionObject(new BadMethodCallException('Call to undefined method Illuminate\Http\RedirectResponse::doesNotExist()'));
 

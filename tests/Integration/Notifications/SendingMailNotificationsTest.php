@@ -49,7 +49,7 @@ class SendingMailNotificationsTest extends TestCase
         });
     }
 
-    public function testMailIsSent()
+    public function testMailIsSent(): void
     {
         $notification = new TestMailNotification;
         $notification->id = Str::uuid()->toString();
@@ -86,7 +86,7 @@ class SendingMailNotificationsTest extends TestCase
         ]));
     }
 
-    public function testMailIsSentWithCustomTheme()
+    public function testMailIsSentWithCustomTheme(): void
     {
         $notification = new TestMailNotificationWithCustomTheme;
         $notification->id = Str::uuid()->toString();
@@ -103,7 +103,7 @@ class SendingMailNotificationsTest extends TestCase
         $this->assertStringContainsString('#123456', $message->getHtmlBody());
     }
 
-    public function testMailUsesDefaultThemeWhenNoneIsGiven()
+    public function testMailUsesDefaultThemeWhenNoneIsGiven(): void
     {
         $user = NotifiableUser::forceCreate([
             'email' => 'taylor@laravel.com',
@@ -114,7 +114,7 @@ class SendingMailNotificationsTest extends TestCase
         $this->assertStringNotContainsString('#123456', $this->sentMessage()->getHtmlBody());
     }
 
-    public function testMailIsSentToNamedAddress()
+    public function testMailIsSentToNamedAddress(): void
     {
         $user = NotifiableUserWithNamedAddress::forceCreate([
             'email' => 'taylor@laravel.com',
@@ -134,7 +134,7 @@ class SendingMailNotificationsTest extends TestCase
         $user->notify(new TestMailNotificationWithSubject);
     }
 
-    public function testMailIsSentWithSubject()
+    public function testMailIsSentWithSubject(): void
     {
         $notification = new TestMailNotificationWithSubject;
         $notification->id = Str::uuid()->toString();
@@ -151,7 +151,7 @@ class SendingMailNotificationsTest extends TestCase
         $this->assertSame('mail custom subject', $message->getSubject());
     }
 
-    public function testMailIsSentToMultipleAddresses()
+    public function testMailIsSentToMultipleAddresses(): void
     {
         $notification = new TestMailNotificationWithSubject;
         $notification->id = Str::uuid()->toString();
@@ -171,7 +171,7 @@ class SendingMailNotificationsTest extends TestCase
         $this->assertSame('mail custom subject', $message->getSubject());
     }
 
-    public function testMailIsSentUsingMailable()
+    public function testMailIsSentUsingMailable(): void
     {
         $notification = new TestMailNotificationWithMailable;
 
@@ -188,7 +188,7 @@ class SendingMailNotificationsTest extends TestCase
         $this->assertStringContainsString('mailable body', $message->getHtmlBody());
     }
 
-    public function testMailIsSentUsingMailMessageWithHtmlAndPlain()
+    public function testMailIsSentUsingMailMessageWithHtmlAndPlain(): void
     {
         $notification = new TestMailNotificationWithHtmlAndPlain;
         $notification->id = Str::uuid()->toString();
@@ -207,7 +207,7 @@ class SendingMailNotificationsTest extends TestCase
         $this->assertSame('plainContent', trim($message->getTextBody()));
     }
 
-    public function testMailIsSentUsingMailMessageWithHtmlOnly()
+    public function testMailIsSentUsingMailMessageWithHtmlOnly(): void
     {
         $notification = new TestMailNotificationWithHtmlOnly;
         $notification->id = Str::uuid()->toString();
@@ -226,7 +226,7 @@ class SendingMailNotificationsTest extends TestCase
         $this->assertNull($message->getTextBody());
     }
 
-    public function testMailIsSentUsingMailMessageWithPlainOnly()
+    public function testMailIsSentUsingMailMessageWithPlainOnly(): void
     {
         $user = NotifiableUser::forceCreate([
             'email' => 'taylor@laravel.com',

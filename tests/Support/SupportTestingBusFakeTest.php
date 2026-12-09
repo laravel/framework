@@ -30,7 +30,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->fake = new BusFake(new BusDispatcher(new Container));
     }
 
-    public function testItUsesCustomBusRepository()
+    public function testItUsesCustomBusRepository(): void
     {
         $busRepository = new BatchRepositoryFake;
 
@@ -44,7 +44,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->assertSame($batch, $busRepository->find($batch->id));
     }
 
-    public function testAssertDispatched()
+    public function testAssertDispatched(): void
     {
         try {
             $this->fake->assertDispatched(BusJobStub::class);
@@ -58,7 +58,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->fake->assertDispatched(BusJobStub::class);
     }
 
-    public function testAssertDispatchedWithClosure()
+    public function testAssertDispatchedWithClosure(): void
     {
         $this->fake->dispatch(new BusJobStub);
 
@@ -67,7 +67,7 @@ class SupportTestingBusFakeTest extends TestCase
         });
     }
 
-    public function testAssertDispatchedAfterResponse()
+    public function testAssertDispatchedAfterResponse(): void
     {
         try {
             $this->fake->assertDispatchedAfterResponse(BusJobStub::class);
@@ -81,7 +81,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->fake->assertDispatchedAfterResponse(BusJobStub::class);
     }
 
-    public function testAssertDispatchedAfterResponseClosure()
+    public function testAssertDispatchedAfterResponseClosure(): void
     {
         try {
             $this->fake->assertDispatchedAfterResponse(function (BusJobStub $job): bool {
@@ -93,7 +93,7 @@ class SupportTestingBusFakeTest extends TestCase
         }
     }
 
-    public function testAssertDispatchedSync()
+    public function testAssertDispatchedSync(): void
     {
         try {
             $this->fake->assertDispatchedSync(BusJobStub::class);
@@ -116,7 +116,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->fake->assertDispatchedSync(BusJobStub::class);
     }
 
-    public function testAssertDispatchedSyncClosure()
+    public function testAssertDispatchedSyncClosure(): void
     {
         try {
             $this->fake->assertDispatchedSync(function (BusJobStub $job): bool {
@@ -128,14 +128,14 @@ class SupportTestingBusFakeTest extends TestCase
         }
     }
 
-    public function testAssertDispatchedNow()
+    public function testAssertDispatchedNow(): void
     {
         $this->fake->dispatchNow(new BusJobStub);
 
         $this->fake->assertDispatched(BusJobStub::class);
     }
 
-    public function testAssertDispatchedWithCallbackInt()
+    public function testAssertDispatchedWithCallbackInt(): void
     {
         $this->fake->dispatch(new BusJobStub);
         $this->fake->dispatchNow(new BusJobStub);
@@ -150,7 +150,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->fake->assertDispatched(BusJobStub::class, 2);
     }
 
-    public function testAssertDispatchedAfterResponseWithCallbackInt()
+    public function testAssertDispatchedAfterResponseWithCallbackInt(): void
     {
         $this->fake->dispatchAfterResponse(new BusJobStub);
         $this->fake->dispatchAfterResponse(new BusJobStub);
@@ -165,7 +165,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->fake->assertDispatchedAfterResponse(BusJobStub::class, 2);
     }
 
-    public function testAssertDispatchedSyncWithCallbackInt()
+    public function testAssertDispatchedSyncWithCallbackInt(): void
     {
         $this->fake->dispatchSync(new BusJobStub);
         $this->fake->dispatchSync(new BusJobStub);
@@ -180,7 +180,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->fake->assertDispatchedSync(BusJobStub::class, 2);
     }
 
-    public function testAssertDispatchedWithCallbackFunction()
+    public function testAssertDispatchedWithCallbackFunction(): void
     {
         $this->fake->dispatch(new OtherBusJobStub);
         $this->fake->dispatchNow(new OtherBusJobStub(1));
@@ -203,7 +203,7 @@ class SupportTestingBusFakeTest extends TestCase
         });
     }
 
-    public function testAssertDispatchedAfterResponseWithCallbackFunction()
+    public function testAssertDispatchedAfterResponseWithCallbackFunction(): void
     {
         $this->fake->dispatchAfterResponse(new OtherBusJobStub);
         $this->fake->dispatchAfterResponse(new OtherBusJobStub(1));
@@ -226,7 +226,7 @@ class SupportTestingBusFakeTest extends TestCase
         });
     }
 
-    public function testAssertDispatchedAfterResponseTimesWithCallbackFunction()
+    public function testAssertDispatchedAfterResponseTimesWithCallbackFunction(): void
     {
         $this->fake->dispatchAfterResponse(new OtherBusJobStub(0));
         $this->fake->dispatchAfterResponse(new OtherBusJobStub(1));
@@ -250,7 +250,7 @@ class SupportTestingBusFakeTest extends TestCase
         }, 2);
     }
 
-    public function testAssertDispatchedSyncWithCallbackFunction()
+    public function testAssertDispatchedSyncWithCallbackFunction(): void
     {
         $this->fake->dispatchSync(new OtherBusJobStub);
         $this->fake->dispatchSync(new OtherBusJobStub(1));
@@ -273,7 +273,7 @@ class SupportTestingBusFakeTest extends TestCase
         });
     }
 
-    public function testAssertDispatchedOnce()
+    public function testAssertDispatchedOnce(): void
     {
         $this->fake->dispatch(new BusJobStub);
         $this->fake->dispatchNow(new BusJobStub);
@@ -288,7 +288,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->fake->assertDispatchedTimes(BusJobStub::class, 2);
     }
 
-    public function testAssertDispatchedTimes()
+    public function testAssertDispatchedTimes(): void
     {
         $this->fake->dispatch(new BusJobStub);
         $this->fake->dispatchNow(new BusJobStub);
@@ -303,7 +303,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->fake->assertDispatchedTimes(BusJobStub::class, 2);
     }
 
-    public function testAssertDispatchedTimesWithCallbackFunction()
+    public function testAssertDispatchedTimesWithCallbackFunction(): void
     {
         $this->fake->dispatch(new OtherBusJobStub(0));
         $this->fake->dispatchNow(new OtherBusJobStub(1));
@@ -327,7 +327,7 @@ class SupportTestingBusFakeTest extends TestCase
         }, 2);
     }
 
-    public function testAssertDispatchedAfterResponseTimes()
+    public function testAssertDispatchedAfterResponseTimes(): void
     {
         $this->fake->dispatchAfterResponse(new BusJobStub);
         $this->fake->dispatchAfterResponse(new BusJobStub);
@@ -342,7 +342,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->fake->assertDispatchedAfterResponseTimes(BusJobStub::class, 2);
     }
 
-    public function testAssertDispatchedSyncTimes()
+    public function testAssertDispatchedSyncTimes(): void
     {
         $this->fake->dispatchSync(new BusJobStub);
         $this->fake->dispatchSync(new BusJobStub);
@@ -357,7 +357,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->fake->assertDispatchedSyncTimes(BusJobStub::class, 2);
     }
 
-    public function testAssertDispatchedSyncTimesWithCallbackFunction()
+    public function testAssertDispatchedSyncTimesWithCallbackFunction(): void
     {
         $this->fake->dispatchSync(new OtherBusJobStub(0));
         $this->fake->dispatchSync(new OtherBusJobStub(1));
@@ -381,7 +381,7 @@ class SupportTestingBusFakeTest extends TestCase
         }, 2);
     }
 
-    public function testAssertDispatchedWithArrayOfProperties()
+    public function testAssertDispatchedWithArrayOfProperties(): void
     {
         $this->fake->dispatch(new BusJobWithPropertiesStub('pending'));
 
@@ -389,7 +389,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->fake->assertNotDispatched(BusJobWithPropertiesStub::class, ['status' => 'complete']);
     }
 
-    public function testAssertNotDispatched()
+    public function testAssertNotDispatched(): void
     {
         $this->fake->assertNotDispatched(BusJobStub::class);
 
@@ -404,7 +404,7 @@ class SupportTestingBusFakeTest extends TestCase
         }
     }
 
-    public function testAssertNotDispatchedWithClosure()
+    public function testAssertNotDispatchedWithClosure(): void
     {
         $this->fake->dispatch(new BusJobStub);
         $this->fake->dispatchNow(new BusJobStub);
@@ -419,7 +419,7 @@ class SupportTestingBusFakeTest extends TestCase
         }
     }
 
-    public function testAssertNotDispatchedAfterResponse()
+    public function testAssertNotDispatchedAfterResponse(): void
     {
         $this->fake->assertNotDispatchedAfterResponse(BusJobStub::class);
 
@@ -433,7 +433,7 @@ class SupportTestingBusFakeTest extends TestCase
         }
     }
 
-    public function testAssertNotDispatchedAfterResponseClosure()
+    public function testAssertNotDispatchedAfterResponseClosure(): void
     {
         $this->fake->dispatchAfterResponse(new BusJobStub);
 
@@ -447,7 +447,7 @@ class SupportTestingBusFakeTest extends TestCase
         }
     }
 
-    public function testAssertNotDispatchedSync()
+    public function testAssertNotDispatchedSync(): void
     {
         $this->fake->assertNotDispatchedSync(BusJobStub::class);
 
@@ -461,7 +461,7 @@ class SupportTestingBusFakeTest extends TestCase
         }
     }
 
-    public function testAssertNotDispatchedSyncClosure()
+    public function testAssertNotDispatchedSyncClosure(): void
     {
         $this->fake->dispatchSync(new BusJobStub);
 
@@ -475,7 +475,7 @@ class SupportTestingBusFakeTest extends TestCase
         }
     }
 
-    public function testAssertNothingDispatched()
+    public function testAssertNothingDispatched(): void
     {
         $this->fake->assertNothingDispatched();
 
@@ -490,7 +490,7 @@ class SupportTestingBusFakeTest extends TestCase
         }
     }
 
-    public function testAssertNothingDispatchedWithSyncDispatch()
+    public function testAssertNothingDispatchedWithSyncDispatch(): void
     {
         $this->fake->assertNothingDispatched();
 
@@ -505,7 +505,7 @@ class SupportTestingBusFakeTest extends TestCase
         }
     }
 
-    public function testAssertNothingDispatchedWithAfterResponseDispatch()
+    public function testAssertNothingDispatchedWithAfterResponseDispatch(): void
     {
         $this->fake->assertNothingDispatched();
 
@@ -520,7 +520,7 @@ class SupportTestingBusFakeTest extends TestCase
         }
     }
 
-    public function testAssertChained()
+    public function testAssertChained(): void
     {
         Container::setInstance($container = new Container);
 
@@ -599,12 +599,12 @@ class SupportTestingBusFakeTest extends TestCase
         Container::setInstance(null);
     }
 
-    public function testAssertNothingChained()
+    public function testAssertNothingChained(): void
     {
         $this->fake->assertNothingChained();
     }
 
-    public function testAssertNothingChainedFails()
+    public function testAssertNothingChainedFails(): void
     {
         $this->fake->chain([new ChainedJobStub])->dispatch();
 
@@ -617,7 +617,7 @@ class SupportTestingBusFakeTest extends TestCase
         }
     }
 
-    public function testDispatchingAfterResponsesCanBeToggledOnTheFake()
+    public function testDispatchingAfterResponsesCanBeToggledOnTheFake(): void
     {
         $dispatcher = Double::for(BusDispatcher::class);
         $dispatcher->expects('withoutDispatchingAfterResponses');
@@ -629,7 +629,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->assertSame($fake, $fake->withDispatchingAfterResponses());
     }
 
-    public function testAssertDispatchedWithIgnoreClass()
+    public function testAssertDispatchedWithIgnoreClass(): void
     {
         $dispatcher = Double::for(QueueingDispatcher::class);
 
@@ -653,7 +653,7 @@ class SupportTestingBusFakeTest extends TestCase
         $fake->assertDispatchedTimes(OtherBusJobStub::class, 2);
     }
 
-    public function testDispatchedFakingOnlyGivenJobs()
+    public function testDispatchedFakingOnlyGivenJobs(): void
     {
         $dispatcher = Double::for(QueueingDispatcher::class);
 
@@ -685,7 +685,7 @@ class SupportTestingBusFakeTest extends TestCase
         $fake->assertDispatchedTimes(ThirdJob::class, 2);
     }
 
-    public function testAssertDispatchedWithIgnoreCallback()
+    public function testAssertDispatchedWithIgnoreCallback(): void
     {
         $dispatcher = Double::for(QueueingDispatcher::class);
 
@@ -728,7 +728,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->assertSame([$job, $job, $otherJob, $otherJob], $dispatched);
     }
 
-    public function testAssertNothingBatched()
+    public function testAssertNothingBatched(): void
     {
         $this->fake->assertNothingBatched();
 
@@ -744,12 +744,12 @@ class SupportTestingBusFakeTest extends TestCase
         }
     }
 
-    public function testAssertNothingPlacedPasses()
+    public function testAssertNothingPlacedPasses(): void
     {
         $this->fake->assertNothingPlaced();
     }
 
-    public function testAssertNothingPlacedWhenJobBatched()
+    public function testAssertNothingPlacedWhenJobBatched(): void
     {
         $this->fake->batch([new BusJobStub])->dispatch();
 
@@ -758,7 +758,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->fake->assertNothingPlaced();
     }
 
-    public function testAssertNothingPlacedWhenJobDispatched()
+    public function testAssertNothingPlacedWhenJobDispatched(): void
     {
         $this->fake->dispatch(new BusJobStub);
 
@@ -767,7 +767,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->fake->assertNothingPlaced();
     }
 
-    public function testAssertNothingPlacedWhenJobChained()
+    public function testAssertNothingPlacedWhenJobChained(): void
     {
         $this->fake->chain([new ChainedJobStub])->dispatch();
 
@@ -776,7 +776,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->fake->assertNothingPlaced();
     }
 
-    public function testAssertNothingPlacedWhenJobDispatchedNow()
+    public function testAssertNothingPlacedWhenJobDispatchedNow(): void
     {
         $this->fake->dispatchNow(new BusJobStub);
 
@@ -785,7 +785,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->fake->assertNothingPlaced();
     }
 
-    public function testFindBatch()
+    public function testFindBatch(): void
     {
         $this->assertNull($this->fake->findBatch('non-existent-batch'));
 
@@ -794,7 +794,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->assertSame($batch, $this->fake->findBatch($batch->id));
     }
 
-    public function testBatchesCanBeCancelled()
+    public function testBatchesCanBeCancelled(): void
     {
         $batch = $this->fake->batch([])->dispatch();
 
@@ -805,7 +805,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->assertTrue($batch->cancelled());
     }
 
-    public function testCancelledBatchesHaveImmutableCancelledAtTimestamp()
+    public function testCancelledBatchesHaveImmutableCancelledAtTimestamp(): void
     {
         $batch = $this->fake->batch([])->dispatch();
 
@@ -814,7 +814,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->assertInstanceOf(CarbonImmutable::class, $batch->cancelledAt);
     }
 
-    public function testFinishedBatchesHaveImmutableFinishedAtTimestamp()
+    public function testFinishedBatchesHaveImmutableFinishedAtTimestamp(): void
     {
         $batchRepository = new BatchRepositoryFake;
 
@@ -827,7 +827,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->assertInstanceOf(CarbonImmutable::class, $batch->finishedAt);
     }
 
-    public function testDispatchFakeBatch()
+    public function testDispatchFakeBatch(): void
     {
         $this->fake->assertNothingBatched();
 
@@ -846,7 +846,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->assertSame(0, $batch->totalJobs);
     }
 
-    public function testIncrementFailedJobsInFakeBatch()
+    public function testIncrementFailedJobsInFakeBatch(): void
     {
         $this->fake->assertNothingBatched();
         $batch = $this->fake->dispatchFakeBatch('my fake job batch');
@@ -862,7 +862,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->assertSame(0, $batch->pendingJobs);
     }
 
-    public function testDecrementPendingJobsInFakeBatch()
+    public function testDecrementPendingJobsInFakeBatch(): void
     {
         $this->fake->assertNothingBatched();
         $batch = $this->fake->dispatchFakeBatch('my fake job batch');
@@ -879,7 +879,7 @@ class SupportTestingBusFakeTest extends TestCase
     }
 
     #[DataProvider('serializeAndRestoreCommandMethodsDataProvider')]
-    public function testCanSerializeAndRestoreCommands($commandFunctionName, $assertionFunctionName)
+    public function testCanSerializeAndRestoreCommands($commandFunctionName, $assertionFunctionName): void
     {
         $serializingBusFake = (clone $this->fake)->serializeAndRestore();
 
@@ -905,7 +905,7 @@ class SupportTestingBusFakeTest extends TestCase
         ];
     }
 
-    public function testCanSerializeAndRestoreCommandsInBatch()
+    public function testCanSerializeAndRestoreCommandsInBatch(): void
     {
         $serializingBusFake = (clone $this->fake)->serializeAndRestore();
 
@@ -927,7 +927,7 @@ class SupportTestingBusFakeTest extends TestCase
         });
     }
 
-    public function testDispatchAfterResponseWithHandler()
+    public function testDispatchAfterResponseWithHandler(): void
     {
         $job = new BusJobStub;
         $handler = function (): string {
@@ -939,7 +939,7 @@ class SupportTestingBusFakeTest extends TestCase
         $this->fake->assertDispatchedAfterResponse(BusJobStub::class);
     }
 
-    public function testCanAssertJobsOnPendingBatchFake()
+    public function testCanAssertJobsOnPendingBatchFake(): void
     {
         $this->fake->batch([
             new BusFakeJobWithSerialization('foo'),
@@ -1014,7 +1014,7 @@ class SupportTestingBusFakeTest extends TestCase
         }
     }
 
-    public function testCanAssertJobsOnPendingBatchFakeWithClosures()
+    public function testCanAssertJobsOnPendingBatchFakeWithClosures(): void
     {
         $this->fake->batch([
             new BusFakeJobWithSerialization('foo'),

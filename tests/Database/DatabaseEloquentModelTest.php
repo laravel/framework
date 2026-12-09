@@ -101,7 +101,7 @@ class DatabaseEloquentModelTest extends TestCase
         Model::reguard();
     }
 
-    public function testAttributeManipulation()
+    public function testAttributeManipulation(): void
     {
         $model = new EloquentModelStub;
         $model->name = 'foo';
@@ -117,7 +117,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame(json_encode(['name' => 'taylor']), $attributes['list_items']);
     }
 
-    public function testSetAttributeWithNumericKey()
+    public function testSetAttributeWithNumericKey(): void
     {
         $model = new EloquentDateModelStub;
         $model->setAttribute(0, 'value');
@@ -125,7 +125,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertEquals([0 => 'value'], $model->getAttributes());
     }
 
-    public function testDirtyAttributes()
+    public function testDirtyAttributes(): void
     {
         $model = new EloquentModelStub(['foo' => '1', 'bar' => 2, 'baz' => 3]);
         $model->syncOriginal();
@@ -140,7 +140,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertTrue($model->isDirty(['foo', 'bar']));
     }
 
-    public function testIntAndNullComparisonWhenDirty()
+    public function testIntAndNullComparisonWhenDirty(): void
     {
         $model = new EloquentModelCastingStub;
         $model->intAttribute = null;
@@ -150,7 +150,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertTrue($model->isDirty('intAttribute'));
     }
 
-    public function testFloatAndNullComparisonWhenDirty()
+    public function testFloatAndNullComparisonWhenDirty(): void
     {
         $model = new EloquentModelCastingStub;
         $model->floatAttribute = null;
@@ -160,7 +160,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertTrue($model->isDirty('floatAttribute'));
     }
 
-    public function testDirtyOnCastOrDateAttributes()
+    public function testDirtyOnCastOrDateAttributes(): void
     {
         $model = new EloquentModelCastingStub;
         $model->setDateFormat('Y-m-d H:i:s');
@@ -185,7 +185,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertTrue($model->isDirty('datetimeAttribute'));
     }
 
-    public function testDirtyOnCastedObjects()
+    public function testDirtyOnCastedObjects(): void
     {
         $model = new EloquentModelCastingStub;
         $model->setRawAttributes([
@@ -202,7 +202,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertFalse($model->isDirty('collectionAttribute'));
     }
 
-    public function testDirtyOnCastedArrayObject()
+    public function testDirtyOnCastedArrayObject(): void
     {
         $model = new EloquentModelCastingStub;
         $model->setRawAttributes([
@@ -220,7 +220,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertTrue($model->isDirty('asarrayobjectAttribute'));
     }
 
-    public function testDirtyOnCastedCollection()
+    public function testDirtyOnCastedCollection(): void
     {
         $model = new EloquentModelCastingStub;
         $model->setRawAttributes([
@@ -238,7 +238,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertTrue($model->isDirty('ascollectionAttribute'));
     }
 
-    public function testDirtyOnCastedCustomCollection()
+    public function testDirtyOnCastedCustomCollection(): void
     {
         $model = new EloquentModelCastingStub;
         $model->setRawAttributes([
@@ -256,7 +256,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertTrue($model->isDirty('asCustomCollectionAttribute'));
     }
 
-    public function testDirtyOnCastedCustomCollectionAsArray()
+    public function testDirtyOnCastedCustomCollectionAsArray(): void
     {
         $model = new EloquentModelCastingStub;
         $model->setRawAttributes([
@@ -274,7 +274,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertTrue($model->isDirty('asCustomCollectionAsArrayAttribute'));
     }
 
-    public function testDirtyOnCastedStringable()
+    public function testDirtyOnCastedStringable(): void
     {
         $model = new EloquentModelCastingStub;
         $model->setRawAttributes([
@@ -292,7 +292,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertTrue($model->isDirty('asStringableAttribute'));
     }
 
-    public function testDirtyOnCastedHtmlString()
+    public function testDirtyOnCastedHtmlString(): void
     {
         $model = new EloquentModelCastingStub;
         $model->setRawAttributes([
@@ -310,7 +310,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertTrue($model->isDirty('asHtmlStringAttribute'));
     }
 
-    public function testDirtyOnCastedUri()
+    public function testDirtyOnCastedUri(): void
     {
         $model = new EloquentModelCastingStub;
         $model->setRawAttributes([
@@ -328,7 +328,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertTrue($model->isDirty('asUriAttribute'));
     }
 
-    public function testDirtyOnCastedFluent()
+    public function testDirtyOnCastedFluent(): void
     {
         $value = [
             'address' => [
@@ -352,7 +352,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertTrue($model->isDirty('asFluentAttribute'));
     }
 
-    public function testDirtyOnEnumCollectionObject()
+    public function testDirtyOnEnumCollectionObject(): void
     {
         $model = new EloquentModelCastingStub;
         $model->setRawAttributes([
@@ -370,7 +370,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertTrue($model->isDirty('asEnumCollectionAttribute'));
     }
 
-    public function testDirtyOnCustomEnumCollectionObject()
+    public function testDirtyOnCustomEnumCollectionObject(): void
     {
         $model = new EloquentModelCastingStub;
         $model->setRawAttributes([
@@ -388,7 +388,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertTrue($model->isDirty('asCustomEnumCollectionAttribute'));
     }
 
-    public function testDirtyOnEnumArrayObject()
+    public function testDirtyOnEnumArrayObject(): void
     {
         $model = new EloquentModelCastingStub;
         $model->setRawAttributes([
@@ -406,7 +406,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertTrue($model->isDirty('asEnumArrayObjectAttribute'));
     }
 
-    public function testDirtyOnCustomEnumArrayObjectUsing()
+    public function testDirtyOnCustomEnumArrayObjectUsing(): void
     {
         $model = new EloquentModelCastingStub;
         $model->setRawAttributes([
@@ -424,13 +424,13 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertTrue($model->isDirty('asCustomEnumArrayObjectAttribute'));
     }
 
-    public function testHasCastsOnEnumAttribute()
+    public function testHasCastsOnEnumAttribute(): void
     {
         $model = new EloquentModelEnumCastingStub();
         $this->assertTrue($model->hasCast('enumAttribute', StringStatus::class));
     }
 
-    public function testCleanAttributes()
+    public function testCleanAttributes(): void
     {
         $model = new EloquentModelStub(['foo' => '1', 'bar' => 2, 'baz' => 3]);
         $model->syncOriginal();
@@ -445,7 +445,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertFalse($model->isClean(['foo', 'bar']));
     }
 
-    public function testCleanWhenFloatUpdateAttribute()
+    public function testCleanWhenFloatUpdateAttribute(): void
     {
         // test is equivalent
         $model = new EloquentModelStub(['castedFloat' => 8 - 6.4]);
@@ -460,7 +460,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertFalse($model->originalIsEquivalent('castedFloat'));
     }
 
-    public function testCalculatedAttributes()
+    public function testCalculatedAttributes(): void
     {
         $model = new EloquentModelStub;
         $model->password = 'secret';
@@ -476,7 +476,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertEquals($hash, $model->password_hash);
     }
 
-    public function testArrayAccessToAttributes()
+    public function testArrayAccessToAttributes(): void
     {
         $model = new EloquentModelStub(['attributes' => 1, 'connection' => 2, 'table' => 3]);
         unset($model['table']);
@@ -490,7 +490,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertFalse(isset($model['with']));
     }
 
-    public function testOnly()
+    public function testOnly(): void
     {
         $model = new EloquentModelStub;
         $model->first_name = 'taylor';
@@ -502,7 +502,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertEquals(['first_name' => 'taylor', 'last_name' => 'otwell'], $model->only(['first_name', 'last_name']));
     }
 
-    public function testExcept()
+    public function testExcept(): void
     {
         $model = new EloquentModelStub;
         $model->first_name = 'taylor';
@@ -514,7 +514,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertEquals(['project' => 'laravel'], $model->except(['first_name', 'last_name']));
     }
 
-    public function testNewInstanceReturnsNewInstanceWithAttributesSet()
+    public function testNewInstanceReturnsNewInstanceWithAttributesSet(): void
     {
         $model = new EloquentModelStub;
         $instance = $model->newInstance(['name' => 'taylor']);
@@ -522,7 +522,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('taylor', $instance->name);
     }
 
-    public function testNewInstanceReturnsNewInstanceWithTableSet()
+    public function testNewInstanceReturnsNewInstanceWithTableSet(): void
     {
         $model = new EloquentModelStub;
         $model->setTable('test');
@@ -531,7 +531,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('test', $newInstance->getTable());
     }
 
-    public function testNewInstanceReturnsNewInstanceWithMergedCasts()
+    public function testNewInstanceReturnsNewInstanceWithMergedCasts(): void
     {
         $model = new EloquentModelStub;
         $model->mergeCasts(['foo' => 'date']);
@@ -541,7 +541,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('date', $newInstance->getCasts()['foo']);
     }
 
-    public function testCreateMethodSavesNewModel()
+    public function testCreateMethodSavesNewModel(): void
     {
         $_SERVER['__eloquent.saved'] = false;
         $model = EloquentModelSaveStub::create(['name' => 'taylor']);
@@ -549,7 +549,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('taylor', $model->name);
     }
 
-    public function testMakeMethodDoesNotSaveNewModel()
+    public function testMakeMethodDoesNotSaveNewModel(): void
     {
         $_SERVER['__eloquent.saved'] = false;
         $model = EloquentModelSaveStub::make(['name' => 'taylor']);
@@ -557,7 +557,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('taylor', $model->name);
     }
 
-    public function testForceCreateMethodSavesNewModelWithGuardedAttributes()
+    public function testForceCreateMethodSavesNewModelWithGuardedAttributes(): void
     {
         $_SERVER['__eloquent.saved'] = false;
         $model = EloquentModelSaveStub::forceCreate(['id' => 21]);
@@ -565,7 +565,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertEquals(21, $model->id);
     }
 
-    public function testWithoutMethodRemovesEagerLoadedRelationshipCorrectly()
+    public function testWithoutMethodRemovesEagerLoadedRelationshipCorrectly(): void
     {
         $model = new EloquentModelWithoutRelationStub;
         $this->addMockConnection($model);
@@ -573,7 +573,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertEmpty($instance->getEagerLoads());
     }
 
-    public function testWithOnlyMethodLoadsRelationshipCorrectly()
+    public function testWithOnlyMethodLoadsRelationshipCorrectly(): void
     {
         $model = new EloquentModelWithoutRelationStub();
         $this->addMockConnection($model);
@@ -582,7 +582,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertArrayNotHasKey('foo', $instance->getEagerLoads());
     }
 
-    public function testEagerLoadingWithColumns()
+    public function testEagerLoadingWithColumns(): void
     {
         $model = new EloquentModelWithoutRelationStub;
         $instance = $model->newInstance()->newQuery()->with('foo:bar,baz', 'hadi');
@@ -596,7 +596,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('select "bar", "baz"', $builder->toSql());
     }
 
-    public function testWithWhereHasWithSpecificColumns()
+    public function testWithWhereHasWithSpecificColumns(): void
     {
         $model = new EloquentModelWithWhereHasStub;
         $instance = $model->newInstance()->newQuery()->withWhereHas('foo:diaa,fares');
@@ -609,7 +609,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('select "diaa", "fares"', $builder->toSql());
     }
 
-    public function testWithWhereHasWorksInNestedQuery()
+    public function testWithWhereHasWorksInNestedQuery(): void
     {
         $model = new EloquentModelWithWhereHasStub;
         $instance = $model->newInstance()->newQuery()->where(fn (Builder $q) => $q->withWhereHas('foo:diaa,fares'));
@@ -622,7 +622,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('select "diaa", "fares"', $builder->toSql());
     }
 
-    public function testSaveIsCanceledIfSavingEventReturnsFalse()
+    public function testSaveIsCanceledIfSavingEventReturnsFalse(): void
     {
         $model = $this->getMockBuilder(EloquentModelStub::class)->onlyMethods(['newModelQuery'])->getMock();
         $query = $this->newBuilder();
@@ -635,7 +635,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertFalse($model->save());
     }
 
-    public function testUpdateIsCanceledIfUpdatingEventReturnsFalse()
+    public function testUpdateIsCanceledIfUpdatingEventReturnsFalse(): void
     {
         $model = $this->getMockBuilder(EloquentModelStub::class)->onlyMethods(['newModelQuery'])->getMock();
         $query = $this->newBuilder();
@@ -649,7 +649,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertFalse($model->save());
     }
 
-    public function testEventsCanBeFiredWithCustomEventObjects()
+    public function testEventsCanBeFiredWithCustomEventObjects(): void
     {
         $model = $this->getMockBuilder(EloquentModelEventObjectStub::class)->onlyMethods(['newModelQuery'])->getMock();
         $query = $this->newBuilder();
@@ -663,7 +663,7 @@ class DatabaseEloquentModelTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testTimestampsAreReturnedAsObjects()
+    public function testTimestampsAreReturnedAsObjects(): void
     {
         $model = $this->getMockBuilder(EloquentDateModelStub::class)->onlyMethods(['getDateFormat'])->getMock();
         $model->method('getDateFormat')->willReturn('Y-m-d');
@@ -677,7 +677,7 @@ class DatabaseEloquentModelTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testTimestampsAreReturnedAsObjectsFromPlainDatesAndTimestamps()
+    public function testTimestampsAreReturnedAsObjectsFromPlainDatesAndTimestamps(): void
     {
         $model = $this->getMockBuilder(EloquentDateModelStub::class)->onlyMethods(['getDateFormat'])->getMock();
         $model->method('getDateFormat')->willReturn('Y-m-d H:i:s');
@@ -690,7 +690,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertInstanceOf(Carbon::class, $model->updated_at);
     }
 
-    public function testTimestampsAreReturnedAsObjectsOnCreate()
+    public function testTimestampsAreReturnedAsObjectsOnCreate(): void
     {
         $timestamps = [
             'created_at' => Carbon::now(),
@@ -703,7 +703,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertInstanceOf(Carbon::class, $instance->created_at);
     }
 
-    public function testDateTimeAttributesReturnNullIfSetToNull()
+    public function testDateTimeAttributesReturnNullIfSetToNull(): void
     {
         $timestamps = [
             'created_at' => Carbon::now(),
@@ -717,7 +717,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertNull($instance->created_at);
     }
 
-    public function testTimestampsAreCreatedFromStringsAndIntegers()
+    public function testTimestampsAreCreatedFromStringsAndIntegers(): void
     {
         $model = new EloquentDateModelStub;
         $model->created_at = '2013-05-22 00:00:00';
@@ -736,7 +736,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertInstanceOf(Carbon::class, $model->created_at);
     }
 
-    public function testFromDateTime()
+    public function testFromDateTime(): void
     {
         $model = new EloquentModelStub;
 
@@ -769,7 +769,7 @@ class DatabaseEloquentModelTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testFromDateTimeMilliseconds()
+    public function testFromDateTimeMilliseconds(): void
     {
         $model = $this->getMockBuilder(EloquentDateModelStub::class)->onlyMethods(['getDateFormat'])->getMock();
         $model->method('getDateFormat')->willReturn('Y-m-d H:s.vi');
@@ -781,7 +781,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('22:30:59.321000', $model->created_at->format('H:i:s.u'));
     }
 
-    public function testInsertProcess()
+    public function testInsertProcess(): void
     {
         $connection = $this->newStubConnection();
         $events = $this->recordEvents();
@@ -803,7 +803,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame(2, $connection->table('stub')->count());
     }
 
-    public function testInsertIsCanceledIfCreatingEventReturnsFalse()
+    public function testInsertIsCanceledIfCreatingEventReturnsFalse(): void
     {
         $connection = $this->newStubConnection();
         $events = new EventDispatcher;
@@ -818,7 +818,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame(0, $connection->table('stub')->count());
     }
 
-    public function testInsertOrIgnoreProcessWithIncrementing()
+    public function testInsertOrIgnoreProcessWithIncrementing(): void
     {
         $connection = $this->newStubConnection();
         $events = $this->recordEvents();
@@ -834,7 +834,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame(['eloquent.saving', 'eloquent.creating', 'eloquent.created', 'eloquent.saved'], $events->getArrayCopy());
     }
 
-    public function testInsertOrIgnoreProcessWithConflict()
+    public function testInsertOrIgnoreProcessWithConflict(): void
     {
         $connection = $this->newStubConnection(unique: true);
         $connection->table('stub')->insert(['name' => 'taylor']);
@@ -850,7 +850,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame(['eloquent.saving', 'eloquent.creating'], $events->getArrayCopy());
     }
 
-    public function testInsertOrIgnoreProcessWithNonIncrementing()
+    public function testInsertOrIgnoreProcessWithNonIncrementing(): void
     {
         $connection = $this->newStubConnection();
         $events = $this->recordEvents();
@@ -867,7 +867,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame(['eloquent.saving', 'eloquent.creating', 'eloquent.created', 'eloquent.saved'], $events->getArrayCopy());
     }
 
-    public function testInsertOrIgnoreProcessWithNamedUnique()
+    public function testInsertOrIgnoreProcessWithNamedUnique(): void
     {
         $connection = $this->newStubConnection(unique: true);
         $connection->table('stub')->insert(['name' => 'taylor']);
@@ -883,7 +883,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame(['eloquent.saving', 'eloquent.creating'], $events->getArrayCopy());
     }
 
-    public function testInsertOrIgnoreThrowsOnExistingModel()
+    public function testInsertOrIgnoreThrowsOnExistingModel(): void
     {
         $this->expectException(\LogicException::class);
 
@@ -892,7 +892,7 @@ class DatabaseEloquentModelTest extends TestCase
         $model->saveOrIgnore();
     }
 
-    public function testPushNoRelations()
+    public function testPushNoRelations(): void
     {
         $this->newStubConnection();
 
@@ -904,7 +904,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertTrue($model->exists);
     }
 
-    public function testPushEmptyOneRelation()
+    public function testPushEmptyOneRelation(): void
     {
         $this->newStubConnection();
 
@@ -918,7 +918,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertNull($model->relationOne);
     }
 
-    public function testPushOneRelation()
+    public function testPushOneRelation(): void
     {
         $this->newStubConnection();
 
@@ -938,7 +938,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertTrue($related1->exists);
     }
 
-    public function testPushEmptyManyRelation()
+    public function testPushEmptyManyRelation(): void
     {
         $this->newStubConnection();
 
@@ -952,7 +952,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertCount(0, $model->relationMany);
     }
 
-    public function testPushManyRelation()
+    public function testPushManyRelation(): void
     {
         $this->newStubConnection();
 
@@ -973,7 +973,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertEquals([2, 3], $model->relationMany->pluck('id')->all());
     }
 
-    public function testPushCircularRelations()
+    public function testPushCircularRelations(): void
     {
         $parent = new EloquentModelWithRecursiveRelationshipsStub(['id' => 1, 'parent_id' => null]);
         $lastId = $parent->id;
@@ -995,7 +995,7 @@ class DatabaseEloquentModelTest extends TestCase
         }
     }
 
-    public function testGetAndSetTableOperations()
+    public function testGetAndSetTableOperations(): void
     {
         $model = new EloquentModelStub;
         $this->assertSame('stub', $model->getTable());
@@ -1003,7 +1003,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('foo', $model->getTable());
     }
 
-    public function testGetKeyReturnsValueOfPrimaryKey()
+    public function testGetKeyReturnsValueOfPrimaryKey(): void
     {
         $model = new EloquentModelStub;
         $model->id = 1;
@@ -1011,7 +1011,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('id', $model->getKeyName());
     }
 
-    public function testConnectionManagement()
+    public function testConnectionManagement(): void
     {
         $foo = new SQLiteConnection(new PDO('sqlite::memory:'));
         $bar = new SQLiteConnection(new PDO('sqlite::memory:'));
@@ -1029,7 +1029,7 @@ class DatabaseEloquentModelTest extends TestCase
     #[TestWith(['Foo'])]
     #[TestWith([ConnectionName::Foo])]
     #[TestWith([ConnectionNameBacked::Foo])]
-    public function testConnectionEnums(string|\UnitEnum $connectionName)
+    public function testConnectionEnums(string|\UnitEnum $connectionName): void
     {
         $resolver = Double::for(ConnectionResolverInterface::class);
         EloquentModelStub::setConnectionResolver($resolver);
@@ -1044,7 +1044,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('bar', $model->getConnection());
     }
 
-    public function testToArray()
+    public function testToArray(): void
     {
         $model = new EloquentModelStub;
         $model->name = 'foo';
@@ -1073,7 +1073,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('appended', $array['appendable']);
     }
 
-    public function testToArrayWithCircularRelations()
+    public function testToArrayWithCircularRelations(): void
     {
         $parent = new EloquentModelWithRecursiveRelationshipsStub(['id' => 1, 'parent_id' => null]);
         $lastId = $parent->id;
@@ -1116,7 +1116,7 @@ class DatabaseEloquentModelTest extends TestCase
         }
     }
 
-    public function testGetQueueableRelationsWithCircularRelations()
+    public function testGetQueueableRelationsWithCircularRelations(): void
     {
         $parent = new EloquentModelWithRecursiveRelationshipsStub(['id' => 1, 'parent_id' => null]);
         $lastId = $parent->id;
@@ -1146,7 +1146,7 @@ class DatabaseEloquentModelTest extends TestCase
         }
     }
 
-    public function testVisibleCreatesArrayWhitelist()
+    public function testVisibleCreatesArrayWhitelist(): void
     {
         $model = new EloquentModelStub;
         $model->setVisible(['name']);
@@ -1157,7 +1157,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertEquals(['name' => 'Taylor'], $array);
     }
 
-    public function testHiddenCanAlsoExcludeRelationships()
+    public function testHiddenCanAlsoExcludeRelationships(): void
     {
         $model = new EloquentModelStub;
         $model->name = 'Taylor';
@@ -1168,7 +1168,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertEquals(['name' => 'Taylor'], $array);
     }
 
-    public function testGetArrayableRelationsFunctionExcludeHiddenRelationships()
+    public function testGetArrayableRelationsFunctionExcludeHiddenRelationships(): void
     {
         $model = new EloquentModelStub;
 
@@ -1184,7 +1184,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame(['bam' => ['boom']], $array);
     }
 
-    public function testToArraySnakeAttributes()
+    public function testToArraySnakeAttributes(): void
     {
         $model = new EloquentModelStub;
         $model->setRelation('namesList', new BaseCollection([
@@ -1205,7 +1205,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('boom', $array['namesList'][1]['bam']);
     }
 
-    public function testToArrayUsesMutators()
+    public function testToArrayUsesMutators(): void
     {
         $model = new EloquentModelStub;
         $model->list_items = [1, 2, 3];
@@ -1214,7 +1214,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertEquals([1, 2, 3], $array['list_items']);
     }
 
-    public function testHidden()
+    public function testHidden(): void
     {
         $model = new EloquentModelStub(['name' => 'foo', 'age' => 'bar', 'id' => 'baz']);
         $model->setHidden(['age', 'id']);
@@ -1223,7 +1223,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertArrayNotHasKey('age', $array);
     }
 
-    public function testMergeHiddenMergesHidden()
+    public function testMergeHiddenMergesHidden(): void
     {
         $model = new EloquentModelHiddenStub;
 
@@ -1235,7 +1235,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertContains('bar', $model->getHidden());
     }
 
-    public function testVisible()
+    public function testVisible(): void
     {
         $model = new EloquentModelStub(['name' => 'foo', 'age' => 'bar', 'id' => 'baz']);
         $model->setVisible(['name', 'id']);
@@ -1244,7 +1244,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertArrayNotHasKey('age', $array);
     }
 
-    public function testMergeVisibleMergesVisible()
+    public function testMergeVisibleMergesVisible(): void
     {
         $model = new EloquentModelVisibleStub;
 
@@ -1256,7 +1256,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertContains('bar', $model->getVisible());
     }
 
-    public function testDynamicHidden()
+    public function testDynamicHidden(): void
     {
         $model = new EloquentModelDynamicHiddenStub(['name' => 'foo', 'age' => 'bar', 'id' => 'baz']);
         $array = $model->toArray();
@@ -1264,7 +1264,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertArrayNotHasKey('age', $array);
     }
 
-    public function testWithHidden()
+    public function testWithHidden(): void
     {
         $model = new EloquentModelStub(['name' => 'foo', 'age' => 'bar', 'id' => 'baz']);
         $model->setHidden(['age', 'id']);
@@ -1275,7 +1275,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertArrayNotHasKey('id', $array);
     }
 
-    public function testMakeHidden()
+    public function testMakeHidden(): void
     {
         $model = new EloquentModelStub(['name' => 'foo', 'age' => 'bar', 'address' => 'foobar', 'id' => 'baz']);
         $array = $model->toArray();
@@ -1297,7 +1297,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertArrayHasKey('id', $array);
     }
 
-    public function testDynamicVisible()
+    public function testDynamicVisible(): void
     {
         $model = new EloquentModelDynamicVisibleStub(['name' => 'foo', 'age' => 'bar', 'id' => 'baz']);
         $array = $model->toArray();
@@ -1305,7 +1305,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertArrayNotHasKey('age', $array);
     }
 
-    public function testMakeVisibleIf()
+    public function testMakeVisibleIf(): void
     {
         $model = new EloquentModelStub(['name' => 'foo', 'age' => 'bar', 'id' => 'baz']);
         $model->setHidden(['age', 'id']);
@@ -1332,7 +1332,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertArrayNotHasKey('id', $array);
     }
 
-    public function testMakeHiddenIf()
+    public function testMakeHiddenIf(): void
     {
         $model = new EloquentModelStub(['name' => 'foo', 'age' => 'bar', 'address' => 'foobar', 'id' => 'baz']);
         $array = $model->toArray();
@@ -1364,7 +1364,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertArrayHasKey('id', $array);
     }
 
-    public function testFillable()
+    public function testFillable(): void
     {
         $model = new EloquentModelStub;
         $model->fillable(['name', 'age']);
@@ -1373,20 +1373,20 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('bar', $model->age);
     }
 
-    public function testQualifyColumn()
+    public function testQualifyColumn(): void
     {
         $model = new EloquentModelStub;
 
         $this->assertSame('stub.column', $model->qualifyColumn('column'));
     }
 
-    public function testForceFillMethodFillsGuardedAttributes()
+    public function testForceFillMethodFillsGuardedAttributes(): void
     {
         $model = (new EloquentModelSaveStub)->forceFill(['id' => 21]);
         $this->assertEquals(21, $model->id);
     }
 
-    public function testFillingJSONAttributes()
+    public function testFillingJSONAttributes(): void
     {
         $model = new EloquentModelStub;
         $model->fillable(['meta->name', 'meta->price', 'meta->size->width']);
@@ -1405,7 +1405,7 @@ class DatabaseEloquentModelTest extends TestCase
         );
     }
 
-    public function testFillingJSONAttributesKeepsUnsavedChangesOnCastObjects()
+    public function testFillingJSONAttributesKeepsUnsavedChangesOnCastObjects(): void
     {
         $model = new EloquentModelCastingStub;
         $model->setRawAttributes([
@@ -1429,7 +1429,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame(['foo' => 'baz', 'bar' => 'qux'], $model->asFluentAttribute->toArray());
     }
 
-    public function testFillingJSONAttributesRefreshesObjectsCachedByAttributeAccessors()
+    public function testFillingJSONAttributesRefreshesObjectsCachedByAttributeAccessors(): void
     {
         $model = new class extends Model
         {
@@ -1452,7 +1452,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame(['settings' => '{"theme":"dark"}'], $model->getDirty());
     }
 
-    public function testSettingAttributesRefreshesObjectsCachedByGetOnlyAttributeAccessors()
+    public function testSettingAttributesRefreshesObjectsCachedByGetOnlyAttributeAccessors(): void
     {
         $model = new class extends Model
         {
@@ -1471,7 +1471,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('dark', $model->settings->theme);
     }
 
-    public function testUnguardAllowsAnythingToBeSet()
+    public function testUnguardAllowsAnythingToBeSet(): void
     {
         $model = new EloquentModelStub;
         EloquentModelStub::unguard();
@@ -1482,14 +1482,14 @@ class DatabaseEloquentModelTest extends TestCase
         EloquentModelStub::unguard(false);
     }
 
-    public function testUnderscorePropertiesAreNotFilled()
+    public function testUnderscorePropertiesAreNotFilled(): void
     {
         $model = new EloquentModelStub;
         $model->fill(['_method' => 'PUT']);
         $this->assertSame([], $model->getAttributes());
     }
 
-    public function testGuarded()
+    public function testGuarded(): void
     {
         $model = new EloquentModelStub;
 
@@ -1542,7 +1542,7 @@ class DatabaseEloquentModelTest extends TestCase
         $model::reguard();
     }
 
-    public function testUsesOverriddenHandlerWhenDiscardingAttributes()
+    public function testUsesOverriddenHandlerWhenDiscardingAttributes(): void
     {
         $connection = Double::for(Connection::class);
         EloquentModelStub::setConnectionResolver($this->newResolver(['default' => $connection]));
@@ -1571,7 +1571,7 @@ class DatabaseEloquentModelTest extends TestCase
         Model::handleDiscardedAttributeViolationUsing(null);
     }
 
-    public function testFillableOverridesGuarded()
+    public function testFillableOverridesGuarded(): void
     {
         Model::preventSilentlyDiscardingAttributes(false);
 
@@ -1584,7 +1584,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('bar', $model->foo);
     }
 
-    public function testGlobalGuarded()
+    public function testGlobalGuarded(): void
     {
         $this->expectExceptionObject(new MassAssignmentException('name'));
 
@@ -1593,7 +1593,7 @@ class DatabaseEloquentModelTest extends TestCase
         $model->fill(['name' => 'foo', 'age' => 'bar', 'votes' => 'baz']);
     }
 
-    public function testUnguardedRunsCallbackWhileBeingUnguarded()
+    public function testUnguardedRunsCallbackWhileBeingUnguarded(): void
     {
         $model = Model::unguarded(function () {
             return (new EloquentModelStub)->guard(['*'])->fill(['name' => 'Taylor']);
@@ -1602,7 +1602,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertFalse(Model::isUnguarded());
     }
 
-    public function testUnguardedCallDoesNotChangeUnguardedState()
+    public function testUnguardedCallDoesNotChangeUnguardedState(): void
     {
         Model::unguard();
         $model = Model::unguarded(function () {
@@ -1613,7 +1613,7 @@ class DatabaseEloquentModelTest extends TestCase
         Model::reguard();
     }
 
-    public function testUnguardedCallDoesNotChangeUnguardedStateOnException()
+    public function testUnguardedCallDoesNotChangeUnguardedStateOnException(): void
     {
         try {
             Model::unguarded(function () {
@@ -1625,7 +1625,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertFalse(Model::isUnguarded());
     }
 
-    public function testHasOneCreatesProperRelation()
+    public function testHasOneCreatesProperRelation(): void
     {
         $model = new EloquentModelStub;
         $this->addMockConnection($model);
@@ -1640,7 +1640,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertInstanceOf(EloquentModelSaveStub::class, $relation->getQuery()->getModel());
     }
 
-    public function testMorphOneCreatesProperRelation()
+    public function testMorphOneCreatesProperRelation(): void
     {
         $model = new EloquentModelStub;
         $this->addMockConnection($model);
@@ -1650,7 +1650,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertEquals(EloquentModelStub::class, $relation->getMorphClass());
     }
 
-    public function testCorrectMorphClassIsReturned()
+    public function testCorrectMorphClassIsReturned(): void
     {
         Relation::morphMap(['alias' => 'AnotherModel']);
         $model = new EloquentModelStub;
@@ -1662,7 +1662,7 @@ class DatabaseEloquentModelTest extends TestCase
         }
     }
 
-    public function testHasManyCreatesProperRelation()
+    public function testHasManyCreatesProperRelation(): void
     {
         $model = new EloquentModelStub;
         $this->addMockConnection($model);
@@ -1678,7 +1678,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertInstanceOf(EloquentModelSaveStub::class, $relation->getQuery()->getModel());
     }
 
-    public function testMorphManyCreatesProperRelation()
+    public function testMorphManyCreatesProperRelation(): void
     {
         $model = new EloquentModelStub;
         $this->addMockConnection($model);
@@ -1688,7 +1688,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertEquals(EloquentModelStub::class, $relation->getMorphClass());
     }
 
-    public function testBelongsToCreatesProperRelation()
+    public function testBelongsToCreatesProperRelation(): void
     {
         $model = new EloquentModelStub;
         $this->addMockConnection($model);
@@ -1703,7 +1703,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('foo', $relation->getForeignKeyName());
     }
 
-    public function testMorphToCreatesProperRelation()
+    public function testMorphToCreatesProperRelation(): void
     {
         $model = new EloquentModelStub;
         $this->addMockConnection($model);
@@ -1736,7 +1736,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('someName', $relation4->getRelationName());
     }
 
-    public function testBelongsToManyCreatesProperRelation()
+    public function testBelongsToManyCreatesProperRelation(): void
     {
         $model = new EloquentModelStub;
         $this->addMockConnection($model);
@@ -1757,7 +1757,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertInstanceOf(EloquentModelSaveStub::class, $relation->getQuery()->getModel());
     }
 
-    public function testRelationsWithVariedConnections()
+    public function testRelationsWithVariedConnections(): void
     {
         // Has one
         $model = new EloquentModelStub;
@@ -1838,7 +1838,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('different_connection', $relation->getRelated()->getConnectionName());
     }
 
-    public function testModelsAssumeTheirName()
+    public function testModelsAssumeTheirName(): void
     {
         require_once __DIR__.'/Fixtures/EloquentModelNamespacedStub.php';
 
@@ -1849,7 +1849,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('eloquent_model_namespaced_stubs', $namespacedModel->getTable());
     }
 
-    public function testTheMutatorCacheIsPopulated()
+    public function testTheMutatorCacheIsPopulated(): void
     {
         $class = new EloquentModelStub;
 
@@ -1862,20 +1862,20 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertEquals($expectedAttributes, $class->getMutatedAttributes());
     }
 
-    public function testRouteKeyIsPrimaryKey()
+    public function testRouteKeyIsPrimaryKey(): void
     {
         $model = new EloquentModelNonIncrementingStub;
         $model->id = 'foo';
         $this->assertSame('foo', $model->getRouteKey());
     }
 
-    public function testRouteNameIsPrimaryKeyName()
+    public function testRouteNameIsPrimaryKeyName(): void
     {
         $model = new EloquentModelStub;
         $this->assertSame('id', $model->getRouteKeyName());
     }
 
-    public function testCloneModelMakesAFreshCopyOfTheModel()
+    public function testCloneModelMakesAFreshCopyOfTheModel(): void
     {
         $class = new EloquentModelStub;
         $class->id = 1;
@@ -1897,7 +1897,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertEquals(['bar'], $clone->foo);
     }
 
-    public function testCloneModelMakesAFreshCopyOfTheModelWhenModelHasUuidPrimaryKey()
+    public function testCloneModelMakesAFreshCopyOfTheModelWhenModelHasUuidPrimaryKey(): void
     {
         $class = new EloquentPrimaryUuidModelStub();
         $class->uuid = 'ccf55569-bc4a-4450-875f-b5cffb1b34ec';
@@ -1919,7 +1919,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertEquals(['bar'], $clone->foo);
     }
 
-    public function testCloneModelMakesAFreshCopyOfTheModelWhenModelHasUuid()
+    public function testCloneModelMakesAFreshCopyOfTheModelWhenModelHasUuid(): void
     {
         $class = new EloquentNonPrimaryUuidModelStub();
         $class->id = 1;
@@ -1943,7 +1943,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertEquals(['bar'], $clone->foo);
     }
 
-    public function testCloneModelMakesAFreshCopyOfTheModelWhenModelHasUlidPrimaryKey()
+    public function testCloneModelMakesAFreshCopyOfTheModelWhenModelHasUlidPrimaryKey(): void
     {
         $class = new EloquentPrimaryUlidModelStub();
         $class->ulid = '01HBZ975D8606P6CV672KW1AP2';
@@ -1965,7 +1965,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertEquals(['bar'], $clone->foo);
     }
 
-    public function testCloneModelMakesAFreshCopyOfTheModelWhenModelHasUlid()
+    public function testCloneModelMakesAFreshCopyOfTheModelWhenModelHasUlid(): void
     {
         $class = new EloquentNonPrimaryUlidModelStub();
         $class->id = 1;
@@ -1989,7 +1989,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertEquals(['bar'], $clone->foo);
     }
 
-    public function testModelObserversCanBeAttachedToModels()
+    public function testModelObserversCanBeAttachedToModels(): void
     {
         $events = Double::for(Dispatcher::class);
         $events->expects('listen')->with('eloquent.creating: Illuminate\Tests\Database\EloquentModelStub', EloquentTestObserverStub::class.'@creating');
@@ -2000,7 +2000,7 @@ class DatabaseEloquentModelTest extends TestCase
         EloquentModelStub::flushEventListeners();
     }
 
-    public function testModelObserversCanBeAttachedToModelsWithString()
+    public function testModelObserversCanBeAttachedToModelsWithString(): void
     {
         $events = Double::for(Dispatcher::class);
         $events->expects('listen')->with('eloquent.creating: Illuminate\Tests\Database\EloquentModelStub', EloquentTestObserverStub::class.'@creating');
@@ -2011,7 +2011,7 @@ class DatabaseEloquentModelTest extends TestCase
         EloquentModelStub::flushEventListeners();
     }
 
-    public function testModelObserversCanBeAttachedToModelsThroughAnArray()
+    public function testModelObserversCanBeAttachedToModelsThroughAnArray(): void
     {
         $events = Double::for(Dispatcher::class);
         $events->expects('listen')->with('eloquent.creating: Illuminate\Tests\Database\EloquentModelStub', EloquentTestObserverStub::class.'@creating');
@@ -2022,7 +2022,7 @@ class DatabaseEloquentModelTest extends TestCase
         EloquentModelStub::flushEventListeners();
     }
 
-    public function testModelObserversCanBeAttachedToModelsWithStringUsingAttribute()
+    public function testModelObserversCanBeAttachedToModelsWithStringUsingAttribute(): void
     {
         $events = Double::for(Dispatcher::class);
         $events->expects('dispatch')->times(2);
@@ -2033,7 +2033,7 @@ class DatabaseEloquentModelTest extends TestCase
         EloquentModelWithObserveAttributeStub::flushEventListeners();
     }
 
-    public function testModelObserversCanBeAttachedToModelsThroughAnArrayUsingAttribute()
+    public function testModelObserversCanBeAttachedToModelsThroughAnArrayUsingAttribute(): void
     {
         $events = Double::for(Dispatcher::class);
         $events->expects('dispatch')->times(2);
@@ -2044,7 +2044,7 @@ class DatabaseEloquentModelTest extends TestCase
         EloquentModelWithObserveAttributeUsingArrayStub::flushEventListeners();
     }
 
-    public function testModelObserversCanBeAttachedToModelsThroughAttributesOnParentClasses()
+    public function testModelObserversCanBeAttachedToModelsThroughAttributesOnParentClasses(): void
     {
         $events = Double::for(Dispatcher::class);
         $events->expects('dispatch')->times(2);
@@ -2059,19 +2059,19 @@ class DatabaseEloquentModelTest extends TestCase
         EloquentModelWithObserveAttributeGrandchildStub::flushEventListeners();
     }
 
-    public function testThrowExceptionOnAttachingNotExistsModelObserverWithString()
+    public function testThrowExceptionOnAttachingNotExistsModelObserverWithString(): void
     {
         $this->expectException(InvalidArgumentException::class);
         EloquentModelStub::observe(NotExistClass::class);
     }
 
-    public function testThrowExceptionOnAttachingNotExistsModelObserversThroughAnArray()
+    public function testThrowExceptionOnAttachingNotExistsModelObserversThroughAnArray(): void
     {
         $this->expectException(InvalidArgumentException::class);
         EloquentModelStub::observe([NotExistClass::class]);
     }
 
-    public function testModelObserversCanBeAttachedToModelsThroughCallingObserveMethodOnlyOnce()
+    public function testModelObserversCanBeAttachedToModelsThroughCallingObserveMethodOnlyOnce(): void
     {
         $events = Double::for(Dispatcher::class);
         $events->expects('listen')->with('eloquent.creating: Illuminate\Tests\Database\EloquentModelStub', EloquentTestObserverStub::class.'@creating');
@@ -2091,7 +2091,7 @@ class DatabaseEloquentModelTest extends TestCase
         EloquentModelStub::flushEventListeners();
     }
 
-    public function testWithoutEventDispatcher()
+    public function testWithoutEventDispatcher(): void
     {
         // Boot the model before the dispatcher is set so booting events aren't dispatched.
         new EloquentModelSaveStub;
@@ -2126,7 +2126,7 @@ class DatabaseEloquentModelTest extends TestCase
         EloquentModelSaveStub::flushEventListeners();
     }
 
-    public function testSetObservableEvents()
+    public function testSetObservableEvents(): void
     {
         $class = new EloquentModelStub;
         $class->setObservableEvents(['foo']);
@@ -2134,7 +2134,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertContains('foo', $class->getObservableEvents());
     }
 
-    public function testAddObservableEvent()
+    public function testAddObservableEvent(): void
     {
         $class = new EloquentModelStub;
         $class->addObservableEvents('foo');
@@ -2142,7 +2142,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertContains('foo', $class->getObservableEvents());
     }
 
-    public function testAddMultipleObserveableEvents()
+    public function testAddMultipleObserveableEvents(): void
     {
         $class = new EloquentModelStub;
         $class->addObservableEvents('foo', 'bar');
@@ -2151,7 +2151,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertContains('bar', $class->getObservableEvents());
     }
 
-    public function testRemoveObservableEvent()
+    public function testRemoveObservableEvent(): void
     {
         $class = new EloquentModelStub;
         $class->setObservableEvents(['foo', 'bar']);
@@ -2160,7 +2160,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertNotContains('bar', $class->getObservableEvents());
     }
 
-    public function testRemoveMultipleObservableEvents()
+    public function testRemoveMultipleObservableEvents(): void
     {
         $class = new EloquentModelStub;
         $class->setObservableEvents(['foo', 'bar']);
@@ -2170,7 +2170,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertNotContains('bar', $class->getObservableEvents());
     }
 
-    public function testGetModelAttributeMethodThrowsExceptionIfNotRelation()
+    public function testGetModelAttributeMethodThrowsExceptionIfNotRelation(): void
     {
         $this->expectExceptionObject(new LogicException('Illuminate\Tests\Database\EloquentModelStub::incorrectRelationStub must return a relationship instance.'));
 
@@ -2178,7 +2178,7 @@ class DatabaseEloquentModelTest extends TestCase
         $model->incorrectRelationStub;
     }
 
-    public function testModelIsBootedOnUnserialize()
+    public function testModelIsBootedOnUnserialize(): void
     {
         $model = new EloquentModelBootingTestStub;
         $this->assertTrue(EloquentModelBootingTestStub::isBooted());
@@ -2191,7 +2191,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertTrue(EloquentModelBootingTestStub::isBooted());
     }
 
-    public function testCallbacksCanBeRunAfterBootingHasFinished()
+    public function testCallbacksCanBeRunAfterBootingHasFinished(): void
     {
         $this->assertFalse(EloquentModelBootingCallbackTestStub::$bootHasFinished);
 
@@ -2202,7 +2202,7 @@ class DatabaseEloquentModelTest extends TestCase
         EloquentModelBootingCallbackTestStub::unboot();
     }
 
-    public function testBootedCallbacksAreSeparatedByClass()
+    public function testBootedCallbacksAreSeparatedByClass(): void
     {
         $this->assertFalse(EloquentModelBootingCallbackTestStub::$bootHasFinished);
 
@@ -2220,13 +2220,13 @@ class DatabaseEloquentModelTest extends TestCase
         EloquentChildModelBootingCallbackTestStub::unboot();
     }
 
-    public function testModelsTraitIsInitialized()
+    public function testModelsTraitIsInitialized(): void
     {
         $model = new EloquentModelStubWithTrait;
         $this->assertTrue($model->fooBarIsInitialized);
     }
 
-    public function testAppendingOfAttributes()
+    public function testAppendingOfAttributes(): void
     {
         $model = new EloquentModelAppendsStub;
 
@@ -2252,7 +2252,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame([], $model->toArray());
     }
 
-    public function testToArrayPassesRealValueToAppendedAccessor()
+    public function testToArrayPassesRealValueToAppendedAccessor(): void
     {
         $model = new EloquentModelAppendsWithExistingAttributeStub;
         $model->price = 100;
@@ -2261,7 +2261,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame(100, $model->toArray()['price']);
     }
 
-    public function testMergeAppendsMergesAppends()
+    public function testMergeAppendsMergesAppends(): void
     {
         $model = new EloquentModelAppendsStub;
 
@@ -2273,7 +2273,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertContains('bar', $model->getAppends());
     }
 
-    public function testHasAppendedReturnsTrueWhenAttributeIsAppended()
+    public function testHasAppendedReturnsTrueWhenAttributeIsAppended(): void
     {
         $model = new EloquentModelAppendsStub;
 
@@ -2282,7 +2282,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertTrue($model->hasAppended('StudlyCased'));
     }
 
-    public function testHasAppendedReturnsFalseWhenAttributeIsNotAppended()
+    public function testHasAppendedReturnsFalseWhenAttributeIsNotAppended(): void
     {
         $model = new EloquentModelAppendsStub;
 
@@ -2290,7 +2290,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertFalse($model->hasAppended('bar'));
     }
 
-    public function testWithoutAppendsRemovesAppends()
+    public function testWithoutAppendsRemovesAppends(): void
     {
         $model = new EloquentModelAppendsStub;
 
@@ -2301,7 +2301,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertEmpty($model->getAppends());
     }
 
-    public function testGetMutatedAttributes()
+    public function testGetMutatedAttributes(): void
     {
         $model = new EloquentModelGetMutatorsStub;
 
@@ -2313,7 +2313,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertEquals(['firstName', 'middleName', 'lastName'], $model->getMutatedAttributes());
     }
 
-    public function testReplicateCreatesANewModelInstanceWithSameAttributeValues()
+    public function testReplicateCreatesANewModelInstanceWithSameAttributeValues(): void
     {
         $model = new EloquentModelStub;
         $model->id = 'id';
@@ -2328,7 +2328,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertNull($replicated->updated_at);
     }
 
-    public function testReplicatingEventIsFiredWhenReplicatingModel()
+    public function testReplicatingEventIsFiredWhenReplicatingModel(): void
     {
         $model = new EloquentModelStub;
 
@@ -2345,7 +2345,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertTrue($model->is($replicatedWith));
     }
 
-    public function testReplicateQuietlyCreatesANewModelInstanceWithSameAttributeValuesAndIsQuiet()
+    public function testReplicateQuietlyCreatesANewModelInstanceWithSameAttributeValuesAndIsQuiet(): void
     {
         $model = new EloquentModelStub;
         $model->id = 'id';
@@ -2360,7 +2360,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertNull($replicated->updated_at);
     }
 
-    public function testModelAttributesAreCastedWhenPresentInCastsPropertyOrCastsMethod()
+    public function testModelAttributesAreCastedWhenPresentInCastsPropertyOrCastsMethod(): void
     {
         $model = new EloquentModelCastingStub;
         $model->setDateFormat('Y-m-d H:i:s');
@@ -2429,7 +2429,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertEquals(-14173440, $arr['timestampAttribute']);
     }
 
-    public function testModelDateAttributeCastingResetsTime()
+    public function testModelDateAttributeCastingResetsTime(): void
     {
         $model = new EloquentModelCastingStub;
         $model->setDateFormat('Y-m-d H:i:s');
@@ -2441,7 +2441,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('1969-07-20 00:00:00', $arr['dateAttribute']);
     }
 
-    public function testModelAttributeCastingPreservesNull()
+    public function testModelAttributeCastingPreservesNull(): void
     {
         $model = new EloquentModelCastingStub;
         $model->intAttribute = null;
@@ -2505,7 +2505,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertNull($attributes['collectionAttribute']);
     }
 
-    public function testModelAttributeCastingFailsOnUnencodableData()
+    public function testModelAttributeCastingFailsOnUnencodableData(): void
     {
         $this->expectExceptionObject(new JsonEncodingException('Unable to encode attribute [objectAttribute] for model [Illuminate\Tests\Database\EloquentModelCastingStub] to JSON: Malformed UTF-8 characters, possibly incorrectly encoded.'));
 
@@ -2518,7 +2518,7 @@ class DatabaseEloquentModelTest extends TestCase
         $model->getAttributes();
     }
 
-    public function testModelJsonCastingFailsOnUnencodableData()
+    public function testModelJsonCastingFailsOnUnencodableData(): void
     {
         $this->expectExceptionObject(new JsonEncodingException('Unable to encode attribute [jsonAttribute] for model [Illuminate\Tests\Database\EloquentModelCastingStub] to JSON: Malformed UTF-8 characters, possibly incorrectly encoded.'));
 
@@ -2528,7 +2528,7 @@ class DatabaseEloquentModelTest extends TestCase
         $model->getAttributes();
     }
 
-    public function testModelJsonPathCastingFailsOnUnencodableData()
+    public function testModelJsonPathCastingFailsOnUnencodableData(): void
     {
         $model = new EloquentModelCastingStub;
         $model->jsonAttribute = ['theme' => 'dark'];
@@ -2544,7 +2544,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame(['theme' => 'dark'], $model->jsonAttribute);
     }
 
-    public function testModelAttributeCastingFailsOnUnencodableDataWithUnicode()
+    public function testModelAttributeCastingFailsOnUnencodableDataWithUnicode(): void
     {
         $this->expectExceptionObject(new JsonEncodingException('Unable to encode attribute [jsonAttributeWithUnicode] for model [Illuminate\Tests\Database\EloquentModelCastingStub] to JSON: Malformed UTF-8 characters, possibly incorrectly encoded.'));
 
@@ -2559,7 +2559,7 @@ class DatabaseEloquentModelTest extends TestCase
     #[TestWith(['asFluentAttribute'])]
     #[TestWith(['asEncryptedArrayObjectAttribute'])]
     #[TestWith(['asEncryptedCollectionAttribute'])]
-    public function testObjectCastsFailOnUnencodableData(string $attribute)
+    public function testObjectCastsFailOnUnencodableData(string $attribute): void
     {
         $this->expectExceptionObject(new JsonEncodingException("Unable to encode attribute [{$attribute}] for model [Illuminate\\Tests\\Database\\EloquentModelCastingStub] to JSON: Malformed UTF-8 characters, possibly incorrectly encoded."));
 
@@ -2567,7 +2567,7 @@ class DatabaseEloquentModelTest extends TestCase
         $model->{$attribute} = ['foo' => "b\xF8r"];
     }
 
-    public function testJsonCastingRespectsUnicodeOption()
+    public function testJsonCastingRespectsUnicodeOption(): void
     {
         $data = ['こんにちは' => '世界'];
         $model = new EloquentModelCastingStub;
@@ -2580,7 +2580,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame(['こんにちは' => '世界'], $model->jsonAttributeWithUnicode);
     }
 
-    public function testModelAttributeCastingWithFloats()
+    public function testModelAttributeCastingWithFloats(): void
     {
         $model = new EloquentModelCastingStub;
 
@@ -2606,7 +2606,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertNan($model->floatAttribute);
     }
 
-    public function testModelAttributeCastingWithArrays()
+    public function testModelAttributeCastingWithArrays(): void
     {
         $model = new EloquentModelCastingStub;
 
@@ -2614,7 +2614,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertInstanceOf(ArrayObject::class, $model->asEnumArrayObjectAttribute);
     }
 
-    public function testMergeCastsMergesCasts()
+    public function testMergeCastsMergesCasts(): void
     {
         $model = new EloquentModelCastingStub;
 
@@ -2626,7 +2626,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertArrayHasKey('foo', $model->getCasts());
     }
 
-    public function testMergeCastsMergesCastsUsingArrays()
+    public function testMergeCastsMergesCastsUsingArrays(): void
     {
         $model = new EloquentModelCastingStub;
 
@@ -2644,7 +2644,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('MyClass:myArgumentA,myArgumentB', $model->getCasts()['bar']);
     }
 
-    public function testUnsetCastAttributes()
+    public function testUnsetCastAttributes(): void
     {
         $model = new EloquentModelCastingStub;
         $model->asToObjectCast = TestValueObject::make([
@@ -2655,13 +2655,13 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertArrayNotHasKey('asToObjectCast', $model->getAttributes());
     }
 
-    public function testUpdatingNonExistentModelFails()
+    public function testUpdatingNonExistentModelFails(): void
     {
         $model = new EloquentModelStub;
         $this->assertFalse($model->update());
     }
 
-    public function testIssetBehavesCorrectlyWithAttributesAndRelationships()
+    public function testIssetBehavesCorrectlyWithAttributesAndRelationships(): void
     {
         $model = new EloquentModelStub;
         $this->assertFalse(isset($model->nonexistent));
@@ -2673,7 +2673,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertTrue(isset($model->some_relation));
     }
 
-    public function testNonExistingAttributeWithInternalMethodNameDoesntCallMethod()
+    public function testNonExistingAttributeWithInternalMethodNameDoesntCallMethod(): void
     {
         $model = Double::for(EloquentModelStub::class)->passthru();
         $model->name = 'Spark';
@@ -2694,7 +2694,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertEquals(123, $model->delete);
     }
 
-    public function testIntKeyTypePreserved()
+    public function testIntKeyTypePreserved(): void
     {
         $this->newStubConnection();
 
@@ -2704,7 +2704,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame(1, $model->id);
     }
 
-    public function testStringKeyTypePreserved()
+    public function testStringKeyTypePreserved(): void
     {
         $this->newStubConnection();
 
@@ -2714,7 +2714,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('1', $model->id);
     }
 
-    public function testScopesMethod()
+    public function testScopesMethod(): void
     {
         $model = new EloquentModelStub;
         $this->addMockConnection($model);
@@ -2730,7 +2730,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame($scopes, $model->scopesCalled);
     }
 
-    public function testScopesMethodWithString()
+    public function testScopesMethodWithString(): void
     {
         $model = new EloquentModelStub;
         $this->addMockConnection($model);
@@ -2739,7 +2739,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame(['published'], $model->scopesCalled);
     }
 
-    public function testIsWithNull()
+    public function testIsWithNull(): void
     {
         $firstInstance = new EloquentModelStub(['id' => 1]);
         $secondInstance = null;
@@ -2747,7 +2747,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertFalse($firstInstance->is($secondInstance));
     }
 
-    public function testIsWithTheSameModelInstance()
+    public function testIsWithTheSameModelInstance(): void
     {
         $firstInstance = new EloquentModelStub(['id' => 1]);
         $secondInstance = new EloquentModelStub(['id' => 1]);
@@ -2755,7 +2755,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertTrue($result);
     }
 
-    public function testIsWithAnotherModelInstance()
+    public function testIsWithAnotherModelInstance(): void
     {
         $firstInstance = new EloquentModelStub(['id' => 1]);
         $secondInstance = new EloquentModelStub(['id' => 2]);
@@ -2763,7 +2763,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertFalse($result);
     }
 
-    public function testIsWithAnotherTable()
+    public function testIsWithAnotherTable(): void
     {
         $firstInstance = new EloquentModelStub(['id' => 1]);
         $secondInstance = new EloquentModelStub(['id' => 1]);
@@ -2772,7 +2772,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertFalse($result);
     }
 
-    public function testIsWithAnotherConnection()
+    public function testIsWithAnotherConnection(): void
     {
         $firstInstance = new EloquentModelStub(['id' => 1]);
         $secondInstance = new EloquentModelStub(['id' => 1]);
@@ -2781,7 +2781,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertFalse($result);
     }
 
-    public function testWithoutTouchingCallback()
+    public function testWithoutTouchingCallback(): void
     {
         new EloquentModelStub(['id' => 1]);
 
@@ -2794,7 +2794,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertTrue($called);
     }
 
-    public function testWithoutTouchingOnCallback()
+    public function testWithoutTouchingOnCallback(): void
     {
         new EloquentModelStub(['id' => 1]);
 
@@ -2807,7 +2807,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertTrue($called);
     }
 
-    public function testThrowsWhenAccessingMissingAttributes()
+    public function testThrowsWhenAccessingMissingAttributes(): void
     {
         $originalMode = Model::preventsAccessingMissingAttributes();
         Model::preventAccessingMissingAttributes();
@@ -2825,7 +2825,7 @@ class DatabaseEloquentModelTest extends TestCase
         }
     }
 
-    public function testThrowsWhenAccessingMissingAttributesWhichArePrimitiveCasts()
+    public function testThrowsWhenAccessingMissingAttributesWhichArePrimitiveCasts(): void
     {
         $originalMode = Model::preventsAccessingMissingAttributes();
         Model::preventAccessingMissingAttributes();
@@ -2864,7 +2864,7 @@ class DatabaseEloquentModelTest extends TestCase
         }
     }
 
-    public function testUsesOverriddenHandlerWhenAccessingMissingAttributes()
+    public function testUsesOverriddenHandlerWhenAccessingMissingAttributes(): void
     {
         $originalMode = Model::preventsAccessingMissingAttributes();
         Model::preventAccessingMissingAttributes();
@@ -2894,7 +2894,7 @@ class DatabaseEloquentModelTest extends TestCase
         Model::handleMissingAttributeViolationUsing(null);
     }
 
-    public function testDoesntThrowWhenAccessingMissingAttributesOnModelThatIsNotSaved()
+    public function testDoesntThrowWhenAccessingMissingAttributesOnModelThatIsNotSaved(): void
     {
         $originalMode = Model::preventsAccessingMissingAttributes();
         Model::preventAccessingMissingAttributes();
@@ -2910,7 +2910,7 @@ class DatabaseEloquentModelTest extends TestCase
         }
     }
 
-    public function testDoesntThrowWhenAccessingMissingAttributesOnModelThatWasRecentlyCreated()
+    public function testDoesntThrowWhenAccessingMissingAttributesOnModelThatWasRecentlyCreated(): void
     {
         $originalMode = Model::preventsAccessingMissingAttributes();
         Model::preventAccessingMissingAttributes();
@@ -2927,7 +2927,7 @@ class DatabaseEloquentModelTest extends TestCase
         }
     }
 
-    public function testDoesntThrowWhenAssigningMissingAttributes()
+    public function testDoesntThrowWhenAssigningMissingAttributes(): void
     {
         $originalMode = Model::preventsAccessingMissingAttributes();
         Model::preventAccessingMissingAttributes();
@@ -2942,7 +2942,7 @@ class DatabaseEloquentModelTest extends TestCase
         }
     }
 
-    public function testDoesntThrowWhenTestingMissingAttributes()
+    public function testDoesntThrowWhenTestingMissingAttributes(): void
     {
         $originalMode = Model::preventsAccessingMissingAttributes();
         Model::preventAccessingMissingAttributes();
@@ -2973,7 +2973,7 @@ class DatabaseEloquentModelTest extends TestCase
         });
     }
 
-    public function testTouchMethodWithMultipleAttributes()
+    public function testTouchMethodWithMultipleAttributes(): void
     {
         Carbon::setTestNow($now = Carbon::now());
 
@@ -2987,42 +2987,42 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertEquals($now->toDateTimeString(), $model->verified_at->toDateTimeString());
     }
 
-    public function testTouchingModelWithTimestamps()
+    public function testTouchingModelWithTimestamps(): void
     {
         $this->assertFalse(
             Model::isIgnoringTouch(Model::class)
         );
     }
 
-    public function testNotTouchingModelWithUpdatedAtNull()
+    public function testNotTouchingModelWithUpdatedAtNull(): void
     {
         $this->assertTrue(
             Model::isIgnoringTouch(EloquentModelWithUpdatedAtNull::class)
         );
     }
 
-    public function testNotTouchingModelWithoutTimestamps()
+    public function testNotTouchingModelWithoutTimestamps(): void
     {
         $this->assertTrue(
             Model::isIgnoringTouch(EloquentModelWithoutTimestamps::class)
         );
     }
 
-    public function testNotTouchingModelWithoutTimestampsAttribute()
+    public function testNotTouchingModelWithoutTimestampsAttribute(): void
     {
         $this->assertTrue(
             Model::isIgnoringTouch(EloquentModelWithoutTimestampsAttribute::class)
         );
     }
 
-    public function testNotTouchingModelWithoutTimestampsTable()
+    public function testNotTouchingModelWithoutTimestampsTable(): void
     {
         $this->assertTrue(
             Model::isIgnoringTouch(EloquentModelWithoutTimestampsTable::class)
         );
     }
 
-    public function testGetOriginalCastsAttributes()
+    public function testGetOriginalCastsAttributes(): void
     {
         $model = new EloquentModelCastingStub;
         $model->intAttribute = '1';
@@ -3103,7 +3103,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertEquals(['foo' => 'bar2'], $model->getAttribute('collectionAttribute')->toArray());
     }
 
-    public function testCastsMethodHasPriorityOverCastsProperty()
+    public function testCastsMethodHasPriorityOverCastsProperty(): void
     {
         $model = new EloquentModelCastingStub;
         $model->setRawAttributes([
@@ -3115,7 +3115,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertEquals(1, $model->getAttribute('duplicatedAttribute'));
     }
 
-    public function testCastsMethodIsTakenInConsiderationOnSerialization()
+    public function testCastsMethodIsTakenInConsiderationOnSerialization(): void
     {
         $model = new EloquentModelCastingStub;
         $model->setRawAttributes([
@@ -3129,7 +3129,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertEquals(1, $model->getAttribute('duplicatedAttribute'));
     }
 
-    public function testCastOnArrayFormatWithOneElement()
+    public function testCastOnArrayFormatWithOneElement(): void
     {
         $model = new EloquentModelCastingStub;
         $model->setRawAttributes([
@@ -3142,14 +3142,14 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertEquals(['bar' => 'foo'], $model->getAttribute('singleElementInArrayAttribute')->toArray());
     }
 
-    public function testUsingStringableObjectCastUsesStringRepresentation()
+    public function testUsingStringableObjectCastUsesStringRepresentation(): void
     {
         $model = new EloquentModelCastingStub;
 
         $this->assertSame('int', $model->getCasts()['castStringableObject']);
     }
 
-    public function testMergeingStringableObjectCastUSesStringRepresentation()
+    public function testMergeingStringableObjectCastUSesStringRepresentation(): void
     {
         $stringable = new StringableCastBuilder();
         $stringable->cast = 'test';
@@ -3161,7 +3161,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('test', $model->getCasts()['something']);
     }
 
-    public function testUsingPlainObjectAsCastThrowsException()
+    public function testUsingPlainObjectAsCastThrowsException(): void
     {
         $model = new EloquentModelCastingStub;
 
@@ -3172,7 +3172,7 @@ class DatabaseEloquentModelTest extends TestCase
         ]);
     }
 
-    public function testUnsavedModel()
+    public function testUnsavedModel(): void
     {
         $user = new UnsavedModel;
         $user->name = null;
@@ -3180,7 +3180,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertNull($user->name);
     }
 
-    public function testDiscardChanges()
+    public function testDiscardChanges(): void
     {
         $user = new EloquentModelStub([
             'name' => 'Taylor Otwell',
@@ -3197,7 +3197,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertNull($user->getAttribute('name'));
     }
 
-    public function testDiscardChangesWithCasts()
+    public function testDiscardChangesWithCasts(): void
     {
         $model = new EloquentModelWithPrimitiveCasts();
 
@@ -3212,7 +3212,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertNull($model->address_in_caps);
     }
 
-    public function testHasAttribute()
+    public function testHasAttribute(): void
     {
         $user = new EloquentModelStub([
             'name' => 'Mateus',
@@ -3253,7 +3253,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertStringContainsString('"number": 123', $results);
     }
 
-    public function testFillableWithMutators()
+    public function testFillableWithMutators(): void
     {
         $model = new EloquentModelWithMutators;
         $model->fillable(['full_name', 'full_address']);
@@ -3266,7 +3266,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('Anytown', $model->address_line_two);
     }
 
-    public function testGuardedWithMutators()
+    public function testGuardedWithMutators(): void
     {
         $model = new EloquentModelWithMutators;
         $model->guard(['id']);
@@ -3279,7 +3279,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('Anytown', $model->address_line_two);
     }
 
-    public function testGuardedAttributesCannotBeBypassed()
+    public function testGuardedAttributesCannotBeBypassed(): void
     {
         // Test that guarded attributes with set-mutators cannot be bypassed
         // via alternate spellings (e.g., 'is-admin' vs 'is_admin', 'ro-le' vs 'role')
@@ -3312,7 +3312,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('Test User', $model->name, 'Non-guarded attributes should work');
     }
 
-    public function testCollectedByAttribute()
+    public function testCollectedByAttribute(): void
     {
         $model = new EloquentModelWithCollectedByAttribute;
         $collection = $model->newCollection([$model]);
@@ -3320,7 +3320,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertInstanceOf(CustomEloquentCollection::class, $collection);
     }
 
-    public function testCollectedByAttributeIsInherited()
+    public function testCollectedByAttributeIsInherited(): void
     {
         $model = new EloquentChildModelWithCollectedByAttribute;
         $collection = $model->newCollection([$model]);
@@ -3328,7 +3328,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertInstanceOf(CustomEloquentCollection::class, $collection);
     }
 
-    public function testCollectedByAttributeIsInheritedThroughAbstractParent()
+    public function testCollectedByAttributeIsInheritedThroughAbstractParent(): void
     {
         $model = new EloquentConcreteChildOfAbstractModel;
         $collection = $model->newCollection([$model]);
@@ -3336,7 +3336,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertInstanceOf(CustomEloquentCollection::class, $collection);
     }
 
-    public function testNewCollectionWorksForConcreteModelExtendingAbstractModel()
+    public function testNewCollectionWorksForConcreteModelExtendingAbstractModel(): void
     {
         $model = new EloquentConcreteChildModel;
         $collection = $model->newCollection([$model]);
@@ -3344,7 +3344,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertInstanceOf(Collection::class, $collection);
     }
 
-    public function testUseFactoryAttribute()
+    public function testUseFactoryAttribute(): void
     {
         $model = new EloquentModelWithUseFactoryAttribute;
         $instance = EloquentModelWithUseFactoryAttribute::factory()->make(['name' => 'test name']);
@@ -3356,7 +3356,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('test name', $instance->name); // Small smoke test to ensure the factory is working
     }
 
-    public function testNestedModelBootingIsDisallowed()
+    public function testNestedModelBootingIsDisallowed(): void
     {
         $this->expectExceptionMessageMatches('/The \[(.+)] method may not be called on model \[(.+)\] while it is being booted\./');
 
@@ -3371,7 +3371,7 @@ class DatabaseEloquentModelTest extends TestCase
         };
     }
 
-    public function testUseCustomBuilderWithUseEloquentBuilderAttribute()
+    public function testUseCustomBuilderWithUseEloquentBuilderAttribute(): void
     {
         $model = new EloquentModelWithUseEloquentBuilderAttributeStub();
 
@@ -3381,7 +3381,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertInstanceOf(CustomBuilder::class, $eloquentBuilder);
     }
 
-    public function testUseEloquentBuilderAttributeIsInherited()
+    public function testUseEloquentBuilderAttributeIsInherited(): void
     {
         $model = new EloquentModelInheritingBuilderStub();
 
@@ -3390,7 +3390,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertInstanceOf(CustomBuilder::class, $model->newEloquentBuilder($query));
     }
 
-    public function testUseEloquentBuilderAttributeOnChildClassOverridesParentAttribute()
+    public function testUseEloquentBuilderAttributeOnChildClassOverridesParentAttribute(): void
     {
         $model = new EloquentModelOverridingBuilderStub();
 
@@ -3399,7 +3399,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertInstanceOf(ChildCustomBuilder::class, $model->newEloquentBuilder($query));
     }
 
-    public function testDefaultBuilderIsUsedWhenUseEloquentBuilderAttributeIsNotPresent()
+    public function testDefaultBuilderIsUsedWhenUseEloquentBuilderAttributeIsNotPresent(): void
     {
         $model = new EloquentModelWithoutUseEloquentBuilderAttributeStub();
 
@@ -3409,21 +3409,21 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertNotInstanceOf(CustomBuilder::class, $eloquentBuilder);
     }
 
-    public function testRouteKeyCanBeResolvedFromAttribute()
+    public function testRouteKeyCanBeResolvedFromAttribute(): void
     {
         $model = new EloquentModelWithRouteKeyAttributeStub;
 
         $this->assertSame('slug', $model->getRouteKeyName());
     }
 
-    public function testRouteKeyAttributeIsInherited()
+    public function testRouteKeyAttributeIsInherited(): void
     {
         $model = new EloquentModelInheritingRouteKeyAttributeStub;
 
         $this->assertSame('slug', $model->getRouteKeyName());
     }
 
-    public function testDefaultsMethodSetsDefaultAttributeValues()
+    public function testDefaultsMethodSetsDefaultAttributeValues(): void
     {
         $model = new EloquentModelWithDefaultsMethodStub;
 
@@ -3431,21 +3431,21 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertFalse($model->isDirty());
     }
 
-    public function testDefaultsMethodTakesPrecedenceOverAttributesProperty()
+    public function testDefaultsMethodTakesPrecedenceOverAttributesProperty(): void
     {
         $model = new EloquentModelWithDefaultsMethodAndPropertyStub;
 
         $this->assertSame(['title' => 'Untitled', 'status' => 'draft'], $model->getAttributes());
     }
 
-    public function testDefaultsMethodValuesMayBeOverriddenOnInstantiation()
+    public function testDefaultsMethodValuesMayBeOverriddenOnInstantiation(): void
     {
         $model = new EloquentModelWithDefaultsMethodStub(['status' => 'published']);
 
         $this->assertSame(['status' => 'published', 'views' => 0], $model->getAttributes());
     }
 
-    public function testDefaultsMethodIsNotAppliedToExistingModels()
+    public function testDefaultsMethodIsNotAppliedToExistingModels(): void
     {
         $model = (new EloquentModelWithDefaultsMethodStub)->newFromBuilder(['status' => 'published']);
 
@@ -3453,7 +3453,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertFalse($model->isDirty());
     }
 
-    public function testDefaultsMethodIsNotReappliedWhenUnserializing()
+    public function testDefaultsMethodIsNotReappliedWhenUnserializing(): void
     {
         $model = new EloquentModelWithDefaultsMethodStub(['status' => 'published']);
 
@@ -3462,7 +3462,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame(['status' => 'published', 'views' => 0], $model->getAttributes());
     }
 
-    public function testDefaultsMethodIsEvaluatedForEachNewModel()
+    public function testDefaultsMethodIsEvaluatedForEachNewModel(): void
     {
         EloquentModelWithRuntimeDefaultsStub::$trialDays = 14;
 
@@ -3473,7 +3473,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame(['trial_days' => 30], (new EloquentModelWithRuntimeDefaultsStub)->getAttributes());
     }
 
-    public function testDefaultsMethodIsNotCalledUnlessTraitIsUsed()
+    public function testDefaultsMethodIsNotCalledUnlessTraitIsUsed(): void
     {
         EloquentModelWithDefaultsMethodWithoutTraitStub::$called = 0;
 

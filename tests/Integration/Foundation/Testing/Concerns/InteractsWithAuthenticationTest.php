@@ -44,7 +44,7 @@ class InteractsWithAuthenticationTest extends TestCase
         ]);
     }
 
-    public function testActingAsIsProperlyHandledForSessionAuth()
+    public function testActingAsIsProperlyHandledForSessionAuth(): void
     {
         Route::get('me', function (Request $request): string {
             return 'Hello '.$request->user()->username;
@@ -58,7 +58,7 @@ class InteractsWithAuthenticationTest extends TestCase
             ->assertSeeText('Hello taylorotwell');
     }
 
-    public function testActingAsIsProperlyHandledForAuthViaRequest()
+    public function testActingAsIsProperlyHandledForAuthViaRequest(): void
     {
         Route::get('me', function (Request $request): string {
             return 'Hello '.$request->user()->username;
@@ -76,7 +76,7 @@ class InteractsWithAuthenticationTest extends TestCase
             ->assertSeeText('Hello taylorotwell');
     }
 
-    public function testActingAsGuestClearsTheUser()
+    public function testActingAsGuestClearsTheUser(): void
     {
         Route::get('me', function (Request $request): string {
             return 'Hello '.$request->user()->username;

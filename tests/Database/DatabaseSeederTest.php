@@ -30,7 +30,7 @@ class DatabaseSeederTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testCallResolveTheClassAndCallsRun()
+    public function testCallResolveTheClassAndCallsRun(): void
     {
         $seeder = new TestSeeder;
         $container = Double::for(Container::class, override: true);
@@ -49,21 +49,21 @@ class DatabaseSeederTest extends TestCase
         $seeder->call('ClassName');
     }
 
-    public function testSetContainer()
+    public function testSetContainer(): void
     {
         $seeder = new TestSeeder;
         $container = new Container;
         $this->assertEquals($seeder->setContainer($container), $seeder);
     }
 
-    public function testSetCommand()
+    public function testSetCommand(): void
     {
         $seeder = new TestSeeder;
         $command = new Command;
         $this->assertEquals($seeder->setCommand($command), $seeder);
     }
 
-    public function testInjectDependenciesOnRunMethod()
+    public function testInjectDependenciesOnRunMethod(): void
     {
         $container = Double::for(Container::class, override: true);
         $container->expects('call');
@@ -76,7 +76,7 @@ class DatabaseSeederTest extends TestCase
         $container->received('call')->times(1)->with([$seeder, 'run'], []);
     }
 
-    public function testSendParamsOnCallMethodWithDeps()
+    public function testSendParamsOnCallMethodWithDeps(): void
     {
         $container = Double::for(Container::class, override: true);
         $container->expects('call');

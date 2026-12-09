@@ -58,7 +58,7 @@ class DatabaseTransactionsTest extends TestCase
         }
     }
 
-    public function testTransactionIsRecordedAndCommitted()
+    public function testTransactionIsRecordedAndCommitted(): void
     {
         $transactionManager = Double::for(new DatabaseTransactionsManager);
         $transactionManager->expects('begin')->with('default', 1);
@@ -77,7 +77,7 @@ class DatabaseTransactionsTest extends TestCase
         });
     }
 
-    public function testTransactionIsRecordedAndCommittedUsingTheSeparateMethods()
+    public function testTransactionIsRecordedAndCommittedUsingTheSeparateMethods(): void
     {
         $transactionManager = Double::for(new DatabaseTransactionsManager);
         $transactionManager->expects('begin')->with('default', 1);
@@ -96,7 +96,7 @@ class DatabaseTransactionsTest extends TestCase
         $this->connection()->commit();
     }
 
-    public function testNestedTransactionIsRecordedAndCommitted()
+    public function testNestedTransactionIsRecordedAndCommitted(): void
     {
         $transactionManager = Double::for(new DatabaseTransactionsManager);
         $transactionManager->expects('begin')->with('default', 1);
@@ -123,7 +123,7 @@ class DatabaseTransactionsTest extends TestCase
         });
     }
 
-    public function testNestedTransactionIsRecordeForDifferentConnectionsdAndCommitted()
+    public function testNestedTransactionIsRecordeForDifferentConnectionsdAndCommitted(): void
     {
         $transactionManager = Double::for(new DatabaseTransactionsManager);
         $transactionManager->expects('begin')->with('default', 1);
@@ -159,7 +159,7 @@ class DatabaseTransactionsTest extends TestCase
         });
     }
 
-    public function testTransactionIsRolledBack()
+    public function testTransactionIsRolledBack(): void
     {
         $transactionManager = Double::for(new DatabaseTransactionsManager);
         $transactionManager->expects('begin')->with('default', 1);
@@ -184,7 +184,7 @@ class DatabaseTransactionsTest extends TestCase
         }
     }
 
-    public function testFailedCommitRollsBackTheTransactionsManager()
+    public function testFailedCommitRollsBackTheTransactionsManager(): void
     {
         $manager = new DatabaseTransactionsManager;
         $this->connection()->setTransactionManager($manager);
@@ -216,7 +216,7 @@ class DatabaseTransactionsTest extends TestCase
         $this->assertTrue($rolledBack);
     }
 
-    public function testTransactionIsRolledBackUsingSeparateMethods()
+    public function testTransactionIsRolledBackUsingSeparateMethods(): void
     {
         $transactionManager = Double::for(new DatabaseTransactionsManager);
         $transactionManager->expects('begin')->with('default', 1);
@@ -238,7 +238,7 @@ class DatabaseTransactionsTest extends TestCase
         $this->connection()->rollBack();
     }
 
-    public function testNestedTransactionsAreRolledBack()
+    public function testNestedTransactionsAreRolledBack(): void
     {
         $transactionManager = Double::for(new DatabaseTransactionsManager);
         $transactionManager->expects('begin')->with('default', 1);

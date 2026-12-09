@@ -11,7 +11,7 @@ use ReflectionClass;
 
 class LoadConfigurationTest extends TestCase
 {
-    public function testLoadsBaseConfiguration()
+    public function testLoadsBaseConfiguration(): void
     {
         $app = new Application();
 
@@ -20,7 +20,7 @@ class LoadConfigurationTest extends TestCase
         $this->assertSame('Laravel', $app['config']['app.name']);
     }
 
-    public function testSetsEnvironmentResolver()
+    public function testSetsEnvironmentResolver(): void
     {
         $app = new Application();
         $this->assertNull((new ReflectionClass($app))->getProperty('environmentResolver')->getValue($app));
@@ -33,7 +33,7 @@ class LoadConfigurationTest extends TestCase
         );
     }
 
-    public function testDontLoadBaseConfiguration()
+    public function testDontLoadBaseConfiguration(): void
     {
         $app = new Application();
         $app->dontMergeFrameworkConfiguration();
@@ -43,7 +43,7 @@ class LoadConfigurationTest extends TestCase
         $this->assertNull($app['config']['app.name']);
     }
 
-    public function testLoadsConfigurationInIsolation()
+    public function testLoadsConfigurationInIsolation(): void
     {
         $app = new Application(__DIR__.'/../Fixtures');
         $app->useConfigPath(__DIR__.'/../Fixtures/config');
@@ -54,7 +54,7 @@ class LoadConfigurationTest extends TestCase
         $this->assertSame('bar', $app['config']['custom.foo']);
     }
 
-    public function testConfigurationArrayKeysMatchLoadedFilenames()
+    public function testConfigurationArrayKeysMatchLoadedFilenames(): void
     {
         $baseConfigPath = __DIR__.'/../../../config';
         $customConfigPath = __DIR__.'/../Fixtures/config';

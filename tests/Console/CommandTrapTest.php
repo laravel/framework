@@ -23,7 +23,7 @@ class CommandTrapTest extends TestCase
         $this->state = null;
     }
 
-    public function testTrapWhenAvailable()
+    public function testTrapWhenAvailable(): void
     {
         $command = $this->createCommand();
 
@@ -36,7 +36,7 @@ class CommandTrapTest extends TestCase
         $this->assertSame('taylorotwell', $this->state);
     }
 
-    public function testTrapWhenNotAvailable()
+    public function testTrapWhenNotAvailable(): void
     {
         Signals::resolveAvailabilityUsing(fn (): bool => false);
 
@@ -51,7 +51,7 @@ class CommandTrapTest extends TestCase
         $this->assertNull($this->state);
     }
 
-    public function testUntrap()
+    public function testUntrap(): void
     {
         $command = $this->createCommand();
 
@@ -66,7 +66,7 @@ class CommandTrapTest extends TestCase
         $this->assertNull($this->state);
     }
 
-    public function testNestedTraps()
+    public function testNestedTraps(): void
     {
         $a = $this->createCommand();
         $a->trap('my-signal', fn () => $this->state .= '1');

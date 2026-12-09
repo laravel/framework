@@ -32,7 +32,7 @@ class EloquentModelDateCastingTest extends DatabaseTestCase
         });
     }
 
-    public function testDatesAreCustomCastable()
+    public function testDatesAreCustomCastable(): void
     {
         $user = TestModel1::create([
             'date_field' => '2019-10-01',
@@ -45,7 +45,7 @@ class EloquentModelDateCastingTest extends DatabaseTestCase
         $this->assertInstanceOf(Carbon::class, $user->datetime_field);
     }
 
-    public function testDatesFormattedAttributeBindings()
+    public function testDatesFormattedAttributeBindings(): void
     {
         $bindings = [];
 
@@ -63,7 +63,7 @@ class EloquentModelDateCastingTest extends DatabaseTestCase
         $this->assertSame(['2019-10-01', '2019-10-01 10:15:20', '2019-10-01', '2019-10-01 10:15'], $bindings);
     }
 
-    public function testDatesFormattedArrayAndJson()
+    public function testDatesFormattedArrayAndJson(): void
     {
         $user = TestModel1::create([
             'date_field' => '2019-10-01',
@@ -84,7 +84,7 @@ class EloquentModelDateCastingTest extends DatabaseTestCase
         $this->assertSame(json_encode($expected), $user->toJson());
     }
 
-    public function testCustomDateCastsAreComparedAsDatesForCarbonInstances()
+    public function testCustomDateCastsAreComparedAsDatesForCarbonInstances(): void
     {
         $user = TestModel1::create([
             'date_field' => '2019-10-01',
@@ -104,7 +104,7 @@ class EloquentModelDateCastingTest extends DatabaseTestCase
         $this->assertArrayNotHasKey('immutable_datetime_field', $user->getDirty());
     }
 
-    public function testCustomDateCastsAreComparedAsDatesForStringValues()
+    public function testCustomDateCastsAreComparedAsDatesForStringValues(): void
     {
         $user = TestModel1::create([
             'date_field' => '2019-10-01',
@@ -124,7 +124,7 @@ class EloquentModelDateCastingTest extends DatabaseTestCase
         $this->assertArrayNotHasKey('immutable_datetime_field', $user->getDirty());
     }
 
-    public function testDatesCanBeSerializedToArray()
+    public function testDatesCanBeSerializedToArray(): void
     {
         $this->freezeSecond(function ($now): void {
             $user = TestModel2::create([

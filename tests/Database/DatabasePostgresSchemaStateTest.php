@@ -10,7 +10,7 @@ use ReflectionMethod;
 
 class DatabasePostgresSchemaStateTest extends TestCase
 {
-    public function testBaseVariablesUseConfiguredConnectionByDefault()
+    public function testBaseVariablesUseConfiguredConnectionByDefault(): void
     {
         $schemaState = new PostgresSchemaState(new Connection(new DatabasePostgresSchemaStateTestMockPDO));
 
@@ -33,7 +33,7 @@ class DatabasePostgresSchemaStateTest extends TestCase
         ], $variables);
     }
 
-    public function testBaseVariablesUseDirectConnectionConfigurationWhenAvailable()
+    public function testBaseVariablesUseDirectConnectionConfigurationWhenAvailable(): void
     {
         $connection = new Connection(new DatabasePostgresSchemaStateTestMockPDO);
         $connection->setDirectPdoConfig([
@@ -66,7 +66,7 @@ class DatabasePostgresSchemaStateTest extends TestCase
         ], $variables);
     }
 
-    public function testBaseVariablesDoNotExportEmptySslMode()
+    public function testBaseVariablesDoNotExportEmptySslMode(): void
     {
         $schemaState = new PostgresSchemaState(new Connection(new DatabasePostgresSchemaStateTestMockPDO));
 

@@ -20,7 +20,7 @@ class DatabaseNotificationTest extends TestCase
     use RefreshDatabase;
 
     #[DefineDatabase('defineDatabaseAndConvertUserIdToUuid')]
-    public function testAssertSentToWhenNotifiableHasStringableKey()
+    public function testAssertSentToWhenNotifiableHasStringableKey(): void
     {
         Notification::fake();
 

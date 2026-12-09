@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 
 class ValidationForEachTest extends TestCase
 {
-    public function testForEachCallbacksCanProperlySegmentRules()
+    public function testForEachCallbacksCanProperlySegmentRules(): void
     {
         $data = [
             'items' => [
@@ -38,7 +38,7 @@ class ValidationForEachTest extends TestCase
         ], $v->getMessageBag()->toArray());
     }
 
-    public function testForEachCallbacksCanBeRecursivelyNested()
+    public function testForEachCallbacksCanBeRecursivelyNested(): void
     {
         $data = [
             'items' => [
@@ -70,7 +70,7 @@ class ValidationForEachTest extends TestCase
         ], $v->getMessageBag()->toArray());
     }
 
-    public function testForEachCallbacksCanReturnMultipleValidationRules()
+    public function testForEachCallbacksCanReturnMultipleValidationRules(): void
     {
         $data = [
             'items' => [
@@ -123,7 +123,7 @@ class ValidationForEachTest extends TestCase
         ], $v->getMessageBag()->toArray());
     }
 
-    public function testForEachCallbacksCanReturnArraysOfValidationRules()
+    public function testForEachCallbacksCanReturnArraysOfValidationRules(): void
     {
         $data = [
             'items' => [
@@ -152,7 +152,7 @@ class ValidationForEachTest extends TestCase
         ], $v->getMessageBag()->toArray());
     }
 
-    public function testForEachCallbacksCanReturnDifferentRules()
+    public function testForEachCallbacksCanReturnDifferentRules(): void
     {
         $data = [
             'items' => [
@@ -200,7 +200,7 @@ class ValidationForEachTest extends TestCase
         ], $v->getMessageBag()->toArray());
     }
 
-    public function testForEachCallbacksDoNotBreakRegexRules()
+    public function testForEachCallbacksDoNotBreakRegexRules(): void
     {
         $data = [
             'items' => [
@@ -225,7 +225,7 @@ class ValidationForEachTest extends TestCase
         ], $v->getMessageBag()->toArray());
     }
 
-    public function testForEachCallbacksCanContainMultipleRegexRules()
+    public function testForEachCallbacksCanContainMultipleRegexRules(): void
     {
         $data = [
             'items' => [
@@ -256,7 +256,7 @@ class ValidationForEachTest extends TestCase
         ], $v->getMessageBag()->toArray());
     }
 
-    public function testConditionalRulesCanBeAddedToForEachWithAssociativeArray()
+    public function testConditionalRulesCanBeAddedToForEachWithAssociativeArray(): void
     {
         $v = new Validator(
             $this->getIlluminateArrayTranslator(),
@@ -278,7 +278,7 @@ class ValidationForEachTest extends TestCase
         ], $v->getMessageBag()->toArray());
     }
 
-    public function testConditionalRulesCanBeAddedToForEachWithList()
+    public function testConditionalRulesCanBeAddedToForEachWithList(): void
     {
         $v = new Validator(
             $this->getIlluminateArrayTranslator(),
@@ -299,7 +299,7 @@ class ValidationForEachTest extends TestCase
         ], $v->getMessageBag()->toArray());
     }
 
-    public function testConditionalRulesCanBeAddedToForEachWithObject()
+    public function testConditionalRulesCanBeAddedToForEachWithObject(): void
     {
         $v = new Validator(
             $this->getIlluminateArrayTranslator(),
@@ -319,7 +319,7 @@ class ValidationForEachTest extends TestCase
         ], $v->getMessageBag()->toArray());
     }
 
-    public function testForEachWithEmptyAndNullValues()
+    public function testForEachWithEmptyAndNullValues(): void
     {
         $data = [
             'items' => [
@@ -350,7 +350,7 @@ class ValidationForEachTest extends TestCase
         );
     }
 
-    public function testForEachRulesAreAppliedToEmptyKeys()
+    public function testForEachRulesAreAppliedToEmptyKeys(): void
     {
         $v = new Validator(
             $this->getIlluminateArrayTranslator(),

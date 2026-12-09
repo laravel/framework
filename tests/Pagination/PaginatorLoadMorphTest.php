@@ -12,7 +12,7 @@ class PaginatorLoadMorphTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testCollectionLoadMorphCanChainOnThePaginator()
+    public function testCollectionLoadMorphCanChainOnThePaginator(): void
     {
         $relations = [
             'App\\User' => 'photos',

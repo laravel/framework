@@ -22,7 +22,7 @@ class BladeCachedViewsTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_compiled_path_differs_when_echo_format_changes()
+    public function test_compiled_path_differs_when_echo_format_changes(): void
     {
         $compiler = Blade::getFacadeRoot();
         $path = join_paths(__DIR__, 'templates', 'uses-link.blade.php');
@@ -39,7 +39,7 @@ class BladeCachedViewsTest extends TestCase
         $this->assertStringEndsWith('.php', $custom);
     }
 
-    public function test_cached_view_is_not_reused_for_a_different_echo_format()
+    public function test_cached_view_is_not_reused_for_a_different_echo_format(): void
     {
         $compiler = Blade::getFacadeRoot();
         $path = join_paths(__DIR__, 'templates', 'echo-format.blade.php');

@@ -12,7 +12,7 @@ class TranslationFileLoaderTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testLoadMethodLoadsTranslationsFromAddedPath()
+    public function testLoadMethodLoadsTranslationsFromAddedPath(): void
     {
         $files = Double::for(Filesystem::class);
         $loader = new FileLoader($files, __DIR__);
@@ -27,7 +27,7 @@ class TranslationFileLoaderTest extends TestCase
         $this->assertEquals(['foo' => 'bar', 'baz' => 'backagesplash'], $loader->load('en', 'messages'));
     }
 
-    public function testLoadMethodIgnoresLocalesAndGroupsContainingPathTraversal()
+    public function testLoadMethodIgnoresLocalesAndGroupsContainingPathTraversal(): void
     {
         $files = Double::for(Filesystem::class);
         $files->expects('exists')->never();
@@ -45,7 +45,7 @@ class TranslationFileLoaderTest extends TestCase
         $this->assertEquals([], $loader->load('../secret', '*', '*'));
     }
 
-    public function testLoadMethodAllowsGroupsInSubdirectories()
+    public function testLoadMethodAllowsGroupsInSubdirectories(): void
     {
         $files = Double::for(Filesystem::class);
         $loader = new FileLoader($files, __DIR__);
@@ -56,7 +56,7 @@ class TranslationFileLoaderTest extends TestCase
         $this->assertEquals(['foo' => 'bar'], $loader->load('en', 'admin/messages'));
     }
 
-    public function testLoadMethodHandlesMissingAddedPath()
+    public function testLoadMethodHandlesMissingAddedPath(): void
     {
         $files = Double::for(Filesystem::class);
         $loader = new FileLoader($files, __DIR__);
@@ -70,7 +70,7 @@ class TranslationFileLoaderTest extends TestCase
         $this->assertEquals(['foo' => 'bar'], $loader->load('en', 'messages'));
     }
 
-    public function testLoadMethodOverwritesExistingKeysFromAddedPath()
+    public function testLoadMethodOverwritesExistingKeysFromAddedPath(): void
     {
         $files = Double::for(Filesystem::class);
         $loader = new FileLoader($files, __DIR__);
@@ -85,7 +85,7 @@ class TranslationFileLoaderTest extends TestCase
         $this->assertEquals(['foo' => 'baz'], $loader->load('en', 'messages'));
     }
 
-    public function testLoadMethodLoadsTranslationsFromMultipleAddedPaths()
+    public function testLoadMethodLoadsTranslationsFromMultipleAddedPaths(): void
     {
         $files = Double::for(Filesystem::class);
         $loader = new FileLoader($files, __DIR__);
@@ -104,7 +104,7 @@ class TranslationFileLoaderTest extends TestCase
         $this->assertEquals(['foo' => 'bar', 'baz' => 'backagesplash', 'qux' => 'quux'], $loader->load('en', 'messages'));
     }
 
-    public function testLoadMethodWithoutNamespacesProperlyCallsLoader()
+    public function testLoadMethodWithoutNamespacesProperlyCallsLoader(): void
     {
         $files = Double::for(Filesystem::class);
         $loader = new FileLoader($files, __DIR__);
@@ -114,7 +114,7 @@ class TranslationFileLoaderTest extends TestCase
         $this->assertEquals(['messages'], $loader->load('en', 'foo', null));
     }
 
-    public function testLoadMethodWithoutNamespacesProperlyCallsLoaderWithMultiplePaths()
+    public function testLoadMethodWithoutNamespacesProperlyCallsLoaderWithMultiplePaths(): void
     {
         $files = Double::for(Filesystem::class);
         $files->expects('exists')->with(__DIR__.'/en/foo.php')->returns(true);
@@ -126,7 +126,7 @@ class TranslationFileLoaderTest extends TestCase
         $this->assertEquals(['messages' => 'second'], $loader->load('en', 'foo', null));
     }
 
-    public function testLoadMethodWithNamespacesProperlyCallsLoader()
+    public function testLoadMethodWithNamespacesProperlyCallsLoader(): void
     {
         $files = Double::for(Filesystem::class);
         $files->expects('exists')->with('bar/en/foo.php')->returns(true);
@@ -138,7 +138,7 @@ class TranslationFileLoaderTest extends TestCase
         $this->assertEquals(['foo' => 'bar'], $loader->load('en', 'foo', 'namespace'));
     }
 
-    public function testLoadMethodWithNamespacesProperlyCallsLoaderWithMultiplePaths()
+    public function testLoadMethodWithNamespacesProperlyCallsLoaderWithMultiplePaths(): void
     {
         $files = Double::for(Filesystem::class);
         $files->expects('exists')->with('test-namespace-dir/en/foo.php')->returns(true);
@@ -151,7 +151,7 @@ class TranslationFileLoaderTest extends TestCase
         $this->assertEquals(['foo' => 'bar'], $loader->load('en', 'foo', 'namespace'));
     }
 
-    public function testLoadMethodWithNamespacesProperlyCallsLoaderAndLoadsLocalOverrides()
+    public function testLoadMethodWithNamespacesProperlyCallsLoaderAndLoadsLocalOverrides(): void
     {
         $files = Double::for(Filesystem::class);
         $files->expects('exists')->with('bar/en/foo.php')->returns(true);
@@ -164,7 +164,7 @@ class TranslationFileLoaderTest extends TestCase
         $this->assertEquals(['foo' => 'override', 'baz' => 'boom'], $loader->load('en', 'foo', 'namespace'));
     }
 
-    public function testLoadMethodWithNamespacesProperlyCallsLoaderAndLoadsLocalOverridesWithMultiplePaths()
+    public function testLoadMethodWithNamespacesProperlyCallsLoaderAndLoadsLocalOverridesWithMultiplePaths(): void
     {
         $files = Double::for(Filesystem::class);
         $files->expects('exists')->with('test-namespace-dir/en/foo.php')->returns(true);
@@ -179,7 +179,7 @@ class TranslationFileLoaderTest extends TestCase
         $this->assertEquals(['foo' => 'override-2', 'baz' => 'boom-2'], $loader->load('en', 'foo', 'namespace'));
     }
 
-    public function testLoadMethodWithNamespacesProperlyCallsLoaderAndLoadsLocalOverridesWithMultiplePathsWithMissingKey()
+    public function testLoadMethodWithNamespacesProperlyCallsLoaderAndLoadsLocalOverridesWithMultiplePathsWithMissingKey(): void
     {
         $files = Double::for(Filesystem::class);
         $files->expects('exists')->with('test-namespace-dir/en/foo.php')->returns(true);
@@ -194,7 +194,7 @@ class TranslationFileLoaderTest extends TestCase
         $this->assertEquals(['foo' => 'override', 'baz' => 'boom-2'], $loader->load('en', 'foo', 'namespace'));
     }
 
-    public function testEmptyArraysReturnedWhenFilesDontExist()
+    public function testEmptyArraysReturnedWhenFilesDontExist(): void
     {
         $files = Double::for(Filesystem::class);
         $files->expects('exists')->with(__DIR__.'/en/foo.php')->returns(false);
@@ -204,7 +204,7 @@ class TranslationFileLoaderTest extends TestCase
         $this->assertSame([], $loader->load('en', 'foo', null));
     }
 
-    public function testEmptyArraysReturnedWhenFilesDontExistForNamespacedItems()
+    public function testEmptyArraysReturnedWhenFilesDontExistForNamespacedItems(): void
     {
         $files = Double::for(Filesystem::class);
         $files->expects('getRequire')->never();
@@ -213,7 +213,7 @@ class TranslationFileLoaderTest extends TestCase
         $this->assertSame([], $loader->load('en', 'foo', 'bar'));
     }
 
-    public function testLoadMethodForJSONProperlyCallsLoader()
+    public function testLoadMethodForJSONProperlyCallsLoader(): void
     {
         $files = Double::for(Filesystem::class);
         $files->expects('exists')->with(__DIR__.'/en.json')->returns(true);
@@ -223,7 +223,7 @@ class TranslationFileLoaderTest extends TestCase
         $this->assertEquals(['foo' => 'bar'], $loader->load('en', '*', '*'));
     }
 
-    public function testLoadMethodForJSONProperlyCallsLoaderForMultiplePaths()
+    public function testLoadMethodForJSONProperlyCallsLoaderForMultiplePaths(): void
     {
         $files = Double::for(Filesystem::class);
         $loader = new FileLoader($files, __DIR__);
@@ -237,7 +237,7 @@ class TranslationFileLoaderTest extends TestCase
         $this->assertEquals(['foo' => 'bar', 'baz' => 'backagesplash'], $loader->load('en', '*', '*'));
     }
 
-    public function testLoadMethodForJSONPreservesNumericKeys()
+    public function testLoadMethodForJSONPreservesNumericKeys(): void
     {
         $files = Double::for(Filesystem::class);
         $loader = new FileLoader($files, __DIR__);
@@ -251,7 +251,7 @@ class TranslationFileLoaderTest extends TestCase
         $this->assertSame([404 => 'Page not found', 500 => 'Server error', 'foo' => 'bar'], $loader->load('en', '*', '*'));
     }
 
-    public function testLoadMethodThrowExceptionWhenProvideInvalidJSON()
+    public function testLoadMethodThrowExceptionWhenProvideInvalidJSON(): void
     {
         $files = Double::for(Filesystem::class);
         $loader = new FileLoader($files, __DIR__);
@@ -265,7 +265,7 @@ class TranslationFileLoaderTest extends TestCase
         $loader->load('en', '*', '*');
     }
 
-    public function testAllRegisteredNamespaceReturnProperly()
+    public function testAllRegisteredNamespaceReturnProperly(): void
     {
         $loader = new FileLoader(Double::for(Filesystem::class), __DIR__);
         $loader->addNamespace('namespace', 'foo');
@@ -273,7 +273,7 @@ class TranslationFileLoaderTest extends TestCase
         $this->assertEquals(['namespace' => 'foo', 'namespace2' => 'bar'], $loader->namespaces());
     }
 
-    public function testAllAddedJsonPathsReturnProperly()
+    public function testAllAddedJsonPathsReturnProperly(): void
     {
         $loader = new FileLoader(Double::for(Filesystem::class), __DIR__);
         $path1 = __DIR__.'/another';
@@ -283,7 +283,7 @@ class TranslationFileLoaderTest extends TestCase
         $this->assertEquals([$path1, $path2], $loader->jsonPaths());
     }
 
-    public function testAllAddedPathsReturnProperly()
+    public function testAllAddedPathsReturnProperly(): void
     {
         $loader = new FileLoader(Double::for(Filesystem::class), __DIR__);
         $path1 = __DIR__.'/another';

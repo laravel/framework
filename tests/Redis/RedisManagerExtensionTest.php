@@ -45,21 +45,21 @@ class RedisManagerExtensionTest extends TestCase
         });
     }
 
-    public function testUsingCustomRedisConnectorWithSingleRedisInstance()
+    public function testUsingCustomRedisConnectorWithSingleRedisInstance(): void
     {
         $this->assertSame(
             'my-redis-connection', $this->redis->resolve()
         );
     }
 
-    public function testUsingCustomRedisConnectorWithRedisClusterInstance()
+    public function testUsingCustomRedisConnectorWithRedisClusterInstance(): void
     {
         $this->assertSame(
             'my-redis-cluster-connection', $this->redis->resolve('my-cluster')
         );
     }
 
-    public function testParseConnectionConfigurationForCluster()
+    public function testParseConnectionConfigurationForCluster(): void
     {
         $name = 'my-cluster';
         $config = [
@@ -84,7 +84,7 @@ class RedisManagerExtensionTest extends TestCase
         $redis->resolve($name);
     }
 
-    public function testPurgeAcceptsUnitEnum()
+    public function testPurgeAcceptsUnitEnum(): void
     {
         $redis = new RedisManager(new Application, 'my_custom_driver', [
             'default' => [

@@ -45,14 +45,14 @@ class CacheEventMutexTest extends TestCase
         return new Repository(new StorageStore(new ArrayFilesystem, 'cache'));
     }
 
-    public function testPreventOverlap()
+    public function testPreventOverlap(): void
     {
         $this->cacheFactory->repository = $this->storageRepository();
 
         $this->assertTrue($this->cacheMutex->create($this->event));
     }
 
-    public function testCustomConnection()
+    public function testCustomConnection(): void
     {
         $this->cacheFactory->repository = $this->storageRepository();
         $this->cacheMutex->useStore('test');
@@ -61,7 +61,7 @@ class CacheEventMutexTest extends TestCase
         $this->assertSame('test', $this->cacheFactory->name);
     }
 
-    public function testPreventOverlapFails()
+    public function testPreventOverlapFails(): void
     {
         $repository = $this->storageRepository();
         $repository->add($this->event->mutexName(), true, 60);
@@ -70,14 +70,14 @@ class CacheEventMutexTest extends TestCase
         $this->assertFalse($this->cacheMutex->create($this->event));
     }
 
-    public function testOverlapsForNonRunningTask()
+    public function testOverlapsForNonRunningTask(): void
     {
         $this->cacheFactory->repository = $this->storageRepository();
 
         $this->assertFalse($this->cacheMutex->exists($this->event));
     }
 
-    public function testOverlapsForRunningTask()
+    public function testOverlapsForRunningTask(): void
     {
         $repository = $this->storageRepository();
         $repository->add($this->event->mutexName(), true, 60);
@@ -86,7 +86,7 @@ class CacheEventMutexTest extends TestCase
         $this->assertTrue($this->cacheMutex->exists($this->event));
     }
 
-    public function testResetOverlap()
+    public function testResetOverlap(): void
     {
         $repository = $this->storageRepository();
         $repository->add($this->event->mutexName(), true, 60);
@@ -97,14 +97,14 @@ class CacheEventMutexTest extends TestCase
         $this->assertFalse($repository->has($this->event->mutexName()));
     }
 
-    public function testPreventOverlapWithLockProvider()
+    public function testPreventOverlapWithLockProvider(): void
     {
         $this->cacheFactory->repository = new Repository(new ArrayStore);
 
         $this->assertTrue($this->cacheMutex->create($this->event));
     }
 
-    public function testPreventOverlapFailsWithLockProvider()
+    public function testPreventOverlapFailsWithLockProvider(): void
     {
         $this->cacheFactory->repository = new Repository(new ArrayStore);
 
@@ -114,14 +114,14 @@ class CacheEventMutexTest extends TestCase
         $this->assertFalse($this->cacheMutex->create($this->event));
     }
 
-    public function testOverlapsForNonRunningTaskWithLockProvider()
+    public function testOverlapsForNonRunningTaskWithLockProvider(): void
     {
         $this->cacheFactory->repository = new Repository(new ArrayStore);
 
         $this->assertFalse($this->cacheMutex->exists($this->event));
     }
 
-    public function testOverlapsForRunningTaskWithLockProvider()
+    public function testOverlapsForRunningTaskWithLockProvider(): void
     {
         $this->cacheFactory->repository = new Repository(new ArrayStore);
 
@@ -130,7 +130,7 @@ class CacheEventMutexTest extends TestCase
         $this->assertTrue($this->cacheMutex->exists($this->event));
     }
 
-    public function testCheckingForOverlapDoesNotAcquireLockWithLockProvider()
+    public function testCheckingForOverlapDoesNotAcquireLockWithLockProvider(): void
     {
         $store = new class extends ArrayStore
         {
@@ -156,7 +156,7 @@ class CacheEventMutexTest extends TestCase
         $this->assertSame(0, $store->acquisitions);
     }
 
-    public function testOverlapsForRunningTaskWithLockThatCannotReportWhetherItIsLocked()
+    public function testOverlapsForRunningTaskWithLockThatCannotReportWhetherItIsLocked(): void
     {
         $lock = Double::for(Lock::class);
         $lock->expects('get')->returns(false);
@@ -169,7 +169,7 @@ class CacheEventMutexTest extends TestCase
         $this->assertTrue($this->cacheMutex->exists($this->event));
     }
 
-    public function testResetOverlapWithLockProvider()
+    public function testResetOverlapWithLockProvider(): void
     {
         $this->cacheFactory->repository = new Repository(new ArrayStore);
 

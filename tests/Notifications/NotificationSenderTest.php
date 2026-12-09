@@ -58,7 +58,7 @@ class NotificationSenderTest extends TestCase
         return new ChannelManager($container);
     }
 
-    public function test_it_can_send_queued_notifications_with_a_string_via()
+    public function test_it_can_send_queued_notifications_with_a_string_via(): void
     {
         $notifiable = new DummyNotifiable;
         $manager = $this->getManager();
@@ -72,7 +72,7 @@ class NotificationSenderTest extends TestCase
         $bus->assertDispatched(SendQueuedNotifications::class);
     }
 
-    public function test_it_can_send_queued_notifications_with_an_array_via()
+    public function test_it_can_send_queued_notifications_with_an_array_via(): void
     {
         $notifiable = new DummyNotifiable;
         $manager = $this->getManager();
@@ -93,7 +93,7 @@ class NotificationSenderTest extends TestCase
         });
     }
 
-    public function test_it_can_send_notifications_with_an_empty_string_via()
+    public function test_it_can_send_notifications_with_an_empty_string_via(): void
     {
         $notifiable = new AnonymousNotifiable;
         $manager = $this->getManager();
@@ -107,7 +107,7 @@ class NotificationSenderTest extends TestCase
         $bus->assertNothingDispatched();
     }
 
-    public function test_it_cannot_send_notifications_via_database_for_anonymous_notifiables()
+    public function test_it_cannot_send_notifications_via_database_for_anonymous_notifiables(): void
     {
         $notifiable = new AnonymousNotifiable;
         $manager = $this->getManager();
@@ -121,7 +121,7 @@ class NotificationSenderTest extends TestCase
         $bus->assertNothingDispatched();
     }
 
-    public function test_it_can_send_queued_notifications_through_middleware()
+    public function test_it_can_send_queued_notifications_through_middleware(): void
     {
         $notifiable = new DummyNotifiable;
         $manager = $this->getManager();
@@ -137,7 +137,7 @@ class NotificationSenderTest extends TestCase
         });
     }
 
-    public function test_it_can_send_queued_multi_channel_notifications_through_different_middleware()
+    public function test_it_can_send_queued_multi_channel_notifications_through_different_middleware(): void
     {
         $notifiable = new DummyNotifiable;
         $manager = $this->getManager();
@@ -160,7 +160,7 @@ class NotificationSenderTest extends TestCase
         });
     }
 
-    public function test_it_can_send_queued_with_via_connections_notifications()
+    public function test_it_can_send_queued_with_via_connections_notifications(): void
     {
         $notifiable = new AnonymousNotifiable;
         $manager = $this->getManager();
@@ -181,7 +181,7 @@ class NotificationSenderTest extends TestCase
         });
     }
 
-    public function test_it_can_send_queued_with_via_queues_notifications()
+    public function test_it_can_send_queued_with_via_queues_notifications(): void
     {
         $notifiable = new AnonymousNotifiable;
         $manager = $this->getManager();
@@ -202,7 +202,7 @@ class NotificationSenderTest extends TestCase
         });
     }
 
-    public function test_it_can_send_queued_notifications_with_queue_route()
+    public function test_it_can_send_queued_notifications_with_queue_route(): void
     {
         $notifiable = new AnonymousNotifiable;
         $manager = $this->getManager([
@@ -222,7 +222,7 @@ class NotificationSenderTest extends TestCase
         });
     }
 
-    public function test_notification_failed_sent_without_http_transport_exception()
+    public function test_notification_failed_sent_without_http_transport_exception(): void
     {
         $notifiable = new AnonymousNotifiable;
         $container = new Container;
@@ -250,7 +250,7 @@ class NotificationSenderTest extends TestCase
         }
     }
 
-    public function test_notification_failed_is_dispatched_after_a_channel_dispatched_it_without_throwing()
+    public function test_notification_failed_is_dispatched_after_a_channel_dispatched_it_without_throwing(): void
     {
         $notifiable = new AnonymousNotifiable;
         $container = new Container;
@@ -294,7 +294,7 @@ class NotificationSenderTest extends TestCase
         }
     }
 
-    public function test_it_preserves_notification_state_mutated_in_via_method()
+    public function test_it_preserves_notification_state_mutated_in_via_method(): void
     {
         $notifiable = new AnonymousNotifiable;
         $container = new Container;
@@ -315,7 +315,7 @@ class NotificationSenderTest extends TestCase
         $events->assertDispatched(NotificationSent::class);
     }
 
-    public function test_it_queue_overrides_queue_attribute()
+    public function test_it_queue_overrides_queue_attribute(): void
     {
         $notification = new #[Queue('attribute-queue')] class extends Notification implements ShouldQueue
         {
@@ -345,7 +345,7 @@ class NotificationSenderTest extends TestCase
         });
     }
 
-    public function test_it_queue_attribute_is_used_when_on_queue_is_not_called()
+    public function test_it_queue_attribute_is_used_when_on_queue_is_not_called(): void
     {
         $notification = new #[Queue('attribute-queue')] class extends Notification implements ShouldQueue
         {
@@ -373,7 +373,7 @@ class NotificationSenderTest extends TestCase
         });
     }
 
-    public function test_it_constructor_override_takes_precedence_over_queue_attribute()
+    public function test_it_constructor_override_takes_precedence_over_queue_attribute(): void
     {
         $notification = new #[Queue('attribute-queue')] class extends Notification implements ShouldQueue
         {

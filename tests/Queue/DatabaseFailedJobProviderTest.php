@@ -32,7 +32,7 @@ class DatabaseFailedJobProviderTest extends TestCase
             ->createProvider();
     }
 
-    public function testCanGetAllFailedJobIds()
+    public function testCanGetAllFailedJobIds(): void
     {
         $this->assertEmpty($this->provider->ids());
 
@@ -42,7 +42,7 @@ class DatabaseFailedJobProviderTest extends TestCase
         $this->assertSame([4, 3, 2, 1], $this->provider->ids());
     }
 
-    public function testNonIntegerFailedJobIdsAreCastToStrings()
+    public function testNonIntegerFailedJobIdsAreCastToStrings(): void
     {
         $builder = Double::for(QueryBuilder::class);
         $builder->allows('when')->returns($builder);
@@ -60,7 +60,7 @@ class DatabaseFailedJobProviderTest extends TestCase
         $this->assertSame(['4', 3], $provider->ids());
     }
 
-    public function testCanGetAllFailedJobs()
+    public function testCanGetAllFailedJobs(): void
     {
         $this->assertEmpty($this->provider->all());
 
@@ -71,7 +71,7 @@ class DatabaseFailedJobProviderTest extends TestCase
         $this->assertSame('default', $this->provider->all()[1]->queue);
     }
 
-    public function testCanRetrieveFailedJobsById()
+    public function testCanRetrieveFailedJobsById(): void
     {
         array_map(fn () => $this->createFailedJobsRecord(), range(1, 2));
 
@@ -80,7 +80,7 @@ class DatabaseFailedJobProviderTest extends TestCase
         $this->assertNull($this->provider->find(3));
     }
 
-    public function testCanRemoveFailedJobsById()
+    public function testCanRemoveFailedJobsById(): void
     {
         $this->createFailedJobsRecord();
 
@@ -90,7 +90,7 @@ class DatabaseFailedJobProviderTest extends TestCase
         $this->assertSame(0, $this->failedJobsTable()->count());
     }
 
-    public function testCanPruneFailedJobs()
+    public function testCanPruneFailedJobs(): void
     {
         Carbon::setTestNow(Carbon::createFromDate(2024, 4, 28));
 
@@ -107,7 +107,7 @@ class DatabaseFailedJobProviderTest extends TestCase
         $this->assertSame(0, $this->failedJobsTable()->count());
     }
 
-    public function testCanPruneFailedJobsWithRelativeHoursAndMinutes()
+    public function testCanPruneFailedJobsWithRelativeHoursAndMinutes(): void
     {
         Carbon::setTestNow(Carbon::create(2025, 8, 24, 12, 0, 0));
 
@@ -121,7 +121,7 @@ class DatabaseFailedJobProviderTest extends TestCase
         $this->assertSame(0, $this->failedJobsTable()->count());
     }
 
-    public function testCanFlushFailedJobs()
+    public function testCanFlushFailedJobs(): void
     {
         Carbon::setTestNow($now = Carbon::now());
 
@@ -138,7 +138,7 @@ class DatabaseFailedJobProviderTest extends TestCase
         $this->assertSame(0, $this->failedJobsTable()->count());
     }
 
-    public function testCanFlushFailedJobsForASingleQueue()
+    public function testCanFlushFailedJobsForASingleQueue(): void
     {
         $this->createFailedJobsRecord(['queue' => 'emails']);
         $this->createFailedJobsRecord(['queue' => 'emails']);
@@ -150,7 +150,7 @@ class DatabaseFailedJobProviderTest extends TestCase
         $this->assertSame('default', $this->failedJobsTable()->first()->queue);
     }
 
-    public function testCanFlushFailedJobsForASingleQueueByHours()
+    public function testCanFlushFailedJobsForASingleQueueByHours(): void
     {
         Carbon::setTestNow($now = Carbon::now());
 
@@ -165,7 +165,7 @@ class DatabaseFailedJobProviderTest extends TestCase
         $this->assertSame(1, $this->failedJobsTable()->where('queue', 'default')->count());
     }
 
-    public function testCanProperlyLogFailedJob()
+    public function testCanProperlyLogFailedJob(): void
     {
         $uuid = Str::uuid();
         $exception = new Exception(mb_convert_encoding('ÐÑÙ0E\xE2\x�98\xA0World��7B¹!þÿ', 'ISO-8859-1', 'UTF-8'));
@@ -178,7 +178,7 @@ class DatabaseFailedJobProviderTest extends TestCase
         $this->assertSame($exception, $this->failedJobsTable()->first()->exception);
     }
 
-    public function testJobsCanBeCounted()
+    public function testJobsCanBeCounted(): void
     {
         $this->assertSame(0, $this->provider->count());
 
@@ -190,7 +190,7 @@ class DatabaseFailedJobProviderTest extends TestCase
         $this->assertSame(3, $this->provider->count());
     }
 
-    public function testJobsCanBeCountedByConnection()
+    public function testJobsCanBeCountedByConnection(): void
     {
         $this->provider->log('connection-1', 'default', json_encode(['uuid' => (string) Str::uuid()]), new RuntimeException());
         $this->provider->log('connection-2', 'default', json_encode(['uuid' => (string) Str::uuid()]), new RuntimeException());
@@ -202,7 +202,7 @@ class DatabaseFailedJobProviderTest extends TestCase
         $this->assertSame(1, $this->provider->count('connection-2'));
     }
 
-    public function testJobsCanBeCountedByQueue()
+    public function testJobsCanBeCountedByQueue(): void
     {
         $this->provider->log('database', 'queue-1', json_encode(['uuid' => (string) Str::uuid()]), new RuntimeException());
         $this->provider->log('database', 'queue-2', json_encode(['uuid' => (string) Str::uuid()]), new RuntimeException());
@@ -214,7 +214,7 @@ class DatabaseFailedJobProviderTest extends TestCase
         $this->assertSame(1, $this->provider->count(queue: 'queue-2'));
     }
 
-    public function testJobsCanBeCountedByQueueAndConnection()
+    public function testJobsCanBeCountedByQueueAndConnection(): void
     {
         $this->provider->log('connection-1', 'queue-99', json_encode(['uuid' => (string) Str::uuid()]), new RuntimeException());
         $this->provider->log('connection-1', 'queue-99', json_encode(['uuid' => (string) Str::uuid()]), new RuntimeException());

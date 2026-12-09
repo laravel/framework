@@ -13,7 +13,7 @@ class QueueRedisJobTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testFireProperlyCallsTheJobHandler()
+    public function testFireProperlyCallsTheJobHandler(): void
     {
         $job = $this->getJob();
         $handler = new RedisJobTestHandler;
@@ -24,7 +24,7 @@ class QueueRedisJobTest extends TestCase
         $this->assertSame([[$job, ['data']]], $handler->fired);
     }
 
-    public function testDeleteRemovesTheJobFromRedis()
+    public function testDeleteRemovesTheJobFromRedis(): void
     {
         $job = $this->getJob();
         $job->getRedisQueue()->expects('deleteReserved')
@@ -33,7 +33,7 @@ class QueueRedisJobTest extends TestCase
         $job->delete();
     }
 
-    public function testReleaseProperlyReleasesJobOntoRedis()
+    public function testReleaseProperlyReleasesJobOntoRedis(): void
     {
         $job = $this->getJob();
         $job->getRedisQueue()->expects('deleteAndRelease')

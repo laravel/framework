@@ -14,7 +14,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 class ScheduleGroupTest extends TestCase
 {
-    public function testGroupCanSetScheduleCronExpression()
+    public function testGroupCanSetScheduleCronExpression(): void
     {
         $schedule = new ScheduleClass;
 
@@ -28,7 +28,7 @@ class ScheduleGroupTest extends TestCase
         $this->assertSame('0 0 * * *', $events[0]->expression);
     }
 
-    public function testGroupedScheduleCanOverrideGroupCronExpression()
+    public function testGroupedScheduleCanOverrideGroupCronExpression(): void
     {
         Schedule::daily()->group(function (): void {
             Schedule::command('inspire');
@@ -41,7 +41,7 @@ class ScheduleGroupTest extends TestCase
         $this->assertSame('0 1,13 * * *', $events[1]->expression);
     }
 
-    public function testGroupCanSetScheduleRepeatSeconds()
+    public function testGroupCanSetScheduleRepeatSeconds(): void
     {
         Schedule::everyMinute()
             ->everyThirtySeconds()
@@ -54,7 +54,7 @@ class ScheduleGroupTest extends TestCase
         $this->assertSame('* * * * *', $events[0]->expression);
     }
 
-    public function testGroupedScheduleCanOverrideGroupRepeatSeconds()
+    public function testGroupedScheduleCanOverrideGroupRepeatSeconds(): void
     {
         Schedule::everyMinute()
             ->everyThirtySeconds()
@@ -72,7 +72,7 @@ class ScheduleGroupTest extends TestCase
         $this->assertSame('* * * * *', $events[1]->expression);
     }
 
-    public function testGroupedScheduleCanBeNested()
+    public function testGroupedScheduleCanBeNested(): void
     {
         Schedule::daily()
             ->timezone('UTC')
@@ -88,7 +88,7 @@ class ScheduleGroupTest extends TestCase
         $this->assertSame('Asia/Dhaka', $events[1]->timezone);
     }
 
-    public function testGroupCanApplyAttributesToSchedules()
+    public function testGroupCanApplyAttributesToSchedules(): void
     {
         Schedule::withAttributes(['team' => 'platform'])->group(function (): void {
             Schedule::command('inspire');
@@ -99,7 +99,7 @@ class ScheduleGroupTest extends TestCase
         $this->assertSame(['team' => 'platform'], $events[0]->attributes);
     }
 
-    public function testGroupAttributesAreNotDuplicatedOnPendingSchedules()
+    public function testGroupAttributesAreNotDuplicatedOnPendingSchedules(): void
     {
         Schedule::withAttributes(['team' => 'platform'])->group(function (): void {
             Schedule::dailyAt('09:00')->command('inspire');
@@ -111,7 +111,7 @@ class ScheduleGroupTest extends TestCase
         $this->assertSame('0 9 * * *', $events[0]->expression);
     }
 
-    public function testGroupAttributesAreMergedWithPendingAttributes()
+    public function testGroupAttributesAreMergedWithPendingAttributes(): void
     {
         Schedule::withAttributes(['team' => 'platform'])->group(function (): void {
             Schedule::withAttributes(['tagName' => 'import-premium-podcasts'])
@@ -127,7 +127,7 @@ class ScheduleGroupTest extends TestCase
     }
 
     #[DataProvider('groupAttributes')]
-    public function testGroupCanApplyAttributeToSchedules(string $property, mixed $value)
+    public function testGroupCanApplyAttributeToSchedules(string $property, mixed $value): void
     {
         Schedule::$property($value)->group(function (): void {
             Schedule::command('inspire');
@@ -162,7 +162,7 @@ class ScheduleGroupTest extends TestCase
     }
 
     #[DataProvider('scheduleTestCases')]
-    public function testGroupedScheduleExecution($time, $expected, $description)
+    public function testGroupedScheduleExecution($time, $expected, $description): void
     {
         Carbon::setTestNow($time);
         $app = app();
@@ -221,7 +221,7 @@ class ScheduleGroupTest extends TestCase
         ];
     }
 
-    public function testGroupedPendingEventAttribute()
+    public function testGroupedPendingEventAttribute(): void
     {
         $schedule = new ScheduleClass;
         $schedule->weekdays()->group(function ($schedule): void {
@@ -236,7 +236,7 @@ class ScheduleGroupTest extends TestCase
         $this->assertSame('* * * * 1-5', $events[2]->expression);
     }
 
-    public function testGroupedPendingEventAttributesWithoutOverlapping()
+    public function testGroupedPendingEventAttributesWithoutOverlapping(): void
     {
         $schedule = new ScheduleClass;
         $schedule->weekdays()->withoutOverlapping()->group(function ($schedule): void {
@@ -253,7 +253,7 @@ class ScheduleGroupTest extends TestCase
         $this->assertSame('0 4 * * 1-5', $events[3]->expression);
     }
 
-    public function testGroupCanOptOutOfReleaseOnTerminationSignals()
+    public function testGroupCanOptOutOfReleaseOnTerminationSignals(): void
     {
         $schedule = new ScheduleClass;
         $schedule->daily()
@@ -267,7 +267,7 @@ class ScheduleGroupTest extends TestCase
         $this->assertFalse($events[0]->releaseOnTerminationSignals);
     }
 
-    public function testGroupAppliesEventMacrosToAllEvents()
+    public function testGroupAppliesEventMacrosToAllEvents(): void
     {
         Event::macro('sentryMonitor', function () {
             $this->sentryMonitored = true;
@@ -290,7 +290,7 @@ class ScheduleGroupTest extends TestCase
         Event::flushMacros();
     }
 
-    public function testGroupAppliesEventMacroCalledBeforeBuiltInAttributes()
+    public function testGroupAppliesEventMacroCalledBeforeBuiltInAttributes(): void
     {
         Event::macro('sentryMonitor', function () {
             $this->sentryMonitored = true;
@@ -311,7 +311,7 @@ class ScheduleGroupTest extends TestCase
         Event::flushMacros();
     }
 
-    public function testGroupAppliesMultipleEventMacros()
+    public function testGroupAppliesMultipleEventMacros(): void
     {
         Event::macro('sentryMonitor', function () {
             $this->sentryMonitored = true;
@@ -340,7 +340,7 @@ class ScheduleGroupTest extends TestCase
         Event::flushMacros();
     }
 
-    public function testNestedGroupInheritsEventMacros()
+    public function testNestedGroupInheritsEventMacros(): void
     {
         Event::macro('sentryMonitor', function () {
             $this->sentryMonitored = true;
@@ -365,7 +365,7 @@ class ScheduleGroupTest extends TestCase
         Event::flushMacros();
     }
 
-    public function testGroupAppliesEventMacrosOnceToPendingSchedules()
+    public function testGroupAppliesEventMacrosOnceToPendingSchedules(): void
     {
         Event::macro('sentryMonitor', function () {
             $this->sentryMonitored = ($this->sentryMonitored ?? 0) + 1;
@@ -385,7 +385,7 @@ class ScheduleGroupTest extends TestCase
         Event::flushMacros();
     }
 
-    public function testGroupAppliesOnFailureCallbackToAllEvents()
+    public function testGroupAppliesOnFailureCallbackToAllEvents(): void
     {
         $calls = [];
 
@@ -408,7 +408,7 @@ class ScheduleGroupTest extends TestCase
         $this->assertSame(['group-failure', 'group-failure'], $calls);
     }
 
-    public function testGroupOnFailureCallbackDoesNotRunOnSuccess()
+    public function testGroupOnFailureCallbackDoesNotRunOnSuccess(): void
     {
         $calls = [];
 
@@ -427,7 +427,7 @@ class ScheduleGroupTest extends TestCase
         $this->assertSame([], $calls);
     }
 
-    public function testGroupAppliesOnSuccessCallbackToAllEvents()
+    public function testGroupAppliesOnSuccessCallbackToAllEvents(): void
     {
         $calls = [];
 
@@ -448,7 +448,7 @@ class ScheduleGroupTest extends TestCase
         $this->assertSame(['group-success', 'group-success'], $calls);
     }
 
-    public function testGroupAppliesBeforeAndAfterCallbacksToAllEvents()
+    public function testGroupAppliesBeforeAndAfterCallbacksToAllEvents(): void
     {
         $calls = [];
 
@@ -474,7 +474,7 @@ class ScheduleGroupTest extends TestCase
         $this->assertSame(['before', 'after', 'then'], $calls);
     }
 
-    public function testGroupAppliesAfterCallbackOnceToPendingSchedules()
+    public function testGroupAppliesAfterCallbackOnceToPendingSchedules(): void
     {
         $calls = [];
 
@@ -494,7 +494,7 @@ class ScheduleGroupTest extends TestCase
         $this->assertSame('0 9 * * *', $events[0]->expression);
     }
 
-    public function testGroupCallbacksCombineWithEventLevelCallbacks()
+    public function testGroupCallbacksCombineWithEventLevelCallbacks(): void
     {
         $calls = [];
 
@@ -515,7 +515,7 @@ class ScheduleGroupTest extends TestCase
         $this->assertSame(['group', 'event'], $calls);
     }
 
-    public function testNestedGroupInheritsLifecycleCallbacks()
+    public function testNestedGroupInheritsLifecycleCallbacks(): void
     {
         $calls = [];
 
@@ -545,7 +545,7 @@ class ScheduleGroupTest extends TestCase
         $this->assertSame(['outer', 'outer', 'inner'], $calls);
     }
 
-    public function testNestedGroupInheritsLifecycleCallbacksOnce()
+    public function testNestedGroupInheritsLifecycleCallbacksOnce(): void
     {
         $calls = [];
 
@@ -570,7 +570,7 @@ class ScheduleGroupTest extends TestCase
         $this->assertSame(['outer', 'inner'], $calls);
     }
 
-    public function testGroupCanStartWithLifecycleCallbackWithoutFrequency()
+    public function testGroupCanStartWithLifecycleCallbackWithoutFrequency(): void
     {
         $calls = [];
 
@@ -603,7 +603,7 @@ class ScheduleGroupTest extends TestCase
         $this->assertSame(['before', 'success', 'before', 'failure'], $calls);
     }
 
-    public function testGroupCanStartWithOutputCallbackWithoutFrequency()
+    public function testGroupCanStartWithOutputCallbackWithoutFrequency(): void
     {
         $calls = [];
 

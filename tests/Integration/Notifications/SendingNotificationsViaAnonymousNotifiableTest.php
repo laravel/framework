@@ -10,7 +10,7 @@ use Orchestra\Testbench\TestCase;
 
 class SendingNotificationsViaAnonymousNotifiableTest extends TestCase
 {
-    public function testMailIsSent()
+    public function testMailIsSent(): void
     {
         $notifiable = (new AnonymousNotifiable)
             ->route('testchannel', 'enzo')
@@ -26,7 +26,7 @@ class SendingNotificationsViaAnonymousNotifiableTest extends TestCase
         ], $_SERVER['__notifiable.route']);
     }
 
-    public function testAnonymousNotifiableWithMultipleRoutes()
+    public function testAnonymousNotifiableWithMultipleRoutes(): void
     {
         $_SERVER['__notifiable.route'] = [];
 
@@ -40,7 +40,7 @@ class SendingNotificationsViaAnonymousNotifiableTest extends TestCase
         ], $_SERVER['__notifiable.route']);
     }
 
-    public function testFaking()
+    public function testFaking(): void
     {
         $fake = NotificationFacade::fake();
 

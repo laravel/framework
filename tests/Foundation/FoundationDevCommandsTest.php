@@ -79,7 +79,7 @@ class FoundationDevCommandsTest extends TestCase
         Application::getInstance()->setBasePath($this->temporaryBasePath);
     }
 
-    public function testRegisterAddsCommand()
+    public function testRegisterAddsCommand(): void
     {
         $devCommand = DevCommands::register('echo hello', 'greeter');
 
@@ -92,7 +92,7 @@ class FoundationDevCommandsTest extends TestCase
         $this->assertSame('greeter', $commands[0]['name']);
     }
 
-    public function testRegisterDerivesNameFromCommand()
+    public function testRegisterDerivesNameFromCommand(): void
     {
         DevCommands::register('echo hello world');
 
@@ -101,7 +101,7 @@ class FoundationDevCommandsTest extends TestCase
         $this->assertSame('echo', $commands[0]['name']);
     }
 
-    public function testArtisanPrefixesCommand()
+    public function testArtisanPrefixesCommand(): void
     {
         DevCommands::artisan('serve --host=localhost', 'server');
 
@@ -111,7 +111,7 @@ class FoundationDevCommandsTest extends TestCase
         $this->assertSame('server', $commands[0]['name']);
     }
 
-    public function testArtisanDerivesNameFromCommand()
+    public function testArtisanDerivesNameFromCommand(): void
     {
         DevCommands::artisan('queue:listen --tries=1');
 
@@ -120,7 +120,7 @@ class FoundationDevCommandsTest extends TestCase
         $this->assertSame('queue:listen', $commands[0]['name']);
     }
 
-    public function testExceptExcludesCommands()
+    public function testExceptExcludesCommands(): void
     {
         DevCommands::register('echo one', 'one');
         DevCommands::register('echo two', 'two');
@@ -135,7 +135,7 @@ class FoundationDevCommandsTest extends TestCase
         $this->assertSame('three', $commands[1]['name']);
     }
 
-    public function testOnlyIncludesOnlySpecifiedCommands()
+    public function testOnlyIncludesOnlySpecifiedCommands(): void
     {
         DevCommands::register('echo one', 'one');
         DevCommands::register('echo two', 'two');
@@ -150,7 +150,7 @@ class FoundationDevCommandsTest extends TestCase
         $this->assertSame('three', $commands[1]['name']);
     }
 
-    public function testOnlyTakesPrecedenceOverExcept()
+    public function testOnlyTakesPrecedenceOverExcept(): void
     {
         DevCommands::register('echo one', 'one');
         DevCommands::register('echo two', 'two');
@@ -165,7 +165,7 @@ class FoundationDevCommandsTest extends TestCase
         $this->assertSame('one', $commands[0]['name']);
     }
 
-    public function testOrderSortsCommands()
+    public function testOrderSortsCommands(): void
     {
         DevCommands::register('echo one', 'one');
         DevCommands::register('echo two', 'two');
@@ -178,7 +178,7 @@ class FoundationDevCommandsTest extends TestCase
         $this->assertSame(['three', 'one', 'two'], array_column($commands, 'name'));
     }
 
-    public function testOrderLeavesUnnamedCommandsInRegistrationOrder()
+    public function testOrderLeavesUnnamedCommandsInRegistrationOrder(): void
     {
         DevCommands::register('echo one', 'one');
         DevCommands::register('echo two', 'two');
@@ -192,7 +192,7 @@ class FoundationDevCommandsTest extends TestCase
         $this->assertSame(['four', 'one', 'two', 'three'], array_column($commands, 'name'));
     }
 
-    public function testCommandsGetAutoAssignedColors()
+    public function testCommandsGetAutoAssignedColors(): void
     {
         DevCommands::register('echo one', 'one');
         DevCommands::register('echo two', 'two');
@@ -204,7 +204,7 @@ class FoundationDevCommandsTest extends TestCase
         $this->assertNotSame($commands[0]['color'], $commands[1]['color']);
     }
 
-    public function testExplicitColorIsPreserved()
+    public function testExplicitColorIsPreserved(): void
     {
         DevCommands::register('echo one', 'one')->pink();
         DevCommands::register('echo two', 'two');
@@ -215,7 +215,7 @@ class FoundationDevCommandsTest extends TestCase
         $this->assertNotSame(DevCommandColor::PINK->value, $commands[1]['color']);
     }
 
-    public function testAutoColorSkipsExplicitlyUsedColors()
+    public function testAutoColorSkipsExplicitlyUsedColors(): void
     {
         DevCommands::register('echo one', 'one')->blue();
         DevCommands::register('echo two', 'two');
@@ -226,7 +226,7 @@ class FoundationDevCommandsTest extends TestCase
         $this->assertNotSame(DevCommandColor::BLUE->value, $commands[1]['color']);
     }
 
-    public function testColorsRecycleWhenAllUsed()
+    public function testColorsRecycleWhenAllUsed(): void
     {
         DevCommands::register('cmd1', 'c1');
         DevCommands::register('cmd2', 'c2');
@@ -245,7 +245,7 @@ class FoundationDevCommandsTest extends TestCase
         }
     }
 
-    public function testRegisteringCommandWithSameNameAndSamePriorityOverwritesPrevious()
+    public function testRegisteringCommandWithSameNameAndSamePriorityOverwritesPrevious(): void
     {
         DevCommands::register('echo old', 'myname');
         DevCommands::register('echo new', 'myname');
@@ -256,7 +256,7 @@ class FoundationDevCommandsTest extends TestCase
         $this->assertSame('echo new', $commands[0]['command']);
     }
 
-    public function testUserlandOverwritesVendorPriority()
+    public function testUserlandOverwritesVendorPriority(): void
     {
         $ref = new ReflectionClass(DevCommands::class);
         $ref->getProperty('commands')->setValue(null, [
@@ -270,7 +270,7 @@ class FoundationDevCommandsTest extends TestCase
         $this->assertSame('echo userland', collect($result)->firstWhere('name', 'myname')['command']);
     }
 
-    public function testUserlandOverwritesDefaultPriority()
+    public function testUserlandOverwritesDefaultPriority(): void
     {
         // registerDefaults() gets DEFAULT priority, then register() gets USERLAND
         DevCommands::registerDefaults();
@@ -282,7 +282,7 @@ class FoundationDevCommandsTest extends TestCase
         $this->assertSame(DevCommand::PRIORITY_USERLAND, $server['priority']);
     }
 
-    public function testDefaultDoesNotOverwriteUserlandPriority()
+    public function testDefaultDoesNotOverwriteUserlandPriority(): void
     {
         $ref = new ReflectionClass(DevCommands::class);
         $ref->getProperty('commands')->setValue(null, [
@@ -296,7 +296,7 @@ class FoundationDevCommandsTest extends TestCase
         $this->assertSame('userland-server', collect($result)->firstWhere('name', 'server')['command']);
     }
 
-    public function testDefaultDoesNotOverwriteVendorPriority()
+    public function testDefaultDoesNotOverwriteVendorPriority(): void
     {
         $ref = new ReflectionClass(DevCommands::class);
         $ref->getProperty('commands')->setValue(null, [
@@ -310,7 +310,7 @@ class FoundationDevCommandsTest extends TestCase
         $this->assertSame('vendor-server', collect($result)->firstWhere('name', 'server')['command']);
     }
 
-    public function testDefaultPriorityIsLowest()
+    public function testDefaultPriorityIsLowest(): void
     {
         DevCommands::registerDefaults();
 
@@ -320,7 +320,7 @@ class FoundationDevCommandsTest extends TestCase
         $this->assertSame(DevCommand::PRIORITY_DEFAULT, $serverCommand['priority']);
     }
 
-    public function testUserlandRegistrationGetsUserlandPriority()
+    public function testUserlandRegistrationGetsUserlandPriority(): void
     {
         DevCommands::register('echo hello', 'greeter');
 
@@ -329,7 +329,7 @@ class FoundationDevCommandsTest extends TestCase
         $this->assertSame(DevCommand::PRIORITY_USERLAND, $commands[0]['priority']);
     }
 
-    public function testResolvePriorityDetectsUserlandThroughDevCommandsFrame()
+    public function testResolvePriorityDetectsUserlandThroughDevCommandsFrame(): void
     {
         $ref = new ReflectionClass(DevCommands::class);
         $method = $ref->getMethod('resolvePriority');
@@ -343,7 +343,7 @@ class FoundationDevCommandsTest extends TestCase
         $this->assertSame(DevCommand::PRIORITY_USERLAND, $method->invoke(null, $trace));
     }
 
-    public function testResolvePriorityDetectsVendor()
+    public function testResolvePriorityDetectsVendor(): void
     {
         $ref = new ReflectionClass(DevCommands::class);
         $method = $ref->getMethod('resolvePriority');
@@ -357,7 +357,7 @@ class FoundationDevCommandsTest extends TestCase
         $this->assertSame(DevCommand::PRIORITY_VENDOR, $method->invoke(null, $trace));
     }
 
-    public function testResolvePriorityDetectsUserlandCallingVendorHelper()
+    public function testResolvePriorityDetectsUserlandCallingVendorHelper(): void
     {
         $ref = new ReflectionClass(DevCommands::class);
         $method = $ref->getMethod('resolvePriority');
@@ -372,7 +372,7 @@ class FoundationDevCommandsTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testRegisterDefaultsRegistersExpectedCommands()
+    public function testRegisterDefaultsRegistersExpectedCommands(): void
     {
         $this->useTemporaryBasePath(withPackageJson: true);
 
@@ -393,7 +393,7 @@ class FoundationDevCommandsTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testRegisterDefaultsExcludesPailWhenNotInstalled()
+    public function testRegisterDefaultsExcludesPailWhenNotInstalled(): void
     {
         $this->useTemporaryBasePath(withPackageJson: true);
 
@@ -411,7 +411,7 @@ class FoundationDevCommandsTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Windows')]
-    public function testRegisterDefaultsExcludesPailOnWindows()
+    public function testRegisterDefaultsExcludesPailOnWindows(): void
     {
         File::shouldReceive('exists')->with(base_path('package.json'))->andReturnTrue();
 
@@ -428,7 +428,7 @@ class FoundationDevCommandsTest extends TestCase
         $this->assertNotContains('logs', $names);
     }
 
-    public function testRegisterDefaultsExcludesViteWithoutPackageJson()
+    public function testRegisterDefaultsExcludesViteWithoutPackageJson(): void
     {
         $this->useTemporaryBasePath(withPackageJson: false);
 
@@ -441,7 +441,7 @@ class FoundationDevCommandsTest extends TestCase
         $this->assertNotContains('vite', $names);
     }
 
-    public function testRegisteredCommandIncludesSource()
+    public function testRegisteredCommandIncludesSource(): void
     {
         DevCommands::register('echo hello', 'greeter');
 
@@ -452,7 +452,7 @@ class FoundationDevCommandsTest extends TestCase
         $this->assertSame(__CLASS__, $commands[0]['source']['class']);
     }
 
-    public function testVendorCommandsAreIncludedByDefault()
+    public function testVendorCommandsAreIncludedByDefault(): void
     {
         $ref = new ReflectionClass(DevCommands::class);
         $ref->getProperty('commands')->setValue(null, [
@@ -467,7 +467,7 @@ class FoundationDevCommandsTest extends TestCase
         $this->assertContains('local', $names);
     }
 
-    public function testWithoutVendorCommandsExcludesOnlyVendorCommands()
+    public function testWithoutVendorCommandsExcludesOnlyVendorCommands(): void
     {
         $ref = new ReflectionClass(DevCommands::class);
         $ref->getProperty('commands')->setValue(null, [
@@ -486,7 +486,7 @@ class FoundationDevCommandsTest extends TestCase
         $this->assertContains('local', $names);
     }
 
-    public function testWithoutDefaultCommandsExcludesOnlyFrameworkDefaultCommands()
+    public function testWithoutDefaultCommandsExcludesOnlyFrameworkDefaultCommands(): void
     {
         $ref = new ReflectionClass(DevCommands::class);
         $ref->getProperty('commands')->setValue(null, [
@@ -505,7 +505,7 @@ class FoundationDevCommandsTest extends TestCase
         $this->assertContains('local', $names);
     }
 
-    public function testWithoutVendorAndDefaultCommandsKeepsOnlyLocalCommands()
+    public function testWithoutVendorAndDefaultCommandsKeepsOnlyLocalCommands(): void
     {
         $ref = new ReflectionClass(DevCommands::class);
         $ref->getProperty('commands')->setValue(null, [

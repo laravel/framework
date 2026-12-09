@@ -36,7 +36,7 @@ class RateLimitedWithRedisTest extends TestCase
         parent::tearDown();
     }
 
-    public function testUnlimitedJobsAreExecuted()
+    public function testUnlimitedJobsAreExecuted(): void
     {
         $rateLimiter = $this->app->make(RateLimiter::class);
 
@@ -50,7 +50,7 @@ class RateLimitedWithRedisTest extends TestCase
         $this->assertJobRanSuccessfully($testJob);
     }
 
-    public function testRateLimitedJobsAreNotExecutedOnLimitReached()
+    public function testRateLimitedJobsAreNotExecutedOnLimitReached(): void
     {
         $rateLimiter = $this->app->make(RateLimiter::class);
 
@@ -64,7 +64,7 @@ class RateLimitedWithRedisTest extends TestCase
         $this->assertJobWasReleased($testJob);
     }
 
-    public function testRateLimitedJobsCanBeSkippedOnLimitReached()
+    public function testRateLimitedJobsCanBeSkippedOnLimitReached(): void
     {
         $rateLimiter = $this->app->make(RateLimiter::class);
 
@@ -78,7 +78,7 @@ class RateLimitedWithRedisTest extends TestCase
         $this->assertJobWasSkipped($testJob);
     }
 
-    public function testJobsCanHaveConditionalRateLimits()
+    public function testJobsCanHaveConditionalRateLimits(): void
     {
         $rateLimiter = $this->app->make(RateLimiter::class);
 
@@ -109,7 +109,7 @@ class RateLimitedWithRedisTest extends TestCase
         $this->assertJobWasReleased($nonAdminJob);
     }
 
-    public function testLimitsAreNotHitWhenAnotherLimitIsReached()
+    public function testLimitsAreNotHitWhenAnotherLimitIsReached(): void
     {
         $rateLimiter = $this->app->make(RateLimiter::class);
         $testJob = new RedisRateLimitedTestJob;
@@ -131,7 +131,7 @@ class RateLimitedWithRedisTest extends TestCase
         $this->assertSame(1, (int) $redis->hget(md5($testJob->key.'tenant'), 'count'));
     }
 
-    public function testLimitsAreNotHitWhenAnotherLimitIsReachedAndJobIsSkipped()
+    public function testLimitsAreNotHitWhenAnotherLimitIsReachedAndJobIsSkipped(): void
     {
         $rateLimiter = $this->app->make(RateLimiter::class);
         $testJob = new RedisRateLimitedDontReleaseTestJob;
@@ -153,7 +153,7 @@ class RateLimitedWithRedisTest extends TestCase
         $this->assertSame(1, (int) $redis->hget(md5($testJob->key.'tenant'), 'count'));
     }
 
-    public function testMiddlewareSerialization()
+    public function testMiddlewareSerialization(): void
     {
         $rateLimited = new RateLimitedWithRedis('limiterName', 'default');
         $rateLimited->shouldRelease = false;

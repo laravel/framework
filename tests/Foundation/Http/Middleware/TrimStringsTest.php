@@ -9,7 +9,7 @@ use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 
 class TrimStringsTest extends TestCase
 {
-    public function testNonStringValuesDoNotCheckExclusions()
+    public function testNonStringValuesDoNotCheckExclusions(): void
     {
         $middleware = new class extends TrimStrings
         {
@@ -26,7 +26,7 @@ class TrimStringsTest extends TestCase
         });
     }
 
-    public function testTrimStringsIgnoringExceptAttribute()
+    public function testTrimStringsIgnoringExceptAttribute(): void
     {
         $middleware = new TrimStringsWithExceptAttribute;
         $symfonyRequest = new SymfonyRequest([
@@ -46,7 +46,7 @@ class TrimStringsTest extends TestCase
         });
     }
 
-    public function testTrimStringsNBSP()
+    public function testTrimStringsNBSP(): void
     {
         $middleware = new TrimStrings;
         $symfonyRequest = new SymfonyRequest([

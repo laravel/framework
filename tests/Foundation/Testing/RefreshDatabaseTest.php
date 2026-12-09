@@ -46,7 +46,7 @@ class RefreshDatabaseTest extends TestCase
         );
     }
 
-    public function testRefreshTestDatabaseDefault()
+    public function testRefreshTestDatabaseDefault(): void
     {
         $kernel = new ConsoleKernelSpy;
         $this->app->instance(ConsoleKernelContract::class, $kernel);
@@ -58,7 +58,7 @@ class RefreshDatabaseTest extends TestCase
         ], $kernel->calls);
     }
 
-    public function testRefreshTestDatabaseWithDropViewsOption()
+    public function testRefreshTestDatabaseWithDropViewsOption(): void
     {
         $this->dropViews = true;
 
@@ -72,7 +72,7 @@ class RefreshDatabaseTest extends TestCase
         ], $kernel->calls);
     }
 
-    public function testRefreshTestDatabaseWithDropTypesOption()
+    public function testRefreshTestDatabaseWithDropTypesOption(): void
     {
         $this->dropTypes = true;
 
@@ -86,7 +86,7 @@ class RefreshDatabaseTest extends TestCase
         ], $kernel->calls);
     }
 
-    public function testTestTransactionIsRolledBackWhenTheTestLeavesATransactionOpen()
+    public function testTestTransactionIsRolledBackWhenTheTestLeavesATransactionOpen(): void
     {
         $this->app['config']->set('database.default', 'testing');
         $this->app['config']->set('database.connections.testing', ['driver' => 'sqlite', 'database' => ':memory:']);

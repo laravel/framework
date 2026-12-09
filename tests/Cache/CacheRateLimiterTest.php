@@ -25,7 +25,7 @@ class CacheRateLimiterTest extends TestCase
         Carbon::setTestNow();
     }
 
-    public function testTooManyAttemptsReturnTrueIfAlreadyLockedOut()
+    public function testTooManyAttemptsReturnTrueIfAlreadyLockedOut(): void
     {
         $this->cache->put('key', 1, 60);
         $this->cache->put('key:timer', time() + 60, 60);
@@ -33,7 +33,7 @@ class CacheRateLimiterTest extends TestCase
         $this->assertTrue($this->rateLimiter->tooManyAttempts('key', 1));
     }
 
-    public function testHitProperlyIncrementsAttemptCount()
+    public function testHitProperlyIncrementsAttemptCount(): void
     {
         $this->rateLimiter->hit('key', 1);
 
@@ -41,21 +41,21 @@ class CacheRateLimiterTest extends TestCase
         $this->assertTrue($this->cache->has('key:timer'));
     }
 
-    public function testIncrementProperlyIncrementsAttemptCount()
+    public function testIncrementProperlyIncrementsAttemptCount(): void
     {
         $this->rateLimiter->increment('key', 1, 5);
 
         $this->assertSame(5, $this->rateLimiter->attempts('key'));
     }
 
-    public function testDecrementProperlyDecrementsAttemptCount()
+    public function testDecrementProperlyDecrementsAttemptCount(): void
     {
         $this->rateLimiter->decrement('key', 1, 5);
 
         $this->assertSame(-5, $this->rateLimiter->attempts('key'));
     }
 
-    public function testHitHasNoMemoryLeak()
+    public function testHitHasNoMemoryLeak(): void
     {
         Carbon::setTestNow(Carbon::now());
         $this->cache->forever('key', 0);
@@ -69,7 +69,7 @@ class CacheRateLimiterTest extends TestCase
         $this->assertSame(0, $this->rateLimiter->attempts('key'));
     }
 
-    public function testIncrementWithCustomAmountHasNoMemoryLeak()
+    public function testIncrementWithCustomAmountHasNoMemoryLeak(): void
     {
         Carbon::setTestNow(Carbon::now());
         $this->cache->forever('key', 0);
@@ -91,14 +91,14 @@ class CacheRateLimiterTest extends TestCase
         $this->assertSame(0, $this->rateLimiter->retriesLeft('key', 3));
     }
 
-    public function testRetriesLeftReturnsCorrectCount()
+    public function testRetriesLeftReturnsCorrectCount(): void
     {
         $this->cache->put('key', 3, 60);
 
         $this->assertEquals(2, $this->rateLimiter->retriesLeft('key', 5));
     }
 
-    public function testClearClearsTheCacheKeys()
+    public function testClearClearsTheCacheKeys(): void
     {
         $this->rateLimiter->hit('key', 60);
 
@@ -108,7 +108,7 @@ class CacheRateLimiterTest extends TestCase
         $this->assertFalse($this->cache->has('key:timer'));
     }
 
-    public function testAvailableInReturnsPositiveValues()
+    public function testAvailableInReturnsPositiveValues(): void
     {
         $this->cache->put('key:timer:timer', Carbon::now()->subMinute()->getTimestamp(), 60);
 
@@ -116,7 +116,7 @@ class CacheRateLimiterTest extends TestCase
         $this->assertSame(0, $this->rateLimiter->availableIn('missing:timer'));
     }
 
-    public function testAttemptsCallbackReturnsTrue()
+    public function testAttemptsCallbackReturnsTrue(): void
     {
         $executed = false;
 
@@ -128,7 +128,7 @@ class CacheRateLimiterTest extends TestCase
         $this->assertSame(1, $this->rateLimiter->attempts('key'));
     }
 
-    public function testAttemptsCallbackReturnsCallbackReturn()
+    public function testAttemptsCallbackReturnsCallbackReturn(): void
     {
         $this->assertSame('foo', $this->rateLimiter->attempt('key', 6, function (): string {
             return 'foo';
@@ -157,7 +157,7 @@ class CacheRateLimiterTest extends TestCase
         $this->assertSame(6, $this->rateLimiter->attempts('key'));
     }
 
-    public function testAttemptsCallbackReturnsFalse()
+    public function testAttemptsCallbackReturnsFalse(): void
     {
         $this->cache->put('key', 2, 60);
         $this->cache->put('key:timer', time() + 60, 60);
@@ -170,7 +170,7 @@ class CacheRateLimiterTest extends TestCase
         $this->assertFalse($executed);
     }
 
-    public function testKeysAreSanitizedFromUnicodeCharacters()
+    public function testKeysAreSanitizedFromUnicodeCharacters(): void
     {
         $this->cache->put('john', 1, 60);
         $this->cache->put('john:timer', time() + 60, 60);
@@ -178,7 +178,7 @@ class CacheRateLimiterTest extends TestCase
         $this->assertTrue($this->rateLimiter->tooManyAttempts('jôhn', 1));
     }
 
-    public function testKeyIsSanitizedOnlyOnce()
+    public function testKeyIsSanitizedOnlyOnce(): void
     {
         $key = "john'doe";
         $cleanedKey = $this->rateLimiter->cleanRateLimiterKey($key);

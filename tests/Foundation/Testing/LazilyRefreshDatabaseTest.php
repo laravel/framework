@@ -64,7 +64,7 @@ class LazilyRefreshDatabaseTest extends TestCase
         );
     }
 
-    public function testDatabaseIsRefreshedOnInteraction()
+    public function testDatabaseIsRefreshedOnInteraction(): void
     {
         $kernel = new ConsoleKernelSpy;
         $this->app->instance(ConsoleKernelContract::class, $kernel);
@@ -77,7 +77,7 @@ class LazilyRefreshDatabaseTest extends TestCase
         ], $kernel->calls);
     }
 
-    public function testDatabaseIsNotRefreshedWithoutInteraction()
+    public function testDatabaseIsNotRefreshedWithoutInteraction(): void
     {
         $kernel = Double::for(ConsoleKernel::class);
         $this->app->instance(ConsoleKernelContract::class, $kernel);
@@ -90,7 +90,7 @@ class LazilyRefreshDatabaseTest extends TestCase
         $this->app->make('db')->getPdo();
     }
 
-    public function testNonDefaultConnectionTriggersRefresh()
+    public function testNonDefaultConnectionTriggersRefresh(): void
     {
         $kernel = new ConsoleKernelSpy;
         $this->app->instance(ConsoleKernelContract::class, $kernel);
@@ -105,7 +105,7 @@ class LazilyRefreshDatabaseTest extends TestCase
     }
 
     #[WithoutMigrationEvents]
-    public function testMigrationQueriesAreNotDispatchedToTheTestMethod()
+    public function testMigrationQueriesAreNotDispatchedToTheTestMethod(): void
     {
         $database = $this->app->make('db');
 

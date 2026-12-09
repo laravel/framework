@@ -16,7 +16,7 @@ class SupportFacadeTest extends TestCase
         FacadeStub::setFacadeApplication(null);
     }
 
-    public function testFacadeCallsUnderlyingApplication()
+    public function testFacadeCallsUnderlyingApplication(): void
     {
         $app = new ApplicationStub;
         $app->setAttributes(['foo' => new class
@@ -30,7 +30,7 @@ class SupportFacadeTest extends TestCase
         $this->assertSame('baz', FacadeStub::bar());
     }
 
-    public function testShouldReceiveReturnsAMockeryMock()
+    public function testShouldReceiveReturnsAMockeryMock(): void
     {
         $app = new ApplicationStub;
         $app->setAttributes(['foo' => new stdClass]);
@@ -40,7 +40,7 @@ class SupportFacadeTest extends TestCase
         $this->assertSame('baz', $app['foo']->foo('bar'));
     }
 
-    public function testSpyReturnsAMockerySpy()
+    public function testSpyReturnsAMockerySpy(): void
     {
         $app = new ApplicationStub;
         $app->setAttributes(['foo' => new stdClass]);
@@ -52,7 +52,7 @@ class SupportFacadeTest extends TestCase
         $spy->shouldHaveReceived('foo');
     }
 
-    public function testShouldReceiveCanBeCalledTwice()
+    public function testShouldReceiveCanBeCalledTwice(): void
     {
         $app = new ApplicationStub;
         $app->setAttributes(['foo' => new stdClass]);
@@ -64,13 +64,13 @@ class SupportFacadeTest extends TestCase
         $this->assertSame('baz2', $app['foo']->foo2('bar2'));
     }
 
-    public function testCanBeMockedWithoutUnderlyingInstance()
+    public function testCanBeMockedWithoutUnderlyingInstance(): void
     {
         FacadeStub::expects('foo')->andReturn('bar');
         $this->assertSame('bar', FacadeStub::foo());
     }
 
-    public function testExpectsReturnsAMockeryMockWithExpectationRequired()
+    public function testExpectsReturnsAMockeryMockWithExpectationRequired(): void
     {
         $app = new ApplicationStub;
         $app->setAttributes(['foo' => new stdClass]);
@@ -80,7 +80,7 @@ class SupportFacadeTest extends TestCase
         $this->assertSame('baz', $app['foo']->foo('bar'));
     }
 
-    public function testFacadeResolvesAgainAfterClearingSpecific()
+    public function testFacadeResolvesAgainAfterClearingSpecific(): void
     {
         $app = new ApplicationStub;
         $app->setAttributes(['foo' => $service = new FacadeTestService]);
@@ -100,7 +100,7 @@ class SupportFacadeTest extends TestCase
         $this->assertSame(3, $service->calls);
     }
 
-    public function testFacadeResolvesAgainAfterClearingAll()
+    public function testFacadeResolvesAgainAfterClearingAll(): void
     {
         $app = new ApplicationStub;
         $app->setAttributes(['foo' => $service = new FacadeTestService]);

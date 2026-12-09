@@ -18,7 +18,7 @@ class QueueRedisQueueTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testGetQueueRemainsUnchangedForNonCluster()
+    public function testGetQueueRemainsUnchangedForNonCluster(): void
     {
         $redis = Double::for(Factory::class);
         $queue = new RedisQueue($redis, 'default');
@@ -26,7 +26,7 @@ class QueueRedisQueueTest extends TestCase
         $this->assertSame('queues:emails', $queue->getQueue('emails'));
     }
 
-    public function testGetQueueRemainsUnchangedForCluster()
+    public function testGetQueueRemainsUnchangedForCluster(): void
     {
         $redis = Double::for(Factory::class);
         $queue = new RedisQueue($redis, 'default');
@@ -36,7 +36,7 @@ class QueueRedisQueueTest extends TestCase
         $this->assertSame('queues:emails', $queue->getQueue('emails'));
     }
 
-    public function testGetRedisKeyReturnsPlainKeyForNonCluster()
+    public function testGetRedisKeyReturnsPlainKeyForNonCluster(): void
     {
         $redis = Double::for(Factory::class);
         $queue = new TestableRedisQueue($redis, 'default');
@@ -48,7 +48,7 @@ class QueueRedisQueueTest extends TestCase
         $this->assertSame('queues:emails', $queue->testGetQueueRedisKey('emails'));
     }
 
-    public function testGetRedisKeyWrapsWithHashTagsForPhpRedisCluster()
+    public function testGetRedisKeyWrapsWithHashTagsForPhpRedisCluster(): void
     {
         $redis = Double::for(Factory::class);
         $queue = new TestableRedisQueue($redis, 'default');
@@ -60,7 +60,7 @@ class QueueRedisQueueTest extends TestCase
         $this->assertSame('queues:{emails}', $queue->testGetQueueRedisKey('emails'));
     }
 
-    public function testGetRedisKeyWrapsWithHashTagsForPredisCluster()
+    public function testGetRedisKeyWrapsWithHashTagsForPredisCluster(): void
     {
         $redis = Double::for(Factory::class);
         $queue = new TestableRedisQueue($redis, 'default');
@@ -72,7 +72,7 @@ class QueueRedisQueueTest extends TestCase
         $this->assertSame('queues:{emails}', $queue->testGetQueueRedisKey('emails'));
     }
 
-    public function testGetRedisKeyDoesNotDoubleWrapExistingHashTags()
+    public function testGetRedisKeyDoesNotDoubleWrapExistingHashTags(): void
     {
         $redis = Double::for(Factory::class);
         $queue = new TestableRedisQueue($redis, '{default}');
@@ -84,7 +84,7 @@ class QueueRedisQueueTest extends TestCase
         $this->assertSame('queues:{custom}', $queue->testGetQueueRedisKey('{custom}'));
     }
 
-    public function testGetRedisKeySkipsWrappingWhenQueueNameContainsBraces()
+    public function testGetRedisKeySkipsWrappingWhenQueueNameContainsBraces(): void
     {
         $redis = Double::for(Factory::class);
         $queue = new TestableRedisQueue($redis, 'default');
@@ -96,7 +96,7 @@ class QueueRedisQueueTest extends TestCase
         $this->assertSame('queues:process-{batch}-results', $queue->testGetQueueRedisKey('process-{batch}-results'));
     }
 
-    public function testGetRedisKeyWrapsEmptyHashTagOnCluster()
+    public function testGetRedisKeyWrapsEmptyHashTagOnCluster(): void
     {
         $redis = Double::for(Factory::class);
         $queue = new TestableRedisQueue($redis, 'default');
@@ -108,7 +108,7 @@ class QueueRedisQueueTest extends TestCase
         $this->assertSame('queues:{my{}queue}', $queue->testGetQueueRedisKey('my{}queue'));
     }
 
-    public function testGetRedisKeyWrapsUnmatchedOpeningBrace()
+    public function testGetRedisKeyWrapsUnmatchedOpeningBrace(): void
     {
         $redis = Double::for(Factory::class);
         $queue = new TestableRedisQueue($redis, 'default');
@@ -120,7 +120,7 @@ class QueueRedisQueueTest extends TestCase
         $this->assertSame('queues:{my{broken}', $queue->testGetQueueRedisKey('my{broken'));
     }
 
-    public function testGetRedisKeyWrapsUnmatchedClosingBrace()
+    public function testGetRedisKeyWrapsUnmatchedClosingBrace(): void
     {
         $redis = Double::for(Factory::class);
         $queue = new TestableRedisQueue($redis, 'default');
@@ -132,7 +132,7 @@ class QueueRedisQueueTest extends TestCase
         $this->assertSame('queues:{broken}queue}', $queue->testGetQueueRedisKey('broken}queue'));
     }
 
-    public function testGetRedisKeyWrapsEmptyFirstHashTagFollowedByValidPair()
+    public function testGetRedisKeyWrapsEmptyFirstHashTagFollowedByValidPair(): void
     {
         $redis = Double::for(Factory::class);
         $queue = new TestableRedisQueue($redis, 'default');
@@ -145,7 +145,7 @@ class QueueRedisQueueTest extends TestCase
         $this->assertSame('queues:{foo{}{bar}}', $queue->testGetQueueRedisKey('foo{}{bar}'));
     }
 
-    public function testIsClusterConnectionCachesResult()
+    public function testIsClusterConnectionCachesResult(): void
     {
         $redis = Double::for(Factory::class);
         $queue = new TestableRedisQueue($redis, 'default');
@@ -159,7 +159,7 @@ class QueueRedisQueueTest extends TestCase
         $this->assertTrue($queue->testIsClusterConnection());
     }
 
-    public function testAllQueueNamesStripsClusterBraces()
+    public function testAllQueueNamesStripsClusterBraces(): void
     {
         $redis = Double::for(Factory::class);
         $connection = Double::for(PhpRedisConnection::class)->passthru();
@@ -171,7 +171,7 @@ class QueueRedisQueueTest extends TestCase
     }
 
     #[RequiresPhpExtension('redis')]
-    public function testScanningQueueNamesDoesNotDoublePrefixTheMatchPattern()
+    public function testScanningQueueNamesDoesNotDoublePrefixTheMatchPattern(): void
     {
         $redis = Double::for(Factory::class);
         $connection = Double::for(PhpRedisClusterConnection::class);

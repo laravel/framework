@@ -45,7 +45,7 @@ class LazilyRefreshDatabaseWithoutMigrationEventsTest extends TestCase
         );
     }
 
-    public function testMigrationQueriesAreNotDispatchedToTheTest()
+    public function testMigrationQueriesAreNotDispatchedToTheTest(): void
     {
         $database = $this->app->make('db');
 

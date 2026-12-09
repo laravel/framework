@@ -30,7 +30,7 @@ class CacheEventsTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testHasTriggersEvents()
+    public function testHasTriggersEvents(): void
     {
         $dispatcher = $this->getDispatcher();
         $repository = $this->getRepository($dispatcher);
@@ -54,7 +54,7 @@ class CacheEventsTest extends TestCase
         $this->assertSame([], $this->dispatchedEvents);
     }
 
-    public function testGetTriggersEvents()
+    public function testGetTriggersEvents(): void
     {
         $dispatcher = $this->getDispatcher();
         $repository = $this->getRepository($dispatcher);
@@ -83,7 +83,7 @@ class CacheEventsTest extends TestCase
         $this->assertSame([], $this->dispatchedEvents);
     }
 
-    public function testPullTriggersEvents()
+    public function testPullTriggersEvents(): void
     {
         $dispatcher = $this->getDispatcher();
         $repository = $this->getRepository($dispatcher);
@@ -97,7 +97,7 @@ class CacheEventsTest extends TestCase
         $this->assertSame([], $this->dispatchedEvents);
     }
 
-    public function testPullTriggersEventsUsingTags()
+    public function testPullTriggersEventsUsingTags(): void
     {
         $dispatcher = $this->getDispatcher();
         $repository = $this->getRepository($dispatcher);
@@ -111,7 +111,7 @@ class CacheEventsTest extends TestCase
         $this->assertSame([], $this->dispatchedEvents);
     }
 
-    public function testPutTriggersEvents()
+    public function testPutTriggersEvents(): void
     {
         $dispatcher = $this->getDispatcher();
         $repository = $this->getRepository($dispatcher);
@@ -132,7 +132,7 @@ class CacheEventsTest extends TestCase
         $this->assertSame([], $this->dispatchedEvents);
     }
 
-    public function testAddTriggersEvents()
+    public function testAddTriggersEvents(): void
     {
         $dispatcher = $this->getDispatcher();
         $repository = $this->getRepository($dispatcher);
@@ -152,7 +152,7 @@ class CacheEventsTest extends TestCase
         $this->assertSame([], $this->dispatchedEvents);
     }
 
-    public function testForeverTriggersEvents()
+    public function testForeverTriggersEvents(): void
     {
         $dispatcher = $this->getDispatcher();
         $repository = $this->getRepository($dispatcher);
@@ -168,7 +168,7 @@ class CacheEventsTest extends TestCase
         $this->assertSame([], $this->dispatchedEvents);
     }
 
-    public function testRememberTriggersEvents()
+    public function testRememberTriggersEvents(): void
     {
         $dispatcher = $this->getDispatcher();
         $repository = $this->getRepository($dispatcher);
@@ -192,7 +192,7 @@ class CacheEventsTest extends TestCase
         $this->assertSame([], $this->dispatchedEvents);
     }
 
-    public function testRememberForeverTriggersEvents()
+    public function testRememberForeverTriggersEvents(): void
     {
         $dispatcher = $this->getDispatcher();
         $repository = $this->getRepository($dispatcher);
@@ -216,7 +216,7 @@ class CacheEventsTest extends TestCase
         $this->assertSame([], $this->dispatchedEvents);
     }
 
-    public function testForgetTriggersEvents()
+    public function testForgetTriggersEvents(): void
     {
         $dispatcher = $this->getDispatcher();
         $repository = $this->getRepository($dispatcher);
@@ -232,7 +232,7 @@ class CacheEventsTest extends TestCase
         $this->assertSame([], $this->dispatchedEvents);
     }
 
-    public function testForgetDoesTriggerFailedEventOnFailure()
+    public function testForgetDoesTriggerFailedEventOnFailure(): void
     {
         $dispatcher = $this->getDispatcher();
         $store = Double::for(Store::class);
@@ -247,7 +247,7 @@ class CacheEventsTest extends TestCase
         $this->assertSame([], $this->dispatchedEvents);
     }
 
-    public function testFlushTriggersEvents()
+    public function testFlushTriggersEvents(): void
     {
         $dispatcher = $this->getDispatcher();
         $repository = $this->getRepository($dispatcher);
@@ -259,7 +259,7 @@ class CacheEventsTest extends TestCase
         $this->assertSame([], $this->dispatchedEvents);
     }
 
-    public function testFlushLocksTriggersEvents()
+    public function testFlushLocksTriggersEvents(): void
     {
         $dispatcher = $this->getDispatcher();
         $repository = $this->getRepository($dispatcher);
@@ -271,7 +271,7 @@ class CacheEventsTest extends TestCase
         $this->assertSame([], $this->dispatchedEvents);
     }
 
-    public function testFlushFailureDoesDispatchEvent()
+    public function testFlushFailureDoesDispatchEvent(): void
     {
         $dispatcher = $this->getDispatcher();
 
@@ -289,7 +289,7 @@ class CacheEventsTest extends TestCase
         $this->assertSame([], $this->dispatchedEvents);
     }
 
-    public function testFlushLocksFailureDoesDispatchEvent()
+    public function testFlushLocksFailureDoesDispatchEvent(): void
     {
         $dispatcher = $this->getDispatcher();
 

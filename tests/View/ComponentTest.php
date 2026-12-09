@@ -53,7 +53,7 @@ class ComponentTest extends TestCase
         Component::resolveComponentsUsing(null);
     }
 
-    public function testInlineViewsGetCreated()
+    public function testInlineViewsGetCreated(): void
     {
         $this->config->expects('get')->with('view.compiled')->returns('/tmp');
         $this->viewFactory->expects('exists')->returns(false);
@@ -63,7 +63,7 @@ class ComponentTest extends TestCase
         $this->assertSame('__components::57b7a54afa0eb51fd9b88eec031c9e9e', $component->resolveView());
     }
 
-    public function testRawTemplatesGetCreated()
+    public function testRawTemplatesGetCreated(): void
     {
         $this->config->expects('get')->with('view.compiled')->returns('/tmp');
         $this->viewFactory->expects('exists')->never();
@@ -74,7 +74,7 @@ class ComponentTest extends TestCase
         $this->assertSame('__components::'.hash('xxh128', 'Hello {{ $title }}'), $component->resolveView());
     }
 
-    public function testRawTemplatesAreNeverResolvedAsViewNames()
+    public function testRawTemplatesAreNeverResolvedAsViewNames(): void
     {
         $this->config->expects('get')->with('view.compiled')->returns('/tmp');
         $this->viewFactory->expects('exists')->never();
@@ -94,7 +94,7 @@ class ComponentTest extends TestCase
         $this->assertSame('alert', file_get_contents('/tmp/'.hash('xxh128', 'alert').'.blade.php'));
     }
 
-    public function testRenderingRawTemplateClosureFromComponent()
+    public function testRenderingRawTemplateClosureFromComponent(): void
     {
         $this->config->expects('get')->with('view.compiled')->returns('/tmp');
         $this->viewFactory->expects('exists')->never();
@@ -121,7 +121,7 @@ class ComponentTest extends TestCase
         $this->assertSame('<p>Hello {{ $title }}</p>', file_get_contents("/tmp/{$hash}.blade.php"));
     }
 
-    public function testBladeViewCacheWithRawTemplateComponent()
+    public function testBladeViewCacheWithRawTemplateComponent(): void
     {
         $component = new TestRawTemplateComponent;
 
@@ -146,7 +146,7 @@ class ComponentTest extends TestCase
         $this->assertSame($compiledViewName, $component->resolveView());
     }
 
-    public function testRawTemplatesDoNotShareCacheWithViewNames()
+    public function testRawTemplatesDoNotShareCacheWithViewNames(): void
     {
         $this->viewFactory->expects('exists')->times(1)->with('alert')->returns(true);
         $this->config->expects('get')->with('view.compiled')->returns('/tmp');
@@ -160,7 +160,7 @@ class ComponentTest extends TestCase
         );
     }
 
-    public function testRegularViewsGetReturnedUsingViewHelper()
+    public function testRegularViewsGetReturnedUsingViewHelper(): void
     {
         $view = Double::for(View::class);
         $this->viewFactory->expects('make')->with('alert', [], [])->returns($view);
@@ -170,7 +170,7 @@ class ComponentTest extends TestCase
         $this->assertSame($view, $component->resolveView());
     }
 
-    public function testRenderingStringClosureFromComponent()
+    public function testRenderingStringClosureFromComponent(): void
     {
         $this->config->expects('get')->with('view.compiled')->returns('/tmp');
         $this->viewFactory->expects('exists')->returns(false);
@@ -201,7 +201,7 @@ class ComponentTest extends TestCase
         $this->assertSame('<p>Hello World</p>', file_get_contents("/tmp/{$hash}.blade.php"));
     }
 
-    public function testRegularViewsGetReturnedUsingViewMethod()
+    public function testRegularViewsGetReturnedUsingViewMethod(): void
     {
         $view = Double::for(View::class);
         $this->viewFactory->expects('make')->with('alert', [], [])->returns($view);
@@ -211,7 +211,7 @@ class ComponentTest extends TestCase
         $this->assertSame($view, $component->resolveView());
     }
 
-    public function testRegularViewNamesGetReturned()
+    public function testRegularViewNamesGetReturned(): void
     {
         $this->viewFactory->expects('exists')->returns(true);
         $this->viewFactory->expects('addNamespace')->never();
@@ -221,7 +221,7 @@ class ComponentTest extends TestCase
         $this->assertSame('alert', $component->resolveView());
     }
 
-    public function testHtmlableGetReturned()
+    public function testHtmlableGetReturned(): void
     {
         $component = new TestHtmlableReturningViewComponent;
 
@@ -231,14 +231,14 @@ class ComponentTest extends TestCase
         $this->assertSame('<p>Hello foo</p>', $view->toHtml());
     }
 
-    public function testResolveWithUnresolvableDependency()
+    public function testResolveWithUnresolvableDependency(): void
     {
         $this->expectExceptionObject(new BindingResolutionException('Unresolvable dependency resolving'));
 
         TestInlineViewComponentWhereRenderDependsOnProps::resolve([]);
     }
 
-    public function testResolveDependenciesWithoutContainer()
+    public function testResolveDependenciesWithoutContainer(): void
     {
         $component = TestInlineViewComponentWhereRenderDependsOnProps::resolve(['content' => 'foo']);
         $this->assertSame('foo', $component->render());
@@ -263,7 +263,7 @@ class ComponentTest extends TestCase
         $this->assertSame('ab', $component->render());
     }
 
-    public function testResolveDependenciesWithContainerIfNecessary()
+    public function testResolveDependenciesWithContainerIfNecessary(): void
     {
         $component = TestInlineViewComponentWithContainerDependencies::resolve([]);
         $this->assertSame($this->viewFactory, $component->dependency);
@@ -273,7 +273,7 @@ class ComponentTest extends TestCase
         $this->assertSame('foo', $component->render());
     }
 
-    public function testResolveComponentsUsing()
+    public function testResolveComponentsUsing(): void
     {
         $component = new TestInlineViewComponent;
 
@@ -287,7 +287,7 @@ class ComponentTest extends TestCase
         $this->assertSame($component, Component::resolve(['foo' => 'bar']));
     }
 
-    public function testBladeViewCacheWithRegularViewNameViewComponent()
+    public function testBladeViewCacheWithRegularViewNameViewComponent(): void
     {
         $component = new TestRegularViewNameViewComponent;
 
@@ -312,7 +312,7 @@ class ComponentTest extends TestCase
         $this->assertSame('alert', $component->resolveView());
     }
 
-    public function testBladeViewCacheWithInlineViewComponent()
+    public function testBladeViewCacheWithInlineViewComponent(): void
     {
         $component = new TestInlineViewComponent;
 
@@ -347,7 +347,7 @@ class ComponentTest extends TestCase
         $this->assertSame($compiledViewName, $component->resolveView());
     }
 
-    public function testBladeViewCacheWithInlineViewComponentWhereRenderDependsOnProps()
+    public function testBladeViewCacheWithInlineViewComponentWhereRenderDependsOnProps(): void
     {
         $componentA = new TestInlineViewComponentWhereRenderDependsOnProps('A');
         $componentB = new TestInlineViewComponentWhereRenderDependsOnProps('B');
@@ -386,7 +386,7 @@ class ComponentTest extends TestCase
         $this->assertSame([], $cacheA);
     }
 
-    public function testFactoryGetsSharedBetweenComponents()
+    public function testFactoryGetsSharedBetweenComponents(): void
     {
         $regular = new TestRegularViewNameViewComponent;
         $inline = new TestInlineViewComponent;
@@ -402,14 +402,14 @@ class ComponentTest extends TestCase
         $this->assertNotSame($this->viewFactory, $getFactory($inline));
     }
 
-    public function testComponentSlotIsEmpty()
+    public function testComponentSlotIsEmpty(): void
     {
         $slot = new ComponentSlot();
 
         $this->assertTrue((bool) $slot->isEmpty());
     }
 
-    public function testComponentSlotSanitizedEmpty()
+    public function testComponentSlotSanitizedEmpty(): void
     {
         // default sanitizer should remove all html tags
         $slot = new ComponentSlot('<!-- test -->');
@@ -426,7 +426,7 @@ class ComponentTest extends TestCase
         $this->assertFalse((bool) $moreComplexSlot->hasActualContent());
     }
 
-    public function testComponentSlotSanitizedNotEmpty()
+    public function testComponentSlotSanitizedNotEmpty(): void
     {
         // default sanitizer should remove all html tags
         $slot = new ComponentSlot('<!-- test -->not empty');
@@ -443,7 +443,7 @@ class ComponentTest extends TestCase
         $this->assertTrue((bool) $moreComplexSlot->hasActualContent());
     }
 
-    public function testComponentSlotIsNotEmpty()
+    public function testComponentSlotIsNotEmpty(): void
     {
         $slot = new ComponentSlot('test');
 

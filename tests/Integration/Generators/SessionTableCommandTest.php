@@ -6,7 +6,7 @@ use Illuminate\Session\Console\SessionTableCommand;
 
 class SessionTableCommandTest extends TestCase
 {
-    public function testCreateMakesMigration()
+    public function testCreateMakesMigration(): void
     {
         $this->artisan(SessionTableCommand::class)->assertExitCode(0);
 

@@ -18,7 +18,7 @@ class EventCacheCommandTest extends TestCase
         'bootstrap/cache/events.php',
     ];
 
-    public function testEventsAreCachedAtomically()
+    public function testEventsAreCachedAtomically(): void
     {
         $files = Double::for(Filesystem::class)->passthru(new Filesystem);
 

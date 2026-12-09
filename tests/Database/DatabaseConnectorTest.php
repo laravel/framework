@@ -19,7 +19,7 @@ class DatabaseConnectorTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testOptionResolution()
+    public function testOptionResolution(): void
     {
         $connector = new Connector;
         $connector->setDefaultOptions([0 => 'foo', 1 => 'bar']);
@@ -27,7 +27,7 @@ class DatabaseConnectorTest extends TestCase
     }
 
     #[DataProvider('mySqlConnectProvider')]
-    public function testMySqlConnectCallsCreateConnectionWithProperArguments($dsn, $config)
+    public function testMySqlConnectCallsCreateConnectionWithProperArguments($dsn, $config): void
     {
         $connector = $this->getMockBuilder(MySqlConnector::class)->onlyMethods(['createConnection', 'getOptions'])->getMock();
         $connection = Double::for(PDO::class);
@@ -49,7 +49,7 @@ class DatabaseConnectorTest extends TestCase
         ];
     }
 
-    public function testMySqlConnectCallsCreateConnectionWithIsolationLevel()
+    public function testMySqlConnectCallsCreateConnectionWithIsolationLevel(): void
     {
         $dsn = 'mysql:host=foo;dbname=bar';
         $config = ['host' => 'foo', 'database' => 'bar', 'collation' => 'utf8_unicode_ci', 'charset' => 'utf8', 'isolation_level' => 'REPEATABLE READ'];
@@ -66,7 +66,7 @@ class DatabaseConnectorTest extends TestCase
         $this->assertSame($result, $connection);
     }
 
-    public function testPostgresConnectCallsCreateConnectionWithProperArguments()
+    public function testPostgresConnectCallsCreateConnectionWithProperArguments(): void
     {
         $dsn = 'pgsql:host=foo;dbname=\'bar\';port=111;client_encoding=\'utf8\'';
         $config = ['host' => 'foo', 'database' => 'bar', 'port' => 111, 'charset' => 'utf8'];
@@ -84,7 +84,7 @@ class DatabaseConnectorTest extends TestCase
      * @param  string  $expectedSql
      */
     #[DataProvider('provideSearchPaths')]
-    public function testPostgresSearchPathIsSet($searchPath, $expectedSql)
+    public function testPostgresSearchPathIsSet($searchPath, $expectedSql): void
     {
         $dsn = 'pgsql:host=foo;dbname=\'bar\';client_encoding=\'utf8\'';
         $config = ['host' => 'foo', 'database' => 'bar', 'search_path' => $searchPath, 'charset' => 'utf8'];
@@ -170,7 +170,7 @@ class DatabaseConnectorTest extends TestCase
         ];
     }
 
-    public function testPostgresSearchPathFallbackToConfigKeySchema()
+    public function testPostgresSearchPathFallbackToConfigKeySchema(): void
     {
         $dsn = 'pgsql:host=foo;dbname=\'bar\';client_encoding=\'utf8\'';
         $config = ['host' => 'foo', 'database' => 'bar', 'schema' => ['public', '"user"'], 'charset' => 'utf8'];
@@ -186,7 +186,7 @@ class DatabaseConnectorTest extends TestCase
         $this->assertSame($result, $connection);
     }
 
-    public function testPostgresApplicationNameIsSet()
+    public function testPostgresApplicationNameIsSet(): void
     {
         $dsn = 'pgsql:host=foo;dbname=\'bar\';client_encoding=\'utf8\';application_name=\'Laravel App\'';
         $config = ['host' => 'foo', 'database' => 'bar', 'charset' => 'utf8', 'application_name' => 'Laravel App'];
@@ -199,7 +199,7 @@ class DatabaseConnectorTest extends TestCase
         $this->assertSame($result, $connection);
     }
 
-    public function testPostgresKeepaliveOptionsAreSet()
+    public function testPostgresKeepaliveOptionsAreSet(): void
     {
         $dsn = 'pgsql:host=foo;dbname=\'bar\';port=111;keepalives=1;keepalives_idle=600;keepalives_interval=30;keepalives_count=5';
         $config = ['host' => 'foo', 'database' => 'bar', 'port' => 111, 'keepalives' => 1, 'keepalives_idle' => 600, 'keepalives_interval' => 30, 'keepalives_count' => 5];
@@ -212,7 +212,7 @@ class DatabaseConnectorTest extends TestCase
         $this->assertSame($result, $connection);
     }
 
-    public function testPostgresKeepaliveOptionsAreOmittedWhenNotConfigured()
+    public function testPostgresKeepaliveOptionsAreOmittedWhenNotConfigured(): void
     {
         $dsn = 'pgsql:host=foo;dbname=\'bar\';port=111;keepalives_idle=600';
         $config = ['host' => 'foo', 'database' => 'bar', 'port' => 111, 'keepalives_idle' => 600];
@@ -225,7 +225,7 @@ class DatabaseConnectorTest extends TestCase
         $this->assertSame($result, $connection);
     }
 
-    public function testPostgresServerOptionsAreSet()
+    public function testPostgresServerOptionsAreSet(): void
     {
         $dsn = 'pgsql:host=foo;dbname=\'bar\';port=111;options=\'-c statement_timeout=5s -c search_path=public\'';
         $config = ['host' => 'foo', 'database' => 'bar', 'port' => 111, 'server_options' => ['statement_timeout' => '5s', 'search_path' => 'public']];
@@ -238,7 +238,7 @@ class DatabaseConnectorTest extends TestCase
         $this->assertSame($result, $connection);
     }
 
-    public function testPostgresServerOptionsAreOmittedWhenNotConfigured()
+    public function testPostgresServerOptionsAreOmittedWhenNotConfigured(): void
     {
         $dsn = 'pgsql:host=foo;dbname=\'bar\';port=111';
         $config = ['host' => 'foo', 'database' => 'bar', 'port' => 111, 'server_options' => []];
@@ -251,7 +251,7 @@ class DatabaseConnectorTest extends TestCase
         $this->assertSame($result, $connection);
     }
 
-    public function testPostgresServerOptionValuesAreEscaped()
+    public function testPostgresServerOptionValuesAreEscaped(): void
     {
         $dsn = 'pgsql:host=foo;dbname=\'bar\';port=111;options=\'-c application_name=my\\\\ app -c custom.tag=o\\\'clock\'';
         $config = ['host' => 'foo', 'database' => 'bar', 'port' => 111, 'server_options' => ['application_name' => 'my app', 'custom.tag' => "o'clock"]];
@@ -264,7 +264,7 @@ class DatabaseConnectorTest extends TestCase
         $this->assertSame($result, $connection);
     }
 
-    public function testPostgresApplicationUseAlternativeDatabaseName()
+    public function testPostgresApplicationUseAlternativeDatabaseName(): void
     {
         $dsn = 'pgsql:dbname=\'baz\'';
         $config = ['database' => 'bar', 'connect_via_database' => 'baz'];
@@ -277,7 +277,7 @@ class DatabaseConnectorTest extends TestCase
         $this->assertSame($result, $connection);
     }
 
-    public function testPostgresApplicationUseAlternativeDatabaseNameAndPort()
+    public function testPostgresApplicationUseAlternativeDatabaseNameAndPort(): void
     {
         $dsn = 'pgsql:dbname=\'baz\';port=2345';
         $config = ['database' => 'bar', 'connect_via_database' => 'baz', 'port' => 5432, 'connect_via_port' => 2345];
@@ -290,7 +290,7 @@ class DatabaseConnectorTest extends TestCase
         $this->assertSame($result, $connection);
     }
 
-    public function testPostgresConnectorReadsIsolationLevelFromConfig()
+    public function testPostgresConnectorReadsIsolationLevelFromConfig(): void
     {
         $dsn = 'pgsql:host=foo;dbname=\'bar\';port=111';
         $config = ['host' => 'foo', 'database' => 'bar', 'port' => 111, 'isolation_level' => 'SERIALIZABLE'];
@@ -306,7 +306,7 @@ class DatabaseConnectorTest extends TestCase
         $this->assertSame($result, $connection);
     }
 
-    public function testSQLiteMemoryDatabasesMayBeConnectedTo()
+    public function testSQLiteMemoryDatabasesMayBeConnectedTo(): void
     {
         $dsn = 'sqlite::memory:';
         $config = ['database' => ':memory:'];
@@ -319,7 +319,7 @@ class DatabaseConnectorTest extends TestCase
         $this->assertSame($result, $connection);
     }
 
-    public function testSQLiteNamedMemoryDatabasesMayBeConnectedTo()
+    public function testSQLiteNamedMemoryDatabasesMayBeConnectedTo(): void
     {
         $dsn = 'sqlite:file:mydb?mode=memory&cache=shared';
         $config = ['database' => 'file:mydb?mode=memory&cache=shared'];
@@ -332,7 +332,7 @@ class DatabaseConnectorTest extends TestCase
         $this->assertSame($result, $connection);
     }
 
-    public function testSQLiteFileDatabasesMayBeConnectedTo()
+    public function testSQLiteFileDatabasesMayBeConnectedTo(): void
     {
         $dsn = 'sqlite:'.__DIR__;
         $config = ['database' => __DIR__];
@@ -345,7 +345,7 @@ class DatabaseConnectorTest extends TestCase
         $this->assertSame($result, $connection);
     }
 
-    public function testSqlServerConnectCallsCreateConnectionWithProperArguments()
+    public function testSqlServerConnectCallsCreateConnectionWithProperArguments(): void
     {
         $config = ['host' => 'foo', 'database' => 'bar', 'port' => 111];
         $dsn = $this->getDsn($config);
@@ -358,7 +358,7 @@ class DatabaseConnectorTest extends TestCase
         $this->assertSame($result, $connection);
     }
 
-    public function testSqlServerConnectDoesNotSetApplicationIntentForFalseReadonly()
+    public function testSqlServerConnectDoesNotSetApplicationIntentForFalseReadonly(): void
     {
         $config = ['host' => 'foo', 'database' => 'bar', 'port' => 111, 'readonly' => false];
         $dsn = $this->getDsn($config);
@@ -371,7 +371,7 @@ class DatabaseConnectorTest extends TestCase
         $this->assertSame($result, $connection);
     }
 
-    public function testSqlServerConnectCallsCreateConnectionWithOptionalArguments()
+    public function testSqlServerConnectCallsCreateConnectionWithOptionalArguments(): void
     {
         $config = ['host' => 'foo', 'database' => 'bar', 'port' => 111, 'readonly' => true, 'charset' => 'utf-8', 'pooling' => false, 'appname' => 'baz'];
         $dsn = $this->getDsn($config);
@@ -384,7 +384,7 @@ class DatabaseConnectorTest extends TestCase
         $this->assertSame($result, $connection);
     }
 
-    public function testSqlServerConnectBuildsDsnWithAdditionalOptions()
+    public function testSqlServerConnectBuildsDsnWithAdditionalOptions(): void
     {
         $config = [
             'host' => '127.0.0.1',
@@ -409,7 +409,7 @@ class DatabaseConnectorTest extends TestCase
     }
 
     #[RequiresPhpExtension('odbc')]
-    public function testSqlServerConnectCallsCreateConnectionWithPreferredODBC()
+    public function testSqlServerConnectCallsCreateConnectionWithPreferredODBC(): void
     {
         $config = ['odbc' => true, 'odbc_datasource_name' => 'server=localhost;database=test;'];
         $dsn = $this->getDsn($config);

@@ -36,7 +36,7 @@ class QueueBeanstalkdQueueTest extends TestCase
      */
     private $container;
 
-    public function testPushProperlyPushesJobOntoBeanstalkd()
+    public function testPushProperlyPushesJobOntoBeanstalkd(): void
     {
         $uuid = Str::uuid();
 
@@ -60,7 +60,7 @@ class QueueBeanstalkdQueueTest extends TestCase
         Str::createUuidsNormally();
     }
 
-    public function testDelayedPushProperlyPushesJobOntoBeanstalkd()
+    public function testDelayedPushProperlyPushesJobOntoBeanstalkd(): void
     {
         $uuid = Str::uuid();
 
@@ -84,7 +84,7 @@ class QueueBeanstalkdQueueTest extends TestCase
         Str::createUuidsNormally();
     }
 
-    public function testBulkRespectsDelayAttributeWhenPushingOntoBeanstalkd()
+    public function testBulkRespectsDelayAttributeWhenPushingOntoBeanstalkd(): void
     {
         $this->setQueue('default', 60);
         $pheanstalk = $this->queue->getPheanstalk();
@@ -94,7 +94,7 @@ class QueueBeanstalkdQueueTest extends TestCase
         $this->queue->bulk([new BeanstalkdJobWithDelayAttribute], ['data']);
     }
 
-    public function testPopProperlyPopsJobOffOfBeanstalkd()
+    public function testPopProperlyPopsJobOffOfBeanstalkd(): void
     {
         $this->setQueue('default', 60);
         $tube = new TubeName('default');
@@ -113,7 +113,7 @@ class QueueBeanstalkdQueueTest extends TestCase
         $this->assertInstanceOf(BeanstalkdJob::class, $result);
     }
 
-    public function testBlockingPopProperlyPopsJobOffOfBeanstalkd()
+    public function testBlockingPopProperlyPopsJobOffOfBeanstalkd(): void
     {
         $this->setQueue('default', 60, 60);
         $tube = new TubeName('default');
@@ -132,7 +132,7 @@ class QueueBeanstalkdQueueTest extends TestCase
         $this->assertInstanceOf(BeanstalkdJob::class, $result);
     }
 
-    public function testDeleteProperlyRemoveJobsOffBeanstalkd()
+    public function testDeleteProperlyRemoveJobsOffBeanstalkd(): void
     {
         $this->setQueue('default', 60);
 

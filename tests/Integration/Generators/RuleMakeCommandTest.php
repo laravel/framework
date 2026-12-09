@@ -8,7 +8,7 @@ class RuleMakeCommandTest extends TestCase
         'app/Rules/Foo.php',
     ];
 
-    public function testItCanGenerateRuleFile()
+    public function testItCanGenerateRuleFile(): void
     {
         $this->artisan('make:rule', ['name' => 'Foo'])
             ->assertExitCode(0);
@@ -20,7 +20,7 @@ class RuleMakeCommandTest extends TestCase
         ], 'app/Rules/Foo.php');
     }
 
-    public function testItCanGenerateInvokableRuleFile()
+    public function testItCanGenerateInvokableRuleFile(): void
     {
         $this->artisan('make:rule', ['name' => 'Foo'])
             ->assertExitCode(0);
@@ -33,7 +33,7 @@ class RuleMakeCommandTest extends TestCase
         ], 'app/Rules/Foo.php');
     }
 
-    public function testItCanGenerateImplicitRuleFile()
+    public function testItCanGenerateImplicitRuleFile(): void
     {
         $this->artisan('make:rule', ['name' => 'Foo', '--implicit' => true])
             ->assertExitCode(0);

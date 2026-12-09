@@ -12,7 +12,7 @@ class SupportCapsuleManagerTraitTest extends TestCase
 {
     use CapsuleManagerTrait;
 
-    public function testSetupContainerForCapsule()
+    public function testSetupContainerForCapsule(): void
     {
         $this->container = null;
         $app = new Container;
@@ -22,7 +22,7 @@ class SupportCapsuleManagerTraitTest extends TestCase
         $this->assertInstanceOf(Fluent::class, $app['config']);
     }
 
-    public function testSetupContainerForCapsuleWhenConfigIsBound()
+    public function testSetupContainerForCapsuleWhenConfigIsBound(): void
     {
         $this->container = null;
         $app = new Container;

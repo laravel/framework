@@ -21,7 +21,7 @@ class DatabaseMigrationMigrateCommandTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testBasicMigrationsCallMigratorWithProperArguments()
+    public function testBasicMigrationsCallMigratorWithProperArguments(): void
     {
         $migrator = Double::for(Migrator::class);
         $dispatcher = new EventsDispatcher;
@@ -41,7 +41,7 @@ class DatabaseMigrationMigrateCommandTest extends TestCase
         $this->runCommand($command);
     }
 
-    public function testMigrationsCanBeRunWithStoredSchema()
+    public function testMigrationsCanBeRunWithStoredSchema(): void
     {
         $migrator = Double::for(Migrator::class);
         $dispatcher = new EventFake(new EventsDispatcher);
@@ -71,7 +71,7 @@ class DatabaseMigrationMigrateCommandTest extends TestCase
         $dispatcher->assertDispatchedOnce(SchemaLoaded::class);
     }
 
-    public function testMigrationRepositoryCreatedWhenNecessary()
+    public function testMigrationRepositoryCreatedWhenNecessary(): void
     {
         $migrator = Double::for(Migrator::class);
         $dispatcher = new EventsDispatcher;
@@ -93,7 +93,7 @@ class DatabaseMigrationMigrateCommandTest extends TestCase
         $this->runCommand($command);
     }
 
-    public function testTheCommandMayBePretended()
+    public function testTheCommandMayBePretended(): void
     {
         $migrator = Double::for(Migrator::class);
         $dispatcher = new EventsDispatcher;
@@ -113,7 +113,7 @@ class DatabaseMigrationMigrateCommandTest extends TestCase
         $this->runCommand($command, ['--pretend' => true]);
     }
 
-    public function testTheDatabaseMayBeSet()
+    public function testTheDatabaseMayBeSet(): void
     {
         $migrator = Double::for(Migrator::class);
         $dispatcher = new EventsDispatcher;
@@ -133,7 +133,7 @@ class DatabaseMigrationMigrateCommandTest extends TestCase
         $this->runCommand($command, ['--database' => 'foo']);
     }
 
-    public function testStepMayBeSet()
+    public function testStepMayBeSet(): void
     {
         $migrator = Double::for(Migrator::class);
         $dispatcher = new EventsDispatcher;
@@ -153,7 +153,7 @@ class DatabaseMigrationMigrateCommandTest extends TestCase
         $this->runCommand($command, ['--step' => true]);
     }
 
-    public function testSchemaOnlySkipsMigrations()
+    public function testSchemaOnlySkipsMigrations(): void
     {
         $migrator = Double::for(Migrator::class);
         $dispatcher = new EventsDispatcher;

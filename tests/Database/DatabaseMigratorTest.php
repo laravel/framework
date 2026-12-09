@@ -22,7 +22,7 @@ class DatabaseMigratorTest extends TestCase
         (new ReflectionProperty(Migrator::class, 'connectionResolverCallback'))->setValue(null, null);
     }
 
-    public function testResolveConnectionUsesDirectVariantWhenConfigured()
+    public function testResolveConnectionUsesDirectVariantWhenConfigured(): void
     {
         $resolver = new DatabaseMigratorTestResolver;
         $resolver->connections['pgsql'] = new DatabaseMigratorTestConnection(true);
@@ -31,7 +31,7 @@ class DatabaseMigratorTest extends TestCase
         $this->assertSame($directConnection, $this->migrator($resolver)->resolveConnection('pgsql'));
     }
 
-    public function testResolveConnectionLeavesExplicitSuffixesUntouched()
+    public function testResolveConnectionLeavesExplicitSuffixesUntouched(): void
     {
         $resolver = new DatabaseMigratorTestResolver;
         $resolver->connections['pgsql::write'] = $connection = new DatabaseMigratorTestConnection(false);
@@ -39,7 +39,7 @@ class DatabaseMigratorTest extends TestCase
         $this->assertSame($connection, $this->migrator($resolver)->resolveConnection('pgsql::write'));
     }
 
-    public function testResolveConnectionPassesThroughWhenDirectConnectionIsNotConfigured()
+    public function testResolveConnectionPassesThroughWhenDirectConnectionIsNotConfigured(): void
     {
         $resolver = new DatabaseMigratorTestResolver;
         $resolver->connections['sqlite'] = $connection = new DatabaseMigratorTestConnection(false);
@@ -47,7 +47,7 @@ class DatabaseMigratorTest extends TestCase
         $this->assertSame($connection, $this->migrator($resolver)->resolveConnection('sqlite'));
     }
 
-    public function testCustomConnectionResolverCallbackKeepsPriority()
+    public function testCustomConnectionResolverCallbackKeepsPriority(): void
     {
         $resolver = new DatabaseMigratorTestResolver;
         $connection = new Connection(new PDO('sqlite::memory:'));
@@ -61,7 +61,7 @@ class DatabaseMigratorTest extends TestCase
         $this->assertSame($connection, $this->migrator($resolver)->resolveConnection('pgsql'));
     }
 
-    public function testSetConnectionUsesDirectVariantForRepositoryAndDefaultConnection()
+    public function testSetConnectionUsesDirectVariantForRepositoryAndDefaultConnection(): void
     {
         $resolver = new DatabaseMigratorTestResolver;
         $resolver->connections['pgsql'] = new DatabaseMigratorTestConnection(true);
@@ -75,7 +75,7 @@ class DatabaseMigratorTest extends TestCase
         $this->assertSame('pgsql::direct', $repository->source);
     }
 
-    public function testSetConnectionNullPreservesDefaultConnectionBehaviorWithoutDirectConnection()
+    public function testSetConnectionNullPreservesDefaultConnectionBehaviorWithoutDirectConnection(): void
     {
         $resolver = new DatabaseMigratorTestResolver;
         $resolver->default = 'sqlite';
@@ -90,7 +90,7 @@ class DatabaseMigratorTest extends TestCase
         $this->assertNull($repository->source);
     }
 
-    public function testSetConnectionNullUsesDirectVariantWhenDefaultConnectionHasDirectConnection()
+    public function testSetConnectionNullUsesDirectVariantWhenDefaultConnectionHasDirectConnection(): void
     {
         $resolver = new DatabaseMigratorTestResolver;
         $resolver->default = 'pgsql';
@@ -105,7 +105,7 @@ class DatabaseMigratorTest extends TestCase
         $this->assertSame('pgsql::direct', $repository->source);
     }
 
-    public function testRunMethodPreservesDirectConnectionName()
+    public function testRunMethodPreservesDirectConnectionName(): void
     {
         $resolver = new DatabaseMigratorTestResolver;
         $migrator = $this->migrator($resolver);
@@ -130,7 +130,7 @@ class DatabaseMigratorTest extends TestCase
         $this->assertSame('pgsql', $resolver->getDefaultConnection());
     }
 
-    public function testUsingConnectionRestoresOriginalDefaultConnectionWithoutReroutingToDirect()
+    public function testUsingConnectionRestoresOriginalDefaultConnectionWithoutReroutingToDirect(): void
     {
         $resolver = new DatabaseMigratorTestResolver;
         $resolver->connections['pgsql'] = new DatabaseMigratorTestConnection(true);

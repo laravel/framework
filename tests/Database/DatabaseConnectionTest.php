@@ -34,7 +34,7 @@ class DatabaseConnectionTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testSettingDefaultCallsGetDefaultGrammar()
+    public function testSettingDefaultCallsGetDefaultGrammar(): void
     {
         $connection = $this->getMockConnection();
         $mock = new Grammar($connection);
@@ -43,7 +43,7 @@ class DatabaseConnectionTest extends TestCase
         $this->assertEquals($mock, $connection->getQueryGrammar());
     }
 
-    public function testSettingDefaultCallsGetDefaultPostProcessor()
+    public function testSettingDefaultCallsGetDefaultPostProcessor(): void
     {
         $connection = $this->getMockConnection();
         $mock = new Processor;
@@ -52,21 +52,21 @@ class DatabaseConnectionTest extends TestCase
         $this->assertEquals($mock, $connection->getPostProcessor());
     }
 
-    public function testSelectOneCallsSelectAndReturnsSingleResult()
+    public function testSelectOneCallsSelectAndReturnsSingleResult(): void
     {
         $connection = $this->getMockConnection(['select']);
         $connection->expects($this->once())->method('select')->with('foo', ['bar' => 'baz'])->willReturn(['foo']);
         $this->assertSame('foo', $connection->selectOne('foo', ['bar' => 'baz']));
     }
 
-    public function testScalarCallsSelectOneAndReturnsSingleResult()
+    public function testScalarCallsSelectOneAndReturnsSingleResult(): void
     {
         $connection = $this->getMockConnection(['selectOne']);
         $connection->expects($this->once())->method('selectOne')->with('select count(*) from tbl')->willReturn((object) ['count(*)' => 5]);
         $this->assertSame(5, $connection->scalar('select count(*) from tbl'));
     }
 
-    public function testScalarThrowsExceptionIfMultipleColumnsAreSelected()
+    public function testScalarThrowsExceptionIfMultipleColumnsAreSelected(): void
     {
         $connection = $this->getMockConnection(['selectOne']);
         $connection->expects($this->once())->method('selectOne')->with('select a, b from tbl')->willReturn((object) ['a' => 'a', 'b' => 'b']);
@@ -74,14 +74,14 @@ class DatabaseConnectionTest extends TestCase
         $connection->scalar('select a, b from tbl');
     }
 
-    public function testScalarReturnsNullIfUnderlyingSelectReturnsNoRows()
+    public function testScalarReturnsNullIfUnderlyingSelectReturnsNoRows(): void
     {
         $connection = $this->getMockConnection(['selectOne']);
         $connection->expects($this->once())->method('selectOne')->with('select foo from tbl where 0=1')->willReturn(null);
         $this->assertNull($connection->scalar('select foo from tbl where 0=1'));
     }
 
-    public function testSelectProperlyCallsPDO()
+    public function testSelectProperlyCallsPDO(): void
     {
         $pdo = $this->getMockBuilder(DatabaseConnectionTestMockPDO::class)->onlyMethods(['prepare'])->getMock();
         $writePdo = $this->getMockBuilder(DatabaseConnectionTestMockPDO::class)->onlyMethods(['prepare'])->getMock();
@@ -105,7 +105,7 @@ class DatabaseConnectionTest extends TestCase
         $this->assertIsNumeric($log[0]['time']);
     }
 
-    public function testSelectResultsetsReturnsMultipleRowset()
+    public function testSelectResultsetsReturnsMultipleRowset(): void
     {
         $pdo = $this->getMockBuilder(DatabaseConnectionTestMockPDO::class)->onlyMethods(['prepare'])->getMock();
         $writePdo = $this->getMockBuilder(DatabaseConnectionTestMockPDO::class)->onlyMethods(['prepare'])->getMock();
@@ -134,7 +134,7 @@ class DatabaseConnectionTest extends TestCase
         $this->assertIsNumeric($log[0]['time']);
     }
 
-    public function testInsertCallsTheStatementMethod()
+    public function testInsertCallsTheStatementMethod(): void
     {
         $connection = $this->getMockConnection(['statement']);
         $connection->expects($this->once())->method('statement')->with('foo', ['bar'])->willReturn('baz');
@@ -142,7 +142,7 @@ class DatabaseConnectionTest extends TestCase
         $this->assertSame('baz', $results);
     }
 
-    public function testUpdateCallsTheAffectingStatementMethod()
+    public function testUpdateCallsTheAffectingStatementMethod(): void
     {
         $connection = $this->getMockConnection(['affectingStatement']);
         $connection->expects($this->once())->method('affectingStatement')->with('foo', ['bar'])->willReturn('baz');
@@ -150,7 +150,7 @@ class DatabaseConnectionTest extends TestCase
         $this->assertSame('baz', $results);
     }
 
-    public function testDeleteCallsTheAffectingStatementMethod()
+    public function testDeleteCallsTheAffectingStatementMethod(): void
     {
         $connection = $this->getMockConnection(['affectingStatement']);
         $connection->expects($this->once())->method('affectingStatement')->with('foo', ['bar'])->willReturn(true);
@@ -158,7 +158,7 @@ class DatabaseConnectionTest extends TestCase
         $this->assertTrue($results);
     }
 
-    public function testStatementProperlyCallsPDO()
+    public function testStatementProperlyCallsPDO(): void
     {
         $pdo = $this->getMockBuilder(DatabaseConnectionTestMockPDO::class)->onlyMethods(['prepare'])->getMock();
         $statement = $this->getMockBuilder('PDOStatement')->onlyMethods(['execute', 'bindValue'])->getMock();
@@ -175,7 +175,7 @@ class DatabaseConnectionTest extends TestCase
         $this->assertIsNumeric($log[0]['time']);
     }
 
-    public function testAffectingStatementProperlyCallsPDO()
+    public function testAffectingStatementProperlyCallsPDO(): void
     {
         $pdo = $this->getMockBuilder(DatabaseConnectionTestMockPDO::class)->onlyMethods(['prepare'])->getMock();
         $statement = $this->getMockBuilder('PDOStatement')->onlyMethods(['execute', 'rowCount', 'bindValue'])->getMock();
@@ -194,7 +194,7 @@ class DatabaseConnectionTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testTransactionLevelNotIncrementedOnTransactionException()
+    public function testTransactionLevelNotIncrementedOnTransactionException(): void
     {
         $pdo = $this->createMock(DatabaseConnectionTestMockPDO::class);
         $pdo->expects($this->once())->method('beginTransaction')->willThrowException(new Exception);
@@ -207,7 +207,7 @@ class DatabaseConnectionTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testBeginTransactionMethodRetriesOnFailure()
+    public function testBeginTransactionMethodRetriesOnFailure(): void
     {
         $pdo = $this->createMock(DatabaseConnectionTestMockPDO::class);
         $pdo->method('beginTransaction')
@@ -219,7 +219,7 @@ class DatabaseConnectionTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testBeginTransactionMethodReconnectsMissingConnection()
+    public function testBeginTransactionMethodReconnectsMissingConnection(): void
     {
         $connection = $this->getMockConnection();
         $connection->setReconnector(function ($connection): void {
@@ -232,7 +232,7 @@ class DatabaseConnectionTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testConnectionIsReestablishedAfterTheConnectionIsLostDuringRollBack()
+    public function testConnectionIsReestablishedAfterTheConnectionIsLostDuringRollBack(): void
     {
         $pdo = $this->createMock(DatabaseConnectionTestMockPDO::class);
         $pdo->method('inTransaction')->willReturn(true);
@@ -262,7 +262,7 @@ class DatabaseConnectionTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testNestedTransactionIsRolledBackToItsSavepointOnConcurrencyError()
+    public function testNestedTransactionIsRolledBackToItsSavepointOnConcurrencyError(): void
     {
         $pdo = $this->createMock(DatabaseConnectionTestMockPDO::class);
         $pdo->expects($this->once())->method('beginTransaction');
@@ -289,7 +289,7 @@ class DatabaseConnectionTest extends TestCase
         }
     }
 
-    public function testBeginTransactionMethodNeverRetriesIfWithinTransaction()
+    public function testBeginTransactionMethodNeverRetriesIfWithinTransaction(): void
     {
         $pdo = $this->createMock(DatabaseConnectionTestMockPDO::class);
         $pdo->expects($this->once())->method('beginTransaction');
@@ -310,7 +310,7 @@ class DatabaseConnectionTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testSwapPDOWithOpenTransactionResetsTransactionLevel()
+    public function testSwapPDOWithOpenTransactionResetsTransactionLevel(): void
     {
         $pdo = $this->createMock(DatabaseConnectionTestMockPDO::class);
         $pdo->expects($this->once())->method('beginTransaction')->willReturn(true);
@@ -321,7 +321,7 @@ class DatabaseConnectionTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testDisconnectClearsTransactionManagerState()
+    public function testDisconnectClearsTransactionManagerState(): void
     {
         $connection = $this->getMockConnection(['getName']);
         $connection->method('getName')->willReturn('default');
@@ -342,7 +342,7 @@ class DatabaseConnectionTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testBeganTransactionFiresEventsIfSet()
+    public function testBeganTransactionFiresEventsIfSet(): void
     {
         $pdo = $this->createStub(DatabaseConnectionTestMockPDO::class);
         $connection = $this->getMockConnection(['getName'], $pdo);
@@ -354,7 +354,7 @@ class DatabaseConnectionTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testCommittedFiresEventsIfSet()
+    public function testCommittedFiresEventsIfSet(): void
     {
         $pdo = $this->createStub(DatabaseConnectionTestMockPDO::class);
         $connection = $this->getMockConnection(['getName'], $pdo);
@@ -366,7 +366,7 @@ class DatabaseConnectionTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testCommittingFiresEventsIfSet()
+    public function testCommittingFiresEventsIfSet(): void
     {
         $pdo = $this->createStub(DatabaseConnectionTestMockPDO::class);
         $connection = $this->getMockConnection(['getName', 'transactionLevel'], $pdo);
@@ -380,7 +380,7 @@ class DatabaseConnectionTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testRollBackedFiresEventsIfSet()
+    public function testRollBackedFiresEventsIfSet(): void
     {
         $pdo = $this->createStub(DatabaseConnectionTestMockPDO::class);
         $connection = $this->getMockConnection(['getName'], $pdo);
@@ -393,7 +393,7 @@ class DatabaseConnectionTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testRedundantRollBackFiresNoEvent()
+    public function testRedundantRollBackFiresNoEvent(): void
     {
         $pdo = $this->createStub(DatabaseConnectionTestMockPDO::class);
         $connection = $this->getMockConnection(['getName'], $pdo);
@@ -405,7 +405,7 @@ class DatabaseConnectionTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testWhenTransactionRunsLongerThan()
+    public function testWhenTransactionRunsLongerThan(): void
     {
         $pdo = $this->createStub(DatabaseConnectionTestMockPDO::class);
         $connection = $this->getMockConnection([], $pdo);
@@ -426,7 +426,7 @@ class DatabaseConnectionTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testTransactionMethodRunsSuccessfully()
+    public function testTransactionMethodRunsSuccessfully(): void
     {
         $pdo = $this->getMockBuilder(DatabaseConnectionTestMockPDO::class)->onlyMethods(['beginTransaction', 'commit'])->getMock();
         $mock = $this->getMockConnection([], $pdo);
@@ -439,7 +439,7 @@ class DatabaseConnectionTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testTransactionRetriesOnCommitDeadlockWhenPDOHasActiveTransaction()
+    public function testTransactionRetriesOnCommitDeadlockWhenPDOHasActiveTransaction(): void
     {
         $pdo = $this->getMockBuilder(DatabaseConnectionTestMockPDO::class)->onlyMethods(['inTransaction', 'beginTransaction', 'commit', 'rollBack'])->getMock();
         $mock = $this->getMockConnection([], $pdo);
@@ -460,7 +460,7 @@ class DatabaseConnectionTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testTransactionRetriesOnSerializationFailure()
+    public function testTransactionRetriesOnSerializationFailure(): void
     {
         $this->expectException(PDOException::class);
         $this->expectExceptionMessage('Serialization failure');
@@ -476,7 +476,7 @@ class DatabaseConnectionTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testTransactionMethodRetriesOnDeadlock()
+    public function testTransactionMethodRetriesOnDeadlock(): void
     {
         $this->expectException(QueryException::class);
         $this->expectExceptionMessage('Deadlock found when trying to get lock (Connection: conn, SQL: )');
@@ -493,7 +493,7 @@ class DatabaseConnectionTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testTransactionMethodRollsbackAndThrows()
+    public function testTransactionMethodRollsbackAndThrows(): void
     {
         $pdo = $this->getMockBuilder(DatabaseConnectionTestMockPDO::class)->onlyMethods(['inTransaction', 'beginTransaction', 'commit', 'rollBack'])->getMock();
         $mock = $this->getMockConnection([], $pdo);
@@ -512,7 +512,7 @@ class DatabaseConnectionTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testLostConnectionDuringCommitDiscardsPdoSoTheNextTransactionReconnects()
+    public function testLostConnectionDuringCommitDiscardsPdoSoTheNextTransactionReconnects(): void
     {
         $deadPdo = $this->getMockBuilder(DatabaseConnectionTestMockPDO::class)->onlyMethods(['inTransaction', 'beginTransaction', 'commit'])->getMock();
         $deadPdo->method('inTransaction')->willReturn(true);
@@ -540,7 +540,7 @@ class DatabaseConnectionTest extends TestCase
         $this->assertSame('second', $connection->transaction(fn (): string => 'second'));
     }
 
-    public function testOnLostConnectionPDOIsNotSwappedWithinATransaction()
+    public function testOnLostConnectionPDOIsNotSwappedWithinATransaction(): void
     {
         $this->expectException(QueryException::class);
         $this->expectExceptionMessage('server has gone away (Connection: , Host: , Port: , Database: , SQL: foo)');
@@ -556,7 +556,7 @@ class DatabaseConnectionTest extends TestCase
         $connection->statement('foo');
     }
 
-    public function testQueryExceptionEmbedsBindingsByDefault()
+    public function testQueryExceptionEmbedsBindingsByDefault(): void
     {
         $connection = new Connection($this->getFailingPdo(), '', '', []);
 
@@ -569,7 +569,7 @@ class DatabaseConnectionTest extends TestCase
         }
     }
 
-    public function testQueryExceptionMasksBindingsWhenEnabledOnTheConnection()
+    public function testQueryExceptionMasksBindingsWhenEnabledOnTheConnection(): void
     {
         $connection = new Connection($this->getFailingPdo(), '', '', [
             'mask_bindings_in_exception_messages' => true,
@@ -598,7 +598,7 @@ class DatabaseConnectionTest extends TestCase
         return $pdo;
     }
 
-    public function testOnLostConnectionPDOIsSwappedOutsideTransaction()
+    public function testOnLostConnectionPDOIsSwappedOutsideTransaction(): void
     {
         $pdo = Double::for(PDO::class);
 
@@ -627,7 +627,7 @@ class DatabaseConnectionTest extends TestCase
         $this->assertTrue($called);
     }
 
-    public function testQueriesRunWhileReconnectingDoNotReconnectAgain()
+    public function testQueriesRunWhileReconnectingDoNotReconnectAgain(): void
     {
         $statement = Double::for(PDOStatement::class);
         $statement->expects('execute')->times(2)->throws(
@@ -658,7 +658,7 @@ class DatabaseConnectionTest extends TestCase
         }
     }
 
-    public function testRunMethodRetriesOnFailure()
+    public function testRunMethodRetriesOnFailure(): void
     {
         $method = (new ReflectionClass(Connection::class))->getMethod('run');
 
@@ -671,7 +671,7 @@ class DatabaseConnectionTest extends TestCase
         }]);
     }
 
-    public function testRunMethodNeverRetriesIfWithinTransaction()
+    public function testRunMethodNeverRetriesIfWithinTransaction(): void
     {
         $this->expectException(QueryException::class);
         $this->expectExceptionMessage('(Connection: conn, SQL: ) (Connection: , Host: , Port: , Database: , SQL: )');
@@ -690,7 +690,7 @@ class DatabaseConnectionTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testPrepareBindings()
+    public function testPrepareBindings(): void
     {
         $date = Double::for(DateTime::class);
         $date->expects('format')->with('foo')->returns('bar');
@@ -704,7 +704,7 @@ class DatabaseConnectionTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testLogQueryFiresEventsIfSet()
+    public function testLogQueryFiresEventsIfSet(): void
     {
         $connection = $this->getMockConnection();
         $connection->logQuery('foo', [], time());
@@ -715,7 +715,7 @@ class DatabaseConnectionTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testBeforeExecutingHooksCanBeRegistered()
+    public function testBeforeExecutingHooksCanBeRegistered(): void
     {
         $this->expectExceptionObject(new Exception('The callback was fired'));
 
@@ -727,7 +727,7 @@ class DatabaseConnectionTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testBeforeStartingTransactionHooksCanBeRegistered()
+    public function testBeforeStartingTransactionHooksCanBeRegistered(): void
     {
         $this->expectExceptionObject(new Exception('The callback was fired'));
 
@@ -739,7 +739,7 @@ class DatabaseConnectionTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testPretendOnlyLogsQueries()
+    public function testPretendOnlyLogsQueries(): void
     {
         $connection = $this->getMockConnection();
         $queries = $connection->pretend(function ($connection): void {
@@ -749,7 +749,7 @@ class DatabaseConnectionTest extends TestCase
         $this->assertEquals(['baz'], $queries[0]['bindings']);
     }
 
-    public function testOlapRunsCallbackUsingOlapWorkloadOnVitess()
+    public function testOlapRunsCallbackUsingOlapWorkloadOnVitess(): void
     {
         $pdo = $this->getMockBuilder(DatabaseConnectionTestMockPDO::class)->onlyMethods(['getAttribute'])->getMock();
         $pdo->expects($this->once())->method('getAttribute')->with(PDO::ATTR_SERVER_VERSION)->willReturn('8.0.34-PlanetScale');
@@ -765,7 +765,7 @@ class DatabaseConnectionTest extends TestCase
         ], array_column($queries, 'query'));
     }
 
-    public function testOlapSetsWorkloadOnReadAndWriteConnections()
+    public function testOlapSetsWorkloadOnReadAndWriteConnections(): void
     {
         $writePdo = $this->getMockBuilder(DatabaseConnectionTestMockPDO::class)->onlyMethods(['getAttribute', 'exec'])->getMock();
         $writePdo->expects($this->once())->method('getAttribute')->willReturn('8.0.34-PlanetScale');
@@ -779,7 +779,7 @@ class DatabaseConnectionTest extends TestCase
         $this->assertSame('foo', $connection->olap(fn (): string => 'foo'));
     }
 
-    public function testUsingWritePdoUsesWritePdoForReadsWithinCallback()
+    public function testUsingWritePdoUsesWritePdoForReadsWithinCallback(): void
     {
         $writePdo = new DatabaseConnectionTestMockPDO;
         $readPdo = new DatabaseConnectionTestMockPDO;
@@ -797,7 +797,7 @@ class DatabaseConnectionTest extends TestCase
         $this->assertSame($readPdo, $connection->getReadPdo());
     }
 
-    public function testUsingWritePdoRestoresPreviousStateWhenCallbackThrows()
+    public function testUsingWritePdoRestoresPreviousStateWhenCallbackThrows(): void
     {
         $writePdo = new DatabaseConnectionTestMockPDO;
         $readPdo = new DatabaseConnectionTestMockPDO;
@@ -817,7 +817,7 @@ class DatabaseConnectionTest extends TestCase
         $this->assertSame($readPdo, $connection->getReadPdo());
     }
 
-    public function testUsingWritePdoPreservesAnAlreadyEnabledWriteConnectionPreference()
+    public function testUsingWritePdoPreservesAnAlreadyEnabledWriteConnectionPreference(): void
     {
         $writePdo = new DatabaseConnectionTestMockPDO;
         $readPdo = new DatabaseConnectionTestMockPDO;
@@ -830,7 +830,7 @@ class DatabaseConnectionTest extends TestCase
         $this->assertSame($writePdo, $connection->getReadPdo());
     }
 
-    public function testWithoutAffectingStickiness()
+    public function testWithoutAffectingStickiness(): void
     {
         $connection = new MySqlConnection(new DatabaseConnectionTestMockPDO);
 
@@ -839,7 +839,7 @@ class DatabaseConnectionTest extends TestCase
         $this->assertFalse($connection->hasModifiedRecords());
     }
 
-    public function testUsingReadPdoUsesReadPdoWhenSticky()
+    public function testUsingReadPdoUsesReadPdoWhenSticky(): void
     {
         $writePdo = new DatabaseConnectionTestMockPDO;
         $readPdo = new DatabaseConnectionTestMockPDO;
@@ -852,7 +852,7 @@ class DatabaseConnectionTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testSchemaBuilderCanBeCreated()
+    public function testSchemaBuilderCanBeCreated(): void
     {
         $connection = $this->getMockConnection();
         $schema = $connection->getSchemaBuilder();
@@ -860,7 +860,7 @@ class DatabaseConnectionTest extends TestCase
         $this->assertSame($connection, $schema->getConnection());
     }
 
-    public function testGetRawQueryLog()
+    public function testGetRawQueryLog(): void
     {
         $mock = $this->getMockConnection(['getQueryLog']);
         $mock->expects($this->once())->method('getQueryLog')->willReturn([
@@ -886,7 +886,7 @@ class DatabaseConnectionTest extends TestCase
         $this->assertSame(1.23, $log[0]['time']);
     }
 
-    public function testQueryExceptionContainsReadConnectionDetailsWhenUsingReadPdo()
+    public function testQueryExceptionContainsReadConnectionDetailsWhenUsingReadPdo(): void
     {
         // Create write PDO mock that will NOT be used for this query
         $writePdo = $this->getMockBuilder(DatabaseConnectionTestMockPDO::class)
@@ -942,7 +942,7 @@ class DatabaseConnectionTest extends TestCase
         }
     }
 
-    public function testQueryExceptionContainsReadConnectionDetailsWhenReadPdoConnectionFails()
+    public function testQueryExceptionContainsReadConnectionDetailsWhenReadPdoConnectionFails(): void
     {
         // Write PDO (won't be used)
         $writePdo = $this->getMockBuilder(DatabaseConnectionTestMockPDO::class)
@@ -990,7 +990,7 @@ class DatabaseConnectionTest extends TestCase
         }
     }
 
-    public function testQueryExceptionContainsWriteConnectionDetailsWhenUsingWritePdo()
+    public function testQueryExceptionContainsWriteConnectionDetailsWhenUsingWritePdo(): void
     {
         // Create write PDO mock that throws an exception
         $writePdo = $this->getMockBuilder(DatabaseConnectionTestMockPDO::class)
@@ -1044,7 +1044,7 @@ class DatabaseConnectionTest extends TestCase
         }
     }
 
-    public function testQueryExceptionContainsWriteConnectionDetailsWhenWritePdoConnectionFails()
+    public function testQueryExceptionContainsWriteConnectionDetailsWhenWritePdoConnectionFails(): void
     {
         // Write configuration
         $writeConfig = [
@@ -1086,7 +1086,7 @@ class DatabaseConnectionTest extends TestCase
         }
     }
 
-    public function testDirectPdoCanBeSetAndResolved()
+    public function testDirectPdoCanBeSetAndResolved(): void
     {
         $connection = new Connection(new DatabaseConnectionTestMockPDO);
         $directPdo = new DatabaseConnectionTestMockPDO;
@@ -1099,7 +1099,7 @@ class DatabaseConnectionTest extends TestCase
         $this->assertSame($directPdo, $connection->getRawDirectPdo());
     }
 
-    public function testDirectConnectionConfigurationCanBeSet()
+    public function testDirectConnectionConfigurationCanBeSet(): void
     {
         $connection = new Connection(new DatabaseConnectionTestMockPDO);
 
@@ -1114,7 +1114,7 @@ class DatabaseConnectionTest extends TestCase
         $this->assertSame($config, $connection->getDirectPdoConfig());
     }
 
-    public function testDisconnectClearsDirectPdo()
+    public function testDisconnectClearsDirectPdo(): void
     {
         $connection = new Connection(new DatabaseConnectionTestMockPDO);
 
@@ -1124,7 +1124,7 @@ class DatabaseConnectionTest extends TestCase
         $this->assertNull($connection->getRawDirectPdo());
     }
 
-    public function testNameWithReadWriteTypeIncludesDirectType()
+    public function testNameWithReadWriteTypeIncludesDirectType(): void
     {
         $connection = new Connection(new DatabaseConnectionTestMockPDO, 'database', '', [
             'name' => 'pgsql',
@@ -1135,7 +1135,7 @@ class DatabaseConnectionTest extends TestCase
         $this->assertSame('pgsql::direct', $connection->getNameWithReadWriteType());
     }
 
-    public function testNameKeepsTheDirectRoutingType()
+    public function testNameKeepsTheDirectRoutingType(): void
     {
         $connection = new Connection(new DatabaseConnectionTestMockPDO, 'database', '', [
             'name' => 'pgsql',
@@ -1146,7 +1146,7 @@ class DatabaseConnectionTest extends TestCase
         $this->assertSame('pgsql::direct', $connection->getName());
     }
 
-    public function testNameCollapsesTheReadAndWriteRoutingTypes()
+    public function testNameCollapsesTheReadAndWriteRoutingTypes(): void
     {
         $connection = new Connection(new DatabaseConnectionTestMockPDO, 'database', '', [
             'name' => 'pgsql',
@@ -1159,7 +1159,7 @@ class DatabaseConnectionTest extends TestCase
         }
     }
 
-    public function testQueryExceptionContainsDirectConnectionDetailsWhenUsingDirectConnection()
+    public function testQueryExceptionContainsDirectConnectionDetailsWhenUsingDirectConnection(): void
     {
         $directPdo = $this->getMockBuilder(DatabaseConnectionTestMockPDO::class)
             ->onlyMethods(['prepare'])
@@ -1197,7 +1197,7 @@ class DatabaseConnectionTest extends TestCase
         }
     }
 
-    public function testDisconnectReleasesEveryPdoWhenReleasingThemRaisesWarnings()
+    public function testDisconnectReleasesEveryPdoWhenReleasingThemRaisesWarnings(): void
     {
         $connection = new Connection(new DatabaseConnectionTestPdoThatWarnsWhenReleased);
         $connection->setReadPdo(new DatabaseConnectionTestPdoThatWarnsWhenReleased);
@@ -1210,7 +1210,7 @@ class DatabaseConnectionTest extends TestCase
         $this->assertNull($connection->getRawDirectPdo());
     }
 
-    public function testLostConnectionIsRetriedWhenReleasingADeadReadPdoRaisesAWarning()
+    public function testLostConnectionIsRetriedWhenReleasingADeadReadPdoRaisesAWarning(): void
     {
         $statement = Double::for(PDOStatement::class);
         $executions = 0;

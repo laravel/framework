@@ -8,7 +8,7 @@ class EventMakeCommandTest extends TestCase
         'app/Events/FooCreated.php',
     ];
 
-    public function testItCanGenerateEventFile()
+    public function testItCanGenerateEventFile(): void
     {
         $this->artisan('make:event', ['name' => 'FooCreated'])
             ->assertExitCode(0);

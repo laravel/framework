@@ -45,7 +45,7 @@ class ConfigPublishCommandTest extends TestCase
         parent::resolveApplicationConfiguration($app);
     }
 
-    public function testItCanPublishConfigFilesWhenConfiguredWithDontMergeFrameworkConfiguration()
+    public function testItCanPublishConfigFilesWhenConfiguredWithDontMergeFrameworkConfiguration(): void
     {
         $this->artisan('config:publish', ['--all' => true])->assertOk();
 
@@ -63,7 +63,7 @@ class ConfigPublishCommandTest extends TestCase
         $this->assertSame(config('app.providers'), ServiceProvider::defaultProviders()->toArray());
     }
 
-    public function testItCreatesTheConfigDirectoryWhenItDoesNotExist()
+    public function testItCreatesTheConfigDirectoryWhenItDoesNotExist(): void
     {
         $this->app->useConfigPath($configPath = $this->app->basePath('config-missing'));
 

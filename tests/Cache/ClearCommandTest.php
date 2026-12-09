@@ -56,7 +56,7 @@ class ClearCommandTest extends TestCase
         $this->command->setLaravel($app);
     }
 
-    public function testClearWithNoStoreArgument()
+    public function testClearWithNoStoreArgument(): void
     {
         $this->files->expects('exists')->returns(true);
         $this->files->expects('files')->returns([]);
@@ -69,7 +69,7 @@ class ClearCommandTest extends TestCase
         $this->assertNull($this->cacheRepository->get('foo'));
     }
 
-    public function testClearWithStoreArgument()
+    public function testClearWithStoreArgument(): void
     {
         $this->files->expects('exists')->returns(true);
         $this->files->expects('files')->returns([]);
@@ -82,7 +82,7 @@ class ClearCommandTest extends TestCase
         $this->assertNull($this->cacheRepository->get('foo'));
     }
 
-    public function testClearWithInvalidStoreArgument()
+    public function testClearWithInvalidStoreArgument(): void
     {
         $this->expectException(InvalidArgumentException::class);
 
@@ -91,7 +91,7 @@ class ClearCommandTest extends TestCase
         $this->runCommand($this->command, ['store' => 'bar']);
     }
 
-    public function testClearWithTagsOption()
+    public function testClearWithTagsOption(): void
     {
         $this->files->expects('exists')->returns(true);
         $this->files->expects('files')->returns([]);
@@ -106,7 +106,7 @@ class ClearCommandTest extends TestCase
         $this->assertSame('value', $this->cacheRepository->get('untagged'));
     }
 
-    public function testClearWithStoreArgumentAndTagsOption()
+    public function testClearWithStoreArgumentAndTagsOption(): void
     {
         $this->files->expects('exists')->returns(true);
         $this->files->expects('files')->returns([]);
@@ -121,7 +121,7 @@ class ClearCommandTest extends TestCase
         $this->assertSame('value', $this->cacheRepository->get('untagged'));
     }
 
-    public function testClearWillClearRealTimeFacades()
+    public function testClearWillClearRealTimeFacades(): void
     {
         $this->cacheManager->expects('store')->with(null)->returns($this->cacheRepository);
 
@@ -132,7 +132,7 @@ class ClearCommandTest extends TestCase
         $this->runCommand($this->command);
     }
 
-    public function testClearWillNotClearRealTimeFacadesIfCacheDirectoryDoesntExist()
+    public function testClearWillNotClearRealTimeFacadesIfCacheDirectoryDoesntExist(): void
     {
         $this->cacheManager->expects('store')->with(null)->returns($this->cacheRepository);
 
@@ -144,7 +144,7 @@ class ClearCommandTest extends TestCase
         $this->runCommand($this->command);
     }
 
-    public function testClearLocksWithNoStoreArgument()
+    public function testClearLocksWithNoStoreArgument(): void
     {
         $store = $this->lockFlushingStore();
         $store->expects('flushLocks')->returns(true);
@@ -158,7 +158,7 @@ class ClearCommandTest extends TestCase
         $this->assertSame(0, $this->runCommand($this->command, ['--locks' => true]));
     }
 
-    public function testClearLocksWithStoreArgument()
+    public function testClearLocksWithStoreArgument(): void
     {
         $store = $this->lockFlushingStore();
         $store->expects('flushLocks')->returns(true);
@@ -168,14 +168,14 @@ class ClearCommandTest extends TestCase
         $this->assertSame(0, $this->runCommand($this->command, ['store' => 'redis', '--locks' => true]));
     }
 
-    public function testClearLocksCannotBeUsedWithTags()
+    public function testClearLocksCannotBeUsedWithTags(): void
     {
         $this->cacheManager->expects('store')->never();
 
         $this->assertSame(1, $this->runCommand($this->command, ['--locks' => true, '--tags' => 'foo']));
     }
 
-    public function testClearLocksWillFailWhenNotSupportedByStore()
+    public function testClearLocksWillFailWhenNotSupportedByStore(): void
     {
         $store = Double::for(Store::class);
         $store->expects('flush')->never();
@@ -184,7 +184,7 @@ class ClearCommandTest extends TestCase
         $this->assertSame(1, $this->runCommand($this->command, ['--locks' => true]));
     }
 
-    public function testClearLocksWillFailWhenFlushLocksFails()
+    public function testClearLocksWillFailWhenFlushLocksFails(): void
     {
         $store = $this->lockFlushingStore();
         $store->expects('flushLocks')->returns(false);

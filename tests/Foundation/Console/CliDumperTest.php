@@ -23,7 +23,7 @@ class CliDumperTest extends TestCase
         });
     }
 
-    public function testString()
+    public function testString(): void
     {
         $output = $this->dump('string');
 
@@ -32,7 +32,7 @@ class CliDumperTest extends TestCase
         $this->assertSame($expected, $output);
     }
 
-    public function testInteger()
+    public function testInteger(): void
     {
         $output = $this->dump(1);
 
@@ -41,7 +41,7 @@ class CliDumperTest extends TestCase
         $this->assertSame($expected, $output);
     }
 
-    public function testFloat()
+    public function testFloat(): void
     {
         $output = $this->dump(1.1);
 
@@ -50,7 +50,7 @@ class CliDumperTest extends TestCase
         $this->assertSame($expected, $output);
     }
 
-    public function testArray()
+    public function testArray(): void
     {
         $output = $this->dump(['string', 1, 1.1, ['string', 1, 1.1]]);
 
@@ -74,7 +74,7 @@ class CliDumperTest extends TestCase
         );
     }
 
-    public function testBoolean()
+    public function testBoolean(): void
     {
         $output = $this->dump(true);
 
@@ -83,7 +83,7 @@ class CliDumperTest extends TestCase
         $this->assertSame($expected, $output);
     }
 
-    public function testObject()
+    public function testObject(): void
     {
         $user = new stdClass();
         $user->name = 'Guus';
@@ -105,7 +105,7 @@ class CliDumperTest extends TestCase
         );
     }
 
-    public function testNull()
+    public function testNull(): void
     {
         $output = $this->dump(null);
 
@@ -114,7 +114,7 @@ class CliDumperTest extends TestCase
         $this->assertSame($expected, $output);
     }
 
-    public function testWhenIsFileViewIsNotViewCompiled()
+    public function testWhenIsFileViewIsNotViewCompiled(): void
     {
         $file = '/my-work-directory/routes/console.php';
 
@@ -132,7 +132,7 @@ class CliDumperTest extends TestCase
         $this->assertFalse($isCompiledViewFile);
     }
 
-    public function testWhenIsFileViewIsViewCompiled()
+    public function testWhenIsFileViewIsViewCompiled(): void
     {
         $file = '/my-work-directory/storage/framework/views/6687c33c38b71a8560.php';
 
@@ -150,7 +150,7 @@ class CliDumperTest extends TestCase
         $this->assertTrue($isCompiledViewFile);
     }
 
-    public function testGetOriginalViewCompiledFile()
+    public function testGetOriginalViewCompiledFile(): void
     {
         $compiled = __DIR__.'/../Fixtures/fake-compiled-view.php';
         $original = '/my-work-directory/resources/views/welcome.blade.php';
@@ -168,7 +168,7 @@ class CliDumperTest extends TestCase
         $this->assertSame($original, $method->invoke($dumper, $compiled));
     }
 
-    public function testWhenGetOriginalViewCompiledFileFails()
+    public function testWhenGetOriginalViewCompiledFileFails(): void
     {
         $compiled = __DIR__.'/../Fixtures/fake-compiled-view-without-source-map.php';
         $original = $compiled;
@@ -186,7 +186,7 @@ class CliDumperTest extends TestCase
         $this->assertSame($original, $method->invoke($dumper, $compiled));
     }
 
-    public function testUnresolvableSource()
+    public function testUnresolvableSource(): void
     {
         CliDumper::resolveDumpSourceUsing(fn () => null);
 
@@ -197,7 +197,7 @@ class CliDumperTest extends TestCase
         $this->assertSame($expected, $output);
     }
 
-    public function testUnresolvableLine()
+    public function testUnresolvableLine(): void
     {
         CliDumper::resolveDumpSourceUsing(function (): array {
             return [

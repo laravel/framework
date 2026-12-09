@@ -15,7 +15,7 @@ class CacheRedisTaggedCacheTest extends TestCase
     use VerifiesDoubles;
 
     #[DataProvider('successfulWrites')]
-    public function testTagEntriesAreRegisteredAfterSuccessfulWrites(string $method, array $arguments, string $storeMethod, array $storeArguments, array $tagArguments, mixed $result)
+    public function testTagEntriesAreRegisteredAfterSuccessfulWrites(string $method, array $arguments, string $storeMethod, array $storeArguments, array $tagArguments, mixed $result): void
     {
         [$cache, $store, $tags, $itemKey] = $this->getCache();
 
@@ -52,7 +52,7 @@ class CacheRedisTaggedCacheTest extends TestCase
     }
 
     #[DataProvider('failedWrites')]
-    public function testFailedWritesDoNotRegisterTagEntries(string $method, array $arguments, string $storeMethod, array $storeArguments)
+    public function testFailedWritesDoNotRegisterTagEntries(string $method, array $arguments, string $storeMethod, array $storeArguments): void
     {
         [$cache, $store, $tags, $itemKey] = $this->getCache();
 

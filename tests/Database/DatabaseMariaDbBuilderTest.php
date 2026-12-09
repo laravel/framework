@@ -13,7 +13,7 @@ class DatabaseMariaDbBuilderTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testCreateDatabase()
+    public function testCreateDatabase(): void
     {
         $connection = Double::for(Connection::class);
         $grammar = new MariaDbGrammar($connection);
@@ -27,7 +27,7 @@ class DatabaseMariaDbBuilderTest extends TestCase
         $builder->createDatabase('my_temporary_database');
     }
 
-    public function testDropDatabaseIfExists()
+    public function testDropDatabaseIfExists(): void
     {
         $connection = Double::for(Connection::class);
         $grammar = new MariaDbGrammar($connection);

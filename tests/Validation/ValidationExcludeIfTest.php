@@ -15,7 +15,7 @@ use stdClass;
 
 class ValidationExcludeIfTest extends TestCase
 {
-    public function testItReturnsStringVersionOfRuleWhenCast()
+    public function testItReturnsStringVersionOfRuleWhenCast(): void
     {
         $rule = new ExcludeIf(function (): bool {
             return true;
@@ -67,7 +67,7 @@ class ValidationExcludeIfTest extends TestCase
         yield 'null' => [null];
     }
 
-    public function testItThrowsExceptionIfRuleIsNotSerializable()
+    public function testItThrowsExceptionIfRuleIsNotSerializable(): void
     {
         $this->expectException(Exception::class);
 
@@ -76,7 +76,7 @@ class ValidationExcludeIfTest extends TestCase
         }));
     }
 
-    public function testExcludeIfRuleValidation()
+    public function testExcludeIfRuleValidation(): void
     {
         $ruleTrue = new ExcludeIf(true);
 

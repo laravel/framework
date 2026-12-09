@@ -53,7 +53,7 @@ class FileValidationTest extends TestCase
         ], $validator->messages()->all());
     }
 
-    public function test_file_custom_validation_messages()
+    public function test_file_custom_validation_messages(): void
     {
         $validator = Validator::make(
             [
@@ -79,7 +79,7 @@ class FileValidationTest extends TestCase
         ], $validator->messages()->all());
     }
 
-    public function test_file_mimes_custom_validation_messages()
+    public function test_file_mimes_custom_validation_messages(): void
     {
         $validator = Validator::make(
             ['document' => UploadedFile::fake()->create('file.pdf')],
@@ -91,7 +91,7 @@ class FileValidationTest extends TestCase
         $this->assertSame(['Wrong file type'], $validator->messages()->all());
     }
 
-    public function test_file_min_size_custom_validation_messages()
+    public function test_file_min_size_custom_validation_messages(): void
     {
         $validator = Validator::make(
             ['upload' => UploadedFile::fake()->create('small.pdf', 50)],
@@ -103,7 +103,7 @@ class FileValidationTest extends TestCase
         $this->assertSame(['File too small'], $validator->messages()->all());
     }
 
-    public function test_file_max_size_custom_validation_messages()
+    public function test_file_max_size_custom_validation_messages(): void
     {
         $validator = Validator::make(
             ['upload' => UploadedFile::fake()->create('large.pdf', 2000)],
@@ -115,7 +115,7 @@ class FileValidationTest extends TestCase
         $this->assertSame(['File exceeds limit'], $validator->messages()->all());
     }
 
-    public function test_file_dimension_custom_validation_messages()
+    public function test_file_dimension_custom_validation_messages(): void
     {
         $validator = Validator::make(
             ['image' => UploadedFile::fake()->image('foo.jpg', 100, 100)],
@@ -127,7 +127,7 @@ class FileValidationTest extends TestCase
         $this->assertSame(['Invalid dimensions'], $validator->messages()->all());
     }
 
-    public function test_file_between_custom_validation_messages()
+    public function test_file_between_custom_validation_messages(): void
     {
         $validator = Validator::make(
             ['file' => UploadedFile::fake()->create('foo.pdf', 10)],
@@ -139,7 +139,7 @@ class FileValidationTest extends TestCase
         $this->assertSame(['Size out of range'], $validator->messages()->all());
     }
 
-    public function test_image_custom_validation_messages()
+    public function test_image_custom_validation_messages(): void
     {
         $validator = Validator::make(
             ['avatar' => UploadedFile::fake()->create('foo.txt')],
@@ -151,7 +151,7 @@ class FileValidationTest extends TestCase
         $this->assertSame(['Not an image'], $validator->messages()->all());
     }
 
-    public function test_file_multiple_custom_validation_messages()
+    public function test_file_multiple_custom_validation_messages(): void
     {
         $validator = Validator::make(
             ['photo' => UploadedFile::fake()->create('foo.pdf', 5000)],
@@ -170,7 +170,7 @@ class FileValidationTest extends TestCase
         $this->assertContains('Too large', $messages);
     }
 
-    public function test_file_size_custom_validation_messages()
+    public function test_file_size_custom_validation_messages(): void
     {
         $validator = Validator::make(
             ['file' => UploadedFile::fake()->create('doc.pdf', 500)],
@@ -182,7 +182,7 @@ class FileValidationTest extends TestCase
         $this->assertSame(['File must be exactly 100KB'], $validator->messages()->all());
     }
 
-    public function test_file_extensions_custom_validation_messages()
+    public function test_file_extensions_custom_validation_messages(): void
     {
         $validator = Validator::make(
             ['file' => UploadedFile::fake()->create('foo.pdf')],
@@ -194,7 +194,7 @@ class FileValidationTest extends TestCase
         $this->assertSame(['Invalid file extension'], $validator->messages()->all());
     }
 
-    public function test_file_encoding_custom_validation_messages()
+    public function test_file_encoding_custom_validation_messages(): void
     {
         $validator = Validator::make(
             ['file' => UploadedFile::fake()->createWithContent('foo.txt', "\xf0\x28\x8c\x28")],

@@ -155,7 +155,7 @@ class RepositoryTest extends TestCase
         $this->assertSame(946684863, $cache->get(Repository::FLEXIBLE_CREATED_KEY_PREFIX.'foo'));
     }
 
-    public function testItHandlesStrayTtlKeyAfterMainKeyIsForgotten()
+    public function testItHandlesStrayTtlKeyAfterMainKeyIsForgotten(): void
     {
         $cache = Cache::driver('array');
         $count = 0;
@@ -180,7 +180,7 @@ class RepositoryTest extends TestCase
         $this->assertSame(2, $count);
     }
 
-    public function testItImplicitlyClearsTtlKeysFromDatabaseCache()
+    public function testItImplicitlyClearsTtlKeysFromDatabaseCache(): void
     {
         $this->freezeTime();
         $cache = Cache::driver('database');
@@ -209,7 +209,7 @@ class RepositoryTest extends TestCase
         $this->assertTrue($cache->missing(Repository::FLEXIBLE_CREATED_KEY_PREFIX.'count'));
     }
 
-    public function testItImplicitlyClearsTtlKeysFromFileDriver()
+    public function testItImplicitlyClearsTtlKeysFromFileDriver(): void
     {
         $this->freezeTime();
         $cache = Cache::driver('file');
@@ -239,7 +239,7 @@ class RepositoryTest extends TestCase
         $this->assertTrue($cache->missing(Repository::FLEXIBLE_CREATED_KEY_PREFIX.'count'));
     }
 
-    public function testItCanAlwaysDefer()
+    public function testItCanAlwaysDefer(): void
     {
         $this->freezeTime();
         $cache = Cache::driver('array');
@@ -264,7 +264,7 @@ class RepositoryTest extends TestCase
         $this->assertTrue(defer()->first()->always);
     }
 
-    public function testItRoundsDateTimeValuesToAccountForTimePassedDuringScriptExecution()
+    public function testItRoundsDateTimeValuesToAccountForTimePassedDuringScriptExecution(): void
     {
         // do not freeze time as this test depends on time progressing duration execution.
         $cache = Cache::driver('array');
@@ -281,7 +281,7 @@ class RepositoryTest extends TestCase
         $this->assertSame(1, $events[0]->seconds);
     }
 
-    public function testWorksWithEnumKey()
+    public function testWorksWithEnumKey(): void
     {
         $cache = Cache::driver('array');
 

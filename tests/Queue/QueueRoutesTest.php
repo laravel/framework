@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 class QueueRoutesTest extends TestCase
 {
-    public function testSet()
+    public function testSet(): void
     {
         $defaults = new QueueRoutes();
 
@@ -35,7 +35,7 @@ class QueueRoutesTest extends TestCase
         );
     }
 
-    public function testGetQueue()
+    public function testGetQueue(): void
     {
         $defaults = new QueueRoutes();
 
@@ -53,7 +53,7 @@ class QueueRoutesTest extends TestCase
         $this->assertNull($defaults->getQueue(new Payment));
     }
 
-    public function testGetConnection()
+    public function testGetConnection(): void
     {
         $defaults = new QueueRoutes();
 
@@ -70,7 +70,7 @@ class QueueRoutesTest extends TestCase
         $this->assertNull($defaults->getConnection(new Payment));
     }
 
-    public function testStringRouteDefaultsToQueueNotConnection()
+    public function testStringRouteDefaultsToQueueNotConnection(): void
     {
         $defaults = new QueueRoutes();
 
@@ -80,7 +80,7 @@ class QueueRoutesTest extends TestCase
         $this->assertNull($defaults->getConnection(new FinanceNotification));
     }
 
-    public function testForwardRewritesName()
+    public function testForwardRewritesName(): void
     {
         $defaults = new QueueRoutes();
 
@@ -91,7 +91,7 @@ class QueueRoutesTest extends TestCase
         $this->assertSame('other', $defaults->forwardedQueue('other'));
     }
 
-    public function testForwardIsScopedToConnection()
+    public function testForwardIsScopedToConnection(): void
     {
         $defaults = new QueueRoutes();
 
@@ -102,7 +102,7 @@ class QueueRoutesTest extends TestCase
         $this->assertSame('reports', $defaults->forwardedQueue('reports'));
     }
 
-    public function testForwardWithJustConnectionKeepsName()
+    public function testForwardWithJustConnectionKeepsName(): void
     {
         $defaults = new QueueRoutes();
 
@@ -111,7 +111,7 @@ class QueueRoutesTest extends TestCase
         $this->assertSame('reports', $defaults->forwardedQueue('reports', 'cloud'));
     }
 
-    public function testForwardSetsConnectionByQueueName()
+    public function testForwardSetsConnectionByQueueName(): void
     {
         $defaults = new QueueRoutes();
 
@@ -122,7 +122,7 @@ class QueueRoutesTest extends TestCase
         $this->assertNull($defaults->getConnection(new SomeJob));
     }
 
-    public function testForwardMatchesQueueAttribute()
+    public function testForwardMatchesQueueAttribute(): void
     {
         $defaults = new QueueRoutes();
 
@@ -131,7 +131,7 @@ class QueueRoutesTest extends TestCase
         $this->assertSame('cloud', $defaults->getConnection(new AttributeForwardedJob));
     }
 
-    public function testForwardAcceptsArray()
+    public function testForwardAcceptsArray(): void
     {
         $defaults = new QueueRoutes();
 
@@ -145,7 +145,7 @@ class QueueRoutesTest extends TestCase
         $this->assertSame('reports', $defaults->forwardedQueue('reports', 'redis'));
     }
 
-    public function testForwardResolvesEnums()
+    public function testForwardResolvesEnums(): void
     {
         $defaults = new QueueRoutes();
 
@@ -155,7 +155,7 @@ class QueueRoutesTest extends TestCase
         $this->assertSame('payments', $defaults->forwardedQueue('payments', 'sqs'));
     }
 
-    public function testEnumsAreResolved()
+    public function testEnumsAreResolved(): void
     {
         $defaults = new QueueRoutes();
 

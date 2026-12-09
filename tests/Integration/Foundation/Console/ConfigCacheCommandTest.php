@@ -35,7 +35,7 @@ class ConfigCacheCommandTest extends TestCase
         parent::setUp();
     }
 
-    public function testConfigurationCanBeCachedSuccessfully()
+    public function testConfigurationCanBeCachedSuccessfully(): void
     {
         $files = new Filesystem;
         $files->put($this->app->configPath('testconfig.php'), <<<'PHP'
@@ -61,7 +61,7 @@ class ConfigCacheCommandTest extends TestCase
         $this->assertFileExists($this->app->getCachedConfigPath());
     }
 
-    public function testConfigurationIsCachedAtomically()
+    public function testConfigurationIsCachedAtomically(): void
     {
         $files = Double::for(Filesystem::class)->passthru(new Filesystem);
 
@@ -75,7 +75,7 @@ class ConfigCacheCommandTest extends TestCase
         $files->received('put')->never();
     }
 
-    public function testConfigurationCacheFailsWithNonSerializableValue()
+    public function testConfigurationCacheFailsWithNonSerializableValue(): void
     {
         $files = new Filesystem;
         $files->put($this->app->configPath('testconfig.php'), <<<'PHP'
@@ -94,7 +94,7 @@ class ConfigCacheCommandTest extends TestCase
         $this->artisan('config:cache');
     }
 
-    public function testConfigurationCacheFailsWithNestedNonSerializableValue()
+    public function testConfigurationCacheFailsWithNestedNonSerializableValue(): void
     {
         $files = new Filesystem;
         $files->put($this->app->configPath('testconfig.php'), <<<'PHP'
@@ -117,7 +117,7 @@ class ConfigCacheCommandTest extends TestCase
         $this->artisan('config:cache');
     }
 
-    public function testConfigurationCacheIsDeletedWhenSerializationFails()
+    public function testConfigurationCacheIsDeletedWhenSerializationFails(): void
     {
         $files = new Filesystem;
         $files->put($this->app->configPath('testconfig.php'), <<<'PHP'

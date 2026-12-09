@@ -7,7 +7,7 @@ use PHPUnit\Framework\TestCase;
 
 class FoundationArrayMaintenanceModeTest extends TestCase
 {
-    public function test_it_determines_whether_maintenance_mode_is_active()
+    public function test_it_determines_whether_maintenance_mode_is_active(): void
     {
         $manager = new ArrayMaintenanceMode();
 
@@ -17,7 +17,7 @@ class FoundationArrayMaintenanceModeTest extends TestCase
         $this->assertTrue($manager->active());
     }
 
-    public function test_it_retrieves_payload()
+    public function test_it_retrieves_payload(): void
     {
         $manager = new ArrayMaintenanceMode();
 
@@ -25,7 +25,7 @@ class FoundationArrayMaintenanceModeTest extends TestCase
         $this->assertSame(['payload'], $manager->data());
     }
 
-    public function test_it_stores_payload()
+    public function test_it_stores_payload(): void
     {
         $manager = new ArrayMaintenanceMode();
 
@@ -35,7 +35,7 @@ class FoundationArrayMaintenanceModeTest extends TestCase
         $this->assertSame(['payload'], $manager->data());
     }
 
-    public function test_it_removes_payload()
+    public function test_it_removes_payload(): void
     {
         $manager = new ArrayMaintenanceMode();
 

@@ -18,7 +18,7 @@ class ValidationFactoryTest extends TestCase
         Validator::flushState();
     }
 
-    public function testMakeMethodCreatesValidValidator()
+    public function testMakeMethodCreatesValidValidator(): void
     {
         $translator = new Translator(new ArrayLoader, 'en');
         $factory = new Factory($translator);
@@ -58,7 +58,7 @@ class ValidationFactoryTest extends TestCase
         $this->assertEquals($presence, $validator->getPresenceVerifier());
     }
 
-    public function testValidateCallsValidateOnTheValidator()
+    public function testValidateCallsValidateOnTheValidator(): void
     {
         $translator = new Translator(new ArrayLoader, 'en');
         $factory = new Factory($translator);
@@ -71,7 +71,7 @@ class ValidationFactoryTest extends TestCase
         $this->assertEquals(['foo' => 'bar'], $validated);
     }
 
-    public function testCustomResolverIsCalled()
+    public function testCustomResolverIsCalled(): void
     {
         unset($_SERVER['__validator.factory']);
         $translator = new Translator(new ArrayLoader, 'en');
@@ -90,7 +90,7 @@ class ValidationFactoryTest extends TestCase
         unset($_SERVER['__validator.factory']);
     }
 
-    public function testValidateMethodCanBeCalledPublicly()
+    public function testValidateMethodCanBeCalledPublicly(): void
     {
         $translator = new Translator(new ArrayLoader, 'en');
         $factory = new Factory($translator);
@@ -102,7 +102,7 @@ class ValidationFactoryTest extends TestCase
         $this->assertTrue($validator->passes());
     }
 
-    public function testExcludeAndIncludeUnvalidatedArrayKeys()
+    public function testExcludeAndIncludeUnvalidatedArrayKeys(): void
     {
         $translator = new Translator(new ArrayLoader, 'en');
 
@@ -135,7 +135,7 @@ class ValidationFactoryTest extends TestCase
         $this->assertFalse($validator4->excludeUnvalidatedArrayKeys);
     }
 
-    public function testSetContainer()
+    public function testSetContainer(): void
     {
         $translator = new Translator(new ArrayLoader, 'en');
         $container = new Container;
@@ -146,7 +146,7 @@ class ValidationFactoryTest extends TestCase
         $this->assertSame($container, $factory->setContainer($container)->getContainer());
     }
 
-    public function testFakeDnsLookupsDelegatesToTheValidator()
+    public function testFakeDnsLookupsDelegatesToTheValidator(): void
     {
         (new Factory(new Translator(new ArrayLoader, 'en')))->fakeDnsLookups();
 

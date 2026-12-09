@@ -9,7 +9,7 @@ class MiddlewareMakeCommandTest extends TestCase
         'tests/Feature/Http/Middleware/FooTest.php',
     ];
 
-    public function testItCanGenerateMiddlewareFile()
+    public function testItCanGenerateMiddlewareFile(): void
     {
         $this->artisan('make:middleware', ['name' => 'Foo'])
             ->assertExitCode(0);
@@ -26,7 +26,7 @@ class MiddlewareMakeCommandTest extends TestCase
         $this->assertFilenameNotExists('tests/Feature/Http/Middleware/FooTest.php');
     }
 
-    public function testItCanGenerateMiddlewareFile_with_tests()
+    public function testItCanGenerateMiddlewareFile_with_tests(): void
     {
         $this->artisan('make:middleware', ['name' => 'Foo', '--test' => true])
             ->assertExitCode(0);

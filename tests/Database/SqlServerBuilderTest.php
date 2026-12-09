@@ -13,7 +13,7 @@ class SqlServerBuilderTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testCreateDatabase()
+    public function testCreateDatabase(): void
     {
         $connection = Double::for(Connection::class);
         $grammar = new SqlServerGrammar($connection);
@@ -25,7 +25,7 @@ class SqlServerBuilderTest extends TestCase
         $builder->createDatabase('my_temporary_database_a');
     }
 
-    public function testDropDatabaseIfExists()
+    public function testDropDatabaseIfExists(): void
     {
         $connection = Double::for(Connection::class);
         $grammar = new SqlServerGrammar($connection);

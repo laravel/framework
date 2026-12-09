@@ -14,7 +14,7 @@ include_once 'Fixtures/Enums.php';
 
 class ValidationRuleContainsTest extends TestCase
 {
-    public function testItCorrectlyFormatsAStringVersionOfTheRule()
+    public function testItCorrectlyFormatsAStringVersionOfTheRule(): void
     {
         $rule = Rule::contains('Taylor');
         $this->assertSame('contains:"Taylor"', (string) $rule);
@@ -44,7 +44,7 @@ class ValidationRuleContainsTest extends TestCase
         $this->assertSame('contains:"""foo""","""bar""","""baz"""', (string) $rule);
     }
 
-    public function testContainsValidation()
+    public function testContainsValidation(): void
     {
         $trans = new Translator(new ArrayLoader, 'en');
 

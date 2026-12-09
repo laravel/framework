@@ -21,7 +21,7 @@ class DatabaseLockTest extends DatabaseTestCase
 {
     use VerifiesDoubles;
 
-    public function testLockCanHaveASeparateConnection()
+    public function testLockCanHaveASeparateConnection(): void
     {
         $this->app['config']->set('cache.stores.database.lock_connection', 'test');
         $this->app['config']->set('database.connections.test', $this->app['config']->get('database.connections.mysql'));
@@ -29,7 +29,7 @@ class DatabaseLockTest extends DatabaseTestCase
         $this->assertSame('test', Cache::driver('database')->lock('foo')->getConnectionName());
     }
 
-    public function testLockCanBeAcquired()
+    public function testLockCanBeAcquired(): void
     {
         $lock = Cache::driver('database')->lock('foo');
         $this->assertTrue($lock->get());
@@ -45,7 +45,7 @@ class DatabaseLockTest extends DatabaseTestCase
         $otherLock->release();
     }
 
-    public function testLockCanBeForceReleased()
+    public function testLockCanBeForceReleased(): void
     {
         $lock = Cache::driver('database')->lock('foo');
         $this->assertTrue($lock->get());
@@ -57,7 +57,7 @@ class DatabaseLockTest extends DatabaseTestCase
         $otherLock->release();
     }
 
-    public function testExpiredLockCanBeRetrieved()
+    public function testExpiredLockCanBeRetrieved(): void
     {
         $lock = Cache::driver('database')->lock('foo');
         $this->assertTrue($lock->get());
@@ -69,7 +69,7 @@ class DatabaseLockTest extends DatabaseTestCase
         $otherLock->release();
     }
 
-    public function testLockCannotBeAcquiredWhileHeldInsideTransaction()
+    public function testLockCannotBeAcquiredWhileHeldInsideTransaction(): void
     {
         $lock = Cache::driver('database')->lock('foo');
         $this->assertTrue($lock->get());
@@ -83,7 +83,7 @@ class DatabaseLockTest extends DatabaseTestCase
         $lock->release();
     }
 
-    public function testExpiredLockCanBeAcquiredInsideTransaction()
+    public function testExpiredLockCanBeAcquiredInsideTransaction(): void
     {
         $lock = Cache::driver('database')->lock('foo');
         $this->assertTrue($lock->get());
@@ -97,7 +97,7 @@ class DatabaseLockTest extends DatabaseTestCase
         });
     }
 
-    public function testIsLocked()
+    public function testIsLocked(): void
     {
         $lock = Cache::driver('database')->lock('foo');
         $this->assertFalse($lock->isLocked());
@@ -109,7 +109,7 @@ class DatabaseLockTest extends DatabaseTestCase
         $this->assertFalse($lock->isLocked());
     }
 
-    public function testExpiredLockIsNotLocked()
+    public function testExpiredLockIsNotLocked(): void
     {
         $lock = Cache::driver('database')->lock('foo');
         $this->assertFalse($lock->isLocked());
@@ -121,7 +121,7 @@ class DatabaseLockTest extends DatabaseTestCase
         $this->assertFalse($lock->isLocked());
     }
 
-    public function testOtherOwnerDoesNotOwnLockAfterRestore()
+    public function testOtherOwnerDoesNotOwnLockAfterRestore(): void
     {
         $firstLock = Cache::store('database')->lock('foo');
         $this->assertTrue($firstLock->isOwnedBy(null));
@@ -133,7 +133,7 @@ class DatabaseLockTest extends DatabaseTestCase
         $this->assertFalse($secondLock->isOwnedByCurrentProcess());
     }
 
-    public function testLockCanBeRefreshed()
+    public function testLockCanBeRefreshed(): void
     {
         $lock = Cache::driver('database')->lock('foo', 10);
         $this->assertTrue($lock->get());
@@ -147,7 +147,7 @@ class DatabaseLockTest extends DatabaseTestCase
         $lock->release();
     }
 
-    public function testLockCannotBeRefreshedByAnotherOwner()
+    public function testLockCannotBeRefreshedByAnotherOwner(): void
     {
         $firstLock = Cache::driver('database')->lock('foo', 10);
         $this->assertTrue($firstLock->get());
@@ -178,7 +178,7 @@ class DatabaseLockTest extends DatabaseTestCase
 
     #[TestWith(['Deadlock found when trying to get lock', 1213, true])]
     #[TestWith(['Table does not exist', 1146, false])]
-    public function testIgnoresConcurrencyException(string $message, int $code, bool $hasConcurrenyError)
+    public function testIgnoresConcurrencyException(string $message, int $code, bool $hasConcurrenyError): void
     {
         $connection = Double::for(Connection::class);
         $insertBuilder = Double::for(Builder::class);
@@ -209,7 +209,7 @@ class DatabaseLockTest extends DatabaseTestCase
 
     #[TestWith([1, true])]
     #[TestWith([0, false])]
-    public function testAcquireThrowsConcurrencyExceptionInsideTransaction(int $transactionLevel, bool $shouldThrow)
+    public function testAcquireThrowsConcurrencyExceptionInsideTransaction(int $transactionLevel, bool $shouldThrow): void
     {
         $connection = Double::for(Connection::class);
         $insertBuilder = Double::for(Builder::class);
@@ -241,7 +241,7 @@ class DatabaseLockTest extends DatabaseTestCase
 
     #[TestWith(['Serialization failure: 1213 Deadlock', 40001, true])]
     #[TestWith(['Table does not exist', 1146, false])]
-    public function testReleaseIgnoresConcurrencyException(string $message, int $code, bool $hasConcurrencyError)
+    public function testReleaseIgnoresConcurrencyException(string $message, int $code, bool $hasConcurrencyError): void
     {
         $connection = Double::for(Connection::class);
         $deleteBuilder = Double::for(Builder::class);
@@ -271,7 +271,7 @@ class DatabaseLockTest extends DatabaseTestCase
         }
     }
 
-    public function testPruneThrowsConcurrencyExceptionInsideTransaction()
+    public function testPruneThrowsConcurrencyExceptionInsideTransaction(): void
     {
         $connection = Double::for(Connection::class);
         $deleteBuilder = Double::for(Builder::class);
@@ -294,7 +294,7 @@ class DatabaseLockTest extends DatabaseTestCase
         $lock->pruneExpiredLocks();
     }
 
-    public function testReleaseThrowsConcurrencyExceptionInsideTransaction()
+    public function testReleaseThrowsConcurrencyExceptionInsideTransaction(): void
     {
         $connection = Double::for(Connection::class);
         $deleteBuilder = Double::for(Builder::class);

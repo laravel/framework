@@ -38,7 +38,7 @@ class ExceptionHandlerTest extends TestCase
         $app->singleton(ExceptionHandler::class, Handler::class);
     }
 
-    public function testItRendersAuthorizationExceptions()
+    public function testItRendersAuthorizationExceptions(): void
     {
         Route::get('test-route', fn () => Response::deny('expected message', 321)->authorize());
 
@@ -55,7 +55,7 @@ class ExceptionHandlerTest extends TestCase
             ]);
     }
 
-    public function testItDoesntReportExceptionsWithShouldntReportInterface()
+    public function testItDoesntReportExceptionsWithShouldntReportInterface(): void
     {
         Config::set('app.debug', true);
         $reported = [];
@@ -80,7 +80,7 @@ class ExceptionHandlerTest extends TestCase
         $this->assertSame([], $reported);
     }
 
-    public function testItRendersAuthorizationExceptionsWithCustomStatusCode()
+    public function testItRendersAuthorizationExceptionsWithCustomStatusCode(): void
     {
         Route::get('test-route', fn () => Response::deny('expected message', 321)->withStatus(404)->authorize());
 
@@ -97,7 +97,7 @@ class ExceptionHandlerTest extends TestCase
             ]);
     }
 
-    public function testItRendersAuthorizationExceptionsWithStatusCodeTextWhenNoMessageIsSet()
+    public function testItRendersAuthorizationExceptionsWithStatusCodeTextWhenNoMessageIsSet(): void
     {
         Route::get('test-route', fn () => Response::denyWithStatus(404)->authorize());
 
@@ -128,7 +128,7 @@ class ExceptionHandlerTest extends TestCase
             ]);
     }
 
-    public function testItRendersAuthorizationExceptionsWithStatusButWithoutResponse()
+    public function testItRendersAuthorizationExceptionsWithStatusButWithoutResponse(): void
     {
         Route::get('test-route', fn () => throw (new AuthorizationException())->withStatus(418));
 
@@ -145,7 +145,7 @@ class ExceptionHandlerTest extends TestCase
             ]);
     }
 
-    public function testItHasFallbackErrorMessageForUnknownStatusCodes()
+    public function testItHasFallbackErrorMessageForUnknownStatusCodes(): void
     {
         Route::get('test-route', fn () => throw (new AuthorizationException())->withStatus(399));
 
@@ -162,7 +162,7 @@ class ExceptionHandlerTest extends TestCase
             ]);
     }
 
-    public function testItReturns400CodeOnMalformedRequests()
+    public function testItReturns400CodeOnMalformedRequests(): void
     {
         // HTTP request...
         $this->post('test-route', ['_method' => '__construct'])
@@ -178,7 +178,7 @@ class ExceptionHandlerTest extends TestCase
     }
 
     #[DataProvider('exitCodesProvider')]
-    public function testItReturnsNonZeroExitCodesForUncaughtExceptions($providers, $successful)
+    public function testItReturnsNonZeroExitCodesForUncaughtExceptions($providers, $successful): void
     {
         $basePath = static::applicationBasePath();
         $providers = json_encode($providers, true);
@@ -207,7 +207,7 @@ EOF, __DIR__.'/../../../', ['APP_RUNNING_IN_CONSOLE' => true]);
         yield 'Do not throw exception' => [[Fixtures\Providers\ThrowExceptionServiceProvider::class], true];
     }
 
-    public function test_it_handles_malformed_error_views_in_production()
+    public function test_it_handles_malformed_error_views_in_production(): void
     {
         Config::set('view.paths', [__DIR__.'/Fixtures/MalformedErrorViews']);
         Config::set('app.debug', false);
@@ -228,7 +228,7 @@ EOF, __DIR__.'/../../../', ['APP_RUNNING_IN_CONSOLE' => true]);
         $response->assertStatus(404);
     }
 
-    public function test_it_handles_malformed_error_views_in_development()
+    public function test_it_handles_malformed_error_views_in_development(): void
     {
         Config::set('view.paths', [__DIR__.'/Fixtures/MalformedErrorViews']);
         Config::set('app.debug', true);
@@ -249,7 +249,7 @@ EOF, __DIR__.'/../../../', ['APP_RUNNING_IN_CONSOLE' => true]);
         $response->assertStatus(500);
     }
 
-    public function test_it_use_custom_json_response_factory_in_exception_handler()
+    public function test_it_use_custom_json_response_factory_in_exception_handler(): void
     {
         $this->app->singleton(ResponseFactoryContract::class, function ($app) {
             return new class($app['view'], $app['redirect']) extends ResponseFactory
@@ -289,7 +289,7 @@ EOF, __DIR__.'/../../../', ['APP_RUNNING_IN_CONSOLE' => true]);
         ]);
     }
 
-    public function testItRendersAuthorizationExceptionsAsJsonUnderPrefersJsonForBroadAccept()
+    public function testItRendersAuthorizationExceptionsAsJsonUnderPrefersJsonForBroadAccept(): void
     {
         $this->app->make(HttpKernel::class)->prependMiddleware(PrefersJsonResponses::class);
 
@@ -302,7 +302,7 @@ EOF, __DIR__.'/../../../', ['APP_RUNNING_IN_CONSOLE' => true]);
             ]);
     }
 
-    public function testItStillRendersAuthorizationExceptionsAsHtmlForExplicitHtmlAcceptUnderPrefersJson()
+    public function testItStillRendersAuthorizationExceptionsAsHtmlForExplicitHtmlAcceptUnderPrefersJson(): void
     {
         $this->app->make(HttpKernel::class)->prependMiddleware(PrefersJsonResponses::class);
 
@@ -314,7 +314,7 @@ EOF, __DIR__.'/../../../', ['APP_RUNNING_IN_CONSOLE' => true]);
             ->assertHeader('Content-Type', 'text/html; charset=UTF-8');
     }
 
-    public function test_it_reports_request_exceptions()
+    public function test_it_reports_request_exceptions(): void
     {
         config(['logging.default' => 'test_log']);
         config(['logging.channels.test_log' => [

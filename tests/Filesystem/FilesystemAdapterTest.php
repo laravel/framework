@@ -59,7 +59,7 @@ class FilesystemAdapterTest extends TestCase
         unset($this->tempDir, $this->filesystem, $this->adapter);
     }
 
-    public function testResponse()
+    public function testResponse(): void
     {
         $this->filesystem->write('file.txt', 'Hello World');
         $files = new FilesystemAdapter($this->filesystem, $this->adapter);
@@ -74,7 +74,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertSame('inline; filename=file.txt', $response->headers->get('content-disposition'));
     }
 
-    public function testMimeTypeIsNotCalledAlreadyProvidedToResponse()
+    public function testMimeTypeIsNotCalledAlreadyProvidedToResponse(): void
     {
         $this->filesystem->write('file.txt', 'Hello World');
 
@@ -86,7 +86,7 @@ class FilesystemAdapterTest extends TestCase
         ]);
     }
 
-    public function testSizeIsNotCalledAlreadyProvidedToResponse()
+    public function testSizeIsNotCalledAlreadyProvidedToResponse(): void
     {
         $this->filesystem->write('file.txt', 'Hello World');
 
@@ -98,7 +98,7 @@ class FilesystemAdapterTest extends TestCase
         ]);
     }
 
-    public function testFallbackNameCalledAlreadyProvidedToResponse()
+    public function testFallbackNameCalledAlreadyProvidedToResponse(): void
     {
         $this->filesystem->write('file.txt', 'Hello World');
 
@@ -110,7 +110,7 @@ class FilesystemAdapterTest extends TestCase
         ]);
     }
 
-    public function testDownload()
+    public function testDownload(): void
     {
         $this->filesystem->write('file.txt', 'Hello World');
         $files = new FilesystemAdapter($this->filesystem, $this->adapter);
@@ -119,7 +119,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertSame('attachment; filename=hello.txt', $response->headers->get('content-disposition'));
     }
 
-    public function testDownloadNonAsciiFilename()
+    public function testDownloadNonAsciiFilename(): void
     {
         $this->filesystem->write('file.txt', 'Hello World');
         $files = new FilesystemAdapter($this->filesystem, $this->adapter);
@@ -128,7 +128,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertSame("attachment; filename=privet.txt; filename*=utf-8''%D0%BF%D1%80%D0%B8%D0%B2%D0%B5%D1%82.txt", $response->headers->get('content-disposition'));
     }
 
-    public function testDownloadNonAsciiEmptyFilename()
+    public function testDownloadNonAsciiEmptyFilename(): void
     {
         $this->filesystem->write('привет.txt', 'Hello World');
         $files = new FilesystemAdapter($this->filesystem, $this->adapter);
@@ -137,7 +137,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertSame('attachment; filename=privet.txt; filename*=utf-8\'\'%D0%BF%D1%80%D0%B8%D0%B2%D0%B5%D1%82.txt', $response->headers->get('content-disposition'));
     }
 
-    public function testDownloadPercentInFilename()
+    public function testDownloadPercentInFilename(): void
     {
         $this->filesystem->write('Hello%World.txt', 'Hello World');
         $files = new FilesystemAdapter($this->filesystem, $this->adapter);
@@ -146,7 +146,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertSame('attachment; filename=HelloWorld.txt; filename*=utf-8\'\'Hello%25World.txt', $response->headers->get('content-disposition'));
     }
 
-    public function testDownloadFilenameWithoutAsciiEquivalent()
+    public function testDownloadFilenameWithoutAsciiEquivalent(): void
     {
         $this->filesystem->write('file.txt', 'Hello World');
         $files = new FilesystemAdapter($this->filesystem, $this->adapter);
@@ -155,7 +155,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertSame('attachment; filename=___; filename*=utf-8\'\'%E8%AB%8B%E6%B1%82%E6%9B%B8', $response->headers->get('content-disposition'));
     }
 
-    public function testExists()
+    public function testExists(): void
     {
         $this->filesystem->write('file.txt', 'Hello World');
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter);
@@ -163,27 +163,27 @@ class FilesystemAdapterTest extends TestCase
         $this->assertTrue($filesystemAdapter->fileExists('file.txt'));
     }
 
-    public function testMissing()
+    public function testMissing(): void
     {
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter);
         $this->assertTrue($filesystemAdapter->missing('file.txt'));
         $this->assertTrue($filesystemAdapter->fileMissing('file.txt'));
     }
 
-    public function testDirectoryExists()
+    public function testDirectoryExists(): void
     {
         $this->filesystem->write('/foo/bar/file.txt', 'Hello World');
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter);
         $this->assertTrue($filesystemAdapter->directoryExists('/foo/bar'));
     }
 
-    public function testDirectoryMissing()
+    public function testDirectoryMissing(): void
     {
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter);
         $this->assertTrue($filesystemAdapter->directoryMissing('/foo/bar'));
     }
 
-    public function testPath()
+    public function testPath(): void
     {
         $this->filesystem->write('file.txt', 'Hello World');
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter, [
@@ -197,7 +197,7 @@ class FilesystemAdapterTest extends TestCase
     #[TestWith(['/../../../.env'])]
     #[TestWith(['..'])]
     #[TestWith(['foo/../../../.env'])]
-    public function testPathRejectsTraversalOutsideOfTheRoot($path)
+    public function testPathRejectsTraversalOutsideOfTheRoot($path): void
     {
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter, [
             'root' => $this->tempDir.DIRECTORY_SEPARATOR,
@@ -208,7 +208,7 @@ class FilesystemAdapterTest extends TestCase
         $filesystemAdapter->path($path);
     }
 
-    public function testPathRejectsTraversalOutsideOfThePrefix()
+    public function testPathRejectsTraversalOutsideOfThePrefix(): void
     {
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter, [
             'root' => $this->tempDir.DIRECTORY_SEPARATOR,
@@ -225,7 +225,7 @@ class FilesystemAdapterTest extends TestCase
         $filesystemAdapter->path('../file.txt');
     }
 
-    public function testPathResolvesRelativeSegmentsTheSameWayTheDriverDoes()
+    public function testPathResolvesRelativeSegmentsTheSameWayTheDriverDoes(): void
     {
         $this->filesystem->write('foo/bar.txt', 'Hello World');
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter, [
@@ -243,34 +243,34 @@ class FilesystemAdapterTest extends TestCase
         $this->assertSame('Hello World', file_get_contents($filesystemAdapter->path('foo/baz/../bar.txt')));
     }
 
-    public function testGet()
+    public function testGet(): void
     {
         $this->filesystem->write('file.txt', 'Hello World');
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter);
         $this->assertSame('Hello World', $filesystemAdapter->get('file.txt'));
     }
 
-    public function testGetFileNotFound()
+    public function testGetFileNotFound(): void
     {
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter);
         $this->assertNull($filesystemAdapter->get('file.txt'));
     }
 
-    public function testJsonReturnsDecodedJsonData()
+    public function testJsonReturnsDecodedJsonData(): void
     {
         $this->filesystem->write('file.json', '{"foo": "bar"}');
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter);
         $this->assertSame(['foo' => 'bar'], $filesystemAdapter->json('file.json'));
     }
 
-    public function testJsonReturnsNullIfJsonDataIsInvalid()
+    public function testJsonReturnsNullIfJsonDataIsInvalid(): void
     {
         $this->filesystem->write('file.json', '{"foo":');
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter);
         $this->assertNull($filesystemAdapter->json('file.json'));
     }
 
-    public function testImage()
+    public function testImage(): void
     {
         $file = UploadedFile::fake()->image('photo.jpg', 100, 100);
         $this->filesystem->write('photo.jpg', file_get_contents($file->getRealPath()));
@@ -282,21 +282,21 @@ class FilesystemAdapterTest extends TestCase
         $this->assertSame([100, 100], $image->dimensions());
     }
 
-    public function testMimeTypeNotDetected()
+    public function testMimeTypeNotDetected(): void
     {
         $this->filesystem->write('unknown.mime-type', '');
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter);
         $this->assertFalse($filesystemAdapter->mimeType('unknown.mime-type'));
     }
 
-    public function testPut()
+    public function testPut(): void
     {
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter);
         $filesystemAdapter->put('file.txt', 'Something inside');
         $this->assertStringEqualsFile($this->tempDir.'/file.txt', 'Something inside');
     }
 
-    public function testPrepend()
+    public function testPrepend(): void
     {
         file_put_contents($this->tempDir.'/file.txt', 'World');
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter);
@@ -304,7 +304,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertStringEqualsFile($this->tempDir.'/file.txt', 'Hello '.PHP_EOL.'World');
     }
 
-    public function testAppend()
+    public function testAppend(): void
     {
         file_put_contents($this->tempDir.'/file.txt', 'Hello ');
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter);
@@ -312,7 +312,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertStringEqualsFile($this->tempDir.'/file.txt', 'Hello '.PHP_EOL.'Moon');
     }
 
-    public function testDelete()
+    public function testDelete(): void
     {
         file_put_contents($this->tempDir.'/file.txt', 'Hello World');
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter);
@@ -320,13 +320,13 @@ class FilesystemAdapterTest extends TestCase
         Assert::assertFileDoesNotExist($this->tempDir.'/file.txt');
     }
 
-    public function testDeleteReturnsTrueWhenFileNotFound()
+    public function testDeleteReturnsTrueWhenFileNotFound(): void
     {
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter);
         $this->assertTrue($filesystemAdapter->delete('file.txt'));
     }
 
-    public function testCopy()
+    public function testCopy(): void
     {
         $data = '33232';
         mkdir($this->tempDir.'/foo');
@@ -342,7 +342,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertEquals($data, file_get_contents($this->tempDir.'/foo/foo2.txt'));
     }
 
-    public function testMove()
+    public function testMove(): void
     {
         $data = '33232';
         mkdir($this->tempDir.'/foo');
@@ -357,7 +357,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertEquals($data, file_get_contents($this->tempDir.'/foo/foo2.txt'));
     }
 
-    public function testCopyToDisk()
+    public function testCopyToDisk(): void
     {
         $this->filesystem->write('file.txt', 'Hello World');
 
@@ -375,7 +375,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertFileExists($this->tempDir.'/backup/file.txt');
     }
 
-    public function testMoveToDisk()
+    public function testMoveToDisk(): void
     {
         $this->filesystem->write('file.txt', 'Hello World');
 
@@ -393,7 +393,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertFileExists($this->tempDir.'/backup/copy.txt');
     }
 
-    public function testCopyToDiskRejectsSameDiskAndPath()
+    public function testCopyToDiskRejectsSameDiskAndPath(): void
     {
         $this->filesystem->write('file.txt', 'Hello World');
 
@@ -409,7 +409,7 @@ class FilesystemAdapterTest extends TestCase
         $filesystemAdapter->copyToDisk('local', 'file.txt');
     }
 
-    public function testCopyToDiskWithFilesystem()
+    public function testCopyToDiskWithFilesystem(): void
     {
         $this->filesystem->write('file.txt', 'Hello World');
 
@@ -422,7 +422,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertFileExists($this->tempDir.'/backup/file.txt');
     }
 
-    public function testMoveToDiskWithFilesystem()
+    public function testMoveToDiskWithFilesystem(): void
     {
         $this->filesystem->write('file.txt', 'Hello World');
 
@@ -435,7 +435,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertFileExists($this->tempDir.'/backup/copy.txt');
     }
 
-    public function testCopyToDiskWithFilesystemRejectsSameDiskAndPath()
+    public function testCopyToDiskWithFilesystemRejectsSameDiskAndPath(): void
     {
         $this->filesystem->write('file.txt', 'Hello World');
 
@@ -446,7 +446,7 @@ class FilesystemAdapterTest extends TestCase
         $filesystemAdapter->copyToDisk($filesystemAdapter, 'file.txt');
     }
 
-    public function testCopyToDiskWithOptions()
+    public function testCopyToDiskWithOptions(): void
     {
         $this->filesystem->write('file.txt', 'Hello World');
 
@@ -474,7 +474,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertStringEqualsFile($this->tempDir.'/backup/file.txt', 'Hello World');
     }
 
-    public function testMoveToDiskWithOptions()
+    public function testMoveToDiskWithOptions(): void
     {
         $this->filesystem->write('first.txt', 'First');
         $this->filesystem->write('second.txt', 'Second');
@@ -505,7 +505,7 @@ class FilesystemAdapterTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testCopyToDiskAndMoveToDiskSetVisibility()
+    public function testCopyToDiskAndMoveToDiskSetVisibility(): void
     {
         $this->filesystem->write('first.txt', 'First', ['visibility' => 'public']);
         $this->filesystem->write('second.txt', 'Second', ['visibility' => 'public']);
@@ -524,7 +524,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertSame('private', $destination->getVisibility('moved.txt'));
     }
 
-    public function testStream()
+    public function testStream(): void
     {
         $this->filesystem->write('file.txt', $original_content = 'Hello World');
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter);
@@ -533,7 +533,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertEquals($original_content, $filesystemAdapter->get('copy.txt'));
     }
 
-    public function testStreamBetweenFilesystems()
+    public function testStreamBetweenFilesystems(): void
     {
         $secondFilesystem = new Filesystem(new LocalFilesystemAdapter($this->tempDir.'/second'));
         $this->filesystem->write('file.txt', $original_content = 'Hello World');
@@ -544,7 +544,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertEquals($original_content, $secondFilesystemAdapter->get('copy.txt'));
     }
 
-    public function testStreamToExistingFileOverwrites()
+    public function testStreamToExistingFileOverwrites(): void
     {
         $this->filesystem->write('file.txt', 'Hello World');
         $this->filesystem->write('existing.txt', 'Dear Kate');
@@ -554,20 +554,20 @@ class FilesystemAdapterTest extends TestCase
         $this->assertSame('Hello World', $filesystemAdapter->read('existing.txt'));
     }
 
-    public function testReadStreamNonExistentFileReturnsNull()
+    public function testReadStreamNonExistentFileReturnsNull(): void
     {
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter);
         $this->assertNull($filesystemAdapter->readStream('nonexistent.txt'));
     }
 
-    public function testStreamInvalidResourceThrows()
+    public function testStreamInvalidResourceThrows(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter);
         $filesystemAdapter->writeStream('file.txt', 'foo bar');
     }
 
-    public function testPutWithStreamInterface()
+    public function testPutWithStreamInterface(): void
     {
         file_put_contents($this->tempDir.'/foo.txt', 'some-data');
 
@@ -580,7 +580,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertSame('some-data', $filesystemAdapter->get('bar.txt'));
     }
 
-    public function testPutFileAs()
+    public function testPutFileAs(): void
     {
         file_put_contents($filePath = $this->tempDir.'/foo.txt', 'uploaded file content');
 
@@ -604,7 +604,7 @@ class FilesystemAdapterTest extends TestCase
         );
     }
 
-    public function testPutFileAsWithAbsoluteFilePath()
+    public function testPutFileAsWithAbsoluteFilePath(): void
     {
         file_put_contents($filePath = $this->tempDir.'/foo.txt', 'normal file content');
 
@@ -615,7 +615,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertSame('normal file content', $filesystemAdapter->read($storagePath));
     }
 
-    public function testPutFileAsWithoutPath()
+    public function testPutFileAsWithoutPath(): void
     {
         file_put_contents($filePath = $this->tempDir.'/foo.txt', 'normal file content');
 
@@ -626,7 +626,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertSame('normal file content', $filesystemAdapter->read($storagePath));
     }
 
-    public function testPutFile()
+    public function testPutFile(): void
     {
         file_put_contents($filePath = $this->tempDir.'/foo.txt', 'uploaded file content');
 
@@ -648,7 +648,7 @@ class FilesystemAdapterTest extends TestCase
         );
     }
 
-    public function testPutFileWithAbsoluteFilePath()
+    public function testPutFileWithAbsoluteFilePath(): void
     {
         file_put_contents($filePath = $this->tempDir.'/foo.txt', 'uploaded file content');
 
@@ -666,7 +666,7 @@ class FilesystemAdapterTest extends TestCase
         );
     }
 
-    public function testPutFileWithoutPath()
+    public function testPutFileWithoutPath(): void
     {
         file_put_contents($filePath = $this->tempDir.'/foo.txt', 'normal file content');
 
@@ -678,7 +678,7 @@ class FilesystemAdapterTest extends TestCase
     }
 
     #[RequiresPhpExtension('ftp')]
-    public function testCreateFtpDriver()
+    public function testCreateFtpDriver(): void
     {
         $filesystem = new FilesystemManager(new Application);
 
@@ -697,7 +697,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertSame('admin', $config['username']);
     }
 
-    public function testMacroable()
+    public function testMacroable(): void
     {
         $this->filesystem->write('foo.txt', 'Hello World');
 
@@ -709,7 +709,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertSame('Hello World', $filesystemAdapter->getFoo());
     }
 
-    public function testTemporaryUrlWithCustomCallback()
+    public function testTemporaryUrlWithCustomCallback(): void
     {
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter);
 
@@ -727,7 +727,7 @@ class FilesystemAdapterTest extends TestCase
         );
     }
 
-    public function testThrowExceptionsForGet()
+    public function testThrowExceptionsForGet(): void
     {
         $adapter = new FilesystemAdapter($this->filesystem, $this->adapter, ['throw' => true]);
 
@@ -742,7 +742,7 @@ class FilesystemAdapterTest extends TestCase
         $this->fail('Exception was not thrown.');
     }
 
-    public function testThrowExceptionsForReadStream()
+    public function testThrowExceptionsForReadStream(): void
     {
         $adapter = new FilesystemAdapter($this->filesystem, $this->adapter, ['throw' => true]);
 
@@ -757,7 +757,7 @@ class FilesystemAdapterTest extends TestCase
         $this->fail('Exception was not thrown.');
     }
 
-    public function testThrowExceptionsForPut()
+    public function testThrowExceptionsForPut(): void
     {
         $this->filesystem->write('foo.txt', 'Hello World');
 
@@ -778,7 +778,7 @@ class FilesystemAdapterTest extends TestCase
         $this->fail('Exception was not thrown.');
     }
 
-    public function testThrowExceptionsForMimeType()
+    public function testThrowExceptionsForMimeType(): void
     {
         $this->filesystem->write('unknown.mime-type', '');
 
@@ -795,7 +795,7 @@ class FilesystemAdapterTest extends TestCase
         $this->fail('Exception was not thrown.');
     }
 
-    public function testReportExceptionsForGet()
+    public function testReportExceptionsForGet(): void
     {
         $container = Container::getInstance();
 
@@ -816,7 +816,7 @@ class FilesystemAdapterTest extends TestCase
         $exceptionHandler->assertReported(fn (UnableToReadFile $e) => str_contains($e->getMessage(), 'Unable to read file from location: foo.txt.'));
     }
 
-    public function testReportExceptionsForReadStream()
+    public function testReportExceptionsForReadStream(): void
     {
         $container = Container::getInstance();
 
@@ -837,7 +837,7 @@ class FilesystemAdapterTest extends TestCase
         $exceptionHandler->assertReported(fn (UnableToReadFile $e) => str_contains($e->getMessage(), 'Unable to read file from location: foo.txt.'));
     }
 
-    public function testReportExceptionsForPut()
+    public function testReportExceptionsForPut(): void
     {
         $container = Container::getInstance();
 
@@ -864,7 +864,7 @@ class FilesystemAdapterTest extends TestCase
         $exceptionHandler->assertReported(fn (UnableToWriteFile $e) => str_contains($e->getMessage(), 'Unable to write file at location: foo.txt.'));
     }
 
-    public function testReportExceptionsForMimeType()
+    public function testReportExceptionsForMimeType(): void
     {
         $container = Container::getInstance();
 
@@ -887,7 +887,7 @@ class FilesystemAdapterTest extends TestCase
         $exceptionHandler->assertReported(fn (UnableToRetrieveMetadata $e) => str_contains($e->getMessage(), 'Unable to retrieve the mime_type for file at location: unknown.mime-type.'));
     }
 
-    public function testGetAllFiles()
+    public function testGetAllFiles(): void
     {
         $this->filesystem->write('body.txt', 'Hello World');
         $this->filesystem->write('file1.txt', 'Hello World');
@@ -899,7 +899,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertSame(['body.txt', 'existing.txt', 'file.txt', 'file1.txt'], $filesystemAdapter->files());
     }
 
-    public function testProvidesTemporaryUrls()
+    public function testProvidesTemporaryUrls(): void
     {
         $localAdapter = new class($this->tempDir) extends LocalFilesystemAdapter
         {
@@ -913,7 +913,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertTrue($filesystemAdapter->providesTemporaryUrls());
     }
 
-    public function testProvidesTemporaryUrlsWithCustomCallback()
+    public function testProvidesTemporaryUrlsWithCustomCallback(): void
     {
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter);
 
@@ -924,7 +924,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertTrue($filesystemAdapter->providesTemporaryUrls());
     }
 
-    public function testProvidesTemporaryUrlsForS3Adapter()
+    public function testProvidesTemporaryUrlsForS3Adapter(): void
     {
         $filesystem = new FilesystemManager(new Application);
         $filesystemAdapter = $filesystem->createS3Driver([
@@ -935,7 +935,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertTrue($filesystemAdapter->providesTemporaryUrls());
     }
 
-    public function testUsesRightSeperatorForS3Adapter()
+    public function testUsesRightSeperatorForS3Adapter(): void
     {
         $filesystem = new FilesystemManager(new Application);
         $filesystemAdapter = $filesystem->createS3Driver([
@@ -950,21 +950,21 @@ class FilesystemAdapterTest extends TestCase
         $this->assertStringNotContainsString('\\', $path);
     }
 
-    public function testProvidesTemporaryUrlsForAdapterWithoutTemporaryUrlSupport()
+    public function testProvidesTemporaryUrlsForAdapterWithoutTemporaryUrlSupport(): void
     {
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter);
 
         $this->assertFalse($filesystemAdapter->providesTemporaryUrls());
     }
 
-    public function testPrefixesUrls()
+    public function testPrefixesUrls(): void
     {
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter, ['url' => 'https://example.org/', 'prefix' => 'images']);
 
         $this->assertSame('https://example.org/images/picture.jpeg', $filesystemAdapter->url('picture.jpeg'));
     }
 
-    public function testGetChecksum()
+    public function testGetChecksum(): void
     {
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter);
         $filesystemAdapter->write('path.txt', 'contents of file');
@@ -973,7 +973,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertSame('a5c3556d', $filesystemAdapter->checksum('path.txt', ['checksum_algo' => 'crc32']));
     }
 
-    public function testUsesRightSeperatorForS3AdapterWithoutDoublePrefixing()
+    public function testUsesRightSeperatorForS3AdapterWithoutDoublePrefixing(): void
     {
         $filesystem = new FilesystemManager(new Application);
         $filesystemAdapter = $filesystem->createS3Driver([
@@ -988,7 +988,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertSame('my-root/someprefix/different', $path);
     }
 
-    public function testTemporaryUploadUrlWithCustomCallback()
+    public function testTemporaryUploadUrlWithCustomCallback(): void
     {
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter);
 
@@ -1009,7 +1009,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertSame(['X-Custom' => 'header'], $result['headers']);
     }
 
-    public function testProvidesTemporaryUploadUrls()
+    public function testProvidesTemporaryUploadUrls(): void
     {
         $localAdapter = new class($this->tempDir) extends LocalFilesystemAdapter
         {
@@ -1026,7 +1026,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertTrue($filesystemAdapter->providesTemporaryUploadUrls());
     }
 
-    public function testProvidesTemporaryUploadUrlsWithCustomCallback()
+    public function testProvidesTemporaryUploadUrlsWithCustomCallback(): void
     {
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter);
 
@@ -1040,7 +1040,7 @@ class FilesystemAdapterTest extends TestCase
         $this->assertTrue($filesystemAdapter->providesTemporaryUploadUrls());
     }
 
-    public function testProvidesTemporaryUploadUrlsForS3Adapter()
+    public function testProvidesTemporaryUploadUrlsForS3Adapter(): void
     {
         $filesystem = new FilesystemManager(new Application);
         $filesystemAdapter = $filesystem->createS3Driver([
@@ -1051,21 +1051,21 @@ class FilesystemAdapterTest extends TestCase
         $this->assertTrue($filesystemAdapter->providesTemporaryUploadUrls());
     }
 
-    public function testProvidesTemporaryUploadUrlsForAdapterWithoutTemporaryUploadUrlSupport()
+    public function testProvidesTemporaryUploadUrlsForAdapterWithoutTemporaryUploadUrlSupport(): void
     {
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter);
 
         $this->assertFalse($filesystemAdapter->providesTemporaryUploadUrls());
     }
 
-    public function testAssertEmpty()
+    public function testAssertEmpty(): void
     {
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter);
 
         $filesystemAdapter->assertEmpty();
     }
 
-    public function testAssertEmptyFailsWhenDiskContainsFiles()
+    public function testAssertEmptyFailsWhenDiskContainsFiles(): void
     {
         $this->filesystem->write('foo/file.txt', 'Hello World');
         $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter);

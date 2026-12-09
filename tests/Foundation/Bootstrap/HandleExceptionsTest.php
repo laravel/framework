@@ -64,7 +64,7 @@ class HandleExceptionsTest extends TestCase
         Env::getRepository()->clear('LOG_DEPRECATIONS_WHILE_TESTING');
     }
 
-    public function testPhpDeprecations()
+    public function testPhpDeprecations(): void
     {
         $handler = $this->getRealLogger();
 
@@ -82,7 +82,7 @@ class HandleExceptionsTest extends TestCase
         )));
     }
 
-    public function testPhpDeprecationsWithStackTraces()
+    public function testPhpDeprecationsWithStackTraces(): void
     {
         $handler = $this->getRealLogger();
 
@@ -109,7 +109,7 @@ class HandleExceptionsTest extends TestCase
         $this->assertNotEmpty($exception->getTrace());
     }
 
-    public function testNullValueAsChannelUsesNullDriver()
+    public function testNullValueAsChannelUsesNullDriver(): void
     {
         $this->app->instance(LogManager::class, new LogManager($this->app));
 
@@ -131,7 +131,7 @@ class HandleExceptionsTest extends TestCase
         ], $this->config->get('logging.channels.deprecations'));
     }
 
-    public function testUserDeprecations()
+    public function testUserDeprecations(): void
     {
         $handler = $this->getRealLogger();
 
@@ -149,7 +149,7 @@ class HandleExceptionsTest extends TestCase
         )));
     }
 
-    public function testUserDeprecationsWithStackTraces()
+    public function testUserDeprecationsWithStackTraces(): void
     {
         $handler = $this->getRealLogger();
 
@@ -176,7 +176,7 @@ class HandleExceptionsTest extends TestCase
         $this->assertNotEmpty($exception->getTrace());
     }
 
-    public function testErrors()
+    public function testErrors(): void
     {
         $logger = Double::for(LogManager::class);
         $this->app->instance(LogManager::class, $logger);
@@ -194,7 +194,7 @@ class HandleExceptionsTest extends TestCase
         );
     }
 
-    public function testSuppressedErrorsAreAvailableViaErrorGetLast()
+    public function testSuppressedErrorsAreAvailableViaErrorGetLast(): void
     {
         set_error_handler([$this->handleExceptions(), 'handleError']);
 
@@ -210,7 +210,7 @@ class HandleExceptionsTest extends TestCase
         $this->assertStringContainsString('Failed to open stream: No such file or directory', error_get_last()['message'] ?? '');
     }
 
-    public function testEnsuresDeprecationsDriver()
+    public function testEnsuresDeprecationsDriver(): void
     {
         $this->app->instance(LogManager::class, new LogManager($this->app));
 
@@ -238,7 +238,7 @@ class HandleExceptionsTest extends TestCase
         );
     }
 
-    public function testEnsuresNullDeprecationsDriver()
+    public function testEnsuresNullDeprecationsDriver(): void
     {
         $this->app->instance(LogManager::class, new LogManager($this->app));
 
@@ -255,7 +255,7 @@ class HandleExceptionsTest extends TestCase
         );
     }
 
-    public function testEnsuresNullLogDriver()
+    public function testEnsuresNullLogDriver(): void
     {
         $this->app->instance(LogManager::class, new LogManager($this->app));
 
@@ -272,7 +272,7 @@ class HandleExceptionsTest extends TestCase
         );
     }
 
-    public function testDoNotOverrideExistingNullLogDriver()
+    public function testDoNotOverrideExistingNullLogDriver(): void
     {
         $this->app->instance(LogManager::class, new LogManager($this->app));
 
@@ -294,13 +294,13 @@ class HandleExceptionsTest extends TestCase
         );
     }
 
-    public function testNoDeprecationsDriverIfNoDeprecationsHereSend()
+    public function testNoDeprecationsDriverIfNoDeprecationsHereSend(): void
     {
         $this->assertEquals(null, $this->config->get('logging.deprecations'));
         $this->assertEquals(null, $this->config->get('logging.channels.deprecations'));
     }
 
-    public function testIgnoreDeprecationIfLoggerUnresolvable()
+    public function testIgnoreDeprecationIfLoggerUnresolvable(): void
     {
         $this->app->bind(LogManager::class, function () {
             throw new RuntimeException('unresolvable');
@@ -316,7 +316,7 @@ class HandleExceptionsTest extends TestCase
         $this->assertTrue(true);
     }
 
-    public function testIgnoreDeprecationIfLoggingFails()
+    public function testIgnoreDeprecationIfLoggingFails(): void
     {
         $manager = new LogManager($this->app);
         $manager->extend('capture', fn () => throw new Error('Class "Monolog\Logger" not found'));
@@ -334,7 +334,7 @@ class HandleExceptionsTest extends TestCase
         $this->assertTrue(true);
     }
 
-    public function testItIgnoreDeprecationLoggingWhenRunningUnitTests()
+    public function testItIgnoreDeprecationLoggingWhenRunningUnitTests(): void
     {
         $resolved = false;
         $this->app->bind(LogManager::class, function () use (&$resolved) {
@@ -354,7 +354,7 @@ class HandleExceptionsTest extends TestCase
         $this->assertFalse($resolved);
     }
 
-    public function testItCanForceViaConfigDeprecationLoggingWhenRunningUnitTests()
+    public function testItCanForceViaConfigDeprecationLoggingWhenRunningUnitTests(): void
     {
         $handler = $this->getRealLogger();
         $this->app->instance('env', 'testing');
@@ -371,7 +371,7 @@ class HandleExceptionsTest extends TestCase
         $this->assertTrue($handler->hasWarningRecords());
     }
 
-    public function testForgetApp()
+    public function testForgetApp(): void
     {
         $instance = $this->handleExceptions();
 
@@ -384,7 +384,7 @@ class HandleExceptionsTest extends TestCase
         $this->assertNull($appResolver());
     }
 
-    public function testHandlerForgetsPreviousApp()
+    public function testHandlerForgetsPreviousApp(): void
     {
         $instance = $this->handleExceptions();
 
@@ -398,7 +398,7 @@ class HandleExceptionsTest extends TestCase
         $this->assertSame($newApp, $appResolver());
     }
 
-    public function testDeprecationErrorsAreIgnoredWhenAppIsNull()
+    public function testDeprecationErrorsAreIgnoredWhenAppIsNull(): void
     {
         $instance = $this->handleExceptions();
 

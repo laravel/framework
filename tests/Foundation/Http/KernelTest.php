@@ -13,21 +13,21 @@ use PHPUnit\Framework\TestCase;
 
 class KernelTest extends TestCase
 {
-    public function testGetMiddlewareGroups()
+    public function testGetMiddlewareGroups(): void
     {
         $kernel = new Kernel($this->getApplication(), $this->getRouter());
 
         $this->assertSame([], $kernel->getMiddlewareGroups());
     }
 
-    public function testGetRouteMiddleware()
+    public function testGetRouteMiddleware(): void
     {
         $kernel = new Kernel($this->getApplication(), $this->getRouter());
 
         $this->assertSame([], $kernel->getRouteMiddleware());
     }
 
-    public function testGetMiddlewarePriority()
+    public function testGetMiddlewarePriority(): void
     {
         $kernel = new Kernel($this->getApplication(), $this->getRouter());
 
@@ -46,7 +46,7 @@ class KernelTest extends TestCase
         ], $kernel->getMiddlewarePriority());
     }
 
-    public function testAddToMiddlewarePriorityAfter()
+    public function testAddToMiddlewarePriorityAfter(): void
     {
         $kernel = new Kernel($this->getApplication(), $this->getRouter());
 
@@ -74,7 +74,7 @@ class KernelTest extends TestCase
         ], $kernel->getMiddlewarePriority());
     }
 
-    public function testAddToMiddlewarePriorityAfterFirstMiddleware()
+    public function testAddToMiddlewarePriorityAfterFirstMiddleware(): void
     {
         $kernel = new Kernel($this->getApplication(), $this->getRouter());
 
@@ -99,7 +99,7 @@ class KernelTest extends TestCase
         ], $kernel->getMiddlewarePriority());
     }
 
-    public function testAddToMiddlewarePriorityAfterAdjacentMiddleware()
+    public function testAddToMiddlewarePriorityAfterAdjacentMiddleware(): void
     {
         $kernel = new Kernel($this->getApplication(), $this->getRouter());
 
@@ -127,7 +127,7 @@ class KernelTest extends TestCase
         ], $kernel->getMiddlewarePriority());
     }
 
-    public function testAddToMiddlewarePriorityBefore()
+    public function testAddToMiddlewarePriorityBefore(): void
     {
         $kernel = new Kernel($this->getApplication(), $this->getRouter());
 
@@ -155,7 +155,7 @@ class KernelTest extends TestCase
         ], $kernel->getMiddlewarePriority());
     }
 
-    public function testItTriggersTerminatingEvent()
+    public function testItTriggersTerminatingEvent(): void
     {
         $called = [];
         $app = $this->getApplication();

@@ -57,26 +57,26 @@ class AuthenticateSessionTest extends TestCase
         $router->get('protected', fn (): string => 'ok')->middleware(['web', AuthenticateSession::class]);
     }
 
-    public function testItPassesThroughWithoutASession()
+    public function testItPassesThroughWithoutASession(): void
     {
         $this->actingAs(UserFactory::new()->create());
 
         $this->get('without-session')->assertOk();
     }
 
-    public function testItPassesThroughForGuests()
+    public function testItPassesThroughForGuests(): void
     {
         $this->get('protected')->assertOk()->assertSessionMissing('password_hash_web');
     }
 
-    public function testItPassesThroughForUsersWithoutAPassword()
+    public function testItPassesThroughForUsersWithoutAPassword(): void
     {
         $this->actingAs(UserFactory::new()->make(['password' => null]));
 
         $this->get('protected')->assertOk()->assertSessionMissing('password_hash_web');
     }
 
-    public function testItStoresThePasswordHashInTheSession()
+    public function testItStoresThePasswordHashInTheSession(): void
     {
         $user = UserFactory::new()->create();
 
@@ -85,7 +85,7 @@ class AuthenticateSessionTest extends TestCase
             ->assertSessionHas('password_hash_web', $this->hashFor($user));
     }
 
-    public function testItKeepsTheSessionWhenThePasswordHashMatches()
+    public function testItKeepsTheSessionWhenThePasswordHashMatches(): void
     {
         $user = UserFactory::new()->create();
 
@@ -96,7 +96,7 @@ class AuthenticateSessionTest extends TestCase
             ->assertSessionHas(['password_hash_web' => $this->hashFor($user), 'a' => '1']);
     }
 
-    public function testItLogsOutWhenThePasswordHashDoesNotMatch()
+    public function testItLogsOutWhenThePasswordHashDoesNotMatch(): void
     {
         $user = UserFactory::new()->create();
 
@@ -110,7 +110,7 @@ class AuthenticateSessionTest extends TestCase
         $this->assertGuest();
     }
 
-    public function testItRedirectsUsingTheConfiguredCallback()
+    public function testItRedirectsUsingTheConfiguredCallback(): void
     {
         // The default redirect is registered once the HTTP kernel is resolved...
         $this->app->make(Kernel::class);
@@ -125,7 +125,7 @@ class AuthenticateSessionTest extends TestCase
             ->assertRedirect('/i-wanna-go-home');
     }
 
-    public function testItAcceptsAValidRememberCookie()
+    public function testItAcceptsAValidRememberCookie(): void
     {
         $user = UserFactory::new()->create();
 
@@ -138,7 +138,7 @@ class AuthenticateSessionTest extends TestCase
         $this->assertTrue(Auth::guard()->viaRemember());
     }
 
-    public function testItLogsOutWhenTheRememberedSessionHashDoesNotMatch()
+    public function testItLogsOutWhenTheRememberedSessionHashDoesNotMatch(): void
     {
         $user = UserFactory::new()->create();
 
@@ -150,7 +150,7 @@ class AuthenticateSessionTest extends TestCase
             ->assertSessionMissing('a');
     }
 
-    public function testItIgnoresARememberCookieWithAStaleHash()
+    public function testItIgnoresARememberCookieWithAStaleHash(): void
     {
         $user = UserFactory::new()->create();
 
@@ -164,7 +164,7 @@ class AuthenticateSessionTest extends TestCase
         $this->assertGuest();
     }
 
-    public function testItLogsOutWhenACustomGuardRemembersTheUserWithoutCheckingTheCookieHash()
+    public function testItLogsOutWhenACustomGuardRemembersTheUserWithoutCheckingTheCookieHash(): void
     {
         $user = UserFactory::new()->create();
 
@@ -180,7 +180,7 @@ class AuthenticateSessionTest extends TestCase
             ->assertSessionMissing('a');
     }
 
-    public function testItUpgradesTheOldFormatPasswordHash()
+    public function testItUpgradesTheOldFormatPasswordHash(): void
     {
         $user = UserFactory::new()->create();
 
@@ -192,7 +192,7 @@ class AuthenticateSessionTest extends TestCase
             ->assertSessionHas(['password_hash_web' => $this->hashFor($user), 'a' => '1']);
     }
 
-    public function testItSupportsGuardsWithoutPasswordHashing()
+    public function testItSupportsGuardsWithoutPasswordHashing(): void
     {
         $user = UserFactory::new()->create();
 

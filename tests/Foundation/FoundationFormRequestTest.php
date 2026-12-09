@@ -44,7 +44,7 @@ class FoundationFormRequestTest extends TestCase
         $this->mocks = [];
     }
 
-    public function testValidatedMethodReturnsTheValidatedData()
+    public function testValidatedMethodReturnsTheValidatedData(): void
     {
         $request = $this->createRequest(['name' => 'specified', 'with' => 'extras']);
 
@@ -53,7 +53,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertEquals(['name' => 'specified'], $request->validated());
     }
 
-    public function testValidatedMethodReturnsTheValidatedDataNestedRules()
+    public function testValidatedMethodReturnsTheValidatedDataNestedRules(): void
     {
         $payload = ['nested' => ['foo' => 'bar', 'baz' => ''], 'array' => [1, 2]];
 
@@ -64,7 +64,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertEquals(['nested' => ['foo' => 'bar'], 'array' => [1, 2]], $request->validated());
     }
 
-    public function testValidatedMethodReturnsTheValidatedDataNestedChildRules()
+    public function testValidatedMethodReturnsTheValidatedDataNestedChildRules(): void
     {
         $payload = ['nested' => ['foo' => 'bar', 'with' => 'extras']];
 
@@ -75,7 +75,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertEquals(['nested' => ['foo' => 'bar']], $request->validated());
     }
 
-    public function testValidatedMethodReturnsTheValidatedDataNestedArrayRules()
+    public function testValidatedMethodReturnsTheValidatedDataNestedArrayRules(): void
     {
         $payload = ['nested' => [['bar' => 'baz', 'with' => 'extras'], ['bar' => 'baz2', 'with' => 'extras']]];
 
@@ -86,7 +86,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertEquals(['nested' => [['bar' => 'baz'], ['bar' => 'baz2']]], $request->validated());
     }
 
-    public function testValidatedMethodNotValidateTwice()
+    public function testValidatedMethodNotValidateTwice(): void
     {
         $payload = ['name' => 'specified', 'with' => 'extras'];
 
@@ -98,7 +98,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertEquals(1, FoundationTestFormRequestTwiceStub::$count);
     }
 
-    public function testValidateThrowsWhenValidationFails()
+    public function testValidateThrowsWhenValidationFails(): void
     {
         $this->expectException(ValidationException::class);
 
@@ -107,7 +107,7 @@ class FoundationFormRequestTest extends TestCase
         $request->validateResolved();
     }
 
-    public function testValidateThrowsWhenValidationFailsWithConfiguredErrorBagAttribute()
+    public function testValidateThrowsWhenValidationFailsWithConfiguredErrorBagAttribute(): void
     {
         $request = $this->createRequest(['no' => 'name'], FoundationTestFormRequestWithErrorBagAttribute::class);
 
@@ -118,7 +118,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertSame('login', $exception->errorBag);
     }
 
-    public function testAttributesAreInheritedFromParentRequest()
+    public function testAttributesAreInheritedFromParentRequest(): void
     {
         $request = $this->createRequest(['unexpected' => 'value'], FoundationTestFormRequestInheritingAttributesStub::class, 'POST');
         $request->setRedirector($this->getRealRedirector());
@@ -134,7 +134,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertTrue($exception->validator->errors()->has('unexpected'));
     }
 
-    public function testChildAttributesOverrideParentAttributes()
+    public function testChildAttributesOverrideParentAttributes(): void
     {
         $request = $this->createRequest(['unexpected' => 'value'], FoundationTestFormRequestOverridingParentAttributesStub::class, 'POST');
         $request->setRedirector($this->getRealRedirector(['child.route' => '/child']));
@@ -148,7 +148,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertFalse($exception->validator->errors()->has('unexpected'));
     }
 
-    public function testChildPropertiesOverrideParentAttributes()
+    public function testChildPropertiesOverrideParentAttributes(): void
     {
         $request = $this->createRequest([], FoundationTestFormRequestOverridingParentAttributesWithPropertiesStub::class, 'POST');
         $request->setRedirector($this->getRealRedirector());
@@ -163,21 +163,21 @@ class FoundationFormRequestTest extends TestCase
         $this->assertTrue($exception->validator->errors()->has('email'));
     }
 
-    public function testValidateMethodThrowsWhenAuthorizationFails()
+    public function testValidateMethodThrowsWhenAuthorizationFails(): void
     {
         $this->expectExceptionObject(new AuthorizationException('This action is unauthorized.'));
 
         $this->createRequest([], FoundationTestFormRequestForbiddenStub::class)->validateResolved();
     }
 
-    public function testValidateThrowsExceptionFromAuthorizationResponse()
+    public function testValidateThrowsExceptionFromAuthorizationResponse(): void
     {
         $this->expectExceptionObject(new AuthorizationException('foo'));
 
         $this->createRequest([], FoundationTestFormRequestForbiddenWithResponseStub::class)->validateResolved();
     }
 
-    public function testValidateDoesntThrowExceptionFromResponseAllowed()
+    public function testValidateDoesntThrowExceptionFromResponseAllowed(): void
     {
         $request = $this->createRequest([], FoundationTestFormRequestPassesWithResponseStub::class);
 
@@ -186,7 +186,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertSame([], $request->validated());
     }
 
-    public function testPrepareForValidationRunsBeforeValidation()
+    public function testPrepareForValidationRunsBeforeValidation(): void
     {
         $request = $this->createRequest([], FoundationTestFormRequestHooks::class);
 
@@ -197,7 +197,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertSame(['name' => 'Taylor'], $request->validated());
     }
 
-    public function testAfterValidationRunsAfterValidation()
+    public function testAfterValidationRunsAfterValidation(): void
     {
         $request = $this->createRequest([], FoundationTestFormRequestHooks::class);
 
@@ -206,7 +206,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertEquals(['name' => 'Adam'], $request->all());
     }
 
-    public function testValidatedMethodReturnsOnlyRequestedValidatedData()
+    public function testValidatedMethodReturnsOnlyRequestedValidatedData(): void
     {
         $request = $this->createRequest(['name' => 'specified', 'with' => 'extras']);
 
@@ -215,7 +215,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertSame('specified', $request->validated('name'));
     }
 
-    public function testValidatedMethodReturnsOnlyRequestedNestedValidatedData()
+    public function testValidatedMethodReturnsOnlyRequestedNestedValidatedData(): void
     {
         $payload = ['nested' => ['foo' => 'bar', 'baz' => ''], 'array' => [1, 2]];
 
@@ -226,7 +226,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertSame('bar', $request->validated('nested.foo'));
     }
 
-    public function testAfterMethod()
+    public function testAfterMethod(): void
     {
         $request = new class extends FormRequest
         {
@@ -281,7 +281,7 @@ class FoundationFormRequestTest extends TestCase
         ], $messages);
     }
 
-    public function testRequestCanPassWithoutRulesMethod()
+    public function testRequestCanPassWithoutRulesMethod(): void
     {
         $request = $this->createRequest([], FoundationTestFormRequestWithoutRulesMethod::class);
 
@@ -290,7 +290,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertSame([], $request->all());
     }
 
-    public function testRequestWithGetRules()
+    public function testRequestWithGetRules(): void
     {
         FoundationTestFormRequestWithGetRules::$useRuleSet = 'a';
         $request = $this->createRequest(['a' => 1], FoundationTestFormRequestWithGetRules::class);
@@ -306,7 +306,7 @@ class FoundationFormRequestTest extends TestCase
         $request->validateResolved();
     }
 
-    public function testFailOnUnknownFieldsRejectsExtraInputWhenEnabledOnRequest()
+    public function testFailOnUnknownFieldsRejectsExtraInputWhenEnabledOnRequest(): void
     {
         $request = $this->createRequest(
             ['name' => 'Taylor', 'unexpected' => 'value'],
@@ -321,7 +321,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertTrue($exception->validator->errors()->has('unexpected'));
     }
 
-    public function testFailOnUnknownFieldsAllowsExtraInputWhenExplicitlyDisabledOnRequest()
+    public function testFailOnUnknownFieldsAllowsExtraInputWhenExplicitlyDisabledOnRequest(): void
     {
         $request = $this->createRequest(
             ['name' => 'Taylor', 'with' => 'extras'],
@@ -334,7 +334,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertEquals(['name' => 'Taylor'], $request->validated());
     }
 
-    public function testFailOnUnknownFieldsEnabledViaFailOnUnknownFieldsStaticMethod()
+    public function testFailOnUnknownFieldsEnabledViaFailOnUnknownFieldsStaticMethod(): void
     {
         FormRequest::failOnUnknownFields();
 
@@ -351,7 +351,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertTrue($exception->validator->errors()->has('unexpected'));
     }
 
-    public function testFailOnUnknownFieldsWorksWhenRequestDoesNotDefineRulesMethod()
+    public function testFailOnUnknownFieldsWorksWhenRequestDoesNotDefineRulesMethod(): void
     {
         FormRequest::failOnUnknownFields();
 
@@ -368,7 +368,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertTrue($exception->validator->errors()->has('unexpected'));
     }
 
-    public function testFailOnUnknownFieldsAttributeOverridesGlobalStatic()
+    public function testFailOnUnknownFieldsAttributeOverridesGlobalStatic(): void
     {
         FormRequest::failOnUnknownFields();
 
@@ -383,7 +383,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertEquals(['name' => 'Taylor'], $request->validated());
     }
 
-    public function testFailOnUnknownFieldsAllowsKeysMatchingWildcardRules()
+    public function testFailOnUnknownFieldsAllowsKeysMatchingWildcardRules(): void
     {
         $request = $this->createRequest(
             [
@@ -403,7 +403,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertTrue($exception->validator->errors()->has('items.0.name'));
     }
 
-    public function testFailOnUnknownFieldsPassesForInputMatchingWildcardRulesOnly()
+    public function testFailOnUnknownFieldsPassesForInputMatchingWildcardRulesOnly(): void
     {
         $request = $this->createRequest(
             [
@@ -429,7 +429,7 @@ class FoundationFormRequestTest extends TestCase
         );
     }
 
-    public function testFailOnUnknownFieldsWildcardMatchesSingleSegmentOnly()
+    public function testFailOnUnknownFieldsWildcardMatchesSingleSegmentOnly(): void
     {
         $request = $this->createRequest(
             [
@@ -448,7 +448,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertTrue($exception->validator->errors()->has('items.0.name'));
     }
 
-    public function testFailOnUnknownFieldsRejectsLiteralDottedKeysOnlyMatchingNestedRules()
+    public function testFailOnUnknownFieldsRejectsLiteralDottedKeysOnlyMatchingNestedRules(): void
     {
         $request = $this->createRequest(
             ['profile.name' => 'not-an-integer'],
@@ -463,7 +463,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertTrue($exception->validator->errors()->has('profile.name'));
     }
 
-    public function testFailOnUnknownFieldsRejectsLiteralDottedKeysOnlyMatchingWildcardRules()
+    public function testFailOnUnknownFieldsRejectsLiteralDottedKeysOnlyMatchingWildcardRules(): void
     {
         $request = $this->createRequest(
             ['items.0.id' => 'not-an-integer'],
@@ -478,7 +478,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertTrue($exception->validator->errors()->has('items.0.id'));
     }
 
-    public function testFailOnUnknownFieldsAllowsLiteralDottedKeysMatchingEscapedDotRules()
+    public function testFailOnUnknownFieldsAllowsLiteralDottedKeysMatchingEscapedDotRules(): void
     {
         $request = $this->createRequest(
             ['profile.name' => 'Taylor'],
@@ -491,7 +491,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertEquals(['profile.name' => 'Taylor'], $request->validated());
     }
 
-    public function testFailOnUnknownFieldsAllowsNestedKeysContainingLiteralDotsMatchingWildcardRules()
+    public function testFailOnUnknownFieldsAllowsNestedKeysContainingLiteralDotsMatchingWildcardRules(): void
     {
         $request = $this->createRequest(
             ['items' => ['a.b' => 5]],
@@ -504,7 +504,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertEquals(['items' => ['a.b' => 5]], $request->validated());
     }
 
-    public function testFailOnUnknownFieldsRejectsMultipleUnknownKeys()
+    public function testFailOnUnknownFieldsRejectsMultipleUnknownKeys(): void
     {
         $request = $this->createRequest(
             [
@@ -524,7 +524,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertTrue($exception->validator->errors()->has('profile.is_admin'));
     }
 
-    public function testFailOnUnknownFieldsRejectsUnknownNestedSibling()
+    public function testFailOnUnknownFieldsRejectsUnknownNestedSibling(): void
     {
         $request = $this->createRequest(
             ['user' => ['name' => 'Taylor', 'role' => 'admin']],
@@ -539,7 +539,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertTrue($exception->validator->errors()->has('user.role'));
     }
 
-    public function testFailOnUnknownFieldsUsesPreparedInput()
+    public function testFailOnUnknownFieldsUsesPreparedInput(): void
     {
         $request = $this->createRequest(
             ['full_name' => 'Taylor'],
@@ -552,7 +552,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertSame(['name' => 'Taylor'], $request->validated());
     }
 
-    public function testFailOnUnknownFieldsChecksRequestPayloadWhenValidationDataIsOverridden()
+    public function testFailOnUnknownFieldsChecksRequestPayloadWhenValidationDataIsOverridden(): void
     {
         $request = $this->createRequest(
             ['name' => 'Taylor', 'unexpected' => 'value'],
@@ -567,7 +567,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertTrue($exception->validator->errors()->has('unexpected'));
     }
 
-    public function testFailOnUnknownFieldsStillRunsWithStopOnFirstFailureAttribute()
+    public function testFailOnUnknownFieldsStillRunsWithStopOnFirstFailureAttribute(): void
     {
         $request = $this->createRequest(
             ['unexpected' => 'value'],
@@ -582,7 +582,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertTrue($exception->validator->errors()->has('unexpected'));
     }
 
-    public function testFailOnUnknownFieldsIgnoresQueryParametersOnGetRequests()
+    public function testFailOnUnknownFieldsIgnoresQueryParametersOnGetRequests(): void
     {
         FormRequest::failOnUnknownFields();
 
@@ -614,7 +614,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertSame([], $request->validated());
     }
 
-    public function testFailOnUnknownFieldsIgnoresCsrfTokenAndMethodFields()
+    public function testFailOnUnknownFieldsIgnoresCsrfTokenAndMethodFields(): void
     {
         FormRequest::failOnUnknownFields();
 
@@ -629,7 +629,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertEquals(['name' => 'Taylor'], $request->validated());
     }
 
-    public function testFailOnUnknownFieldsStillRejectsUnknownFieldsAlongsideCsrfTokenAndMethodFields()
+    public function testFailOnUnknownFieldsStillRejectsUnknownFieldsAlongsideCsrfTokenAndMethodFields(): void
     {
         FormRequest::failOnUnknownFields();
 
@@ -646,7 +646,7 @@ class FoundationFormRequestTest extends TestCase
         $this->assertSame(['unexpected'], $exception->validator->errors()->keys());
     }
 
-    public function testFailOnUnknownFieldsAllowsConfirmationFieldsWhenBaseFieldIsConfirmed()
+    public function testFailOnUnknownFieldsAllowsConfirmationFieldsWhenBaseFieldIsConfirmed(): void
     {
         FormRequest::failOnUnknownFields();
 

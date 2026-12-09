@@ -16,7 +16,7 @@ class NotificationDatabaseChannelTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testDatabaseChannelCreatesDatabaseRecordWithProperData()
+    public function testDatabaseChannelCreatesDatabaseRecordWithProperData(): void
     {
         $notification = new NotificationDatabaseChannelTestNotification;
         $notification->id = 1;
@@ -34,7 +34,7 @@ class NotificationDatabaseChannelTest extends TestCase
         $channel->send($notifiable, $notification);
     }
 
-    public function testCorrectPayloadIsSentToDatabase()
+    public function testCorrectPayloadIsSentToDatabase(): void
     {
         $notification = new NotificationDatabaseChannelTestNotification;
         $notification->id = 1;
@@ -53,7 +53,7 @@ class NotificationDatabaseChannelTest extends TestCase
         $channel->send($notifiable, $notification);
     }
 
-    public function testCustomizeTypeIsSentToDatabase()
+    public function testCustomizeTypeIsSentToDatabase(): void
     {
         Carbon::setTestNow(Carbon::now());
 

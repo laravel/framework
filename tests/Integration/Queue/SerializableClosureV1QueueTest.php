@@ -47,7 +47,7 @@ class SerializableClosureV1QueueTest extends TestCase
         ]);
     }
 
-    public function testItCanProcessQueueFromSerializableClosureV1()
+    public function testItCanProcessQueueFromSerializableClosureV1(): void
     {
         $this->assertDatabaseHas('users', [
             'name' => 'Taylor Otwell',

@@ -16,7 +16,7 @@ class QueueListenerTest extends TestCase
 {
     use VerifiesDoubles;
 
-    public function testRunProcessCallsProcess()
+    public function testRunProcessCallsProcess(): void
     {
         $process = Double::for(Process::class)->passthru();
         $process->expects('run');
@@ -26,7 +26,7 @@ class QueueListenerTest extends TestCase
         $listener->runProcess($process, 1);
     }
 
-    public function testListenerStopsWhenMemoryIsExceeded()
+    public function testListenerStopsWhenMemoryIsExceeded(): void
     {
         $process = Double::for(Process::class)->passthru();
         $process->expects('run');
@@ -37,7 +37,7 @@ class QueueListenerTest extends TestCase
         $listener->runProcess($process, 1);
     }
 
-    public function testMakeProcessCorrectlyFormatsCommandLine()
+    public function testMakeProcessCorrectlyFormatsCommandLine(): void
     {
         $listener = new Listener(__DIR__);
         $options = new ListenerOptions;
@@ -59,7 +59,7 @@ class QueueListenerTest extends TestCase
         $this->assertEquals($escape.php_binary().$escape." {$escape}{$artisanBinary}{$escape} {$escape}queue:work{$escape} {$escape}connection{$escape} {$escape}--once{$escape} {$escapeMsys}--name=default{$escapeMsys} {$escapeMsys}--queue=queue{$escapeMsys} {$escapeMsys}--backoff=1{$escapeMsys} {$escapeMsys}--memory=2{$escapeMsys} {$escapeMsys}--sleep=3{$escapeMsys} {$escapeMsys}--tries=1{$escapeMsys}", $process->getCommandLine());
     }
 
-    public function testMakeProcessCorrectlyFormatsCommandLineWithAnEnvironmentSpecified()
+    public function testMakeProcessCorrectlyFormatsCommandLineWithAnEnvironmentSpecified(): void
     {
         $listener = new Listener(__DIR__);
         $options = new ListenerOptions('default', 'test');
@@ -81,7 +81,7 @@ class QueueListenerTest extends TestCase
         $this->assertEquals($escape.php_binary().$escape." {$escape}{$artisanBinary}{$escape} {$escape}queue:work{$escape} {$escape}connection{$escape} {$escape}--once{$escape} {$escapeMsys}--name=default{$escapeMsys} {$escapeMsys}--queue=queue{$escapeMsys} {$escapeMsys}--backoff=1{$escapeMsys} {$escapeMsys}--memory=2{$escapeMsys} {$escapeMsys}--sleep=3{$escapeMsys} {$escapeMsys}--tries=1{$escapeMsys} {$escapeMsys}--env=test{$escapeMsys}", $process->getCommandLine());
     }
 
-    public function testMakeProcessCorrectlyFormatsCommandLineWhenTheConnectionIsNotSpecified()
+    public function testMakeProcessCorrectlyFormatsCommandLineWhenTheConnectionIsNotSpecified(): void
     {
         $listener = new Listener(__DIR__);
         $options = new ListenerOptions('default', 'test');

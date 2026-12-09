@@ -23,7 +23,7 @@ class UniqueUntilProcessingJobTest extends QueueTestCase
         $this->driver = 'database';
     }
 
-    public function testShouldBeUniqueUntilProcessingReleasesLockWhenJobIsReleasedByAMiddleware()
+    public function testShouldBeUniqueUntilProcessingReleasesLockWhenJobIsReleasedByAMiddleware(): void
     {
         // Job that does not release and gets processed
         UniqueTestJobThatDoesNotRelease::dispatch();
@@ -49,7 +49,7 @@ class UniqueUntilProcessingJobTest extends QueueTestCase
         $this->assertDatabaseCount('jobs', 1);
     }
 
-    public function testShouldBeUniqueUntilProcessingReleasesLockWhenLaterAttemptIsProcessed()
+    public function testShouldBeUniqueUntilProcessingReleasesLockWhenLaterAttemptIsProcessed(): void
     {
         UniqueUntilProcessingJobThatReleasesOnce::dispatch();
 

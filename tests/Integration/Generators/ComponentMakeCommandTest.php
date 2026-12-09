@@ -14,7 +14,7 @@ class ComponentMakeCommandTest extends TestCase
         'tests/Feature/View/Components/Nested/FooTest.php',
     ];
 
-    public function testItCanGenerateComponentFile()
+    public function testItCanGenerateComponentFile(): void
     {
         $this->artisan('make:component', ['name' => 'Foo'])
             ->assertExitCode(0);
@@ -30,7 +30,7 @@ class ComponentMakeCommandTest extends TestCase
         $this->assertFilenameNotExists('tests/Feature/View/Components/FooTest.php');
     }
 
-    public function testItCanGenerateInlineComponentFile()
+    public function testItCanGenerateInlineComponentFile(): void
     {
         $this->artisan('make:component', ['name' => 'Foo', '--inline' => true])
             ->assertExitCode(0);
@@ -52,7 +52,7 @@ class ComponentMakeCommandTest extends TestCase
         $this->assertFilenameNotExists('resources/views/components/foo.blade.php');
     }
 
-    public function testItCanGenerateComponentFileWithTest()
+    public function testItCanGenerateComponentFileWithTest(): void
     {
         $this->artisan('make:component', ['name' => 'Foo', '--test' => true])
             ->assertExitCode(0);
@@ -62,7 +62,7 @@ class ComponentMakeCommandTest extends TestCase
         $this->assertFilenameExists('tests/Feature/View/Components/FooTest.php');
     }
 
-    public function testItCanGenerateComponentFileWithCustomPath()
+    public function testItCanGenerateComponentFileWithCustomPath(): void
     {
         $this->artisan('make:component', ['name' => 'Foo', '--path' => 'custom/path'])
             ->assertExitCode(0);
@@ -78,7 +78,7 @@ class ComponentMakeCommandTest extends TestCase
         $this->assertFilenameNotExists('tests/Feature/View/Components/FooTest.php');
     }
 
-    public function testItCanGenerateNestedComponentFile()
+    public function testItCanGenerateNestedComponentFile(): void
     {
         $this->artisan('make:component', ['name' => 'Nested/Foo'])
             ->assertExitCode(0);
@@ -94,7 +94,7 @@ class ComponentMakeCommandTest extends TestCase
         $this->assertFilenameNotExists('tests/Feature/View/Components/Nested/FooTest.php');
     }
 
-    public function testItCanGenerateNestedComponentFileWithCustomPath()
+    public function testItCanGenerateNestedComponentFileWithCustomPath(): void
     {
         $this->artisan('make:component', ['name' => 'Nested/Foo', '--path' => 'custom/path'])
             ->assertExitCode(0);

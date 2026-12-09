@@ -39,7 +39,7 @@ class DevCommandTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testMultiplexCommandDefaultsToTabs()
+    public function testMultiplexCommandDefaultsToTabs(): void
     {
         $this->assertSame(
             "@laravel/multiplex --title 'artisan dev · my-app' "
@@ -49,7 +49,7 @@ class DevCommandTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testMultiplexCommandUsesAppNameInTitleWhenSet()
+    public function testMultiplexCommandUsesAppNameInTitleWhenSet(): void
     {
         app()['config']->set('app.name', 'Acme');
 
@@ -60,7 +60,7 @@ class DevCommandTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testMultiplexCommandKeepsColonsInLabels()
+    public function testMultiplexCommandKeepsColonsInLabels(): void
     {
         $command = $this->command()->buildMultiplexCommandForTesting([
             ['name' => 'queue:work', 'command' => 'php artisan queue:work', 'source' => [], 'color' => '#c4b5fd'],
@@ -70,7 +70,7 @@ class DevCommandTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testMultiplexCommandModeFlags()
+    public function testMultiplexCommandModeFlags(): void
     {
         $this->assertStringContainsString('--stream', $this->command(['--stream' => true])->buildMultiplexCommandForTesting($this->devCommands()));
         $this->assertStringContainsString('--inline', $this->command(['--inline' => true])->buildMultiplexCommandForTesting($this->devCommands()));
@@ -78,7 +78,7 @@ class DevCommandTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testMultiplexCommandUsesConfiguredModeWhenNoFlagGiven()
+    public function testMultiplexCommandUsesConfiguredModeWhenNoFlagGiven(): void
     {
         DevCommands::stream();
 
@@ -86,7 +86,7 @@ class DevCommandTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testMultiplexCommandModeFlagOverridesConfiguredMode()
+    public function testMultiplexCommandModeFlagOverridesConfiguredMode(): void
     {
         DevCommands::stream();
 
@@ -97,7 +97,7 @@ class DevCommandTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testMultiplexCommandTimestampsFromFlagOrConfiguration()
+    public function testMultiplexCommandTimestampsFromFlagOrConfiguration(): void
     {
         $this->assertStringContainsString('--timestamps', $this->command(['--timestamps' => true])->buildMultiplexCommandForTesting($this->devCommands()));
 
@@ -107,7 +107,7 @@ class DevCommandTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testMultiplexCommandNoRestartFromFlagOrConfiguration()
+    public function testMultiplexCommandNoRestartFromFlagOrConfiguration(): void
     {
         $this->assertStringNotContainsString('--no-restart', $this->command()->buildMultiplexCommandForTesting($this->devCommands()));
         $this->assertStringContainsString('--no-restart', $this->command(['--no-restart' => true])->buildMultiplexCommandForTesting($this->devCommands()));
@@ -118,13 +118,13 @@ class DevCommandTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testMultiplexCommandJsonFlag()
+    public function testMultiplexCommandJsonFlag(): void
     {
         $this->assertStringContainsString('--json', $this->command(['--json' => true])->buildMultiplexCommandForTesting($this->devCommands()));
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testMultiplexCommandBufferSizes()
+    public function testMultiplexCommandBufferSizes(): void
     {
         DevCommands::bufferSize(1000);
         DevCommands::streamBufferSize(2000);
@@ -143,7 +143,7 @@ class DevCommandTest extends TestCase
         $this->assertStringContainsString("--stream-buffer-size='60'", $command);
     }
 
-    public function testConcurrentlyCommandRestartsByDefault()
+    public function testConcurrentlyCommandRestartsByDefault(): void
     {
         $this->assertSame(
             'concurrently -c "#93c5fd,#fcd34d" "php artisan serve" "npm run dev" --names=server,vite'
@@ -152,7 +152,7 @@ class DevCommandTest extends TestCase
         );
     }
 
-    public function testConcurrentlyCommandNoRestartFromFlagOrConfiguration()
+    public function testConcurrentlyCommandNoRestartFromFlagOrConfiguration(): void
     {
         $this->assertStringContainsString(
             '--kill-others-on-fail',
@@ -167,7 +167,7 @@ class DevCommandTest extends TestCase
         );
     }
 
-    public function testConcurrentlyCommandTimestampsFromFlagOrConfiguration()
+    public function testConcurrentlyCommandTimestampsFromFlagOrConfiguration(): void
     {
         $this->assertStringNotContainsString(
             '--timestamp-format',

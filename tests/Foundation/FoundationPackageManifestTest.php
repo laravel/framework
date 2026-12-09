@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 
 class FoundationPackageManifestTest extends TestCase
 {
-    public function testAssetLoading()
+    public function testAssetLoading(): void
     {
         @unlink(__DIR__.'/Fixtures/packages.php');
         $manifest = new PackageManifest(new Filesystem, __DIR__.'/Fixtures', __DIR__.'/Fixtures/packages.php');
