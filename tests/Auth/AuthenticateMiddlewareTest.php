@@ -285,7 +285,7 @@ class CustomAuthDriver
     {
     }
 
-    public function __invoke()
+    public function __invoke(): object
     {
         return $this->driver;
     }

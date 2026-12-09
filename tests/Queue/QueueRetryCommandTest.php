@@ -763,7 +763,7 @@ class QueueRetryCommandTestJobWithRetryUntil
         //
     }
 
-    public function retryUntil()
+    public function retryUntil(): int
     {
         return $this->retryUntil;
     }
