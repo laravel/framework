@@ -41,7 +41,16 @@ use Rector\PHPUnit\CodeQuality\Rector\StmtsAwareInterface\DeclareStrictTypesTest
 use Rector\PHPUnit\Set\PHPUnitSetList;
 use Rector\Privatization\Rector\Class_\FinalizeTestCaseClassRector;
 use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanStrictReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnNeverTypeRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnCastRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnNewRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictFluentReturnRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictNativeCallRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictNewArrayRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictParamRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictTypedPropertyRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\StringReturnTypeFromStrictStringReturnsRector;
 use Rector\TypeDeclaration\Rector\Closure\AddClosureVoidReturnTypeWhereNoReturnRector;
 use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
 
@@ -65,6 +74,20 @@ $closureReturnTypeRules = [
     AddArrowFunctionReturnTypeRector::class,
     AddClosureVoidReturnTypeWhereNoReturnRector::class,
     ClosureReturnTypeRector::class,
+];
+
+// public and protected method types, tests only, not to break code that extends the framework
+$testsOnlyRules = [
+    BoolReturnTypeFromBooleanStrictReturnsRector::class,
+    ReturnNeverTypeRector::class,
+    ReturnTypeFromReturnCastRector::class,
+    ReturnTypeFromReturnNewRector::class,
+    ReturnTypeFromStrictFluentReturnRector::class,
+    ReturnTypeFromStrictNativeCallRector::class,
+    ReturnTypeFromStrictNewArrayRector::class,
+    ReturnTypeFromStrictParamRector::class,
+    ReturnTypeFromStrictTypedPropertyRector::class,
+    StringReturnTypeFromStrictStringReturnsRector::class,
 ];
 
 return RectorConfig::configure()
@@ -92,7 +115,6 @@ return RectorConfig::configure()
         RandomFunctionRector::class,
         ReadOnlyPropertyRector::class,
         RemoveExtraParametersRector::class,
-        ReturnNeverTypeRector::class,
         StringClassNameToClassConstantRector::class,
         StringableForToStringRector::class,
         ThisCallOnStaticMethodToStaticCallRector::class,
@@ -101,9 +123,15 @@ return RectorConfig::configure()
             __DIR__.'/config',
             __DIR__.'/src',
         ]),
+        ...array_fill_keys($testsOnlyRules, [
+            __DIR__.'/config',
+            __DIR__.'/src',
+            __DIR__.'/types',
+        ]),
     ])
     ->withRules([
         ...$closureReturnTypeRules,
+        ...$testsOnlyRules,
         CompactToVariablesRector::class,
         RemoveUselessParamTagRector::class,
         RemoveUselessReturnTagRector::class,
