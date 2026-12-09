@@ -7,8 +7,8 @@ class LeaseLostException extends WorkflowException
     /**
      * Create a new lease lost exception.
      */
-    public function __construct(string $message = 'Workflow advance lost its lease.')
+    public function __construct(public string $runId)
     {
-        parent::__construct($message);
+        parent::__construct("Workflow run [{$runId}] lost its lease to another worker.");
     }
 }

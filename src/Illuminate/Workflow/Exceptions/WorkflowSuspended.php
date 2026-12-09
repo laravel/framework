@@ -6,9 +6,11 @@ use DateTimeInterface;
 use RuntimeException;
 
 /**
- * Internal signal that an advance should end because the run is waiting.
+ * Signals that the current advance should end because the run is waiting.
  *
- * This exception is not part of the public API; applications should not catch it.
+ * Workflow code must not catch this exception.
+ *
+ * @internal
  */
 class WorkflowSuspended extends RuntimeException
 {
@@ -17,6 +19,6 @@ class WorkflowSuspended extends RuntimeException
      */
     public function __construct(public ?DateTimeInterface $wakeAt = null)
     {
-        parent::__construct('Workflow run suspended.');
+        parent::__construct('The workflow run was suspended.');
     }
 }

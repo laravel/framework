@@ -4,10 +4,13 @@ namespace Illuminate\Workflow\Exceptions;
 
 use Throwable;
 
-class FatalException extends WorkflowException
+/**
+ * @internal
+ */
+class FailStepException extends WorkflowException
 {
     /**
-     * Create a new fatal step failure that should not be retried.
+     * Create a new permanent step failure signal.
      */
     public function __construct(Throwable $previous)
     {

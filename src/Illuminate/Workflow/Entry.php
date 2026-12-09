@@ -3,9 +3,12 @@
 namespace Illuminate\Workflow;
 
 use DateTimeInterface;
+use Illuminate\Workflow\Concerns\InteractsWithTime;
 
 class Entry
 {
+    use InteractsWithTime;
+
     /**
      * Create a new journal entry.
      */
@@ -36,9 +39,9 @@ class Entry
             tries: (int) ($row['tries'] ?? 0),
             output: $row['output'] ?? null,
             error: $row['error'] ?? null,
-            wakeAt: isset($row['wake_at']) ? static::asDate($row['wake_at']) : null,
-            startedAt: isset($row['started_at']) ? static::asDate($row['started_at']) : null,
-            finishedAt: isset($row['finished_at']) ? static::asDate($row['finished_at']) : null,
+            wakeAt: isset($row['wake_at']) ? static::asTime($row['wake_at']) : null,
+            startedAt: isset($row['started_at']) ? static::asTime($row['started_at']) : null,
+            finishedAt: isset($row['finished_at']) ? static::asTime($row['finished_at']) : null,
         );
     }
 
@@ -60,21 +63,5 @@ class Entry
             'started_at' => $this->startedAt?->format('Y-m-d H:i:s.u'),
             'finished_at' => $this->finishedAt?->format('Y-m-d H:i:s.u'),
         ];
-    }
-
-    /**
-     * Convert a mixed date value into a DateTimeInterface instance.
-     */
-    protected static function asDate(mixed $value): ?DateTimeInterface
-    {
-        if ($value instanceof DateTimeInterface) {
-            return $value;
-        }
-
-        if (is_string($value) && $value !== '') {
-            return new \DateTimeImmutable($value);
-        }
-
-        return null;
     }
 }

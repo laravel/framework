@@ -2,6 +2,8 @@
 
 namespace Illuminate\Workflow;
 
+use DateInterval;
+use DateTimeInterface;
 use Illuminate\Workflow\Exceptions\WorkflowException;
 
 class Inbox
@@ -27,47 +29,32 @@ class Inbox
 
     /**
      * Suspend the run until the inbox's next value arrives and return it.
-     *
-     * @throws \Illuminate\Workflow\Exceptions\WorkflowSuspended
-     * @throws \Illuminate\Workflow\Exceptions\LeaseLostException
-     * @throws \Illuminate\Workflow\Exceptions\WorkflowException
      */
     public function next(): mixed
     {
         [$name, $number] = $this->nextRead();
-        [$value, $ok] = $this->run->wait(Kind::Inbox, $name, $this->token, $number, false, 0);
 
-        if (! $ok) {
-            throw new WorkflowException(
-                "The inbox read [{$name}] of the workflow has no timeout, but timed out: give it the timeout it had, with nextWithin."
-            );
-        }
+        [$value] = $this->run->wait(Kind::Inbox, $name, $this->token, $number, null);
 
         return $value;
     }
 
     /**
-     * Wait up to the given number of seconds for the inbox's next value.
+     * Wait for the inbox's next value, giving up after the timeout.
      *
      * @return array{0: mixed, 1: bool}
-     *
-     * @throws \Illuminate\Workflow\Exceptions\WorkflowSuspended
-     * @throws \Illuminate\Workflow\Exceptions\LeaseLostException
-     * @throws \Illuminate\Workflow\Exceptions\WorkflowException
      */
-    public function nextWithin(int $seconds): array
+    public function nextWithin(DateTimeInterface|DateInterval|int $timeout): array
     {
         [$name, $number] = $this->nextRead();
 
-        return $this->run->wait(Kind::Inbox, $name, $this->token, $number, true, $seconds);
+        return $this->run->wait(Kind::Inbox, $name, $this->token, $number, $timeout);
     }
 
     /**
      * Get the journal name and value number for the next read.
      *
      * @return array{0: string, 1: int}
-     *
-     * @throws \Illuminate\Workflow\Exceptions\WorkflowException
      */
     protected function nextRead(): array
     {
@@ -86,7 +73,7 @@ class Inbox
 
         if ($this->reads > Run::INBOX_READS) {
             throw new WorkflowException(
-                "The workflow reads the inbox [{$this->token}] more than ".Run::INBOX_READS.' times: hand a long conversation to a new run.'
+                "Inbox [{$this->token}] may not be read more than ".Run::INBOX_READS.' times by a single workflow run.'
             );
         }
 

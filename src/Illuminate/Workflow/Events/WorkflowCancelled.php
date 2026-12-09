@@ -2,7 +2,7 @@
 
 namespace Illuminate\Workflow\Events;
 
-class RunCompleted
+class WorkflowCancelled
 {
     /**
      * Create a new event instance.
@@ -10,6 +10,7 @@ class RunCompleted
     public function __construct(
         public string $runId,
         public string $workflow,
+        public string $reason = '',
     ) {
     }
 }

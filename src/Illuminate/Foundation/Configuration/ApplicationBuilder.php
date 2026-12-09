@@ -20,6 +20,7 @@ use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
+use Illuminate\Workflow\WorkflowManager;
 use Laravel\Folio\Folio;
 
 class ApplicationBuilder
@@ -119,16 +120,20 @@ class ApplicationBuilder
     }
 
     /**
-     * Register durable workflow definitions with the application.
+     * Configure workflow discovery for the application.
      *
-     * @param  array<int, class-string<\Illuminate\Workflow\Workflow>|\Illuminate\Workflow\Workflow>  $workflows
+     * @param  iterable<int, string>|bool  $discover
      * @return $this
      */
-    public function withWorkflows(array $workflows = [])
+    public function withWorkflows(iterable|bool $discover = true)
     {
-        $this->app->booting(function () use ($workflows) {
-            $this->app->make(\Illuminate\Workflow\WorkflowManager::class)->register(...$workflows);
-        });
+        if (is_iterable($discover)) {
+            WorkflowManager::discoverWorkflowsWithin($discover);
+        }
+
+        if ($discover === false) {
+            WorkflowManager::disableWorkflowDiscovery();
+        }
 
         return $this;
     }

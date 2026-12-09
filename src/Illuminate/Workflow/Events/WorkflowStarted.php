@@ -2,9 +2,7 @@
 
 namespace Illuminate\Workflow\Events;
 
-use Throwable;
-
-class RunFailed
+class WorkflowStarted
 {
     /**
      * Create a new event instance.
@@ -12,7 +10,6 @@ class RunFailed
     public function __construct(
         public string $runId,
         public string $workflow,
-        public Throwable $error,
     ) {
     }
 }

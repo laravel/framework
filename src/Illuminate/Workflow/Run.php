@@ -2,29 +2,29 @@
 
 namespace Illuminate\Workflow;
 
-use DateTimeImmutable;
+use DateInterval;
 use DateTimeInterface;
+use Illuminate\Contracts\Container\Container;
+use Illuminate\Workflow\Concerns\InteractsWithTime;
 use Illuminate\Workflow\Contracts\Store;
-use Illuminate\Workflow\Exceptions\FatalException;
+use Illuminate\Workflow\Exceptions\DuplicateOperationException;
+use Illuminate\Workflow\Exceptions\FailStepException;
 use Illuminate\Workflow\Exceptions\LeaseLostException;
-use Illuminate\Workflow\Exceptions\RetryAfterException;
+use Illuminate\Workflow\Exceptions\ReleaseStepException;
 use Illuminate\Workflow\Exceptions\StepFailedException;
-use Illuminate\Workflow\Exceptions\TokenOwnedException;
+use Illuminate\Workflow\Exceptions\StepTimedOutException;
 use Illuminate\Workflow\Exceptions\WorkflowException;
 use Illuminate\Workflow\Exceptions\WorkflowSuspended;
 use Throwable;
 
 class Run
 {
+    use InteractsWithTime;
+
     /**
      * The maximum number of inbox reads per run.
      */
     public const INBOX_READS = 1000;
-
-    /**
-     * The currently executing step attempt, if any.
-     */
-    protected static ?Attempt $currentAttempt = null;
 
     /**
      * The journal entries keyed by "kind:name".
@@ -41,24 +41,13 @@ class Run
     protected array $reached = [];
 
     /**
-     * The run attributes.
-     *
-     * @var array<string, string>
-     */
-    protected array $attributes = [];
-
-    /**
-     * Step output replacements keyed by step name (for testing).
-     *
-     * @var array<string, string>
-     */
-    protected array $replacements = [];
-
-    /**
-     * Counters for unnamed sleeps and generated tokens.
+     * The number of unnamed sleeps reached during this advance.
      */
     protected int $sleeps = 0;
 
+    /**
+     * The number of tokens generated during this advance.
+     */
     protected int $tokens = 0;
 
     /**
@@ -66,40 +55,22 @@ class Run
      *
      * @param  array<\Illuminate\Workflow\Entry>  $entries
      * @param  array<string, string>  $attributes
-     * @param  array<string, string>  $replacements
+     * @param  array<string, string>  $replacements  JSON-encoded step outputs keyed by step name.
      */
     public function __construct(
         protected string $id,
         protected string $lease,
-        protected string $workflow,
+        protected Definition $definition,
         protected DateTimeInterface $startedAt,
         protected Store $store,
+        protected Container $container,
         array $entries = [],
-        array $attributes = [],
-        array $replacements = [],
+        protected array $attributes = [],
+        protected array $replacements = [],
     ) {
         foreach ($entries as $entry) {
             $this->journal[$this->entryKey($entry->kind, $entry->name)] = $entry;
         }
-
-        $this->attributes = $attributes;
-        $this->replacements = $replacements;
-    }
-
-    /**
-     * Get the currently executing step attempt.
-     *
-     * @throws \Illuminate\Workflow\Exceptions\WorkflowException
-     */
-    public static function currentAttempt(): Attempt
-    {
-        if (static::$currentAttempt === null) {
-            throw new WorkflowException(
-                'Signals::currentStep needs to be called inside a step callback.'
-            );
-        }
-
-        return static::$currentAttempt;
     }
 
     /**
@@ -111,7 +82,7 @@ class Run
     }
 
     /**
-     * Get the timestamp when the run started.
+     * Get the time the run started.
      */
     public function startedAt(): DateTimeInterface
     {
@@ -119,7 +90,7 @@ class Run
     }
 
     /**
-     * Get a copy of the run's attributes.
+     * Get the run's attributes.
      *
      * @return array<string, string>
      */
@@ -129,7 +100,7 @@ class Run
     }
 
     /**
-     * Set a label on the run.
+     * Set an attribute on the run.
      */
     public function setAttribute(string $name, string $value): void
     {
@@ -145,97 +116,65 @@ class Run
     }
 
     /**
-     * Execute work once and record its return value under name.
+     * Execute the callback once and record its return value under the given name.
      *
-     * @param  callable(): mixed  $callback
+     * @param  array<int, int>|int|null  $backoff
      *
      * @throws \Illuminate\Workflow\Exceptions\StepFailedException
-     * @throws \Illuminate\Workflow\Exceptions\WorkflowSuspended
-     * @throws \Illuminate\Workflow\Exceptions\LeaseLostException
      */
-    public function step(string $name, callable $callback, ?StepOptions $options = null): mixed
+    public function step(string $name, callable $callback, ?int $tries = null, array|int|null $backoff = null, ?int $timeout = null): mixed
     {
-        $output = $this->executeStep($name, $callback, $options);
+        $output = $this->executeStep($name, $callback, $tries, $backoff, $timeout);
 
-        if ($output === null || $output === '') {
-            return null;
-        }
-
-        return json_decode($output, true);
+        return $output === '' ? null : json_decode($output, true);
     }
 
     /**
-     * Run work once like step() for a callback that returns no value.
+     * Execute the callback once, discarding its return value.
      *
-     * @param  callable(): void  $callback
+     * @param  array<int, int>|int|null  $backoff
      *
      * @throws \Illuminate\Workflow\Exceptions\StepFailedException
-     * @throws \Illuminate\Workflow\Exceptions\WorkflowSuspended
-     * @throws \Illuminate\Workflow\Exceptions\LeaseLostException
      */
-    public function do(string $name, callable $callback, ?StepOptions $options = null): void
+    public function do(string $name, callable $callback, ?int $tries = null, array|int|null $backoff = null, ?int $timeout = null): void
     {
-        $this->executeStep($name, function () use ($callback) {
-            $callback();
-
-            return null;
-        }, $options);
+        $this->executeStep($name, $callback, $tries, $backoff, $timeout, discard: true);
     }
 
     /**
-     * Suspend the run for the given number of seconds.
-     *
-     * @throws \Illuminate\Workflow\Exceptions\WorkflowSuspended
-     * @throws \Illuminate\Workflow\Exceptions\LeaseLostException
+     * Suspend the run for the given duration.
      */
-    public function sleep(int $seconds, ?string $name = null): void
+    public function sleep(DateTimeInterface|DateInterval|int $duration, ?string $name = null): void
     {
-        $this->performSleep($this->now()->modify("+{$seconds} seconds"), $name);
+        $this->performSleep($duration, $name);
     }
 
     /**
      * Suspend the run until the given time.
-     *
-     * @throws \Illuminate\Workflow\Exceptions\WorkflowSuspended
-     * @throws \Illuminate\Workflow\Exceptions\LeaseLostException
      */
-    public function sleepUntil(DateTimeInterface $until, ?string $name = null): void
+    public function sleepUntil(DateTimeInterface $time, ?string $name = null): void
     {
-        $this->performSleep($until, $name);
+        $this->performSleep($time, $name);
     }
 
     /**
-     * Suspend the run until a resume value arrives for the token.
-     *
-     * @throws \Illuminate\Workflow\Exceptions\WorkflowSuspended
-     * @throws \Illuminate\Workflow\Exceptions\LeaseLostException
-     * @throws \Illuminate\Workflow\Exceptions\WorkflowException
+     * Suspend the run until a value is resumed for the token.
      */
     public function waitFor(string $token): mixed
     {
-        [$value, $ok] = $this->wait(Kind::Wait, $token, $token, 1, false, 0);
-
-        if (! $ok) {
-            throw new WorkflowException(
-                "The wait for [{$token}] of the workflow {$this->workflow} has no timeout, but timed out: give it the timeout it had, with waitWithin."
-            );
-        }
+        [$value] = $this->wait(Kind::Wait, $token, $token, 1, null);
 
         return $value;
     }
 
     /**
-     * Wait for a token value, timing out after the given number of seconds.
+     * Wait for a value to be resumed for the token, giving up after the timeout.
      *
      * @return array{0: mixed, 1: bool}
-     *
-     * @throws \Illuminate\Workflow\Exceptions\WorkflowSuspended
-     * @throws \Illuminate\Workflow\Exceptions\LeaseLostException
-     * @throws \Illuminate\Workflow\Exceptions\WorkflowException
      */
-    public function waitWithin(string $token, int $timeoutSeconds): array
+    public function waitWithin(string $token, DateTimeInterface|DateInterval|int $timeout): array
     {
-        return $this->wait(Kind::Wait, $token, $token, 1, true, $timeoutSeconds);
+        return $this->wait(Kind::Wait, $token, $token, 1, $timeout);
     }
 
     /**
@@ -249,31 +188,30 @@ class Run
     }
 
     /**
-     * Wait for the number-th value of a token and decode it.
+     * Wait for the given numbered value of a token.
      *
      * @return array{0: mixed, 1: bool}
      *
-     * @throws \Illuminate\Workflow\Exceptions\WorkflowSuspended
-     * @throws \Illuminate\Workflow\Exceptions\LeaseLostException
-     * @throws \Illuminate\Workflow\Exceptions\WorkflowException
+     * @internal
      */
-    public function wait(Kind $kind, string $name, string $token, int $number, bool $timed, int $timeoutSeconds): array
+    public function wait(Kind $kind, string $name, string $token, int $number, DateTimeInterface|DateInterval|int|null $timeout): array
     {
         [$recorded, $found] = $this->reach($kind, $name);
 
         if ($found && $recorded->status === Status::Completed) {
-            $ok = $recorded->output !== null && $recorded->output !== '';
+            $received = $recorded->output !== null && $recorded->output !== '';
 
-            return [$ok ? json_decode($recorded->output, true) : null, $ok];
+            return [$received ? json_decode($recorded->output, true) : null, $received];
         }
 
-        $now = $this->now();
+        $now = $this->currentTime();
+
         $entry = new Entry(
             kind: $kind,
             name: $name,
             status: Status::Pending,
             startedAt: $now,
-            wakeAt: $timed ? $now->modify('+'.max($timeoutSeconds, 0).' seconds') : null,
+            wakeAt: $timeout === null ? null : $this->timeFrom($timeout, $now),
         );
 
         if ($found) {
@@ -283,17 +221,10 @@ class Run
             $this->record($entry);
         }
 
-        try {
-            [$raw, $ok] = $this->store->wait($this->id, $this->lease, $token, $number);
-        } catch (TokenOwnedException $e) {
-            throw new WorkflowException(
-                "The workflow {$this->workflow} waits for the token [{$token}], which the unfinished run [{$e->owner}] owns: give each run its own token, such as one with the record's ID.",
-                previous: $e,
-            );
-        }
+        [$raw, $received] = $this->store->wait($this->id, $this->lease, $token, $number);
 
-        if (! $ok) {
-            if ($entry->wakeAt === null || $entry->wakeAt > $this->now()) {
+        if (! $received) {
+            if ($entry->wakeAt === null || $entry->wakeAt > $this->currentTime()) {
                 $this->suspend($entry->wakeAt);
             }
 
@@ -301,39 +232,39 @@ class Run
         }
 
         $entry->status = Status::Completed;
-        $entry->output = $ok ? $raw : '';
-        $entry->finishedAt = $this->now();
+        $entry->output = $received ? $raw : '';
+        $entry->finishedAt = $this->currentTime();
+
         $this->record($entry);
 
-        return [$ok ? json_decode((string) $raw, true) : null, $ok];
+        return [$received ? json_decode((string) $raw, true) : null, $received];
     }
 
     /**
      * Run a step and return its JSON-encoded output.
      *
-     * @param  callable(): mixed  $callback
+     * @param  array<int, int>|int|null  $backoff
      *
      * @throws \Illuminate\Workflow\Exceptions\StepFailedException
-     * @throws \Illuminate\Workflow\Exceptions\WorkflowSuspended
-     * @throws \Illuminate\Workflow\Exceptions\LeaseLostException
      */
-    protected function executeStep(string $name, callable $callback, ?StepOptions $options = null): string
+    protected function executeStep(string $name, callable $callback, ?int $tries, array|int|null $backoff, ?int $timeout, bool $discard = false): string
     {
-        $options ??= new StepOptions;
+        $tries = max(1, $tries ?? $this->definition->tries);
+        $backoff = $backoff === null ? $this->definition->backoff : array_values((array) $backoff);
+        $timeout ??= $this->definition->timeout;
+
         [$recorded, $found] = $this->reach(Kind::Step, $name);
 
         $tried = 0;
-        $startedAt = $this->now();
+        $startedAt = $this->currentTime();
 
         if ($found) {
             if ($recorded->status === Status::Completed) {
-                return $recorded->output !== null && $recorded->output !== ''
-                    ? $recorded->output
-                    : 'null';
+                return $recorded->output ?? '';
             }
 
             if ($recorded->status === Status::Failed) {
-                throw new StepFailedException($name, (string) $recorded->error);
+                throw $this->stepFailed($name, (string) $recorded->error);
             }
 
             if ($recorded->wakeAt !== null && $recorded->wakeAt > $startedAt) {
@@ -352,19 +283,18 @@ class Run
             startedAt: $startedAt,
         );
 
-        $failure = null;
-        $output = null;
+        if (array_key_exists($name, $this->replacements)) {
+            [$output, $failure] = [$this->replacements[$name], null];
 
-        if (isset($this->replacements[$name])) {
-            $output = $this->replacements[$name];
             $entry->tries = $tried;
         } else {
-            [$output, $failure] = $this->attempt($name, $entry->tries, $options->timeout, $callback);
+            [$output, $failure] = $this->attempt($name, $entry->tries, $timeout, $callback, $discard);
         }
 
         if ($failure === null) {
             $entry->output = $output;
-            $entry->finishedAt = $this->now();
+            $entry->finishedAt = $this->currentTime();
+
             $this->record($entry);
 
             return $output;
@@ -372,108 +302,85 @@ class Run
 
         $entry->error = $failure->getMessage();
 
-        if ($failure instanceof FatalException || $entry->tries >= $options->tries) {
+        if ($failure instanceof FailStepException ||
+            (! $failure instanceof ReleaseStepException && $entry->tries >= $tries)) {
             $entry->status = Status::Failed;
-            $entry->finishedAt = $this->now();
+            $entry->finishedAt = $this->currentTime();
+
             $this->record($entry);
 
-            throw new StepFailedException($name, (string) $entry->error);
+            throw $this->stepFailed($name, (string) $entry->error, $failure);
         }
 
         $entry->status = Status::Pending;
-        $entry->wakeAt = $this->nextTry($failure, $options->backoff, $entry->tries, $this->now());
-        $this->record($entry);
-        $this->suspend($entry->wakeAt);
+        $entry->wakeAt = $this->nextAttemptAt($failure, $backoff, $entry->tries);
 
-        return 'null';
+        $this->record($entry);
+
+        $this->suspend($entry->wakeAt);
     }
 
     /**
-     * Try a step's callback once and return its JSON output.
+     * Attempt the step's callback once.
      *
-     * @param  callable(): mixed  $callback
-     * @return array{0: ?string, 1: ?\Throwable}
+     * @return array{0: string|null, 1: \Throwable|null}
      */
-    protected function attempt(string $name, int $number, ?int $timeout, callable $callback): array
+    protected function attempt(string $name, int $number, ?int $timeout, callable $callback, bool $discard = false): array
     {
-        $previous = static::$currentAttempt;
-        static::$currentAttempt = new Attempt(
-            key: "{$this->id}:{$name}",
-            step: $name,
-            number: $number,
-        );
-
         $started = microtime(true);
 
         try {
-            $value = $callback();
-
-            if ($timeout !== null && $timeout > 0 && (microtime(true) - $started) > $timeout) {
-                return [null, new WorkflowException(
-                    "The step ran longer than its timeout of {$timeout} seconds."
-                )];
-            }
-
-            try {
-                $encoded = json_encode($value, JSON_THROW_ON_ERROR);
-            } catch (Throwable $e) {
-                return [null, new FatalException(
-                    new WorkflowException('The step returned a value that doesn\'t encode as JSON: '.$e->getMessage(), previous: $e)
-                )];
-            }
-
-            return [$encoded, null];
-        } catch (FatalException|RetryAfterException $e) {
-            return [null, $e];
+            $value = $this->container->call($callback, [
+                Attempt::class => new Attempt($this->id, $name, $number),
+            ]);
         } catch (WorkflowSuspended|LeaseLostException $e) {
             throw $e;
         } catch (Throwable $e) {
             return [null, $e];
-        } finally {
-            static::$currentAttempt = $previous;
+        }
+
+        if ($timeout !== null && $timeout > 0 && (microtime(true) - $started) > $timeout) {
+            return [null, new StepTimedOutException($name, $timeout)];
+        }
+
+        if ($discard) {
+            $value = null;
+        }
+
+        try {
+            return [json_encode($value, JSON_THROW_ON_ERROR), null];
+        } catch (Throwable $e) {
+            return [null, new FailStepException(new WorkflowException(
+                "Unable to encode the output of step [{$name}] as JSON: {$e->getMessage()}", previous: $e
+            ))];
         }
     }
 
     /**
-     * Determine when a failed step should be tried again.
+     * Determine when a failed step should next be attempted.
      *
      * @param  array<int, int>  $backoff
      */
-    protected function nextTry(Throwable $failure, array $backoff, int $tries, DateTimeInterface $now): DateTimeInterface
+    protected function nextAttemptAt(Throwable $failure, array $backoff, int $tries): DateTimeInterface
     {
-        if ($failure instanceof RetryAfterException) {
-            if ($failure->at !== null) {
-                return $failure->at instanceof DateTimeImmutable
-                    ? $failure->at
-                    : DateTimeImmutable::createFromInterface($failure->at);
-            }
-
-            $seconds = $failure->afterSeconds ?? 0;
-
-            return DateTimeImmutable::createFromInterface($now)->modify("+{$seconds} seconds");
+        if ($failure instanceof ReleaseStepException) {
+            return $failure->availableAt;
         }
 
         if ($backoff === []) {
-            return DateTimeImmutable::createFromInterface($now);
+            return $this->currentTime();
         }
 
-        $index = min($tries - 1, count($backoff) - 1);
-        $seconds = $backoff[$index];
-
-        return DateTimeImmutable::createFromInterface($now)->modify("+{$seconds} seconds");
+        return $this->timeFrom($backoff[min($tries - 1, count($backoff) - 1)]);
     }
 
     /**
-     * Record or complete a sleep until the given time.
-     *
-     * @throws \Illuminate\Workflow\Exceptions\WorkflowSuspended
-     * @throws \Illuminate\Workflow\Exceptions\LeaseLostException
+     * Record or complete a sleep.
      */
-    protected function performSleep(DateTimeInterface $until, ?string $name): void
+    protected function performSleep(DateTimeInterface|DateInterval|int $duration, ?string $name): void
     {
         if ($name === null || $name === '') {
-            $this->sleeps++;
-            $name = "sleep {$this->sleeps}";
+            $name = 'sleep '.(++$this->sleeps);
         }
 
         [$recorded, $found] = $this->reach(Kind::Sleep, $name);
@@ -482,13 +389,14 @@ class Run
             return;
         }
 
-        $now = $this->now();
+        $now = $this->currentTime();
+
         $entry = new Entry(
             kind: Kind::Sleep,
             name: $name,
             status: Status::Pending,
             startedAt: $now,
-            wakeAt: $until,
+            wakeAt: $this->timeFrom($duration, $now),
         );
 
         if ($found) {
@@ -503,54 +411,55 @@ class Run
         }
 
         $entry->status = Status::Completed;
-        $entry->finishedAt = $this->now();
+        $entry->finishedAt = $this->currentTime();
+
         $this->record($entry);
     }
 
     /**
-     * Check an operation's name and return what the journal holds for it.
+     * Mark an operation as reached and return what the journal holds for it.
      *
-     * @return array{0: ?\Illuminate\Workflow\Entry, 1: bool}
+     * @return array{0: \Illuminate\Workflow\Entry|null, 1: bool}
      *
-     * @throws \Illuminate\Workflow\Exceptions\WorkflowException
+     * @throws \Illuminate\Workflow\Exceptions\DuplicateOperationException
      */
     protected function reach(Kind $kind, string $name): array
     {
         $key = $this->entryKey($kind, $name);
 
         if (isset($this->reached[$key])) {
-            $what = match ($kind) {
-                Kind::Step => "the step [{$name}] runs twice: give each step its own name",
-                Kind::Sleep => "the sleep [{$name}] is reached twice: give each sleep its own name",
-                Kind::Wait => "the token [{$name}] is waited for twice: give each wait its own token",
-                Kind::Inbox => "the inbox read [{$name}] is reached twice: read each token's inbox once",
-            };
-
-            throw new WorkflowException("The workflow {$this->workflow} {$what}");
+            throw new DuplicateOperationException($this->definition->name, $kind, $name);
         }
 
         $this->reached[$key] = true;
 
-        if (isset($this->journal[$key])) {
-            return [$this->journal[$key], true];
-        }
-
-        return [null, false];
+        return isset($this->journal[$key]) ? [$this->journal[$key], true] : [null, false];
     }
 
     /**
-     * Persist a journal entry through the store.
-     *
-     * @throws \Illuminate\Workflow\Exceptions\LeaseLostException
+     * Create a step failure exception for this run.
+     */
+    protected function stepFailed(string $step, string $error, ?Throwable $previous = null): StepFailedException
+    {
+        if ($previous instanceof FailStepException) {
+            $previous = $previous->getPrevious();
+        }
+
+        return new StepFailedException($this->id, $this->definition->name, $step, $error, $previous);
+    }
+
+    /**
+     * Persist a journal entry.
      */
     protected function record(Entry $entry): void
     {
         $this->store->record($this->id, $this->lease, $entry);
+
         $this->journal[$this->entryKey($entry->kind, $entry->name)] = $entry;
     }
 
     /**
-     * Suspend the run until wakeAt (or until a resume when null).
+     * Suspend the run until the given time, or until a value is resumed when null.
      *
      * @throws \Illuminate\Workflow\Exceptions\WorkflowSuspended
      */
@@ -560,15 +469,9 @@ class Run
     }
 
     /**
-     * Get the current time for journal entries.
-     */
-    protected function now(): DateTimeImmutable
-    {
-        return new DateTimeImmutable;
-    }
-
-    /**
-     * Get a journal entry by kind and name, if present.
+     * Get a journal entry by kind and name.
+     *
+     * @internal
      */
     public function journalEntry(Kind $kind, string $name): ?Entry
     {
@@ -576,7 +479,7 @@ class Run
     }
 
     /**
-     * Build a journal map key for a kind and name.
+     * Build a journal key for a kind and name.
      */
     protected function entryKey(Kind $kind, string $name): string
     {

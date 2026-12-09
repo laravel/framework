@@ -2,35 +2,38 @@
 
 namespace Illuminate\Workflow;
 
+use Illuminate\Container\Container;
+use Throwable;
+
+/**
+ * @method mixed handle(\Illuminate\Workflow\Run $run)
+ */
 abstract class Workflow
 {
     /**
-     * Execute the durable workflow.
+     * Start a new run of the workflow.
      *
-     * @return mixed
+     * @param  mixed  ...$arguments
      */
-    abstract public function handle(Run $run);
-
-    /**
-     * Get the registered workflow name.
-     */
-    public function workflowName(): string
+    public static function start(...$arguments): string
     {
-        return static::class;
+        return Container::getInstance()->make('workflow')->start(new static(...$arguments));
     }
 
     /**
-     * Get the workflow's default options.
+     * Start a run of the workflow unless an unfinished run already holds the key.
+     *
+     * @param  mixed  ...$arguments
      */
-    public function workflowOptions(): WorkflowOptions
+    public static function startOnce(string $key, ...$arguments): Started
     {
-        return new WorkflowOptions;
+        return Container::getInstance()->make('workflow')->startOnce($key, new static(...$arguments));
     }
 
     /**
      * Handle a permanent workflow failure.
      */
-    public function failed(\Throwable $e): void
+    public function failed(Throwable $exception): void
     {
         //
     }

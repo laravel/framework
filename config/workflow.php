@@ -7,38 +7,38 @@ return [
     | Default Workflow Store
     |--------------------------------------------------------------------------
     |
-    | This option controls the default store used to persist workflow runs and
-    | their journals. The "database" store is intended for production. Use the
-    | "memory" store in tests; it loses every run when the process exits.
+    | This option controls the default store used to persist workflow runs
+    | and their journals. The store should be durable in production, so
+    | the "database" store is the default. Use "memory" only in tests.
     |
     */
 
-    'store' => env('WORKFLOW_STORE', 'database'),
+    'default' => env('WORKFLOW_STORE', 'database'),
 
     /*
     |--------------------------------------------------------------------------
-    | Workflow Database Connection
+    | Workflow Stores
     |--------------------------------------------------------------------------
     |
-    | When using the database store, you may specify a database connection that
-    | should be used to persist workflow tables. When null, the default
-    | connection is used.
+    | Here you may define all of the workflow stores for your application.
+    | Keep the database store on the same connection as your application
+    | data so runs started within a transaction commit along with it.
+    |
+    | Supported drivers: "database", "memory"
     |
     */
 
-    'connection' => env('DB_WORKFLOW_CONNECTION'),
+    'stores' => [
 
-    /*
-    |--------------------------------------------------------------------------
-    | Workflow Table Prefix
-    |--------------------------------------------------------------------------
-    |
-    | This prefix is prepended to the workflow table names (workflow_runs,
-    | workflow_steps, workflow_waits, workflow_resumes, and
-    | workflow_attributes) when using the database store.
-    |
-    */
+        'database' => [
+            'driver' => 'database',
+            'connection' => env('DB_WORKFLOW_CONNECTION'),
+        ],
 
-    'prefix' => env('WORKFLOW_TABLE_PREFIX', ''),
+        'memory' => [
+            'driver' => 'memory',
+        ],
+
+    ],
 
 ];

@@ -2,10 +2,10 @@
 
 namespace Illuminate\Workflow\Stores;
 
-use DateTimeImmutable;
 use DateTimeInterface;
 use Illuminate\Workflow\Claim;
 use Illuminate\Workflow\ClaimState;
+use Illuminate\Workflow\Concerns\InteractsWithTime;
 use Illuminate\Workflow\Contracts\Store;
 use Illuminate\Workflow\Entry;
 use Illuminate\Workflow\Exceptions\LeaseLostException;
@@ -18,10 +18,12 @@ use Illuminate\Workflow\Status;
 
 class MemoryStore implements Store
 {
+    use InteractsWithTime;
+
     /**
      * The runs keyed by ID.
      *
-     * @var array<string, array{run: \Illuminate\Workflow\RunRecord, entries: array<\Illuminate\Workflow\Entry>, leased_until: ?\DateTimeImmutable, lease: string, next_lease: int, unique_holder: string}>
+     * @var array<string, array{run: \Illuminate\Workflow\RunRecord, entries: array<\Illuminate\Workflow\Entry>, leased_until: ?\Carbon\CarbonImmutable, lease: string, next_lease: int, unique_holder: string}>
      */
     protected array $runs = [];
 
@@ -107,7 +109,7 @@ class MemoryStore implements Store
         }
 
         $kept['run']->status = Status::Running;
-        $kept['leased_until'] = (new DateTimeImmutable)->modify("+{$leaseSeconds} seconds");
+        $kept['leased_until'] = $this->currentTime()->addSeconds($leaseSeconds);
         $kept['next_lease']++;
         $kept['lease'] = (string) $kept['next_lease'];
 
@@ -127,7 +129,7 @@ class MemoryStore implements Store
         $kept = $this->holding($id, $lease);
 
         if ($kept === null) {
-            throw new LeaseLostException;
+            throw new LeaseLostException($id);
         }
 
         foreach ($this->runs[$id]['entries'] as $i => $existing) {
@@ -149,7 +151,7 @@ class MemoryStore implements Store
     public function wait(string $id, string $lease, string $token, int $number): array
     {
         if ($this->holding($id, $lease) === null) {
-            throw new LeaseLostException;
+            throw new LeaseLostException($id);
         }
 
         if (($owner = $this->otherOwner($token, $id)) !== null) {
@@ -175,7 +177,7 @@ class MemoryStore implements Store
     public function stopWaiting(string $id, string $lease, string $token): void
     {
         if ($this->holding($id, $lease) === null) {
-            throw new LeaseLostException;
+            throw new LeaseLostException($id);
         }
 
         if (isset($this->owners[$token]) && $this->owners[$token]['run'] === $id) {
@@ -225,7 +227,7 @@ class MemoryStore implements Store
         $kept = $this->holding($id, $lease);
 
         if ($kept === null) {
-            throw new LeaseLostException;
+            throw new LeaseLostException($id);
         }
 
         $this->runs[$id]['run']->attributes = $attributes;
@@ -239,10 +241,10 @@ class MemoryStore implements Store
         $kept = $this->holding($id, $lease);
 
         if ($kept === null) {
-            throw new LeaseLostException;
+            throw new LeaseLostException($id);
         }
 
-        $this->runs[$id]['leased_until'] = (new DateTimeImmutable)->modify("+{$durationSeconds} seconds");
+        $this->runs[$id]['leased_until'] = $this->currentTime()->addSeconds($durationSeconds);
     }
 
     /**
@@ -253,7 +255,7 @@ class MemoryStore implements Store
         $kept = $this->holding($id, $lease);
 
         if ($kept === null) {
-            throw new LeaseLostException;
+            throw new LeaseLostException($id);
         }
 
         $this->runs[$id]['run']->end($outcome, $now);
@@ -436,17 +438,17 @@ class MemoryStore implements Store
     /**
      * Determine whether the kept run currently holds an unexpired lease.
      *
-     * @param  array{run: \Illuminate\Workflow\RunRecord, entries: array<\Illuminate\Workflow\Entry>, leased_until: ?\DateTimeImmutable, lease: string, next_lease: int, unique_holder: string}  $kept
+     * @param  array{run: \Illuminate\Workflow\RunRecord, entries: array<\Illuminate\Workflow\Entry>, leased_until: ?\Carbon\CarbonImmutable, lease: string, next_lease: int, unique_holder: string}  $kept
      */
     protected function leased(array $kept): bool
     {
-        return $kept['leased_until'] !== null && $kept['leased_until'] > new DateTimeImmutable;
+        return $kept['leased_until'] !== null && $kept['leased_until'] > $this->currentTime();
     }
 
     /**
      * Get the kept run when the lease is still the active fencing token.
      *
-     * @return array{run: \Illuminate\Workflow\RunRecord, entries: array<\Illuminate\Workflow\Entry>, leased_until: ?\DateTimeImmutable, lease: string, next_lease: int, unique_holder: string}|null
+     * @return array{run: \Illuminate\Workflow\RunRecord, entries: array<\Illuminate\Workflow\Entry>, leased_until: ?\Carbon\CarbonImmutable, lease: string, next_lease: int, unique_holder: string}|null
      */
     protected function holding(string $id, string $lease): ?array
     {

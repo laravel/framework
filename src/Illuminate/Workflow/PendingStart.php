@@ -2,59 +2,58 @@
 
 namespace Illuminate\Workflow;
 
+use DateInterval;
 use DateTimeInterface;
+use Illuminate\Workflow\Contracts\Dispatcher;
 
 class PendingStart
 {
     /**
-     * The queue connection for advance jobs.
+     * The queue connection for the run's advance jobs.
      */
     public ?string $connection = null;
 
     /**
-     * The queue name for advance jobs.
+     * The queue for the run's advance jobs.
      */
     public ?string $queue = null;
 
     /**
-     * Delay before the first advance, in seconds.
+     * The delay before the run's first advance.
      */
-    public int $delay = 0;
+    public DateTimeInterface|DateInterval|int|null $delay = null;
 
     /**
-     * Absolute time for the first advance.
-     */
-    public ?DateTimeInterface $delayUntil = null;
-
-    /**
-     * Initial run attributes.
+     * The run's initial attributes.
      *
      * @var array<string, string>
      */
     public array $attributes = [];
 
     /**
-     * Tokens claimed from start.
+     * The tokens claimed by the run when it starts.
      *
      * @var array<int, string>
      */
     public array $tokens = [];
 
     /**
-     * Whether to purge payload data when the run ends.
+     * Whether to purge the run's payload data when it finishes.
      */
-    public bool $purge = false;
+    public ?bool $purge = null;
 
     /**
-     * Create a new pending start builder.
+     * Create a new pending start instance.
      */
     public function __construct(
-        protected WorkflowManager $manager,
+        protected Dispatcher $dispatcher,
     ) {
     }
 
     /**
-     * Set the queue connection for advance jobs.
+     * Set the queue connection for the run's advance jobs.
+     *
+     * @return $this
      */
     public function onConnection(?string $connection): static
     {
@@ -64,7 +63,9 @@ class PendingStart
     }
 
     /**
-     * Set the queue name for advance jobs.
+     * Set the queue for the run's advance jobs.
+     *
+     * @return $this
      */
     public function onQueue(?string $queue): static
     {
@@ -74,29 +75,21 @@ class PendingStart
     }
 
     /**
-     * Delay the first advance by the given number of seconds.
+     * Delay the run's first advance.
+     *
+     * @return $this
      */
-    public function delay(int $seconds): static
+    public function delay(DateTimeInterface|DateInterval|int|null $delay): static
     {
-        $this->delay = $seconds;
-        $this->delayUntil = null;
+        $this->delay = $delay;
 
         return $this;
     }
 
     /**
-     * Schedule the first advance at the given time.
-     */
-    public function delayUntil(DateTimeInterface $time): static
-    {
-        $this->delayUntil = $time;
-        $this->delay = 0;
-
-        return $this;
-    }
-
-    /**
-     * Set an initial attribute label on the run.
+     * Set an attribute on the run.
+     *
+     * @return $this
      */
     public function attribute(string $name, string $value): static
     {
@@ -106,17 +99,34 @@ class PendingStart
     }
 
     /**
-     * Purge the run's payload data when it finishes.
+     * Set attributes on the run.
+     *
+     * @param  array<string, string>  $attributes
+     * @return $this
      */
-    public function purgeWhenFinished(): static
+    public function withAttributes(array $attributes): static
     {
-        $this->purge = true;
+        $this->attributes = array_merge($this->attributes, $attributes);
 
         return $this;
     }
 
     /**
-     * Claim ownership of a token from the run's start.
+     * Purge the run's payload data when it finishes.
+     *
+     * @return $this
+     */
+    public function purgeWhenFinished(bool $purge = true): static
+    {
+        $this->purge = $purge;
+
+        return $this;
+    }
+
+    /**
+     * Claim ownership of a token when the run starts.
+     *
+     * @return $this
      */
     public function claimToken(string $token): static
     {
@@ -126,18 +136,18 @@ class PendingStart
     }
 
     /**
-     * Start a new run of the given workflow.
+     * Start a new run of the workflow.
      */
     public function start(Workflow $workflow): string
     {
-        return $this->manager->dispatchStart($this, $workflow);
+        return $this->dispatcher->dispatchStart($this, $workflow);
     }
 
     /**
-     * Start a run unless an unfinished run already holds the key.
+     * Start a run of the workflow unless an unfinished run already holds the key.
      */
     public function startOnce(string $key, Workflow $workflow): Started
     {
-        return $this->manager->dispatchStartOnce($this, $key, $workflow);
+        return $this->dispatcher->dispatchStartOnce($this, $key, $workflow);
     }
 }

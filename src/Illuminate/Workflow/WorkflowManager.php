@@ -2,813 +2,242 @@
 
 namespace Illuminate\Workflow;
 
-use Closure;
-use DateTimeImmutable;
-use DateTimeInterface;
-use Illuminate\Contracts\Events\Dispatcher as EventDispatcher;
-use Illuminate\Contracts\Foundation\Application;
-use Illuminate\Database\ConnectionInterface;
-use Illuminate\Support\Str;
+use Illuminate\Support\MultipleInstanceManager;
 use Illuminate\Workflow\Contracts\Store;
-use Illuminate\Workflow\Events\RunCancelled;
-use Illuminate\Workflow\Events\RunCompleted;
-use Illuminate\Workflow\Events\RunFailed;
-use Illuminate\Workflow\Exceptions\LeaseLostException;
-use Illuminate\Workflow\Exceptions\TokenOwnedException;
-use Illuminate\Workflow\Exceptions\WorkflowException;
-use Illuminate\Workflow\Exceptions\WorkflowSuspended;
-use Illuminate\Workflow\Jobs\AdvanceWorkflow;
+use Illuminate\Workflow\Exceptions\InvalidWorkflowException;
 use Illuminate\Workflow\Stores\DatabaseStore;
 use Illuminate\Workflow\Stores\MemoryStore;
-use InvalidArgumentException;
-use ReflectionClass;
-use Throwable;
+use Illuminate\Workflow\Testing\TestRun;
 
-class WorkflowManager
+use function Illuminate\Support\enum_value;
+
+/**
+ * @mixin \Illuminate\Workflow\Engine
+ */
+class WorkflowManager extends MultipleInstanceManager
 {
     /**
-     * How long an advance holds its run before another may take it.
+     * Indicates if workflows should be discovered.
      */
-    public const LEASE_SECONDS = 60;
+    protected static bool $shouldDiscoverWorkflows = true;
 
     /**
-     * How long to wait before retrying a held run.
+     * The configured workflow discovery paths.
+     *
+     * @var iterable<int, string>|null
      */
-    public const HELD_RETRY_SECONDS = 10;
+    protected static $workflowDiscoveryPaths;
 
     /**
-     * The registered workflow class names, keyed by workflow name.
+     * The registered workflow classes, keyed by workflow name.
      *
      * @var array<string, class-string<\Illuminate\Workflow\Workflow>>
      */
     protected array $workflows = [];
 
     /**
-     * The resolved store instance.
+     * Indicates if workflow discovery has already run.
      */
-    protected ?Store $store = null;
+    protected bool $discovered = false;
 
     /**
-     * The registered custom store creators.
+     * Get a workflow engine for the given store.
      *
-     * @var array<string, \Closure>
+     * @param  \UnitEnum|string|null  $name
      */
-    protected array $customCreators = [];
-
-    /**
-     * Optional callback that intercepts starts instead of persisting them.
-     *
-     * @var (callable(Workflow, PendingStart, ?string): mixed)|null
-     */
-    protected $fake = null;
-
-    /**
-     * Create a new workflow manager instance.
-     */
-    public function __construct(
-        protected Application $app,
-    ) {
+    public function store($name = null): Engine
+    {
+        return $this->instance(enum_value($name));
     }
 
     /**
-     * Register one or more workflow definitions.
+     * Register one or more workflow classes.
      *
-     * @param  class-string<\Illuminate\Workflow\Workflow>|\Illuminate\Workflow\Workflow  ...$workflows
+     * @param  class-string<\Illuminate\Workflow\Workflow>  ...$workflows
+     * @return $this
      */
-    public function register(string|Workflow ...$workflows): static
+    public function register(string ...$workflows): static
     {
         foreach ($workflows as $workflow) {
-            if (is_string($workflow)) {
-                if (! is_subclass_of($workflow, Workflow::class)) {
-                    throw new InvalidArgumentException(
-                        "[{$workflow}] is not a workflow: it must extend ".Workflow::class
-                    );
-                }
-
-                $instance = (new ReflectionClass($workflow))->newInstanceWithoutConstructor();
-            } else {
-                $instance = $workflow;
+            if (! is_subclass_of($workflow, Workflow::class)) {
+                throw InvalidWorkflowException::notAWorkflow($workflow);
             }
 
-            $this->workflows[$instance->workflowName()] = $instance::class;
+            $name = Definition::nameOf($workflow);
+
+            if (isset($this->workflows[$name]) && $this->workflows[$name] !== $workflow) {
+                throw InvalidWorkflowException::duplicateName($name, $this->workflows[$name], $workflow);
+            }
+
+            $this->workflows[$name] = $workflow;
         }
 
         return $this;
     }
 
     /**
-     * Get the registered workflow class for a name.
+     * Get the registered workflow classes, keyed by workflow name.
      *
-     * @return class-string<\Illuminate\Workflow\Workflow>|null
+     * @return array<string, class-string<\Illuminate\Workflow\Workflow>>
      */
-    public function getWorkflowClass(string $name): ?string
+    public function workflows(): array
     {
-        return $this->workflows[$name] ?? null;
+        $this->discover();
+
+        return $this->workflows;
     }
 
     /**
-     * Get the backing store that persists workflow runs.
+     * Read the definition of the given workflow, registering its class.
      */
-    public function store(): Store
+    public function define(Workflow $workflow): Definition
     {
-        return $this->store ??= $this->resolveStore(
-            $this->app['config']->get('workflow.store')
-        );
+        $this->register($workflow::class);
+
+        return Definition::for($workflow);
     }
 
     /**
-     * Register a custom store creator.
-     */
-    public function extend(string $driver, Closure $callback): static
-    {
-        $this->customCreators[$driver] = $callback;
-
-        return $this;
-    }
-
-    /**
-     * Install a fake that captures starts instead of persisting them.
+     * Resolve the workflow class for the given workflow name.
      *
-     * @param  (callable(Workflow, PendingStart, ?string): mixed)|null  $callback
-     */
-    public function fake(?callable $callback = null): static
-    {
-        $this->fake = $callback ?? fn () => true;
-
-        return $this;
-    }
-
-    /**
-     * Start a new run of the given workflow.
-     */
-    public function start(Workflow $workflow): string
-    {
-        return $this->newPendingStart()->start($workflow);
-    }
-
-    /**
-     * Start a run unless an unfinished run already holds the key.
-     */
-    public function startOnce(string $key, Workflow $workflow): Started
-    {
-        return $this->newPendingStart()->startOnce($key, $workflow);
-    }
-
-    /**
-     * Begin a pending start configured for the given connection.
-     */
-    public function onConnection(?string $connection): PendingStart
-    {
-        return $this->newPendingStart()->onConnection($connection);
-    }
-
-    /**
-     * Begin a pending start configured for the given queue.
-     */
-    public function onQueue(?string $queue): PendingStart
-    {
-        return $this->newPendingStart()->onQueue($queue);
-    }
-
-    /**
-     * Begin a pending start delayed by the given number of seconds.
-     */
-    public function delay(int $seconds): PendingStart
-    {
-        return $this->newPendingStart()->delay($seconds);
-    }
-
-    /**
-     * Begin a pending start scheduled for the given time.
-     */
-    public function delayUntil(DateTimeInterface $time): PendingStart
-    {
-        return $this->newPendingStart()->delayUntil($time);
-    }
-
-    /**
-     * Begin a pending start with the given attribute.
-     */
-    public function attribute(string $name, string $value): PendingStart
-    {
-        return $this->newPendingStart()->attribute($name, $value);
-    }
-
-    /**
-     * Begin a pending start that purges payload data when finished.
-     */
-    public function purgeWhenFinished(): PendingStart
-    {
-        return $this->newPendingStart()->purgeWhenFinished();
-    }
-
-    /**
-     * Begin a pending start that claims the given token.
-     */
-    public function claimToken(string $token): PendingStart
-    {
-        return $this->newPendingStart()->claimToken($token);
-    }
-
-    /**
-     * Dispatch a start from a pending start builder.
-     */
-    public function dispatchStart(PendingStart $pending, Workflow $workflow): string
-    {
-        return $this->persistStart($pending, $workflow, null)->id;
-    }
-
-    /**
-     * Dispatch a start-once from a pending start builder.
-     */
-    public function dispatchStartOnce(PendingStart $pending, string $key, Workflow $workflow): Started
-    {
-        if ($key === '') {
-            throw new WorkflowException('StartOnce needs a key, such as expenses.42.');
-        }
-
-        return $this->persistStart($pending, $workflow, $key);
-    }
-
-    /**
-     * Deliver a resume value to the token's owning run.
-     */
-    public function resume(string $token, mixed $value): Resumed
-    {
-        try {
-            $encoded = json_encode($value, JSON_THROW_ON_ERROR);
-        } catch (Throwable $e) {
-            throw new WorkflowException(
-                "The value for the token [{$token}] couldn't be encoded as JSON: ".$e->getMessage(),
-                previous: $e,
-            );
-        }
-
-        $outcome = null;
-
-        $deferred = $this->afterCommit(function () use ($token, $encoded, &$outcome) {
-            [$owner, $due] = $this->store()->resume($token, $encoded);
-
-            if ($owner === null || $owner === '') {
-                $outcome = Resumed::NotFound;
-
-                return;
-            }
-
-            $outcome = Resumed::Delivered;
-
-            if (! $due) {
-                return;
-            }
-
-            $record = $this->store()->find($owner);
-
-            if ($record === null) {
-                return;
-            }
-
-            $this->schedule($owner, $record->connection, $record->queue, null);
-        });
-
-        if ($deferred) {
-            return Resumed::OnCommit;
-        }
-
-        return $outcome ?? Resumed::NotFound;
-    }
-
-    /**
-     * Find a run and its journal entries.
+     * @return class-string<\Illuminate\Workflow\Workflow>
      *
-     * @return array{record: \Illuminate\Workflow\RunRecord, entries: array<\Illuminate\Workflow\Entry>}|null
+     * @throws \Illuminate\Workflow\Exceptions\InvalidWorkflowException
      */
-    public function find(string $id): ?array
+    public function resolveWorkflow(string $name): string
     {
-        $record = $this->store()->find($id);
-
-        if ($record === null) {
-            return null;
+        if (isset($this->workflows[$name])) {
+            return $this->workflows[$name];
         }
 
-        return [
-            'record' => $record,
-            'entries' => $this->store()->entries($id),
-        ];
+        if (class_exists($name) && is_subclass_of($name, Workflow::class) && Definition::nameOf($name) === $name) {
+            return $this->workflows[$name] = $name;
+        }
+
+        $this->discover();
+
+        return $this->workflows[$name] ?? throw new InvalidWorkflowException($name);
     }
 
     /**
-     * Cancel an unfinished run.
-     */
-    public function cancel(string $id, string $reason = ''): bool
-    {
-        $record = $this->store()->find($id);
-
-        if ($record === null || $record->status->ended()) {
-            return false;
-        }
-
-        $cancelled = $this->store()->cancel($id, $reason, new DateTimeImmutable);
-
-        if (! $cancelled) {
-            return false;
-        }
-
-        $this->events()->dispatch(new RunCancelled($id, $record->workflow, $reason));
-
-        return true;
-    }
-
-    /**
-     * Retry a failed run from its failed step.
-     */
-    public function retry(string $id): bool
-    {
-        $record = $this->store()->find($id);
-
-        if ($record === null) {
-            return false;
-        }
-
-        $retried = $this->store()->retry($id, new DateTimeImmutable);
-
-        if (! $retried) {
-            return false;
-        }
-
-        $this->schedule($id, $record->connection, $record->queue, null);
-
-        return true;
-    }
-
-    /**
-     * Schedule an advance for every overdue run.
-     */
-    public function recover(): int
-    {
-        $overdue = $this->store()->overdue(new DateTimeImmutable);
-
-        foreach ($overdue as $run) {
-            $this->schedule($run->id, $run->connection, $run->queue, null);
-        }
-
-        return count($overdue);
-    }
-
-    /**
-     * Execute a single advance of the run without enqueueing its next wake-up.
+     * Run the workflow against an in-memory store for testing.
      *
-     * @param  array<string, string>  $replacements
+     * @param  array<string, mixed>  $steps  Fake step outputs keyed by step name.
      */
-    public function advance(string $id, array $replacements = []): void
+    public function test(Workflow $workflow, array $steps = []): TestRun
     {
-        $this->performAdvance($id, $replacements);
+        $engine = (new Engine('testing', new MemoryStore, $this, $this->app, $this->app['events']))
+            ->withoutScheduling();
+
+        return new TestRun($engine, $engine->start($workflow), $steps);
     }
 
     /**
-     * Advance the run once and schedule its next wake-up when needed.
+     * Discover workflows within the configured paths, once.
      */
-    public function wake(string $id): void
+    protected function discover(): void
     {
-        $result = $this->performAdvance($id, []);
-
-        if ($result['held']) {
-            $record = $this->store()->find($id);
-
-            if ($record !== null) {
-                $this->schedule(
-                    $id,
-                    $record->connection,
-                    $record->queue,
-                    (new DateTimeImmutable)->modify('+'.static::HELD_RETRY_SECONDS.' seconds'),
-                );
-            }
-
+        if ($this->discovered || ! static::$shouldDiscoverWorkflows) {
             return;
         }
 
-        if ($result['wake_at'] !== null && $result['record'] !== null) {
-            $this->schedule(
-                $id,
-                $result['record']->connection,
-                $result['record']->queue,
-                $result['wake_at'],
-            );
-        }
+        $this->discovered = true;
+
+        $this->register(...DiscoverWorkflows::within(
+            static::$workflowDiscoveryPaths ?? [$this->app->path('Workflows')],
+            $this->app->basePath(),
+        ));
     }
 
     /**
-     * Dispatch an AdvanceWorkflow job for the run.
-     */
-    public function schedule(string $id, string $connection, string $queue, ?DateTimeInterface $at): void
-    {
-        $pending = AdvanceWorkflow::dispatch($id)
-            ->onConnection($connection !== '' ? $connection : null)
-            ->onQueue($queue !== '' ? $queue : null);
-
-        if ($at !== null && $at > new DateTimeImmutable) {
-            $pending->delay($at);
-        }
-    }
-
-    /**
-     * Create a fresh pending start builder.
-     */
-    protected function newPendingStart(): PendingStart
-    {
-        return new PendingStart($this);
-    }
-
-    /**
-     * Persist a new run and enqueue its first advance.
-     */
-    protected function persistStart(PendingStart $pending, Workflow $workflow, ?string $unique): Started
-    {
-        $name = $workflow->workflowName();
-
-        if (! isset($this->workflows[$name])) {
-            throw new WorkflowException(
-                "[{$name}] isn't a workflow the application knows: register it with WorkflowManager::register()."
-            );
-        }
-
-        $run = $this->newRun($pending, $workflow, $unique);
-
-        if ($this->fake !== null) {
-            ($this->fake)($workflow, $pending, $unique);
-
-            return new Started($run->id, StartOutcome::New);
-        }
-
-        $started = null;
-
-        $deferred = $this->afterCommit(function () use ($run, &$started) {
-            try {
-                $existing = $this->store()->create($run);
-            } catch (TokenOwnedException $e) {
-                throw new WorkflowException(
-                    "The workflow {$run->workflow} can't claim the token [{$e->token}], which the unfinished run [{$e->owner}] owns.",
-                    previous: $e,
-                );
-            }
-
-            if ($existing !== null && $existing !== '') {
-                $started = new Started($existing, StartOutcome::Existing);
-
-                return;
-            }
-
-            $started = new Started($run->id, StartOutcome::New);
-
-            $this->schedule($run->id, $run->connection, $run->queue, $run->wakeAt);
-        });
-
-        if ($deferred) {
-            return new Started($run->id, StartOutcome::OnCommit);
-        }
-
-        return $started ?? new Started($run->id, StartOutcome::New);
-    }
-
-    /**
-     * Build the NewRun payload for a start.
-     */
-    protected function newRun(PendingStart $pending, Workflow $workflow, ?string $unique): NewRun
-    {
-        $now = new DateTimeImmutable;
-        $wakeAt = $now;
-
-        if ($pending->delayUntil !== null && $pending->delayUntil > $now) {
-            $wakeAt = DateTimeImmutable::createFromInterface($pending->delayUntil);
-        } elseif ($pending->delay > 0) {
-            $wakeAt = $now->modify("+{$pending->delay} seconds");
-        }
-
-        $connection = $pending->connection
-            ?? $this->app['config']->get('queue.default')
-            ?? 'sync';
-
-        $queue = $pending->queue
-            ?? $workflow->workflowOptions()->queue
-            ?? $this->app['config']->get("queue.connections.{$connection}.queue")
-            ?? 'default';
-
-        return new NewRun(
-            id: (string) Str::uuid7(),
-            workflow: $workflow->workflowName(),
-            input: $this->encodeWorkflow($workflow),
-            context: '{}',
-            connection: $connection,
-            queue: $queue,
-            createdAt: $now,
-            wakeAt: $wakeAt,
-            attributes: $pending->attributes,
-            unique: $unique,
-            purge: $pending->purge,
-            tokens: $pending->tokens,
-        );
-    }
-
-    /**
-     * Claim and advance a run, returning scheduling metadata.
+     * Set the paths that should be searched when discovering workflows.
      *
-     * @param  array<string, string>  $replacements
-     * @return array{held: bool, wake_at: ?\DateTimeInterface, record: ?\Illuminate\Workflow\RunRecord}
+     * @param  iterable<int, string>  $paths
      */
-    protected function performAdvance(string $id, array $replacements): array
+    public static function discoverWorkflowsWithin(iterable $paths): void
     {
-        $claim = $this->store()->claim($id, static::LEASE_SECONDS);
-
-        return match ($claim->state) {
-            ClaimState::Held => ['held' => true, 'wake_at' => null, 'record' => null],
-            ClaimState::Ended => ['held' => false, 'wake_at' => null, 'record' => null],
-            ClaimState::Claimed => $this->advanceClaimed($claim, $replacements),
-        };
+        static::$shouldDiscoverWorkflows = true;
+        static::$workflowDiscoveryPaths = is_array($paths) ? $paths : iterator_to_array($paths, false);
     }
 
     /**
-     * Drive a claimed run through one Handle invocation.
+     * Disable workflow discovery.
+     */
+    public static function disableWorkflowDiscovery(): void
+    {
+        static::$shouldDiscoverWorkflows = false;
+    }
+
+    /**
+     * Create an instance of the database workflow store.
      *
-     * @param  array<string, string>  $replacements
-     * @return array{held: bool, wake_at: ?\DateTimeInterface, record: ?\Illuminate\Workflow\RunRecord}
+     * @param  array<string, mixed>  $config
      */
-    protected function advanceClaimed(Claim $claim, array $replacements): array
+    protected function createDatabaseDriver(array $config): DatabaseStore
     {
-        $record = $claim->run;
-        $lease = $claim->lease;
-        $now = new DateTimeImmutable;
-
-        $class = $this->workflows[$record->workflow] ?? null;
-
-        if ($class === null) {
-            return $this->failAdvance(
-                $record,
-                $lease,
-                null,
-                new WorkflowException(
-                    "The workflow {$record->workflow} isn't one the application knows: register it with WorkflowManager::register()."
-                ),
-            );
-        }
-
-        try {
-            $workflow = $this->decodeWorkflow($record->input, $class);
-        } catch (Throwable $e) {
-            return $this->failAdvance($record, $lease, null, $e);
-        }
-
-        $run = new Run(
-            id: $record->id,
-            lease: $lease,
-            workflow: $record->workflow,
-            startedAt: $record->createdAt ?? $now,
-            store: $this->store(),
-            entries: $claim->entries,
-            attributes: $record->attributes,
-            replacements: $replacements,
-        );
-
-        try {
-            $output = $workflow->handle($run);
-
-            try {
-                $encoded = json_encode($output, JSON_THROW_ON_ERROR);
-            } catch (Throwable $e) {
-                return $this->failAdvance(
-                    $record,
-                    $lease,
-                    $workflow,
-                    new WorkflowException(
-                        "The workflow {$record->workflow} returned a value that doesn't encode as JSON: ".$e->getMessage(),
-                        previous: $e,
-                    ),
-                );
-            }
-
-            if ($run->attributes() != $record->attributes) {
-                try {
-                    $this->store()->setAttributes($record->id, $lease, $run->attributes());
-                } catch (LeaseLostException) {
-                    return ['held' => false, 'wake_at' => null, 'record' => null];
-                }
-            }
-
-            try {
-                $this->store()->release(
-                    $record->id,
-                    $lease,
-                    new Outcome(Status::Completed, output: $encoded),
-                    $now,
-                );
-            } catch (LeaseLostException) {
-                return ['held' => false, 'wake_at' => null, 'record' => null];
-            }
-
-            $this->events()->dispatch(new RunCompleted($record->id, $record->workflow));
-
-            return ['held' => false, 'wake_at' => null, 'record' => null];
-        } catch (WorkflowSuspended $e) {
-            if ($run->attributes() != $record->attributes) {
-                try {
-                    $this->store()->setAttributes($record->id, $lease, $run->attributes());
-                } catch (LeaseLostException) {
-                    return ['held' => false, 'wake_at' => null, 'record' => null];
-                }
-            }
-
-            try {
-                $this->store()->release(
-                    $record->id,
-                    $lease,
-                    new Outcome(Status::Waiting, wakeAt: $e->wakeAt),
-                    $now,
-                );
-            } catch (LeaseLostException) {
-                return ['held' => false, 'wake_at' => null, 'record' => null];
-            }
-
-            if ($record->wakeAt !== null
-                && $e->wakeAt !== null
-                && $record->wakeAt == $e->wakeAt
-                && $e->wakeAt > $now) {
-                return ['held' => false, 'wake_at' => null, 'record' => null];
-            }
-
-            return ['held' => false, 'wake_at' => $e->wakeAt, 'record' => $record];
-        } catch (LeaseLostException) {
-            return ['held' => false, 'wake_at' => null, 'record' => null];
-        } catch (Throwable $e) {
-            return $this->failAdvance($record, $lease, $workflow, $e);
-        }
+        return new DatabaseStore($this->app['db']->connection($config['connection'] ?? null));
     }
 
     /**
-     * Permanently fail a claimed advance.
+     * Create an instance of the memory workflow store.
      *
-     * @return array{held: bool, wake_at: ?\DateTimeInterface, record: ?\Illuminate\Workflow\RunRecord}
+     * @param  array<string, mixed>  $config
      */
-    protected function failAdvance(RunRecord $record, string $lease, ?Workflow $workflow, Throwable $error): array
+    protected function createMemoryDriver(array $config): MemoryStore
     {
-        try {
-            $this->store()->release(
-                $record->id,
-                $lease,
-                new Outcome(Status::Failed, error: $error->getMessage()),
-                new DateTimeImmutable,
-            );
-        } catch (LeaseLostException) {
-            return ['held' => false, 'wake_at' => null, 'record' => null];
-        }
-
-        if ($workflow === null) {
-            try {
-                $workflow = $this->decodeWorkflow($record->input);
-            } catch (Throwable) {
-                $workflow = null;
-            }
-        }
-
-        if ($workflow !== null) {
-            try {
-                $workflow->failed($error);
-            } catch (Throwable) {
-                //
-            }
-        }
-
-        $this->events()->dispatch(new RunFailed($record->id, $record->workflow, $error));
-
-        return ['held' => false, 'wake_at' => null, 'record' => null];
+        return new MemoryStore;
     }
 
     /**
-     * Encode a workflow instance for persistence.
-     */
-    protected function encodeWorkflow(Workflow $workflow): string
-    {
-        return json_encode([
-            'class' => $workflow::class,
-            'data' => get_object_vars($workflow),
-        ], JSON_THROW_ON_ERROR);
-    }
-
-    /**
-     * Rehydrate a workflow instance from stored input.
+     * Resolve the given store into a workflow engine.
      *
-     * @param  class-string<\Illuminate\Workflow\Workflow>|null  $expected
+     * @param  string  $name
+     * @return \Illuminate\Workflow\Engine
      */
-    protected function decodeWorkflow(string $input, ?string $expected = null): Workflow
+    protected function resolve($name)
     {
-        $payload = json_decode($input, true, 512, JSON_THROW_ON_ERROR);
+        $store = parent::resolve($name);
 
-        if (! is_array($payload) || ! isset($payload['class'])) {
-            throw new WorkflowException('The workflow input is missing a class name.');
+        if ($store instanceof Engine) {
+            return $store;
         }
 
-        $class = $payload['class'];
-
-        if (! is_string($class) || ! is_subclass_of($class, Workflow::class)) {
-            throw new WorkflowException("The workflow class [{$class}] is invalid.");
+        if (! $store instanceof Store) {
+            throw new InvalidWorkflowException($name, "Workflow store [{$name}] must implement [".Store::class.'].');
         }
 
-        if ($expected !== null && $class !== $expected && ! is_subclass_of($class, $expected)) {
-            // Prefer the registered class when the stored class differs.
-            $class = $expected;
-        }
-
-        $instance = (new ReflectionClass($class))->newInstanceWithoutConstructor();
-
-        foreach (($payload['data'] ?? []) as $property => $value) {
-            if (! is_string($property)) {
-                continue;
-            }
-
-            if ((new ReflectionClass($instance))->hasProperty($property)) {
-                $reflection = (new ReflectionClass($instance))->getProperty($property);
-                $reflection->setValue($instance, $value);
-            } else {
-                $instance->{$property} = $value;
-            }
-        }
-
-        return $instance;
+        return new Engine($name, $store, $this, $this->app, $this->app['events']);
     }
 
     /**
-     * Resolve a store driver by name.
-     */
-    protected function resolveStore(?string $driver): Store
-    {
-        $driver = $driver ?: (
-            $this->app->environment('testing') ? 'memory' : 'database'
-        );
-
-        if (isset($this->customCreators[$driver])) {
-            return ($this->customCreators[$driver])($this->app);
-        }
-
-        return match ($driver) {
-            'memory' => new MemoryStore,
-            'database' => new DatabaseStore(
-                $this->workflowConnection(),
-                (string) $this->app['config']->get('workflow.prefix', ''),
-            ),
-            default => throw new InvalidArgumentException("Workflow store [{$driver}] is not supported."),
-        };
-    }
-
-    /**
-     * Get the database connection used by the workflow store.
-     */
-    protected function workflowConnection(): ConnectionInterface
-    {
-        $name = $this->app['config']->get('workflow.connection');
-
-        return $this->app['db']->connection($name);
-    }
-
-    /**
-     * Run a callback after the current database transaction commits.
+     * Get the default store name.
      *
-     * Returns true when the callback was deferred until commit.
+     * @return string
      */
-    protected function afterCommit(callable $callback): bool
+    public function getDefaultInstance()
     {
-        $connection = $this->currentDatabaseConnection();
-
-        if ($connection !== null && $connection->transactionLevel() > 0) {
-            $connection->afterCommit($callback);
-
-            return true;
-        }
-
-        $callback();
-
-        return false;
+        return $this->config->get('workflow.default') ?? 'database';
     }
 
     /**
-     * Get the active database connection when one is available.
+     * Set the default store name.
+     *
+     * @param  string  $name
+     * @return void
      */
-    protected function currentDatabaseConnection(): ?ConnectionInterface
+    public function setDefaultInstance($name)
     {
-        if (! $this->app->bound('db')) {
-            return null;
-        }
-
-        try {
-            return $this->app['db']->connection(
-                $this->app['config']->get('workflow.connection')
-            );
-        } catch (Throwable) {
-            return null;
-        }
+        $this->config->set('workflow.default', $name);
     }
 
     /**
-     * Get the event dispatcher.
+     * Get the store configuration.
+     *
+     * @param  string  $name
+     * @return array|null
      */
-    protected function events(): EventDispatcher
+    public function getInstanceConfig($name)
     {
-        return $this->app['events'];
+        return $this->config->get("workflow.stores.{$name}");
     }
 }

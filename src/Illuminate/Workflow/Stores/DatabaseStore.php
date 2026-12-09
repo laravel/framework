@@ -2,13 +2,13 @@
 
 namespace Illuminate\Workflow\Stores;
 
-use DateTimeImmutable;
 use DateTimeInterface;
 use Illuminate\Database\ConnectionInterface;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Support\Str;
 use Illuminate\Workflow\Claim;
 use Illuminate\Workflow\ClaimState;
+use Illuminate\Workflow\Concerns\InteractsWithTime;
 use Illuminate\Workflow\Contracts\Store;
 use Illuminate\Workflow\Entry;
 use Illuminate\Workflow\Exceptions\LeaseLostException;
@@ -22,6 +22,8 @@ use RuntimeException;
 
 class DatabaseStore implements Store
 {
+    use InteractsWithTime;
+
     /**
      * How many runs one prune statement deletes.
      */
@@ -48,7 +50,6 @@ class DatabaseStore implements Store
      */
     public function __construct(
         protected ConnectionInterface $connection,
-        protected string $tablePrefix = '',
     ) {
     }
 
@@ -98,9 +99,7 @@ class DatabaseStore implements Store
             }
         }
 
-        throw new RuntimeException(
-            "The run with the unique key [{$run->unique}] couldn't be saved."
-        );
+        throw new RuntimeException("Unable to create a workflow run for unique key [{$run->unique}].");
     }
 
     /**
@@ -108,7 +107,7 @@ class DatabaseStore implements Store
      */
     public function claim(string $id, int $leaseSeconds): Claim
     {
-        $now = new DateTimeImmutable;
+        $now = $this->currentTime();
         $token = (string) Str::uuid();
 
         $claimed = $this->table('workflow_runs')
@@ -120,7 +119,7 @@ class DatabaseStore implements Store
             })
             ->update([
                 'status' => Status::Running->value,
-                'leased_until' => $this->formatDate($now->modify("+{$leaseSeconds} seconds")),
+                'leased_until' => $this->formatDate($now->addSeconds($leaseSeconds)),
                 'lease_token' => $token,
             ]);
 
@@ -165,7 +164,7 @@ class DatabaseStore implements Store
                 'output' => $this->nullableString($entry->output),
                 'error' => $this->nullableString($entry->error),
                 'wake_at' => $this->formatDate($entry->wakeAt),
-                'started_at' => $this->formatDate($entry->startedAt) ?? $this->formatDate(new DateTimeImmutable),
+                'started_at' => $this->formatDate($entry->startedAt) ?? $this->formatDate($this->currentTime()),
                 'finished_at' => $this->formatDate($entry->finishedAt),
             ]],
             ['run_id', 'kind', 'name'],
@@ -228,7 +227,7 @@ class DatabaseStore implements Store
         }
 
         $number = $this->keep($owner, $token, $value);
-        $now = $this->formatDate(new DateTimeImmutable);
+        $now = $this->formatDate($this->currentTime());
 
         $this->table('workflow_waits')
             ->where('token', $token)
@@ -280,12 +279,12 @@ class DatabaseStore implements Store
     {
         $renewed = $this->holding($id, $lease)->update([
             'leased_until' => $this->formatDate(
-                (new DateTimeImmutable)->modify("+{$durationSeconds} seconds")
+                $this->currentTime()->addSeconds($durationSeconds)
             ),
         ]);
 
         if ($renewed === 0) {
-            throw new LeaseLostException;
+            throw new LeaseLostException($id);
         }
     }
 
@@ -303,7 +302,7 @@ class DatabaseStore implements Store
             ]);
 
             if ($released === 0) {
-                throw new LeaseLostException;
+                throw new LeaseLostException($id);
             }
 
             return;
@@ -312,13 +311,13 @@ class DatabaseStore implements Store
         $record = $this->find($id);
 
         if ($record === null) {
-            throw new LeaseLostException;
+            throw new LeaseLostException($id);
         }
 
         $record->end($outcome, $now);
 
         if (! $this->finish($record, $this->holding($id, $lease))) {
-            throw new LeaseLostException;
+            throw new LeaseLostException($id);
         }
     }
 
@@ -441,7 +440,7 @@ class DatabaseStore implements Store
      */
     public function overdue(DateTimeInterface $now): array
     {
-        $system = new DateTimeImmutable;
+        $system = $this->currentTime();
 
         $query = $this->table('workflow_runs')->where(function (Builder $query) use ($now, $system) {
             $query->where(function (Builder $q) use ($now) {
@@ -552,9 +551,7 @@ class DatabaseStore implements Store
             }
         }
 
-        throw new RuntimeException(
-            "The token [{$token}] changed hands too often to claim."
-        );
+        throw new RuntimeException("Unable to claim token [{$token}] because its ownership kept changing.");
     }
 
     /**
@@ -607,7 +604,7 @@ class DatabaseStore implements Store
                 'token' => $token,
                 'number' => $next,
                 'value' => $value,
-                'created_at' => $this->formatDate(new DateTimeImmutable),
+                'created_at' => $this->formatDate($this->currentTime()),
             ]);
 
             if ($inserted === 1) {
@@ -615,9 +612,7 @@ class DatabaseStore implements Store
             }
         }
 
-        throw new RuntimeException(
-            "The token [{$token}] got too many resumes at once to number its value."
-        );
+        throw new RuntimeException("Unable to store a resume value for token [{$token}] due to contention.");
     }
 
     /**
@@ -673,7 +668,7 @@ class DatabaseStore implements Store
         $held = $this->holding($id, $lease)->exists();
 
         if (! $held) {
-            throw new LeaseLostException;
+            throw new LeaseLostException($id);
         }
     }
 
@@ -773,9 +768,9 @@ class DatabaseStore implements Store
                 status: Status::from((string) $row['status']),
                 output: $row['output'] ?? null,
                 error: $row['error'] ?? null,
-                wakeAt: $this->asDate($row['wake_at'] ?? null),
-                createdAt: $this->asDate($row['created_at'] ?? null),
-                finishedAt: $this->asDate($row['finished_at'] ?? null),
+                wakeAt: static::asTime($row['wake_at'] ?? null),
+                createdAt: static::asTime($row['created_at'] ?? null),
+                finishedAt: static::asTime($row['finished_at'] ?? null),
                 attributes: [],
                 purge: (bool) ($row['purge_data'] ?? false),
             );
@@ -799,7 +794,7 @@ class DatabaseStore implements Store
     }
 
     /**
-     * Get a query builder for a prefixed workflow table.
+     * Get a query builder for a workflow table.
      */
     protected function table(string $name): Builder
     {
@@ -807,11 +802,11 @@ class DatabaseStore implements Store
     }
 
     /**
-     * Get the prefixed table name.
+     * Get the name of a workflow table.
      */
     protected function tableName(string $name): string
     {
-        return $this->tablePrefix.$name;
+        return $name;
     }
 
     /**
@@ -820,22 +815,6 @@ class DatabaseStore implements Store
     protected function formatDate(?DateTimeInterface $value): ?string
     {
         return $value?->format('Y-m-d H:i:s.u');
-    }
-
-    /**
-     * Convert a stored date value into a DateTimeInterface.
-     */
-    protected function asDate(mixed $value): ?DateTimeInterface
-    {
-        if ($value instanceof DateTimeInterface) {
-            return $value;
-        }
-
-        if (is_string($value) && $value !== '') {
-            return new DateTimeImmutable($value);
-        }
-
-        return null;
     }
 
     /**
