@@ -360,8 +360,6 @@ class TestEloquentModelWithNullableCustomCasts extends Model
 
     /**
      * Get the attributes that should be cast.
-     *
-     * @return array
      */
     protected function casts(): array
     {

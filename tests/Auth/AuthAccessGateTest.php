@@ -663,9 +663,6 @@ class AuthAccessGateTest extends TestCase
         $gate->define('foo', $callback);
     }
 
-    /**
-     * @return array
-     */
     public static function notCallableDataProvider(): array
     {
         return [

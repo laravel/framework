@@ -176,7 +176,6 @@ class ScheduleListCommand extends Command
      * @param  int  $repeatExpressionSpacing
      * @param  \DateTimeZone  $timezone
      * @param  string|null  $convertedExpression
-     * @return array
      */
     private function listEvent($event, $terminalWidth, $expressionSpacing, $repeatExpressionSpacing, $timezone, $convertedExpression = null): array
     {
@@ -240,7 +239,6 @@ class ScheduleListCommand extends Command
      * Get the repeat expression for an event.
      *
      * @param  \Illuminate\Console\Scheduling\Event  $event
-     * @return string
      */
     private function getRepeatExpression($event): string
     {
