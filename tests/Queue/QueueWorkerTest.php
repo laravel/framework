@@ -932,7 +932,7 @@ class QueueWorkerTest extends TestCase
     /**
      * Helpers...
      */
-    private function getWorker($connectionName = 'default', $jobs = [], ?callable $isInMaintenanceMode = null): InsomniacWorker
+    private function getWorker(string $connectionName = 'default', $jobs = [], ?callable $isInMaintenanceMode = null): InsomniacWorker
     {
         return new InsomniacWorker(
             ...$this->workerDependencies($connectionName, $jobs, $isInMaintenanceMode)
