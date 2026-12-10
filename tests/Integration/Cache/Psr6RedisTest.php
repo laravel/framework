@@ -14,11 +14,11 @@ class Psr6RedisTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->afterApplicationCreated(function () {
+        $this->afterApplicationCreated(function (): void {
             $this->setUpRedis();
         });
 
-        $this->beforeApplicationDestroyed(function () {
+        $this->beforeApplicationDestroyed(function (): void {
             $this->tearDownRedis();
         });
 

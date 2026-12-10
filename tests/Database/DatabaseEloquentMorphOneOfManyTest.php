@@ -30,18 +30,18 @@ class DatabaseEloquentMorphOneOfManyTest extends TestCase
      */
     public function createSchema()
     {
-        $this->schema()->create('products', function ($table) {
+        $this->schema()->create('products', function ($table): void {
             $table->increments('id');
         });
 
-        $this->schema()->create('states', function ($table) {
+        $this->schema()->create('states', function ($table): void {
             $table->increments('id');
             $table->morphs('stateful');
             $table->string('state');
             $table->string('type')->nullable();
         });
 
-        $this->schema()->create('comments', function ($table) {
+        $this->schema()->create('comments', function ($table): void {
             $table->increments('id');
             $table->nullableMorphs('commentable');
             $table->integer('score')->default(0);
@@ -120,12 +120,12 @@ class DatabaseEloquentMorphOneOfManyTest extends TestCase
             'state' => 'active',
         ]);
 
-        $exists = MorphOneOfManyTestProduct::whereHas('current_state', function ($q) use ($previousState) {
+        $exists = MorphOneOfManyTestProduct::whereHas('current_state', function ($q) use ($previousState): void {
             $q->whereKey($previousState->getKey());
         })->exists();
         $this->assertFalse($exists);
 
-        $exists = MorphOneOfManyTestProduct::whereHas('current_state', function ($q) use ($currentState) {
+        $exists = MorphOneOfManyTestProduct::whereHas('current_state', function ($q) use ($currentState): void {
             $q->whereKey($currentState->getKey());
         })->exists();
         $this->assertTrue($exists);
@@ -141,12 +141,12 @@ class DatabaseEloquentMorphOneOfManyTest extends TestCase
             'state' => 'active',
         ]);
 
-        $exists = MorphOneOfManyTestProduct::withWhereHas('current_state', function ($q) use ($previousState) {
+        $exists = MorphOneOfManyTestProduct::withWhereHas('current_state', function ($q) use ($previousState): void {
             $q->whereKey($previousState->getKey());
         })->exists();
         $this->assertFalse($exists);
 
-        $exists = MorphOneOfManyTestProduct::withWhereHas('current_state', function ($q) use ($currentState) {
+        $exists = MorphOneOfManyTestProduct::withWhereHas('current_state', function ($q) use ($currentState): void {
             $q->whereKey($currentState->getKey());
         })->get();
 
@@ -258,7 +258,7 @@ class MorphOneOfManyTestProduct extends Eloquent
     {
         return $this->morphOne(MorphOneOfManyTestState::class, 'stateful')->ofMany(
             ['id' => 'max'],
-            function ($q) {
+            function ($q): void {
                 $q->where('type', 'foo');
             }
         );

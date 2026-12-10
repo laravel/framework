@@ -206,7 +206,7 @@ class DynamoDbFailedJobProviderTest extends TestCase
     {
         return array_filter(
             $handler->getLastCommand()->toArray(),
-            fn ($key) => ! str_starts_with($key, '@'),
+            fn ($key): bool => ! str_starts_with($key, '@'),
             ARRAY_FILTER_USE_KEY
         );
     }

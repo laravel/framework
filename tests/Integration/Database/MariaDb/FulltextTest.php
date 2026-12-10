@@ -14,7 +14,7 @@ class FulltextTest extends MariaDbTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('articles', function (Blueprint $table) {
+        Schema::create('articles', function (Blueprint $table): void {
             $table->id('id');
             $table->string('title', 200);
             $table->text('body');

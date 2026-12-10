@@ -14,7 +14,7 @@ class DatabaseEloquentModelAttributeCastingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('test_eloquent_model_with_custom_casts', function (Blueprint $table) {
+        Schema::create('test_eloquent_model_with_custom_casts', function (Blueprint $table): void {
             $table->increments('id');
             $table->timestamps();
         });
@@ -368,7 +368,7 @@ class TestEloquentModelWithAttributeCast extends Model
 
                 return new AttributeCastAddress($attributes['address_line_one'], $attributes['address_line_two']);
             },
-            function ($value) {
+            function ($value): array {
                 if (is_null($value)) {
                     return [
                         'address_line_one' => null,
@@ -439,14 +439,14 @@ class TestEloquentModelWithAttributeCast extends Model
 
     public function virtualBooleanCached(): Attribute
     {
-        return Attribute::get(function () {
+        return Attribute::get(function (): bool {
             return (bool) mt_rand(0, 1);
         })->shouldCache();
     }
 
     public function virtualBoolean(): Attribute
     {
-        return Attribute::get(function () {
+        return Attribute::get(function (): bool {
             return (bool) mt_rand(0, 1);
         });
     }
@@ -465,7 +465,7 @@ class TestEloquentModelWithAttributeCast extends Model
     public function virtualObject(): Attribute
     {
         return new Attribute(
-            function () {
+            function (): AttributeCastAddress {
                 return new AttributeCastAddress(Str::random(10), Str::random(10));
             }
         );
@@ -483,7 +483,7 @@ class TestEloquentModelWithAttributeCast extends Model
     public function virtualObjectWithoutCachingFluent(): Attribute
     {
         return (new Attribute(
-            function () {
+            function (): AttributeCastAddress {
                 return new AttributeCastAddress(Str::random(10), Str::random(10));
             }
         ))->withoutObjectCaching();
@@ -500,7 +500,7 @@ class TestEloquentModelWithAttributeCast extends Model
 
     public function virtualObjectWithoutCaching(): Attribute
     {
-        return Attribute::get(function () {
+        return Attribute::get(function (): AttributeCastAddress {
             return new AttributeCastAddress(Str::random(10), Str::random(10));
         })->withoutObjectCaching();
     }

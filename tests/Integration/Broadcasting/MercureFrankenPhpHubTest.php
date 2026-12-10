@@ -203,7 +203,7 @@ class MercureFrankenPhpHubTest extends TestCase
     protected function getApp(array $userConfig)
     {
         $app = new Container;
-        $app->singleton('config', fn () => new Repository($userConfig));
+        $app->singleton('config', fn (): Repository => new Repository($userConfig));
 
         return $app;
     }

@@ -9,7 +9,7 @@ class CreatePeopleIsDynamicTable extends Migration
 {
     public function up()
     {
-        Schema::create('people', function (Blueprint $table) {
+        Schema::create('people', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('blog_id')->nullable();
             $table->string('name');

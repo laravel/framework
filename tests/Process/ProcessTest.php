@@ -39,7 +39,7 @@ class ProcessTest extends TestCase
     {
         $factory = new Factory;
 
-        $pool = $factory->pool(function ($pool) {
+        $pool = $factory->pool(function ($pool): array {
             return [
                 $pool->path(__DIR__)->command($this->ls()),
                 $pool->path(__DIR__)->command($this->ls()),
@@ -65,7 +65,7 @@ class ProcessTest extends TestCase
             'cat *' => $factory->result(exitCode: 1),
         ]);
 
-        $pool = $factory->pool(function ($pool) {
+        $pool = $factory->pool(function ($pool): array {
             return [
                 $pool->path(__DIR__)->command($this->ls()),
                 $pool->path(__DIR__)->command('cat test'),
@@ -84,7 +84,7 @@ class ProcessTest extends TestCase
     {
         $factory = new Factory;
 
-        $pool = $factory->pool(function ($pool) {
+        $pool = $factory->pool(function ($pool): array {
             return [
                 $pool->path(__DIR__)->command($this->ls()),
                 $pool->path(__DIR__)->command($this->ls()),
@@ -100,12 +100,12 @@ class ProcessTest extends TestCase
 
         $output = [];
 
-        $pool = $factory->pool(function ($pool) {
+        $pool = $factory->pool(function ($pool): array {
             return [
                 $pool->path(__DIR__)->command($this->ls()),
                 $pool->path(__DIR__)->command($this->ls()),
             ];
-        })->start(function ($type, $buffer, $key) use (&$output) {
+        })->start(function ($type, $buffer, $key) use (&$output): void {
             $output[$key][$type][] = $buffer;
         });
 
@@ -123,7 +123,7 @@ class ProcessTest extends TestCase
     {
         $factory = new Factory;
 
-        $pool = $factory->pool(function ($pool) {
+        $pool = $factory->pool(function ($pool): array {
             return [
                 $pool->as('first')->path(__DIR__)->command($this->ls()),
                 $pool->as('second')->path(__DIR__)->command($this->ls()),
@@ -145,7 +145,7 @@ class ProcessTest extends TestCase
     {
         $factory = new Factory;
 
-        $results = $factory->pool(function ($pool) {
+        $results = $factory->pool(function ($pool): array {
             return [
                 $pool->as('first')->path(__DIR__)->command($this->ls()),
                 $pool->as('second')->path(__DIR__)->command($this->ls()),
@@ -165,7 +165,7 @@ class ProcessTest extends TestCase
     {
         $factory = new Factory;
 
-        $pool = $factory->pool(function ($pool) {
+        $pool = $factory->pool(function ($pool): array {
             return [
                 $pool->as('first')->path(__DIR__)->command($this->ls()),
                 $pool->as('second')->path(__DIR__)->command($this->ls()),
@@ -185,7 +185,7 @@ class ProcessTest extends TestCase
 
         $output = [];
 
-        $process = $factory->path(__DIR__)->start($this->ls(), function ($type, $buffer) use (&$output) {
+        $process = $factory->path(__DIR__)->start($this->ls(), function ($type, $buffer) use (&$output): void {
             $output[] = $buffer;
         });
 
@@ -202,7 +202,7 @@ class ProcessTest extends TestCase
 
         $process = $factory->path(__DIR__)->start($this->ls());
 
-        $process->wait(function ($type, $buffer) use (&$output) {
+        $process->wait(function ($type, $buffer) use (&$output): void {
             $output[] = $buffer;
         });
 
@@ -318,21 +318,21 @@ class ProcessTest extends TestCase
 
         // Plain string...
         $factory = new Factory;
-        $factory->fake(fn () => 'test output');
+        $factory->fake(fn (): string => 'test output');
 
         $result = $factory->run('ls -la');
         $this->assertSame("test output\n", $result->output());
 
         // Plain array...
         $factory = new Factory;
-        $factory->fake(fn () => ['line 1', 'line 2']);
+        $factory->fake(fn (): array => ['line 1', 'line 2']);
 
         $result = $factory->run('ls -la');
         $this->assertSame("line 1\nline 2\n", $result->output());
 
         // Plain array with empty line...
         $factory = new Factory;
-        $factory->fake(fn () => ['line 1', '', 'line 2']);
+        $factory->fake(fn (): array => ['line 1', '', 'line 2']);
 
         $result = $factory->run('ls -la');
         $this->assertSame("line 1\n\nline 2\n", $result->output());
@@ -616,7 +616,7 @@ class ProcessTest extends TestCase
 
         $factory = new Factory;
 
-        $results = $factory->concurrently(fn ($pool) => [
+        $results = $factory->concurrently(fn ($pool): array => [
             $pool->quietly()->path(__DIR__)->command('exit 1;'),
         ]);
 
@@ -940,7 +940,7 @@ class ProcessTest extends TestCase
             'cat *' => "Hello, world\nfoo\nbar",
         ]);
 
-        $pipe = $factory->pipe(function ($pipe) {
+        $pipe = $factory->pipe(function ($pipe): void {
             $pipe->command('cat test');
             $pipe->command('grep -i "foo"');
         });
@@ -956,7 +956,7 @@ class ProcessTest extends TestCase
             'cat *' => $factory->result(exitCode: 1),
         ]);
 
-        $pipe = $factory->pipe(function ($pipe) {
+        $pipe = $factory->pipe(function ($pipe): void {
             $pipe->command('cat test');
             $pipe->command('grep -i "foo"');
         });
@@ -1044,7 +1044,7 @@ class ProcessTest extends TestCase
 
         $callbackInvoked = [];
 
-        $result = $process->waitUntil(function ($type, $buffer) use (&$callbackInvoked) {
+        $result = $process->waitUntil(function ($type, $buffer) use (&$callbackInvoked): bool {
             $callbackInvoked[] = $buffer;
 
             return str_contains($buffer, 'READY');
@@ -1091,7 +1091,7 @@ class ProcessTest extends TestCase
 
         $callbackInvoked = [];
 
-        $result = $process->waitUntil(function ($type, $buffer) use (&$callbackInvoked) {
+        $result = $process->waitUntil(function ($type, $buffer) use (&$callbackInvoked): bool {
             $callbackInvoked[] = [$type, $buffer];
 
             return str_contains($buffer, 'TARGET_ERROR');
@@ -1122,7 +1122,7 @@ class ProcessTest extends TestCase
         $firstCallbackInvoked = [];
         $secondCallbackInvoked = [];
 
-        $firstResult = $process->waitUntil(function ($type, $buffer) use (&$firstCallbackInvoked) {
+        $firstResult = $process->waitUntil(function ($type, $buffer) use (&$firstCallbackInvoked): bool {
             $firstCallbackInvoked[] = $buffer;
 
             return str_contains($buffer, 'SECOND');
@@ -1134,7 +1134,7 @@ class ProcessTest extends TestCase
         $this->assertContains("SECOND\n", $firstCallbackInvoked);
         $this->assertCount(2, $firstCallbackInvoked);
 
-        $secondResult = $process->waitUntil(function ($type, $buffer) use (&$secondCallbackInvoked) {
+        $secondResult = $process->waitUntil(function ($type, $buffer) use (&$secondCallbackInvoked): bool {
             $secondCallbackInvoked[] = $buffer;
 
             return str_contains($buffer, 'FOURTH');
@@ -1163,7 +1163,7 @@ class ProcessTest extends TestCase
 
         $callbackInvoked = [];
 
-        $result = $process->waitUntil(function ($type, $buffer) use (&$callbackInvoked) {
+        $result = $process->waitUntil(function ($type, $buffer) use (&$callbackInvoked): bool {
             $callbackInvoked[] = $buffer;
 
             return str_contains($buffer, 'NEVER_MATCHES');
@@ -1194,13 +1194,13 @@ class ProcessTest extends TestCase
         $waitUntilCallbacks = [];
         $waitCallbacks = [];
 
-        $process->waitUntil(function ($type, $buffer) use (&$waitUntilCallbacks) {
+        $process->waitUntil(function ($type, $buffer) use (&$waitUntilCallbacks): bool {
             $waitUntilCallbacks[] = $buffer;
 
             return str_contains($buffer, 'FIRST');
         });
 
-        $result = $process->wait(function ($type, $buffer) use (&$waitCallbacks) {
+        $result = $process->wait(function ($type, $buffer) use (&$waitCallbacks): void {
             $waitCallbacks[] = $buffer;
         });
 
@@ -1230,7 +1230,7 @@ class ProcessTest extends TestCase
         $firstCallbackInvoked = [];
         $secondCallbackInvoked = [];
 
-        $firstResult = $process->wait(function ($type, $buffer) use (&$firstCallbackInvoked) {
+        $firstResult = $process->wait(function ($type, $buffer) use (&$firstCallbackInvoked): void {
             $firstCallbackInvoked[] = $buffer;
         });
 
@@ -1241,7 +1241,7 @@ class ProcessTest extends TestCase
         $this->assertContains("SECOND\n", $firstCallbackInvoked);
         $this->assertContains("THIRD\n", $firstCallbackInvoked);
 
-        $secondResult = $process->wait(function ($type, $buffer) use (&$secondCallbackInvoked) {
+        $secondResult = $process->wait(function ($type, $buffer) use (&$secondCallbackInvoked): void {
             $secondCallbackInvoked[] = $buffer;
         });
 
@@ -1267,11 +1267,11 @@ class ProcessTest extends TestCase
         $waitCallbacks = [];
         $waitUntilCallbacks = [];
 
-        $process->wait(function ($type, $buffer) use (&$waitCallbacks) {
+        $process->wait(function ($type, $buffer) use (&$waitCallbacks): void {
             $waitCallbacks[] = $buffer;
         });
 
-        $result = $process->waitUntil(function ($type, $buffer) use (&$waitUntilCallbacks) {
+        $result = $process->waitUntil(function ($type, $buffer) use (&$waitUntilCallbacks): bool {
             $waitUntilCallbacks[] = $buffer;
 
             return str_contains($buffer, 'THIRD');
@@ -1315,7 +1315,7 @@ class ProcessTest extends TestCase
 
         $output = [];
 
-        $process = $factory->start('sleep 100', function ($type, $buffer) use (&$output) {
+        $process = $factory->start('sleep 100', function ($type, $buffer) use (&$output): void {
             $output[] = $buffer;
         });
 
@@ -1342,7 +1342,7 @@ class ProcessTest extends TestCase
 
         $process = $factory->start('sleep 100');
 
-        $process->waitUntil(function ($type, $buffer) use (&$output, &$process) {
+        $process->waitUntil(function ($type, $buffer) use (&$output, &$process): bool {
             $output[] = $buffer;
 
             $process->stop();
@@ -1361,7 +1361,7 @@ class ProcessTest extends TestCase
             return $factory->describe()->runsFor(iterations: 10);
         });
 
-        $pool = $factory->pool(function ($pool) {
+        $pool = $factory->pool(function ($pool): array {
             return [
                 $pool->command('sleep 100'),
                 $pool->command('sleep 100'),
@@ -1396,15 +1396,15 @@ class ProcessTest extends TestCase
 
         $result = $factory->run('ls -la');
 
-        $factory->assertRan(function ($process, $result) {
+        $factory->assertRan(function ($process, $result): bool {
             return $process->command === 'ls -la';
         });
 
-        $factory->assertRanTimes(function ($process, $result) {
+        $factory->assertRanTimes(function ($process, $result): bool {
             return $process->command === 'ls -la';
         }, 1);
 
-        $factory->assertNotRan(function ($process, $result) {
+        $factory->assertNotRan(function ($process, $result): bool {
             return $process->command === 'cat foo';
         });
     }
@@ -1523,7 +1523,7 @@ class ProcessTest extends TestCase
         $this->assertTrue($result->successful());
         $this->assertSame("new_test_value\nnew_other_value\n", $result->output());
 
-        $factory->assertRanTimes(function ($process) {
+        $factory->assertRanTimes(function ($process): bool {
             return str_contains($process->command, 'printenv TEST_VAR OTHER_VAR');
         }, 2);
     }
@@ -1540,7 +1540,7 @@ class ProcessTest extends TestCase
 
             $factory->timeout(10)->withTestEnvironment()->run('printenv TEST_VAR');
 
-            $factory->assertRan(function ($process) {
+            $factory->assertRan(function ($process): bool {
                 return $process->environment === ['TEST_VAR' => 'test_value'] && $process->timeout === 10;
             });
         } finally {

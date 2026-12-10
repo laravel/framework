@@ -269,7 +269,7 @@ class DatabaseEloquentHasManyCreateOrFirstTest extends TestCase
     {
         $this->seed(['parent_id' => 123, 'attr' => 'foo', 'val' => 'bar']);
 
-        $result = $this->children()->updateOrCreate(['attr' => 'foo'], fn () => ['val' => 'baz']);
+        $result = $this->children()->updateOrCreate(['attr' => 'foo'], fn (): array => ['val' => 'baz']);
 
         $this->assertFalse($result->wasRecentlyCreated);
         $this->assertSame('baz', $result->val);
@@ -281,7 +281,7 @@ class DatabaseEloquentHasManyCreateOrFirstTest extends TestCase
         $this->seed(['parent_id' => 123, 'attr' => 'foo', 'val' => 'bar']);
 
         $callCount = 0;
-        $result = $this->children()->firstOrNew(['attr' => 'foo'], function () use (&$callCount) {
+        $result = $this->children()->firstOrNew(['attr' => 'foo'], function () use (&$callCount): array {
             $callCount++;
 
             return ['val' => 'should-not-be-called'];
@@ -296,7 +296,7 @@ class DatabaseEloquentHasManyCreateOrFirstTest extends TestCase
     {
         return [
             'array' => [['val' => 'bar']],
-            'closure' => [fn () => ['val' => 'bar']],
+            'closure' => [fn (): array => ['val' => 'bar']],
         ];
     }
 
@@ -322,8 +322,8 @@ class DatabaseEloquentHasManyCreateOrFirstTest extends TestCase
 
         DB::connection('replicated')->getReadPdo()->exec(sprintf(
             'insert into "child_table" (%s) values (%s)',
-            implode(', ', array_map(fn ($column) => "\"{$column}\"", array_keys($attributes))),
-            implode(', ', array_map(fn ($value) => "'{$value}'", $attributes))
+            implode(', ', array_map(fn ($column): string => "\"{$column}\"", array_keys($attributes))),
+            implode(', ', array_map(fn ($value): string => "'{$value}'", $attributes))
         ));
     }
 

@@ -369,19 +369,19 @@ class SupportStringableTest extends TestCase
 
     public function testWhenExactly()
     {
-        $this->assertSame('Nailed it...!', (string) $this->stringable('Tony Stark')->whenExactly('Tony Stark', function ($stringable) {
+        $this->assertSame('Nailed it...!', (string) $this->stringable('Tony Stark')->whenExactly('Tony Stark', function ($stringable): string {
             return 'Nailed it...!';
-        }, function ($stringable) {
+        }, function ($stringable): string {
             return 'Swing and a miss...!';
         }));
 
-        $this->assertSame('Swing and a miss...!', (string) $this->stringable('Tony Stark')->whenExactly('Iron Man', function ($stringable) {
+        $this->assertSame('Swing and a miss...!', (string) $this->stringable('Tony Stark')->whenExactly('Iron Man', function ($stringable): string {
             return 'Nailed it...!';
-        }, function ($stringable) {
+        }, function ($stringable): string {
             return 'Swing and a miss...!';
         }));
 
-        $this->assertSame('Tony Stark', (string) $this->stringable('Tony Stark')->whenExactly('Iron Man', function ($stringable) {
+        $this->assertSame('Tony Stark', (string) $this->stringable('Tony Stark')->whenExactly('Iron Man', function ($stringable): string {
             return 'Nailed it...!';
         }));
     }
@@ -390,15 +390,15 @@ class SupportStringableTest extends TestCase
     {
         $this->assertSame(
             'Iron Man',
-            (string) $this->stringable('Tony')->whenNotExactly('Tony Stark', function ($stringable) {
+            (string) $this->stringable('Tony')->whenNotExactly('Tony Stark', function ($stringable): string {
                 return 'Iron Man';
             }));
 
         $this->assertSame(
             'Swing and a miss...!',
-            (string) $this->stringable('Tony Stark')->whenNotExactly('Tony Stark', function ($stringable) {
+            (string) $this->stringable('Tony Stark')->whenNotExactly('Tony Stark', function ($stringable): string {
                 return 'Iron Man';
-            }, function ($stringable) {
+            }, function ($stringable): string {
                 return 'Swing and a miss...!';
             }));
     }
@@ -407,7 +407,7 @@ class SupportStringableTest extends TestCase
     {
         $this->assertSame('Winner: /', (string) $this->stringable('/')->whenIs('/', function ($stringable) {
             return $stringable->prepend('Winner: ');
-        }, function ($stringable) {
+        }, function ($stringable): string {
             return 'Try again';
         }));
 
@@ -417,7 +417,7 @@ class SupportStringableTest extends TestCase
 
         $this->assertSame('Try again', (string) $this->stringable('/')->whenIs(' /', function ($stringable) {
             return $stringable->prepend('Winner: ');
-        }, function ($stringable) {
+        }, function ($stringable): string {
             return 'Try again';
         }));
 
@@ -487,13 +487,13 @@ class SupportStringableTest extends TestCase
     {
         $this->assertSame('Winner: foo bar', (string) $this->stringable('foo bar')->whenTest('/bar/', function ($stringable) {
             return $stringable->prepend('Winner: ');
-        }, function ($stringable) {
+        }, function ($stringable): string {
             return 'Try again';
         }));
 
         $this->assertSame('Try again', (string) $this->stringable('foo bar')->whenTest('/link/', function ($stringable) {
             return $stringable->prepend('Winner: ');
-        }, function ($stringable) {
+        }, function ($stringable): string {
             return 'Try again';
         }));
 
@@ -554,34 +554,34 @@ class SupportStringableTest extends TestCase
 
     public function testWhenEmpty()
     {
-        tap($this->stringable(), function ($stringable) {
-            $this->assertSame($stringable, $stringable->whenEmpty(function () {
+        tap($this->stringable(), function ($stringable): void {
+            $this->assertSame($stringable, $stringable->whenEmpty(function (): void {
                 //
             }));
         });
 
-        $this->assertSame('empty', (string) $this->stringable()->whenEmpty(function () {
+        $this->assertSame('empty', (string) $this->stringable()->whenEmpty(function (): string {
             return 'empty';
         }));
 
-        $this->assertSame('not-empty', (string) $this->stringable('not-empty')->whenEmpty(function () {
+        $this->assertSame('not-empty', (string) $this->stringable('not-empty')->whenEmpty(function (): string {
             return 'empty';
         }));
     }
 
     public function testWhenNotEmpty()
     {
-        tap($this->stringable(), function ($stringable) {
-            $this->assertSame($stringable, $stringable->whenNotEmpty(function ($stringable) {
+        tap($this->stringable(), function ($stringable): void {
+            $this->assertSame($stringable, $stringable->whenNotEmpty(function ($stringable): string {
                 return $stringable.'.';
             }));
         });
 
-        $this->assertSame('', (string) $this->stringable()->whenNotEmpty(function ($stringable) {
+        $this->assertSame('', (string) $this->stringable()->whenNotEmpty(function ($stringable): string {
             return $stringable.'.';
         }));
 
-        $this->assertSame('Not empty.', (string) $this->stringable('Not empty')->whenNotEmpty(function ($stringable) {
+        $this->assertSame('Not empty.', (string) $this->stringable('Not empty')->whenNotEmpty(function ($stringable): string {
             return $stringable.'.';
         }));
     }
@@ -1435,7 +1435,7 @@ class SupportStringableTest extends TestCase
 
         $fromTheTap = '';
 
-        $stringable = $stringable->tap(function (Stringable $string) use (&$fromTheTap) {
+        $stringable = $stringable->tap(function (Stringable $string) use (&$fromTheTap): void {
             $fromTheTap = $string->substr(0, 3);
         });
 
@@ -1445,7 +1445,7 @@ class SupportStringableTest extends TestCase
 
     public function testPipe()
     {
-        $callback = function ($stringable) {
+        $callback = function ($stringable): string {
             return 'bar';
         };
 
@@ -1704,7 +1704,7 @@ class SupportStringableTest extends TestCase
     {
         Container::setInstance($this->container = new Container);
 
-        $this->container->bind('encrypter', fn () => new Encrypter(str_repeat('b', 16)));
+        $this->container->bind('encrypter', fn (): Encrypter => new Encrypter(str_repeat('b', 16)));
 
         $encrypted = $this->stringable('foo')->encrypt();
 
@@ -1716,7 +1716,7 @@ class SupportStringableTest extends TestCase
     {
         $log = new Collection;
 
-        VarDumper::setHandler(function ($value) use ($log) {
+        VarDumper::setHandler(function ($value) use ($log): void {
             $log->add($value);
         });
 

@@ -18,7 +18,7 @@ class DatabaseEloquentModelCustomCastingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('test_eloquent_model_with_custom_casts', function (Blueprint $table) {
+        Schema::create('test_eloquent_model_with_custom_casts', function (Blueprint $table): void {
             $table->increments('id');
             $table->timestamps();
             $table->decimal('price');
@@ -363,7 +363,7 @@ class TestEloquentModelWithCustomCast extends Model
      */
     protected function addressString(): \Illuminate\Database\Eloquent\Casts\Attribute
     {
-        return \Illuminate\Database\Eloquent\Casts\Attribute::get(function () {
+        return \Illuminate\Database\Eloquent\Casts\Attribute::get(function (): string {
             $address = $this->address;
 
             // If mergeAttributesFromClassCasts() hasn't prepared casts properly,

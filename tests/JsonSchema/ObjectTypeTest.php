@@ -20,7 +20,7 @@ class ObjectTypeTest extends TestCase
 
     public function test_it_may_be_initialized_with_a_closure_but_without_properties(): void
     {
-        $type = JsonSchema::object(fn () => [])->title('Payload');
+        $type = JsonSchema::object(fn (): array => [])->title('Payload');
 
         $this->assertEquals([
             'type' => 'object',
@@ -55,7 +55,7 @@ class ObjectTypeTest extends TestCase
 
     public function test_it_may_be_initialized_with_a_closure_but_may_have_properties(): void
     {
-        $type = JsonSchema::object(fn (JsonSchemaTypeFactory $schema) => [
+        $type = JsonSchema::object(fn (JsonSchemaTypeFactory $schema): array => [
             'age-a' => $schema->integer()->min(0)->required(),
             'age-b' => $schema->integer()->default(30)->max(45),
         ])->description('Root object');

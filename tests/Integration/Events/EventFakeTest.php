@@ -21,7 +21,7 @@ class EventFakeTest extends TestCase
 
     protected function afterRefreshingDatabase()
     {
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('title');
             $table->string('slug')->unique();
@@ -51,13 +51,13 @@ class EventFakeTest extends TestCase
     public function testNonFakedEventGetsProperlyDispatchedAndReturnsResponses()
     {
         Event::fake(NonImportantEvent::class);
-        Event::listen('test', function () {
+        Event::listen('test', function (): void {
             // one
         });
-        Event::listen('test', function () {
+        Event::listen('test', function (): string {
             return 'two';
         });
-        Event::listen('test', function () {
+        Event::listen('test', function (): void {
             //
         });
 
@@ -69,13 +69,13 @@ class EventFakeTest extends TestCase
     public function testNonFakedEventGetsProperlyDispatchedAndCancelsFutureListeners()
     {
         Event::fake(NonImportantEvent::class);
-        Event::listen('test', function () {
+        Event::listen('test', function (): void {
             // one
         });
-        Event::listen('test', function () {
+        Event::listen('test', function (): bool {
             return false;
         });
-        Event::listen('test', function () {
+        Event::listen('test', function (): void {
             $this->fail('should not be called');
         });
 
@@ -87,13 +87,13 @@ class EventFakeTest extends TestCase
     public function testNonFakedHaltedEventGetsProperlyDispatchedAndReturnsResponse()
     {
         Event::fake(NonImportantEvent::class);
-        Event::listen('test', function () {
+        Event::listen('test', function (): void {
             // one
         });
-        Event::listen('test', function () {
+        Event::listen('test', function (): string {
             return 'two';
         });
-        Event::listen('test', function () {
+        Event::listen('test', function (): void {
             $this->fail('should not be called');
         });
 
@@ -129,11 +129,11 @@ class EventFakeTest extends TestCase
     {
         Event::fake()->except('important-event');
 
-        Event::listen('test', function () {
+        Event::listen('test', function (): string {
             return 'test';
         });
 
-        Event::listen('important-event', function () {
+        Event::listen('important-event', function (): string {
             return 'important';
         });
 
@@ -159,7 +159,7 @@ class EventFakeTest extends TestCase
 
         Event::subscribe(PostEventSubscriber::class);
 
-        Event::listen(function (NonImportantEvent $event) {
+        Event::listen(function (NonImportantEvent $event): void {
             // do something
         });
 
@@ -181,7 +181,7 @@ class EventFakeTest extends TestCase
 
     public function testMissingMethodsAreForwarded()
     {
-        Event::macro('foo', fn () => 'bar');
+        Event::macro('foo', fn (): string => 'bar');
 
         $this->assertSame('bar', Event::fake()->foo());
     }
@@ -206,7 +206,7 @@ class EventFakeTest extends TestCase
     {
         Event::fake();
 
-        DB::transaction(function () {
+        DB::transaction(function (): void {
             Event::dispatch(new ShouldDispatchAfterCommitEvent());
         });
 

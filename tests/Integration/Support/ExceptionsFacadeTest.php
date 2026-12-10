@@ -27,8 +27,8 @@ class ExceptionsFacadeTest extends TestCase
         report(new RuntimeException('test 2'));
 
         Exceptions::assertReported(RuntimeException::class);
-        Exceptions::assertReported(fn (RuntimeException $e) => $e->getMessage() === 'test 1');
-        Exceptions::assertReported(fn (RuntimeException $e) => $e->getMessage() === 'test 2');
+        Exceptions::assertReported(fn (RuntimeException $e): bool => $e->getMessage() === 'test 1');
+        Exceptions::assertReported(fn (RuntimeException $e): bool => $e->getMessage() === 'test 2');
         Exceptions::assertReportedCount(2);
 
         $reported = Exceptions::reported();
@@ -69,8 +69,8 @@ class ExceptionsFacadeTest extends TestCase
         report(new InvalidArgumentException('test 3'));
 
         Exceptions::assertReported(RuntimeException::class);
-        Exceptions::assertReported(fn (RuntimeException $e) => $e->getMessage() === 'test 1');
-        Exceptions::assertReported(fn (RuntimeException $e) => $e->getMessage() === 'test 2');
+        Exceptions::assertReported(fn (RuntimeException $e): bool => $e->getMessage() === 'test 1');
+        Exceptions::assertReported(fn (RuntimeException $e): bool => $e->getMessage() === 'test 2');
 
         Exceptions::assertNotReported(InvalidArgumentException::class);
         Exceptions::assertReportedCount(2);
@@ -97,7 +97,7 @@ class ExceptionsFacadeTest extends TestCase
         Exceptions::report(new RuntimeException('test 1'));
 
         Exceptions::assertReportedCount(1);
-        Exceptions::assertReported(fn (InvalidArgumentException $e) => $e->getMessage() === 'test 2');
+        Exceptions::assertReported(fn (InvalidArgumentException $e): bool => $e->getMessage() === 'test 2');
     }
 
     public function testFakeAssertReportedWithFakedExceptionsMayFail()
@@ -121,10 +121,10 @@ class ExceptionsFacadeTest extends TestCase
         report(new RuntimeException('test 2'));
 
         Exceptions::assertNotReported(InvalidArgumentException::class);
-        Exceptions::assertNotReported(fn (InvalidArgumentException $e) => $e->getMessage() === 'test 1');
-        Exceptions::assertNotReported(fn (InvalidArgumentException $e) => $e->getMessage() === 'test 2');
-        Exceptions::assertNotReported(fn (InvalidArgumentException $e) => $e->getMessage() === 'test 3');
-        Exceptions::assertNotReported(fn (InvalidArgumentException $e) => $e->getMessage() === 'test 4');
+        Exceptions::assertNotReported(fn (InvalidArgumentException $e): bool => $e->getMessage() === 'test 1');
+        Exceptions::assertNotReported(fn (InvalidArgumentException $e): bool => $e->getMessage() === 'test 2');
+        Exceptions::assertNotReported(fn (InvalidArgumentException $e): bool => $e->getMessage() === 'test 3');
+        Exceptions::assertNotReported(fn (InvalidArgumentException $e): bool => $e->getMessage() === 'test 4');
 
         Exceptions::assertReportedCount(2);
     }
@@ -160,7 +160,7 @@ class ExceptionsFacadeTest extends TestCase
 
         Exceptions::report(new RuntimeException('test 1'));
 
-        Exceptions::assertNotReported(fn (RuntimeException $e) => $e->getMessage() === 'test 1');
+        Exceptions::assertNotReported(fn (RuntimeException $e): bool => $e->getMessage() === 'test 1');
     }
 
     public function testResolvesExceptionHandler()
@@ -222,7 +222,7 @@ class ExceptionsFacadeTest extends TestCase
 
     public function testReportedExceptionsAreNotThrownByDefaultWithExceptionHandling()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): void {
             report(new Exception('Test exception'));
         });
 
@@ -233,7 +233,7 @@ class ExceptionsFacadeTest extends TestCase
     {
         $this->withoutExceptionHandling();
 
-        Route::get('/', function () {
+        Route::get('/', function (): void {
             report(new Exception('Test exception'));
         });
 
@@ -253,7 +253,7 @@ class ExceptionsFacadeTest extends TestCase
     {
         Exceptions::fake()->throwOnReport();
 
-        Route::get('/302', function () {
+        Route::get('/302', function (): void {
             Validator::validate(['name' => ''], ['name' => 'required']);
         });
 
@@ -274,7 +274,7 @@ class ExceptionsFacadeTest extends TestCase
     {
         Exceptions::fake()->throwOnReport();
 
-        Route::get('/', function () {
+        Route::get('/', function (): void {
             report(new Exception('Test exception'));
         });
 
@@ -289,7 +289,7 @@ class ExceptionsFacadeTest extends TestCase
 
         $this->withoutExceptionHandling();
 
-        Route::get('/', function () {
+        Route::get('/', function (): void {
             report(new Exception('Test exception'));
         });
 
@@ -307,7 +307,7 @@ class ExceptionsFacadeTest extends TestCase
             ->withExceptionHandling()
             ->withoutExceptionHandling();
 
-        Route::get('/', function () {
+        Route::get('/', function (): void {
             rescue(fn () => throw new Exception('Test exception'));
         });
 
@@ -325,7 +325,7 @@ class ExceptionsFacadeTest extends TestCase
             ->withoutExceptionHandling()
             ->withExceptionHandling();
 
-        Route::get('/', function () {
+        Route::get('/', function (): void {
             rescue(fn () => throw new Exception('Test exception'));
         });
 
@@ -360,7 +360,7 @@ class ExceptionsFacadeTest extends TestCase
 
     public function testThrowOnReporEvenWhenAppReportablesReturnFalse()
     {
-        app(ExceptionHandler::class)->reportable(function (Throwable $e) {
+        app(ExceptionHandler::class)->reportable(function (Throwable $e): bool {
             return false;
         });
 
@@ -439,7 +439,7 @@ class ExceptionsFacadeTest extends TestCase
     {
         Exceptions::fake();
 
-        Route::get('/302', function () {
+        Route::get('/302', function (): void {
             Validator::validate(['name' => ''], ['name' => 'required']);
         });
 
@@ -462,13 +462,13 @@ class ExceptionsFacadeTest extends TestCase
 
         $this->withoutExceptionHandling();
 
-        Route::get('/validation', function () {
+        Route::get('/validation', function (): void {
             rescue(fn () => Validator::validate(['name' => ''], ['name' => 'required']));
         });
 
         $this->get('/validation')->assertStatus(200);
 
-        Route::get('/model', function () {
+        Route::get('/model', function (): void {
             rescue(fn () => throw new ModelNotFoundException());
         });
 
@@ -552,7 +552,7 @@ class ExceptionsFacadeTest extends TestCase
     {
         Exceptions::fake();
 
-        Route::get('/', function () {
+        Route::get('/', function (): void {
             str_contains(null, null);
         });
 
@@ -567,13 +567,13 @@ class ExceptionsFacadeTest extends TestCase
 
         $this->withoutDeprecationHandling();
 
-        Route::get('/', function () {
+        Route::get('/', function (): void {
             str_contains(null, null);
         });
 
         $this->get('/')->assertStatus(500);
 
-        Exceptions::assertReported(function (ErrorException $e) {
+        Exceptions::assertReported(function (ErrorException $e): bool {
             return $e->getMessage() === 'str_contains(): Passing null to parameter #1 ($haystack) of type string is deprecated';
         });
 

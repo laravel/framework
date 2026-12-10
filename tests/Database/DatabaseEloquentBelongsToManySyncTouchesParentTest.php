@@ -32,7 +32,7 @@ class DatabaseEloquentBelongsToManySyncTouchesParentTest extends TestCase
      */
     public function createSchema()
     {
-        $this->schema()->create('articles', function ($table) {
+        $this->schema()->create('articles', function ($table): void {
             $table->string('id');
             $table->string('title');
 
@@ -40,7 +40,7 @@ class DatabaseEloquentBelongsToManySyncTouchesParentTest extends TestCase
             $table->timestamps();
         });
 
-        $this->schema()->create('article_user', function ($table) {
+        $this->schema()->create('article_user', function ($table): void {
             $table->string('article_id');
             $table->foreign('article_id')->references('id')->on('articles');
             $table->integer('user_id')->unsigned();
@@ -48,7 +48,7 @@ class DatabaseEloquentBelongsToManySyncTouchesParentTest extends TestCase
             $table->timestamps();
         });
 
-        $this->schema()->create('users', function ($table) {
+        $this->schema()->create('users', function ($table): void {
             $table->increments('id');
             $table->string('email')->unique();
             $table->timestamps();

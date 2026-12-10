@@ -28,13 +28,13 @@ class ValidationFactoryTest extends TestCase
         $this->assertEquals(['baz' => ['boom']], $validator->getRules());
 
         $presence = new FakePresenceVerifier;
-        $noop1 = function () {
+        $noop1 = function (): void {
             //
         };
-        $noop2 = function () {
+        $noop2 = function (): void {
             //
         };
-        $noop3 = function () {
+        $noop3 = function (): void {
             //
         };
         $factory->extend('foo', $noop1);
@@ -76,7 +76,7 @@ class ValidationFactoryTest extends TestCase
         unset($_SERVER['__validator.factory']);
         $translator = new Translator(new ArrayLoader, 'en');
         $factory = new Factory($translator);
-        $factory->resolver(function ($translator, $data, $rules) {
+        $factory->resolver(function ($translator, $data, $rules): Validator {
             $_SERVER['__validator.factory'] = true;
 
             return new Validator($translator, $data, $rules);

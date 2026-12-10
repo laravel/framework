@@ -24,14 +24,14 @@ class FoundationHelpersTest extends TestCase
             'rescued!',
             rescue(function () {
                 throw new Exception;
-            }, function () {
+            }, function (): string {
                 return 'rescued!';
             })
         );
 
         $this->assertSame(
             'no need to rescue',
-            rescue(function () {
+            rescue(function (): string {
                 return 'no need to rescue';
             }, 'rescued!')
         );
@@ -46,7 +46,7 @@ class FoundationHelpersTest extends TestCase
 
         $this->assertSame(
             'rescued!',
-            rescue(function () use ($testClass) {
+            rescue(function () use ($testClass): void {
                 $testClass->test([]);
             }, 'rescued!')
         );
@@ -102,7 +102,7 @@ class FoundationHelpersTest extends TestCase
 
         $manifest = $this->makeManifest();
 
-        Route::get('test-route', function () {
+        Route::get('test-route', function (): void {
             mix('missing.js');
         });
 

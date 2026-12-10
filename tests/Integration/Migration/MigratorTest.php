@@ -197,12 +197,12 @@ class MigratorTest extends TestCase
         // Create two tables with different columns so that we can query it later
         // with the new method DB::withoutPretending().
 
-        Schema::create('table_1', function (Blueprint $table) {
+        Schema::create('table_1', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('column_1');
         });
 
-        Schema::create('table_2', function (Blueprint $table) {
+        Schema::create('table_2', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('column_2')->default('default_value');
         });
@@ -210,7 +210,7 @@ class MigratorTest extends TestCase
         // From here on we simulate to be in pretend mode. This normally is done by
         // running the migration with the option --pretend.
 
-        DB::pretend(function () {
+        DB::pretend(function (): void {
             // Returns an empty array because we are in pretend mode.
             $tablesEmpty = DB::select("SELECT name FROM sqlite_master WHERE type='table'");
 

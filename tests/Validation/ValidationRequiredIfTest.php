@@ -14,13 +14,13 @@ class ValidationRequiredIfTest extends TestCase
 {
     public function testItClosureReturnsFormatsAStringVersionOfTheRule()
     {
-        $rule = new RequiredIf(function () {
+        $rule = new RequiredIf(function (): bool {
             return true;
         });
 
         $this->assertSame('required', (string) $rule);
 
-        $rule = new RequiredIf(function () {
+        $rule = new RequiredIf(function (): bool {
             return false;
         });
 
@@ -50,7 +50,7 @@ class ValidationRequiredIfTest extends TestCase
     {
         $this->expectException(Exception::class);
 
-        $rule = serialize(new RequiredIf(function () {
+        $rule = serialize(new RequiredIf(function (): bool {
             return true;
         }));
     }

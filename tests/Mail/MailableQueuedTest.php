@@ -142,7 +142,7 @@ class MailableQueuedTest extends TestCase
     #[AllowMockObjectsWithoutExpectations]
     public function testQueuedMailableForwardsDeduplicatorToQueueJob(): void
     {
-        $mockedDeduplicator = fn ($payload, $queue) => 'deduplication-id-1';
+        $mockedDeduplicator = fn ($payload, $queue): string => 'deduplication-id-1';
 
         $queueFake = new QueueFake(new Application);
         $mailer = $this->getMockBuilder(Mailer::class)
@@ -284,7 +284,7 @@ class MailableQueuedTest extends TestCase
         $mailable = new MailableQueueableStub;
         $mailer->later(60, $mailable, 'emails');
 
-        $queueFake->assertPushed(SendQueuedMailable::class, function ($job) {
+        $queueFake->assertPushed(SendQueuedMailable::class, function ($job): bool {
             return $job->queue === 'emails';
         });
     }
@@ -302,7 +302,7 @@ class MailableQueuedTest extends TestCase
         $mailable = new MailableQueueableStub;
         $mailer->later(60, $mailable);
 
-        $queueFake->assertPushed(SendQueuedMailable::class, function ($job) {
+        $queueFake->assertPushed(SendQueuedMailable::class, function ($job): bool {
             return $job->queue === null;
         });
     }

@@ -44,7 +44,7 @@ class DatabaseEloquentBelongsToManyWithoutTouchingTest extends TestCase
 
         $this->assertFalse(Article::isIgnoringTouch());
 
-        Model::withoutTouching(function () use ($relation) {
+        Model::withoutTouching(function () use ($relation): void {
             $this->assertTrue(Article::isIgnoringTouch());
 
             $relation->touch();

@@ -60,14 +60,14 @@ class DatabaseEloquentFactoryTest extends TestCase
      */
     public function createSchema()
     {
-        $this->schema()->create('users', function ($table) {
+        $this->schema()->create('users', function ($table): void {
             $table->increments('id');
             $table->string('name');
             $table->string('options')->nullable();
             $table->timestamps();
         });
 
-        $this->schema()->create('posts', function ($table) {
+        $this->schema()->create('posts', function ($table): void {
             $table->increments('id');
             $table->foreignId('user_id');
             $table->string('title');
@@ -75,7 +75,7 @@ class DatabaseEloquentFactoryTest extends TestCase
             $table->timestamps();
         });
 
-        $this->schema()->create('comments', function ($table) {
+        $this->schema()->create('comments', function ($table): void {
             $table->increments('id');
             $table->foreignId('commentable_id');
             $table->string('commentable_type');
@@ -85,13 +85,13 @@ class DatabaseEloquentFactoryTest extends TestCase
             $table->timestamps();
         });
 
-        $this->schema()->create('roles', function ($table) {
+        $this->schema()->create('roles', function ($table): void {
             $table->increments('id');
             $table->string('name');
             $table->timestamps();
         });
 
-        $this->schema()->create('role_user', function ($table) {
+        $this->schema()->create('role_user', function ($table): void {
             $table->foreignId('role_id');
             $table->foreignId('user_id');
             $table->string('admin')->default('N');
@@ -168,10 +168,10 @@ class DatabaseEloquentFactoryTest extends TestCase
     public function test_expanded_closure_attributes_are_resolved_and_passed_to_closures()
     {
         $user = FactoryTestUserFactory::new()->create([
-            'name' => function () {
+            'name' => function (): string {
                 return 'taylor';
             },
-            'options' => function ($attributes) {
+            'options' => function ($attributes): string {
                 return $attributes['name'].'-options';
             },
         ]);
@@ -281,10 +281,10 @@ class DatabaseEloquentFactoryTest extends TestCase
     public function test_after_creating_and_making_callbacks_are_called()
     {
         $user = FactoryTestUserFactory::new()
-            ->afterMaking(function ($user) {
+            ->afterMaking(function ($user): void {
                 $_SERVER['__test.user.making'] = $user;
             })
-            ->afterCreating(function ($user) {
+            ->afterCreating(function ($user): void {
                 $_SERVER['__test.user.creating'] = $user;
             })
             ->create();
@@ -298,7 +298,7 @@ class DatabaseEloquentFactoryTest extends TestCase
     public function test_without_after_making_removes_callbacks()
     {
         $user = FactoryTestUserFactory::new()
-            ->afterMaking(function ($user) {
+            ->afterMaking(function ($user): void {
                 $_SERVER['__test.user.making'] = $user;
             })
             ->withoutAfterMaking()
@@ -310,7 +310,7 @@ class DatabaseEloquentFactoryTest extends TestCase
     public function test_without_after_creating_removes_callbacks()
     {
         $user = FactoryTestUserFactory::new()
-            ->afterCreating(function ($user) {
+            ->afterCreating(function ($user): void {
                 $_SERVER['__test.user.creating'] = $user;
             })
             ->withoutAfterCreating()
@@ -348,14 +348,14 @@ class DatabaseEloquentFactoryTest extends TestCase
         $users = FactoryTestUserFactory::times(10)
             ->has(
                 FactoryTestPostFactory::times(3)
-                    ->state(function ($attributes, $user) {
+                    ->state(function ($attributes, $user): array {
                         // Test parent is passed to child state mutations...
                         $_SERVER['__test.post.state-user'] = $user;
 
                         return [];
                     })
                     // Test parents passed to callback...
-                    ->afterCreating(function ($post, $user) {
+                    ->afterCreating(function ($post, $user): void {
                         $_SERVER['__test.post.creating-post'] = $post;
                         $_SERVER['__test.post.creating-user'] = $user;
                     }),
@@ -380,7 +380,7 @@ class DatabaseEloquentFactoryTest extends TestCase
             ->for(FactoryTestUserFactory::new(['name' => 'Taylor Otwell']), 'user')
             ->create();
 
-        $this->assertCount(3, $posts->filter(function ($post) {
+        $this->assertCount(3, $posts->filter(function ($post): bool {
             return $post->user->name === 'Taylor Otwell';
         }));
 
@@ -449,7 +449,7 @@ class DatabaseEloquentFactoryTest extends TestCase
     {
         $users = FactoryTestUserFactory::times(3)
             ->hasAttached(
-                FactoryTestRoleFactory::times(3)->afterCreating(function ($role, $user) {
+                FactoryTestRoleFactory::times(3)->afterCreating(function ($role, $user): void {
                     $_SERVER['__test.role.creating-role'] = $role;
                     $_SERVER['__test.role.creating-user'] = $user;
                 }),
@@ -485,7 +485,7 @@ class DatabaseEloquentFactoryTest extends TestCase
 
         $post = FactoryTestPostFactory::new()
             ->for($user, 'user')
-            ->afterMaking(function (FactoryTestPost $post) {
+            ->afterMaking(function (FactoryTestPost $post): void {
                 $post->load('user');
             })
             ->createOne();
@@ -500,7 +500,7 @@ class DatabaseEloquentFactoryTest extends TestCase
     public function test_belongs_to_many_relationship_with_existing_model_instances()
     {
         $roles = FactoryTestRoleFactory::times(3)
-            ->afterCreating(function ($role) {
+            ->afterCreating(function ($role): void {
                 $_SERVER['__test.role.creating-role'] = $role;
             })
             ->create();
@@ -523,7 +523,7 @@ class DatabaseEloquentFactoryTest extends TestCase
     public function test_belongs_to_many_relationship_with_existing_model_instances_using_array()
     {
         $roles = FactoryTestRoleFactory::times(3)
-            ->afterCreating(function ($role) {
+            ->afterCreating(function ($role): void {
                 $_SERVER['__test.role.creating-role'] = $role;
             })
             ->create();
@@ -546,7 +546,7 @@ class DatabaseEloquentFactoryTest extends TestCase
     public function test_belongs_to_many_relationship_with_existing_model_instances_with_relationship_name_implied_from_model()
     {
         $roles = FactoryTestRoleFactory::times(3)
-            ->afterCreating(function ($role) {
+            ->afterCreating(function ($role): void {
                 $_SERVER['__test.role.creating-role'] = $role;
             })
             ->create();
@@ -608,15 +608,15 @@ class DatabaseEloquentFactoryTest extends TestCase
 
         $this->assertCount(4, $user->roles);
 
-        $this->assertCount(2, $user->roles->filter(function ($role) {
+        $this->assertCount(2, $user->roles->filter(function ($role): bool {
             return $role->pivot->admin === 'Y';
         }));
 
-        $this->assertCount(2, $user->roles->filter(function ($role) {
+        $this->assertCount(2, $user->roles->filter(function ($role): bool {
             return $role->pivot->admin === 'N';
         }));
 
-        $users = FactoryTestUserFactory::times(2)->sequence(function ($sequence) {
+        $users = FactoryTestUserFactory::times(2)->sequence(function ($sequence): array {
             return ['name' => 'index: '.$sequence->index];
         })->create();
 
@@ -649,7 +649,7 @@ class DatabaseEloquentFactoryTest extends TestCase
             ->has(
                 FactoryTestPostFactory::times(3)
                     ->state(['title' => 'Post'])
-                    ->sequence(function ($sequence, $attributes, $user) {
+                    ->sequence(function ($sequence, $attributes, $user): array {
                         return ['title' => $user->name.' '.$attributes['title'].' '.($sequence->index % 3 + 1)];
                     }),
                 'posts'
@@ -674,7 +674,7 @@ class DatabaseEloquentFactoryTest extends TestCase
 
     public function test_cross_join_sequences()
     {
-        $assert = function ($users) {
+        $assert = function ($users): void {
             $assertions = [
                 ['first_name' => 'Thomas', 'last_name' => 'Anderson'],
                 ['first_name' => 'Thomas', 'last_name' => 'Smith'],
@@ -762,7 +762,7 @@ class DatabaseEloquentFactoryTest extends TestCase
 
     public function test_model_has_factory()
     {
-        Factory::guessFactoryNamesUsing(function ($model) {
+        Factory::guessFactoryNamesUsing(function ($model): string {
             return $model.'Factory';
         });
 
@@ -771,7 +771,7 @@ class DatabaseEloquentFactoryTest extends TestCase
 
     public function test_dynamic_has_and_for_methods()
     {
-        Factory::guessFactoryNamesUsing(function ($model) {
+        Factory::guessFactoryNamesUsing(function ($model): string {
             return $model.'Factory';
         });
 
@@ -791,7 +791,7 @@ class DatabaseEloquentFactoryTest extends TestCase
 
     public function test_dynamic_has_methods_with_multiple_arrays()
     {
-        Factory::guessFactoryNamesUsing(function ($model) {
+        Factory::guessFactoryNamesUsing(function ($model): string {
             return $model.'Factory';
         });
 
@@ -808,7 +808,7 @@ class DatabaseEloquentFactoryTest extends TestCase
     public function test_can_be_macroable()
     {
         $factory = FactoryTestUserFactory::new();
-        $factory->macro('getFoo', function () {
+        $factory->macro('getFoo', function (): string {
             return 'Hello World';
         });
 
@@ -818,16 +818,16 @@ class DatabaseEloquentFactoryTest extends TestCase
     public function test_factory_can_conditionally_execute_code()
     {
         FactoryTestUserFactory::new()
-            ->when(true, function () {
+            ->when(true, function (): void {
                 $this->assertTrue(true);
             })
-            ->when(false, function () {
+            ->when(false, function (): void {
                 $this->fail('Unreachable code that has somehow been reached.');
             })
-            ->unless(false, function () {
+            ->unless(false, function (): void {
                 $this->assertTrue(true);
             })
-            ->unless(true, function () {
+            ->unless(true, function (): void {
                 $this->fail('Unreachable code that has somehow been reached.');
             });
     }
@@ -863,7 +863,7 @@ class DatabaseEloquentFactoryTest extends TestCase
 
     public function test_model_instances_can_be_used_in_place_of_nested_factories()
     {
-        Factory::guessFactoryNamesUsing(function ($model) {
+        Factory::guessFactoryNamesUsing(function ($model): string {
             return $model.'Factory';
         });
 
@@ -881,7 +881,7 @@ class DatabaseEloquentFactoryTest extends TestCase
 
     public function test_for_method_recycles_models()
     {
-        Factory::guessFactoryNamesUsing(function ($model) {
+        Factory::guessFactoryNamesUsing(function ($model): string {
             return $model.'Factory';
         });
 
@@ -896,7 +896,7 @@ class DatabaseEloquentFactoryTest extends TestCase
 
     public function test_has_method_does_not_reassign_the_parent()
     {
-        Factory::guessFactoryNamesUsing(function ($model) {
+        Factory::guessFactoryNamesUsing(function ($model): string {
             return $model.'Factory';
         });
 
@@ -912,7 +912,7 @@ class DatabaseEloquentFactoryTest extends TestCase
 
     public function test_multiple_models_can_be_provided_to_recycle()
     {
-        Factory::guessFactoryNamesUsing(function ($model) {
+        Factory::guessFactoryNamesUsing(function ($model): string {
             return $model.'Factory';
         });
 
@@ -930,7 +930,7 @@ class DatabaseEloquentFactoryTest extends TestCase
 
     public function test_recycled_models_can_be_combined_with_multiple_calls()
     {
-        Factory::guessFactoryNamesUsing(function ($model) {
+        Factory::guessFactoryNamesUsing(function ($model): string {
             return $model.'Factory';
         });
 
@@ -963,7 +963,7 @@ class DatabaseEloquentFactoryTest extends TestCase
 
     public function test_recycled_models_do_not_leak_into_later_calls_on_the_same_factory()
     {
-        Factory::guessFactoryNamesUsing(function ($model) {
+        Factory::guessFactoryNamesUsing(function ($model): string {
             return $model.'Factory';
         });
 
@@ -981,7 +981,7 @@ class DatabaseEloquentFactoryTest extends TestCase
 
     public function test_no_models_can_be_provided_to_recycle()
     {
-        Factory::guessFactoryNamesUsing(function ($model) {
+        Factory::guessFactoryNamesUsing(function ($model): string {
             return $model.'Factory';
         });
 
@@ -1054,7 +1054,7 @@ class DatabaseEloquentFactoryTest extends TestCase
 
     public function test_factory_global_model_resolver()
     {
-        Factory::guessModelNamesUsing(function ($factory) {
+        Factory::guessModelNamesUsing(function ($factory): string {
             return __NAMESPACE__.'\\'.Str::replaceLast('Factory', '', class_basename($factory::class));
         });
 
@@ -1442,9 +1442,9 @@ class FactoryTestUserWithCallbacksFactory extends Factory
 
     public function configure()
     {
-        return $this->afterMaking(function ($user) {
+        return $this->afterMaking(function ($user): void {
             $_SERVER['__test.user.making'] = $user;
-        })->afterCreating(function ($user) {
+        })->afterCreating(function ($user): void {
             $_SERVER['__test.user.creating'] = $user;
         });
     }

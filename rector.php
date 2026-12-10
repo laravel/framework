@@ -40,7 +40,10 @@ use Rector\PHPUnit\CodeQuality\Rector\MethodCall\StringCastAssertStringContainsS
 use Rector\PHPUnit\CodeQuality\Rector\StmtsAwareInterface\DeclareStrictTypesTestsRector;
 use Rector\PHPUnit\Set\PHPUnitSetList;
 use Rector\Privatization\Rector\Class_\FinalizeTestCaseClassRector;
+use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnNeverTypeRector;
+use Rector\TypeDeclaration\Rector\Closure\AddClosureVoidReturnTypeWhereNoReturnRector;
+use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
 
 $skipPHPUnitSetList = [
     AddInstanceofAssertForNullableInstanceRector::class,
@@ -55,6 +58,13 @@ $skipPHPUnitSetList = [
     NoSetupWithParentCallOverrideRector::class,
     StringCastAssertStringContainsStringRector::class,
     YieldDataProviderRector::class,
+];
+
+// closure and arrow function types, tests and types only for now
+$closureReturnTypeRules = [
+    AddArrowFunctionReturnTypeRector::class,
+    AddClosureVoidReturnTypeWhereNoReturnRector::class,
+    ClosureReturnTypeRector::class,
 ];
 
 return RectorConfig::configure()
@@ -87,8 +97,13 @@ return RectorConfig::configure()
         StringableForToStringRector::class,
         ThisCallOnStaticMethodToStaticCallRector::class,
         'tests/Foundation/fixtures/bad-syntax-strategy.php',
+        ...array_fill_keys($closureReturnTypeRules, [
+            __DIR__.'/config',
+            __DIR__.'/src',
+        ]),
     ])
     ->withRules([
+        ...$closureReturnTypeRules,
         CompactToVariablesRector::class,
         RemoveUselessParamTagRector::class,
         RemoveUselessReturnTagRector::class,

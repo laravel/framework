@@ -12,8 +12,8 @@ function test(Builder $query, EloquentBuilder $userQuery): void
 {
     assertType('stdClass|null', $query->first());
     assertType('stdClass|null', $query->find(1));
-    assertType('42|stdClass', $query->findOr(1, fn () => 42));
-    assertType('42|stdClass', $query->findOr(1, callback: fn () => 42));
+    assertType('42|stdClass', $query->findOr(1, fn (): int => 42));
+    assertType('42|stdClass', $query->findOr(1, callback: fn (): int => 42));
     assertType('Illuminate\Database\Query\Builder', $query->selectSub($userQuery, 'alias'));
     assertType('Illuminate\Database\Query\Builder', $query->fromSub($userQuery, 'alias'));
     assertType('Illuminate\Database\Query\Builder', $query->from($userQuery, 'alias'));
@@ -37,33 +37,33 @@ function test(Builder $query, EloquentBuilder $userQuery): void
     assertType('Illuminate\Support\LazyCollection<int, stdClass>', $query->lazyById());
     assertType('Illuminate\Support\LazyCollection<int, stdClass>', $query->lazyByIdDesc());
 
-    $query->chunk(1, function ($users, $page) {
+    $query->chunk(1, function ($users, $page): void {
         assertType('Illuminate\Support\Collection<int, stdClass>', $users);
         assertType('int', $page);
     });
-    $query->chunkById(1, function ($users, $page) {
+    $query->chunkById(1, function ($users, $page): void {
         assertType('Illuminate\Support\Collection<int, stdClass>', $users);
         assertType('int', $page);
     });
-    $query->chunkMap(function ($users) {
+    $query->chunkMap(function ($users): void {
         assertType('stdClass', $users);
     });
-    $query->chunkByIdDesc(1, function ($users, $page) {
+    $query->chunkByIdDesc(1, function ($users, $page): void {
         assertType('Illuminate\Support\Collection<int, stdClass>', $users);
         assertType('int', $page);
     });
-    $query->each(function ($users, $page) {
+    $query->each(function ($users, $page): void {
         assertType('stdClass', $users);
         assertType('int', $page);
     });
-    $query->eachById(function ($users, $page) {
+    $query->eachById(function ($users, $page): void {
         assertType('stdClass', $users);
         assertType('int', $page);
     });
-    assertType('Illuminate\Database\Query\Builder', $query->pipe(function () {
+    assertType('Illuminate\Database\Query\Builder', $query->pipe(function (): void {
         //
     }));
     assertType('Illuminate\Database\Query\Builder', $query->pipe(fn () => null));
     assertType('Illuminate\Database\Query\Builder', $query->pipe(fn ($query) => $query));
-    assertType('5', $query->pipe(fn ($query) => 5));
+    assertType('5', $query->pipe(fn ($query): int => 5));
 }

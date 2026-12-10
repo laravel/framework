@@ -201,7 +201,7 @@ class DatabaseEloquentBelongsToManyCreateOrFirstTest extends TestCase
     {
         $callCount = 0;
 
-        $result = $this->related()->updateOrCreate(['attr' => 'foo'], function () use (&$callCount) {
+        $result = $this->related()->updateOrCreate(['attr' => 'foo'], function () use (&$callCount): array {
             $callCount++;
 
             return ['val' => 'baz'];
@@ -220,7 +220,7 @@ class DatabaseEloquentBelongsToManyCreateOrFirstTest extends TestCase
 
         $callCount = 0;
 
-        $result = $this->related()->updateOrCreate(['attr' => 'foo'], function () use (&$callCount) {
+        $result = $this->related()->updateOrCreate(['attr' => 'foo'], function () use (&$callCount): array {
             $callCount++;
 
             return ['val' => 'baz'];
@@ -236,7 +236,7 @@ class DatabaseEloquentBelongsToManyCreateOrFirstTest extends TestCase
     {
         return [
             'array' => [['val' => 'bar']],
-            'closure' => [fn () => ['val' => 'bar']],
+            'closure' => [fn (): array => ['val' => 'bar']],
         ];
     }
 
@@ -268,7 +268,7 @@ class DatabaseEloquentBelongsToManyCreateOrFirstTest extends TestCase
     protected function pivots(): array
     {
         return DB::table('pivot_table')->orderBy('rowid')->get()
-            ->map(fn ($row) => [(int) $row->source_id, (int) $row->related_id])
+            ->map(fn ($row): array => [(int) $row->source_id, (int) $row->related_id])
             ->all();
     }
 

@@ -12,14 +12,14 @@ class EloquentCursorPaginateTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('test_posts', function (Blueprint $table) {
+        Schema::create('test_posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('title')->nullable();
             $table->unsignedInteger('user_id')->nullable();
             $table->timestamps();
         });
 
-        Schema::create('test_users', function ($table) {
+        Schema::create('test_users', function ($table): void {
             $table->increments('id');
             $table->string('name')->nullable();
             $table->timestamps();
@@ -115,7 +115,7 @@ class EloquentCursorPaginateTest extends DatabaseTestCase
         }
         TestPost::fillAndInsert($posts);
 
-        $query = TestUser::query()->whereHas('posts', function ($query) {
+        $query = TestUser::query()->whereHas('posts', function ($query): void {
             $query->where('title', 'Howdy');
         });
 
@@ -134,7 +134,7 @@ class EloquentCursorPaginateTest extends DatabaseTestCase
         }
         TestPost::fillAndInsert($posts);
 
-        $query = TestUser::query()->whereExists(function ($query) {
+        $query = TestUser::query()->whereExists(function ($query): void {
             $query->select(DB::raw(1))
                 ->from('test_posts')
                 ->whereColumn('test_posts.user_id', 'test_users.id');
@@ -156,11 +156,11 @@ class EloquentCursorPaginateTest extends DatabaseTestCase
         }
         TestPost::fillAndInsert($posts);
 
-        $query = TestUser::query()->whereExists(function ($query) {
+        $query = TestUser::query()->whereExists(function ($query): void {
             $query->select(DB::raw(1))
                 ->from('test_posts')
                 ->whereColumn('test_posts.user_id', 'test_users.id');
-        })->whereHas('posts', function ($query) {
+        })->whereHas('posts', function ($query): void {
             $query->where('title', 'Howdy');
         })->where('id', '<', 5)->orderBy('id');
 

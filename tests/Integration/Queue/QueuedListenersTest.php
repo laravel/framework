@@ -21,7 +21,7 @@ class QueuedListenersTest extends TestCase
             new QueuedListenersTestEvent
         );
 
-        Queue::assertPushed(CallQueuedListener::class, function ($job) {
+        Queue::assertPushed(CallQueuedListener::class, function ($job): bool {
             return $job->class == QueuedListenersTestListenerShouldQueue::class;
         });
 
@@ -30,18 +30,18 @@ class QueuedListenersTest extends TestCase
             0,
             Queue::listenersPushed(
                 QueuedListenersTestListenerShouldQueue::class,
-                fn ($event, $handler, $queue, $data) => $queue === 'not-a-real-queue'
+                fn ($event, $handler, $queue, $data): bool => $queue === 'not-a-real-queue'
             )
         );
         $this->assertCount(
             1,
             Queue::listenersPushed(
                 QueuedListenersTestListenerShouldQueue::class,
-                fn (QueuedListenersTestEvent $event) => $event->value === 100
+                fn (QueuedListenersTestEvent $event): bool => $event->value === 100
             )
         );
 
-        Queue::assertNotPushed(CallQueuedListener::class, function ($job) {
+        Queue::assertNotPushed(CallQueuedListener::class, function ($job): bool {
             return $job->class == QueuedListenersTestListenerShouldNotQueue::class;
         });
         $this->assertCount(0, Queue::listenersPushed(QueuedListenersTestListenerShouldNotQueue::class));

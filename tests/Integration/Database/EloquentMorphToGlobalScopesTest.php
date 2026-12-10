@@ -16,12 +16,12 @@ class EloquentMorphToGlobalScopesTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->softDeletes();
         });
 
-        Schema::create('comments', function (Blueprint $table) {
+        Schema::create('comments', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('commentable_type');
             $table->integer('commentable_id');
@@ -44,7 +44,7 @@ class EloquentMorphToGlobalScopesTest extends DatabaseTestCase
 
     public function testWithoutGlobalScope()
     {
-        $comments = Comment::with(['commentable' => function ($query) {
+        $comments = Comment::with(['commentable' => function ($query): void {
             $query->withoutGlobalScopes([SoftDeletingScope::class]);
         }])->get();
 
@@ -54,7 +54,7 @@ class EloquentMorphToGlobalScopesTest extends DatabaseTestCase
 
     public function testWithoutGlobalScopes()
     {
-        $comments = Comment::with(['commentable' => function ($query) {
+        $comments = Comment::with(['commentable' => function ($query): void {
             $query->withoutGlobalScopes();
         }])->get();
 

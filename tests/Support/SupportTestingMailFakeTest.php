@@ -92,7 +92,7 @@ class SupportTestingMailFakeTest extends TestCase
 
         $this->fake->to($user)->send($this->mailable);
 
-        $this->fake->assertSent(MailableStub::class, function ($mail) use ($user) {
+        $this->fake->assertSent(MailableStub::class, function ($mail) use ($user): bool {
             return $mail->hasTo($user) && $mail->locale === 'au';
         });
     }
@@ -470,21 +470,21 @@ class SupportTestingMailFakeTest extends TestCase
     {
         $this->fake->driver('ses')->to('taylor@laravel.com')->send($this->mailable);
 
-        $this->fake->assertSent(MailableStub::class, function ($mail) {
+        $this->fake->assertSent(MailableStub::class, function ($mail): bool {
             return $mail->hasTo('taylor@laravel.com') &&
                 $mail->usesMailer('ses');
         });
 
         $this->fake->driver('sendgrid')->to('taylor@laravel.com')->queue($this->mailable);
 
-        $this->fake->assertQueued(MailableStub::class, function ($mail) {
+        $this->fake->assertQueued(MailableStub::class, function ($mail): bool {
             return $mail->hasTo('taylor@laravel.com') &&
                 $mail->usesMailer('sendgrid');
         });
 
         $this->fake->driver('mailjet')->to('taylor@laravel.com')->queue($this->mailable);
 
-        $this->fake->assertQueued(MailableStub::class, function ($mail) {
+        $this->fake->assertQueued(MailableStub::class, function ($mail): bool {
             return $mail->hasTo('taylor@laravel.com') &&
                 $mail->usesMailer('mailjet');
         });
@@ -495,28 +495,28 @@ class SupportTestingMailFakeTest extends TestCase
         $mailable1 = new QueueableMailableStub;
         $this->fake->queue($mailable1, 'podcasts');
 
-        $this->fake->assertQueued(QueueableMailableStub::class, function ($mail) {
+        $this->fake->assertQueued(QueueableMailableStub::class, function ($mail): bool {
             return $mail->queue === 'podcasts';
         });
 
         $mailable2 = new QueueableMailableStub;
         $this->fake->queue($mailable2, MailTestQueueEnum::Emails);
 
-        $this->fake->assertQueued(QueueableMailableStub::class, function ($mail) {
+        $this->fake->assertQueued(QueueableMailableStub::class, function ($mail): bool {
             return $mail->queue === 'emails';
         });
 
         $mailable3 = new QueueableMailableStub;
         $this->fake->onQueue('podcasts', $mailable3);
 
-        $this->fake->assertQueued(QueueableMailableStub::class, function ($mail) {
+        $this->fake->assertQueued(QueueableMailableStub::class, function ($mail): bool {
             return $mail->queue === 'podcasts';
         });
 
         $mailable4 = new QueueableMailableStub;
         $this->fake->queueOn('videos', $mailable4);
 
-        $this->fake->assertQueued(QueueableMailableStub::class, function ($mail) {
+        $this->fake->assertQueued(QueueableMailableStub::class, function ($mail): bool {
             return $mail->queue === 'videos';
         });
     }
@@ -526,14 +526,14 @@ class SupportTestingMailFakeTest extends TestCase
         $mailable1 = new QueueableMailableStub;
         $this->fake->later(15, $mailable1, 'podcasts');
 
-        $this->fake->assertQueued(QueueableMailableStub::class, function ($mail) {
+        $this->fake->assertQueued(QueueableMailableStub::class, function ($mail): bool {
             return $mail->queue === 'podcasts';
         });
 
         $mailable2 = new QueueableMailableStub;
         $this->fake->laterOn('videos', 45, $mailable2);
 
-        $this->fake->assertQueued(QueueableMailableStub::class, function ($mail) {
+        $this->fake->assertQueued(QueueableMailableStub::class, function ($mail): bool {
             return $mail->queue === 'videos';
         });
     }

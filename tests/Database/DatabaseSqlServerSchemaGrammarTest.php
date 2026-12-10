@@ -949,7 +949,7 @@ class DatabaseSqlServerSchemaGrammarTest extends TestCase
     public function testGrammarsAreMacroable()
     {
         // compileReplace macro.
-        $this->getGrammar()::macro('compileReplace', function () {
+        $this->getGrammar()::macro('compileReplace', function (): bool {
             return true;
         });
 

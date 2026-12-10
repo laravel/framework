@@ -15,7 +15,7 @@ class DatabaseMySqlSchemaBuilderTest extends MySqlTestCase
 {
     public function testAddCommentToTable()
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->id();
             $table->comment('This is a comment');
         });
@@ -34,7 +34,7 @@ class DatabaseMySqlSchemaBuilderTest extends MySqlTestCase
     #[RequiresDatabase('mysql', '>=8.0.13')]
     public function testGetRawIndex()
     {
-        Schema::create('table', function (Blueprint $table) {
+        Schema::create('table', function (Blueprint $table): void {
             $table->id();
             $table->timestamps();
             $table->rawIndex('(year(created_at))', 'table_raw_index');

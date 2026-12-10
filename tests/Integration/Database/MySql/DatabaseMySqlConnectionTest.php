@@ -23,7 +23,7 @@ class DatabaseMySqlConnectionTest extends MySqlTestCase
     protected function afterRefreshingDatabase()
     {
         if (! Schema::hasTable(self::TABLE)) {
-            Schema::create(self::TABLE, function (Blueprint $table) {
+            Schema::create(self::TABLE, function (Blueprint $table): void {
                 $table->json(self::JSON_COL)->nullable();
                 $table->float(self::FLOAT_COL)->nullable();
             });
@@ -174,14 +174,14 @@ class DatabaseMySqlConnectionTest extends MySqlTestCase
     public function testLastInsertIdIsPreserved()
     {
         if (! Schema::hasTable('auto_id_table')) {
-            Schema::create('auto_id_table', function (Blueprint $table) {
+            Schema::create('auto_id_table', function (Blueprint $table): void {
                 $table->id();
             });
         }
 
         try {
             static $callbackExecuted = false;
-            DB::listen(function (QueryExecuted $event) use (&$callbackExecuted) {
+            DB::listen(function (QueryExecuted $event) use (&$callbackExecuted): void {
                 DB::getPdo()->query('SELECT 1');
                 $callbackExecuted = true;
             });

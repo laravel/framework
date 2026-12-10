@@ -14,11 +14,11 @@ class EloquentHasManyTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('eloquent_has_many_test_users', function ($table) {
+        Schema::create('eloquent_has_many_test_users', function ($table): void {
             $table->id();
         });
 
-        Schema::create('eloquent_has_many_test_posts', function ($table) {
+        Schema::create('eloquent_has_many_test_posts', function ($table): void {
             $table->id();
             $table->foreignId('eloquent_has_many_test_user_id');
             $table->string('title')->unique();
@@ -26,7 +26,7 @@ class EloquentHasManyTest extends DatabaseTestCase
             $table->timestamps();
         });
 
-        Schema::create('eloquent_has_many_test_logins', function ($table) {
+        Schema::create('eloquent_has_many_test_logins', function ($table): void {
             $table->id();
             $table->foreignId('eloquent_has_many_test_user_id');
             $table->timestamp('login_time');
@@ -80,7 +80,7 @@ class EloquentHasManyTest extends DatabaseTestCase
 
         $post1 = $user->posts()->create(['title' => Str::random()]);
 
-        DB::transaction(function () use ($user, $post1) {
+        DB::transaction(function () use ($user, $post1): void {
             $post2 = $user->posts()->firstOrCreate(['title' => $post1->title]);
 
             $this->assertTrue($post1->is($post2));
@@ -121,7 +121,7 @@ class EloquentHasManyTest extends DatabaseTestCase
 
         $post1 = $user->posts()->create(['title' => Str::random()]);
 
-        DB::transaction(function () use ($user, $post1) {
+        DB::transaction(function () use ($user, $post1): void {
             $post2 = $user->posts()->createOrFirst(['title' => $post1->title]);
 
             $this->assertTrue($post1->is($post2));

@@ -15,7 +15,7 @@ class QueryBuilderUpdateTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('example', function (Blueprint $table) {
+        Schema::create('example', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name')->nullable();
             $table->string('title')->nullable();
@@ -24,7 +24,7 @@ class QueryBuilderUpdateTest extends DatabaseTestCase
             $table->json('payload')->nullable();
         });
 
-        Schema::create('example_credits', function (Blueprint $table) {
+        Schema::create('example_credits', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedBigInteger('example_id');
             $table->integer('credits');

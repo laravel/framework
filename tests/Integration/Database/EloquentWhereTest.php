@@ -14,7 +14,7 @@ class EloquentWhereTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name');
             $table->string('email');
@@ -80,13 +80,13 @@ class EloquentWhereTest extends DatabaseTestCase
             'address' => 'test-address1',
         ]);
 
-        $this->assertTrue($secondUser->is(UserWhereTest::whereNot(function ($query) use ($firstUser) {
+        $this->assertTrue($secondUser->is(UserWhereTest::whereNot(function ($query) use ($firstUser): void {
             $query->where('name', '=', $firstUser->name);
         })->first()));
-        $this->assertTrue($firstUser->is(UserWhereTest::where('name', $firstUser->name)->whereNot(function ($query) use ($secondUser) {
+        $this->assertTrue($firstUser->is(UserWhereTest::where('name', $firstUser->name)->whereNot(function ($query) use ($secondUser): void {
             $query->where('email', $secondUser->email);
         })->first()));
-        $this->assertTrue($secondUser->is(UserWhereTest::where('name', 'wrong-name')->orWhereNot(function ($query) use ($firstUser) {
+        $this->assertTrue($secondUser->is(UserWhereTest::where('name', 'wrong-name')->orWhereNot(function ($query) use ($firstUser): void {
             $query->where('email', $firstUser->email);
         })->first()));
     }
@@ -166,7 +166,7 @@ class EloquentWhereTest extends DatabaseTestCase
         $this->assertTrue($user3->is($users[1]));
         $this->assertCount(2, $users);
 
-        $users = UserWhereTest::query()->whereIn('name', function (Builder $query) {
+        $users = UserWhereTest::query()->whereIn('name', function (Builder $query): void {
             $query->select('name')->where('id', '>', 1);
         })->get();
 

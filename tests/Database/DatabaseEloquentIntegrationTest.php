@@ -63,19 +63,19 @@ class DatabaseEloquentIntegrationTest extends TestCase
 
     protected function createSchema()
     {
-        $this->schema('default')->create('test_orders', function ($table) {
+        $this->schema('default')->create('test_orders', function ($table): void {
             $table->increments('id');
             $table->string('item_type');
             $table->integer('item_id');
             $table->timestamps();
         });
 
-        $this->schema('default')->create('with_json', function ($table) {
+        $this->schema('default')->create('with_json', function ($table): void {
             $table->increments('id');
             $table->text('json')->default(json_encode([]));
         });
 
-        $this->schema('default')->create('counters', function ($table) {
+        $this->schema('default')->create('counters', function ($table): void {
             $table->increments('id');
             $table->integer('foo')->default(0);
             $table->integer('bar')->default(0);
@@ -84,7 +84,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
             $table->timestamps();
         });
 
-        $this->schema('default')->create('generated_users', function ($table) {
+        $this->schema('default')->create('generated_users', function ($table): void {
             $table->increments('id');
             $table->string('first_name');
             $table->string('last_name');
@@ -92,19 +92,19 @@ class DatabaseEloquentIntegrationTest extends TestCase
             $table->integer('votes')->default(0);
         });
 
-        $this->schema('second_connection')->create('test_items', function ($table) {
+        $this->schema('second_connection')->create('test_items', function ($table): void {
             $table->increments('id');
             $table->timestamps();
         });
 
-        $this->schema('default')->create('users_with_space_in_column_name', function ($table) {
+        $this->schema('default')->create('users_with_space_in_column_name', function ($table): void {
             $table->increments('id');
             $table->string('name')->nullable();
             $table->string('email address');
             $table->timestamps();
         });
 
-        $this->schema()->create('users_having_uuids', function (Blueprint $table) {
+        $this->schema()->create('users_having_uuids', function (Blueprint $table): void {
             $table->id();
             $table->uuid();
             $table->string('name');
@@ -113,7 +113,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         });
 
         foreach (['default', 'second_connection'] as $connection) {
-            $this->schema($connection)->create('users', function ($table) {
+            $this->schema($connection)->create('users', function ($table): void {
                 $table->increments('id');
                 $table->string('name')->nullable();
                 $table->string('email');
@@ -121,7 +121,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
                 $table->timestamps();
             });
 
-            $this->schema($connection)->create('unique_users', function ($table) {
+            $this->schema($connection)->create('unique_users', function ($table): void {
                 $table->increments('id');
                 $table->string('name')->nullable();
                 // Unique constraint will be applied only for non-null values
@@ -131,13 +131,13 @@ class DatabaseEloquentIntegrationTest extends TestCase
                 $table->timestamps();
             });
 
-            $this->schema($connection)->create('friends', function ($table) {
+            $this->schema($connection)->create('friends', function ($table): void {
                 $table->integer('user_id');
                 $table->integer('friend_id');
                 $table->integer('friend_level_id')->nullable();
             });
 
-            $this->schema($connection)->create('posts', function ($table) {
+            $this->schema($connection)->create('posts', function ($table): void {
                 $table->increments('id');
                 $table->integer('user_id');
                 $table->integer('parent_id')->nullable();
@@ -145,27 +145,27 @@ class DatabaseEloquentIntegrationTest extends TestCase
                 $table->timestamps();
             });
 
-            $this->schema($connection)->create('comments', function ($table) {
+            $this->schema($connection)->create('comments', function ($table): void {
                 $table->increments('id');
                 $table->integer('post_id');
                 $table->string('content');
                 $table->timestamps();
             });
 
-            $this->schema($connection)->create('friend_levels', function ($table) {
+            $this->schema($connection)->create('friend_levels', function ($table): void {
                 $table->increments('id');
                 $table->string('level');
                 $table->timestamps();
             });
 
-            $this->schema($connection)->create('photos', function ($table) {
+            $this->schema($connection)->create('photos', function ($table): void {
                 $table->increments('id');
                 $table->morphs('imageable');
                 $table->string('name');
                 $table->timestamps();
             });
 
-            $this->schema($connection)->create('soft_deleted_users', function ($table) {
+            $this->schema($connection)->create('soft_deleted_users', function ($table): void {
                 $table->increments('id');
                 $table->string('name')->nullable();
                 $table->string('email');
@@ -173,37 +173,37 @@ class DatabaseEloquentIntegrationTest extends TestCase
                 $table->softDeletes();
             });
 
-            $this->schema($connection)->create('tags', function ($table) {
+            $this->schema($connection)->create('tags', function ($table): void {
                 $table->increments('id');
                 $table->string('name');
                 $table->timestamps();
             });
 
-            $this->schema($connection)->create('taggables', function ($table) {
+            $this->schema($connection)->create('taggables', function ($table): void {
                 $table->integer('tag_id');
                 $table->morphs('taggable');
                 $table->string('taxonomy')->nullable();
             });
 
-            $this->schema($connection)->create('categories', function ($table) {
+            $this->schema($connection)->create('categories', function ($table): void {
                 $table->increments('id');
                 $table->string('name');
                 $table->integer('parent_id')->nullable();
                 $table->timestamps();
             });
 
-            $this->schema($connection)->create('achievements', function ($table) {
+            $this->schema($connection)->create('achievements', function ($table): void {
                 $table->increments('id');
                 $table->integer('status')->nullable();
             });
 
-            $this->schema($connection)->create('eloquent_test_achievement_eloquent_test_user', function ($table) {
+            $this->schema($connection)->create('eloquent_test_achievement_eloquent_test_user', function ($table): void {
                 $table->integer('eloquent_test_achievement_id');
                 $table->integer('eloquent_test_user_id');
             });
         }
 
-        $this->schema($connection)->create('non_incrementing_users', function ($table) {
+        $this->schema($connection)->create('non_incrementing_users', function ($table): void {
             $table->string('name')->nullable();
         });
     }
@@ -225,7 +225,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
 
         Relation::morphMap([], false);
         Eloquent::unsetConnectionResolver();
-        Paginator::currentPageResolver(fn () => 1);
+        Paginator::currentPageResolver(fn (): int => 1);
         CursorPaginator::currentCursorResolver(fn () => null);
 
         Str::createUuidsNormally();
@@ -483,7 +483,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
     {
         $user = EloquentTestUser::create(['id' => 7, 'email' => 'taylorotwell@gmail.com']);
 
-        $post = $user->post()->withDefault(function ($newPost, $parent) {
+        $post = $user->post()->withDefault(function ($newPost, $parent): void {
             $newPost->name = $parent->email;
         })->getResults();
 
@@ -577,7 +577,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
     {
         $user = EloquentTestUser::create(['id' => 7, 'email' => 'taylorotwell@gmail.com']);
 
-        $post = $user->post()->withDefault(function ($newPost, $parent) {
+        $post = $user->post()->withDefault(function ($newPost, $parent): void {
             $newPost->name = $parent->email;
         })->getResults();
 
@@ -653,11 +653,11 @@ class DatabaseEloquentIntegrationTest extends TestCase
     {
         $user = EloquentTestUser::create(['id' => 1, 'email' => 'first@example.com']);
 
-        $this->assertTrue($user->is(EloquentTestUser::findOr(1, fn () => 'callback result')));
-        $this->assertSame('first@example.com', EloquentTestUser::findOr(1, ['email'], fn () => 'callback result')->email);
-        $this->assertNull(EloquentTestUser::findOr(1, ['email'], fn () => 'callback result')->name);
-        $this->assertSame('callback result', EloquentTestUser::findOr(2, fn () => 'callback result'));
-        $this->assertSame('callback result', EloquentTestUser::findOr(2, ['email'], fn () => 'callback result'));
+        $this->assertTrue($user->is(EloquentTestUser::findOr(1, fn (): string => 'callback result')));
+        $this->assertSame('first@example.com', EloquentTestUser::findOr(1, ['email'], fn (): string => 'callback result')->email);
+        $this->assertNull(EloquentTestUser::findOr(1, ['email'], fn (): string => 'callback result')->name);
+        $this->assertSame('callback result', EloquentTestUser::findOr(2, fn (): string => 'callback result'));
+        $this->assertSame('callback result', EloquentTestUser::findOr(2, ['email'], fn (): string => 'callback result'));
     }
 
     public function testFindOrWithManyIdentifiersReturnsACollection()
@@ -665,12 +665,12 @@ class DatabaseEloquentIntegrationTest extends TestCase
         EloquentTestUser::create(['id' => 1, 'email' => 'first@example.com']);
         EloquentTestUser::create(['id' => 2, 'email' => 'second@example.com']);
 
-        $found = EloquentTestUser::findOr([1, 2], fn () => 'callback result');
+        $found = EloquentTestUser::findOr([1, 2], fn (): string => 'callback result');
 
         $this->assertInstanceOf(Collection::class, $found);
         $this->assertSame([1, 2], $found->modelKeys());
 
-        $found = EloquentTestUser::findOr(new Collection([EloquentTestUser::find(1), EloquentTestUser::find(2)]), ['email'], fn () => 'callback result');
+        $found = EloquentTestUser::findOr(new Collection([EloquentTestUser::find(1), EloquentTestUser::find(2)]), ['email'], fn (): string => 'callback result');
 
         $this->assertInstanceOf(Collection::class, $found);
         $this->assertSame(['first@example.com', 'second@example.com'], $found->pluck('email')->all());
@@ -849,7 +849,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $counter = EloquentTestCounter::create(['foo' => 1]);
 
         $events = new Dispatcher;
-        $events->listen('eloquent.updating: '.EloquentTestCounter::class, fn () => false);
+        $events->listen('eloquent.updating: '.EloquentTestCounter::class, fn (): bool => false);
         Eloquent::setEventDispatcher($events);
 
         $this->assertFalse($counter->incrementEach(['foo' => 1]));
@@ -934,7 +934,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
     {
         $log = new \ArrayObject;
         $events = new Dispatcher;
-        $events->listen('eloquent.*', function ($event) use ($log) {
+        $events->listen('eloquent.*', function ($event) use ($log): void {
             $name = strstr($event, ':', true);
 
             if (! in_array($name, ['eloquent.booting', 'eloquent.booted'])) {
@@ -988,7 +988,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
             ['id' => 3, 'email' => 'foo@gmail.com'],
         ]);
 
-        Paginator::currentPageResolver(function () {
+        Paginator::currentPageResolver(function (): int {
             return 1;
         });
         $models = EloquentTestUser::oldest('id')->paginate(2);
@@ -1000,7 +1000,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('taylorotwell@gmail.com', $models[0]->email);
         $this->assertSame('abigailotwell@gmail.com', $models[1]->email);
 
-        Paginator::currentPageResolver(function () {
+        Paginator::currentPageResolver(function (): int {
             return 2;
         });
         $models = EloquentTestUser::oldest('id')->paginate(2);
@@ -1019,7 +1019,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
             ['id' => 3, 'email' => 'foo@gmail.com'],
         ]);
 
-        Paginator::currentPageResolver(function () {
+        Paginator::currentPageResolver(function (): int {
             return 1;
         });
         $models = EloquentTestUser::oldest('id')->paginate(function ($total) {
@@ -1035,7 +1035,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('abigailotwell@gmail.com', $models[1]->email);
         $this->assertSame('foo@gmail.com', $models[2]->email);
 
-        Paginator::currentPageResolver(function () {
+        Paginator::currentPageResolver(function (): int {
             return 2;
         });
         $models = EloquentTestUser::oldest('id')->paginate(function ($total) {
@@ -1047,7 +1047,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
 
         EloquentTestUser::create(['id' => 4, 'email' => 'bar@gmail.com']);
 
-        Paginator::currentPageResolver(function () {
+        Paginator::currentPageResolver(function (): int {
             return 1;
         });
         $models = EloquentTestUser::oldest('id')->paginate(function ($total) {
@@ -1061,7 +1061,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertSame('taylorotwell@gmail.com', $models[0]->email);
         $this->assertSame('abigailotwell@gmail.com', $models[1]->email);
 
-        Paginator::currentPageResolver(function () {
+        Paginator::currentPageResolver(function (): int {
             return 2;
         });
         $models = EloquentTestUser::oldest('id')->paginate(function ($total) {
@@ -1078,7 +1078,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
 
     public function testPaginatedModelCollectionRetrievalWhenNoElements()
     {
-        Paginator::currentPageResolver(function () {
+        Paginator::currentPageResolver(function (): int {
             return 1;
         });
         $models = EloquentTestUser::oldest('id')->paginate(2);
@@ -1086,7 +1086,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertCount(0, $models);
         $this->assertInstanceOf(LengthAwarePaginator::class, $models);
 
-        Paginator::currentPageResolver(function () {
+        Paginator::currentPageResolver(function (): int {
             return 2;
         });
         $models = EloquentTestUser::oldest('id')->paginate(2);
@@ -1158,7 +1158,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertTrue($models->hasMorePages());
         $this->assertTrue($models->hasPages());
 
-        CursorPaginator::currentCursorResolver(function () use ($secondParams) {
+        CursorPaginator::currentCursorResolver(function () use ($secondParams): Cursor {
             return new Cursor($secondParams);
         });
         $models = EloquentTestUser::oldest('id')->cursorPaginate(2);
@@ -1179,7 +1179,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
             $thirdParams = ['id' => 3, 'email' => 'foo@gmail.com'],
         ]);
 
-        CursorPaginator::currentCursorResolver(function () use ($thirdParams) {
+        CursorPaginator::currentCursorResolver(function () use ($thirdParams): Cursor {
             return new Cursor($thirdParams, false);
         });
         $models = EloquentTestUser::oldest('id')->cursorPaginate(2);
@@ -1204,7 +1204,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertCount(0, $models);
         $this->assertInstanceOf(CursorPaginator::class, $models);
 
-        Paginator::currentPageResolver(function () {
+        Paginator::currentPageResolver(function (): Cursor {
             return new Cursor(['id' => 1]);
         });
         $models = EloquentTestUser::oldest('id')->cursorPaginate(2);
@@ -1321,7 +1321,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
     {
         $user1 = EloquentTestUniqueUser::create(['email' => 'taylorotwell@gmail.com']);
 
-        DB::transaction(function () use ($user1) {
+        DB::transaction(function () use ($user1): void {
             $user2 = EloquentTestUniqueUser::createOrFirst(
                 ['email' => 'taylorotwell@gmail.com'],
                 ['name' => 'Taylor Otwell']
@@ -1420,7 +1420,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
 
         $chunks = 0;
 
-        EloquentTestUser::query()->orderBy('id', 'asc')->chunk(2, function (Collection $users, $page) use (&$chunks) {
+        EloquentTestUser::query()->orderBy('id', 'asc')->chunk(2, function (Collection $users, $page) use (&$chunks): void {
             if ($page == 1) {
                 $this->assertCount(2, $users);
                 $this->assertSame('First', $users[0]->name);
@@ -1446,7 +1446,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
 
         $chunks = 0;
 
-        EloquentTestUser::query()->orderBy('id', 'asc')->limit(2)->chunk(2, function (Collection $users, $page) use (&$chunks) {
+        EloquentTestUser::query()->orderBy('id', 'asc')->limit(2)->chunk(2, function (Collection $users, $page) use (&$chunks): void {
             if ($page == 1) {
                 $this->assertCount(2, $users);
                 $this->assertSame('First', $users[0]->name);
@@ -1471,7 +1471,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
 
         $chunks = 0;
 
-        EloquentTestUser::query()->orderBy('id', 'asc')->limit(10)->chunk(2, function (Collection $users, $page) use (&$chunks) {
+        EloquentTestUser::query()->orderBy('id', 'asc')->limit(10)->chunk(2, function (Collection $users, $page) use (&$chunks): void {
             if ($page == 1) {
                 $this->assertCount(2, $users);
                 $this->assertSame('First', $users[0]->name);
@@ -1499,7 +1499,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
 
         $chunks = 0;
 
-        EloquentTestUser::query()->orderBy('id', 'asc')->offset(1)->chunk(2, function (Collection $users, $page) use (&$chunks) {
+        EloquentTestUser::query()->orderBy('id', 'asc')->offset(1)->chunk(2, function (Collection $users, $page) use (&$chunks): void {
             if ($page == 1) {
                 $this->assertCount(2, $users);
                 $this->assertSame('Second', $users[0]->name);
@@ -1524,7 +1524,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
 
         $chunks = 0;
 
-        EloquentTestUser::query()->orderBy('id', 'asc')->offset(3)->chunk(2, function () use (&$chunks) {
+        EloquentTestUser::query()->orderBy('id', 'asc')->offset(3)->chunk(2, function () use (&$chunks): void {
             $chunks++;
         });
 
@@ -1545,7 +1545,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
 
         $chunks = 0;
 
-        EloquentTestUser::query()->orderBy('id', 'asc')->offset(2)->limit(3)->chunk(2, function (Collection $users, $page) use (&$chunks) {
+        EloquentTestUser::query()->orderBy('id', 'asc')->offset(2)->limit(3)->chunk(2, function (Collection $users, $page) use (&$chunks): void {
             if ($page == 1) {
                 $this->assertCount(2, $users);
                 $this->assertSame('Third', $users[0]->name);
@@ -1573,7 +1573,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
 
         $chunks = 0;
 
-        EloquentTestUser::query()->limit(2)->chunkById(2, function (Collection $users, $page) use (&$chunks) {
+        EloquentTestUser::query()->limit(2)->chunkById(2, function (Collection $users, $page) use (&$chunks): void {
             if ($page == 1) {
                 $this->assertCount(2, $users);
                 $this->assertSame('First', $users[0]->name);
@@ -1598,7 +1598,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
 
         $chunks = 0;
 
-        EloquentTestUser::query()->offset(1)->chunkById(2, function (Collection $users, $page) use (&$chunks) {
+        EloquentTestUser::query()->offset(1)->chunkById(2, function (Collection $users, $page) use (&$chunks): void {
             if ($page == 1) {
                 $this->assertCount(2, $users);
                 $this->assertSame('Second', $users[0]->name);
@@ -1627,7 +1627,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
 
         $chunks = 0;
 
-        EloquentTestUser::query()->offset(2)->limit(3)->chunkById(2, function (Collection $users, $page) use (&$chunks) {
+        EloquentTestUser::query()->offset(2)->limit(3)->chunkById(2, function (Collection $users, $page) use (&$chunks): void {
             if ($page == 1) {
                 $this->assertCount(2, $users);
                 $this->assertSame('Third', $users[0]->name);
@@ -1720,7 +1720,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         ]);
 
         $i = 0;
-        EloquentTestNonIncrementingSecond::query()->chunkById(2, function (Collection $users) use (&$i) {
+        EloquentTestNonIncrementingSecond::query()->chunkById(2, function (Collection $users) use (&$i): void {
             if (! $i) {
                 $this->assertSame(' First', $users[0]->name);
                 $this->assertSame(' Second', $users[1]->name);
@@ -1742,7 +1742,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
 
         $users = [];
         EloquentTestNonIncrementingSecond::query()->eachById(
-            function (EloquentTestNonIncrementingSecond $user, $i) use (&$users) {
+            function (EloquentTestNonIncrementingSecond $user, $i) use (&$users): void {
                 $users[] = [$user->name, $i];
             }, 2, 'name');
         $this->assertSame([[' First', 0], [' Second', 1], [' Third', 2]], $users);
@@ -1915,7 +1915,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $user->friends()->detach(5);
 
         foreach ([[Bar::FOO, 6], new Collection([Bar::FOO, 6])] as $ids) {
-            $this->assertSame('missing', $user->friends()->findOr($ids, fn () => 'missing'));
+            $this->assertSame('missing', $user->friends()->findOr($ids, fn (): string => 'missing'));
 
             try {
                 $user->friends()->findOrFail($ids);
@@ -2036,7 +2036,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $user = EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
         $user->friends()->create(['email' => 'abigailotwell@gmail.com']);
 
-        $results = EloquentTestUser::whereHas('friends', function ($query) {
+        $results = EloquentTestUser::whereHas('friends', function ($query): void {
             $query->where('email', 'abigailotwell@gmail.com');
         })->get();
 
@@ -2049,7 +2049,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $user = EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
         $user->friends()->create(['email' => 'abigailotwell@gmail.com']);
 
-        $results = EloquentTestUser::withWhereHas('friends', function ($query) {
+        $results = EloquentTestUser::withWhereHas('friends', function ($query): void {
             $query->where('email', 'abigailotwell@gmail.com');
         })->get();
 
@@ -2065,7 +2065,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $user->friends()->create(['email' => 'abigailotwell@gmail.com']);
         $user->friends()->create(['email' => 'foo@gmail.com']);
 
-        $results = EloquentTestUser::withWhereHas('friends:id,email', function ($query) {
+        $results = EloquentTestUser::withWhereHas('friends:id,email', function ($query): void {
             $query->where('email', 'abigailotwell@gmail.com');
         })->get();
 
@@ -2094,7 +2094,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $friend = $user->friends()->create(['email' => 'abigailotwell@gmail.com']);
         $friend->friends()->create(['email' => 'foo@gmail.com']);
 
-        $results = EloquentTestUser::whereHas('friends.friends', function ($query) {
+        $results = EloquentTestUser::whereHas('friends.friends', function ($query): void {
             $query->where('email', 'foo@gmail.com');
         })->get();
 
@@ -2108,7 +2108,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $friend = $user->friends()->create(['email' => 'abigailotwell@gmail.com']);
         $friend->friends()->create(['email' => 'foo@gmail.com']);
 
-        $results = EloquentTestUser::withWhereHas('friends.friends', function ($query) {
+        $results = EloquentTestUser::withWhereHas('friends.friends', function ($query): void {
             $query->where('email', 'foo@gmail.com');
         })->get();
 
@@ -2169,7 +2169,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $parentPost = EloquentTestPost::create(['name' => 'Parent Post', 'user_id' => 1]);
         EloquentTestPost::create(['name' => 'Child Post', 'parent_id' => $parentPost->id, 'user_id' => 2]);
 
-        $results = EloquentTestPost::whereHas('parentPost', function ($query) {
+        $results = EloquentTestPost::whereHas('parentPost', function ($query): void {
             $query->where('name', 'Parent Post');
         })->get();
 
@@ -2182,7 +2182,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $parentPost = EloquentTestPost::create(['name' => 'Parent Post', 'user_id' => 1]);
         EloquentTestPost::create(['name' => 'Child Post', 'parent_id' => $parentPost->id, 'user_id' => 2]);
 
-        $results = EloquentTestPost::withWhereHas('parentPost', function ($query) {
+        $results = EloquentTestPost::withWhereHas('parentPost', function ($query): void {
             $query->where('name', 'Parent Post');
         })->get();
 
@@ -2210,7 +2210,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $parentPost = EloquentTestPost::create(['name' => 'Parent Post', 'parent_id' => $grandParentPost->id, 'user_id' => 2]);
         EloquentTestPost::create(['name' => 'Child Post', 'parent_id' => $parentPost->id, 'user_id' => 3]);
 
-        $results = EloquentTestPost::whereHas('parentPost.parentPost', function ($query) {
+        $results = EloquentTestPost::whereHas('parentPost.parentPost', function ($query): void {
             $query->where('name', 'Grandparent Post');
         })->get();
 
@@ -2224,7 +2224,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $parentPost = EloquentTestPost::create(['name' => 'Parent Post', 'parent_id' => $grandParentPost->id, 'user_id' => 2]);
         EloquentTestPost::create(['name' => 'Child Post', 'parent_id' => $parentPost->id, 'user_id' => 3]);
 
-        $results = EloquentTestPost::withWhereHas('parentPost.parentPost', function ($query) {
+        $results = EloquentTestPost::withWhereHas('parentPost.parentPost', function ($query): void {
             $query->where('name', 'Grandparent Post');
         })->get();
 
@@ -2252,7 +2252,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $parentPost = EloquentTestPost::create(['name' => 'Parent Post', 'user_id' => 1]);
         EloquentTestPost::create(['name' => 'Child Post', 'parent_id' => $parentPost->id, 'user_id' => 2]);
 
-        $results = EloquentTestPost::whereHas('childPosts', function ($query) {
+        $results = EloquentTestPost::whereHas('childPosts', function ($query): void {
             $query->where('name', 'Child Post');
         })->get();
 
@@ -2265,7 +2265,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $parentPost = EloquentTestPost::create(['name' => 'Parent Post', 'user_id' => 1]);
         EloquentTestPost::create(['name' => 'Child Post', 'parent_id' => $parentPost->id, 'user_id' => 2]);
 
-        $results = EloquentTestPost::withWhereHas('childPosts', function ($query) {
+        $results = EloquentTestPost::withWhereHas('childPosts', function ($query): void {
             $query->where('name', 'Child Post');
         })->get();
 
@@ -2293,7 +2293,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $parentPost = EloquentTestPost::create(['name' => 'Parent Post', 'parent_id' => $grandParentPost->id, 'user_id' => 2]);
         EloquentTestPost::create(['name' => 'Child Post', 'parent_id' => $parentPost->id, 'user_id' => 3]);
 
-        $results = EloquentTestPost::whereHas('childPosts.childPosts', function ($query) {
+        $results = EloquentTestPost::whereHas('childPosts.childPosts', function ($query): void {
             $query->where('name', 'Child Post');
         })->get();
 
@@ -2307,7 +2307,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $parentPost = EloquentTestPost::create(['name' => 'Parent Post', 'parent_id' => $grandParentPost->id, 'user_id' => 2]);
         EloquentTestPost::create(['name' => 'Child Post', 'parent_id' => $parentPost->id, 'user_id' => 3]);
 
-        $results = EloquentTestPost::withWhereHas('childPosts.childPosts', function ($query) {
+        $results = EloquentTestPost::withWhereHas('childPosts.childPosts', function ($query): void {
             $query->where('name', 'Child Post');
         })->get();
 
@@ -2348,7 +2348,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $user = EloquentTestUserWithCustomFriendPivot::create(['email' => 'taylorotwell@gmail.com']);
         $user->friends()->create(['email' => 'abigailotwell@gmail.com']);
 
-        $user->friends()->get()->each(function ($friend) {
+        $user->friends()->get()->each(function ($friend): void {
             $this->assertInstanceOf(EloquentTestFriendPivot::class, $friend->pivot);
         });
 
@@ -2369,7 +2369,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $user = EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
         $friend = $user->friends()->create(['email' => 'abigailotwell@gmail.com']);
 
-        EloquentTestUser::first()->friends()->chunk(2, function ($friends) use ($user, $friend) {
+        EloquentTestUser::first()->friends()->chunk(2, function ($friends) use ($user, $friend): void {
             $this->assertCount(1, $friends);
             $this->assertSame('abigailotwell@gmail.com', $friends->first()->email);
             $this->assertEquals($user->id, $friends->first()->pivot->user_id);
@@ -2382,7 +2382,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $user = EloquentTestUser::create(['email' => 'taylorotwell@gmail.com']);
         $friend = $user->friends()->create(['email' => 'abigailotwell@gmail.com']);
 
-        EloquentTestUser::first()->friends()->each(function ($result) use ($user, $friend) {
+        EloquentTestUser::first()->friends()->each(function ($result) use ($user, $friend): void {
             $this->assertSame('abigailotwell@gmail.com', $result->email);
             $this->assertEquals($user->id, $result->pivot->user_id);
             $this->assertEquals($friend->id, $result->pivot->friend_id);
@@ -2680,7 +2680,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
     public function testNestedTransactions()
     {
         $user = EloquentTestUser::create(['email' => 'taylor@laravel.com']);
-        $this->connection()->transaction(function () use ($user) {
+        $this->connection()->transaction(function () use ($user): void {
             try {
                 $this->connection()->transaction(function () use ($user) {
                     $user->email = 'otwell@laravel.com';
@@ -2698,7 +2698,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
     public function testNestedTransactionsUsingSaveOrFailWillSucceed()
     {
         $user = EloquentTestUser::create(['email' => 'taylor@laravel.com']);
-        $this->connection()->transaction(function () use ($user) {
+        $this->connection()->transaction(function () use ($user): void {
             try {
                 $user->email = 'otwell@laravel.com';
                 $user->saveOrFail();
@@ -2715,7 +2715,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
     public function testNestedTransactionsUsingSaveOrFailWillFails()
     {
         $user = EloquentTestUser::create(['email' => 'taylor@laravel.com']);
-        $this->connection()->transaction(function () use ($user) {
+        $this->connection()->transaction(function () use ($user): void {
             try {
                 $user->id = 'invalid';
                 $user->email = 'otwell@laravel.com';
@@ -3189,7 +3189,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
 
         Carbon::setTestNow($future = $before->copy()->addDays(3));
 
-        EloquentTouchingUser::withoutTouching(function () use ($post) {
+        EloquentTouchingUser::withoutTouching(function () use ($post): void {
             $post->touch();
         });
 
@@ -3216,7 +3216,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
 
         Carbon::setTestNow($future = $before->copy()->addDays(3));
 
-        EloquentTouchingUser::withoutTouching(function () use ($post) {
+        EloquentTouchingUser::withoutTouching(function () use ($post): void {
             $post->update(['name' => 'Updated']);
         });
 
@@ -3236,7 +3236,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
 
         Carbon::setTestNow($future = $before->copy()->addDays(3));
 
-        Model::withoutTouching(function () use ($post) {
+        Model::withoutTouching(function () use ($post): void {
             $post->update(['name' => 'Updated']);
         });
 
@@ -3256,7 +3256,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
 
         Carbon::setTestNow($future = $before->copy()->addDays(3));
 
-        EloquentTouchingUser::withoutTouching(function () use ($post) {
+        EloquentTouchingUser::withoutTouching(function () use ($post): void {
             $post->delete();
         });
 
@@ -3275,7 +3275,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
 
         Carbon::setTestNow($future = $before->copy()->addDays(3));
 
-        EloquentTouchingUser::withoutTouching(function () {
+        EloquentTouchingUser::withoutTouching(function (): void {
             EloquentTouchingComment::create(['content' => 'Comment content', 'post_id' => 1]);
         });
 
@@ -3295,7 +3295,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
 
         Carbon::setTestNow($future = $before->copy()->addDays(3));
 
-        EloquentTouchingPost::withoutTouching(function () {
+        EloquentTouchingPost::withoutTouching(function (): void {
             EloquentTouchingComment::create(['content' => 'Comment content', 'post_id' => 1]);
         });
 
@@ -3315,8 +3315,8 @@ class DatabaseEloquentIntegrationTest extends TestCase
 
         Carbon::setTestNow($future = $before->copy()->addDays(3));
 
-        EloquentTouchingUser::withoutTouching(function () {
-            EloquentTouchingPost::withoutTouching(function () {
+        EloquentTouchingUser::withoutTouching(function (): void {
+            EloquentTouchingPost::withoutTouching(function (): void {
                 EloquentTouchingComment::create(['content' => 'Comment content', 'post_id' => 1]);
             });
         });
@@ -3337,7 +3337,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
 
         Carbon::setTestNow($future = $before->copy()->addDays(3));
 
-        Model::withoutTouchingOn([EloquentTouchingUser::class, EloquentTouchingPost::class], function () {
+        Model::withoutTouchingOn([EloquentTouchingUser::class, EloquentTouchingPost::class], function (): void {
             EloquentTouchingComment::create(['content' => 'Comment content', 'post_id' => 1]);
         });
 
@@ -3350,7 +3350,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertFalse(Model::isIgnoringTouch());
         $this->assertFalse(User::isIgnoringTouch());
 
-        Model::withoutTouching(function () {
+        Model::withoutTouching(function (): void {
             $this->assertTrue(Model::isIgnoringTouch());
             $this->assertTrue(User::isIgnoringTouch());
         });
@@ -3365,7 +3365,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertFalse(User::isIgnoringTouch());
         $this->assertFalse(Post::isIgnoringTouch());
 
-        User::withoutTouching(function () {
+        User::withoutTouching(function (): void {
             $this->assertFalse(Model::isIgnoringTouch());
             $this->assertFalse(Post::isIgnoringTouch());
             $this->assertTrue(User::isIgnoringTouch());
@@ -3493,7 +3493,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
 
         $this->assertCount(3, $users = EloquentTestUser::get());
 
-        $users->take(2)->each(function (EloquentTestUser $user) {
+        $users->take(2)->each(function (EloquentTestUser $user): void {
             $this->assertEquals(Carbon::parse('2025-03-15T07:32:00Z'), $user->created_at);
             $this->assertEquals(Carbon::parse('2025-03-15T07:32:00Z'), $user->updated_at);
         });
@@ -3518,7 +3518,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
 
         $this->assertCount(2, $testsWithJson = EloquentTestWithJSON::get());
 
-        $testsWithJson->each(function (EloquentTestWithJSON $testWithJson) {
+        $testsWithJson->each(function (EloquentTestWithJSON $testWithJson): void {
             $this->assertIsArray($testWithJson->json);
             $this->assertArrayHasKey('album', $testWithJson->json);
         });
@@ -3685,7 +3685,7 @@ class EloquentTestUser extends Eloquent
 
     public function postWithPhotos()
     {
-        return $this->post()->join('photo', function ($join) {
+        return $this->post()->join('photo', function ($join): void {
             $join->on('photo.imageable_id', 'post.id');
             $join->where('photo.imageable_type', 'EloquentTestPost');
         });
@@ -3742,7 +3742,7 @@ class EloquentTestUserWithGlobalScope extends EloquentTestUser
     {
         parent::boot();
 
-        static::addGlobalScope(function ($builder) {
+        static::addGlobalScope(function ($builder): void {
             $builder->with('posts');
         });
     }
@@ -3754,7 +3754,7 @@ class EloquentTestUserWithOmittingGlobalScope extends EloquentTestUser
     {
         parent::boot();
 
-        static::addGlobalScope(function ($builder) {
+        static::addGlobalScope(function ($builder): void {
             $builder->where('email', '!=', 'taylorotwell@gmail.com');
         });
     }
@@ -3770,7 +3770,7 @@ class EloquentTestUserWithGlobalScopeRemovingOtherScope extends Eloquent
 
     public static function boot()
     {
-        static::addGlobalScope(function ($builder) {
+        static::addGlobalScope(function ($builder): void {
             $builder->withoutGlobalScope(SoftDeletingScope::class);
         });
 

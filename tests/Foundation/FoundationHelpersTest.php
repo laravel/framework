@@ -66,7 +66,7 @@ class FoundationHelpersTest extends TestCase
         $app = new Application;
         $app['events'] = $dispatcher = new Dispatcher;
 
-        $dispatcher->listen('a', fn ($payload) => $payload === 'b' ? 'foo' : null);
+        $dispatcher->listen('a', fn ($payload): ?string => $payload === 'b' ? 'foo' : null);
 
         $this->assertSame('foo', event('a', 'b', true));
     }
@@ -253,7 +253,7 @@ class FoundationHelpersTest extends TestCase
 
     public function testMixIsSwappableForTests()
     {
-        (new Application)->instance(Mix::class, function () {
+        (new Application)->instance(Mix::class, function (): string {
             return 'expected';
         });
 

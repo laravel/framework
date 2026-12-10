@@ -21,7 +21,7 @@ class DatabaseMariaDbConnectionTest extends MariaDbTestCase
     protected function afterRefreshingDatabase()
     {
         if (! Schema::hasTable(self::TABLE)) {
-            Schema::create(self::TABLE, function (Blueprint $table) {
+            Schema::create(self::TABLE, function (Blueprint $table): void {
                 $table->json(self::JSON_COL)->nullable();
                 $table->float(self::FLOAT_COL)->nullable();
             });

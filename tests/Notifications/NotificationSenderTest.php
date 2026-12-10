@@ -85,10 +85,10 @@ class NotificationSenderTest extends TestCase
         $sender->send($notifiable, new DummyQueuedNotificationWithArrayVia);
 
         $bus->assertDispatchedTimes(SendQueuedNotifications::class, 2);
-        $bus->assertDispatched(SendQueuedNotifications::class, function ($job) {
+        $bus->assertDispatched(SendQueuedNotifications::class, function ($job): bool {
             return $job->queue === 'dummy' && $job->channels === ['database'] && $job->connection === 'redis';
         });
-        $bus->assertDispatched(SendQueuedNotifications::class, function ($job) {
+        $bus->assertDispatched(SendQueuedNotifications::class, function ($job): bool {
             return $job->queue === 'dummy' && $job->channels === ['mail'] && $job->connection === 'redis';
         });
     }
@@ -132,7 +132,7 @@ class NotificationSenderTest extends TestCase
 
         $sender->send($notifiable, new DummyNotificationWithMiddleware);
 
-        $bus->assertDispatched(SendQueuedNotifications::class, function ($job) {
+        $bus->assertDispatched(SendQueuedNotifications::class, function ($job): bool {
             return ($job->middleware[0] ?? null) instanceof TestNotificationMiddleware;
         });
     }
@@ -149,13 +149,13 @@ class NotificationSenderTest extends TestCase
         $sender->send($notifiable, new DummyMultiChannelNotificationWithConditionalMiddleware);
 
         $bus->assertDispatchedTimes(SendQueuedNotifications::class, 3);
-        $bus->assertDispatched(SendQueuedNotifications::class, function ($job) {
+        $bus->assertDispatched(SendQueuedNotifications::class, function ($job): bool {
             return ($job->middleware[0] ?? null) instanceof TestMailNotificationMiddleware;
         });
-        $bus->assertDispatched(SendQueuedNotifications::class, function ($job) {
+        $bus->assertDispatched(SendQueuedNotifications::class, function ($job): bool {
             return ($job->middleware[0] ?? null) instanceof TestDatabaseNotificationMiddleware;
         });
-        $bus->assertDispatched(SendQueuedNotifications::class, function ($job) {
+        $bus->assertDispatched(SendQueuedNotifications::class, function ($job): bool {
             return empty($job->middleware);
         });
     }
@@ -173,10 +173,10 @@ class NotificationSenderTest extends TestCase
         $sender->send($notifiable, new DummyNotificationWithViaConnections);
 
         $bus->assertDispatchedTimes(SendQueuedNotifications::class, 2);
-        $bus->assertDispatched(SendQueuedNotifications::class, function ($job) {
+        $bus->assertDispatched(SendQueuedNotifications::class, function ($job): bool {
             return $job->connection === 'sync' && $job->channels === ['database'] && $job->queue === 'dummy';
         });
-        $bus->assertDispatched(SendQueuedNotifications::class, function ($job) {
+        $bus->assertDispatched(SendQueuedNotifications::class, function ($job): bool {
             return $job->connection === 'redis' && $job->channels === ['mail'] && $job->queue === 'dummy';
         });
     }
@@ -194,10 +194,10 @@ class NotificationSenderTest extends TestCase
         $sender->send($notifiable, new DummyNotificationWithViaQueues);
 
         $bus->assertDispatchedTimes(SendQueuedNotifications::class, 2);
-        $bus->assertDispatched(SendQueuedNotifications::class, function ($job) {
+        $bus->assertDispatched(SendQueuedNotifications::class, function ($job): bool {
             return $job->queue === 'dummy' && $job->channels === ['database'] && $job->connection === 'redis';
         });
-        $bus->assertDispatched(SendQueuedNotifications::class, function ($job) {
+        $bus->assertDispatched(SendQueuedNotifications::class, function ($job): bool {
             return $job->queue === 'admin_notifications' && $job->channels === ['mail'] && $job->connection === 'redis';
         });
     }
@@ -217,7 +217,7 @@ class NotificationSenderTest extends TestCase
 
         $sender->send($notifiable, new DummyQueuedNotificationWithStringVia);
 
-        $bus->assertDispatched(SendQueuedNotifications::class, function ($job) {
+        $bus->assertDispatched(SendQueuedNotifications::class, function ($job): bool {
             return $job->queue === 'notification-queue' && $job->channels === ['mail'] && $job->connection === 'notification-connection';
         });
     }
@@ -236,7 +236,7 @@ class NotificationSenderTest extends TestCase
 
         $events = new EventDispatcher;
         $failed = null;
-        $events->listen(NotificationFailed::class, function ($event) use (&$failed) {
+        $events->listen(NotificationFailed::class, function ($event) use (&$failed): void {
             $failed = $event;
         });
 
@@ -260,7 +260,7 @@ class NotificationSenderTest extends TestCase
         $events = new EventDispatcher;
 
         $failed = [];
-        $events->listen(NotificationFailed::class, function ($event) use (&$failed) {
+        $events->listen(NotificationFailed::class, function ($event) use (&$failed): void {
             $failed[] = $event->channel;
         });
 
@@ -340,7 +340,7 @@ class NotificationSenderTest extends TestCase
 
         $sender->send($notifiable, $notification);
 
-        $bus->assertDispatched(SendQueuedNotifications::class, function ($job) {
+        $bus->assertDispatched(SendQueuedNotifications::class, function ($job): bool {
             return $job->queue === 'manual-queue';
         });
     }
@@ -368,7 +368,7 @@ class NotificationSenderTest extends TestCase
 
         $sender->send($notifiable, $notification);
 
-        $bus->assertDispatched(SendQueuedNotifications::class, function ($job) {
+        $bus->assertDispatched(SendQueuedNotifications::class, function ($job): bool {
             return $job->queue === 'attribute-queue';
         });
     }
@@ -401,7 +401,7 @@ class NotificationSenderTest extends TestCase
 
         $sender->send($notifiable, $notification);
 
-        $bus->assertDispatched(SendQueuedNotifications::class, function ($job) {
+        $bus->assertDispatched(SendQueuedNotifications::class, function ($job): bool {
             return $job->queue === 'constructor-override-queue';
         });
     }

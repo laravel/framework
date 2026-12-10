@@ -323,7 +323,7 @@ Working directory: expected-working-directory');
 
         return $this->app->make(DocsCommand::class)
             ->setVersion('8.30.12')
-            ->setUrlOpener(function ($url) {
+            ->setUrlOpener(function ($url): void {
                 $this->openedUrl = $url;
             });
     }

@@ -57,7 +57,7 @@ class BladeCachedViewsTest extends TestCase
             $rendered = $compiler->usingEchoFormat(
                 'new \Illuminate\Support\EncodedHtmlString(%s)',
                 function () use ($compiler, $path, $default, $value) {
-                    EncodedHtmlString::encodeUsing(fn ($string) => 'SECURED:'.$string);
+                    EncodedHtmlString::encodeUsing(fn ($string): string => 'SECURED:'.$string);
 
                     $this->assertNotSame($default, $compiler->getCompiledPath($path));
 

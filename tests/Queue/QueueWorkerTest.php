@@ -84,7 +84,7 @@ class QueueWorkerTest extends TestCase
         $this->assertTrue($job->fired);
 
         $this->events->assertDispatchedOnce(JobPopping::class);
-        $this->events->assertDispatched(JobPopping::class, function ($event) {
+        $this->events->assertDispatched(JobPopping::class, function ($event): bool {
             return $event->connectionName === 'default'
                 && $event->queue === 'queue';
         });
@@ -125,7 +125,7 @@ class QueueWorkerTest extends TestCase
 
         $this->events->assertDispatchedTimes(WorkerIdle::class, 2);
 
-        $this->events->assertDispatched(WorkerStopping::class, function ($event) use ($workerOptions) {
+        $this->events->assertDispatched(WorkerStopping::class, function ($event) use ($workerOptions): bool {
             return $event->status === 0
                 && $event->workerOptions === $workerOptions
                 && $event->reason === WorkerStopReason::QueueEmptyFor;
@@ -138,7 +138,7 @@ class QueueWorkerTest extends TestCase
         $workerOptions->stopWhenEmptyFor = 5;
 
         $worker = $this->getWorker('default', ['queue' => [
-            $job = new WorkerFakeJob(function () use (&$worker) {
+            $job = new WorkerFakeJob(function () use (&$worker): void {
                 $worker->currentTime = 10;
             }),
         ]]);
@@ -152,7 +152,7 @@ class QueueWorkerTest extends TestCase
 
         $this->events->assertDispatchedTimes(WorkerIdle::class, 2);
 
-        $this->events->assertDispatched(WorkerStopping::class, function ($event) use ($workerOptions) {
+        $this->events->assertDispatched(WorkerStopping::class, function ($event) use ($workerOptions): bool {
             return $event->status === 0
                 && $event->workerOptions === $workerOptions
                 && $event->reason === WorkerStopReason::QueueEmptyFor;
@@ -243,14 +243,14 @@ class QueueWorkerTest extends TestCase
             new WorkerFakeManager('default', new BrokenQueueConnection('default', $e = new RuntimeException)),
             $this->events,
             $this->exceptionHandler,
-            function () {
+            function (): bool {
                 return false;
             }
         );
 
         $worker->runNextJob('default', 'queue', $this->workerOptions());
 
-        $this->exceptionHandler->assertReported(fn (RuntimeException $reported) => $reported === $e);
+        $this->exceptionHandler->assertReported(fn (RuntimeException $reported): bool => $reported === $e);
     }
 
     public function testWorkerSleepsWhenQueueIsEmpty()
@@ -273,7 +273,7 @@ class QueueWorkerTest extends TestCase
 
         $this->assertEquals(10, $job->releaseAfter);
         $this->assertFalse($job->deleted);
-        $this->exceptionHandler->assertReported(fn (RuntimeException $reported) => $reported === $e);
+        $this->exceptionHandler->assertReported(fn (RuntimeException $reported): bool => $reported === $e);
         $this->events->assertDispatchedOnce(JobExceptionOccurred::class);
         $this->events->assertNotDispatched(JobProcessed::class);
     }
@@ -290,7 +290,7 @@ class QueueWorkerTest extends TestCase
         $worker->runNextJob('default', 'queue', $this->workerOptions());
 
         $this->events->assertDispatchedOnce(JobAttempted::class);
-        $this->events->assertDispatched(JobAttempted::class, function ($event) use ($job, $e) {
+        $this->events->assertDispatched(JobAttempted::class, function ($event) use ($job, $e): bool {
             return $event->connectionName === 'default'
                 && $event->job === $job
                 && $event->exception === $e
@@ -313,7 +313,7 @@ class QueueWorkerTest extends TestCase
             new WorkerFakeManager('default', new WorkerFakeConnection('default', ['queue' => [$job]])),
             $this->events,
             new ShouldntRetryExceptionHandler,
-            function () {
+            function (): bool {
                 return false;
             },
         );
@@ -355,7 +355,7 @@ class QueueWorkerTest extends TestCase
             throw $e;
         });
 
-        Worker::reportUsing(function ($exception, $job) use (&$reported) {
+        Worker::reportUsing(function ($exception, $job) use (&$reported): void {
             $reported = [$exception, $job];
         });
 
@@ -387,7 +387,7 @@ class QueueWorkerTest extends TestCase
         $this->assertNull($job->releaseAfter);
         $this->assertTrue($job->deleted);
         $this->assertEquals($e, $job->failedWith);
-        $this->exceptionHandler->assertReported(fn (RuntimeException $reported) => $reported === $e);
+        $this->exceptionHandler->assertReported(fn (RuntimeException $reported): bool => $reported === $e);
         $this->events->assertDispatchedOnce(JobExceptionOccurred::class);
         $this->events->assertNotDispatched(JobProcessed::class);
     }
@@ -417,14 +417,14 @@ class QueueWorkerTest extends TestCase
         $this->assertNull($job->releaseAfter);
         $this->assertTrue($job->deleted);
         $this->assertEquals($e, $job->failedWith);
-        $this->exceptionHandler->assertReported(fn (RuntimeException $reported) => $reported === $e);
+        $this->exceptionHandler->assertReported(fn (RuntimeException $reported): bool => $reported === $e);
         $this->events->assertDispatchedOnce(JobExceptionOccurred::class);
         $this->events->assertNotDispatched(JobProcessed::class);
     }
 
     public function testJobIsFailedIfItHasAlreadyExceededMaxAttempts()
     {
-        $job = new WorkerFakeJob(function ($job) {
+        $job = new WorkerFakeJob(function ($job): void {
             $job->attempts++;
         });
 
@@ -519,7 +519,7 @@ class QueueWorkerTest extends TestCase
 
     public function testJobIsFailedIfItHasAlreadyExpired()
     {
-        $job = new WorkerFakeJob(function ($job) {
+        $job = new WorkerFakeJob(function ($job): void {
             $job->attempts++;
         });
 
@@ -544,7 +544,7 @@ class QueueWorkerTest extends TestCase
 
     public function testJobBasedMaxRetries()
     {
-        $job = new WorkerFakeJob(function ($job) {
+        $job = new WorkerFakeJob(function ($job): void {
             $job->attempts++;
         });
         $job->attempts = 2;
@@ -575,11 +575,11 @@ class QueueWorkerTest extends TestCase
 
     public function testJobRunsIfAppIsNotInMaintenanceMode()
     {
-        $firstJob = new WorkerFakeJob(function ($job) {
+        $firstJob = new WorkerFakeJob(function ($job): void {
             $job->attempts++;
         });
 
-        $secondJob = new WorkerFakeJob(function ($job) {
+        $secondJob = new WorkerFakeJob(function ($job): void {
             $job->attempts++;
         });
 
@@ -608,7 +608,7 @@ class QueueWorkerTest extends TestCase
 
     public function testJobDoesNotFireIfDeleted()
     {
-        $job = new WorkerFakeJob(function () {
+        $job = new WorkerFakeJob(function (): bool {
             return true;
         });
 
@@ -624,7 +624,7 @@ class QueueWorkerTest extends TestCase
 
     public function testJobReleasedEventIsRaisedWhenJobReleasesItself()
     {
-        $job = new WorkerFakeJob(function ($job) {
+        $job = new WorkerFakeJob(function ($job): void {
             $job->release(10);
         });
 
@@ -682,7 +682,7 @@ class QueueWorkerTest extends TestCase
             Worker::killUsing(null);
 
             $this->events->assertDispatchedOnce(WorkerStopping::class);
-            $this->events->assertDispatched(WorkerStopping::class, function ($event) {
+            $this->events->assertDispatched(WorkerStopping::class, function ($event): bool {
                 return $event->status === 124
                     && $event->reason === WorkerStopReason::TimedOut;
             });
@@ -717,7 +717,7 @@ class QueueWorkerTest extends TestCase
         $worker->daemon('default', 'queue', $workerOptions);
 
         $this->events->assertDispatchedOnce(WorkerIdle::class);
-        $this->events->assertDispatched(WorkerIdle::class, function ($event) use ($workerOptions) {
+        $this->events->assertDispatched(WorkerIdle::class, function ($event) use ($workerOptions): bool {
             return $event->connectionName === 'default'
                 && $event->queue === 'queue'
                 && $event->workerOptions === $workerOptions;
@@ -739,7 +739,7 @@ class QueueWorkerTest extends TestCase
         $this->assertTrue($firstJob->fired);
         $this->assertTrue($secondJob->fired);
 
-        $this->events->assertDispatched(WorkerStopping::class, function ($event) use ($workerOptions) {
+        $this->events->assertDispatched(WorkerStopping::class, function ($event) use ($workerOptions): bool {
             return $event->status === 0
                 && $event->workerOptions === $workerOptions
                 && $event->reason === WorkerStopReason::QueueEmpty
@@ -766,7 +766,7 @@ class QueueWorkerTest extends TestCase
 
         $this->assertTrue($job->fired);
 
-        $this->events->assertDispatched(WorkerStopping::class, function ($event) use ($workerOptions) {
+        $this->events->assertDispatched(WorkerStopping::class, function ($event) use ($workerOptions): bool {
             return $event->status === 0
                 && $event->workerOptions === $workerOptions
                 && $event->reason === WorkerStopReason::LostConnection;
@@ -794,7 +794,7 @@ class QueueWorkerTest extends TestCase
 
         $this->assertTrue($job->fired);
 
-        $this->events->assertDispatched(WorkerStopping::class, function ($event) use ($workerOptions) {
+        $this->events->assertDispatched(WorkerStopping::class, function ($event) use ($workerOptions): bool {
             return $event->status === 0
                 && $event->workerOptions === $workerOptions
                 && $event->reason === WorkerStopReason::QueueEmpty;
@@ -813,7 +813,7 @@ class QueueWorkerTest extends TestCase
         $worker->runNextJob('default', 'queue', $this->workerOptions(['backoff' => 10]));
 
         $this->events->assertDispatchedOnce(JobReleasedAfterException::class);
-        $this->events->assertDispatched(JobReleasedAfterException::class, function ($event) use ($job, $e) {
+        $this->events->assertDispatched(JobReleasedAfterException::class, function ($event) use ($job, $e): bool {
             return $event->connectionName === 'default'
                 && $event->job === $job
                 && $event->backoff === 10
@@ -868,7 +868,7 @@ class QueueWorkerTest extends TestCase
         $worker->notifyJobOfSignal(15);
 
         $this->events->assertDispatchedOnce(JobInterrupted::class);
-        $this->events->assertDispatched(JobInterrupted::class, function ($event) use ($job) {
+        $this->events->assertDispatched(JobInterrupted::class, function ($event) use ($job): bool {
             return $event->connectionName === 'default'
                 && $event->job === $job
                 && $event->signal === 15;
@@ -924,7 +924,7 @@ class QueueWorkerTest extends TestCase
 
         $this->timeOutJob($worker, $job);
 
-        $this->exceptionHandler->assertReported(fn (Exception $reported) => $reported->getMessage() === 'Failed to interrupt.');
+        $this->exceptionHandler->assertReported(fn (Exception $reported): bool => $reported->getMessage() === 'Failed to interrupt.');
 
         $this->events->assertDispatchedOnce(JobTimedOut::class);
     }
@@ -945,7 +945,7 @@ class QueueWorkerTest extends TestCase
             new WorkerFakeManager($connectionName, new WorkerFakeConnection($connectionName, $jobs)),
             $this->events,
             $this->exceptionHandler,
-            $isInMaintenanceMode ?? function () {
+            $isInMaintenanceMode ?? function (): bool {
                 return false;
             },
         ];
@@ -1138,7 +1138,7 @@ class WorkerFakeJob implements QueueJobContract
 
     public function __construct($callback = null)
     {
-        $this->callback = $callback ?: function () {
+        $this->callback = $callback ?: function (): void {
             //
         };
     }

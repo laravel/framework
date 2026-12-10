@@ -15,28 +15,28 @@ class EloquentModelRelationAutoloadTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('tags', function (Blueprint $table) {
+        Schema::create('tags', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name')->nullable();
             $table->string('status')->nullable();
             $table->unsignedInteger('post_id')->nullable();
         });
 
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('videos', function (Blueprint $table) {
+        Schema::create('videos', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('comments', function (Blueprint $table) {
+        Schema::create('comments', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('parent_id')->nullable();
             $table->morphs('commentable');
         });
 
-        Schema::create('likes', function (Blueprint $table) {
+        Schema::create('likes', function (Blueprint $table): void {
             $table->increments('id');
             $table->morphs('likeable');
         });
@@ -216,30 +216,30 @@ class EloquentModelRelationAutoloadTest extends DatabaseTestCase
 
     public function testRelationAutoloadVariousNestedMorphRelations()
     {
-        tap(Post::create(), function ($post) {
+        tap(Post::create(), function ($post): void {
             $post->likes()->create();
             $post->comments()->create();
-            tap($post->comments()->create(), function ($comment) {
+            tap($post->comments()->create(), function ($comment): void {
                 $comment->likes()->create();
                 $comment->likes()->create();
             });
         });
 
-        tap(Post::create(), function ($post) {
+        tap(Post::create(), function ($post): void {
             $post->likes()->create();
-            tap($post->comments()->create(), function ($comment) {
+            tap($post->comments()->create(), function ($comment): void {
                 $comment->likes()->create();
             });
         });
 
-        tap(Video::create(), function ($video) {
-            tap($video->comments()->create(), function ($comment) {
+        tap(Video::create(), function ($video): void {
+            tap($video->comments()->create(), function ($comment): void {
                 $comment->likes()->create();
             });
         });
 
-        tap(Video::create(), function ($video) {
-            tap($video->comments()->create(), function ($comment) {
+        tap(Video::create(), function ($video): void {
+            tap($video->comments()->create(), function ($comment): void {
                 $comment->likes()->create();
             });
         });
@@ -310,7 +310,7 @@ class Tag extends Model
 
     protected static function booted()
     {
-        static::creating(function ($model) {
+        static::creating(function ($model): void {
             if ($model->post->shouldApplyStatus()) {
                 $model->status = 'Todo';
             }

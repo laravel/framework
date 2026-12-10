@@ -12,13 +12,13 @@ class EloquentUpdateTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('test_model1', function (Blueprint $table) {
+        Schema::create('test_model1', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name')->nullable();
             $table->string('title')->nullable();
         });
 
-        Schema::create('test_model2', function (Blueprint $table) {
+        Schema::create('test_model2', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name');
             $table->string('job')->nullable();
@@ -26,14 +26,14 @@ class EloquentUpdateTest extends DatabaseTestCase
             $table->timestamps();
         });
 
-        Schema::create('test_model3', function (Blueprint $table) {
+        Schema::create('test_model3', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('counter');
             $table->softDeletes();
             $table->timestamps();
         });
 
-        Schema::create('test_model4', function (Blueprint $table) {
+        Schema::create('test_model4', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('views')->default(0);
             $table->integer('likes')->default(0);
@@ -82,7 +82,7 @@ class EloquentUpdateTest extends DatabaseTestCase
             'name' => Str::random(),
         ]);
 
-        TestUpdateModel2::join('test_model1', function ($join) {
+        TestUpdateModel2::join('test_model1', function ($join): void {
             $join->on('test_model1.id', '=', 'test_model2.id')
                 ->where('test_model1.title', '=', 'Mr.');
         })->update(['test_model2.name' => 'Abdul', 'job' => 'Engineer']);
@@ -122,7 +122,7 @@ class EloquentUpdateTest extends DatabaseTestCase
             'name' => Str::random(),
         ]);
 
-        TestUpdateModel2::join('test_model1', function ($join) {
+        TestUpdateModel2::join('test_model1', function ($join): void {
             $join->on('test_model1.id', '=', 'test_model2.id')
                 ->where('test_model1.title', '=', 'Mr.');
         })->delete();

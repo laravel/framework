@@ -18,21 +18,21 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('uuid');
             $table->string('name');
             $table->timestamps();
         });
 
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('uuid');
             $table->string('title');
             $table->timestamps();
         });
 
-        Schema::create('tags', function (Blueprint $table) {
+        Schema::create('tags', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name');
             $table->string('type')->nullable();
@@ -40,14 +40,14 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
             $table->timestamps();
         });
 
-        Schema::create('unique_tags', function (Blueprint $table) {
+        Schema::create('unique_tags', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name')->unique();
             $table->string('type')->nullable();
             $table->timestamps();
         });
 
-        Schema::create('users_posts', function (Blueprint $table) {
+        Schema::create('users_posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('user_uuid');
             $table->string('post_uuid');
@@ -55,7 +55,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
             $table->timestamps();
         });
 
-        Schema::create('posts_tags', function (Blueprint $table) {
+        Schema::create('posts_tags', function (Blueprint $table): void {
             $table->integer('post_id');
             $table->integer('tag_id')->default(0);
             $table->string('tag_name')->default('')->nullable();
@@ -64,7 +64,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
             $table->timestamps();
         });
 
-        Schema::create('posts_unique_tags', function (Blueprint $table) {
+        Schema::create('posts_unique_tags', function (Blueprint $table): void {
             $table->integer('post_id');
             $table->integer('tag_id')->default(0);
             $table->string('tag_name')->default('')->nullable();
@@ -431,17 +431,17 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
 
     public function testFindMethodStringyKey()
     {
-        Schema::create('post_string_key', function (Blueprint $table) {
+        Schema::create('post_string_key', function (Blueprint $table): void {
             $table->string('id', 1)->primary();
             $table->string('title', 10);
         });
 
-        Schema::create('tag_string_key', function (Blueprint $table) {
+        Schema::create('tag_string_key', function (Blueprint $table): void {
             $table->string('id', 1)->primary();
             $table->string('title', 10);
         });
 
-        Schema::create('post_tag_string_key', function (Blueprint $table) {
+        Schema::create('post_tag_string_key', function (Blueprint $table): void {
             $table->id();
             $table->string('post_id', 1);
             $table->string('tag_id', 1);
@@ -552,17 +552,17 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $post = Post::create(['title' => Str::random()]);
         $post->tags()->create(['name' => Str::random()]);
 
-        $result = $post->tags()->findOr(1, fn () => 'callback result');
+        $result = $post->tags()->findOr(1, fn (): string => 'callback result');
         $this->assertInstanceOf(Tag::class, $result);
         $this->assertSame(1, $result->id);
         $this->assertNotNull($result->name);
 
-        $result = $post->tags()->findOr(1, ['id'], fn () => 'callback result');
+        $result = $post->tags()->findOr(1, ['id'], fn (): string => 'callback result');
         $this->assertInstanceOf(Tag::class, $result);
         $this->assertSame(1, $result->id);
         $this->assertNull($result->name);
 
-        $result = $post->tags()->findOr(2, fn () => 'callback result');
+        $result = $post->tags()->findOr(2, fn (): string => 'callback result');
         $this->assertSame('callback result', $result);
     }
 
@@ -574,21 +574,21 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
             ['name' => Str::random()],
         ]);
 
-        $result = $post->tags()->findOr([1, 2], fn () => 'callback result');
+        $result = $post->tags()->findOr([1, 2], fn (): string => 'callback result');
         $this->assertInstanceOf(Collection::class, $result);
         $this->assertSame(1, $result[0]->id);
         $this->assertSame(2, $result[1]->id);
         $this->assertNotNull($result[0]->name);
         $this->assertNotNull($result[1]->name);
 
-        $result = $post->tags()->findOr([1, 2], ['id'], fn () => 'callback result');
+        $result = $post->tags()->findOr([1, 2], ['id'], fn (): string => 'callback result');
         $this->assertInstanceOf(Collection::class, $result);
         $this->assertSame(1, $result[0]->id);
         $this->assertSame(2, $result[1]->id);
         $this->assertNull($result[0]->name);
         $this->assertNull($result[1]->name);
 
-        $result = $post->tags()->findOr([1, 2, 3], fn () => 'callback result');
+        $result = $post->tags()->findOr([1, 2, 3], fn (): string => 'callback result');
         $this->assertSame('callback result', $result);
     }
 
@@ -600,21 +600,21 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
             ['name' => Str::random()],
         ]);
 
-        $result = $post->tags()->findOr(new Collection([1, 2]), fn () => 'callback result');
+        $result = $post->tags()->findOr(new Collection([1, 2]), fn (): string => 'callback result');
         $this->assertInstanceOf(Collection::class, $result);
         $this->assertSame(1, $result[0]->id);
         $this->assertSame(2, $result[1]->id);
         $this->assertNotNull($result[0]->name);
         $this->assertNotNull($result[1]->name);
 
-        $result = $post->tags()->findOr(new Collection([1, 2]), ['id'], fn () => 'callback result');
+        $result = $post->tags()->findOr(new Collection([1, 2]), ['id'], fn (): string => 'callback result');
         $this->assertInstanceOf(Collection::class, $result);
         $this->assertSame(1, $result[0]->id);
         $this->assertSame(2, $result[1]->id);
         $this->assertNull($result[0]->name);
         $this->assertNull($result[1]->name);
 
-        $result = $post->tags()->findOr(new Collection([1, 2, 3]), fn () => 'callback result');
+        $result = $post->tags()->findOr(new Collection([1, 2, 3]), fn (): string => 'callback result');
         $this->assertSame('callback result', $result);
     }
 
@@ -662,7 +662,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
     {
         $post = Post::create(['title' => Str::random()]);
 
-        GuardedTag::creating(fn () => false);
+        GuardedTag::creating(fn (): bool => false);
 
         $tag = $post->belongsToMany(GuardedTag::class, 'posts_tags', 'post_id', 'tag_id')
             ->forceCreateQuietly(['name' => 'wavez', 'type' => 'featured']);
@@ -735,7 +735,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
 
         $post->tagsUnique()->attach(UniqueTag::all());
 
-        DB::transaction(function () use ($tag, $post) {
+        DB::transaction(function () use ($tag, $post): void {
             $this->assertEquals($tag->id, $post->tagsUnique()->createOrFirst(['name' => $tag->name])->id);
         });
     }
@@ -1151,7 +1151,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
             ['post_id' => $post->id, 'tag_id' => $tag2->id, 'flag' => 'bar'],
         ]);
 
-        $tags = $post->tagsWithCustomExtraPivot()->wherePivot(function ($query) {
+        $tags = $post->tagsWithCustomExtraPivot()->wherePivot(function ($query): void {
             $query->active();
         })->get();
 
@@ -1171,14 +1171,14 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
 
         $post->tags()->attach(Tag::create(['name' => Str::random()]), ['flag' => 'foo']);
 
-        $tags = $post->tags()->wherePivot(function ($query) {
+        $tags = $post->tags()->wherePivot(function ($query): void {
             $query->where('created_at', '<', '2017-10-15 00:00:00');
         })->get();
 
         $this->assertCount(1, $tags);
         $this->assertEquals($tag->id, $tags->first()->id);
 
-        $post = Post::with(['tags' => function ($query) {
+        $post = Post::with(['tags' => function ($query): void {
             $query->wherePivot(fn ($query) => $query->where('created_at', '<', '2017-10-15 00:00:00'));
         }])->first();
 
@@ -1199,7 +1199,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
             ['post_id' => $post->id, 'tag_id' => $tag3->id, 'flag' => 'baz'],
         ]);
 
-        $tags = $post->tagsWithCustomExtraPivot()->wherePivot('flag', 'bar')->orWherePivot(function ($query) {
+        $tags = $post->tagsWithCustomExtraPivot()->wherePivot('flag', 'bar')->orWherePivot(function ($query): void {
             $query->active();
         })->get();
 
@@ -1777,7 +1777,7 @@ class User extends Model
     {
         parent::boot();
 
-        static::creating(function ($model) {
+        static::creating(function ($model): void {
             $model->setAttribute('uuid', Str::random());
         });
     }
@@ -1845,7 +1845,7 @@ class Post extends Model
     {
         parent::boot();
 
-        static::creating(function ($model) {
+        static::creating(function ($model): void {
             $model->setAttribute('uuid', Str::random());
         });
     }
@@ -2038,7 +2038,7 @@ class TagWithGlobalScope extends Model
     {
         parent::boot();
 
-        static::addGlobalScope(function ($query) {
+        static::addGlobalScope(function ($query): void {
             $query->select('tags.id');
         });
     }

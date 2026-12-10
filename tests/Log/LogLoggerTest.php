@@ -70,7 +70,7 @@ class LogLoggerTest extends TestCase
         $monolog->pushHandler(new TestHandler);
         $writer = new Logger($monolog, $events = new Dispatcher);
 
-        $events->listen(MessageLogged::class, function ($event) {
+        $events->listen(MessageLogged::class, function ($event): void {
             $_SERVER['__log.level'] = $event->level;
             $_SERVER['__log.message'] = $event->message;
             $_SERVER['__log.context'] = $event->context;
@@ -93,7 +93,7 @@ class LogLoggerTest extends TestCase
         $this->expectExceptionObject(new RuntimeException('Events dispatcher has not been set.'));
 
         $writer = new Logger(new Monolog('test'));
-        $writer->listen(function () {
+        $writer->listen(function (): void {
             //
         });
     }
@@ -104,7 +104,7 @@ class LogLoggerTest extends TestCase
         $writer = new Logger(new Monolog('test'), $events);
 
         $called = false;
-        $writer->listen(function () use (&$called) {
+        $writer->listen(function () use (&$called): void {
             $called = true;
         });
 

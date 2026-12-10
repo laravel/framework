@@ -11,32 +11,32 @@ class EloquentPivotTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('email');
             $table->timestamps();
         });
 
-        Schema::create('projects', function (Blueprint $table) {
+        Schema::create('projects', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name');
             $table->timestamps();
         });
 
-        Schema::create('collaborators', function (Blueprint $table) {
+        Schema::create('collaborators', function (Blueprint $table): void {
             $table->integer('user_id');
             $table->integer('project_id');
             $table->text('permissions')->nullable();
         });
 
-        Schema::create('contributors', function (Blueprint $table) {
+        Schema::create('contributors', function (Blueprint $table): void {
             $table->id();
             $table->integer('user_id');
             $table->integer('project_id');
             $table->text('permissions')->nullable();
         });
 
-        Schema::create('subscriptions', function (Blueprint $table) {
+        Schema::create('subscriptions', function (Blueprint $table): void {
             $table->integer('user_id');
             $table->integer('project_id');
             $table->string('status');
@@ -52,14 +52,14 @@ class EloquentPivotTest extends DatabaseTestCase
         $project->contributors()->attach($user);
         $project->collaborators()->attach($user2);
 
-        tap($project->contributors->first()->pivot, function ($pivot) {
+        tap($project->contributors->first()->pivot, function ($pivot): void {
             $this->assertEquals(1, $pivot->getKey());
             $this->assertEquals(1, $pivot->getQueueableId());
             $this->assertSame('user_id', $pivot->getRelatedKey());
             $this->assertSame('project_id', $pivot->getForeignKey());
         });
 
-        tap($project->collaborators->first()->pivot, function ($pivot) {
+        tap($project->collaborators->first()->pivot, function ($pivot): void {
             $this->assertNull($pivot->getKey());
             $this->assertSame('project_id:1:user_id:2', $pivot->getQueueableId());
             $this->assertSame('user_id', $pivot->getRelatedKey());

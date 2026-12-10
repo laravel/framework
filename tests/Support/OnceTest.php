@@ -89,7 +89,7 @@ class OnceTest extends TestCase
         {
             public function rand(string $letter)
             {
-                return once(function () use ($letter) {
+                return once(function () use ($letter): string {
                     return $letter.mt_rand(1, 10000000);
                 });
             }
@@ -109,7 +109,7 @@ class OnceTest extends TestCase
         $letter = 'a';
 
         a:
-        $results[] = once(fn () => $letter.mt_rand(1, 10000000));
+        $results[] = once(fn (): string => $letter.mt_rand(1, 10000000));
 
         if (count($results) < 2) {
             goto a;
@@ -128,7 +128,7 @@ class OnceTest extends TestCase
             }
         };
 
-        $names = array_map(fn ($i) => "user {$i}", range(1, 10));
+        $names = array_map(fn ($i): string => "user {$i}", range(1, 10));
 
         $results = [];
 
@@ -397,8 +397,8 @@ class OnceTest extends TestCase
 
 $letter = 'a';
 
-$GLOBALS['onceable1'] = fn () => once(fn () => $letter.mt_rand(1, PHP_INT_MAX));
-$GLOBALS['onceable2'] = fn () => once(fn () => $letter.mt_rand(1, PHP_INT_MAX));
+$GLOBALS['onceable1'] = fn () => once(fn (): string => $letter.mt_rand(1, PHP_INT_MAX));
+$GLOBALS['onceable2'] = fn () => once(fn (): string => $letter.mt_rand(1, PHP_INT_MAX));
 
 function my_rand()
 {

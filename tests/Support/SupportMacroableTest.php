@@ -23,7 +23,7 @@ class SupportMacroableTest extends TestCase
     public function testRegisterMacro()
     {
         $macroable = $this->macroable;
-        $macroable::macro(__CLASS__, function () {
+        $macroable::macro(__CLASS__, function (): string {
             return 'Taylor';
         });
         $this->assertSame('Taylor', $macroable::{__CLASS__}());
@@ -32,7 +32,7 @@ class SupportMacroableTest extends TestCase
     public function testHasMacro()
     {
         $macroable = $this->macroable;
-        $macroable::macro('foo', function () {
+        $macroable::macro('foo', function (): string {
             return 'Taylor';
         });
         $this->assertTrue($macroable::hasMacro('foo'));
@@ -42,7 +42,7 @@ class SupportMacroableTest extends TestCase
     public function testRegisterMacroAndCallWithoutStatic()
     {
         $macroable = $this->macroable;
-        $macroable::macro(__CLASS__, function () {
+        $macroable::macro(__CLASS__, function (): string {
             return 'Taylor';
         });
         $this->assertSame('Taylor', $macroable->{__CLASS__}());
@@ -74,7 +74,7 @@ class SupportMacroableTest extends TestCase
 
     public function testClassBasedMacrosNoReplace()
     {
-        TestMacroable::macro('methodThree', function () {
+        TestMacroable::macro('methodThree', function (): string {
             return 'bar';
         });
         TestMacroable::mixin(new TestMixin, false);
@@ -87,7 +87,7 @@ class SupportMacroableTest extends TestCase
 
     public function testFlushMacros()
     {
-        TestMacroable::macro('flushMethod', function () {
+        TestMacroable::macro('flushMethod', function (): string {
             return 'flushMethod';
         });
 
@@ -104,7 +104,7 @@ class SupportMacroableTest extends TestCase
 
     public function testFlushMacrosStatic()
     {
-        TestMacroable::macro('flushMethod', function () {
+        TestMacroable::macro('flushMethod', function (): string {
             return 'flushMethod';
         });
 
@@ -121,7 +121,7 @@ class SupportMacroableTest extends TestCase
 
     public function testMacroWithArguments()
     {
-        $this->macroable::macro('concatenate', function ($arg1, $arg2) {
+        $this->macroable::macro('concatenate', function ($arg1, $arg2): string {
             return $arg1.' '.$arg2;
         });
 
@@ -131,7 +131,7 @@ class SupportMacroableTest extends TestCase
 
     public function testMacroWithDefaultArguments()
     {
-        $this->macroable::macro('greet', function ($name = 'Guest') {
+        $this->macroable::macro('greet', function ($name = 'Guest'): string {
             return 'Hello, '.$name;
         });
 
@@ -148,12 +148,12 @@ class SupportMacroableTest extends TestCase
 
     public function testMethodConflictDoesNotThrowException()
     {
-        $this->macroable::macro('existingMethod', function () {
+        $this->macroable::macro('existingMethod', function (): string {
             return 'oldMethod';
         });
 
         // Replacing existing macro.
-        $this->macroable::macro('existingMethod', function () {
+        $this->macroable::macro('existingMethod', function (): string {
             return 'newMethod';
         });
 
@@ -162,7 +162,7 @@ class SupportMacroableTest extends TestCase
 
     public function testStaticCallOfNonStaticClosure()
     {
-        $this->macroable::macro('nonStaticClosure', function () {
+        $this->macroable::macro('nonStaticClosure', function (): string {
             return 'Taylor';
         });
 
@@ -171,7 +171,7 @@ class SupportMacroableTest extends TestCase
 
     public function testNonStaticCallOfNonStaticClosure()
     {
-        $this->macroable::macro('nonStaticClosure', function () {
+        $this->macroable::macro('nonStaticClosure', function (): string {
             return 'Taylor';
         });
 
@@ -180,7 +180,7 @@ class SupportMacroableTest extends TestCase
 
     public function testStaticCallOfStaticClosure()
     {
-        $this->macroable::macro('staticClosure', static function () {
+        $this->macroable::macro('staticClosure', static function (): string {
             return 'Taylor';
         });
 
@@ -189,7 +189,7 @@ class SupportMacroableTest extends TestCase
 
     public function testNonStaticCallOfStaticClosure()
     {
-        $this->macroable::macro('staticClosure', static function () {
+        $this->macroable::macro('staticClosure', static function (): string {
             return 'Taylor';
         });
 
@@ -225,14 +225,14 @@ class TestMixin
 
     protected function methodTwo()
     {
-        return function ($value) {
+        return function ($value): string {
             return $this->protectedVariable.'-'.$value;
         };
     }
 
     protected function methodThree()
     {
-        return function () {
+        return function (): string {
             return 'foo';
         };
     }

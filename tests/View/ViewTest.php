@@ -43,7 +43,7 @@ class ViewTest extends TestCase
         $view->getFactory()->expects('decrementRender')->ordered();
         $view->getFactory()->expects('flushStateIfDoneRendering');
 
-        $callback = function (View $rendered, $contents) use ($view) {
+        $callback = function (View $rendered, $contents) use ($view): void {
             $this->assertEquals($view, $rendered);
             $this->assertSame('contents', $contents);
         };
@@ -61,15 +61,15 @@ class ViewTest extends TestCase
         $view->getFactory()->expects('decrementRender')->times(3);
         $view->getFactory()->expects('flushStateIfDoneRendering')->times(3);
 
-        $this->assertSame('new contents', $view->render(function () {
+        $this->assertSame('new contents', $view->render(function (): string {
             return 'new contents';
         }));
 
-        $this->assertEmpty($view->render(function () {
+        $this->assertEmpty($view->render(function (): string {
             return '';
         }));
 
-        $this->assertSame('contents', $view->render(function () {
+        $this->assertSame('contents', $view->render(function (): void {
             //
         }));
     }

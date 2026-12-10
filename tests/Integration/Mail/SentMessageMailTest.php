@@ -18,7 +18,7 @@ class SentMessageMailTest extends TestCase
 
     protected function afterRefreshingDatabase()
     {
-        Schema::create('sent_message_users', function (Blueprint $table) {
+        Schema::create('sent_message_users', function (Blueprint $table): void {
             $table->increments('id');
         });
     }
@@ -36,7 +36,7 @@ class SentMessageMailTest extends TestCase
 
         Event::listen(
             NotificationSent::class,
-            function (NotificationSent $notification) use (&$notificationWasSent, $user) {
+            function (NotificationSent $notification) use (&$notificationWasSent, $user): void {
                 $notificationWasSent = true;
                 /**
                  * Confirm that NotificationSent can be serialized/unserialized as

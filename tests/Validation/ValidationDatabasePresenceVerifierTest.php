@@ -49,7 +49,7 @@ class ValidationDatabasePresenceVerifierTest extends TestCase
         $conn->expects('table')->with('table')->returns($builder);
         $builder->expects('useWritePdo')->returns($builder);
         $builder->expects('where')->with('column', '=', 'value')->returns($builder);
-        $closure = function ($query) {
+        $closure = function ($query): void {
             $query->where('closure', 1);
         };
         $extra = ['foo' => 'NULL', 'bar' => 'NOT_NULL', 'baz' => 'taylor', 'faz' => true, 'not' => '!admin', 0 => $closure];
@@ -58,7 +58,7 @@ class ValidationDatabasePresenceVerifierTest extends TestCase
         $builder->expects('where')->with('baz', 'taylor');
         $builder->expects('where')->with('faz', true);
         $builder->expects('where')->with('not', '!=', 'admin');
-        $builder->expects('where')->with(Argument::type(Closure::class))->resolves(function () use ($builder, $closure) {
+        $builder->expects('where')->with(Argument::type(Closure::class))->resolves(function () use ($builder, $closure): void {
             $closure($builder);
         });
         $builder->expects('where')->with('closure', 1);

@@ -42,7 +42,7 @@ class DatabaseSchemaBuilderIntegrationTest extends TestCase
     {
         $this->db::connection()->setTablePrefix('test_');
 
-        $this->db::connection()->getSchemaBuilder()->create('table1', function (Blueprint $table) {
+        $this->db::connection()->getSchemaBuilder()->create('table1', function (Blueprint $table): void {
             $table->integer('id');
             $table->string('name');
         });
@@ -59,7 +59,7 @@ class DatabaseSchemaBuilderIntegrationTest extends TestCase
             'prefix_indexes' => false,
         ]);
 
-        $this->schemaBuilder()->create('table1', function (Blueprint $table) {
+        $this->schemaBuilder()->create('table1', function (Blueprint $table): void {
             $table->integer('id');
             $table->string('name')->index();
         });
@@ -76,7 +76,7 @@ class DatabaseSchemaBuilderIntegrationTest extends TestCase
             'prefix_indexes' => true,
         ]);
 
-        $this->schemaBuilder()->create('table1', function (Blueprint $table) {
+        $this->schemaBuilder()->create('table1', function (Blueprint $table): void {
             $table->integer('id');
             $table->string('name')->index();
         });
@@ -86,11 +86,11 @@ class DatabaseSchemaBuilderIntegrationTest extends TestCase
 
     public function testHasForeignKeyWithSQLiteForeignKeys()
     {
-        $this->schemaBuilder()->create('users', function (Blueprint $table) {
+        $this->schemaBuilder()->create('users', function (Blueprint $table): void {
             $table->id();
         });
 
-        $this->schemaBuilder()->create('posts', function (Blueprint $table) {
+        $this->schemaBuilder()->create('posts', function (Blueprint $table): void {
             $table->id();
             $table->foreignId('user_id');
             $table->foreign('user_id', 'posts_user_id_foreign')->references('id')->on('users');
@@ -119,7 +119,7 @@ class DatabaseSchemaBuilderIntegrationTest extends TestCase
     {
         $this->db::connection()->setTablePrefix('test_');
 
-        $this->schemaBuilder()->create('pandemic_table', function (Blueprint $table) {
+        $this->schemaBuilder()->create('pandemic_table', function (Blueprint $table): void {
             $table->integer('id');
             $table->string('stay_home');
             $table->string('covid19');

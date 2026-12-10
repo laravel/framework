@@ -185,7 +185,7 @@ class DatabaseUuidFailedJobProviderTest extends TestCase
             'driver' => 'sqlite',
             'database' => ':memory:',
         ]);
-        $db->getConnection()->getSchemaBuilder()->create('failed_jobs', function (Blueprint $table) {
+        $db->getConnection()->getSchemaBuilder()->create('failed_jobs', function (Blueprint $table): void {
             $table->uuid();
             $table->string('connection');
             $table->string('queue');

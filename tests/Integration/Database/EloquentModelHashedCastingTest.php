@@ -12,7 +12,7 @@ class EloquentModelHashedCastingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('hashed_casts', function (Blueprint $table) {
+        Schema::create('hashed_casts', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('password')->nullable();
         });

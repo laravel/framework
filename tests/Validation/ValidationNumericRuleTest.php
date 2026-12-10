@@ -157,10 +157,10 @@ class ValidationNumericRuleTest extends TestCase
 
         $rule = Rule::numeric()
             ->decimal(2)
-            ->when(true, function ($rule) {
+            ->when(true, function ($rule): void {
                 $rule->same('some_field');
             })
-            ->unless(true, function ($rule) {
+            ->unless(true, function ($rule): void {
                 $rule->different('some_field_2');
             });
         $this->assertSame('numeric|decimal:2|same:some_field', (string) $rule);

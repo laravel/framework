@@ -17,7 +17,7 @@ class CommandTrapTest extends TestCase
 
     protected function setUp(): void
     {
-        Signals::resolveAvailabilityUsing(fn () => true);
+        Signals::resolveAvailabilityUsing(fn (): bool => true);
 
         $this->registry = new FakeSignalsRegistry();
         $this->state = null;
@@ -27,7 +27,7 @@ class CommandTrapTest extends TestCase
     {
         $command = $this->createCommand();
 
-        $command->trap('my-signal', function () {
+        $command->trap('my-signal', function (): void {
             $this->state = 'taylorotwell';
         });
 
@@ -38,11 +38,11 @@ class CommandTrapTest extends TestCase
 
     public function testTrapWhenNotAvailable()
     {
-        Signals::resolveAvailabilityUsing(fn () => false);
+        Signals::resolveAvailabilityUsing(fn (): bool => false);
 
         $command = $this->createCommand();
 
-        $command->trap('my-signal', function () {
+        $command->trap('my-signal', function (): void {
             $this->state = 'taylorotwell';
         });
 
@@ -55,7 +55,7 @@ class CommandTrapTest extends TestCase
     {
         $command = $this->createCommand();
 
-        $command->trap('my-signal', function () {
+        $command->trap('my-signal', function (): void {
             $this->state = 'taylorotwell';
         });
 

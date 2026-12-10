@@ -11,21 +11,21 @@ class EloquentWithCountTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('one', function (Blueprint $table) {
+        Schema::create('one', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('two', function (Blueprint $table) {
+        Schema::create('two', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('one_id');
         });
 
-        Schema::create('three', function (Blueprint $table) {
+        Schema::create('three', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('two_id');
         });
 
-        Schema::create('four', function (Blueprint $table) {
+        Schema::create('four', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('one_id');
         });
@@ -38,7 +38,7 @@ class EloquentWithCountTest extends DatabaseTestCase
         $two->threes()->Create();
 
         $results = Model1::withCount([
-            'twos' => function ($query) {
+            'twos' => function ($query): void {
                 $query->where('id', '>=', 1);
             },
         ]);
@@ -114,7 +114,7 @@ class Model2 extends Model
     {
         parent::boot();
 
-        static::addGlobalScope('app', function ($builder) {
+        static::addGlobalScope('app', function ($builder): void {
             $builder->latest();
         });
     }
@@ -135,7 +135,7 @@ class Model3 extends Model
     {
         parent::boot();
 
-        static::addGlobalScope('app', function ($builder) {
+        static::addGlobalScope('app', function ($builder): void {
             $builder->where('id', '>', 0);
         });
     }
@@ -151,7 +151,7 @@ class Model4 extends Model
     {
         parent::boot();
 
-        static::addGlobalScope('app', function ($builder) {
+        static::addGlobalScope('app', function ($builder): void {
             $builder->where('id', '>', 1);
         });
     }

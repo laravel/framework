@@ -68,7 +68,7 @@ class SendingMailWithLocaleTest extends TestCase
     {
         Carbon::setTestNow('2018-04-01');
 
-        Event::listen(LocaleUpdated::class, function ($event) {
+        Event::listen(LocaleUpdated::class, function ($event): void {
             Carbon::setLocale($event->locale);
         });
 

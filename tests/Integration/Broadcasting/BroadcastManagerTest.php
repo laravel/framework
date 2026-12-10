@@ -160,7 +160,7 @@ class BroadcastManagerTest extends TestCase
 
         $skipped = [];
 
-        Event::listen(UniqueJobSkipped::class, function ($event) use (&$skipped) {
+        Event::listen(UniqueJobSkipped::class, function ($event) use (&$skipped): void {
             $skipped[] = $event->job;
         });
 
@@ -351,7 +351,7 @@ class BroadcastManagerTest extends TestCase
         ]);
 
         $manager = new BroadcastManager($app);
-        $manager->extend('log', static fn () => new stdClass);
+        $manager->extend('log', static fn (): stdClass => new stdClass);
 
         $instance1 = $manager->connection(BroadcastConnectionName::Log);
         $manager->purge(BroadcastConnectionName::Log);
@@ -683,7 +683,7 @@ class BroadcastManagerTest extends TestCase
     protected function getApp(array $userConfig)
     {
         $app = new Container;
-        $app->singleton('config', fn () => new Repository($userConfig));
+        $app->singleton('config', fn (): Repository => new Repository($userConfig));
 
         return $app;
     }

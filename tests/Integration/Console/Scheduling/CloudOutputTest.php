@@ -71,7 +71,7 @@ class CloudOutputTest extends TestCase
     {
         $_SERVER['__LARAVEL_CLOUD_LOG_OUTPUT'] = '1';
 
-        Artisan::command('cloud:output-test', function () {
+        Artisan::command('cloud:output-test', function (): void {
             $this->info('from the command');
         });
 

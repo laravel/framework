@@ -77,13 +77,13 @@ class InteractsWithContainerTest extends TestCase
     public function testWithoutDefer()
     {
         $called = [];
-        defer(function () use (&$called) {
+        defer(function () use (&$called): void {
             $called[] = 1;
         });
         $this->assertSame([], $called);
 
         $instance = $this->withoutDefer();
-        defer(function () use (&$called) {
+        defer(function () use (&$called): void {
             $called[] = 2;
         });
         $this->assertSame([2], $called);

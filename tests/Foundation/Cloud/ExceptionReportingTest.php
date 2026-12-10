@@ -175,7 +175,7 @@ class ExceptionReportingTest extends TestCase
         // the handler yet and its "withExceptions" callback may use facades.
         unset($this->app[ExceptionHandler::class]);
         $this->app->singleton(ExceptionHandler::class, Handler::class);
-        $this->app->afterResolving(Handler::class, function (Handler $handler) {
+        $this->app->afterResolving(Handler::class, function (Handler $handler): void {
             if (Config::get('app.debug') !== null) {
                 $handler->dontReport(LogicException::class);
             }
@@ -215,7 +215,7 @@ class ExceptionReportingTest extends TestCase
         $inner = $this->app->make(ExceptionHandler::class);
 
         $this->app->forgetInstance(ExceptionHandler::class);
-        $this->app->singleton(ExceptionHandler::class, fn () => new class($inner) implements ExceptionHandler
+        $this->app->singleton(ExceptionHandler::class, fn (): object => new class($inner) implements ExceptionHandler
         {
             public function __construct(protected $inner)
             {
@@ -273,14 +273,14 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        Route::get('/test', function () {
+        Route::get('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!', code: 54));
         });
         $this->get('/test', ['Cloud-Request-ID' => '465ebb4e-2f86-434f-8e1b-cc364f317cef'])->assertOk();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             unset($payload['trace']); // we will test this in isolation
 
             $this->assertTrue(Str::isUuid($payload['id']));
@@ -369,14 +369,14 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['capture_request_payload' => true]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
         $this->post('/test', ['amount' => 5.0])->assertOk();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWritten(function (string $stream) {
+        $streams[0]->assertWritten(function (string $stream): bool {
             $this->assertStringContainsString('"amount":5.0', $stream);
 
             return true;
@@ -388,14 +388,14 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['capture_request_payload' => true]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
         $this->post('/test', ['path' => 'foo/bar'])->assertOk();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWritten(function (string $stream) {
+        $streams[0]->assertWritten(function (string $stream): bool {
             $this->assertStringContainsString('"path":"foo/bar"', $stream);
 
             return true;
@@ -407,14 +407,14 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['capture_request_payload' => true]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
         $this->post('/test', ['name' => 'café', 'emoji' => '🎉'])->assertOk();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWritten(function (string $stream) {
+        $streams[0]->assertWritten(function (string $stream): bool {
             $this->assertStringContainsString('café', $stream);
             $this->assertStringContainsString('🎉', $stream);
 
@@ -427,14 +427,14 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['capture_request_payload' => true]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
         $this->post('/test', ['name' => 'Tim', 'nested' => ['key' => 'value']])->assertOk();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame([
                 'name' => 'Tim',
                 'nested' => ['key' => 'value'],
@@ -450,14 +450,14 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['capture_request_payload' => true]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
         $this->postJson('/test', ['name' => 'Tim', 'nested' => ['key' => 'value']])->assertOk();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame([
                 'name' => 'Tim',
                 'nested' => ['key' => 'value'],
@@ -488,7 +488,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['capture_request_payload' => true]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
@@ -501,7 +501,7 @@ class ExceptionReportingTest extends TestCase
         ]), content: $content)->assertOk();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) use ($expected) {
+        $streams[0]->assertWrittenJson(function (array $payload) use ($expected): bool {
             $this->assertSame($expected, $payload['execution_context']['payload']);
 
             return true;
@@ -513,14 +513,14 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['capture_request_payload' => true]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
         $this->post('/test', ['binary' => hex2bin('abc123')])->assertOk();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame('��#', $payload['execution_context']['payload']['binary']);
 
             return true;
@@ -536,14 +536,14 @@ class ExceptionReportingTest extends TestCase
 
         $this->assertFalse(mb_check_encoding($latin1, 'UTF-8'));
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
         $this->post('/test', ['key' => $latin1])->assertOk();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame('caf�', $payload['execution_context']['payload']['key']);
 
             return true;
@@ -555,7 +555,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['capture_request_payload' => true]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
@@ -570,7 +570,7 @@ class ExceptionReportingTest extends TestCase
         ])->assertOk();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame([
                 'name' => 'Tim',
                 'foo' => [
@@ -590,7 +590,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['capture_request_payload' => true]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
@@ -602,7 +602,7 @@ class ExceptionReportingTest extends TestCase
         ])->assertOk();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame([
                 'name' => 'Tim',
                 '_token' => '[16 bytes redacted]',
@@ -623,7 +623,7 @@ class ExceptionReportingTest extends TestCase
         ]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
@@ -636,7 +636,7 @@ class ExceptionReportingTest extends TestCase
         ])->assertOk();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame([
                 'name' => '[3 bytes redacted]',
                 'another' => '[8 bytes redacted]',
@@ -683,7 +683,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['capture_request_payload' => true]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
@@ -692,7 +692,7 @@ class ExceptionReportingTest extends TestCase
         $this->postJson('/test', ['password' => $value])->assertOk();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) use ($expected) {
+        $streams[0]->assertWrittenJson(function (array $payload) use ($expected): bool {
             $this->assertSame([
                 'password' => $expected,
             ], $payload['execution_context']['payload']);
@@ -706,7 +706,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['capture_request_payload' => true]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
@@ -718,7 +718,7 @@ class ExceptionReportingTest extends TestCase
         ])->assertOk();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame([
                 'user' => [
                     'username' => 'taylor',
@@ -735,7 +735,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['capture_request_payload' => true]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
@@ -744,7 +744,7 @@ class ExceptionReportingTest extends TestCase
         ])->assertOk();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame([
                 'password' => [
                     'first',
@@ -762,7 +762,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['capture_request_payload' => true]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
@@ -771,7 +771,7 @@ class ExceptionReportingTest extends TestCase
         ])->assertOk();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame([], $payload['execution_context']['payload']);
             $this->assertSame([
                 'avatar' => [
@@ -791,14 +791,14 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['capture_request_payload' => false]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
         $this->post('/test', ['name' => 'Tim'])->assertOk();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertNull($payload['execution_context']['payload']);
             $this->assertNull($payload['execution_context']['files']);
 
@@ -811,14 +811,14 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function () {
+        Route::post('/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
         $this->post('/test', ['name' => 'Tim'])->assertOk();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertNull($payload['execution_context']['payload']);
             $this->assertNull($payload['execution_context']['files']);
 
@@ -835,14 +835,14 @@ class ExceptionReportingTest extends TestCase
         // to non-sequential keys (1, 2, 0), which must be re-indexed before
         // the payload is emitted or it will be serialized as a JSON object
         // (e.g. {"1":"GET",...}) instead of a JSON array.
-        Route::match(['PUT', 'GET'], '/test', function () {
+        Route::match(['PUT', 'GET'], '/test', function (): void {
             $this->setRunningInConsole(false);
             report(new RuntimeException('Whoops!'));
         });
         $this->get('/test')->assertOk();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWritten(function (string $stream) {
+        $streams[0]->assertWritten(function (string $stream): bool {
             $this->assertStringContainsString('"methods":["GET","HEAD","PUT"]', $stream);
 
             return true;
@@ -855,7 +855,7 @@ class ExceptionReportingTest extends TestCase
         $streams = $this->fakeEventsStreams();
 
         // Callback based context...
-        Exceptions::buildContextUsing(fn () => [
+        Exceptions::buildContextUsing(fn (): array => [
             'closure' => 'context',
         ]);
 
@@ -957,7 +957,7 @@ class ExceptionReportingTest extends TestCase
         Route::get('/unhandled', function () {
             throw new RuntimeException('Whoops!');
         });
-        Route::get('/handled', function () {
+        Route::get('/handled', function (): void {
             report(new RuntimeException('Whoops!'));
         });
 
@@ -1042,7 +1042,7 @@ class ExceptionReportingTest extends TestCase
         $compiledView = $this->reportedCompiledViewPath(__DIR__.'/foo.blade.php');
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWritten(function ($stream) use ($compiledComponent, $compiledView) {
+        $streams[0]->assertWritten(function ($stream) use ($compiledComponent, $compiledView): bool {
             $writes = explode("\n", $stream, 2);
             $this->assertCount(2, $writes);
 
@@ -1093,7 +1093,7 @@ class ExceptionReportingTest extends TestCase
         }
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWritten(function (string $stream) {
+        $streams[0]->assertWritten(function (string $stream): bool {
             [
                 $thrownInFirstView,
                 $reportedInSecondView,
@@ -1150,7 +1150,7 @@ class ExceptionReportingTest extends TestCase
         $streams = $this->fakeEventsStreams();
 
         $triggered = false;
-        Exceptions::buildContextUsing(function () use (&$triggered) {
+        Exceptions::buildContextUsing(function () use (&$triggered): array {
             if (! $triggered) {
                 $triggered = true;
                 report(new RuntimeException('Nested, unrelated exception'));
@@ -1166,7 +1166,7 @@ class ExceptionReportingTest extends TestCase
         }
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWritten(function (string $stream) {
+        $streams[0]->assertWritten(function (string $stream): bool {
             $writes = array_map(
                 fn ($line) => json_decode($line, associative: true, flags: JSON_THROW_ON_ERROR),
                 explode("\n", trim($stream))
@@ -1213,7 +1213,7 @@ class ExceptionReportingTest extends TestCase
         ]);
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $json) use ($job) {
+        $streams[0]->assertWrittenJson(function (array $json) use ($job): bool {
             $this->assertTrue(Str::isUuid($json['execution_context']['attempt_id']));
             unset($json['execution_context']['attempt_id']);
 
@@ -1256,7 +1256,7 @@ class ExceptionReportingTest extends TestCase
         ]);
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $json) {
+        $streams[0]->assertWrittenJson(function (array $json): bool {
             $this->assertSame('queue-name.fifo', $json['execution_context']['queue']);
 
             return true;
@@ -1292,7 +1292,7 @@ class ExceptionReportingTest extends TestCase
         ]);
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $json) use ($job) {
+        $streams[0]->assertWrittenJson(function (array $json) use ($job): bool {
             $this->assertTrue(Str::isUuid($json['execution_context']['attempt_id']));
             unset($json['execution_context']['attempt_id']);
 
@@ -1321,7 +1321,7 @@ class ExceptionReportingTest extends TestCase
         );
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) use ($line) {
+        $streams[0]->assertWrittenJson(function (array $payload) use ($line): bool {
             $this->assertSame('Whoops!', $payload['message']);
             $this->assertIsList($payload['previous']);
             $this->assertCount(1, $payload['previous']);
@@ -1359,7 +1359,7 @@ class ExceptionReportingTest extends TestCase
         ));
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function ($payload) use ($line) {
+        $streams[0]->assertWrittenJson(function ($payload) use ($line): bool {
             $this->assertSame('Whoops!', $payload['message']);
             $this->assertIsList($payload['previous']);
             $this->assertCount(2, $payload['previous']);
@@ -1471,7 +1471,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        Route::get('/logout', function () {
+        Route::get('/logout', function (): string {
             Auth::logout();
 
             return 'ok';
@@ -1507,14 +1507,14 @@ class ExceptionReportingTest extends TestCase
         // A worker handles many jobs, so remembering the user would attribute
         // them to every job that follows. The user a job belongs to is the one
         // captured when the job was dispatched.
-        ExceptionReportingJobThatReportsException::dispatch(function () {
+        ExceptionReportingJobThatReportsException::dispatch(function (): void {
             Auth::setUser(new GenericUser(['id' => 'abc123', 'remember_token' => '']));
 
             report(new RuntimeException('While logged in!'));
 
             Auth::logout();
         });
-        ExceptionReportingJobThatReportsException::dispatch(fn () => true);
+        ExceptionReportingJobThatReportsException::dispatch(fn (): bool => true);
 
         Artisan::call('queue:work', [
             '--max-jobs' => 2,
@@ -1541,7 +1541,7 @@ class ExceptionReportingTest extends TestCase
         // user would attribute them to the rest of the run.
         $schedule = $this->app->make(Schedule::class);
 
-        $schedule->call(function () {
+        $schedule->call(function (): void {
             Auth::login(new GenericUser(['id' => 'abc123', 'password' => 'secret', 'remember_token' => '']));
 
             report(new RuntimeException('While logged in!'));
@@ -1655,7 +1655,7 @@ class ExceptionReportingTest extends TestCase
 
         Context::addHidden('laravel_cloud_user_id', 'abc123');
 
-        Route::get('/test', function () {
+        Route::get('/test', function (): string {
             report(new RuntimeException('Whoops before the guards are resolved!'));
 
             Auth::guard();
@@ -1684,8 +1684,8 @@ class ExceptionReportingTest extends TestCase
         $this->fakeEventsStreams();
         Config::set('queue.default', 'database');
 
-        Route::get('/test', function () {
-            ExceptionReportingJobThatReportsException::dispatch(fn () => true);
+        Route::get('/test', function (): string {
+            ExceptionReportingJobThatReportsException::dispatch(fn (): bool => true);
 
             return 'ok';
         });
@@ -1701,12 +1701,12 @@ class ExceptionReportingTest extends TestCase
         $this->fakeEventsStreams();
         Config::set('queue.default', 'database');
 
-        Route::get('/test', function () {
-            ExceptionReportingJobThatReportsException::dispatch(fn () => true);
+        Route::get('/test', function (): string {
+            ExceptionReportingJobThatReportsException::dispatch(fn (): bool => true);
 
             Auth::login(new GenericUser(['id' => 'abc123', 'password' => 'secret', 'remember_token' => '']));
 
-            ExceptionReportingJobThatReportsException::dispatch(fn () => true);
+            ExceptionReportingJobThatReportsException::dispatch(fn (): bool => true);
 
             return 'ok';
         });
@@ -1726,10 +1726,10 @@ class ExceptionReportingTest extends TestCase
         $this->fakeEventsStreams();
         Config::set('queue.default', 'database');
 
-        Route::get('/test', function () {
+        Route::get('/test', function (): string {
             Auth::logout();
 
-            ExceptionReportingJobThatReportsException::dispatch(fn () => true);
+            ExceptionReportingJobThatReportsException::dispatch(fn (): bool => true);
 
             return 'ok';
         });
@@ -1751,7 +1751,7 @@ class ExceptionReportingTest extends TestCase
 
         Context::addHidden('laravel_cloud_user_id', 'abc123');
         ExceptionReportingJobThatReportsException::dispatch(
-            fn () => ExceptionReportingJobThatReportsException::dispatch(fn () => true)
+            fn () => ExceptionReportingJobThatReportsException::dispatch(fn (): bool => true)
         );
 
         Artisan::call('queue:work', [
@@ -1776,7 +1776,7 @@ class ExceptionReportingTest extends TestCase
         // A job belongs to the user that dispatched it, rather than to any
         // user authenticated while handling it.
         Context::addHidden('laravel_cloud_user_id', 'dispatcher');
-        ExceptionReportingJobThatReportsException::dispatch(function () {
+        ExceptionReportingJobThatReportsException::dispatch(function (): void {
             Auth::setUser(new GenericUser(['id' => 'impersonated', 'remember_token' => '']));
             Auth::logout();
         });
@@ -1798,7 +1798,7 @@ class ExceptionReportingTest extends TestCase
         $streams = $this->fakeEventsStreams();
         Config::set('queue.default', 'database');
 
-        ExceptionReportingJobThatReportsException::dispatch(function () {
+        ExceptionReportingJobThatReportsException::dispatch(function (): void {
             Auth::login(new GenericUser(['id' => 'abc123', 'password' => 'secret', 'remember_token' => '']));
         });
 
@@ -1823,7 +1823,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        Artisan::command('test-command', function () {
+        Artisan::command('test-command', function (): void {
             $_SERVER['argv'] = ['artisan', 'test-command'];
             Auth::setUser(new GenericUser(['id' => 'abc123']));
             report(new RuntimeException('Whoops!'));
@@ -1844,7 +1844,7 @@ class ExceptionReportingTest extends TestCase
         Config::set('queue.default', 'database');
 
         Context::addHidden('laravel_cloud_user_id', 'abc123');
-        ExceptionReportingJobThatReportsException::dispatch(fn () => true);
+        ExceptionReportingJobThatReportsException::dispatch(fn (): bool => true);
 
         Artisan::call('queue:work', [
             '--max-jobs' => 1,
@@ -1901,7 +1901,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        Artisan::command('test-command', function () {
+        Artisan::command('test-command', function (): void {
             $_SERVER['argv'] = ['artisan', 'test-command'];
             report(new RuntimeException('Whoops!'));
         });
@@ -1909,7 +1909,7 @@ class ExceptionReportingTest extends TestCase
         $this->artisan('test-command')->assertOk();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertNotEmpty($payload['trace_id']);
             $this->assertTrue(Uuid::isValid($payload['trace_id']));
 
@@ -1922,7 +1922,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        Artisan::command('test-command', function () {
+        Artisan::command('test-command', function (): void {
             $_SERVER['argv'] = ['artisan', 'test-command'];
             report(new RuntimeException('Whoops!'));
             report(new RuntimeException('Whoops!'));
@@ -1931,7 +1931,7 @@ class ExceptionReportingTest extends TestCase
         $this->artisan('test-command')->assertOk();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWritten(function (string $stream) {
+        $streams[0]->assertWritten(function (string $stream): bool {
             $writes = explode("\n", $stream, 2);
             $this->assertCount(2, $writes);
 
@@ -1953,8 +1953,8 @@ class ExceptionReportingTest extends TestCase
         Config::set('queue.default', 'database');
         $_SERVER['LARAVEL_CLOUD_COMMAND_UUID'] = 'comm-465ebb4e-2f86-434f-8e1b-cc364f317cef';
 
-        Artisan::command('test-command', function () {
-            ExceptionReportingJobThatReportsException::dispatch(fn () => true);
+        Artisan::command('test-command', function (): void {
+            ExceptionReportingJobThatReportsException::dispatch(fn (): bool => true);
         });
         $this->artisan('test-command')->assertOk();
 
@@ -1982,11 +1982,11 @@ class ExceptionReportingTest extends TestCase
         $streams = $this->fakeEventsStreams();
         Config::set('queue.default', 'database');
 
-        Route::get('/test', function () {
+        Route::get('/test', function (): string {
             $this->setRunningInConsole(false);
 
             ExceptionReportingJobThatReportsException::dispatch(
-                fn () => ExceptionReportingJobThatReportsException::dispatch(fn () => true)
+                fn () => ExceptionReportingJobThatReportsException::dispatch(fn (): bool => true)
             );
 
             return 'ok';
@@ -2021,10 +2021,10 @@ class ExceptionReportingTest extends TestCase
         $this->fakeEventsStreams();
         Config::set('queue.default', 'database');
 
-        Route::get('/test', function () {
+        Route::get('/test', function (): string {
             $this->setRunningInConsole(false);
 
-            ExceptionReportingJobThatReportsException::dispatch(fn () => true);
+            ExceptionReportingJobThatReportsException::dispatch(fn (): bool => true);
 
             return 'ok';
         });
@@ -2051,7 +2051,7 @@ class ExceptionReportingTest extends TestCase
         $this->get('http://localhost/users/123?b=2&a=1&a=3&filter=a b&x[]=1&x[]=2&flag')->assertServerError();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame(
                 'http://localhost/users/123?b=2&a=1&a=3&filter=a b&x[]=1&x[]=2&flag',
                 $payload['execution_context']['url'],
@@ -2079,7 +2079,7 @@ class ExceptionReportingTest extends TestCase
         );
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             // The trailing slash is retained, rather than being trimmed.
             $this->assertSame(
                 'http://localhost/users/123/',
@@ -2104,7 +2104,7 @@ class ExceptionReportingTest extends TestCase
         $this->get('http://localhost/')->assertServerError();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             // The root path is reported, rather than the host alone.
             $this->assertSame(
                 'http://localhost/',
@@ -2140,7 +2140,7 @@ class ExceptionReportingTest extends TestCase
         $this->get('/test')->assertServerError();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame(now()->format('Y-m-d H:i:s.u'), $payload['execution_context']['timestamp']);
 
             return true;
@@ -2207,7 +2207,7 @@ class ExceptionReportingTest extends TestCase
             ->assertServerError();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $headers = $payload['execution_context']['headers'];
 
             $this->assertSame(['Basic [20 bytes redacted]'], $headers['authorization']);
@@ -2241,7 +2241,7 @@ class ExceptionReportingTest extends TestCase
             ->assertServerError();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $headers = $payload['execution_context']['headers'];
 
             $this->assertSame(['[6 bytes redacted]'], $headers['custom']);
@@ -2268,7 +2268,7 @@ class ExceptionReportingTest extends TestCase
             ->assertServerError();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $headers = $payload['execution_context']['headers'];
 
             $this->assertSame(['Basic dGF5bG9yOiRmNGM0ZDM='], $headers['authorization']);
@@ -2296,7 +2296,7 @@ class ExceptionReportingTest extends TestCase
             ->assertServerError();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $headers = $payload['execution_context']['headers'];
 
             // Values we cannot confidently parse are redacted in their entirety.
@@ -2322,7 +2322,7 @@ class ExceptionReportingTest extends TestCase
             ->assertServerError();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame([
                 '[5 bytes redacted]',
                 '[12 bytes redacted]',
@@ -2338,7 +2338,7 @@ class ExceptionReportingTest extends TestCase
         $streams = $this->fakeEventsStreams();
 
         $authorization = null;
-        Route::get('/test', function () use (&$authorization) {
+        Route::get('/test', function () use (&$authorization): void {
             $this->setRunningInConsole(false);
 
             report(new RuntimeException('Whoops!'));
@@ -2350,7 +2350,7 @@ class ExceptionReportingTest extends TestCase
             ->assertOk();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame(['Bearer [12 bytes redacted]'], $payload['execution_context']['headers']['authorization']);
 
             return true;
@@ -2373,7 +2373,7 @@ class ExceptionReportingTest extends TestCase
         $this->get('/test')->assertServerError();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertNull($payload['execution_context']['headers']);
             $this->assertSame('Whoops!', $payload['message']);
 
@@ -2389,14 +2389,14 @@ class ExceptionReportingTest extends TestCase
         Route::get('/test', function () {
             $this->setRunningInConsole(false);
 
-            request()->setRouteResolver(fn () => new RouteThatThrows('GET', '/test', []));
+            request()->setRouteResolver(fn (): RouteThatThrows => new RouteThatThrows('GET', '/test', []));
 
             throw new RuntimeException('Whoops!');
         });
         $this->get('/test')->assertServerError();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertNull($payload['execution_context']['route']);
             $this->assertSame('Whoops!', $payload['message']);
 
@@ -2422,7 +2422,7 @@ class ExceptionReportingTest extends TestCase
         $this->post('/test', ['key' => 'value'])->assertServerError();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertNull($payload['execution_context']['payload']);
             $this->assertSame('Whoops!', $payload['message']);
 
@@ -2445,7 +2445,7 @@ class ExceptionReportingTest extends TestCase
         $this->post('/test', ['key' => 'value'])->assertServerError();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertNull($payload['execution_context']['files']);
             $this->assertSame('Whoops!', $payload['message']);
 
@@ -2474,7 +2474,7 @@ class ExceptionReportingTest extends TestCase
         ]);
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function ($json) use ($job) {
+        $streams[0]->assertWrittenJson(function ($json) use ($job): bool {
             $this->assertSame('job', $json['execution_type']);
 
             $this->assertTrue(Str::isUuid($json['execution_context']['attempt_id']));
@@ -2505,7 +2505,7 @@ class ExceptionReportingTest extends TestCase
         report(new RuntimeException('Whoops!'));
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertArrayNotHasKey('trace_id', $payload);
             $this->assertArrayNotHasKey('execution_type', $payload);
             $this->assertArrayNotHasKey('execution_context', $payload);
@@ -2537,7 +2537,7 @@ class ExceptionReportingTest extends TestCase
         ]);
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function ($json) {
+        $streams[0]->assertWrittenJson(function ($json): bool {
             // Laravel\SerializableClosure reconstructs the closure via a
             // synthetic "laravel-serializable-closure://" stream wrapper
             // whose "path" is the closure's entire source code. This
@@ -2589,7 +2589,7 @@ class ExceptionReportingTest extends TestCase
         $this->assertCount(0, $streams);
 
         $popped = false;
-        Event::listen(function (JobPopping $event) use (&$popped) {
+        Event::listen(function (JobPopping $event) use (&$popped): void {
             if ($popped) {
                 report(new RuntimeException('Whoops!'));
             }
@@ -2607,7 +2607,7 @@ class ExceptionReportingTest extends TestCase
         ]);
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWritten(function (string $stream) use ($firstJob, $secondJob) {
+        $streams[0]->assertWritten(function (string $stream) use ($firstJob, $secondJob): bool {
             $writes = explode("\n", $stream, 3);
             $this->assertCount(3, $writes);
 
@@ -2671,7 +2671,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        Artisan::command('test-command', function () {
+        Artisan::command('test-command', function (): void {
             $_SERVER['argv'] = ['artisan', 'test-command'];
             report(new RuntimeException('Whoops!'));
         });
@@ -2699,7 +2699,7 @@ class ExceptionReportingTest extends TestCase
         $this->runArtisanCommand(['artisan', 'test-class-command', '--flag', 'value']);
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame(ExceptionReportingTestCommand::class, $payload['execution_context']['class']);
             $this->assertSame('test-class-command', $payload['execution_context']['name']);
             $this->assertSame($this->reportedCommandLine('test-class-command --flag=value'), $payload['execution_context']['command']);
@@ -2714,7 +2714,7 @@ class ExceptionReportingTest extends TestCase
         $streams = $this->fakeEventsStreams();
         LazilyResolvedTestCommand::$resolved = false;
 
-        Artisan::command('test-command', function () {
+        Artisan::command('test-command', function (): void {
             $_SERVER['argv'] = ['artisan', 'test-command'];
             report(new RuntimeException('Whoops!'));
         });
@@ -2789,7 +2789,7 @@ class ExceptionReportingTest extends TestCase
         $this->assertSame(3, ThrowingConstructorTestCommand::$constructionAttempts);
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             // The container wraps the constructor failure in an
             // EntryNotFoundException; the original exception is preserved
             // as the "previous" exception in the chain.
@@ -2816,7 +2816,7 @@ class ExceptionReportingTest extends TestCase
         $this->runArtisanCommand(['artisan', 'test-sensitive-command', 'taylor', 'hunter2', '--secret=shh', '--keep=this']);
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame(
                 $this->reportedCommandLine('test-sensitive-command taylor [7 bytes redacted] --secret=[3 bytes redacted] --keep=this'),
                 $payload['execution_context']['command'],
@@ -2835,7 +2835,7 @@ class ExceptionReportingTest extends TestCase
         $this->runArtisanCommand(['artisan', 'test-sensitive-command', 'taylor', 'hunter2', '--secret', 'shh']);
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             // The command line is rebuilt from the parsed input, so an option
             // given as separate tokens is reported in the "=" form.
             $this->assertSame(
@@ -2856,7 +2856,7 @@ class ExceptionReportingTest extends TestCase
         $this->runArtisanCommand(['artisan', 'test-sensitive-command', 'taylor', 'hunter2', '-p', 'shh']);
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             // The shortcut is reported by the option's name, and the password
             // argument is not redacted, as the configured fields have been
             // replaced.
@@ -2878,7 +2878,7 @@ class ExceptionReportingTest extends TestCase
         $this->runArtisanCommand(['artisan', 'test-sensitive-command', 'taylor', 'hunter2', '--token=first', '--token=second']);
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame(
                 $this->reportedCommandLine('test-sensitive-command taylor hunter2 --token=[5 bytes redacted] --token=[6 bytes redacted]'),
                 $payload['execution_context']['command'],
@@ -2897,7 +2897,7 @@ class ExceptionReportingTest extends TestCase
         $this->runArtisanCommand(['artisan', 'test-sensitive-command', 'taylor', 'hunter2', '--no-ansi']);
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame(
                 $this->reportedCommandLine('test-sensitive-command taylor [7 bytes redacted] --no-ansi'),
                 $payload['execution_context']['command'],
@@ -2916,7 +2916,7 @@ class ExceptionReportingTest extends TestCase
         $this->runArtisanCommand(['artisan', 'test-sensitive-command', 'taylor', 'hunter2', '--ansi']);
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame(
                 $this->reportedCommandLine('test-sensitive-command taylor [7 bytes redacted] --ansi'),
                 $payload['execution_context']['command'],
@@ -2935,7 +2935,7 @@ class ExceptionReportingTest extends TestCase
         $this->runArtisanCommand(['artisan', 'test-sensitive-command', 'taylor', 'hunter2', '--force', '--no-ansi']);
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             // Only string values are redacted, and a boolean's value is
             // the presence of the flag, which redacting would not hide.
             $this->assertSame(
@@ -2958,7 +2958,7 @@ class ExceptionReportingTest extends TestCase
         $this->runArtisanCommand(['artisan', 'test-sensitive-command', '', 'hunter2', '--secret=', '--keep=']);
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame(
                 $this->reportedCommandLine('test-sensitive-command '.escapeshellarg('').' [7 bytes redacted] --secret=[0 bytes redacted] --keep='.escapeshellarg('')),
                 $payload['execution_context']['command'],
@@ -2977,7 +2977,7 @@ class ExceptionReportingTest extends TestCase
         $this->runArtisanCommand(['artisan', 'test-sensitive-command', 'taylor', 'hunter2', '--token=first', '--token']);
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             // The second occurrence has no value to redact.
             $this->assertSame(
                 $this->reportedCommandLine('test-sensitive-command taylor [7 bytes redacted] --token=[5 bytes redacted] --token'),
@@ -2998,7 +2998,7 @@ class ExceptionReportingTest extends TestCase
         $this->runArtisanCommand(['artisan', 'test-sensitive-command', 'taylor', 'hunter2', 'first', 'second file']);
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame(
                 $this->reportedCommandLine('test-sensitive-command taylor [7 bytes redacted] first '.escapeshellarg('second file')),
                 $payload['execution_context']['command'],
@@ -3017,7 +3017,7 @@ class ExceptionReportingTest extends TestCase
         $this->runArtisanCommand(['artisan', 'test-sensitive-command', 'taylor', 'hunter2', 'first', 'second']);
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame(
                 $this->reportedCommandLine('test-sensitive-command taylor hunter2 [5 bytes redacted] [6 bytes redacted]'),
                 $payload['execution_context']['command'],
@@ -3037,7 +3037,7 @@ class ExceptionReportingTest extends TestCase
         $this->runArtisanCommand(['artisan', 'test-sensitive-command', 'taylor', 'hunter2', '--token=first', '--token=second value']);
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame(
                 $this->reportedCommandLine('test-sensitive-command taylor [7 bytes redacted] --token=first --token='.escapeshellarg('second value')),
                 $payload['execution_context']['command'],
@@ -3052,7 +3052,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        Artisan::command('test:namespaced-command {user}', function () {
+        Artisan::command('test:namespaced-command {user}', function (): void {
             $_SERVER['argv'] = ['artisan', 'test:namespaced-command', 'taylor'];
             report(new RuntimeException('Whoops!'));
         });
@@ -3060,7 +3060,7 @@ class ExceptionReportingTest extends TestCase
         $this->artisan('test:namespaced-command', ['user' => 'taylor'])->assertOk();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame(
                 $this->reportedCommandLine('test:namespaced-command taylor'),
                 $payload['execution_context']['command'],
@@ -3080,7 +3080,7 @@ class ExceptionReportingTest extends TestCase
         $this->runArtisanCommand(['artisan', 'test:canonical-command']);
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame('test:canonical-command', $payload['execution_context']['name']);
             $this->assertSame($this->reportedCommandLine('test:canonical-command'), $payload['execution_context']['command']);
 
@@ -3100,7 +3100,7 @@ class ExceptionReportingTest extends TestCase
         $this->runArtisanCommand(['artisan', 'test:can']);
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame('test:canonical-command', $payload['execution_context']['name']);
             $this->assertSame($this->reportedCommandLine('test:can'), $payload['execution_context']['command']);
 
@@ -3119,7 +3119,7 @@ class ExceptionReportingTest extends TestCase
         $this->runArtisanCommand(['artisan', 'test:outer-command', 'taylor']);
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             // The inner command starts while the outer one is still running.
             // The outer one is what the process was given, so it is reported,
             // and the inner one is not recorded anywhere.
@@ -3140,7 +3140,7 @@ class ExceptionReportingTest extends TestCase
         $this->runArtisanCommand(['artisan', 'test-sensitive-command', 'taylor', 'hunter2', '--secret']);
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             // There is no value to redact, and the option carries nothing
             // beyond the fact that it was given.
             $this->assertSame(
@@ -3161,7 +3161,7 @@ class ExceptionReportingTest extends TestCase
         $this->runArtisanCommand(['artisan', 'test-sensitive-command', 'taylor', 'hunter2', '--force']);
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             // Only the given tokens are reported, so the options carrying
             // their default values are left out.
             $this->assertSame(
@@ -3187,7 +3187,7 @@ class ExceptionReportingTest extends TestCase
         ($this->exceptionReporter())(new RuntimeException('Whoops!'));
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             // The command itself resolves, so only the command line is
             // unavailable. The rest of the context is still reported.
             $this->assertSame('test-sensitive-command', $payload['execution_context']['name']);
@@ -3212,7 +3212,7 @@ class ExceptionReportingTest extends TestCase
         ($this->exceptionReporter())(new RuntimeException('Whoops!'));
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             // The command itself resolves, so only the command line is
             // unavailable. The rest of the context is still reported.
             $this->assertSame('test-command', $payload['execution_context']['name']);
@@ -3233,7 +3233,7 @@ class ExceptionReportingTest extends TestCase
         ($this->exceptionReporter())(new RuntimeException('Whoops!'));
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             // The name falls back to the console input, while the class and
             // the command line, which both need the command itself, are
             // simply unknown.
@@ -3303,7 +3303,7 @@ class ExceptionReportingTest extends TestCase
         report(new RuntimeException('Whoops!'));
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame('php artisan test-class-command', $payload['execution_context']['name']);
             $this->assertSame(ExceptionReportingTestCommand::class, $payload['execution_context']['class']);
 
@@ -3325,7 +3325,7 @@ class ExceptionReportingTest extends TestCase
         report(new RuntimeException('Whoops!'));
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame('rsync -a /a /b', $payload['execution_context']['name']);
             $this->assertNull($payload['execution_context']['class']);
 
@@ -3417,7 +3417,7 @@ class ExceptionReportingTest extends TestCase
         report(new RuntimeException('Whoops!'));
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame(10, $payload['execution_context']['repeat_seconds']);
             $this->assertSame('* * * * *', $payload['execution_context']['cron']);
 
@@ -3466,7 +3466,7 @@ class ExceptionReportingTest extends TestCase
         report(new RuntimeException('Scheduled command [exit 1] failed with exit code [1].'));
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame('scheduled_task', $payload['execution_type']);
             $this->assertSame('exit 1', $payload['execution_context']['name']);
 
@@ -3581,7 +3581,7 @@ class ExceptionReportingTest extends TestCase
         report(new RuntimeException('Whoops!'));
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWritten(function (string $stream) {
+        $streams[0]->assertWritten(function (string $stream): bool {
             [$failure, $next] = array_map(
                 fn ($write) => json_decode($write, associative: true, flags: JSON_THROW_ON_ERROR),
                 array_slice(explode("\n", $stream), 0, 2),
@@ -3611,7 +3611,7 @@ class ExceptionReportingTest extends TestCase
         $this->runArtisanCommand(['artisan', 'schedule:run']);
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame('command', $payload['execution_type']);
             $this->assertSame('schedule:run', $payload['execution_context']['name']);
             $this->assertSame(
@@ -3632,7 +3632,7 @@ class ExceptionReportingTest extends TestCase
         $streams = $this->fakeEventsStreams();
 
         $line = null;
-        Route::get('/test', function () use (&$line) {
+        Route::get('/test', function () use (&$line): void {
             $this->setRunningInConsole(false);
             report(new FatalError(
                 message: 'Out of memory',
@@ -3647,7 +3647,7 @@ class ExceptionReportingTest extends TestCase
         $this->get('/test', ['Cloud-Request-ID' => '465ebb4e-2f86-434f-8e1b-cc364f317cef'])->assertOk();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) use ($line) {
+        $streams[0]->assertWrittenJson(function (array $payload) use ($line): bool {
             $this->assertTrue(Str::isUuid($payload['id']));
             unset($payload['id']);
 
@@ -3745,7 +3745,7 @@ class ExceptionReportingTest extends TestCase
         report($e);
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) use ($line) {
+        $streams[0]->assertWrittenJson(function (array $payload) use ($line): bool {
             $this->assertSame([
                 'file' => 'tests/Foundation/Cloud/ExceptionReportingTest.php',
                 'line' => $line,
@@ -3777,7 +3777,7 @@ class ExceptionReportingTest extends TestCase
         $reporter(new ExceptionThrownOnWindows);
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             $this->assertSame('tests/Foundation/Cloud/Whoops.php', $payload['trace'][0]['file']);
 
             return true;
@@ -3793,7 +3793,7 @@ class ExceptionReportingTest extends TestCase
         fclose($closedResource);
 
         try {
-            (function () use ($closedResource) {
+            (function () use ($closedResource): void {
                 (function ($one, $two, ...$rest) {
                     throw new RuntimeException('Whoops!');
                 })(null, false, ...[
@@ -3814,7 +3814,7 @@ class ExceptionReportingTest extends TestCase
         }
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function ($json) {
+        $streams[0]->assertWrittenJson(function ($json): bool {
             $this->assertSame([
                 'null',
                 'bool',
@@ -3844,12 +3844,12 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        (function ($one, $two) {
+        (function ($one, $two): void {
             report(new RuntimeException('Whoops!'));
         })('a', 'b');
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function ($json) {
+        $streams[0]->assertWrittenJson(function ($json): bool {
             $this->assertArrayNotHasKey('args', $json['trace'][1]);
             $this->assertSame('Whoops!', $json['message']);
 
@@ -3863,7 +3863,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        (function ($anonymousArgOne, $anonymousArgTwo) {
+        (function ($anonymousArgOne, $anonymousArgTwo): void {
             report(new RuntimeException('Whoops!'));
         })(new class {
             //
@@ -3874,7 +3874,7 @@ class ExceptionReportingTest extends TestCase
         });
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function ($json) {
+        $streams[0]->assertWrittenJson(function ($json): bool {
             // The name carries the path of the file the class was
             // declared in, which is not the same shape on every platform.
             $this->assertStringStartsWith("class@anonymous\0", $json['trace'][1]['args']['types'][0]);
@@ -3899,7 +3899,7 @@ class ExceptionReportingTest extends TestCase
         });
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function ($json) {
+        $streams[0]->assertWrittenJson(function ($json): bool {
             // The name carries the path of the file the class was
             // declared in, which is not the same shape on every platform.
             $this->assertStringStartsWith("RuntimeException@anonymous\0", $json['class']);
@@ -3914,7 +3914,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        Exceptions::buildContextUsing(fn () => [
+        Exceptions::buildContextUsing(fn (): array => [
             'unicode' => '😎',
             'float' => 1.0,
             'slashes' => 'https://example.com',
@@ -3924,7 +3924,7 @@ class ExceptionReportingTest extends TestCase
         report(new RuntimeException('Whoops!'));
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWritten(function ($json) {
+        $streams[0]->assertWritten(function ($json): bool {
             $this->assertStringContainsString('"unicode":"😎"', $json);
             $this->assertStringContainsString('"float":1.0', $json);
             $this->assertStringContainsString('"slashes":"https://example.com"', $json);
@@ -3940,7 +3940,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['stop' => $stopConfig]);
         $streams = $this->fakeEventsStreams();
         $reportableCalled = false;
-        Exceptions::reportable(function (Throwable $e) use (&$reportableCalled) {
+        Exceptions::reportable(function (Throwable $e) use (&$reportableCalled): void {
             $reportableCalled = true;
         });
 
@@ -3990,7 +3990,7 @@ class ExceptionReportingTest extends TestCase
     {
         $this->setupExceptionReporting();
         $this->fakeEventsStreams();
-        Events::$socketFactory = fn () => false;
+        Events::$socketFactory = fn (): bool => false;
         $this->captureErrorLog();
 
         $reporter = new ExceptionReporter(
@@ -4012,12 +4012,12 @@ class ExceptionReportingTest extends TestCase
     {
         $this->setupExceptionReporting(['stop' => true]);
         $streams = $this->fakeEventsStreams();
-        Events::$socketFactory = function () {
+        Events::$socketFactory = function (): bool {
             return false;
         };
         $this->captureErrorLog();
         $reportableCalled = false;
-        Exceptions::reportable(function (Throwable $e) use (&$reportableCalled) {
+        Exceptions::reportable(function (Throwable $e) use (&$reportableCalled): void {
             $reportableCalled = true;
         });
 
@@ -4051,13 +4051,13 @@ class ExceptionReportingTest extends TestCase
 
         // The jobs are dispatched from a command, as the queue would be, so
         // that the reporter has a command to resolve from the console input.
-        Artisan::command('test-command', function () {
+        Artisan::command('test-command', function (): void {
             $_SERVER['argv'] = ['artisan', 'test-command'];
 
-            dispatch(function () {
+            dispatch(function (): void {
                 report(new RuntimeException('Whoops!'));
             })->onQueue('sync');
-            dispatch_sync(function () {
+            dispatch_sync(function (): void {
                 report(new RuntimeException('Whoops!'));
             });
         });
@@ -4087,7 +4087,7 @@ class ExceptionReportingTest extends TestCase
         $this->get('/test', ['Cloud-Request-ID' => '465ebb4e-2f86-434f-8e1b-cc364f317cef'])->assertServerError();
 
         $this->assertCount(1, $streams);
-        $streams[0]->assertWrittenJson(function (array $payload) {
+        $streams[0]->assertWrittenJson(function (array $payload): bool {
             unset($payload['trace']); // we will test this in isolation
 
             $this->assertTrue(Str::isUuid($payload['id']));
@@ -4238,7 +4238,7 @@ class ExceptionReportingTest extends TestCase
 
         $streams[0]->assertWrittenJsonContains([], $this->reportedScheduledTasks++);
 
-        $streams[0]->assertWritten(function (string $stream) use (&$context) {
+        $streams[0]->assertWritten(function (string $stream) use (&$context): bool {
             $payload = json_decode(explode("\n", $stream)[$this->reportedScheduledTasks - 1], associative: true);
 
             $context = $payload['execution_context'];
@@ -4330,7 +4330,7 @@ class ExceptionReportingTest extends TestCase
 
     protected function setRunningInConsole(bool $runningInConsole): void
     {
-        (function () use ($runningInConsole) {
+        (function () use ($runningInConsole): void {
             $this->isRunningInConsole = $runningInConsole;
         })->call($this->app);
     }
@@ -4379,7 +4379,7 @@ class FakeStream
             'stream_close' => function (): void {
                 //
             },
-            'stream_seek' => fn () => 0,
+            'stream_seek' => fn (): int => 0,
             'url_stat' => fn (string $path, int $flags): array|false => false,
             default => throw new RuntimeException("FakeTcpStream method not implemented [{$name}]"),
         };

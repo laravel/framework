@@ -41,16 +41,16 @@ class RouteListCommandTest extends TestCase
 
         $laravel->instance(Kernel::class, $kernel);
 
-        $router->get('/example', function () {
+        $router->get('/example', function (): string {
             return 'Hello World';
         })->middleware('exampleMiddleware');
 
-        $router->get('/sub-example', function () {
+        $router->get('/sub-example', function (): string {
             return 'Hello World';
         })->domain('sub')
             ->middleware('exampleMiddleware');
 
-        $router->get('/example-group', function () {
+        $router->get('/example-group', function (): string {
             return 'Hello Group';
         })->middleware(['web', 'auth']);
 
@@ -263,7 +263,7 @@ class RouteListCommandTest extends TestCase
 
     public function testClosureRouteShowsPathInCli()
     {
-        RouteListCommand::resolveTerminalWidthUsing(fn () => 200);
+        RouteListCommand::resolveTerminalWidthUsing(fn (): int => 200);
 
         $this->app->call('route:list');
         $output = $this->app->output();
@@ -285,8 +285,8 @@ class RouteListCommandTest extends TestCase
 
         $laravel->instance(Kernel::class, $kernel);
 
-        $router->get('/contact', fn () => 'Contact')->name('contact.en');
-        $router->get('/お問い合わせ', fn () => 'Contact')->name('contact.ja');
+        $router->get('/contact', fn (): string => 'Contact')->name('contact.en');
+        $router->get('/お問い合わせ', fn (): string => 'Contact')->name('contact.ja');
 
         $command = new RouteListCommand($router);
         $command->setLaravel($laravel);
@@ -298,7 +298,7 @@ class RouteListCommandTest extends TestCase
         );
         $app->addCommands([$command]);
 
-        RouteListCommand::resolveTerminalWidthUsing(fn () => 80);
+        RouteListCommand::resolveTerminalWidthUsing(fn (): int => 80);
 
         $app->call('route:list');
         $lines = explode("\n", $app->output());

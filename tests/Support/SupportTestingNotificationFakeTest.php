@@ -57,7 +57,7 @@ class SupportTestingNotificationFakeTest extends TestCase
     {
         $this->fake->send($this->user, new NotificationStub);
 
-        $this->fake->assertSentTo($this->user, function (NotificationStub $notification) {
+        $this->fake->assertSentTo($this->user, function (NotificationStub $notification): bool {
             return true;
         });
     }
@@ -73,7 +73,7 @@ class SupportTestingNotificationFakeTest extends TestCase
     {
         $this->fake->send(new AnonymousNotifiable, new NotificationStub);
 
-        $this->fake->assertSentOnDemand(NotificationStub::class, function (NotificationStub $notification) {
+        $this->fake->assertSentOnDemand(NotificationStub::class, function (NotificationStub $notification): bool {
             return true;
         });
     }
@@ -105,7 +105,7 @@ class SupportTestingNotificationFakeTest extends TestCase
         $this->fake->send($this->user, new NotificationStub);
 
         try {
-            $this->fake->assertNotSentTo($this->user, function (NotificationStub $notification) {
+            $this->fake->assertNotSentTo($this->user, function (NotificationStub $notification): bool {
                 return true;
             });
             $this->fail();
@@ -249,7 +249,7 @@ class SupportTestingNotificationFakeTest extends TestCase
 
         $this->fake->send($user, new NotificationStub);
 
-        $this->fake->assertSentTo($user, NotificationStub::class, function ($notification, $channels, $notifiable, $locale) use ($user) {
+        $this->fake->assertSentTo($user, NotificationStub::class, function ($notification, $channels, $notifiable, $locale) use ($user): bool {
             return $notifiable === $user && $locale === 'au';
         });
     }
@@ -277,7 +277,7 @@ class SupportTestingNotificationFakeTest extends TestCase
         $this->fake->serializeAndRestore();
         $this->fake->send($this->user, new NotificationWithSerialization('hello'));
 
-        $this->fake->assertSentTo($this->user, NotificationWithSerialization::class, function ($notification) {
+        $this->fake->assertSentTo($this->user, NotificationWithSerialization::class, function ($notification): bool {
             return $notification->value === 'hello-serialized-unserialized';
         });
     }

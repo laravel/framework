@@ -127,7 +127,7 @@ class ContextIntegrationTest extends TestCase
             ],
         ];
 
-        Context::handleUnserializeExceptionsUsing(function ($e, $key, $value, $hidden) {
+        Context::handleUnserializeExceptionsUsing(function ($e, $key, $value, $hidden): string {
             if ($key === 'model') {
                 $this->assertSame('bad data', $value);
                 $this->assertFalse($hidden);

@@ -797,7 +797,7 @@ class MailMailableTest extends TestCase
         {
             public function toMailAttachment()
             {
-                return Attachment::fromData(fn () => 'bar', 'foo.jpg')->withMime('image/png');
+                return Attachment::fromData(fn (): string => 'bar', 'foo.jpg')->withMime('image/png');
             }
         });
 
@@ -817,7 +817,7 @@ class MailMailableTest extends TestCase
         {
             public function toMailAttachment()
             {
-                return Attachment::fromData(fn () => 'bar')->withMime('image/png');
+                return Attachment::fromData(fn (): string => 'bar')->withMime('image/png');
             }
         };
 
@@ -839,7 +839,7 @@ class MailMailableTest extends TestCase
         {
             public function toMailAttachment()
             {
-                return Attachment::fromData(fn () => 'bar')->withMime('image/png');
+                return Attachment::fromData(fn (): string => 'bar')->withMime('image/png');
             }
         };
 
@@ -861,7 +861,7 @@ class MailMailableTest extends TestCase
             public function attachments()
             {
                 return [
-                    Attachment::fromData(fn () => 'bar')
+                    Attachment::fromData(fn (): string => 'bar')
                         ->withMime('image/png')
                         ->as('foo.jpg'),
                 ];
@@ -871,7 +871,7 @@ class MailMailableTest extends TestCase
         {
             public function toMailAttachment()
             {
-                return Attachment::fromData(fn () => 'bar');
+                return Attachment::fromData(fn (): string => 'bar');
             }
         };
 
@@ -1001,7 +1001,7 @@ class MailMailableTest extends TestCase
         $this->assertFalse($mailable->hasAttachedData('data', 'bar.jpg', ['mime' => 'text/html']));
 
         $mailable = new WelcomeMailableStub;
-        $mailable->attach(Attachment::fromData(fn () => 'data', 'foo.jpg'));
+        $mailable->attach(Attachment::fromData(fn (): string => 'data', 'foo.jpg'));
 
         $this->assertTrue($mailable->hasAttachedData('data', 'foo.jpg'));
         $this->assertFalse($mailable->hasAttachedData('xxxx', 'foo.jpg'));
@@ -1009,7 +1009,7 @@ class MailMailableTest extends TestCase
         $this->assertFalse($mailable->hasAttachedData('data', 'foo.jpg', ['mime' => 'text/css']));
 
         $mailable = new WelcomeMailableStub;
-        $mailable->attach(Attachment::fromData(fn () => 'data', 'bar.jpg')->withMime('text/css'));
+        $mailable->attach(Attachment::fromData(fn (): string => 'data', 'bar.jpg')->withMime('text/css'));
 
         $this->assertTrue($mailable->hasAttachedData('data', 'bar.jpg', ['mime' => 'text/css']));
         $this->assertFalse($mailable->hasAttachedData('xxxx', 'bar.jpg', ['mime' => 'text/css']));
@@ -1283,7 +1283,7 @@ class MailMailableTest extends TestCase
         $mail->tap(fn ($mailable) => $mailable->to('taylor@laravel.com', 'Taylor Otwell'));
         $mail->tap(fn ($mailable) => $mailable->subject('Test Subject!'));
 
-        $mail->tap(function ($mailable) {
+        $mail->tap(function ($mailable): void {
             $mailable->assertTo('taylor@laravel.com')
                 ->assertHasSubject('Test Subject!');
         });

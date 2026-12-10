@@ -74,7 +74,7 @@ class FailOnExceptionMiddlewareTest extends TestCase
     public function test_can_test_against_job_properties($value, bool $expectedToFail): void
     {
         FailOnExceptionMiddlewareTestJob::$_middleware = [
-            new FailOnException(fn ($thrown, $job) => $job->value === 'abc'),
+            new FailOnException(fn ($thrown, $job): bool => $job->value === 'abc'),
         ];
 
         $job = new FailOnExceptionMiddlewareTestJob(InvalidArgumentException::class, $value);

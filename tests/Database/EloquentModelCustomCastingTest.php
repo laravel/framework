@@ -42,7 +42,7 @@ class EloquentModelCustomCastingTest extends TestCase
      */
     public function createSchema()
     {
-        $this->schema()->create('casting_table', function (Blueprint $table) {
+        $this->schema()->create('casting_table', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('address_line_one');
             $table->string('address_line_two');
@@ -51,17 +51,17 @@ class EloquentModelCustomCastingTest extends TestCase
             $table->timestamps();
         });
 
-        $this->schema()->create('members', function (Blueprint $table) {
+        $this->schema()->create('members', function (Blueprint $table): void {
             $table->increments('id');
             $table->decimal('amount', 4, 2);
         });
 
-        $this->schema()->create('documents', function (Blueprint $table) {
+        $this->schema()->create('documents', function (Blueprint $table): void {
             $table->increments('id');
             $table->json('document');
         });
 
-        $this->schema()->create('people', function (Blueprint $table) {
+        $this->schema()->create('people', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('address_line_one');
             $table->string('address_line_two');

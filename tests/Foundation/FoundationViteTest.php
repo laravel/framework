@@ -168,7 +168,7 @@ class FoundationViteTest extends TestCase
 
     public function testItCanGenerateCspNonceWithHotFile()
     {
-        Str::createRandomStringsUsing(fn ($length) => "random-string-with-length:{$length}");
+        Str::createRandomStringsUsing(fn ($length): string => "random-string-with-length:{$length}");
         $this->makeViteHotFile();
 
         $nonce = ViteFacade::useCspNonce();
@@ -188,7 +188,7 @@ class FoundationViteTest extends TestCase
 
     public function testItCanGenerateCspNonceWithManifest()
     {
-        Str::createRandomStringsUsing(fn ($length) => "random-string-with-length:{$length}");
+        Str::createRandomStringsUsing(fn ($length): string => "random-string-with-length:{$length}");
         $this->makeViteManifest();
 
         $nonce = ViteFacade::useCspNonce();
@@ -390,7 +390,7 @@ class FoundationViteTest extends TestCase
         ViteFacade::useScriptTagAttributes([
             'general' => 'attribute',
         ]);
-        ViteFacade::useScriptTagAttributes(function ($src, $url, $chunk, $manifest) {
+        ViteFacade::useScriptTagAttributes(function ($src, $url, $chunk, $manifest): array {
             $this->assertSame('resources/js/app.js', $src);
             $this->assertSame('https://example.com/build/assets/app.versioned.js', $url);
             $this->assertSame([
@@ -461,7 +461,7 @@ class FoundationViteTest extends TestCase
         ViteFacade::useStyleTagAttributes([
             'general' => 'attribute',
         ]);
-        ViteFacade::useStyleTagAttributes(function ($src, $url, $chunk, $manifest) {
+        ViteFacade::useStyleTagAttributes(function ($src, $url, $chunk, $manifest): array {
             $this->assertSame('resources/css/app.css', $src);
             $this->assertSame('https://example.com/build/assets/app.versioned.css', $url);
             $this->assertSame([
@@ -533,7 +533,7 @@ class FoundationViteTest extends TestCase
             ['src' => '@vite/client', 'url' => 'http://localhost:3000/@vite/client'],
             ['src' => 'resources/js/app.js', 'url' => 'http://localhost:3000/resources/js/app.js'],
         ];
-        ViteFacade::useScriptTagAttributes(function ($src, $url, $chunk, $manifest) use (&$expectedArguments) {
+        ViteFacade::useScriptTagAttributes(function ($src, $url, $chunk, $manifest) use (&$expectedArguments): array {
             $args = array_shift($expectedArguments);
 
             $this->assertSame($args['src'], $src);
@@ -565,7 +565,7 @@ class FoundationViteTest extends TestCase
         ViteFacade::useStyleTagAttributes([
             'general' => 'attribute',
         ]);
-        ViteFacade::useStyleTagAttributes(function ($src, $url, $chunk, $manifest) {
+        ViteFacade::useStyleTagAttributes(function ($src, $url, $chunk, $manifest): array {
             $this->assertSame('resources/css/app.css', $src);
             $this->assertSame('http://localhost:3000/resources/css/app.css', $url);
             $this->assertNull($chunk);
@@ -745,7 +745,7 @@ class FoundationViteTest extends TestCase
         $this->assertSame("https://cdn.app.com/{$buildDir}/assets/profile.versioned.png", $vite->asset('resources/images/profile.png'));
 
         // custom behaviour
-        $vite->createAssetPathsUsing(function ($path) {
+        $vite->createAssetPathsUsing(function ($path): string {
             return 'https://tenant-cdn.app.com/'.$path;
         });
         $this->assertSame("https://tenant-cdn.app.com/{$buildDir}/assets/profile.versioned.png", $vite->asset('resources/images/profile.png'));
@@ -869,7 +869,7 @@ class FoundationViteTest extends TestCase
         ViteFacade::usePreloadTagAttributes([
             'general' => 'attribute',
         ]);
-        ViteFacade::usePreloadTagAttributes(function ($src, $url, $chunk, $manifest) use ($buildDir) {
+        ViteFacade::usePreloadTagAttributes(function ($src, $url, $chunk, $manifest) use ($buildDir): array {
             $this->assertSame([
                 'resources/js/app.js' => [
                     'src' => 'resources/js/app.js',
@@ -891,7 +891,7 @@ class FoundationViteTest extends TestCase
             ], $manifest);
 
             (match ($src) {
-                'resources/js/app.js' => function () use ($url, $chunk, $buildDir) {
+                'resources/js/app.js' => function () use ($url, $chunk, $buildDir): void {
                     $this->assertSame("https://example.com/{$buildDir}/assets/app.versioned.js", $url);
                     $this->assertSame([
                         'src' => 'resources/js/app.js',
@@ -904,13 +904,13 @@ class FoundationViteTest extends TestCase
                         ],
                     ], $chunk);
                 },
-                'import.js' => function () use ($url, $chunk, $buildDir) {
+                'import.js' => function () use ($url, $chunk, $buildDir): void {
                     $this->assertSame("https://example.com/{$buildDir}/assets/import.versioned.js", $url);
                     $this->assertSame([
                         'file' => 'assets/import.versioned.js',
                     ], $chunk);
                 },
-                'resources/css/app.css' => function () use ($url, $chunk, $buildDir) {
+                'resources/css/app.css' => function () use ($url, $chunk, $buildDir): void {
                     $this->assertSame("https://example.com/{$buildDir}/assets/app.versioned.css", $url);
                     $this->assertSame([
                         'src' => 'resources/css/app.css',
@@ -1046,7 +1046,7 @@ class FoundationViteTest extends TestCase
             ], $manifest);
 
             (match ($src) {
-                'resources/js/app.js' => function () use ($url, $chunk, $buildDir) {
+                'resources/js/app.js' => function () use ($url, $chunk, $buildDir): void {
                     $this->assertSame("https://example.com/{$buildDir}/assets/app.versioned.js", $url);
                     $this->assertSame([
                         'src' => 'resources/js/app.js',
@@ -1061,33 +1061,33 @@ class FoundationViteTest extends TestCase
                         ],
                     ], $chunk);
                 },
-                'resources/js/app-nopreload.js' => function () use ($url, $chunk, $buildDir) {
+                'resources/js/app-nopreload.js' => function () use ($url, $chunk, $buildDir): void {
                     $this->assertSame("https://example.com/{$buildDir}/assets/app-nopreload.versioned.js", $url);
                     $this->assertSame([
                         'src' => 'resources/js/app-nopreload.js',
                         'file' => 'assets/app-nopreload.versioned.js',
                     ], $chunk);
                 },
-                'import.js' => function () use ($url, $chunk, $buildDir) {
+                'import.js' => function () use ($url, $chunk, $buildDir): void {
                     $this->assertSame("https://example.com/{$buildDir}/assets/import.versioned.js", $url);
                     $this->assertSame([
                         'file' => 'assets/import.versioned.js',
                     ], $chunk);
                 },
-                'import-nopreload.js' => function () use ($url, $chunk, $buildDir) {
+                'import-nopreload.js' => function () use ($url, $chunk, $buildDir): void {
                     $this->assertSame("https://example.com/{$buildDir}/assets/import-nopreload.versioned.js", $url);
                     $this->assertSame([
                         'file' => 'assets/import-nopreload.versioned.js',
                     ], $chunk);
                 },
-                'resources/css/app.css' => function () use ($url, $chunk, $buildDir) {
+                'resources/css/app.css' => function () use ($url, $chunk, $buildDir): void {
                     $this->assertSame("https://example.com/{$buildDir}/assets/app.versioned.css", $url);
                     $this->assertSame([
                         'src' => 'resources/css/app.css',
                         'file' => 'assets/app.versioned.css',
                     ], $chunk);
                 },
-                'resources/css/app-nopreload.css' => function () use ($url, $chunk, $buildDir) {
+                'resources/css/app-nopreload.css' => function () use ($url, $chunk, $buildDir): void {
                     $this->assertSame("https://example.com/{$buildDir}/assets/app-nopreload.versioned.css", $url);
                     $this->assertSame([
                         'src' => 'resources/css/app-nopreload.css',

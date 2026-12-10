@@ -446,7 +446,7 @@ class MockedConnectionModel extends Model
         $processor = new Processor;
         $mock->allows('getPostProcessor')->returns($processor);
         $mock->allows('getName')->returns('name');
-        $mock->allows('query')->resolves(function () use ($mock, $grammar, $processor) {
+        $mock->allows('query')->resolves(function () use ($mock, $grammar, $processor): BaseBuilder {
             return new BaseBuilder($mock, $grammar, $processor);
         });
 

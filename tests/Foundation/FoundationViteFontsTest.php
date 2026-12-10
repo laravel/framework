@@ -122,7 +122,7 @@ class FoundationViteFontsTest extends TestCase
         $this->makeFontsManifest();
         $this->makeFontsCssFile('build', 'assets/fonts-abc123.css', "@font-face { font-family: 'Inter'; }");
 
-        ViteFacade::createAssetPathsUsing(fn ($path) => "https://cdn.example.com/{$path}");
+        ViteFacade::createAssetPathsUsing(fn ($path): string => "https://cdn.example.com/{$path}");
 
         $result = app(Vite::class)->fonts();
 
@@ -136,7 +136,7 @@ class FoundationViteFontsTest extends TestCase
 
     public function testFontsAppliesCspNonceToStyleAndPreloads()
     {
-        Str::createRandomStringsUsing(fn ($length) => "random-string-with-length:{$length}");
+        Str::createRandomStringsUsing(fn ($length): string => "random-string-with-length:{$length}");
         $this->makeFontsManifest();
         $this->makeFontsCssFile('build', 'assets/fonts-abc123.css', "@font-face { font-family: 'Inter'; }");
 
@@ -156,7 +156,7 @@ class FoundationViteFontsTest extends TestCase
         $this->makeFontsManifest();
         $this->makeFontsCssFile('build', 'assets/fonts-abc123.css', "@font-face { font-family: 'Inter'; }");
 
-        ViteFacade::usePreloadTagAttributes(fn ($src, $url, $chunk, $manifest) => [
+        ViteFacade::usePreloadTagAttributes(fn ($src, $url, $chunk, $manifest): array => [
             'data-turbo-track' => 'reload',
         ]);
 
@@ -170,7 +170,7 @@ class FoundationViteFontsTest extends TestCase
         $this->makeFontsManifest();
         $this->makeFontsCssFile('build', 'assets/fonts-abc123.css', "@font-face { font-family: 'Inter'; }");
 
-        ViteFacade::usePreloadTagAttributes(fn () => false);
+        ViteFacade::usePreloadTagAttributes(fn (): bool => false);
 
         $result = app(Vite::class)->fonts()->toHtml();
 
@@ -281,7 +281,7 @@ class FoundationViteFontsTest extends TestCase
 
         $receivedSrc = null;
 
-        ViteFacade::usePreloadTagAttributes(function ($src, $url, $chunk, $manifest) use (&$receivedSrc) {
+        ViteFacade::usePreloadTagAttributes(function ($src, $url, $chunk, $manifest) use (&$receivedSrc): array {
             $receivedSrc = $src;
 
             return [];

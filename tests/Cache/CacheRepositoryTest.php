@@ -76,7 +76,7 @@ class CacheRepositoryTest extends TestCase
         $repo = $this->getRepository();
         $repo->getStore()->expects('get')->times(2)->returns(null);
         $this->assertSame('bar', $repo->get('foo', 'bar'));
-        $this->assertSame('baz', $repo->get('boom', function () {
+        $this->assertSame('baz', $repo->get('boom', function (): string {
             return 'baz';
         }));
     }
@@ -115,7 +115,7 @@ class CacheRepositoryTest extends TestCase
         $repo = $this->getRepository();
         $repo->getStore()->expects('get')->returns(null);
         $repo->getStore()->expects('put')->with('foo', 'bar', 10);
-        $result = $repo->remember('foo', 10, function () {
+        $result = $repo->remember('foo', 10, function (): string {
             return 'bar';
         });
         $this->assertSame('bar', $result);
@@ -124,11 +124,11 @@ class CacheRepositoryTest extends TestCase
         $repo->getStore()->expects('get')->times(2)->returns(null);
         $repo->getStore()->expects('put')->with('foo', 'bar', 602);
         $repo->getStore()->expects('put')->with('baz', 'qux', 598);
-        $result = $repo->remember('foo', Carbon::now()->addMinutes(10)->addSeconds(2), function () {
+        $result = $repo->remember('foo', Carbon::now()->addMinutes(10)->addSeconds(2), function (): string {
             return 'bar';
         });
         $this->assertSame('bar', $result);
-        $result = $repo->remember('baz', Carbon::now()->addMinutes(10)->subSeconds(2), function () {
+        $result = $repo->remember('baz', Carbon::now()->addMinutes(10)->subSeconds(2), function (): string {
             return 'qux';
         });
         $this->assertSame('qux', $result);
@@ -137,9 +137,9 @@ class CacheRepositoryTest extends TestCase
         $repo = $this->getRepository();
         $repo->getStore()->expects('get')->returns(null);
         $repo->getStore()->expects('put')->with('foo', 'bar', 10);
-        $result = $repo->remember('foo', function () {
+        $result = $repo->remember('foo', function (): int {
             return 10;
-        }, function () {
+        }, function (): string {
             return 'bar';
         });
         $this->assertSame('bar', $result);
@@ -151,7 +151,7 @@ class CacheRepositoryTest extends TestCase
         $repo->getStore()->expects('get')->with('foo')->returns('bar');
         $repo->getStore()->expects('put')->never();
 
-        $result = $repo->rememberWithWarmth('foo', 10, function () {
+        $result = $repo->rememberWithWarmth('foo', 10, function (): void {
             $this->fail('The cache callback should not be called.');
         });
 
@@ -164,11 +164,11 @@ class CacheRepositoryTest extends TestCase
         $repo->getStore()->expects('get')->with('foo')->returns(null);
         $repo->getStore()->expects('put')->with('foo', 'bar', 10);
 
-        $result = $repo->rememberWithWarmth('foo', function ($value) {
+        $result = $repo->rememberWithWarmth('foo', function ($value): int {
             $this->assertSame('bar', $value);
 
             return 10;
-        }, function () {
+        }, function (): string {
             return 'bar';
         });
 
@@ -180,7 +180,7 @@ class CacheRepositoryTest extends TestCase
         $repo = $this->getRepository();
         $repo->getStore()->expects('get')->returns(null);
         $repo->getStore()->expects('forever')->with('foo', 'bar');
-        $result = $repo->rememberForever('foo', function () {
+        $result = $repo->rememberForever('foo', function (): string {
             return 'bar';
         });
         $this->assertSame('bar', $result);
@@ -327,7 +327,7 @@ class CacheRepositoryTest extends TestCase
     public function testRegisterMacroWithNonStaticCall()
     {
         $repo = $this->getRepository();
-        $repo::macro(__CLASS__, function () {
+        $repo::macro(__CLASS__, function (): string {
             return 'Taylor';
         });
         $this->assertSame('Taylor', $repo->{__CLASS__}());
@@ -559,7 +559,7 @@ class CacheRepositoryTest extends TestCase
     {
         $repo = new Repository(new ArrayStore);
 
-        $result = $repo->withoutOverlapping('foo', function () {
+        $result = $repo->withoutOverlapping('foo', function (): string {
             return 'bar';
         });
 
@@ -577,7 +577,7 @@ class CacheRepositoryTest extends TestCase
             return $callback();
         });
 
-        $result = $repo->withoutOverlapping('foo', function () {
+        $result = $repo->withoutOverlapping('foo', function (): string {
             return 'bar';
         }, 30, 15);
 
@@ -595,7 +595,7 @@ class CacheRepositoryTest extends TestCase
             return $callback();
         });
 
-        $result = $repo->withoutOverlapping('foo', function () {
+        $result = $repo->withoutOverlapping('foo', function (): string {
             return 'bar';
         }, 10, 10, 'my-owner');
 
@@ -611,7 +611,7 @@ class CacheRepositoryTest extends TestCase
         $called = false;
 
         try {
-            $repo->withoutOverlapping('foo', function () use (&$called) {
+            $repo->withoutOverlapping('foo', function () use (&$called): void {
                 $called = true;
             }, 10, 0);
 
@@ -643,7 +643,7 @@ class CacheRepositoryTest extends TestCase
         $class = null;
         $key = null;
 
-        Repository::handleUnserializableClassUsing(function ($k, $c) use (&$class, &$key) {
+        Repository::handleUnserializableClassUsing(function ($k, $c) use (&$class, &$key): void {
             $key = $k;
             $class = $c;
         });
@@ -659,7 +659,7 @@ class CacheRepositoryTest extends TestCase
     public function testManyCallsHandlerForEachIncompleteClass()
     {
         $handled = [];
-        Repository::handleUnserializableClassUsing(function ($key, $class) use (&$handled) {
+        Repository::handleUnserializableClassUsing(function ($key, $class) use (&$handled): void {
             $handled[] = $key;
         });
 

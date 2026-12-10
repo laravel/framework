@@ -136,10 +136,10 @@ class ValidationDateRuleTest extends TestCase
 
         $rule = Rule::date()
             ->format('Y-m-d')
-            ->when(true, function ($rule) {
+            ->when(true, function ($rule): void {
                 $rule->after('2024-01-01');
             })
-            ->unless(true, function ($rule) {
+            ->unless(true, function ($rule): void {
                 $rule->before('2025-01-01');
             });
         $this->assertSame('date_format:Y-m-d|after:2024-01-01', (string) $rule);

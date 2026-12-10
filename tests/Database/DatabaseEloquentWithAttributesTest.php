@@ -125,7 +125,7 @@ class DatabaseEloquentWithAttributesTest extends TestCase
 
     protected function bootTable(): void
     {
-        $this->schema()->create((new WithAttributesModel)->getTable(), function ($table) {
+        $this->schema()->create((new WithAttributesModel)->getTable(), function ($table): void {
             $table->id();
             $table->boolean('is_admin');
             $table->string('first_name');

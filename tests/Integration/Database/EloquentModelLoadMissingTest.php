@@ -13,23 +13,23 @@ class EloquentModelLoadMissingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name');
         });
 
-        Schema::create('comment_mentions_users', function (Blueprint $table) {
+        Schema::create('comment_mentions_users', function (Blueprint $table): void {
             $table->unsignedInteger('comment_id');
             $table->unsignedInteger('user_id');
         });
 
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('first_comment_id')->nullable();
             $table->string('content')->nullable();
         });
 
-        Schema::create('comments', function (Blueprint $table) {
+        Schema::create('comments', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('parent_id')->nullable();
             $table->unsignedInteger('post_id');
@@ -92,7 +92,7 @@ class Comment extends Model
     public function content(): Attribute
     {
         return new Attribute(function (?string $value) {
-            return preg_replace_callback('/<u:(\d+)>/', function ($matches) {
+            return preg_replace_callback('/<u:(\d+)>/', function ($matches): string {
                 return '@'.$this->mentionsUsers->find($matches[1])?->name;
             }, $value);
         });

@@ -40,18 +40,18 @@ class DatabaseEloquentCollectionTest extends TestCase
 
     protected function createSchema()
     {
-        $this->schema()->create('users', function ($table) {
+        $this->schema()->create('users', function ($table): void {
             $table->increments('id');
             $table->string('email')->unique();
         });
 
-        $this->schema()->create('articles', function ($table) {
+        $this->schema()->create('articles', function ($table): void {
             $table->increments('id');
             $table->integer('user_id');
             $table->string('title');
         });
 
-        $this->schema()->create('comments', function ($table) {
+        $this->schema()->create('comments', function ($table): void {
             $table->increments('id');
             $table->integer('article_id');
             $table->string('content');
@@ -163,17 +163,17 @@ class DatabaseEloquentCollectionTest extends TestCase
         $mockModel2 = (new TestEloquentCollectionModel)->forceFill(['id' => 2]);
         $c = new Collection([$mockModel1, $mockModel2]);
 
-        $this->assertTrue($c->contains(function ($model) {
+        $this->assertTrue($c->contains(function ($model): bool {
             return $model->getKey() < 2;
         }));
-        $this->assertFalse($c->contains(function ($model) {
+        $this->assertFalse($c->contains(function ($model): bool {
             return $model->getKey() > 2;
         }));
 
-        $this->assertFalse($c->doesntContain(function ($model) {
+        $this->assertFalse($c->doesntContain(function ($model): bool {
             return $model->getKey() < 2;
         }));
-        $this->assertTrue($c->doesntContain(function ($model) {
+        $this->assertTrue($c->doesntContain(function ($model): bool {
             return $model->getKey() > 2;
         }));
     }
@@ -357,7 +357,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $one = new TestEloquentCollectionModel;
         $two = new TestEloquentCollectionModel;
 
-        $c = (new Collection([$one, $two]))->map(function ($item) {
+        $c = (new Collection([$one, $two]))->map(function ($item): string {
             return 'not-a-model';
         });
 
@@ -372,7 +372,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $c = new Collection([$one, $two]);
 
         $key = 0;
-        $cAfterMap = $c->mapWithKeys(function ($item) use (&$key) {
+        $cAfterMap = $c->mapWithKeys(function ($item) use (&$key): array {
             return [$key++ => $item];
         });
 
@@ -386,7 +386,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $two = new TestEloquentCollectionModel;
 
         $key = 0;
-        $c = (new Collection([$one, $two]))->mapWithKeys(function ($item) use (&$key) {
+        $c = (new Collection([$one, $two]))->mapWithKeys(function ($item) use (&$key): array {
             return [$key++ => 'not-a-model'];
         });
 
@@ -790,7 +790,7 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertEquals([1 => 1, 2 => 2, 3 => 3], $c->pluck('id', 'id')->all());
         $this->assertInstanceOf(BaseCollection::class, $c->pluck('test'));
 
-        $this->assertEquals(['John (US)', 'Jane (NL)', 'Taylor (US)'], $c->pluck(fn (TestEloquentCollectionModel $model) => "{$model->name} ({$model->country})")->all());
+        $this->assertEquals(['John (US)', 'Jane (NL)', 'Taylor (US)'], $c->pluck(fn (TestEloquentCollectionModel $model): string => "{$model->name} ({$model->country})")->all());
     }
 
     /**

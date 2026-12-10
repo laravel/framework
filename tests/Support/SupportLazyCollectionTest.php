@@ -79,7 +79,7 @@ class SupportLazyCollectionTest extends TestCase
 
     public function testCanCreateCollectionFromNonGeneratorFunction()
     {
-        $data = LazyCollection::make(function () {
+        $data = LazyCollection::make(function (): string {
             return 'laravel';
         });
 
@@ -177,7 +177,7 @@ class SupportLazyCollectionTest extends TestCase
             yield 'key' => 2;
         })->remember();
 
-        $results = $collection->map(function ($value, $key) {
+        $results = $collection->map(function ($value, $key): array {
             return [$key, $value];
         })->values()->all();
 
@@ -195,7 +195,7 @@ class SupportLazyCollectionTest extends TestCase
         // The clock moves forward one minute for each item, reaching the timeout on the second.
         $results = LazyCollection::times(10)
             ->tapEach(fn ($number) => Carbon::setTestNow((clone $timeout)->sub(2 - $number, 'minute')))
-            ->takeUntilTimeout($timeout, function ($value, $key) use (&$timedOutWith) {
+            ->takeUntilTimeout($timeout, function ($value, $key) use (&$timedOutWith): void {
                 $timedOutWith = [$value, $key];
             })
             ->all();
@@ -210,7 +210,7 @@ class SupportLazyCollectionTest extends TestCase
 
         $tapped = [];
 
-        $data = $data->tapEach(function ($value, $key) use (&$tapped) {
+        $data = $data->tapEach(function ($value, $key) use (&$tapped): void {
             $tapped[$key] = $value;
         });
 
@@ -230,7 +230,7 @@ class SupportLazyCollectionTest extends TestCase
             ->throttle(2)
             ->all();
 
-        Sleep::assertSlept(function (Duration $duration) {
+        Sleep::assertSlept(function (Duration $duration): bool {
             $this->assertEqualsWithDelta(
                 2_000_000, $duration->totalMicroseconds, 1_000
             );
@@ -250,7 +250,7 @@ class SupportLazyCollectionTest extends TestCase
 
         $data = LazyCollection::times(3)
             ->throttle(3)
-            ->tapEach(function ($value, $index) {
+            ->tapEach(function ($value, $index): void {
                 if ($index == 1) {
                     // Travel in time...
                     (new Wormhole(1))->second();
@@ -258,7 +258,7 @@ class SupportLazyCollectionTest extends TestCase
             })
             ->all();
 
-        Sleep::assertSlept(function (Duration $duration, int $index) {
+        Sleep::assertSlept(function (Duration $duration, int $index): bool {
             $expectation = $index == 1 ? 2_000_000 : 3_000_000;
 
             $this->assertEqualsWithDelta(
@@ -301,7 +301,7 @@ class SupportLazyCollectionTest extends TestCase
         ]);
 
         // Test finding item after the one that matches a condition
-        $result = $users->after(function ($user) {
+        $result = $users->after(function ($user): bool {
             return $user['name'] === 'Jeffrey';
         });
 
@@ -325,7 +325,7 @@ class SupportLazyCollectionTest extends TestCase
             ['name' => 'Jeffrey', 'age' => 45],
             ['name' => 'Mohamed', 'age' => 35],
         ]);
-        $result = $users->before(function ($user) {
+        $result = $users->before(function ($user): bool {
             return $user['name'] === 'Jeffrey';
         });
         $this->assertSame(['name' => 'Taylor', 'age' => 35], $result);
@@ -404,7 +404,7 @@ class SupportLazyCollectionTest extends TestCase
         $this->assertTrue($collection->doesntContain(10));
         $this->assertFalse($collection->doesntContain(3));
         $this->assertTrue($collection->doesntContain('value', '>', 10));
-        $this->assertTrue($collection->doesntContain(function ($value) {
+        $this->assertTrue($collection->doesntContain(function ($value): bool {
             return $value > 10;
         }));
 

@@ -177,7 +177,7 @@ class DatabaseTruncationTest extends TestCase
     public function testTruncateTablesInChunks()
     {
         $connection = $this->arrangeConnection($truncatedTables, array_map(
-            fn ($i) => ['schema' => null, 'name' => "foo_{$i}", 'schema_qualified_name' => "foo_{$i}"], range(1, 101)
+            fn ($i): array => ['schema' => null, 'name' => "foo_{$i}", 'schema_qualified_name' => "foo_{$i}"], range(1, 101)
         ), tablesWithRows: ['foo_1', 'foo_100', 'foo_101'], emptiedTables: ['foo_100']);
 
         $this->truncateTablesForConnection($connection, 'test');
@@ -205,7 +205,7 @@ class DatabaseTruncationTest extends TestCase
         $connection->expects('unsetEventDispatcher');
         $connection->expects('setEventDispatcher')->with($dispatcher);
         $connection->expects('getSchemaBuilder')->returns($schema);
-        $connection->allows('withoutTablePrefix')->resolves(function ($callback) use ($connection) {
+        $connection->allows('withoutTablePrefix')->resolves(function ($callback) use ($connection): void {
             $callback($connection);
         });
         $connection->allows('query')->resolves(function () use ($tablesWithRows) {
@@ -217,7 +217,7 @@ class DatabaseTruncationTest extends TestCase
 
                 return $query;
             });
-            $query->allows('first')->resolves(function () use ($tablesWithRows, &$columns) {
+            $query->allows('first')->resolves(function () use ($tablesWithRows, &$columns): object {
                 return (object) array_map(fn ($table) => in_array($table, $tablesWithRows), $columns);
             });
 
@@ -229,7 +229,7 @@ class DatabaseTruncationTest extends TestCase
             $table->allows('selectRaw')->returns($table);
             $table->allows('limit')->returns($table);
             $table->allows('exists')->returns(! in_array($tableName, $emptiedTables));
-            $table->allows('truncate')->resolves(function () use (&$actual, $tableName) {
+            $table->allows('truncate')->resolves(function () use (&$actual, $tableName): void {
                 $actual[] = $tableName;
             });
 

@@ -3,8 +3,8 @@
 use function PHPStan\Testing\assertType;
 
 assertType("'foo'", value('foo', 42));
-assertType('42', value(fn () => 42));
-assertType('42', value(function ($foo) {
+assertType('42', value(fn (): int => 42));
+assertType('42', value(function ($foo): int {
     assertType('true', $foo);
 
     return 42;
@@ -14,10 +14,10 @@ assertType("'foo'", when(true, 'foo'));
 assertType("'foo'", when(true, 'foo', 42));
 assertType('null', when(false, 'foo'));
 assertType('42', when(false, 'foo', 42));
-assertType("'foo'", when(true, fn () => 'foo'));
-assertType("'foo'", when(true, fn () => 'foo', fn () => 42));
-assertType('null', when(false, fn () => 'foo'));
-assertType('42', when(false, fn () => 'foo', fn () => 42));
+assertType("'foo'", when(true, fn (): string => 'foo'));
+assertType("'foo'", when(true, fn (): string => 'foo', fn (): int => 42));
+assertType('null', when(false, fn (): string => 'foo'));
+assertType('42', when(false, fn (): string => 'foo', fn (): int => 42));
 assertType("'foo'", when(1, 'foo', 42));
 assertType("'foo'", when(42, 'foo'));
 assertType('null', when(0, 'foo'));

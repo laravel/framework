@@ -227,25 +227,25 @@ class MiddlewareTest extends TestCase
         $configuration->trustHosts(at: ['my.test']);
         $this->assertEquals(['my.test', '^(.+\.)?laravel\.test$'], $middleware->hosts());
 
-        $configuration->trustHosts(at: static fn () => ['my.test']);
+        $configuration->trustHosts(at: static fn (): array => ['my.test']);
         $this->assertEquals(['my.test', '^(.+\.)?laravel\.test$'], $middleware->hosts());
 
         $configuration->trustHosts(at: ['my.test'], subdomains: false);
         $this->assertEquals(['my.test'], $middleware->hosts());
 
-        $configuration->trustHosts(at: static fn () => ['my.test'], subdomains: false);
+        $configuration->trustHosts(at: static fn (): array => ['my.test'], subdomains: false);
         $this->assertEquals(['my.test'], $middleware->hosts());
 
         $configuration->trustHosts(at: []);
         $this->assertEquals(['^(.+\.)?laravel\.test$'], $middleware->hosts());
 
-        $configuration->trustHosts(at: static fn () => []);
+        $configuration->trustHosts(at: static fn (): array => []);
         $this->assertEquals(['^(.+\.)?laravel\.test$'], $middleware->hosts());
 
         $configuration->trustHosts(at: [], subdomains: false);
         $this->assertSame([], $middleware->hosts());
 
-        $configuration->trustHosts(at: static fn () => [], subdomains: false);
+        $configuration->trustHosts(at: static fn (): array => [], subdomains: false);
         $this->assertSame([], $middleware->hosts());
 
         $configuration->trustHosts(subdomains: false);
@@ -321,7 +321,7 @@ class MiddlewareTest extends TestCase
     {
         $middleware = new Middleware;
 
-        $middleware->redirectGuestsTo(fn () => '/login');
+        $middleware->redirectGuestsTo(fn (): string => '/login');
         $middleware->redirectUsersTo('/dashboard');
 
         $authenticateCallback = (new ReflectionClass(Authenticate::class))

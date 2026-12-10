@@ -15,15 +15,15 @@ class QueuedClosureListenerTest extends TestCase
     {
         Bus::fake();
 
-        Event::listen(\Illuminate\Events\queueable(function (TestEvent $event) {
+        Event::listen(\Illuminate\Events\queueable(function (TestEvent $event): void {
             //
-        })->catch(function (TestEvent $event) {
+        })->catch(function (TestEvent $event): void {
             //
         })->onConnection(null)->onQueue(null));
 
         Event::dispatch(new TestEvent);
 
-        Bus::assertDispatched(CallQueuedListener::class, function ($job) {
+        Bus::assertDispatched(CallQueuedListener::class, function ($job): bool {
             return $job->class == InvokeQueuedClosure::class;
         });
     }
@@ -34,34 +34,34 @@ class QueuedClosureListenerTest extends TestCase
 
         Bus::fake();
 
-        Event::listen(\Illuminate\Events\queueable(function (TestEvent $event) {
+        Event::listen(\Illuminate\Events\queueable(function (TestEvent $event): void {
             //
-        })->catch(function (TestEvent $event) {
+        })->catch(function (TestEvent $event): void {
             //
         })->onConnection(null)->onQueue(null)->onGroup($messageGroup));
 
         Event::dispatch(new TestEvent);
 
-        Bus::assertDispatched(CallQueuedListener::class, function ($job) use ($messageGroup) {
+        Bus::assertDispatched(CallQueuedListener::class, function ($job) use ($messageGroup): bool {
             return $job->messageGroup == $messageGroup;
         });
     }
 
     public function testAnonymousQueuedListenerIsQueuedWithDeduplicator()
     {
-        $deduplicator = fn ($payload, $queue) => 'deduplicator-1';
+        $deduplicator = fn ($payload, $queue): string => 'deduplicator-1';
 
         Bus::fake();
 
-        Event::listen(\Illuminate\Events\queueable(function (TestEvent $event) {
+        Event::listen(\Illuminate\Events\queueable(function (TestEvent $event): void {
             //
-        })->catch(function (TestEvent $event) {
+        })->catch(function (TestEvent $event): void {
             //
         })->onConnection(null)->onQueue(null)->withDeduplicator($deduplicator));
 
         Event::dispatch(new TestEvent);
 
-        Bus::assertDispatched(CallQueuedListener::class, function ($job) {
+        Bus::assertDispatched(CallQueuedListener::class, function ($job): bool {
             $this->assertInstanceOf(SerializableClosure::class, $job->deduplicator);
 
             return is_callable($job->deduplicator) && call_user_func($job->deduplicator, '', null) === 'deduplicator-1';

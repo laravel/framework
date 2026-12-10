@@ -30,7 +30,7 @@ class WorkCommandTest extends QueueTestCase
 
     protected function setUp(): void
     {
-        $this->beforeApplicationDestroyed(function () {
+        $this->beforeApplicationDestroyed(function (): void {
             FirstJob::$ran = false;
             SecondJob::$ran = false;
             ThirdJob::$ran = false;

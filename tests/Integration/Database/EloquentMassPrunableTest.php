@@ -20,8 +20,8 @@ class EloquentMassPrunableTest extends DatabaseTestCase
             'mass_prunable_test_models',
             'mass_prunable_soft_delete_test_models',
             'mass_prunable_test_model_missing_prunable_methods',
-        ])->each(function ($table) {
-            Schema::create($table, function (Blueprint $table) {
+        ])->each(function ($table): void {
+            Schema::create($table, function (Blueprint $table): void {
                 $table->increments('id');
                 $table->string('name')->nullable();
                 $table->softDeletes();
@@ -42,9 +42,9 @@ class EloquentMassPrunableTest extends DatabaseTestCase
     {
         Event::fake();
 
-        collect(range(1, 5000))->map(function ($id) {
+        collect(range(1, 5000))->map(function ($id): array {
             return ['name' => 'foo'];
-        })->chunk(200)->each(function ($chunk) {
+        })->chunk(200)->each(function ($chunk): void {
             MassPrunableTestModel::insert($chunk->all());
         });
 
@@ -59,9 +59,9 @@ class EloquentMassPrunableTest extends DatabaseTestCase
     {
         Event::fake();
 
-        collect(range(1, 5000))->map(function ($id) {
+        collect(range(1, 5000))->map(function ($id): array {
             return ['deleted_at' => Carbon::now()];
-        })->chunk(200)->each(function ($chunk) {
+        })->chunk(200)->each(function ($chunk): void {
             MassPrunableSoftDeleteTestModel::insert($chunk->all());
         });
 

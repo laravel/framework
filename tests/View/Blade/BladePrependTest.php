@@ -34,7 +34,7 @@ test
 
     public function testPrependOnceIsCompiledWhenIdIsMissing()
     {
-        Str::createUuidsUsing(fn () => 'e60e8f77-9ac3-4f71-9f8e-a044ef481d7f');
+        Str::createUuidsUsing(fn (): string => 'e60e8f77-9ac3-4f71-9f8e-a044ef481d7f');
 
         $string = '@prependOnce(\'foo\')
 test

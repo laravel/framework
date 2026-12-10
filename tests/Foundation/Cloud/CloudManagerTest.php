@@ -55,7 +55,7 @@ class CloudManagerTest extends TestCase
 
     public function testCloudManagerIsMacroable()
     {
-        CloudManager::macro('foo', fn () => 'bar');
+        CloudManager::macro('foo', fn (): string => 'bar');
 
         $this->assertSame('bar', Cloud::foo());
     }

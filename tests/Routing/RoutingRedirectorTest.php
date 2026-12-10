@@ -29,7 +29,7 @@ class RoutingRedirectorTest extends TestCase
         $this->headers = new HeaderBag;
 
         $this->request = Request::create('/', 'GET');
-        $this->request->setRouteResolver(fn () => true);
+        $this->request->setRouteResolver(fn (): bool => true);
         $this->request->headers = $this->headers;
 
         $this->url = Double::for(UrlGenerator::class);

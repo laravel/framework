@@ -165,7 +165,7 @@ final class JsonFormatterTest extends TestCase
 
     public function testContextCallbacksAreIncludedInFormatterEnrichment()
     {
-        $this->app->make(ExceptionHandlerContract::class)->buildContextUsing(function (Throwable $e) {
+        $this->app->make(ExceptionHandlerContract::class)->buildContextUsing(function (Throwable $e): array {
             return ['callback_key' => 'callback_value'];
         });
 

@@ -14,7 +14,7 @@ class DatabaseSqliteIndexHintTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->id();
             $table->integer('user_id')->index();
             $table->integer('status')->index();

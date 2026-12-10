@@ -14,17 +14,17 @@ class EloquentMorphConstrainTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->boolean('post_visible');
         });
 
-        Schema::create('videos', function (Blueprint $table) {
+        Schema::create('videos', function (Blueprint $table): void {
             $table->increments('id');
             $table->boolean('video_visible');
         });
 
-        Schema::create('comments', function (Blueprint $table) {
+        Schema::create('comments', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('commentable_type');
             $table->integer('commentable_id');
@@ -46,12 +46,12 @@ class EloquentMorphConstrainTest extends DatabaseTestCase
     public function testMorphConstraints()
     {
         $comments = Comment::query()
-            ->with(['commentable' => function (MorphTo $morphTo) {
+            ->with(['commentable' => function (MorphTo $morphTo): void {
                 $morphTo->constrain([
-                    Post::class => function ($query) {
+                    Post::class => function ($query): void {
                         $query->where('post_visible', true);
                     },
-                    Video::class => function ($query) {
+                    Video::class => function ($query): void {
                         $query->where('video_visible', true);
                     },
                 ]);
@@ -73,7 +73,7 @@ class EloquentMorphConstrainTest extends DatabaseTestCase
 
         try {
             $comments = Comment::query()
-                ->with(['commentable' => function (MorphTo $morphTo) {
+                ->with(['commentable' => function (MorphTo $morphTo): void {
                     $morphTo->constrain([
                         'post' => fn ($query) => $query->where('post_visible', true),
                         'video' => fn ($query) => $query->where('video_visible', true),

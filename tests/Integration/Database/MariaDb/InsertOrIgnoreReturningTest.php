@@ -14,7 +14,7 @@ class InsertOrIgnoreReturningTest extends MariaDbTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->id();
             $table->string('email')->unique();
             $table->string('name');

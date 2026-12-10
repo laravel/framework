@@ -14,7 +14,7 @@ class SupportTimeboxTest extends TestCase
 
     public function testMakeExecutesCallback()
     {
-        $callback = function () {
+        $callback = function (): void {
             $this->assertTrue(true);
         };
 
@@ -26,7 +26,7 @@ class SupportTimeboxTest extends TestCase
         $mock = Double::for(Timebox::class)->passthru();
         $mock->expects('usleep');
 
-        $mock->call(function () {
+        $mock->call(function (): void {
         }, 10000);
 
         $mock->received('usleep')->times(1);
@@ -35,7 +35,7 @@ class SupportTimeboxTest extends TestCase
     public function testMakeShouldNotSleepWhenEarlyReturnHasBeenFlagged()
     {
         $mock = Double::for(Timebox::class)->passthru();
-        $mock->call(function ($timebox) {
+        $mock->call(function ($timebox): void {
             $timebox->returnEarly();
         }, 10000);
 
@@ -47,7 +47,7 @@ class SupportTimeboxTest extends TestCase
         $mock = Double::for(Timebox::class)->passthru();
         $mock->expects('usleep');
 
-        $mock->call(function ($timebox) {
+        $mock->call(function ($timebox): void {
             $timebox->returnEarly();
             $timebox->dontReturnEarly();
         }, 10000);

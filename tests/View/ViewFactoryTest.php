@@ -41,7 +41,7 @@ class ViewFactoryTest extends TestCase
         $factory->getEngineResolver()->expects('resolve')->with('php')->returns($engine);
         $factory->getFinder()->expects('addExtension')->with('php');
         $factory->setDispatcher(new Dispatcher);
-        $factory->creator('view', function ($view) {
+        $factory->creator('view', function ($view): void {
             $_SERVER['__test.view'] = $view;
         });
         $factory->addExtension('php', 'php');
@@ -84,7 +84,7 @@ class ViewFactoryTest extends TestCase
         $factory->getEngineResolver()->expects('resolve')->with('php')->returns($engine);
         $factory->getFinder()->expects('addExtension')->with('php');
         $factory->setDispatcher(new Dispatcher);
-        $factory->creator('view', function ($view) {
+        $factory->creator('view', function ($view): void {
             $_SERVER['__test.view'] = $view;
         });
         $factory->addExtension('php', 'php');
@@ -146,7 +146,7 @@ class ViewFactoryTest extends TestCase
     {
         $factory = $this->getFactory();
 
-        $resolver = function () {
+        $resolver = function (): void {
             //
         };
 
@@ -206,7 +206,7 @@ class ViewFactoryTest extends TestCase
         $view = Double::for(View::class);
         $view->expects('name')->returns('name');
 
-        $factory->creator('name', fn () => true);
+        $factory->creator('name', fn (): bool => true);
 
         $factory->callCreator($view);
     }
@@ -228,7 +228,7 @@ class ViewFactoryTest extends TestCase
         $view = Double::for(View::class);
         $view->expects('name')->returns('namespaced::my-package-view');
 
-        $factory->creator('namespaced::*', fn () => true);
+        $factory->creator('namespaced::*', fn (): bool => true);
 
         $factory->callCreator($view);
     }
@@ -254,7 +254,7 @@ class ViewFactoryTest extends TestCase
         $view = Double::for(View::class);
         $view->expects('name')->returns('namespaced::my-package-view');
 
-        $factory->creator(['namespaced::*', 'welcome'], fn () => true);
+        $factory->creator(['namespaced::*', 'welcome'], fn (): bool => true);
 
         $factory->callCreator($view);
     }
@@ -276,7 +276,7 @@ class ViewFactoryTest extends TestCase
         $view = Double::for(View::class);
         $view->expects('name')->returns('name');
 
-        $factory->creator('*', fn () => true);
+        $factory->creator('*', fn (): bool => true);
 
         $factory->callCreator($view);
     }
@@ -298,7 +298,7 @@ class ViewFactoryTest extends TestCase
         $view = Double::for(View::class);
         $view->expects('name')->returns('components/button');
 
-        $factory->creator('components.button', fn () => true);
+        $factory->creator('components.button', fn (): bool => true);
 
         $factory->callCreator($view);
     }
@@ -320,7 +320,7 @@ class ViewFactoryTest extends TestCase
         $view = Double::for(View::class);
         $view->expects('name')->returns('name');
 
-        $factory->composer('name', fn () => true);
+        $factory->composer('name', fn (): bool => true);
 
         $factory->callComposer($view);
     }
@@ -342,7 +342,7 @@ class ViewFactoryTest extends TestCase
         $view = Double::for(View::class);
         $view->expects('name')->returns('name');
 
-        $factory->composer(['name'], fn () => true);
+        $factory->composer(['name'], fn (): bool => true);
 
         $factory->callComposer($view);
     }
@@ -364,7 +364,7 @@ class ViewFactoryTest extends TestCase
         $view = Double::for(View::class);
         $view->expects('name')->returns('namespaced::my-package-view');
 
-        $factory->composer('namespaced::*', fn () => true);
+        $factory->composer('namespaced::*', fn (): bool => true);
 
         $factory->callComposer($view);
     }
@@ -389,7 +389,7 @@ class ViewFactoryTest extends TestCase
         $view = Double::for(View::class);
         $view->expects('name')->returns('namespaced::my-package-view');
 
-        $factory->composer(['namespaced::*', 'welcome'], fn () => true);
+        $factory->composer(['namespaced::*', 'welcome'], fn (): bool => true);
 
         $factory->callComposer($view);
     }
@@ -411,7 +411,7 @@ class ViewFactoryTest extends TestCase
         $view = Double::for(View::class);
         $view->expects('name')->returns('name');
 
-        $factory->composer('*', fn () => true);
+        $factory->composer('*', fn (): bool => true);
 
         $factory->callComposer($view);
     }
@@ -433,7 +433,7 @@ class ViewFactoryTest extends TestCase
         $view = Double::for(View::class);
         $view->expects('name')->returns('components/button');
 
-        $factory->composer('components.button', fn () => true);
+        $factory->composer('components.button', fn (): bool => true);
 
         $factory->callComposer($view);
     }
@@ -442,7 +442,7 @@ class ViewFactoryTest extends TestCase
     {
         $factory = $this->getFactory();
         $factory->getDispatcher()->expects('listen')->with('composing: foo', Argument::type(Closure::class));
-        $callback = $factory->composer('foo', function () {
+        $callback = $factory->composer('foo', function (): string {
             return 'bar';
         });
         $callback = $callback[0];
@@ -503,7 +503,7 @@ class ViewFactoryTest extends TestCase
 
         $view->expects('name')->returns('name');
 
-        $factory->composer('name', fn () => true);
+        $factory->composer('name', fn (): bool => true);
 
         $factory->getDispatcher()->expects('hasListeners')->returns(true);
         $factory->getDispatcher()->expects('dispatch')->with('composing: name', [$view]);
@@ -988,7 +988,7 @@ class ViewFactoryTest extends TestCase
     {
         $factory = $this->getFactory();
 
-        $factory->addLoop(new LazyCollection(function () {
+        $factory->addLoop(new LazyCollection(function (): void {
             $this->fail('LazyCollection\'s generator should not have been called');
         }));
 
@@ -1064,7 +1064,7 @@ class ViewFactoryTest extends TestCase
     public function testMacro()
     {
         $factory = $this->getFactory();
-        $factory->macro('getFoo', function () {
+        $factory->macro('getFoo', function (): string {
             return 'Hello World';
         });
         $this->assertSame('Hello World', $factory->getFoo());

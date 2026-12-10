@@ -34,7 +34,7 @@ class SupportTestingEventFakeTest extends TestCase
     {
         $this->fake->dispatch(new EventStub);
 
-        $this->fake->assertDispatched(function (EventStub $event) {
+        $this->fake->assertDispatched(function (EventStub $event): bool {
             return true;
         });
     }
@@ -121,7 +121,7 @@ class SupportTestingEventFakeTest extends TestCase
         $this->fake->dispatch(new EventStub);
 
         try {
-            $this->fake->assertNotDispatched(function (EventStub $event) {
+            $this->fake->assertNotDispatched(function (EventStub $event): bool {
                 return true;
             });
             $this->fail();
@@ -134,13 +134,13 @@ class SupportTestingEventFakeTest extends TestCase
     {
         $dispatcher = new EventDispatcher;
         $passedThrough = [];
-        $dispatcher->listen('*', function ($event, $payload) use (&$passedThrough) {
+        $dispatcher->listen('*', function ($event, $payload) use (&$passedThrough): void {
             $passedThrough[] = $event;
         });
 
         $fake = new EventFake($dispatcher, [
             'Foo',
-            function ($event, $payload) {
+            function ($event, $payload): bool {
                 return $event === 'Bar' && $payload['id'] === 1;
             },
         ]);

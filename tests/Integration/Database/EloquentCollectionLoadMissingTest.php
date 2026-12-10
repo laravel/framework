@@ -12,52 +12,52 @@ class EloquentCollectionLoadMissingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('user_id');
         });
 
-        Schema::create('comments', function (Blueprint $table) {
+        Schema::create('comments', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('parent_id')->nullable();
             $table->unsignedInteger('post_id');
         });
 
-        Schema::create('revisions', function (Blueprint $table) {
+        Schema::create('revisions', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('comment_id');
         });
 
-        Schema::create('post_relations', function (Blueprint $table) {
+        Schema::create('post_relations', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('post_id');
         });
 
-        Schema::create('post_sub_relations', function (Blueprint $table) {
+        Schema::create('post_sub_relations', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('post_relation_id');
         });
 
-        Schema::create('post_sub_sub_relations', function (Blueprint $table) {
+        Schema::create('post_sub_sub_relations', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('post_sub_relation_id');
         });
 
-        Schema::create('videos', function (Blueprint $table) {
+        Schema::create('videos', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('images', function (Blueprint $table) {
+        Schema::create('images', function (Blueprint $table): void {
             $table->increments('id');
             $table->morphs('imageable');
             $table->string('name');
         });
 
-        Schema::create('activities', function (Blueprint $table) {
+        Schema::create('activities', function (Blueprint $table): void {
             $table->increments('id');
             $table->morphs('subject');
         });
@@ -102,7 +102,7 @@ class EloquentCollectionLoadMissingTest extends DatabaseTestCase
 
         DB::enableQueryLog();
 
-        $posts->loadMissing(['comments.parent' => function ($query) {
+        $posts->loadMissing(['comments.parent' => function ($query): void {
             $query->select('id');
         }]);
 
@@ -202,7 +202,7 @@ class EloquentCollectionLoadMissingTest extends DatabaseTestCase
 
         DB::enableQueryLog();
 
-        $posts->loadMissing(['comments' => ['parent' => function ($query) {
+        $posts->loadMissing(['comments' => ['parent' => function ($query): void {
             $query->select('id');
         }]]);
 

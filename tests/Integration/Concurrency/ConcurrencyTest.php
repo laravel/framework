@@ -105,12 +105,12 @@ PHP);
         });
 
         $result = (new ProcessDriver($factory))->run([
-            fn () => 'result',
+            fn (): string => 'result',
         ], timeout: 120);
 
         $this->assertSame(['result'], $result);
 
-        $factory->assertRan(function ($process) {
+        $factory->assertRan(function ($process): bool {
             return $process->timeout === 120;
         });
     }
@@ -204,9 +204,9 @@ PHP);
         $factory = $this->app->make(ProcessFactory::class);
         $factory->fake();
 
-        (new ProcessDriver($factory))->defer([fn () => 'result']);
+        (new ProcessDriver($factory))->defer([fn (): string => 'result']);
 
-        $factory->assertRan(fn ($process) => ($process->environment['__LARAVEL_CONTEXT'] ?? null) === json_encode(Context::dehydrate()));
+        $factory->assertRan(fn ($process): bool => ($process->environment['__LARAVEL_CONTEXT'] ?? null) === json_encode(Context::dehydrate()));
     }
 
     public static function getConcurrencyDrivers(): array
@@ -223,17 +223,17 @@ PHP);
     public function testRunPreservesCallbackOrder(string $driver)
     {
         [$first, $second, $third] = Concurrency::driver($driver)->run([
-            function () {
+            function (): string {
                 usleep(200000);
 
                 return 'first';
             },
-            function () {
+            function (): string {
                 usleep(100000);
 
                 return 'second';
             },
-            function () {
+            function (): string {
                 usleep(20000);
 
                 return 'third';

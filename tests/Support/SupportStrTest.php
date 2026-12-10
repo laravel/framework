@@ -908,7 +908,7 @@ class SupportStrTest extends TestCase
 
     public function testRandomStringFactoryCanBeSet()
     {
-        Str::createRandomStringsUsing(fn ($length) => 'length:'.$length);
+        Str::createRandomStringsUsing(fn ($length): string => 'length:'.$length);
 
         $this->assertSame('length:7', Str::random(7));
         $this->assertSame('length:7', Str::random(7));
@@ -1839,7 +1839,7 @@ class SupportStrTest extends TestCase
     {
         $uuids = [];
 
-        $uuid = Str::freezeUuids(function ($uuid) use (&$uuids) {
+        $uuid = Str::freezeUuids(function ($uuid) use (&$uuids): void {
             $uuids[] = $uuid;
             $uuids[] = Str::uuid();
             $uuids[] = Str::uuid();
@@ -1941,7 +1941,7 @@ class SupportStrTest extends TestCase
     {
         $ulids = [];
 
-        $ulid = Str::freezeUlids(function ($ulid) use (&$ulids) {
+        $ulid = Str::freezeUlids(function ($ulid) use (&$ulids): void {
             $ulids[] = $ulid;
             $ulids[] = Str::ulid();
             $ulids[] = Str::ulid();
@@ -2026,7 +2026,7 @@ class SupportStrTest extends TestCase
 
     public function testResetFactoryState(): void
     {
-        Str::createRandomStringsUsing(fn ($length) => 'random:'.$length);
+        Str::createRandomStringsUsing(fn ($length): string => 'random:'.$length);
         Str::createUuidsUsing(fn () => Str::of('fixed-uuid'));
         Str::createUlidsUsing(fn () => Str::of('fixed-ulid'));
 
@@ -2159,7 +2159,7 @@ class SupportStrTest extends TestCase
         $this->assertSame('foo XXX YYY', Str::replaceMatches(['/bar/', '/baz/'], ['XXX', 'YYY'], 'foo bar baz'));
 
         // Test with callback
-        $result = Str::replaceMatches('/ba(.)/', function ($match) {
+        $result = Str::replaceMatches('/ba(.)/', function ($match): string {
             return 'ba'.strtoupper($match[1]);
         }, 'foo baz bar');
 
@@ -2174,7 +2174,7 @@ class SupportStrTest extends TestCase
         // Test with limit parameter
         $this->assertSame('foo baz baz', Str::replaceMatches('/ba(.)/', 'ba$1', 'foo baz baz', 1));
 
-        $result = Str::replaceMatches('/ba(.)/', function ($match) {
+        $result = Str::replaceMatches('/ba(.)/', function ($match): string {
             return 'ba'.strtoupper($match[1]);
         }, 'foo baz baz bar', 1);
 

@@ -12,7 +12,7 @@ class ContainerExtendTest extends TestCase
     {
         $container = new Container;
         $container['foo'] = 'foo';
-        $container->extend('foo', function ($old, $container) {
+        $container->extend('foo', function ($old, $container): string {
             return $old.'bar';
         });
 
@@ -20,7 +20,7 @@ class ContainerExtendTest extends TestCase
 
         $container = new Container;
 
-        $container->singleton('foo', function () {
+        $container->singleton('foo', function (): object {
             return (object) ['name' => 'taylor'];
         });
         $container->extend('foo', function ($old, $container) {
@@ -84,7 +84,7 @@ class ContainerExtendTest extends TestCase
     public function testExtendCanBeCalledBeforeBind()
     {
         $container = new Container;
-        $container->extend('foo', function ($old, $container) {
+        $container->extend('foo', function ($old, $container): string {
             return $old.'bar';
         });
         $container['foo'] = 'foo';
@@ -97,7 +97,7 @@ class ContainerExtendTest extends TestCase
         $_SERVER['_test_rebind'] = false;
 
         $container = new Container;
-        $container->rebinding('foo', function () {
+        $container->rebinding('foo', function (): void {
             $_SERVER['_test_rebind'] = true;
         });
 
@@ -116,10 +116,10 @@ class ContainerExtendTest extends TestCase
         $_SERVER['_test_rebind'] = false;
 
         $container = new Container;
-        $container->rebinding('foo', function () {
+        $container->rebinding('foo', function (): void {
             $_SERVER['_test_rebind'] = true;
         });
-        $container->bind('foo', function () {
+        $container->bind('foo', function (): stdClass {
             return new stdClass;
         });
 
@@ -137,11 +137,11 @@ class ContainerExtendTest extends TestCase
     public function testExtensionWorksOnAliasedBindings()
     {
         $container = new Container;
-        $container->singleton('something', function () {
+        $container->singleton('something', function (): string {
             return 'some value';
         });
         $container->alias('something', 'something-alias');
-        $container->extend('something-alias', function ($value) {
+        $container->extend('something-alias', function ($value): string {
             return $value.' extended';
         });
 
@@ -152,10 +152,10 @@ class ContainerExtendTest extends TestCase
     {
         $container = new Container;
         $container['foo'] = 'foo';
-        $container->extend('foo', function ($old, $container) {
+        $container->extend('foo', function ($old, $container): string {
             return $old.'bar';
         });
-        $container->extend('foo', function ($old, $container) {
+        $container->extend('foo', function ($old, $container): string {
             return $old.'baz';
         });
 
@@ -181,7 +181,7 @@ class ContainerExtendTest extends TestCase
         unset($container['foo']);
         $container->forgetExtenders('foo');
 
-        $container->bind('foo', function () {
+        $container->bind('foo', function (): string {
             return 'foo';
         });
 
@@ -193,9 +193,9 @@ class ContainerExtendTest extends TestCase
         $container = new Container();
         $container->when(ContainerExtendConsumesInterfaceStub::class)
             ->needs(ContainerExtendInterfaceStub::class)
-            ->give(fn () => new ContainerExtendInterfaceImplementationStub('foo'));
+            ->give(fn (): ContainerExtendInterfaceImplementationStub => new ContainerExtendInterfaceImplementationStub('foo'));
 
-        $container->extend(ContainerExtendInterfaceStub::class, function ($instance) {
+        $container->extend(ContainerExtendInterfaceStub::class, function ($instance): ContainerExtendInterfaceImplementationStub {
             $this->assertInstanceOf(ContainerExtendInterfaceImplementationStub::class, $instance);
             $this->assertSame('foo', $instance->value);
 
@@ -211,11 +211,11 @@ class ContainerExtendTest extends TestCase
         $container = new Container();
         $container->when(ContainerExtendConsumesInterfaceStub::class)
             ->needs(ContainerExtendInterfaceStub::class)
-            ->give(fn () => new ContainerExtendInterfaceImplementationStub('foo'));
+            ->give(fn (): ContainerExtendInterfaceImplementationStub => new ContainerExtendInterfaceImplementationStub('foo'));
 
         $container->make(ContainerExtendConsumesInterfaceStub::class);
 
-        $container->extend(ContainerExtendInterfaceStub::class, function ($instance) {
+        $container->extend(ContainerExtendInterfaceStub::class, function ($instance): ContainerExtendInterfaceImplementationStub {
             $this->assertInstanceOf(ContainerExtendInterfaceImplementationStub::class, $instance);
             $this->assertSame('foo', $instance->value);
 

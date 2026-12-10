@@ -53,7 +53,7 @@ class CommandTest extends TestCase
         $application->expects('make')->with(OutputStyle::class, ['input' => $input, 'output' => $output])->returns($outputStyle);
         $application->expects('make')->with(Factory::class, ['output' => $outputStyle])->returns(new Factory($outputStyle));
 
-        $application->expects('call')->with([$command, 'handle'])->resolves(function () use ($command, $application, $laravel) {
+        $application->expects('call')->with([$command, 'handle'])->resolves(function () use ($command, $application, $laravel): void {
             $commandCalled = Double::for(Command::class);
 
             $application->expects('make')->with(Command::class)->returns($commandCalled);

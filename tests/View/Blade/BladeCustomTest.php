@@ -27,7 +27,7 @@ class BladeCustomTest extends AbstractBladeTestCase
     public function testCustomStatements()
     {
         $this->assertCount(0, $this->compiler->getCustomDirectives());
-        $this->compiler->directive('customControl', function ($expression) {
+        $this->compiler->directive('customControl', function ($expression): string {
             return "<?php echo custom_control({$expression}); ?>";
         });
         $this->assertCount(1, $this->compiler->getCustomDirectives());
@@ -43,7 +43,7 @@ class BladeCustomTest extends AbstractBladeTestCase
 
     public function testCustomShortStatements()
     {
-        $this->compiler->directive('customControl', function ($expression) {
+        $this->compiler->directive('customControl', function ($expression): string {
             return '<?php echo custom_control(); ?>';
         });
 
@@ -54,16 +54,16 @@ class BladeCustomTest extends AbstractBladeTestCase
 
     public function testValidCustomNames()
     {
-        $this->assertNull($this->compiler->directive('custom', function () {
+        $this->assertNull($this->compiler->directive('custom', function (): void {
             //
         }));
-        $this->assertNull($this->compiler->directive('custom_custom', function () {
+        $this->assertNull($this->compiler->directive('custom_custom', function (): void {
             //
         }));
-        $this->assertNull($this->compiler->directive('customCustom', function () {
+        $this->assertNull($this->compiler->directive('customCustom', function (): void {
             //
         }));
-        $this->assertNull($this->compiler->directive('custom::custom', function () {
+        $this->assertNull($this->compiler->directive('custom::custom', function (): void {
             //
         }));
     }
@@ -71,7 +71,7 @@ class BladeCustomTest extends AbstractBladeTestCase
     public function testInvalidCustomNames()
     {
         $this->expectExceptionObject(new InvalidArgumentException('The directive name [custom-custom] is not valid.'));
-        $this->compiler->directive('custom-custom', function () {
+        $this->compiler->directive('custom-custom', function (): void {
             //
         });
     }
@@ -79,14 +79,14 @@ class BladeCustomTest extends AbstractBladeTestCase
     public function testInvalidCustomNames2()
     {
         $this->expectExceptionObject(new InvalidArgumentException('The directive name [custom:custom] is not valid.'));
-        $this->compiler->directive('custom:custom', function () {
+        $this->compiler->directive('custom:custom', function (): void {
             //
         });
     }
 
     public function testCustomExtensionOverwritesCore()
     {
-        $this->compiler->directive('foreach', function ($expression) {
+        $this->compiler->directive('foreach', function ($expression): string {
             return '<?php custom(); ?>';
         });
 
@@ -97,7 +97,7 @@ class BladeCustomTest extends AbstractBladeTestCase
 
     public function testCustomConditions()
     {
-        $this->compiler->if('custom', function ($user) {
+        $this->compiler->if('custom', function ($user): bool {
             return true;
         });
 
@@ -110,7 +110,7 @@ class BladeCustomTest extends AbstractBladeTestCase
 
     public function testCustomIfElseConditions()
     {
-        $this->compiler->if('custom', function ($anything) {
+        $this->compiler->if('custom', function ($anything): bool {
             return true;
         });
 
@@ -127,7 +127,7 @@ class BladeCustomTest extends AbstractBladeTestCase
 
     public function testCustomUnlessConditions()
     {
-        $this->compiler->if('custom', function ($anything) {
+        $this->compiler->if('custom', function ($anything): bool {
             return true;
         });
 
@@ -140,7 +140,7 @@ class BladeCustomTest extends AbstractBladeTestCase
 
     public function testCustomConditionsAccepts0AsArgument()
     {
-        $this->compiler->if('custom', function ($number) {
+        $this->compiler->if('custom', function ($number): bool {
             return true;
         });
 

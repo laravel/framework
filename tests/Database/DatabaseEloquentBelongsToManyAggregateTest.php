@@ -64,15 +64,15 @@ class DatabaseEloquentBelongsToManyAggregateTest extends TestCase
      */
     public function createSchema()
     {
-        $this->schema()->create('orders', function ($table) {
+        $this->schema()->create('orders', function ($table): void {
             $table->increments('id');
         });
 
-        $this->schema()->create('products', function ($table) {
+        $this->schema()->create('products', function ($table): void {
             $table->increments('id');
         });
 
-        $this->schema()->create('order_product', function ($table) {
+        $this->schema()->create('order_product', function ($table): void {
             $table->integer('order_id')->unsigned();
             $table->foreign('order_id')->references('id')->on('orders');
             $table->integer('product_id')->unsigned();
@@ -80,12 +80,12 @@ class DatabaseEloquentBelongsToManyAggregateTest extends TestCase
             $table->integer('quantity')->unsigned();
         });
 
-        $this->schema()->create('transactions', function ($table) {
+        $this->schema()->create('transactions', function ($table): void {
             $table->increments('id');
             $table->integer('value')->unsigned();
         });
 
-        $this->schema()->create('allocations', function ($table) {
+        $this->schema()->create('allocations', function ($table): void {
             $table->integer('from_id')->unsigned();
             $table->foreign('from_id')->references('id')->on('transactions');
             $table->integer('to_id')->unsigned();

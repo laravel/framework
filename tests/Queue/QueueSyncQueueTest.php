@@ -53,7 +53,7 @@ class QueueSyncQueueTest extends TestCase
         Container::setInstance($container);
         $events = new EventsDispatcher;
         $dispatched = [];
-        $events->listen('*', function ($event) use (&$dispatched) {
+        $events->listen('*', function ($event) use (&$dispatched): void {
             $dispatched[] = $event;
         });
         $container->instance('events', $events);
@@ -77,7 +77,7 @@ class QueueSyncQueueTest extends TestCase
         $container = new Container;
         $events = new EventsDispatcher;
         $dispatched = [];
-        $events->listen([JobProcessed::class, JobAttempted::class], function ($event) use (&$dispatched) {
+        $events->listen([JobProcessed::class, JobAttempted::class], function ($event) use (&$dispatched): void {
             $dispatched[$event::class] = $event;
         });
         $container->instance('events', $events);
@@ -101,7 +101,7 @@ class QueueSyncQueueTest extends TestCase
         $container->bind(\Illuminate\Contracts\Container\Container::class, \Illuminate\Container\Container::class);
         $sync->setContainer($container);
 
-        SyncQueue::createPayloadUsing(function ($connection, $queue, $payload) {
+        SyncQueue::createPayloadUsing(function ($connection, $queue, $payload): array {
             return ['data' => ['extra' => 'extraValue']];
         });
 
@@ -121,7 +121,7 @@ class QueueSyncQueueTest extends TestCase
         $container->bind(\Illuminate\Contracts\Container\Container::class, \Illuminate\Container\Container::class);
         $sync->setContainer($container);
 
-        SyncQueue::createPayloadUsing(function ($connection, $queue, $payload) {
+        SyncQueue::createPayloadUsing(function ($connection, $queue, $payload): array {
             return ['data' => ['extra' => 'extraValue']];
         });
 

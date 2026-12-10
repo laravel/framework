@@ -39,7 +39,7 @@ class RouteRedirectTest extends TestCase
     public function testRouteRedirectWithExplicitRouteModelBinding()
     {
         $this->withoutExceptionHandling();
-        Route::middleware([SubstituteBindings::class])->group(function () {
+        Route::middleware([SubstituteBindings::class])->group(function (): void {
             Route::redirect('users/{user}', 'users/{user}/overview');
         });
         Route::bind('user', fn ($id) => (new User())->setAttribute('id', '999'));
@@ -74,7 +74,7 @@ class RouteRedirectTest extends TestCase
 
     public function testToRouteHelper()
     {
-        Route::get('to', function () {
+        Route::get('to', function (): void {
             // ..
         })->name('to');
 

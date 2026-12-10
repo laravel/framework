@@ -12,11 +12,11 @@ class DeferEventsTest extends TestCase
     {
         unset($_SERVER['__event.test']);
 
-        Event::listen('foo', function ($foo) {
+        Event::listen('foo', function ($foo): void {
             $_SERVER['__event.test'] = $foo;
         });
 
-        $response = Event::defer(function () {
+        $response = Event::defer(function (): string {
             Event::dispatch('foo', ['bar']);
 
             $this->assertArrayNotHasKey('__event.test', $_SERVER);
@@ -32,11 +32,11 @@ class DeferEventsTest extends TestCase
     {
         $_SERVER['__model_event.test'] = [];
 
-        TestModel::saved(function () {
+        TestModel::saved(function (): void {
             $_SERVER['__model_event.test'][] = 'saved';
         });
 
-        $response = Event::defer(function () {
+        $response = Event::defer(function (): string {
             $model = new TestModel();
             $model->fireModelEvent('saved', false);
 
@@ -53,15 +53,15 @@ class DeferEventsTest extends TestCase
     {
         $_SERVER['__model_events'] = [];
 
-        TestModel::saved(function () {
+        TestModel::saved(function (): void {
             $_SERVER['__model_events'][] = 'saved:TestModel';
         });
 
-        AnotherTestModel::created(function () {
+        AnotherTestModel::created(function (): void {
             $_SERVER['__model_events'][] = 'created:AnotherTestModel';
         });
 
-        $response = Event::defer(function () {
+        $response = Event::defer(function (): string {
             $model1 = new TestModel();
             $model1->fireModelEvent('saved');
 
@@ -82,15 +82,15 @@ class DeferEventsTest extends TestCase
     {
         $_SERVER['__model_events'] = [];
 
-        TestModel::creating(function () {
+        TestModel::creating(function (): void {
             $_SERVER['__model_events'][] = 'creating';
         });
 
-        TestModel::saved(function () {
+        TestModel::saved(function (): void {
             $_SERVER['__model_events'][] = 'saved';
         });
 
-        $response = Event::defer(function () {
+        $response = Event::defer(function (): string {
             $model = new TestModel();
             $model->fireModelEvent('creating');
             $model->fireModelEvent('saved');

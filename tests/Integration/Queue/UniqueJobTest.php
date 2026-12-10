@@ -67,7 +67,7 @@ class UniqueJobTest extends QueueTestCase
 
         $skipped = [];
 
-        Event::listen(UniqueJobSkipped::class, function ($event) use (&$skipped) {
+        Event::listen(UniqueJobSkipped::class, function ($event) use (&$skipped): void {
             $skipped[] = $event->job;
         });
 
@@ -269,7 +269,7 @@ class UniqueJobTest extends QueueTestCase
 
     public function testQueueFakeForReleasesUniqueJobLocks()
     {
-        Queue::fakeFor(function () {
+        Queue::fakeFor(function (): void {
             UniqueTestJob::dispatch();
             Queue::assertPushed(UniqueTestJob::class);
         });
@@ -298,7 +298,7 @@ class UniqueJobTest extends QueueTestCase
     {
         Event::listen(UniqueTestEvent::class, UniqueTestListener::class);
 
-        Queue::fakeFor(function () {
+        Queue::fakeFor(function (): void {
             event(new UniqueTestEvent);
             $this->assertCount(1, Queue::listenersPushed(UniqueTestListener::class));
         });
@@ -311,7 +311,7 @@ class UniqueJobTest extends QueueTestCase
 
     public function testQueueFakeExceptForReleasesUniqueJobLocks()
     {
-        Queue::fakeExceptFor(function () {
+        Queue::fakeExceptFor(function (): void {
             UniqueTestJob::dispatch();
             Queue::assertPushed(UniqueTestJob::class);
         });
@@ -379,7 +379,7 @@ class UniqueJobTest extends QueueTestCase
 
     public function testLockIsReleasedWhenPushingToTheQueueFails()
     {
-        Queue::extend('failing', fn () => new class implements ConnectorInterface
+        Queue::extend('failing', fn (): object => new class implements ConnectorInterface
         {
             public function connect(array $config)
             {
@@ -406,7 +406,7 @@ class UniqueJobTest extends QueueTestCase
 
     public function testListenerLockIsReleasedWhenPushingToTheQueueFails()
     {
-        Queue::extend('failing', fn () => new class implements ConnectorInterface
+        Queue::extend('failing', fn (): object => new class implements ConnectorInterface
         {
             public function connect(array $config)
             {

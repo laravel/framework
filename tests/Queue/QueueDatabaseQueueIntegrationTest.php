@@ -81,7 +81,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
      */
     public function createSchema()
     {
-        $this->schema()->create($this->table, function (Blueprint $table) {
+        $this->schema()->create($this->table, function (Blueprint $table): void {
             $table->bigIncrements('id');
             $table->string('queue');
             $table->longText('payload');
@@ -179,7 +179,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
         $this->container->instance(DispatcherContract::class, $this->container['events']);
 
         $failed = 0;
-        $this->container['events']->listen(JobFailed::class, function () use (&$failed) {
+        $this->container['events']->listen(JobFailed::class, function () use (&$failed): void {
             $failed++;
         });
 
@@ -204,7 +204,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
         $this->container->instance(DispatcherContract::class, $this->container['events']);
 
         $failed = 0;
-        $this->container['events']->listen(JobFailed::class, function () use (&$failed) {
+        $this->container['events']->listen(JobFailed::class, function () use (&$failed): void {
             $failed++;
         });
 
@@ -330,7 +330,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
 
     public function testCustomPayloadIsExposedOnInspectedJob()
     {
-        Queue::createPayloadUsing(function ($connection, $queue, $payload) {
+        Queue::createPayloadUsing(function ($connection, $queue, $payload): array {
             return ['context' => ['tenant' => 'acme']];
         });
 
@@ -350,10 +350,10 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
         Str::createUuidsUsingSequence([
             'expected-job-uuid',
         ]);
-        $this->container['events']->listen(function (JobQueueing $e) use (&$jobQueueingEvent) {
+        $this->container['events']->listen(function (JobQueueing $e) use (&$jobQueueingEvent): void {
             $jobQueueingEvent = $e;
         });
-        $this->container['events']->listen(function (JobQueued $e) use (&$jobQueuedEvent) {
+        $this->container['events']->listen(function (JobQueued $e) use (&$jobQueuedEvent): void {
             $jobQueuedEvent = $e;
         });
 
@@ -398,7 +398,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
 
         return [
             [$uuid, new MyTestJob, 'MyTestJob', 'CallQueuedHandler'],
-            [$uuid, fn () => 0, 'Closure', 'CallQueuedHandler'],
+            [$uuid, fn (): int => 0, 'Closure', 'CallQueuedHandler'],
             [$uuid, 'foo', 'foo', 'foo'],
         ];
     }
@@ -465,7 +465,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
 
         $this->connection()->setEventDispatcher(new Dispatcher);
         $inserts = 0;
-        $this->connection()->listen(function (QueryExecuted $query) use (&$inserts) {
+        $this->connection()->listen(function (QueryExecuted $query) use (&$inserts): void {
             $inserts += str_starts_with($query->sql, 'insert') ? 1 : 0;
         });
 
@@ -513,7 +513,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
 
         $insertedDuringTransaction = null;
 
-        $this->connection()->transaction(function () use (&$insertedDuringTransaction) {
+        $this->connection()->transaction(function () use (&$insertedDuringTransaction): void {
             $this->queue->bulk([new AfterCommitJob]);
 
             $insertedDuringTransaction = $this->rows()->count();

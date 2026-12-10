@@ -87,7 +87,7 @@ class DatabaseEloquentBelongsToManyExpressionTest extends TestCase
     {
         $this->schema()->create('posts', fn (Blueprint $t) => $t->id());
         $this->schema()->create('tags', fn (Blueprint $t) => $t->id());
-        $this->schema()->create('taggables', function (Blueprint $t) {
+        $this->schema()->create('taggables', function (Blueprint $t): void {
             $t->unsignedBigInteger('tag_id');
             $t->unsignedBigInteger('taggable_id');
             $t->string('type', 10);

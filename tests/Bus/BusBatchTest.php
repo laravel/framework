@@ -100,7 +100,7 @@ class BusBatchTest extends TestCase
      */
     public function createSchema()
     {
-        $this->schema()->create('job_batches', function ($table) {
+        $this->schema()->create('job_batches', function ($table): void {
             $table->string('id')->primary();
             $table->string('name');
             $table->integer('total_jobs');
@@ -146,13 +146,13 @@ class BusBatchTest extends TestCase
             use Batchable;
         };
 
-        $thirdJob = function () {
+        $thirdJob = function (): void {
         };
 
         $connection = Double::for(QueueContract::class);
         $queue->expects('connection')->with('test-connection')->returns($connection);
 
-        $connection->expects('bulk')->with(Argument::satisfies(function ($args) use ($job, $secondJob) {
+        $connection->expects('bulk')->with(Argument::satisfies(function ($args) use ($job, $secondJob): bool {
             return
                 $args[0] == $job &&
                 $args[1] == $secondJob &&
@@ -279,11 +279,11 @@ class BusBatchTest extends TestCase
         $batch->recordSuccessfulJob('test-id');
 
         $events->assertDispatchedOnce(BatchStarted::class);
-        $events->assertDispatched(BatchStarted::class, function ($event) use ($batch) {
+        $events->assertDispatched(BatchStarted::class, function ($event) use ($batch): bool {
             return $event->batch === $batch;
         });
         $events->assertDispatchedOnce(BatchFinished::class);
-        $events->assertDispatched(BatchFinished::class, function ($event) use ($batch) {
+        $events->assertDispatched(BatchFinished::class, function ($event) use ($batch): bool {
             return $event->batch->id === $batch->id
                 && $event->batch->finished()
                 && $event->batch->pendingJobs === 0;
@@ -314,7 +314,7 @@ class BusBatchTest extends TestCase
         $batch->recordSuccessfulJob('test-id-2');
 
         $events->assertDispatchedOnce(BatchStarted::class);
-        $events->assertDispatched(BatchStarted::class, function ($event) use ($batch) {
+        $events->assertDispatched(BatchStarted::class, function ($event) use ($batch): bool {
             return $event->batch === $batch;
         });
         $events->assertDispatchedOnce(BatchFinished::class);
@@ -344,7 +344,7 @@ class BusBatchTest extends TestCase
         $batch->recordFailedJob('test-id-2', new RuntimeException('Something else went wrong.'));
 
         $events->assertDispatchedOnce(BatchStarted::class);
-        $events->assertDispatched(BatchStarted::class, function ($event) use ($batch) {
+        $events->assertDispatched(BatchStarted::class, function ($event) use ($batch): bool {
             return $event->batch === $batch;
         });
     }
@@ -460,10 +460,10 @@ class BusBatchTest extends TestCase
         $pendingBatch = (new PendingBatch(new Container, collect()))
             ->allowFailures([
                 static fn (Batch $batch, $e): true => $_SERVER['__failure1.invoked'] = true,
-                function (Batch $batch, $e) {
+                function (Batch $batch, $e): void {
                     $_SERVER['__failure2.invoked'] = true;
                 },
-                function (Batch $batch, $e) {
+                function (Batch $batch, $e): void {
                     $_SERVER['__failure3.batch'] = $batch;
                     $_SERVER['__failure3.exception'] = $e;
                     $_SERVER['__failure3.batch_id'] = $batch->id;
@@ -533,7 +533,7 @@ class BusBatchTest extends TestCase
         $batch->cancel($exception);
 
         $events->assertDispatchedOnce(BatchCanceled::class);
-        $events->assertDispatched(BatchCanceled::class, function ($event) use ($batch, $exception) {
+        $events->assertDispatched(BatchCanceled::class, function ($event) use ($batch, $exception): bool {
             return $event->batch->id === $batch->id
                 && $event->batch->cancelled()
                 && $event->exception === $exception;
@@ -608,7 +608,7 @@ class BusBatchTest extends TestCase
         $connection = Double::for(QueueContract::class);
         $queue->expects('connection')->with('test-connection')->returns($connection);
 
-        $connection->expects('bulk')->with(Argument::satisfies(function ($args) use ($chainHeadJob, $secondJob, $thirdJob) {
+        $connection->expects('bulk')->with(Argument::satisfies(function ($args) use ($chainHeadJob, $secondJob, $thirdJob): bool {
             return
                 $args[0] == $chainHeadJob
                 && serialize($secondJob) == $args[0]->chained[0]
@@ -646,7 +646,7 @@ class BusBatchTest extends TestCase
         $connection = Double::for(QueueContract::class);
         $queue->expects('connection')->with('test-connection')->returns($connection);
 
-        $connection->expects('bulk')->with(Argument::satisfies(function ($args) {
+        $connection->expects('bulk')->with(Argument::satisfies(function ($args): bool {
             return true;
         }), '', null);
 
@@ -677,7 +677,7 @@ class BusBatchTest extends TestCase
         Bus::chain([
             Bus::batch([$TestBatchJob])->name('Batch 1'),
             Bus::batch([$TestBatchJob])->name('Batch 2'),
-            function () {
+            function (): void {
             },
         ])->dispatch();
 
@@ -703,7 +703,7 @@ class BusBatchTest extends TestCase
         $repository->store($pendingBatch);
 
         $builder->received('insert')
-            ->with(Argument::satisfies(function ($argument) use ($pendingBatch) {
+            ->with(Argument::satisfies(function ($argument) use ($pendingBatch): bool {
                 return unserialize(base64_decode($argument['options'])) === $pendingBatch->options;
             }));
 
@@ -762,20 +762,20 @@ class BusBatchTest extends TestCase
         $repository = new DatabaseBatchRepository(new BatchFactory($queue), DB::connection(), 'job_batches');
 
         $pendingBatch = (new PendingBatch(new Container, collect()))
-            ->progress(function (Batch $batch) {
+            ->progress(function (Batch $batch): void {
                 $_SERVER['__progress.batch'] = $batch;
                 $_SERVER['__progress.count']++;
             })
-            ->then(function (Batch $batch) {
+            ->then(function (Batch $batch): void {
                 $_SERVER['__then.batch'] = $batch;
                 $_SERVER['__then.count']++;
             })
-            ->catch(function (Batch $batch, $e) {
+            ->catch(function (Batch $batch, $e): void {
                 $_SERVER['__catch.batch'] = $batch;
                 $_SERVER['__catch.exception'] = $e;
                 $_SERVER['__catch.count']++;
             })
-            ->finally(function (Batch $batch) {
+            ->finally(function (Batch $batch): void {
                 $_SERVER['__finally.batch'] = $batch;
                 $_SERVER['__finally.count']++;
             })

@@ -22,7 +22,7 @@ class ScheduleListCommandTest extends TestCase
         parent::setUp();
 
         Carbon::setTestNow('2023-01-01');
-        ScheduleListCommand::resolveTerminalWidthUsing(fn () => 80);
+        ScheduleListCommand::resolveTerminalWidthUsing(fn (): int => 80);
 
         $this->schedule = $this->app->make(Schedule::class);
     }
@@ -57,7 +57,7 @@ class ScheduleListCommandTest extends TestCase
         $this->schedule->call(FooCall::class)->everyMinute();
         $this->schedule->call([FooCall::class, 'fooFunction'])->everyMinute();
 
-        $this->schedule->call(fn () => '')->everyMinute();
+        $this->schedule->call(fn (): string => '')->everyMinute();
         $closureLineNumber = __LINE__ - 1;
         $closureFilePath = __FILE__;
 
@@ -87,7 +87,7 @@ class ScheduleListCommandTest extends TestCase
         $this->schedule->job(FooJob::class)->name('foo-named-job')->everyMinute();
         $this->schedule->job(new FooParamJob('test'))->name('foo-named-param-job')->everyMinute();
         $this->schedule->command('inspire')->cron('0 9,17 * * *');
-        $this->schedule->call(fn () => '')->everyMinute();
+        $this->schedule->call(fn (): string => '')->everyMinute();
 
         $this->withoutMockingConsoleOutput()->artisan(ScheduleListCommand::class, ['--json' => true]);
         $output = Artisan::output();
@@ -144,7 +144,7 @@ class ScheduleListCommandTest extends TestCase
     {
         $this->schedule->command(FooCommand::class)->quarterly()->onOneServer();
         $this->schedule->command('inspire')->everyMinute();
-        $this->schedule->call(fn () => '')->name('foo-callback')->everyMinute()->onOneServer();
+        $this->schedule->call(fn (): string => '')->name('foo-callback')->everyMinute()->onOneServer();
 
         $this->withoutMockingConsoleOutput()->artisan(ScheduleListCommand::class, ['--json' => true]);
         $output = Artisan::output();
@@ -601,7 +601,7 @@ class ScheduleListCommandTest extends TestCase
     {
         $this->schedule->command(FooCommand::class)->quarterly();
         $this->schedule->command('inspire')->everyMinute();
-        $this->schedule->call(fn () => '')->everyMinute();
+        $this->schedule->call(fn (): string => '')->everyMinute();
 
         $this->withoutMockingConsoleOutput()->artisan(ScheduleListCommand::class, [
             '--json' => true,
@@ -640,7 +640,7 @@ class ScheduleListCommandTest extends TestCase
         $this->schedule->call(FooCall::class)->everyMinute();
         $this->schedule->call([FooCall::class, 'fooFunction'])->everyMinute();
 
-        $this->schedule->call(fn () => '')->everyMinute();
+        $this->schedule->call(fn (): string => '')->everyMinute();
         $closureLineNumber = __LINE__ - 1;
         $closureFilePath = __FILE__;
 
@@ -693,7 +693,7 @@ class ScheduleListCommandTest extends TestCase
 
     public function testClosureCommandsMayBeScheduled()
     {
-        $closure = function () {
+        $closure = function (): void {
         };
 
         Artisan::command('one', $closure)->weekly()->everySecond();

@@ -28,7 +28,7 @@ class FailoverQueueTest extends TestCase
         $queue = Double::for(QueueManager::class);
         $events = new Dispatcher;
         $failedOver = [];
-        $events->listen(QueueFailedOver::class, function ($event) use (&$failedOver) {
+        $events->listen(QueueFailedOver::class, function ($event) use (&$failedOver): void {
             $failedOver[] = $event;
         });
         $failover = new FailoverQueue($queue, $events, [

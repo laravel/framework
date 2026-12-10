@@ -26,12 +26,12 @@ class DatabaseEloquentRelationNoConstraintsTest extends TestCase
 
     protected function createSchema()
     {
-        DB::schema()->create('users', function ($table) {
+        DB::schema()->create('users', function ($table): void {
             $table->increments('id');
             $table->string('name');
         });
 
-        DB::schema()->create('tokens', function ($table) {
+        DB::schema()->create('tokens', function ($table): void {
             $table->increments('id');
             $table->string('tokenable_type');
             $table->unsignedInteger('tokenable_id');

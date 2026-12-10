@@ -28,24 +28,24 @@ class DatabaseEloquentWithCastsTest extends TestCase
 
     protected function createSchema()
     {
-        $this->schema()->create('times', function ($table) {
+        $this->schema()->create('times', function ($table): void {
             $table->increments('id');
             $table->time('time');
             $table->timestamps();
         });
 
-        $this->schema()->create('unique_times', function ($table) {
+        $this->schema()->create('unique_times', function ($table): void {
             $table->increments('id');
             $table->time('time')->unique();
             $table->timestamps();
         });
 
-        $this->schema()->create('with_casts_users', function ($table) {
+        $this->schema()->create('with_casts_users', function ($table): void {
             $table->increments('id');
             $table->timestamps();
         });
 
-        $this->schema()->create('with_casts_transactions', function ($table) {
+        $this->schema()->create('with_casts_transactions', function ($table): void {
             $table->increments('id');
             $table->unsignedInteger('with_casts_user_id');
             $table->text('data');

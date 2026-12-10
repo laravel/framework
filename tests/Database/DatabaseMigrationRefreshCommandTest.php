@@ -46,8 +46,8 @@ class DatabaseMigrationRefreshCommandTest extends TestCase
         $dispatcher->expects('dispatch')->with(Argument::type(DatabaseRefreshed::class));
 
         $quote = DIRECTORY_SEPARATOR === '\\' ? '"' : "'";
-        $resetCommand->expects('run')->with(Argument::satisfies(fn ($input) => (string) $input === "--force=1 {$quote}migrate:reset{$quote}"), Argument::any());
-        $migrateCommand->expects('run')->with(Argument::satisfies(fn ($input) => (string) $input === '--force=1 migrate'), Argument::any());
+        $resetCommand->expects('run')->with(Argument::satisfies(fn ($input): bool => (string) $input === "--force=1 {$quote}migrate:reset{$quote}"), Argument::any());
+        $migrateCommand->expects('run')->with(Argument::satisfies(fn ($input): bool => (string) $input === '--force=1 migrate'), Argument::any());
 
         $this->runCommand($command);
     }
@@ -72,8 +72,8 @@ class DatabaseMigrationRefreshCommandTest extends TestCase
         $dispatcher->expects('dispatch')->with(Argument::type(DatabaseRefreshed::class));
 
         $quote = DIRECTORY_SEPARATOR === '\\' ? '"' : "'";
-        $rollbackCommand->expects('run')->with(Argument::satisfies(fn ($input) => (string) $input === "--step=2 --force=1 {$quote}migrate:rollback{$quote}"), Argument::any());
-        $migrateCommand->expects('run')->with(Argument::satisfies(fn ($input) => (string) $input === '--force=1 migrate'), Argument::any());
+        $rollbackCommand->expects('run')->with(Argument::satisfies(fn ($input): bool => (string) $input === "--step=2 --force=1 {$quote}migrate:rollback{$quote}"), Argument::any());
+        $migrateCommand->expects('run')->with(Argument::satisfies(fn ($input): bool => (string) $input === '--force=1 migrate'), Argument::any());
 
         $this->runCommand($command, ['--step' => 2]);
     }

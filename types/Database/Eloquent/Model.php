@@ -13,20 +13,20 @@ use function PHPStan\Testing\assertType;
 
 function test(User $user, Post $post, Comment $comment, Article $article): void
 {
-    assertType('UserFactory', User::factory(function ($attributes, $model) {
+    assertType('UserFactory', User::factory(function ($attributes, $model): array {
         assertType('array<string, mixed>', $attributes);
         assertType('User|null', $model);
 
         return ['string' => 'string'];
     }));
-    assertType('UserFactory', User::factory(42, function ($attributes, $model) {
+    assertType('UserFactory', User::factory(42, function ($attributes, $model): array {
         assertType('array<string, mixed>', $attributes);
         assertType('User|null', $model);
 
         return ['string' => 'string'];
     }));
 
-    User::addGlobalScope('ancient', function ($builder) {
+    User::addGlobalScope('ancient', function ($builder): void {
         assertType('Illuminate\Database\Eloquent\Builder<User>', $builder);
 
         $builder->where('created_at', '<', Carbon::now()->subYears(2000));
@@ -50,10 +50,10 @@ function test(User $user, Post $post, Comment $comment, Article $article): void
     assertType('User', $user->restoreOrCreate());
     assertType('User', $user->createOrRestore());
 
-    assertType("'foo'", User::withoutEvents(fn () => 'foo'));
-    assertType("'foo'", User::withoutBroadcasting(fn () => 'foo'));
-    assertType("'foo'", User::withoutTimestampsOn([], fn () => 'foo'));
-    assertType("'foo'", User::withoutTimestamps(fn () => 'foo'));
+    assertType("'foo'", User::withoutEvents(fn (): string => 'foo'));
+    assertType("'foo'", User::withoutBroadcasting(fn (): string => 'foo'));
+    assertType("'foo'", User::withoutTimestampsOn([], fn (): string => 'foo'));
+    assertType("'foo'", User::withoutTimestamps(fn (): string => 'foo'));
 }
 
 class Post extends Model

@@ -75,7 +75,7 @@ class AuthDatabaseUserProviderTest extends TestCase
     {
         $provider = $this->newProvider();
 
-        $user = $provider->retrieveByCredentials([function ($builder) {
+        $user = $provider->retrieveByCredentials([function ($builder): void {
             $builder->where('username', 'dayle');
             $builder->whereIn('group', ['one', 'two']);
         }]);

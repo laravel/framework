@@ -182,10 +182,10 @@ class KernelTest extends TestCase
         $kernel->setGlobalMiddleware([
             'terminating-middleware',
         ]);
-        $events->listen(function (Terminating $terminating) use (&$called) {
+        $events->listen(function (Terminating $terminating) use (&$called): void {
             $called[] = 'terminating event';
         });
-        $app->terminating(function () use (&$called) {
+        $app->terminating(function () use (&$called): void {
             $called[] = 'terminating callback';
         });
 

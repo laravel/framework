@@ -21,10 +21,10 @@ class KernelTest extends TestCase
         $events = new Dispatcher($app);
         $app->instance('events', $events);
         $kernel = new Kernel($app, $events);
-        $events->listen(function (Terminating $terminating) use (&$called) {
+        $events->listen(function (Terminating $terminating) use (&$called): void {
             $called[] = 'terminating event';
         });
-        $app->terminating(function () use (&$called) {
+        $app->terminating(function () use (&$called): void {
             $called[] = 'terminating callback';
         });
 
@@ -93,7 +93,7 @@ class KernelTest extends TestCase
     public function testClosureCommandsAreOnlyRegisteredWithTheKernelThatDefinedThem()
     {
         $kernel = $this->makeKernel();
-        $kernel->command('kernel-test-closure-command', fn () => 0);
+        $kernel->command('kernel-test-closure-command', fn (): int => 0);
 
         $this->assertTrue($this->getArtisan($kernel)->has('kernel-test-closure-command'));
         $this->assertFalse($this->getArtisan($this->makeKernel())->has('kernel-test-closure-command'));

@@ -32,19 +32,19 @@ class DatabaseEloquentTimestampsTest extends TestCase
      */
     public function createSchema()
     {
-        $this->schema()->create('users', function ($table) {
+        $this->schema()->create('users', function ($table): void {
             $table->increments('id');
             $table->string('email')->unique();
             $table->timestamps();
         });
 
-        $this->schema()->create('users_created_at', function ($table) {
+        $this->schema()->create('users_created_at', function ($table): void {
             $table->increments('id');
             $table->string('email')->unique();
             $table->string('created_at');
         });
 
-        $this->schema()->create('users_updated_at', function ($table) {
+        $this->schema()->create('users_updated_at', function ($table): void {
             $table->increments('id');
             $table->string('email')->unique();
             $table->string('updated_at');
@@ -106,10 +106,10 @@ class DatabaseEloquentTimestampsTest extends TestCase
 
         $this->assertTrue($user->usesTimestamps());
 
-        $user->withoutTimestamps(function () use ($user) {
+        $user->withoutTimestamps(function () use ($user): void {
             $this->assertFalse($user->usesTimestamps());
 
-            $user->withoutTimestamps(function () use ($user) {
+            $user->withoutTimestamps(function () use ($user): void {
                 $this->assertFalse($user->usesTimestamps());
             });
 
@@ -134,7 +134,7 @@ class DatabaseEloquentTimestampsTest extends TestCase
 
         $this->assertFalse($user->usesTimestamps());
 
-        $user->withoutTimestamps(function () use ($user) {
+        $user->withoutTimestamps(function () use ($user): void {
             $this->assertFalse($user->usesTimestamps());
             $user->update([
                 'email' => 'bar@example.com',
@@ -177,7 +177,7 @@ class DatabaseEloquentTimestampsTest extends TestCase
         $this->assertFalse(Eloquent::isIgnoringTimestamps(UserWithCreatedAndUpdated::class));
         $this->assertFalse(Eloquent::isIgnoringTimestamps(UserWithUpdated::class));
 
-        Eloquent::withoutTimestamps(function () use ($a, $b, $z) {
+        Eloquent::withoutTimestamps(function () use ($a, $b, $z): void {
             $this->assertFalse($a->usesTimestamps());
             $this->assertFalse($b->usesTimestamps());
             $this->assertFalse($z->usesTimestamps());
@@ -191,7 +191,7 @@ class DatabaseEloquentTimestampsTest extends TestCase
         $this->assertFalse(Eloquent::isIgnoringTimestamps(UserWithCreatedAndUpdated::class));
         $this->assertFalse(Eloquent::isIgnoringTimestamps(UserWithUpdated::class));
 
-        UserWithCreatedAndUpdated::withoutTimestamps(function () use ($a, $b, $z) {
+        UserWithCreatedAndUpdated::withoutTimestamps(function () use ($a, $b, $z): void {
             $this->assertFalse($a->usesTimestamps());
             $this->assertFalse($b->usesTimestamps());
             $this->assertTrue($z->usesTimestamps());
@@ -205,7 +205,7 @@ class DatabaseEloquentTimestampsTest extends TestCase
         $this->assertFalse(Eloquent::isIgnoringTimestamps(UserWithCreatedAndUpdated::class));
         $this->assertFalse(Eloquent::isIgnoringTimestamps(UserWithUpdated::class));
 
-        UserWithUpdated::withoutTimestamps(function () use ($a, $b, $z) {
+        UserWithUpdated::withoutTimestamps(function () use ($a, $b, $z): void {
             $this->assertTrue($a->usesTimestamps());
             $this->assertTrue($b->usesTimestamps());
             $this->assertFalse($z->usesTimestamps());
@@ -219,7 +219,7 @@ class DatabaseEloquentTimestampsTest extends TestCase
         $this->assertFalse(Eloquent::isIgnoringTimestamps(UserWithCreatedAndUpdated::class));
         $this->assertFalse(Eloquent::isIgnoringTimestamps(UserWithUpdated::class));
 
-        Eloquent::withoutTimestampsOn([], function () use ($a, $b, $z) {
+        Eloquent::withoutTimestampsOn([], function () use ($a, $b, $z): void {
             $this->assertTrue($a->usesTimestamps());
             $this->assertTrue($b->usesTimestamps());
             $this->assertTrue($z->usesTimestamps());
@@ -233,7 +233,7 @@ class DatabaseEloquentTimestampsTest extends TestCase
         $this->assertFalse(Eloquent::isIgnoringTimestamps(UserWithCreatedAndUpdated::class));
         $this->assertFalse(Eloquent::isIgnoringTimestamps(UserWithUpdated::class));
 
-        Eloquent::withoutTimestampsOn([UserWithCreatedAndUpdated::class], function () use ($a, $b, $z) {
+        Eloquent::withoutTimestampsOn([UserWithCreatedAndUpdated::class], function () use ($a, $b, $z): void {
             $this->assertFalse($a->usesTimestamps());
             $this->assertFalse($b->usesTimestamps());
             $this->assertTrue($z->usesTimestamps());
@@ -247,7 +247,7 @@ class DatabaseEloquentTimestampsTest extends TestCase
         $this->assertFalse(Eloquent::isIgnoringTimestamps(UserWithCreatedAndUpdated::class));
         $this->assertFalse(Eloquent::isIgnoringTimestamps(UserWithUpdated::class));
 
-        Eloquent::withoutTimestampsOn([UserWithUpdated::class], function () use ($a, $b, $z) {
+        Eloquent::withoutTimestampsOn([UserWithUpdated::class], function () use ($a, $b, $z): void {
             $this->assertTrue($a->usesTimestamps());
             $this->assertTrue($b->usesTimestamps());
             $this->assertFalse($z->usesTimestamps());
@@ -261,7 +261,7 @@ class DatabaseEloquentTimestampsTest extends TestCase
         $this->assertFalse(Eloquent::isIgnoringTimestamps(UserWithCreatedAndUpdated::class));
         $this->assertFalse(Eloquent::isIgnoringTimestamps(UserWithUpdated::class));
 
-        Eloquent::withoutTimestampsOn([UserWithCreatedAndUpdated::class, UserWithUpdated::class], function () use ($a, $b, $z) {
+        Eloquent::withoutTimestampsOn([UserWithCreatedAndUpdated::class, UserWithUpdated::class], function () use ($a, $b, $z): void {
             $this->assertFalse($a->usesTimestamps());
             $this->assertFalse($b->usesTimestamps());
             $this->assertFalse($z->usesTimestamps());

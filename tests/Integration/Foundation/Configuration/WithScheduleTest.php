@@ -21,13 +21,13 @@ class WithScheduleTest extends TestCase
         parent::setUp();
 
         Carbon::setTestNow('2023-01-01');
-        ScheduleListCommand::resolveTerminalWidthUsing(fn () => 80);
+        ScheduleListCommand::resolveTerminalWidthUsing(fn (): int => 80);
     }
 
     protected function resolveApplication()
     {
         return Application::configure(static::applicationBasePath())
-            ->withSchedule(function ($schedule) {
+            ->withSchedule(function ($schedule): void {
                 $schedule->command('schedule:clear-cache')->everyMinute();
             })
             ->withCommands([__DIR__.'/Fixtures/console.php'])

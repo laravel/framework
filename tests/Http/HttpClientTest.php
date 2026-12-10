@@ -462,7 +462,7 @@ class HttpClientTest extends TestCase
         ]);
 
         $this->factory->get('http://foo.com/api')
-            ->tap(function (Response $response) use (&$bar) {
+            ->tap(function (Response $response) use (&$bar): void {
                 $bar = $response['result']['foo'];
             });
 
@@ -473,7 +473,7 @@ class HttpClientTest extends TestCase
     {
         Response::macro('movieFields', function () {
             return $this->collect()
-                ->mapWithKeys(fn ($field, $key) => [strtolower($key) => $field])
+                ->mapWithKeys(fn ($field, $key): array => [strtolower($key) => $field])
                 ->toArray();
         });
 
@@ -545,7 +545,7 @@ class HttpClientTest extends TestCase
     {
         $body = '{"test":"phpunit"}';
 
-        $fakeRequest = function (Request $request) use ($body) {
+        $fakeRequest = function (Request $request) use ($body): array {
             $this->assertSame($body, $request->body());
             $this->assertContains('application/json', $request->header('Content-Type'));
 
@@ -561,7 +561,7 @@ class HttpClientTest extends TestCase
     {
         $body = str_repeat('A thousand &. ', 1000);
 
-        $fakeRequest = function (Request $request) use ($body) {
+        $fakeRequest = function (Request $request) use ($body): array {
             $this->assertSame($body, $request->body());
             $this->assertContains('text/plain', $request->header('Content-Type'));
 
@@ -581,7 +581,7 @@ class HttpClientTest extends TestCase
         rewind($resource);
         $body = Utils::streamFor($resource);
 
-        $fakeRequest = function (Request $request) use ($string) {
+        $fakeRequest = function (Request $request) use ($string): array {
             $this->assertSame($string, $request->body());
             $this->assertContains('text/plain', $request->header('Content-Type'));
 
@@ -609,7 +609,7 @@ class HttpClientTest extends TestCase
         $this->assertSame('bar', $barResponse['page']);
         $this->assertSame('fallback', $fallbackResponse['page']);
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/test' &&
                    $request->hasHeader('Content-Type', 'application/json');
         });
@@ -626,7 +626,7 @@ class HttpClientTest extends TestCase
             'name' => 'Taylor',
         ]);
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/json' &&
                    $request->hasHeader('Content-Type', 'application/json') &&
                    $request->hasHeader('X-Test-Header', 'foo') &&
@@ -644,7 +644,7 @@ class HttpClientTest extends TestCase
             'title' => 'Laravel Developer',
         ]);
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/form' &&
                    $request->hasHeader('Content-Type', 'application/x-www-form-urlencoded') &&
                    $request['name'] === 'Taylor';
@@ -659,7 +659,7 @@ class HttpClientTest extends TestCase
             'filter' => 'active',
         ]);
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/search' &&
                    $request->method() === 'QUERY' &&
                    $request->hasHeader('Content-Type', 'application/json') &&
@@ -675,7 +675,7 @@ class HttpClientTest extends TestCase
             'filter' => 'active',
         ]);
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/search' &&
                    $request->method() === 'QUERY' &&
                    $request->hasHeader('Content-Type', 'application/x-www-form-urlencoded') &&
@@ -694,7 +694,7 @@ class HttpClientTest extends TestCase
             'nested' => ['value' => NAN],
         ]);
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'https://laravel.com/search?nan=NAN&inf=INF&negative_inf=-INF&nested%5Bvalue%5D=NAN';
         });
     }
@@ -710,7 +710,7 @@ class HttpClientTest extends TestCase
             'nested' => ['value' => NAN],
         ]);
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/form'
                 && $request->body() === 'nan=NAN&inf=INF&negative_inf=-INF&nested%5Bvalue%5D=NAN';
         });
@@ -726,7 +726,7 @@ class HttpClientTest extends TestCase
             'title' => 'Laravel Developer',
         ]));
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/form' &&
                    $request->hasHeader('Content-Type', 'application/x-www-form-urlencoded') &&
                    $request['name'] === 'Taylor';
@@ -749,7 +749,7 @@ class HttpClientTest extends TestCase
             }
         });
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/form' &&
                 $request->hasHeader('Content-Type', 'application/json') &&
                 $request['name'] === 'Taylor';
@@ -778,7 +778,7 @@ class HttpClientTest extends TestCase
             }
         });
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/form' &&
                 $request->hasHeader('Content-Type', 'application/json') &&
                 $request->body() === '{"attributes":{}}';
@@ -796,7 +796,7 @@ class HttpClientTest extends TestCase
             'name' => new Stringable('Taylor'),
         ]);
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/json' &&
                    $request->hasHeader('Content-Type', 'application/json') &&
                    $request->hasHeader('X-Test-Header', 'foo') &&
@@ -823,7 +823,7 @@ class HttpClientTest extends TestCase
             'X-Empty' => [],
         ])->post('http://foo.com/json');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->hasHeader('X-Int', '123')
                 && $request->hasHeader('X-Float', '1.5')
                 && $request->hasHeader('X-Null', '')
@@ -856,7 +856,7 @@ class HttpClientTest extends TestCase
             'headers' => ['X-Test' => 123, 'X-Null' => null, 'X-Nan' => NAN],
         ])->post('http://foo.com/json');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->hasHeader('X-Test', '123')
                 && $request->hasHeader('X-Null', '')
                 && $request->hasHeader('X-Nan', 'NAN');
@@ -871,7 +871,7 @@ class HttpClientTest extends TestCase
             'foo' => 'Bar',
         ])->post('http://foo.com/json');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->hasHeader('Foo')
                 && $request->hasHeader('Foo', 'Bar')
                 && $request->header('Foo') === ['Bar'];
@@ -887,7 +887,7 @@ class HttpClientTest extends TestCase
             'body' => '{"name":"Taylor"}',
         ]);
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->hasHeader('Content-Type')
                 && $request->header('Content-Type') === ['application/json']
                 && $request->isJson();
@@ -903,7 +903,7 @@ class HttpClientTest extends TestCase
             'title' => 'Laravel Developer',
         ]);
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/form' &&
                    $request->hasHeader('Content-Type', 'application/x-www-form-urlencoded') &&
                    $request['name'] === 'Taylor';
@@ -918,7 +918,7 @@ class HttpClientTest extends TestCase
             'posts' => [['title' => new Stringable('Taylor')]],
         ]);
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/form' &&
                    $request->hasHeader('Content-Type', 'application/x-www-form-urlencoded') &&
                    $request['posts'][0]['title'] === 'Taylor';
@@ -933,7 +933,7 @@ class HttpClientTest extends TestCase
 
         $this->factory->get('http://foo.com/test');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/test';
         });
 
@@ -950,7 +950,7 @@ class HttpClientTest extends TestCase
             'name' => 'Taylor',
         ]);
 
-        $this->factory->assertNotSent(function (Request $request) {
+        $this->factory->assertNotSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/form' &&
                 $request['name'] === 'Peter';
         });
@@ -993,7 +993,7 @@ class HttpClientTest extends TestCase
             ],
         ]);
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/multipart' &&
                    Str::startsWith($request->header('Content-Type')[0], 'multipart') &&
                    $request[0]['name'] === 'foo';
@@ -1007,7 +1007,7 @@ class HttpClientTest extends TestCase
         $this->factory->attach('foo', 'data', 'file.txt', ['X-Test-Header' => 'foo'])
             ->post('http://foo.com/file');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/file' &&
                    Str::startsWith($request->header('Content-Type')[0], 'multipart') &&
                    $request[0]['name'] === 'foo' &&
@@ -1021,7 +1021,7 @@ class HttpClientTest extends TestCase
 
         $this->factory->attach('file')->post('http://foo.com/file');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/file'
                 && $request->isMultipart()
                 && $request[0]['name'] === 'file'
@@ -1036,7 +1036,7 @@ class HttpClientTest extends TestCase
 
         $this->factory->attach('0', '0')->post('http://foo.com/file');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/file'
                 && $request->isMultipart()
                 && $request[0]['name'] === '0'
@@ -1050,7 +1050,7 @@ class HttpClientTest extends TestCase
 
         $this->factory->attach('file', 'data', 'file.txt', ['X-Part' => 123, 'X-Null' => null, 'X-Nan' => NAN])->post('http://foo.com/file');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request[0]['headers']['X-Part'] === '123'
                 && $request[0]['headers']['X-Null'] === ''
                 && $request[0]['headers']['X-Nan'] === 'NAN';
@@ -1077,7 +1077,7 @@ class HttpClientTest extends TestCase
             ],
         ]);
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request[0]['headers']['X-Part'] === '123'
                 && $request[0]['headers']['X-Null'] === ''
                 && $request[0]['headers']['X-Nan'] === 'NAN'
@@ -1112,7 +1112,7 @@ class HttpClientTest extends TestCase
             'foo' => 'bar',
         ]);
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/multipart' &&
                 Str::startsWith($request->header('Content-Type')[0], 'multipart') &&
                 $request[0]['name'] === 'foo' &&
@@ -1133,7 +1133,7 @@ class HttpClientTest extends TestCase
             ],
         ]);
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/multipart' &&
                 Str::startsWith($request->header('Content-Type')[0], 'multipart') &&
                 $request[0]['name'] === 'foo' &&
@@ -1153,7 +1153,7 @@ class HttpClientTest extends TestCase
             'roles' => ['Network Administrator', 'Janitor'],
         ]);
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/multipart' &&
                 Str::startsWith($request->header('Content-Type')[0], 'multipart') &&
                 $request[0]['name'] === 'name' &&
@@ -1174,7 +1174,7 @@ class HttpClientTest extends TestCase
             'nested' => ['value' => NAN],
         ]);
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/multipart'
                 && $request->isMultipart()
                 && $request[0]['contents'] === 'NAN'
@@ -1195,7 +1195,7 @@ class HttpClientTest extends TestCase
                 'roles' => ['Network Administrator', 'Janitor'],
             ]);
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/multipart' &&
                 Str::startsWith($request->header('Content-Type')[0], 'multipart') &&
                 $request[0]['name'] === 'name' &&
@@ -1214,7 +1214,7 @@ class HttpClientTest extends TestCase
 
         $this->factory->withToken('token')->post('http://foo.com/json');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/json' &&
                 $request->hasHeader('Authorization', 'Bearer token');
         });
@@ -1226,7 +1226,7 @@ class HttpClientTest extends TestCase
 
         $this->factory->withUserAgent('Laravel')->post('http://foo.com/json');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/json' &&
                 $request->hasHeader('User-Agent', 'Laravel');
         });
@@ -1240,7 +1240,7 @@ class HttpClientTest extends TestCase
             ->withUserAgent('FooBar')
             ->post('http://foo.com/json');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             $userAgent = $request->header('User-Agent');
 
             return $request->url() === 'http://foo.com/json' &&
@@ -1350,7 +1350,7 @@ class HttpClientTest extends TestCase
             ['foo' => 'bar']
         )->get('https://laravel.com');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'https://laravel.com?foo=bar';
         });
     }
@@ -1363,7 +1363,7 @@ class HttpClientTest extends TestCase
             ['foo' => ['bar', 'baz']],
         )->get('https://laravel.com');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'https://laravel.com?foo%5B0%5D=bar&foo%5B1%5D=baz';
         });
     }
@@ -1378,7 +1378,7 @@ class HttpClientTest extends TestCase
             'baz' => 'qux',
         ]);
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'https://laravel.com?foo=bar&baz=qux';
         });
     }
@@ -1395,7 +1395,7 @@ class HttpClientTest extends TestCase
             'baz' => 'qux',
         ]);
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'https://laravel.com?foo=bar&baz=qux';
         });
     }
@@ -1408,7 +1408,7 @@ class HttpClientTest extends TestCase
             ['foo' => new Stringable('bar')]
         )->get('https://laravel.com');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'https://laravel.com?foo=bar';
         });
     }
@@ -1421,7 +1421,7 @@ class HttpClientTest extends TestCase
             ['foo' => ['bar', new Stringable('baz')]],
         )->get('https://laravel.com');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'https://laravel.com?foo%5B0%5D=bar&foo%5B1%5D=baz';
         });
     }
@@ -1432,7 +1432,7 @@ class HttpClientTest extends TestCase
 
         $this->factory->get('http://foo.com/get', ['foo' => 'bar']);
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/get?foo=bar'
                 && $request['foo'] === 'bar';
         });
@@ -1444,7 +1444,7 @@ class HttpClientTest extends TestCase
 
         $this->factory->get('http://foo.com/get', new Fluent(['foo' => 'bar']));
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/get?foo=bar'
                 && $request['foo'] === 'bar';
         });
@@ -1456,7 +1456,7 @@ class HttpClientTest extends TestCase
 
         $this->factory->get('http://foo.com/get', 'foo=bar');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/get?foo=bar'
                 && $request['foo'] === 'bar';
         });
@@ -1468,7 +1468,7 @@ class HttpClientTest extends TestCase
 
         $this->factory->get('http://foo.com/get?foo=bar&page=1');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->uri() instanceof Uri
                 && (string) $request->uri() === 'http://foo.com/get?foo=bar&page=1';
         });
@@ -1480,7 +1480,7 @@ class HttpClientTest extends TestCase
 
         $this->factory->get('http://foo.com/get?foo=bar&page=1');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/get?foo=bar&page=1'
                 && $request['foo'] === 'bar'
                 && $request['page'] === '1';
@@ -1493,7 +1493,7 @@ class HttpClientTest extends TestCase
 
         $this->factory->get('http://foo.com/get?foo;bar;1;5;10&page=1');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/get?foo;bar;1;5;10&page=1'
                 && ! isset($request['foo'])
                 && ! isset($request['bar'])
@@ -1507,7 +1507,7 @@ class HttpClientTest extends TestCase
 
         $this->factory->get('http://foo.com/get?foo=bar&page=1', ['hello' => 'world']);
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/get?hello=world'
                 && $request['hello'] === 'world';
         });
@@ -1519,7 +1519,7 @@ class HttpClientTest extends TestCase
 
         $this->factory->get('http://foo.com/get', ['foo;bar; space test' => 'laravel']);
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/get?foo%3Bbar%3B%20space%20test=laravel'
                 && $request['foo;bar; space test'] === 'laravel';
         });
@@ -1531,7 +1531,7 @@ class HttpClientTest extends TestCase
 
         $this->factory->baseUrl('http://foo.com/')->get('get');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/get';
         });
 
@@ -1539,7 +1539,7 @@ class HttpClientTest extends TestCase
 
         $this->factory->baseUrl('http://foo.com/')->get('http://bar.com/get');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://bar.com/get';
         });
     }
@@ -1553,7 +1553,7 @@ class HttpClientTest extends TestCase
             'X-Test-ArrayHeader' => ['bar', 'baz'],
         ])->post('http://foo.com/json');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/json' &&
                    $request->hasHeaders([
                        'X-Test-Header' => 'foo',
@@ -1571,7 +1571,7 @@ class HttpClientTest extends TestCase
             'X-Test-ArrayHeader' => ['bar', 'baz'],
         ])->post('http://foo.com/json');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/json' &&
                    $request->hasHeaders('X-Test-Header');
         });
@@ -1589,7 +1589,7 @@ class HttpClientTest extends TestCase
             'X-Test-Header' => ['baz', 'qux'],
         ])->post('http://foo.com/json');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/json' &&
                    $request->hasHeaders(['X-Test-Header' => ['foo', 'bar', 'baz', 'qux']]);
         });
@@ -1605,7 +1605,7 @@ class HttpClientTest extends TestCase
             'X-Test-Header' => 'baz',
         ])->post('http://foo.com/json');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/json' &&
                    $request->hasHeaders(['X-Test-Header' => ['baz']]);
         });
@@ -1619,7 +1619,7 @@ class HttpClientTest extends TestCase
             'X-Test-Header' => 'baz',
         ])->post('http://foo.com/json');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/json' &&
                    $request->hasHeaders(['X-Test-Header' => ['baz']]);
         });
@@ -1631,7 +1631,7 @@ class HttpClientTest extends TestCase
 
         $this->factory->withHeader('X-Test-Header', 'foo')->post('http://foo.com/json');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/json' &&
                 $request->hasHeaders([
                     'X-Test-Header' => 'foo',
@@ -1645,7 +1645,7 @@ class HttpClientTest extends TestCase
 
         $this->factory->withHeader('X-Test-ArrayHeader', ['bar', 'baz'])->post('http://foo.com/json');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'http://foo.com/json' &&
                 $request->hasHeaders([
                     'X-Test-ArrayHeader' => ['bar', 'baz'],
@@ -1881,7 +1881,7 @@ class HttpClientTest extends TestCase
         try {
             $this->factory
                 ->withOptions(['stream' => true])
-                ->throw(function (Response $response, RequestException $exception) use (&$throwCallbackCalled) {
+                ->throw(function (Response $response, RequestException $exception) use (&$throwCallbackCalled): void {
                     $throwCallbackCalled = true;
 
                     $this->assertNotNull($response->json());
@@ -1905,7 +1905,7 @@ class HttpClientTest extends TestCase
         ]);
 
         $response = $client->get('laravel.com')
-            ->onError(function ($response) use (&$status) {
+            ->onError(function ($response) use (&$status): void {
                 $status = $response->status();
             });
 
@@ -1921,7 +1921,7 @@ class HttpClientTest extends TestCase
         ]);
 
         $response = $client->get('laravel.com')
-            ->onError(function ($response) use (&$status) {
+            ->onError(function ($response) use (&$status): void {
                 $status = $response->status();
             });
 
@@ -1937,7 +1937,7 @@ class HttpClientTest extends TestCase
         ]);
 
         $response = $client->get('laravel.com')
-            ->onError(function ($response) use (&$status) {
+            ->onError(function ($response) use (&$status): void {
                 $status = $response->status();
             });
 
@@ -1953,7 +1953,7 @@ class HttpClientTest extends TestCase
         ]);
 
         $response = $client->get('laravel.com')
-            ->onError(function ($response) use (&$status) {
+            ->onError(function ($response) use (&$status): void {
                 $status = $response->status();
             });
 
@@ -1969,7 +1969,7 @@ class HttpClientTest extends TestCase
         ]);
 
         $response = $client->get('laravel.com')
-            ->onError(function ($response) use (&$status) {
+            ->onError(function ($response) use (&$status): void {
                 $status = $response->status();
             });
 
@@ -2079,13 +2079,13 @@ class HttpClientTest extends TestCase
         $this->factory->fake();
 
         $exampleUrls = [
-            function ($request) {
+            function ($request): bool {
                 return $request->url() === 'http://example.com/1';
             },
-            function ($request) {
+            function ($request): bool {
                 return $request->url() === 'http://example.com/2';
             },
-            function ($request) {
+            function ($request): bool {
                 return $request->url() === 'http://example.com/3';
             },
         ];
@@ -2102,14 +2102,14 @@ class HttpClientTest extends TestCase
         $this->factory->fake();
 
         $executionOrder = [
-            function (Request $request) {
+            function (Request $request): bool {
                 return $request->url() === 'http://foo.com/json' &&
                        $request->hasHeader('Content-Type', 'application/json') &&
                        $request->hasHeader('X-Test-Header', 'foo') &&
                        $request->hasHeader('X-Test-ArrayHeader', ['bar', 'baz']) &&
                        $request['name'] === 'Taylor';
             },
-            function (Request $request) {
+            function (Request $request): bool {
                 return $request->url() === 'http://bar.com/json' &&
                        $request->hasHeader('Content-Type', 'application/json') &&
                        $request->hasHeader('X-Test-Header', 'bar') &&
@@ -2140,14 +2140,14 @@ class HttpClientTest extends TestCase
         $this->factory->fake();
 
         $executionOrder = [
-            function (Request $request) {
+            function (Request $request): bool {
                 return $request->url() === 'http://bar.com/json' &&
                        $request->hasHeader('Content-Type', 'application/json') &&
                        $request->hasHeader('X-Test-Header', 'bar') &&
                        $request->hasHeader('X-Test-ArrayHeader', ['bar', 'baz']) &&
                        $request['name'] === 'Taylor';
             },
-            function (Request $request) {
+            function (Request $request): bool {
                 return $request->url() === 'http://foo.com/json' &&
                        $request->hasHeader('Content-Type', 'application/json') &&
                        $request->hasHeader('X-Test-Header', 'foo') &&
@@ -2179,7 +2179,7 @@ class HttpClientTest extends TestCase
     {
         $dumped = [];
 
-        VarDumper::setHandler(function ($value) use (&$dumped) {
+        VarDumper::setHandler(function ($value) use (&$dumped): void {
             $dumped[] = $value;
         });
 
@@ -2198,7 +2198,7 @@ class HttpClientTest extends TestCase
     {
         $dumped = [];
 
-        VarDumper::setHandler(function ($value) use (&$dumped) {
+        VarDumper::setHandler(function ($value) use (&$dumped): void {
             $dumped[] = $value;
         });
 
@@ -2218,7 +2218,7 @@ class HttpClientTest extends TestCase
     {
         $dumped = [];
 
-        VarDumper::setHandler(function ($value) use (&$dumped) {
+        VarDumper::setHandler(function ($value) use (&$dumped): void {
             $dumped[] = $value;
         });
 
@@ -2238,7 +2238,7 @@ class HttpClientTest extends TestCase
     {
         $dumped = [];
 
-        VarDumper::setHandler(function ($value) use (&$dumped) {
+        VarDumper::setHandler(function ($value) use (&$dumped): void {
             $dumped[] = $value;
         });
 
@@ -2255,7 +2255,7 @@ class HttpClientTest extends TestCase
 
     public function testResponseSequenceIsMacroable()
     {
-        ResponseSequence::macro('customMethod', function () {
+        ResponseSequence::macro('customMethod', function (): string {
             return 'yes!';
         });
 
@@ -2335,8 +2335,8 @@ class HttpClientTest extends TestCase
         $this->factory->createPendingRequest()->get('http://laravel.com/global');
 
         $this->assertArrayNotHasKey('force_ip_resolve', $request->getOptions());
-        $this->factory->assertSent(fn (Request $request) => $request->url() === 'http://laravel.com/agent' && ! $request->hasHeader('X-Global'));
-        $this->factory->assertSent(fn (Request $request) => $request->url() === 'http://laravel.com/global' && $request->hasHeader('X-Global'));
+        $this->factory->assertSent(fn (Request $request): bool => $request->url() === 'http://laravel.com/agent' && ! $request->hasHeader('X-Global'));
+        $this->factory->assertSent(fn (Request $request): bool => $request->url() === 'http://laravel.com/global' && $request->hasHeader('X-Global'));
     }
 
     public function testGlobalConfigurationIsRestoredAfterWithoutGlobalConfigurationCallback()
@@ -2366,7 +2366,7 @@ class HttpClientTest extends TestCase
             '500.com' => $this->factory::response('', 500),
         ]);
 
-        $responses = $this->factory->pool(function (Pool $pool) {
+        $responses = $this->factory->pool(function (Pool $pool): array {
             return [
                 $pool->get('200.com'),
                 $pool->get('400.com'),
@@ -2387,7 +2387,7 @@ class HttpClientTest extends TestCase
             '500.com' => $this->factory::response('', 500),
         ]);
 
-        $responses = $this->factory->pool(function (Pool $pool) {
+        $responses = $this->factory->pool(function (Pool $pool): array {
             return [
                 $pool->as('test200')->get('200.com'),
                 $pool->as('test400')->get('400.com'),
@@ -2412,7 +2412,7 @@ class HttpClientTest extends TestCase
 
         $middleware = Middleware::history($history);
 
-        $responses = $this->factory->pool(fn (Pool $pool) => [
+        $responses = $this->factory->pool(fn (Pool $pool): array => [
             $pool->withMiddleware($middleware)->post('https://example.com', ['hyped-for' => 'laravel-movie']),
         ]);
 
@@ -2435,7 +2435,7 @@ class HttpClientTest extends TestCase
             '500.com' => $this->factory::response('', 500),
         ]);
 
-        $responses = $this->factory->pool(function (Pool $pool) {
+        $responses = $this->factory->pool(function (Pool $pool): array {
             return [
                 $pool->get('200.com'),
                 $pool->get('400.com'),
@@ -2470,7 +2470,7 @@ class HttpClientTest extends TestCase
 
         $factory = new Factory($events);
         $factory->fake();
-        $factory->pool(function (Pool $pool) {
+        $factory->pool(function (Pool $pool): array {
             return [
                 $pool->get('https://example.com'),
                 $pool->head('https://example.com'),
@@ -2559,7 +2559,7 @@ class HttpClientTest extends TestCase
 
     public function testRequestIsMacroable()
     {
-        Request::macro('customMethod', function () {
+        Request::macro('customMethod', function (): string {
             return 'yes!';
         });
 
@@ -2629,7 +2629,7 @@ class HttpClientTest extends TestCase
 
         try {
             $this->factory
-                ->retry(2, 1000, function ($exception) use (&$whenAttempts) {
+                ->retry(2, 1000, function ($exception) use (&$whenAttempts): bool {
                     $whenAttempts++;
 
                     return $exception->response->status() === 403;
@@ -2658,7 +2658,7 @@ class HttpClientTest extends TestCase
 
         try {
             $this->factory
-                ->retry([1000, 1000], 1000, function ($exception) use (&$whenAttempts) {
+                ->retry([1000, 1000], 1000, function ($exception) use (&$whenAttempts): bool {
                     $whenAttempts++;
 
                     return $exception->response->status() === 403;
@@ -2754,7 +2754,7 @@ class HttpClientTest extends TestCase
 
         $response = $this->factory
             ->async()
-            ->retry(2, 0, function ($exception, $request, $requestMethod) use (&$method) {
+            ->retry(2, 0, function ($exception, $request, $requestMethod) use (&$method): bool {
                 $method = $requestMethod;
 
                 return true;
@@ -2775,7 +2775,7 @@ class HttpClientTest extends TestCase
         $whenAttempts = 0;
 
         $response = $this->factory
-            ->retry(2, 1000, function ($exception) use (&$whenAttempts) {
+            ->retry(2, 1000, function ($exception) use (&$whenAttempts): bool {
                 $whenAttempts++;
 
                 return $exception->response->status() === 403;
@@ -2798,7 +2798,7 @@ class HttpClientTest extends TestCase
         $whenAttempts = 0;
 
         $response = $this->factory
-            ->retry([1, 2], 0, function ($exception) use (&$whenAttempts) {
+            ->retry([1, 2], 0, function ($exception) use (&$whenAttempts): bool {
                 $whenAttempts++;
 
                 return $exception->response->status() === 403;
@@ -2823,7 +2823,7 @@ class HttpClientTest extends TestCase
         ]);
 
         $response = $this->factory
-            ->retry(2, 1000, function ($exception, $request) {
+            ->retry(2, 1000, function ($exception, $request): bool {
                 $this->assertInstanceOf(PendingRequest::class, $request);
 
                 $request->withHeaders(['Foo' => 'Bar']);
@@ -2834,7 +2834,7 @@ class HttpClientTest extends TestCase
 
         $this->assertTrue($response->successful());
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->hasHeader('Foo') && $request->header('Foo') === ['Bar'];
         });
     }
@@ -2848,7 +2848,7 @@ class HttpClientTest extends TestCase
         ]);
 
         $response = $this->factory
-            ->retry([2], when: function ($exception, $request) {
+            ->retry([2], when: function ($exception, $request): bool {
                 $this->assertInstanceOf(PendingRequest::class, $request);
 
                 $request->withHeaders(['Foo' => 'Bar']);
@@ -2859,7 +2859,7 @@ class HttpClientTest extends TestCase
 
         $this->assertTrue($response->successful());
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->hasHeader('Foo') && $request->header('Foo') === ['Bar'];
         });
     }
@@ -3047,7 +3047,7 @@ class HttpClientTest extends TestCase
             '*' => $this->factory::response(['error'], 403),
         ]);
 
-        [$exception] = $this->factory->pool(fn ($pool) => [
+        [$exception] = $this->factory->pool(fn ($pool): array => [
             $pool->retry(2, 1000, null, true)->get('http://foo.com/get'),
         ]);
 
@@ -3065,8 +3065,8 @@ class HttpClientTest extends TestCase
 
         $whenAttempts = collect();
 
-        [$exception] = $this->factory->pool(fn ($pool) => [
-            $pool->retry(2, 1000, function ($exception) use ($whenAttempts) {
+        [$exception] = $this->factory->pool(fn ($pool): array => [
+            $pool->retry(2, 1000, function ($exception) use ($whenAttempts): bool {
                 $whenAttempts->push($exception);
 
                 return $exception->response->status() === 403;
@@ -3087,7 +3087,7 @@ class HttpClientTest extends TestCase
             '*' => $this->factory::response(['error'], 403),
         ]);
 
-        [$response] = $this->factory->pool(fn ($pool) => [
+        [$response] = $this->factory->pool(fn ($pool): array => [
             $pool->retry(2, 1000, null, false)->get('http://foo.com/get'),
         ]);
 
@@ -3106,8 +3106,8 @@ class HttpClientTest extends TestCase
 
         $whenAttempts = collect();
 
-        [$response] = $this->factory->pool(fn ($pool) => [
-            $pool->retry(2, 1000, function ($exception) use ($whenAttempts) {
+        [$response] = $this->factory->pool(fn ($pool): array => [
+            $pool->retry(2, 1000, function ($exception) use ($whenAttempts): bool {
                 $whenAttempts->push($exception);
 
                 return $exception->response->status() === 403;
@@ -3131,8 +3131,8 @@ class HttpClientTest extends TestCase
                 ->push(['ok'], 200),
         ]);
 
-        [$response] = $this->factory->pool(fn ($pool) => [
-            $pool->retry(2, 1000, function ($exception, $request) {
+        [$response] = $this->factory->pool(fn ($pool): array => [
+            $pool->retry(2, 1000, function ($exception, $request): bool {
                 $this->assertInstanceOf(PendingRequest::class, $request);
 
                 $request->withHeaders(['Foo' => 'Bar']);
@@ -3143,7 +3143,7 @@ class HttpClientTest extends TestCase
 
         $this->assertTrue($response->successful());
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->hasHeader('Foo') && $request->header('Foo') === ['Bar'];
         });
     }
@@ -3155,7 +3155,7 @@ class HttpClientTest extends TestCase
             'noresponse.com' => new RejectedPromise($requestException),
         ]);
 
-        $responses = $this->factory->pool(function (Pool $pool) {
+        $responses = $this->factory->pool(function (Pool $pool): array {
             return [
                 $pool->get('noresponse.com'),
             ];
@@ -3171,7 +3171,7 @@ class HttpClientTest extends TestCase
             '*' => $this->factory::response(['error'], 500),
         ]);
 
-        [$exception] = $this->factory->pool(fn ($pool) => [
+        [$exception] = $this->factory->pool(fn ($pool): array => [
             $pool->retry(2, 1000, function ($exception) {
                 throw new Exception('Foo bar');
             }, false)->get('http://foo.com/get'),
@@ -3195,7 +3195,7 @@ class HttpClientTest extends TestCase
         $this->factory->fake(function (Request $request) {
             return $this->factory::response('Fake');
         })->withMiddleware($middleware)
-            ->retry(3, 1, function (Exception $exception, PendingRequest $request) {
+            ->retry(3, 1, function (Exception $exception, PendingRequest $request): bool {
                 return true;
             })->post('https://example.com');
     }
@@ -3270,7 +3270,7 @@ class HttpClientTest extends TestCase
         $this->assertSame('Fake', $exception->getMessage());
 
         $this->factory->assertSentCount(1);
-        $this->factory->assertSent(function (Request $request, ?Response $response) {
+        $this->factory->assertSent(function (Request $request, ?Response $response): bool {
             return $request->url() === 'https://example.com' && $response === null;
         });
     }
@@ -3323,7 +3323,7 @@ class HttpClientTest extends TestCase
 
         $exception = null;
 
-        $response = $this->factory->retry(3, function ($attempt, $e) use (&$exception) {
+        $response = $this->factory->retry(3, function ($attempt, $e) use (&$exception): bool {
             $exception = $e;
 
             return true;
@@ -3373,7 +3373,7 @@ class HttpClientTest extends TestCase
 
         $pendingRequest->post('https://laravel.example', ['laravel' => 'framework']);
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return
                 $request->url() === 'https://laravel.example' &&
                 $request->hasHeader('X-Test-Header', 'Test');
@@ -3572,12 +3572,12 @@ class HttpClientTest extends TestCase
 
         try {
             $this->factory
-                ->throwIf(function ($response) {
+                ->throwIf(function ($response): bool {
                     $this->assertInstanceOf(Response::class, $response);
                     $this->assertSame(403, $response->status());
 
                     return true;
-                }, function ($response, $e) use (&$hitThrowCallback) {
+                }, function ($response, $e) use (&$hitThrowCallback): void {
                     $this->assertInstanceOf(Response::class, $response);
                     $this->assertSame(403, $response->status());
 
@@ -3603,12 +3603,12 @@ class HttpClientTest extends TestCase
         $hitThrowCallback = false;
 
         $response = $this->factory
-            ->throwIf(function ($response) {
+            ->throwIf(function ($response): bool {
                 $this->assertInstanceOf(Response::class, $response);
                 $this->assertSame(403, $response->status());
 
                 return false;
-            }, function ($response, $e) use (&$hitThrowCallback) {
+            }, function ($response, $e) use (&$hitThrowCallback): void {
                 $hitThrowCallback = true;
             })
             ->get('http://foo.com/get');
@@ -3627,7 +3627,7 @@ class HttpClientTest extends TestCase
 
         try {
             $this->factory
-                ->throwUnless(function ($response) {
+                ->throwUnless(function ($response): bool {
                     $this->assertInstanceOf(Response::class, $response);
                     $this->assertSame(403, $response->status());
 
@@ -3649,7 +3649,7 @@ class HttpClientTest extends TestCase
         ]);
 
         $response = $this->factory
-            ->throwUnless(function ($response) {
+            ->throwUnless(function ($response): bool {
                 $this->assertInstanceOf(Response::class, $response);
                 $this->assertSame(403, $response->status());
 
@@ -3672,7 +3672,7 @@ class HttpClientTest extends TestCase
 
         try {
             $this->factory
-                ->throw(function ($exception) use (&$flag) {
+                ->throw(function ($exception) use (&$flag): void {
                     $flag = true;
                 })
                 ->get('http://foo.com/get');
@@ -3715,7 +3715,7 @@ class HttpClientTest extends TestCase
         $flag = false;
 
         try {
-            $this->factory->get('http://foo.com/api')->throw(function () use (&$flag) {
+            $this->factory->get('http://foo.com/api')->throw(function () use (&$flag): void {
                 $flag = true;
             });
         } catch (RequestException $e) {
@@ -3745,7 +3745,7 @@ class HttpClientTest extends TestCase
             '*' => $this->factory::response(['success'], 200),
         ]);
 
-        [$response] = $this->factory->pool(fn ($pool) => [
+        [$response] = $this->factory->pool(fn ($pool): array => [
             $pool->throw()->get('http://foo.com/get'),
         ]);
 
@@ -3759,7 +3759,7 @@ class HttpClientTest extends TestCase
             '*' => $this->factory::response(['error'], 403),
         ]);
 
-        [$exception] = $this->factory->pool(fn ($pool) => [
+        [$exception] = $this->factory->pool(fn ($pool): array => [
             $pool->throw()->get('http://foo.com/get'),
         ]);
 
@@ -3773,7 +3773,7 @@ class HttpClientTest extends TestCase
             '*' => $this->factory::response(['error'], 403),
         ]);
 
-        [$exception] = $this->factory->pool(fn ($pool) => [
+        [$exception] = $this->factory->pool(fn ($pool): array => [
             $pool->throwIf(true)->get('http://foo.com/get'),
         ]);
 
@@ -3787,7 +3787,7 @@ class HttpClientTest extends TestCase
             '*' => $this->factory::response(['error'], 403),
         ]);
 
-        [$response] = $this->factory->pool(fn ($pool) => [
+        [$response] = $this->factory->pool(fn ($pool): array => [
             $pool->throwIf(false)->get('http://foo.com/get'),
         ]);
 
@@ -3803,13 +3803,13 @@ class HttpClientTest extends TestCase
 
         $hitThrowCallback = collect();
 
-        [$exception] = $this->factory->pool(fn ($pool) => [
-            $pool->throwIf(function ($response) {
+        [$exception] = $this->factory->pool(fn ($pool): array => [
+            $pool->throwIf(function ($response): bool {
                 $this->assertInstanceOf(Response::class, $response);
                 $this->assertSame(403, $response->status());
 
                 return true;
-            }, function ($response, $e) use (&$hitThrowCallback) {
+            }, function ($response, $e) use (&$hitThrowCallback): void {
                 $this->assertInstanceOf(Response::class, $response);
                 $this->assertSame(403, $response->status());
 
@@ -3832,13 +3832,13 @@ class HttpClientTest extends TestCase
 
         $hitThrowCallback = collect();
 
-        [$response] = $this->factory->pool(fn ($pool) => [
-            $pool->throwIf(function ($response) {
+        [$response] = $this->factory->pool(fn ($pool): array => [
+            $pool->throwIf(function ($response): bool {
                 $this->assertInstanceOf(Response::class, $response);
                 $this->assertSame(403, $response->status());
 
                 return false;
-            }, function ($response, $e) use (&$hitThrowCallback) {
+            }, function ($response, $e) use (&$hitThrowCallback): void {
                 $hitThrowCallback->push(true);
             })->get('http://foo.com/get'),
         ]);
@@ -3855,8 +3855,8 @@ class HttpClientTest extends TestCase
 
         $flag = collect();
 
-        [$exception] = $this->factory->pool(fn ($pool) => [
-            $pool->throw(function ($exception) use (&$flag) {
+        [$exception] = $this->factory->pool(fn ($pool): array => [
+            $pool->throw(function ($exception) use (&$flag): void {
                 $flag->push(true);
             })->get('http://foo.com/get'),
         ]);
@@ -3873,7 +3873,7 @@ class HttpClientTest extends TestCase
             '*' => $this->factory::response(['error'], 403),
         ]);
 
-        [$exception] = $this->factory->pool(fn ($pool) => [
+        [$exception] = $this->factory->pool(fn ($pool): array => [
             $pool->retry(3)->throw()->get('http://foo.com/get'),
         ]);
 
@@ -3952,11 +3952,11 @@ class HttpClientTest extends TestCase
         $hitThrowCallback = false;
 
         try {
-            $this->factory->get('http://foo.com/api')->throwIf(function ($response) {
+            $this->factory->get('http://foo.com/api')->throwIf(function ($response): bool {
                 $this->assertSame(400, $response->status());
 
                 return true;
-            }, function ($response, $e) use (&$hitThrowCallback) {
+            }, function ($response, $e) use (&$hitThrowCallback): void {
                 $this->assertSame(400, $response->status());
                 $this->assertInstanceOf(RequestException::class, $e);
 
@@ -3979,11 +3979,11 @@ class HttpClientTest extends TestCase
 
         $hitThrowCallback = false;
 
-        $response = $this->factory->get('http://foo.com/api')->throwIf(function ($response) {
+        $response = $this->factory->get('http://foo.com/api')->throwIf(function ($response): bool {
             $this->assertSame(400, $response->status());
 
             return false;
-        }, function ($response, $e) use (&$hitThrowCallback) {
+        }, function ($response, $e) use (&$hitThrowCallback): void {
             $hitThrowCallback = true;
         });
 
@@ -4000,7 +4000,7 @@ class HttpClientTest extends TestCase
         $exception = null;
 
         try {
-            $this->factory->get('http://foo.com/api')->throwUnless(function ($response) {
+            $this->factory->get('http://foo.com/api')->throwUnless(function ($response): bool {
                 $this->assertSame(400, $response->status());
 
                 return false;
@@ -4019,7 +4019,7 @@ class HttpClientTest extends TestCase
             '*' => $this->factory::response(['result' => ['foo' => 'bar']], 400),
         ]);
 
-        $response = $this->factory->get('http://foo.com/api')->throwUnless(function ($response) {
+        $response = $this->factory->get('http://foo.com/api')->throwUnless(function ($response): bool {
             $this->assertSame(400, $response->status());
 
             return true;
@@ -4055,7 +4055,7 @@ class HttpClientTest extends TestCase
         $exception = null;
 
         try {
-            $this->factory->get('http://foo.com/api')->throwIfStatus(fn ($status) => $status === 400);
+            $this->factory->get('http://foo.com/api')->throwIfStatus(fn ($status): bool => $status === 400);
         } catch (RequestException $e) {
             $exception = $e;
         }
@@ -4111,7 +4111,7 @@ class HttpClientTest extends TestCase
         $exception = null;
 
         try {
-            $this->factory->get('http://foo.com/api/400')->throwUnlessStatus(fn ($status) => $status === 500);
+            $this->factory->get('http://foo.com/api/400')->throwUnlessStatus(fn ($status): bool => $status === 500);
         } catch (RequestException $e) {
             $exception = $e;
         }
@@ -4143,7 +4143,7 @@ class HttpClientTest extends TestCase
         $exception = null;
 
         try {
-            $this->factory->get('http://foo.com/api/500')->throwUnlessStatus(fn ($status) => $status === 500);
+            $this->factory->get('http://foo.com/api/500')->throwUnlessStatus(fn ($status): bool => $status === 500);
         } catch (RequestException $e) {
             $exception = $e;
         }
@@ -4223,7 +4223,7 @@ class HttpClientTest extends TestCase
         $exception = null;
 
         try {
-            $this->factory->get('http://foo.com/api')->throwIfStatus(fn ($status) => $status === 201);
+            $this->factory->get('http://foo.com/api')->throwIfStatus(fn ($status): bool => $status === 201);
         } catch (RequestException $e) {
             $exception = $e;
         }
@@ -4262,7 +4262,7 @@ class HttpClientTest extends TestCase
         $exception = null;
 
         try {
-            $this->factory->get('http://foo.com/api')->throwUnlessStatus(fn ($status) => $status === 200);
+            $this->factory->get('http://foo.com/api')->throwUnlessStatus(fn ($status): bool => $status === 200);
         } catch (RequestException $e) {
             $exception = $e;
         }
@@ -4345,7 +4345,7 @@ class HttpClientTest extends TestCase
         $this->factory->fake(['https://vapor.laravel.com' => Factory::response('ok', 200)]);
         $this->factory->fake(['https://forge.laravel.com' => Factory::response('ok', 200)]);
 
-        $responses = $this->factory->pool(function (Pool $pool) {
+        $responses = $this->factory->pool(function (Pool $pool): array {
             return [
                 $pool->get('https://vapor.laravel.com'),
                 $pool->get('https://forge.laravel.com'),
@@ -4355,7 +4355,7 @@ class HttpClientTest extends TestCase
         $this->assertSame(200, $responses[0]->status());
         $this->assertSame(200, $responses[1]->status());
 
-        [$exception] = $this->factory->pool(function (Pool $pool) {
+        [$exception] = $this->factory->pool(function (Pool $pool): array {
             return [
                 $pool->get('https://laravel.com'),
             ];
@@ -4404,7 +4404,7 @@ class HttpClientTest extends TestCase
             return $request->toPsrRequest()->withHeader('Authorization', 'Bearer '.$requestLine);
         })->get('http://foo.com/json');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return
                 $request->url() === 'http://foo.com/json' &&
                 $request->hasHeader('Authorization', 'Bearer GET /json HTTP/1.1');
@@ -4451,7 +4451,7 @@ class HttpClientTest extends TestCase
             'thing' => 'validation',
         ])->get('{+endpoint}/{page}/{version}/{thing}');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'https://laravel.com/docs/9.x/validation';
         });
     }
@@ -4462,7 +4462,7 @@ class HttpClientTest extends TestCase
 
         $stats = $this->factory
             ->withOptions([
-                'on_stats' => function (TransferStats $stats) use (&$onStatsFunctionCalled) {
+                'on_stats' => function (TransferStats $stats) use (&$onStatsFunctionCalled): void {
                     $onStatsFunctionCalled = true;
                 },
             ])
@@ -4481,7 +4481,7 @@ class HttpClientTest extends TestCase
         $this->factory
             ->fake()
             ->withOptions([
-                'on_stats' => function (TransferStats $stats) use (&$onStatsFunctionCalled) {
+                'on_stats' => function (TransferStats $stats) use (&$onStatsFunctionCalled): void {
                     $onStatsFunctionCalled = true;
                 },
             ])
@@ -4677,7 +4677,7 @@ class HttpClientTest extends TestCase
         $this->assertFalse($allowRedirects);
         $this->assertSame(['true'], $headers['X-Foo']);
 
-        $factory->globalOptions(fn () => [
+        $factory->globalOptions(fn (): array => [
             'timeout' => 10,
             'headers' => [
                 'X-Foo' => 'false',
@@ -4707,7 +4707,7 @@ class HttpClientTest extends TestCase
             'https://500.com' => $this->factory::response('Error', 500),
         ]);
 
-        $batch = $this->factory->batch(function (Batch $batch) {
+        $batch = $this->factory->batch(function (Batch $batch): array {
             return [
                 $batch->as('first')->get('https://200.com'),
                 $batch->as('second')->get('https://201.com'),
@@ -4739,7 +4739,7 @@ class HttpClientTest extends TestCase
             'https://500.com' => $this->factory::response('Error', 500),
         ]);
 
-        $batch = $this->factory->batch(function (Batch $batch) {
+        $batch = $this->factory->batch(function (Batch $batch): array {
             return [
                 $batch->as('first')->get('https://200.com'),
                 $batch->as('second')->get('https://201.com'),
@@ -4766,12 +4766,12 @@ class HttpClientTest extends TestCase
             'https://500.com' => $this->factory::response('Error', 500),
         ]);
 
-        $responses = $this->factory->batch(function (Batch $batch) {
+        $responses = $this->factory->batch(function (Batch $batch): array {
             return [
                 $batch->as('first')->get('https://200.com'),
                 $batch->as('second')->get('https://201.com'),
             ];
-        })->progress(function (Batch $batch, int|string $key, Response $response) use (&$progressCallbacks) {
+        })->progress(function (Batch $batch, int|string $key, Response $response) use (&$progressCallbacks): void {
             $batch->as('third')->get('https://500.com');
         })->send();
     }
@@ -4785,12 +4785,12 @@ class HttpClientTest extends TestCase
 
         $beforeCallback = false;
 
-        $responses = $this->factory->batch(function (Batch $batch) {
+        $responses = $this->factory->batch(function (Batch $batch): array {
             return [
                 $batch->as('first')->get('https://200.com'),
                 $batch->as('second')->get('https://201.com'),
             ];
-        })->before(function (Batch $batch) use (&$beforeCallback) {
+        })->before(function (Batch $batch) use (&$beforeCallback): void {
             $beforeCallback = true;
         })->send();
 
@@ -4809,13 +4809,13 @@ class HttpClientTest extends TestCase
 
         $progressCallbacks = [];
 
-        $responses = $this->factory->batch(function (Batch $batch) {
+        $responses = $this->factory->batch(function (Batch $batch): array {
             return [
                 $batch->as('first')->get('https://200.com'),
                 $batch->as('second')->get('https://201.com'),
                 $batch->as('third')->get('https://500.com'),
             ];
-        })->progress(function (Batch $batch, int|string $key, Response $response) use (&$progressCallbacks) {
+        })->progress(function (Batch $batch, int|string $key, Response $response) use (&$progressCallbacks): void {
             $progressCallbacks[$key] = $response;
         })->send();
 
@@ -4842,13 +4842,13 @@ class HttpClientTest extends TestCase
 
         $catchCallbacks = [];
 
-        $responses = $this->factory->batch(function (Batch $batch) {
+        $responses = $this->factory->batch(function (Batch $batch): array {
             return [
                 $batch->as('first')->get('https://200.com'),
                 $batch->as('second')->get('https://201.com'),
                 $batch->as('third')->get('https://500.com'),
             ];
-        })->catch(function (Batch $batch, int|string $key, Response|RequestException $response) use (&$catchCallbacks) {
+        })->catch(function (Batch $batch, int|string $key, Response|RequestException $response) use (&$catchCallbacks): void {
             $catchCallbacks[$key] = $response;
         })->send();
 
@@ -4874,15 +4874,15 @@ class HttpClientTest extends TestCase
         $catchCallbacks = [];
         $thenCalled = false;
 
-        $batch = $this->factory->batch(function (Batch $batch) {
+        $batch = $this->factory->batch(function (Batch $batch): array {
             return [
                 $batch->as('first')->get('https://200.com'),
                 $batch->as('second')->throw()->get('https://500.com'),
                 $batch->as('third')->retry(2)->get('https://500.com'),
             ];
-        })->catch(function (Batch $batch, int|string $key, Response|RequestException $response) use (&$catchCallbacks) {
+        })->catch(function (Batch $batch, int|string $key, Response|RequestException $response) use (&$catchCallbacks): void {
             $catchCallbacks[$key] = $response;
-        })->then(function () use (&$thenCalled) {
+        })->then(function () use (&$thenCalled): void {
             $thenCalled = true;
         });
 
@@ -4911,12 +4911,12 @@ class HttpClientTest extends TestCase
 
         $thenCallback = [];
 
-        $responses = $this->factory->batch(function (Batch $batch) {
+        $responses = $this->factory->batch(function (Batch $batch): array {
             return [
                 $batch->as('first')->get('https://200.com'),
                 $batch->as('second')->get('https://201.com'),
             ];
-        })->then(function (Batch $batch, array $results) use (&$thenCallback) {
+        })->then(function (Batch $batch, array $results) use (&$thenCallback): void {
             $thenCallback = $results;
         })->send();
 
@@ -4940,12 +4940,12 @@ class HttpClientTest extends TestCase
 
         $thenCallback = [];
 
-        $responses = $this->factory->batch(function (Batch $batch) {
+        $responses = $this->factory->batch(function (Batch $batch): array {
             return [
                 $batch->as('first')->get('https://200.com'),
                 $batch->as('second')->get('https://500.com'),
             ];
-        })->then(function (Batch $batch, array $results) use (&$thenCallback) {
+        })->then(function (Batch $batch, array $results) use (&$thenCallback): void {
             $thenCallback = $results;
         })->send();
 
@@ -4964,12 +4964,12 @@ class HttpClientTest extends TestCase
 
         $finallyCallback = [];
 
-        $responses = $this->factory->batch(function (Batch $batch) {
+        $responses = $this->factory->batch(function (Batch $batch): array {
             return [
                 $batch->as('first')->get('https://200.com'),
                 $batch->as('second')->get('https://201.com'),
             ];
-        })->finally(function (Batch $batch, array $results) use (&$finallyCallback) {
+        })->finally(function (Batch $batch, array $results) use (&$finallyCallback): void {
             $finallyCallback = $results;
         })->send();
 
@@ -4993,12 +4993,12 @@ class HttpClientTest extends TestCase
 
         $finallyCallback = [];
 
-        $responses = $this->factory->batch(function (Batch $batch) {
+        $responses = $this->factory->batch(function (Batch $batch): array {
             return [
                 $batch->as('first')->get('https://200.com'),
                 $batch->as('second')->get('https://500.com'),
             ];
-        })->finally(function (Batch $batch, array $results) use (&$finallyCallback) {
+        })->finally(function (Batch $batch, array $results) use (&$finallyCallback): void {
             $finallyCallback = $results;
         })->send();
 
@@ -5024,14 +5024,14 @@ class HttpClientTest extends TestCase
 
         $executionOrder = [];
 
-        $batch = $this->factory->batch(function (Batch $batch) {
+        $batch = $this->factory->batch(function (Batch $batch): array {
             return [
                 $batch->as('first')->get('https://200.com'),
                 $batch->as('second')->get('https://201.com'),
                 $batch->as('third')->get('https://202.com'),
                 $batch->as('fourth')->get('https://203.com'),
             ];
-        })->progress(function (Batch $batch, int|string $key, Response $response) use (&$executionOrder) {
+        })->progress(function (Batch $batch, int|string $key, Response $response) use (&$executionOrder): void {
             $executionOrder[] = $key;
         })->concurrency(2);
 
@@ -5098,13 +5098,13 @@ class HttpClientTest extends TestCase
 
         $response = $this->factory
             ->afterResponse(fn (Response $response): TestResponse => new TestResponse($response->toPsrResponse()))
-            ->afterResponse(fn () => 'abc')
-            ->afterResponse(function ($response, $request) {
+            ->afterResponse(fn (): string => 'abc')
+            ->afterResponse(function ($response, $request): void {
                 $this->assertInstanceOf(TestResponse::class, $response);
                 $this->assertInstanceOf(Request::class, $request);
                 $this->assertSame('http://200.com', (string) $request->url());
             })
-            ->afterResponse(fn (Response $r) => new Response($r->toPsrResponse()->withBody(Utils::streamFor(strtolower($r->body())))))
+            ->afterResponse(fn (Response $r): Response => new Response($r->toPsrResponse()->withBody(Utils::streamFor(strtolower($r->body())))))
             ->get('http://200.com');
 
         $this->assertInstanceOf(Response::class, $response);
@@ -5119,7 +5119,7 @@ class HttpClientTest extends TestCase
 
         try {
             $this->factory->throw()
-                ->afterResponse(fn ($response) => new TestResponse($response->toPsrResponse()))
+                ->afterResponse(fn ($response): TestResponse => new TestResponse($response->toPsrResponse()))
                 ->post('http://500.com');
         } catch (RequestException $e) {
             $this->assertInstanceOf(TestResponse::class, $e->response);
@@ -5136,13 +5136,13 @@ class HttpClientTest extends TestCase
         $requestReceived = null;
 
         $o = $this->factory->pool(function (Pool $pool) use (&$requestReceived): void {
-            $pool->as('200')->afterResponse(function (Response $response, Request $request) use (&$requestReceived) {
+            $pool->as('200')->afterResponse(function (Response $response, Request $request) use (&$requestReceived): TestResponse {
                 $requestReceived = $request;
 
                 return new TestResponse($response->toPsrResponse());
             })->get('http://200.com');
-            $pool->as('401-throwing')->throw()->afterResponse(fn (Response $response) => new TestResponse($response->toPsrResponse()))->get('http://401.com');
-            $pool->as('401-response')->afterResponse(fn (Response $response) => new TestResponse($response->toPsrResponse()->withBody(Utils::streamFor('different'))))->get('http://401.com');
+            $pool->as('401-throwing')->throw()->afterResponse(fn (Response $response): TestResponse => new TestResponse($response->toPsrResponse()))->get('http://401.com');
+            $pool->as('401-response')->afterResponse(fn (Response $response): TestResponse => new TestResponse($response->toPsrResponse()->withBody(Utils::streamFor('different'))))->get('http://401.com');
         }, 0);
 
         $this->assertInstanceOf(TestResponse::class, $o['200']);
@@ -5298,7 +5298,7 @@ class HttpClientTest extends TestCase
             'network-error.com' => new RejectedPromise($networkException),
         ]);
 
-        $responses = $this->factory->pool(function (Pool $pool) {
+        $responses = $this->factory->pool(function (Pool $pool): array {
             return [
                 $pool->get('network-error.com'),
             ];
@@ -5314,7 +5314,7 @@ class HttpClientTest extends TestCase
 
         $this->factory->withUrlParameters(['page' => 'docs'])->get('https://laravel.com/docs');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'https://laravel.com/docs';
         });
     }
@@ -5326,12 +5326,12 @@ class HttpClientTest extends TestCase
         $this->factory->get('https://api.test/posts?where={"status":"open"}');
         $this->factory->get('https://api.test/files/{draft}.txt');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'https://api.test/posts?where=%7B%22status%22:%22open%22%7D'
                 && $request['where'] === '{"status":"open"}';
         });
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'https://api.test/files/%7Bdraft%7D.txt';
         });
     }
@@ -5345,7 +5345,7 @@ class HttpClientTest extends TestCase
             'page' => 'docs',
         ])->get('{+endpoint}/{page}');
 
-        $this->factory->assertSent(function (Request $request) {
+        $this->factory->assertSent(function (Request $request): bool {
             return $request->url() === 'https://laravel.com/docs';
         });
     }

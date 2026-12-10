@@ -164,7 +164,7 @@ final class ScheduleTest extends TestCase
 
         $called = false;
 
-        $schedule->whenTaskRunsLongerThan(5, function () use (&$called) {
+        $schedule->whenTaskRunsLongerThan(5, function () use (&$called): void {
             $called = true;
         });
 
@@ -186,7 +186,7 @@ final class ScheduleTest extends TestCase
 
         $called = false;
 
-        $schedule->whenTaskRunsLongerThan(5, function () use (&$called) {
+        $schedule->whenTaskRunsLongerThan(5, function () use (&$called): void {
             $called = true;
         });
 

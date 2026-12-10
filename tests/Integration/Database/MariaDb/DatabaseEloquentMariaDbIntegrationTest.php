@@ -12,7 +12,7 @@ class DatabaseEloquentMariaDbIntegrationTest extends MariaDbTestCase
     protected function afterRefreshingDatabase()
     {
         if (! Schema::hasTable('database_eloquent_mariadb_integration_users')) {
-            Schema::create('database_eloquent_mariadb_integration_users', function (Blueprint $table) {
+            Schema::create('database_eloquent_mariadb_integration_users', function (Blueprint $table): void {
                 $table->id();
                 $table->string('name')->nullable();
                 $table->string('email')->unique();
@@ -63,7 +63,7 @@ class DatabaseEloquentMariaDbIntegrationTest extends MariaDbTestCase
     {
         $user1 = DatabaseEloquentMariaDbIntegrationUser::createOrFirst(['email' => 'taylor@laravel.com']);
 
-        DB::transaction(function () use ($user1) {
+        DB::transaction(function () use ($user1): void {
             $user2 = DatabaseEloquentMariaDbIntegrationUser::createOrFirst(
                 ['email' => 'taylor@laravel.com'],
                 ['name' => 'Taylor Otwell']

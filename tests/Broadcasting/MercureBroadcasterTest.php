@@ -116,12 +116,12 @@ class MercureBroadcasterTest extends TestCase
     {
         $this->expectException(AccessDeniedHttpException::class);
 
-        $this->broadcaster->auth($this->requestFor(array_map(fn ($i) => 'news.'.$i, range(1, 101)), 1));
+        $this->broadcaster->auth($this->requestFor(array_map(fn ($i): string => 'news.'.$i, range(1, 101)), 1));
     }
 
     public function testAuthDeduplicatesRequestedChannels()
     {
-        $this->broadcaster->channel('room.1', fn () => true);
+        $this->broadcaster->channel('room.1', fn (): bool => true);
 
         $response = $this->broadcaster->auth($this->requestFor(['private-room.1', 'private-room.1'], 42));
 
@@ -160,8 +160,8 @@ class MercureBroadcasterTest extends TestCase
 
     public function testAuthFlagsADeniedChannelAndKeepsTheGrantedOnes()
     {
-        $this->broadcaster->channel('secret', fn () => false);
-        $this->broadcaster->channel('room.1', fn () => true);
+        $this->broadcaster->channel('secret', fn (): bool => false);
+        $this->broadcaster->channel('room.1', fn (): bool => true);
 
         $response = $this->broadcaster->auth($this->requestFor(['private-secret', 'private-room.1'], 42));
 
@@ -178,7 +178,7 @@ class MercureBroadcasterTest extends TestCase
 
     public function testAuthExcludesPublicChannelsAndGrantsOnlyGuardedOnes()
     {
-        $this->broadcaster->channel('room.1', fn () => true);
+        $this->broadcaster->channel('room.1', fn (): bool => true);
 
         $response = $this->broadcaster->auth($this->requestFor(['news', 'private-room.1'], 42));
 
@@ -204,7 +204,7 @@ class MercureBroadcasterTest extends TestCase
 
     public function testAuthGrantsPresenceChannelWithPayloadAndSubscriptionEventsPattern()
     {
-        $this->broadcaster->channel('room.1', fn ($user) => ['id' => $user->getAuthIdentifier(), 'name' => 'alice']);
+        $this->broadcaster->channel('room.1', fn ($user): array => ['id' => $user->getAuthIdentifier(), 'name' => 'alice']);
 
         $response = $this->broadcaster->auth($this->requestFor(['presence-room.1'], 42));
 
@@ -223,7 +223,7 @@ class MercureBroadcasterTest extends TestCase
 
     public function testAuthSetsTheCookieProvidedByTheHub()
     {
-        $this->broadcaster->channel('room.1', fn () => true);
+        $this->broadcaster->channel('room.1', fn (): bool => true);
 
         $response = $this->broadcaster->auth($this->requestFor(['private-room.1'], 42));
 
@@ -242,7 +242,7 @@ class MercureBroadcasterTest extends TestCase
     {
         $updates = new ArrayObject;
 
-        $this->hub->allows('publish')->resolves(function (Update $update) use ($updates) {
+        $this->hub->allows('publish')->resolves(function (Update $update) use ($updates): string {
             $updates[] = $update;
 
             return 'id';
@@ -253,7 +253,7 @@ class MercureBroadcasterTest extends TestCase
 
     public function testBroadcastPublishesOneUnprivatedUpdateWhenEveryChannelIsPublic()
     {
-        $this->hub->expects('publish')->with(Argument::satisfies(function (Update $update) {
+        $this->hub->expects('publish')->with(Argument::satisfies(function (Update $update): bool {
             $data = json_decode($update->getData(), true);
 
             return $update->getTopics() === ['https://laravel.alt/echo/channel/news', 'https://laravel.alt/echo/channel/weather']
@@ -283,7 +283,7 @@ class MercureBroadcasterTest extends TestCase
 
     public function testBroadcastStripsTheSocketKeyFromThePayloadAndEmbedsItInTheEnvelope()
     {
-        $this->hub->expects('publish')->with(Argument::satisfies(function (Update $update) {
+        $this->hub->expects('publish')->with(Argument::satisfies(function (Update $update): bool {
             $data = json_decode($update->getData(), true);
 
             return $data['socket'] === 'abcd.1234' && $data['payload'] === ['text' => 'hi'];
@@ -294,7 +294,7 @@ class MercureBroadcasterTest extends TestCase
 
     public function testBroadcastOmitsTheSocketKeyFromTheEnvelopeWhenAbsent()
     {
-        $this->hub->expects('publish')->with(Argument::satisfies(function (Update $update) {
+        $this->hub->expects('publish')->with(Argument::satisfies(function (Update $update): bool {
             return ! array_key_exists('socket', json_decode($update->getData(), true));
         }));
 
@@ -316,7 +316,7 @@ class MercureBroadcasterTest extends TestCase
 
     public function testTopicsEncodeChannelNamesIntoASinglePathSegment()
     {
-        $this->hub->expects('publish')->with(Argument::satisfies(function (Update $update) {
+        $this->hub->expects('publish')->with(Argument::satisfies(function (Update $update): bool {
             return $update->getTopics() === ['https://laravel.alt/echo/channel/order%2F1%20%2A%27%28%29%21'];
         }));
 
@@ -376,8 +376,8 @@ class MercureBroadcasterTest extends TestCase
 
     public function testAuthGrantsEachPresenceChannelItsOwnPayload()
     {
-        $this->broadcaster->channel('room.{room}', fn ($user, $room) => ['id' => $user->getAuthIdentifier(), 'room' => $room]);
-        $this->broadcaster->channel('inbox.{id}', fn () => true);
+        $this->broadcaster->channel('room.{room}', fn ($user, $room): array => ['id' => $user->getAuthIdentifier(), 'room' => $room]);
+        $this->broadcaster->channel('inbox.{id}', fn (): bool => true);
 
         $response = $this->broadcaster->auth(
             $this->requestFor(['presence-room.1', 'presence-room.2', 'private-inbox.42'], 42)
@@ -423,10 +423,10 @@ class MercureBroadcasterTest extends TestCase
 
     public function testCookieSubMatchesTheChannelGuardResolvedUser()
     {
-        $this->broadcaster->channel('room.1', fn () => true, ['guards' => ['admin']]);
+        $this->broadcaster->channel('room.1', fn (): bool => true, ['guards' => ['admin']]);
 
         $request = Request::create('/broadcasting/auth', 'POST', ['channel_names' => ['private-room.1']]);
-        $request->setUserResolver(fn ($guard = null) => $guard === 'admin' ? new GenericBroadcastingTestUser(7) : null);
+        $request->setUserResolver(fn ($guard = null): ?GenericBroadcastingTestUser => $guard === 'admin' ? new GenericBroadcastingTestUser(7) : null);
 
         $response = $this->broadcaster->auth($request);
 
@@ -437,7 +437,7 @@ class MercureBroadcasterTest extends TestCase
 
     public function testAuthRejectsEncryptedChannelsWithoutAnEncryptionKey()
     {
-        $this->broadcaster->channel('room.1', fn () => true);
+        $this->broadcaster->channel('room.1', fn (): bool => true);
 
         try {
             $this->broadcaster->auth($this->requestFor(['private-encrypted-room.1'], 42));
@@ -460,8 +460,8 @@ class MercureBroadcasterTest extends TestCase
     public function testAuthReturnsAJwkForEachEncryptedChannel()
     {
         $broadcaster = $this->encryptedBroadcaster();
-        $broadcaster->channel('orders.{id}', fn () => true);
-        $broadcaster->channel('room.1', fn () => true);
+        $broadcaster->channel('orders.{id}', fn (): bool => true);
+        $broadcaster->channel('room.1', fn (): bool => true);
 
         $response = $broadcaster->auth($this->requestFor(['private-encrypted-orders.1', 'private-room.1'], 42));
 
@@ -482,8 +482,8 @@ class MercureBroadcasterTest extends TestCase
     public function testAuthGrantsEncryptedChannelsInTheSharedPrivateGrant()
     {
         $broadcaster = $this->encryptedBroadcaster();
-        $broadcaster->channel('orders.{id}', fn () => true);
-        $broadcaster->channel('room.1', fn () => true);
+        $broadcaster->channel('orders.{id}', fn (): bool => true);
+        $broadcaster->channel('room.1', fn (): bool => true);
 
         $response = $broadcaster->auth($this->requestFor(['private-room.1', 'private-encrypted-orders.1'], 42));
 
@@ -512,7 +512,7 @@ class MercureBroadcasterTest extends TestCase
     public function testAuthDeniesAnEncryptedChannelLikeAnyGuardedOne()
     {
         $broadcaster = $this->encryptedBroadcaster();
-        $broadcaster->channel('orders.{id}', fn () => false);
+        $broadcaster->channel('orders.{id}', fn (): bool => false);
 
         $response = $broadcaster->auth($this->requestFor(['private-encrypted-orders.1'], 42));
 
@@ -551,7 +551,7 @@ class MercureBroadcasterTest extends TestCase
         $broadcaster = $this->encryptedBroadcaster();
 
         $captured = null;
-        $this->hub->expects('publish')->with(Argument::satisfies(function (Update $update) use (&$captured) {
+        $this->hub->expects('publish')->with(Argument::satisfies(function (Update $update) use (&$captured): bool {
             $captured = $update;
 
             return true;
@@ -575,7 +575,7 @@ class MercureBroadcasterTest extends TestCase
         $broadcaster = $this->encryptedBroadcaster();
 
         $captured = null;
-        $this->hub->expects('publish')->with(Argument::satisfies(function (Update $update) use (&$captured) {
+        $this->hub->expects('publish')->with(Argument::satisfies(function (Update $update) use (&$captured): bool {
             $captured = $update;
 
             return true;
@@ -591,7 +591,7 @@ class MercureBroadcasterTest extends TestCase
 
     public function testCookieDomainIsOmittedWhenTheHubSharesTheAppHost()
     {
-        $this->broadcaster->channel('room.1', fn () => true);
+        $this->broadcaster->channel('room.1', fn (): bool => true);
 
         $response = $this->broadcaster->auth($this->requestFor(['private-room.1'], 42));
 
@@ -601,10 +601,10 @@ class MercureBroadcasterTest extends TestCase
     public function testCookieDomainCoversAHubOnASubdomainOfTheApp()
     {
         $broadcaster = $this->broadcasterForHub('https://hub.example.com/.well-known/mercure');
-        $broadcaster->channel('room.1', fn () => true);
+        $broadcaster->channel('room.1', fn (): bool => true);
 
         $request = Request::create('https://example.com/broadcasting/auth', 'POST', ['channel_names' => ['private-room.1']]);
-        $request->setUserResolver(fn () => new GenericBroadcastingTestUser(42));
+        $request->setUserResolver(fn (): GenericBroadcastingTestUser => new GenericBroadcastingTestUser(42));
 
         $response = $broadcaster->auth($request);
 
@@ -614,10 +614,10 @@ class MercureBroadcasterTest extends TestCase
     public function testCookieDomainCoversAHubAndAppOnSiblingSubdomains()
     {
         $broadcaster = $this->broadcasterForHub('https://hub.example.com/.well-known/mercure');
-        $broadcaster->channel('room.1', fn () => true);
+        $broadcaster->channel('room.1', fn (): bool => true);
 
         $request = Request::create('https://app.example.com/broadcasting/auth', 'POST', ['channel_names' => ['private-room.1']]);
-        $request->setUserResolver(fn () => new GenericBroadcastingTestUser(42));
+        $request->setUserResolver(fn (): GenericBroadcastingTestUser => new GenericBroadcastingTestUser(42));
 
         $response = $broadcaster->auth($request);
 
@@ -636,10 +636,10 @@ class MercureBroadcasterTest extends TestCase
     public function testAuthRejectsAHubOnADifferentSecondLevelDomain()
     {
         $broadcaster = $this->broadcasterForHub('https://hub.other.com/.well-known/mercure');
-        $broadcaster->channel('room.1', fn () => true);
+        $broadcaster->channel('room.1', fn (): bool => true);
 
         $request = Request::create('https://example.com/broadcasting/auth', 'POST', ['channel_names' => ['private-room.1']]);
-        $request->setUserResolver(fn () => new GenericBroadcastingTestUser(42));
+        $request->setUserResolver(fn (): GenericBroadcastingTestUser => new GenericBroadcastingTestUser(42));
 
         try {
             $broadcaster->auth($request);
@@ -654,7 +654,7 @@ class MercureBroadcasterTest extends TestCase
     public function testAuthOmitsTheWhisperGrantWhenClientEventsAreDisabled()
     {
         $broadcaster = new MercureBroadcaster($this->hub, clientEvents: false);
-        $broadcaster->channel('room.1', fn () => true);
+        $broadcaster->channel('room.1', fn (): bool => true);
 
         $response = $broadcaster->auth($this->requestFor(['private-room.1'], 42));
 
@@ -669,7 +669,7 @@ class MercureBroadcasterTest extends TestCase
     public function testAuthAndBroadcastHonorACustomTopicPrefix()
     {
         $broadcaster = new MercureBroadcaster($this->hub, topicPrefix: 'https://app.example.com/broadcasting/');
-        $broadcaster->channel('room.1', fn () => true);
+        $broadcaster->channel('room.1', fn (): bool => true);
 
         $response = $broadcaster->auth($this->requestFor(['private-room.1'], 42));
 
@@ -680,7 +680,7 @@ class MercureBroadcasterTest extends TestCase
         $this->assertSame([['match' => 'https://app.example.com/broadcasting/channel/private-room.1']], $details[0]['topics']);
         $this->assertSame([['match' => 'https://app.example.com/broadcasting/whisper/private-room.1']], $details[1]['topics']);
 
-        $this->hub->expects('publish')->with(Argument::satisfies(fn (Update $update) => $update->getTopics() === ['https://app.example.com/broadcasting/channel/news']));
+        $this->hub->expects('publish')->with(Argument::satisfies(fn (Update $update): bool => $update->getTopics() === ['https://app.example.com/broadcasting/channel/news']));
 
         $broadcaster->broadcast(['news'], 'Tick');
     }
@@ -729,7 +729,7 @@ class MercureBroadcasterTest extends TestCase
             'channel_names' => $channelNames,
         ]);
 
-        $request->setUserResolver(fn () => is_null($userId) ? null : new GenericBroadcastingTestUser($userId));
+        $request->setUserResolver(fn (): ?GenericBroadcastingTestUser => is_null($userId) ? null : new GenericBroadcastingTestUser($userId));
 
         return $request;
     }

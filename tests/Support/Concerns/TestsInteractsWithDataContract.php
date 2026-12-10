@@ -104,25 +104,25 @@ trait TestsInteractsWithDataContract
 
         $name = $age = $city = $foo = $bar = false;
 
-        $data->whenHas('name', function ($value) use (&$name) {
+        $data->whenHas('name', function ($value) use (&$name): void {
             $name = $value;
         });
 
-        $data->whenHas('age', function ($value) use (&$age) {
+        $data->whenHas('age', function ($value) use (&$age): void {
             $age = $value;
         });
 
-        $data->whenHas('city', function ($value) use (&$city) {
+        $data->whenHas('city', function ($value) use (&$city): void {
             $city = $value;
         });
 
-        $data->whenHas('foo', function () use (&$foo) {
+        $data->whenHas('foo', function () use (&$foo): void {
             $foo = 'test';
         });
 
-        $data->whenHas('bar', function () use (&$bar) {
+        $data->whenHas('bar', function () use (&$bar): void {
             $bar = 'test';
-        }, function () use (&$bar) {
+        }, function () use (&$bar): void {
             $bar = true;
         });
 
@@ -132,10 +132,10 @@ trait TestsInteractsWithDataContract
         $this->assertFalse($foo);
         $this->assertTrue($bar);
 
-        $this->assertSame('callback-Taylor', $data->whenHas('name', fn ($value) => 'callback-'.$value));
+        $this->assertSame('callback-Taylor', $data->whenHas('name', fn ($value): string => 'callback-'.$value));
         $this->assertSame($data, $data->whenHas('name', fn () => null));
-        $this->assertSame($data, $data->whenHas('missing', fn ($value) => 'callback-'.$value));
-        $this->assertSame('default', $data->whenHas('missing', fn ($value) => 'callback-'.$value, fn () => 'default'));
+        $this->assertSame($data, $data->whenHas('missing', fn ($value): string => 'callback-'.$value));
+        $this->assertSame('default', $data->whenHas('missing', fn ($value): string => 'callback-'.$value, fn (): string => 'default'));
     }
 
     protected function assertDataWhenHasNestedContract()
@@ -144,15 +144,15 @@ trait TestsInteractsWithDataContract
 
         $foo = $bar = $baz = false;
 
-        $data->whenHas('foo', function ($value) use (&$foo) {
+        $data->whenHas('foo', function ($value) use (&$foo): void {
             $foo = $value;
         });
 
-        $data->whenHas('foo.bar', function ($value) use (&$bar) {
+        $data->whenHas('foo.bar', function ($value) use (&$bar): void {
             $bar = $value;
         });
 
-        $data->whenHas('foo.baz', function () use (&$baz) {
+        $data->whenHas('foo.baz', function () use (&$baz): void {
             $baz = 'test';
         });
 
@@ -261,25 +261,25 @@ trait TestsInteractsWithDataContract
 
         $name = $age = $city = $foo = $bar = false;
 
-        $data->whenFilled('name', function ($value) use (&$name) {
+        $data->whenFilled('name', function ($value) use (&$name): void {
             $name = $value;
         });
 
-        $data->whenFilled('age', function () use (&$age) {
+        $data->whenFilled('age', function () use (&$age): void {
             $age = 'test';
         });
 
-        $data->whenFilled('city', function () use (&$city) {
+        $data->whenFilled('city', function () use (&$city): void {
             $city = 'test';
         });
 
-        $data->whenFilled('foo', function () use (&$foo) {
+        $data->whenFilled('foo', function () use (&$foo): void {
             $foo = 'test';
         });
 
-        $data->whenFilled('bar', function () use (&$bar) {
+        $data->whenFilled('bar', function () use (&$bar): void {
             $bar = 'test';
-        }, function () use (&$bar) {
+        }, function () use (&$bar): void {
             $bar = true;
         });
 
@@ -289,10 +289,10 @@ trait TestsInteractsWithDataContract
         $this->assertFalse($foo);
         $this->assertTrue($bar);
 
-        $this->assertSame('callback-Taylor', $data->whenFilled('name', fn ($value) => 'callback-'.$value));
+        $this->assertSame('callback-Taylor', $data->whenFilled('name', fn ($value): string => 'callback-'.$value));
         $this->assertSame($data, $data->whenFilled('name', fn () => null));
-        $this->assertSame($data, $data->whenFilled('age', fn ($value) => 'callback-'.$value));
-        $this->assertSame('default', $data->whenFilled('age', fn ($value) => 'callback-'.$value, fn () => 'default'));
+        $this->assertSame($data, $data->whenFilled('age', fn ($value): string => 'callback-'.$value));
+        $this->assertSame('default', $data->whenFilled('age', fn ($value): string => 'callback-'.$value, fn (): string => 'default'));
     }
 
     protected function assertDataWhenFilledNestedContract()
@@ -301,15 +301,15 @@ trait TestsInteractsWithDataContract
 
         $foo = $bar = $baz = false;
 
-        $data->whenFilled('foo', function ($value) use (&$foo) {
+        $data->whenFilled('foo', function ($value) use (&$foo): void {
             $foo = $value;
         });
 
-        $data->whenFilled('foo.bar', function () use (&$bar) {
+        $data->whenFilled('foo.bar', function () use (&$bar): void {
             $bar = 'test';
         });
 
-        $data->whenFilled('foo.baz', function ($value) use (&$baz) {
+        $data->whenFilled('foo.baz', function ($value) use (&$baz): void {
             $baz = $value;
         });
 
@@ -324,29 +324,29 @@ trait TestsInteractsWithDataContract
 
         $status = $invalid = $empty = $emptyCase = $unit = $missing = $default = false;
 
-        $data->whenEnum('status', TestStringBackedEnum::class, function ($value) use (&$status) {
+        $data->whenEnum('status', TestStringBackedEnum::class, function ($value) use (&$status): void {
             $status = $value;
         });
 
-        $data->whenEnum('invalid', TestStringBackedEnum::class, function ($value) use (&$invalid) {
+        $data->whenEnum('invalid', TestStringBackedEnum::class, function ($value) use (&$invalid): void {
             $invalid = $value;
         });
 
-        $data->whenEnum('empty', TestStringBackedEnum::class, function ($value) use (&$empty) {
+        $data->whenEnum('empty', TestStringBackedEnum::class, function ($value) use (&$empty): void {
             $empty = $value;
         });
 
-        $data->whenEnum('empty', TestEmptyStringBackedEnum::class, function ($value) use (&$emptyCase) {
+        $data->whenEnum('empty', TestEmptyStringBackedEnum::class, function ($value) use (&$emptyCase): void {
             $emptyCase = $value;
         });
 
-        $data->whenEnum('status', TestEnum::class, function ($value) use (&$unit) {
+        $data->whenEnum('status', TestEnum::class, function ($value) use (&$unit): void {
             $unit = $value;
         });
 
-        $data->whenEnum('missing', TestStringBackedEnum::class, function ($value) use (&$missing) {
+        $data->whenEnum('missing', TestStringBackedEnum::class, function ($value) use (&$missing): void {
             $missing = $value;
-        }, function () use (&$default) {
+        }, function () use (&$default): void {
             $default = true;
         });
 
@@ -358,10 +358,10 @@ trait TestsInteractsWithDataContract
         $this->assertFalse($missing);
         $this->assertTrue($default);
 
-        $this->assertSame('callback-A', $data->whenEnum('status', TestStringBackedEnum::class, fn ($value) => 'callback-'.$value->value));
+        $this->assertSame('callback-A', $data->whenEnum('status', TestStringBackedEnum::class, fn ($value): string => 'callback-'.$value->value));
         $this->assertSame($data, $data->whenEnum('status', TestStringBackedEnum::class, fn () => null));
-        $this->assertSame($data, $data->whenEnum('missing', TestStringBackedEnum::class, fn () => 'callback'));
-        $this->assertSame('default', $data->whenEnum('missing', TestStringBackedEnum::class, fn () => 'callback', fn () => 'default'));
+        $this->assertSame($data, $data->whenEnum('missing', TestStringBackedEnum::class, fn (): string => 'callback'));
+        $this->assertSame('default', $data->whenEnum('missing', TestStringBackedEnum::class, fn (): string => 'callback', fn (): string => 'default'));
     }
 
     protected function assertDataMissingContract()
@@ -397,21 +397,21 @@ trait TestsInteractsWithDataContract
 
         $age = $city = $name = $bar = false;
 
-        $data->whenMissing('age', function () use (&$age) {
+        $data->whenMissing('age', function () use (&$age): void {
             $age = '';
         });
 
-        $data->whenMissing('city', function ($value) use (&$city) {
+        $data->whenMissing('city', function ($value) use (&$city): void {
             $city = $value;
         });
 
-        $data->whenMissing('name', function () use (&$name) {
+        $data->whenMissing('name', function () use (&$name): void {
             $name = 'test';
         });
 
-        $data->whenMissing('bar', function () use (&$bar) {
+        $data->whenMissing('bar', function () use (&$bar): void {
             $bar = 'test';
-        }, function () use (&$bar) {
+        }, function () use (&$bar): void {
             $bar = true;
         });
 
@@ -420,10 +420,10 @@ trait TestsInteractsWithDataContract
         $this->assertFalse($name);
         $this->assertTrue($bar);
 
-        $this->assertSame('callback', $data->whenMissing('missing', fn () => 'callback'));
+        $this->assertSame('callback', $data->whenMissing('missing', fn (): string => 'callback'));
         $this->assertSame($data, $data->whenMissing('missing', fn () => null));
-        $this->assertSame($data, $data->whenMissing('name', fn () => 'callback'));
-        $this->assertSame('default', $data->whenMissing('name', fn () => 'callback', fn () => 'default'));
+        $this->assertSame($data, $data->whenMissing('name', fn (): string => 'callback'));
+        $this->assertSame('default', $data->whenMissing('name', fn (): string => 'callback', fn (): string => 'default'));
     }
 
     protected function assertDataWhenMissingNestedContract()
@@ -432,15 +432,15 @@ trait TestsInteractsWithDataContract
 
         $foo = $bar = $baz = false;
 
-        $data->whenMissing('foo', function () use (&$foo) {
+        $data->whenMissing('foo', function () use (&$foo): void {
             $foo = 'test';
         });
 
-        $data->whenMissing('foo.bar', function () use (&$bar) {
+        $data->whenMissing('foo.bar', function () use (&$bar): void {
             $bar = 'test';
         });
 
-        $data->whenMissing('foo.baz', function () use (&$baz) {
+        $data->whenMissing('foo.baz', function () use (&$baz): void {
             $baz = true;
         });
 
@@ -513,7 +513,7 @@ trait TestsInteractsWithDataContract
         $this->assertSame('abc', $data->str('str', 'default', true)->value());
         $this->assertSame('default', $data->str('array', 'default', true)->value());
 
-        $this->assertSame('default', $data->string('array', fn () => 'default', true)->value());
+        $this->assertSame('default', $data->string('array', fn (): string => 'default', true)->value());
     }
 
     protected function assertDataBooleanContract()
@@ -584,8 +584,8 @@ trait TestsInteractsWithDataContract
         $this->assertTrue($data->boolean('maybe', true, true));
         $this->assertFalse($data->boolean('maybe', strict: true));
 
-        $this->assertTrue($data->boolean('maybe', fn () => true, true));
-        $this->assertTrue($data->boolean('empty_str', fn () => true, true));
+        $this->assertTrue($data->boolean('maybe', fn (): bool => true, true));
+        $this->assertTrue($data->boolean('empty_str', fn (): bool => true, true));
     }
 
     protected function assertDataIntegerContract()
@@ -653,7 +653,7 @@ trait TestsInteractsWithDataContract
         $this->assertSame(7, $data->integer('mixed', 7, true));
         $this->assertSame(0, $data->integer('mixed', strict: true));
 
-        $this->assertSame(7, $data->integer('mixed', fn () => 7, true));
+        $this->assertSame(7, $data->integer('mixed', fn (): int => 7, true));
     }
 
     protected function assertDataFloatContract()
@@ -723,7 +723,7 @@ trait TestsInteractsWithDataContract
         $this->assertSame(7.5, $data->float('mixed', 7.5, true));
         $this->assertSame(0.0, $data->float('mixed', strict: true));
 
-        $this->assertSame(7.5, $data->float('mixed', fn () => 7.5, true));
+        $this->assertSame(7.5, $data->float('mixed', fn (): float => 7.5, true));
     }
 
     protected function assertDataBooleanStrictNativeValuesContract()
@@ -1074,15 +1074,15 @@ trait TestsInteractsWithDataContract
 
         $city = $missing = $filled = false;
 
-        $data->whenHas('city', function ($value) use (&$city) {
+        $data->whenHas('city', function ($value) use (&$city): void {
             $city = $value;
         });
 
-        $data->whenMissing('city', function () use (&$missing) {
+        $data->whenMissing('city', function () use (&$missing): void {
             $missing = true;
         });
 
-        $data->whenFilled('city', function () use (&$filled) {
+        $data->whenFilled('city', function () use (&$filled): void {
             $filled = true;
         });
 
@@ -1125,7 +1125,7 @@ trait TestsInteractsWithDataContract
 
         $bar = false;
 
-        $data->whenHas('foo.bar', function ($value) use (&$bar) {
+        $data->whenHas('foo.bar', function ($value) use (&$bar): void {
             $bar = $value;
         });
 

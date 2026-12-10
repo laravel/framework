@@ -10,7 +10,7 @@ class SupportMailTest extends TestCase
 {
     public function testItRegisterAndCallMacros()
     {
-        Mail::macro('test', fn (string $str) => $str === 'foo'
+        Mail::macro('test', fn (string $str): string => $str === 'foo'
             ? 'it works!'
             : 'it failed.',
         );
@@ -20,7 +20,7 @@ class SupportMailTest extends TestCase
 
     public function testItRegisterAndCallMacrosWhenFaked()
     {
-        Mail::macro('test', fn (string $str) => $str === 'foo'
+        Mail::macro('test', fn (string $str): string => $str === 'foo'
             ? 'it works!'
             : 'it failed.',
         );

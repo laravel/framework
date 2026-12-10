@@ -632,7 +632,7 @@ class BladeComponentTagCompilerTest extends AbstractBladeTestCase
         $container->instance(Factory::class, $factory);
 
         $app->expects('getNamespace')->returns('App\\');
-        $factory->expects('exists')->times(4)->resolves(function ($arg) {
+        $factory->expects('exists')->times(4)->resolves(function ($arg): bool {
             // In our test, we'll do as if the 'public.frontend.anonymous-component'
             // view exists and not the others.
             return $arg === 'public.frontend.anonymous-component';
@@ -668,7 +668,7 @@ class BladeComponentTagCompilerTest extends AbstractBladeTestCase
         $container->instance(Factory::class, $factory);
 
         $app->expects('getNamespace')->returns('App\\');
-        $factory->expects('exists')->times(5)->resolves(function (string $viewNameBeingCheckedForExistence) {
+        $factory->expects('exists')->times(5)->resolves(function (string $viewNameBeingCheckedForExistence): bool {
             // In our test, we'll do as if the 'public.frontend.anonymous-component'
             // view exists and not the others.
             return $viewNameBeingCheckedForExistence === 'admin.auth.components.anonymous-component.index';
@@ -704,7 +704,7 @@ class BladeComponentTagCompilerTest extends AbstractBladeTestCase
         $container->instance(Factory::class, $factory);
 
         $app->expects('getNamespace')->returns('App\\');
-        $factory->expects('exists')->times(6)->resolves(function (string $viewNameBeingCheckedForExistence) {
+        $factory->expects('exists')->times(6)->resolves(function (string $viewNameBeingCheckedForExistence): bool {
             // In our test, we'll do as if the 'public.frontend.anonymous-component'
             // view exists and not the others.
             return $viewNameBeingCheckedForExistence === 'admin.auth.components.anonymous-component.anonymous-component';
@@ -741,7 +741,7 @@ class BladeComponentTagCompilerTest extends AbstractBladeTestCase
 
         $app->expects('getNamespace')->returns('App\\');
 
-        $factory->expects('exists')->times(5)->resolves(function ($arg) {
+        $factory->expects('exists')->times(5)->resolves(function ($arg): bool {
             return $arg === hash('xxh128', 'test-directory').'::panel.index';
         });
 
@@ -776,7 +776,7 @@ class BladeComponentTagCompilerTest extends AbstractBladeTestCase
 
         $app->expects('getNamespace')->returns('App\\');
 
-        $factory->expects('exists')->times(6)->resolves(function ($arg) {
+        $factory->expects('exists')->times(6)->resolves(function ($arg): bool {
             return $arg === md5('test-directory').'::panel.panel';
         });
 
@@ -811,7 +811,7 @@ class BladeComponentTagCompilerTest extends AbstractBladeTestCase
 
         $app->expects('getNamespace')->returns('App\\');
 
-        $factory->expects('exists')->times(4)->resolves(function ($arg) {
+        $factory->expects('exists')->times(4)->resolves(function ($arg): bool {
             return $arg === hash('xxh128', 'test-directory').'::panel';
         });
 

@@ -208,7 +208,7 @@ class PreventsCircularRecursionWithRecursiveMethod
 
                 return $this->callCallableDefaultStack();
             },
-            fn () => [
+            fn (): array => [
                 'instance' => $this->instanceStack,
                 'default' => $this->defaultStack++,
             ],
@@ -218,7 +218,7 @@ class PreventsCircularRecursionWithRecursiveMethod
     public function callCallableDefaultStackRepeatedly(): array
     {
         return $this->withoutRecursion(
-            function () {
+            function (): array {
                 static::$globalStack++;
                 $this->instanceStack++;
 
@@ -228,7 +228,7 @@ class PreventsCircularRecursionWithRecursiveMethod
                     $this->callCallableDefaultStackRepeatedly(),
                 ];
             },
-            fn () => [
+            fn (): array => [
                 'instance' => $this->instanceStack,
                 'default' => $this->defaultStack++,
             ],

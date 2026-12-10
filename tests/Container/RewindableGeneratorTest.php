@@ -22,7 +22,7 @@ class RewindableGeneratorTest extends TestCase
 
         $generator = new RewindableGenerator(function () {
             yield 'foo';
-        }, function () use (&$called) {
+        }, function () use (&$called): int {
             $called++;
 
             return 500;

@@ -14,7 +14,7 @@ class EloquentModelDateCastingTest extends DatabaseTestCase
     /** {@inheritdoc} */
     protected function afterRefreshingDatabase()
     {
-        Schema::create('test_model1', function (Blueprint $table) {
+        Schema::create('test_model1', function (Blueprint $table): void {
             $table->increments('id');
             $table->date('date_field')->nullable();
             $table->datetime('datetime_field')->nullable();
@@ -22,7 +22,7 @@ class EloquentModelDateCastingTest extends DatabaseTestCase
             $table->datetime('immutable_datetime_field')->nullable();
         });
 
-        Schema::create('test_model2', function (Blueprint $table) {
+        Schema::create('test_model2', function (Blueprint $table): void {
             $table->increments('id');
             $table->date('date_field')->nullable();
             $table->datetime('datetime_field')->nullable();
@@ -49,7 +49,7 @@ class EloquentModelDateCastingTest extends DatabaseTestCase
     {
         $bindings = [];
 
-        $this->app->make('db')->listen(static function ($query) use (&$bindings) {
+        $this->app->make('db')->listen(static function ($query) use (&$bindings): void {
             $bindings = $query->bindings;
         });
 
@@ -126,7 +126,7 @@ class EloquentModelDateCastingTest extends DatabaseTestCase
 
     public function testDatesCanBeSerializedToArray()
     {
-        $this->freezeSecond(function ($now) {
+        $this->freezeSecond(function ($now): void {
             $user = TestModel2::create([
                 'date_field' => '2019-10-01',
                 'datetime_field' => '2019-10-01 10:15:20',

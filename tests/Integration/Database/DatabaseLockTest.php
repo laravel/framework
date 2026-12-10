@@ -74,7 +74,7 @@ class DatabaseLockTest extends DatabaseTestCase
         $lock = Cache::driver('database')->lock('foo');
         $this->assertTrue($lock->get());
 
-        DB::transaction(function () {
+        DB::transaction(function (): void {
             $this->assertFalse(Cache::driver('database')->lock('foo')->get());
 
             $this->assertSame(1, DB::table('cache_locks')->count());
@@ -89,7 +89,7 @@ class DatabaseLockTest extends DatabaseTestCase
         $this->assertTrue($lock->get());
         DB::table('cache_locks')->update(['expiration' => Carbon::now()->subDay()->getTimestamp()]);
 
-        DB::transaction(function () {
+        DB::transaction(function (): void {
             $otherLock = Cache::driver('database')->lock('foo');
             $this->assertTrue($otherLock->get());
 

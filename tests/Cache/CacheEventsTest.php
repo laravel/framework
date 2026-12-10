@@ -173,7 +173,7 @@ class CacheEventsTest extends TestCase
         $dispatcher = $this->getDispatcher();
         $repository = $this->getRepository($dispatcher);
 
-        $this->assertSame('bar', $repository->remember('foo', 99, function () {
+        $this->assertSame('bar', $repository->remember('foo', 99, function (): string {
             return 'bar';
         }));
         $this->assertEventDispatched(RetrievingKey::class, ['storeName' => 'array', 'key' => 'foo']);
@@ -181,7 +181,7 @@ class CacheEventsTest extends TestCase
         $this->assertEventDispatched(WritingKey::class, ['storeName' => 'array', 'key' => 'foo', 'value' => 'bar', 'seconds' => 99]);
         $this->assertEventDispatched(KeyWritten::class, ['storeName' => 'array', 'key' => 'foo', 'value' => 'bar', 'seconds' => 99]);
 
-        $this->assertSame('bar', $repository->tags('taylor')->remember('foo', 99, function () {
+        $this->assertSame('bar', $repository->tags('taylor')->remember('foo', 99, function (): string {
             return 'bar';
         }));
         $this->assertEventDispatched(RetrievingKey::class, ['storeName' => 'array', 'key' => 'foo']);
@@ -197,7 +197,7 @@ class CacheEventsTest extends TestCase
         $dispatcher = $this->getDispatcher();
         $repository = $this->getRepository($dispatcher);
 
-        $this->assertSame('bar', $repository->rememberForever('foo', function () {
+        $this->assertSame('bar', $repository->rememberForever('foo', function (): string {
             return 'bar';
         }));
         $this->assertEventDispatched(RetrievingKey::class, ['storeName' => 'array', 'key' => 'foo']);
@@ -205,7 +205,7 @@ class CacheEventsTest extends TestCase
         $this->assertEventDispatched(WritingKey::class, ['storeName' => 'array', 'key' => 'foo', 'value' => 'bar', 'seconds' => null]);
         $this->assertEventDispatched(KeyWritten::class, ['storeName' => 'array', 'key' => 'foo', 'value' => 'bar', 'seconds' => null]);
 
-        $this->assertSame('bar', $repository->tags('taylor')->rememberForever('foo', function () {
+        $this->assertSame('bar', $repository->tags('taylor')->rememberForever('foo', function (): string {
             return 'bar';
         }));
         $this->assertEventDispatched(RetrievingKey::class, ['storeName' => 'array', 'key' => 'foo']);
@@ -325,7 +325,7 @@ class CacheEventsTest extends TestCase
         $this->dispatchedEvents = [];
 
         $dispatcher = new Dispatcher;
-        $dispatcher->listen('*', function ($event, $payload) {
+        $dispatcher->listen('*', function ($event, $payload): void {
             $this->dispatchedEvents[] = $payload[0];
         });
 

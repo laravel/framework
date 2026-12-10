@@ -143,7 +143,7 @@ class AssertTest extends TestCase
 
         $this->expectExceptionObject(new AssertionFailedError('Property [bar] does not have the expected size.'));
 
-        $assert->has('bar', function ($bar) {
+        $assert->has('bar', function ($bar): void {
             $bar->has(3);
         });
     }
@@ -163,7 +163,7 @@ class AssertTest extends TestCase
             ],
         ]);
 
-        $assert->has('data', function ($bar) {
+        $assert->has('data', function ($bar): void {
             $bar->has(2)
                 ->each(fn ($json) => $json->whereNot('id', 3)->etc());
         });
@@ -186,7 +186,7 @@ class AssertTest extends TestCase
 
         $this->expectExceptionObject(new AssertionFailedError('Property [data.1.id] contains a value that should be missing: [id, 2]'));
 
-        $assert->has('data', function ($bar) {
+        $assert->has('data', function ($bar): void {
             $bar->has(2)
                 ->each(fn ($json) => $json->whereNot('id', 2)->etc());
         });
@@ -207,9 +207,9 @@ class AssertTest extends TestCase
             ],
         ]);
 
-        $assert->has('data', function ($bar) {
+        $assert->has('data', function ($bar): void {
             $bar->has(2)
-                ->each(fn ($json) => $json->whereNot('id', fn ($value) => $value === 3)->etc());
+                ->each(fn ($json) => $json->whereNot('id', fn ($value): bool => $value === 3)->etc());
         });
     }
 
@@ -230,9 +230,9 @@ class AssertTest extends TestCase
 
         $this->expectExceptionObject(new AssertionFailedError('Property [data.1.id] was marked as invalid using a closure.'));
 
-        $assert->has('data', function ($bar) {
+        $assert->has('data', function ($bar): void {
             $bar->has(2)
-                ->each(fn ($json) => $json->whereNot('id', fn ($value) => $value === 2)->etc());
+                ->each(fn ($json) => $json->whereNot('id', fn ($value): bool => $value === 2)->etc());
         });
     }
 
@@ -271,7 +271,7 @@ class AssertTest extends TestCase
 
         $this->expectExceptionObject(new AssertionFailedError('Property [bar] does not have the expected size.'));
 
-        $assert->has('bar', function ($bar) {
+        $assert->has('bar', function ($bar): void {
             $bar->count(3);
         });
     }
@@ -325,7 +325,7 @@ class AssertTest extends TestCase
 
         $this->expectExceptionObject(new AssertionFailedError('Property [bar] size is not less than or equal to [2].'));
 
-        $assert->has('bar', function (AssertableJson $bar) {
+        $assert->has('bar', function (AssertableJson $bar): void {
             $bar->countBetween(1, 2);
         });
     }
@@ -442,7 +442,7 @@ class AssertTest extends TestCase
             'bar' => 'baz',
         ]);
 
-        $assert->where('bar', function ($value) {
+        $assert->where('bar', function ($value): bool {
             return $value === 'baz';
         });
     }
@@ -455,7 +455,7 @@ class AssertTest extends TestCase
 
         $this->expectExceptionObject(new AssertionFailedError('Property [bar] was marked as invalid using a closure.'));
 
-        $assert->where('bar', function ($value) {
+        $assert->where('bar', function ($value): bool {
             return $value === 'invalid';
         });
     }
@@ -469,7 +469,7 @@ class AssertTest extends TestCase
             ],
         ]);
 
-        $assert->where('bar', function ($value) {
+        $assert->where('bar', function ($value): bool {
             $this->assertInstanceOf(Collection::class, $value);
 
             return $value->count() === 2;
@@ -675,7 +675,7 @@ class AssertTest extends TestCase
 
         $this->expectExceptionObject(new AssertionFailedError('Property [foo] does not contain a value that passes the truth test within the given closure.'));
 
-        $assert->whereContains('foo', [function ($actual) {
+        $assert->whereContains('foo', [function ($actual): bool {
             return $actual === 5;
         }]);
     }
@@ -688,7 +688,7 @@ class AssertTest extends TestCase
 
         $this->expectExceptionObject(new AssertionFailedError('Property [foo] does not contain a value that passes the truth test within the given closure.'));
 
-        $assert->whereContains('foo', [1, function ($actual) {
+        $assert->whereContains('foo', [1, function ($actual): bool {
             return $actual === 5;
         }]);
     }
@@ -701,7 +701,7 @@ class AssertTest extends TestCase
 
         $this->expectExceptionObject(new AssertionFailedError('Property [foo] does not contain [5].'));
 
-        $assert->whereContains('foo', [5, function ($actual) {
+        $assert->whereContains('foo', [5, function ($actual): bool {
             return $actual === 1;
         }]);
     }
@@ -766,7 +766,7 @@ class AssertTest extends TestCase
             'foo' => [1, 2, 3, 4],
         ]);
 
-        $assert->whereContains('foo', function ($actual) {
+        $assert->whereContains('foo', function ($actual): bool {
             return $actual % 3 === 0;
         });
     }
@@ -779,7 +779,7 @@ class AssertTest extends TestCase
             'baz' => 3,
         ]);
 
-        $assert->whereContains('baz', function ($actual) {
+        $assert->whereContains('baz', function ($actual): bool {
             return $actual % 3 === 0;
         });
     }
@@ -791,10 +791,10 @@ class AssertTest extends TestCase
         ]);
 
         $assert->whereContains('foo', [
-            function ($actual) {
+            function ($actual): bool {
                 return $actual % 3 === 0;
             },
-            function ($actual) {
+            function ($actual): bool {
                 return $actual % 2 === 0;
             },
         ]);
@@ -920,7 +920,7 @@ class AssertTest extends TestCase
             'bar' => 'baz',
         ]);
 
-        $assert->whereNot('bar', function ($value) {
+        $assert->whereNot('bar', function ($value): bool {
             return $value === 'foo';
         });
     }
@@ -933,7 +933,7 @@ class AssertTest extends TestCase
 
         $this->expectExceptionObject(new AssertionFailedError('Property [bar] was marked as invalid using a closure.'));
 
-        $assert->whereNot('bar', function ($value) {
+        $assert->whereNot('bar', function ($value): bool {
             return $value === 'baz';
         });
     }
@@ -968,7 +968,7 @@ class AssertTest extends TestCase
         ]);
 
         $called = false;
-        $assert->has('bar', function (AssertableJson $assert) use (&$called) {
+        $assert->has('bar', function (AssertableJson $assert) use (&$called): void {
             $called = true;
             $assert
                 ->where('baz', 'example')
@@ -989,7 +989,7 @@ class AssertTest extends TestCase
 
         $this->expectExceptionObject(new AssertionFailedError('Property [baz] does not exist.'));
 
-        $assert->has('baz', function (AssertableJson $item) {
+        $assert->has('baz', function (AssertableJson $item): void {
             $item->where('baz', 'example');
         });
     }
@@ -1002,7 +1002,7 @@ class AssertTest extends TestCase
 
         $this->expectExceptionObject(new AssertionFailedError('Property [bar] is not scopeable.'));
 
-        $assert->has('bar', function (AssertableJson $item) {
+        $assert->has('bar', function (AssertableJson $item): void {
             //
         });
     }
@@ -1017,7 +1017,7 @@ class AssertTest extends TestCase
         ]);
 
         $called = false;
-        $assert->has('bar', 2, function (AssertableJson $item) use (&$called) {
+        $assert->has('bar', 2, function (AssertableJson $item) use (&$called): void {
             $item->where('key', 'first');
             $called = true;
         });
@@ -1035,7 +1035,7 @@ class AssertTest extends TestCase
         ]);
 
         $called = false;
-        $assert->has('bar', null, function (AssertableJson $item) use (&$called) {
+        $assert->has('bar', null, function (AssertableJson $item) use (&$called): void {
             $item->where('key', 'first');
             $called = true;
         });
@@ -1054,7 +1054,7 @@ class AssertTest extends TestCase
 
         $this->expectExceptionObject(new AssertionFailedError('Property [bar] does not have the expected size.'));
 
-        $assert->has('bar', 0, function (AssertableJson $item) {
+        $assert->has('bar', 0, function (AssertableJson $item): void {
             $item->where('key', 'first');
         });
     }
@@ -1070,7 +1070,7 @@ class AssertTest extends TestCase
 
         $this->expectExceptionObject(new AssertionFailedError('Property [bar] does not have the expected size.'));
 
-        $assert->has('bar', 1, function (AssertableJson $item) {
+        $assert->has('bar', 1, function (AssertableJson $item): void {
             $item->where('key', 'first');
         });
     }
@@ -1083,7 +1083,7 @@ class AssertTest extends TestCase
 
         $this->expectExceptionObject(new AssertionFailedError('Cannot scope directly onto the first element of property [bar] because it is empty.'));
 
-        $assert->has('bar', 0, function (AssertableJson $item) {
+        $assert->has('bar', 0, function (AssertableJson $item): void {
             $item->where('key', 'first');
         });
     }
@@ -1096,7 +1096,7 @@ class AssertTest extends TestCase
 
         $this->expectExceptionObject(new AssertionFailedError('Cannot scope directly onto the first element of property [bar] because it is empty.'));
 
-        $assert->has('bar', null, function (AssertableJson $item) {
+        $assert->has('bar', null, function (AssertableJson $item): void {
             $item->where('key', 'first');
         });
     }
@@ -1112,7 +1112,7 @@ class AssertTest extends TestCase
 
         $this->expectException(TypeError::class);
 
-        $assert->has('bar', 'invalid', function (AssertableJson $item) {
+        $assert->has('bar', 'invalid', function (AssertableJson $item): void {
             $item->where('key', 'first');
         });
     }
@@ -1128,7 +1128,7 @@ class AssertTest extends TestCase
             ],
         ]);
 
-        $assert->first(function (AssertableJson $item) {
+        $assert->first(function (AssertableJson $item): void {
             $item->where('key', 'first');
         });
     }
@@ -1139,7 +1139,7 @@ class AssertTest extends TestCase
 
         $this->expectExceptionObject(new AssertionFailedError('Cannot scope directly onto the first element of the root level because it is empty.'));
 
-        $assert->first(function (AssertableJson $item) {
+        $assert->first(function (AssertableJson $item): void {
             //
         });
     }
@@ -1152,8 +1152,8 @@ class AssertTest extends TestCase
 
         $this->expectExceptionObject(new AssertionFailedError('Cannot scope directly onto the first element of property [foo] because it is empty.'));
 
-        $assert->has('foo', function (AssertableJson $assert) {
-            $assert->first(function (AssertableJson $item) {
+        $assert->has('foo', function (AssertableJson $assert): void {
+            $assert->first(function (AssertableJson $item): void {
                 //
             });
         });
@@ -1167,7 +1167,7 @@ class AssertTest extends TestCase
 
         $this->expectExceptionObject(new AssertionFailedError('Property [foo] is not scopeable.'));
 
-        $assert->first(function (AssertableJson $item) {
+        $assert->first(function (AssertableJson $item): void {
             //
         });
     }
@@ -1183,7 +1183,7 @@ class AssertTest extends TestCase
             ],
         ]);
 
-        $assert->each(function (AssertableJson $item) {
+        $assert->each(function (AssertableJson $item): void {
             $item->whereType('key', 'string');
         });
     }
@@ -1194,7 +1194,7 @@ class AssertTest extends TestCase
 
         $this->expectExceptionObject(new AssertionFailedError('Cannot scope directly onto each element of the root level because it is empty.'));
 
-        $assert->each(function (AssertableJson $item) {
+        $assert->each(function (AssertableJson $item): void {
             //
         });
     }
@@ -1207,8 +1207,8 @@ class AssertTest extends TestCase
 
         $this->expectExceptionObject(new AssertionFailedError('Cannot scope directly onto each element of property [foo] because it is empty.'));
 
-        $assert->has('foo', function (AssertableJson $assert) {
-            $assert->each(function (AssertableJson $item) {
+        $assert->has('foo', function (AssertableJson $assert): void {
+            $assert->each(function (AssertableJson $item): void {
                 //
             });
         });
@@ -1222,7 +1222,7 @@ class AssertTest extends TestCase
 
         $this->expectExceptionObject(new AssertionFailedError('Property [foo] is not scopeable.'));
 
-        $assert->each(function (AssertableJson $item) {
+        $assert->each(function (AssertableJson $item): void {
             //
         });
     }
@@ -1238,7 +1238,7 @@ class AssertTest extends TestCase
 
         $this->expectExceptionObject(new AssertionFailedError('Unexpected properties were found in scope [bar].'));
 
-        $assert->has('bar', function (AssertableJson $item) {
+        $assert->has('bar', function (AssertableJson $item): void {
             $item->where('baz', 'example');
         });
     }
@@ -1252,7 +1252,7 @@ class AssertTest extends TestCase
             ],
         ]);
 
-        $assert->has('bar', function (AssertableJson $item) {
+        $assert->has('bar', function (AssertableJson $item): void {
             $item->etc();
         });
     }
@@ -1271,10 +1271,10 @@ class AssertTest extends TestCase
 
         $this->expectExceptionObject(new AssertionFailedError('Unexpected properties were found in scope [bar.baz].'));
 
-        $assert->has('bar', function (AssertableJson $item) {
+        $assert->has('bar', function (AssertableJson $item): void {
             $item
                 ->etc()
-                ->has('baz', function (AssertableJson $item) {
+                ->has('baz', function (AssertableJson $item): void {
                     //
                 });
         });
@@ -1317,7 +1317,7 @@ class AssertTest extends TestCase
         $assert->whereAll([
             'foo.bar' => 'value',
             'foo.example' => ArrayableStubObject::make(['hello' => 'world']),
-            'baz' => function ($value) {
+            'baz' => function ($value): bool {
                 return $value === 'another';
             },
         ]);
@@ -1334,7 +1334,7 @@ class AssertTest extends TestCase
 
         $assert->whereAll([
             'foo' => 'bar',
-            'baz' => function ($value) {
+            'baz' => function ($value): bool {
                 return $value === 'foo';
             },
         ]);
@@ -1585,9 +1585,9 @@ class AssertTest extends TestCase
         ]);
 
         $called = false;
-        $assert->has('bar', function (AssertableJson $assert) use (&$called) {
+        $assert->has('bar', function (AssertableJson $assert) use (&$called): void {
             $assert->etc();
-            $assert->tap(function (AssertableJson $assert) use (&$called) {
+            $assert->tap(function (AssertableJson $assert) use (&$called): void {
                 $called = true;
             });
         });

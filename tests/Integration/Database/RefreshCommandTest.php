@@ -34,7 +34,7 @@ class RefreshCommandTest extends TestCase
             $this->artisan('db:wipe', ['--drop-views' => true]);
         }
 
-        $this->beforeApplicationDestroyed(function () use ($options) {
+        $this->beforeApplicationDestroyed(function () use ($options): void {
             $this->artisan('migrate:rollback', $options);
         });
 

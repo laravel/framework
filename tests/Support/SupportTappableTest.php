@@ -9,7 +9,7 @@ class SupportTappableTest extends TestCase
 {
     public function testTappableClassWithCallback()
     {
-        $name = TappableClass::make()->tap(function ($tappable) {
+        $name = TappableClass::make()->tap(function ($tappable): void {
             $tappable->setName('MyName');
         })->getName();
 

@@ -13,7 +13,7 @@ class EloquentVectorTest extends MariaDbTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('documents', function (Blueprint $table) {
+        Schema::create('documents', function (Blueprint $table): void {
             $table->increments('id');
             $table->vector('embedding', 3);
             $table->vectorIndex('embedding');

@@ -15,8 +15,8 @@ class DeferredCallbackTest extends TestCase
     {
         $executed = false;
 
-        Route::get('/test', function () use (&$executed) {
-            defer(function () use (&$executed) {
+        Route::get('/test', function () use (&$executed): void {
+            defer(function () use (&$executed): void {
                 $executed = true;
             });
 
@@ -32,11 +32,11 @@ class DeferredCallbackTest extends TestCase
     {
         $result = [];
 
-        Route::get('/test', function () use (&$result) {
-            defer(function () use (&$result) {
+        Route::get('/test', function () use (&$result): void {
+            defer(function () use (&$result): void {
                 $result[] = 'first';
 
-                defer(function () use (&$result) {
+                defer(function () use (&$result): void {
                     $result[] = 'second';
                 });
             });

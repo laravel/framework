@@ -34,12 +34,12 @@ class CommandEventsTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->afterApplicationCreated(function () {
+        $this->afterApplicationCreated(function (): void {
             $this->files = new Filesystem;
             $this->logfile = storage_path(sprintf('logs/command_events_test_%s.log', (string) Str::random()));
         });
 
-        $this->beforeApplicationDestroyed(function () {
+        $this->beforeApplicationDestroyed(function (): void {
             $this->files->delete($this->logfile);
 
             unset($this->files, $this->logfile);
@@ -52,7 +52,7 @@ class CommandEventsTest extends TestCase
     public function testCommandEventsReceiveParsedInput($callback): void
     {
         $this->app[ConsoleKernel::class]->registerCommand(new CommandEventsTestCommand);
-        $this->app[Dispatcher::class]->listen(function (CommandStarting $event) {
+        $this->app[Dispatcher::class]->listen(function (CommandStarting $event): void {
             array_map(fn ($e) => $this->files->append($this->logfile, $e.PHP_EOL), [
                 'CommandStarting',
                 $event->input->getArgument('firstname'),
@@ -61,7 +61,7 @@ class CommandEventsTest extends TestCase
             ]);
         });
 
-        Event::listen(function (CommandFinished $event) {
+        Event::listen(function (CommandFinished $event): void {
             array_map(fn ($e) => $this->files->append($this->logfile, $e.PHP_EOL), [
                 'CommandFinished',
                 $event->input->getArgument('firstname'),
@@ -80,7 +80,7 @@ class CommandEventsTest extends TestCase
 
     public static function foregroundCommandEventsProvider()
     {
-        yield 'Foreground with array' => [function ($testCase) {
+        yield 'Foreground with array' => [function ($testCase): void {
             $testCase->artisan(CommandEventsTestCommand::class, [
                 'firstname' => 'taylor',
                 'lastname' => 'otwell',
@@ -88,7 +88,7 @@ class CommandEventsTest extends TestCase
             ]);
         }];
 
-        yield 'Foreground with string' => [function ($testCase) {
+        yield 'Foreground with string' => [function ($testCase): void {
             $testCase->artisan('command-events-test-command taylor otwell --occupation=coding');
         }];
     }
@@ -97,11 +97,11 @@ class CommandEventsTest extends TestCase
     {
         $laravel = Testbench::create(
             basePath: static::applicationBasePath(),
-            resolvingCallback: function ($app) {
+            resolvingCallback: function ($app): void {
                 $files = new Filesystem;
                 $log = fn ($msg) => $files->append($this->logfile, $msg.PHP_EOL);
 
-                $app['events']->listen(function (CommandStarting $event) use ($log) {
+                $app['events']->listen(function (CommandStarting $event) use ($log): void {
                     array_map(fn ($msg) => $log($msg), [
                         'CommandStarting',
                         $event->input->getArgument('firstname'),
@@ -110,7 +110,7 @@ class CommandEventsTest extends TestCase
                     ]);
                 });
 
-                $app['events']->listen(function (CommandFinished $event) use ($log) {
+                $app['events']->listen(function (CommandFinished $event) use ($log): void {
                     array_map(fn ($msg) => $log($msg), [
                         'CommandFinished',
                         $event->input->getArgument('firstname'),
@@ -121,7 +121,7 @@ class CommandEventsTest extends TestCase
             },
         );
 
-        tap($laravel[ConsoleKernel::class], function ($kernel) {
+        tap($laravel[ConsoleKernel::class], function ($kernel): void {
             $kernel->rerouteSymfonyCommandEvents();
             $kernel->registerCommand(new CommandEventsTestCommand);
 

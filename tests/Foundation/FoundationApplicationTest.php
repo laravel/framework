@@ -33,7 +33,7 @@ class FoundationApplicationTest extends TestCase
         $this->assertSame('foo', $trans->getLocale());
 
         $events->assertDispatchedOnce(LocaleUpdated::class);
-        $events->assertDispatched(LocaleUpdated::class, function (LocaleUpdated $event) {
+        $events->assertDispatched(LocaleUpdated::class, function (LocaleUpdated $event): bool {
             return $event->locale === 'foo' && $event->previousLocale === 'bar';
         });
     }
@@ -132,7 +132,7 @@ class FoundationApplicationTest extends TestCase
     {
         $app = new Application;
         $app->setDeferredServices(['foo' => ApplicationDeferredServiceProviderStub::class]);
-        $app->extend('foo', function ($instance, $container) {
+        $app->extend('foo', function ($instance, $container): string {
             return $instance.'bar';
         });
         $this->assertSame('foobar', $app->make('foo'));
@@ -164,7 +164,7 @@ class FoundationApplicationTest extends TestCase
         $app->setDeferredServices(['foo' => ApplicationDeferredServiceProviderStub::class]);
         $this->assertTrue($app->bound('foo'));
         $this->assertFalse(ApplicationDeferredServiceProviderStub::$initialized);
-        $app->extend('foo', function ($instance, $container) {
+        $app->extend('foo', function ($instance, $container): string {
             return $instance.'bar';
         });
         $this->assertFalse(ApplicationDeferredServiceProviderStub::$initialized);
@@ -277,7 +277,7 @@ class FoundationApplicationTest extends TestCase
     public function testMethodAfterLoadingEnvironmentAddsClosure()
     {
         $app = new Application;
-        $closure = function () {
+        $closure = function (): void {
             //
         };
         $app->afterLoadingEnvironment($closure);
@@ -287,7 +287,7 @@ class FoundationApplicationTest extends TestCase
     public function testBeforeBootstrappingAddsClosure()
     {
         $app = new Application;
-        $closure = function () {
+        $closure = function (): void {
             //
         };
         $app->beforeBootstrapping(RegisterFacades::class, $closure);
@@ -299,15 +299,15 @@ class FoundationApplicationTest extends TestCase
         $app = new Application;
 
         $result = [];
-        $callback1 = function () use (&$result) {
+        $callback1 = function () use (&$result): void {
             $result[] = 1;
         };
 
-        $callback2 = function () use (&$result) {
+        $callback2 = function () use (&$result): void {
             $result[] = 2;
         };
 
-        $callback3 = function () use (&$result) {
+        $callback3 = function () use (&$result): void {
             $result[] = 3;
         };
 
@@ -323,7 +323,7 @@ class FoundationApplicationTest extends TestCase
     public function testAfterBootstrappingAddsClosure()
     {
         $app = new Application;
-        $closure = function () {
+        $closure = function (): void {
             //
         };
         $app->afterBootstrapping(RegisterFacades::class, $closure);
@@ -345,12 +345,12 @@ class FoundationApplicationTest extends TestCase
         $application = new Application;
 
         $counter = 0;
-        $closure = function ($app) use (&$counter, $application) {
+        $closure = function ($app) use (&$counter, $application): void {
             $counter++;
             $this->assertSame($application, $app);
         };
 
-        $closure2 = function ($app) use (&$counter, $application) {
+        $closure2 = function ($app) use (&$counter, $application): void {
             $counter++;
             $this->assertSame($application, $app);
         };
@@ -368,17 +368,17 @@ class FoundationApplicationTest extends TestCase
         $application = new Application;
 
         $counter = 0;
-        $closure = function ($app) use (&$counter, $application) {
+        $closure = function ($app) use (&$counter, $application): void {
             $counter++;
             $this->assertSame($application, $app);
         };
 
-        $closure2 = function ($app) use (&$counter, $application) {
+        $closure2 = function ($app) use (&$counter, $application): void {
             $counter++;
             $this->assertSame($application, $app);
         };
 
-        $closure3 = function ($app) use (&$counter, $application) {
+        $closure3 = function ($app) use (&$counter, $application): void {
             $counter++;
             $this->assertSame($application, $app);
         };
@@ -691,7 +691,7 @@ class ApplicationDeferredSharedServiceProviderStub extends ServiceProvider imple
 {
     public function register()
     {
-        $this->app->singleton('foo', function () {
+        $this->app->singleton('foo', function (): stdClass {
             return new stdClass;
         });
     }
@@ -748,7 +748,7 @@ class SampleImplementationDeferredServiceProvider extends ServiceProvider implem
 {
     public function register()
     {
-        $this->app->when(SampleImplementation::class)->needs('$primitive')->give(function () {
+        $this->app->when(SampleImplementation::class)->needs('$primitive')->give(function (): string {
             return 'foo';
         });
     }
@@ -770,10 +770,10 @@ class ApplicationMultiProviderStub extends ServiceProvider implements Deferrable
 {
     public function register()
     {
-        $this->app->singleton('foo', function () {
+        $this->app->singleton('foo', function (): string {
             return 'foo';
         });
-        $this->app->singleton('bar', function ($app) {
+        $this->app->singleton('bar', function ($app): string {
             return $app['foo'].'bar';
         });
     }

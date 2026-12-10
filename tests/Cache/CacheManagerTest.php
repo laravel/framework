@@ -161,7 +161,7 @@ class CacheManagerTest extends TestCase
         $this->assertSame($theStore, $repo->getStore());
 
         // binding dispatcher after the repo's birth will have no effect.
-        $app->bind(Dispatcher::class, fn () => new Event);
+        $app->bind(Dispatcher::class, fn (): Event => new Event);
 
         $this->assertNull($repo->getEventDispatcher());
         $this->assertSame($theStore, $repo->getStore());
@@ -296,7 +296,7 @@ class CacheManagerTest extends TestCase
                 ],
             ],
         ]);
-        $cacheManager->extend('forget', function () {
+        $cacheManager->extend('forget', function (): ArrayStore {
             return new ArrayStore;
         });
 
@@ -365,7 +365,7 @@ class CacheManagerTest extends TestCase
         ];
 
         $app = $this->getApp($userConfig);
-        $app->bind(Dispatcher::class, fn () => new Event);
+        $app->bind(Dispatcher::class, fn (): Event => new Event);
 
         $cacheManager = new CacheManager($app);
 
@@ -483,7 +483,7 @@ class CacheManagerTest extends TestCase
     protected function getApp(array $userConfig)
     {
         $app = new Container;
-        $app->singleton('config', fn () => new Repository($userConfig));
+        $app->singleton('config', fn (): Repository => new Repository($userConfig));
 
         return $app;
     }

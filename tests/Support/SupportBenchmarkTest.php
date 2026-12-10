@@ -29,7 +29,7 @@ class SupportBenchmarkTest extends TestCase
         $this->assertFalse(Benchmark::hasMacro($macroName));
 
         // Register a macro to test
-        Benchmark::macro($macroName, fn () => true);
+        Benchmark::macro($macroName, fn (): bool => true);
 
         $this->assertTrue(Benchmark::hasMacro($macroName));
         $this->assertTrue(Benchmark::$macroName());

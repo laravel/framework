@@ -14,7 +14,7 @@ class EloquentModelRefreshTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('title');
             $table->timestamps();
@@ -73,7 +73,7 @@ class EloquentModelRefreshTest extends DatabaseTestCase
 
         Post::whereKey($post)->update(['title' => 'patrick']);
 
-        DB::transaction(function () use ($post) {
+        DB::transaction(function () use ($post): void {
             $this->assertSame($post, $post->refreshForUpdate());
         });
 
@@ -84,7 +84,7 @@ class EloquentModelRefreshTest extends DatabaseTestCase
 
     public function testAsPivot()
     {
-        Schema::create('post_posts', function (Blueprint $table) {
+        Schema::create('post_posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->bigInteger('foreign_id');
             $table->bigInteger('related_id');
@@ -113,7 +113,7 @@ class Post extends Model
     {
         parent::boot();
 
-        static::addGlobalScope('age', function ($query) {
+        static::addGlobalScope('age', function ($query): void {
             $query->where('title', '!=', 'mohamed');
         });
     }

@@ -99,7 +99,7 @@ class DatabaseEloquentMorphToTest extends TestCase
 
     public function testMorphToWithDynamicDefault()
     {
-        $relation = $this->getRelation()->withDefault(function ($newModel) {
+        $relation = $this->getRelation()->withDefault(function ($newModel): void {
             $newModel->username = 'taylor';
         });
 
@@ -221,7 +221,7 @@ class DatabaseEloquentMorphToTest extends TestCase
         $parent->morph_type = 'type_1';
         $parent->foreign_key = 'uuid-value';
 
-        $relation = Relation::noConstraints(function () use ($builder, $parent) {
+        $relation = Relation::noConstraints(function () use ($builder, $parent): EloquentMorphToAccessibleStub {
             return new EloquentMorphToAccessibleStub($builder, $parent, 'foreign_key', null, 'morph_type', 'relation');
         });
 
@@ -265,7 +265,7 @@ class DatabaseEloquentMorphToTest extends TestCase
         $this->related = Double::for(Model::class);
         $this->related->allows('getKeyName')->returns('id');
         $this->related->allows('getTable')->returns('relation');
-        $this->related->allows('qualifyColumn')->resolves(fn (string $column) => "relation.{$column}");
+        $this->related->allows('qualifyColumn')->resolves(fn (string $column): string => "relation.{$column}");
         $this->builder->allows('getModel')->returns($this->related);
         $parent = $parent ?: new EloquentMorphToModelStub;
 

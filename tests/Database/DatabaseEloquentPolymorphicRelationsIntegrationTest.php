@@ -29,22 +29,22 @@ class DatabaseEloquentPolymorphicRelationsIntegrationTest extends TestCase
 
     protected function createSchema()
     {
-        $this->schema('default')->create('posts', function ($table) {
+        $this->schema('default')->create('posts', function ($table): void {
             $table->increments('id');
             $table->timestamps();
         });
 
-        $this->schema('default')->create('images', function ($table) {
+        $this->schema('default')->create('images', function ($table): void {
             $table->increments('id');
             $table->timestamps();
         });
 
-        $this->schema('default')->create('tags', function ($table) {
+        $this->schema('default')->create('tags', function ($table): void {
             $table->increments('id');
             $table->timestamps();
         });
 
-        $this->schema('default')->create('taggables', function ($table) {
+        $this->schema('default')->create('taggables', function ($table): void {
             $table->integer('eloquent_many_to_many_polymorphic_test_tag_id');
             $table->integer('taggable_id');
             $table->string('taggable_type');
@@ -110,7 +110,7 @@ class DatabaseEloquentPolymorphicRelationsIntegrationTest extends TestCase
 
         $count = 0;
         $iterations = 0;
-        $post->tags()->chunkById(2, function ($tags) use (&$iterations, &$count) {
+        $post->tags()->chunkById(2, function ($tags) use (&$iterations, &$count): void {
             $this->assertInstanceOf(EloquentManyToManyPolymorphicTestTag::class, $tags->first());
             $count += $tags->count();
             $iterations++;

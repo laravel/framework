@@ -12,12 +12,12 @@ class EloquentModelTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('test_model1', function (Blueprint $table) {
+        Schema::create('test_model1', function (Blueprint $table): void {
             $table->increments('id');
             $table->timestamp('nullable_date')->nullable();
         });
 
-        Schema::create('test_model2', function (Blueprint $table) {
+        Schema::create('test_model2', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name');
             $table->string('title');
@@ -106,7 +106,7 @@ class EloquentModelTest extends DatabaseTestCase
 
     public function testInsertRecordWithReservedWordFieldName()
     {
-        Schema::create('actions', function (Blueprint $table) {
+        Schema::create('actions', function (Blueprint $table): void {
             $table->id();
             $table->string('label');
             $table->timestamp('start');

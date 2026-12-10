@@ -25,7 +25,7 @@ class SleepTest extends TestCase
 
     public function testCallbacksMayBeExecutedUsingThen()
     {
-        $this->assertEquals(123, Sleep::for(1)->milliseconds()->then(fn () => 123));
+        $this->assertEquals(123, Sleep::for(1)->milliseconds()->then(fn (): int => 123));
     }
 
     public function testSleepRespectsWhile()
@@ -37,7 +37,7 @@ class SleepTest extends TestCase
             $_SERVER['__sleep.while']++;
 
             return array_shift($results);
-        })->then(fn () => 100);
+        })->then(fn (): int => 100);
 
         $this->assertEquals(3, $_SERVER['__sleep.while']);
         $this->assertEquals(100, $result);
@@ -429,10 +429,10 @@ class SleepTest extends TestCase
     {
         Sleep::fake();
 
-        Sleep::assertSlept(fn () => true, 0);
+        Sleep::assertSlept(fn (): bool => true, 0);
 
         try {
-            Sleep::assertSlept(fn () => true);
+            Sleep::assertSlept(fn (): bool => true);
             $this->fail();
         } catch (AssertionFailedError $e) {
             $this->assertSame("The expected sleep was found [0] times instead of [1].\nFailed asserting that 0 is identical to 1.", $e->getMessage());
@@ -440,17 +440,17 @@ class SleepTest extends TestCase
 
         Sleep::for(5)->seconds();
 
-        Sleep::assertSlept(fn (CarbonInterval $duration) => (float) $duration->totalSeconds === 5.0);
+        Sleep::assertSlept(fn (CarbonInterval $duration): bool => (float) $duration->totalSeconds === 5.0);
 
         try {
-            Sleep::assertSlept(fn (CarbonInterval $duration) => (float) $duration->totalSeconds === 5.0, 2);
+            Sleep::assertSlept(fn (CarbonInterval $duration): bool => (float) $duration->totalSeconds === 5.0, 2);
             $this->fail();
         } catch (AssertionFailedError $e) {
             $this->assertSame("The expected sleep was found [1] times instead of [2].\nFailed asserting that 1 is identical to 2.", $e->getMessage());
         }
 
         try {
-            Sleep::assertSlept(fn (CarbonInterval $duration) => (float) $duration->totalSeconds === 6.0);
+            Sleep::assertSlept(fn (CarbonInterval $duration): bool => (float) $duration->totalSeconds === 6.0);
             $this->fail();
         } catch (AssertionFailedError $e) {
             $this->assertSame("The expected sleep was found [0] times instead of [1].\nFailed asserting that 0 is identical to 1.", $e->getMessage());
@@ -511,37 +511,37 @@ class SleepTest extends TestCase
         Sleep::fake();
 
         // Control test
-        Sleep::assertSlept(fn () => true, 0);
+        Sleep::assertSlept(fn (): bool => true, 0);
         Sleep::for(1)->second();
-        Sleep::assertSlept(fn () => true, 1);
+        Sleep::assertSlept(fn (): bool => true, 1);
         Sleep::fake();
-        Sleep::assertSlept(fn () => true, 0);
+        Sleep::assertSlept(fn (): bool => true, 0);
 
         // Reset
         Sleep::fake();
 
         // Will not sleep if `when()` yields `false`
         Sleep::for(1)->second()->when(false);
-        Sleep::for(1)->second()->when(fn () => false);
+        Sleep::for(1)->second()->when(fn (): bool => false);
 
         // Will not sleep if `unless()` yields `true`
         Sleep::for(1)->second()->unless(true);
-        Sleep::for(1)->second()->unless(fn () => true);
+        Sleep::for(1)->second()->unless(fn (): bool => true);
 
         // Finish 'do not sleep' tests - assert no sleeping occurred
-        Sleep::assertSlept(fn () => true, 0);
+        Sleep::assertSlept(fn (): bool => true, 0);
 
         // Will sleep if `when()` yields `true`
         Sleep::for(1)->second()->when(true);
-        Sleep::assertSlept(fn () => true, 1);
-        Sleep::for(1)->second()->when(fn () => true);
-        Sleep::assertSlept(fn () => true, 2);
+        Sleep::assertSlept(fn (): bool => true, 1);
+        Sleep::for(1)->second()->when(fn (): bool => true);
+        Sleep::assertSlept(fn (): bool => true, 2);
 
         // Will sleep if `unless()` yields `false`
         Sleep::for(1)->second()->unless(false);
-        Sleep::assertSlept(fn () => true, 3);
-        Sleep::for(1)->second()->unless(fn () => false);
-        Sleep::assertSlept(fn () => true, 4);
+        Sleep::assertSlept(fn (): bool => true, 3);
+        Sleep::for(1)->second()->unless(fn (): bool => false);
+        Sleep::assertSlept(fn (): bool => true, 4);
     }
 
     public function testItCanRegisterCallbacksToRunInTests()
@@ -549,10 +549,10 @@ class SleepTest extends TestCase
         $countA = 0;
         $countB = 0;
         Sleep::fake();
-        Sleep::whenFakingSleep(function ($duration) use (&$countA) {
+        Sleep::whenFakingSleep(function ($duration) use (&$countA): void {
             $countA += $duration->totalMilliseconds;
         });
-        Sleep::whenFakingSleep(function ($duration) use (&$countB) {
+        Sleep::whenFakingSleep(function ($duration) use (&$countB): void {
             $countB += $duration->totalMilliseconds;
         });
 

@@ -50,7 +50,7 @@ class RedisCacheLockTest extends TestCase
     public function testRedisLocksCanBlockForSeconds()
     {
         Cache::store('redis')->lock('foo')->forceRelease();
-        $this->assertSame('taylor', Cache::store('redis')->lock('foo', 10)->block(1, function () {
+        $this->assertSame('taylor', Cache::store('redis')->lock('foo', 10)->block(1, function (): string {
             return 'taylor';
         }));
 

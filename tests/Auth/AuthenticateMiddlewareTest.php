@@ -263,7 +263,7 @@ class AuthenticateMiddlewareTest extends TestCase
 
         $nextParam = null;
 
-        $next = function ($param) use (&$nextParam) {
+        $next = function ($param) use (&$nextParam): void {
             $nextParam = $param;
         };
 

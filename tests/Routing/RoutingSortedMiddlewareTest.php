@@ -48,11 +48,11 @@ class RoutingSortedMiddlewareTest extends TestCase
 
     public function testItDoesNotMoveNonStringValues()
     {
-        $closure = function () {
+        $closure = function (): string {
             return 'foo';
         };
 
-        $closure2 = function () {
+        $closure2 = function (): string {
             return 'bar';
         };
 

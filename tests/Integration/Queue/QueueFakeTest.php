@@ -16,7 +16,7 @@ class QueueFakeTest extends TestCase
 
     public function testFakeFor()
     {
-        Queue::fakeFor(function () {
+        Queue::fakeFor(function (): void {
             Queue::push(new QueueFakeTestJob);
             Queue::assertPushed(QueueFakeTestJob::class);
         });
@@ -24,7 +24,7 @@ class QueueFakeTest extends TestCase
 
     public function testFakeExceptFor()
     {
-        Queue::fakeExceptFor(function () {
+        Queue::fakeExceptFor(function (): void {
             Queue::push(new QueueFakeTestJob);
             Queue::push(new QueueFakeOtherTestJob);
 
@@ -42,7 +42,7 @@ class QueueFakeTest extends TestCase
 
     public function testFakeForReturnValue()
     {
-        $result = Queue::fakeFor(function () {
+        $result = Queue::fakeFor(function (): string {
             return 'test-value';
         });
 
@@ -51,7 +51,7 @@ class QueueFakeTest extends TestCase
 
     public function testFakeExceptForReturnValue()
     {
-        $result = Queue::fakeExceptFor(function () {
+        $result = Queue::fakeExceptFor(function (): string {
             return 'test-value';
         }, []);
 
