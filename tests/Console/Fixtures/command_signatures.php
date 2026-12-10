@@ -161,6 +161,17 @@ return [
                 'description' => 'Display the tasks scheduled to run on this environment',
             ],
             [
+                'name' => 'at',
+                'shortcut' => null,
+                'negatable' => false,
+                'valueRequired' => false,
+                'valueOptional' => true,
+                'isArray' => false,
+                'acceptValue' => true,
+                'default' => null,
+                'description' => 'Only display the tasks that are due at the given date and time',
+            ],
+            [
                 'name' => 'next',
                 'shortcut' => null,
                 'negatable' => false,

@@ -25,6 +25,7 @@ class ScheduleListCommand extends Command
     protected $signature = 'schedule:list
         {--timezone= : The timezone that times should be displayed in}
         {--environment=* : Display the tasks scheduled to run on this environment}
+        {--at= : Only display the tasks that are due at the given date and time}
         {--next : Sort the listed tasks by their next due date}
         {--json : Output the scheduled tasks as JSON}
     ';
@@ -71,6 +72,22 @@ class ScheduleListCommand extends Command
         }
 
         $timezone = new DateTimeZone($this->option('timezone') ?? config('app.timezone'));
+
+        if (! is_null($at = $this->option('at'))) {
+            $at = Carbon::parse($at, $timezone);
+
+            $events = $events->filter(fn ($event) => $this->isEventDueAt($event, $at))->values();
+
+            if ($events->isEmpty()) {
+                if ($this->option('json')) {
+                    $this->output->writeln('[]');
+                } else {
+                    $this->components->info("No scheduled tasks are due at [{$at->format('Y-m-d H:i P')}].");
+                }
+
+                return;
+            }
+        }
 
         $events = $this->sortEvents($events, $timezone);
 
@@ -302,6 +319,19 @@ class ScheduleListCommand extends Command
         return $now
             ->endOfSecond()
             ->ceilSeconds($event->repeatSeconds);
+    }
+
+    /**
+     * Determine if the event's cron expression is due at the given date.
+     *
+     * @param  \Illuminate\Console\Scheduling\Event  $event
+     * @return bool
+     */
+    private function isEventDueAt($event, Carbon $date)
+    {
+        return (new CronExpression($event->expression))->isDue(
+            $date->copy()->setTimezone($event->timezone)
+        );
     }
 
     /**

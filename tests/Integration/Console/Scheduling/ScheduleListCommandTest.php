@@ -626,6 +626,57 @@ class ScheduleListCommandTest extends TestCase
         $this->assertStringContainsString('ScheduleListCommandTest.php', $data[2]['command']);
     }
 
+    public function testDisplayScheduleDueAtTheGivenTime()
+    {
+        $this->schedule->command('inspire')->everyMinute();
+        $this->schedule->command('inspire')->hourly();
+        $this->schedule->command('inspire')->dailyAt('03:00');
+        $this->schedule->command('inspire')->daily();
+        $this->schedule->command('inspire')->cron('0 9 * * *');
+
+        $this->withoutMockingConsoleOutput()->artisan(ScheduleListCommand::class, [
+            '--at' => '2023-01-02 03:00',
+            '--json' => true,
+        ]);
+        $data = json_decode(Artisan::output(), true);
+
+        $this->assertSame(['* * * * *', '0 * * * *', '0 3 * * *'], array_column($data, 'expression'));
+    }
+
+    public function testDisplayScheduleDueAtTheGivenTimeUsesTheEventsTimezone()
+    {
+        $this->schedule->command('inspire')->cron('0 9 * * *')->timezone('Europe/Zurich');
+        $this->schedule->command('inspire')->cron('0 9 * * *');
+
+        $this->withoutMockingConsoleOutput()->artisan(ScheduleListCommand::class, [
+            '--at' => '2023-01-02 08:00',
+            '--json' => true,
+        ]);
+        $data = json_decode(Artisan::output(), true);
+
+        $this->assertCount(1, $data);
+        $this->assertSame('Europe/Zurich', $data[0]['timezone']);
+
+        $this->withoutMockingConsoleOutput()->artisan(ScheduleListCommand::class, [
+            '--at' => '2023-01-02 09:00',
+            '--timezone' => 'Europe/Zurich',
+            '--json' => true,
+        ]);
+        $data = json_decode(Artisan::output(), true);
+
+        $this->assertCount(1, $data);
+        $this->assertSame('Europe/Zurich', $data[0]['timezone']);
+    }
+
+    public function testDisplayScheduleDueAtTheGivenTimeWhenNoTasksAreDue()
+    {
+        $this->schedule->command('inspire')->daily();
+
+        $this->artisan(ScheduleListCommand::class, ['--at' => '2023-01-02 03:00'])
+            ->assertSuccessful()
+            ->expectsOutputToContain('No scheduled tasks are due at [2023-01-02 03:00 +00:00].');
+    }
+
     public function testDisplayScheduleWithSort()
     {
         $this->schedule->command(FooCommand::class)->quarterly();
