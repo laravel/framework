@@ -52,7 +52,7 @@ abstract class CacheFunnelTestCase extends TestCase
                 ->limit(1)
                 ->releaseAfter(60)
                 ->block(0)
-                ->then(function () {
+                ->then(function (): never {
                     throw new \Exception('fail');
                 });
         } catch (\Exception) {

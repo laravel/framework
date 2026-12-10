@@ -2682,7 +2682,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $user = EloquentTestUser::create(['email' => 'taylor@laravel.com']);
         $this->connection()->transaction(function () use ($user): void {
             try {
-                $this->connection()->transaction(function () use ($user) {
+                $this->connection()->transaction(function () use ($user): never {
                     $user->email = 'otwell@laravel.com';
                     $user->save();
                     throw new Exception;

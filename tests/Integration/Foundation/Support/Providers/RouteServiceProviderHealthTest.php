@@ -50,7 +50,7 @@ class RouteServiceProviderHealthTest extends TestCase
 
     public function test_it_returns_json_failure_status_when_diagnosis_reports_a_problem()
     {
-        Event::listen(DiagnosingHealth::class, function () {
+        Event::listen(DiagnosingHealth::class, function (): never {
             throw new RuntimeException('Database connection refused.');
         });
 
@@ -61,7 +61,7 @@ class RouteServiceProviderHealthTest extends TestCase
 
     public function test_it_renders_html_failure_page_when_diagnosis_reports_a_problem()
     {
-        Event::listen(DiagnosingHealth::class, function () {
+        Event::listen(DiagnosingHealth::class, function (): never {
             throw new RuntimeException('Database connection refused.');
         });
 

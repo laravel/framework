@@ -802,7 +802,7 @@ class RedisConnectionTest extends TestCase
             $redis->set('name', 'taylor');
 
             try {
-                $redis->transaction(function ($transaction) {
+                $redis->transaction(function ($transaction): never {
                     $transaction->set('name', 'mohamed');
 
                     throw new Exception('Something went wrong.');
@@ -823,7 +823,7 @@ class RedisConnectionTest extends TestCase
             $redis->set('name', 'taylor');
 
             try {
-                $redis->pipeline(function ($pipeline) {
+                $redis->pipeline(function ($pipeline): never {
                     $pipeline->set('name', 'mohamed');
 
                     throw new Exception('Something went wrong.');

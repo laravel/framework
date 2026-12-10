@@ -279,7 +279,7 @@ class DatabaseConnectionTest extends TestCase
         $connection->beginTransaction();
 
         try {
-            $connection->transaction(function () {
+            $connection->transaction(function (): never {
                 throw new QueryException('conn', '', [], new Exception('Lock wait timeout exceeded; try restarting transaction'));
             });
 
@@ -487,7 +487,7 @@ class DatabaseConnectionTest extends TestCase
         $pdo->expects($this->exactly(3))->method('beginTransaction');
         $pdo->expects($this->exactly(3))->method('rollBack');
         $pdo->expects($this->never())->method('commit');
-        $mock->transaction(function () {
+        $mock->transaction(function (): never {
             throw new QueryException('conn', '', [], new Exception('Deadlock found when trying to get lock'));
         }, 3);
     }
@@ -503,7 +503,7 @@ class DatabaseConnectionTest extends TestCase
         $pdo->expects($this->once())->method('rollBack');
         $pdo->expects($this->never())->method('commit');
         try {
-            $mock->transaction(function () {
+            $mock->transaction(function (): never {
                 throw new Exception('foo');
             });
         } catch (Exception $e) {
@@ -666,7 +666,7 @@ class DatabaseConnectionTest extends TestCase
         $mock = $this->getMockConnection(['tryAgainIfCausedByLostConnection'], $pdo);
         $mock->expects($this->once())->method('tryAgainIfCausedByLostConnection');
 
-        $method->invokeArgs($mock, ['', [], function () {
+        $method->invokeArgs($mock, ['', [], function (): never {
             throw new QueryException('', '', [], new Exception);
         }]);
     }
@@ -684,7 +684,7 @@ class DatabaseConnectionTest extends TestCase
         $mock->expects($this->never())->method('tryAgainIfCausedByLostConnection');
         $mock->beginTransaction();
 
-        $method->invokeArgs($mock, ['', [], function () {
+        $method->invokeArgs($mock, ['', [], function (): never {
             throw new QueryException('conn', '', [], new Exception);
         }]);
     }
@@ -720,7 +720,7 @@ class DatabaseConnectionTest extends TestCase
         $this->expectExceptionObject(new Exception('The callback was fired'));
 
         $connection = $this->getMockConnection();
-        $connection->beforeExecuting(function () {
+        $connection->beforeExecuting(function (): never {
             throw new Exception('The callback was fired');
         });
         $connection->select('foo bar', ['baz']);
@@ -732,7 +732,7 @@ class DatabaseConnectionTest extends TestCase
         $this->expectExceptionObject(new Exception('The callback was fired'));
 
         $connection = $this->getMockConnection();
-        $connection->beforeStartingTransaction(function () {
+        $connection->beforeStartingTransaction(function (): never {
             throw new Exception('The callback was fired');
         });
         $connection->beginTransaction();
@@ -805,7 +805,7 @@ class DatabaseConnectionTest extends TestCase
         $connection = (new MySqlConnection($writePdo))->setReadPdo($readPdo);
 
         try {
-            $connection->usingWritePdo(function () {
+            $connection->usingWritePdo(function (): never {
                 throw new Exception('Whoops!');
             });
 
@@ -971,7 +971,7 @@ class DatabaseConnectionTest extends TestCase
         ];
 
         // Simulate lazy PDO that fails during connection (e.g., SET NAMES fails)
-        $connection->setReadPdo(function () {
+        $connection->setReadPdo(function (): never {
             throw new PDOException('SQLSTATE[HY000] SET NAMES failed');
         });
         $connection->setReadPdoConfig($readConfig);
@@ -1056,7 +1056,7 @@ class DatabaseConnectionTest extends TestCase
         ];
 
         // Simulate lazy write PDO that fails during connection (e.g., SET NAMES fails)
-        $connection = new Connection(function () {
+        $connection = new Connection(function (): never {
             throw new PDOException('SQLSTATE[HY000] SET NAMES failed');
         }, 'write_db', '', $writeConfig);
         $connection->useDefaultQueryGrammar();

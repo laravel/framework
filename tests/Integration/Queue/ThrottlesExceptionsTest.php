@@ -149,7 +149,7 @@ class ThrottlesExceptionsTest extends TestCase
                 return $this;
             }
         };
-        $next = function ($job) {
+        $next = function ($job): never {
             $job->handled = true;
 
             throw new RuntimeException('Whoops!');
@@ -203,7 +203,7 @@ class ThrottlesExceptionsTest extends TestCase
                 return $this;
             }
         };
-        $next = function ($job) {
+        $next = function ($job): never {
             $job->handled = true;
 
             throw new RuntimeException('Whoops!');
@@ -257,7 +257,7 @@ class ThrottlesExceptionsTest extends TestCase
                 return $this;
             }
         };
-        $next = function ($job) {
+        $next = function ($job): never {
             $job->handled = true;
 
             throw new RuntimeException('Whoops!');
@@ -311,7 +311,7 @@ class ThrottlesExceptionsTest extends TestCase
         };
         $expectedException = new RuntimeException('Whoops!');
         $receivedException = null;
-        $next = function () use ($expectedException) {
+        $next = function () use ($expectedException): never {
             throw $expectedException;
         };
 
@@ -339,7 +339,7 @@ class ThrottlesExceptionsTest extends TestCase
                 return $this;
             }
         };
-        $next = function () {
+        $next = function (): never {
             throw new RuntimeException('Whoops!');
         };
 
@@ -376,7 +376,7 @@ class ThrottlesExceptionsTest extends TestCase
 
         $expectedKey = 'laravel_throttles_exceptions:'.hash('xxh128', $job::class);
 
-        $next = function ($job) {
+        $next = function ($job): never {
             throw new RuntimeException('Whoops!');
         };
 
@@ -410,7 +410,7 @@ class ThrottlesExceptionsTest extends TestCase
 
         $expectedKey = 'laravel_throttles_exceptions:'.hash('xxh128', 'App\\Actions\\ThrottlesExceptionsTestAction');
 
-        $next = function ($job) {
+        $next = function ($job): never {
             throw new RuntimeException('Whoops!');
         };
 

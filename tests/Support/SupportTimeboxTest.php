@@ -63,7 +63,7 @@ class SupportTimeboxTest extends TestCase
         try {
             $this->expectExceptionObject(new Exception('Exception within Timebox callback.'));
 
-            $mock->call(function () {
+            $mock->call(function (): never {
                 throw new Exception('Exception within Timebox callback.');
             }, 10000);
         } finally {
@@ -78,7 +78,7 @@ class SupportTimeboxTest extends TestCase
         try {
             $this->expectExceptionObject(new Exception('Exception within Timebox callback.'));
 
-            $mock->call(function ($timebox) {
+            $mock->call(function ($timebox): never {
                 $timebox->returnEarly();
                 throw new Exception('Exception within Timebox callback.');
             }, 10000);

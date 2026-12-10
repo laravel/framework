@@ -70,7 +70,7 @@ class PipelineTransactionTest extends TestCase
             Pipeline::withinTransaction()
                 ->send('some string')
                 ->through([
-                    function ($value, $next) {
+                    function ($value, $next): never {
                         throw new Exception('I was thrown');
                     },
                 ])

@@ -32,7 +32,7 @@ class ShouldDispatchAfterCommitEventTest extends TestCase
         Event::listen(ShouldDispatchAfterCommitTestEvent::class, ShouldDispatchAfterCommitListener::class);
 
         try {
-            DB::transaction(function () {
+            DB::transaction(function (): never {
                 Event::dispatch(new ShouldDispatchAfterCommitTestEvent);
 
                 throw new \Exception;
@@ -65,7 +65,7 @@ class ShouldDispatchAfterCommitEventTest extends TestCase
 
         DB::transaction(function (): void {
             try {
-                DB::transaction(function () {
+                DB::transaction(function (): never {
                     // This event should not be dispatched since the transaction is going to fail.
                     Event::dispatch(new ShouldDispatchAfterCommitTestEvent);
                     throw new \Exception;
@@ -151,7 +151,7 @@ class ShouldDispatchAfterCommitEventTest extends TestCase
         Event::listen(ShouldDispatchAfterCommitTestEvent::class, ShouldDispatchAfterCommitListener::class);
 
         try {
-            DB::transaction(function () {
+            DB::transaction(function (): never {
                 DB::transaction(function (): void {
                     Event::dispatch(new ShouldDispatchAfterCommitTestEvent);
                 });
@@ -181,7 +181,7 @@ class ShouldDispatchAfterCommitEventTest extends TestCase
             });
 
             try {
-                DB::transaction(function () {
+                DB::transaction(function (): never {
                     // This event should not be dispatched since the transaction is going to fail.
                     Event::dispatch(new AnotherShouldDispatchAfterCommitTestEvent);
                     throw new \Exception;
@@ -200,7 +200,7 @@ class ShouldDispatchAfterCommitEventTest extends TestCase
 
         DB::transaction(function (): void {
             try {
-                DB::transaction(function () {
+                DB::transaction(function (): never {
                     DB::transaction(function (): void {
                         Event::dispatch(new ShouldDispatchAfterCommitTestEvent());
                     });
@@ -227,7 +227,7 @@ class ShouldDispatchAfterCommitEventTest extends TestCase
             });
 
             try {
-                DB::transaction(function () { // lv 2
+                DB::transaction(function (): never { // lv 2
                     // This event should not be dispatched since the transaction is going to fail.
                     Event::dispatch(new AnotherShouldDispatchAfterCommitTestEvent);
                     throw new \Exception;
@@ -246,7 +246,7 @@ class ShouldDispatchAfterCommitEventTest extends TestCase
 
         DB::transaction(function (): void {
             try {
-                DB::transaction(function () {
+                DB::transaction(function (): never {
                     DB::transaction(function (): void {
                         DB::transaction(function (): void {
                             DB::transaction(fn () => Event::dispatch(new ShouldDispatchAfterCommitTestEvent()));

@@ -965,7 +965,7 @@ class RoutingUrlGeneratorTest extends TestCase
         // "Array to string conversion" warning.
         $request = Request::create('http://www.foo.com/foo?signature[]=foo&signature[]=bar');
 
-        set_error_handler(static function (int $errno, string $errstr) {
+        set_error_handler(static function (int $errno, string $errstr): never {
             throw new \ErrorException($errstr, 0, $errno);
         }, E_WARNING);
 

@@ -1565,7 +1565,7 @@ class AssertTest extends TestCase
 
     public function testMacroable()
     {
-        AssertableJson::macro('myCustomMacro', function () {
+        AssertableJson::macro('myCustomMacro', function (): never {
             throw new RuntimeException('My Custom Macro was called!');
         });
 

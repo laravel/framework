@@ -1861,7 +1861,7 @@ class SupportStrTest extends TestCase
     public function testItCreatesUuidsNormallyAfterFailureWithinFreezeMethod()
     {
         try {
-            Str::freezeUuids(function () {
+            Str::freezeUuids(function (): never {
                 Str::createUuidsUsing(fn () => Str::of('1234'));
                 $this->assertSame('1234', Str::uuid()->toString());
                 throw new \Exception('Something failed.');
@@ -1963,7 +1963,7 @@ class SupportStrTest extends TestCase
     public function testItCreatesUlidsNormallyAfterFailureWithinFreezeMethod()
     {
         try {
-            Str::freezeUlids(function () {
+            Str::freezeUlids(function (): never {
                 Str::createUlidsUsing(fn () => Str::of('1234'));
                 $this->assertSame('1234', (string) Str::ulid());
                 throw new \Exception('Something failed');
