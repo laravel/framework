@@ -962,7 +962,7 @@ class QueueWorkerTest extends TestCase
         return $options;
     }
 
-    private function timeOutJob(InsomniacWorker $worker, $job)
+    private function timeOutJob(InsomniacWorker $worker, $job): void
     {
         Worker::killUsing(fn () => throw new RuntimeException('Killed.'));
 
