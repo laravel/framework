@@ -29,7 +29,7 @@ class BlueprintState
      *
      * @var \Illuminate\Database\Schema\ColumnDefinition[]
      */
-    private $columns;
+    private array $columns;
 
     /**
      * The primary key.
@@ -43,14 +43,14 @@ class BlueprintState
      *
      * @var \Illuminate\Database\Schema\IndexDefinition[]
      */
-    private $indexes;
+    private array $indexes;
 
     /**
      * The foreign keys.
      *
      * @var \Illuminate\Database\Schema\ForeignKeyDefinition[]
      */
-    private $foreignKeys;
+    private array $foreignKeys;
 
     /**
      * Create a new blueprint state instance.

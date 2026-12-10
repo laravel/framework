@@ -87,9 +87,8 @@ class MessageSelector
      * Strip the inline conditions from each segment, just leaving the text.
      *
      * @param  array  $segments
-     * @return array
      */
-    private function stripConditions($segments)
+    private function stripConditions($segments): array
     {
         return (new Collection($segments))
             ->map(fn ($part) => preg_replace('/^\s*[\{\[]\s*[-?\d|*,\.*]*\s*[\}\]]/', '', $part))

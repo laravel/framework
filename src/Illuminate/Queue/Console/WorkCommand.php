@@ -83,10 +83,8 @@ class WorkCommand extends Command
 
     /**
      * Indicates if the worker's event listeners have been registered.
-     *
-     * @var bool
      */
-    private static $hasRegisteredListeners = false;
+    private static bool $hasRegisteredListeners = false;
 
     /**
      * Create a new queue work command.
