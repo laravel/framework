@@ -2288,7 +2288,7 @@ class QueueTest extends TestCase
      * @param  array<int, Result|callable>  $results
      * @return array{Queue, MockHandler}
      */
-    private function mockedQueue(array $results = [])
+    private function mockedQueue(array $results = []): array
     {
         $handler = new MockHandler($results);
 
@@ -2340,7 +2340,7 @@ class QueueTest extends TestCase
      *
      * @return array{Queue, object{jobs: array}}
      */
-    private function fakeQueue($sqs = null)
+    private function fakeQueue($sqs = null): array
     {
         // Enable the agent so pop() long-polls the faked runtime socket.
         $this->app['config']->set('queue.connections.cloud.agent', [
