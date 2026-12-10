@@ -935,7 +935,7 @@ class QueueWorkerTest extends TestCase
     /**
      * Helpers...
      */
-    private function getWorker($connectionName = 'default', $jobs = [], ?callable $isInMaintenanceMode = null)
+    private function getWorker($connectionName = 'default', $jobs = [], ?callable $isInMaintenanceMode = null): InsomniacWorker
     {
         return new InsomniacWorker(
             ...$this->workerDependencies($connectionName, $jobs, $isInMaintenanceMode)
@@ -954,7 +954,7 @@ class QueueWorkerTest extends TestCase
         ];
     }
 
-    private function workerOptions(array $overrides = [])
+    private function workerOptions(array $overrides = []): WorkerOptions
     {
         $options = new WorkerOptions;
 

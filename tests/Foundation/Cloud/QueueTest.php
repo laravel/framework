@@ -2425,7 +2425,7 @@ class QueueTest extends TestCase
      * scripted jobs (204 once drained) and POST /result is accepted (and
      * recorded for assertions). The returned object scripts jobs via pushJob().
      */
-    private function fakeAgent()
+    private function fakeAgent(): object
     {
         $agent = new class
         {
@@ -2510,7 +2510,7 @@ class QueueTest extends TestCase
         );
     }
 
-    private function fakeFailer()
+    private function fakeFailer(): FileFailedJobProvider
     {
         return new FileFailedJobProvider(tempnam(sys_get_temp_dir(), 'cloud_failed_job_test_'));
     }

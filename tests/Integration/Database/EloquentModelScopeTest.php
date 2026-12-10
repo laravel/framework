@@ -51,7 +51,7 @@ class TestScopeModel1 extends Model
     }
 
     #[Scope]
-    private function existsAsPrivate(Builder $builder)
+    private function existsAsPrivate(Builder $builder): Builder
     {
         return $builder;
     }

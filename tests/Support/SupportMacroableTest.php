@@ -15,7 +15,7 @@ class SupportMacroableTest extends TestCase
         $this->macroable = $this->createObjectForTrait();
     }
 
-    private function createObjectForTrait()
+    private function createObjectForTrait(): EmptyMacroable
     {
         return new EmptyMacroable;
     }

@@ -413,7 +413,7 @@ class ValidationInvokableRuleTest extends TestCase
         $this->assertSame($rule, $invokableValidationRule->invokable());
     }
 
-    private function getIlluminateArrayTranslator()
+    private function getIlluminateArrayTranslator(): Translator
     {
         return new Translator(
             new ArrayLoader(),
