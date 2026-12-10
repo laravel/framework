@@ -744,7 +744,7 @@ class FilesystemTest extends TestCase
      * @param  string  $file
      * @return int
      */
-    private function getFilePermissions(string $file)
+    private function getFilePermissions(string $file): int
     {
         $filePerms = fileperms($file);
         $filePerms = substr(sprintf('%o', $filePerms), -3);
