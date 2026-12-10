@@ -188,7 +188,7 @@ class ScheduleGroupTest extends TestCase
         }
     }
 
-    private function assertTaskExecution($event, $app, $expected, $message): void
+    private function assertTaskExecution($event, $app, $expected, string $message): void
     {
         $this->assertSame(
             $expected,
