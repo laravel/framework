@@ -54,9 +54,8 @@ class MessageSelector
      *
      * @param  string  $part
      * @param  int  $number
-     * @return mixed
      */
-    private function extractFromString($part, $number)
+    private function extractFromString($part, $number): ?string
     {
         preg_match('/^\s*[\{\[]\s*([-?\d|*,\.*]*)\s*[\}\]](.*)/s', $part, $matches);
 
@@ -87,9 +86,8 @@ class MessageSelector
      * Strip the inline conditions from each segment, just leaving the text.
      *
      * @param  array  $segments
-     * @return array
      */
-    private function stripConditions($segments)
+    private function stripConditions($segments): array
     {
         return (new Collection($segments))
             ->map(fn ($part) => preg_replace('/^\s*[\{\[]\s*[-?\d|*,\.*]*\s*[\}\]]/', '', $part))
