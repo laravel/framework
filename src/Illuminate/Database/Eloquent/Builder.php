@@ -1534,7 +1534,7 @@ class Builder implements BuilderContract
 
         if (! is_null($column) &&
             ! array_key_exists($column, $update) &&
-            ! in_array($column, $update)) {
+            ! in_array($column, array_filter($update, is_int(...), ARRAY_FILTER_USE_KEY), true)) {
             $update[] = $column;
         }
 

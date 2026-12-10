@@ -2578,6 +2578,48 @@ class DatabaseEloquentBuilderTest extends TestCase
         $this->assertEquals(2, $result);
     }
 
+    public function testUpsertAddsUpdatedAtWhenUpdateValuesLooselyMatchTheColumnName()
+    {
+        Carbon::setTestNow($now = '2017-10-10 10:10:10');
+
+        $query = Double::for(BaseBuilder::class);
+        $query->expects('from')->with('foo_table')->returns('foo_table');
+        $query->from = 'foo_table';
+
+        $builder = new Builder($query);
+        $model = new EloquentBuilderTestStubStringPrimaryKey;
+        $builder->setModel($model);
+
+        $query->expects('upsert')->with([
+            ['updated_at' => $now, 'created_at' => $now, 'email' => 'foo', 'name' => 'bar'],
+        ], ['email'], ['active' => true, 'name' => 'updated_at', 'updated_at'])->returns(1);
+
+        $result = $builder->upsert([['email' => 'foo', 'name' => 'bar']], ['email'], ['active' => true, 'name' => 'updated_at']);
+
+        $this->assertEquals(1, $result);
+    }
+
+    public function testUpsertKeepsAnExplicitUpdatedAtValue()
+    {
+        Carbon::setTestNow($now = '2017-10-10 10:10:10');
+
+        $query = Double::for(BaseBuilder::class);
+        $query->expects('from')->with('foo_table')->returns('foo_table');
+        $query->from = 'foo_table';
+
+        $builder = new Builder($query);
+        $model = new EloquentBuilderTestStubStringPrimaryKey;
+        $builder->setModel($model);
+
+        $query->expects('upsert')->with([
+            ['updated_at' => $now, 'created_at' => $now, 'email' => 'foo', 'name' => 'bar'],
+        ], ['email'], ['name', 'updated_at' => '2020-01-01 00:00:00'])->returns(1);
+
+        $result = $builder->upsert([['email' => 'foo', 'name' => 'bar']], ['email'], ['name', 'updated_at' => '2020-01-01 00:00:00']);
+
+        $this->assertEquals(1, $result);
+    }
+
     public function testTouch()
     {
         Carbon::setTestNow($now = '2017-10-10 10:10:10');
