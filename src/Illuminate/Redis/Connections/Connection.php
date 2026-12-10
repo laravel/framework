@@ -12,6 +12,9 @@ use Illuminate\Support\Traits\Macroable;
 use Throwable;
 
 /**
+ * @method mixed pipeline(callable|null $callback = null)
+ * @method mixed transaction(callable|null $callback = null)
+ *
  * @mixin \Redis
  */
 abstract class Connection
