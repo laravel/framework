@@ -40,14 +40,12 @@ use Rector\DeadCode\Rector\Stmt\RemoveUnreachableStatementRector;
 use Rector\DeadCode\Rector\Switch_\RemoveDuplicatedCaseInSwitchRector;
 use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
 use Rector\Php70\Rector\FuncCall\RandomFunctionRector;
-use Rector\Php70\Rector\MethodCall\ThisCallOnStaticMethodToStaticCallRector;
 use Rector\Php71\Rector\BinaryOp\BinaryOpBetweenNumberAndStringRector;
 use Rector\Php74\Rector\Closure\ClosureToArrowFunctionRector;
 use Rector\Php80\Rector\Catch_\RemoveUnusedVariableInCatchRector;
 use Rector\Php80\Rector\Class_\StringableForToStringRector;
 use Rector\Php80\Rector\FuncCall\ClassOnObjectRector;
 use Rector\Php80\Rector\Switch_\ChangeSwitchToMatchRector;
-use Rector\Php80\Rector\Ternary\GetDebugTypeRector;
 use Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\NarrowUnusedSetUpDefinedPropertyRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\YieldDataProviderRector;
@@ -70,6 +68,7 @@ use Rector\TypeDeclaration\Rector\ClassMethod\AddReturnTypeDeclarationBasedOnPar
 use Rector\TypeDeclaration\Rector\ClassMethod\AddVoidReturnTypeWhereNoReturnRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanStrictReturnsRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\NumericReturnTypeFromStrictScalarReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnNeverTypeRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnCastRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnDirectArrayRector;
@@ -82,6 +81,7 @@ use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictTypedPropertyR
 use Rector\TypeDeclaration\Rector\ClassMethod\StrictArrayParamDimFetchRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\StringReturnTypeFromStrictScalarReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\StringReturnTypeFromStrictStringReturnsRector;
+use Rector\TypeDeclaration\Rector\Closure\AddClosureNeverReturnTypeRector;
 use Rector\TypeDeclaration\Rector\Closure\AddClosureVoidReturnTypeWhereNoReturnRector;
 use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
 use Rector\TypeDeclaration\Rector\FunctionLike\AddReturnTypeDeclarationFromYieldsRector;
@@ -117,6 +117,7 @@ $testsOnlyRules = [
     AddVoidReturnTypeWhereNoReturnRector::class,
     BoolReturnTypeFromBooleanConstReturnsRector::class,
     BoolReturnTypeFromBooleanStrictReturnsRector::class,
+    NumericReturnTypeFromStrictScalarReturnsRector::class,
     ReturnIteratorInDataProviderRector::class,
     ReturnNeverTypeRector::class,
     ReturnTypeFromReturnCastRector::class,
@@ -148,12 +149,12 @@ return RectorConfig::configure()
         BinaryOpBetweenNumberAndStringRector::class,
         ChangeSwitchToMatchRector::class,
         ClosureToArrowFunctionRector::class,
-        GetDebugTypeRector::class,
         RandomFunctionRector::class,
         SimplifyDeMorganBinaryRector::class,
         StringableForToStringRector::class,
-        ThisCallOnStaticMethodToStaticCallRector::class,
         'tests/Foundation/fixtures/bad-syntax-strategy.php',
+        // empty bodies stand in for the methods of the real Pusher class, which return values
+        __DIR__.'/tests/Broadcasting/Fixtures/PusherStub.php',
         // the closure is bound to the console kernel
         ClosureDelegatingCallToFirstClassCallableRector::class => [
             __DIR__.'/tests/Foundation/Cloud/ExceptionReportingTest.php',
@@ -187,6 +188,7 @@ return RectorConfig::configure()
     ->withRules([
         ...$closureReturnTypeRules,
         ...$testsOnlyRules,
+        AddClosureNeverReturnTypeRector::class,
         AddMethodCallBasedStrictParamTypeRector::class,
         ClassOnObjectRector::class,
         CombinedAssignRector::class,
