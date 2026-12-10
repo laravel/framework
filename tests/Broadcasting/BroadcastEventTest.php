@@ -232,7 +232,7 @@ class TestBroadcastEvent
     public $firstName = 'Taylor';
     public $lastName = 'Otwell';
     public $collection;
-    private $title = 'Developer';
+    private string $title = 'Developer';
 
     public function __construct()
     {

@@ -629,7 +629,7 @@ class Settings
 final class Decimal
 {
     private $value;
-    private $scale;
+    private int $scale;
 
     public function __construct($value)
     {
