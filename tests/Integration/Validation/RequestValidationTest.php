@@ -2,6 +2,8 @@
 
 namespace Illuminate\Tests\Integration\Validation;
 
+use Illuminate\Foundation\Http\FormRequest;
+use Illuminate\Foundation\Validation\ValidatesRequests;
 use Illuminate\Http\Request;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Validation\ValidationException;
@@ -112,5 +114,127 @@ class RequestValidationTest extends TestCase
         $this->assertSame('text-value', $validationData['field']);
         // But the file should still be accessible via file()
         $this->assertInstanceOf(UploadedFile::class, $request->file('field'));
+    }
+
+    public function testWildcardFileRulesCannotBeBypassedWithNonEmptyScalarInput(): void
+    {
+        $file = new SymfonyUploadedFile(__FILE__, 'marker.html');
+
+        $request = Request::create('/', 'POST', ['files' => 'x'], [], ['files' => [$file]]);
+
+        // Input still takes precedence over files with the same key...
+        $this->assertSame('x', $request->all()['files']);
+
+        try {
+            $request->validate(['files.*' => 'required|file|mimes:jpg,png']);
+            $this->fail('Expected ValidationException for input shadowing uploaded files.');
+        } catch (ValidationException $e) {
+            $this->assertSame(['files' => ['The files failed to upload.']], $e->errors());
+        }
+    }
+
+    public function testWildcardFileRulesCannotBeBypassedWithNonEmptyInputInsideArray(): void
+    {
+        $file = new SymfonyUploadedFile(__FILE__, 'marker.html');
+
+        $request = Request::create('/', 'POST', ['files' => ['x', 'y']], [], ['files' => [$file]]);
+
+        try {
+            $request->validate(['files.*' => 'required|string']);
+            $this->fail('Expected ValidationException for input shadowing uploaded files.');
+        } catch (ValidationException $e) {
+            $this->assertSame(['files.0' => ['The files.0 failed to upload.']], $e->errors());
+        }
+    }
+
+    public function testValidateWithBagFailsOnInputShadowingUploadedFile(): void
+    {
+        $file = new SymfonyUploadedFile(__FILE__, 'avatar.jpg');
+
+        $request = Request::create('/', 'POST', ['avatar' => 'text-value'], [], ['avatar' => $file]);
+
+        try {
+            $request->validateWithBag('some_bag', ['avatar' => 'required|string|max:10']);
+            $this->fail('Expected ValidationException for input shadowing an uploaded file.');
+        } catch (ValidationException $e) {
+            $this->assertSame('some_bag', $e->errorBag);
+            $this->assertArrayHasKey('avatar', $e->errors());
+        }
+    }
+
+    public function testValidatePassesWhenInputAndFilesDoNotCollide(): void
+    {
+        $file = UploadedFile::fake()->create('avatar.jpg');
+
+        $request = Request::create('/', 'POST', [
+            'name' => 'Taylor',
+            'avatar' => '',
+            'profile' => ['bio' => 'Hello'],
+        ], [], [
+            'avatar' => $file,
+            'profile' => ['photo' => $file],
+        ]);
+
+        $this->assertSame([], $request->inputFileCollisions());
+
+        $validated = $request->validate([
+            'name' => 'required|string',
+            'avatar' => 'required|file',
+            'profile.bio' => 'required|string',
+            'profile.photo' => 'required|file',
+        ]);
+
+        $this->assertSame('Taylor', $validated['name']);
+        $this->assertInstanceOf(UploadedFile::class, $validated['avatar']);
+    }
+
+    public function testFormRequestFailsOnInputShadowingUploadedFiles(): void
+    {
+        $file = new SymfonyUploadedFile(__FILE__, 'marker.html');
+
+        $request = RequestValidationTestFormRequestStub::createFrom(
+            Request::create('/', 'POST', ['files' => 'x'], [], ['files' => [$file]])
+        );
+
+        $request->setContainer($this->app)->setRedirector($this->app['redirect']);
+
+        try {
+            $request->validateResolved();
+            $this->fail('Expected ValidationException for input shadowing uploaded files.');
+        } catch (ValidationException $e) {
+            $this->assertSame(['files' => ['The files failed to upload.']], $e->errors());
+        }
+    }
+
+    public function testValidatesRequestsTraitFailsOnInputShadowingUploadedFiles(): void
+    {
+        $file = new SymfonyUploadedFile(__FILE__, 'marker.html');
+
+        $request = Request::create('/', 'POST', ['files' => 'x'], [], ['files' => [$file]]);
+
+        $controller = new class
+        {
+            use ValidatesRequests;
+        };
+
+        foreach ([
+            fn () => $controller->validate($request, ['files.*' => 'required|file|mimes:jpg,png']),
+            fn () => $controller->validateWith(['files.*' => 'required|file|mimes:jpg,png'], $request),
+        ] as $callback) {
+            try {
+                $callback();
+                $this->fail('Expected ValidationException for input shadowing uploaded files.');
+            } catch (ValidationException $e) {
+                $this->assertSame(['files' => ['The files failed to upload.']], $e->errors());
+            }
+        }
+    }
+}
+
+class RequestValidationTestFormRequestStub extends FormRequest
+{
+    public function rules(): array
+    {
+        return ['files.*' => 'required|file|mimes:jpg,png'];
     }
 }
