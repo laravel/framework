@@ -939,7 +939,7 @@ class QueueWorkerTest extends TestCase
         );
     }
 
-    private function workerDependencies($connectionName = 'default', $jobs = [], ?callable $isInMaintenanceMode = null)
+    private function workerDependencies($connectionName = 'default', $jobs = [], ?callable $isInMaintenanceMode = null): array
     {
         return [
             new WorkerFakeManager($connectionName, new WorkerFakeConnection($connectionName, $jobs)),
