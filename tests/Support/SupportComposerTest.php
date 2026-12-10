@@ -60,7 +60,7 @@ class SupportComposerTest extends TestCase
         $composer->removePackages(['phpunit/phpunit'], true);
     }
 
-    private function mockComposer(array $expectedProcessArguments, $customComposerPhar = false, array $environmentVariables = [])
+    private function mockComposer(array $expectedProcessArguments, bool $customComposerPhar = false, array $environmentVariables = [])
     {
         $directory = __DIR__;
 
