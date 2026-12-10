@@ -28,7 +28,7 @@ class RefreshCommandTest extends TestCase
         $this->migrateRefreshWith($options);
     }
 
-    private function migrateRefreshWith(array $options)
+    private function migrateRefreshWith(array $options): void
     {
         if ($this->app['config']->get('database.default') !== 'testing') {
             $this->artisan('db:wipe', ['--drop-views' => true]);

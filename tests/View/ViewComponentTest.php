@@ -194,7 +194,7 @@ class TestSampleViewComponent extends Component
         $this->counter++;
     }
 
-    private function privateHello()
+    private function privateHello(): void
     {
         $this->counter++;
     }

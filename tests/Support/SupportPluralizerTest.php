@@ -113,7 +113,7 @@ class SupportPluralizerTest extends TestCase
         $this->assertPluralStudly('SomeUsers', 'SomeUser', collect(['one', 'two']));
     }
 
-    private function assertPluralStudly($expected, $value, $count = 2)
+    private function assertPluralStudly($expected, $value, $count = 2): void
     {
         $this->assertSame($expected, Str::pluralStudly($value, $count));
     }
