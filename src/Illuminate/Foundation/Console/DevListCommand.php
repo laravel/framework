@@ -110,9 +110,6 @@ class DevListCommand extends Command
 
     /**
      * Determine if the given command is registered by a vendor package.
-     *
-     * @param  array  $command
-     * @return bool
      */
     protected function isVendorCommand(array $command): bool
     {
@@ -121,8 +118,6 @@ class DevListCommand extends Command
 
     /**
      * Determine if any filtering options are active.
-     *
-     * @return bool
      */
     protected function isFiltering(): bool
     {
@@ -131,23 +126,20 @@ class DevListCommand extends Command
 
     /**
      * Filter the given commands based on the provided options.
-     *
-     * @param  array  $commands
-     * @return array
      */
     protected function filterCommands(array $commands): array
     {
         if ($this->option('filter')) {
             $commands = array_filter(
                 $commands,
-                fn ($command) => str_contains($command['name'], $this->option('filter')) || str_contains($command['command'], $this->option('filter')),
+                fn ($command): bool => str_contains($command['name'], $this->option('filter')) || str_contains($command['command'], $this->option('filter')),
             );
         }
 
         if ($this->option('except-vendor')) {
             $commands = array_filter(
                 $commands,
-                fn ($command) => ! $this->isVendorCommand($command),
+                fn ($command): bool => ! $this->isVendorCommand($command),
             );
         }
 
@@ -165,7 +157,6 @@ class DevListCommand extends Command
      * Format the source information for display.
      *
      * @param  array{'file': string, 'line': int, 'class'?: string, 'function'?: string}  $source
-     * @return string
      */
     protected function formatSource($source): string
     {

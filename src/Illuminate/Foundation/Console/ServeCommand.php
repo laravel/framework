@@ -90,6 +90,7 @@ class ServeCommand extends Command
         'LARAVEL_SAIL',
         'PATH',
         'PHP_IDE_CONFIG',
+        'PHP_INI_SCAN_DIR',
         'SYSTEMROOT',
         'XDEBUG_CONFIG',
         'XDEBUG_MODE',
@@ -114,10 +115,10 @@ class ServeCommand extends Command
                 return false;
             }
 
-            if ($workers > 1 &&
+            if (! $this->canManageServerWorkers() &&
                 ! $this->option('no-reload') &&
                 ! (int) env('LARAVEL_SAIL', 0)) {
-                $this->components->warn('Unable to respect the `PHP_CLI_SERVER_WORKERS` environment variable without the `--no-reload` flag. Only creating a single server.');
+                $this->components->warn('Unable to respect the `PHP_CLI_SERVER_WORKERS` environment variable without the `pcntl` and `posix` extensions or the `--no-reload` flag. Only creating a single server.');
 
                 return false;
             }
@@ -163,7 +164,7 @@ class ServeCommand extends Command
 
                 $this->components->info('Environment modified. Restarting server...');
 
-                $process->stop(5);
+                $this->stopProcess($process, 5);
 
                 $this->serverRunningHasBeenDisplayed = false;
 
@@ -200,9 +201,9 @@ class ServeCommand extends Command
             return $this->shouldPassThroughEnvironmentVariable($key) ? [$key => $value] : [$key => false];
         })->merge(['PHP_CLI_SERVER_WORKERS' => $this->phpServerWorkers])->all());
 
-        $this->trap(fn () => [SIGTERM, SIGINT, SIGHUP, SIGUSR1, SIGUSR2, SIGQUIT], function ($signal) use ($process) {
+        $this->trap(fn (): array => [SIGTERM, SIGINT, SIGHUP, SIGUSR1, SIGUSR2, SIGQUIT], function ($signal) use ($process): never {
             if ($process->isRunning()) {
-                $process->stop(10, $signal);
+                $this->stopProcess($process, 10, $signal);
             }
 
             exit;
@@ -211,6 +212,50 @@ class ServeCommand extends Command
         $process->start($this->handleProcessOutput());
 
         return $process;
+    }
+
+    /**
+     * Stop the given server process along with any PHP CLI server workers it has forked.
+     *
+     * @param  float  $timeout
+     * @param  int|null  $signal
+     * @return void
+     */
+    protected function stopProcess(Process $process, $timeout = 10, $signal = null)
+    {
+        $processGroup = $this->runsInProcessGroup() ? $process->getPid() : null;
+
+        if (! is_null($processGroup)) {
+            @posix_kill(-$processGroup, $signal ?? SIGTERM);
+        }
+
+        $process->stop($timeout, $signal);
+
+        if (! is_null($processGroup)) {
+            @posix_kill(-$processGroup, SIGKILL);
+        }
+    }
+
+    /**
+     * Determine if the PHP CLI server workers can be stopped along with the server process.
+     *
+     * @return bool
+     */
+    protected function canManageServerWorkers()
+    {
+        return ! windows_os()
+            && extension_loaded('pcntl')
+            && extension_loaded('posix');
+    }
+
+    /**
+     * Determine if the server process should run in its own process group.
+     *
+     * @return bool
+     */
+    protected function runsInProcessGroup()
+    {
+        return is_int($this->phpServerWorkers) && $this->canManageServerWorkers();
     }
 
     /**
@@ -224,11 +269,23 @@ class ServeCommand extends Command
             ? base_path('server.php')
             : __DIR__.'/../resources/server.php';
 
-        return [
+        $command = [
             php_binary(),
             '-S',
             $this->host().':'.$this->port(),
             $server,
+        ];
+
+        if (! $this->runsInProcessGroup()) {
+            return $command;
+        }
+
+        return [
+            php_binary(),
+            '-r',
+            'posix_setpgid(0, 0); pcntl_exec($argv[1], array_slice($argv, 2)); exit(1);',
+            '--',
+            ...$command,
         ];
     }
 
@@ -247,7 +304,7 @@ class ServeCommand extends Command
     /**
      * Get the port for the command.
      *
-     * @return string
+     * @return int
      */
     protected function port()
     {
@@ -317,7 +374,7 @@ class ServeCommand extends Command
      */
     protected function handleProcessOutput()
     {
-        return function ($type, $buffer) {
+        return function ($type, $buffer): void {
             $this->outputBuffer .= $buffer;
 
             $this->flushOutputBuffer();
@@ -338,7 +395,7 @@ class ServeCommand extends Command
         $lines
             ->map(fn ($line) => trim($line))
             ->filter()
-            ->each(function ($line) {
+            ->each(function ($line): void {
                 if ((new Stringable($line))->contains('Development Server (http')) {
                     if ($this->serverRunningHasBeenDisplayed === false) {
                         $this->serverRunningHasBeenDisplayed = true;

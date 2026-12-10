@@ -16,6 +16,9 @@ use UnitEnum;
 
 use function Illuminate\Support\enum_value;
 
+/**
+ * @phpstan-type TParam (Closure(\Illuminate\Bus\Batch, \Throwable|null): mixed)|(callable(\Illuminate\Bus\Batch, \Throwable|null): mixed)
+ */
 class PendingBatch
 {
     use Conditionable;
@@ -57,15 +60,12 @@ class PendingBatch
 
     /**
      * Create a new pending batch instance.
-     *
-     * @param  \Illuminate\Contracts\Container\Container  $container
-     * @param  \Illuminate\Support\Collection  $jobs
      */
     public function __construct(Container $container, Collection $jobs)
     {
         $this->container = $container;
 
-        $this->jobs = $jobs->filter()->values()->each(function (object|array $job) {
+        $this->jobs = $jobs->filter()->values()->each(function (object|array $job): void {
             $this->ensureJobIsBatchable($job);
         });
     }
@@ -91,9 +91,6 @@ class PendingBatch
 
     /**
      * Ensure the given job is batchable.
-     *
-     * @param  object|array  $job
-     * @return void
      *
      * @throws \RuntimeException
      */
@@ -234,8 +231,6 @@ class PendingBatch
      *
      * Optionally, add callbacks to be executed upon each job failure.
      *
-     * @phpstan-type TParam (Closure(\Illuminate\Bus\Batch, \Throwable|null): mixed)|(callable(\Illuminate\Bus\Batch, \Throwable|null): mixed)
-     *
      * @param  bool|TParam|array<array-key, TParam>  $param
      * @return $this
      */
@@ -289,7 +284,6 @@ class PendingBatch
     /**
      * Set the name for the batch.
      *
-     * @param  string  $name
      * @return $this
      */
     public function name(string $name)
@@ -302,7 +296,6 @@ class PendingBatch
     /**
      * Specify the queue connection that the batched jobs should run on.
      *
-     * @param  \UnitEnum|string  $connection
      * @return $this
      */
     public function onConnection(UnitEnum|string $connection)
@@ -348,7 +341,6 @@ class PendingBatch
     /**
      * Add additional data into the batch's options array.
      *
-     * @param  string  $key
      * @param  mixed  $value
      * @return $this
      */
@@ -401,7 +393,7 @@ class PendingBatch
         $batch = $this->store($repository);
 
         if ($batch) {
-            $this->container->terminating(function () use ($batch) {
+            $this->container->terminating(function () use ($batch): void {
                 $this->dispatchExistingBatch($batch);
             });
         }

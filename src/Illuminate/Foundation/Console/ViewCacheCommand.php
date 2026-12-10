@@ -35,7 +35,7 @@ class ViewCacheCommand extends Command
     {
         $this->callSilent('view:clear');
 
-        $this->paths()->each(function ($path) {
+        $this->paths()->each(function ($path): void {
             $prefix = $this->output->isVeryVerbose() ? '<fg=yellow;options=bold>DIR</> ' : '';
 
             $this->components->task($prefix.$path, null, OutputInterface::VERBOSITY_VERBOSE);
@@ -51,14 +51,13 @@ class ViewCacheCommand extends Command
     /**
      * Compile the given view files.
      *
-     * @param  \Illuminate\Support\Collection  $views
      * @return void
      */
     protected function compileViews(Collection $views)
     {
         $compiler = $this->laravel['view']->getEngineResolver()->resolve('blade')->getCompiler();
 
-        $views->map(function (SplFileInfo $file) use ($compiler) {
+        $views->map(function (SplFileInfo $file) use ($compiler): void {
             $this->components->task('    '.$file->getRelativePathname(), null, OutputInterface::VERBOSITY_VERY_VERBOSE);
 
             $compiler->compile($file->getRealPath());
@@ -72,15 +71,14 @@ class ViewCacheCommand extends Command
     /**
      * Get the Blade files in the given path.
      *
-     * @param  array  $paths
      * @return \Illuminate\Support\Collection
      */
     protected function bladeFilesIn(array $paths)
     {
         $extensions = (new Collection($this->laravel['view']->getExtensions()))
-            ->filter(fn ($value) => $value === 'blade')
+            ->filter(fn ($value): bool => $value === 'blade')
             ->keys()
-            ->map(fn ($extension) => "*.{$extension}")
+            ->map(fn ($extension): string => "*.{$extension}")
             ->all();
 
         return new Collection(
@@ -105,7 +103,7 @@ class ViewCacheCommand extends Command
             (new Collection($finder->getHints()))->flatten()
         )->unique();
 
-        return $paths->reject(fn ($path) => $paths->contains(function ($existing) use ($path) {
+        return $paths->reject(fn ($path) => $paths->contains(function ($existing) use ($path): bool {
             return $existing !== $path && str_starts_with(realpath($path) ?: $path, realpath($existing) ?: $existing);
         }))->values();
     }

@@ -36,8 +36,6 @@ class Message
 
     /**
      * Create a new message instance.
-     *
-     * @param  \Symfony\Component\Mime\Email  $message
      */
     public function __construct(Email $message)
     {
@@ -218,7 +216,7 @@ class Message
      * Add a recipient to the message.
      *
      * @param  string|array  $address
-     * @param  string  $name
+     * @param  string|null  $name
      * @param  string  $type
      * @return $this
      */
@@ -285,7 +283,6 @@ class Message
     /**
      * Ensure the given addresses cannot inject additional headers or commands.
      *
-     * @param  array  $addresses
      * @return array
      */
     protected function ensureAddressesAreSafe(array $addresses)
@@ -296,7 +293,6 @@ class Message
     /**
      * Add an address debug header for a list of recipients.
      *
-     * @param  string  $header
      * @param  \Symfony\Component\Mime\Address[]  $addresses
      * @return $this
      */
@@ -340,7 +336,6 @@ class Message
      * Attach a file to the message.
      *
      * @param  string|\Illuminate\Contracts\Mail\Attachable|\Illuminate\Mail\Attachment  $file
-     * @param  array  $options
      * @return $this
      */
     public function attach($file, array $options = [])
@@ -363,7 +358,6 @@ class Message
      *
      * @param  string|resource  $data
      * @param  string  $name
-     * @param  array  $options
      * @return $this
      */
     public function attachData($data, $name, array $options = [])
@@ -387,14 +381,14 @@ class Message
 
         if ($file instanceof Attachment) {
             return $file->attachWith(
-                function ($path) use ($file) {
+                function ($path) use ($file): string {
                     $part = (new DataPart(new File($path), $file->as, $file->mime))->asInline();
 
                     $this->message->addPart($part);
 
                     return "cid:{$part->getContentId()}";
                 },
-                function ($data) use ($file) {
+                function ($data) use ($file): string {
                     $this->message->addPart(
                         $part = (new DataPart($data(), $file->as, $file->mime))->asInline()
                     );

@@ -4,6 +4,7 @@ namespace Illuminate\View;
 
 use ArrayAccess;
 use ArrayIterator;
+use Closure;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Arr;
@@ -31,8 +32,6 @@ class ComponentAttributeBag implements Arrayable, ArrayAccess, IteratorAggregate
 
     /**
      * Create a new component attribute bag instance.
-     *
-     * @param  array  $attributes
      */
     public function __construct(array $attributes = [])
     {
@@ -163,7 +162,7 @@ class ComponentAttributeBag implements Arrayable, ArrayAccess, IteratorAggregate
      */
     public function whereDoesntStartWith($needles)
     {
-        return $this->filter(function ($value, $key) use ($needles) {
+        return $this->filter(function ($value, $key) use ($needles): bool {
             return ! Str::startsWith($key, $needles);
         });
     }
@@ -230,27 +229,30 @@ class ComponentAttributeBag implements Arrayable, ArrayAccess, IteratorAggregate
     /**
      * Merge additional attributes / values into the attribute bag.
      *
-     * @param  array  $attributeDefaults
      * @param  bool  $escape
      * @return static
      */
     public function merge(array $attributeDefaults = [], $escape = true)
     {
         $attributeDefaults = array_map(function ($value) use ($escape) {
+            if ($value instanceof AppendableAttributeValue) {
+                return $value;
+            }
+
             return $this->shouldEscapeAttributeValue($escape, $value)
                 ? e($value)
                 : $value;
         }, $attributeDefaults);
 
         [$appendableAttributes, $nonAppendableAttributes] = (new Collection($this->attributes))
-            ->partition(function ($value, $key) use ($attributeDefaults) {
+            ->partition(function ($value, $key) use ($attributeDefaults): bool {
                 return $key === 'class' || $key === 'style' || (
                     isset($attributeDefaults[$key]) &&
                     $attributeDefaults[$key] instanceof AppendableAttributeValue
                 );
             });
 
-        $attributes = $appendableAttributes->mapWithKeys(function ($value, $key) use ($attributeDefaults, $escape) {
+        $attributes = $appendableAttributes->mapWithKeys(function ($value, $key) use ($attributeDefaults, $escape): array {
             $defaultsValue = isset($attributeDefaults[$key]) && $attributeDefaults[$key] instanceof AppendableAttributeValue
                 ? $this->resolveAppendableAttributeDefault($attributeDefaults, $key, $escape)
                 : ($attributeDefaults[$key] ?? '');
@@ -265,6 +267,12 @@ class ComponentAttributeBag implements Arrayable, ArrayAccess, IteratorAggregate
 
             return [$key => implode(' ', array_unique(array_filter([$defaultsValue, $value])))];
         })->merge($nonAppendableAttributes)->all();
+
+        foreach ($attributeDefaults as $key => $value) {
+            if ($value instanceof AppendableAttributeValue) {
+                $attributeDefaults[$key] = $this->resolveAppendableAttributeDefault($attributeDefaults, $key, $escape);
+            }
+        }
 
         return new static(array_merge($attributeDefaults, $attributes));
     }
@@ -282,9 +290,15 @@ class ComponentAttributeBag implements Arrayable, ArrayAccess, IteratorAggregate
             return false;
         }
 
-        return ! is_object($value) &&
-               ! is_null($value) &&
-               ! is_bool($value);
+        if (is_null($value) || is_bool($value)) {
+            return false;
+        }
+
+        if ($value instanceof Htmlable || $value instanceof Closure) {
+            return false;
+        }
+
+        return true;
     }
 
     /**
@@ -348,7 +362,6 @@ class ComponentAttributeBag implements Arrayable, ArrayAccess, IteratorAggregate
     /**
      * Set the underlying attributes.
      *
-     * @param  array  $attributes
      * @return void
      */
     public function setAttributes(array $attributes)
@@ -359,7 +372,7 @@ class ComponentAttributeBag implements Arrayable, ArrayAccess, IteratorAggregate
 
             unset($attributes['attributes']);
 
-            $attributes = $parentBag->merge($attributes, $escape = false)->getAttributes();
+            $attributes = $parentBag->merge($attributes, escape: false)->getAttributes();
         }
 
         $this->attributes = $attributes;
@@ -368,7 +381,6 @@ class ComponentAttributeBag implements Arrayable, ArrayAccess, IteratorAggregate
     /**
      * Extract "prop" names from given keys.
      *
-     * @param  array  $keys
      * @return array
      */
     public static function extractPropNames(array $keys)
@@ -398,7 +410,6 @@ class ComponentAttributeBag implements Arrayable, ArrayAccess, IteratorAggregate
     /**
      * Merge additional attributes / values into the attribute bag.
      *
-     * @param  array  $attributeDefaults
      * @return \Illuminate\Support\HtmlString
      */
     public function __invoke(array $attributeDefaults = [])
@@ -410,7 +421,6 @@ class ComponentAttributeBag implements Arrayable, ArrayAccess, IteratorAggregate
      * Determine if the given offset exists.
      *
      * @param  string  $offset
-     * @return bool
      */
     public function offsetExists($offset): bool
     {
@@ -421,7 +431,6 @@ class ComponentAttributeBag implements Arrayable, ArrayAccess, IteratorAggregate
      * Get the value at the given offset.
      *
      * @param  string  $offset
-     * @return mixed
      */
     public function offsetGet($offset): mixed
     {
@@ -433,7 +442,6 @@ class ComponentAttributeBag implements Arrayable, ArrayAccess, IteratorAggregate
      *
      * @param  string  $offset
      * @param  mixed  $value
-     * @return void
      */
     public function offsetSet($offset, $value): void
     {
@@ -444,7 +452,6 @@ class ComponentAttributeBag implements Arrayable, ArrayAccess, IteratorAggregate
      * Remove the value at the given offset.
      *
      * @param  string  $offset
-     * @return void
      */
     public function offsetUnset($offset): void
     {
@@ -463,8 +470,6 @@ class ComponentAttributeBag implements Arrayable, ArrayAccess, IteratorAggregate
 
     /**
      * Convert the object into a JSON serializable form.
-     *
-     * @return mixed
      */
     public function jsonSerialize(): mixed
     {

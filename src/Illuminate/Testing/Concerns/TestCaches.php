@@ -20,7 +20,7 @@ trait TestCaches
      */
     protected function bootTestCache()
     {
-        ParallelTesting::setUpTestCase(function () {
+        ParallelTesting::setUpTestCase(function (): void {
             if (ParallelTesting::option('without_cache')) {
                 return;
             }

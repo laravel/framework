@@ -13,7 +13,7 @@ class EloquentModelJsonCastingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('json_casts', function (Blueprint $table) {
+        Schema::create('json_casts', function (Blueprint $table): void {
             $table->increments('id');
             $table->json('basic_string_as_json_field')->nullable();
             $table->json('json_string_as_json_field')->nullable();

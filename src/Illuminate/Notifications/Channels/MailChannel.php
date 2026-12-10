@@ -8,6 +8,7 @@ use Illuminate\Contracts\Mail\Factory as MailFactory;
 use Illuminate\Contracts\Mail\Mailable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Mail\Markdown;
+use Illuminate\Mail\TextMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
@@ -35,7 +36,6 @@ class MailChannel
      * Create a new mail channel instance.
      *
      * @param  \Illuminate\Contracts\Mail\Factory  $mailer
-     * @param  \Illuminate\Mail\Markdown  $markdown
      */
     public function __construct(MailFactory $mailer, Markdown $markdown)
     {
@@ -47,7 +47,6 @@ class MailChannel
      * Send the given notification.
      *
      * @param  mixed  $notifiable
-     * @param  \Illuminate\Notifications\Notification  $notification
      * @return \Illuminate\Mail\SentMessage|null
      */
     public function send($notifiable, Notification $notification)
@@ -80,7 +79,7 @@ class MailChannel
      */
     protected function messageBuilder($notifiable, $notification, $message)
     {
-        return function ($mailMessage) use ($notifiable, $notification, $message) {
+        return function ($mailMessage) use ($notifiable, $notification, $message): void {
             $this->buildMessage($mailMessage, $notifiable, $notification, $message);
         };
     }
@@ -124,9 +123,17 @@ class MailChannel
      */
     protected function buildMarkdownText($message)
     {
-        return fn ($data) => $this->markdownRenderer($message)->renderText(
-            $message->markdown, array_merge($data, $message->data()),
-        );
+        return function ($data) use ($message) {
+            if (isset($data['message'])) {
+                $data = array_merge($data, [
+                    'message' => new TextMessage($data['message']),
+                ]);
+            }
+
+            return $this->markdownRenderer($message)->renderText(
+                $message->markdown, array_merge($data, $message->data()),
+            );
+        };
     }
 
     /**
@@ -154,7 +161,7 @@ class MailChannel
     {
         return [
             '__laravel_notification_id' => $notification->id,
-            '__laravel_notification' => get_class($notification),
+            '__laravel_notification' => $notification::class,
             '__laravel_notification_queued' => in_array(
                 ShouldQueue::class,
                 class_implements($notification)

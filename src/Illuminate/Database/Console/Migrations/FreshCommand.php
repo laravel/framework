@@ -29,6 +29,7 @@ class FreshCommand extends Command
                     {--path=* : The path(s) to the migrations files to be executed}
                     {--realpath : Indicate any provided migration file paths are pre-resolved absolute paths}
                     {--schema-path= : The path to a schema dump file}
+                    {--schema-only : Only load the schema dump without running any migrations}
                     {--seed : Indicates if the seed task should be re-run}
                     {--seeder= : The class name of the root seeder}
                     {--step : Force the migrations to be run so they can be rolled back individually}';
@@ -49,8 +50,6 @@ class FreshCommand extends Command
 
     /**
      * Create a new fresh command instance.
-     *
-     * @param  \Illuminate\Database\Migrations\Migrator  $migrator
      */
     public function __construct(Migrator $migrator)
     {
@@ -72,7 +71,7 @@ class FreshCommand extends Command
 
         $database = $this->input->getOption('database');
 
-        $this->migrator->usingConnection($database, function () use ($database) {
+        $this->migrator->usingConnection($database, function () use ($database): void {
             try {
                 $repositoryExists = $this->migrator->repositoryExists();
             } catch (Throwable) {
@@ -82,7 +81,7 @@ class FreshCommand extends Command
             if ($repositoryExists) {
                 $this->newLine();
 
-                $this->components->task('Dropping all tables', fn () => $this->callSilent('db:wipe', array_filter([
+                $this->components->task('Dropping all tables', fn (): bool => $this->callSilent('db:wipe', array_filter([
                     '--database' => $database,
                     '--drop-views' => $this->option('drop-views'),
                     '--drop-types' => $this->option('drop-types'),
@@ -98,6 +97,7 @@ class FreshCommand extends Command
             '--path' => $this->input->getOption('path'),
             '--realpath' => $this->input->getOption('realpath'),
             '--schema-path' => $this->input->getOption('schema-path'),
+            '--schema-only' => $this->option('schema-only'),
             '--force' => true,
             '--step' => $this->option('step'),
         ]));

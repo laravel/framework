@@ -75,7 +75,7 @@ class MailLogTransportTest extends TestCase
             Burt & Irving
             BODY)
             ->text('A text part')
-            ->attach(Attachment::fromData(fn () => 'My attachment', 'attachment.txt'));
+            ->attach(Attachment::fromData(fn (): string => 'My attachment', 'attachment.txt'));
 
         $actualLoggedValue = $this->getLoggedEmailMessage($message);
 

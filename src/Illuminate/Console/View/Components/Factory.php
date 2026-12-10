@@ -15,7 +15,7 @@ use InvalidArgumentException;
  * @method void success(string $string, int $verbosity = \Symfony\Component\Console\Output\OutputInterface::VERBOSITY_NORMAL)
  * @method void error(string $string, int $verbosity = \Symfony\Component\Console\Output\OutputInterface::VERBOSITY_NORMAL)
  * @method void line(string $style, string $string, int $verbosity = \Symfony\Component\Console\Output\OutputInterface::VERBOSITY_NORMAL)
- * @method void secret(string $question, bool $fallback = true)
+ * @method mixed secret(string $question, bool $fallback = true)
  * @method void task(string $description, ?callable $task = null, int $verbosity = \Symfony\Component\Console\Output\OutputInterface::VERBOSITY_NORMAL)
  * @method void twoColumnDetail(string $first, ?string $second = null, int $verbosity = \Symfony\Component\Console\Output\OutputInterface::VERBOSITY_NORMAL)
  * @method void warn(string $string, int $verbosity = \Symfony\Component\Console\Output\OutputInterface::VERBOSITY_NORMAL)
@@ -23,20 +23,12 @@ use InvalidArgumentException;
 class Factory
 {
     /**
-     * The output interface implementation.
-     *
-     * @var \Illuminate\Console\OutputStyle
-     */
-    protected $output;
-
-    /**
      * Creates a new factory instance.
      *
-     * @param  \Illuminate\Console\OutputStyle  $output
+     * @param  \Illuminate\Console\OutputStyle  $output  The output interface implementation.
      */
-    public function __construct($output)
+    public function __construct(protected $output)
     {
-        $this->output = $output;
     }
 
     /**

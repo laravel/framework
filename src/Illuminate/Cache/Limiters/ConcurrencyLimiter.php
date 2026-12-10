@@ -2,6 +2,7 @@
 
 namespace Illuminate\Cache\Limiters;
 
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use Throwable;
@@ -9,47 +10,19 @@ use Throwable;
 class ConcurrencyLimiter
 {
     /**
-     * The cache store instance.
-     *
-     * @var \Illuminate\Contracts\Cache\LockProvider
-     */
-    protected $store;
-
-    /**
-     * The name of the limiter.
-     *
-     * @var string
-     */
-    protected $name;
-
-    /**
-     * The allowed number of concurrent locks.
-     *
-     * @var int
-     */
-    protected $maxLocks;
-
-    /**
-     * The number of seconds a slot should be maintained.
-     *
-     * @var int
-     */
-    protected $releaseAfter;
-
-    /**
      * Create a new concurrency limiter instance.
      *
-     * @param  \Illuminate\Contracts\Cache\LockProvider  $store
-     * @param  string  $name
-     * @param  int  $maxLocks
-     * @param  int  $releaseAfter
+     * @param  \Illuminate\Contracts\Cache\LockProvider  $store  The cache store instance.
+     * @param  string  $name  The name of the limiter.
+     * @param  int  $maxLocks  The allowed number of concurrent locks.
+     * @param  int  $releaseAfter  The number of seconds a slot should be maintained.
      */
-    public function __construct($store, $name, $maxLocks, $releaseAfter)
-    {
-        $this->name = $name;
-        $this->store = $store;
-        $this->maxLocks = $maxLocks;
-        $this->releaseAfter = $releaseAfter;
+    public function __construct(
+        protected $store,
+        protected $name,
+        protected $maxLocks,
+        protected $releaseAfter,
+    ) {
     }
 
     /**
@@ -65,12 +38,12 @@ class ConcurrencyLimiter
      */
     public function block($timeout, $callback = null, $sleep = 250)
     {
-        $starting = time();
+        $starting = Carbon::now()->getTimestamp();
 
         $id = Str::random(20);
 
         while (! $slot = $this->acquire($id)) {
-            if (time() - $timeout >= $starting) {
+            if (Carbon::now()->getTimestamp() - $timeout >= $starting) {
                 throw new LimiterTimeoutException;
             }
 
@@ -79,7 +52,7 @@ class ConcurrencyLimiter
 
         if (is_callable($callback)) {
             try {
-                return tap($callback(), function () use ($slot) {
+                return tap($callback(), function () use ($slot): void {
                     $this->release($slot);
                 });
             } catch (Throwable $exception) {

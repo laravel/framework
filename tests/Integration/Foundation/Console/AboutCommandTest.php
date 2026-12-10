@@ -10,11 +10,12 @@ use function Orchestra\Testbench\remote;
 
 class AboutCommandTest extends TestCase
 {
+    #[WithEnv('APP_URL', 'http://localhost')]
     public function testItCanDisplayAboutCommandAsJson()
     {
         $process = remote('about --json', ['APP_ENV' => 'local'])->mustRun();
 
-        tap(json_decode($process->getOutput(), true), function ($output) {
+        tap(json_decode($process->getOutput(), true), function ($output): void {
             Assert::assertArraySubset([
                 'application_name' => 'Laravel',
                 'php_version' => PHP_VERSION,
@@ -42,12 +43,12 @@ class AboutCommandTest extends TestCase
         });
     }
 
-    #[WithEnv('VIEW_COMPILED_PATH', __DIR__.'/../../View/templates')]
+    #[WithEnv('VIEW_COMPILED_PATH', __DIR__.'/../../View/Fixtures/templates')]
     public function testItRespectsCustomPathForCompiledViews(): void
     {
         $process = remote('about --json', ['APP_ENV' => 'local'])->mustRun();
 
-        tap(json_decode($process->getOutput(), true), static function (array $output) {
+        tap(json_decode($process->getOutput(), true), static function (array $output): void {
             Assert::assertArraySubset([
                 'views' => true,
             ], $output['cache']);

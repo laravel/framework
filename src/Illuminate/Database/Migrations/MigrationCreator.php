@@ -41,7 +41,6 @@ class MigrationCreator
     /**
      * Create a new migration creator instance.
      *
-     * @param  \Illuminate\Filesystem\Filesystem  $files
      * @param  string  $customStubPath
      */
     public function __construct(Filesystem $files, $customStubPath)

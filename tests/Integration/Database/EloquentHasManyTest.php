@@ -14,18 +14,19 @@ class EloquentHasManyTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('eloquent_has_many_test_users', function ($table) {
+        Schema::create('eloquent_has_many_test_users', function ($table): void {
             $table->id();
         });
 
-        Schema::create('eloquent_has_many_test_posts', function ($table) {
+        Schema::create('eloquent_has_many_test_posts', function ($table): void {
             $table->id();
             $table->foreignId('eloquent_has_many_test_user_id');
             $table->string('title')->unique();
+            $table->integer('views')->default(0);
             $table->timestamps();
         });
 
-        Schema::create('eloquent_has_many_test_logins', function ($table) {
+        Schema::create('eloquent_has_many_test_logins', function ($table): void {
             $table->id();
             $table->foreignId('eloquent_has_many_test_user_id');
             $table->timestamp('login_time');
@@ -79,12 +80,27 @@ class EloquentHasManyTest extends DatabaseTestCase
 
         $post1 = $user->posts()->create(['title' => Str::random()]);
 
-        DB::transaction(function () use ($user, $post1) {
+        DB::transaction(function () use ($user, $post1): void {
             $post2 = $user->posts()->firstOrCreate(['title' => $post1->title]);
 
             $this->assertTrue($post1->is($post2));
         });
 
+        $this->assertCount(1, $user->posts()->get());
+    }
+
+    public function testIncrementOrCreate()
+    {
+        $user = EloquentHasManyTestUser::create();
+
+        $post1 = $user->posts()->incrementOrCreate(['title' => 'foo'], 'views');
+        $post2 = $user->posts()->incrementOrCreate(['title' => 'foo'], 'views');
+
+        $this->assertTrue($post1->is($post2));
+        $this->assertTrue($post1->wasRecentlyCreated);
+        $this->assertFalse($post2->wasRecentlyCreated);
+        $this->assertEquals($user->id, $post2->eloquent_has_many_test_user_id);
+        $this->assertEquals(2, $post2->fresh()->views);
         $this->assertCount(1, $user->posts()->get());
     }
 
@@ -105,7 +121,7 @@ class EloquentHasManyTest extends DatabaseTestCase
 
         $post1 = $user->posts()->create(['title' => Str::random()]);
 
-        DB::transaction(function () use ($user, $post1) {
+        DB::transaction(function () use ($user, $post1): void {
             $post2 = $user->posts()->createOrFirst(['title' => $post1->title]);
 
             $this->assertTrue($post1->is($post2));

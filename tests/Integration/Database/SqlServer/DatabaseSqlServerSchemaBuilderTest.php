@@ -10,7 +10,7 @@ class DatabaseSqlServerSchemaBuilderTest extends SqlServerTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->integer('id');
             $table->string('name');
             $table->string('age');
@@ -51,6 +51,15 @@ class DatabaseSqlServerSchemaBuilderTest extends SqlServerTestCase
         $this->assertSame(['id', 'name', 'age', 'color'], Schema::getColumnListing('users'));
     }
 
+    public function testDropEnumColumn()
+    {
+        Schema::table('users', function (Blueprint $table): void {
+            $table->dropColumn('color');
+        });
+
+        $this->assertFalse(Schema::hasColumn('users', 'color'));
+    }
+
     public function testGetViews()
     {
         DB::statement('create view users_view AS select name, age from users');
@@ -76,7 +85,7 @@ class DatabaseSqlServerSchemaBuilderTest extends SqlServerTestCase
 
     public function testCreateIndexesOnline()
     {
-        Schema::create('table', function (Blueprint $table) {
+        Schema::create('table', function (Blueprint $table): void {
             $table->id();
             $table->timestamps();
             $table->string('title', 200);

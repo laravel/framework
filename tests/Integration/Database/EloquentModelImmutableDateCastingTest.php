@@ -12,7 +12,7 @@ class EloquentModelImmutableDateCastingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('test_model_immutable', function (Blueprint $table) {
+        Schema::create('test_model_immutable', function (Blueprint $table): void {
             $table->increments('id');
             $table->date('date_field')->nullable();
             $table->datetime('datetime_field')->nullable();

@@ -104,7 +104,7 @@ class DatabaseConnectionsTest extends DatabaseTestCase
 
         $event = null;
 
-        $dispatcher->listen(ConnectionEstablished::class, function (ConnectionEstablished $e) use (&$event) {
+        $dispatcher->listen(ConnectionEstablished::class, function (ConnectionEstablished $e) use (&$event): void {
             $event = $e;
         });
 
@@ -130,7 +130,7 @@ class DatabaseConnectionsTest extends DatabaseTestCase
         DB::setTablePrefix('prefix_');
         $this->assertSame('prefix_', DB::getTablePrefix());
 
-        DB::withoutTablePrefix(function ($connection) {
+        DB::withoutTablePrefix(function ($connection): void {
             $this->assertSame('', $connection->getTablePrefix());
         });
 
@@ -341,7 +341,7 @@ class DatabaseConnectionsTest extends DatabaseTestCase
             $connection = DB::connection($connectionName);
             $connection->enableQueryLog();
 
-            $connection->listen(function ($query) use ($connection) {
+            $connection->listen(function ($query) use ($connection): void {
                 if ($query->sql === 'select 1') {
                     $connection->select('select 2');
                 }

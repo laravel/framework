@@ -3,14 +3,15 @@
 namespace Illuminate\Tests\Foundation;
 
 use Illuminate\Config\Repository;
-use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Support\DeferrableProvider;
-use Illuminate\Contracts\Translation\Translator;
+use Illuminate\Events\Dispatcher;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Bootstrap\RegisterFacades;
 use Illuminate\Foundation\Events\LocaleUpdated;
 use Illuminate\Support\ServiceProvider;
-use Mockery;
+use Illuminate\Support\Testing\Fakes\EventFake;
+use Illuminate\Translation\ArrayLoader;
+use Illuminate\Translation\Translator as TranslatorImpl;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 use Symfony\Component\HttpKernel\Exception\HttpException;
@@ -22,28 +23,28 @@ class FoundationApplicationTest extends TestCase
     {
         $app = new Application;
 
-        $app['config'] = $config = Mockery::mock(Repository::class);
-        $config->expects('get')->with('app.locale')->andReturn('bar');
-        $config->expects('set')->with('app.locale', 'foo');
-        $app['translator'] = $trans = Mockery::mock(Translator::class);
-        $trans->expects('setLocale')->with('foo');
-        $app['events'] = $events = Mockery::mock(Dispatcher::class);
-        $events->expects('dispatch')->with(Mockery::on(function (LocaleUpdated $event) {
-            return $event->locale === 'foo' && $event->previousLocale === 'bar';
-        }));
+        $app['config'] = $config = new Repository(['app' => ['locale' => 'bar']]);
+        $app['translator'] = $trans = new TranslatorImpl(new ArrayLoader, 'bar');
+        $app['events'] = $events = new EventFake(new Dispatcher);
 
         $app->setLocale('foo');
+
+        $this->assertSame('foo', $config->get('app.locale'));
+        $this->assertSame('foo', $trans->getLocale());
+
+        $events->assertDispatchedOnce(LocaleUpdated::class);
+        $events->assertDispatched(LocaleUpdated::class, function (LocaleUpdated $event): bool {
+            return $event->locale === 'foo' && $event->previousLocale === 'bar';
+        });
     }
 
     public function testServiceProvidersAreCorrectlyRegistered()
     {
-        $provider = Mockery::mock(ApplicationBasicServiceProviderStub::class);
-        $class = get_class($provider);
-        $provider->expects('register');
         $app = new Application;
+        $provider = new ApplicationBasicServiceProviderStub($app);
         $app->register($provider);
 
-        $this->assertArrayHasKey($class, $app->getLoadedProviders());
+        $this->assertArrayHasKey($provider::class, $app->getLoadedProviders());
     }
 
     public function testClassesAreBoundWhenServiceProviderIsRegistered()
@@ -56,7 +57,7 @@ class FoundationApplicationTest extends TestCase
             ];
         });
 
-        $this->assertArrayHasKey(get_class($provider), $app->getLoadedProviders());
+        $this->assertArrayHasKey($provider::class, $app->getLoadedProviders());
 
         $instance = $app->make(AbstractClass::class);
 
@@ -75,7 +76,7 @@ class FoundationApplicationTest extends TestCase
             ];
         });
 
-        $this->assertArrayHasKey(get_class($provider), $app->getLoadedProviders());
+        $this->assertArrayHasKey($provider::class, $app->getLoadedProviders());
 
         $instance = $app->make(AbstractClass::class);
 
@@ -90,24 +91,20 @@ class FoundationApplicationTest extends TestCase
 
     public function testServiceProvidersAreCorrectlyRegisteredWhenRegisterMethodIsNotFilled()
     {
-        $provider = Mockery::mock(ServiceProvider::class);
-        $class = get_class($provider);
-        $provider->expects('register');
         $app = new Application;
+        $provider = new class($app) extends ServiceProvider {};
         $app->register($provider);
 
-        $this->assertArrayHasKey($class, $app->getLoadedProviders());
+        $this->assertArrayHasKey($provider::class, $app->getLoadedProviders());
     }
 
     public function testServiceProvidersCouldBeLoaded()
     {
-        $provider = Mockery::mock(ServiceProvider::class);
-        $class = get_class($provider);
-        $provider->expects('register');
         $app = new Application;
+        $provider = new class($app) extends ServiceProvider {};
         $app->register($provider);
 
-        $this->assertTrue($app->providerIsLoaded($class));
+        $this->assertTrue($app->providerIsLoaded($provider::class));
         $this->assertFalse($app->providerIsLoaded(ApplicationBasicServiceProviderStub::class));
     }
 
@@ -135,7 +132,7 @@ class FoundationApplicationTest extends TestCase
     {
         $app = new Application;
         $app->setDeferredServices(['foo' => ApplicationDeferredServiceProviderStub::class]);
-        $app->extend('foo', function ($instance, $container) {
+        $app->extend('foo', function ($instance, $container): string {
             return $instance.'bar';
         });
         $this->assertSame('foobar', $app->make('foo'));
@@ -167,7 +164,7 @@ class FoundationApplicationTest extends TestCase
         $app->setDeferredServices(['foo' => ApplicationDeferredServiceProviderStub::class]);
         $this->assertTrue($app->bound('foo'));
         $this->assertFalse(ApplicationDeferredServiceProviderStub::$initialized);
-        $app->extend('foo', function ($instance, $container) {
+        $app->extend('foo', function ($instance, $container): string {
             return $instance.'bar';
         });
         $this->assertFalse(ApplicationDeferredServiceProviderStub::$initialized);
@@ -225,6 +222,21 @@ class FoundationApplicationTest extends TestCase
         $this->assertFalse($app->environment(['qux', 'bar']));
     }
 
+    public function testEnvironmentWithEnums()
+    {
+        $app = new Application;
+        $app['env'] = 'staging';
+
+        $this->assertTrue($app->environment(ApplicationTestEnvironment::Staging));
+        $this->assertTrue($app->environment(ApplicationTestEnvironment::Local, ApplicationTestEnvironment::Staging));
+        $this->assertTrue($app->environment([ApplicationTestEnvironment::Local, ApplicationTestEnvironment::Staging]));
+        $this->assertTrue($app->environment(['local', ApplicationTestEnvironment::Staging]));
+        $this->assertTrue($app->environment(ApplicationTestUnitEnvironment::staging));
+
+        $this->assertFalse($app->environment(ApplicationTestEnvironment::Local));
+        $this->assertFalse($app->environment([ApplicationTestEnvironment::Local, 'production']));
+    }
+
     public function testEnvironmentHelpers()
     {
         $local = new Application;
@@ -265,7 +277,7 @@ class FoundationApplicationTest extends TestCase
     public function testMethodAfterLoadingEnvironmentAddsClosure()
     {
         $app = new Application;
-        $closure = function () {
+        $closure = function (): void {
             //
         };
         $app->afterLoadingEnvironment($closure);
@@ -275,7 +287,7 @@ class FoundationApplicationTest extends TestCase
     public function testBeforeBootstrappingAddsClosure()
     {
         $app = new Application;
-        $closure = function () {
+        $closure = function (): void {
             //
         };
         $app->beforeBootstrapping(RegisterFacades::class, $closure);
@@ -287,15 +299,15 @@ class FoundationApplicationTest extends TestCase
         $app = new Application;
 
         $result = [];
-        $callback1 = function () use (&$result) {
+        $callback1 = function () use (&$result): void {
             $result[] = 1;
         };
 
-        $callback2 = function () use (&$result) {
+        $callback2 = function () use (&$result): void {
             $result[] = 2;
         };
 
-        $callback3 = function () use (&$result) {
+        $callback3 = function () use (&$result): void {
             $result[] = 3;
         };
 
@@ -311,7 +323,7 @@ class FoundationApplicationTest extends TestCase
     public function testAfterBootstrappingAddsClosure()
     {
         $app = new Application;
-        $closure = function () {
+        $closure = function (): void {
             //
         };
         $app->afterBootstrapping(RegisterFacades::class, $closure);
@@ -333,12 +345,12 @@ class FoundationApplicationTest extends TestCase
         $application = new Application;
 
         $counter = 0;
-        $closure = function ($app) use (&$counter, $application) {
+        $closure = function ($app) use (&$counter, $application): void {
             $counter++;
             $this->assertSame($application, $app);
         };
 
-        $closure2 = function ($app) use (&$counter, $application) {
+        $closure2 = function ($app) use (&$counter, $application): void {
             $counter++;
             $this->assertSame($application, $app);
         };
@@ -356,17 +368,17 @@ class FoundationApplicationTest extends TestCase
         $application = new Application;
 
         $counter = 0;
-        $closure = function ($app) use (&$counter, $application) {
+        $closure = function ($app) use (&$counter, $application): void {
             $counter++;
             $this->assertSame($application, $app);
         };
 
-        $closure2 = function ($app) use (&$counter, $application) {
+        $closure2 = function ($app) use (&$counter, $application): void {
             $counter++;
             $this->assertSame($application, $app);
         };
 
-        $closure3 = function ($app) use (&$counter, $application) {
+        $closure3 = function ($app) use (&$counter, $application): void {
             $counter++;
             $this->assertSame($application, $app);
         };
@@ -385,8 +397,8 @@ class FoundationApplicationTest extends TestCase
 
     public function testGetNamespace()
     {
-        $app1 = new Application(realpath(__DIR__.'/fixtures/laravel1'));
-        $app2 = new Application(realpath(__DIR__.'/fixtures/laravel2'));
+        $app1 = new Application(realpath(__DIR__.'/Fixtures/laravel1'));
+        $app2 = new Application(realpath(__DIR__.'/Fixtures/laravel2'));
 
         $this->assertSame('Laravel\\One\\', $app1->getNamespace());
         $this->assertSame('Laravel\\Two\\', $app2->getNamespace());
@@ -522,7 +534,7 @@ class FoundationApplicationTest extends TestCase
     public function testUseConfigPath(): void
     {
         $app = new Application;
-        $app->useConfigPath(__DIR__.'/fixtures/config');
+        $app->useConfigPath(__DIR__.'/Fixtures/config');
         $app->bootstrapWith([\Illuminate\Foundation\Bootstrap\LoadConfiguration::class]);
 
         $this->assertSame('bar', $app->make('config')->get('app.foo'));
@@ -531,7 +543,7 @@ class FoundationApplicationTest extends TestCase
     public function testMergingConfig(): void
     {
         $app = new Application;
-        $app->useConfigPath(__DIR__.'/fixtures/config');
+        $app->useConfigPath(__DIR__.'/Fixtures/config');
         $app->bootstrapWith([\Illuminate\Foundation\Bootstrap\LoadConfiguration::class]);
 
         $config = $app->make('config');
@@ -679,7 +691,7 @@ class ApplicationDeferredSharedServiceProviderStub extends ServiceProvider imple
 {
     public function register()
     {
-        $this->app->singleton('foo', function () {
+        $this->app->singleton('foo', function (): stdClass {
             return new stdClass;
         });
     }
@@ -714,11 +726,8 @@ interface SampleInterface
 
 class SampleImplementation implements SampleInterface
 {
-    private $primitive;
-
-    public function __construct($primitive)
+    public function __construct(private $primitive)
     {
-        $this->primitive = $primitive;
     }
 
     public function getPrimitive()
@@ -739,7 +748,7 @@ class SampleImplementationDeferredServiceProvider extends ServiceProvider implem
 {
     public function register()
     {
-        $this->app->when(SampleImplementation::class)->needs('$primitive')->give(function () {
+        $this->app->when(SampleImplementation::class)->needs('$primitive')->give(function (): string {
             return 'foo';
         });
     }
@@ -761,10 +770,10 @@ class ApplicationMultiProviderStub extends ServiceProvider implements Deferrable
 {
     public function register()
     {
-        $this->app->singleton('foo', function () {
+        $this->app->singleton('foo', function (): string {
             return 'foo';
         });
-        $this->app->singleton('bar', function ($app) {
+        $this->app->singleton('bar', function ($app): string {
             return $app['foo'].'bar';
         });
     }
@@ -805,4 +814,15 @@ class FileExistsFake
 
         return false;
     }
+}
+
+enum ApplicationTestEnvironment: string
+{
+    case Local = 'local';
+    case Staging = 'staging';
+}
+
+enum ApplicationTestUnitEnvironment
+{
+    case staging;
 }

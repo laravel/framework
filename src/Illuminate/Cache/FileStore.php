@@ -54,7 +54,6 @@ class FileStore implements CanFlushLocks, LockProvider, Store
     /**
      * Create a new file cache store instance.
      *
-     * @param  \Illuminate\Filesystem\Filesystem  $files
      * @param  string  $directory
      * @param  int|null  $filePermission
      * @param  array|bool|null  $serializableClasses
@@ -188,7 +187,7 @@ class FileStore implements CanFlushLocks, LockProvider, Store
     {
         $raw = $this->getPayload($key);
 
-        return tap(((int) $raw['data']) + $value, function ($newValue) use ($key, $raw) {
+        return tap(((int) $raw['data']) + $value, function ($newValue) use ($key, $raw): void {
             $this->put($key, $newValue, $raw['time'] ?? 0);
         });
     }
@@ -325,7 +324,7 @@ class FileStore implements CanFlushLocks, LockProvider, Store
     public function forget($key)
     {
         if ($this->files->exists($file = $this->path($key))) {
-            return tap($this->files->delete($file), function ($forgotten) use ($key) {
+            return tap($this->files->delete($file), function ($forgotten) use ($key): void {
                 if ($forgotten && $this->files->exists($file = $this->path(Repository::FLEXIBLE_CREATED_KEY_PREFIX.$key))) {
                     $this->files->delete($file);
                 }
@@ -359,8 +358,6 @@ class FileStore implements CanFlushLocks, LockProvider, Store
 
     /**
      * Remove all locks from the store.
-     *
-     * @return bool
      *
      * @throws \RuntimeException
      */
@@ -542,8 +539,6 @@ class FileStore implements CanFlushLocks, LockProvider, Store
 
     /**
      * Determine if the lock store is separate from the cache store.
-     *
-     * @return bool
      */
     public function hasSeparateLockStore(): bool
     {

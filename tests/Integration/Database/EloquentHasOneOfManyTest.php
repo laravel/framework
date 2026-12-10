@@ -12,16 +12,16 @@ class EloquentHasOneOfManyTest extends DatabaseTestCase
 
     protected function afterRefreshingDatabase()
     {
-        Schema::create('users', function ($table) {
+        Schema::create('users', function ($table): void {
             $table->id();
         });
 
-        Schema::create('logins', function ($table) {
+        Schema::create('logins', function ($table): void {
             $table->id();
             $table->foreignId('user_id');
         });
 
-        Schema::create('states', function ($table) {
+        Schema::create('states', function ($table): void {
             $table->increments('id');
             $table->string('state');
             $table->string('type');
@@ -33,9 +33,9 @@ class EloquentHasOneOfManyTest extends DatabaseTestCase
     public function testItOnlyEagerLoadsRequiredModels()
     {
         $this->retrievedLogins = 0;
-        User::getEventDispatcher()->listen('eloquent.retrieved:*', function ($event, $models) {
+        User::getEventDispatcher()->listen('eloquent.retrieved:*', function ($event, $models): void {
             foreach ($models as $model) {
-                if (get_class($model) == Login::class) {
+                if ($model::class == Login::class) {
                     $this->retrievedLogins++;
                 }
             }
@@ -51,6 +51,18 @@ class EloquentHasOneOfManyTest extends DatabaseTestCase
         User::with('latest_login')->get();
 
         $this->assertSame(2, $this->retrievedLogins);
+    }
+
+    public function testItEagerLoadsSpecificColumns()
+    {
+        $user = User::create();
+        $user->latest_login()->create();
+        $latestLogin = $user->latest_login()->create();
+
+        $user = User::with('latest_login:id,user_id')->first();
+
+        $this->assertSame($latestLogin->id, $user->latest_login->id);
+        $this->assertSame(['id', 'user_id'], array_keys($user->latest_login->getAttributes()));
     }
 
     public function testItGetsCorrectResultUsingAtLeastTwoAggregatesDistinctFromId()

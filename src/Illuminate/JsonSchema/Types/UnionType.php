@@ -34,7 +34,7 @@ class UnionType extends Type
         if (in_array('null', $names, true)) {
             $this->nullable();
 
-            $names = array_filter($names, static fn (string $name) => $name !== 'null');
+            $names = array_filter($names, static fn (string $name): bool => $name !== 'null');
         }
 
         foreach ($names as $name) {

@@ -14,22 +14,27 @@ class EloquentWhereHasMorphTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('title');
             $table->softDeletes();
         });
 
-        Schema::create('videos', function (Blueprint $table) {
+        Schema::create('videos', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('title');
         });
 
-        Schema::create('comments', function (Blueprint $table) {
+        Schema::create('comments', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('title');
             $table->nullableMorphs('commentable');
             $table->softDeletes();
+        });
+
+        Schema::create('likes', function (Blueprint $table): void {
+            $table->increments('id');
+            $table->morphs('likeable');
         });
 
         $models = [];
@@ -55,7 +60,7 @@ class EloquentWhereHasMorphTest extends DatabaseTestCase
 
     public function testWhereHasMorph()
     {
-        $comments = Comment::whereHasMorph('commentable', [Post::class, Video::class], function (Builder $query) {
+        $comments = Comment::whereHasMorph('commentable', [Post::class, Video::class], function (Builder $query): void {
             $query->where('title', 'foo');
         })->orderBy('id')->get();
 
@@ -69,7 +74,7 @@ class EloquentWhereHasMorphTest extends DatabaseTestCase
         Comment::where('commentable_type', Post::class)->update(['commentable_type' => 'posts']);
 
         try {
-            $comments = Comment::whereHasMorph('commentable', [Post::class, Video::class], function (Builder $query) {
+            $comments = Comment::whereHasMorph('commentable', [Post::class, Video::class], function (Builder $query): void {
                 $query->where('title', 'foo');
             })->orderBy('id')->get();
 
@@ -85,7 +90,7 @@ class EloquentWhereHasMorphTest extends DatabaseTestCase
         Comment::where('commentable_type', Video::class)->delete();
 
         $comments = Comment::withTrashed()
-            ->whereHasMorph('commentable', '*', function (Builder $query) {
+            ->whereHasMorph('commentable', '*', function (Builder $query): void {
                 $query->where('title', 'foo');
             })->orderBy('id')->get();
 
@@ -99,7 +104,7 @@ class EloquentWhereHasMorphTest extends DatabaseTestCase
         Comment::where('commentable_type', Post::class)->update(['commentable_type' => 'posts']);
 
         try {
-            $comments = Comment::whereHasMorph('commentable', '*', function (Builder $query) {
+            $comments = Comment::whereHasMorph('commentable', '*', function (Builder $query): void {
                 $query->where('title', 'foo');
             })->orderBy('id')->get();
 
@@ -114,7 +119,7 @@ class EloquentWhereHasMorphTest extends DatabaseTestCase
         Comment::whereNotNull('commentable_type')->forceDelete();
 
         $comments = Comment::query()
-            ->whereHasMorph('commentable', '*', function (Builder $query) {
+            ->whereHasMorph('commentable', '*', function (Builder $query): void {
                 $query->where('title', 'foo');
             })
             ->orderBy('id')->get();
@@ -124,7 +129,7 @@ class EloquentWhereHasMorphTest extends DatabaseTestCase
 
     public function testWhereHasMorphWithRelationConstraint()
     {
-        $comments = Comment::whereHasMorph('commentableWithConstraint', Video::class, function (Builder $query) {
+        $comments = Comment::whereHasMorph('commentableWithConstraint', Video::class, function (Builder $query): void {
             $query->where('title', 'like', 'ba%');
         })->orderBy('id')->get();
 
@@ -133,7 +138,7 @@ class EloquentWhereHasMorphTest extends DatabaseTestCase
 
     public function testWhereHasMorphWitDifferentConstraints()
     {
-        $comments = Comment::whereHasMorph('commentable', [Post::class, Video::class], function (Builder $query, $type) {
+        $comments = Comment::whereHasMorph('commentable', [Post::class, Video::class], function (Builder $query, $type): void {
             if ($type === Post::class) {
                 $query->where('title', 'foo');
             }
@@ -148,15 +153,15 @@ class EloquentWhereHasMorphTest extends DatabaseTestCase
 
     public function testWhereHasMorphWithOwnerKey()
     {
-        Schema::table('posts', function (Blueprint $table) {
+        Schema::table('posts', function (Blueprint $table): void {
             $table->string('slug')->nullable();
         });
 
-        Schema::table('comments', function (Blueprint $table) {
+        Schema::table('comments', function (Blueprint $table): void {
             $table->dropIndex('comments_commentable_type_commentable_id_index');
         });
 
-        Schema::table('comments', function (Blueprint $table) {
+        Schema::table('comments', function (Blueprint $table): void {
             $table->string('commentable_id')->nullable()->change();
         });
 
@@ -164,11 +169,21 @@ class EloquentWhereHasMorphTest extends DatabaseTestCase
 
         Comment::where('id', 1)->update(['commentable_id' => 'foo']);
 
-        $comments = Comment::whereHasMorph('commentableWithOwnerKey', Post::class, function (Builder $query) {
+        $comments = Comment::whereHasMorph('commentableWithOwnerKey', Post::class, function (Builder $query): void {
             $query->where('title', 'foo');
         })->orderBy('id')->get();
 
         $this->assertEquals([1], $comments->pluck('id')->all());
+    }
+
+    public function testWhereHasMorphWithTrashed()
+    {
+        Like::create(['likeable_type' => Post::class, 'likeable_id' => 1]);
+        Like::create(['likeable_type' => Post::class, 'likeable_id' => 3]);
+
+        $this->assertEquals([1, 2], Like::has('likeableWithTrashed')->orderBy('id')->pluck('id')->all());
+        $this->assertEquals([1, 2], Like::whereHasMorph('likeableWithTrashed', Post::class)->orderBy('id')->pluck('id')->all());
+        $this->assertEquals([1], Like::has('likeable')->pluck('id')->all());
     }
 
     public function testHasMorph()
@@ -202,7 +217,7 @@ class EloquentWhereHasMorphTest extends DatabaseTestCase
     public function testOrWhereHasMorph()
     {
         $comments = Comment::where('id', 1)
-            ->orWhereHasMorph('commentable', Video::class, function (Builder $query) {
+            ->orWhereHasMorph('commentable', Video::class, function (Builder $query): void {
                 $query->where('title', 'foo');
             })->orderBy('id')->get();
 
@@ -214,7 +229,7 @@ class EloquentWhereHasMorphTest extends DatabaseTestCase
         Comment::whereNotNull('commentable_type')->forceDelete();
 
         $comments = Comment::where('id', 7)
-            ->orWhereHasMorph('commentable', '*', function (Builder $query) {
+            ->orWhereHasMorph('commentable', '*', function (Builder $query): void {
                 $query->where('title', 'foo');
             })->orderBy('id')->get();
 
@@ -223,7 +238,7 @@ class EloquentWhereHasMorphTest extends DatabaseTestCase
 
     public function testWhereDoesntHaveMorph()
     {
-        $comments = Comment::whereDoesntHaveMorph('commentable', Post::class, function (Builder $query) {
+        $comments = Comment::whereDoesntHaveMorph('commentable', Post::class, function (Builder $query): void {
             $query->where('title', 'foo');
         })->orderBy('id')->get();
 
@@ -234,7 +249,7 @@ class EloquentWhereHasMorphTest extends DatabaseTestCase
     {
         Comment::whereNotNull('commentable_type')->forceDelete();
 
-        $comments = Comment::whereDoesntHaveMorph('commentable', [], function (Builder $query) {
+        $comments = Comment::whereDoesntHaveMorph('commentable', [], function (Builder $query): void {
             $query->where('title', 'foo');
         })->orderBy('id')->get();
 
@@ -244,7 +259,7 @@ class EloquentWhereHasMorphTest extends DatabaseTestCase
     public function testOrWhereDoesntHaveMorph()
     {
         $comments = Comment::where('id', 1)
-            ->orWhereDoesntHaveMorph('commentable', Post::class, function (Builder $query) {
+            ->orWhereDoesntHaveMorph('commentable', Post::class, function (Builder $query): void {
                 $query->where('title', 'foo');
             })->orderBy('id')->get();
 
@@ -253,7 +268,7 @@ class EloquentWhereHasMorphTest extends DatabaseTestCase
 
     public function testModelScopesAreAccessible()
     {
-        $comments = Comment::whereHasMorph('commentable', [Post::class, Video::class], function (Builder $query) {
+        $comments = Comment::whereHasMorph('commentable', [Post::class, Video::class], function (Builder $query): void {
             $query->someSharedModelScope();
         })->orderBy('id')->get();
 
@@ -305,6 +320,23 @@ class Comment extends Model
     public function commentableWithOwnerKey()
     {
         return $this->morphTo('commentable', null, null, 'slug');
+    }
+}
+
+class Like extends Model
+{
+    public $timestamps = false;
+
+    protected $guarded = [];
+
+    public function likeable()
+    {
+        return $this->morphTo();
+    }
+
+    public function likeableWithTrashed()
+    {
+        return $this->morphTo('likeable')->withTrashed();
     }
 }
 

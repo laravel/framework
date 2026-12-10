@@ -23,38 +23,38 @@ use function Illuminate\Support\enum_value;
  *
  * @template-covariant TValue
  *
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $average
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $avg
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $contains
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $doesntContain
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $each
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $every
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $filter
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $first
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $flatMap
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $groupBy
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $hasMany
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $hasSole
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $keyBy
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $last
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $map
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $max
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $min
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $partition
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $percentage
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $reject
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $skipUntil
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $skipWhile
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $some
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $sortBy
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $sortByDesc
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $sum
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $takeUntil
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $takeWhile
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $unique
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $unless
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $until
- * @property-read HigherOrderCollectionProxy<TKey, TValue> $when
+ * @property-read HigherOrderCollectionProxy<'average', TValue, static> $average
+ * @property-read HigherOrderCollectionProxy<'avg', TValue, static> $avg
+ * @property-read HigherOrderCollectionProxy<'contains', TValue, static> $contains
+ * @property-read HigherOrderCollectionProxy<'doesntContain', TValue, static> $doesntContain
+ * @property-read HigherOrderCollectionProxy<'each', TValue, static> $each
+ * @property-read HigherOrderCollectionProxy<'every', TValue, static> $every
+ * @property-read HigherOrderCollectionProxy<'filter', TValue, static> $filter
+ * @property-read HigherOrderCollectionProxy<'first', TValue, static> $first
+ * @property-read HigherOrderCollectionProxy<'flatMap', TValue, static> $flatMap
+ * @property-read HigherOrderCollectionProxy<'groupBy', TValue, static> $groupBy
+ * @property-read HigherOrderCollectionProxy<'hasMany', TValue, static> $hasMany
+ * @property-read HigherOrderCollectionProxy<'hasSole', TValue, static> $hasSole
+ * @property-read HigherOrderCollectionProxy<'keyBy', TValue, static> $keyBy
+ * @property-read HigherOrderCollectionProxy<'last', TValue, static> $last
+ * @property-read HigherOrderCollectionProxy<'map', TValue, static> $map
+ * @property-read HigherOrderCollectionProxy<'max', TValue, static> $max
+ * @property-read HigherOrderCollectionProxy<'min', TValue, static> $min
+ * @property-read HigherOrderCollectionProxy<'partition', TValue, static> $partition
+ * @property-read HigherOrderCollectionProxy<'percentage', TValue, static> $percentage
+ * @property-read HigherOrderCollectionProxy<'reject', TValue, static> $reject
+ * @property-read HigherOrderCollectionProxy<'skipUntil', TValue, static> $skipUntil
+ * @property-read HigherOrderCollectionProxy<'skipWhile', TValue, static> $skipWhile
+ * @property-read HigherOrderCollectionProxy<'sole', TValue, static> $sole
+ * @property-read HigherOrderCollectionProxy<'some', TValue, static> $some
+ * @property-read HigherOrderCollectionProxy<'sortBy', TValue, static> $sortBy
+ * @property-read HigherOrderCollectionProxy<'sortByDesc', TValue, static> $sortByDesc
+ * @property-read HigherOrderCollectionProxy<'sum', TValue, static> $sum
+ * @property-read HigherOrderCollectionProxy<'takeUntil', TValue, static> $takeUntil
+ * @property-read HigherOrderCollectionProxy<'takeWhile', TValue, static> $takeWhile
+ * @property-read HigherOrderCollectionProxy<'unique', TValue, static> $unique
+ * @property-read HigherOrderCollectionProxy<'unless', TValue, static> $unless
+ * @property-read HigherOrderCollectionProxy<'when', TValue, static> $when
  */
 trait EnumeratesValues
 {
@@ -95,6 +95,7 @@ trait EnumeratesValues
         'reject',
         'skipUntil',
         'skipWhile',
+        'sole',
         'some',
         'sortBy',
         'sortByDesc',
@@ -103,7 +104,6 @@ trait EnumeratesValues
         'takeWhile',
         'unique',
         'unless',
-        'until',
         'when',
     ];
 
@@ -339,7 +339,6 @@ trait EnumeratesValues
      * @param  (callable(TValue, TKey): bool)|string|null  $key
      * @param  mixed  $operator
      * @param  mixed  $value
-     * @return bool
      */
     public function hasMany($key = null, $operator = null, $value = null): bool
     {
@@ -386,7 +385,7 @@ trait EnumeratesValues
     {
         $allowedTypes = is_array($type) ? $type : [$type];
 
-        return $this->each(function ($item, $index) use ($allowedTypes) {
+        return $this->each(function ($item, $index) use ($allowedTypes): bool {
             $itemType = get_debug_type($item);
 
             foreach ($allowedTypes as $allowedType) {
@@ -556,7 +555,6 @@ trait EnumeratesValues
      * Calculate the percentage of items that pass a given truth test.
      *
      * @param  (callable(TValue, TKey): bool)  $callback
-     * @param  int  $precision
      * @return float|null
      */
     public function percentage(callable $callback, int $precision = 2)
@@ -577,7 +575,7 @@ trait EnumeratesValues
      * @template TReturnType
      *
      * @param  (callable(TValue, TKey): TReturnType)|string|null  $callback
-     * @return ($callback is callable ? TReturnType : mixed)
+     * @return ($callback is string ? mixed : ($callback is callable ? TReturnType : mixed))
      */
     public function sum($callback = null)
     {
@@ -727,6 +725,8 @@ trait EnumeratesValues
      */
     public function whereBetween($key, $values)
     {
+        $values = $this->getArrayableItems($values);
+
         return $this->where($key, '>=', reset($values))->where($key, '<=', end($values));
     }
 
@@ -739,8 +739,10 @@ trait EnumeratesValues
      */
     public function whereNotBetween($key, $values)
     {
+        $values = $this->getArrayableItems($values);
+
         return $this->filter(
-            fn ($item) => data_get($item, $key) < reset($values) || data_get($item, $key) > end($values)
+            fn ($item): bool => data_get($item, $key) < reset($values) || data_get($item, $key) > end($values)
         );
     }
 
@@ -783,7 +785,7 @@ trait EnumeratesValues
     {
         return $this->filter(function ($value) use ($type) {
             if (is_array($type)) {
-                return array_any($type, fn ($classType) => $value instanceof $classType);
+                return array_any($type, fn ($classType): bool => $value instanceof $classType);
             }
 
             return $value instanceof $type;
@@ -872,7 +874,6 @@ trait EnumeratesValues
     /**
      * Reduce the collection to multiple aggregate values.
      *
-     * @param  callable  $callback
      * @param  mixed  ...$initial
      * @return array
      *
@@ -926,6 +927,21 @@ trait EnumeratesValues
                 ? ! $callback($value, $key)
                 : $value != $callback;
         });
+    }
+
+    /**
+     * Chunk the collection into chunks by comparing adjacent values using the given key or callback.
+     *
+     * @param  (callable(TValue, TKey): mixed)|string  $key
+     * @return static<int, static<TKey, TValue>>
+     */
+    public function chunkBy($key)
+    {
+        $callback = $this->valueRetriever($key);
+
+        return $this->chunkWhile(
+            fn ($value, $key, $chunk): bool => $callback($value, $key) == $callback($chunk->last(), $chunk->keys()->last())
+        );
     }
 
     /**
@@ -1025,7 +1041,6 @@ trait EnumeratesValues
     /**
      * Get the collection of items as pretty print formatted JSON.
      *
-     * @param  int  $options
      * @return string
      */
     public function toPrettyJson(int $options = 0)
@@ -1203,18 +1218,17 @@ trait EnumeratesValues
      */
     protected function equality($value)
     {
-        return fn ($item) => $item === $value;
+        return fn ($item): bool => $item === $value;
     }
 
     /**
      * Make a function using another function, by negating its result.
      *
-     * @param  \Closure  $callback
      * @return \Closure
      */
     protected function negate(Closure $callback)
     {
-        return fn (...$params) => ! $callback(...$params);
+        return fn (...$params): bool => ! $callback(...$params);
     }
 
     /**

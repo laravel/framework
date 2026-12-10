@@ -9,7 +9,9 @@ use Illuminate\Foundation\Testing\Concerns\InteractsWithRedis;
 use Illuminate\Redis\Connections\Connection;
 use Illuminate\Redis\Connections\PhpRedisConnection;
 use Illuminate\Redis\RedisManager;
-use Mockery;
+use JMac\Testing\Double;
+use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
+use JMac\Testing\Matching\Argument;
 use PHPUnit\Framework\TestCase;
 use Predis\Client;
 use Redis;
@@ -17,6 +19,7 @@ use Redis;
 class RedisConnectionTest extends TestCase
 {
     use InteractsWithRedis;
+    use VerifiesDoubles;
 
     protected function setUp(): void
     {
@@ -504,7 +507,7 @@ class RedisConnectionTest extends TestCase
     public function testItRunsPipes()
     {
         foreach ($this->connections() as $redis) {
-            $result = $redis->pipeline(function ($pipe) {
+            $result = $redis->pipeline(function ($pipe): void {
                 $pipe->set('test:pipeline:1', 1);
                 $pipe->get('test:pipeline:1');
                 $pipe->set('test:pipeline:2', 2);
@@ -522,7 +525,7 @@ class RedisConnectionTest extends TestCase
     public function testItRunsTransactions()
     {
         foreach ($this->connections() as $redis) {
-            $result = $redis->transaction(function ($pipe) {
+            $result = $redis->transaction(function ($pipe): void {
                 $pipe->set('test:transaction:1', 1);
                 $pipe->get('test:transaction:1');
                 $pipe->set('test:transaction:2', 2);
@@ -553,10 +556,10 @@ class RedisConnectionTest extends TestCase
     public function testItDispatchesQueryEvent()
     {
         foreach ($this->connections() as $redis) {
-            $events = Mockery::mock(Dispatcher::class);
+            $events = Double::for(Dispatcher::class);
             $redis->setEventDispatcher($events);
 
-            $events->expects('dispatch')->with(Mockery::on(function ($event) {
+            $events->expects('dispatch')->with(Argument::satisfies(function ($event): bool {
                 $this->assertSame('get', $event->command);
                 $this->assertEquals(['foobar'], $event->parameters);
                 $this->assertSame('default', $event->connectionName);
@@ -781,7 +784,7 @@ class RedisConnectionTest extends TestCase
 
     public function testMacroable()
     {
-        Connection::macro('foo', function () {
+        Connection::macro('foo', function (): string {
             return 'foo';
         });
 

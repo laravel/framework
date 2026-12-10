@@ -68,7 +68,7 @@ class GatePolicyResolutionTest extends TestCase
 
     public function testPolicyCanBeGuessedMultipleTimes()
     {
-        Gate::guessPolicyNamesUsing(function () {
+        Gate::guessPolicyNamesUsing(function (): array {
             return [
                 'App\\Policies\\TestUserPolicy',
                 AuthenticationTestUserPolicy::class,
@@ -83,9 +83,34 @@ class GatePolicyResolutionTest extends TestCase
 
     public function testPolicyCanBeGivenByAttribute(): void
     {
-        Gate::guessPolicyNamesUsing(fn () => [AuthenticationTestUserPolicy::class]);
+        Gate::guessPolicyNamesUsing(fn (): array => [AuthenticationTestUserPolicy::class]);
 
         $this->assertInstanceOf(PostPolicy::class, Gate::getPolicyFor(Post::class));
+    }
+
+    public function testPolicyGivenByAttributeIsInheritedByChildClasses(): void
+    {
+        $this->assertInstanceOf(PostPolicy::class, Gate::getPolicyFor(ChildPost::class));
+        $this->assertInstanceOf(PostPolicy::class, Gate::getPolicyFor(GrandchildPost::class));
+    }
+
+    public function testPolicyGivenByAttributeOnChildClassOverridesParentAttribute(): void
+    {
+        $this->assertInstanceOf(AudioPostPolicy::class, Gate::getPolicyFor(AudioPost::class));
+    }
+
+    public function testRegisteredPolicyTakesPrecedenceOverInheritedAttribute(): void
+    {
+        Gate::policy(ChildPost::class, AudioPostPolicy::class);
+
+        $this->assertInstanceOf(AudioPostPolicy::class, Gate::getPolicyFor(ChildPost::class));
+    }
+
+    public function testGuessedPolicyTakesPrecedenceOverInheritedAttribute(): void
+    {
+        Gate::guessPolicyNamesUsing(fn (): array => [AuthenticationTestUserPolicy::class]);
+
+        $this->assertInstanceOf(AuthenticationTestUserPolicy::class, Gate::getPolicyFor(ChildPost::class));
     }
 }
 
@@ -94,6 +119,23 @@ class Post extends Model
 {
 }
 
+class ChildPost extends Post
+{
+}
+
+class GrandchildPost extends ChildPost
+{
+}
+
+#[UsePolicy(AudioPostPolicy::class)]
+class AudioPost extends Post
+{
+}
+
 class PostPolicy
+{
+}
+
+class AudioPostPolicy
 {
 }

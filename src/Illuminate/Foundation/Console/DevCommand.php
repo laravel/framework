@@ -6,6 +6,7 @@ use Illuminate\Console\Command;
 use Illuminate\Console\Prohibitable;
 use Illuminate\Foundation\DevCommandMode;
 use Illuminate\Foundation\DevCommands;
+use Illuminate\Support\Facades\Process;
 use Illuminate\Support\NodePackageManager;
 use Symfony\Component\Console\Attribute\AsCommand;
 
@@ -44,8 +45,6 @@ class DevCommand extends Command
     /**
      * Execute the console command.
      *
-     * @return int
-     *
      * @throws \Exception
      */
     public function handle(NodePackageManager $packageManager): int
@@ -66,8 +65,6 @@ class DevCommand extends Command
      * Run the dev commands via `@laravel/multiplex`.
      *
      * @param  DevCommandArray[]  $devCommands
-     * @param  NodePackageManager  $packageManager
-     * @return int
      */
     protected function runViaMultiplex(array $devCommands, NodePackageManager $packageManager): int
     {
@@ -88,7 +85,6 @@ class DevCommand extends Command
      * Build the command to run `@laravel/multiplex` with the given dev commands.
      *
      * @param  DevCommandArray[]  $devCommands
-     * @return string
      */
     protected function buildMultiplexCommand(array $devCommands): string
     {
@@ -114,7 +110,7 @@ class DevCommand extends Command
         ])
             ->filter()
             ->keys()
-            ->map(fn ($flag) => "--$flag");
+            ->map(fn ($flag): string => "--$flag");
 
         if ($bufferSize = $this->option('buffer-size') ?? DevCommands::getBufferSize()) {
             $flags->push('--buffer-size='.escapeshellarg($bufferSize));
@@ -141,8 +137,6 @@ class DevCommand extends Command
      * Run the dev commands via `concurrently`.
      *
      * @param  DevCommandArray[]  $devCommands
-     * @param  NodePackageManager  $packageManager
-     * @return int
      */
     protected function runViaConcurrently(array $devCommands, NodePackageManager $packageManager): int
     {
@@ -169,7 +163,15 @@ class DevCommand extends Command
 
         $this->line('');
 
-        passthru($command, $exitCode);
+        $process = Process::forever()
+            ->options(['create_process_group' => true])
+            ->start($command, fn ($type, $output) => $this->output->write($output));
+
+        sapi_windows_set_ctrl_handler($handler = fn () => $process->stop());
+
+        $exitCode = $process->wait()->exitCode();
+
+        sapi_windows_set_ctrl_handler($handler, false);
 
         $columns === false ? putenv('COLUMNS') : putenv("COLUMNS={$columns}");
 
@@ -180,7 +182,6 @@ class DevCommand extends Command
      * Build the command to run `concurrently` with the given dev commands.
      *
      * @param  DevCommandArray[]  $devCommands
-     * @return string
      */
     protected function buildConcurrentlyCommand(array $devCommands): string
     {

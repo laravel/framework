@@ -33,7 +33,6 @@ class ThrottleRequestsWithRedis extends ThrottleRequests
     /**
      * Create a new request throttler.
      *
-     * @param  \Illuminate\Cache\RateLimiter  $limiter
      * @param  \Illuminate\Contracts\Redis\Factory  $redis
      */
     public function __construct(RateLimiter $limiter, Redis $redis)
@@ -47,8 +46,6 @@ class ThrottleRequestsWithRedis extends ThrottleRequests
      * Handle an incoming request.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure  $next
-     * @param  array  $limits
      * @return \Symfony\Component\HttpFoundation\Response
      *
      * @throws \Illuminate\Http\Exceptions\ThrottleRequestsException
@@ -56,12 +53,12 @@ class ThrottleRequestsWithRedis extends ThrottleRequests
     protected function handleRequest($request, Closure $next, array $limits)
     {
         foreach ($limits as $limit) {
-            if ($this->tooManyAttempts($limit->key, $limit->maxAttempts, $limit->decaySeconds)) {
+            if ($limit->afterCallback) {
+                if ($this->tooManyAttempts($limit->key, $limit->maxAttempts, $limit->decaySeconds)) {
+                    throw $this->buildException($request, $limit->key, $limit->maxAttempts, $limit->responseCallback);
+                }
+            } elseif (! $this->hit($limit->key, $limit->maxAttempts, $limit->decaySeconds)) {
                 throw $this->buildException($request, $limit->key, $limit->maxAttempts, $limit->responseCallback);
-            }
-
-            if (! $limit->afterCallback) {
-                $this->hit($limit->key, $limit->maxAttempts, $limit->decaySeconds);
             }
         }
 
@@ -96,7 +93,7 @@ class ThrottleRequestsWithRedis extends ThrottleRequests
             $this->getRedisConnection(), $key, $maxAttempts, $decaySeconds
         );
 
-        return tap($limiter->tooManyAttempts(), function () use ($key, $limiter) {
+        return tap($limiter->tooManyAttempts(), function () use ($key, $limiter): void {
             [$this->decaysAt[$key], $this->remaining[$key]] = [
                 $limiter->decaysAt, $limiter->remaining,
             ];
@@ -109,7 +106,7 @@ class ThrottleRequestsWithRedis extends ThrottleRequests
      * @param  string  $key
      * @param  int  $maxAttempts
      * @param  int  $decaySeconds
-     * @return void
+     * @return bool
      */
     protected function hit($key, $maxAttempts, $decaySeconds)
     {
@@ -117,11 +114,13 @@ class ThrottleRequestsWithRedis extends ThrottleRequests
             $this->getRedisConnection(), $key, $maxAttempts, $decaySeconds
         );
 
-        $limiter->acquire();
+        $acquired = $limiter->acquire();
 
         [$this->decaysAt[$key], $this->remaining[$key]] = [
             $limiter->decaysAt, $limiter->remaining,
         ];
+
+        return $acquired;
     }
 
     /**

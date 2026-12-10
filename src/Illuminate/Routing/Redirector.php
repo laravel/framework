@@ -26,8 +26,6 @@ class Redirector
 
     /**
      * Create a new Redirector instance.
-     *
-     * @param  \Illuminate\Routing\UrlGenerator  $generator
      */
     public function __construct(UrlGenerator $generator)
     {
@@ -62,7 +60,7 @@ class Redirector
     /**
      * Create a new redirect response, while putting the current URL in the session.
      *
-     * @param  string  $path
+     * @param  \Illuminate\Support\Uri|string  $path
      * @param  int  $status
      * @param  array  $headers
      * @param  bool|null  $secure
@@ -102,7 +100,7 @@ class Redirector
     /**
      * Create a new redirect response to the given path.
      *
-     * @param  string  $path
+     * @param  \Illuminate\Support\Uri|string  $path
      * @param  int  $status
      * @param  array  $headers
      * @param  bool|null  $secure
@@ -110,26 +108,26 @@ class Redirector
      */
     public function to($path, $status = 302, $headers = [], $secure = null)
     {
-        return $this->createRedirect($this->generator->to($path, [], $secure), $status, $headers);
+        return $this->createRedirect($this->generator->to((string) $path, [], $secure), $status, $headers);
     }
 
     /**
      * Create a new redirect response to an external URL (no validation).
      *
-     * @param  string  $path
+     * @param  \Illuminate\Support\Uri|string  $path
      * @param  int  $status
      * @param  array  $headers
      * @return \Illuminate\Http\RedirectResponse
      */
     public function away($path, $status = 302, $headers = [])
     {
-        return $this->createRedirect($path, $status, $headers);
+        return $this->createRedirect((string) $path, $status, $headers);
     }
 
     /**
      * Create a new redirect response to the given HTTPS path.
      *
-     * @param  string  $path
+     * @param  \Illuminate\Support\Uri|string  $path
      * @param  int  $status
      * @param  array  $headers
      * @return \Illuminate\Http\RedirectResponse
@@ -207,7 +205,7 @@ class Redirector
      */
     protected function createRedirect($path, $status, $headers)
     {
-        return tap(new RedirectResponse($path, $status, $headers), function ($redirect) {
+        return tap(new RedirectResponse($path, $status, $headers), function ($redirect): void {
             if (isset($this->session)) {
                 $redirect->setSession($this->session);
             }

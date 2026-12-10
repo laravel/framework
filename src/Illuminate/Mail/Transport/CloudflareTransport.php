@@ -89,7 +89,7 @@ class CloudflareTransport extends AbstractTransport
             'text' => $email->getTextBody(),
             'headers' => $this->getCustomHeaders($email),
             'attachments' => $this->getAttachments($email),
-        ], fn ($value) => $value !== null && $value !== [] && $value !== '');
+        ], fn ($value): bool => $value !== null && $value !== [] && $value !== '');
     }
 
     /**
@@ -97,7 +97,7 @@ class CloudflareTransport extends AbstractTransport
      */
     protected function getRecipients(Email $email, Envelope $envelope): array
     {
-        return array_filter($envelope->getRecipients(), function (Address $address) use ($email) {
+        return array_filter($envelope->getRecipients(), function (Address $address) use ($email): bool {
             return in_array($address, array_merge($email->getCc(), $email->getBcc()), true) === false;
         });
     }

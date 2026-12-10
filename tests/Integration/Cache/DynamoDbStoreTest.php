@@ -54,7 +54,7 @@ class DynamoDbStoreTest extends TestCase
 
     public function testLocksCanBeAcquired()
     {
-        Cache::driver('dynamodb')->lock('lock', 10)->get(function () {
+        Cache::driver('dynamodb')->lock('lock', 10)->get(function (): void {
             $this->assertFalse(Cache::driver('dynamodb')->lock('lock', 10)->get());
         });
     }
@@ -106,7 +106,6 @@ class DynamoDbStoreTest extends TestCase
     /**
      * Determine if the given DynamoDB table exists.
      *
-     * @param  \Aws\DynamoDb\DynamoDbClient  $client
      * @param  string  $table
      * @return bool
      */

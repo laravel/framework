@@ -49,7 +49,7 @@ abstract class TestCase extends \Orchestra\Testbench\TestCase
             return Post::find($postId)->toResource();
         });
 
-        $router->get('things/{id}', function ($id) {
+        $router->get('things/{id}', function ($id): ArrayBackedJsonApiResource {
             return new ArrayBackedJsonApiResource(['id' => (int) $id, 'name' => 'test']);
         });
 

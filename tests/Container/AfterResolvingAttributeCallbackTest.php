@@ -12,7 +12,7 @@ class AfterResolvingAttributeCallbackTest extends TestCase
     {
         $container = new Container();
 
-        $container->afterResolvingAttribute(ContainerTestOnTenant::class, function (ContainerTestOnTenant $attribute, HasTenantImpl $hasTenantImpl, Container $container) {
+        $container->afterResolvingAttribute(ContainerTestOnTenant::class, function (ContainerTestOnTenant $attribute, HasTenantImpl $hasTenantImpl, Container $container): void {
             $hasTenantImpl->onTenant($attribute->tenant);
         });
 
@@ -31,7 +31,7 @@ class AfterResolvingAttributeCallbackTest extends TestCase
 
         $container->afterResolvingAttribute(
             ContainerTestBootable::class,
-            fn ($_, $instance, Container $container) => method_exists($instance, 'booting') && $container->call([$instance, 'booting'])
+            fn ($_, $instance, Container $container): bool => method_exists($instance, 'booting') && $container->call([$instance, 'booting'])
         );
 
         $instance = $container->make(ContainerTestHasBootable::class);
@@ -44,7 +44,7 @@ class AfterResolvingAttributeCallbackTest extends TestCase
     {
         $container = new Container();
 
-        $container->afterResolvingAttribute(ContainerTestConfiguresClass::class, function (ContainerTestConfiguresClass $attribute, $class) {
+        $container->afterResolvingAttribute(ContainerTestConfiguresClass::class, function (ContainerTestConfiguresClass $attribute, $class): void {
             $class->value = $attribute->value;
         });
 
@@ -62,7 +62,7 @@ class AfterResolvingAttributeCallbackTest extends TestCase
     {
         $container = new Container();
 
-        $container->afterResolvingAttribute(ContainerTestOnTenant::class, function (ContainerTestOnTenant $attribute, HasTenantImpl $hasTenantImpl, Container $container) {
+        $container->afterResolvingAttribute(ContainerTestOnTenant::class, function (ContainerTestOnTenant $attribute, HasTenantImpl $hasTenantImpl, Container $container): void {
             $hasTenantImpl->onTenant($attribute->tenant);
         });
 

@@ -17,13 +17,13 @@ class ValidationProhibitedIfTest extends TestCase
 {
     public function testItReturnsStringVersionOfRuleWhenCast()
     {
-        $rule = new ProhibitedIf(function () {
+        $rule = new ProhibitedIf(function (): bool {
             return true;
         });
 
         $this->assertSame('prohibited', (string) $rule);
 
-        $rule = new ProhibitedIf(function () {
+        $rule = new ProhibitedIf(function (): bool {
             return false;
         });
 
@@ -42,7 +42,7 @@ class ValidationProhibitedIfTest extends TestCase
     {
         new ProhibitedIf(false);
         new ProhibitedIf(true);
-        new ProhibitedIf(fn () => true);
+        new ProhibitedIf(fn (): bool => true);
 
         $this->addToAssertionCount(1);
     }
@@ -70,7 +70,7 @@ class ValidationProhibitedIfTest extends TestCase
     {
         $this->expectException(Exception::class);
 
-        serialize(new ProhibitedIf(function () {
+        serialize(new ProhibitedIf(function (): bool {
             return true;
         }));
     }

@@ -9,11 +9,23 @@ use RuntimeException;
 class MariaDbGrammar extends MySqlGrammar
 {
     /**
-     * Compile a "lateral join" clause.
+     * Compile an insert or ignore statement with a returning clause into SQL.
      *
-     * @param  \Illuminate\Database\Query\JoinLateralClause  $join
-     * @param  string  $expression
      * @return string
+     *
+     * @throws \RuntimeException
+     */
+    public function compileInsertOrIgnoreReturning(Builder $query, array $values, array $returning, ?array $uniqueBy)
+    {
+        if ($uniqueBy !== null) {
+            throw new RuntimeException('This database engine does not support unique columns for insert or ignore with returning.');
+        }
+
+        return $this->compileInsertOrIgnore($query, $values).' returning '.$this->columnize($returning);
+    }
+
+    /**
+     * Compile a "lateral join" clause.
      *
      * @throws \RuntimeException
      */
@@ -51,7 +63,7 @@ class MariaDbGrammar extends MySqlGrammar
      */
     public function compileVectorDistanceExpression($column)
     {
-        return "vec_distance_cosine({$this->wrap($column)}, ?)";
+        return "vec_distance_cosine({$this->wrap($column)}, vec_fromtext(?))";
     }
 
     /**
@@ -67,7 +79,6 @@ class MariaDbGrammar extends MySqlGrammar
     /**
      * Determine whether to use a legacy group limit clause for MySQL < 8.0.
      *
-     * @param  \Illuminate\Database\Query\Builder  $query
      * @return bool
      */
     public function useLegacyGroupLimit(Builder $query)
@@ -85,6 +96,7 @@ class MariaDbGrammar extends MySqlGrammar
     {
         [$field, $path] = $this->wrapJsonFieldAndPath($value);
 
-        return 'json_value('.$field.$path.')';
+        // json_value() returns null for objects and arrays, so fall back to json_query()...
+        return 'coalesce(json_value('.$field.$path.'), json_query('.$field.$path.'))';
     }
 }

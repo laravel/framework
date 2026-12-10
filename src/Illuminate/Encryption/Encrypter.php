@@ -33,10 +33,8 @@ class Encrypter implements EncrypterContract, StringEncrypter
 
     /**
      * The supported cipher algorithms and their properties.
-     *
-     * @var array
      */
-    private static $supportedCiphers = [
+    private static array $supportedCiphers = [
         'aes-128-cbc' => ['size' => 16, 'aead' => false],
         'aes-256-cbc' => ['size' => 32, 'aead' => false],
         'aes-128-gcm' => ['size' => 16, 'aead' => true],
@@ -284,7 +282,6 @@ class Encrypter implements EncrypterContract, StringEncrypter
     /**
      * Determine if the MAC for the given payload is valid for the primary key.
      *
-     * @param  array  $payload
      * @return bool
      */
     protected function validMac(array $payload)
@@ -309,7 +306,7 @@ class Encrypter implements EncrypterContract, StringEncrypter
     /**
      * Ensure the given tag is a valid tag given the selected cipher.
      *
-     * @param  string  $tag
+     * @param  string|null  $tag
      * @return void
      *
      * @throws \Illuminate\Contracts\Encryption\DecryptException
@@ -392,7 +389,6 @@ class Encrypter implements EncrypterContract, StringEncrypter
     /**
      * Set the previous / legacy encryption keys that should be utilized if decryption fails.
      *
-     * @param  array  $keys
      * @return $this
      *
      * @throws \RuntimeException

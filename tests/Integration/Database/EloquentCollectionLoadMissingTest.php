@@ -12,39 +12,54 @@ class EloquentCollectionLoadMissingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('user_id');
         });
 
-        Schema::create('comments', function (Blueprint $table) {
+        Schema::create('comments', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('parent_id')->nullable();
             $table->unsignedInteger('post_id');
         });
 
-        Schema::create('revisions', function (Blueprint $table) {
+        Schema::create('revisions', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('comment_id');
         });
 
-        Schema::create('post_relations', function (Blueprint $table) {
+        Schema::create('post_relations', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('post_id');
         });
 
-        Schema::create('post_sub_relations', function (Blueprint $table) {
+        Schema::create('post_sub_relations', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('post_relation_id');
         });
 
-        Schema::create('post_sub_sub_relations', function (Blueprint $table) {
+        Schema::create('post_sub_sub_relations', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('post_sub_relation_id');
+        });
+
+        Schema::create('videos', function (Blueprint $table): void {
+            $table->increments('id');
+        });
+
+        Schema::create('images', function (Blueprint $table): void {
+            $table->increments('id');
+            $table->morphs('imageable');
+            $table->string('name');
+        });
+
+        Schema::create('activities', function (Blueprint $table): void {
+            $table->increments('id');
+            $table->morphs('subject');
         });
 
         User::create();
@@ -87,7 +102,7 @@ class EloquentCollectionLoadMissingTest extends DatabaseTestCase
 
         DB::enableQueryLog();
 
-        $posts->loadMissing(['comments.parent' => function ($query) {
+        $posts->loadMissing(['comments.parent' => function ($query): void {
             $query->select('id');
         }]);
 
@@ -187,7 +202,7 @@ class EloquentCollectionLoadMissingTest extends DatabaseTestCase
 
         DB::enableQueryLog();
 
-        $posts->loadMissing(['comments' => ['parent' => function ($query) {
+        $posts->loadMissing(['comments' => ['parent' => function ($query): void {
             $query->select('id');
         }]]);
 
@@ -217,6 +232,25 @@ class EloquentCollectionLoadMissingTest extends DatabaseTestCase
         $this->assertInstanceOf(PostSubRelation::class, $user->posts[1]->postRelation->postSubRelations[0]);
         $this->assertEquals(1, $user->posts[1]->postRelation->postSubRelations[0]->postSubSubRelations->count());
         $this->assertInstanceOf(PostSubSubRelation::class, $user->posts[1]->postRelation->postSubRelations[0]->postSubSubRelations[0]);
+    }
+
+    public function testLoadMissingWithNestedRelationOnMorphToOfDifferentTypes()
+    {
+        $post = Post::find(1);
+        $video = Video::create();
+
+        $post->images()->create(['name' => 'post image']);
+        $video->images()->create(['name' => 'video image']);
+
+        Activity::create(['subject_type' => Post::class, 'subject_id' => $post->id]);
+        Activity::create(['subject_type' => Video::class, 'subject_id' => $video->id]);
+
+        $activities = Activity::get();
+
+        $activities->loadMissing('subject.images');
+
+        $this->assertEquals(['post image'], $activities[0]->subject->images->pluck('name')->all());
+        $this->assertEquals(['video image'], $activities[1]->subject->images->pluck('name')->all());
     }
 
     public function testLoadMissingWithMultipleNestedArraysCombinedWithDotNotation()
@@ -278,6 +312,11 @@ class Post extends Model
     {
         return $this->hasOne(PostRelation::class);
     }
+
+    public function images()
+    {
+        return $this->morphMany(Image::class, 'imageable');
+    }
 }
 
 class PostRelation extends Model
@@ -326,5 +365,36 @@ class User extends Model
     public function posts()
     {
         return $this->hasMany(Post::class);
+    }
+}
+
+class Video extends Model
+{
+    public $timestamps = false;
+
+    protected $guarded = [];
+
+    public function images()
+    {
+        return $this->morphMany(Image::class, 'imageable');
+    }
+}
+
+class Image extends Model
+{
+    public $timestamps = false;
+
+    protected $guarded = [];
+}
+
+class Activity extends Model
+{
+    public $timestamps = false;
+
+    protected $guarded = [];
+
+    public function subject()
+    {
+        return $this->morphTo();
     }
 }

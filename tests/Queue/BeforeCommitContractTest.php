@@ -100,6 +100,6 @@ class BeforeCommitContractTest extends TestCase
             return ! (isset($job->afterCommit) && $job->afterCommit === false);
         }
 
-        return isset($job->afterCommit) ? $job->afterCommit : false;
+        return $job->afterCommit ?? false;
     }
 }

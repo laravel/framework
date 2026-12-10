@@ -8,11 +8,6 @@ class PhpRedisLock extends RedisLock
 {
     /**
      * Create a new phpredis lock instance.
-     *
-     * @param  \Illuminate\Redis\Connections\PhpRedisConnection  $redis
-     * @param  string  $name
-     * @param  int  $seconds
-     * @param  string|null  $owner
      */
     public function __construct(PhpRedisConnection $redis, string $name, int $seconds, ?string $owner = null)
     {
@@ -26,11 +21,14 @@ class PhpRedisLock extends RedisLock
     {
         $seconds ??= $this->seconds;
 
+        [$owner] = $this->redis->pack([$this->owner]);
+
         return (bool) $this->redis->eval(
             LuaScripts::refreshLock(),
             1,
             $this->name,
-            ...$this->redis->pack([$this->owner, $seconds])
+            $owner,
+            $seconds
         );
     }
 

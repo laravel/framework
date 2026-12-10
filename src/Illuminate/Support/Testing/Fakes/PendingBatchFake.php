@@ -20,9 +20,6 @@ class PendingBatchFake extends PendingBatch
 
     /**
      * Create a new pending batch instance.
-     *
-     * @param  \Illuminate\Support\Testing\Fakes\BusFake  $bus
-     * @param  \Illuminate\Support\Collection  $jobs
      */
     public function __construct(BusFake $bus, Collection $jobs)
     {
@@ -53,7 +50,6 @@ class PendingBatchFake extends PendingBatch
     /**
      * Determine if the jobs in the batch match the given jobs.
      *
-     * @param  array  $expectedJobs
      * @return bool
      */
     public function hasJobs(array $expectedJobs)
@@ -74,7 +70,7 @@ class PendingBatchFake extends PendingBatch
                     return false;
                 }
             } elseif (is_string($expectedJob)) {
-                if ($expectedJob != get_class($this->jobs[$index])) {
+                if ($expectedJob != $this->jobs[$index]::class) {
                     return false;
                 }
             } elseif (serialize($expectedJob) != serialize($this->jobs[$index])) {

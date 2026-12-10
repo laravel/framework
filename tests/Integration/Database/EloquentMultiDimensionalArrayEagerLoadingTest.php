@@ -12,35 +12,35 @@ class EloquentMultiDimensionalArrayEagerLoadingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('avatars', function (Blueprint $table) {
+        Schema::create('avatars', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('user_id');
         });
 
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('title');
             $table->string('content');
             $table->unsignedInteger('user_id');
         });
 
-        Schema::create('images', function (Blueprint $table) {
+        Schema::create('images', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('post_id');
         });
 
-        Schema::create('comments', function (Blueprint $table) {
+        Schema::create('comments', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('title');
             $table->string('content');
             $table->unsignedInteger('post_id');
         });
 
-        Schema::create('tags', function (Blueprint $table) {
+        Schema::create('tags', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('comment_id');
         });

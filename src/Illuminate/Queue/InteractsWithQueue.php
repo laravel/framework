@@ -85,6 +85,28 @@ trait InteractsWithQueue
     }
 
     /**
+     * Release the job back into the queue using its backoff for the current attempt.
+     *
+     * @return void
+     */
+    public function releaseUsingBackoff()
+    {
+        if (! $this->job) {
+            return;
+        }
+
+        $backoff = method_exists($this->job, 'backoff') ? $this->job->backoff() : null;
+
+        if (is_null($backoff)) {
+            return $this->release();
+        }
+
+        $backoff = explode(',', (string) $backoff);
+
+        return $this->release((int) ($backoff[$this->attempts() - 1] ?? end($backoff)));
+    }
+
+    /**
      * Indicate that queue interactions like fail, delete, and release should be faked.
      *
      * @return $this
@@ -161,7 +183,7 @@ trait InteractsWithQueue
             PHPUnit::assertInstanceOf(
                 $exception,
                 $this->job->failedWith,
-                'Expected job to be manually failed with ['.$exception.'] but job failed with ['.get_class($this->job->failedWith).'].'
+                'Expected job to be manually failed with ['.$exception.'] but job failed with ['.$this->job->failedWith::class.'].'
             );
 
             return $this;
@@ -173,9 +195,9 @@ trait InteractsWithQueue
 
         if ($exception instanceof Throwable) {
             PHPUnit::assertInstanceOf(
-                get_class($exception),
+                $exception::class,
                 $this->job->failedWith,
-                'Expected job to be manually failed with ['.get_class($exception).'] but job failed with ['.get_class($this->job->failedWith).'].'
+                'Expected job to be manually failed with ['.$exception::class.'] but job failed with ['.$this->job->failedWith::class.'].'
             );
 
             PHPUnit::assertEquals(

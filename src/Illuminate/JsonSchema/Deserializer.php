@@ -9,14 +9,12 @@ class Deserializer
     /**
      * The maximum number of schema fragments that may be expanded.
      */
-    protected const MAX_NODES = 20000;
+    protected const MAX_NODES = JsonSchema::MAX_NODES;
 
     /**
-     * The root schema being deserialized (used to resolve local $refs).
-     *
-     * @var array<string, mixed>
+     * The maximum depth of chained local "$ref" resolution.
      */
-    protected array $root;
+    protected const MAX_REF_DEPTH = 64;
 
     /**
      * The number of schema fragments expanded so far.
@@ -33,11 +31,10 @@ class Deserializer
     /**
      * Create a new deserializer instance.
      *
-     * @param  array<string, mixed>  $root
+     * @param  array<string, mixed>  $root  The root schema being deserialized (used to resolve local $refs).
      */
-    protected function __construct(array $root)
+    protected function __construct(protected array $root)
     {
-        $this->root = $root;
     }
 
     /**
@@ -358,7 +355,7 @@ class Deserializer
 
             $names = array_values(array_unique(array_map('strval', array_filter(
                 $type,
-                static fn ($value) => $value !== 'null',
+                static fn ($value): bool => $value !== 'null',
             ))));
 
             if (count($names) > 1) {
@@ -549,6 +546,12 @@ class Deserializer
 
         if (in_array($ref, $refs, true)) {
             throw new InvalidArgumentException("Circular JSON Schema \$ref [{$ref}] detected.");
+        }
+
+        if (count($refs) >= static::MAX_REF_DEPTH) {
+            throw new InvalidArgumentException(
+                'The JSON Schema nests "$ref" beyond ['.static::MAX_REF_DEPTH.'] levels.'
+            );
         }
 
         $refs[] = $ref;

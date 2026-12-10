@@ -6,15 +6,27 @@ use BadMethodCallException;
 use Illuminate\Contracts\Support\MessageProvider;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Session\NullSessionHandler;
 use Illuminate\Session\Store;
 use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
-use Mockery;
+use JMac\Testing\Double;
+use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Cookie;
 
 class HttpRedirectResponseTest extends TestCase
 {
+    use VerifiesDoubles;
+
+    public function testToResponseReturnsTheSameInstance(): void
+    {
+        $response = new RedirectResponse('foo.bar');
+
+        $this->assertSame($response, $response->toResponse(Request::create('/')));
+    }
+
     public function testHeaderOnRedirect()
     {
         $response = new RedirectResponse('foo.bar');
@@ -31,7 +43,7 @@ class HttpRedirectResponseTest extends TestCase
     {
         $response = new RedirectResponse('foo.bar');
         $response->setRequest(Request::create('/', 'GET', ['name' => 'Taylor', 'age' => 26]));
-        $session = Mockery::mock(Store::class);
+        $session = Double::for(Store::class);
         $response->setSession($session);
         $session->expects('flash')->times(2);
         $response->with(['name', 'age']);
@@ -66,10 +78,12 @@ class HttpRedirectResponseTest extends TestCase
     {
         $response = new RedirectResponse('foo.bar');
         $response->setRequest(Request::create('/', 'GET', ['name' => 'Taylor', 'age' => 26]));
-        $session = Mockery::mock(Store::class);
-        $session->expects('flashInput')->with(['name' => 'Taylor', 'age' => 26]);
+        $session = new Store('test', new NullSessionHandler);
         $response->setSession($session);
         $response->withInput();
+
+        $this->assertSame(['name' => 'Taylor', 'age' => 26], $session->getOldInput());
+        $this->assertContains('_old_input', $session->get('_flash.new', []));
     }
 
     public function testWithCookies()
@@ -88,33 +102,40 @@ class HttpRedirectResponseTest extends TestCase
     {
         $response = new RedirectResponse('foo.bar');
         $response->setRequest(Request::create('/', 'GET', ['name' => 'Taylor', 'age' => 26]));
-        $session = Mockery::mock(Store::class);
-        $session->expects('flashInput')->with(['name' => 'Taylor']);
+        $session = new Store('test', new NullSessionHandler);
         $response->setSession($session);
         $response->onlyInput('name');
+
+        $this->assertSame(['name' => 'Taylor'], $session->getOldInput());
+        $this->assertContains('_old_input', $session->get('_flash.new', []));
     }
 
     public function testExceptInputOnRedirect()
     {
         $response = new RedirectResponse('foo.bar');
         $response->setRequest(Request::create('/', 'GET', ['name' => 'Taylor', 'age' => 26]));
-        $session = Mockery::mock(Store::class);
-        $session->expects('flashInput')->with(['name' => 'Taylor']);
+        $session = new Store('test', new NullSessionHandler);
         $response->setSession($session);
         $response->exceptInput('age');
+
+        $this->assertSame(['name' => 'Taylor'], $session->getOldInput());
+        $this->assertContains('_old_input', $session->get('_flash.new', []));
     }
 
     public function testFlashingErrorsOnRedirect()
     {
         $response = new RedirectResponse('foo.bar');
         $response->setRequest(Request::create('/', 'GET', ['name' => 'Taylor', 'age' => 26]));
-        $session = Mockery::mock(Store::class);
-        $session->expects('get')->with('errors', Mockery::type(ViewErrorBag::class))->andReturn(new ViewErrorBag);
-        $session->expects('flash')->with('errors', Mockery::type(ViewErrorBag::class));
+        $session = new Store('test', new NullSessionHandler);
         $response->setSession($session);
-        $provider = Mockery::mock(MessageProvider::class);
-        $provider->expects('getMessageBag')->andReturn(new MessageBag);
+        $provider = Double::for(MessageProvider::class);
+        $provider->expects('getMessageBag')->returns(new MessageBag(['name' => ['required']]));
         $response->withErrors($provider);
+
+        $this->assertContains('errors', $session->get('_flash.new', []));
+        $errors = $session->get('errors');
+        $this->assertInstanceOf(ViewErrorBag::class, $errors);
+        $this->assertSame(['required'], $errors->getBag('default')->get('name'));
     }
 
     public function testCanEnforceSameOriginWhenSameOrigin()
@@ -180,6 +201,115 @@ class HttpRedirectResponseTest extends TestCase
         $this->assertSame('https://example.com:1/foo/bar', $response->getTargetUrl());
     }
 
+    #[DataProvider('ambiguousTargetUrlProvider')]
+    public function testEnforceSameOriginRejectsTargetsBrowsersMayResolveToAnotherHost(string $url)
+    {
+        $response = new RedirectResponse('https://example.com');
+        $response->setTargetUrl($url);
+        $response->setRequest(Request::create('https://example.com/baz/buzz'));
+        $response->enforceSameOrigin('fallback');
+
+        $this->assertSame('fallback', $response->getTargetUrl());
+        $this->assertSame('fallback', $response->headers->get('Location'));
+    }
+
+    public static function ambiguousTargetUrlProvider(): array
+    {
+        return [
+            'backslash in userinfo' => ['https://evil.com\@example.com'],
+            'backslash in path' => ['https://example.com/foo\bar'],
+            'backslashes after scheme' => ['https:\\\\evil.com'],
+            'leading backslashes' => ['\\\\evil.com'],
+            'slash backslash' => ['/\evil.com'],
+            'tab in authority' => ["https://evil.com\t@example.com"],
+            'newline in authority' => ["https://evil.com\n@example.com"],
+            'leading whitespace' => [' https://example.com'],
+            'null byte' => ["https://evil.com\0@example.com"],
+        ];
+    }
+
+    public function testEnforceSameOriginRemovesUserInfoContainingPercentEncodedBackslash()
+    {
+        $response = new RedirectResponse('https://evil.com%5C@example.com/foo');
+        $response->setRequest(Request::create('https://example.com/baz/buzz'));
+        $response->enforceSameOrigin('fallback');
+
+        $this->assertSame('https://example.com/foo', $response->getTargetUrl());
+        $this->assertSame('https://example.com/foo', $response->headers->get('Location'));
+    }
+
+    #[DataProvider('sameOriginTargetUrlProvider')]
+    public function testEnforceSameOriginRebuildsTargetFromParsedComponents(string $url, string $expected)
+    {
+        $response = new RedirectResponse('https://example.com');
+        $response->setTargetUrl($url);
+        $response->setRequest(Request::create('https://example.com/baz/buzz'));
+        $response->enforceSameOrigin('fallback');
+
+        $this->assertSame($expected, $response->getTargetUrl());
+        $this->assertSame($expected, $response->headers->get('Location'));
+    }
+
+    public static function sameOriginTargetUrlProvider(): array
+    {
+        return [
+            'no path' => ['https://example.com', 'https://example.com'],
+            'path, query and fragment' => ['https://example.com/foo?bar=baz#qux', 'https://example.com/foo?bar=baz#qux'],
+            'user information' => ['https://user@example.com/foo', 'https://example.com/foo'],
+            'user information with password' => ['https://user:secret@example.com/foo', 'https://example.com/foo'],
+            'host in userinfo' => ['https://evil.com@example.com/foo', 'https://example.com/foo'],
+            'uppercase host' => ['https://EXAMPLE.COM/foo', 'https://example.com/foo'],
+            'path starting with double slash' => ['https://example.com//evil.com', 'https://example.com//evil.com'],
+            'percent-encoded path' => ['https://example.com/caf%C3%A9?q=a%20b', 'https://example.com/caf%C3%A9?q=a%20b'],
+        ];
+    }
+
+    public function testEnforceSameOriginUsesCurrentHostWhenPortValidationIsDisabled()
+    {
+        $response = new RedirectResponse('https://user@example.com:1/foo');
+        $response->setRequest(Request::create('https://example.com:2/baz/buzz'));
+        $response->enforceSameOrigin('fallback', validatePort: false);
+
+        $this->assertSame('https://example.com:1/foo', $response->getTargetUrl());
+    }
+
+    public function testEnforceSameOriginUsesCurrentHostWhenSchemeValidationIsDisabled()
+    {
+        $response = new RedirectResponse('http://user@example.com/foo');
+        $response->setRequest(Request::create('https://example.com/baz/buzz'));
+        $response->enforceSameOrigin('fallback', validateScheme: false);
+
+        $this->assertSame('http://example.com/foo', $response->getTargetUrl());
+    }
+
+    public function testEnforceSameOriginWithIpv6Host()
+    {
+        $response = new RedirectResponse('https://user@[::1]:8000/foo');
+        $response->setRequest(Request::create('https://[::1]:8000/baz/buzz'));
+        $response->enforceSameOrigin('fallback');
+
+        $this->assertSame('https://[::1]:8000/foo', $response->getTargetUrl());
+    }
+
+    public function testEnforceSameOriginFallsBackForRelativeTarget()
+    {
+        $response = new RedirectResponse('/foo');
+        $response->setRequest(Request::create('https://example.com/baz/buzz'));
+        $response->enforceSameOrigin('fallback');
+
+        $this->assertSame('fallback', $response->getTargetUrl());
+    }
+
+    public function testEnforceSameOriginFallsBackWhenTargetCannotBeParsed()
+    {
+        $response = new RedirectResponse('https://example.com');
+        $response->setTargetUrl('https://[invalid');
+        $response->setRequest(Request::create('https://example.com/baz/buzz'));
+        $response->enforceSameOrigin('fallback');
+
+        $this->assertSame('fallback', $response->getTargetUrl());
+    }
+
     public function testSettersGettersOnRequest()
     {
         $response = new RedirectResponse('foo.bar');
@@ -187,7 +317,7 @@ class HttpRedirectResponseTest extends TestCase
         $this->assertNull($response->getSession());
 
         $request = Request::create('/', 'GET');
-        $session = Mockery::mock(Store::class);
+        $session = new Store('test', new NullSessionHandler);
         $response->setRequest($request);
         $response->setSession($session);
         $this->assertSame($request, $response->getRequest());
@@ -198,22 +328,27 @@ class HttpRedirectResponseTest extends TestCase
     {
         $response = new RedirectResponse('foo.bar');
         $response->setRequest(Request::create('/', 'GET', ['name' => 'Taylor', 'age' => 26]));
-        $session = Mockery::mock(Store::class);
-        $session->expects('get')->with('errors', Mockery::type(ViewErrorBag::class))->andReturn(new ViewErrorBag);
-        $session->expects('flash')->with('errors', Mockery::type(ViewErrorBag::class));
+        $session = new Store('test', new NullSessionHandler);
         $response->setSession($session);
         $provider = ['foo' => 'bar'];
         $response->withErrors($provider);
+
+        $this->assertContains('errors', $session->get('_flash.new', []));
+        $errors = $session->get('errors');
+        $this->assertInstanceOf(ViewErrorBag::class, $errors);
+        $this->assertSame(['bar'], $errors->getBag('default')->get('foo'));
     }
 
     public function testMagicCall()
     {
         $response = new RedirectResponse('foo.bar');
         $response->setRequest(Request::create('/', 'GET', ['name' => 'Taylor', 'age' => 26]));
-        $session = Mockery::mock(Store::class);
-        $session->expects('flash')->with('foo', 'bar');
+        $session = new Store('test', new NullSessionHandler);
         $response->setSession($session);
         $response->withFoo('bar');
+
+        $this->assertSame('bar', $session->get('foo'));
+        $this->assertContains('foo', $session->get('_flash.new', []));
     }
 
     public function testMagicCallException()

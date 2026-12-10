@@ -11,12 +11,16 @@ use Illuminate\Mail\Mailables\Envelope;
 use Illuminate\Mail\Mailables\Headers;
 use Illuminate\Mail\Mailer;
 use Illuminate\Mail\Transport\ArrayTransport;
-use Mockery;
+use JMac\Testing\Double;
+use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\TestCase;
+use WeakReference;
 
 class MailMailableTest extends TestCase
 {
+    use VerifiesDoubles;
+
     public function testMailableSetsRecipientsCorrectly(): void
     {
         $this->stubMailer();
@@ -557,7 +561,7 @@ class MailMailableTest extends TestCase
             'first_name' => 'Taylor',
             'lastName' => 'Otwell',
             'framework' => 'Laravel',
-            '__laravel_mailable' => get_class($mailable),
+            '__laravel_mailable' => $mailable::class,
         ];
 
         $this->assertSame($expected, $mailable->buildViewData());
@@ -577,7 +581,7 @@ class MailMailableTest extends TestCase
 
     public function testMailablePriorityGetsSent(): void
     {
-        $view = Mockery::mock(Factory::class);
+        $view = Double::for(Factory::class);
 
         $mailer = new Mailer('array', $view, new ArrayTransport);
 
@@ -594,11 +598,35 @@ class MailMailableTest extends TestCase
         $this->assertStringContainsString('X-Priority: 1 (Highest)', $sentMessage->toString());
     }
 
+    public function testMailableIsReleasedWithoutGarbageCollectionAfterSettingPriority(): void
+    {
+        $mailer = new Mailer('array', Double::for(Factory::class), new ArrayTransport);
+
+        gc_disable();
+
+        try {
+            $mailable = new WelcomeMailableStub;
+            $mailable->to('hello@laravel.com');
+            $mailable->from('taylor@laravel.com');
+            $mailable->html('test content');
+            $mailable->priority(1);
+
+            $mailer->send($mailable);
+
+            $reference = WeakReference::create($mailable);
+            unset($mailable);
+
+            $this->assertNull($reference->get());
+        } finally {
+            gc_enable();
+        }
+    }
+
     public function testMailableMetadataGetsSent(): void
     {
         $this->stubMailer();
 
-        $view = Mockery::mock(Factory::class);
+        $view = Double::for(Factory::class);
 
         $mailer = new Mailer('array', $view, new ArrayTransport);
 
@@ -655,7 +683,7 @@ class MailMailableTest extends TestCase
         $this->assertTrue($mailable->hasMetadata('total', 1670));
 
         $this->stubMailer();
-        $view = Mockery::mock(Factory::class);
+        $view = Double::for(Factory::class);
         $mailer = new Mailer('array', $view, new ArrayTransport);
 
         $sentMessage = $mailer->send($mailable);
@@ -672,7 +700,7 @@ class MailMailableTest extends TestCase
     {
         $this->stubMailer();
 
-        $view = Mockery::mock(Factory::class);
+        $view = Double::for(Factory::class);
 
         $mailer = new Mailer('array', $view, new ArrayTransport);
 
@@ -769,7 +797,7 @@ class MailMailableTest extends TestCase
         {
             public function toMailAttachment()
             {
-                return Attachment::fromData(fn () => 'bar', 'foo.jpg')->withMime('image/png');
+                return Attachment::fromData(fn (): string => 'bar', 'foo.jpg')->withMime('image/png');
             }
         });
 
@@ -789,7 +817,7 @@ class MailMailableTest extends TestCase
         {
             public function toMailAttachment()
             {
-                return Attachment::fromData(fn () => 'bar')->withMime('image/png');
+                return Attachment::fromData(fn (): string => 'bar')->withMime('image/png');
             }
         };
 
@@ -811,7 +839,7 @@ class MailMailableTest extends TestCase
         {
             public function toMailAttachment()
             {
-                return Attachment::fromData(fn () => 'bar')->withMime('image/png');
+                return Attachment::fromData(fn (): string => 'bar')->withMime('image/png');
             }
         };
 
@@ -833,7 +861,7 @@ class MailMailableTest extends TestCase
             public function attachments()
             {
                 return [
-                    Attachment::fromData(fn () => 'bar')
+                    Attachment::fromData(fn (): string => 'bar')
                         ->withMime('image/png')
                         ->as('foo.jpg'),
                 ];
@@ -843,7 +871,7 @@ class MailMailableTest extends TestCase
         {
             public function toMailAttachment()
             {
-                return Attachment::fromData(fn () => 'bar');
+                return Attachment::fromData(fn (): string => 'bar');
             }
         };
 
@@ -973,7 +1001,7 @@ class MailMailableTest extends TestCase
         $this->assertFalse($mailable->hasAttachedData('data', 'bar.jpg', ['mime' => 'text/html']));
 
         $mailable = new WelcomeMailableStub;
-        $mailable->attach(Attachment::fromData(fn () => 'data', 'foo.jpg'));
+        $mailable->attach(Attachment::fromData(fn (): string => 'data', 'foo.jpg'));
 
         $this->assertTrue($mailable->hasAttachedData('data', 'foo.jpg'));
         $this->assertFalse($mailable->hasAttachedData('xxxx', 'foo.jpg'));
@@ -981,7 +1009,7 @@ class MailMailableTest extends TestCase
         $this->assertFalse($mailable->hasAttachedData('data', 'foo.jpg', ['mime' => 'text/css']));
 
         $mailable = new WelcomeMailableStub;
-        $mailable->attach(Attachment::fromData(fn () => 'data', 'bar.jpg')->withMime('text/css'));
+        $mailable->attach(Attachment::fromData(fn (): string => 'data', 'bar.jpg')->withMime('text/css'));
 
         $this->assertTrue($mailable->hasAttachedData('data', 'bar.jpg', ['mime' => 'text/css']));
         $this->assertFalse($mailable->hasAttachedData('xxxx', 'bar.jpg', ['mime' => 'text/css']));
@@ -1111,6 +1139,8 @@ class MailMailableTest extends TestCase
 
     public function testAssertHasAttachmentFromStorage(): void
     {
+        $this->stubMailer();
+
         $mailable = new class() extends Mailable
         {
             public function build()
@@ -1169,7 +1199,7 @@ class MailMailableTest extends TestCase
 
     public function testMailableHeadersGetSent(): void
     {
-        $view = Mockery::mock(Factory::class);
+        $view = Double::for(Factory::class);
 
         $mailer = new Mailer('array', $view, new ArrayTransport);
 
@@ -1189,6 +1219,29 @@ class MailMailableTest extends TestCase
         $this->assertTrue($sentMessage->getOriginalMessage()->getHeaders()->has('x-custom-header'));
         $this->assertSame('X-Custom-Header', $sentMessage->getOriginalMessage()->getHeaders()->get('x-custom-header')->getName());
         $this->assertSame('Custom Value', $sentMessage->getOriginalMessage()->getHeaders()->get('x-custom-header')->getValue());
+    }
+
+    public function testMailableIsReleasedWithoutGarbageCollectionAfterSendingWithHeaders(): void
+    {
+        $mailer = new Mailer('array', Double::for(Factory::class), new ArrayTransport);
+
+        gc_disable();
+
+        try {
+            $mailable = new MailableHeadersStub;
+            $mailable->to('hello@laravel.com');
+            $mailable->from('taylor@laravel.com');
+            $mailable->html('test content');
+
+            $mailer->send($mailable);
+
+            $reference = WeakReference::create($mailable);
+            unset($mailable);
+
+            $this->assertNull($reference->get());
+        } finally {
+            gc_enable();
+        }
     }
 
     public function testMailableAttributesInBuild(): void
@@ -1230,7 +1283,7 @@ class MailMailableTest extends TestCase
         $mail->tap(fn ($mailable) => $mailable->to('taylor@laravel.com', 'Taylor Otwell'));
         $mail->tap(fn ($mailable) => $mailable->subject('Test Subject!'));
 
-        $mail->tap(function ($mailable) {
+        $mail->tap(function ($mailable): void {
             $mailable->assertTo('taylor@laravel.com')
                 ->assertHasSubject('Test Subject!');
         });

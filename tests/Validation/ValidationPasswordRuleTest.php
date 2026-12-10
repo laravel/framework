@@ -58,7 +58,7 @@ class ValidationPasswordRuleTest extends TestCase
     public function testConditional()
     {
         $is_privileged_user = true;
-        $rule = (new Password(8))->when($is_privileged_user, function ($rule) {
+        $rule = (new Password(8))->when($is_privileged_user, function ($rule): void {
             $rule->symbols();
         });
         $this->assertInstanceOf(Password::class, $rule);
@@ -68,7 +68,7 @@ class ValidationPasswordRuleTest extends TestCase
         ]);
 
         $is_privileged_user = false;
-        $rule = (new Password(8))->when($is_privileged_user, function ($rule) {
+        $rule = (new Password(8))->when($is_privileged_user, function ($rule): void {
             $rule->symbols();
         });
         $this->assertInstanceOf(Password::class, $rule);
@@ -166,7 +166,6 @@ class ValidationPasswordRuleTest extends TestCase
      * uncompromised password rule never depends on a real, flaky network call.
      *
      * @param  array<string, int>  $breachCountsByPassword
-     * @return void
      */
     protected function fakePwnedPasswordsApi(array $breachCountsByPassword): void
     {
@@ -187,7 +186,11 @@ class ValidationPasswordRuleTest extends TestCase
 
     public function testMessagesOrder()
     {
-        $makeRules = function () {
+        $this->fakePwnedPasswordsApi([
+            'abcabcabc!' => 1000,
+        ]);
+
+        $makeRules = function (): array {
             return ['required', Password::min(8)->mixedCase()->numbers()];
         };
 
@@ -217,7 +220,7 @@ class ValidationPasswordRuleTest extends TestCase
 
         $this->passes($makeRules(), ['4564654564564Abc']);
 
-        $makeRules = function () {
+        $makeRules = function (): array {
             return ['nullable', 'confirmed', Password::min(8)->letters()->symbols()->uncompromised()];
         };
 
@@ -347,7 +350,7 @@ class ValidationPasswordRuleTest extends TestCase
 
     public function testPassesWithCustomRules()
     {
-        $closureRule = function ($attribute, $value, $fail) {
+        $closureRule = function ($attribute, $value, $fail): void {
             if ($value !== 'aa') {
                 $fail('Custom rule closure failed');
             }
@@ -591,7 +594,7 @@ class ValidationPasswordRuleTest extends TestCase
     {
         $container = Container::getInstance();
 
-        $container->bind('translator', function () {
+        $container->bind('translator', function (): Translator {
             return new Translator(
                 new ArrayLoader, 'en'
             );

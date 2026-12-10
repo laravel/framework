@@ -30,13 +30,13 @@ class DatabaseEloquentPolymorphicIntegrationTest extends TestCase
      */
     public function createSchema()
     {
-        $this->schema()->create('users', function ($table) {
+        $this->schema()->create('users', function ($table): void {
             $table->increments('id');
             $table->string('email')->unique();
             $table->timestamps();
         });
 
-        $this->schema()->create('posts', function ($table) {
+        $this->schema()->create('posts', function ($table): void {
             $table->increments('id');
             $table->integer('user_id');
             $table->string('title');
@@ -44,7 +44,7 @@ class DatabaseEloquentPolymorphicIntegrationTest extends TestCase
             $table->timestamps();
         });
 
-        $this->schema()->create('comments', function ($table) {
+        $this->schema()->create('comments', function ($table): void {
             $table->increments('id');
             $table->integer('commentable_id');
             $table->string('commentable_type');
@@ -53,7 +53,7 @@ class DatabaseEloquentPolymorphicIntegrationTest extends TestCase
             $table->timestamps();
         });
 
-        $this->schema()->create('likes', function ($table) {
+        $this->schema()->create('likes', function ($table): void {
             $table->increments('id');
             $table->integer('likeable_id');
             $table->string('likeable_type');
@@ -63,8 +63,6 @@ class DatabaseEloquentPolymorphicIntegrationTest extends TestCase
 
     /**
      * Tear down the database schema.
-     *
-     * @return void
      */
     protected function tearDown(): void
     {
@@ -162,6 +160,95 @@ class DatabaseEloquentPolymorphicIntegrationTest extends TestCase
         $this->assertEquals(2, $likes[2]->likeable->likes_count);
     }
 
+    public function testFindOrNewReturnsNewMorphModelWithMorphKeysSet()
+    {
+        $post = $this->createPost();
+
+        $comment = $post->comments()->findOrNew(999);
+
+        $this->assertFalse($comment->exists);
+        $this->assertSame($post->id, $comment->commentable_id);
+        $this->assertSame(TestPost::class, $comment->commentable_type);
+    }
+
+    public function testFindOrNewReturnsExistingMorphModel()
+    {
+        $post = $this->createPost();
+        $existing = $post->comments()->create(['body' => 'foo', 'user_id' => 1]);
+
+        $comment = $post->comments()->findOrNew($existing->id);
+
+        $this->assertTrue($comment->exists);
+        $this->assertSame($existing->id, $comment->id);
+    }
+
+    public function testFirstOrNewReturnsNewMorphModelWithMorphKeysSet()
+    {
+        $post = $this->createPost();
+
+        $comment = $post->comments()->firstOrNew(['body' => 'foo'], ['user_id' => 1]);
+
+        $this->assertFalse($comment->exists);
+        $this->assertSame('foo', $comment->body);
+        $this->assertSame(1, $comment->user_id);
+        $this->assertSame($post->id, $comment->commentable_id);
+        $this->assertSame(TestPost::class, $comment->commentable_type);
+        $this->assertSame(0, DB::table('comments')->count());
+    }
+
+    public function testFirstOrCreateCreatesMorphModelWithMorphKeysSet()
+    {
+        $post = $this->createPost();
+
+        $comment = $post->comments()->firstOrCreate(['body' => 'foo'], ['user_id' => 1]);
+
+        $this->assertTrue($comment->wasRecentlyCreated);
+        $this->assertMorphRow($post);
+
+        $found = $post->comments()->firstOrCreate(['body' => 'foo'], ['user_id' => 2]);
+
+        $this->assertFalse($found->wasRecentlyCreated);
+        $this->assertSame(1, DB::table('comments')->count());
+    }
+
+    public function testFirstOrCreateIgnoresRowsOfAnotherMorphType()
+    {
+        $post = $this->createPost();
+        DB::table('comments')->insert(['commentable_id' => $post->id, 'commentable_type' => 'other', 'body' => 'foo', 'user_id' => 9]);
+
+        $comment = $post->comments()->firstOrCreate(['body' => 'foo'], ['user_id' => 1]);
+
+        $this->assertTrue($comment->wasRecentlyCreated);
+        $this->assertSame(TestPost::class, $comment->commentable_type);
+        $this->assertSame(2, DB::table('comments')->count());
+    }
+
+    public function testCreateOrFirstCreatesMorphModelWithMorphKeysSet()
+    {
+        $post = $this->createPost();
+
+        $comment = $post->comments()->createOrFirst(['body' => 'foo', 'user_id' => 1]);
+
+        $this->assertTrue($comment->wasRecentlyCreated);
+        $this->assertMorphRow($post);
+    }
+
+    public function testUpdateOrCreateCreatesMorphModelWithMorphKeysSet()
+    {
+        $post = $this->createPost();
+
+        $comment = $post->comments()->updateOrCreate(['body' => 'foo'], ['user_id' => 1]);
+
+        $this->assertTrue($comment->wasRecentlyCreated);
+        $this->assertMorphRow($post);
+
+        $updated = $post->comments()->updateOrCreate(['body' => 'foo'], ['user_id' => 2]);
+
+        $this->assertFalse($updated->wasRecentlyCreated);
+        $this->assertSame(1, DB::table('comments')->count());
+        $this->assertSame(2, DB::table('comments')->value('user_id'));
+    }
+
     /**
      * Helpers...
      */
@@ -172,6 +259,22 @@ class DatabaseEloquentPolymorphicIntegrationTest extends TestCase
         $taylor->posts()->create(['title' => 'A title', 'body' => 'A body'])
             ->comments()->create(['body' => 'A comment body', 'user_id' => 1])
             ->likes()->create([]);
+    }
+
+    protected function createPost(): TestPost
+    {
+        return TestPost::create(['user_id' => 1, 'title' => 'Title', 'body' => 'Body']);
+    }
+
+    protected function assertMorphRow(TestPost $post): void
+    {
+        $row = DB::table('comments')->first();
+
+        $this->assertSame(1, DB::table('comments')->count());
+        $this->assertSame($post->id, $row->commentable_id);
+        $this->assertSame(TestPost::class, $row->commentable_type);
+        $this->assertSame('foo', $row->body);
+        $this->assertSame(1, $row->user_id);
     }
 
     /**

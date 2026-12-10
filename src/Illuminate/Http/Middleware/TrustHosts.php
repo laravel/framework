@@ -30,8 +30,6 @@ class TrustHosts
 
     /**
      * Create a new middleware instance.
-     *
-     * @param  \Illuminate\Contracts\Foundation\Application  $app
      */
     public function __construct(Application $app)
     {
@@ -46,7 +44,9 @@ class TrustHosts
     public function hosts()
     {
         if (is_null(static::$alwaysTrust)) {
-            return [$this->allSubdomainsOfApplicationUrl()];
+            return [static::$subdomains === false
+                ? $this->applicationUrlWithoutSubdomains()
+                : $this->allSubdomainsOfApplicationUrl()];
         }
 
         $hosts = match (true) {
@@ -65,7 +65,6 @@ class TrustHosts
     /**
      * Handle the incoming request.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  \Closure  $next
      * @return \Illuminate\Http\Response
      */
@@ -81,11 +80,10 @@ class TrustHosts
     /**
      * Specify the hosts that should always be trusted.
      *
-     * @param  array<int, string>|(callable(): array<int, string>)  $hosts
-     * @param  bool  $subdomains
+     * @param  array<int, string>|(callable(): array<int, string>)|null  $hosts
      * @return void
      */
-    public static function at(array|callable $hosts, bool $subdomains = true)
+    public static function at(array|callable|null $hosts, bool $subdomains = true)
     {
         static::$alwaysTrust = $hosts;
         static::$subdomains = $subdomains;
@@ -111,6 +109,18 @@ class TrustHosts
     {
         if ($host = parse_url($this->app['config']->get('app.url'), PHP_URL_HOST)) {
             return '^(.+\.)?'.preg_quote($host).'$';
+        }
+    }
+
+    /**
+     * Get a regular expression matching only the application URL, excluding its subdomains.
+     *
+     * @return string|null
+     */
+    protected function applicationUrlWithoutSubdomains()
+    {
+        if ($host = parse_url($this->app['config']->get('app.url'), PHP_URL_HOST)) {
+            return '^'.preg_quote($host).'$';
         }
     }
 

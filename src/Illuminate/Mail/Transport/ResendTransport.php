@@ -126,7 +126,11 @@ class ResendTransport extends AbstractTransport
 
         $messageId = $result->id;
 
-        $email->getHeaders()->addHeader('X-Resend-Email-ID', $messageId);
+        $message->setMessageId($messageId);
+
+        if ($message->getOriginalMessage() instanceof \Symfony\Component\Mime\Message) {
+            $message->getOriginalMessage()->getHeaders()->addHeader('X-Resend-Email-ID', $messageId);
+        }
     }
 
     /**
@@ -134,7 +138,7 @@ class ResendTransport extends AbstractTransport
      */
     protected function getRecipients(Email $email, Envelope $envelope): array
     {
-        return array_filter($envelope->getRecipients(), function (Address $address) use ($email) {
+        return array_filter($envelope->getRecipients(), function (Address $address) use ($email): bool {
             return in_array($address, array_merge($email->getCc(), $email->getBcc()), true) === false;
         });
     }

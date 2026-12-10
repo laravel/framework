@@ -5,11 +5,15 @@ namespace Illuminate\Tests\Redis;
 use Illuminate\Contracts\Redis\Connector;
 use Illuminate\Foundation\Application;
 use Illuminate\Redis\RedisManager;
-use Mockery;
+use JMac\Testing\Double;
+use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
+use JMac\Testing\Matching\Argument;
 use PHPUnit\Framework\TestCase;
 
 class RedisManagerExtensionTest extends TestCase
 {
+    use VerifiesDoubles;
+
     /**
      * @var \Illuminate\Redis\RedisManager
      */
@@ -36,7 +40,7 @@ class RedisManagerExtensionTest extends TestCase
             ],
         ]);
 
-        $this->redis->extend('my_custom_driver', function () {
+        $this->redis->extend('my_custom_driver', function (): FakeRedisConnector {
             return new FakeRedisConnector;
         });
     }
@@ -71,12 +75,10 @@ class RedisManagerExtensionTest extends TestCase
             ],
         ]);
         $redis->extend('my_custom_driver', function () use ($config) {
-            return Mockery::mock(Connector::class)
-                ->expects('connectToCluster')
-                ->withArgs(function ($configArg) use ($config) {
-                    return $config === $configArg;
-                })
-                ->getMock();
+            $connector = Double::for(Connector::class);
+            $connector->expects('connectToCluster')->with($config, Argument::remaining());
+
+            return $connector;
         });
 
         $redis->resolve($name);
@@ -108,8 +110,6 @@ class FakeRedisConnector implements Connector
     /**
      * Create a new clustered Predis connection.
      *
-     * @param  array  $config
-     * @param  array  $options
      * @return string
      */
     public function connect(array $config, array $options)
@@ -120,9 +120,6 @@ class FakeRedisConnector implements Connector
     /**
      * Create a new clustered Predis connection.
      *
-     * @param  array  $config
-     * @param  array  $clusterOptions
-     * @param  array  $options
      * @return string
      */
     public function connectToCluster(array $config, array $clusterOptions, array $options)

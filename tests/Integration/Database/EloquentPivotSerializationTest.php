@@ -14,30 +14,30 @@ class EloquentPivotSerializationTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('email');
             $table->timestamps();
         });
 
-        Schema::create('projects', function (Blueprint $table) {
+        Schema::create('projects', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name');
             $table->timestamps();
         });
 
-        Schema::create('project_users', function (Blueprint $table) {
+        Schema::create('project_users', function (Blueprint $table): void {
             $table->integer('user_id');
             $table->integer('project_id');
         });
 
-        Schema::create('tags', function (Blueprint $table) {
+        Schema::create('tags', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name');
             $table->timestamps();
         });
 
-        Schema::create('taggables', function (Blueprint $table) {
+        Schema::create('taggables', function (Blueprint $table): void {
             $table->integer('tag_id');
             $table->integer('taggable_id');
             $table->string('taggable_type');
@@ -125,11 +125,8 @@ class PivotSerializationTestClass
 {
     use SerializesModels;
 
-    public $pivot;
-
-    public function __construct($pivot)
+    public function __construct(public $pivot)
     {
-        $this->pivot = $pivot;
     }
 }
 
@@ -137,11 +134,8 @@ class PivotSerializationTestCollectionClass
 {
     use SerializesModels;
 
-    public $pivots;
-
-    public function __construct($pivots)
+    public function __construct(public $pivots)
     {
-        $this->pivots = $pivots;
     }
 }
 

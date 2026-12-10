@@ -264,7 +264,6 @@ class Sleep
     /**
      * Sleep while a given callback returns "true".
      *
-     * @param  \Closure  $callback
      * @return $this
      */
     public function while(Closure $callback)
@@ -277,7 +276,6 @@ class Sleep
     /**
      * Specify a callback that should be executed after sleeping.
      *
-     * @param  callable  $then
      * @return mixed
      */
     public function then(callable $then)
@@ -374,7 +372,7 @@ class Sleep
             $this->pending = 0;
         }
 
-        return tap($this->pending, function () {
+        return tap($this->pending, function (): void {
             $this->pending = null;
         });
     }
@@ -437,7 +435,7 @@ class Sleep
 
             (new Collection($sequence))
                 ->zip(static::$sequence)
-                ->eachSpread(function (?Sleep $expected, CarbonInterval $actual) {
+                ->eachSpread(function (?Sleep $expected, CarbonInterval $actual): void {
                     if ($expected === null) {
                         return;
                     }

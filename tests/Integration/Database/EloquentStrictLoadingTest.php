@@ -21,17 +21,17 @@ class EloquentStrictLoadingTest extends DatabaseTestCase
 
     protected function afterRefreshingDatabase()
     {
-        Schema::create('test_model1', function (Blueprint $table) {
+        Schema::create('test_model1', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('number')->default(1);
         });
 
-        Schema::create('test_model2', function (Blueprint $table) {
+        Schema::create('test_model2', function (Blueprint $table): void {
             $table->increments('id');
             $table->foreignId('model_1_id');
         });
 
-        Schema::create('test_model3', function (Blueprint $table) {
+        Schema::create('test_model3', function (Blueprint $table): void {
             $table->increments('id');
             $table->foreignId('model_2_id');
         });
@@ -119,7 +119,11 @@ class EloquentStrictLoadingTest extends DatabaseTestCase
     {
         Event::fake();
 
-        Model::handleLazyLoadingViolationUsing(function ($model, $key) {
+        $callbackException = null;
+
+        Model::handleLazyLoadingViolationUsing(function ($model, $key, $exception) use (&$callbackException): void {
+            $callbackException = $exception;
+
             event(new ViolatedLazyLoadingEvent($model, $key));
         });
 
@@ -131,6 +135,8 @@ class EloquentStrictLoadingTest extends DatabaseTestCase
         $models[0]->modelTwos;
 
         Event::assertDispatched(ViolatedLazyLoadingEvent::class);
+        $this->assertInstanceOf(LazyLoadingViolationException::class, $callbackException);
+        $this->assertSame(EloquentStrictLoadingTestModel1::class, $callbackException->model);
     }
 
     public function testStrictModeWithOverriddenHandlerOnLazyLoading()
@@ -158,6 +164,18 @@ class EloquentStrictLoadingTest extends DatabaseTestCase
     {
         $model1 = EloquentStrictLoadingTestModel1WithLocalPreventsLazyLoading::create();
         $this->assertInstanceOf(Collection::class, $model1->modelTwos);
+    }
+
+    public function testStrictModeThrowsAnExceptionOnLazyLoadingWithCursor()
+    {
+        $this->expectException(LazyLoadingViolationException::class);
+        $this->expectExceptionMessage('Attempted to lazy load');
+
+        EloquentStrictLoadingTestModel1::create();
+
+        foreach (EloquentStrictLoadingTestModel1::cursor() as $model) {
+            $model->modelTwos;
+        }
     }
 }
 
@@ -224,12 +242,9 @@ class EloquentStrictLoadingTestModel3 extends Model
 
 class ViolatedLazyLoadingEvent
 {
-    public $model;
-    public $key;
-
-    public function __construct($model, $key)
-    {
-        $this->model = $model;
-        $this->key = $key;
+    public function __construct(
+        public $model,
+        public $key,
+    ) {
     }
 }

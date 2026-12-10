@@ -13,18 +13,18 @@ use Illuminate\Database\Eloquent\ModelInfo;
 use Illuminate\Database\Eloquent\ModelInspector;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Schema\Blueprint;
-use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Tests\Integration\Http\Fixtures\ModelInspectorTestModelResource;
 
 class ModelInspectorTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('parent_test_models', function (Blueprint $table) {
+        Schema::create('parent_test_models', function (Blueprint $table): void {
             $table->id();
         });
-        Schema::create('model_info_extractor_test_model', function (Blueprint $table) {
+        Schema::create('model_info_extractor_test_model', function (Blueprint $table): void {
             $table->increments('id');
             $table->uuid();
             $table->string('name');
@@ -221,9 +221,5 @@ class ModelInspectorTestModelEloquentCollection extends Collection
 }
 
 class ModelInspectorTestModelBuilder extends Builder
-{
-}
-
-class ModelInspectorTestModelResource extends JsonResource
 {
 }

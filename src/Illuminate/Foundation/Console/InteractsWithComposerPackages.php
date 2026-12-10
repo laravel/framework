@@ -11,11 +11,9 @@ trait InteractsWithComposerPackages
     /**
      * Installs the given Composer Packages into the application.
      *
-     * @param  string  $composer
-     * @param  array  $packages
      * @return bool
      */
-    protected function requireComposerPackages(string $composer, array $packages)
+    protected function requireComposerPackages(string $composer, array $packages, bool $pretend = false)
     {
         if ($composer !== 'global') {
             $command = [$this->phpBinary(), $composer, 'require'];
@@ -23,12 +21,17 @@ trait InteractsWithComposerPackages
 
         $command = array_merge(
             $command ?? ['composer', 'require'],
+            ['--with-all-dependencies'],
             $packages,
         );
 
+        if ($pretend) {
+            $command[] = '--dry-run';
+        }
+
         return ! (new Process($command, $this->laravel->basePath(), ['COMPOSER_MEMORY_LIMIT' => '-1']))
             ->setTimeout(null)
-            ->run(function ($type, $output) {
+            ->run(function ($type, $output): void {
                 $this->output->write($output);
             });
     }

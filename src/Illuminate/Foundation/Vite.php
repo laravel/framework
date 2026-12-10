@@ -480,10 +480,10 @@ class Vite implements Htmlable
         return (new Collection($entrypoints))
             ->flatMap(fn ($entrypoint) => (new Collection($manifest[$entrypoint]['dynamicImports'] ?? []))
                 ->map(fn ($import) => $manifest[$import])
-                ->filter(fn ($chunk) => str_ends_with($chunk['file'], '.js') || str_ends_with($chunk['file'], '.css'))
+                ->filter(fn ($chunk): bool => str_ends_with($chunk['file'], '.js') || str_ends_with($chunk['file'], '.css'))
                 ->flatMap($f = function ($chunk) use (&$f, $manifest, &$discoveredImports) {
                     return (new Collection([...$chunk['imports'] ?? [], ...$chunk['dynamicImports'] ?? []]))
-                        ->reject(function ($import) use (&$discoveredImports) {
+                        ->reject(function ($import) use (&$discoveredImports): bool {
                             if (isset($discoveredImports[$import])) {
                                 return true;
                             }
@@ -495,7 +495,7 @@ class Vite implements Htmlable
                                 $f($manifest[$import])
                             ), new Collection([$chunk]))
                         ->merge((new Collection($chunk['css'] ?? []))->map(
-                            fn ($css) => (new Collection($manifest))->first(fn ($chunk) => $chunk['file'] === $css) ?? [
+                            fn ($css) => (new Collection($manifest))->first(fn ($chunk): bool => $chunk['file'] === $css) ?? [
                                 'file' => $css,
                             ],
                         ));
@@ -513,11 +513,11 @@ class Vite implements Htmlable
                         'href' => $url,
                     ]))->reject(
                         fn ($value) => in_array($value, [null, false], true)
-                    )->mapWithKeys(fn ($value, $key) => [
+                    )->mapWithKeys(fn ($value, $key): array => [
                         $key = (is_int($key) ? $value : $key) => $value === true ? $key : $value,
                     ])->all();
                 })
-                ->reject(fn ($attributes) => isset($this->preloadedAssets[$attributes['href']])))
+                ->reject(fn ($attributes): bool => isset($this->preloadedAssets[$attributes['href']])))
             ->unique('href')
             ->values()
             ->pipe(fn ($assets) => with(Js::from($assets), fn ($assets) => match ($this->prefetchStrategy) {
@@ -828,7 +828,7 @@ class Vite implements Htmlable
     {
         return (new Collection($attributes))
             ->reject(fn ($value, $key) => in_array($value, [false, null], true))
-            ->flatMap(fn ($value, $key) => $value === true ? [$key] : [$key => $value])
+            ->flatMap(fn ($value, $key): array => $value === true ? [$key] : [$key => $value])
             ->map(fn ($value, $key) => is_int($key) ? $value : $key.'="'.$value.'"')
             ->values()
             ->all();
@@ -873,7 +873,21 @@ class Vite implements Htmlable
      */
     protected function hotAsset($asset)
     {
-        return rtrim(file_get_contents($this->hotFile())).'/'.$asset;
+        return $this->devServerUrl().'/'.$asset;
+    }
+
+    /**
+     * Get the URL of the running Vite development server.
+     *
+     * @return string|null
+     */
+    public function devServerUrl()
+    {
+        if (! $this->isRunningHot()) {
+            return null;
+        }
+
+        return rtrim(file_get_contents($this->hotFile()));
     }
 
     /**
@@ -1008,6 +1022,19 @@ class Vite implements Htmlable
      */
     protected function resolveImports($manifest, $chunk, $seen = [])
     {
+        return $this->collectImports($manifest, $chunk, $seen);
+    }
+
+    /**
+     * Recursively collect the imports for the given chunk, visiting each chunk only once.
+     *
+     * @param  array  $manifest
+     * @param  array  $chunk
+     * @param  array  $seen
+     * @return array
+     */
+    protected function collectImports($manifest, $chunk, &$seen)
+    {
         $imports = [];
 
         foreach ($chunk['imports'] ?? [] as $import) {
@@ -1020,7 +1047,7 @@ class Vite implements Htmlable
             $imports[] = $import;
 
             if (isset($manifest[$import])) {
-                $imports = array_merge($imports, $this->resolveImports($manifest, $manifest[$import], $seen));
+                $imports = array_merge($imports, $this->collectImports($manifest, $manifest[$import], $seen));
             }
         }
 

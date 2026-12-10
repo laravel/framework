@@ -53,7 +53,7 @@ class ContainerCallTest extends TestCase
     public function testCallWithStaticMethodNameString()
     {
         $container = new Container;
-        $result = $container->call('Illuminate\Tests\Container\ContainerStaticMethodStub::inject');
+        $result = $container->call(ContainerStaticMethodStub::class.'::inject');
         $this->assertInstanceOf(ContainerCallConcreteStub::class, $result[0]);
         $this->assertSame('taylor', $result[1]);
     }
@@ -113,13 +113,18 @@ class ContainerCallTest extends TestCase
     public function testClosureCallWithInjectedDependency()
     {
         $container = new Container;
-        $container->call(function (ContainerCallConcreteStub $stub) {
-            //
+        $resolved = $container->call(function (ContainerCallConcreteStub $stub) {
+            return $stub;
         }, ['foo' => 'bar']);
 
-        $container->call(function (ContainerCallConcreteStub $stub) {
-            //
-        }, ['foo' => 'bar', 'stub' => new ContainerCallConcreteStub]);
+        $this->assertInstanceOf(ContainerCallConcreteStub::class, $resolved);
+
+        $given = new ContainerCallConcreteStub;
+        $resolved = $container->call(function (ContainerCallConcreteStub $stub) {
+            return $stub;
+        }, ['foo' => 'bar', 'stub' => $given]);
+
+        $this->assertSame($given, $resolved);
     }
 
     public function testCallWithDependencies()
@@ -165,7 +170,7 @@ class ContainerCallTest extends TestCase
         $stub2 = new ContainerCallConcreteStub;
 
         $container = new Container;
-        $container->bind(ContainerCallConcreteStub::class, function () use ($stub1, $stub2) {
+        $container->bind(ContainerCallConcreteStub::class, function () use ($stub1, $stub2): array {
             return [
                 $stub1,
                 $stub2,

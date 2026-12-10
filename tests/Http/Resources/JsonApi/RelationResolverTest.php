@@ -28,7 +28,7 @@ class RelationResolverTest extends TestCase
     {
         $model = new RelationResolverTestModel(['id' => 1]);
 
-        $resolver = new RelationResolver('author', fn () => new RelationResolverTestResource($model));
+        $resolver = new RelationResolver('author', fn (): RelationResolverTestResource => new RelationResolverTestResource($model));
 
         $resolved = $resolver->handle(new RelationResolverTestModel);
 
@@ -40,7 +40,7 @@ class RelationResolverTest extends TestCase
     {
         $model = new RelationResolverTestModel(['id' => 1]);
 
-        $resolver = new RelationResolver('comments', fn () => new EloquentCollection([$model]));
+        $resolver = new RelationResolver('comments', fn (): EloquentCollection => new EloquentCollection([$model]));
 
         $resolved = $resolver->handle(new RelationResolverTestModel);
 

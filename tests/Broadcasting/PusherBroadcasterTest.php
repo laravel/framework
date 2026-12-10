@@ -4,12 +4,18 @@ namespace Illuminate\Tests\Broadcasting;
 
 use Illuminate\Broadcasting\Broadcasters\PusherBroadcaster;
 use Illuminate\Http\Request;
-use Mockery;
+use JMac\Testing\Double;
+use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
+use Pusher\Pusher;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
+
+require_once __DIR__.'/Fixtures/PusherStub.php';
 
 class PusherBroadcasterTest extends TestCase
 {
+    use VerifiesDoubles;
+
     /**
      * @var \Illuminate\Broadcasting\Broadcasters\PusherBroadcaster
      */
@@ -19,28 +25,30 @@ class PusherBroadcasterTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->pusher = Mockery::mock('Pusher\Pusher');
-        $this->broadcaster = Mockery::mock(PusherBroadcaster::class, [$this->pusher])->makePartial();
+        $this->pusher = Double::for(Pusher::class);
+        $this->broadcaster = new PusherBroadcaster($this->pusher->instance());
     }
 
     public function testAuthCallValidAuthenticationResponseWithPrivateChannelWhenCallbackReturnTrue()
     {
-        $this->broadcaster->channel('test', function () {
+        $this->broadcaster->channel('test', function (): bool {
             return true;
         });
 
-        $this->broadcaster->expects('validAuthenticationResponse');
+        $data = ['auth' => 'abcd:efgh'];
 
-        $this->broadcaster->auth(
+        $this->pusher->expects('socket_auth')->with('private-test', 'abcd.1234')->returns(json_encode($data));
+
+        $this->assertEquals($data, $this->broadcaster->auth(
             $this->getMockRequestWithUserForChannel('private-test')
-        );
+        ));
     }
 
     public function testAuthThrowAccessDeniedHttpExceptionWithPrivateChannelWhenCallbackReturnFalse()
     {
         $this->expectException(AccessDeniedHttpException::class);
 
-        $this->broadcaster->channel('test', function () {
+        $this->broadcaster->channel('test', function (): bool {
             return false;
         });
 
@@ -49,11 +57,22 @@ class PusherBroadcasterTest extends TestCase
         );
     }
 
+    public function testAuthRejectsArrayChannelName()
+    {
+        $this->expectException(AccessDeniedHttpException::class);
+
+        $request = $this->getMockRequestWithUserForChannel(
+            ['private-test']
+        );
+
+        $this->broadcaster->auth($request);
+    }
+
     public function testAuthThrowAccessDeniedHttpExceptionWithPrivateChannelWhenRequestUserNotFound()
     {
         $this->expectException(AccessDeniedHttpException::class);
 
-        $this->broadcaster->channel('test', function () {
+        $this->broadcaster->channel('test', function (): bool {
             return true;
         });
 
@@ -69,18 +88,20 @@ class PusherBroadcasterTest extends TestCase
             return $returnData;
         });
 
-        $this->broadcaster->expects('validAuthenticationResponse');
+        $data = ['auth' => 'abcd:efgh', 'channel_data' => ['user_id' => 42, 'user_info' => $returnData]];
 
-        $this->broadcaster->auth(
+        $this->pusher->expects('presence_auth')->with('presence-test', 'abcd.1234', 42, $returnData)->returns(json_encode($data));
+
+        $this->assertEquals($data, $this->broadcaster->auth(
             $this->getMockRequestWithUserForChannel('presence-test')
-        );
+        ));
     }
 
     public function testAuthThrowAccessDeniedHttpExceptionWithPresenceChannelWhenCallbackReturnNull()
     {
         $this->expectException(AccessDeniedHttpException::class);
 
-        $this->broadcaster->channel('test', function () {
+        $this->broadcaster->channel('test', function (): void {
             //
         });
 
@@ -93,12 +114,23 @@ class PusherBroadcasterTest extends TestCase
     {
         $this->expectException(AccessDeniedHttpException::class);
 
-        $this->broadcaster->channel('test', function () {
+        $this->broadcaster->channel('test', function (): array {
             return [1, 2, 3, 4];
         });
 
         $this->broadcaster->auth(
             $this->getMockRequestWithoutUserForChannel('presence-test')
+        );
+    }
+
+    public function testBroadcastTriggersEncryptedChannelsSeparately()
+    {
+        $this->pusher->expects('trigger')->with(['private-a', 'b'], 'event', ['foo' => 'bar'], []);
+        $this->pusher->expects('trigger')->with(['private-encrypted-c'], 'event', ['foo' => 'bar'], []);
+        $this->pusher->expects('trigger')->with(['private-encrypted-d'], 'event', ['foo' => 'bar'], []);
+
+        $this->broadcaster->broadcast(
+            ['private-a', 'private-encrypted-c', 'b', 'private-encrypted-d'], 'event', ['foo' => 'bar']
         );
     }
 
@@ -110,8 +142,7 @@ class PusherBroadcasterTest extends TestCase
             'auth' => 'abcd:efgh',
         ];
 
-        $this->pusher->expects('socket_auth')
-            ->andReturn(json_encode($data));
+        $this->pusher->expects('socket_auth')->returns(json_encode($data));
 
         $this->assertEquals(
             $data,
@@ -131,8 +162,7 @@ class PusherBroadcasterTest extends TestCase
             ],
         ];
 
-        $this->pusher->expects('presence_auth')
-            ->andReturn(json_encode($data));
+        $this->pusher->expects('presence_auth')->returns(json_encode($data));
 
         $this->assertEquals(
             $data,
@@ -142,16 +172,14 @@ class PusherBroadcasterTest extends TestCase
 
     public function testUserAuthenticationForPusher()
     {
-        $this->pusher
-            ->expects('getSettings')
-            ->andReturn([
-                'auth_key' => '278d425bdf160c739803',
-                'secret' => '7ad3773142a6692b25b8',
-            ]);
+        $this->pusher->expects('getSettings')->returns([
+            'auth_key' => '278d425bdf160c739803',
+            'secret' => '7ad3773142a6692b25b8',
+        ]);
 
-        $this->broadcaster = new PusherBroadcaster($this->pusher);
+        $this->broadcaster = new PusherBroadcaster($this->pusher->instance());
 
-        $this->broadcaster->resolveAuthenticatedUserUsing(function () {
+        $this->broadcaster->resolveAuthenticatedUserUsing(function (): array {
             return ['id' => '12345'];
         });
 
@@ -171,21 +199,22 @@ class PusherBroadcasterTest extends TestCase
      */
     protected function getMockRequestWithUserForChannel($channel)
     {
-        $request = Mockery::mock(Request::class);
-        $request->shouldReceive('all')->andReturn(['channel_name' => $channel, 'socket_id' => 'abcd.1234']);
+        $request = Request::create('/', 'POST', ['channel_name' => $channel, 'socket_id' => 'abcd.1234']);
 
-        $request->shouldReceive('input')
-            ->with('callback', false)
-            ->andReturn(false);
+        $user = new class
+        {
+            public function getAuthIdentifierForBroadcasting(): int
+            {
+                return 42;
+            }
 
-        $user = Mockery::mock('User');
-        $user->shouldReceive('getAuthIdentifierForBroadcasting')
-            ->andReturn(42);
-        $user->shouldReceive('getAuthIdentifier')
-            ->andReturn(42);
+            public function getAuthIdentifier(): int
+            {
+                return 42;
+            }
+        };
 
-        $request->shouldReceive('user')
-            ->andReturn($user);
+        $request->setUserResolver(fn () => $user);
 
         return $request;
     }
@@ -196,12 +225,6 @@ class PusherBroadcasterTest extends TestCase
      */
     protected function getMockRequestWithoutUserForChannel($channel)
     {
-        $request = Mockery::mock(Request::class);
-        $request->shouldReceive('all')->andReturn(['channel_name' => $channel]);
-
-        $request->shouldReceive('user')
-            ->andReturn(null);
-
-        return $request;
+        return Request::create('/', 'POST', ['channel_name' => $channel]);
     }
 }

@@ -10,6 +10,8 @@ use Illuminate\Cache\Limiters\LimiterTimeoutException;
 use Illuminate\Cache\Repository;
 use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Contracts\Cache\Store;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Sleep;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
@@ -27,20 +29,20 @@ class ConcurrencyLimiterTest extends TestCase
         $store = [];
 
         foreach (range(1, 2) as $i) {
-            (new ConcurrencyLimiterMockThatDoesntRelease($this->repository->getStore(), 'key', 2, 5))->block(2, function () use (&$store, $i) {
+            (new ConcurrencyLimiterMockThatDoesntRelease($this->repository->getStore(), 'key', 2, 5))->block(2, function () use (&$store, $i): void {
                 $store[] = $i;
             });
         }
 
         try {
-            (new ConcurrencyLimiterMockThatDoesntRelease($this->repository->getStore(), 'key', 2, 5))->block(0, function () use (&$store) {
+            (new ConcurrencyLimiterMockThatDoesntRelease($this->repository->getStore(), 'key', 2, 5))->block(0, function () use (&$store): void {
                 $store[] = 3;
             });
         } catch (Throwable $e) {
             $this->assertInstanceOf(LimiterTimeoutException::class, $e);
         }
 
-        (new ConcurrencyLimiterMockThatDoesntRelease($this->repository->getStore(), 'other_key', 2, 5))->block(2, function () use (&$store) {
+        (new ConcurrencyLimiterMockThatDoesntRelease($this->repository->getStore(), 'other_key', 2, 5))->block(2, function () use (&$store): void {
             $store[] = 4;
         });
 
@@ -52,7 +54,7 @@ class ConcurrencyLimiterTest extends TestCase
         $store = [];
 
         foreach (range(1, 4) as $i) {
-            (new ConcurrencyLimiter($this->repository->getStore(), 'key', 2, 5))->block(2, function () use (&$store, $i) {
+            (new ConcurrencyLimiter($this->repository->getStore(), 'key', 2, 5))->block(2, function () use (&$store, $i): void {
                 $store[] = $i;
             });
         }
@@ -62,25 +64,28 @@ class ConcurrencyLimiterTest extends TestCase
 
     public function testItReleasesLockIfTaskTookTooLong()
     {
+        Sleep::fake(syncWithCarbon: true);
+        Carbon::setTestNow(Carbon::now()->startOfSecond());
+
         $store = [];
 
         $lock = new ConcurrencyLimiterMockThatDoesntRelease($this->repository->getStore(), 'key', 1, 1);
 
-        $lock->block(2, function () use (&$store) {
+        $lock->block(2, function () use (&$store): void {
             $store[] = 1;
         });
 
         try {
-            $lock->block(0, function () use (&$store) {
+            $lock->block(0, function () use (&$store): void {
                 $store[] = 2;
             });
         } catch (Throwable $e) {
             $this->assertInstanceOf(LimiterTimeoutException::class, $e);
         }
 
-        usleep(1.2 * 1000000);
+        Sleep::usleep(1.2 * 1000000);
 
-        $lock->block(0, function () use (&$store) {
+        $lock->block(0, function () use (&$store): void {
             $store[] = 3;
         });
 
@@ -89,23 +94,26 @@ class ConcurrencyLimiterTest extends TestCase
 
     public function testItFailsImmediatelyOrRetriesForAWhileBasedOnAGivenTimeout()
     {
+        Sleep::fake(syncWithCarbon: true);
+        Carbon::setTestNow(Carbon::now()->startOfSecond());
+
         $store = [];
 
         $lock = new ConcurrencyLimiterMockThatDoesntRelease($this->repository->getStore(), 'key', 1, 2);
 
-        $lock->block(2, function () use (&$store) {
+        $lock->block(2, function () use (&$store): void {
             $store[] = 1;
         });
 
         try {
-            $lock->block(0, function () use (&$store) {
+            $lock->block(0, function () use (&$store): void {
                 $store[] = 2;
             });
         } catch (Throwable $e) {
             $this->assertInstanceOf(LimiterTimeoutException::class, $e);
         }
 
-        $lock->block(3, function () use (&$store) {
+        $lock->block(3, function () use (&$store): void {
             $store[] = 3;
         });
 
@@ -114,16 +122,19 @@ class ConcurrencyLimiterTest extends TestCase
 
     public function testItFailsAfterRetryTimeout()
     {
+        Sleep::fake(syncWithCarbon: true);
+        Carbon::setTestNow(Carbon::now()->startOfSecond());
+
         $store = [];
 
         $lock = new ConcurrencyLimiterMockThatDoesntRelease($this->repository->getStore(), 'key', 1, 10);
 
-        $lock->block(2, function () use (&$store) {
+        $lock->block(2, function () use (&$store): void {
             $store[] = 1;
         });
 
         try {
-            $lock->block(2, function () use (&$store) {
+            $lock->block(2, function () use (&$store): void {
                 $store[] = 2;
             });
         } catch (Throwable $e) {
@@ -131,6 +142,27 @@ class ConcurrencyLimiterTest extends TestCase
         }
 
         $this->assertEquals([1], $store);
+    }
+
+    public function testRetryTimeoutRespectsFakedSleep()
+    {
+        Sleep::fake(syncWithCarbon: true);
+        Carbon::setTestNow(Carbon::now()->startOfSecond());
+
+        $lock = new ConcurrencyLimiterMockThatDoesntRelease($this->repository->getStore(), 'key', 1, 10);
+
+        $lock->block(2, fn () => null);
+
+        try {
+            $lock->block(2, fn () => null, 500);
+            $this->fail('Expected LimiterTimeoutException.');
+        } catch (LimiterTimeoutException) {
+            // 2s timeout / 500ms faked sleeps advancing Carbon
+            Sleep::assertSleptTimes(4);
+        } finally {
+            Sleep::fake(false);
+            Carbon::setTestNow();
+        }
     }
 
     public function testItReleasesIfErrorIsThrown()
@@ -147,7 +179,7 @@ class ConcurrencyLimiterTest extends TestCase
         }
 
         $lock = new ConcurrencyLimiter($this->repository->getStore(), 'key', 1, 5);
-        $lock->block(1, function () use (&$store) {
+        $lock->block(1, function () use (&$store): void {
             $store[] = 1;
         });
 
@@ -162,7 +194,7 @@ class ConcurrencyLimiterTest extends TestCase
             ->limit(2)
             ->releaseAfter(5)
             ->block(2)
-            ->then(function () use (&$store) {
+            ->then(function () use (&$store): string {
                 $store[] = 1;
 
                 return 'ok';
@@ -180,7 +212,7 @@ class ConcurrencyLimiterTest extends TestCase
             ->limit(2)
             ->releaseAfter(5)
             ->block(2)
-            ->then(function () use (&$store) {
+            ->then(function () use (&$store): string {
                 $store[] = 1;
 
                 return 'ok';
@@ -198,7 +230,7 @@ class ConcurrencyLimiterTest extends TestCase
             ->limit(2)
             ->releaseAfter(5)
             ->block(2)
-            ->then(function () use (&$store) {
+            ->then(function () use (&$store): string {
                 $store[] = 1;
 
                 return 'ok';
@@ -212,7 +244,7 @@ class ConcurrencyLimiterTest extends TestCase
     {
         // Fill all slots using the backed enum's string value
         foreach (range(1, 2) as $i) {
-            (new ConcurrencyLimiterMockThatDoesntRelease($this->repository->getStore(), 'test-funnel', 2, 5))->block(2, function () {
+            (new ConcurrencyLimiterMockThatDoesntRelease($this->repository->getStore(), 'test-funnel', 2, 5))->block(2, function (): void {
             });
         }
 
@@ -222,10 +254,10 @@ class ConcurrencyLimiterTest extends TestCase
             ->releaseAfter(5)
             ->block(0)
             ->then(
-                function () {
+                function (): string {
                     return 'success';
                 },
-                function () {
+                function (): string {
                     return 'failed';
                 }
             );
@@ -251,7 +283,7 @@ class ConcurrencyLimiterTest extends TestCase
 
         // Fill all slots without releasing
         foreach (range(1, 2) as $i) {
-            (new ConcurrencyLimiterMockThatDoesntRelease($this->repository->getStore(), 'funnel-key', 2, 5))->block(2, function () use (&$store, $i) {
+            (new ConcurrencyLimiterMockThatDoesntRelease($this->repository->getStore(), 'funnel-key', 2, 5))->block(2, function () use (&$store, $i): void {
                 $store[] = $i;
             });
         }
@@ -262,10 +294,10 @@ class ConcurrencyLimiterTest extends TestCase
             ->releaseAfter(5)
             ->block(0)
             ->then(
-                function () use (&$store) {
+                function () use (&$store): void {
                     $store[] = 'success';
                 },
-                function ($e) use (&$store) {
+                function ($e) use (&$store): string {
                     $this->assertInstanceOf(LimiterTimeoutException::class, $e);
                     $store[] = 'failed';
 

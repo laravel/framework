@@ -2,7 +2,11 @@
 
 namespace Illuminate\Tests\Integration\Http\Resources\JsonApi;
 
+use Illuminate\Http\Request;
 use Illuminate\Http\Resources\JsonApi\JsonApiResource;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Route;
+use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\ArrayBackedJsonApiResource;
 use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\Comment;
 use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\Post;
 use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\PostResource;
@@ -451,8 +455,74 @@ class JsonApiResourceTest extends TestCase
             ->assertJsonPath('included.0.relationships.comments.data.0.id', (string) $publicComment->getKey());
 
         $this->assertFalse(collect($response->json('included'))->contains(
-            fn ($included) => $included['type'] === 'comments' && $included['id'] === (string) $privateComment->getKey()
+            fn ($included): bool => $included['type'] === 'comments' && $included['id'] === (string) $privateComment->getKey()
         ));
+    }
+
+    public function testItIgnoresNestedIncludesThatAreNotResourceRelationships()
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+
+        Comment::factory()->create([
+            'user_id' => $user->getKey(),
+        ]);
+
+        Comment::factory()->create([
+            'user_id' => $otherUser->getKey(),
+        ]);
+
+        $this->getJson("/users/{$user->getKey()}?".http_build_query(['include' => 'comments.truncate']))
+            ->assertOk()
+            ->assertJsonCount(1, 'included');
+
+        $this->assertSame(2, Comment::count());
+    }
+
+    public function testItIgnoresDeeplyNestedIncludesThatAreNotResourceRelationships()
+    {
+        $user = User::factory()->create();
+        $post = Post::factory()->create([
+            'user_id' => $user->getKey(),
+        ]);
+
+        Comment::factory()->create([
+            'post_id' => $post->getKey(),
+            'user_id' => $user->getKey(),
+        ]);
+
+        Comment::factory()->create();
+
+        $this->getJson("/users/{$user->getKey()}?".http_build_query(['include' => 'posts.comments.truncate']))
+            ->assertOk()
+            ->assertJsonCount(2, 'included');
+
+        $this->assertSame(2, Comment::count());
+    }
+
+    public function testItEagerLoadsNestedIncludesForAllRelatedModelsAtOnce()
+    {
+        $user = User::factory()->create();
+
+        $posts = Post::factory()->count(3)->create([
+            'user_id' => $user->getKey(),
+        ]);
+
+        foreach ($posts as $post) {
+            Comment::factory()->create([
+                'post_id' => $post->getKey(),
+                'user_id' => $user->getKey(),
+            ]);
+        }
+
+        DB::enableQueryLog();
+
+        $this->getJson("/users/{$user->getKey()}?".http_build_query(['include' => 'posts.comments']))
+            ->assertOk()
+            ->assertJsonCount(6, 'included');
+
+        // One query for the user, one for the posts and one for the comments of all posts...
+        $this->assertCount(3, DB::getQueryLog());
     }
 
     public function testItResolvesEachRelationshipClosureOnceWhenIncludingNestedRelationships()
@@ -735,6 +805,36 @@ class JsonApiResourceTest extends TestCase
             ->assertJsonMissing(['jsonapi', 'included']);
     }
 
+    public function testAttributesCanBeConditionallyMerged()
+    {
+        Route::get('things-with-merged-attributes/{id}', function ($id) {
+            return new class(['id' => (int) $id, 'name' => 'test', 'secret' => 'hidden', 'notes' => 'internal']) extends ArrayBackedJsonApiResource
+            {
+                public function toAttributes(Request $request)
+                {
+                    return [
+                        'name' => $this->resource['name'],
+                        $this->mergeWhen(false, ['secret' => $this->resource['secret']]),
+                        $this->mergeWhen(true, ['notes' => $this->resource['notes']]),
+                    ];
+                }
+            };
+        });
+
+        $this->getJson('/things-with-merged-attributes/99')
+            ->assertHeader('Content-type', 'application/vnd.api+json')
+            ->assertExactJson([
+                'data' => [
+                    'id' => '99',
+                    'type' => 'things',
+                    'attributes' => [
+                        'name' => 'test',
+                        'notes' => 'internal',
+                    ],
+                ],
+            ]);
+    }
+
     public function testSameModelWithTheSameResourceTypeIsDeduplicated()
     {
         $user = User::factory()->create();
@@ -767,8 +867,8 @@ class JsonApiResourceTest extends TestCase
         $included = $response->json('included');
         $types = array_column($included, 'type');
 
-        $this->assertCount(2, array_filter($types, fn (string $t) => $t === 'comments'));
-        $this->assertCount(1, array_filter($types, fn (string $t) => $t === 'users'));
+        $this->assertCount(2, array_filter($types, fn (string $t): bool => $t === 'comments'));
+        $this->assertCount(1, array_filter($types, fn (string $t): bool => $t === 'users'));
     }
 
     public function testDifferentModelInstancesWithSameTypeAndIdAreDeduplicated()

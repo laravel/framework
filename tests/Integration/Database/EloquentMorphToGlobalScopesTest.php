@@ -7,18 +7,21 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Eloquent\SoftDeletingScope;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Tests\Database\Fixtures\Models\Comment;
 use Illuminate\Tests\Integration\Database\DatabaseTestCase;
+use PHPUnit\Framework\Attributes\DataProvider;
+use WeakReference;
 
 class EloquentMorphToGlobalScopesTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->softDeletes();
         });
 
-        Schema::create('comments', function (Blueprint $table) {
+        Schema::create('comments', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('commentable_type');
             $table->integer('commentable_id');
@@ -41,7 +44,7 @@ class EloquentMorphToGlobalScopesTest extends DatabaseTestCase
 
     public function testWithoutGlobalScope()
     {
-        $comments = Comment::with(['commentable' => function ($query) {
+        $comments = Comment::with(['commentable' => function ($query): void {
             $query->withoutGlobalScopes([SoftDeletingScope::class]);
         }])->get();
 
@@ -51,12 +54,40 @@ class EloquentMorphToGlobalScopesTest extends DatabaseTestCase
 
     public function testWithoutGlobalScopes()
     {
-        $comments = Comment::with(['commentable' => function ($query) {
+        $comments = Comment::with(['commentable' => function ($query): void {
             $query->withoutGlobalScopes();
         }])->get();
 
         $this->assertNotNull($comments[0]->commentable);
         $this->assertNotNull($comments[1]->commentable);
+    }
+
+    #[DataProvider('softDeleteConstraints')]
+    public function testRelationIsReleasedWithoutGarbageCollectionAfterSoftDeleteConstraint(string $method)
+    {
+        $comment = Comment::first();
+
+        gc_disable();
+
+        try {
+            $relation = $comment->commentable()->{$method}();
+
+            $reference = WeakReference::create($relation);
+            unset($relation);
+
+            $this->assertNull($reference->get());
+        } finally {
+            gc_enable();
+        }
+    }
+
+    public static function softDeleteConstraints(): array
+    {
+        return [
+            'withTrashed' => ['withTrashed'],
+            'withoutTrashed' => ['withoutTrashed'],
+            'onlyTrashed' => ['onlyTrashed'],
+        ];
     }
 
     public function testLazyLoading()
@@ -65,16 +96,6 @@ class EloquentMorphToGlobalScopesTest extends DatabaseTestCase
         $post = $comment->commentable()->withoutGlobalScopes()->first();
 
         $this->assertNotNull($post);
-    }
-}
-
-class Comment extends Model
-{
-    public $timestamps = false;
-
-    public function commentable()
-    {
-        return $this->morphTo();
     }
 }
 

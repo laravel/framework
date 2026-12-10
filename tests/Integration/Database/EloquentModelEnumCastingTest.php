@@ -8,15 +8,18 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Tests\Database\Fixtures\Enums\ArrayableStatus;
+use Illuminate\Tests\Database\Fixtures\Enums\IntegerStatus;
+use Illuminate\Tests\Database\Fixtures\Enums\StringStatus;
 use ValueError;
 
-include_once 'Enums.php';
+include_once __DIR__.'/../../Database/Fixtures/Enums/Enums.php';
 
 class EloquentModelEnumCastingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('enum_casts', function (Blueprint $table) {
+        Schema::create('enum_casts', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('string_status', 100)->nullable();
             $table->json('string_status_collection')->nullable();
@@ -27,7 +30,7 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
             $table->string('arrayable_status')->nullable();
         });
 
-        Schema::create('unique_enum_casts', function (Blueprint $table) {
+        Schema::create('unique_enum_casts', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('string_status', 100)->unique();
         });

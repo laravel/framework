@@ -21,7 +21,7 @@ class MarkdownParserTest extends TestCase
     #[DataProvider('markdownDataProvider')]
     public function testItCanParseMarkdownString($given, $expected)
     {
-        tap(Markdown::parse($given), function ($html) use ($expected) {
+        tap(Markdown::parse($given), function ($html) use ($expected): void {
             $this->assertInstanceOf(HtmlString::class, $html);
 
             $this->assertStringEqualsStringIgnoringLineEndings($expected.PHP_EOL, (string) $html);
@@ -32,7 +32,7 @@ class MarkdownParserTest extends TestCase
     #[DataProvider('markdownEncodedDataProvider')]
     public function testItCanParseMarkdownEncodedString($given, $expected)
     {
-        tap(Markdown::parse($given, encoded: true), function ($html) use ($expected) {
+        tap(Markdown::parse($given, encoded: true), function ($html) use ($expected): void {
             $this->assertInstanceOf(HtmlString::class, $html);
 
             $this->assertStringEqualsStringIgnoringLineEndings($expected.PHP_EOL, (string) $html);
@@ -74,6 +74,13 @@ class MarkdownParserTest extends TestCase
             '<p>Visit &lt;span&gt;https://laravel.com/docs&lt;/span&gt; to browse the documentation</p>',
         ];
 
+        yield [new EncodedHtmlString('\[Laravel](https://laravel.com)'), '<p>\[Laravel](https://laravel.com)</p>'];
+
+        yield [
+            new EncodedHtmlString('!\[Welcome to Laravel](https://laravel.com/assets/img/welcome/background.svg)'),
+            '<p>!\[Welcome to Laravel](https://laravel.com/assets/img/welcome/background.svg)</p>',
+        ];
+
         yield [
             new EncodedHtmlString(new HtmlString('Visit <span>https://laravel.com/docs</span> to browse the documentation')),
             '<p>Visit <span>https://laravel.com/docs</span> to browse the documentation</p>',
@@ -91,7 +98,7 @@ class MarkdownParserTest extends TestCase
             \League\CommonMark\Extension\Strikethrough\StrikethroughExtension::class,
         ]);
 
-        tap(Markdown::parse('~~strikethrough text~~'), function ($html) {
+        tap(Markdown::parse('~~strikethrough text~~'), function ($html): void {
             $this->assertInstanceOf(HtmlString::class, $html);
 
             $expected = '<p><del>strikethrough text</del></p>';
@@ -105,7 +112,7 @@ class MarkdownParserTest extends TestCase
     {
         $this->configureMarkdownExtensions([]);
 
-        tap(Markdown::parse('~~strikethrough text~~'), function ($html) {
+        tap(Markdown::parse('~~strikethrough text~~'), function ($html): void {
             $this->assertInstanceOf(HtmlString::class, $html);
 
             $expected = '<p>~~strikethrough text~~</p>';
@@ -122,7 +129,7 @@ class MarkdownParserTest extends TestCase
             \League\CommonMark\Extension\TaskList\TaskListExtension::class,
         ]);
 
-        tap(Markdown::parse('~~strikethrough~~'), function ($html) {
+        tap(Markdown::parse('~~strikethrough~~'), function ($html): void {
             $this->assertInstanceOf(HtmlString::class, $html);
 
             $expected = '<p><del>strikethrough</del></p>';
@@ -131,7 +138,7 @@ class MarkdownParserTest extends TestCase
             $this->assertSame((string) $html, (string) $html->toHtml());
         });
 
-        tap(Markdown::parse('- [ ] Task item'), function ($html) {
+        tap(Markdown::parse('- [ ] Task item'), function ($html): void {
             $this->assertInstanceOf(HtmlString::class, $html);
 
             $expected = "<ul>\n<li><input disabled=\"\" type=\"checkbox\"> Task item</li>\n</ul>";
@@ -147,7 +154,7 @@ class MarkdownParserTest extends TestCase
             \League\CommonMark\Extension\Strikethrough\StrikethroughExtension::class,
         ]);
 
-        tap(Markdown::parse(new EncodedHtmlString('~~strikethrough text~~'), encoded: true), function ($html) {
+        tap(Markdown::parse(new EncodedHtmlString('~~strikethrough text~~'), encoded: true), function ($html): void {
             $this->assertInstanceOf(HtmlString::class, $html);
 
             $expected = '<p><del>strikethrough text</del></p>';

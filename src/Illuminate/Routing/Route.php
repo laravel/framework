@@ -102,7 +102,7 @@ class Route
     /**
      * The array of the matched parameters' original values.
      *
-     * @var array
+     * @var array|null
      */
     protected $originalParameters;
 
@@ -165,7 +165,7 @@ class Route
     /**
      * The validators used by the routes.
      *
-     * @var array
+     * @var array|null
      */
     public static $validators;
 
@@ -344,7 +344,6 @@ class Route
     /**
      * Determine if the route matches a given request.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  bool  $includingMethod
      * @return bool
      */
@@ -382,7 +381,6 @@ class Route
     /**
      * Bind the route to a given request for execution.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return $this
      */
     public function bind(Request $request)
@@ -512,7 +510,7 @@ class Route
      */
     public function parametersWithoutNulls()
     {
-        return array_filter($this->parameters(), fn ($p) => ! is_null($p));
+        return array_filter($this->parameters(), fn ($p): bool => ! is_null($p));
     }
 
     /**
@@ -578,7 +576,6 @@ class Route
     /**
      * Set the binding fields for the route.
      *
-     * @param  array  $bindingFields
      * @return $this
      */
     public function setBindingFields(array $bindingFields)
@@ -645,7 +642,6 @@ class Route
     /**
      * Set the default values for the route.
      *
-     * @param  array  $defaults
      * @return $this
      */
     public function setDefaults(array $defaults)
@@ -686,7 +682,6 @@ class Route
     /**
      * Set a list of regular expression requirements on the route.
      *
-     * @param  array  $wheres
      * @return $this
      */
     public function setWheres(array $wheres)
@@ -877,7 +872,7 @@ class Route
     {
         $this->bindingFields = [];
 
-        return tap(RouteUri::parse($uri), function ($uri) {
+        return tap(RouteUri::parse($uri), function ($uri): void {
             $this->bindingFields = $uri->bindingFields;
         })->uri;
     }
@@ -997,7 +992,6 @@ class Route
     /**
      * Set the action array for the route.
      *
-     * @param  array  $action
      * @return $this
      */
     public function setAction(array $action)
@@ -1147,8 +1141,6 @@ class Route
     /**
      * Get the statically provided controller middleware for the given class and method.
      *
-     * @param  string  $class
-     * @param  string  $method
      * @return array
      */
     protected function staticallyProvidedControllerMiddleware(string $class, string $method)
@@ -1236,10 +1228,6 @@ class Route
 
     /**
      * Get the attribute provided excluded controller middleware for the given class and method.
-     *
-     * @param  string  $class
-     * @param  string  $method
-     * @return array
      */
     protected function attributeProvidedControllerMiddlewareExclusions(string $class, string $method): array
     {
@@ -1400,7 +1388,6 @@ class Route
     /**
      * Add metadata to the route.
      *
-     * @param  array  $metadata
      * @return $this
      */
     public function metadata(array $metadata)
@@ -1430,7 +1417,6 @@ class Route
     /**
      * Set the metadata for the route, replacing any existing metadata.
      *
-     * @param  array  $metadata
      * @return $this
      */
     public function setMetadata(array $metadata)
@@ -1480,9 +1466,17 @@ class Route
     public function toSymfonyRoute()
     {
         return new SymfonyRoute(
-            preg_replace('/\{(\w+?)\?\}/', '{$1}', $this->uri()), $this->getOptionalParameterNames(),
-            $this->wheres, ['utf8' => true],
-            $this->getDomain() ?: '', [], $this->methods
+            preg_replace('/\{(\w+?)\?\}/', '{$1}', $this->uri()),
+            $this->getOptionalParameterNames(),
+            $this->wheres,
+            ['utf8' => true],
+            $this->getDomain() ?: '',
+            match (true) {
+                $this->httpOnly() => ['http'],
+                $this->secure() => ['https'],
+                default => [],
+            },
+            $this->methods
         );
     }
 
@@ -1511,7 +1505,6 @@ class Route
     /**
      * Set the router instance on the route.
      *
-     * @param  \Illuminate\Routing\Router  $router
      * @return $this
      */
     public function setRouter(Router $router)
@@ -1524,7 +1517,6 @@ class Route
     /**
      * Set the container instance on the route.
      *
-     * @param  \Illuminate\Container\Container  $container
      * @return $this
      */
     public function setContainer(Container $container)

@@ -22,13 +22,6 @@ class JsonResource implements ArrayAccess, JsonSerializable, Responsable, UrlRou
     use ConditionallyLoadsAttributes, DelegatesToResource;
 
     /**
-     * The resource instance.
-     *
-     * @var mixed
-     */
-    public $resource;
-
-    /**
      * The additional data that should be added to the top-level resource array.
      *
      * @var array
@@ -53,19 +46,16 @@ class JsonResource implements ArrayAccess, JsonSerializable, Responsable, UrlRou
 
     /**
      * Whether to force wrapping even if the $wrap key exists in underlying resource data.
-     *
-     * @var bool
      */
     public static bool $forceWrapping = false;
 
     /**
      * Create a new resource instance.
      *
-     * @param  mixed  $resource
+     * @param  mixed  $resource  The resource instance.
      */
-    public function __construct($resource)
+    public function __construct(public $resource)
     {
-        $this->resource = $resource;
     }
 
     /**
@@ -87,7 +77,7 @@ class JsonResource implements ArrayAccess, JsonSerializable, Responsable, UrlRou
      */
     public static function collection($resource)
     {
-        return tap(static::newCollection($resource), function ($collection) {
+        return tap(static::newCollection($resource), function ($collection): void {
             if (! array_key_exists(static::class, static::$cachedPreserveKeysAttributes)) {
                 static::$cachedPreserveKeysAttributes[static::class] = (new ReflectionClass(static::class))->getAttributes(PreserveKeys::class) !== [];
             }
@@ -135,7 +125,6 @@ class JsonResource implements ArrayAccess, JsonSerializable, Responsable, UrlRou
     /**
      * Transform the resource into an array.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return array|\Illuminate\Contracts\Support\Arrayable|\JsonSerializable
      */
     public function toAttributes(Request $request)
@@ -150,7 +139,6 @@ class JsonResource implements ArrayAccess, JsonSerializable, Responsable, UrlRou
     /**
      * Resolve the resource data to an array.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return array
      */
     public function resolveResourceData(Request $request)
@@ -161,7 +149,6 @@ class JsonResource implements ArrayAccess, JsonSerializable, Responsable, UrlRou
     /**
      * Transform the resource into an array.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return array|\Illuminate\Contracts\Support\Arrayable|\JsonSerializable
      */
     public function toArray(Request $request)
@@ -197,7 +184,6 @@ class JsonResource implements ArrayAccess, JsonSerializable, Responsable, UrlRou
     /**
      * Convert the resource to pretty print formatted JSON.
      *
-     * @param  int  $options
      * @return string
      *
      * @throws \Illuminate\Database\Eloquent\JsonEncodingException
@@ -210,7 +196,6 @@ class JsonResource implements ArrayAccess, JsonSerializable, Responsable, UrlRou
     /**
      * Get any additional data that should be returned with the resource array.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return array
      */
     public function with(Request $request)
@@ -221,7 +206,6 @@ class JsonResource implements ArrayAccess, JsonSerializable, Responsable, UrlRou
     /**
      * Add additional metadata to the resource response.
      *
-     * @param  array  $data
      * @return $this
      */
     public function additional(array $data)
@@ -244,8 +228,6 @@ class JsonResource implements ArrayAccess, JsonSerializable, Responsable, UrlRou
     /**
      * Customize the response for a request.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Illuminate\Http\JsonResponse  $response
      * @return void
      */
     public function withResponse(Request $request, JsonResponse $response)
@@ -310,8 +292,6 @@ class JsonResource implements ArrayAccess, JsonSerializable, Responsable, UrlRou
 
     /**
      * Prepare the resource for JSON serialization.
-     *
-     * @return array
      */
     public function jsonSerialize(): array
     {

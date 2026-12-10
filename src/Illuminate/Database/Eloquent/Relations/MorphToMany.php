@@ -149,7 +149,6 @@ class MorphToMany extends BelongsToMany
     /**
      * Create a new pivot model instance.
      *
-     * @param  array  $attributes
      * @param  bool  $exists
      * @return TPivotModel
      */
@@ -186,7 +185,7 @@ class MorphToMany extends BelongsToMany
             $this->morphType,
             ...$this->pivotColumns,
         ]))
-            ->map(fn ($column) => $this->qualifyPivotColumn($column).' as pivot_'.$column)
+            ->map(fn ($column): string => $this->qualifyPivotColumn($column).' as pivot_'.$column)
             ->unique()
             ->all();
     }

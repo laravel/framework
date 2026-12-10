@@ -29,7 +29,7 @@ class TestWithoutDatabaseParallelTest extends TestCase
         $_SERVER['LARAVEL_PARALLEL_TESTING_WITHOUT_DATABASES'] = 1;
         $_SERVER['TEST_TOKEN'] = '1';
 
-        $this->beforeApplicationDestroyed(function () {
+        $this->beforeApplicationDestroyed(function (): void {
             unset(
                 $_SERVER['LARAVEL_PARALLEL_TESTING'],
                 $_SERVER['LARAVEL_PARALLEL_TESTING_WITHOUT_DATABASES'],

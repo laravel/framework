@@ -13,7 +13,7 @@ class EloquentModelDecimalCastingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('test_model1', function (Blueprint $table) {
+        Schema::create('test_model1', function (Blueprint $table): void {
             $table->increments('id');
             $table->decimal('decimal_field_2', 8, 2)->nullable();
             $table->decimal('decimal_field_4', 8, 4)->nullable();
@@ -36,6 +36,32 @@ class EloquentModelDecimalCastingTest extends DatabaseTestCase
 
         $model->amount = '0.123456789e3';
         $this->assertSame('123.45678900000000000000', $model->amount);
+    }
+
+    public function testItLimitsExponent()
+    {
+        $model = new class extends Model
+        {
+            public $timestamps = false;
+
+            protected $casts = [
+                'amount' => 'decimal:2',
+            ];
+        };
+
+        $model->amount = '1e-1000';
+        $this->assertSame('0.00', $model->amount);
+
+        foreach (['1e-100000000', '1E+100000000'] as $value) {
+            $model->amount = $value;
+
+            try {
+                $model->amount;
+                $this->fail();
+            } catch (MathException $e) {
+                $this->assertSame('Unable to cast value to a decimal.', $e->getMessage());
+            }
+        }
     }
 
     public function testItHandlesIntegersWithUnderscores()

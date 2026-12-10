@@ -11,7 +11,7 @@ class PostResourceWithOptionalRelationshipAggregates extends PostResource
             'title' => $this->title,
             'average_rating' => $this->whenAggregated('comments', 'rating', 'avg'),
             'minimum_rating' => $this->whenAggregated('comments', 'rating', 'min'),
-            'maximum_rating' => $this->whenAggregated('comments', 'rating', 'max', fn ($avg) => "$avg ratings", 'Default Value'),
+            'maximum_rating' => $this->whenAggregated('comments', 'rating', 'max', fn ($avg): string => "$avg ratings", 'Default Value'),
         ];
     }
 }

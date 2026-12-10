@@ -4,15 +4,24 @@ namespace Illuminate\Tests\Queue;
 
 use Exception;
 use Illuminate\Database\Capsule\Manager as DB;
+use Illuminate\Database\ConnectionInterface;
+use Illuminate\Database\ConnectionResolverInterface;
+use Illuminate\Database\Query\Builder as QueryBuilder;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Queue\Failed\DatabaseFailedJobProvider;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
+use Illuminate\Support\Stringable;
+use JMac\Testing\Double;
+use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
 class DatabaseFailedJobProviderTest extends TestCase
 {
+    use VerifiesDoubles;
+
     protected $db;
 
     protected $provider;
@@ -31,6 +40,24 @@ class DatabaseFailedJobProviderTest extends TestCase
 
         $this->assertCount(4, $this->provider->ids());
         $this->assertSame([4, 3, 2, 1], $this->provider->ids());
+    }
+
+    public function testNonIntegerFailedJobIdsAreCastToStrings()
+    {
+        $builder = Double::for(QueryBuilder::class);
+        $builder->allows('when')->returns($builder);
+        $builder->allows('orderBy')->returns($builder);
+        $builder->allows('pluck')->with('id')->returns(new Collection([new Stringable('4'), 3]));
+
+        $connection = Double::for(ConnectionInterface::class);
+        $connection->allows('table')->with('failed_jobs')->returns($builder);
+
+        $resolver = Double::for(ConnectionResolverInterface::class);
+        $resolver->allows('connection')->with('default')->returns($connection);
+
+        $provider = new DatabaseFailedJobProvider($resolver, 'default', 'failed_jobs');
+
+        $this->assertSame(['4', 3], $provider->ids());
     }
 
     public function testCanGetAllFailedJobs()
@@ -111,6 +138,33 @@ class DatabaseFailedJobProviderTest extends TestCase
         $this->assertSame(0, $this->failedJobsTable()->count());
     }
 
+    public function testCanFlushFailedJobsForASingleQueue()
+    {
+        $this->createFailedJobsRecord(['queue' => 'emails']);
+        $this->createFailedJobsRecord(['queue' => 'emails']);
+        $this->createFailedJobsRecord(['queue' => 'default']);
+
+        $this->provider->flush(queue: 'emails');
+
+        $this->assertSame(1, $this->failedJobsTable()->count());
+        $this->assertSame('default', $this->failedJobsTable()->first()->queue);
+    }
+
+    public function testCanFlushFailedJobsForASingleQueueByHours()
+    {
+        Carbon::setTestNow($now = Carbon::now());
+
+        $this->createFailedJobsRecord(['queue' => 'emails', 'failed_at' => $now->copy()->subDays(10)]);
+        $this->createFailedJobsRecord(['queue' => 'emails', 'failed_at' => $now->copy()->subDays(1)]);
+        $this->createFailedJobsRecord(['queue' => 'default', 'failed_at' => $now->copy()->subDays(10)]);
+
+        $this->provider->flush(5 * 24, 'emails');
+
+        $this->assertSame(2, $this->failedJobsTable()->count());
+        $this->assertSame(1, $this->failedJobsTable()->where('queue', 'emails')->count());
+        $this->assertSame(1, $this->failedJobsTable()->where('queue', 'default')->count());
+    }
+
     public function testCanProperlyLogFailedJob()
     {
         $uuid = Str::uuid();
@@ -183,7 +237,7 @@ class DatabaseFailedJobProviderTest extends TestCase
             'database' => ':memory:',
         ]);
 
-        $db->getConnection()->getSchemaBuilder()->create('failed_jobs', function (Blueprint $table) {
+        $db->getConnection()->getSchemaBuilder()->create('failed_jobs', function (Blueprint $table): void {
             $table->id();
             $table->timestamp('failed_at')->useCurrent();
         });
@@ -199,7 +253,7 @@ class DatabaseFailedJobProviderTest extends TestCase
             'database' => ':memory:',
         ]);
 
-        $this->db->getConnection()->getSchemaBuilder()->create('failed_jobs', function (Blueprint $table) {
+        $this->db->getConnection()->getSchemaBuilder()->create('failed_jobs', function (Blueprint $table): void {
             $table->id();
             $table->string('connection');
             $table->string('queue');

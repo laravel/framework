@@ -6,11 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Notifications\Events\NotificationSent;
-use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notifiable;
-use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Tests\Notifications\Fixtures\SentMessageMailNotification;
 use Orchestra\Testbench\TestCase;
 
 class SentMessageMailTest extends TestCase
@@ -19,7 +18,7 @@ class SentMessageMailTest extends TestCase
 
     protected function afterRefreshingDatabase()
     {
-        Schema::create('sent_message_users', function (Blueprint $table) {
+        Schema::create('sent_message_users', function (Blueprint $table): void {
             $table->increments('id');
         });
     }
@@ -37,7 +36,7 @@ class SentMessageMailTest extends TestCase
 
         Event::listen(
             NotificationSent::class,
-            function (NotificationSent $notification) use (&$notificationWasSent, $user) {
+            function (NotificationSent $notification) use (&$notificationWasSent, $user): void {
                 $notificationWasSent = true;
                 /**
                  * Confirm that NotificationSent can be serialized/unserialized as
@@ -62,22 +61,4 @@ class SentMessageUser extends Model
     use Notifiable;
 
     public $timestamps = false;
-}
-
-class SentMessageMailNotification extends Notification
-{
-    public function via(): array
-    {
-        return ['mail'];
-    }
-
-    public function toMail(object $notifiable): MailMessage
-    {
-        return (new MailMessage)
-            ->line('Example notification with attachment.')
-            ->attach(__DIR__.'/Fixtures/blank_document.pdf', [
-                'as' => 'blank_document.pdf',
-                'mime' => 'application/pdf',
-            ]);
-    }
 }

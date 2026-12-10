@@ -45,7 +45,6 @@ class FileViewFinder implements ViewFinderInterface
     /**
      * Create a new file view loader instance.
      *
-     * @param  \Illuminate\Filesystem\Filesystem  $files
      * @param  string[]  $paths
      * @param  string[]|null  $extensions
      */
@@ -146,7 +145,7 @@ class FileViewFinder implements ViewFinderInterface
      */
     protected function getPossibleViewFiles($name)
     {
-        return array_map(fn ($extension) => str_replace('.', '/', $name).'.'.$extension, $this->extensions);
+        return array_map(fn ($extension): string => str_replace('.', '/', $name).'.'.$extension, $this->extensions);
     }
 
     /**
@@ -191,7 +190,7 @@ class FileViewFinder implements ViewFinderInterface
      */
     public function addNamespace($namespace, $hints)
     {
-        $hints = (array) $hints;
+        $hints = array_map($this->resolvePath(...), (array) $hints);
 
         if (isset($this->hints[$namespace])) {
             $hints = array_merge($this->hints[$namespace], $hints);
@@ -209,7 +208,7 @@ class FileViewFinder implements ViewFinderInterface
      */
     public function prependNamespace($namespace, $hints)
     {
-        $hints = (array) $hints;
+        $hints = array_map($this->resolvePath(...), (array) $hints);
 
         if (isset($this->hints[$namespace])) {
             $hints = array_merge($hints, $this->hints[$namespace]);
@@ -227,7 +226,7 @@ class FileViewFinder implements ViewFinderInterface
      */
     public function replaceNamespace($namespace, $hints)
     {
-        $this->hints[$namespace] = (array) $hints;
+        $this->hints[$namespace] = array_map($this->resolvePath(...), (array) $hints);
     }
 
     /**

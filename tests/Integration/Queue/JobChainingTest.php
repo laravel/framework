@@ -35,11 +35,11 @@ class JobChainingTest extends QueueTestCase
 
     protected function setUp(): void
     {
-        $this->afterApplicationCreated(function () {
+        $this->afterApplicationCreated(function (): void {
             JobRunRecorder::reset();
         });
 
-        $this->beforeApplicationDestroyed(function () {
+        $this->beforeApplicationDestroyed(function (): void {
             JobChainingTestFirstJob::$ran = false;
             JobChainingTestSecondJob::$ran = false;
             JobChainingTestThirdJob::$ran = false;
@@ -190,7 +190,7 @@ class JobChainingTest extends QueueTestCase
             new JobChainingTestFirstJob,
             new JobChainingTestFailingJob,
             new JobChainingTestSecondJob,
-        ])->catch(static function () {
+        ])->catch(static function (): void {
             self::$catchCallbackRan = true;
         })->dispatch();
 
@@ -649,7 +649,7 @@ class JobChainingTest extends QueueTestCase
     {
         $chain = Bus::chain([])
             ->onConnection('sync1')
-            ->when(true, function (PendingChain $chain) {
+            ->when(true, function (PendingChain $chain): void {
                 $chain->onConnection('sync2');
             });
 
@@ -657,7 +657,7 @@ class JobChainingTest extends QueueTestCase
 
         $chain = Bus::chain([])
             ->onConnection('sync1')
-            ->when(false, function (PendingChain $chain) {
+            ->when(false, function (PendingChain $chain): void {
                 $chain->onConnection('sync2');
             });
 
@@ -668,14 +668,14 @@ class JobChainingTest extends QueueTestCase
     {
         $batch = Bus::batch([])
             ->onConnection('sync1')
-            ->when(true, function (PendingBatch $batch) {
+            ->when(true, function (PendingBatch $batch): void {
                 $batch->onConnection('sync2');
             });
 
         $this->assertSame('sync2', $batch->connection());
         $batch = Bus::batch([])
             ->onConnection('sync1')
-            ->when(false, function (PendingBatch $batch) {
+            ->when(false, function (PendingBatch $batch): void {
                 $batch->onConnection('sync2');
             });
 
@@ -842,11 +842,8 @@ class JobChainAddingAppendingBatch implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable;
 
-    public string $id;
-
-    public function __construct(string $id)
+    public function __construct(public string $id)
     {
-        $this->id = $id;
     }
 
     public function handle()
@@ -864,11 +861,8 @@ class JobChainAddingPrependedBatch implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable;
 
-    public string $id;
-
-    public function __construct(string $id)
+    public function __construct(public string $id)
     {
-        $this->id = $id;
     }
 
     public function handle()
@@ -924,11 +918,8 @@ class JobChainingNamedTestJob implements ShouldQueue
 
     public static $results = [];
 
-    public string $id;
-
-    public function __construct(string $id)
+    public function __construct(public string $id)
     {
-        $this->id = $id;
     }
 
     public function handle()
@@ -941,14 +932,10 @@ class JobChainingTestBatchedJob implements ShouldQueue
 {
     use Batchable, Dispatchable, InteractsWithQueue, Queueable;
 
-    public string $id;
-
-    public int $times;
-
-    public function __construct(string $id, int $times = 0)
-    {
-        $this->id = $id;
-        $this->times = $times;
+    public function __construct(
+        public string $id,
+        public int $times = 0,
+    ) {
     }
 
     public function handle()

@@ -38,7 +38,7 @@ trait Queueable
     /**
      * The job deduplicator callback the job should use to generate the deduplication ID.
      *
-     * @var \Laravel\SerializableClosure\SerializableClosure|null
+     * @var \Laravel\SerializableClosure\SerializableClosure|callable|null
      */
     public $deduplicator;
 
@@ -337,7 +337,7 @@ trait Queueable
     public function dispatchNextJobInChain()
     {
         if (is_array($this->chained) && ! empty($this->chained)) {
-            dispatch(tap(unserialize(array_shift($this->chained)), function ($next) {
+            dispatch(tap(unserialize(array_shift($this->chained)), function ($next): void {
                 $next->chained = $this->chained;
 
                 $next->onConnection($next->connection ?: $this->chainConnection);
@@ -358,7 +358,7 @@ trait Queueable
      */
     public function invokeChainCatchCallbacks($e)
     {
-        (new Collection($this->chainCatchCallbacks))->each(function ($callback) use ($e) {
+        (new Collection($this->chainCatchCallbacks))->each(function ($callback) use ($e): void {
             $callback($e);
         });
     }

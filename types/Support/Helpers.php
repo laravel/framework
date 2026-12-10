@@ -19,27 +19,27 @@ assertType('User', object_get(new User(), null));
 assertType('User', object_get(new User(), ''));
 assertType('mixed', object_get(new User(), 'name'));
 
-assertType('1', once(fn () => 1));
-assertType('null', once(function () { /** @phpstan-ignore function.void (testing void) */
+assertType('1', once(fn (): int => 1));
+assertType('null', once(function (): void { /** @phpstan-ignore function.void (testing void) */
 }));
 
 assertType('Illuminate\Support\Optional', optional());
-assertType('null', optional(null, fn () => 1));
-assertType('1', optional('foo', function ($value) {
+assertType('null', optional(null, fn (): int => 1));
+assertType('1', optional('foo', function ($value): int {
     assertType("'foo'", $value);
 
     return 1;
 }));
 
-assertType('1', retry(5, fn () => 1));
+assertType('1', retry(5, fn (): int => 1));
 
 assertType('object', str());
 assertType('Illuminate\Support\Stringable', str('foo'));
 
-assertType('User', tap(new User(), function ($user) {
+assertType('User', tap(new User(), function ($user): void {
     assertType('User', $user);
 }));
-assertType('Illuminate\Support\HigherOrderTapProxy', tap(new User()));
+assertType('Illuminate\Support\HigherOrderTapProxy<User>', tap(new User()));
 
 function testThrowIf(float|int $foo, ?DateTime $bar = null): void
 {
@@ -77,28 +77,28 @@ function testThrowUnless(float|int $foo, ?DateTime $bar = null): void
     assertType("'foo'", throw_unless('foo', Exception::class));
 }
 
-assertType('1', transform('filled', fn () => 1, true));
-assertType('1', transform(['filled'], fn () => 1));
-assertType('null', transform('', fn () => 1));
-assertType('true', transform('', fn () => 1, true));
-assertType('true', transform('', fn () => 1, fn () => true));
+assertType('1', transform('filled', fn (): int => 1, true));
+assertType('1', transform(['filled'], fn (): int => 1));
+assertType('null', transform('', fn (): int => 1));
+assertType('true', transform('', fn (): int => 1, true));
+assertType('true', transform('', fn (): int => 1, fn (): bool => true));
 
 assertType('User', with(new User()));
 assertType('bool', with(new User())->save());
-assertType('10', with(new User(), function ($user) {
+assertType('10', with(new User(), function ($user): int {
     assertType('User', $user);
 
     return 10;
 }));
 
-assertType('SupportLazyClass', lazy(SupportLazyClass::class, function (SupportLazyClass $instance) {
+assertType('SupportLazyClass', lazy(SupportLazyClass::class, function (SupportLazyClass $instance): array {
     return [];
 }));
-assertType('SupportLazyClass', proxy(SupportLazyClass::class, function (SupportLazyClass $proxy) {
+assertType('SupportLazyClass', proxy(SupportLazyClass::class, function (SupportLazyClass $proxy): SupportLazyClass {
     return new SupportLazyClass();
 }));
-assertType('SupportLazyClass', lazy(fn (SupportLazyClass $instance) => []));
-assertType('SupportLazyClass', proxy(fn (SupportLazyClass $proxy) => new SupportLazyClass));
+assertType('SupportLazyClass', lazy(fn (SupportLazyClass $instance): array => []));
+assertType('SupportLazyClass', proxy(fn (SupportLazyClass $proxy): SupportLazyClass => new SupportLazyClass));
 assertType('SupportLazyClass', proxy(fn (): SupportLazyClass => new SupportLazyClass));
 
 class SupportLazyClass

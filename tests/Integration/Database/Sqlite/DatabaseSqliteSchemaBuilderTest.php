@@ -26,7 +26,7 @@ class DatabaseSqliteSchemaBuilderTest extends DatabaseTestCase
 
     protected function afterRefreshingDatabase()
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->integer('id');
             $table->string('name');
             $table->string('age');
@@ -52,7 +52,7 @@ class DatabaseSqliteSchemaBuilderTest extends DatabaseTestCase
             $this->assertContains($column, $columns);
         }
 
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->integer('id');
             $table->string('title');
         });
@@ -83,7 +83,7 @@ SQL);
 
     public function testGetRawIndex()
     {
-        Schema::create('table', function (Blueprint $table) {
+        Schema::create('table', function (Blueprint $table): void {
             $table->id();
             $table->timestamps();
             $table->rawIndex('(strftime("%Y", created_at))', 'table_raw_index');

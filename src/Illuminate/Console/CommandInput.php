@@ -26,9 +26,6 @@ class CommandInput
 
     /**
      * Create a new command input container.
-     *
-     * @param  array  $arguments
-     * @param  array  $options
      */
     public function __construct(array $arguments = [], array $options = [])
     {

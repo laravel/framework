@@ -41,16 +41,16 @@ class RouteListCommandTest extends TestCase
 
         $laravel->instance(Kernel::class, $kernel);
 
-        $router->get('/example', function () {
+        $router->get('/example', function (): string {
             return 'Hello World';
         })->middleware('exampleMiddleware');
 
-        $router->get('/sub-example', function () {
+        $router->get('/sub-example', function (): string {
             return 'Hello World';
         })->domain('sub')
             ->middleware('exampleMiddleware');
 
-        $router->get('/example-group', function () {
+        $router->get('/example-group', function (): string {
             return 'Hello Group';
         })->middleware(['web', 'auth']);
 
@@ -233,9 +233,37 @@ class RouteListCommandTest extends TestCase
         $this->assertStringContainsString('RouteListCommandTest.php:', $routes[0]['path']);
     }
 
+    public function testJsonOutputIsEmptyArrayWhenNoRoutesMatch()
+    {
+        $this->app->call('route:list', ['--json' => true, '--path' => 'missing']);
+
+        $this->assertSame('[]', trim($this->app->output()));
+    }
+
+    public function testJsonOutputIsEmptyArrayWhenApplicationHasNoRoutes()
+    {
+        $laravel = new \Illuminate\Foundation\Application(__DIR__);
+        $router = new Router(new \Illuminate\Events\Dispatcher($laravel));
+
+        $laravel->instance(Kernel::class, new Kernel($laravel, $router));
+
+        $command = new RouteListCommand($router);
+        $command->setLaravel($laravel);
+
+        $app = new Application(
+            $laravel,
+            new \Illuminate\Events\Dispatcher($laravel),
+            'testing',
+        );
+        $app->addCommands([$command]);
+        $app->call('route:list', ['--json' => true]);
+
+        $this->assertSame('[]', trim($app->output()));
+    }
+
     public function testClosureRouteShowsPathInCli()
     {
-        RouteListCommand::resolveTerminalWidthUsing(fn () => 200);
+        RouteListCommand::resolveTerminalWidthUsing(fn (): int => 200);
 
         $this->app->call('route:list');
         $output = $this->app->output();
@@ -243,6 +271,44 @@ class RouteListCommandTest extends TestCase
         $this->assertStringContainsString('RouteListCommandTest.php:', $output);
 
         RouteListCommand::resolveTerminalWidthUsing(null);
+    }
+
+    public function testRouteListAlignsRoutesWithMultibyteUris()
+    {
+        $laravel = new \Illuminate\Foundation\Application(__DIR__);
+        $router = new Router(new \Illuminate\Events\Dispatcher($laravel));
+
+        $kernel = new class($laravel, $router) extends Kernel
+        {
+            protected $middlewareGroups = [];
+        };
+
+        $laravel->instance(Kernel::class, $kernel);
+
+        $router->get('/contact', fn (): string => 'Contact')->name('contact.en');
+        $router->get('/お問い合わせ', fn (): string => 'Contact')->name('contact.ja');
+
+        $command = new RouteListCommand($router);
+        $command->setLaravel($laravel);
+
+        $app = new Application(
+            $laravel,
+            new \Illuminate\Events\Dispatcher($laravel),
+            'testing',
+        );
+        $app->addCommands([$command]);
+
+        RouteListCommand::resolveTerminalWidthUsing(fn (): int => 80);
+
+        $app->call('route:list');
+        $lines = explode("\n", $app->output());
+
+        RouteListCommand::resolveTerminalWidthUsing(null);
+
+        $asciiLine = array_values(array_filter($lines, fn ($line) => str_contains($line, 'contact.en')))[0];
+        $multibyteLine = array_values(array_filter($lines, fn ($line) => str_contains($line, 'contact.ja')))[0];
+
+        $this->assertSame(mb_strwidth($asciiLine), mb_strwidth($multibyteLine));
     }
 
     public function testControllerRoutePathIsNull()
@@ -280,7 +346,7 @@ class RouteListCommandTest extends TestCase
 
 class RouteListCommandTestController
 {
-    public function index()
+    public function index(): string
     {
         return 'Hello World';
     }

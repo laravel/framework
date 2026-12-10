@@ -36,8 +36,6 @@ class ConfigCacheCommand extends Command
 
     /**
      * Create a new config cache command instance.
-     *
-     * @param  \Illuminate\Filesystem\Filesystem  $files
      */
     public function __construct(Filesystem $files)
     {
@@ -61,7 +59,7 @@ class ConfigCacheCommand extends Command
 
         $configPath = $this->laravel->getCachedConfigPath();
 
-        $this->files->put(
+        $this->files->replace(
             $configPath, '<?php return '.var_export($config, true).';'.PHP_EOL
         );
 

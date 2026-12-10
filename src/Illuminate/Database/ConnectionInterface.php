@@ -51,7 +51,6 @@ interface ConnectionInterface
      * @param  string  $query
      * @param  array  $bindings
      * @param  bool  $useReadPdo
-     * @param  array  $fetchUsing
      * @return array
      */
     public function select($query, $bindings = [], $useReadPdo = true, array $fetchUsing = []);
@@ -62,7 +61,6 @@ interface ConnectionInterface
      * @param  string  $query
      * @param  array  $bindings
      * @param  bool  $useReadPdo
-     * @param  array  $fetchUsing
      * @return \Generator
      */
     public function cursor($query, $bindings = [], $useReadPdo = true, array $fetchUsing = []);
@@ -123,7 +121,6 @@ interface ConnectionInterface
     /**
      * Prepare the query bindings for execution.
      *
-     * @param  array  $bindings
      * @return array
      */
     public function prepareBindings(array $bindings);
@@ -172,7 +169,6 @@ interface ConnectionInterface
     /**
      * Execute the given callback in "dry run" mode.
      *
-     * @param  \Closure  $callback
      * @return array
      */
     public function pretend(Closure $callback);

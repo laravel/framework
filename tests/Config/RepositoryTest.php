@@ -281,7 +281,7 @@ class RepositoryTest extends TestCase
 
     public function testItIsMacroable()
     {
-        $this->repository->macro('foo', function () {
+        $this->repository->macro('foo', function (): string {
             return 'macroable';
         });
 

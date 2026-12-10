@@ -10,7 +10,7 @@ class ResponsableTest extends TestCase
 {
     public function testResponsableObjectsAreRendered()
     {
-        Route::get('/responsable', function () {
+        Route::get('/responsable', function (): TestResponsableResponse {
             return new TestResponsableResponse;
         });
 

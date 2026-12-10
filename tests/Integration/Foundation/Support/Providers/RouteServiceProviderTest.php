@@ -26,14 +26,14 @@ class RouteServiceProviderTest extends TestCase
                 AppRouteServiceProvider::class,
             ])
             ->withRouting(
-                using: function () {
-                    Route::get('login', fn () => 'Login')->name('login');
+                using: function (): void {
+                    Route::get('login', fn (): string => 'Login')->name('login');
                 }
             )
-            ->withMiddleware(function (Middleware $middleware) {
+            ->withMiddleware(function (Middleware $middleware): void {
                 //
             })
-            ->withExceptions(function (Exceptions $exceptions) {
+            ->withExceptions(function (Exceptions $exceptions): void {
                 //
             })->create();
     }
@@ -70,8 +70,8 @@ class AppRouteServiceProvider extends RouteServiceProvider
      */
     public function boot()
     {
-        $this->routes(function () {
-            Route::get('dashboard', fn () => 'Hello')->name('dashboard');
+        $this->routes(function (): void {
+            Route::get('dashboard', fn (): string => 'Hello')->name('dashboard');
         });
     }
 }

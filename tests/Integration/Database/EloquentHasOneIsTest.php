@@ -5,18 +5,19 @@ namespace Illuminate\Tests\Integration\Database\EloquentHasOneIsTest;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Tests\Database\Fixtures\Models\Attachment;
 use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
 class EloquentHasOneIsTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->timestamps();
         });
 
-        Schema::create('attachments', function (Blueprint $table) {
+        Schema::create('attachments', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('post_id')->nullable();
         });
@@ -82,11 +83,6 @@ class EloquentHasOneIsTest extends DatabaseTestCase
         $this->assertFalse($parent->attachment()->is($child));
         $this->assertTrue($parent->attachment()->isNot($child));
     }
-}
-
-class Attachment extends Model
-{
-    public $timestamps = false;
 }
 
 class Post extends Model

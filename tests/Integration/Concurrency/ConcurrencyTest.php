@@ -8,14 +8,19 @@ use Illuminate\Concurrency\SyncDriver;
 use Illuminate\Foundation\Application;
 use Illuminate\Process\Factory as ProcessFactory;
 use Illuminate\Support\Facades\Concurrency;
+use Illuminate\Support\Facades\Context;
+use Orchestra\Testbench\Attributes\UsesVendor;
+use Orchestra\Testbench\Attributes\WithEnv;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
 
 #[RequiresOperatingSystem('Linux|Darwin')]
+#[UsesVendor]
+#[WithEnv('APP_KEY', 'AckfSECXIvnK5r28GVIWUAxmbBSjTsmF')]
 class ConcurrencyTest extends TestCase
 {
-    protected function setUp(): void
+    public function testWorkCanBeDistributed()
     {
         $this->defineCacheRoutes(<<<PHP
 <?php
@@ -30,11 +35,6 @@ Route::any('/concurrency', function () {
 });
 PHP);
 
-        parent::setUp();
-    }
-
-    public function testWorkCanBeDistributed()
-    {
         $response = $this->get('concurrency')
             ->assertOk();
 
@@ -93,18 +93,24 @@ PHP);
     {
         $factory = $this->app->make(ProcessFactory::class);
 
-        $factory->fake(fn () => $factory->result(json_encode([
-            'successful' => true,
-            'result' => serialize('result'),
-        ])));
+        $factory->fake(function ($process) use ($factory) {
+            $encoded = base64_encode(json_encode([
+                'successful' => true,
+                'result' => serialize('result'),
+            ]));
+
+            $signature = hash_hmac('sha256', $encoded, $process->environment['LARAVEL_CONCURRENCY_HMAC_KEY']);
+
+            return $factory->result("\n@@LARAVEL-CONCURRENCY-V1@@{$encoded}@@{$signature}@@\n");
+        });
 
         $result = (new ProcessDriver($factory))->run([
-            fn () => 'result',
+            fn (): string => 'result',
         ], timeout: 120);
 
         $this->assertSame(['result'], $result);
 
-        $factory->assertRan(function ($process) {
+        $factory->assertRan(function ($process): bool {
             return $process->timeout === 120;
         });
     }
@@ -175,6 +181,34 @@ PHP);
         ];
     }
 
+    public function testContextIsPropagatedToConcurrentProcesses()
+    {
+        Context::add('task', 'concurrency');
+        Context::addHidden('token', 'secret');
+
+        [$task, $token] = Concurrency::driver('process')->run([
+            fn () => Context::get('task'),
+            fn () => Context::getHidden('token'),
+        ]);
+
+        $this->assertSame('concurrency', $task);
+        $this->assertSame('secret', $token);
+    }
+
+    public function testContextIsPropagatedToDeferredConcurrentProcesses()
+    {
+        $this->withoutDefer();
+
+        Context::add('task', 'concurrency');
+
+        $factory = $this->app->make(ProcessFactory::class);
+        $factory->fake();
+
+        (new ProcessDriver($factory))->defer([fn (): string => 'result']);
+
+        $factory->assertRan(fn ($process): bool => ($process->environment['__LARAVEL_CONTEXT'] ?? null) === json_encode(Context::dehydrate()));
+    }
+
     public static function getConcurrencyDrivers(): array
     {
         return [
@@ -189,18 +223,18 @@ PHP);
     public function testRunPreservesCallbackOrder(string $driver)
     {
         [$first, $second, $third] = Concurrency::driver($driver)->run([
-            function () {
-                usleep(1000000);
+            function (): string {
+                usleep(200000);
 
                 return 'first';
             },
-            function () {
-                usleep(500000);
+            function (): string {
+                usleep(100000);
 
                 return 'second';
             },
-            function () {
-                usleep(200000);
+            function (): string {
+                usleep(20000);
 
                 return 'third';
             },

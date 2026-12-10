@@ -17,7 +17,7 @@ class RedisConnector implements ConnectorInterface
     /**
      * The connection name.
      *
-     * @var string
+     * @var string|null
      */
     protected $connection;
 
@@ -36,7 +36,6 @@ class RedisConnector implements ConnectorInterface
     /**
      * Establish a queue connection.
      *
-     * @param  array  $config
      * @return \Illuminate\Contracts\Queue\Queue
      */
     public function connect(array $config)

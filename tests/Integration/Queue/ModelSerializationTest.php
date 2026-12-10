@@ -13,6 +13,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Queue\Attributes\WithoutRelations;
 use Illuminate\Queue\SerializesModels;
+use Illuminate\Tests\Integration\Queue\Fixtures\TypedPropertyCollectionTestClass;
+use Illuminate\Tests\Integration\Queue\Fixtures\TypedPropertyTestClass;
 use LogicException;
 use Orchestra\Testbench\Attributes\WithConfig;
 use Orchestra\Testbench\TestCase;
@@ -37,35 +39,36 @@ class ModelSerializationTest extends TestCase
 
         Model::preventLazyLoading(false);
 
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
+            $table->increments('id');
+            $table->string('email');
+            $table->string('ulid')->nullable();
+        });
+
+        Schema::connection('custom')->create('users', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('email');
         });
 
-        Schema::connection('custom')->create('users', function (Blueprint $table) {
-            $table->increments('id');
-            $table->string('email');
-        });
-
-        Schema::create('orders', function (Blueprint $table) {
+        Schema::create('orders', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('lines', function (Blueprint $table) {
+        Schema::create('lines', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('order_id');
             $table->unsignedInteger('product_id');
         });
 
-        Schema::create('products', function (Blueprint $table) {
+        Schema::create('products', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('roles', function (Blueprint $table) {
+        Schema::create('roles', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('role_user', function (Blueprint $table) {
+        Schema::create('role_user', function (Blueprint $table): void {
             $table->unsignedInteger('user_id');
             $table->unsignedInteger('role_id');
         });
@@ -156,7 +159,7 @@ class ModelSerializationTest extends TestCase
 
     public function testItReloadsRelationships()
     {
-        $order = tap(Order::create(), function (Order $order) {
+        $order = tap(Order::create(), function (Order $order): void {
             $order->wasRecentlyCreated = false;
         });
 
@@ -176,7 +179,7 @@ class ModelSerializationTest extends TestCase
 
     public function testItReloadsRelationshipsOnlyOnce()
     {
-        $order = tap(ModelSerializationTestCustomOrder::create(), function (ModelSerializationTestCustomOrder $order) {
+        $order = tap(ModelSerializationTestCustomOrder::create(), function (ModelSerializationTestCustomOrder $order): void {
             $order->wasRecentlyCreated = false;
         });
 
@@ -198,7 +201,7 @@ class ModelSerializationTest extends TestCase
 
     public function testItReloadsNestedRelationships()
     {
-        $order = tap(Order::create(), function (Order $order) {
+        $order = tap(Order::create(), function (Order $order): void {
             $order->wasRecentlyCreated = false;
         });
 
@@ -218,11 +221,11 @@ class ModelSerializationTest extends TestCase
 
     public function testItReloadsRelationshipsForCollections()
     {
-        $order1 = tap(Order::create(), function (Order $order) {
+        $order1 = tap(Order::create(), function (Order $order): void {
             $order->wasRecentlyCreated = false;
         });
 
-        $order2 = tap(Order::create(), function (Order $order) {
+        $order2 = tap(Order::create(), function (Order $order): void {
             $order->wasRecentlyCreated = false;
         });
 
@@ -248,11 +251,11 @@ class ModelSerializationTest extends TestCase
 
     public function testItReloadsNestedRelationshipsForCollections()
     {
-        $order1 = tap(Order::create(), function (Order $order) {
+        $order1 = tap(Order::create(), function (Order $order): void {
             $order->wasRecentlyCreated = false;
         });
 
-        $order2 = tap(Order::create(), function (Order $order) {
+        $order2 = tap(Order::create(), function (Order $order): void {
             $order->wasRecentlyCreated = false;
         });
 
@@ -312,7 +315,7 @@ class ModelSerializationTest extends TestCase
     {
         $user = tap(User::create([
             'email' => 'taylor@laravel.com',
-        ]), function (User $user) {
+        ]), function (User $user): void {
             $user->wasRecentlyCreated = false;
         });
 
@@ -322,7 +325,7 @@ class ModelSerializationTest extends TestCase
         RoleUser::create(['user_id' => $user->id, 'role_id' => $role1->id]);
         RoleUser::create(['user_id' => $user->id, 'role_id' => $role2->id]);
 
-        $user->roles->each(function ($role) {
+        $user->roles->each(function ($role): void {
             $role->pivot->load('user', 'role');
         });
 
@@ -352,6 +355,29 @@ class ModelSerializationTest extends TestCase
 
         $this->assertSame('taylor@laravel.com', $unserialized->users->first()->email);
         $this->assertSame('mohamed@laravel.com', $unserialized->users->last()->email);
+    }
+
+    public function testItSerializesACollectionUsingQueueableIdentifiers()
+    {
+        $firstUser = ModelSerializationTestQueueableUser::create([
+            'email' => 'mohamed@laravel.com',
+            'ulid' => '01KAV6RF9H3W4X7C2QPMJ8N5TY',
+        ]);
+        $secondUser = ModelSerializationTestQueueableUser::create([
+            'email' => 'taylor@laravel.com',
+            'ulid' => '01KAV6S3E6F8R9V2Z7YCN4MPTW',
+        ]);
+
+        $serialized = serialize(new CollectionSerializationTestClass(
+            new Collection([$secondUser, $firstUser])
+        ));
+
+        $unserialized = unserialize($serialized);
+
+        $this->assertSame(
+            [$secondUser->getKey(), $firstUser->getKey()],
+            $unserialized->users->modelKeys()
+        );
     }
 
     public function testItCanUnserializeACollectionInCorrectOrderAndHandleDeletedModels()
@@ -390,7 +416,7 @@ class ModelSerializationTest extends TestCase
 
     public function testItSerializesTypedProperties()
     {
-        require_once __DIR__.'/typed-properties.php';
+        require_once __DIR__.'/Fixtures/typed-properties.php';
 
         $defaultConnection = config('database.default');
 
@@ -569,14 +595,14 @@ trait TraitBootsAndInitializersTest
 
     public static function bootTraitBootsAndInitializersTest()
     {
-        static::addGlobalScope('foo_bar', function () {
+        static::addGlobalScope('foo_bar', function (): void {
         });
     }
 
     #[Boot]
     public static function nonConventionalBootFunctionInTrait()
     {
-        static::addGlobalScope('booted_attr_in_trait', function () {
+        static::addGlobalScope('booted_attr_in_trait', function (): void {
         });
     }
 
@@ -598,7 +624,7 @@ class ModelBootTestWithTraitInitialization extends Model
     #[Boot]
     public static function nonConventionalBootFunctionInClass()
     {
-        static::addGlobalScope('booted_attr_in_class', function () {
+        static::addGlobalScope('booted_attr_in_class', function (): void {
         });
     }
 
@@ -616,6 +642,21 @@ class ModelSerializationTestUser extends Model
     public $timestamps = false;
 }
 
+class ModelSerializationTestQueueableUser extends ModelSerializationTestUser
+{
+    public function getQueueableId()
+    {
+        return $this->ulid;
+    }
+
+    public function newQueryForRestoration($ids)
+    {
+        return is_array($ids)
+            ? $this->newQueryWithoutScopes()->whereIn('ulid', $ids)
+            : $this->newQueryWithoutScopes()->where('ulid', $ids);
+    }
+}
+
 class ModelSerializationTestCustomUserCollection extends Collection
 {
     //
@@ -625,11 +666,8 @@ class ModelSerializationTypedCustomCollectionTestClass
 {
     use SerializesModels;
 
-    public ModelSerializationTestCustomUserCollection $collection;
-
-    public function __construct(ModelSerializationTestCustomUserCollection $collection)
+    public function __construct(public ModelSerializationTestCustomUserCollection $collection)
     {
-        $this->collection = $collection;
     }
 }
 
@@ -750,11 +788,8 @@ class ModelSerializationTestClass
 {
     use SerializesModels;
 
-    public $user;
-
-    public function __construct($user)
+    public function __construct(public $user)
     {
-        $this->user = $user;
     }
 }
 
@@ -762,15 +797,11 @@ class ModelSerializationAccessibleTestClass
 {
     use SerializesModels;
 
-    public $user;
-    protected $user2;
-    private $user3;
-
-    public function __construct($user, $user2, $user3)
-    {
-        $this->user = $user;
-        $this->user2 = $user2;
-        $this->user3 = $user3;
+    public function __construct(
+        public $user,
+        protected $user2,
+        private $user3,
+    ) {
     }
 }
 
@@ -811,11 +842,8 @@ class ModelRelationSerializationTestClass
 {
     use SerializesModels;
 
-    public $order;
-
-    public function __construct($order)
+    public function __construct(public $order)
     {
-        $this->order = $order;
     }
 }
 
@@ -823,11 +851,8 @@ class CollectionSerializationTestClass
 {
     use SerializesModels;
 
-    public $users;
-
-    public function __construct($users)
+    public function __construct(public $users)
     {
-        $this->users = $users;
     }
 }
 
@@ -835,11 +860,8 @@ class CollectionRelationSerializationTestClass
 {
     use SerializesModels;
 
-    public $orders;
-
-    public function __construct($orders)
+    public function __construct(public $orders)
     {
-        $this->orders = $orders;
     }
 }
 

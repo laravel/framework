@@ -18,7 +18,6 @@ class StringRule implements Stringable
     /**
      * The field under validation must be entirely alphabetic characters.
      *
-     * @param  bool  $ascii
      * @return $this
      */
     public function alpha(bool $ascii = false): static
@@ -29,7 +28,6 @@ class StringRule implements Stringable
     /**
      * The field under validation must be entirely alpha-numeric characters, dashes, and underscores.
      *
-     * @param  bool  $ascii
      * @return $this
      */
     public function alphaDash(bool $ascii = false): static
@@ -40,7 +38,6 @@ class StringRule implements Stringable
     /**
      * The field under validation must be entirely alpha-numeric characters.
      *
-     * @param  bool  $ascii
      * @return $this
      */
     public function alphaNumeric(bool $ascii = false): static
@@ -61,8 +58,6 @@ class StringRule implements Stringable
     /**
      * The field under validation must have a length between the given min and max (inclusive).
      *
-     * @param  int  $min
-     * @param  int  $max
      * @return $this
      */
     public function between(int $min, int $max): static
@@ -106,7 +101,6 @@ class StringRule implements Stringable
     /**
      * The field under validation must have an exact length.
      *
-     * @param  int  $value
      * @return $this
      */
     public function exactly(int $value): static
@@ -127,7 +121,6 @@ class StringRule implements Stringable
     /**
      * The field under validation must not exceed the given length.
      *
-     * @param  int  $value
      * @return $this
      */
     public function max(int $value): static
@@ -138,7 +131,6 @@ class StringRule implements Stringable
     /**
      * The field under validation must have a minimum length.
      *
-     * @param  int  $value
      * @return $this
      */
     public function min(int $value): static

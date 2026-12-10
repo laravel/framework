@@ -100,13 +100,20 @@ trait InteractsWithDatabase
     /**
      * Assert the count of table entries.
      *
-     * @param  \Illuminate\Database\Eloquent\Model|class-string<\Illuminate\Database\Eloquent\Model>|string  $table
-     * @param  int  $count
+     * @param  iterable<class-string<\Illuminate\Database\Eloquent\Model>|string, int>|\Illuminate\Database\Eloquent\Model|class-string<\Illuminate\Database\Eloquent\Model>|string  $table
      * @param  string|null  $connection
      * @return $this
      */
-    protected function assertDatabaseCount($table, int $count, $connection = null)
+    protected function assertDatabaseCount($table, ?int $count = null, $connection = null)
     {
+        if (is_iterable($table)) {
+            foreach ($table as $name => $expected) {
+                $this->assertDatabaseCount($name, $expected, $connection);
+            }
+
+            return $this;
+        }
+
         $this->assertThat(
             $this->getTable($table), new CountInDatabase($this->getConnection($connection, $table), $count)
         );
@@ -269,13 +276,13 @@ trait InteractsWithDatabase
 
         $actual = 0;
 
-        $connectionInstance->listen(function (QueryExecuted $event) use (&$actual, $connectionInstance, $connection) {
+        $connectionInstance->listen(function (QueryExecuted $event) use (&$actual, $connectionInstance, $connection): void {
             if (is_null($connection) || $connectionInstance === $event->connection) {
                 $actual++;
             }
         });
 
-        $this->beforeApplicationDestroyed(function () use (&$actual, $expected, $connectionInstance) {
+        $this->beforeApplicationDestroyed(function () use (&$actual, $expected, $connectionInstance): void {
             $this->assertSame(
                 $expected,
                 $actual,

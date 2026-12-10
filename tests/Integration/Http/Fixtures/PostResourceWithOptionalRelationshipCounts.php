@@ -10,7 +10,7 @@ class PostResourceWithOptionalRelationshipCounts extends PostResource
             'id' => $this->id,
             'authors' => $this->whenCounted('authors_count'),
             'favourite_posts' => $this->whenCounted('favouritedPosts'),
-            'comments' => $this->whenCounted('comments', function ($count) {
+            'comments' => $this->whenCounted('comments', function ($count): string {
                 return "$count comments";
             }, 'None'),
         ];

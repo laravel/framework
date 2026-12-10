@@ -185,7 +185,7 @@ class RepositoryTest extends TestCase
         $this->freezeTime();
         $cache = Cache::driver('database');
 
-        $cache->flexible('count', [5, 10], fn () => 1);
+        $cache->flexible('count', [5, 10], fn (): int => 1);
 
         $this->assertTrue($cache->has('count'));
         $this->assertTrue($cache->has(Repository::FLEXIBLE_CREATED_KEY_PREFIX.'count'));
@@ -196,7 +196,7 @@ class RepositoryTest extends TestCase
         $this->assertTrue($cache->missing('count'));
         $this->assertTrue($cache->missing(Repository::FLEXIBLE_CREATED_KEY_PREFIX.'count'));
 
-        $cache->flexible('count', [5, 10], fn () => 1);
+        $cache->flexible('count', [5, 10], fn (): int => 1);
 
         $this->assertTrue($cache->has('count'));
         $this->assertTrue($cache->has(Repository::FLEXIBLE_CREATED_KEY_PREFIX.'count'));
@@ -214,7 +214,7 @@ class RepositoryTest extends TestCase
         $this->freezeTime();
         $cache = Cache::driver('file');
 
-        $cache->flexible('count', [5, 10], fn () => 1);
+        $cache->flexible('count', [5, 10], fn (): int => 1);
 
         $this->assertTrue($cache->has('count'));
         $this->assertTrue($cache->has(Repository::FLEXIBLE_CREATED_KEY_PREFIX.'count'));
@@ -226,7 +226,7 @@ class RepositoryTest extends TestCase
         $this->assertTrue($cache->missing('count'));
         $this->assertTrue($cache->missing(Repository::FLEXIBLE_CREATED_KEY_PREFIX.'count'));
 
-        $cache->flexible('count', [5, 10], fn () => 1);
+        $cache->flexible('count', [5, 10], fn (): int => 1);
 
         $this->assertTrue($cache->has('count'));
         $this->assertTrue($cache->has(Repository::FLEXIBLE_CREATED_KEY_PREFIX.'count'));
@@ -269,7 +269,7 @@ class RepositoryTest extends TestCase
         // do not freeze time as this test depends on time progressing duration execution.
         $cache = Cache::driver('array');
         $events = [];
-        Event::listen(function (KeyWritten $event) use (&$events) {
+        Event::listen(function (KeyWritten $event) use (&$events): void {
             $events[] = $event;
         });
 
@@ -306,9 +306,9 @@ class RepositoryTest extends TestCase
         $this->assertSame('forever', $cache->get(TestCacheKey::BAR));
 
         // remember / rememberForever / sear
-        $this->assertSame('remember', $cache->remember(TestCacheKey::BAZ, 3600, fn () => 'remember'));
-        $this->assertSame('forever', $cache->rememberForever(TestCacheKey::QUX, fn () => 'forever'));
-        $this->assertSame('forever', $cache->sear(TestCacheKey::QUX, fn () => 'ignored'));
+        $this->assertSame('remember', $cache->remember(TestCacheKey::BAZ, 3600, fn (): string => 'remember'));
+        $this->assertSame('forever', $cache->rememberForever(TestCacheKey::QUX, fn (): string => 'forever'));
+        $this->assertSame('forever', $cache->sear(TestCacheKey::QUX, fn (): string => 'ignored'));
 
         // increment / decrement
         $cache->put(TestCacheKey::FOO, 5);
@@ -321,8 +321,8 @@ class RepositoryTest extends TestCase
         $this->assertNull($cache->get(TestCacheKey::FOO));
 
         // flexible / withoutOverlapping
-        $this->assertSame('flexible', $cache->flexible(TestCacheKey::FOO, [5, 10], fn () => 'flexible'));
-        $this->assertSame('overlapping', $cache->withoutOverlapping(TestCacheKey::FOO, fn () => 'overlapping'));
+        $this->assertSame('flexible', $cache->flexible(TestCacheKey::FOO, [5, 10], fn (): string => 'flexible'));
+        $this->assertSame('overlapping', $cache->withoutOverlapping(TestCacheKey::FOO, fn (): string => 'overlapping'));
 
         // many / getMultiple
         $cache->clear();
@@ -338,16 +338,16 @@ class RepositoryTest extends TestCase
         $posts = Cache::driver('array')->tags(['posts']);
 
         // Populate both tagged caches with the same raw key.
-        $users->flexible('profile', [10, 20], fn () => 'users');
-        $posts->flexible('profile', [10, 20], fn () => 'posts');
+        $users->flexible('profile', [10, 20], fn (): string => 'users');
+        $posts->flexible('profile', [10, 20], fn (): string => 'posts');
 
         $this->assertCount(0, defer());
 
         // Advance past the "fresh" TTL — both entries are now stale.
         Carbon::setTestNow(Carbon::now()->addSeconds(11));
 
-        $users->flexible('profile', [10, 20], fn () => 'users-refreshed');
-        $posts->flexible('profile', [10, 20], fn () => 'posts-refreshed');
+        $users->flexible('profile', [10, 20], fn (): string => 'users-refreshed');
+        $posts->flexible('profile', [10, 20], fn (): string => 'posts-refreshed');
 
         // Each tagged cache must register its own deferred callback. Before the
         // fix, both calls produced the same defer label so one would be silently
@@ -370,14 +370,14 @@ class RepositoryTest extends TestCase
         $posts = $store->tags(['posts']);
 
         // Populate both tagged caches with the same raw key.
-        $users->flexible('profile', [10, 20], fn () => 'users');
-        $posts->flexible('profile', [10, 20], fn () => 'posts');
+        $users->flexible('profile', [10, 20], fn (): string => 'users');
+        $posts->flexible('profile', [10, 20], fn (): string => 'posts');
 
         // Make both stale.
         Carbon::setTestNow(Carbon::now()->addSeconds(11));
 
-        $users->flexible('profile', [10, 20], fn () => 'users-refreshed');
-        $posts->flexible('profile', [10, 20], fn () => 'posts-refreshed');
+        $users->flexible('profile', [10, 20], fn (): string => 'users-refreshed');
+        $posts->flexible('profile', [10, 20], fn (): string => 'posts-refreshed');
 
         $this->assertCount(2, defer());
 

@@ -4,6 +4,7 @@ namespace Illuminate\Tests\Support;
 
 use Illuminate\Support\Once;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 
 class OnceTest extends TestCase
 {
@@ -88,7 +89,7 @@ class OnceTest extends TestCase
         {
             public function rand(string $letter)
             {
-                return once(function () use ($letter) {
+                return once(function () use ($letter): string {
                     return $letter.mt_rand(1, 10000000);
                 });
             }
@@ -108,13 +109,37 @@ class OnceTest extends TestCase
         $letter = 'a';
 
         a:
-        $results[] = once(fn () => $letter.mt_rand(1, 10000000));
+        $results[] = once(fn (): string => $letter.mt_rand(1, 10000000));
 
         if (count($results) < 2) {
             goto a;
         }
 
         $this->assertSame($results[0], $results[1]);
+    }
+
+    public function testIsNotMemoizedWhenObjectIdIsReused()
+    {
+        $instance = new class()
+        {
+            public function name(object $user)
+            {
+                return once(fn () => $user->name);
+            }
+        };
+
+        $names = array_map(fn ($i): string => "user {$i}", range(1, 10));
+
+        $results = [];
+
+        foreach ($names as $name) {
+            $user = new stdClass;
+            $user->name = $name;
+
+            $results[] = $instance->name($user);
+        }
+
+        $this->assertSame($names, $results);
     }
 
     public function testUsageOfThis()
@@ -182,7 +207,7 @@ class OnceTest extends TestCase
         {
             public function rand()
             {
-                return once([MyClass::class, 'staticRand']);
+                return once(MyClass::staticRand(...));
             }
         };
 
@@ -372,8 +397,8 @@ class OnceTest extends TestCase
 
 $letter = 'a';
 
-$GLOBALS['onceable1'] = fn () => once(fn () => $letter.mt_rand(1, PHP_INT_MAX));
-$GLOBALS['onceable2'] = fn () => once(fn () => $letter.mt_rand(1, PHP_INT_MAX));
+$GLOBALS['onceable1'] = fn () => once(fn (): string => $letter.mt_rand(1, PHP_INT_MAX));
+$GLOBALS['onceable2'] = fn () => once(fn (): string => $letter.mt_rand(1, PHP_INT_MAX));
 
 function my_rand()
 {

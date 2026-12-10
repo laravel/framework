@@ -7,12 +7,13 @@ use Illuminate\Auth\Access\Gate;
 use Illuminate\Auth\Access\HandlesAuthorization;
 use Illuminate\Auth\Access\Response;
 use Illuminate\Container\Container;
+use Illuminate\Tests\Auth\Fixtures\AbilitiesEnum;
 use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-include_once 'Enums.php';
+include_once 'Fixtures/Enums.php';
 
 class AuthAccessGateTest extends TestCase
 {
@@ -20,10 +21,10 @@ class AuthAccessGateTest extends TestCase
     {
         $gate = $this->getBasicGate();
 
-        $gate->define('foo', function ($user) {
+        $gate->define('foo', function ($user): bool {
             return true;
         });
-        $gate->define('bar', function ($user) {
+        $gate->define('bar', function ($user): bool {
             return false;
         });
 
@@ -33,7 +34,7 @@ class AuthAccessGateTest extends TestCase
 
     public function testBeforeCanTakeAnArrayCallbackAsObject()
     {
-        $gate = new Gate(new Container, function () {
+        $gate = new Gate(new Container, function (): void {
             //
         });
 
@@ -44,7 +45,7 @@ class AuthAccessGateTest extends TestCase
 
     public function testBeforeCanTakeAnArrayCallbackAsObjectStatic()
     {
-        $gate = new Gate(new Container, function () {
+        $gate = new Gate(new Container, function (): void {
             //
         });
 
@@ -55,22 +56,22 @@ class AuthAccessGateTest extends TestCase
 
     public function testBeforeCanTakeAnArrayCallbackWithStaticMethod()
     {
-        $gate = new Gate(new Container, function () {
+        $gate = new Gate(new Container, function (): void {
             //
         });
 
-        $gate->before([AccessGateTestBeforeCallback::class, 'allowEverythingStatically']);
+        $gate->before(AccessGateTestBeforeCallback::allowEverythingStatically(...));
 
         $this->assertTrue($gate->check('anything'));
     }
 
     public function testBeforeCanAllowGuests()
     {
-        $gate = new Gate(new Container, function () {
+        $gate = new Gate(new Container, function (): void {
             //
         });
 
-        $gate->before(function (?stdClass $user) {
+        $gate->before(function (?stdClass $user): bool {
             return true;
         });
 
@@ -79,11 +80,11 @@ class AuthAccessGateTest extends TestCase
 
     public function testAfterCanAllowGuests()
     {
-        $gate = new Gate(new Container, function () {
+        $gate = new Gate(new Container, function (): void {
             //
         });
 
-        $gate->after(function (?stdClass $user) {
+        $gate->after(function (?stdClass $user): bool {
             return true;
         });
 
@@ -92,15 +93,15 @@ class AuthAccessGateTest extends TestCase
 
     public function testClosuresCanAllowGuestUsers()
     {
-        $gate = new Gate(new Container, function () {
+        $gate = new Gate(new Container, function (): void {
             //
         });
 
-        $gate->define('foo', function (?stdClass $user) {
+        $gate->define('foo', function (?stdClass $user): bool {
             return true;
         });
 
-        $gate->define('bar', function (stdClass $user) {
+        $gate->define('bar', function (stdClass $user): bool {
             return false;
         });
 
@@ -112,7 +113,7 @@ class AuthAccessGateTest extends TestCase
     {
         unset($_SERVER['__laravel.testBefore']);
 
-        $gate = new Gate(new Container, function () {
+        $gate = new Gate(new Container, function (): void {
             //
         });
 
@@ -136,7 +137,7 @@ class AuthAccessGateTest extends TestCase
     {
         $_SERVER['__laravel.testBefore'] = false;
 
-        $gate = new Gate(new Container, function () {
+        $gate = new Gate(new Container, function (): void {
             //
         });
 
@@ -156,27 +157,27 @@ class AuthAccessGateTest extends TestCase
         $_SERVER['__laravel.gateAfter'] = false;
         $_SERVER['__laravel.gateAfter2'] = false;
 
-        $gate = new Gate(new Container, function () {
+        $gate = new Gate(new Container, function (): void {
             //
         });
 
-        $gate->before(function (?stdClass $user) {
+        $gate->before(function (?stdClass $user): void {
             $_SERVER['__laravel.gateBefore'] = true;
         });
 
-        $gate->after(function (?stdClass $user) {
+        $gate->after(function (?stdClass $user): void {
             $_SERVER['__laravel.gateAfter'] = true;
         });
 
-        $gate->before(function (stdClass $user) {
+        $gate->before(function (stdClass $user): void {
             $_SERVER['__laravel.gateBefore2'] = true;
         });
 
-        $gate->after(function (stdClass $user) {
+        $gate->after(function (stdClass $user): void {
             $_SERVER['__laravel.gateAfter2'] = true;
         });
 
-        $gate->define('foo', function ($user = null) {
+        $gate->define('foo', function ($user = null): bool {
             return true;
         });
 
@@ -228,10 +229,10 @@ class AuthAccessGateTest extends TestCase
     {
         $gate = $this->getBasicGate();
 
-        $gate->define('foo', function ($user) {
+        $gate->define('foo', function ($user): bool {
             return true;
         });
-        $gate->before(function ($user, $ability) {
+        $gate->before(function ($user, $ability): bool {
             $this->assertSame('foo', $ability);
 
             return false;
@@ -244,10 +245,10 @@ class AuthAccessGateTest extends TestCase
     {
         $gate = $this->getBasicGate();
 
-        $gate->define('foo', function ($user) {
+        $gate->define('foo', function ($user): bool {
             return true;
         });
-        $gate->before(function () {
+        $gate->before(function (): void {
             //
         });
 
@@ -258,15 +259,15 @@ class AuthAccessGateTest extends TestCase
     {
         $gate = $this->getBasicGate();
 
-        $gate->define('foo', function ($user) {
+        $gate->define('foo', function ($user): bool {
             return true;
         });
 
-        $gate->define('bar', function ($user) {
+        $gate->define('bar', function ($user): bool {
             return false;
         });
 
-        $gate->after(function ($user, $ability, $result) {
+        $gate->after(function ($user, $ability, $result): void {
             if ($ability === 'foo') {
                 $this->assertTrue($result, 'After callback on `foo` should receive true as result');
             } elseif ($ability === 'bar') {
@@ -285,7 +286,7 @@ class AuthAccessGateTest extends TestCase
     {
         $gate = $this->getBasicGate();
 
-        $gate->after(function ($user, $ability, $result) {
+        $gate->after(function ($user, $ability, $result): bool {
             return true;
         });
 
@@ -296,15 +297,15 @@ class AuthAccessGateTest extends TestCase
     {
         $gate = $this->getBasicGate();
 
-        $gate->define('deny', function ($user) {
+        $gate->define('deny', function ($user): bool {
             return false;
         });
 
-        $gate->define('allow', function ($user) {
+        $gate->define('allow', function ($user): bool {
             return true;
         });
 
-        $gate->after(function ($user, $ability, $result) {
+        $gate->after(function ($user, $ability, $result): bool {
             return ! $result;
         });
 
@@ -316,11 +317,11 @@ class AuthAccessGateTest extends TestCase
     {
         $gate = $this->getBasicGate();
 
-        $gate->after(function ($user, $ability, $result) {
+        $gate->after(function ($user, $ability, $result): bool {
             return $ability === 'allow';
         });
 
-        $gate->after(function ($user, $ability, $result) {
+        $gate->after(function ($user, $ability, $result): bool {
             return ! $result;
         });
 
@@ -332,7 +333,7 @@ class AuthAccessGateTest extends TestCase
     {
         $gate = $this->getBasicGate();
 
-        $gate->define(AbilitiesEnum::VIEW_DASHBOARD, function ($user) {
+        $gate->define(AbilitiesEnum::VIEW_DASHBOARD, function ($user): bool {
             return true;
         });
 
@@ -343,7 +344,7 @@ class AuthAccessGateTest extends TestCase
     {
         $gate = $this->getBasicGate();
 
-        $gate->define(AbilitiesEnum::VIEW_DASHBOARD, function ($user) {
+        $gate->define(AbilitiesEnum::VIEW_DASHBOARD, function ($user): bool {
             return true;
         });
 
@@ -354,7 +355,7 @@ class AuthAccessGateTest extends TestCase
     {
         $gate = $this->getBasicGate();
 
-        $gate->define(AbilitiesEnum::VIEW_DASHBOARD, function ($user) {
+        $gate->define(AbilitiesEnum::VIEW_DASHBOARD, function ($user): bool {
             return false;
         });
 
@@ -365,16 +366,16 @@ class AuthAccessGateTest extends TestCase
     {
         $gate = $this->getBasicGate();
 
-        $gate->define('allow_1', function ($user) {
+        $gate->define('allow_1', function ($user): bool {
             return true;
         });
-        $gate->define('allow_2', function ($user) {
+        $gate->define('allow_2', function ($user): bool {
             return true;
         });
-        $gate->define(AbilitiesEnum::VIEW_DASHBOARD, function ($user) {
+        $gate->define(AbilitiesEnum::VIEW_DASHBOARD, function ($user): bool {
             return true;
         });
-        $gate->define('deny', function ($user) {
+        $gate->define('deny', function ($user): bool {
             return false;
         });
 
@@ -388,16 +389,16 @@ class AuthAccessGateTest extends TestCase
     {
         $gate = $this->getBasicGate();
 
-        $gate->define('deny_1', function ($user) {
+        $gate->define('deny_1', function ($user): bool {
             return false;
         });
-        $gate->define('deny_2', function ($user) {
+        $gate->define('deny_2', function ($user): bool {
             return false;
         });
-        $gate->define(AbilitiesEnum::VIEW_DASHBOARD, function ($user) {
+        $gate->define(AbilitiesEnum::VIEW_DASHBOARD, function ($user): bool {
             return false;
         });
-        $gate->define('allow', function ($user) {
+        $gate->define('allow', function ($user): bool {
             return true;
         });
 
@@ -412,7 +413,7 @@ class AuthAccessGateTest extends TestCase
     {
         $gate = $this->getBasicGate();
 
-        $gate->define('foo', function ($user) {
+        $gate->define('foo', function ($user): bool {
             $this->assertSame(1, $user->id);
 
             return true;
@@ -427,18 +428,18 @@ class AuthAccessGateTest extends TestCase
 
         $dummy = new AccessGateTestDummy;
 
-        $gate->before(function ($user, $ability, array $arguments) use ($dummy) {
+        $gate->before(function ($user, $ability, array $arguments) use ($dummy): void {
             $this->assertCount(1, $arguments);
             $this->assertSame($dummy, $arguments[0]);
         });
 
-        $gate->define('foo', function ($user, $x) use ($dummy) {
+        $gate->define('foo', function ($user, $x) use ($dummy): bool {
             $this->assertSame($dummy, $x);
 
             return true;
         });
 
-        $gate->after(function ($user, $ability, $result, array $arguments) use ($dummy) {
+        $gate->after(function ($user, $ability, $result, array $arguments) use ($dummy): void {
             $this->assertCount(1, $arguments);
             $this->assertSame($dummy, $arguments[0]);
         });
@@ -453,19 +454,19 @@ class AuthAccessGateTest extends TestCase
         $dummy1 = new AccessGateTestDummy;
         $dummy2 = new AccessGateTestDummy;
 
-        $gate->before(function ($user, $ability, array $arguments) use ($dummy1, $dummy2) {
+        $gate->before(function ($user, $ability, array $arguments) use ($dummy1, $dummy2): void {
             $this->assertCount(2, $arguments);
             $this->assertSame([$dummy1, $dummy2], $arguments);
         });
 
-        $gate->define('foo', function ($user, $x, $y) use ($dummy1, $dummy2) {
+        $gate->define('foo', function ($user, $x, $y) use ($dummy1, $dummy2): bool {
             $this->assertSame($dummy1, $x);
             $this->assertSame($dummy2, $y);
 
             return true;
         });
 
-        $gate->after(function ($user, $ability, $result, array $arguments) use ($dummy1, $dummy2) {
+        $gate->after(function ($user, $ability, $result, array $arguments) use ($dummy1, $dummy2): void {
             $this->assertCount(2, $arguments);
             $this->assertSame([$dummy1, $dummy2], $arguments);
         });
@@ -504,7 +505,7 @@ class AuthAccessGateTest extends TestCase
     {
         $gate = $this->getBasicGate();
 
-        $gate->define('foo', [AccessGateTestStaticClass::class, 'foo']);
+        $gate->define('foo', AccessGateTestStaticClass::foo(...));
 
         $this->assertTrue($gate->check('foo'));
     }
@@ -576,7 +577,7 @@ class AuthAccessGateTest extends TestCase
     {
         $gate = $this->getBasicGate();
 
-        $gate->define('update', function () {
+        $gate->define('update', function (): void {
             $this->fail();
         });
 
@@ -589,7 +590,7 @@ class AuthAccessGateTest extends TestCase
     {
         $gate = $this->getBasicGate();
 
-        $gate->define('nonexistent_method', function ($user) {
+        $gate->define('nonexistent_method', function ($user): bool {
             return true;
         });
 
@@ -603,7 +604,7 @@ class AuthAccessGateTest extends TestCase
         $gate = $this->getBasicGate();
 
         // Assert that the callback receives the new user with ID of 2 instead of ID of 1...
-        $gate->define('foo', function ($user) {
+        $gate->define('foo', function ($user): bool {
             $this->assertSame(2, $user->id);
 
             return true;
@@ -616,12 +617,12 @@ class AuthAccessGateTest extends TestCase
     {
         $gate = $this->getBasicGate();
 
-        $gate->define('foo', function () {
+        $gate->define('foo', function (): bool {
             return true;
         });
 
         $counter = 0;
-        $guesserCallback = function () use (&$counter) {
+        $guesserCallback = function () use (&$counter): void {
             $counter++;
         };
         $gate->guessPolicyNamesUsing($guesserCallback);
@@ -642,7 +643,7 @@ class AuthAccessGateTest extends TestCase
     {
         $gate = $this->getBasicGate();
 
-        $gate->define('view-secret', fn () => false);
+        $gate->define('view-secret', fn (): bool => false);
         $gate->defaultDenialResponse(Response::denyAsNotFound('Not found'));
 
         $response = $gate->forUser((object) ['id' => 2])->inspect('view-secret');
@@ -801,7 +802,7 @@ class AuthAccessGateTest extends TestCase
 
     public function testAllowIfAuthorizesCallbackTrue()
     {
-        $response = $this->getBasicGate()->allowIf(function ($user) {
+        $response = $this->getBasicGate()->allowIf(function ($user): bool {
             $this->assertSame(1, $user->id);
 
             return true;
@@ -834,7 +835,7 @@ class AuthAccessGateTest extends TestCase
 
     public function testAllowsIfCallbackAcceptsGuestsWhenAuthenticated()
     {
-        $response = $this->getBasicGate()->allowIf(function (?stdClass $user = null) {
+        $response = $this->getBasicGate()->allowIf(function (?stdClass $user = null): bool {
             return $user !== null;
         });
 
@@ -845,7 +846,7 @@ class AuthAccessGateTest extends TestCase
     {
         $gate = $this->getBasicGate()->forUser(null);
 
-        $response = $gate->allowIf(function (?stdClass $user = null) {
+        $response = $gate->allowIf(function (?stdClass $user = null): bool {
             return $user === null;
         });
 
@@ -863,7 +864,7 @@ class AuthAccessGateTest extends TestCase
     {
         $this->expectExceptionObject(new AuthorizationException('foo', 'bar'));
 
-        $this->getBasicGate()->allowIf(function () {
+        $this->getBasicGate()->allowIf(function (): bool {
             return false;
         }, 'foo', 'bar');
     }
@@ -890,7 +891,7 @@ class AuthAccessGateTest extends TestCase
 
         $gate = $this->getBasicGate()->forUser(null);
 
-        $gate->allowIf(function () {
+        $gate->allowIf(function (): bool {
             return true;
         }, 'foo', 'bar');
     }
@@ -901,7 +902,7 @@ class AuthAccessGateTest extends TestCase
 
         $gate = $this->getBasicGate()->forUser(null);
 
-        $gate->allowIf(function (stdClass $user) {
+        $gate->allowIf(function (stdClass $user): bool {
             return true;
         }, 'foo', 'bar');
     }
@@ -929,7 +930,7 @@ class AuthAccessGateTest extends TestCase
 
     public function testDenyIfAuthorizesCallbackFalse()
     {
-        $response = $this->getBasicGate()->denyIf(function ($user) {
+        $response = $this->getBasicGate()->denyIf(function ($user): bool {
             $this->assertSame(1, $user->id);
 
             return false;
@@ -962,7 +963,7 @@ class AuthAccessGateTest extends TestCase
 
     public function testDenyIfCallbackAcceptsGuestsWhenAuthenticated()
     {
-        $response = $this->getBasicGate()->denyIf(function (?stdClass $user = null) {
+        $response = $this->getBasicGate()->denyIf(function (?stdClass $user = null): bool {
             return $user === null;
         });
 
@@ -973,7 +974,7 @@ class AuthAccessGateTest extends TestCase
     {
         $gate = $this->getBasicGate()->forUser(null);
 
-        $response = $gate->denyIf(function (?stdClass $user = null) {
+        $response = $gate->denyIf(function (?stdClass $user = null): bool {
             return $user !== null;
         });
 
@@ -991,7 +992,7 @@ class AuthAccessGateTest extends TestCase
     {
         $this->expectExceptionObject(new AuthorizationException('foo', 'bar'));
 
-        $this->getBasicGate()->denyIf(function () {
+        $this->getBasicGate()->denyIf(function (): bool {
             return true;
         }, 'foo', 'bar');
     }
@@ -1018,7 +1019,7 @@ class AuthAccessGateTest extends TestCase
 
         $gate = $this->getBasicGate()->forUser(null);
 
-        $gate->denyIf(function () {
+        $gate->denyIf(function (): bool {
             return false;
         }, 'foo', 'bar');
     }
@@ -1029,14 +1030,14 @@ class AuthAccessGateTest extends TestCase
 
         $gate = $this->getBasicGate()->forUser(null);
 
-        $gate->denyIf(function (stdClass $user) {
+        $gate->denyIf(function (stdClass $user): bool {
             return false;
         }, 'foo', 'bar');
     }
 
     protected function getBasicGate($isAdmin = false)
     {
-        return new Gate(new Container, function () use ($isAdmin) {
+        return new Gate(new Container, function () use ($isAdmin): object {
             return (object) ['id' => 1, 'isAdmin' => $isAdmin];
         });
     }
@@ -1169,13 +1170,13 @@ class AuthAccessGateTest extends TestCase
 
     public function testClassesCanBeDefinedAsCallbacksUsingAtNotationForGuests()
     {
-        $gate = new Gate(new Container, function () {
+        $gate = new Gate(new Container, function (): void {
             //
         });
 
         $gate->define('foo', AccessGateTestClassForGuest::class.'@foo');
         $gate->define('obj_foo', [new AccessGateTestClassForGuest, 'foo']);
-        $gate->define('static_foo', [AccessGateTestClassForGuest::class, 'staticFoo']);
+        $gate->define('static_foo', AccessGateTestClassForGuest::staticFoo(...));
         $gate->define('static_@foo', AccessGateTestClassForGuest::class.'@staticFoo');
         $gate->define('bar', AccessGateTestClassForGuest::class.'@bar');
         $gate->define('invokable', AccessGateTestGuestInvokableClass::class);
@@ -1207,13 +1208,13 @@ class AuthAccessGateTest extends TestCase
 
     public function testCanSetDenialResponseInConstructor()
     {
-        $gate = new Gate(container: new Container, userResolver: function () {
+        $gate = new Gate(container: new Container, userResolver: function (): void {
             //
         });
 
         $gate->defaultDenialResponse(Response::denyWithStatus(999, 'my_message', 'abc'));
 
-        $gate->define('foo', function () {
+        $gate->define('foo', function (): bool {
             return false;
         });
 
@@ -1228,11 +1229,11 @@ class AuthAccessGateTest extends TestCase
 
     public function testCanSetDenialResponse()
     {
-        $gate = new Gate(container: new Container, userResolver: function () {
+        $gate = new Gate(container: new Container, userResolver: function (): void {
             //
         });
 
-        $gate->define('foo', function () {
+        $gate->define('foo', function (): bool {
             return false;
         });
         $gate->defaultDenialResponse(Response::denyWithStatus(404, 'not_found', 'xyz'));
@@ -1250,21 +1251,21 @@ class AccessGateTestClassForGuest
 {
     public static $calledMethod = null;
 
-    public function foo($user = null)
+    public function foo($user = null): bool
     {
         static::$calledMethod = 'foo was called';
 
         return true;
     }
 
-    public static function staticFoo($user = null)
+    public static function staticFoo($user = null): bool
     {
         static::$calledMethod = 'static foo was invoked';
 
         return true;
     }
 
-    public function bar(?stdClass $user)
+    public function bar(?stdClass $user): bool
     {
         static::$calledMethod = 'bar got invoked';
 
@@ -1300,7 +1301,7 @@ class AccessGateTestGuestInvokableClass
 {
     public static $calledMethod = null;
 
-    public function __invoke($user = null)
+    public function __invoke($user = null): bool
     {
         static::$calledMethod = '__invoke was called';
 
@@ -1312,7 +1313,7 @@ class AccessGateTestGuestNullableInvokable
 {
     public static $calledMethod = null;
 
-    public function __invoke(?stdClass $user)
+    public function __invoke(?stdClass $user): bool
     {
         static::$calledMethod = 'Nullable __invoke was called';
 
@@ -1367,12 +1368,12 @@ class AccessGateTestPolicy
 
 class AccessGateTestPolicyWithBefore
 {
-    public function before($user, $ability)
+    public function before($user, $ability): bool
     {
         return true;
     }
 
-    public function update($user, AccessGateTestDummy $dummy)
+    public function update($user, AccessGateTestDummy $dummy): bool
     {
         return false;
     }
@@ -1380,22 +1381,22 @@ class AccessGateTestPolicyWithBefore
 
 class AccessGateTestResource
 {
-    public function view($user)
+    public function view($user): bool
     {
         return true;
     }
 
-    public function create($user)
+    public function create($user): bool
     {
         return true;
     }
 
-    public function update($user, AccessGateTestDummy $dummy)
+    public function update($user, AccessGateTestDummy $dummy): bool
     {
         return true;
     }
 
-    public function delete($user, AccessGateTestDummy $dummy)
+    public function delete($user, AccessGateTestDummy $dummy): bool
     {
         return true;
     }
@@ -1403,12 +1404,12 @@ class AccessGateTestResource
 
 class AccessGateTestCustomResource
 {
-    public function foo($user)
+    public function foo($user): bool
     {
         return true;
     }
 
-    public function bar($user)
+    public function bar($user): bool
     {
         return true;
     }
@@ -1416,12 +1417,12 @@ class AccessGateTestCustomResource
 
 class AccessGateTestPolicyWithMixedPermissions
 {
-    public function edit($user, AccessGateTestDummy $dummy)
+    public function edit($user, AccessGateTestDummy $dummy): bool
     {
         return false;
     }
 
-    public function update($user, AccessGateTestDummy $dummy)
+    public function update($user, AccessGateTestDummy $dummy): bool
     {
         return true;
     }
@@ -1429,12 +1430,12 @@ class AccessGateTestPolicyWithMixedPermissions
 
 class AccessGateTestPolicyWithNoPermissions
 {
-    public function edit($user, AccessGateTestDummy $dummy)
+    public function edit($user, AccessGateTestDummy $dummy): bool
     {
         return false;
     }
 
-    public function update($user, AccessGateTestDummy $dummy)
+    public function update($user, AccessGateTestDummy $dummy): bool
     {
         return false;
     }
@@ -1442,12 +1443,12 @@ class AccessGateTestPolicyWithNoPermissions
 
 class AccessGateTestPolicyWithAllPermissions
 {
-    public function edit($user, AccessGateTestDummy $dummy)
+    public function edit($user, AccessGateTestDummy $dummy): bool
     {
         return true;
     }
 
-    public function update($user, AccessGateTestDummy $dummy)
+    public function update($user, AccessGateTestDummy $dummy): bool
     {
         return true;
     }
@@ -1460,12 +1461,12 @@ class AccessGateTestPolicyThatAllowsGuests
         $_SERVER['__laravel.testBefore'] = true;
     }
 
-    public function edit(?stdClass $user, AccessGateTestDummy $dummy)
+    public function edit(?stdClass $user, AccessGateTestDummy $dummy): bool
     {
         return true;
     }
 
-    public function update($user, AccessGateTestDummy $dummy)
+    public function update($user, AccessGateTestDummy $dummy): bool
     {
         return true;
     }
@@ -1478,12 +1479,12 @@ class AccessGateTestPolicyWithNonGuestBefore
         $_SERVER['__laravel.testBefore'] = true;
     }
 
-    public function edit(?stdClass $user, AccessGateTestDummy $dummy)
+    public function edit(?stdClass $user, AccessGateTestDummy $dummy): bool
     {
         return true;
     }
 
-    public function update($user, AccessGateTestDummy $dummy)
+    public function update($user, AccessGateTestDummy $dummy): bool
     {
         return true;
     }
@@ -1491,12 +1492,12 @@ class AccessGateTestPolicyWithNonGuestBefore
 
 class AccessGateTestBeforeCallback
 {
-    public function allowEverything($user = null)
+    public function allowEverything($user = null): bool
     {
         return true;
     }
 
-    public static function allowEverythingStatically($user = null)
+    public static function allowEverythingStatically($user = null): bool
     {
         return true;
     }

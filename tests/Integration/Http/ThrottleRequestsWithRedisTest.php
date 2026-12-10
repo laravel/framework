@@ -5,6 +5,7 @@ namespace Illuminate\Tests\Integration\Http;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Foundation\Testing\Concerns\InteractsWithRedis;
 use Illuminate\Http\Request;
+use Illuminate\Redis\Limiters\DurationLimiter;
 use Illuminate\Routing\Middleware\ThrottleRequestsWithRedis;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\RateLimiter;
@@ -20,12 +21,12 @@ class ThrottleRequestsWithRedisTest extends TestCase
 
     public function testLockOpensImmediatelyAfterDecay()
     {
-        $this->ifRedisAvailable(function () {
+        $this->ifRedisAvailable(function (): void {
             $now = Carbon::now();
 
             Carbon::setTestNow($now);
 
-            Route::get('/', function () {
+            Route::get('/', function (): string {
                 return 'yes';
             })->middleware(ThrottleRequestsWithRedis::class.':2,1');
 
@@ -55,9 +56,9 @@ class ThrottleRequestsWithRedisTest extends TestCase
 
     public function testItCanThrottleBasedOnResponse()
     {
-        $this->ifRedisAvailable(function () {
+        $this->ifRedisAvailable(function (): void {
             RateLimiter::for('throttle-not-found', function (Request $request) {
-                return Limit::perMinute(1)->after(fn ($response) => $response->status() === 404);
+                return Limit::perMinute(1)->after(fn ($response): bool => $response->status() === 404);
             });
             Route::get('/', fn () => match (request('status')) {
                 '404' => abort(404),
@@ -78,12 +79,27 @@ class ThrottleRequestsWithRedisTest extends TestCase
         });
     }
 
+    public function testItReturnsRemainingAttemptsHeaderWhenResponseIsNotCounted()
+    {
+        $this->ifRedisAvailable(function (): void {
+            RateLimiter::for('throttle-not-found', function (Request $request) {
+                return Limit::perMinute(5)->after(fn ($response): bool => $response->status() === 404);
+            });
+            Route::get('/', fn (): string => 'ok')->middleware(ThrottleRequestsWithRedis::using('throttle-not-found'));
+
+            $this->get('/')
+                ->assertOk()
+                ->assertHeader('X-RateLimit-Limit', 5)
+                ->assertHeader('X-RateLimit-Remaining', 5);
+        });
+    }
+
     public function testItReturnsConfiguredResponseWhenUsingAfterLimit(): void
     {
-        $this->ifRedisAvailable(function () {
+        $this->ifRedisAvailable(function (): void {
             RateLimiter::for('throttle-not-found', function (Request $request) {
                 return Limit::perMinute(1)
-                    ->after(fn ($response) => $response->status() === 404)
+                    ->after(fn ($response): bool => $response->status() === 404)
                     ->response(fn () => response('ah ah ah', status: 429));
             });
             Route::get('/', fn () => abort(404))->middleware(ThrottleRequestsWithRedis::using('throttle-not-found'));
@@ -91,5 +107,39 @@ class ThrottleRequestsWithRedisTest extends TestCase
             $this->get('/')->assertNotFound();
             $this->get('/')->assertTooManyRequests()->assertContent('ah ah ah');
         });
+    }
+
+    public function testConcurrentRequestsCannotExceedTheLimit()
+    {
+        $this->ifRedisAvailable(function (): void {
+            RateLimiter::for('concurrent', fn () => Limit::perMinute(2)->by('key'));
+
+            Route::get('/', fn (): string => 'yes')->middleware(ThrottleRequestsWithConcurrentRequests::using('concurrent'));
+
+            ThrottleRequestsWithConcurrentRequests::$served = 0;
+
+            if ($this->get('/')->isOk()) {
+                ThrottleRequestsWithConcurrentRequests::$served++;
+            }
+
+            $this->assertSame(2, ThrottleRequestsWithConcurrentRequests::$served);
+        });
+    }
+}
+
+class ThrottleRequestsWithConcurrentRequests extends ThrottleRequestsWithRedis
+{
+    public static int $served = 0;
+
+    protected function getRedisConnection()
+    {
+        // Simulate another request being served before each Redis call this request makes...
+        $limiter = new DurationLimiter(parent::getRedisConnection(), md5('concurrent'.'key'), 2, 60);
+
+        if ($limiter->acquire()) {
+            static::$served++;
+        }
+
+        return parent::getRedisConnection();
     }
 }

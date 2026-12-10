@@ -37,7 +37,7 @@ class FailOnException
     protected function failForExceptions(array $exceptions)
     {
         return static function (Throwable $throwable) use ($exceptions) {
-            return array_any($exceptions, fn ($exception) => $throwable instanceof $exception);
+            return array_any($exceptions, fn ($exception): bool => $throwable instanceof $exception);
         };
     }
 
@@ -45,7 +45,6 @@ class FailOnException
      * Mark the job as failed if an exception is thrown that passes a truth-test callback.
      *
      * @param  mixed  $job
-     * @param  callable  $next
      * @return mixed
      *
      * @throws \Throwable

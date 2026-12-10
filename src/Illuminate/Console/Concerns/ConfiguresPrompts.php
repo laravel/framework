@@ -3,6 +3,7 @@
 namespace Illuminate\Console\Concerns;
 
 use Illuminate\Console\PromptValidationException;
+use Laravel\Prompts\AutoCompletePrompt;
 use Laravel\Prompts\ConfirmPrompt;
 use Laravel\Prompts\MultiSearchPrompt;
 use Laravel\Prompts\MultiSelectPrompt;
@@ -23,7 +24,6 @@ trait ConfiguresPrompts
     /**
      * Configure the prompt fallbacks.
      *
-     * @param  \Symfony\Component\Console\Input\InputInterface  $input
      * @return void
      */
     protected function configurePrompts(InputInterface $input)
@@ -93,6 +93,12 @@ trait ConfiguresPrompts
         ));
 
         SuggestPrompt::fallbackUsing(fn (SuggestPrompt $prompt) => $this->promptUntilValid(
+            fn () => $this->components->askWithCompletion($prompt->label, $prompt->options, $prompt->default ?: null) ?? '',
+            $prompt->required,
+            $prompt->validate
+        ));
+
+        AutoCompletePrompt::fallbackUsing(fn (AutoCompletePrompt $prompt) => $this->promptUntilValid(
             fn () => $this->components->askWithCompletion($prompt->label, $prompt->options, $prompt->default ?: null) ?? '',
             $prompt->required,
             $prompt->validate
@@ -202,8 +208,6 @@ trait ConfiguresPrompts
      * @param  mixed  $field
      * @param  mixed  $value
      * @param  mixed  $rules
-     * @param  array  $messages
-     * @param  array  $attributes
      * @return \Illuminate\Validation\Validator
      */
     protected function getPromptValidatorInstance($field, $value, $rules, array $messages = [], array $attributes = [])
@@ -283,9 +287,7 @@ trait ConfiguresPrompts
                 ? ['None', ...$options]
                 : ['' => 'None'] + $options;
 
-            if ($default === null) {
-                $default = 'None';
-            }
+            $default ??= 'None';
         }
 
         $answers = $this->components->choice($label, $options, $default, null, true);
@@ -296,8 +298,8 @@ trait ConfiguresPrompts
 
         if ($required === false) {
             return array_is_list($options)
-                ? array_values(array_filter($answers, fn ($value) => $value !== 'None'))
-                : array_filter($answers, fn ($value) => $value !== '');
+                ? array_values(array_filter($answers, fn ($value): bool => $value !== 'None'))
+                : array_filter($answers, fn ($value): bool => $value !== '');
         }
 
         return $answers;

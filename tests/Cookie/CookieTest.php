@@ -139,7 +139,7 @@ class CookieTest extends TestCase
         $this->assertNull($cookieJar->queued('nonexistent'));
         $this->assertSame($fallback, $cookieJar->queued('nonexistent', $fallback));
         $this->assertSame('bar', $cookieJar->queued('nonexistent', 'bar'));
-        $this->assertSame('bar', $cookieJar->queued('nonexistent', fn () => 'bar'));
+        $this->assertSame('bar', $cookieJar->queued('nonexistent', fn (): string => 'bar'));
         $this->assertSame($fallback, $cookieJar->queued('nonexistent', $fallback, '/path'));
         $this->assertSame($fallback, $cookieJar->queued('foo', $fallback, '/wrongPath'));
     }
@@ -148,7 +148,7 @@ class CookieTest extends TestCase
     {
         $cookieJar = $this->getCreator();
         $invocations = 0;
-        $default = function () use (&$invocations) {
+        $default = function () use (&$invocations): string {
             $invocations++;
 
             return 'bar';
@@ -263,7 +263,7 @@ class CookieTest extends TestCase
     public function testCookieJarIsMacroable()
     {
         $cookie = $this->getCreator();
-        $cookie->macro('foo', function () {
+        $cookie->macro('foo', function (): string {
             return 'bar';
         });
         $this->assertSame('bar', $cookie->foo());
@@ -285,6 +285,18 @@ class CookieTest extends TestCase
             ['foo' => ['/path' => new Cookie('foo', 'bar', 0, '/path')]],
             $this->getQueuedPropertyValue($cookieJar)
         );
+    }
+
+    public function testQueueWithNamedArguments(): void
+    {
+        $cookieJar = $this->getCreator();
+        $cookieJar->queue('foo', 'bar', 60, secure: true, sameSite: 'none');
+        $cookie = $cookieJar->queued('foo');
+
+        $this->assertSame('/', $cookie->getPath());
+        $this->assertNull($cookie->getDomain());
+        $this->assertTrue($cookie->isSecure());
+        $this->assertSame('none', $cookie->getSameSite());
     }
 
     public function testGetQueuedCookies(): void

@@ -42,11 +42,6 @@ class Exception
 
     /**
      * Creates a new exception renderer instance.
-     *
-     * @param  \Symfony\Component\ErrorHandler\Exception\FlattenException  $exception
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Illuminate\Foundation\Exceptions\Renderer\Listener  $listener
-     * @param  string  $basePath
      */
     public function __construct(FlattenException $exception, Request $request, Listener $listener, string $basePath)
     {
@@ -114,7 +109,7 @@ class Exception
     public function previousExceptions()
     {
         return once(fn () => (new Collection($this->exception->getAllPrevious()))->map(
-            fn ($previous) => new static($previous, $this->request, $this->listener, $this->basePath),
+            fn ($previous): static => new static($previous, $this->request, $this->listener, $this->basePath),
         ));
     }
 
@@ -125,8 +120,8 @@ class Exception
      */
     public function frames()
     {
-        return once(function () {
-            $classMap = array_map(function ($path) {
+        return once(function (): Collection {
+            $classMap = array_map(function ($path): string {
                 return (string) realpath($path);
             }, array_values(ClassLoader::getRegisteredLoaders())[0]->getClassMap());
 
@@ -140,7 +135,7 @@ class Exception
             }
 
             $trace = array_values(array_filter(
-                $trace, fn ($trace) => isset($trace['file']),
+                $trace, fn ($trace): bool => isset($trace['file']),
             ));
 
             if (($trace[1]['class'] ?? '') === HandleExceptions::class) {
@@ -254,7 +249,7 @@ class Exception
     /**
      * Get the application's route parameters context.
      *
-     * @return array<string, mixed>|null
+     * @return string|null
      */
     public function applicationRouteParametersContext()
     {
@@ -273,7 +268,7 @@ class Exception
      */
     public function applicationQueries()
     {
-        return array_map(function (array $query) {
+        return array_map(function (array $query): array {
             $sql = $query['sql'];
 
             foreach ($query['bindings'] as $binding) {

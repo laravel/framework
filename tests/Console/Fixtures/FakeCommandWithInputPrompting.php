@@ -19,7 +19,7 @@ class FakeCommandWithInputPrompting extends Command implements PromptsForMissing
         Prompt::interactive(true);
         Prompt::fallbackWhen(true);
 
-        TextPrompt::fallbackUsing(function () {
+        TextPrompt::fallbackUsing(function (): string {
             $this->prompted = true;
 
             return 'foo';

@@ -15,12 +15,12 @@ class FilesystemTest extends TestCase
 
     protected function setUp(): void
     {
-        $this->afterApplicationCreated(function () {
+        $this->afterApplicationCreated(function (): void {
             File::put($file = storage_path('app/public/StardewTaylor.png'), File::get(__DIR__.'/Fixtures/StardewTaylor.png'));
             $this->stubFile = $file;
         });
 
-        $this->beforeApplicationDestroyed(function () {
+        $this->beforeApplicationDestroyed(function (): void {
             if (File::exists($this->stubFile)) {
                 File::delete($this->stubFile);
             }
@@ -162,7 +162,6 @@ class PartialReadStreamWrapper
      * Required for flock() support on user-space streams.
      *
      * @param  int  $operation  One of LOCK_SH, LOCK_EX, LOCK_UN (+ optional LOCK_NB)
-     * @return bool
      */
     public function stream_lock($operation): bool
     {

@@ -12,7 +12,6 @@ trait Prunable
     /**
      * Prune all prunable models in the database.
      *
-     * @param  int  $chunkSize
      * @return int
      *
      * @throws \Throwable
@@ -22,10 +21,10 @@ trait Prunable
         $total = 0;
 
         $this->prunable()
-            ->when(static::isSoftDeletable(), function ($query) {
+            ->when(static::isSoftDeletable(), function ($query): void {
                 $query->withTrashed();
-            })->chunkById($chunkSize, function ($models) use (&$total) {
-                $models->each(function ($model) use (&$total) {
+            })->chunkById($chunkSize, function ($models) use (&$total): void {
+                $models->each(function ($model) use (&$total): void {
                     try {
                         $model->prune();
 

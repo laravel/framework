@@ -3,6 +3,7 @@
 namespace Illuminate\Redis\Connections;
 
 use Closure;
+use ErrorException;
 use Illuminate\Contracts\Redis\Connection as ConnectionContract;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
@@ -16,70 +17,6 @@ use Throwable;
 class PhpRedisConnection extends Connection implements ConnectionContract
 {
     use PacksPhpRedisValues;
-
-    /**
-     * The commands that may be safely retried after reconnecting.
-     *
-     * @var list<string>
-     */
-    protected const RETRYABLE_COMMANDS = [
-        'bitcount',
-        'bitpos',
-        'dbsize',
-        'dump',
-        'exists',
-        'geodist',
-        'geohash',
-        'geopos',
-        'geosearch',
-        'get',
-        'getbit',
-        'getrange',
-        'hexists',
-        'hget',
-        'hgetall',
-        'hkeys',
-        'hlen',
-        'hmget',
-        'hmset',
-        'hstrlen',
-        'hvals',
-        'keys',
-        'lindex',
-        'llen',
-        'lpos',
-        'lrange',
-        'mget',
-        'mset',
-        'ping',
-        'pttl',
-        'randomkey',
-        'scard',
-        'sdiff',
-        'sinter',
-        'sismember',
-        'smembers',
-        'smismember',
-        'srandmember',
-        'strlen',
-        'sunion',
-        'time',
-        'ttl',
-        'type',
-        'xinfo',
-        'xlen',
-        'xpending',
-        'xrange',
-        'xrevrange',
-        'zcard',
-        'zcount',
-        'zlexcount',
-        'zmscore',
-        'zrange',
-        'zrank',
-        'zrevrank',
-        'zscore',
-    ];
 
     /**
      * The connection creation callback.
@@ -99,8 +36,6 @@ class PhpRedisConnection extends Connection implements ConnectionContract
      * Create a new PhpRedis connection.
      *
      * @param  \Redis  $client
-     * @param  callable|null  $connector
-     * @param  array  $config
      */
     public function __construct($client, ?callable $connector = null, array $config = [])
     {
@@ -125,7 +60,6 @@ class PhpRedisConnection extends Connection implements ConnectionContract
     /**
      * Get the values of all the given keys.
      *
-     * @param  array  $keys
      * @return array
      */
     public function mget(array $keys)
@@ -471,17 +405,89 @@ class PhpRedisConnection extends Connection implements ConnectionContract
     /**
      * Execute commands in a pipeline.
      *
-     * @param  callable|null  $callback
      * @return \Redis|array
      */
     public function pipeline(?callable $callback = null)
     {
-        $pipeline = $this->client()->pipeline();
+        $pipeline = $this->retryOnceOnLostConnection(fn () => $this->client()->pipeline());
 
         if (is_null($callback)) {
             return $pipeline;
         }
 
+        try {
+            return $this->executePipeline($pipeline, $callback);
+        } catch (Throwable $e) {
+            $this->rebuildClientOnLostConnection($e);
+
+            throw $e;
+        }
+    }
+
+    /**
+     * Get multiple values using a pipeline that can safely be retried after a disconnect.
+     *
+     * @return array|false
+     *
+     * @internal
+     */
+    public function getManyViaPipeline(array $keys)
+    {
+        return $this->retryOnceOnLostConnection(function () use ($keys) {
+            return $this->executePipeline($this->client()->pipeline(), function ($pipeline) use ($keys): void {
+                foreach ($keys as $key) {
+                    $pipeline->get($key);
+                }
+            });
+        });
+    }
+
+    /**
+     * Execute commands that can safely run twice in a pipeline, retrying once after a disconnect.
+     *
+     * With $atomic, the commands run in a transaction that is sent in the same round trip.
+     *
+     * @return array|false
+     *
+     * @internal
+     */
+    public function idempotentPipeline(callable $callback, bool $atomic = false)
+    {
+        return $this->retryOnceOnLostConnection(function () use ($callback, $atomic) {
+            try {
+                $results = $this->executePipeline($this->client()->pipeline(), function ($pipeline) use ($callback, $atomic): void {
+                    if ($atomic) {
+                        $pipeline->multi();
+                    }
+
+                    $callback($pipeline);
+
+                    if ($atomic) {
+                        $pipeline->exec();
+                    }
+                });
+            } catch (Throwable $e) {
+                // When a command in a pipelined transaction fails, PhpRedis stops reading and leaves the rest of the replies on the connection...
+                if ($atomic && ! $this->causedByLostConnection($e)) {
+                    $this->rebuildClient();
+                }
+
+                throw $e;
+            }
+
+            // Only the EXEC reply holds the results of the commands in a transaction...
+            return $atomic && is_array($results) ? end($results) : $results;
+        });
+    }
+
+    /**
+     * Execute a pipeline and discard it if queuing or execution fails.
+     *
+     * @param  \Redis  $pipeline
+     * @return array|false
+     */
+    protected function executePipeline($pipeline, callable $callback)
+    {
         try {
             return tap($pipeline, $callback)->exec();
         } catch (Throwable $e) {
@@ -494,12 +500,14 @@ class PhpRedisConnection extends Connection implements ConnectionContract
     /**
      * Execute commands in a transaction.
      *
-     * @param  callable|null  $callback
-     * @return \Redis|array
+     * @param  (callable(\Redis): mixed)|null  $callback
+     * @return \Redis|array|false
+     *
+     * @phpstan-return ($callback is null ? \Redis : array|false)
      */
     public function transaction(?callable $callback = null)
     {
-        $transaction = $this->client()->multi();
+        $transaction = $this->retryOnceOnLostConnection(fn () => $this->client()->multi());
 
         if (is_null($callback)) {
             return $transaction;
@@ -509,6 +517,8 @@ class PhpRedisConnection extends Connection implements ConnectionContract
             return tap($transaction, $callback)->exec();
         } catch (Throwable $e) {
             rescue(fn () => $this->client()->discard(), null, false);
+
+            $this->rebuildClientOnLostConnection($e);
 
             throw $e;
         }
@@ -546,12 +556,11 @@ class PhpRedisConnection extends Connection implements ConnectionContract
      * Subscribe to a set of given channels for messages.
      *
      * @param  array|string  $channels
-     * @param  \Closure  $callback
      * @return void
      */
     public function subscribe($channels, Closure $callback)
     {
-        $this->client->subscribe((array) $channels, function ($redis, $channel, $message) use ($callback) {
+        $this->client->subscribe((array) $channels, function ($redis, $channel, $message) use ($callback): void {
             $callback($message, $channel);
         });
     }
@@ -560,12 +569,11 @@ class PhpRedisConnection extends Connection implements ConnectionContract
      * Subscribe to a set of given channels with wildcards.
      *
      * @param  array|string  $channels
-     * @param  \Closure  $callback
      * @return void
      */
     public function psubscribe($channels, Closure $callback)
     {
-        $this->client->psubscribe((array) $channels, function ($redis, $pattern, $channel, $message) use ($callback) {
+        $this->client->psubscribe((array) $channels, function ($redis, $pattern, $channel, $message) use ($callback): void {
             $callback($message, $channel);
         });
     }
@@ -574,7 +582,6 @@ class PhpRedisConnection extends Connection implements ConnectionContract
      * Subscribe to a set of given channels for messages.
      *
      * @param  array|string  $channels
-     * @param  \Closure  $callback
      * @param  string  $method
      * @return void
      */
@@ -602,7 +609,6 @@ class PhpRedisConnection extends Connection implements ConnectionContract
     /**
      * Execute a raw command.
      *
-     * @param  array  $parameters
      * @return mixed
      */
     public function executeRaw(array $parameters)
@@ -614,7 +620,6 @@ class PhpRedisConnection extends Connection implements ConnectionContract
      * Run a command against the Redis database.
      *
      * @param  string  $method
-     * @param  array  $parameters
      * @return mixed
      *
      * @throws \RedisClusterException
@@ -630,12 +635,12 @@ class PhpRedisConnection extends Connection implements ConnectionContract
         while (true) {
             try {
                 return parent::command($method, $parameters);
-            } catch (RedisClusterException|RedisException $e) {
-                if (! Str::contains($e->getMessage(), ['went away', 'socket', 'Error while reading', 'read error on connection', 'READONLY', 'Connection lost', 'Error processing response from Redis node'])) {
+            } catch (RedisClusterException|RedisException|ErrorException $e) {
+                if (! $this->causedByLostConnection($e)) {
                     throw $e;
                 }
 
-                $this->client = $this->connector ? call_user_func($this->connector) : $this->client;
+                $this->rebuildClient();
 
                 if ($retries-- === 0) {
                     throw $e;
@@ -645,21 +650,91 @@ class PhpRedisConnection extends Connection implements ConnectionContract
     }
 
     /**
-     * Determine whether the command may be safely retried.
+     * Run the given callback, retrying it once on a rebuilt client if the connection was lost.
      *
-     * @param  string  $method
-     * @param  array  $parameters
+     * For operations that have not yet sent a command that could have taken effect, such as opening a pipeline or a transaction.
+     *
+     * @return mixed
+     */
+    protected function retryOnceOnLostConnection(Closure $callback)
+    {
+        $retries = 1;
+
+        while (true) {
+            try {
+                return $callback();
+            } catch (RedisClusterException|RedisException|ErrorException $e) {
+                if (! $this->causedByLostConnection($e)) {
+                    throw $e;
+                }
+
+                $this->rebuildClient();
+
+                if ($retries-- === 0) {
+                    throw $e;
+                }
+            }
+        }
+    }
+
+    /**
+     * Rebuild the client if the given exception was caused by a lost connection.
+     *
+     * @return void
+     */
+    protected function rebuildClientOnLostConnection(Throwable $e)
+    {
+        if ($this->causedByLostConnection($e)) {
+            $this->rebuildClient();
+        }
+    }
+
+    /**
+     * Determine if the given exception was caused by a lost connection to the Redis server.
+     *
      * @return bool
      */
-    protected function isRetryable($method, array $parameters)
+    protected function causedByLostConnection(Throwable $e)
     {
-        $method = strtolower($method);
-
-        if ($method === 'set') {
-            return ! isset($parameters[2]);
+        if (! $e instanceof RedisClusterException && ! $e instanceof RedisException && ! $e instanceof ErrorException) {
+            return false;
         }
 
-        return in_array($method, static::RETRYABLE_COMMANDS, true);
+        return Str::contains($e->getMessage(), [
+            'went away',
+            'socket',
+            'Error while reading',
+            'read error on connection',
+            'READONLY',
+            'Connection lost',
+            'Connection closed',
+            'Error processing response from Redis node',
+            'Connection reset by peer',
+            "Can't communicate with any node in the cluster",
+            'Broken pipe',
+        ]);
+    }
+
+    /**
+     * Replace the underlying client with a freshly connected one.
+     *
+     * @return void
+     */
+    protected function rebuildClient()
+    {
+        if (! $this->connector) {
+            return;
+        }
+
+        if (! $this->isCluster()) {
+            try {
+                $this->client->close();
+            } catch (Throwable) {
+                //
+            }
+        }
+
+        $this->client = call_user_func($this->connector);
     }
 
     /**

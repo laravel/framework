@@ -12,13 +12,13 @@ class EloquentUpdateTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('test_model1', function (Blueprint $table) {
+        Schema::create('test_model1', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name')->nullable();
             $table->string('title')->nullable();
         });
 
-        Schema::create('test_model2', function (Blueprint $table) {
+        Schema::create('test_model2', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name');
             $table->string('job')->nullable();
@@ -26,14 +26,14 @@ class EloquentUpdateTest extends DatabaseTestCase
             $table->timestamps();
         });
 
-        Schema::create('test_model3', function (Blueprint $table) {
+        Schema::create('test_model3', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('counter');
             $table->softDeletes();
             $table->timestamps();
         });
 
-        Schema::create('test_model4', function (Blueprint $table) {
+        Schema::create('test_model4', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('views')->default(0);
             $table->integer('likes')->default(0);
@@ -82,7 +82,7 @@ class EloquentUpdateTest extends DatabaseTestCase
             'name' => Str::random(),
         ]);
 
-        TestUpdateModel2::join('test_model1', function ($join) {
+        TestUpdateModel2::join('test_model1', function ($join): void {
             $join->on('test_model1.id', '=', 'test_model2.id')
                 ->where('test_model1.title', '=', 'Mr.');
         })->update(['test_model2.name' => 'Abdul', 'job' => 'Engineer']);
@@ -90,6 +90,25 @@ class EloquentUpdateTest extends DatabaseTestCase
         $record = TestUpdateModel2::find(1);
 
         $this->assertSame('Engineer: Abdul', $record->job.': '.$record->name);
+    }
+
+    public function testTouchQualifiesUpdatedAtColumnOnQueriesWithJoins()
+    {
+        TestUpdateModel2::forceCreate([
+            'name' => Str::random(),
+            'updated_at' => '2000-01-01 00:00:00',
+        ]);
+
+        TestUpdateModel3::forceCreate([
+            'counter' => 1,
+            'updated_at' => '2000-01-01 00:00:00',
+        ]);
+
+        $affected = TestUpdateModel2::join('test_model3', 'test_model3.id', '=', 'test_model2.id')->touch();
+
+        $this->assertSame(1, $affected);
+        $this->assertNotSame('2000-01-01 00:00:00', TestUpdateModel2::find(1)->updated_at->toDateTimeString());
+        $this->assertSame('2000-01-01 00:00:00', TestUpdateModel3::find(1)->updated_at->toDateTimeString());
     }
 
     public function testSoftDeleteWithJoins()
@@ -103,7 +122,7 @@ class EloquentUpdateTest extends DatabaseTestCase
             'name' => Str::random(),
         ]);
 
-        TestUpdateModel2::join('test_model1', function ($join) {
+        TestUpdateModel2::join('test_model1', function ($join): void {
             $join->on('test_model1.id', '=', 'test_model2.id')
                 ->where('test_model1.title', '=', 'Mr.');
         })->delete();
@@ -284,6 +303,23 @@ class EloquentUpdateTest extends DatabaseTestCase
         $this->assertArrayHasKey('views', $post->getChanges());
         $this->assertArrayHasKey('likes', $post->getChanges());
     }
+
+    public function testIncrementCastsExtraAttributes()
+    {
+        config(['app.key' => str_repeat('a', 32)]);
+
+        $post = TestUpdateModel5::create(['views' => 10]);
+
+        $post->increment('views', 1, ['name' => 'secret']);
+
+        $this->assertNotSame('secret', TestUpdateModel5::query()->toBase()->value('name'));
+        $this->assertSame('secret', $post->fresh()->name);
+
+        $post->incrementEach(['views' => 1], ['name' => 'another secret']);
+
+        $this->assertNotSame('another secret', TestUpdateModel5::query()->toBase()->value('name'));
+        $this->assertSame('another secret', $post->fresh()->name);
+    }
 }
 
 class TestUpdateModel1 extends Model
@@ -317,4 +353,11 @@ class TestUpdateModel4 extends Model
     public $table = 'test_model4';
     protected $fillable = ['views', 'likes', 'name'];
     protected $casts = ['deleted_at' => 'datetime'];
+}
+
+class TestUpdateModel5 extends Model
+{
+    public $table = 'test_model4';
+    protected $fillable = ['views', 'likes', 'name'];
+    protected $casts = ['name' => 'encrypted'];
 }

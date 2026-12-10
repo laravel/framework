@@ -21,7 +21,7 @@ class FacadesTest extends TestCase
 
     public function testFacadeResolvedCanResolveCallback()
     {
-        Auth::resolved(function (AuthManager $auth, Application $app) {
+        Auth::resolved(function (AuthManager $auth, Application $app): void {
             $_SERVER['__laravel.authResolved'] = true;
         });
 
@@ -38,7 +38,7 @@ class FacadesTest extends TestCase
 
         $this->assertFalse(isset($_SERVER['__laravel.authResolved']));
 
-        Auth::resolved(function (AuthManager $auth, Application $app) {
+        Auth::resolved(function (AuthManager $auth, Application $app): void {
             $_SERVER['__laravel.authResolved'] = true;
         });
 

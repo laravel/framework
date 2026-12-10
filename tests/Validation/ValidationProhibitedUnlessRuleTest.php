@@ -37,13 +37,13 @@ class ValidationProhibitedUnlessRuleTest extends TestCase
 
     public function testClosureConditionTrue()
     {
-        $rule = Rule::prohibitedUnless(fn () => true);
+        $rule = Rule::prohibitedUnless(fn (): bool => true);
         $this->assertSame('', (string) $rule);
     }
 
     public function testClosureConditionFalse()
     {
-        $rule = Rule::prohibitedUnless(fn () => false);
+        $rule = Rule::prohibitedUnless(fn (): bool => false);
         $this->assertSame('prohibited', (string) $rule);
     }
 

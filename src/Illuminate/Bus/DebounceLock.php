@@ -4,13 +4,13 @@ namespace Illuminate\Bus;
 
 use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Queue\Attributes\DebounceFor;
-use Illuminate\Queue\Attributes\ReadsQueueAttributes;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
+use Illuminate\Support\Traits\ReadsClassAttributes;
 
 class DebounceLock
 {
-    use ReadsQueueAttributes;
+    use ReadsClassAttributes;
 
     /**
      * The cache repository implementation.
@@ -21,8 +21,6 @@ class DebounceLock
 
     /**
      * Create a new debounce lock manager instance.
-     *
-     * @param  \Illuminate\Contracts\Cache\Repository  $cache
      */
     public function __construct(Cache $cache)
     {
@@ -100,7 +98,6 @@ class DebounceLock
      * Remove the debounce token for the given job.
      *
      * @param  mixed  $job
-     * @param  string  $owner
      * @return void
      */
     public function release($job, string $owner = '')
@@ -115,6 +112,17 @@ class DebounceLock
 
         $cache->forget($key);
         $cache->forget($key.':first_dispatched_at');
+    }
+
+    /**
+     * Remove the maximum wait timestamp for the given job.
+     *
+     * @param  mixed  $job
+     * @return void
+     */
+    public function releaseMaxWait($job)
+    {
+        $this->resolveCache($job)->forget(static::getKey($job).':first_dispatched_at');
     }
 
     /**
@@ -153,7 +161,7 @@ class DebounceLock
 
         $jobName = method_exists($job, 'displayName')
             ? hash('xxh128', $job->displayName())
-            : get_class($job);
+            : $job::class;
 
         return 'laravel_debounced_job:'.$jobName.':'.$debounceId;
     }

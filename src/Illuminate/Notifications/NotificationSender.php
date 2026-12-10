@@ -9,6 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Notifications\Events\NotificationFailed;
 use Illuminate\Notifications\Events\NotificationSending;
 use Illuminate\Notifications\Events\NotificationSent;
+use Illuminate\Notifications\Events\NotificationSkipped;
 use Illuminate\Queue\Attributes\Connection;
 use Illuminate\Queue\Attributes\Delay;
 use Illuminate\Queue\Attributes\Queue as QueueAttribute;
@@ -98,7 +99,6 @@ class NotificationSender
      *
      * @param  \Illuminate\Support\Collection|mixed  $notifiables
      * @param  mixed  $notification
-     * @param  array|null  $channels
      * @return void
      */
     public function sendNow($notifiables, $notification, ?array $channels = null)
@@ -112,7 +112,7 @@ class NotificationSender
                 continue;
             }
 
-            $this->withLocale($this->preferredLocale($notifiable, $original), function () use ($viaChannels, $notifiable, $original) {
+            $this->withLocale($this->preferredLocale($notifiable, $original), function () use ($viaChannels, $notifiable, $original): void {
                 $notificationId = (string) Str::uuid();
 
                 foreach ((array) $viaChannels as $channel) {
@@ -158,8 +158,14 @@ class NotificationSender
         }
 
         if (! $this->shouldSendNotification($notifiable, $notification, $channel)) {
+            $this->events->dispatch(
+                new NotificationSkipped($notifiable, $notification, $channel)
+            );
+
             return;
         }
+
+        $this->failedEventWasDispatched = false;
 
         try {
             $response = $this->manager->driver($channel)->send($notifiable, $notification);
@@ -308,5 +314,18 @@ class NotificationSender
         }
 
         return $notifiables;
+    }
+
+    /**
+     * Set the locale to be used when sending notifications.
+     *
+     * @param  string|null  $locale
+     * @return $this
+     */
+    public function locale($locale)
+    {
+        $this->locale = $locale;
+
+        return $this;
     }
 }

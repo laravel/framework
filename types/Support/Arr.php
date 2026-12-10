@@ -15,92 +15,92 @@ $iterable = [];
 $traversable = new ArrayIterator([new User]);
 
 assertType('User|null', Arr::first($array));
-assertType('User|null', Arr::first($array, function ($user) {
+assertType('User|null', Arr::first($array, function ($user): bool {
     assertType('User', $user);
 
     return true;
 }));
-assertType("'string'|User", Arr::first($array, function ($user) {
+assertType("'string'|User", Arr::first($array, function ($user): bool {
     assertType('User', $user);
 
     return false;
 }, 'string'));
-assertType("'string'|User", Arr::first($array, null, function () {
+assertType("'string'|User", Arr::first($array, null, function (): string {
     return 'string';
 }));
 
 assertType('User|null', Arr::first($iterable));
-assertType('User|null', Arr::first($iterable, function ($user) {
+assertType('User|null', Arr::first($iterable, function ($user): bool {
     assertType('User', $user);
 
     return true;
 }));
-assertType("'string'|User", Arr::first($iterable, function ($user) {
+assertType("'string'|User", Arr::first($iterable, function ($user): bool {
     assertType('User', $user);
 
     return false;
 }, 'string'));
-assertType("'string'|User", Arr::first($iterable, null, function () {
+assertType("'string'|User", Arr::first($iterable, null, function (): string {
     return 'string';
 }));
 
 assertType('User|null', Arr::first($traversable));
-assertType('User|null', Arr::first($traversable, function ($user) {
+assertType('User|null', Arr::first($traversable, function ($user): bool {
     assertType('User', $user);
 
     return true;
 }));
-assertType("'string'|User", Arr::first($traversable, function ($user) {
+assertType("'string'|User", Arr::first($traversable, function ($user): bool {
     assertType('User', $user);
 
     return false;
 }, 'string'));
-assertType("'string'|User", Arr::first($traversable, null, function () {
+assertType("'string'|User", Arr::first($traversable, null, function (): string {
     return 'string';
 }));
 
 assertType('User|null', Arr::last($array));
-assertType('User|null', Arr::last($array, function ($user) {
+assertType('User|null', Arr::last($array, function ($user): bool {
     assertType('User', $user);
 
     return true;
 }));
-assertType("'string'|User", Arr::last($array, function ($user) {
+assertType("'string'|User", Arr::last($array, function ($user): bool {
     assertType('User', $user);
 
     return false;
 }, 'string'));
-assertType("'string'|User", Arr::last($array, null, function () {
+assertType("'string'|User", Arr::last($array, null, function (): string {
     return 'string';
 }));
 
 assertType('User|null', Arr::last($iterable));
-assertType('User|null', Arr::last($iterable, function ($user) {
+assertType('User|null', Arr::last($iterable, function ($user): bool {
     assertType('User', $user);
 
     return true;
 }));
-assertType("'string'|User", Arr::last($iterable, function ($user) {
+assertType("'string'|User", Arr::last($iterable, function ($user): bool {
     assertType('User', $user);
 
     return false;
 }, 'string'));
-assertType("'string'|User", Arr::last($iterable, null, function () {
+assertType("'string'|User", Arr::last($iterable, null, function (): string {
     return 'string';
 }));
 
 assertType('User|null', Arr::last($traversable));
-assertType('User|null', Arr::last($traversable, function ($user) {
+assertType('User|null', Arr::last($traversable, function ($user): bool {
     assertType('User', $user);
 
     return true;
 }));
-assertType("'string'|User", Arr::last($traversable, function ($user) {
+assertType("'string'|User", Arr::last($traversable, function ($user): bool {
     assertType('User', $user);
 
     return false;
 }, 'string'));
-assertType("'string'|User", Arr::last($traversable, null, function () {
+assertType("'string'|User", Arr::last($traversable, null, function (): string {
     return 'string';
 }));
 
@@ -207,3 +207,12 @@ assertType('mixed', Arr::random($array));
 assertType('array', Arr::random($array, 2));
 
 assertType('array<string, User>', Arr::prependKeysWith($array, 'user_'));
+
+$pushArray = ['tags' => ['php']];
+assertType('array', Arr::push($pushArray, 'tags', 'laravel'));
+
+$pushObject = new ArrayObject(['tags' => ['php']]);
+assertType('array|ArrayAccess', Arr::push($pushObject, 'tags', 'laravel'));
+
+$pushNumericObject = new ArrayObject([0 => ['php']]);
+assertType('array|ArrayAccess', Arr::push($pushNumericObject, 0, 'laravel'));

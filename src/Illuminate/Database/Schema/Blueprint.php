@@ -54,21 +54,21 @@ class Blueprint
     /**
      * The storage engine that should be used for the table.
      *
-     * @var string
+     * @var string|null
      */
     public $engine;
 
     /**
      * The default character set that should be used for the table.
      *
-     * @var string
+     * @var string|null
      */
     public $charset;
 
     /**
      * The collation that should be used for the table.
      *
-     * @var string
+     * @var string|null
      */
     public $collation;
 
@@ -96,7 +96,6 @@ class Blueprint
     /**
      * Create a new schema blueprint.
      *
-     * @param  \Illuminate\Database\Connection  $connection
      * @param  string  $table
      * @param  (\Closure(self): void)|null  $callback
      */
@@ -177,7 +176,6 @@ class Blueprint
      *
      * @deprecated Will be removed in a future Laravel version.
      *
-     * @param  array  $names
      * @return \Illuminate\Support\Collection
      */
     protected function commandsNamed(array $names)
@@ -327,7 +325,7 @@ class Blueprint
     public function creating()
     {
         return (new Collection($this->commands))
-            ->contains(fn ($command) => ! $command instanceof ColumnDefinition && $command->name === 'create');
+            ->contains(fn ($command): bool => ! $command instanceof ColumnDefinition && $command->name === 'create');
     }
 
     /**
@@ -491,6 +489,17 @@ class Blueprint
     public function dropSpatialIndex($index)
     {
         return $this->dropIndexCommand('dropSpatialIndex', 'spatialIndex', $index);
+    }
+
+    /**
+     * Indicate that the given vector index should be dropped.
+     *
+     * @param  string|array  $index
+     * @return \Illuminate\Support\Fluent
+     */
+    public function dropVectorIndex($index)
+    {
+        return $this->dropIndexCommand('dropVectorIndex', 'vectorIndex', $index);
     }
 
     /**
@@ -835,7 +844,7 @@ class Blueprint
      */
     public function char($column, $length = null)
     {
-        $length = ! is_null($length) ? $length : Builder::$defaultStringLength;
+        $length ??= Builder::$defaultStringLength;
 
         return $this->addColumn('char', $column, ['length' => $length]);
     }
@@ -1059,7 +1068,7 @@ class Blueprint
 
         $column = $column ?: $model->getForeignKey();
 
-        if ($model->getKeyType() === 'int') {
+        if (in_array($model->getKeyType(), ['int', 'integer'])) {
             return $this->foreignId($column)
                 ->table($model->getTable())
                 ->referencesModelColumn($model->getKeyName());
@@ -1163,7 +1172,6 @@ class Blueprint
      * Create a new enum column on the table.
      *
      * @param  string  $column
-     * @param  array  $allowed
      * @return \Illuminate\Database\Schema\ColumnDefinition
      */
     public function enum($column, array $allowed)
@@ -1177,7 +1185,6 @@ class Blueprint
      * Create a new set column on the table.
      *
      * @param  string  $column
-     * @param  array  $allowed
      * @return \Illuminate\Database\Schema\ColumnDefinition
      */
     public function set($column, array $allowed)
@@ -1809,7 +1816,6 @@ class Blueprint
      * Create a default index name for the table.
      *
      * @param  string  $type
-     * @param  array  $columns
      * @return string
      */
     protected function createIndexName($type, array $columns)
@@ -1832,7 +1838,6 @@ class Blueprint
      *
      * @param  string  $type
      * @param  string  $name
-     * @param  array  $parameters
      * @return \Illuminate\Database\Schema\ColumnDefinition
      */
     public function addColumn($type, $name, array $parameters = [])
@@ -1889,11 +1894,11 @@ class Blueprint
      */
     public function removeColumn($name)
     {
-        $this->columns = array_values(array_filter($this->columns, function ($c) use ($name) {
+        $this->columns = array_values(array_filter($this->columns, function ($c) use ($name): bool {
             return $c['name'] != $name;
         }));
 
-        $this->commands = array_values(array_filter($this->commands, function ($c) use ($name) {
+        $this->commands = array_values(array_filter($this->commands, function ($c) use ($name): bool {
             return ! $c instanceof ColumnDefinition || $c['name'] != $name;
         }));
 
@@ -1904,7 +1909,6 @@ class Blueprint
      * Add a new command to the blueprint.
      *
      * @param  string  $name
-     * @param  array  $parameters
      * @return \Illuminate\Support\Fluent
      */
     protected function addCommand($name, array $parameters = [])
@@ -1918,7 +1922,6 @@ class Blueprint
      * Create a new Fluent command.
      *
      * @param  string  $name
-     * @param  array  $parameters
      * @return \Illuminate\Support\Fluent
      */
     protected function createCommand($name, array $parameters = [])
@@ -1970,8 +1973,6 @@ class Blueprint
 
     /**
      * Determine if the blueprint has state.
-     *
-     * @return bool
      */
     private function hasState(): bool
     {
@@ -1995,7 +1996,7 @@ class Blueprint
      */
     public function getAddedColumns()
     {
-        return array_filter($this->columns, function ($column) {
+        return array_filter($this->columns, function ($column): bool {
             return ! $column->change;
         });
     }
@@ -2009,7 +2010,7 @@ class Blueprint
      */
     public function getChangedColumns()
     {
-        return array_filter($this->columns, function ($column) {
+        return array_filter($this->columns, function ($column): bool {
             return (bool) $column->change;
         });
     }

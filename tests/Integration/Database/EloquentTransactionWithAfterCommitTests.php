@@ -2,13 +2,9 @@
 
 namespace Illuminate\Tests\Integration\Database;
 
-use Illuminate\Bus\Queueable;
-use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Auth\User;
-use Illuminate\Foundation\Bus\Dispatchable;
-use Illuminate\Queue\InteractsWithQueue;
-use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Tests\Queue\Fixtures\EloquentTransactionWithAfterCommitTestsJob;
 use Orchestra\Testbench\Concerns\WithLaravelMigrations;
 use Orchestra\Testbench\Factories\UserFactory;
 
@@ -88,13 +84,13 @@ trait EloquentTransactionWithAfterCommitTests
         $user1 = DB::transaction(function () use ($observer) {
             return tap(DB::transaction(function () use ($observer) {
                 return tap(DB::transaction(function () use ($observer) {
-                    return tap(User::createOrFirst(UserFactory::new()->raw()), function () use ($observer) {
+                    return tap(User::createOrFirst(UserFactory::new()->raw()), function () use ($observer): void {
                         $this->assertEquals(0, $observer::$calledTimes, 'Should not have been called');
                     });
-                }), function () use ($observer) {
+                }), function () use ($observer): void {
                     $this->assertEquals(0, $observer::$calledTimes, 'Should not have been called');
                 });
-            }), function () use ($observer) {
+            }), function () use ($observer): void {
                 $this->assertEquals(0, $observer::$calledTimes, 'Should not have been called');
             });
         });
@@ -107,7 +103,7 @@ trait EloquentTransactionWithAfterCommitTests
     {
         User::observe($observer = EloquentTransactionWithAfterCommitTestsCreatingObserver::resetting());
 
-        DB::transaction(function () use ($observer) {
+        DB::transaction(function () use ($observer): void {
             User::create(UserFactory::new()->raw());
 
             $this->assertTrue($observer::$creatingCalled, 'creating should fire immediately inside the transaction');
@@ -123,7 +119,7 @@ trait EloquentTransactionWithAfterCommitTests
 
         $user = User::create(UserFactory::new()->raw());
 
-        DB::transaction(function () use ($user, $observer) {
+        DB::transaction(function () use ($user, $observer): void {
             $user->update(['name' => 'Updated Name']);
 
             $this->assertTrue($observer::$updatingCalled, 'updating should fire immediately inside the transaction');
@@ -157,12 +153,12 @@ trait EloquentTransactionWithAfterCommitTests
         // executed. It's important that the transaction would already be committed by that point, so the
         // transaction level should be modified before executing any callbacks. Also, exceptions in the
         // callbacks should not affect the connection's transaction level.
-        $this->assertThrows(function () use ($rootTransactionLevel, $secondObject, $firstObject) {
-            DB::transaction(function () use ($rootTransactionLevel, $firstObject, $secondObject) {
-                DB::transaction(function () use ($rootTransactionLevel, $firstObject) {
+        $this->assertThrows(function () use ($rootTransactionLevel, $secondObject, $firstObject): void {
+            DB::transaction(function () use ($rootTransactionLevel, $firstObject, $secondObject): void {
+                DB::transaction(function () use ($rootTransactionLevel, $firstObject): void {
                     $this->assertSame($rootTransactionLevel + 2, DB::transactionLevel());
 
-                    DB::afterCommit(function () use ($rootTransactionLevel, $firstObject) {
+                    DB::afterCommit(function () use ($rootTransactionLevel, $firstObject): void {
                         $this->assertSame($rootTransactionLevel, DB::transactionLevel());
 
                         $firstObject->handle();
@@ -210,25 +206,6 @@ class EloquentTransactionWithAfterCommitTestsUserObserverUsingDispatchSync exten
         dispatch_sync(new EloquentTransactionWithAfterCommitTestsJob($user->email));
 
         parent::created($user);
-    }
-}
-
-class EloquentTransactionWithAfterCommitTestsJob implements ShouldQueue
-{
-    use Dispatchable, InteractsWithQueue, Queueable;
-
-    public function __construct(public string $email)
-    {
-        // ...
-    }
-
-    public function handle(): void
-    {
-        DB::transaction(function () {
-            DB::table('password_reset_tokens')->insert([
-                ['email' => $this->email, 'token' => sha1($this->email), 'created_at' => Carbon::now()],
-            ]);
-        });
     }
 }
 
@@ -315,7 +292,7 @@ class EloquentTransactionWithAfterCommitTestsCancellingObserver
         return new static();
     }
 
-    public function creating($user)
+    public function creating($user): bool
     {
         static::$creatingCalled = true;
 

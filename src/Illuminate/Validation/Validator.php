@@ -43,7 +43,7 @@ class Validator implements ValidatorContract
     /**
      * The Presence Verifier implementation.
      *
-     * @var \Illuminate\Validation\PresenceVerifierInterface
+     * @var \Illuminate\Validation\PresenceVerifierInterface|null
      */
     protected $presenceVerifier;
 
@@ -57,7 +57,7 @@ class Validator implements ValidatorContract
     /**
      * Attributes that should be excluded from the validated data.
      *
-     * @var array
+     * @var array<string, string>
      */
     protected $excludeAttributes = [];
 
@@ -104,6 +104,13 @@ class Validator implements ValidatorContract
     protected $implicitAttributes = [];
 
     /**
+     * The cached sets of expanded wildcard attributes indexed by type and name.
+     *
+     * @var array|null
+     */
+    protected $implicitAttributeKeys;
+
+    /**
      * The callback that should be used to format the attribute.
      *
      * @var callable|null
@@ -116,6 +123,13 @@ class Validator implements ValidatorContract
      * @var array
      */
     protected $distinctValues = [];
+
+    /**
+     * The cached groups of values for the "distinct" rule.
+     *
+     * @var array
+     */
+    protected $distinctValueGroups = [];
 
     /**
      * All of the registered "after" callbacks.
@@ -337,12 +351,6 @@ class Validator implements ValidatorContract
 
     /**
      * Create a new Validator instance.
-     *
-     * @param  \Illuminate\Contracts\Translation\Translator  $translator
-     * @param  array  $data
-     * @param  array  $rules
-     * @param  array  $messages
-     * @param  array  $attributes
      */
     public function __construct(
         Translator $translator,
@@ -367,7 +375,6 @@ class Validator implements ValidatorContract
     /**
      * Parse the data array, converting dots and asterisks.
      *
-     * @param  array  $data
      * @return array
      */
     public function parseData(array $data)
@@ -413,7 +420,6 @@ class Validator implements ValidatorContract
     /**
      * Replace the placeholders in the given string.
      *
-     * @param  string  $value
      * @return string
      */
     protected function replacePlaceholderInString(string $value)
@@ -428,7 +434,6 @@ class Validator implements ValidatorContract
     /**
      * Replace each field parameter dot placeholder with dot.
      *
-     * @param  array  $parameters
      * @return array
      */
     protected function replaceDotPlaceholderInParameters(array $parameters)
@@ -468,7 +473,7 @@ class Validator implements ValidatorContract
     {
         $this->messages = new MessageBag;
 
-        [$this->distinctValues, $this->failedRules] = [[], []];
+        [$this->distinctValues, $this->distinctValueGroups, $this->failedRules] = [[], [], []];
 
         // We'll spin through each rule, validating the attributes attached to that
         // rule. Any error messages will be added to the containers with each of
@@ -571,8 +576,19 @@ class Validator implements ValidatorContract
      */
     protected function shouldBeExcluded($attribute)
     {
-        return array_any($this->excludeAttributes, fn ($excludeAttribute) => $attribute === $excludeAttribute ||
-            Str::startsWith($attribute, $excludeAttribute.'.'));
+        $prefix = '';
+
+        foreach (explode('.', $attribute) as $segment) {
+            $prefix .= $segment;
+
+            if (isset($this->excludeAttributes[$prefix])) {
+                return true;
+            }
+
+            $prefix .= '.';
+        }
+
+        return false;
     }
 
     /**
@@ -606,7 +622,6 @@ class Validator implements ValidatorContract
     /**
      * Run the validator's rules against its data.
      *
-     * @param  string  $errorBag
      * @return array
      *
      * @throws \Illuminate\Validation\ValidationException
@@ -658,13 +673,15 @@ class Validator implements ValidatorContract
 
         $missingValue = new stdClass;
 
+        $parentKeys = $this->excludeUnvalidatedArrayKeys ? $this->parentRuleKeys() : [];
+
         foreach ($this->getRules() as $key => $rules) {
             $value = data_get($this->getData(), $key, $missingValue);
 
             if ($this->excludeUnvalidatedArrayKeys &&
                 (in_array('array', $rules) || in_array('list', $rules)) &&
                 $value !== null &&
-                ! empty(preg_grep('/^'.preg_quote($key, '/').'\.+/', array_keys($this->getRules())))) {
+                isset($parentKeys[$key])) {
                 continue;
             }
 
@@ -674,6 +691,26 @@ class Validator implements ValidatorContract
         }
 
         return $this->replacePlaceholders($results);
+    }
+
+    /**
+     * Get the rule keys that have nested rules beneath them.
+     *
+     * @return array<string, true>
+     */
+    protected function parentRuleKeys()
+    {
+        $parentKeys = [];
+
+        foreach (array_keys($this->getRules()) as $key) {
+            while (str_contains($key, '.')) {
+                $key = Str::beforeLast($key, '.');
+
+                $parentKeys[$key] = true;
+            }
+        }
+
+        return $parentKeys;
     }
 
     /**
@@ -756,7 +793,7 @@ class Validator implements ValidatorContract
      */
     protected function getExplicitKeys($attribute)
     {
-        $pattern = str_replace('\*', '([^\.]+)', preg_quote($this->getPrimaryAttribute($attribute), '/'));
+        $pattern = str_replace('\*', '([^\.]*)', preg_quote($this->getPrimaryAttribute($attribute), '/'));
 
         if (preg_match('/^'.$pattern.'/', $attribute, $keys)) {
             array_shift($keys);
@@ -778,7 +815,15 @@ class Validator implements ValidatorContract
     protected function getPrimaryAttribute($attribute)
     {
         foreach ($this->implicitAttributes as $unparsed => $parsed) {
-            if (in_array($attribute, $parsed, true)) {
+            if (! isset($this->implicitAttributeKeys[$unparsed])) {
+                $this->implicitAttributeKeys[$unparsed] = [];
+
+                foreach ($parsed as $expanded) {
+                    $this->implicitAttributeKeys[$unparsed][gettype($expanded)][$expanded] = true;
+                }
+            }
+
+            if (isset($this->implicitAttributeKeys[$unparsed][gettype($attribute)][$attribute])) {
                 return $unparsed;
             }
         }
@@ -789,7 +834,6 @@ class Validator implements ValidatorContract
     /**
      * Replace each field parameter which has an escaped dot with the dot placeholder.
      *
-     * @param  array  $parameters
      * @return array
      */
     protected function replaceDotInParameters(array $parameters)
@@ -802,8 +846,6 @@ class Validator implements ValidatorContract
     /**
      * Replace each field parameter which has asterisks with the given keys.
      *
-     * @param  array  $parameters
-     * @param  array  $keys
      * @return array
      */
     protected function replaceAsterisksInParameters(array $parameters, array $keys)
@@ -949,7 +991,7 @@ class Validator implements ValidatorContract
         if (! $rule->passes($attribute, $value)) {
             $ruleClass = $rule instanceof InvokableValidationRule ?
                 get_class($rule->invokable()) :
-                get_class($rule);
+                $rule::class;
 
             $this->failedRules[$originalAttribute][$ruleClass] = [];
 
@@ -1013,7 +1055,7 @@ class Validator implements ValidatorContract
         $attribute = $this->replacePlaceholderInString($attribute);
 
         if (in_array($rule, $this->excludeRules)) {
-            return $this->excludeAttribute($attribute);
+            return $this->excludeAttribute($attributeWithPlaceholders);
         }
 
         if ($this->dependsOnOtherFields($rule)) {
@@ -1030,14 +1072,11 @@ class Validator implements ValidatorContract
     /**
      * Add the given attribute to the list of excluded attributes.
      *
-     * @param  string  $attribute
      * @return void
      */
     protected function excludeAttribute(string $attribute)
     {
-        $this->excludeAttributes[] = $attribute;
-
-        $this->excludeAttributes = array_unique($this->excludeAttributes);
+        $this->excludeAttributes[$attribute] = $attribute;
     }
 
     /**
@@ -1199,7 +1238,6 @@ class Validator implements ValidatorContract
     /**
      * Set the data under validation.
      *
-     * @param  array  $data
      * @return $this
      */
     public function setData(array $data)
@@ -1252,7 +1290,7 @@ class Validator implements ValidatorContract
     public function getRulesWithoutPlaceholders()
     {
         return (new Collection($this->rules))
-            ->mapWithKeys(fn ($value, $key) => [
+            ->mapWithKeys(fn ($value, $key): array => [
                 static::decodeAttributeWithPlaceholder($key) => $value,
             ])
             ->all();
@@ -1261,13 +1299,12 @@ class Validator implements ValidatorContract
     /**
      * Set the validation rules.
      *
-     * @param  array  $rules
      * @return $this
      */
     public function setRules(array $rules)
     {
         $rules = (new Collection($rules))
-            ->mapWithKeys(function ($value, $key) {
+            ->mapWithKeys(function ($value, $key): array {
                 return [static::encodeAttributeWithPlaceholder($key) => $value];
             })
             ->toArray();
@@ -1284,7 +1321,6 @@ class Validator implements ValidatorContract
     /**
      * Append new validation rules to the validator.
      *
-     * @param  array  $rules
      * @return $this
      */
     public function appendRules(array $rules)
@@ -1321,6 +1357,8 @@ class Validator implements ValidatorContract
         $this->implicitAttributes = array_merge(
             $this->implicitAttributes, $response->implicitAttributes
         );
+
+        $this->implicitAttributeKeys = null;
     }
 
     /**
@@ -1328,7 +1366,6 @@ class Validator implements ValidatorContract
      *
      * @param  string|array  $attribute
      * @param  string|array  $rules
-     * @param  callable  $callback
      * @return $this
      */
     public function sometimes($attribute, $rules, callable $callback)
@@ -1339,6 +1376,8 @@ class Validator implements ValidatorContract
             $response = (new ValidationRuleParser($this->data))->explode([$key => $rules]);
 
             $this->implicitAttributes = array_merge($response->implicitAttributes, $this->implicitAttributes);
+
+            $this->implicitAttributeKeys = null;
 
             foreach ($response->rules as $ruleKey => $ruleValue) {
                 if ($callback($payload, $this->dataForSometimesIteration($ruleKey, ! str_ends_with($key, '.*')))) {
@@ -1353,8 +1392,6 @@ class Validator implements ValidatorContract
     /**
      * Get the data that should be injected into the iteration of a wildcard "sometimes" callback.
      *
-     * @param  string  $attribute
-     * @param  bool  $removeLastSegmentOfAttribute
      * @return \Illuminate\Support\Fluent|mixed
      */
     private function dataForSometimesIteration(string $attribute, bool $removeLastSegmentOfAttribute)
@@ -1386,7 +1423,6 @@ class Validator implements ValidatorContract
     /**
      * Register an array of custom validator extensions.
      *
-     * @param  array  $extensions
      * @return void
      */
     public function addExtensions(array $extensions)
@@ -1403,7 +1439,6 @@ class Validator implements ValidatorContract
     /**
      * Register an array of custom implicit validator extensions.
      *
-     * @param  array  $extensions
      * @return void
      */
     public function addImplicitExtensions(array $extensions)
@@ -1418,7 +1453,6 @@ class Validator implements ValidatorContract
     /**
      * Register an array of custom dependent validator extensions.
      *
-     * @param  array  $extensions
      * @return void
      */
     public function addDependentExtensions(array $extensions)
@@ -1473,7 +1507,6 @@ class Validator implements ValidatorContract
     /**
      * Register an array of custom validator message replacers.
      *
-     * @param  array  $replacers
      * @return void
      */
     public function addReplacers(array $replacers)
@@ -1502,7 +1535,6 @@ class Validator implements ValidatorContract
     /**
      * Set the custom messages for the validator.
      *
-     * @param  array  $messages
      * @return $this
      */
     public function setCustomMessages(array $messages)
@@ -1515,7 +1547,6 @@ class Validator implements ValidatorContract
     /**
      * Set the custom attributes on the validator.
      *
-     * @param  array  $attributes
      * @return $this
      */
     public function setAttributeNames(array $attributes)
@@ -1528,7 +1559,6 @@ class Validator implements ValidatorContract
     /**
      * Add custom attributes to the validator.
      *
-     * @param  array  $attributes
      * @return $this
      */
     public function addCustomAttributes(array $attributes)
@@ -1541,7 +1571,6 @@ class Validator implements ValidatorContract
     /**
      * Set the callback that used to format an implicit attribute.
      *
-     * @param  callable|null  $formatter
      * @return $this
      */
     public function setImplicitAttributesFormatter(?callable $formatter = null)
@@ -1554,7 +1583,6 @@ class Validator implements ValidatorContract
     /**
      * Set the custom values on the validator.
      *
-     * @param  array  $values
      * @return $this
      */
     public function setValueNames(array $values)
@@ -1567,7 +1595,6 @@ class Validator implements ValidatorContract
     /**
      * Add the custom values for the validator.
      *
-     * @param  array  $customValues
      * @return $this
      */
     public function addCustomValues(array $customValues)
@@ -1580,7 +1607,6 @@ class Validator implements ValidatorContract
     /**
      * Set the fallback messages for the validator.
      *
-     * @param  array  $messages
      * @return void
      */
     public function setFallbackMessages(array $messages)
@@ -1612,7 +1638,6 @@ class Validator implements ValidatorContract
     /**
      * Set the Presence Verifier implementation.
      *
-     * @param  \Illuminate\Validation\PresenceVerifierInterface  $presenceVerifier
      * @return void
      */
     public function setPresenceVerifier(PresenceVerifierInterface $presenceVerifier)
@@ -1677,7 +1702,6 @@ class Validator implements ValidatorContract
     /**
      * Set the Translator implementation.
      *
-     * @param  \Illuminate\Contracts\Translation\Translator  $translator
      * @return void
      */
     public function setTranslator(Translator $translator)
@@ -1688,7 +1712,6 @@ class Validator implements ValidatorContract
     /**
      * Set the IoC container instance.
      *
-     * @param  \Illuminate\Contracts\Container\Container  $container
      * @return void
      */
     public function setContainer(Container $container)
@@ -1731,7 +1754,6 @@ class Validator implements ValidatorContract
     /**
      * Encode the attribute with the placeholder hash.
      *
-     * @param  string  $attribute
      * @return string
      */
     protected static function encodeAttributeWithPlaceholder(string $attribute)
@@ -1742,7 +1764,6 @@ class Validator implements ValidatorContract
     /**
      * Decode an attribute with a placeholder hash.
      *
-     * @param  string  $attribute
      * @return string
      */
     protected static function decodeAttributeWithPlaceholder(string $attribute)

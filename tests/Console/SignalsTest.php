@@ -27,11 +27,11 @@ class SignalsTest extends TestCase
 
     public function testRegister()
     {
-        $this->signals->register('my-signal', function () {
+        $this->signals->register('my-signal', function (): void {
             $this->state .= 'otwell';
         });
 
-        $this->signals->register('my-signal', function () {
+        $this->signals->register('my-signal', function (): void {
             $this->state = 'taylor';
         });
 
@@ -42,11 +42,11 @@ class SignalsTest extends TestCase
 
     public function testUnregister()
     {
-        $this->signals->register('my-signal', function () {
+        $this->signals->register('my-signal', function (): void {
             $this->state .= 'otwell';
         });
 
-        $this->signals->register('my-signal', function () {
+        $this->signals->register('my-signal', function (): void {
             $this->state = 'taylor';
         });
 

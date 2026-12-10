@@ -21,6 +21,7 @@ class DatabaseEloquentGlobalScopesTest extends TestCase
 
     protected function tearDown(): void
     {
+        Model::clearBootedModels();
         Model::unsetConnectionResolver();
     }
 
@@ -182,9 +183,9 @@ class DatabaseEloquentGlobalScopesTest extends TestCase
 
     public function testRegularScopesThatRemoveGlobalScopesCalledInNestedWhereCondition()
     {
-        $query = EloquentClosureGlobalScopesTestModel::where('foo', 'foo')->where(function ($query) {
+        $query = EloquentClosureGlobalScopesTestModel::where('foo', 'foo')->where(function ($query): void {
             $query->approved();
-            $query->orWhere(function ($query) {
+            $query->orWhere(function ($query): void {
                 $query->notApproved();
             });
         });
@@ -195,7 +196,7 @@ class DatabaseEloquentGlobalScopesTest extends TestCase
 
     public function testRemovingGlobalScopeInNestedWhereCondition()
     {
-        $query = EloquentClosureGlobalScopesTestModel::where('foo', 'foo')->where(function ($query) {
+        $query = EloquentClosureGlobalScopesTestModel::where('foo', 'foo')->where(function ($query): void {
             $query->approved();
             $query->withoutGlobalScope('active_scope');
         });
@@ -211,11 +212,11 @@ class EloquentClosureGlobalScopesTestModel extends Model
 
     public static function boot()
     {
-        static::addGlobalScope(function ($query) {
+        static::addGlobalScope(function ($query): void {
             $query->orderBy('name');
         });
 
-        static::addGlobalScope('active_scope', function ($query) {
+        static::addGlobalScope('active_scope', function ($query): void {
             $query->where('active', 1);
         });
 
@@ -252,11 +253,11 @@ class EloquentClosureGlobalScopesWithOrTestModel extends EloquentClosureGlobalSc
 {
     public static function boot()
     {
-        static::addGlobalScope('or_scope', function ($query) {
+        static::addGlobalScope('or_scope', function ($query): void {
             $query->where('email', 'taylor@gmail.com')->orWhere('email', 'someone@else.com');
         });
 
-        static::addGlobalScope(function ($query) {
+        static::addGlobalScope(function ($query): void {
             $query->select('email', 'password');
         });
 

@@ -13,16 +13,16 @@ class MailMailableDataTest extends TestCase
 
         $testData = [
             'first_name' => 'James',
-            '__laravel_mailable' => get_class($mailable),
+            '__laravel_mailable' => $mailable::class,
         ];
 
-        $mailable->build(function ($m) use ($testData) {
+        $mailable->build(function ($m) use ($testData): void {
             $m->view('view', $testData);
         });
         $this->assertSame($testData, $mailable->buildViewData());
 
         $mailable = new MailableStub;
-        $mailable->build(function ($m) use ($testData) {
+        $mailable->build(function ($m) use ($testData): void {
             $m->view('view', $testData)
                 ->text('text-view');
         });

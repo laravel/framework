@@ -10,32 +10,11 @@ use Throwable;
 class QueryException extends PDOException
 {
     /**
-     * The database connection name.
-     *
-     * @var string
-     */
-    public $connectionName;
-
-    /**
-     * The SQL for the query.
-     *
-     * @var string
-     */
-    protected $sql;
-
-    /**
      * The bindings for the query.
      *
      * @var array
      */
     protected $bindings;
-
-    /**
-     * The PDO read / write type for the executed query.
-     *
-     * @var null|'read'|'write'|'direct'
-     */
-    public $readWriteType;
 
     /**
      * The connection details for the query (host, port, database, etc.).
@@ -47,24 +26,26 @@ class QueryException extends PDOException
     /**
      * Create a new query exception instance.
      *
-     * @param  string  $connectionName
-     * @param  string  $sql
-     * @param  array  $bindings
-     * @param  \Throwable  $previous
-     * @param  array  $connectionDetails
-     * @param  null|'read'|'write'|'direct'  $readWriteType
+     * @param  string  $connectionName  The database connection name.
+     * @param  string  $sql  The SQL for the query.
+     * @param  null|'read'|'write'|'direct'  $readWriteType  The PDO read / write type for the executed query.
+     * @param  bool  $maskBindings
      */
-    public function __construct($connectionName, $sql, array $bindings, Throwable $previous, array $connectionDetails = [], $readWriteType = null)
-    {
+    public function __construct(
+        public $connectionName,
+        protected $sql,
+        array $bindings,
+        Throwable $previous,
+        array $connectionDetails = [],
+        public $readWriteType = null,
+        $maskBindings = false,
+    ) {
         parent::__construct('', 0, $previous);
 
-        $this->connectionName = $connectionName;
-        $this->sql = $sql;
         $this->bindings = $bindings;
         $this->connectionDetails = $connectionDetails;
-        $this->readWriteType = $readWriteType;
         $this->code = $previous->getCode();
-        $this->message = $this->formatMessage($connectionName, $sql, $bindings, $previous);
+        $this->message = $this->formatMessage($connectionName, $sql, $bindings, $previous, $maskBindings);
 
         if ($previous instanceof PDOException) {
             $this->errorInfo = $previous->errorInfo;
@@ -77,14 +58,16 @@ class QueryException extends PDOException
      * @param  string  $connectionName
      * @param  string  $sql
      * @param  array  $bindings
-     * @param  \Throwable  $previous
+     * @param  bool  $maskBindings
      * @return string
      */
-    protected function formatMessage($connectionName, $sql, $bindings, Throwable $previous)
+    protected function formatMessage($connectionName, $sql, $bindings, Throwable $previous, $maskBindings = false)
     {
         $details = $this->formatConnectionDetails();
 
-        return $previous->getMessage().' (Connection: '.$connectionName.$details.', SQL: '.Str::replaceArray('?', $bindings, $sql).')';
+        $sql = $maskBindings ? $sql : Str::replaceArray('?', $bindings, $sql);
+
+        return $previous->getMessage().' (Connection: '.$connectionName.$details.', SQL: '.$sql.')';
     }
 
     /**

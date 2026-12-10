@@ -285,9 +285,7 @@ trait ConditionallyLoadsAttributes
             return;
         }
 
-        if ($value === null) {
-            $value = value(...);
-        }
+        $value ??= value(...);
 
         return value($value, $loadedValue);
     }
@@ -316,9 +314,7 @@ trait ConditionallyLoadsAttributes
             return;
         }
 
-        if ($value === null) {
-            $value = value(...);
-        }
+        $value ??= value(...);
 
         return value($value, $this->resource->{$attribute});
     }
@@ -349,9 +345,7 @@ trait ConditionallyLoadsAttributes
             return;
         }
 
-        if ($value === null) {
-            $value = value(...);
-        }
+        $value ??= value(...);
 
         return value($value, $this->resource->{$attribute});
     }
@@ -443,7 +437,6 @@ trait ConditionallyLoadsAttributes
      * Transform the given value if it is present.
      *
      * @param  mixed  $value
-     * @param  callable  $callback
      * @param  mixed  $default
      * @return mixed
      */

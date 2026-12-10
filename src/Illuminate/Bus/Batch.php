@@ -182,13 +182,13 @@ class Batch implements Arrayable, JsonSerializable
             return $job;
         });
 
-        $this->repository->transaction(function () use ($jobs, $count) {
+        $this->repository->transaction(function () use ($jobs, $count): void {
             $this->repository->incrementTotalJobs($this->id, $count);
 
             $this->queue->connection($this->options['connection'] ?? null)->bulk(
                 $jobs->all(),
-                $data = '',
-                $this->options['queue'] ?? null
+                data: '',
+                queue: $this->options['queue'] ?? null
             );
         });
 
@@ -256,7 +256,7 @@ class Batch implements Arrayable, JsonSerializable
             $container = Container::getInstance();
 
             if ($container->bound(Dispatcher::class)) {
-                $container->make(Dispatcher::class)->dispatch(new BatchFinished($this));
+                $container->make(Dispatcher::class)->dispatch(new BatchFinished($this->fresh() ?? $this));
             }
         }
 
@@ -394,8 +394,6 @@ class Batch implements Arrayable, JsonSerializable
 
     /**
      * Determine if this is the first job processed in the batch.
-     *
-     * @return bool
      */
     protected function isFirstJobProcessed(UpdatedBatchJobCounts $counts): bool
     {
@@ -433,7 +431,6 @@ class Batch implements Arrayable, JsonSerializable
     /**
      * Cancel the batch.
      *
-     * @param  \Throwable|null  $exception
      * @return void
      */
     public function cancel(?Throwable $exception = null)
@@ -443,7 +440,7 @@ class Batch implements Arrayable, JsonSerializable
         $container = Container::getInstance();
 
         if ($container->bound(Dispatcher::class)) {
-            $container->make(Dispatcher::class)->dispatch(new BatchCanceled($this, $exception));
+            $container->make(Dispatcher::class)->dispatch(new BatchCanceled($this->fresh() ?? $this, $exception));
         }
     }
 

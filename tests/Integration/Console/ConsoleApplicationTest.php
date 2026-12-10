@@ -15,7 +15,7 @@ class ConsoleApplicationTest extends TestCase
 {
     protected function setUp(): void
     {
-        Artisan::starting(function ($artisan) {
+        Artisan::starting(function ($artisan): void {
             $artisan->resolveCommands([
                 FooCommandStub::class,
                 ZondaCommandStub::class,
@@ -104,7 +104,7 @@ class ConsoleApplicationTest extends TestCase
             'id' => 1,
         ]);
 
-        Queue::assertPushed(QueuedCommand::class, function ($job) {
+        Queue::assertPushed(QueuedCommand::class, function ($job): bool {
             return $job->displayName() === 'foo:bar';
         });
     }

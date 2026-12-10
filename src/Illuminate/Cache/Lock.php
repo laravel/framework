@@ -51,9 +51,7 @@ abstract class Lock implements LockContract
      */
     public function __construct($name, $seconds, $owner = null)
     {
-        if (is_null($owner)) {
-            $owner = Str::random();
-        }
+        $owner ??= Str::random();
 
         $this->name = $name;
         $this->owner = $owner;
@@ -161,8 +159,6 @@ abstract class Lock implements LockContract
 
     /**
      * Determine if the lock is currently held by any process.
-     *
-     * @return bool
      */
     public function isLocked(): bool
     {

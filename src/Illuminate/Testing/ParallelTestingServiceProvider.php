@@ -34,7 +34,7 @@ class ParallelTestingServiceProvider extends ServiceProvider implements Deferrab
     public function register()
     {
         if ($this->app->runningInConsole()) {
-            $this->app->singleton(ParallelTesting::class, function () {
+            $this->app->singleton(ParallelTesting::class, function (): ParallelTesting {
                 return new ParallelTesting($this->app);
             });
         }

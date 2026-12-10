@@ -9,6 +9,7 @@ use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Notifications\Notifiable;
 use Illuminate\Support\Facades\Notification;
 use Illuminate\Support\Facades\Schema;
+use Illuminate\Tests\Notifications\Fixtures\NotificationStub;
 use Orchestra\Testbench\Attributes\DefineDatabase;
 use Orchestra\Testbench\Attributes\WithMigration;
 use Orchestra\Testbench\TestCase;
@@ -27,7 +28,7 @@ class DatabaseNotificationTest extends TestCase
 
         $user->notify(new NotificationStub);
 
-        Notification::assertSentTo($user, NotificationStub::class, function ($notification, $channels, $notifiable) use ($user) {
+        Notification::assertSentTo($user, NotificationStub::class, function ($notification, $channels, $notifiable) use ($user): bool {
             return $notifiable === $user;
         });
     }
@@ -36,11 +37,10 @@ class DatabaseNotificationTest extends TestCase
      * Define database and convert User's ID to UUID.
      *
      * @param  \Illuminate\Foundation\Application  $app
-     * @return void
      */
     protected function defineDatabaseAndConvertUserIdToUuid($app): void
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->uuid('id')->change();
         });
     }
@@ -61,13 +61,5 @@ class UuidUserStub extends \Illuminate\Foundation\Auth\User
     public function casts()
     {
         return array_merge(parent::casts(), ['id' => AsStringable::class]);
-    }
-}
-
-class NotificationStub extends \Illuminate\Notifications\Notification
-{
-    public function via($notifiable)
-    {
-        return ['mail'];
     }
 }

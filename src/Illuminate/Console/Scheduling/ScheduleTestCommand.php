@@ -28,7 +28,6 @@ class ScheduleTestCommand extends Command
     /**
      * Execute the console command.
      *
-     * @param  \Illuminate\Console\Scheduling\Schedule  $schedule
      * @return void
      */
     public function handle(Schedule $schedule)
@@ -50,7 +49,7 @@ class ScheduleTestCommand extends Command
         if (! empty($name = $this->option('name'))) {
             $commandBinary = $phpBinary.' '.Application::artisanBinary();
 
-            $matches = array_filter($commandNames, function ($commandName) use ($commandBinary, $name) {
+            $matches = array_filter($commandNames, function ($commandName) use ($commandBinary, $name): bool {
                 return trim(str_replace($commandBinary, '', $commandName)) === $name;
             });
 
@@ -93,14 +92,13 @@ class ScheduleTestCommand extends Command
     /**
      * Get the selected command name by index.
      *
-     * @param  array  $commandNames
      * @return int
      */
     protected function getSelectedCommandByIndex(array $commandNames)
     {
         if (count($commandNames) !== count(array_unique($commandNames))) {
             // Some commands (likely closures) have the same name, append unique indexes to each one...
-            $uniqueCommandNames = array_map(function ($index, $value) {
+            $uniqueCommandNames = array_map(function ($index, $value): string {
                 return "$value [$index]";
             }, array_keys($commandNames), $commandNames);
 

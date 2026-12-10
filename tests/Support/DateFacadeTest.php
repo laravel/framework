@@ -35,7 +35,7 @@ class DateFacadeTest extends TestCase
         $start = Carbon::now()->getTimestamp();
         $this->assertInstanceOf(Carbon::class, Date::now());
         self::assertBetweenStartAndNow($start, Date::now()->getTimestamp());
-        DateFactory::use(function (Carbon $date) {
+        DateFactory::use(function (Carbon $date): DateTime {
             return new DateTime($date->format('Y-m-d H:i:s.u'), $date->getTimezone());
         });
         $start = Carbon::now()->getTimestamp();
@@ -90,7 +90,7 @@ class DateFacadeTest extends TestCase
 
     public function testMacro()
     {
-        Date::macro('returnNonDate', function () {
+        Date::macro('returnNonDate', function (): string {
             return 'string';
         });
 

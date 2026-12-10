@@ -12,12 +12,12 @@ class ViewEngineResolverTest extends TestCase
     public function testResolversMayBeResolved()
     {
         $resolver = new EngineResolver;
-        $resolver->register('foo', function () {
+        $resolver->register('foo', function (): stdClass {
             return new stdClass;
         });
         $result = $resolver->resolve('foo');
 
-        $this->assertEquals(spl_object_hash($result), spl_object_hash($resolver->resolve('foo')));
+        $this->assertEquals(spl_object_id($result), spl_object_id($resolver->resolve('foo')));
     }
 
     public function testResolverThrowsExceptionOnUnknownEngine()

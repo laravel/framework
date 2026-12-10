@@ -24,20 +24,6 @@ class ThrottlesExceptions
     protected $byJob = false;
 
     /**
-     * The maximum number of attempts allowed before rate limiting applies.
-     *
-     * @var int
-     */
-    protected $maxAttempts;
-
-    /**
-     * The number of seconds until the maximum attempts are reset.
-     *
-     * @var int
-     */
-    protected $decaySeconds;
-
-    /**
      * The number of minutes to wait before retrying the job after an exception.
      *
      * @var int|(\Closure(\Throwable): int)
@@ -89,13 +75,13 @@ class ThrottlesExceptions
     /**
      * Create a new middleware instance.
      *
-     * @param  int  $maxAttempts
-     * @param  int  $decaySeconds
+     * @param  int  $maxAttempts  The maximum number of attempts allowed before rate limiting applies.
+     * @param  int  $decaySeconds  The number of seconds until the maximum attempts are reset.
      */
-    public function __construct($maxAttempts = 10, $decaySeconds = 600)
-    {
-        $this->maxAttempts = $maxAttempts;
-        $this->decaySeconds = $decaySeconds;
+    public function __construct(
+        protected $maxAttempts = 10,
+        protected $decaySeconds = 600,
+    ) {
     }
 
     /**
@@ -145,7 +131,6 @@ class ThrottlesExceptions
     /**
      * Specify a callback that should determine if rate limiting behavior should apply.
      *
-     * @param  callable  $callback
      * @return $this
      */
     public function when(callable $callback)
@@ -158,13 +143,12 @@ class ThrottlesExceptions
     /**
      * Add a callback that should determine if the job should be deleted.
      *
-     * @param  callable|string  $callback
      * @return $this
      */
     public function deleteWhen(callable|string $callback)
     {
         $this->deleteWhenCallbacks[] = is_string($callback)
-            ? fn (Throwable $e) => $e instanceof $callback
+            ? fn (Throwable $e): bool => $e instanceof $callback
             : $callback;
 
         return $this;
@@ -173,13 +157,12 @@ class ThrottlesExceptions
     /**
      * Add a callback that should determine if the job should be failed.
      *
-     * @param  callable|string  $callback
      * @return $this
      */
     public function failWhen(callable|string $callback)
     {
         $this->failWhenCallbacks[] = is_string($callback)
-            ? fn (Throwable $e) => $e instanceof $callback
+            ? fn (Throwable $e): bool => $e instanceof $callback
             : $callback;
 
         return $this;
@@ -187,9 +170,6 @@ class ThrottlesExceptions
 
     /**
      * Run the skip / delete callbacks to determine if the job should be deleted for the given exception.
-     *
-     * @param  \Throwable  $throwable
-     * @return bool
      */
     protected function shouldDelete(Throwable $throwable): bool
     {
@@ -198,9 +178,6 @@ class ThrottlesExceptions
 
     /**
      * Run the skip / fail callbacks to determine if the job should be failed for the given exception.
-     *
-     * @param  \Throwable  $throwable
-     * @return bool
      */
     protected function shouldFail(Throwable $throwable): bool
     {
@@ -210,7 +187,6 @@ class ThrottlesExceptions
     /**
      * Set the prefix of the rate limiter key.
      *
-     * @param  string  $prefix
      * @return $this
      */
     public function withPrefix(string $prefix)
@@ -236,7 +212,6 @@ class ThrottlesExceptions
     /**
      * Get the number of seconds that should elapse before the job is retried after an exception.
      *
-     * @param  \Throwable  $throwable
      * @return int
      */
     protected function getTimeUntilNextRetryAfterException(Throwable $throwable)
@@ -264,7 +239,7 @@ class ThrottlesExceptions
 
         $jobName = method_exists($job, 'displayName')
             ? $job->displayName()
-            : get_class($job);
+            : $job::class;
 
         return $this->prefix.hash('xxh128', $jobName);
     }
@@ -297,12 +272,11 @@ class ThrottlesExceptions
     /**
      * Report exceptions and optionally specify a callback that determines if the exception should be reported.
      *
-     * @param  callable|null  $callback
      * @return $this
      */
     public function report(?callable $callback = null)
     {
-        $this->reportCallback = $callback ?? fn () => true;
+        $this->reportCallback = $callback ?? fn (): bool => true;
 
         return $this;
     }

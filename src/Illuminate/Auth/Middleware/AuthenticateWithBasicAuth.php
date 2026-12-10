@@ -16,8 +16,6 @@ class AuthenticateWithBasicAuth
 
     /**
      * Create a new middleware instance.
-     *
-     * @param  \Illuminate\Contracts\Auth\Factory  $auth
      */
     public function __construct(AuthFactory $auth)
     {
@@ -42,7 +40,6 @@ class AuthenticateWithBasicAuth
      * Handle an incoming request.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure  $next
      * @param  string|null  $guard
      * @param  string|null  $field
      * @return mixed

@@ -11,6 +11,7 @@ use Exception;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Filesystem\Filesystem;
+use Illuminate\Support\EncodedHtmlString;
 use Illuminate\Support\Env;
 use Illuminate\Support\Optional;
 use Illuminate\Support\Sleep;
@@ -19,7 +20,6 @@ use Illuminate\Tests\Support\Fixtures\IntBackedEnum;
 use Illuminate\Tests\Support\Fixtures\StringBackedEnum;
 use IteratorAggregate;
 use LogicException;
-use Mockery;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RequiresPhp;
 use PHPUnit\Framework\TestCase;
@@ -37,6 +37,10 @@ class SupportHelpersTest extends TestCase
 
     protected function tearDown(): void
     {
+        unset($_ENV['foo'], $_SERVER['foo'], $_SERVER['required-exists']);
+        SupportLazyClass::$constructorCalled = false;
+        SupportLazyClassWithArrayParameter::$constructorCalled = false;
+
         if (is_dir(__DIR__.'/tmp')) {
             (new Filesystem)->deleteDirectory(__DIR__.'/tmp');
         }
@@ -47,8 +51,17 @@ class SupportHelpersTest extends TestCase
         $str = 'A \'quote\' is <b>bold</b>';
         $this->assertSame('A &#039;quote&#039; is &lt;b&gt;bold&lt;/b&gt;', e($str));
 
-        $html = Mockery::mock(Htmlable::class);
-        $html->expects('toHtml')->andReturn($str);
+        $html = new class($str) implements Htmlable
+        {
+            public function __construct(protected string $html)
+            {
+            }
+
+            public function toHtml()
+            {
+                return $this->html;
+            }
+        };
         $this->assertEquals($str, e($html));
     }
 
@@ -65,6 +78,20 @@ class SupportHelpersTest extends TestCase
 
         $enumValue = IntBackedEnum::ROLE_ADMIN;
         $this->assertSame('1', e($enumValue));
+    }
+
+    public function testEDoubleEncodingAndCustomEncoder()
+    {
+        $this->assertSame('&amp; &amp;amp; &quot;', e('& &amp; "'));
+        $this->assertSame('&amp; &amp; &quot;', e('& &amp; "', false));
+
+        EncodedHtmlString::encodeUsing(fn ($value, $doubleEncode): string => $value.($doubleEncode ? '-true' : '-false'));
+
+        try {
+            $this->assertSame('value-false', e('value', false));
+        } finally {
+            EncodedHtmlString::flushState();
+        }
     }
 
     public function testBlank()
@@ -134,17 +161,17 @@ class SupportHelpersTest extends TestCase
         $this->assertNull(when(0, fn () => null));
         $this->assertSame('True', when([1, 2, 3, 4], 'True')); // Array
         $this->assertNull(when([], 'True')); // Empty Array = Falsy
-        $this->assertSame('True', when(new stdClass, fn () => 'True')); // Object
+        $this->assertSame('True', when(new stdClass, fn (): string => 'True')); // Object
         $this->assertSame('World', when(false, 'Hello', 'World'));
         $this->assertSame('World', when(1 === 0, 'Hello', 'World')); // strict types
         $this->assertSame('World', when(1 == '0', 'Hello', 'World')); // loose types
-        $this->assertNull(when('', fn () => 'There', fn () => null));
-        $this->assertNull(when(0, fn () => 'There', fn () => null));
+        $this->assertNull(when('', fn (): string => 'There', fn () => null));
+        $this->assertNull(when(0, fn (): string => 'There', fn () => null));
         $this->assertSame('False', when([], 'True', 'False'));  // Empty Array = Falsy
-        $this->assertTrue(when(true, fn ($value) => $value, fn ($value) => ! $value)); // lazy evaluation
-        $this->assertTrue(when(false, fn ($value) => $value, fn ($value) => ! $value)); // lazy evaluation
-        $this->assertSame('Hello', when(fn () => true, 'Hello')); // lazy evaluation condition
-        $this->assertSame('World', when(fn () => false, 'Hello', 'World')); // lazy evaluation condition
+        $this->assertTrue(when(true, fn ($value) => $value, fn ($value): bool => ! $value)); // lazy evaluation
+        $this->assertTrue(when(false, fn ($value) => $value, fn ($value): bool => ! $value)); // lazy evaluation
+        $this->assertSame('Hello', when(fn (): bool => true, 'Hello')); // lazy evaluation condition
+        $this->assertSame('World', when(fn (): bool => false, 'Hello', 'World')); // lazy evaluation condition
     }
 
     public function testFilled()
@@ -177,7 +204,7 @@ class SupportHelpersTest extends TestCase
 
         $this->assertSame($callable, value($callable, 'foo'));
         $this->assertSame('foo', value('foo'));
-        $this->assertSame('foo', value(function () {
+        $this->assertSame('foo', value(function (): string {
             return 'foo';
         }));
         $this->assertSame('foo', value(function ($arg) {
@@ -262,7 +289,7 @@ class SupportHelpersTest extends TestCase
         $this->assertSame('Taylor', data_get($array, '0.users.0.name'));
         $this->assertNull(data_get($array, '0.users.3'));
         $this->assertSame('Not found', data_get($array, '0.users.3', 'Not found'));
-        $this->assertSame('Not found', data_get($array, '0.users.3', function () {
+        $this->assertSame('Not found', data_get($array, '0.users.3', function (): string {
             return 'Not found';
         }));
         $this->assertSame('Taylor', data_get($dottedArray, ['users', 'first.name']));
@@ -794,8 +821,8 @@ class SupportHelpersTest extends TestCase
     {
         $this->assertSame(
             [
-                'Illuminate\Tests\Support\SupportTestTraitTwo' => 'Illuminate\Tests\Support\SupportTestTraitTwo',
-                'Illuminate\Tests\Support\SupportTestTraitOne' => 'Illuminate\Tests\Support\SupportTestTraitOne',
+                SupportTestTraitTwo::class => SupportTestTraitTwo::class,
+                SupportTestTraitOne::class => SupportTestTraitOne::class,
             ],
             trait_uses_recursive(SupportTestClassOne::class)
         );
@@ -826,13 +853,12 @@ class SupportHelpersTest extends TestCase
     public function testTap()
     {
         $object = (object) ['id' => 1];
-        $this->assertEquals(2, tap($object, function ($object) {
+        $this->assertEquals(2, tap($object, function ($object): void {
             $object->id = 2;
         })->id);
 
-        $mock = Mockery::mock();
-        $mock->expects('foo')->andReturn('bar');
-        $this->assertEquals($mock, tap($mock)->foo());
+        $collection = collect();
+        $this->assertSame($collection, tap($collection)->all());
     }
 
     public function testThrow()
@@ -867,14 +893,14 @@ class SupportHelpersTest extends TestCase
     {
         $this->expectExceptionObject(new Exception('test'));
 
-        throw_if(true, fn () => new Exception('test'));
+        throw_if(true, fn (): Exception => new Exception('test'));
     }
 
     public function testThrowClosureWithParamsException()
     {
         $this->expectExceptionObject(new Exception('test'));
 
-        throw_if(true, fn (string $message) => new Exception($message), 'test');
+        throw_if(true, fn (string $message): Exception => new Exception($message), 'test');
     }
 
     public function testThrowClosureStringWithParamsException()
@@ -930,7 +956,7 @@ class SupportHelpersTest extends TestCase
 
         $this->assertEquals(10, optional(new class
         {
-            public function something()
+            public function something(): int
             {
                 return 10;
             }
@@ -1013,7 +1039,7 @@ class SupportHelpersTest extends TestCase
             {
                 return new class
                 {
-                    public function something()
+                    public function something(): string
                     {
                         return '$10.00';
                     }
@@ -1106,7 +1132,7 @@ class SupportHelpersTest extends TestCase
             }
 
             throw new RuntimeException;
-        }, 100, function ($ex) {
+        }, 100, function ($ex): bool {
             return true;
         });
 
@@ -1131,7 +1157,7 @@ class SupportHelpersTest extends TestCase
             }
 
             throw new RuntimeException;
-        }, 100, function ($ex) {
+        }, 100, function ($ex): bool {
             return false;
         });
     }
@@ -1189,20 +1215,20 @@ class SupportHelpersTest extends TestCase
             return $value * 2;
         }));
 
-        $this->assertNull(transform(null, function () {
+        $this->assertNull(transform(null, function (): int {
             return 10;
         }));
     }
 
     public function testTransformDefaultWhenBlank()
     {
-        $this->assertSame('baz', transform(null, function () {
+        $this->assertSame('baz', transform(null, function (): string {
             return 'bar';
         }, 'baz'));
 
-        $this->assertSame('baz', transform('', function () {
+        $this->assertSame('baz', transform('', function (): string {
             return 'bar';
-        }, function () {
+        }, function (): string {
             return 'baz';
         }));
     }
@@ -1607,7 +1633,7 @@ class SupportHelpersTest extends TestCase
     {
         SupportLazyClass::$constructorCalled = false;
 
-        $instance = lazy(SupportLazyClass::class, function (SupportLazyClass $instance) {
+        $instance = lazy(SupportLazyClass::class, function (SupportLazyClass $instance): void {
             $instance->__construct('foo', 'bar');
         });
 
@@ -1637,7 +1663,7 @@ class SupportHelpersTest extends TestCase
     #[RequiresPhp('>= 8.4.0')]
     public function testLazyThrowsExceptionWhenConstructorIsNotCalled(): void
     {
-        $instance = lazy(SupportLazyClass::class, function (SupportLazyClass $instance) {
+        $instance = lazy(SupportLazyClass::class, function (SupportLazyClass $instance): void {
             //
         });
 
@@ -1654,7 +1680,7 @@ class SupportHelpersTest extends TestCase
     {
         SupportLazyClass::$constructorCalled = false;
 
-        $instance = lazy(SupportLazyClass::class, fn (SupportLazyClass $instance) => [
+        $instance = lazy(SupportLazyClass::class, fn (SupportLazyClass $instance): array => [
             'second' => 'bar',
             'first' => 'foo',
         ]);
@@ -1672,7 +1698,7 @@ class SupportHelpersTest extends TestCase
     {
         SupportLazyClass::$constructorCalled = false;
 
-        $instance = lazy(SupportLazyClass::class, fn (SupportLazyClass $instance) => ['foo', 'bar']);
+        $instance = lazy(SupportLazyClass::class, fn (SupportLazyClass $instance): array => ['foo', 'bar']);
 
         $this->assertFalse(SupportLazyClass::$constructorCalled);
         $this->assertSame('foo', $instance->first);
@@ -1687,7 +1713,7 @@ class SupportHelpersTest extends TestCase
     {
         SupportLazyClassWithArrayParameter::$constructorCalled = false;
 
-        $instance = lazy(SupportLazyClassWithArrayParameter::class, fn (SupportLazyClassWithArrayParameter $instance) => [['foo']]);
+        $instance = lazy(SupportLazyClassWithArrayParameter::class, fn (SupportLazyClassWithArrayParameter $instance): array => [['foo']]);
 
         $this->assertFalse(SupportLazyClassWithArrayParameter::$constructorCalled);
         $this->assertSame(['foo'], $instance->first);
@@ -1701,7 +1727,7 @@ class SupportHelpersTest extends TestCase
     {
         SupportLazyClass::$constructorCalled = false;
 
-        $instance = lazy(SupportLazyClass::class, fn (SupportLazyClass $instance) => ['foo', 'second' => 'bar']);
+        $instance = lazy(SupportLazyClass::class, fn (SupportLazyClass $instance): array => ['foo', 'second' => 'bar']);
 
         $this->assertFalse(SupportLazyClass::$constructorCalled);
         $this->assertSame('foo', $instance->first);
@@ -1716,7 +1742,7 @@ class SupportHelpersTest extends TestCase
     {
         SupportLazyClass::$constructorCalled = false;
 
-        $instance = lazy(SupportLazyClass::class, fn (SupportLazyClass $instance) => ['second' => 'bar', 'foo']);
+        $instance = lazy(SupportLazyClass::class, fn (SupportLazyClass $instance): array => ['second' => 'bar', 'foo']);
 
         $this->assertFalse(SupportLazyClass::$constructorCalled);
         $this->expectException(Error::class);
@@ -1749,7 +1775,7 @@ class SupportHelpersTest extends TestCase
     {
         SupportLazyClass::$constructorCalled = false;
 
-        $instance = lazy(SupportLazyClass::class, function (SupportLazyClass $instance) {
+        $instance = lazy(SupportLazyClass::class, function (SupportLazyClass $instance): SupportLazyClass {
             return new SupportLazyClass('foo');
         });
 
@@ -1765,7 +1791,7 @@ class SupportHelpersTest extends TestCase
     {
         SupportLazyClass::$constructorCalled = false;
 
-        $instance = lazy(SupportLazyClass::class, fn () => ['foo', 'bar'], eager: ['eager' => 'baz']);
+        $instance = lazy(SupportLazyClass::class, fn (): array => ['foo', 'bar'], eager: ['eager' => 'baz']);
 
         $this->assertFalse(SupportLazyClass::$constructorCalled);
         $this->assertSame('baz', $instance->eager);
@@ -1782,7 +1808,7 @@ class SupportHelpersTest extends TestCase
     {
         SupportLazyClass::$constructorCalled = false;
 
-        $instance = lazy(function (SupportLazyClass $instance) {
+        $instance = lazy(function (SupportLazyClass $instance): void {
             $instance->__construct('foo', 'bar');
         });
 
@@ -1812,7 +1838,7 @@ class SupportHelpersTest extends TestCase
     #[RequiresPhp('>= 8.4.0')]
     public function testClosureOnlyLazyThrowsExceptionWhenConstructorIsNotCalled(): void
     {
-        $instance = lazy(function (SupportLazyClass $instance) {
+        $instance = lazy(function (SupportLazyClass $instance): void {
             //
         });
 
@@ -1829,7 +1855,7 @@ class SupportHelpersTest extends TestCase
     {
         $this->expectExceptionObject(new RuntimeException('The first parameter of the given Closure is missing a type hint.'));
 
-        lazy(function ($instance) {
+        lazy(function ($instance): void {
             //
         });
     }
@@ -1839,7 +1865,7 @@ class SupportHelpersTest extends TestCase
     {
         SupportLazyClass::$constructorCalled = false;
 
-        $instance = lazy(fn (SupportLazyClass $instance) => [
+        $instance = lazy(fn (SupportLazyClass $instance): array => [
             'second' => 'bar',
             'first' => 'foo',
         ]);
@@ -1857,7 +1883,7 @@ class SupportHelpersTest extends TestCase
     {
         SupportLazyClass::$constructorCalled = false;
 
-        $instance = lazy(fn (SupportLazyClass $instance) => ['foo', 'bar']);
+        $instance = lazy(fn (SupportLazyClass $instance): array => ['foo', 'bar']);
 
         $this->assertFalse(SupportLazyClass::$constructorCalled);
         $this->assertSame('foo', $instance->first);
@@ -1872,7 +1898,7 @@ class SupportHelpersTest extends TestCase
     {
         SupportLazyClassWithArrayParameter::$constructorCalled = false;
 
-        $instance = lazy(fn (SupportLazyClassWithArrayParameter $instance) => [['foo']]);
+        $instance = lazy(fn (SupportLazyClassWithArrayParameter $instance): array => [['foo']]);
 
         $this->assertFalse(SupportLazyClassWithArrayParameter::$constructorCalled);
         $this->assertSame(['foo'], $instance->first);
@@ -1886,7 +1912,7 @@ class SupportHelpersTest extends TestCase
     {
         SupportLazyClass::$constructorCalled = false;
 
-        $instance = lazy(fn (SupportLazyClass $instance) => ['foo', 'second' => 'bar']);
+        $instance = lazy(fn (SupportLazyClass $instance): array => ['foo', 'second' => 'bar']);
 
         $this->assertFalse(SupportLazyClass::$constructorCalled);
         $this->assertSame('foo', $instance->first);
@@ -1901,7 +1927,7 @@ class SupportHelpersTest extends TestCase
     {
         SupportLazyClass::$constructorCalled = false;
 
-        $instance = lazy(fn (SupportLazyClass $instance) => ['second' => 'bar', 'foo']);
+        $instance = lazy(fn (SupportLazyClass $instance): array => ['second' => 'bar', 'foo']);
 
         $this->assertFalse(SupportLazyClass::$constructorCalled);
         $this->expectException(Error::class);
@@ -1934,7 +1960,7 @@ class SupportHelpersTest extends TestCase
     {
         SupportLazyClass::$constructorCalled = false;
 
-        $instance = lazy(function (SupportLazyClass $instance) {
+        $instance = lazy(function (SupportLazyClass $instance): SupportLazyClass {
             return new SupportLazyClass('foo');
         });
 
@@ -1949,7 +1975,7 @@ class SupportHelpersTest extends TestCase
     public function testProxy(): void
     {
         SupportLazyClass::$constructorCalled = false;
-        $factory = fn () => new SupportLazyClass('foo', 'bar');
+        $factory = fn (): SupportLazyClass => new SupportLazyClass('foo', 'bar');
 
         $instance = proxy(SupportLazyClass::class, fn (SupportLazyClass $proxy) => $factory());
 
@@ -1965,7 +1991,7 @@ class SupportHelpersTest extends TestCase
     public function testProxyCanEagerlySetProperties(): void
     {
         SupportLazyClass::$constructorCalled = false;
-        $factory = fn () => new SupportLazyClass('foo', 'bar');
+        $factory = fn (): SupportLazyClass => new SupportLazyClass('foo', 'bar');
 
         $instance = proxy(SupportLazyClass::class, fn () => $factory(), eager: ['eager' => 'baz']);
 
@@ -1983,7 +2009,7 @@ class SupportHelpersTest extends TestCase
     public function testProxyCanEagerlySetPropertiesAndThenAlsoSetThemOnActualObject(): void
     {
         SupportLazyClass::$constructorCalled = false;
-        $factory = fn () => new SupportLazyClass('foo', 'bar');
+        $factory = fn (): SupportLazyClass => new SupportLazyClass('foo', 'bar');
 
         $instance = proxy(SupportLazyClass::class, function ($proxy, $eager) use ($factory) {
             $instance = $factory();
@@ -2009,7 +2035,7 @@ class SupportHelpersTest extends TestCase
     public function testProxyCanAcceptShortClosure(): void
     {
         SupportLazyClass::$constructorCalled = false;
-        $factory = fn () => new SupportLazyClass('foo', 'bar');
+        $factory = fn (): SupportLazyClass => new SupportLazyClass('foo', 'bar');
 
         $instance = proxy(SupportLazyClass::class, fn (SupportLazyClass $proxy) => $factory());
 
@@ -2024,7 +2050,7 @@ class SupportHelpersTest extends TestCase
     #[RequiresPhp('>= 8.4.0')]
     public function testProxyThrowsExceptionWhenObjectIsNotReturned(): void
     {
-        $instance = proxy(SupportLazyClass::class, function (SupportLazyClass $proxy) {
+        $instance = proxy(SupportLazyClass::class, function (SupportLazyClass $proxy): void {
             //
         });
 
@@ -2058,7 +2084,7 @@ class SupportHelpersTest extends TestCase
     public function testClosureOnlyProxy(): void
     {
         SupportLazyClass::$constructorCalled = false;
-        $factory = fn () => new SupportLazyClass('foo', 'bar');
+        $factory = fn (): SupportLazyClass => new SupportLazyClass('foo', 'bar');
 
         $instance = proxy(function (SupportLazyClass $proxy) use ($factory) {
             return $factory();
@@ -2076,7 +2102,7 @@ class SupportHelpersTest extends TestCase
     public function testClosureOnlyProxyCanAcceptShortClosure(): void
     {
         SupportLazyClass::$constructorCalled = false;
-        $factory = fn () => new SupportLazyClass('foo', 'bar');
+        $factory = fn (): SupportLazyClass => new SupportLazyClass('foo', 'bar');
 
         $instance = proxy(fn (SupportLazyClass $proxy) => $factory());
 
@@ -2091,7 +2117,7 @@ class SupportHelpersTest extends TestCase
     #[RequiresPhp('>= 8.4.0')]
     public function testClosureOnlyProxyThrowsExceptionWhenObjectIsNotReturned(): void
     {
-        $instance = proxy(function (SupportLazyClass $proxy) {
+        $instance = proxy(function (SupportLazyClass $proxy): void {
             //
         });
 
@@ -2108,7 +2134,7 @@ class SupportHelpersTest extends TestCase
     {
         $this->expectExceptionObject(new RuntimeException('The first parameter of the given Closure is missing a type hint.'));
 
-        proxy(function ($proxy) {
+        proxy(function ($proxy): void {
             //
         });
     }
@@ -2135,7 +2161,7 @@ class SupportHelpersTest extends TestCase
     public function testProxyCanUseClosureReturnTypeForClassDetection(): void
     {
         SupportLazyClass::$constructorCalled = false;
-        $factory = fn () => new SupportLazyClass('foo', 'bar');
+        $factory = fn (): SupportLazyClass => new SupportLazyClass('foo', 'bar');
 
         $instance = proxy(fn (): SupportLazyClass => $factory());
 

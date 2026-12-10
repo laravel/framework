@@ -10,20 +10,6 @@ class ConcurrencyLimiterBuilder
     use InteractsWithTime;
 
     /**
-     * The Redis connection.
-     *
-     * @var \Illuminate\Redis\Connections\Connection
-     */
-    public $connection;
-
-    /**
-     * The name of the lock.
-     *
-     * @var string
-     */
-    public $name;
-
-    /**
      * The maximum number of entities that can hold the lock at the same time.
      *
      * @var int
@@ -54,13 +40,13 @@ class ConcurrencyLimiterBuilder
     /**
      * Create a new builder instance.
      *
-     * @param  \Illuminate\Redis\Connections\Connection  $connection
-     * @param  string  $name
+     * @param  \Illuminate\Redis\Connections\Connection  $connection  The Redis connection.
+     * @param  string  $name  The name of the lock.
      */
-    public function __construct($connection, $name)
-    {
-        $this->name = $name;
-        $this->connection = $connection;
+    public function __construct(
+        public $connection,
+        public $name,
+    ) {
     }
 
     /**
@@ -118,8 +104,6 @@ class ConcurrencyLimiterBuilder
     /**
      * Execute the given callback if a lock is obtained, otherwise call the failure callback.
      *
-     * @param  callable  $callback
-     * @param  callable|null  $failure
      * @return mixed
      *
      * @throws \Illuminate\Contracts\Redis\LimiterTimeoutException

@@ -36,7 +36,7 @@ class FileCacheLockTest extends TestCase
 
     public function testLocksCanBlockForSeconds()
     {
-        $this->assertSame('taylor', Cache::lock('foo', 10)->block(1, function () {
+        $this->assertSame('taylor', Cache::lock('foo', 10)->block(1, function (): string {
             return 'taylor';
         }));
 
@@ -106,7 +106,7 @@ class FileCacheLockTest extends TestCase
         $lock = Cache::lock('my-key', 5);
         $this->assertTrue($lock->get());
 
-        $value = Cache::remember('my-key', 60, fn () => 'expected-value');
+        $value = Cache::remember('my-key', 60, fn (): string => 'expected-value');
 
         $this->assertSame('expected-value', $value);
 

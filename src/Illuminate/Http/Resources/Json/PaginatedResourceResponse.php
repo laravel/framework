@@ -26,7 +26,7 @@ class PaginatedResourceResponse extends ResourceResponse
             $this->calculateStatus(),
             [],
             $this->resource->jsonOptions()
-        ), function ($response) use ($request) {
+        ), function ($response) use ($request): void {
             $response->original = $this->resource->resource->map(function ($item) {
                 if (is_array($item)) {
                     return Arr::get($item, 'resource');

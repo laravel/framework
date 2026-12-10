@@ -90,7 +90,7 @@ trait CountsEnumerations
 
     protected function countEnumerations(LazyCollection $collection, &$count)
     {
-        return $collection->tapEach(function () use (&$count) {
+        return $collection->tapEach(function () use (&$count): void {
             $count++;
         });
     }

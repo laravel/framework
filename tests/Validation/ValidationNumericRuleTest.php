@@ -20,6 +20,15 @@ class ValidationNumericRuleTest extends TestCase
         $this->assertSame('numeric', (string) $rule);
     }
 
+    public function testStrictRule()
+    {
+        $rule = Rule::numeric(strict: true);
+        $this->assertSame('numeric:strict', (string) $rule);
+
+        $rule = new Numeric(strict: true);
+        $this->assertSame('numeric:strict', (string) $rule);
+    }
+
     public function testBetweenRule()
     {
         $rule = Rule::numeric()->between(1, 10);
@@ -148,10 +157,10 @@ class ValidationNumericRuleTest extends TestCase
 
         $rule = Rule::numeric()
             ->decimal(2)
-            ->when(true, function ($rule) {
+            ->when(true, function ($rule): void {
                 $rule->same('some_field');
             })
-            ->unless(true, function ($rule) {
+            ->unless(true, function ($rule): void {
                 $rule->different('some_field_2');
             });
         $this->assertSame('numeric|decimal:2|same:some_field', (string) $rule);

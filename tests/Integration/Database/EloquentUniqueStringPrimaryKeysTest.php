@@ -13,35 +13,35 @@ class EloquentUniqueStringPrimaryKeysTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->uuid('foo');
             $table->uuid('bar');
             $table->timestamps();
         });
 
-        Schema::create('foo', function (Blueprint $table) {
+        Schema::create('foo', function (Blueprint $table): void {
             $table->uuid('id')->primary();
             $table->string('email')->unique();
             $table->string('name');
             $table->timestamps();
         });
 
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->ulid('id')->primary();
             $table->ulid('foo');
             $table->ulid('bar');
             $table->timestamps();
         });
 
-        Schema::create('songs', function (Blueprint $table) {
+        Schema::create('songs', function (Blueprint $table): void {
             $table->id();
             $table->uuid('foo');
             $table->uuid('bar');
             $table->timestamps();
         });
 
-        Schema::create('pictures', function (Blueprint $table) {
+        Schema::create('pictures', function (Blueprint $table): void {
             $table->uuid('uuid')->primary();
             $table->timestamps();
         });

@@ -4,6 +4,8 @@ namespace Illuminate\Validation;
 
 use Closure;
 use Illuminate\Database\ConnectionResolverInterface;
+use Illuminate\Database\Query\Expression;
+use Illuminate\Database\Query\Grammars\SQLiteGrammar;
 
 class DatabasePresenceVerifier implements DatabasePresenceVerifierInterface
 {
@@ -17,14 +19,12 @@ class DatabasePresenceVerifier implements DatabasePresenceVerifierInterface
     /**
      * The database connection to use.
      *
-     * @var string
+     * @var string|null
      */
     protected $connection;
 
     /**
      * Create a new database presence verifier.
-     *
-     * @param  \Illuminate\Database\ConnectionResolverInterface  $db
      */
     public function __construct(ConnectionResolverInterface $db)
     {
@@ -37,14 +37,15 @@ class DatabasePresenceVerifier implements DatabasePresenceVerifierInterface
      * @param  string  $collection
      * @param  string  $column
      * @param  string  $value
-     * @param  int|null  $excludeId
+     * @param  int|string|null  $excludeId
      * @param  string|null  $idColumn
-     * @param  array  $extra
      * @return int
      */
     public function getCount($collection, $column, $value, $excludeId = null, $idColumn = null, array $extra = [])
     {
-        $query = $this->table($collection)->where($column, '=', $value);
+        $query = $this->table($collection);
+
+        $query->where($this->prepareColumn($query, $column), '=', $this->prepareValue($value));
 
         if (! is_null($excludeId) && $excludeId !== 'NULL') {
             $query->where($idColumn ?: 'id', '<>', $excludeId);
@@ -58,15 +59,51 @@ class DatabasePresenceVerifier implements DatabasePresenceVerifierInterface
      *
      * @param  string  $collection
      * @param  string  $column
-     * @param  array  $values
-     * @param  array  $extra
      * @return int
      */
     public function getMultiCount($collection, $column, array $values, array $extra = [])
     {
-        $query = $this->table($collection)->whereIn($column, $values);
+        $query = $this->table($collection);
+
+        $column = $this->prepareColumn($query, $column);
+
+        $query->whereIn($column, array_map($this->prepareValue(...), $values));
 
         return $this->addConditions($query, $extra)->distinct()->count($column);
+    }
+
+    /**
+     * Prepare a column for comparison with a string value.
+     *
+     * SQLite extracts JSON values with their JSON type, so a JSON number never
+     * equals a string. Other databases already extract JSON values as text.
+     *
+     * @param  \Illuminate\Database\Query\Builder  $query
+     * @param  string  $column
+     * @return \Illuminate\Contracts\Database\Query\Expression|string
+     */
+    protected function prepareColumn($query, $column)
+    {
+        if (! str_contains($column, '->') || ! $query->getGrammar() instanceof SQLiteGrammar) {
+            return $column;
+        }
+
+        return new Expression('cast('.$query->getGrammar()->wrap($column).' as text)');
+    }
+
+    /**
+     * Prepare a value for comparison with a database column.
+     *
+     * @param  mixed  $value
+     * @return mixed
+     */
+    protected function prepareValue($value)
+    {
+        return match (true) {
+            is_bool($value) => (string) (int) $value,
+            is_int($value) => (string) $value,
+            default => $value,
+        };
     }
 
     /**
@@ -80,7 +117,7 @@ class DatabasePresenceVerifier implements DatabasePresenceVerifierInterface
     {
         foreach ($conditions as $key => $value) {
             if ($value instanceof Closure) {
-                $query->where(function ($query) use ($value) {
+                $query->where(function ($query) use ($value): void {
                     $value($query);
                 });
             } else {
@@ -126,7 +163,7 @@ class DatabasePresenceVerifier implements DatabasePresenceVerifierInterface
     /**
      * Set the connection to be used.
      *
-     * @param  string  $connection
+     * @param  string|null  $connection
      * @return void
      */
     public function setConnection($connection)

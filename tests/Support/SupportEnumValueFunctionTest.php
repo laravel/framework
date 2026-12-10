@@ -2,12 +2,15 @@
 
 namespace Illuminate\Tests\Support;
 
+use Illuminate\Tests\Support\Fixtures\TestBackedEnum;
+use Illuminate\Tests\Support\Fixtures\TestEnum;
+use Illuminate\Tests\Support\Fixtures\TestStringBackedEnum;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 use function Illuminate\Support\enum_value;
 
-include_once 'Enums.php';
+include_once 'Fixtures/Enums.php';
 
 class SupportEnumValueFunctionTest extends TestCase
 {
@@ -20,7 +23,7 @@ class SupportEnumValueFunctionTest extends TestCase
     public function test_it_can_fallback_to_use_default_if_value_is_null()
     {
         $this->assertSame('laravel', enum_value(null, 'laravel'));
-        $this->assertSame('laravel', enum_value(null, fn () => 'laravel'));
+        $this->assertSame('laravel', enum_value(null, fn (): string => 'laravel'));
     }
 
     public static function scalarDataProvider()

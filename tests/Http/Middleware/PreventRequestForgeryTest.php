@@ -2,19 +2,22 @@
 
 namespace Illuminate\Tests\Http\Middleware;
 
-use Illuminate\Contracts\Encryption\Encrypter;
-use Illuminate\Contracts\Foundation\Application;
-use Illuminate\Contracts\Session\Session;
+use Illuminate\Encryption\Encrypter;
+use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Http\Middleware\PreventRequestForgery;
 use Illuminate\Http\Exceptions\OriginMismatchException;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
+use Illuminate\Session\ArraySessionHandler;
+use Illuminate\Session\Store;
 use Illuminate\Session\TokenMismatchException;
-use Mockery;
+use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
 class PreventRequestForgeryTest extends TestCase
 {
+    use VerifiesDoubles;
+
     protected function tearDown(): void
     {
         PreventRequestForgery::flushState();
@@ -25,7 +28,7 @@ class PreventRequestForgeryTest extends TestCase
         $middleware = $this->createMiddleware();
         $request = $this->createRequest(['HTTP_SEC_FETCH_SITE' => 'same-origin']);
 
-        $response = $middleware->handle($request, fn () => new Response('OK'));
+        $response = $middleware->handle($request, fn (): Response => new Response('OK'));
 
         $this->assertSame('OK', $response->getContent());
     }
@@ -37,7 +40,7 @@ class PreventRequestForgeryTest extends TestCase
 
         $this->expectException(TokenMismatchException::class);
 
-        $middleware->handle($request, fn () => new Response('OK'));
+        $middleware->handle($request, fn (): Response => new Response('OK'));
     }
 
     public function test_same_site_header_passes_when_allowed()
@@ -47,7 +50,7 @@ class PreventRequestForgeryTest extends TestCase
         $middleware = $this->createMiddleware();
         $request = $this->createRequest(['HTTP_SEC_FETCH_SITE' => 'same-site']);
 
-        $response = $middleware->handle($request, fn () => new Response('OK'));
+        $response = $middleware->handle($request, fn (): Response => new Response('OK'));
 
         $this->assertSame('OK', $response->getContent());
     }
@@ -57,7 +60,7 @@ class PreventRequestForgeryTest extends TestCase
         $middleware = $this->createMiddleware();
         $request = $this->createRequest(['HTTP_SEC_FETCH_SITE' => 'cross-site'], 'test-token');
 
-        $response = $middleware->handle($request, fn () => new Response('OK'));
+        $response = $middleware->handle($request, fn (): Response => new Response('OK'));
 
         $this->assertSame('OK', $response->getContent());
     }
@@ -69,7 +72,7 @@ class PreventRequestForgeryTest extends TestCase
 
         $this->expectException(TokenMismatchException::class);
 
-        $middleware->handle($request, fn () => new Response('OK'));
+        $middleware->handle($request, fn (): Response => new Response('OK'));
     }
 
     public function test_missing_header_without_token_fails()
@@ -79,7 +82,7 @@ class PreventRequestForgeryTest extends TestCase
 
         $this->expectException(TokenMismatchException::class);
 
-        $middleware->handle($request, fn () => new Response('OK'));
+        $middleware->handle($request, fn (): Response => new Response('OK'));
     }
 
     public function test_origin_only_mode_rejects_cross_site()
@@ -92,7 +95,7 @@ class PreventRequestForgeryTest extends TestCase
 
         $this->expectException(OriginMismatchException::class);
 
-        $middleware->handle($request, fn () => new Response('OK'));
+        $middleware->handle($request, fn (): Response => new Response('OK'));
     }
 
     public function test_origin_only_mode_rejects_missing_header()
@@ -104,7 +107,7 @@ class PreventRequestForgeryTest extends TestCase
 
         $this->expectException(OriginMismatchException::class);
 
-        $middleware->handle($request, fn () => new Response('OK'));
+        $middleware->handle($request, fn (): Response => new Response('OK'));
     }
 
     public function test_origin_only_mode_passes_same_origin()
@@ -114,24 +117,44 @@ class PreventRequestForgeryTest extends TestCase
         $middleware = $this->createMiddleware();
         $request = $this->createRequest(['HTTP_SEC_FETCH_SITE' => 'same-origin']);
 
-        $response = $middleware->handle($request, fn () => new Response('OK'));
+        $response = $middleware->handle($request, fn (): Response => new Response('OK'));
 
         $this->assertSame('OK', $response->getContent());
     }
 
-    protected function createRequest(array $server = [], ?string $token = null)
+    public function test_query_request_without_token_fails()
+    {
+        $middleware = $this->createMiddleware();
+        $request = $this->createRequest(['HTTP_SEC_FETCH_SITE' => 'cross-site'], method: 'QUERY');
+
+        $this->expectException(TokenMismatchException::class);
+
+        $middleware->handle($request, fn (): Response => new Response('OK'));
+    }
+
+    public function test_query_request_with_valid_token_passes()
+    {
+        $middleware = $this->createMiddleware();
+        $request = $this->createRequest(['HTTP_SEC_FETCH_SITE' => 'cross-site'], 'test-token', 'QUERY');
+
+        $response = $middleware->handle($request, fn (): Response => new Response('OK'));
+
+        $this->assertEquals('OK', $response->getContent());
+    }
+
+    protected function createRequest(array $server = [], ?string $token = null, string $method = 'POST')
     {
         $request = Request::create(
             'http://example.com/test',
-            'POST',
+            $method,
             $token ? ['_token' => $token] : [],
             [],
             [],
             $server
         );
 
-        $session = Mockery::mock(Session::class);
-        $session->shouldReceive('token')->andReturn('test-token');
+        $session = new Store('test', new ArraySessionHandler(10));
+        $session->put('_token', 'test-token');
         $request->setLaravelSession($session);
 
         return $request;
@@ -140,8 +163,8 @@ class PreventRequestForgeryTest extends TestCase
     protected function createMiddleware()
     {
         return new PreventRequestForgeryTestStub(
-            Mockery::mock(Application::class),
-            Mockery::mock(Encrypter::class)
+            new Application,
+            new Encrypter(str_repeat('a', 16))
         );
     }
 }

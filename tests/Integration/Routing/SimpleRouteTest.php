@@ -3,13 +3,14 @@
 namespace Illuminate\Tests\Integration\Routing;
 
 use Illuminate\Support\Facades\Route;
+use Illuminate\Tests\Routing\Fixtures\RouteNameEnum;
 use Orchestra\Testbench\TestCase;
 
 class SimpleRouteTest extends TestCase
 {
     public function testSimpleRouteThroughTheFramework()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): string {
             return 'Hello World';
         });
 
@@ -26,7 +27,7 @@ class SimpleRouteTest extends TestCase
 
     public function testSimpleRouteWitStringBackedEnumRouteNameThroughTheFramework()
     {
-        Route::get('/', function () {
+        Route::get('/', function (): string {
             return 'Hello World';
         })->name(RouteNameEnum::UserIndex);
 

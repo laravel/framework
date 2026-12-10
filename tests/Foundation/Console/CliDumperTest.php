@@ -14,7 +14,7 @@ class CliDumperTest extends TestCase
 {
     protected function setUp(): void
     {
-        CliDumper::resolveDumpSourceUsing(function () {
+        CliDumper::resolveDumpSourceUsing(function (): array {
             return [
                 '/my-work-director/app/routes/console.php',
                 'app/routes/console.php',
@@ -152,7 +152,7 @@ class CliDumperTest extends TestCase
 
     public function testGetOriginalViewCompiledFile()
     {
-        $compiled = __DIR__.'/../fixtures/fake-compiled-view.php';
+        $compiled = __DIR__.'/../Fixtures/fake-compiled-view.php';
         $original = '/my-work-directory/resources/views/welcome.blade.php';
 
         $output = new BufferedOutput();
@@ -170,7 +170,7 @@ class CliDumperTest extends TestCase
 
     public function testWhenGetOriginalViewCompiledFileFails()
     {
-        $compiled = __DIR__.'/../fixtures/fake-compiled-view-without-source-map.php';
+        $compiled = __DIR__.'/../Fixtures/fake-compiled-view-without-source-map.php';
         $original = $compiled;
 
         $output = new BufferedOutput();
@@ -199,7 +199,7 @@ class CliDumperTest extends TestCase
 
     public function testUnresolvableLine()
     {
-        CliDumper::resolveDumpSourceUsing(function () {
+        CliDumper::resolveDumpSourceUsing(function (): array {
             return [
                 '/my-work-directory/resources/views/welcome.blade.php',
                 'resources/views/welcome.blade.php',

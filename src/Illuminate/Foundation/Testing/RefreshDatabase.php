@@ -50,9 +50,7 @@ trait RefreshDatabase
      */
     protected function usingInMemoryDatabase(?string $name = null)
     {
-        if (is_null($name)) {
-            $name = config('database.default');
-        }
+        $name ??= config('database.default');
 
         return config("database.connections.{$name}.database") === ':memory:';
     }
@@ -81,7 +79,9 @@ trait RefreshDatabase
     protected function refreshTestDatabase()
     {
         if (! RefreshDatabaseState::$migrated) {
-            $this->migrateDatabases();
+            $this->shouldDispatchMigrationEvents()
+                ? $this->migrateDatabases()
+                : $this->migrateDatabasesWithoutEvents();
 
             $this->app[Kernel::class]->setArtisan(null);
 
@@ -120,6 +120,36 @@ trait RefreshDatabase
     }
 
     /**
+     * Migrate the database without dispatching database events.
+     *
+     * @return void
+     */
+    protected function migrateDatabasesWithoutEvents()
+    {
+        $database = $this->app->make('db');
+
+        $dispatchers = [];
+
+        foreach ($this->connectionsToTransact() as $name) {
+            $connection = $database->connection($name);
+
+            $dispatchers[$name] = $connection->getEventDispatcher();
+
+            $connection->unsetEventDispatcher();
+        }
+
+        try {
+            $this->migrateDatabases();
+        } finally {
+            foreach ($dispatchers as $name => $dispatcher) {
+                if ($dispatcher) {
+                    $database->connection($name)->setEventDispatcher($dispatcher);
+                }
+            }
+        }
+    }
+
+    /**
      * Begin a database transaction on the testing database.
      *
      * @return void
@@ -148,7 +178,7 @@ trait RefreshDatabase
             $connection->setEventDispatcher($dispatcher);
         }
 
-        $this->beforeApplicationDestroyed(function () use ($database) {
+        $this->beforeApplicationDestroyed(function () use ($database): void {
             foreach ($this->connectionsToTransact() as $name) {
                 $connection = $database->connection($name);
                 $dispatcher = $connection->getEventDispatcher();
@@ -159,7 +189,7 @@ trait RefreshDatabase
                     RefreshDatabaseState::$migrated = false;
                 }
 
-                $connection->rollBack();
+                $connection->rollBack(0);
                 $connection->setEventDispatcher($dispatcher);
                 $connection->disconnect();
             }

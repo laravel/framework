@@ -26,7 +26,7 @@ class MakesHttpRequestsTest extends TestCase
     {
         $router = $this->app->make(Registrar::class);
 
-        $router->get('previous/url', fn () => 'ok')->name('previous-url');
+        $router->get('previous/url', fn (): string => 'ok')->name('previous-url');
 
         $this->fromRoute('previous-url');
 
@@ -203,11 +203,11 @@ class MakesHttpRequestsTest extends TestCase
         $router = $this->app->make(Registrar::class);
         $url = $this->app->make(UrlGenerator::class);
 
-        $router->get('from', function () use ($url) {
+        $router->get('from', function () use ($url): RedirectResponse {
             return new RedirectResponse($url->to('to'));
         });
 
-        $router->get('to', function () {
+        $router->get('to', function (): string {
             return 'OK';
         });
 
@@ -223,15 +223,15 @@ class MakesHttpRequestsTest extends TestCase
         $url = $this->app->make(UrlGenerator::class);
 
         $callOrder = [];
-        TerminatingMiddleware::$callback = function ($request) use (&$callOrder) {
+        TerminatingMiddleware::$callback = function ($request) use (&$callOrder): void {
             $callOrder[] = $request->path();
         };
 
-        $router->get('from', function () use ($url) {
+        $router->get('from', function () use ($url): RedirectResponse {
             return new RedirectResponse($url->to('to'));
         })->middleware(TerminatingMiddleware::class);
 
-        $router->get('to', function () {
+        $router->get('to', function (): string {
             return 'OK';
         })->middleware(TerminatingMiddleware::class);
 
@@ -244,7 +244,7 @@ class MakesHttpRequestsTest extends TestCase
     {
         $router = $this->app->make(Registrar::class);
 
-        $router->match(['QUERY'], 'search', function (Request $request) {
+        $router->match(['QUERY'], 'search', function (Request $request): array {
             return [
                 'method' => $request->method(),
                 'filter' => $request->input('filter'),
@@ -267,7 +267,7 @@ class MakesHttpRequestsTest extends TestCase
     {
         $router = $this->app->make(Registrar::class);
 
-        $router->match(['QUERY'], 'search', function (Request $request) {
+        $router->match(['QUERY'], 'search', function (Request $request): array {
             return [
                 'method' => $request->method(),
                 'isJson' => $request->isJson(),
@@ -290,7 +290,7 @@ class MakesHttpRequestsTest extends TestCase
         $this->assertSame('true', $this->defaultHeaders['Precognition']);
 
         $this->app->make(Registrar::class)
-            ->get('test-route', fn () => 'ok')->middleware(HandlePrecognitiveRequests::class);
+            ->get('test-route', fn (): string => 'ok')->middleware(HandlePrecognitiveRequests::class);
         $this->get('test-route')
             ->assertStatus(204)
             ->assertHeader('Precognition', 'true')

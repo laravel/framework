@@ -34,9 +34,6 @@ class Pool
 
     /**
      * Create a new process pool.
-     *
-     * @param  \Illuminate\Process\Factory  $factory
-     * @param  callable  $callback
      */
     public function __construct(Factory $factory, callable $callback)
     {
@@ -47,12 +44,11 @@ class Pool
     /**
      * Add a process to the pool with a key.
      *
-     * @param  string  $key
      * @return \Illuminate\Process\PendingProcess
      */
     public function as(string $key)
     {
-        return tap($this->factory->newPendingProcess(), function ($pendingProcess) use ($key) {
+        return tap($this->factory->newPendingProcess(), function ($pendingProcess) use ($key): void {
             $this->pendingProcesses[$key] = $pendingProcess;
         });
     }
@@ -60,7 +56,6 @@ class Pool
     /**
      * Start all of the processes in the pool.
      *
-     * @param  callable|null  $output
      * @return \Illuminate\Process\InvokedProcessPool
      *
      * @throws \InvalidArgumentException
@@ -71,13 +66,13 @@ class Pool
 
         return new InvokedProcessPool(
             (new Collection($this->pendingProcesses))
-                ->each(function ($pendingProcess) {
+                ->each(function ($pendingProcess): void {
                     if (! $pendingProcess instanceof PendingProcess) {
                         throw new InvalidArgumentException('Process pool must only contain pending processes.');
                     }
                 })
-                ->mapWithKeys(function ($pendingProcess, $key) use ($output) {
-                    return [$key => $pendingProcess->start(output: $output ? function ($type, $buffer) use ($key, $output) {
+                ->mapWithKeys(function ($pendingProcess, $key) use ($output): array {
+                    return [$key => $pendingProcess->start(output: $output ? function ($type, $buffer) use ($key, $output): void {
                         $output($type, $buffer, $key);
                     } : null)];
                 })
@@ -114,7 +109,7 @@ class Pool
      */
     public function __call($method, $parameters)
     {
-        return tap($this->factory->{$method}(...$parameters), function ($pendingProcess) {
+        return tap($this->factory->{$method}(...$parameters), function ($pendingProcess): void {
             $this->pendingProcesses[] = $pendingProcess;
         });
     }

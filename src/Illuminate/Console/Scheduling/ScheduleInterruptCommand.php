@@ -33,8 +33,6 @@ class ScheduleInterruptCommand extends Command
 
     /**
      * Create a new schedule interrupt command.
-     *
-     * @param  \Illuminate\Contracts\Cache\Repository  $cache
      */
     public function __construct(Cache $cache)
     {
@@ -46,12 +44,20 @@ class ScheduleInterruptCommand extends Command
     /**
      * Execute the console command.
      *
-     * @return void
+     * @return int
      */
     public function handle()
     {
-        $this->cache->put('illuminate:schedule:interrupt', true, Date::now()->endOfMinute());
+        if (! Schedule::$interruptible) {
+            $this->components->error('Schedule interrupting is currently disabled.');
+
+            return self::FAILURE;
+        }
+
+        $this->cache->forever('illuminate:schedule:interrupt', Date::now()->getTimestampMs());
 
         $this->components->info('Broadcasting schedule interrupt signal.');
+
+        return self::SUCCESS;
     }
 }

@@ -22,11 +22,11 @@ class ConfigPublishCommandTest extends TestCase
     {
         $files = new Filesystem();
 
-        $this->afterApplicationCreated(function () use ($files) {
+        $this->afterApplicationCreated(function () use ($files): void {
             $files->ensureDirectoryExists($this->app->basePath('config-stubs'));
         });
 
-        $this->beforeApplicationDestroyed(function () use ($files) {
+        $this->beforeApplicationDestroyed(function () use ($files): void {
             $files->deleteDirectory($this->app->basePath('config-stubs'));
         });
 
@@ -61,5 +61,16 @@ class ConfigPublishCommandTest extends TestCase
         }
 
         $this->assertSame(config('app.providers'), ServiceProvider::defaultProviders()->toArray());
+    }
+
+    public function testItCreatesTheConfigDirectoryWhenItDoesNotExist()
+    {
+        $this->app->useConfigPath($configPath = $this->app->basePath('config-missing'));
+
+        $this->beforeApplicationDestroyed(fn () => (new Filesystem)->deleteDirectory($configPath));
+
+        $this->artisan('config:publish', ['name' => 'queue'])->assertOk();
+
+        $this->assertFileExists($configPath.'/queue.php');
     }
 }

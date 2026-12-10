@@ -2,38 +2,26 @@
 
 namespace Illuminate\Tests\Integration\Database;
 
-use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Database\Eloquent\MassPrunable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Database\Events\ModelsPruned;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Carbon;
+use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use LogicException;
-use Mockery;
 
 class EloquentMassPrunableTest extends DatabaseTestCase
 {
-    protected function setUp(): void
-    {
-        parent::setUp();
-
-        $this->app->singleton(Dispatcher::class, function () {
-            return Mockery::mock(Dispatcher::class);
-        });
-
-        $this->app->alias(Dispatcher::class, 'events');
-    }
-
     protected function afterRefreshingDatabase()
     {
         collect([
             'mass_prunable_test_models',
             'mass_prunable_soft_delete_test_models',
             'mass_prunable_test_model_missing_prunable_methods',
-        ])->each(function ($table) {
-            Schema::create($table, function (Blueprint $table) {
+        ])->each(function ($table): void {
+            Schema::create($table, function (Blueprint $table): void {
                 $table->increments('id');
                 $table->string('name')->nullable();
                 $table->softDeletes();
@@ -52,39 +40,35 @@ class EloquentMassPrunableTest extends DatabaseTestCase
 
     public function testPrunesRecords()
     {
-        app('events')
-            ->expects('dispatch')
-            ->times(2)
-            ->with(Mockery::type(ModelsPruned::class));
+        Event::fake();
 
-        collect(range(1, 5000))->map(function ($id) {
+        collect(range(1, 5000))->map(function ($id): array {
             return ['name' => 'foo'];
-        })->chunk(200)->each(function ($chunk) {
+        })->chunk(200)->each(function ($chunk): void {
             MassPrunableTestModel::insert($chunk->all());
         });
 
         $count = (new MassPrunableTestModel)->pruneAll();
 
         $this->assertEquals(1500, $count);
+        Event::assertDispatchedTimes(ModelsPruned::class, 2);
         $this->assertEquals(3500, MassPrunableTestModel::count());
     }
 
     public function testPrunesSoftDeletedRecords()
     {
-        app('events')
-            ->expects('dispatch')
-            ->times(3)
-            ->with(Mockery::type(ModelsPruned::class));
+        Event::fake();
 
-        collect(range(1, 5000))->map(function ($id) {
+        collect(range(1, 5000))->map(function ($id): array {
             return ['deleted_at' => Carbon::now()];
-        })->chunk(200)->each(function ($chunk) {
+        })->chunk(200)->each(function ($chunk): void {
             MassPrunableSoftDeleteTestModel::insert($chunk->all());
         });
 
         $count = (new MassPrunableSoftDeleteTestModel)->pruneAll();
 
         $this->assertEquals(3000, $count);
+        Event::assertDispatchedTimes(ModelsPruned::class, 3);
         $this->assertEquals(0, MassPrunableSoftDeleteTestModel::count());
         $this->assertEquals(2000, MassPrunableSoftDeleteTestModel::withTrashed()->count());
     }

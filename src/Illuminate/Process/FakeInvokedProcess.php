@@ -64,9 +64,6 @@ class FakeInvokedProcess implements InvokedProcessContract
 
     /**
      * Create a new invoked process instance.
-     *
-     * @param  string  $command
-     * @param  \Illuminate\Process\FakeProcessDescription  $process
      */
     public function __construct(string $command, FakeProcessDescription $process)
     {
@@ -99,7 +96,6 @@ class FakeInvokedProcess implements InvokedProcessContract
     /**
      * Send a signal to the process.
      *
-     * @param  int  $signal
      * @return $this
      */
     public function signal(int $signal)
@@ -114,7 +110,6 @@ class FakeInvokedProcess implements InvokedProcessContract
     /**
      * Determine if the process has received the given signal.
      *
-     * @param  int  $signal
      * @return bool
      */
     public function hasReceivedSignal(int $signal)
@@ -135,9 +130,7 @@ class FakeInvokedProcess implements InvokedProcessContract
 
         $this->invokeOutputHandlerWithNextLineOfOutput();
 
-        $this->remainingRunIterations = is_null($this->remainingRunIterations)
-            ? $this->process->runIterations
-            : $this->remainingRunIterations;
+        $this->remainingRunIterations ??= $this->process->runIterations;
 
         if ($this->remainingRunIterations === 0) {
             while (! $this->stopped && $this->invokeOutputHandlerWithNextLineOfOutput()) {
@@ -285,7 +278,6 @@ class FakeInvokedProcess implements InvokedProcessContract
     /**
      * Wait for the process to finish.
      *
-     * @param  callable|null  $output
      * @return \Illuminate\Contracts\Process\ProcessResult
      */
     public function wait(?callable $output = null)
@@ -310,7 +302,6 @@ class FakeInvokedProcess implements InvokedProcessContract
     /**
      * Wait until the given callback returns true.
      *
-     * @param  callable|null  $output
      * @return \Illuminate\Contracts\Process\ProcessResult
      */
     public function waitUntil(?callable $output = null)
@@ -318,7 +309,7 @@ class FakeInvokedProcess implements InvokedProcessContract
         $shouldStop = false;
 
         $this->outputHandler = $output
-            ? function ($type, $buffer) use ($output, &$shouldStop) {
+            ? function ($type, $buffer) use ($output, &$shouldStop): void {
                 $shouldStop = call_user_func($output, $type, $buffer);
             }
         : $this->outputHandler;
@@ -341,8 +332,6 @@ class FakeInvokedProcess implements InvokedProcessContract
     /**
      * Stop the process if it is still running.
      *
-     * @param  float  $timeout
-     * @param  int|null  $signal
      * @return int|null
      */
     public function stop(float $timeout = 10, ?int $signal = null)
@@ -366,7 +355,6 @@ class FakeInvokedProcess implements InvokedProcessContract
     /**
      * Set the general output handler for the fake invoked process.
      *
-     * @param  callable|null  $outputHandler
      * @return $this
      */
     public function withOutputHandler(?callable $outputHandler)

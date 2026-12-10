@@ -3,6 +3,7 @@
 namespace Illuminate\Tests\Integration\Database\EloquentThroughTest;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\HasManyThrough;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Tests\Integration\Database\DatabaseTestCase;
@@ -11,22 +12,27 @@ class EloquentThroughTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->boolean('public');
         });
 
-        Schema::create('other_commentables', function (Blueprint $table) {
+        Schema::create('other_commentables', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('comments', function (Blueprint $table) {
+        Schema::create('comments', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('commentable_type');
             $table->integer('commentable_id');
         });
 
-        Schema::create('likes', function (Blueprint $table) {
+        Schema::create('likes', function (Blueprint $table): void {
+            $table->increments('id');
+            $table->unsignedInteger('comment_id');
+        });
+
+        Schema::create('profiles', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('comment_id');
         });
@@ -47,6 +53,17 @@ class EloquentThroughTest extends DatabaseTestCase
         $post = Post::first();
         $this->assertEquals(2, $post->commentLikes()->count());
     }
+
+    public function testMorphManyLocalRelationshipReturnsHasManyThrough()
+    {
+        /** @var Post $post */
+        $post = Post::first();
+        tap((new Comment)->commentable()->associate($post))->save();
+        $post->comments->each(fn ($comment) => $comment->profile()->create());
+
+        $this->assertInstanceOf(HasManyThrough::class, $post->commentProfiles());
+        $this->assertCount(2, $post->commentProfiles);
+    }
 }
 
 class Comment extends Model
@@ -61,6 +78,11 @@ class Comment extends Model
     public function likes()
     {
         return $this->hasMany(Like::class);
+    }
+
+    public function profile()
+    {
+        return $this->hasOne(Profile::class);
     }
 }
 
@@ -80,6 +102,11 @@ class Post extends Model
     public function commentLikes()
     {
         return $this->through($this->comments())->has('likes');
+    }
+
+    public function commentProfiles()
+    {
+        return $this->through($this->comments())->has('profile');
     }
 
     public function texts()
@@ -118,4 +145,11 @@ class Like extends Model
     {
         return $this->belongsTo(Comment::class);
     }
+}
+
+class Profile extends Model
+{
+    public $timestamps = false;
+
+    protected $guarded = [];
 }

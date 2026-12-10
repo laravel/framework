@@ -11,6 +11,7 @@ use Illuminate\Queue\Events\JobProcessing;
 use Illuminate\Queue\Events\JobReleasedAfterException;
 use Illuminate\Queue\Events\WorkerQueuePaused;
 use Illuminate\Queue\Events\WorkerQueueResumed;
+use Illuminate\Queue\Events\WorkerStopping;
 use Illuminate\Queue\Worker;
 use Illuminate\Queue\WorkerOptions;
 use Illuminate\Support\Carbon;
@@ -45,7 +46,7 @@ class WorkCommand extends Command
                             {--max-jobs=0 : The number of jobs to process before stopping}
                             {--max-time=0 : The maximum number of seconds the worker should run}
                             {--force : Force the worker to run even in maintenance mode}
-                            {--memory=128 : The memory limit in megabytes}
+                            {--memory=128 : The memory limit in megabytes, or as a percentage of the PHP memory limit}
                             {--sleep=3 : The number of seconds to sleep when no job is available}
                             {--rest=0 : The number of seconds to rest between jobs}
                             {--timeout=60 : The number of seconds a child process can run}
@@ -82,15 +83,12 @@ class WorkCommand extends Command
 
     /**
      * Indicates if the worker's event listeners have been registered.
-     *
-     * @var bool
      */
-    private static $hasRegisteredListeners = false;
+    private static bool $hasRegisteredListeners = false;
 
     /**
      * Create a new queue work command.
      *
-     * @param  \Illuminate\Queue\Worker  $worker
      * @param  \Illuminate\Contracts\Cache\Repository  $cache
      */
     public function __construct(Worker $worker, Cache $cache)
@@ -187,30 +185,38 @@ class WorkCommand extends Command
             return;
         }
 
-        $this->laravel['events']->listen(JobProcessing::class, function ($event) {
+        $this->laravel['events']->listen(JobProcessing::class, function ($event): void {
             $this->writeOutput($event->job, 'starting');
         });
 
-        $this->laravel['events']->listen(JobProcessed::class, function ($event) {
+        $this->laravel['events']->listen(JobProcessed::class, function ($event): void {
+            if ($event->job->hasFailed()) {
+                return;
+            }
+
             $this->writeOutput($event->job, 'success');
         });
 
-        $this->laravel['events']->listen(JobReleasedAfterException::class, function ($event) {
+        $this->laravel['events']->listen(JobReleasedAfterException::class, function ($event): void {
             $this->writeOutput($event->job, 'released_after_exception');
         });
 
-        $this->laravel['events']->listen(JobFailed::class, function ($event) {
+        $this->laravel['events']->listen(JobFailed::class, function ($event): void {
             $this->writeOutput($event->job, 'failed', $event->exception);
 
             $this->logFailedJob($event);
         });
 
-        $this->laravel['events']->listen(WorkerQueuePaused::class, function ($event) {
-            $this->writeQueueStatus($event->queue, 'paused');
+        $this->laravel['events']->listen(WorkerQueuePaused::class, function ($event): void {
+            $this->writeQueueStatus($event->connectionName, $event->queue, 'paused');
         });
 
-        $this->laravel['events']->listen(WorkerQueueResumed::class, function ($event) {
-            $this->writeQueueStatus($event->queue, 'resumed');
+        $this->laravel['events']->listen(WorkerQueueResumed::class, function ($event): void {
+            $this->writeQueueStatus($event->connectionName, $event->queue, 'resumed');
+        });
+
+        $this->laravel['events']->listen(WorkerStopping::class, function ($event): void {
+            $this->writeStopReason($event);
         });
 
         static::$hasRegisteredListeners = true;
@@ -219,9 +225,7 @@ class WorkCommand extends Command
     /**
      * Write the status output for the queue worker for JSON or TTY.
      *
-     * @param  Job  $job
      * @param  string  $status
-     * @param  \Throwable|null  $exception
      * @return void
      */
     protected function writeOutput(Job $job, $status, ?Throwable $exception = null)
@@ -238,11 +242,12 @@ class WorkCommand extends Command
     /**
      * Write the status output for a paused or resumed queue.
      *
+     * @param  string  $connection
      * @param  string  $queue
      * @param  string  $status
      * @return void
      */
-    protected function writeQueueStatus($queue, $status)
+    protected function writeQueueStatus($connection, $queue, $status)
     {
         if ($this->output->isQuiet() || $this->output->isSilent()) {
             return;
@@ -251,6 +256,7 @@ class WorkCommand extends Command
         if ($this->outputUsingJson()) {
             $this->output->writeln(json_encode([
                 'level' => 'warning',
+                'connection' => $connection,
                 'queue' => $queue,
                 'status' => $status,
                 'timestamp' => $this->now()->format('Y-m-d\TH:i:s.uP'),
@@ -270,9 +276,42 @@ class WorkCommand extends Command
     }
 
     /**
+     * Write the status output for a queue worker that is stopping.
+     *
+     * @return void
+     */
+    protected function writeStopReason(WorkerStopping $event)
+    {
+        if ($this->output->isQuiet() || $this->output->isSilent() || is_null($event->reason)) {
+            return;
+        }
+
+        if ($this->outputUsingJson()) {
+            $this->output->writeln(json_encode([
+                'level' => $event->status === 0 ? 'info' : 'warning',
+                'connection' => $event->connectionName,
+                'queue' => $event->queue,
+                'status' => 'stopped',
+                'reason' => $event->reason->value,
+                'exit_code' => $event->status,
+                'jobs_processed' => $event->jobsProcessed,
+                'memory' => is_null($event->memoryUsage) ? null : round($event->memoryUsage, 1),
+                'timestamp' => $this->now()->format('Y-m-d\TH:i:s.uP'),
+            ]));
+
+            return;
+        }
+
+        $this->output->writeln(sprintf(
+            '  <fg=gray>%s</> Worker <fg=yellow;options=bold>STOPPED</> <fg=gray>%s</>',
+            $this->now()->format('Y-m-d H:i:s'),
+            $event->reason->description(),
+        ));
+    }
+
+    /**
      * Write the status output for the queue worker.
      *
-     * @param  \Illuminate\Contracts\Queue\Job  $job
      * @param  string  $status
      * @return void
      */
@@ -304,26 +343,27 @@ class WorkCommand extends Command
         $runTime = $this->runTimeForHumans($this->latestStartedAt);
         $memory = $isVerbose ? round(memory_get_usage(true) / 1024 / 1024, 1).'MB' : '';
 
+        [$result, $color] = match (true) {
+            $status === 'success' && $job->isReleased() => ['RELEASED', 'yellow'],
+            $status === 'success' => ['DONE', 'green'],
+            $status === 'released_after_exception' => ['FAIL', 'yellow'],
+            default => ['FAIL', 'red'],
+        };
+
         $dots = max(terminal()->width() - mb_strlen($job->resolveName()) - (
             $isVerbose ? mb_strlen($job->getJobId()) + mb_strlen($job->getConnectionName()) + mb_strlen($job->getQueue()) + mb_strlen($memory) + 3 : 0
-        ) - mb_strlen($runTime) - 31, 0);
+        ) - mb_strlen($runTime) - mb_strlen($result) - 27, 0);
 
         $this->output->write(' '.str_repeat('<fg=gray>.</>', $dots));
         $this->output->write(" <fg=gray>{$runTime}".($memory ? " {$memory}" : '').'</>');
 
-        $this->output->writeln(match ($status) {
-            'success' => ' <fg=green;options=bold>DONE</>',
-            'released_after_exception' => ' <fg=yellow;options=bold>FAIL</>',
-            default => ' <fg=red;options=bold>FAIL</>',
-        });
+        $this->output->writeln(" <fg={$color};options=bold>{$result}</>");
     }
 
     /**
      * Write the status output for the queue worker in JSON format.
      *
-     * @param  \Illuminate\Contracts\Queue\Job  $job
      * @param  string  $status
-     * @param  \Throwable|null  $exception
      * @return void
      */
     protected function writeOutputAsJson(Job $job, $status, ?Throwable $exception = null)
@@ -377,7 +417,6 @@ class WorkCommand extends Command
     /**
      * Store a failed job event.
      *
-     * @param  \Illuminate\Queue\Events\JobFailed  $event
      * @return void
      */
     protected function logFailedJob(JobFailed $event)

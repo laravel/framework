@@ -42,7 +42,7 @@ class ServiceProviderWithOptimizeClear extends ServiceProvider
     public function boot(): void
     {
         $this->commands([
-            new ClosureCommand('my_package:clear', fn () => 0),
+            new ClosureCommand('my_package:clear', fn (): int => 0),
         ]);
 
         $this->optimizes(

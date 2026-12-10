@@ -78,28 +78,30 @@ class SeedCommand extends Command
 
         if ($shouldReportProgress) {
             $this->components->twoColumnDetail(
-                get_class($seeder), '<fg=yellow;options=bold>RUNNING</>'
+                $seeder::class, '<fg=yellow;options=bold>RUNNING</>'
             );
         }
 
         $startTime = microtime(true);
 
-        Model::unguarded(function () use ($seeder) {
-            $seeder->__invoke();
-        });
+        try {
+            Model::unguarded(function () use ($seeder): void {
+                $seeder->__invoke();
+            });
+        } finally {
+            if ($previousConnection) {
+                $this->resolver->setDefaultConnection($previousConnection);
+            }
+        }
 
         if ($shouldReportProgress) {
             $runTime = number_format((microtime(true) - $startTime) * 1000);
 
             $this->components->twoColumnDetail(
-                get_class($seeder), "<fg=gray>$runTime ms</> <fg=green;options=bold>DONE</>"
+                $seeder::class, "<fg=gray>$runTime ms</> <fg=green;options=bold>DONE</>"
             );
 
             $this->newLine();
-        }
-
-        if ($previousConnection) {
-            $this->resolver->setDefaultConnection($previousConnection);
         }
 
         return self::SUCCESS;

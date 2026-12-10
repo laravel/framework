@@ -51,8 +51,6 @@ class AboutCommand extends Command
 
     /**
      * Create a new command instance.
-     *
-     * @param  \Illuminate\Support\Composer  $composer
      */
     public function __construct(Composer $composer)
     {
@@ -82,7 +80,7 @@ class AboutCommand extends Command
                     }
 
                     return (new Collection($this->laravel->call($value)))
-                        ->map(fn ($value, $key) => [$key, $value])
+                        ->map(fn ($value, $key): array => [$key, $value])
                         ->values()
                         ->all();
                 })->flatten(1)
@@ -121,12 +119,12 @@ class AboutCommand extends Command
      */
     protected function displayDetail($data)
     {
-        $data->each(function ($data, $section) {
+        $data->each(function ($data, $section): void {
             $this->newLine();
 
             $this->components->twoColumnDetail('  <fg=green;options=bold>'.$section.'</>');
 
-            $data->pipe(fn ($data) => $section !== 'Environment' ? $data->sort() : $data)->each(function ($detail) {
+            $data->pipe(fn ($data) => $section !== 'Environment' ? $data->sort() : $data)->each(function ($detail): void {
                 [$label, $value] = $detail;
 
                 $this->components->twoColumnDetail($label, value($value, false));
@@ -142,9 +140,9 @@ class AboutCommand extends Command
      */
     protected function displayJson($data)
     {
-        $output = $data->flatMap(function ($data, $section) {
+        $output = $data->flatMap(function ($data, $section): array {
             return [
-                (new Stringable($section))->snake()->value() => $data->mapWithKeys(fn ($item, $key) => [
+                (new Stringable($section))->snake()->value() => $data->mapWithKeys(fn ($item, $key): array => [
                     $this->toSearchKeyword($item[0]) => value($item[1], true),
                 ]),
             ];
@@ -162,11 +160,11 @@ class AboutCommand extends Command
     {
         self::$data = [];
 
-        $formatEnabledStatus = fn ($value) => $value ? '<fg=yellow;options=bold>ENABLED</>' : 'OFF';
-        $formatCachedStatus = fn ($value) => $value ? '<fg=green;options=bold>CACHED</>' : '<fg=yellow;options=bold>NOT CACHED</>';
-        $formatStorageLinkedStatus = fn ($value) => $value ? '<fg=green;options=bold>LINKED</>' : '<fg=yellow;options=bold>NOT LINKED</>';
+        $formatEnabledStatus = fn ($value): string => $value ? '<fg=yellow;options=bold>ENABLED</>' : 'OFF';
+        $formatCachedStatus = fn ($value): string => $value ? '<fg=green;options=bold>CACHED</>' : '<fg=yellow;options=bold>NOT CACHED</>';
+        $formatStorageLinkedStatus = fn ($value): string => $value ? '<fg=green;options=bold>LINKED</>' : '<fg=yellow;options=bold>NOT LINKED</>';
 
-        static::addToSection('Environment', fn () => [
+        static::addToSection('Environment', fn (): array => [
             'Application Name' => config('app.name'),
             'Laravel Version' => $this->laravel->version(),
             'PHP Version' => phpversion(),
@@ -179,7 +177,7 @@ class AboutCommand extends Command
             'Locale' => config('app.locale'),
         ]);
 
-        static::addToSection('Cache', fn () => [
+        static::addToSection('Cache', fn (): array => [
             'Config' => static::format($this->laravel->configurationIsCached(), console: $formatCachedStatus),
             'Events' => static::format($this->laravel->eventsAreCached(), console: $formatCachedStatus),
             'Routes' => static::format($this->laravel->routesAreCached(), console: $formatCachedStatus),
@@ -196,7 +194,7 @@ class AboutCommand extends Command
 
                     return value(static::format(
                         value: $cacheStore,
-                        console: fn ($value) => '<fg=yellow;options=bold>'.$value.'</> <fg=gray;options=bold>/</> '.$secondary->implode(', '),
+                        console: fn ($value): string => '<fg=yellow;options=bold>'.$value.'</> <fg=gray;options=bold>/</> '.$secondary->implode(', '),
                         json: fn () => $secondary->all(),
                     ), $json);
                 }
@@ -212,7 +210,7 @@ class AboutCommand extends Command
 
                     return value(static::format(
                         value: $logChannel,
-                        console: fn ($value) => '<fg=yellow;options=bold>'.$value.'</> <fg=gray;options=bold>/</> '.$secondary->implode(', '),
+                        console: fn ($value): string => '<fg=yellow;options=bold>'.$value.'</> <fg=gray;options=bold>/</> '.$secondary->implode(', '),
                         json: fn () => $secondary->all(),
                     ), $json);
                 } else {
@@ -229,7 +227,7 @@ class AboutCommand extends Command
 
                     return value(static::format(
                         value: $mailMailer,
-                        console: fn ($value) => '<fg=yellow;options=bold>'.$value.'</> <fg=gray;options=bold>/</> '.$secondary->implode(', '),
+                        console: fn ($value): string => '<fg=yellow;options=bold>'.$value.'</> <fg=gray;options=bold>/</> '.$secondary->implode(', '),
                         json: fn () => $secondary->all(),
                     ), $json);
                 }
@@ -245,7 +243,7 @@ class AboutCommand extends Command
 
                     return value(static::format(
                         value: $queueConnection,
-                        console: fn ($value) => '<fg=yellow;options=bold>'.$value.'</> <fg=gray;options=bold>/</> '.$secondary->implode(', '),
+                        console: fn ($value): string => '<fg=yellow;options=bold>'.$value.'</> <fg=gray;options=bold>/</> '.$secondary->implode(', '),
                         json: fn () => $secondary->all(),
                     ), $json);
                 }
@@ -256,7 +254,7 @@ class AboutCommand extends Command
             'Session' => config('session.driver'),
         ]));
 
-        static::addToSection('Storage', fn () => [
+        static::addToSection('Storage', fn (): array => [
             ...$this->determineStoragePathLinkStatus($formatStorageLinkedStatus),
         ]);
 
@@ -266,13 +264,12 @@ class AboutCommand extends Command
     /**
      * Determine storage symbolic links status.
      *
-     * @param  callable  $formatStorageLinkedStatus
      * @return array<string,mixed>
      */
     protected function determineStoragePathLinkStatus(callable $formatStorageLinkedStatus): array
     {
         return (new Collection(config('filesystems.links', [])))
-            ->mapWithKeys(function ($target, $link) use ($formatStorageLinkedStatus) {
+            ->mapWithKeys(function ($target, $link) use ($formatStorageLinkedStatus): array {
                 $path = Str::replace(public_path(), '', $link);
 
                 return [public_path($path) => static::format(file_exists($link), console: $formatStorageLinkedStatus)];
@@ -282,9 +279,6 @@ class AboutCommand extends Command
 
     /**
      * Determine whether the given directory has PHP files.
-     *
-     * @param  string  $path
-     * @return bool
      */
     protected function hasPhpFiles(string $path): bool
     {
@@ -294,9 +288,7 @@ class AboutCommand extends Command
     /**
      * Add additional data to the output of the "about" command.
      *
-     * @param  string  $section
      * @param  callable|string|array  $data
-     * @param  string|null  $value
      * @return void
      */
     public static function add(string $section, $data, ?string $value = null)
@@ -307,9 +299,7 @@ class AboutCommand extends Command
     /**
      * Add additional data to the output of the "about" command.
      *
-     * @param  string  $section
      * @param  callable|string|array  $data
-     * @param  string|null  $value
      * @return void
      */
     protected static function addToSection(string $section, $data, ?string $value = null)
@@ -362,7 +352,6 @@ class AboutCommand extends Command
     /**
      * Format the given string for searching.
      *
-     * @param  string  $value
      * @return string
      */
     protected function toSearchKeyword(string $value)

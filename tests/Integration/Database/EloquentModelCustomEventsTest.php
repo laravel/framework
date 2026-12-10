@@ -15,18 +15,18 @@ class EloquentModelCustomEventsTest extends DatabaseTestCase
     {
         parent::setUp();
 
-        Event::listen(CustomEvent::class, function () {
+        Event::listen(CustomEvent::class, function (): void {
             $_SERVER['fired_event'] = true;
         });
     }
 
     protected function afterRefreshingDatabase()
     {
-        Schema::create('test_model1', function (Blueprint $table) {
+        Schema::create('test_model1', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('eloquent_model_stub_with_custom_event_from_traits', function (Blueprint $table) {
+        Schema::create('eloquent_model_stub_with_custom_event_from_traits', function (Blueprint $table): void {
             $table->boolean('custom_attribute');
             $table->boolean('observer_attribute');
         });

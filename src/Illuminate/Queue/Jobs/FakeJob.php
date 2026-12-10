@@ -24,7 +24,7 @@ class FakeJob extends Job implements JobContract
     /**
      * The exception the job failed with.
      *
-     * @var \Throwable
+     * @var \Throwable|null
      */
     public $failedWith;
 
@@ -35,7 +35,7 @@ class FakeJob extends Job implements JobContract
      */
     public function getJobId()
     {
-        return once(fn () => (string) Str::uuid());
+        return once(fn (): string => (string) Str::uuid());
     }
 
     /**

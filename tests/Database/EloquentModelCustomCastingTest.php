@@ -42,7 +42,7 @@ class EloquentModelCustomCastingTest extends TestCase
      */
     public function createSchema()
     {
-        $this->schema()->create('casting_table', function (Blueprint $table) {
+        $this->schema()->create('casting_table', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('address_line_one');
             $table->string('address_line_two');
@@ -51,17 +51,17 @@ class EloquentModelCustomCastingTest extends TestCase
             $table->timestamps();
         });
 
-        $this->schema()->create('members', function (Blueprint $table) {
+        $this->schema()->create('members', function (Blueprint $table): void {
             $table->increments('id');
             $table->decimal('amount', 4, 2);
         });
 
-        $this->schema()->create('documents', function (Blueprint $table) {
+        $this->schema()->create('documents', function (Blueprint $table): void {
             $table->increments('id');
             $table->json('document');
         });
 
-        $this->schema()->create('people', function (Blueprint $table) {
+        $this->schema()->create('people', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('address_line_one');
             $table->string('address_line_two');
@@ -70,11 +70,11 @@ class EloquentModelCustomCastingTest extends TestCase
 
     /**
      * Tear down the database schema.
-     *
-     * @return void
      */
     protected function tearDown(): void
     {
+        Model::preventSilentlyDiscardingAttributes(false);
+
         $this->schema()->drop('casting_table');
         $this->schema()->drop('members');
         $this->schema()->drop('documents');
@@ -325,9 +325,7 @@ class GMPCast implements CastsAttributes, SerializesCastableAttributes
      * Serialize the attribute when converting the model to an array.
      *
      * @param  \Illuminate\Database\Eloquent\Model  $model
-     * @param  string  $key
      * @param  mixed  $value
-     * @param  array  $attributes
      * @return mixed
      */
     public function serialize($model, string $key, $value, array $attributes)
@@ -395,29 +393,20 @@ class CustomCasts extends Eloquent
 class AddressModel
 {
     /**
-     * @var string
+     * @param  string  $lineOne
+     * @param  string  $lineTwo
      */
-    public $lineOne;
-
-    /**
-     * @var string
-     */
-    public $lineTwo;
-
-    public function __construct($address_line_one, $address_line_two)
-    {
-        $this->lineOne = $address_line_one;
-        $this->lineTwo = $address_line_two;
+    public function __construct(
+        public $lineOne,
+        public $lineTwo,
+    ) {
     }
 }
 
 class Euro implements Castable
 {
-    public string $value;
-
-    public function __construct(string $value)
+    public function __construct(public string $value)
     {
-        $this->value = $value;
     }
 
     public static function castUsing(array $arguments)

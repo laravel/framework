@@ -30,27 +30,32 @@ class DatabaseEloquentMorphOneOfManyTest extends TestCase
      */
     public function createSchema()
     {
-        $this->schema()->create('products', function ($table) {
+        $this->schema()->create('products', function ($table): void {
             $table->increments('id');
         });
 
-        $this->schema()->create('states', function ($table) {
+        $this->schema()->create('states', function ($table): void {
             $table->increments('id');
             $table->morphs('stateful');
             $table->string('state');
             $table->string('type')->nullable();
         });
+
+        $this->schema()->create('comments', function ($table): void {
+            $table->increments('id');
+            $table->nullableMorphs('commentable');
+            $table->integer('score')->default(0);
+        });
     }
 
     /**
      * Tear down the database schema.
-     *
-     * @return void
      */
     protected function tearDown(): void
     {
         $this->schema()->drop('products');
         $this->schema()->drop('states');
+        $this->schema()->drop('comments');
     }
 
     public function testEagerLoadingAppliesConstraintsToInnerJoinSubQuery()
@@ -115,12 +120,12 @@ class DatabaseEloquentMorphOneOfManyTest extends TestCase
             'state' => 'active',
         ]);
 
-        $exists = MorphOneOfManyTestProduct::whereHas('current_state', function ($q) use ($previousState) {
+        $exists = MorphOneOfManyTestProduct::whereHas('current_state', function ($q) use ($previousState): void {
             $q->whereKey($previousState->getKey());
         })->exists();
         $this->assertFalse($exists);
 
-        $exists = MorphOneOfManyTestProduct::whereHas('current_state', function ($q) use ($currentState) {
+        $exists = MorphOneOfManyTestProduct::whereHas('current_state', function ($q) use ($currentState): void {
             $q->whereKey($currentState->getKey());
         })->exists();
         $this->assertTrue($exists);
@@ -136,12 +141,12 @@ class DatabaseEloquentMorphOneOfManyTest extends TestCase
             'state' => 'active',
         ]);
 
-        $exists = MorphOneOfManyTestProduct::withWhereHas('current_state', function ($q) use ($previousState) {
+        $exists = MorphOneOfManyTestProduct::withWhereHas('current_state', function ($q) use ($previousState): void {
             $q->whereKey($previousState->getKey());
         })->exists();
         $this->assertFalse($exists);
 
-        $exists = MorphOneOfManyTestProduct::withWhereHas('current_state', function ($q) use ($currentState) {
+        $exists = MorphOneOfManyTestProduct::withWhereHas('current_state', function ($q) use ($currentState): void {
             $q->whereKey($currentState->getKey());
         })->get();
 
@@ -196,6 +201,19 @@ class DatabaseEloquentMorphOneOfManyTest extends TestCase
         $this->assertTrue($product->current_foo_state_exists);
     }
 
+    public function testExistenceQueriesOnSelfReferencingRelation()
+    {
+        $first = MorphOneOfManyTestComment::create();
+        $second = MorphOneOfManyTestComment::create();
+        $first->replies()->create(['score' => 5]);
+        $first->replies()->create(['score' => 3]);
+        $second->replies()->create(['score' => 1]);
+
+        $this->assertEquals([$first->id, $second->id], MorphOneOfManyTestComment::has('latestReply')->pluck('id')->all());
+        $this->assertEquals([$first->id], MorphOneOfManyTestComment::whereHas('topReply', fn ($query) => $query->where('score', 5))->pluck('id')->all());
+        $this->assertEquals([1, 1, 0, 0, 0], MorphOneOfManyTestComment::withCount('latestReply')->pluck('latest_reply_count')->all());
+    }
+
     /**
      * Get a database connection instance.
      *
@@ -240,7 +258,7 @@ class MorphOneOfManyTestProduct extends Eloquent
     {
         return $this->morphOne(MorphOneOfManyTestState::class, 'stateful')->ofMany(
             ['id' => 'max'],
-            function ($q) {
+            function ($q): void {
                 $q->where('type', 'foo');
             }
         );
@@ -253,4 +271,26 @@ class MorphOneOfManyTestState extends Eloquent
     protected $guarded = [];
     public $timestamps = false;
     protected $fillable = ['state', 'type'];
+}
+
+class MorphOneOfManyTestComment extends Eloquent
+{
+    protected $table = 'comments';
+    protected $guarded = [];
+    public $timestamps = false;
+
+    public function replies()
+    {
+        return $this->morphMany(self::class, 'commentable');
+    }
+
+    public function latestReply()
+    {
+        return $this->morphOne(self::class, 'commentable')->latestOfMany();
+    }
+
+    public function topReply()
+    {
+        return $this->morphOne(self::class, 'commentable')->ofMany('score', 'max');
+    }
 }

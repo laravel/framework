@@ -184,7 +184,7 @@ trait InteractsWithIO
      * Prompt the user for input with auto completion.
      *
      * @param  string  $question
-     * @param  iterable|(callable(string): string[])  $choices
+     * @param  iterable|(callable(string): list<string>)  $choices
      * @param  string|null  $default
      * @return mixed
      */
@@ -411,7 +411,6 @@ trait InteractsWithIO
     /**
      * Set the input interface implementation.
      *
-     * @param  \Symfony\Component\Console\Input\InputInterface  $input
      * @return void
      */
     public function setInput(InputInterface $input)
@@ -422,7 +421,6 @@ trait InteractsWithIO
     /**
      * Set the output interface implementation.
      *
-     * @param  \Illuminate\Console\OutputStyle  $output
      * @return void
      */
     public function setOutput(OutputStyle $output)

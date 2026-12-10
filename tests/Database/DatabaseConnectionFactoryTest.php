@@ -5,9 +5,15 @@ namespace Illuminate\Tests\Database;
 use Illuminate\Container\Container;
 use Illuminate\Database\Capsule\Manager as DB;
 use Illuminate\Database\Connectors\ConnectionFactory;
+use Illuminate\Database\Connectors\ConnectorInterface;
+use Illuminate\Database\QueryException;
+use Illuminate\Database\SqlServerConnection;
 use InvalidArgumentException;
-use Mockery;
+use JMac\Testing\Double;
+use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
+use JMac\Testing\Matching\Argument;
 use PDO;
+use PDOException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
@@ -15,6 +21,8 @@ use ReflectionProperty;
 
 class DatabaseConnectionFactoryTest extends TestCase
 {
+    use VerifiesDoubles;
+
     protected $db;
 
     protected function setUp(): void
@@ -83,11 +91,28 @@ class DatabaseConnectionFactoryTest extends TestCase
         ], $this->db->getConnection('url-config')->getConfig());
     }
 
+    public function testSqlServerDsnFromEnvironmentOverridesPhpUnitConfiguredDriver()
+    {
+        $this->db->addConnection([
+            'driver' => 'sqlite',
+            'database' => ':memory:',
+            'url' => 'sqlsrv:Server=127.0.0.1,1433;Database=example_database;TrustServerCertificate=true;Encrypt=true;MultiSubnetFailover=1',
+        ], 'sqlite-with-sql-server-connection-string');
+
+        $connection = $this->db->getConnection('sqlite-with-sql-server-connection-string');
+
+        $this->assertInstanceOf(SqlServerConnection::class, $connection);
+        $this->assertSame('sqlsrv', $connection->getConfig('driver'));
+        $this->assertSame('example_database', $connection->getConfig('database'));
+        $this->assertSame('127.0.0.1', $connection->getConfig('host'));
+        $this->assertSame(1433, $connection->getConfig('port'));
+    }
+
     public function testSingleConnectionNotCreatedUntilNeeded()
     {
         $connection = $this->db->getConnection();
-        $pdo = new ReflectionProperty(get_class($connection), 'pdo');
-        $readPdo = new ReflectionProperty(get_class($connection), 'readPdo');
+        $pdo = new ReflectionProperty($connection::class, 'pdo');
+        $readPdo = new ReflectionProperty($connection::class, 'readPdo');
 
         $this->assertNotInstanceOf(PDO::class, $pdo->getValue($connection));
         $this->assertNotInstanceOf(PDO::class, $readPdo->getValue($connection));
@@ -96,8 +121,8 @@ class DatabaseConnectionFactoryTest extends TestCase
     public function testReadWriteConnectionsNotCreatedUntilNeeded()
     {
         $connection = $this->db->getConnection('read_write');
-        $pdo = new ReflectionProperty(get_class($connection), 'pdo');
-        $readPdo = new ReflectionProperty(get_class($connection), 'readPdo');
+        $pdo = new ReflectionProperty($connection::class, 'pdo');
+        $readPdo = new ReflectionProperty($connection::class, 'readPdo');
 
         $this->assertNotInstanceOf(PDO::class, $pdo->getValue($connection));
         $this->assertNotInstanceOf(PDO::class, $readPdo->getValue($connection));
@@ -107,13 +132,56 @@ class DatabaseConnectionFactoryTest extends TestCase
     {
         $connection = $this->db->getConnection('read_write');
 
-        $readPdoConfig = new ReflectionProperty(get_class($connection), 'readPdoConfig');
+        $readPdoConfig = new ReflectionProperty($connection::class, 'readPdoConfig');
 
         $config = $readPdoConfig->getValue($connection);
 
         $this->assertNotEmpty($config);
         $this->assertArrayHasKey('database', $config);
         $this->assertSame(':memory:', $config['database']);
+    }
+
+    public function testQueryExceptionReportsTheReplicaUsedByTheReadConnection()
+    {
+        $replicas = [
+            ['host' => 'replica-a', 'port' => 5432],
+            ['host' => 'replica-b', 'port' => 5433],
+        ];
+        $query = 'SELECT * FROM doesnt_exist_table';
+        $queryException = new PDOException('Query failed');
+
+        $readPdo = Double::for(PDO::class);
+        $readPdo->expects('prepare')->with($query)->throws($queryException);
+
+        $connectedConfig = null;
+        $container = new Container;
+        $connector = Double::for(ConnectorInterface::class);
+        $connector->expects('connect')->with(Argument::capture($connectedConfig))->returns($readPdo);
+        $container->instance('db.connector.pgsql', $connector);
+
+        $factory = Double::for(new ConnectionFactory($container))->passthru();
+
+        $connection = $factory->make([
+            'driver' => 'pgsql',
+            'database' => 'laravel',
+            'read' => $replicas,
+            'write' => ['host' => 'primary'],
+        ], 'pgsql');
+
+        $factory->received('getReadWriteConfig')
+            ->with(Argument::contains($replicas), 'read')
+            ->times(1);
+
+        $connectionDetails = [];
+
+        try {
+            $connection->select($query);
+        } catch (QueryException $e) {
+            $connectionDetails = $e->getConnectionDetails();
+        }
+
+        $this->assertSame($connectedConfig['host'], $connectionDetails['host']);
+        $this->assertSame($connectedConfig['port'], $connectionDetails['port']);
     }
 
     public function testPostgresDirectConnectionConfigurationIsAttached()
@@ -138,7 +206,7 @@ class DatabaseConnectionFactoryTest extends TestCase
         ], 'pooled_pgsql');
 
         $connection = $this->db->getConnection('pooled_pgsql');
-        $directPdo = new ReflectionProperty(get_class($connection), 'directPdo');
+        $directPdo = new ReflectionProperty($connection::class, 'directPdo');
 
         $this->assertTrue($connection->hasDirectConnection());
         $this->assertNotInstanceOf(PDO::class, $directPdo->getValue($connection));
@@ -313,7 +381,7 @@ class DatabaseConnectionFactoryTest extends TestCase
     {
         $warning = null;
 
-        set_error_handler(function ($level, $message) use (&$warning) {
+        set_error_handler(function ($level, $message) use (&$warning): bool {
             $warning = [$level, $message];
 
             return true;
@@ -343,7 +411,7 @@ class DatabaseConnectionFactoryTest extends TestCase
     {
         $this->expectExceptionObject(new InvalidArgumentException('A driver must be specified.'));
 
-        $container = Mockery::mock(Container::class);
+        $container = new Container;
         $factory = new ConnectionFactory($container);
         $factory->createConnector(['foo']);
     }
@@ -352,18 +420,18 @@ class DatabaseConnectionFactoryTest extends TestCase
     {
         $this->expectExceptionObject(new InvalidArgumentException('Unsupported driver [foo]'));
 
-        $container = Mockery::mock(Container::class);
-        $container->expects('bound')->andReturn(false);
-        $factory = new ConnectionFactory($container);
+        $container = Double::for(Container::class, override: true);
+        $container->expects('bound')->returns(false);
+        $factory = new ConnectionFactory($container->instance());
         $factory->createConnector(['driver' => 'foo']);
     }
 
     public function testCustomConnectorsCanBeResolvedViaContainer()
     {
-        $container = Mockery::mock(Container::class);
-        $container->expects('bound')->with('db.connector.foo')->andReturn(true);
-        $container->expects('make')->with('db.connector.foo')->andReturn('connector');
-        $factory = new ConnectionFactory($container);
+        $container = Double::for(Container::class, override: true);
+        $container->expects('bound')->with('db.connector.foo')->returns(true);
+        $container->expects('make')->with('db.connector.foo')->returns('connector');
+        $factory = new ConnectionFactory($container->instance());
 
         $this->assertSame('connector', $factory->createConnector(['driver' => 'foo']));
     }
@@ -405,7 +473,7 @@ class DatabaseConnectionFactoryTest extends TestCase
     protected function callConnectionFactoryMethod($method, ...$arguments)
     {
         return (new ReflectionMethod(ConnectionFactory::class, $method))->invoke(
-            new ConnectionFactory(Mockery::mock(Container::class)),
+            new ConnectionFactory(new Container),
             ...$arguments
         );
     }

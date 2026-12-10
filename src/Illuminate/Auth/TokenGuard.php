@@ -19,47 +19,21 @@ class TokenGuard implements Guard
     protected $request;
 
     /**
-     * The name of the query string item from the request containing the API token.
-     *
-     * @var string
-     */
-    protected $inputKey;
-
-    /**
-     * The name of the token "column" in persistent storage.
-     *
-     * @var string
-     */
-    protected $storageKey;
-
-    /**
-     * Indicates if the API token is hashed in storage.
-     *
-     * @var bool
-     */
-    protected $hash = false;
-
-    /**
      * Create a new authentication guard.
      *
-     * @param  \Illuminate\Contracts\Auth\UserProvider  $provider
-     * @param  \Illuminate\Http\Request  $request
-     * @param  string  $inputKey
-     * @param  string  $storageKey
-     * @param  bool  $hash
+     * @param  string  $inputKey  The name of the query string item from the request containing the API token.
+     * @param  string  $storageKey  The name of the token "column" in persistent storage.
+     * @param  bool  $hash  Indicates if the API token is hashed in storage.
      */
     public function __construct(
         UserProvider $provider,
         Request $request,
-        $inputKey = 'api_token',
-        $storageKey = 'api_token',
-        $hash = false,
+        protected $inputKey = 'api_token',
+        protected $storageKey = 'api_token',
+        protected $hash = false,
     ) {
-        $this->hash = $hash;
         $this->request = $request;
         $this->provider = $provider;
-        $this->inputKey = $inputKey;
-        $this->storageKey = $storageKey;
     }
 
     /**
@@ -80,7 +54,7 @@ class TokenGuard implements Guard
 
         $token = $this->getTokenForRequest();
 
-        if (! empty($token)) {
+        if (is_string($token) && ! empty($token)) {
             $user = $this->provider->retrieveByCredentials([
                 $this->storageKey => $this->hash ? hash('sha256', $token) : $token,
             ]);
@@ -105,16 +79,19 @@ class TokenGuard implements Guard
     /**
      * Validate a user's credentials.
      *
-     * @param  array  $credentials
      * @return bool
      */
     public function validate(#[\SensitiveParameter] array $credentials = [])
     {
-        if (empty($credentials[$this->inputKey])) {
+        if (! is_string($credentials[$this->inputKey] ?? null) || empty($credentials[$this->inputKey])) {
             return false;
         }
 
-        $credentials = [$this->storageKey => $credentials[$this->inputKey]];
+        $token = $credentials[$this->inputKey];
+
+        $credentials = [
+            $this->storageKey => $this->hash ? hash('sha256', $token) : $token,
+        ];
 
         return (bool) $this->provider->retrieveByCredentials($credentials);
     }
@@ -122,7 +99,6 @@ class TokenGuard implements Guard
     /**
      * Set the current request instance.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return $this
      */
     public function setRequest(Request $request)

@@ -13,6 +13,7 @@ use Illuminate\Foundation\Http\Attributes\FailOnUnknownFields;
 use Illuminate\Foundation\Http\Attributes\RedirectTo;
 use Illuminate\Foundation\Http\Attributes\RedirectToRoute;
 use Illuminate\Foundation\Http\Attributes\StopOnFirstFailure;
+use Illuminate\Foundation\Http\Concerns\InteractsWithModels;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Redirector;
 use Illuminate\Support\Arr;
@@ -21,7 +22,7 @@ use ReflectionClass;
 
 class FormRequest extends Request implements ValidatesWhenResolved
 {
-    use ValidatesWhenResolvedTrait;
+    use InteractsWithModels, ValidatesWhenResolvedTrait;
 
     /**
      * The container instance.
@@ -81,8 +82,6 @@ class FormRequest extends Request implements ValidatesWhenResolved
 
     /**
      * Indicates if unknown fields should be rejected for all form requests.
-     *
-     * @var bool
      */
     protected static bool $globalFailOnUnknownFields = false;
 
@@ -119,7 +118,7 @@ class FormRequest extends Request implements ValidatesWhenResolved
         }
 
         if ($this->shouldFailOnUnknownFields()) {
-            $validator->after(function (Validator $validator) {
+            $validator->after(function (Validator $validator): void {
                 $this->validateNoUnknownFields($validator);
             });
         }
@@ -136,28 +135,30 @@ class FormRequest extends Request implements ValidatesWhenResolved
      */
     protected function configureFromAttributes()
     {
-        $reflection = new ReflectionClass($this);
-
-        if ($reflection->getAttributes(StopOnFirstFailure::class) !== []) {
+        if ($this->nearestClassWithAttribute([StopOnFirstFailure::class], ['stopOnFirstFailure'])) {
             $this->stopOnFirstFailure = true;
         }
 
-        $redirectTo = $reflection->getAttributes(RedirectTo::class);
+        $reflection = $this->nearestClassWithAttribute(
+            [RedirectTo::class, RedirectToRoute::class], ['redirect', 'redirectRoute', 'redirectAction']
+        );
 
-        if ($redirectTo !== []) {
-            $this->redirect = $redirectTo[0]->newInstance()->url;
+        if ($reflection) {
+            $redirectTo = $reflection->getAttributes(RedirectTo::class);
+
+            if ($redirectTo !== []) {
+                $this->redirect = $redirectTo[0]->newInstance()->url;
+            }
+
+            $redirectToRoute = $reflection->getAttributes(RedirectToRoute::class);
+
+            if ($redirectToRoute !== []) {
+                $this->redirectRoute = $redirectToRoute[0]->newInstance()->route;
+            }
         }
 
-        $redirectToRoute = $reflection->getAttributes(RedirectToRoute::class);
-
-        if ($redirectToRoute !== []) {
-            $this->redirectRoute = $redirectToRoute[0]->newInstance()->route;
-        }
-
-        $errorBag = $reflection->getAttributes(ErrorBag::class);
-
-        if ($errorBag !== []) {
-            $this->errorBag = $errorBag[0]->newInstance()->name;
+        if ($reflection = $this->nearestClassWithAttribute([ErrorBag::class], ['errorBag'])) {
+            $this->errorBag = $reflection->getAttributes(ErrorBag::class)[0]->newInstance()->name;
         }
     }
 
@@ -209,23 +210,18 @@ class FormRequest extends Request implements ValidatesWhenResolved
 
     /**
      * Determine if fields not present in rules should fail validation.
-     *
-     * @return bool
      */
     protected function shouldFailOnUnknownFields(): bool
     {
-        $failOnUnknownFields = (new ReflectionClass($this))->getAttributes(FailOnUnknownFields::class);
+        $reflection = $this->nearestClassWithAttribute([FailOnUnknownFields::class]);
 
-        return $failOnUnknownFields !== []
-            ? $failOnUnknownFields[0]->newInstance()->value
+        return $reflection
+            ? $reflection->getAttributes(FailOnUnknownFields::class)[0]->newInstance()->value
             : static::$globalFailOnUnknownFields;
     }
 
     /**
      * Validate that no unknown fields were sent as input.
-     *
-     * @param  \Illuminate\Contracts\Validation\Validator  $validator
-     * @return void
      */
     protected function validateNoUnknownFields(Validator $validator): void
     {
@@ -233,8 +229,12 @@ class FormRequest extends Request implements ValidatesWhenResolved
 
         $input = $this->isJson() ? $this->json()->all() : $this->request->all();
 
-        foreach (array_keys(Arr::dot($input)) as $inputKey) {
+        $input = Arr::except($input, ['_token', '_method']);
+
+        foreach ($this->dotInputKeys($input) as $inputKey) {
             if (! $this->isKnownField($inputKey, $allowedKeys)) {
+                $inputKey = str_replace('\.', '.', $inputKey);
+
                 $validator->errors()->add($inputKey, trans('validation.prohibited', [
                     'attribute' => str_replace('_', ' ', $inputKey),
                 ]));
@@ -243,11 +243,27 @@ class FormRequest extends Request implements ValidatesWhenResolved
     }
 
     /**
+     * Flatten the given input's keys into dot notation, escaping literal dots within keys.
+     */
+    protected function dotInputKeys(array $input, string $prefix = ''): array
+    {
+        $keys = [];
+
+        foreach ($input as $key => $value) {
+            $key = $prefix.str_replace('.', '\.', (string) $key);
+
+            if (is_array($value) && $value !== []) {
+                $keys = array_merge($keys, $this->dotInputKeys($value, $key.'.'));
+            } else {
+                $keys[] = $key;
+            }
+        }
+
+        return $keys;
+    }
+
+    /**
      * Determine if the given input key is an allowed key based on the validation rules.
-     *
-     * @param  string  $inputKey
-     * @param  array  $allowedKeys
-     * @return bool
      */
     protected function isKnownField(string $inputKey, array $allowedKeys): bool
     {
@@ -262,7 +278,7 @@ class FormRequest extends Request implements ValidatesWhenResolved
             }
 
             if (str_contains($ruleKey, '*')) {
-                $pattern = '/^'.str_replace('\*', '[^.]+', preg_quote($ruleKey, '/')).'$/';
+                $pattern = '/^'.str_replace('\*', '(?:[^.\\\\]|\\\\.)+', preg_quote($ruleKey, '/')).'$/';
 
                 if (preg_match($pattern, $inputKey)) {
                     return true;
@@ -276,7 +292,6 @@ class FormRequest extends Request implements ValidatesWhenResolved
     /**
      * Handle a failed validation attempt.
      *
-     * @param  \Illuminate\Contracts\Validation\Validator  $validator
      * @return void
      *
      * @throws \Illuminate\Validation\ValidationException
@@ -385,10 +400,36 @@ class FormRequest extends Request implements ValidatesWhenResolved
     }
 
     /**
-     * Enable or disable unknown-field rejection globally for all form requests.
+     * Get the nearest class in the request's hierarchy that applies any of the given attributes.
      *
-     * @param  bool  $value
-     * @return void
+     * @param  array<int, class-string>  $attributes
+     * @param  array<int, string>  $properties
+     * @return \ReflectionClass<\Illuminate\Foundation\Http\FormRequest>|null
+     */
+    protected function nearestClassWithAttribute(array $attributes, array $properties = [])
+    {
+        $reflection = new ReflectionClass($this);
+
+        do {
+            foreach ($attributes as $attribute) {
+                if ($reflection->getAttributes($attribute) !== []) {
+                    return $reflection;
+                }
+            }
+
+            foreach ($properties as $property) {
+                if ($reflection->hasProperty($property) &&
+                    $reflection->getProperty($property)->class === $reflection->name) {
+                    return null;
+                }
+            }
+        } while (($reflection = $reflection->getParentClass()) && $reflection->name !== self::class);
+
+        return null;
+    }
+
+    /**
+     * Enable or disable unknown-field rejection globally for all form requests.
      */
     public static function failOnUnknownFields(bool $value = true): void
     {
@@ -398,7 +439,6 @@ class FormRequest extends Request implements ValidatesWhenResolved
     /**
      * Set the Validator instance.
      *
-     * @param  \Illuminate\Contracts\Validation\Validator  $validator
      * @return $this
      */
     public function setValidator(Validator $validator)
@@ -411,7 +451,6 @@ class FormRequest extends Request implements ValidatesWhenResolved
     /**
      * Set the Redirector instance.
      *
-     * @param  \Illuminate\Routing\Redirector  $redirector
      * @return $this
      */
     public function setRedirector(Redirector $redirector)
@@ -424,7 +463,6 @@ class FormRequest extends Request implements ValidatesWhenResolved
     /**
      * Set the container implementation.
      *
-     * @param  \Illuminate\Contracts\Container\Container  $container
      * @return $this
      */
     public function setContainer(Container $container)
@@ -436,8 +474,6 @@ class FormRequest extends Request implements ValidatesWhenResolved
 
     /**
      * Flush the global state of the form request.
-     *
-     * @return void
      */
     public static function flushState(): void
     {

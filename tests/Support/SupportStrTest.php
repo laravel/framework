@@ -7,6 +7,7 @@ use Generator;
 use Illuminate\Container\Container;
 use Illuminate\Support\Str;
 use Illuminate\Tests\Support\Fixtures\StringableObjectStub;
+use InvalidArgumentException;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Ramsey\Uuid\UuidInterface;
@@ -558,6 +559,8 @@ class SupportStrTest extends TestCase
         $this->assertSame('/test/string', Str::start('test/string', '/'));
         $this->assertSame('/test/string', Str::start('/test/string', '/'));
         $this->assertSame('/test/string', Str::start('//test/string', '/'));
+        $this->assertSame('test/string', Str::start('test/string', ''));
+        $this->assertSame('', Str::start('', ''));
     }
 
     public function testFlushCache()
@@ -580,6 +583,11 @@ class SupportStrTest extends TestCase
         $this->assertSame('abbc', Str::finish('ab', 'bc'));
         $this->assertSame('abbc', Str::finish('abbcbc', 'bc'));
         $this->assertSame('abcbbc', Str::finish('abcbbcbc', 'bc'));
+        $this->assertSame('test/string/', Str::finish('test/string', '/'));
+        $this->assertSame('test/string/', Str::finish('test/string/', '/'));
+        $this->assertSame('test/string/', Str::finish('test/string//', '/'));
+        $this->assertSame('test/string', Str::finish('test/string', ''));
+        $this->assertSame('', Str::finish('', ''));
     }
 
     public function testWrap()
@@ -900,7 +908,7 @@ class SupportStrTest extends TestCase
 
     public function testRandomStringFactoryCanBeSet()
     {
-        Str::createRandomStringsUsing(fn ($length) => 'length:'.$length);
+        Str::createRandomStringsUsing(fn ($length): string => 'length:'.$length);
 
         $this->assertSame('length:7', Str::random(7));
         $this->assertSame('length:7', Str::random(7));
@@ -1052,6 +1060,12 @@ class SupportStrTest extends TestCase
 
         $this->assertSame('ltý', Str::remove('ž', 'Žltý', false));
         $this->assertSame('žltý ', Str::remove('KÔŇ', 'žltý kôň', false));
+
+        $this->assertSame(['Fbar', 'Bar'], Str::remove('o', ['Foobar', 'Boar']));
+        $this->assertSame(['Fbar', 'Bar'], Str::remove('o', collect(['Foobar', 'Boar'])));
+        $this->assertSame(['Fbr', 'Br'], Str::remove(collect(['o', 'a']), collect(['Foobar', 'Boar'])));
+        $this->assertSame(['Fooar', 'oar'], Str::remove('b', collect(['Foobar', 'Boar']), false));
+        $this->assertSame(['ltý', 'ito'], Str::remove('ž', collect(['Žltý', 'žito']), false));
     }
 
     public function testReverse()
@@ -1185,6 +1199,18 @@ class SupportStrTest extends TestCase
             $this->assertSame("{$char} foo bar", Str::rtrim("{$char} foo bar {$char}"));
             $this->assertSame(rtrim("{$char} foo bar {$char}"), Str::rtrim("{$char} foo bar {$char}"));
         }
+    }
+
+    public function testTrimAndRtrimHandleLongInteriorWhitespaceRuns()
+    {
+        $run = str_repeat(" \u{200B}\t", 20000);
+
+        $this->assertSame("[{$run}x", Str::trim("{$run}[{$run}x{$run}"));
+        $this->assertSame("{$run}[{$run}x", Str::rtrim("{$run}[{$run}x{$run}"));
+        $this->assertSame('', Str::trim($run));
+        $this->assertSame('', Str::rtrim($run));
+        $this->assertSame('a b c', Str::trim(" a b c\u{00A0}\u{FEFF}\n"));
+        $this->assertSame(' a  b', Str::rtrim(" a  b \u{3000}\r\n"));
     }
 
     public function testSquish()
@@ -1323,6 +1349,10 @@ class SupportStrTest extends TestCase
 
         $this->assertSame('foo1Bar', Str::camel('foo1_bar'));
         $this->assertSame('1FooBar', Str::camel('1 foo bar'));
+
+        $this->assertSame('überUns', Str::camel('Über uns'));
+        $this->assertSame('émileZola', Str::camel('émile_zola'));
+        $this->assertSame('élanVital', Str::camel('Élan-vital'));
     }
 
     public function testCharAt()
@@ -1362,6 +1392,15 @@ class SupportStrTest extends TestCase
         $this->assertSame(1, Str::substrCount('laravelPHPFramework', 'a', 1, 2));
         $this->assertSame(3, Str::substrCount('laravelPHPFramework', 'a', 1, -2));
         $this->assertSame(1, Str::substrCount('laravelPHPFramework', 'a', -10, -3));
+
+        $this->assertSame(3, Str::substrCount('سلام سلام سلام', 'سلام'));
+        $this->assertSame(2, Str::substrCount('سلام سلام سلام', 'سلام', 5));
+        $this->assertSame(3, Str::substrCount('سلام سلام سلام', 'سلام', 0, 14));
+        $this->assertSame(1, Str::substrCount('سلام سلام سلام', 'سلام', 5, 4));
+        $this->assertSame(1, Str::substrCount('سلام سلام سلام', 'سلام', -4));
+        $this->assertSame(2, Str::substrCount('ab🙂cd🙂ef', '🙂', 0, 6));
+        $this->assertSame(1, Str::substrCount('ab🙂cd🙂ef', '🙂', 3));
+        $this->assertSame(2, Str::substrCount('ab🙂cd🙂ef', '🙂', 1, -1));
     }
 
     public function testPosition()
@@ -1800,7 +1839,7 @@ class SupportStrTest extends TestCase
     {
         $uuids = [];
 
-        $uuid = Str::freezeUuids(function ($uuid) use (&$uuids) {
+        $uuid = Str::freezeUuids(function ($uuid) use (&$uuids): void {
             $uuids[] = $uuid;
             $uuids[] = Str::uuid();
             $uuids[] = Str::uuid();
@@ -1902,7 +1941,7 @@ class SupportStrTest extends TestCase
     {
         $ulids = [];
 
-        $ulid = Str::freezeUlids(function ($ulid) use (&$ulids) {
+        $ulid = Str::freezeUlids(function ($ulid) use (&$ulids): void {
             $ulids[] = $ulid;
             $ulids[] = Str::ulid();
             $ulids[] = Str::ulid();
@@ -1987,7 +2026,7 @@ class SupportStrTest extends TestCase
 
     public function testResetFactoryState(): void
     {
-        Str::createRandomStringsUsing(fn ($length) => 'random:'.$length);
+        Str::createRandomStringsUsing(fn ($length): string => 'random:'.$length);
         Str::createUuidsUsing(fn () => Str::of('fixed-uuid'));
         Str::createUlidsUsing(fn () => Str::of('fixed-ulid'));
 
@@ -2012,6 +2051,26 @@ class SupportStrTest extends TestCase
         $this->assertTrue(
             Str::of(Str::password())->contains(['0', '1', '2', '3', '4', '5', '6', '7', '8', '9'])
         );
+    }
+
+    public function testPasswordReturnsExactLengthWhenBelowPoolCount()
+    {
+        $this->assertSame(1, strlen(Str::password(1)));
+        $this->assertSame(2, strlen(Str::password(2)));
+        $this->assertSame(3, strlen(Str::password(3)));
+    }
+
+    public function testPasswordWithZeroOrNegativeLengthReturnsEmptyString()
+    {
+        $this->assertSame('', Str::password(0));
+        $this->assertSame('', Str::password(-2));
+    }
+
+    public function testPasswordThrowsWhenNoPoolsEnabled()
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        Str::password(32, false, false, false, false);
     }
 
     public function testToBase64()
@@ -2100,7 +2159,7 @@ class SupportStrTest extends TestCase
         $this->assertSame('foo XXX YYY', Str::replaceMatches(['/bar/', '/baz/'], ['XXX', 'YYY'], 'foo bar baz'));
 
         // Test with callback
-        $result = Str::replaceMatches('/ba(.)/', function ($match) {
+        $result = Str::replaceMatches('/ba(.)/', function ($match): string {
             return 'ba'.strtoupper($match[1]);
         }, 'foo baz bar');
 
@@ -2115,7 +2174,7 @@ class SupportStrTest extends TestCase
         // Test with limit parameter
         $this->assertSame('foo baz baz', Str::replaceMatches('/ba(.)/', 'ba$1', 'foo baz baz', 1));
 
-        $result = Str::replaceMatches('/ba(.)/', function ($match) {
+        $result = Str::replaceMatches('/ba(.)/', function ($match): string {
             return 'ba'.strtoupper($match[1]);
         }, 'foo baz baz bar', 1);
 

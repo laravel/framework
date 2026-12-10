@@ -97,21 +97,21 @@ abstract class AbstractPaginator implements CanBeEscapedWhenCastToString, Htmlab
     /**
      * The current path resolver callback.
      *
-     * @var \Closure
+     * @var \Closure|null
      */
     protected static $currentPathResolver;
 
     /**
      * The current page resolver callback.
      *
-     * @var \Closure
+     * @var \Closure|null
      */
     protected static $currentPageResolver;
 
     /**
      * The query string resolver callback.
      *
-     * @var \Closure
+     * @var \Closure|null
      */
     protected static $queryStringResolver;
 
@@ -169,7 +169,7 @@ abstract class AbstractPaginator implements CanBeEscapedWhenCastToString, Htmlab
     public function getUrlRange($start, $end)
     {
         return Collection::range($start, $end)
-            ->mapWithKeys(fn ($page) => [$page => $this->url($page)])
+            ->mapWithKeys(fn ($page): array => [$page => $this->url($page)])
             ->all();
     }
 
@@ -240,7 +240,6 @@ abstract class AbstractPaginator implements CanBeEscapedWhenCastToString, Htmlab
     /**
      * Add an array of query string values.
      *
-     * @param  array  $keys
      * @return $this
      */
     protected function appendArray(array $keys)
@@ -505,7 +504,6 @@ abstract class AbstractPaginator implements CanBeEscapedWhenCastToString, Htmlab
     /**
      * Set the current request path resolver callback.
      *
-     * @param  \Closure  $resolver
      * @return void
      */
     public static function currentPathResolver(Closure $resolver)
@@ -532,7 +530,6 @@ abstract class AbstractPaginator implements CanBeEscapedWhenCastToString, Htmlab
     /**
      * Set the current page resolver callback.
      *
-     * @param  \Closure  $resolver
      * @return void
      */
     public static function currentPageResolver(Closure $resolver)
@@ -544,7 +541,7 @@ abstract class AbstractPaginator implements CanBeEscapedWhenCastToString, Htmlab
      * Resolve the query string or return the default value.
      *
      * @param  string|array|null  $default
-     * @return string
+     * @return string|array|null
      */
     public static function resolveQueryString($default = null)
     {
@@ -558,7 +555,6 @@ abstract class AbstractPaginator implements CanBeEscapedWhenCastToString, Htmlab
     /**
      * Set with query string resolver callback.
      *
-     * @param  \Closure  $resolver
      * @return void
      */
     public static function queryStringResolver(Closure $resolver)
@@ -579,7 +575,6 @@ abstract class AbstractPaginator implements CanBeEscapedWhenCastToString, Htmlab
     /**
      * Set the view factory resolver callback.
      *
-     * @param  \Closure  $resolver
      * @return void
      */
     public static function viewFactoryResolver(Closure $resolver)
@@ -695,8 +690,6 @@ abstract class AbstractPaginator implements CanBeEscapedWhenCastToString, Htmlab
 
     /**
      * Get the number of items for the current page.
-     *
-     * @return int
      */
     public function count(): int
     {
@@ -740,7 +733,6 @@ abstract class AbstractPaginator implements CanBeEscapedWhenCastToString, Htmlab
      * Determine if the given item exists.
      *
      * @param  TKey  $key
-     * @return bool
      */
     public function offsetExists($key): bool
     {
@@ -763,7 +755,6 @@ abstract class AbstractPaginator implements CanBeEscapedWhenCastToString, Htmlab
      *
      * @param  TKey|null  $key
      * @param  TValue  $value
-     * @return void
      */
     public function offsetSet($key, $value): void
     {
@@ -774,7 +765,6 @@ abstract class AbstractPaginator implements CanBeEscapedWhenCastToString, Htmlab
      * Unset the item at the given key.
      *
      * @param  TKey  $key
-     * @return void
      */
     public function offsetUnset($key): void
     {

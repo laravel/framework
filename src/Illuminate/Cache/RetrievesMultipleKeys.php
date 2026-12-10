@@ -4,6 +4,8 @@ namespace Illuminate\Cache;
 
 use Illuminate\Support\Collection;
 
+use function Illuminate\Support\enum_value;
+
 trait RetrievesMultipleKeys
 {
     /**
@@ -11,7 +13,6 @@ trait RetrievesMultipleKeys
      *
      * Items not found in the cache will have a null value.
      *
-     * @param  array  $keys
      * @return array
      */
     public function many(array $keys)
@@ -19,7 +20,7 @@ trait RetrievesMultipleKeys
         $return = [];
 
         $keys = (new Collection($keys))
-            ->mapWithKeys(fn ($value, $key) => [is_string($key) ? $key : $value => is_string($key) ? $value : null])
+            ->mapWithKeys(fn ($value, $key): array => [is_string($key) ? $key : enum_value($value) => is_string($key) ? $value : null])
             ->all();
 
         foreach ($keys as $key => $default) {
@@ -33,7 +34,6 @@ trait RetrievesMultipleKeys
     /**
      * Store multiple items in the cache for a given number of seconds.
      *
-     * @param  array  $values
      * @param  int  $seconds
      * @return bool
      */

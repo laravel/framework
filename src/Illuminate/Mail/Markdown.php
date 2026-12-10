@@ -53,7 +53,6 @@ class Markdown
      * Create a new Markdown renderer instance.
      *
      * @param  \Illuminate\Contracts\View\Factory  $view
-     * @param  array  $options
      */
     public function __construct(ViewFactory $view, array $options = [])
     {
@@ -68,7 +67,6 @@ class Markdown
      * Render the Markdown template into HTML.
      *
      * @param  string  $view
-     * @param  array  $data
      * @param  \TijsVerkoyen\CssToInlineStyles\CssToInlineStyles|null  $inliner
      * @return \Illuminate\Support\HtmlString
      */
@@ -85,14 +83,14 @@ class Markdown
             'new \Illuminate\Support\EncodedHtmlString(%s)',
             function () use ($view, $data) {
                 if (static::$withSecuredEncoding === true) {
-                    EncodedHtmlString::encodeUsing(function ($value) {
+                    EncodedHtmlString::encodeUsing(function ($value, $doubleEncode) {
                         $replacements = [
+                            '\\' => '\\\\',
                             '[' => '\[',
-                            '<' => '&lt;',
-                            '>' => '&gt;',
+                            ']' => '\]',
                         ];
 
-                        return str_replace(array_keys($replacements), array_values($replacements), $value);
+                        return strtr(EncodedHtmlString::convert($value, doubleEncode: $doubleEncode), $replacements);
                     });
                 }
 
@@ -116,8 +114,12 @@ class Markdown
                 : 'mail::themes.'.$this->theme;
         }
 
+        $contents = static::$withSecuredEncoding === true
+            ? strtr($contents, ['\\\\' => '\\', '\[' => '[', '\]' => ']'])
+            : str_replace('\[', '[', $contents);
+
         return new HtmlString(($inliner ?: new CssToInlineStyles)->convert(
-            str_replace('\[', '[', $contents), $this->view->make($theme, $data)->render()
+            $contents, $this->view->make($theme, $data)->render()
         ));
     }
 
@@ -125,7 +127,6 @@ class Markdown
      * Render the Markdown template into text.
      *
      * @param  string  $view
-     * @param  array  $data
      * @return \Illuminate\Support\HtmlString
      */
     public function renderText($view, array $data = [])
@@ -145,7 +146,6 @@ class Markdown
      * Parse the given Markdown text into HTML.
      *
      * @param  string  $text
-     * @param  bool  $encoded
      * @return \Illuminate\Support\HtmlString
      */
     public static function parse($text, bool $encoded = false)
@@ -157,11 +157,12 @@ class Markdown
         if (static::$withSecuredEncoding === true || $encoded === true) {
             EncodedHtmlString::encodeUsing(function ($value) {
                 $replacements = [
+                    '\\' => '\\\\',
                     '[' => '\[',
                     '<' => '\<',
                 ];
 
-                $html = str_replace(array_keys($replacements), array_values($replacements), $value);
+                $html = strtr($value, $replacements);
 
                 return static::converter([
                     'html_input' => 'escape',
@@ -211,7 +212,7 @@ class Markdown
      */
     public function htmlComponentPaths()
     {
-        return array_map(function ($path) {
+        return array_map(function ($path): string {
             return $path.'/html';
         }, $this->componentPaths());
     }
@@ -223,7 +224,7 @@ class Markdown
      */
     public function textComponentPaths()
     {
-        return array_map(function ($path) {
+        return array_map(function ($path): string {
             return $path.'/text';
         }, $this->componentPaths());
     }
@@ -243,7 +244,6 @@ class Markdown
     /**
      * Register new mail component paths.
      *
-     * @param  array  $paths
      * @return void
      */
     public function loadComponentsFrom(array $paths = [])

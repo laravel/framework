@@ -2,21 +2,26 @@
 
 namespace Illuminate\Tests\Mail;
 
-use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\View\Factory;
+use Illuminate\Contracts\View\View;
+use Illuminate\Events\Dispatcher;
 use Illuminate\Mail\Events\MessageSending;
 use Illuminate\Mail\Events\MessageSent;
 use Illuminate\Mail\Mailer;
 use Illuminate\Mail\Message;
 use Illuminate\Mail\Transport\ArrayTransport;
 use Illuminate\Support\HtmlString;
+use Illuminate\Support\Testing\Fakes\EventFake;
 use InvalidArgumentException;
-use Mockery;
+use JMac\Testing\Double;
+use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mime\Address;
 
 class MailMailerTest extends TestCase
 {
+    use VerifiesDoubles;
+
     protected function tearDown(): void
     {
         unset($_SERVER['__mailer.test']);
@@ -24,13 +29,11 @@ class MailMailerTest extends TestCase
 
     public function testMailerSendSendsMessageWithProperViewContent(): void
     {
-        $view = Mockery::mock(Factory::class);
-        $view->expects('make')->andReturn($view);
-        $view->expects('render')->andReturn('rendered.view');
+        $view = $this->viewFactory('rendered.view');
 
         $mailer = new Mailer('array', $view, new ArrayTransport);
 
-        $sentMessage = $mailer->send('foo', ['data'], function (Message $message) {
+        $sentMessage = $mailer->send('foo', ['data'], function (Message $message): void {
             $message->to('taylor@laravel.com')->from('hello@laravel.com');
         });
 
@@ -39,13 +42,11 @@ class MailMailerTest extends TestCase
 
     public function testMailerSendSendsMessageWithCcAndBccRecipients(): void
     {
-        $view = Mockery::mock(Factory::class);
-        $view->expects('make')->andReturn($view);
-        $view->expects('render')->andReturn('rendered.view');
+        $view = $this->viewFactory('rendered.view');
 
         $mailer = new Mailer('array', $view, new ArrayTransport);
 
-        $sentMessage = $mailer->send('foo', ['data'], function (Message $message) {
+        $sentMessage = $mailer->send('foo', ['data'], function (Message $message): void {
             $message->to('taylor@laravel.com')
                 ->cc('dries@laravel.com')
                 ->bcc('james@laravel.com')
@@ -64,15 +65,14 @@ class MailMailerTest extends TestCase
 
     public function testMailerSendSendsMessageWithProperViewContentUsingHtmlStrings(): void
     {
-        $view = Mockery::mock(Factory::class);
-        $view->shouldReceive('render')->never();
+        $view = Double::for(Factory::class);
 
         $mailer = new Mailer('array', $view, new ArrayTransport);
 
         $sentMessage = $mailer->send(
             ['html' => new HtmlString('<p>Hello Laravel</p>'), 'text' => new HtmlString('Hello World')],
             ['data'],
-            function (Message $message) {
+            function (Message $message): void {
                 $message->to('taylor@laravel.com')->from('hello@laravel.com');
             }
         );
@@ -83,26 +83,25 @@ class MailMailerTest extends TestCase
 
     public function testMailerSendSendsMessageWithProperViewContentUsingStringCallbacks(): void
     {
-        $view = Mockery::mock(Factory::class);
-        $view->shouldReceive('render')->never();
+        $view = Double::for(Factory::class);
 
         $mailer = new Mailer('array', $view, new ArrayTransport);
 
         $sentMessage = $mailer->send(
             [
-                'html' => function ($data) {
+                'html' => function ($data): HtmlString {
                     $this->assertInstanceOf(Message::class, $data['message']);
 
                     return new HtmlString('<p>Hello Laravel</p>');
                 },
-                'text' => function ($data) {
+                'text' => function ($data): HtmlString {
                     $this->assertInstanceOf(Message::class, $data['message']);
 
                     return new HtmlString('Hello World');
                 },
             ],
             [],
-            function (Message $message) {
+            function (Message $message): void {
                 $message->to('taylor@laravel.com')->from('hello@laravel.com');
             }
         );
@@ -113,12 +112,11 @@ class MailMailerTest extends TestCase
 
     public function testMailerSendSendsMessageWithProperViewContentUsingHtmlMethod(): void
     {
-        $view = Mockery::mock(Factory::class);
-        $view->shouldReceive('render')->never();
+        $view = Double::for(Factory::class);
 
         $mailer = new Mailer('array', $view, new ArrayTransport);
 
-        $sentMessage = $mailer->html('<p>Hello World</p>', function (Message $message) {
+        $sentMessage = $mailer->html('<p>Hello World</p>', function (Message $message): void {
             $message->to('taylor@laravel.com')->from('hello@laravel.com');
         });
 
@@ -127,14 +125,11 @@ class MailMailerTest extends TestCase
 
     public function testMailerSendSendsMessageWithProperPlainViewContent(): void
     {
-        $view = Mockery::mock(Factory::class);
-        $view->expects('make')->times(2)->andReturn($view);
-        $view->expects('render')->andReturn('rendered.view');
-        $view->expects('render')->andReturn('rendered.plain');
+        $view = $this->viewFactory('rendered.view', 'rendered.plain');
 
         $mailer = new Mailer('array', $view, new ArrayTransport);
 
-        $sentMessage = $mailer->send(['foo', 'bar'], ['data'], function (Message $message) {
+        $sentMessage = $mailer->send(['foo', 'bar'], ['data'], function (Message $message): void {
             $message->to('taylor@laravel.com')->from('hello@laravel.com');
         });
 
@@ -159,14 +154,11 @@ class MailMailerTest extends TestCase
 
     public function testMailerSendSendsMessageWithProperPlainViewContentWhenExplicit(): void
     {
-        $view = Mockery::mock(Factory::class);
-        $view->expects('make')->times(2)->andReturn($view);
-        $view->expects('render')->andReturn('rendered.view');
-        $view->expects('render')->andReturn('rendered.plain');
+        $view = $this->viewFactory('rendered.view', 'rendered.plain');
 
         $mailer = new Mailer('array', $view, new ArrayTransport);
 
-        $sentMessage = $mailer->send(['html' => 'foo', 'text' => 'bar'], ['data'], function (Message $message) {
+        $sentMessage = $mailer->send(['html' => 'foo', 'text' => 'bar'], ['data'], function (Message $message): void {
             $message->to('taylor@laravel.com')->from('hello@laravel.com');
         });
 
@@ -191,9 +183,7 @@ class MailMailerTest extends TestCase
 
     public function testToAllowsEmailAndName(): void
     {
-        $view = Mockery::mock(Factory::class);
-        $view->expects('make')->andReturn($view);
-        $view->expects('render')->andReturn('rendered.view');
+        $view = $this->viewFactory('rendered.view');
         $mailer = new Mailer('array', $view, new ArrayTransport);
 
         $sentMessage = $mailer->to('taylor@laravel.com', 'Taylor Otwell')->send(new TestMail());
@@ -206,27 +196,23 @@ class MailMailerTest extends TestCase
 
     public function testMailerRejectsAddressesContainingLineBreaks(): void
     {
-        $view = Mockery::mock(Factory::class);
-        $view->expects('make')->andReturn($view);
-        $view->expects('render')->andReturn('rendered.view');
+        $view = $this->viewFactory('rendered.view');
         $mailer = new Mailer('array', $view, new ArrayTransport);
 
         $this->expectExceptionObject(new InvalidArgumentException('Email addresses may not contain line break characters.'));
 
-        $mailer->send('foo', ['data'], function (Message $message) {
+        $mailer->send('foo', ['data'], function (Message $message): void {
             $message->to("\"foo\r\nBcc: victim@example.com\"@example.com")->from('hello@laravel.com');
         });
     }
 
     public function testMailerRejectsSymfonyAddressesContainingLineBreaks(): void
     {
-        $view = Mockery::mock(Factory::class);
-        $view->expects('make')->andReturn($view);
-        $view->expects('render')->andReturn('rendered.view');
+        $view = $this->viewFactory('rendered.view');
         $mailer = new Mailer('array', $view, new ArrayTransport);
 
         try {
-            $mailer->send('foo', ['data'], function (Message $message) {
+            $mailer->send('foo', ['data'], function (Message $message): void {
                 $message->to(new Address("\"foo\r\nBcc: victim@example.com\"@example.com"))->from('hello@laravel.com');
             });
 
@@ -241,13 +227,11 @@ class MailMailerTest extends TestCase
 
     public function testGlobalFromIsRespectedOnAllMessages(): void
     {
-        $view = Mockery::mock(Factory::class);
-        $view->expects('make')->andReturn($view);
-        $view->expects('render')->andReturn('rendered.view');
+        $view = $this->viewFactory('rendered.view');
         $mailer = new Mailer('array', $view, new ArrayTransport);
         $mailer->alwaysFrom('hello@laravel.com');
 
-        $sentMessage = $mailer->send('foo', ['data'], function (Message $message) {
+        $sentMessage = $mailer->send('foo', ['data'], function (Message $message): void {
             $message->to('taylor@laravel.com');
         });
 
@@ -257,13 +241,11 @@ class MailMailerTest extends TestCase
 
     public function testGlobalReplyToIsRespectedOnAllMessages(): void
     {
-        $view = Mockery::mock(Factory::class);
-        $view->expects('make')->andReturn($view);
-        $view->expects('render')->andReturn('rendered.view');
+        $view = $this->viewFactory('rendered.view');
         $mailer = new Mailer('array', $view, new ArrayTransport);
         $mailer->alwaysReplyTo('taylor@laravel.com', 'Taylor Otwell');
 
-        $sentMessage = $mailer->send('foo', ['data'], function (Message $message) {
+        $sentMessage = $mailer->send('foo', ['data'], function (Message $message): void {
             $message->to('dries@laravel.com')->from('hello@laravel.com');
         });
 
@@ -273,13 +255,11 @@ class MailMailerTest extends TestCase
 
     public function testGlobalToIsRespectedOnAllMessages(): void
     {
-        $view = Mockery::mock(Factory::class);
-        $view->expects('make')->andReturn($view);
-        $view->expects('render')->andReturn('rendered.view');
+        $view = $this->viewFactory('rendered.view');
         $mailer = new Mailer('array', $view, new ArrayTransport);
         $mailer->alwaysTo('taylor@laravel.com', 'Taylor Otwell');
 
-        $sentMessage = $mailer->send('foo', ['data'], function (Message $message) {
+        $sentMessage = $mailer->send('foo', ['data'], function (Message $message): void {
             $message->from('hello@laravel.com');
             $message->to('nuno@laravel.com');
             $message->cc('dries@laravel.com');
@@ -303,14 +283,12 @@ class MailMailerTest extends TestCase
 
     public function testGlobalReturnPathIsRespectedOnAllMessages(): void
     {
-        $view = Mockery::mock(Factory::class);
-        $view->expects('make')->andReturn($view);
-        $view->expects('render')->andReturn('rendered.view');
+        $view = $this->viewFactory('rendered.view');
 
         $mailer = new Mailer('array', $view, new ArrayTransport);
         $mailer->alwaysReturnPath('taylorotwell@gmail.com');
 
-        $sentMessage = $mailer->send('foo', ['data'], function (Message $message) {
+        $sentMessage = $mailer->send('foo', ['data'], function (Message $message): void {
             $message->to('taylor@laravel.com')->from('hello@laravel.com');
         });
 
@@ -319,32 +297,47 @@ class MailMailerTest extends TestCase
 
     public function testEventsAreDispatched(): void
     {
-        $view = Mockery::mock(Factory::class);
-        $view->expects('make')->andReturn($view);
-        $view->expects('render')->andReturn('rendered.view');
+        $view = $this->viewFactory('rendered.view');
 
-        $events = Mockery::mock(Dispatcher::class);
-        $events->expects('until')->with(Mockery::type(MessageSending::class));
-        $events->expects('dispatch')->with(Mockery::type(MessageSent::class));
+        $events = new EventFake(new Dispatcher);
 
         $mailer = new Mailer('array', $view, new ArrayTransport, $events);
 
-        $mailer->send('foo', ['data'], function (Message $message) {
+        $mailer->send('foo', ['data'], function (Message $message): void {
             $message->to('taylor@laravel.com')->from('hello@laravel.com');
         });
+
+        $events->assertDispatchedOnce(MessageSending::class);
+        $events->assertDispatchedOnce(MessageSent::class);
     }
 
     public function testMacroable(): void
     {
-        Mailer::macro('foo', function () {
+        Mailer::macro('foo', function (): string {
             return 'bar';
         });
 
-        $mailer = new Mailer('array', Mockery::mock(Factory::class), new ArrayTransport);
+        $mailer = new Mailer('array', Double::for(Factory::class), new ArrayTransport);
 
         $this->assertSame(
             'bar', $mailer->foo()
         );
+    }
+
+    protected function viewFactory(string ...$rendered)
+    {
+        $factory = Double::for(Factory::class);
+        $views = [];
+
+        foreach ($rendered as $contents) {
+            $view = Double::for(View::class);
+            $view->expects('render')->returns($contents);
+            $views[] = $view;
+        }
+
+        $factory->expects('make')->times(count($views))->returns(...$views);
+
+        return $factory;
     }
 }
 

@@ -43,8 +43,6 @@ class TrustProxies
     /**
      * Handle an incoming request.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure  $next
      * @return mixed
      *
      * @throws \Symfony\Component\HttpKernel\Exception\HttpException
@@ -55,28 +53,61 @@ class TrustProxies
 
         $this->setTrustedProxyIpAddresses($request);
 
+        $this->normalizeForwardedPrefix($request);
+
         return $next($request);
+    }
+
+    /**
+     * Ensure the X-Forwarded-Prefix header only contains valid URL paths.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return void
+     */
+    protected function normalizeForwardedPrefix(Request $request)
+    {
+        if (! $request->headers->has('X-Forwarded-Prefix')) {
+            return;
+        }
+
+        $prefixes = [];
+
+        foreach (explode(',', (string) $request->headers->get('X-Forwarded-Prefix')) as $prefix) {
+            $prefix = trim($prefix);
+
+            if ($prefix !== '' && ! str_starts_with($prefix, '/')) {
+                $prefix = '/'.$prefix;
+            }
+
+            if (! preg_match('#^(/[A-Za-z0-9\-._~%!$&*+;=:@]+)*/?$#D', $prefix)) {
+                $request->headers->remove('X-Forwarded-Prefix');
+
+                return;
+            }
+
+            $prefixes[] = $prefix;
+        }
+
+        $request->headers->set('X-Forwarded-Prefix', implode(', ', $prefixes));
     }
 
     /**
      * Sets the trusted proxies on the request.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return void
      */
     protected function setTrustedProxyIpAddresses(Request $request)
     {
         $trustedIps = $this->proxies() ?: config('trustedproxy.proxies');
 
-        if (is_null($trustedIps) &&
-            (laravel_cloud() ||
-             str_ends_with($request->host(), '.on-forge.com') ||
-             str_ends_with($request->host(), '.on-vapor.com'))) {
+        $isLaravelForge = $request->server->has('FORGE_SERVER_ID') && str_ends_with($request->host(), '.on-forge.com');
+        $isLaravelVapor = isset($_ENV['VAPOR_SSM_PATH']) && str_ends_with($request->host(), '.on-vapor.com');
+
+        if (is_null($trustedIps) && (laravel_cloud() || $isLaravelForge || $isLaravelVapor)) {
             $trustedIps = '*';
         }
 
-        if (str_ends_with($request->host(), '.on-forge.com') ||
-            str_ends_with($request->host(), '.on-vapor.com')) {
+        if ($isLaravelForge || $isLaravelVapor) {
             $request->headers->remove('X-Forwarded-Host');
         }
 
@@ -96,8 +127,6 @@ class TrustProxies
     /**
      * Specify the IP addresses to trust explicitly.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  array  $trustedIps
      * @return void
      */
     protected function setTrustedProxyIpAddressesToSpecificIps(Request $request, array $trustedIps)
@@ -112,14 +141,13 @@ class TrustProxies
     }
 
     /**
-     * Set the trusted proxies to catchall addresses for IPv4 and IPv6.
+     * Set the trusted proxy to be the IP address calling this server.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return void
      */
     protected function setTrustedProxyIpAddressesToTheCallingIp(Request $request)
     {
-        $request->setTrustedProxies(['0.0.0.0/0', '::/0'], $this->getTrustedHeaderNames());
+        $request->setTrustedProxies([$request->server->get('REMOTE_ADDR')], $this->getTrustedHeaderNames());
     }
 
     /**
@@ -170,7 +198,6 @@ class TrustProxies
     /**
      * Specify the IP addresses of proxies that should always be trusted.
      *
-     * @param  array|string  $proxies
      * @return void
      */
     public static function at(array|string $proxies)
@@ -181,7 +208,6 @@ class TrustProxies
     /**
      * Specify the proxy headers that should always be trusted.
      *
-     * @param  int  $headers
      * @return void
      */
     public static function withHeaders(int $headers)

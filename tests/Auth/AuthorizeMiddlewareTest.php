@@ -15,11 +15,11 @@ use Illuminate\Routing\CallableDispatcher;
 use Illuminate\Routing\Contracts\CallableDispatcher as CallableDispatcherContract;
 use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Routing\Router;
-use Mockery;
+use Illuminate\Tests\Auth\Fixtures\AbilitiesEnum;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-include_once 'Enums.php';
+include_once 'Fixtures/Enums.php';
 
 class AuthorizeMiddlewareTest extends TestCase
 {
@@ -33,7 +33,7 @@ class AuthorizeMiddlewareTest extends TestCase
 
         Container::setInstance($this->container = new Container);
 
-        $this->container->singleton(GateContract::class, function () {
+        $this->container->singleton(GateContract::class, function (): Gate {
             return new Gate($this->container, function () {
                 return $this->user;
             });
@@ -41,7 +41,7 @@ class AuthorizeMiddlewareTest extends TestCase
 
         $this->router = new Router(new Dispatcher, $this->container);
 
-        $this->container->bind(CallableDispatcherContract::class, fn ($app) => new CallableDispatcher($app));
+        $this->container->bind(CallableDispatcherContract::class, fn ($app): CallableDispatcher => new CallableDispatcher($app));
 
         $this->container->instance(Registrar::class, $this->router);
     }
@@ -67,7 +67,7 @@ class AuthorizeMiddlewareTest extends TestCase
     {
         $this->expectExceptionObject(new AuthorizationException('This action is unauthorized.'));
 
-        $this->gate()->define('view-dashboard', function ($user, $additional = null) {
+        $this->gate()->define('view-dashboard', function ($user, $additional = null): bool {
             $this->assertNull($additional);
 
             return false;
@@ -75,7 +75,7 @@ class AuthorizeMiddlewareTest extends TestCase
 
         $this->router->get('dashboard', [
             'middleware' => Authorize::class.':view-dashboard',
-            'uses' => function () {
+            'uses' => function (): string {
                 return 'success';
             },
         ]);
@@ -85,13 +85,13 @@ class AuthorizeMiddlewareTest extends TestCase
 
     public function testSimpleAbilityAuthorized()
     {
-        $this->gate()->define('view-dashboard', function ($user) {
+        $this->gate()->define('view-dashboard', function ($user): bool {
             return true;
         });
 
         $this->router->get('dashboard', [
             'middleware' => Authorize::class.':view-dashboard',
-            'uses' => function () {
+            'uses' => function (): string {
                 return 'success';
             },
         ]);
@@ -103,13 +103,13 @@ class AuthorizeMiddlewareTest extends TestCase
 
     public function testSimpleAbilityWithStringParameter()
     {
-        $this->gate()->define('view-dashboard', function ($user, $param) {
+        $this->gate()->define('view-dashboard', function ($user, $param): bool {
             return $param === 'some string';
         });
 
         $this->router->get('dashboard', [
             'middleware' => Authorize::class.':view-dashboard,"some string"',
-            'uses' => function () {
+            'uses' => function (): string {
                 return 'success';
             },
         ]);
@@ -121,12 +121,12 @@ class AuthorizeMiddlewareTest extends TestCase
 
     public function testSimpleAbilityWithBackedEnumParameter()
     {
-        $this->gate()->define('view-dashboard', function ($user) {
+        $this->gate()->define('view-dashboard', function ($user): bool {
             return true;
         });
 
         $this->router->middleware(Authorize::using(AbilitiesEnum::VIEW_DASHBOARD))->get('dashboard', [
-            'uses' => function () {
+            'uses' => function (): string {
                 return 'success';
             },
         ]);
@@ -138,7 +138,7 @@ class AuthorizeMiddlewareTest extends TestCase
 
     public function testSimpleAbilityWithNullParameter()
     {
-        $this->gate()->define('view-dashboard', function ($user, $param = null) {
+        $this->gate()->define('view-dashboard', function ($user, $param = null): bool {
             $this->assertNull($param);
 
             return true;
@@ -146,7 +146,7 @@ class AuthorizeMiddlewareTest extends TestCase
 
         $this->router->get('dashboard', [
             'middleware' => Authorize::class.':view-dashboard,null',
-            'uses' => function () {
+            'uses' => function (): string {
                 return 'success';
             },
         ]);
@@ -162,7 +162,7 @@ class AuthorizeMiddlewareTest extends TestCase
             return $post;
         });
 
-        $this->gate()->define('view-comments', function ($user, $model = null) {
+        $this->gate()->define('view-comments', function ($user, $model = null): bool {
             return true;
         });
 
@@ -170,13 +170,13 @@ class AuthorizeMiddlewareTest extends TestCase
 
         $this->router->get('comments', [
             'middleware' => $middleware,
-            'uses' => function () {
+            'uses' => function (): string {
                 return 'success';
             },
         ]);
         $this->router->get('posts/{post}/comments', [
             'middleware' => $middleware,
-            'uses' => function () {
+            'uses' => function (): string {
                 return 'success';
             },
         ]);
@@ -190,13 +190,13 @@ class AuthorizeMiddlewareTest extends TestCase
 
     public function testSimpleAbilityWithStringParameterFromRouteParameter()
     {
-        $this->gate()->define('view-dashboard', function ($user, $param) {
+        $this->gate()->define('view-dashboard', function ($user, $param): bool {
             return $param === 'true';
         });
 
         $this->router->get('dashboard/{route_parameter}', [
             'middleware' => Authorize::class.':view-dashboard,route_parameter',
-            'uses' => function () {
+            'uses' => function (): string {
                 return 'success';
             },
         ]);
@@ -208,13 +208,13 @@ class AuthorizeMiddlewareTest extends TestCase
 
     public function testSimpleAbilityWithStringParameter0FromRouteParameter()
     {
-        $this->gate()->define('view-dashboard', function ($user, $param) {
+        $this->gate()->define('view-dashboard', function ($user, $param): bool {
             return $param === '0';
         });
 
         $this->router->get('dashboard/{route_parameter}', [
             'middleware' => Authorize::class.':view-dashboard,route_parameter',
-            'uses' => function () {
+            'uses' => function (): string {
                 return 'success';
             },
         ]);
@@ -228,7 +228,7 @@ class AuthorizeMiddlewareTest extends TestCase
     {
         $this->expectExceptionObject(new AuthorizationException('This action is unauthorized.'));
 
-        $this->gate()->define('create', function ($user, $model) {
+        $this->gate()->define('create', function ($user, $model): bool {
             $this->assertSame('App\User', $model);
 
             return false;
@@ -236,7 +236,7 @@ class AuthorizeMiddlewareTest extends TestCase
 
         $this->router->get('users/create', [
             'middleware' => [SubstituteBindings::class, Authorize::class.':create,App\User'],
-            'uses' => function () {
+            'uses' => function (): string {
                 return 'success';
             },
         ]);
@@ -246,7 +246,7 @@ class AuthorizeMiddlewareTest extends TestCase
 
     public function testModelTypeAuthorized()
     {
-        $this->gate()->define('create', function ($user, $model) {
+        $this->gate()->define('create', function ($user, $model): bool {
             $this->assertSame('App\User', $model);
 
             return true;
@@ -254,7 +254,7 @@ class AuthorizeMiddlewareTest extends TestCase
 
         $this->router->get('users/create', [
             'middleware' => Authorize::class.':create,App\User',
-            'uses' => function () {
+            'uses' => function (): string {
                 return 'success';
             },
         ]);
@@ -274,7 +274,7 @@ class AuthorizeMiddlewareTest extends TestCase
             return $post;
         });
 
-        $this->gate()->define('edit', function ($user, $model) use ($post) {
+        $this->gate()->define('edit', function ($user, $model) use ($post): bool {
             $this->assertSame($model, $post);
 
             return false;
@@ -282,7 +282,7 @@ class AuthorizeMiddlewareTest extends TestCase
 
         $this->router->get('posts/{post}/edit', [
             'middleware' => [SubstituteBindings::class, Authorize::class.':edit,post'],
-            'uses' => function () {
+            'uses' => function (): string {
                 return 'success';
             },
         ]);
@@ -298,7 +298,7 @@ class AuthorizeMiddlewareTest extends TestCase
             return $post;
         });
 
-        $this->gate()->define('edit', function ($user, $model) use ($post) {
+        $this->gate()->define('edit', function ($user, $model) use ($post): bool {
             $this->assertSame($model, $post);
 
             return true;
@@ -306,7 +306,7 @@ class AuthorizeMiddlewareTest extends TestCase
 
         $this->router->get('posts/{post}/edit', [
             'middleware' => [SubstituteBindings::class, Authorize::class.':edit,post'],
-            'uses' => function () {
+            'uses' => function (): string {
                 return 'success';
             },
         ]);
@@ -318,17 +318,17 @@ class AuthorizeMiddlewareTest extends TestCase
 
     public function testModelInstanceAsParameter()
     {
-        $instance = Mockery::mock(Model::class);
+        $instance = new class extends Model {};
 
-        $this->gate()->define('success', function ($user, $model) use ($instance) {
+        $this->gate()->define('success', function ($user, $model) use ($instance): bool {
             $this->assertSame($model, $instance);
 
             return true;
         });
 
-        $request = Mockery::mock(Request::class);
+        $request = new Request;
 
-        $next = function () {
+        $next = function (): void {
             //
         };
 

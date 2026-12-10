@@ -94,14 +94,14 @@ class DatabaseTransactionsManagerTest extends TestCase
 
         $manager->begin('default', 1);
 
-        $manager->addCallback(function () use (&$callbacks) {
+        $manager->addCallback(function () use (&$callbacks): void {
         });
 
         $manager->begin('default', 2);
 
         $manager->begin('admin', 1);
 
-        $manager->addCallback(function () use (&$callbacks) {
+        $manager->addCallback(function () use (&$callbacks): void {
         });
 
         $this->assertCount(1, $manager->getPendingTransactions()[0]->getCallbacks());
@@ -117,15 +117,15 @@ class DatabaseTransactionsManagerTest extends TestCase
 
         $manager->begin('default', 1);
 
-        $manager->addCallback(function () use (&$order) {
+        $manager->addCallback(function () use (&$order): void {
             $order[] = 1;
         });
 
-        $manager->addCallback(function () use (&$order) {
+        $manager->addCallback(function () use (&$order): void {
             $order[] = 2;
         });
 
-        $manager->addCallback(function () use (&$order) {
+        $manager->addCallback(function () use (&$order): void {
             $order[] = 3;
         });
 
@@ -142,13 +142,13 @@ class DatabaseTransactionsManagerTest extends TestCase
 
         $manager->begin('default', 1);
 
-        $manager->addCallback(function () use (&$callbacks) {
+        $manager->addCallback(function () use (&$callbacks): void {
             $callbacks[] = ['default', 1];
         });
 
         $manager->begin('default', 2);
 
-        $manager->addCallback(function () use (&$callbacks) {
+        $manager->addCallback(function () use (&$callbacks): void {
             $callbacks[] = ['default', 2];
         });
 
@@ -170,14 +170,14 @@ class DatabaseTransactionsManagerTest extends TestCase
 
         $manager->begin('default', 1);
 
-        $manager->addCallback(function () use (&$callbacks) {
+        $manager->addCallback(function () use (&$callbacks): void {
             $callbacks[] = ['default', 1];
         });
 
         $manager->begin('default', 2);
         $manager->begin('admin', 1);
 
-        $manager->addCallback(function () use (&$callbacks) {
+        $manager->addCallback(function () use (&$callbacks): void {
             $callbacks[] = ['admin', 1];
         });
 
@@ -194,7 +194,7 @@ class DatabaseTransactionsManagerTest extends TestCase
 
         $manager = new DatabaseTransactionsManager;
 
-        $manager->addCallback(function () use (&$callbacks) {
+        $manager->addCallback(function () use (&$callbacks): void {
             $callbacks[] = ['default', 1];
         });
 
@@ -210,14 +210,14 @@ class DatabaseTransactionsManagerTest extends TestCase
 
         $manager->begin('default', 1);
 
-        $manager->addCallbackForRollback(function () use (&$callbacks) {
+        $manager->addCallbackForRollback(function () use (&$callbacks): void {
         });
 
         $manager->begin('default', 2);
 
         $manager->begin('admin', 1);
 
-        $manager->addCallbackForRollback(function () use (&$callbacks) {
+        $manager->addCallbackForRollback(function () use (&$callbacks): void {
         });
 
         $this->assertCount(1, $manager->getPendingTransactions()[0]->getCallbacksForRollback());
@@ -233,13 +233,13 @@ class DatabaseTransactionsManagerTest extends TestCase
 
         $manager->begin('default', 1);
 
-        $manager->addCallbackForRollback(function () use (&$callbacks) {
+        $manager->addCallbackForRollback(function () use (&$callbacks): void {
             $callbacks[] = ['default', 1];
         });
 
         $manager->begin('default', 2);
 
-        $manager->addCallbackForRollback(function () use (&$callbacks) {
+        $manager->addCallbackForRollback(function () use (&$callbacks): void {
             $callbacks[] = ['default', 2];
         });
 
@@ -261,13 +261,13 @@ class DatabaseTransactionsManagerTest extends TestCase
 
         $manager->begin('default', 1);
 
-        $manager->addCallbackForRollback(function () use (&$callbacks) {
+        $manager->addCallbackForRollback(function () use (&$callbacks): void {
             $callbacks[] = ['default', 1];
         });
 
         $manager->begin('default', 2);
 
-        $manager->addCallbackForRollback(function () use (&$callbacks) {
+        $manager->addCallbackForRollback(function () use (&$callbacks): void {
             $callbacks[] = ['default', 2];
         });
 
@@ -285,13 +285,13 @@ class DatabaseTransactionsManagerTest extends TestCase
 
         $manager->begin('default', 1);
 
-        $manager->addCallbackForRollback(function () use (&$callbacks) {
+        $manager->addCallbackForRollback(function () use (&$callbacks): void {
             $callbacks[] = ['default', 1];
         });
 
         $manager->begin('default', 2);
 
-        $manager->addCallbackForRollback(function () use (&$callbacks) {
+        $manager->addCallbackForRollback(function () use (&$callbacks): void {
             $callbacks[] = ['committed', 2];
         });
 
@@ -300,7 +300,7 @@ class DatabaseTransactionsManagerTest extends TestCase
         $manager->begin('default', 2);
         $manager->begin('default', 3);
 
-        $manager->addCallbackForRollback(function () use (&$callbacks) {
+        $manager->addCallbackForRollback(function () use (&$callbacks): void {
             $callbacks[] = ['open', 3];
         });
 
@@ -318,7 +318,7 @@ class DatabaseTransactionsManagerTest extends TestCase
         $manager->begin('default', 1);
         $manager->begin('default', 2);
 
-        $manager->addCallbackForRollback(function () use (&$callbacks) {
+        $manager->addCallbackForRollback(function () use (&$callbacks): void {
             $callbacks[] = ['first', 2];
         });
 
@@ -326,13 +326,13 @@ class DatabaseTransactionsManagerTest extends TestCase
 
         $manager->begin('default', 2);
 
-        $manager->addCallbackForRollback(function () use (&$callbacks) {
+        $manager->addCallbackForRollback(function () use (&$callbacks): void {
             $callbacks[] = ['second', 2];
         });
 
         $manager->begin('default', 3);
 
-        $manager->addCallbackForRollback(function () use (&$callbacks) {
+        $manager->addCallbackForRollback(function () use (&$callbacks): void {
             $callbacks[] = ['second', 3];
         });
 
@@ -352,13 +352,13 @@ class DatabaseTransactionsManagerTest extends TestCase
         $manager->begin('default', 1);
         $manager->begin('default', 2);
 
-        $manager->addCallbackForRollback(function () use (&$callbacks) {
+        $manager->addCallbackForRollback(function () use (&$callbacks): void {
             $callbacks[] = ['default', 2];
         });
 
         $manager->begin('default', 3);
 
-        $manager->addCallbackForRollback(function () use (&$callbacks) {
+        $manager->addCallbackForRollback(function () use (&$callbacks): void {
             $callbacks[] = ['default', 3];
         });
 
@@ -376,14 +376,14 @@ class DatabaseTransactionsManagerTest extends TestCase
 
         $manager->begin('default', 1);
 
-        $manager->addCallbackForRollback(function () use (&$callbacks) {
+        $manager->addCallbackForRollback(function () use (&$callbacks): void {
             $callbacks[] = ['default', 1];
         });
 
         $manager->begin('default', 2);
         $manager->begin('admin', 1);
 
-        $manager->addCallbackForRollback(function () use (&$callbacks) {
+        $manager->addCallbackForRollback(function () use (&$callbacks): void {
             $callbacks[] = ['admin', 1];
         });
 
@@ -400,7 +400,7 @@ class DatabaseTransactionsManagerTest extends TestCase
 
         $manager = new DatabaseTransactionsManager;
 
-        $manager->addCallbackForRollback(function () use (&$callbacks) {
+        $manager->addCallbackForRollback(function () use (&$callbacks): void {
             $callbacks[] = ['default', 1];
         });
 

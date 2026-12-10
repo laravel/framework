@@ -9,18 +9,18 @@ use Rector\CodingStyle\Rector\ArrowFunction\ArrowFunctionDelegatingCallToFirstCl
 use Rector\CodingStyle\Rector\Closure\ClosureDelegatingCallToFirstClassCallableRector;
 use Rector\CodingStyle\Rector\FuncCall\FunctionFirstClassCallableRector;
 use Rector\Config\RectorConfig;
+use Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector;
+use Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnTagRector;
+use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
 use Rector\Php55\Rector\Class_\ClassConstantToSelfClassRector;
 use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
 use Rector\Php70\Rector\FuncCall\RandomFunctionRector;
 use Rector\Php70\Rector\MethodCall\ThisCallOnStaticMethodToStaticCallRector;
-use Rector\Php70\Rector\Ternary\TernaryToNullCoalescingRector;
 use Rector\Php71\Rector\BinaryOp\BinaryOpBetweenNumberAndStringRector;
 use Rector\Php71\Rector\FuncCall\RemoveExtraParametersRector;
 use Rector\Php74\Rector\Closure\ClosureToArrowFunctionRector;
-use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
 use Rector\Php80\Rector\Class_\StringableForToStringRector;
 use Rector\Php80\Rector\ClassConstFetch\ClassOnThisVariableObjectRector;
-use Rector\Php80\Rector\FuncCall\ClassOnObjectRector;
 use Rector\Php80\Rector\Switch_\ChangeSwitchToMatchRector;
 use Rector\Php80\Rector\Ternary\GetDebugTypeRector;
 use Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector;
@@ -40,7 +40,10 @@ use Rector\PHPUnit\CodeQuality\Rector\MethodCall\StringCastAssertStringContainsS
 use Rector\PHPUnit\CodeQuality\Rector\StmtsAwareInterface\DeclareStrictTypesTestsRector;
 use Rector\PHPUnit\Set\PHPUnitSetList;
 use Rector\Privatization\Rector\Class_\FinalizeTestCaseClassRector;
+use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnNeverTypeRector;
+use Rector\TypeDeclaration\Rector\Closure\AddClosureVoidReturnTypeWhereNoReturnRector;
+use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
 
 $skipPHPUnitSetList = [
     AddInstanceofAssertForNullableInstanceRector::class,
@@ -55,6 +58,13 @@ $skipPHPUnitSetList = [
     NoSetupWithParentCallOverrideRector::class,
     StringCastAssertStringContainsStringRector::class,
     YieldDataProviderRector::class,
+];
+
+// closure and arrow function types, tests and types only for now
+$closureReturnTypeRules = [
+    AddArrowFunctionReturnTypeRector::class,
+    AddClosureVoidReturnTypeWhereNoReturnRector::class,
+    ClosureReturnTypeRector::class,
 ];
 
 return RectorConfig::configure()
@@ -73,9 +83,7 @@ return RectorConfig::configure()
         BinaryOpBetweenNumberAndStringRector::class,
         ChangeSwitchToMatchRector::class,
         ClassConstantToSelfClassRector::class,
-        ClassOnObjectRector::class,
         ClassOnThisVariableObjectRector::class,
-        ClassPropertyAssignToConstructorPromotionRector::class,
         ClosureDelegatingCallToFirstClassCallableRector::class,
         ClosureToArrowFunctionRector::class,
         DynamicClassConstFetchRector::class,
@@ -87,12 +95,19 @@ return RectorConfig::configure()
         ReturnNeverTypeRector::class,
         StringClassNameToClassConstantRector::class,
         StringableForToStringRector::class,
-        TernaryToNullCoalescingRector::class,
         ThisCallOnStaticMethodToStaticCallRector::class,
         'tests/Foundation/fixtures/bad-syntax-strategy.php',
+        ...array_fill_keys($closureReturnTypeRules, [
+            __DIR__.'/config',
+            __DIR__.'/src',
+        ]),
     ])
     ->withRules([
+        ...$closureReturnTypeRules,
         CompactToVariablesRector::class,
+        RemoveUselessParamTagRector::class,
+        RemoveUselessReturnTagRector::class,
+        RemoveUselessVarTagRector::class,
         SortCallLikeNamedArgsRector::class,
         StrlenZeroToIdenticalEmptyStringRector::class,
     ])

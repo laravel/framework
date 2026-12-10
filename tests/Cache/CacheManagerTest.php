@@ -9,15 +9,19 @@ use Illuminate\Cache\StorageStore;
 use Illuminate\Config\Repository;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Events\Dispatcher;
+use Illuminate\Contracts\Filesystem\Factory as FilesystemFactory;
 use Illuminate\Events\Dispatcher as Event;
 use Illuminate\Tests\Cache\Fixtures\ArrayFilesystem;
 use InvalidArgumentException;
-use Mockery;
+use JMac\Testing\Double;
+use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
 class CacheManagerTest extends TestCase
 {
+    use VerifiesDoubles;
+
     public function testCustomDriverClosureBoundObjectIsCacheManager()
     {
         $manager = new CacheManager($this->getApp([
@@ -109,8 +113,8 @@ class CacheManagerTest extends TestCase
     {
         $disk = new ArrayFilesystem;
 
-        $filesystem = Mockery::mock();
-        $filesystem->expects('disk')->with('s3')->andReturn($disk);
+        $filesystem = Double::for(FilesystemFactory::class);
+        $filesystem->expects('disk')->with('s3')->returns($disk);
 
         $app = $this->getApp([
             'cache' => [
@@ -157,7 +161,7 @@ class CacheManagerTest extends TestCase
         $this->assertSame($theStore, $repo->getStore());
 
         // binding dispatcher after the repo's birth will have no effect.
-        $app->bind(Dispatcher::class, fn () => new Event);
+        $app->bind(Dispatcher::class, fn (): Event => new Event);
 
         $this->assertNull($repo->getEventDispatcher());
         $this->assertSame($theStore, $repo->getStore());
@@ -268,17 +272,11 @@ class CacheManagerTest extends TestCase
 
     public function testForgetDriver()
     {
-        $cacheManager = Mockery::mock(CacheManager::class)
-            ->shouldAllowMockingProtectedMethods()
-            ->makePartial();
+        $cacheManager = Double::for(CacheManager::class)->passthru();
 
-        $cacheManager->expects('resolve')
-            ->withArgs(['array'])
-            ->times(4)
-            ->andReturn(new ArrayStore);
+        $cacheManager->expects('resolve')->with('array')->times(4)->returns(new ArrayStore);
 
-        $cacheManager->expects('getDefaultDriver')
-            ->andReturn('array');
+        $cacheManager->expects('getDefaultDriver')->returns('array');
 
         foreach (['array', ['array'], null] as $option) {
             $cacheManager->store('array');
@@ -298,7 +296,7 @@ class CacheManagerTest extends TestCase
                 ],
             ],
         ]);
-        $cacheManager->extend('forget', function () {
+        $cacheManager->extend('forget', function (): ArrayStore {
             return new ArrayStore;
         });
 
@@ -367,7 +365,7 @@ class CacheManagerTest extends TestCase
         ];
 
         $app = $this->getApp($userConfig);
-        $app->bind(Dispatcher::class, fn () => new Event);
+        $app->bind(Dispatcher::class, fn (): Event => new Event);
 
         $cacheManager = new CacheManager($app);
 
@@ -485,7 +483,7 @@ class CacheManagerTest extends TestCase
     protected function getApp(array $userConfig)
     {
         $app = new Container;
-        $app->singleton('config', fn () => new Repository($userConfig));
+        $app->singleton('config', fn (): Repository => new Repository($userConfig));
 
         return $app;
     }

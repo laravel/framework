@@ -54,7 +54,7 @@ class EventServiceProvider extends ServiceProvider
      */
     public function register()
     {
-        $this->booting(function () {
+        $this->booting(function (): void {
             $events = $this->getEvents();
 
             foreach ($events as $event => $listeners) {
@@ -72,7 +72,7 @@ class EventServiceProvider extends ServiceProvider
             }
         });
 
-        $this->booted(function () {
+        $this->booted(function (): void {
             $this->configureEmailVerification();
         });
     }
@@ -107,7 +107,7 @@ class EventServiceProvider extends ServiceProvider
         if ($this->app->eventsAreCached()) {
             $cache = require $this->app->getCachedEventsPath();
 
-            return $cache[get_class($this)] ?? [];
+            return $cache[$this::class] ?? [];
         } else {
             return array_merge_recursive(
                 $this->discoveredEvents(),
@@ -135,7 +135,7 @@ class EventServiceProvider extends ServiceProvider
      */
     public function shouldDiscoverEvents()
     {
-        return get_class($this) === __CLASS__ && static::$shouldDiscoverEvents === true;
+        return $this::class === __CLASS__ && static::$shouldDiscoverEvents === true;
     }
 
     /**
@@ -149,7 +149,7 @@ class EventServiceProvider extends ServiceProvider
             ->flatMap(function ($directory) {
                 return glob($directory, GLOB_ONLYDIR);
             })
-            ->reject(function ($directory) {
+            ->reject(function ($directory): bool {
                 return ! is_dir($directory);
             })
             ->pipe(fn ($directories) => DiscoverEvents::within(

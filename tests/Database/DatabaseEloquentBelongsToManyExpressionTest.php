@@ -87,7 +87,7 @@ class DatabaseEloquentBelongsToManyExpressionTest extends TestCase
     {
         $this->schema()->create('posts', fn (Blueprint $t) => $t->id());
         $this->schema()->create('tags', fn (Blueprint $t) => $t->id());
-        $this->schema()->create('taggables', function (Blueprint $t) {
+        $this->schema()->create('taggables', function (Blueprint $t): void {
             $t->unsignedBigInteger('tag_id');
             $t->unsignedBigInteger('taggable_id');
             $t->string('type', 10);
@@ -98,11 +98,10 @@ class DatabaseEloquentBelongsToManyExpressionTest extends TestCase
 
     /**
      * Tear down the database schema.
-     *
-     * @return void
      */
     protected function tearDown(): void
     {
+        Eloquent::clearBootedModels();
         $this->schema()->drop('posts');
         $this->schema()->drop('tags');
         $this->schema()->drop('taggables');

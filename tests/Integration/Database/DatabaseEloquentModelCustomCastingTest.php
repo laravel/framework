@@ -18,7 +18,7 @@ class DatabaseEloquentModelCustomCastingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('test_eloquent_model_with_custom_casts', function (Blueprint $table) {
+        Schema::create('test_eloquent_model_with_custom_casts', function (Blueprint $table): void {
             $table->increments('id');
             $table->timestamps();
             $table->decimal('price');
@@ -363,7 +363,7 @@ class TestEloquentModelWithCustomCast extends Model
      */
     protected function addressString(): \Illuminate\Database\Eloquent\Casts\Attribute
     {
-        return \Illuminate\Database\Eloquent\Casts\Attribute::get(function () {
+        return \Illuminate\Database\Eloquent\Casts\Attribute::get(function (): string {
             $address = $this->address;
 
             // If mergeAttributesFromClassCasts() hasn't prepared casts properly,
@@ -404,11 +404,8 @@ class DOBCaster implements CastsAttributes
 
 class HashCaster implements CastsInboundAttributes
 {
-    protected $algorithm;
-
-    public function __construct($algorithm = 'sha256')
+    public function __construct(protected $algorithm = 'sha256')
     {
-        $this->algorithm = $algorithm;
     }
 
     public function set($model, $key, $value, $attributes)
@@ -532,11 +529,8 @@ class DecimalCaster implements CastsAttributes, DeviatesCastableAttributes, Seri
 
 class ValueObjectCaster implements CastsAttributes
 {
-    private $argument;
-
-    public function __construct($argument = null)
+    public function __construct(private $argument = null)
     {
-        $this->argument = $argument;
     }
 
     public function get($model, $key, $value, $attributes)
@@ -567,11 +561,8 @@ class ValueObject implements Castable
     {
         return new class(...$arguments) implements CastsAttributes, SerializesCastableAttributes
         {
-            private $argument;
-
-            public function __construct($argument = null)
+            public function __construct(private $argument = null)
             {
-                $this->argument = $argument;
             }
 
             public function get($model, $key, $value, $attributes)
@@ -606,25 +597,19 @@ class ValueObjectWithCasterInstance extends ValueObject
 
 class Address
 {
-    public $lineOne;
-    public $lineTwo;
-
-    public function __construct($lineOne, $lineTwo)
-    {
-        $this->lineOne = $lineOne;
-        $this->lineTwo = $lineTwo;
+    public function __construct(
+        public $lineOne,
+        public $lineTwo,
+    ) {
     }
 }
 
 class Settings
 {
-    public ?bool $foo;
-    public ?bool $bar;
-
-    public function __construct(?bool $foo, ?bool $bar)
-    {
-        $this->foo = $foo;
-        $this->bar = $bar;
+    public function __construct(
+        public ?bool $foo,
+        public ?bool $bar,
+    ) {
     }
 
     public static function from(array $data): Settings
@@ -667,11 +652,8 @@ final class Decimal
 
 class DateObjectCaster implements CastsAttributes
 {
-    private $argument;
-
-    public function __construct($argument = null)
+    public function __construct(private $argument = null)
     {
-        $this->argument = $argument;
     }
 
     public function get($model, $key, $value, $attributes)

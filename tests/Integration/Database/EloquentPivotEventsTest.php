@@ -6,6 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphPivot;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Schema\Blueprint;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
 
 class EloquentPivotEventsTest extends DatabaseTestCase
@@ -20,31 +21,36 @@ class EloquentPivotEventsTest extends DatabaseTestCase
 
     protected function afterRefreshingDatabase()
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('email');
             $table->timestamps();
         });
 
-        Schema::create('projects', function (Blueprint $table) {
+        Schema::create('projects', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name');
             $table->timestamps();
         });
 
-        Schema::create('equipments', function (Blueprint $table) {
+        Schema::create('equipments', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name');
             $table->timestamps();
         });
 
-        Schema::create('equipmentables', function (Blueprint $table) {
+        Schema::create('equipmentables', function (Blueprint $table): void {
             $table->increments('id');
             $table->morphs('equipmentable');
             $table->foreignId('equipment_id');
         });
 
-        Schema::create('project_users', function (Blueprint $table) {
+        Schema::create('equipmentables_no_id', function (Blueprint $table): void {
+            $table->morphs('equipmentable');
+            $table->foreignId('equipment_id');
+        });
+
+        Schema::create('project_users', function (Blueprint $table): void {
             $table->integer('user_id');
             $table->integer('project_id');
             $table->text('permissions')->nullable();
@@ -168,7 +174,7 @@ class EloquentPivotEventsTest extends DatabaseTestCase
             'name' => 'Test Project',
         ]);
 
-        PivotEventsTestModelEquipment::deleting(function ($model) use ($project) {
+        PivotEventsTestModelEquipment::deleting(function ($model) use ($project): void {
             $this->assertInstanceOf(PivotEventsTestProject::class, $model->equipmentable);
             $this->assertEquals($project->id, $model->equipmentable->id);
         });
@@ -189,6 +195,23 @@ class EloquentPivotEventsTest extends DatabaseTestCase
             ['equipmentable_type', 'equipmentable_type', 'equipmentable_type', 'equipmentable_type', 'equipmentable_type', 'equipmentable_type'],
             PivotEventsTestModelEquipment::$eventsMorphTypes
         );
+    }
+
+    public function testCustomMorphPivotWithoutPrimaryKeyTouchesOwnersOnDetach()
+    {
+        Carbon::setTestNow('2017-10-10 10:10:10');
+
+        $project = PivotEventsTestProject::forceCreate(['name' => 'Test Project']);
+        $equipment = PivotEventsTestEquipment::forceCreate(['name' => 'important-equipment']);
+
+        $project->touchingEquipments()->attach($equipment);
+
+        Carbon::setTestNow('2017-10-10 11:10:10');
+
+        $project->touchingEquipments()->detach($equipment);
+
+        $this->assertSame(0, $project->touchingEquipments()->count());
+        $this->assertSame('2017-10-10 11:10:10', $equipment->refresh()->updated_at->toDateTimeString());
     }
 }
 
@@ -241,6 +264,12 @@ class PivotEventsTestProject extends Model
     {
         return $this->morphToMany(PivotEventsTestEquipment::class, 'equipmentable')->using(PivotEventsTestModelEquipment::class);
     }
+
+    public function touchingEquipments()
+    {
+        return $this->morphToMany(PivotEventsTestEquipment::class, 'equipmentable', 'equipmentables_no_id')
+            ->using(PivotEventsTestTouchingModelEquipment::class);
+    }
 }
 
 class PivotEventsTestModelEquipment extends MorphPivot
@@ -255,42 +284,42 @@ class PivotEventsTestModelEquipment extends MorphPivot
     {
         parent::boot();
 
-        static::creating(function ($model) {
+        static::creating(function ($model): void {
             static::$eventsMorphClasses[] = $model->morphClass;
             static::$eventsMorphTypes[] = $model->morphType;
         });
 
-        static::created(function ($model) {
+        static::created(function ($model): void {
             static::$eventsMorphClasses[] = $model->morphClass;
             static::$eventsMorphTypes[] = $model->morphType;
         });
 
-        static::updating(function ($model) {
+        static::updating(function ($model): void {
             static::$eventsMorphClasses[] = $model->morphClass;
             static::$eventsMorphTypes[] = $model->morphType;
         });
 
-        static::updated(function ($model) {
+        static::updated(function ($model): void {
             static::$eventsMorphClasses[] = $model->morphClass;
             static::$eventsMorphTypes[] = $model->morphType;
         });
 
-        static::saving(function ($model) {
+        static::saving(function ($model): void {
             static::$eventsMorphClasses[] = $model->morphClass;
             static::$eventsMorphTypes[] = $model->morphType;
         });
 
-        static::saved(function ($model) {
+        static::saved(function ($model): void {
             static::$eventsMorphClasses[] = $model->morphClass;
             static::$eventsMorphTypes[] = $model->morphType;
         });
 
-        static::deleting(function ($model) {
+        static::deleting(function ($model): void {
             static::$eventsMorphClasses[] = $model->morphClass;
             static::$eventsMorphTypes[] = $model->morphType;
         });
 
-        static::deleted(function ($model) {
+        static::deleted(function ($model): void {
             static::$eventsMorphClasses[] = $model->morphClass;
             static::$eventsMorphTypes[] = $model->morphType;
         });
@@ -304,6 +333,18 @@ class PivotEventsTestModelEquipment extends MorphPivot
     public function equipmentable()
     {
         return $this->morphTo();
+    }
+}
+
+class PivotEventsTestTouchingModelEquipment extends MorphPivot
+{
+    public $table = 'equipmentables_no_id';
+
+    protected $touches = ['equipment'];
+
+    public function equipment()
+    {
+        return $this->belongsTo(PivotEventsTestEquipment::class);
     }
 }
 
@@ -323,37 +364,37 @@ class PivotEventsTestCollaborator extends Pivot
     {
         parent::boot();
 
-        static::creating(function ($model) {
+        static::creating(function ($model): void {
             static::$eventsCalled[] = 'creating';
         });
 
-        static::created(function ($model) {
+        static::created(function ($model): void {
             static::$eventsCalled[] = 'created';
         });
 
-        static::updating(function ($model) {
+        static::updating(function ($model): void {
             static::$eventsCalled[] = 'updating';
         });
 
-        static::updated(function ($model) {
+        static::updated(function ($model): void {
             $_SERVER['pivot_attributes'] = $model->getAttributes();
             $_SERVER['pivot_dirty_attributes'] = $model->getDirty();
             static::$eventsCalled[] = 'updated';
         });
 
-        static::saving(function ($model) {
+        static::saving(function ($model): void {
             static::$eventsCalled[] = 'saving';
         });
 
-        static::saved(function ($model) {
+        static::saved(function ($model): void {
             static::$eventsCalled[] = 'saved';
         });
 
-        static::deleting(function ($model) {
+        static::deleting(function ($model): void {
             static::$eventsCalled[] = 'deleting';
         });
 
-        static::deleted(function ($model) {
+        static::deleted(function ($model): void {
             static::$eventsCalled[] = 'deleted';
         });
     }

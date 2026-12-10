@@ -15,8 +15,6 @@ class DatabaseEloquentInverseRelationHasOneTest extends TestCase
 {
     /**
      * Setup the database schema.
-     *
-     * @return void
      */
     protected function setUp(): void
     {
@@ -34,12 +32,12 @@ class DatabaseEloquentInverseRelationHasOneTest extends TestCase
 
     protected function createSchema()
     {
-        $this->schema()->create('test_parent', function ($table) {
+        $this->schema()->create('test_parent', function ($table): void {
             $table->increments('id');
             $table->timestamps();
         });
 
-        $this->schema()->create('test_child', function ($table) {
+        $this->schema()->create('test_child', function ($table): void {
             $table->increments('id');
             $table->foreignId('parent_id')->unique();
             $table->timestamps();
@@ -48,8 +46,6 @@ class DatabaseEloquentInverseRelationHasOneTest extends TestCase
 
     /**
      * Tear down the database schema.
-     *
-     * @return void
      */
     protected function tearDown(): void
     {

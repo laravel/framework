@@ -2,16 +2,20 @@
 
 namespace Illuminate\Tests\Queue;
 
+use Illuminate\Events\CallQueuedListener;
 use Illuminate\Foundation\Application;
 use Illuminate\Queue\Console\ListFailedCommand;
 use Illuminate\Queue\Failed\FailedJobProviderInterface;
-use Mockery;
+use JMac\Testing\Double;
+use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 
 class QueueListFailedCommandTest extends TestCase
 {
+    use VerifiesDoubles;
+
     public function testQueuedListenerShowsUnderlyingListenerClassNotWrapper()
     {
         // CallQueuedListener is the wrapper class Laravel uses to dispatch
@@ -21,7 +25,7 @@ class QueueListFailedCommandTest extends TestCase
             $this->fakeFailedJob([
                 'displayName' => 'App\\Listeners\\HandleStripeWebhookHandled',
                 'data' => [
-                    'commandName' => 'Illuminate\\Events\\CallQueuedListener',
+                    'commandName' => CallQueuedListener::class,
                     'command' => 'O:42:"Illuminate\\Events\\CallQueuedListener":3:{s:5:"class";s:43:"App\\Listeners\\HandleStripeWebhookHandled";s:6:"method";s:6:"handle";s:4:"data";a:0:{}}',
                 ],
             ]),
@@ -94,9 +98,6 @@ class QueueListFailedCommandTest extends TestCase
 
     /**
      * Build a fake failed_jobs row with an encoded JSON payload.
-     *
-     * @param  array  $payload
-     * @return array
      */
     private function fakeFailedJob(array $payload): array
     {
@@ -112,9 +113,6 @@ class QueueListFailedCommandTest extends TestCase
 
     /**
      * Build a row with a raw (possibly malformed) payload string.
-     *
-     * @param  string  $rawPayload
-     * @return array
      */
     private function rawFailedJob(string $rawPayload): array
     {
@@ -130,9 +128,6 @@ class QueueListFailedCommandTest extends TestCase
 
     /**
      * Run queue:failed with the given failed_jobs rows and return captured output.
-     *
-     * @param  array  $rows
-     * @return string
      */
     private function runListFailedCommandWith(array $rows): string
     {
@@ -141,9 +136,6 @@ class QueueListFailedCommandTest extends TestCase
 
     /**
      * Run queue:failed with a single raw-payload row and return captured output.
-     *
-     * @param  string  $rawPayload
-     * @return string
      */
     private function runListFailedCommandWithRawPayload(string $rawPayload): string
     {
@@ -152,17 +144,14 @@ class QueueListFailedCommandTest extends TestCase
 
     /**
      * Wire up a stub failer, run the command, and return the buffered output.
-     *
-     * @param  array  $rows
-     * @return string
      */
     private function executeCommand(array $rows): string
     {
         $container = new Application;
 
         // The command resolves the failer via the queue.failer container binding.
-        $failer = Mockery::mock(FailedJobProviderInterface::class);
-        $failer->expects('all')->andReturn($rows);
+        $failer = Double::for(FailedJobProviderInterface::class);
+        $failer->expects('all')->returns($rows);
         $container->instance('queue.failer', $failer);
 
         $command = new ListFailedCommand;

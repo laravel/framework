@@ -30,22 +30,22 @@ class DatabaseEloquentHasOneThroughOfManyTest extends TestCase
 
     public function createSchema(): void
     {
-        $this->schema()->create('users', function ($table) {
+        $this->schema()->create('users', function ($table): void {
             $table->increments('id');
         });
 
-        $this->schema()->create('intermediates', function ($table) {
+        $this->schema()->create('intermediates', function ($table): void {
             $table->increments('id');
             $table->foreignId('user_id');
         });
 
-        $this->schema()->create('logins', function ($table) {
+        $this->schema()->create('logins', function ($table): void {
             $table->increments('id');
             $table->foreignId('intermediate_id');
             $table->dateTime('deleted_at')->nullable();
         });
 
-        $this->schema()->create('states', function ($table) {
+        $this->schema()->create('states', function ($table): void {
             $table->increments('id');
             $table->string('state');
             $table->string('type');
@@ -53,7 +53,7 @@ class DatabaseEloquentHasOneThroughOfManyTest extends TestCase
             $table->timestamps();
         });
 
-        $this->schema()->create('prices', function ($table) {
+        $this->schema()->create('prices', function ($table): void {
             $table->increments('id');
             $table->dateTime('published_at');
             $table->foreignId('intermediate_id');
@@ -62,6 +62,7 @@ class DatabaseEloquentHasOneThroughOfManyTest extends TestCase
 
     protected function tearDown(): void
     {
+        Eloquent::clearBootedModels();
         $this->schema()->drop('users');
         $this->schema()->drop('intermediates');
         $this->schema()->drop('logins');
@@ -102,6 +103,12 @@ class DatabaseEloquentHasOneThroughOfManyTest extends TestCase
         $this->assertSame('select "logins".* from "logins" inner join "intermediates" on "intermediates"."id" = "logins"."intermediate_id" inner join (select MAX("logins"."id") as "id_aggregate", "intermediates"."user_id" from "logins" inner join "intermediates" on "intermediates"."id" = "logins"."intermediate_id" where "intermediates"."user_id" = ? group by "intermediates"."user_id") as "latest_login" on "latest_login"."id_aggregate" = "logins"."id" and "latest_login"."user_id" = "intermediates"."user_id" where "intermediates"."user_id" = ?', $relation->getQuery()->toSql());
     }
 
+    public function testCorrectLatestOfManyExistenceQuery(): void
+    {
+        $query = HasOneThroughOfManyTestUser::has('latest_login');
+        $this->assertSame('select * from "users" where exists (select * from "logins" inner join "intermediates" on "intermediates"."id" = "logins"."intermediate_id" inner join (select MAX("logins"."id") as "id_aggregate", "intermediates"."user_id" from "logins" inner join "intermediates" on "intermediates"."id" = "logins"."intermediate_id" group by "intermediates"."user_id") as "latest_login" on "latest_login"."id_aggregate" = "logins"."id" and "latest_login"."user_id" = "intermediates"."user_id" where "users"."id" = "intermediates"."user_id")', $query->toSql());
+    }
+
     public function testEagerLoadingAppliesConstraintsToInnerJoinSubQuery(): void
     {
         $user = HasOneThroughOfManyTestUser::create();
@@ -120,7 +127,7 @@ class DatabaseEloquentHasOneThroughOfManyTest extends TestCase
 
     public function testGlobalScopeIsNotAppliedWhenRelationIsDefinedWithoutGlobalScope(): void
     {
-        HasOneThroughOfManyTestLogin::addGlobalScope('test', function ($query) {
+        HasOneThroughOfManyTestLogin::addGlobalScope('test', function ($query): void {
             $query->orderBy($query->qualifyColumn('id'));
         });
 
@@ -129,13 +136,13 @@ class DatabaseEloquentHasOneThroughOfManyTest extends TestCase
         $relation->addEagerConstraints([$user]);
         $this->assertSame('select "logins".* from "logins" inner join "intermediates" on "intermediates"."id" = "logins"."intermediate_id" inner join (select MAX("logins"."id") as "id_aggregate", "intermediates"."user_id" from "logins" inner join "intermediates" on "intermediates"."id" = "logins"."intermediate_id" where "intermediates"."user_id" = ? and "intermediates"."user_id" in (1) group by "intermediates"."user_id") as "latestOfMany" on "latestOfMany"."id_aggregate" = "logins"."id" and "latestOfMany"."user_id" = "intermediates"."user_id" where "intermediates"."user_id" = ?', $relation->getQuery()->toSql());
 
-        HasOneThroughOfManyTestLogin::addGlobalScope('test', function ($query) {
+        HasOneThroughOfManyTestLogin::addGlobalScope('test', function ($query): void {
         });
     }
 
     public function testGlobalScopeIsNotAppliedWhenRelationIsDefinedWithoutGlobalScopeWithComplexQuery(): void
     {
-        HasOneThroughOfManyTestPrice::addGlobalScope('test', function ($query) {
+        HasOneThroughOfManyTestPrice::addGlobalScope('test', function ($query): void {
             $query->orderBy($query->qualifyColumn('id'));
         });
 
@@ -143,7 +150,7 @@ class DatabaseEloquentHasOneThroughOfManyTest extends TestCase
         $relation = $user->price_without_global_scope();
         $this->assertSame('select "prices".* from "prices" inner join "intermediates" on "intermediates"."id" = "prices"."intermediate_id" inner join (select max("prices"."id") as "id_aggregate", min("prices"."published_at") as "published_at_aggregate", "intermediates"."user_id" from "prices" inner join "intermediates" on "intermediates"."id" = "prices"."intermediate_id" inner join (select max("prices"."published_at") as "published_at_aggregate", "intermediates"."user_id" from "prices" inner join "intermediates" on "intermediates"."id" = "prices"."intermediate_id" where "published_at" < ? and "intermediates"."user_id" = ? group by "intermediates"."user_id") as "price_without_global_scope" on "price_without_global_scope"."published_at_aggregate" = "prices"."published_at" and "price_without_global_scope"."user_id" = "intermediates"."user_id" where "published_at" < ? group by "intermediates"."user_id") as "price_without_global_scope" on "price_without_global_scope"."id_aggregate" = "prices"."id" and "price_without_global_scope"."published_at_aggregate" = "prices"."published_at" and "price_without_global_scope"."user_id" = "intermediates"."user_id" where "intermediates"."user_id" = ?', $relation->getQuery()->toSql());
 
-        HasOneThroughOfManyTestPrice::addGlobalScope('test', function ($query) {
+        HasOneThroughOfManyTestPrice::addGlobalScope('test', function ($query): void {
         });
     }
 
@@ -266,12 +273,12 @@ class DatabaseEloquentHasOneThroughOfManyTest extends TestCase
         $previousLogin = $user->intermediates->first()->logins()->create();
         $latestLogin = $user->intermediates->last()->logins()->create();
 
-        $found = HasOneThroughOfManyTestUser::whereHas('latest_login', function ($query) use ($latestLogin) {
+        $found = HasOneThroughOfManyTestUser::whereHas('latest_login', function ($query) use ($latestLogin): void {
             $query->where('logins.id', $latestLogin->id);
         })->exists();
         $this->assertTrue($found);
 
-        $found = HasOneThroughOfManyTestUser::whereHas('latest_login', function ($query) use ($previousLogin) {
+        $found = HasOneThroughOfManyTestUser::whereHas('latest_login', function ($query) use ($previousLogin): void {
             $query->where('logins.id', $previousLogin->id);
         })->exists();
         $this->assertFalse($found);
@@ -283,7 +290,7 @@ class DatabaseEloquentHasOneThroughOfManyTest extends TestCase
         $previousLogin = $user->intermediates->first()->logins()->create();
         $latestLogin = $user->intermediates->last()->logins()->create();
 
-        $found = HasOneThroughOfManyTestUser::withWhereHas('latest_login', function ($query) use ($latestLogin) {
+        $found = HasOneThroughOfManyTestUser::withWhereHas('latest_login', function ($query) use ($latestLogin): void {
             $query->where('logins.id', $latestLogin->id);
         })->first();
 
@@ -291,7 +298,7 @@ class DatabaseEloquentHasOneThroughOfManyTest extends TestCase
         $this->assertTrue($found->relationLoaded('latest_login'));
         $this->assertEquals($found->latest_login->id, $latestLogin->id);
 
-        $found = HasOneThroughOfManyTestUser::withWhereHas('latest_login', function ($query) use ($previousLogin) {
+        $found = HasOneThroughOfManyTestUser::withWhereHas('latest_login', function ($query) use ($previousLogin): void {
             $query->where('logins.id', $previousLogin->id);
         })->exists();
 
@@ -326,6 +333,19 @@ class DatabaseEloquentHasOneThroughOfManyTest extends TestCase
 
         $this->assertFalse($user->latest_login()->is($login1));
         $this->assertTrue($user->latest_login()->is($login2));
+    }
+
+    public function testIsMethodComparesTheFarParent(): void
+    {
+        $otherUser = HasOneThroughOfManyTestUser::create();
+        $user = HasOneThroughOfManyTestUser::create();
+        $login = $user->intermediates()->create()->logins()->create();
+        $otherLogin = $otherUser->intermediates()->create()->logins()->create();
+
+        $this->assertTrue($user->latest_login()->is($login));
+        $this->assertFalse($user->latest_login()->is($otherLogin));
+        $this->assertTrue($otherUser->latest_login()->is($otherLogin));
+        $this->assertFalse($otherUser->latest_login()->is($login));
     }
 
     public function testIsNotMethod(): void
@@ -588,7 +608,7 @@ class HasOneThroughOfManyTestUser extends Eloquent
     {
         return $this->logins()->one()->ofMany(
             ['id' => 'max'],
-            function ($query) {
+            function ($query): void {
                 $query->join('states', 'states.intermediate_id', 'logins.intermediate_id')
                     ->where('states.type', 'foo');
             }
@@ -605,7 +625,7 @@ class HasOneThroughOfManyTestUser extends Eloquent
     {
         return $this->states()->one()->ofMany(
             ['id' => 'max'],
-            function ($q) {
+            function ($q): void {
                 $q->where('type', 'foo');
             }
         );
@@ -616,7 +636,7 @@ class HasOneThroughOfManyTestUser extends Eloquent
         return $this->states()->one()->ofMany([
             'updated_at' => 'max',
             'id' => 'max',
-        ], function ($q) {
+        ], function ($q): void {
             $q->where('type', 'foo');
         });
     }
@@ -631,7 +651,7 @@ class HasOneThroughOfManyTestUser extends Eloquent
         return $this->prices()->one()->ofMany([
             'published_at' => 'max',
             'id' => 'max',
-        ], function ($q) {
+        ], function ($q): void {
             $q->where('published_at', '<', Carbon::now());
         });
     }
@@ -651,7 +671,7 @@ class HasOneThroughOfManyTestUser extends Eloquent
         return $this->prices()->one()->withoutGlobalScopes()->ofMany([
             'published_at' => 'max',
             'id' => 'max',
-        ], function ($q) {
+        ], function ($q): void {
             $q->where('published_at', '<', Carbon::now());
         });
     }

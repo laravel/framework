@@ -15,8 +15,6 @@ class DatabaseEloquentInverseRelationMorphOneTest extends TestCase
 {
     /**
      * Setup the database schema.
-     *
-     * @return void
      */
     protected function setUp(): void
     {
@@ -34,12 +32,12 @@ class DatabaseEloquentInverseRelationMorphOneTest extends TestCase
 
     protected function createSchema()
     {
-        $this->schema()->create('test_posts', function ($table) {
+        $this->schema()->create('test_posts', function ($table): void {
             $table->increments('id');
             $table->timestamps();
         });
 
-        $this->schema()->create('test_images', function ($table) {
+        $this->schema()->create('test_images', function ($table): void {
             $table->increments('id');
             $table->morphs('imageable');
             $table->timestamps();
@@ -48,8 +46,6 @@ class DatabaseEloquentInverseRelationMorphOneTest extends TestCase
 
     /**
      * Tear down the database schema.
-     *
-     * @return void
      */
     protected function tearDown(): void
     {

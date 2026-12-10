@@ -36,7 +36,7 @@ if (! function_exists('lazy')) {
 
         $reflectionClass = new ReflectionClass($class);
 
-        $instance = $reflectionClass->newLazyGhost(function ($instance) use ($callback) {
+        $instance = $reflectionClass->newLazyGhost(function ($instance) use ($callback): void {
             $result = $callback($instance);
 
             if (is_array($result)) {

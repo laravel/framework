@@ -12,11 +12,8 @@ class MultipleInstanceManager extends BaseMultipleInstanceManager
     {
         return new class($config)
         {
-            public $config;
-
-            public function __construct($config)
+            public function __construct(public $config)
             {
-                $this->config = $config;
             }
         };
     }
@@ -25,11 +22,8 @@ class MultipleInstanceManager extends BaseMultipleInstanceManager
     {
         return new class($config)
         {
-            public $config;
-
-            public function __construct($config)
+            public function __construct(public $config)
             {
-                $this->config = $config;
             }
         };
     }

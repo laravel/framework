@@ -24,9 +24,7 @@ class RequiredIf implements Stringable
      */
     public function __construct($condition)
     {
-        if (is_null($condition)) {
-            $condition = false;
-        }
+        $condition ??= false;
 
         if ($condition instanceof Closure || is_bool($condition)) {
             $this->condition = $condition;

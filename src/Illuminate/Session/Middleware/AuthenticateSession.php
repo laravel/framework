@@ -39,7 +39,6 @@ class AuthenticateSession implements AuthenticatesSessions
      * Handle an incoming request.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure  $next
      * @return mixed
      */
     public function handle($request, Closure $next)
@@ -67,7 +66,7 @@ class AuthenticateSession implements AuthenticatesSessions
             $this->logout($request);
         }
 
-        return tap($next($request), function () use ($request) {
+        return tap($next($request), function () use ($request): void {
             if (! is_null($this->guard()->user())) {
                 $this->storePasswordHashInSession($request);
             }
@@ -148,7 +147,6 @@ class AuthenticateSession implements AuthenticatesSessions
     /**
      * Get the path the user should be redirected to when their session is not authenticated.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return string|null
      */
     protected function redirectTo(Request $request)
@@ -161,7 +159,6 @@ class AuthenticateSession implements AuthenticatesSessions
     /**
      * Specify the callback that should be used to generate the redirect path.
      *
-     * @param  callable  $redirectToCallback
      * @return void
      */
     public static function redirectUsing(callable $redirectToCallback)

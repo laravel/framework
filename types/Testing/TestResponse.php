@@ -21,5 +21,5 @@ assertType(BinaryFileResponse::class, $response->baseResponse);
 $response = TestResponse::fromBaseResponse(response()->json());
 assertType(JsonResponse::class, $response->baseResponse);
 
-$response = TestResponse::fromBaseResponse(response()->streamDownload(fn () => 1));
+$response = TestResponse::fromBaseResponse(response()->streamDownload(fn (): int => 1));
 assertType(StreamedResponse::class, $response->baseResponse);

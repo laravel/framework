@@ -53,7 +53,6 @@ class ModelIdentifier
      *
      * @param  class-string<\Illuminate\Database\Eloquent\Model>|null  $class
      * @param  mixed  $id
-     * @param  array  $relations
      * @param  mixed  $connection
      */
     public function __construct($class, $id, array $relations, $connection)
@@ -71,7 +70,7 @@ class ModelIdentifier
     /**
      * Specify the collection class that should be used when serializing / restoring collections.
      *
-     * @param  class-string<\Illuminate\Database\Eloquent\Collection>  $collectionClass
+     * @param  class-string<\Illuminate\Database\Eloquent\Collection>|null  $collectionClass
      * @return $this
      */
     public function useCollectionClass(?string $collectionClass)

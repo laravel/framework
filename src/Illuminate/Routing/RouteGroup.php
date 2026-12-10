@@ -63,8 +63,6 @@ class RouteGroup
      *
      * Associative array values are merged recursively, while all other values, including lists, replace the existing value entirely.
      *
-     * @param  array  $old
-     * @param  array  $new
      * @return array
      */
     public static function mergeMetadata(array $old, array $new)

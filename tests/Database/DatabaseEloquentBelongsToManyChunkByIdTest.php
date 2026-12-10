@@ -31,17 +31,17 @@ class DatabaseEloquentBelongsToManyChunkByIdTest extends TestCase
      */
     public function createSchema()
     {
-        $this->schema()->create('users', function ($table) {
+        $this->schema()->create('users', function ($table): void {
             $table->increments('id');
             $table->string('email')->unique();
         });
 
-        $this->schema()->create('articles', function ($table) {
+        $this->schema()->create('articles', function ($table): void {
             $table->increments('id');
             $table->string('title');
         });
 
-        $this->schema()->create('article_user', function ($table) {
+        $this->schema()->create('article_user', function ($table): void {
             $table->increments('id');
             $table->integer('article_id')->unsigned();
             $table->foreign('article_id')->references('id')->on('articles');
@@ -57,7 +57,7 @@ class DatabaseEloquentBelongsToManyChunkByIdTest extends TestCase
         $user = BelongsToManyChunkByIdTestTestUser::query()->first();
         $i = 0;
 
-        $user->articles()->chunkById(1, function (Collection $collection) use (&$i) {
+        $user->articles()->chunkById(1, function (Collection $collection) use (&$i): void {
             $i++;
             $this->assertEquals($i, $collection->first()->id);
         });
@@ -72,7 +72,7 @@ class DatabaseEloquentBelongsToManyChunkByIdTest extends TestCase
         $user = BelongsToManyChunkByIdTestTestUser::query()->first();
         $i = 0;
 
-        $user->articles()->chunkByIdDesc(1, function (Collection $collection) use (&$i) {
+        $user->articles()->chunkByIdDesc(1, function (Collection $collection) use (&$i): void {
             $this->assertEquals(3 - $i, $collection->first()->id);
             $i++;
         });
@@ -82,8 +82,6 @@ class DatabaseEloquentBelongsToManyChunkByIdTest extends TestCase
 
     /**
      * Tear down the database schema.
-     *
-     * @return void
      */
     protected function tearDown(): void
     {

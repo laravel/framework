@@ -11,21 +11,21 @@ class AfterQueryTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('team_id')->nullable();
         });
 
-        Schema::create('teams', function (Blueprint $table) {
+        Schema::create('teams', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('owner_id');
         });
 
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('users_posts', function (Blueprint $table) {
+        Schema::create('users_posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->integer('user_id');
             $table->integer('post_id');
@@ -41,7 +41,7 @@ class AfterQueryTest extends DatabaseTestCase
         $afterQueryIds = collect();
 
         $users = AfterQueryUser::query()
-            ->afterQuery(function (Collection $users) use ($afterQueryIds) {
+            ->afterQuery(function (Collection $users) use ($afterQueryIds): void {
                 $afterQueryIds->push(...$users->pluck('id')->all());
 
                 $this->assertContainsOnlyInstancesOf(AfterQueryUser::class, $users);
@@ -61,7 +61,7 @@ class AfterQueryTest extends DatabaseTestCase
 
         $users = AfterQueryUser::query()
             ->toBase()
-            ->afterQuery(function (Collection $users) use ($afterQueryIds) {
+            ->afterQuery(function (Collection $users) use ($afterQueryIds): void {
                 $afterQueryIds->push(...$users->pluck('id')->all());
 
                 foreach ($users as $user) {
@@ -82,7 +82,7 @@ class AfterQueryTest extends DatabaseTestCase
         $afterQueryIds = collect();
 
         $users = AfterQueryUser::query()
-            ->afterQuery(function (Collection $users) use ($afterQueryIds) {
+            ->afterQuery(function (Collection $users) use ($afterQueryIds): void {
                 $afterQueryIds->push(...$users->pluck('id')->all());
 
                 $this->assertContainsOnlyInstancesOf(AfterQueryUser::class, $users);
@@ -102,7 +102,7 @@ class AfterQueryTest extends DatabaseTestCase
 
         $users = AfterQueryUser::query()
             ->toBase()
-            ->afterQuery(function (Collection $users) use ($afterQueryIds) {
+            ->afterQuery(function (Collection $users) use ($afterQueryIds): void {
                 $afterQueryIds->push(...$users->pluck('id')->all());
 
                 foreach ($users as $user) {
@@ -123,7 +123,7 @@ class AfterQueryTest extends DatabaseTestCase
         $afterQueryIds = collect();
 
         $userIds = AfterQueryUser::query()
-            ->afterQuery(function (Collection $userIds) use ($afterQueryIds) {
+            ->afterQuery(function (Collection $userIds) use ($afterQueryIds): void {
                 $afterQueryIds->push(...$userIds->all());
 
                 foreach ($userIds as $userId) {
@@ -145,7 +145,7 @@ class AfterQueryTest extends DatabaseTestCase
 
         $userIds = AfterQueryUser::query()
             ->toBase()
-            ->afterQuery(function (Collection $userIds) use ($afterQueryIds) {
+            ->afterQuery(function (Collection $userIds) use ($afterQueryIds): void {
                 $afterQueryIds->push(...$userIds->all());
 
                 foreach ($userIds as $userId) {
@@ -170,7 +170,7 @@ class AfterQueryTest extends DatabaseTestCase
         $afterQueryIds = collect();
 
         $posts = $user->posts()
-            ->afterQuery(function (Collection $posts) use ($afterQueryIds) {
+            ->afterQuery(function (Collection $posts) use ($afterQueryIds): void {
                 $afterQueryIds->push(...$posts->pluck('id')->all());
 
                 $this->assertContainsOnlyInstancesOf(AfterQueryPost::class, $posts);
@@ -206,7 +206,7 @@ class AfterQueryTest extends DatabaseTestCase
         $afterQueryIds = collect();
 
         $teamMates = $user->teamMates()
-            ->afterQuery(function (Collection $teamMates) use ($afterQueryIds) {
+            ->afterQuery(function (Collection $teamMates) use ($afterQueryIds): void {
                 $afterQueryIds->push(...$teamMates->pluck('id')->all());
 
                 $this->assertContainsOnlyInstancesOf(AfterQueryUser::class, $teamMates);

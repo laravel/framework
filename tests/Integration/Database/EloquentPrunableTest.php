@@ -24,8 +24,8 @@ class EloquentPrunableTest extends DatabaseTestCase
             'prunable_test_model_missing_prunable_methods',
             'prunable_with_custom_prune_method_test_models',
             'prunable_with_exceptions',
-        ])->each(function ($table) {
-            Schema::create($table, function (Blueprint $table) {
+        ])->each(function ($table): void {
+            Schema::create($table, function (Blueprint $table): void {
                 $table->increments('id');
                 $table->string('name')->nullable();
                 $table->softDeletes();
@@ -46,9 +46,9 @@ class EloquentPrunableTest extends DatabaseTestCase
     {
         Event::fake();
 
-        collect(range(1, 5000))->map(function ($id) {
+        collect(range(1, 5000))->map(function ($id): array {
             return ['name' => 'foo'];
-        })->chunk(200)->each(function ($chunk) {
+        })->chunk(200)->each(function ($chunk): void {
             PrunableTestModel::insert($chunk->all());
         });
 
@@ -64,9 +64,9 @@ class EloquentPrunableTest extends DatabaseTestCase
     {
         Event::fake();
 
-        collect(range(1, 5000))->map(function ($id) {
+        collect(range(1, 5000))->map(function ($id): array {
             return ['deleted_at' => Carbon::now()];
-        })->chunk(200)->each(function ($chunk) {
+        })->chunk(200)->each(function ($chunk): void {
             PrunableSoftDeleteTestModel::insert($chunk->all());
         });
 
@@ -83,9 +83,9 @@ class EloquentPrunableTest extends DatabaseTestCase
     {
         Event::fake();
 
-        collect(range(1, 5000))->map(function ($id) {
+        collect(range(1, 5000))->map(function ($id): array {
             return ['name' => 'foo'];
-        })->chunk(200)->each(function ($chunk) {
+        })->chunk(200)->each(function ($chunk): void {
             PrunableWithCustomPruneMethodTestModel::insert($chunk->all());
         });
 
@@ -104,9 +104,9 @@ class EloquentPrunableTest extends DatabaseTestCase
         Event::fake();
         Exceptions::fake();
 
-        collect(range(1, 5000))->map(function ($id) {
+        collect(range(1, 5000))->map(function ($id): array {
             return ['name' => 'foo'];
-        })->chunk(200)->each(function ($chunk) {
+        })->chunk(200)->each(function ($chunk): void {
             PrunableWithException::insert($chunk->all());
         });
 
@@ -115,9 +115,9 @@ class EloquentPrunableTest extends DatabaseTestCase
         $this->assertEquals(999, $count);
 
         Event::assertDispatched(ModelsPruned::class, 1);
-        Event::assertDispatched(fn (ModelsPruned $event) => $event->count === 999);
+        Event::assertDispatched(fn (ModelsPruned $event): bool => $event->count === 999);
         Exceptions::assertReportedCount(1);
-        Exceptions::assertReported(fn (Exception $exception) => $exception->getMessage() === 'foo bar');
+        Exceptions::assertReported(fn (Exception $exception): bool => $exception->getMessage() === 'foo bar');
     }
 }
 

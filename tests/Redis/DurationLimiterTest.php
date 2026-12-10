@@ -26,16 +26,16 @@ class DurationLimiterTest extends TestCase
     {
         $store = [];
 
-        (new DurationLimiter($this->redis(), 'key', 2, 2))->block(0, function () use (&$store) {
+        (new DurationLimiter($this->redis(), 'key', 2, 2))->block(0, function () use (&$store): void {
             $store[] = 1;
         });
 
-        (new DurationLimiter($this->redis(), 'key', 2, 2))->block(0, function () use (&$store) {
+        (new DurationLimiter($this->redis(), 'key', 2, 2))->block(0, function () use (&$store): void {
             $store[] = 2;
         });
 
         try {
-            (new DurationLimiter($this->redis(), 'key', 2, 2))->block(0, function () use (&$store) {
+            (new DurationLimiter($this->redis(), 'key', 2, 2))->block(0, function () use (&$store): void {
                 $store[] = 3;
             });
         } catch (Throwable $e) {
@@ -46,7 +46,7 @@ class DurationLimiterTest extends TestCase
 
         sleep(2);
 
-        (new DurationLimiter($this->redis(), 'key', 2, 2))->block(0, function () use (&$store) {
+        (new DurationLimiter($this->redis(), 'key', 2, 2))->block(0, function () use (&$store): void {
             $store[] = 3;
         });
 
@@ -57,19 +57,19 @@ class DurationLimiterTest extends TestCase
     {
         $store = [];
 
-        (new DurationLimiter($this->redis(), 'key', 1, 1))->block(2, function () use (&$store) {
+        (new DurationLimiter($this->redis(), 'key', 1, 1))->block(2, function () use (&$store): void {
             $store[] = 1;
         });
 
         try {
-            (new DurationLimiter($this->redis(), 'key', 1, 1))->block(0, function () use (&$store) {
+            (new DurationLimiter($this->redis(), 'key', 1, 1))->block(0, function () use (&$store): void {
                 $store[] = 2;
             });
         } catch (Throwable $e) {
             $this->assertInstanceOf(LimiterTimeoutException::class, $e);
         }
 
-        (new DurationLimiter($this->redis(), 'key', 1, 1))->block(2, function () use (&$store) {
+        (new DurationLimiter($this->redis(), 'key', 1, 1))->block(2, function () use (&$store): void {
             $store[] = 3;
         });
 
@@ -80,7 +80,7 @@ class DurationLimiterTest extends TestCase
     {
         $limiter = new DurationLimiter($this->redis(), 'key', 1, 1);
 
-        $result = $limiter->block(1, function () {
+        $result = $limiter->block(1, function (): string {
             return 'foo';
         });
 
@@ -111,8 +111,8 @@ class DurationLimiterTest extends TestCase
 
         // Initially, should not have too many attempts
         $this->assertFalse($limiter->tooManyAttempts());
-        $this->assertSame(0, $limiter->decaysAt); // As per script for non-existing key
-        $this->assertGreaterThan(0, $limiter->remaining); // Remaining is positive future timestamp placeholder
+        $this->assertGreaterThanOrEqual(time() + 1, $limiter->decaysAt);
+        $this->assertSame(2, $limiter->remaining);
 
         // Use up the available slots
         $this->assertTrue($limiter->acquire());

@@ -8,6 +8,7 @@ use DateTimeImmutable;
 use Egulias\EmailValidator\Validation\NoRFCWarningsValidation;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Auth\Authenticatable;
+use Illuminate\Contracts\Auth\Factory as AuthFactory;
 use Illuminate\Contracts\Auth\Guard;
 use Illuminate\Contracts\Hashing\Hasher;
 use Illuminate\Contracts\Translation\Translator as TranslatorContract;
@@ -30,18 +31,21 @@ use Illuminate\Validation\ValidationData;
 use Illuminate\Validation\ValidationException;
 use Illuminate\Validation\Validator;
 use InvalidArgumentException;
-use Mockery;
+use JMac\Testing\Double;
+use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
+use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 use RuntimeException;
-use stdClass;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 class ValidationValidatorTest extends TestCase
 {
+    use VerifiesDoubles;
+
     protected function tearDown(): void
     {
         Validator::flushState();
@@ -136,12 +140,63 @@ class ValidationValidatorTest extends TestCase
         $this->assertTrue($v->passes());
     }
 
+    #[DataProvider('nestedSometimesMissingStringProvider')]
+    public function testSometimesValidatesNestedMissingString($data, $attribute, $failedAttribute, $rule, $failedRule)
+    {
+        $v = new Validator($this->getIlluminateArrayTranslator(), $data, [$attribute => 'sometimes|'.$rule]);
+
+        $this->assertFalse($v->passes());
+        $this->assertArrayHasKey($failedRule, $v->failed()[$failedAttribute]);
+    }
+
+    public static function nestedSometimesMissingStringProvider()
+    {
+        return [
+            'nested integer' => [['profile' => ['age' => '__missing__']], 'profile.age', 'profile.age', 'integer', 'Integer'],
+            'nested in' => [['profile' => ['status' => '__missing__']], 'profile.status', 'profile.status', 'in:active,inactive', 'In'],
+            'wildcard' => [['items' => [['quantity' => '__missing__']]], 'items.*.quantity', 'items.0.quantity', 'integer', 'Integer'],
+            'terminal wildcard' => [['items' => ['__missing__']], 'items.*', 'items.0', 'integer', 'Integer'],
+            'multiple wildcards' => [['groups' => [['items' => [['quantity' => '__missing__']]]]], 'groups.*.items.*.quantity', 'groups.0.items.0.quantity', 'integer', 'Integer'],
+        ];
+    }
+
+    #[DataProvider('nestedSometimesMissingStringProvider')]
+    public function testSometimesRejectsInvalidNestedDataFromValidated($data, $attribute, $failedAttribute, $rule, $failedRule)
+    {
+        $v = new Validator($this->getIlluminateArrayTranslator(), $data, [$attribute => 'sometimes|'.$rule]);
+
+        $this->expectException(ValidationException::class);
+
+        $v->validated();
+    }
+
+    public function testSometimesAllowsMissingAndValidNestedValues()
+    {
+        $data = ['items' => [['quantity' => '__missing__'], [], ['quantity' => null]]];
+        $v = new Validator($this->getIlluminateArrayTranslator(), $data, [
+            'items.*.quantity' => 'sometimes|nullable|in:__missing__',
+        ]);
+
+        $this->assertTrue($v->passes());
+        $this->assertSame(['items' => [0 => ['quantity' => '__missing__'], 2 => ['quantity' => null]]], $v->validated());
+    }
+
+    public function testSometimesDistinguishesMissingFromNullNestedValues()
+    {
+        $v = new Validator($this->getIlluminateArrayTranslator(), ['items' => [[], ['quantity' => null]]], [
+            'items.*.quantity' => 'sometimes|required|integer',
+        ]);
+
+        $this->assertFalse($v->passes());
+        $this->assertSame(['items.1.quantity' => ['Required' => []]], $v->failed());
+    }
+
     public function testAfterCallbacksAreCalledWithValidatorInstance()
     {
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['foo' => 'bar', 'baz' => 'boom'], ['foo' => 'Same:baz']);
         $v->setContainer(new Container);
-        $v->after(function ($validator) {
+        $v->after(function ($validator): void {
             $_SERVER['__validator.after.test'] = true;
 
             // For asserting we can actually work with the instance
@@ -243,7 +298,7 @@ class ValidationValidatorTest extends TestCase
     public function testHasNotFailedValidationRules()
     {
         $trans = $this->getTranslator();
-        $trans->shouldReceive('get')->never();
+        $trans->expects('get')->never();
         $v = new Validator($trans, ['foo' => 'taylor'], ['name' => 'Confirmed']);
         $this->assertTrue($v->passes());
         $this->assertEmpty($v->failed());
@@ -252,7 +307,7 @@ class ValidationValidatorTest extends TestCase
     public function testSometimesCanSkipRequiredRules()
     {
         $trans = $this->getTranslator();
-        $trans->shouldReceive('get')->never();
+        $trans->expects('get')->never();
         $v = new Validator($trans, [], ['name' => 'sometimes|required']);
         $this->assertTrue($v->passes());
         $this->assertEmpty($v->failed());
@@ -261,7 +316,7 @@ class ValidationValidatorTest extends TestCase
     public function testInValidatableRulesReturnsValid()
     {
         $trans = $this->getTranslator();
-        $trans->shouldReceive('get')->never();
+        $trans->expects('get')->never();
         $v = new Validator($trans, ['foo' => 'taylor'], ['name' => 'Confirmed']);
         $this->assertTrue($v->passes());
     }
@@ -443,12 +498,8 @@ class ValidationValidatorTest extends TestCase
         $trans = $this->getIlluminateArrayTranslator();
         $trans->addLines(['validation.foo' => 'foo!'], 'en');
         $v = new Validator($trans, [], ['name' => 'required']);
-        $container = Mockery::mock(Container::class);
-        $v->setContainer($container);
-        $v->addReplacer('required', 'Foo@bar');
-        $foo = Mockery::mock(stdClass::class);
-        $container->expects('make')->with('Foo')->andReturn($foo);
-        $foo->expects('bar')->andReturn('replaced!');
+        $v->setContainer(new Container);
+        $v->addReplacer('required', ClassBasedValidatorStub::class.'@replace');
         $v->passes();
         $v->messages()->setFormat(':message');
         $this->assertSame('replaced!', $v->messages()->first('name'));
@@ -457,7 +508,7 @@ class ValidationValidatorTest extends TestCase
     public function testNestedAttributesAreReplacedInDimensions()
     {
         // Knowing that demo image.png has width = 3 and height = 2
-        $uploadedFile = new UploadedFile(__DIR__.'/fixtures/image.png', '', null, null, true);
+        $uploadedFile = new UploadedFile(__DIR__.'/Fixtures/image.png', '', null, null, true);
 
         $trans = $this->getIlluminateArrayTranslator();
         $trans->addLines(['validation.dimensions' => ':min_width :max_height :ratio'], 'en');
@@ -576,6 +627,37 @@ class ValidationValidatorTest extends TestCase
         $v = new Validator($trans, ['names' => [null, 'name']], ['names.*' => 'Required']);
         $v->messages()->setFormat(':message');
         $this->assertSame('First name is required!', $v->messages()->first('names.0'));
+
+        $trans = $this->getIlluminateArrayTranslator();
+        $trans->addLines(['validation.integer' => ':attribute (:Attribute) must be an integer, :input given.'], 'en');
+        $v = new Validator($trans, ['items' => [':ATTRIBUTE:Attribute:input' => ['qty' => 'x']]], ['items.*.qty' => 'integer']);
+        $this->assertFalse($v->passes());
+        $v->messages()->setFormat(':message');
+        $this->assertSame(
+            'items.:ATTRIBUTE:Attribute:input.qty (Items.:ATTRIBUTE:Attribute:input.qty) must be an integer, x given.',
+            $v->messages()->first('items.:ATTRIBUTE:Attribute:input.qty')
+        );
+
+        $trans = $this->getIlluminateArrayTranslator();
+        $trans->addLines(['validation.max.string' => ':attribute must not be greater than :max characters.'], 'en');
+        $v = new Validator($trans, ['items' => [':max' => ['qty' => 'abcde']]], ['items.*.qty' => 'max:4']);
+        $this->assertFalse($v->passes());
+        $v->messages()->setFormat(':message');
+        $this->assertSame('items.:max.qty must not be greater than 4 characters.', $v->messages()->first('items.:max.qty'));
+
+        $trans = $this->getIlluminateArrayTranslator();
+        $trans->addLines(['validation.same' => ':attribute must match :other.'], 'en');
+        $v = new Validator($trans, ['items' => [':OTHER:Other' => ['a' => 'x', 'b' => 'y']]], ['items.*.a' => 'same:items.*.b', 'items.*.b' => 'string']);
+        $this->assertFalse($v->passes());
+        $v->messages()->setFormat(':message');
+        $this->assertSame('items.:OTHER:Other.a must match items.:OTHER:Other.b.', $v->messages()->first('items.:OTHER:Other.a'));
+
+        $trans = $this->getIlluminateArrayTranslator();
+        $trans->addLines(['validation.integer' => ':attribute must be an integer.'], 'en');
+        $v = new Validator($trans, ['items' => [['qty' => 1], ['qty' => 'x']]], ['items.*.qty' => 'integer'], [], ['items.*.qty' => 'item #:position quantity']);
+        $this->assertFalse($v->passes());
+        $v->messages()->setFormat(':message');
+        $this->assertSame('item #2 quantity must be an integer.', $v->messages()->first('items.1.qty'));
     }
 
     public function testInlineAttributeNamesAreReplacedInArraysFromNestedRules()
@@ -585,7 +667,7 @@ class ValidationValidatorTest extends TestCase
         $v = new Validator($trans, [
             'users' => [['name' => 'Taylor']],
         ], [
-            'users.*' => ValidationRule::forEach(fn () => ['id' => 'required']),
+            'users.*' => ValidationRule::forEach(fn (): array => ['id' => 'required']),
         ], [], [
             'users.*.id' => 'User ID',
         ]);
@@ -604,7 +686,7 @@ class ValidationValidatorTest extends TestCase
         $v = new Validator($trans, [
             'users' => [['name' => 'Taylor']],
         ], [
-            'users.*' => ValidationRule::forEach(fn () => ['id' => 'required']),
+            'users.*' => ValidationRule::forEach(fn (): array => ['id' => 'required']),
         ]);
         $this->assertFalse($v->passes());
         $v->messages()->setFormat(':message');
@@ -805,7 +887,7 @@ class ValidationValidatorTest extends TestCase
         $trans->addLines(['validation.framework_php' => ':input is not a valid PHP Framework'], 'en');
 
         $v = new Validator($trans, ['framework' => 3], ['framework' => 'framework_php']);
-        $v->addExtension('framework_php', function ($attribute, $value, $parameters, $validator) {
+        $v->addExtension('framework_php', function ($attribute, $value, $parameters, $validator): bool {
             return in_array($value, [1, 2]);
         });
         $v->addCustomValues(['framework' => $frameworks]);
@@ -908,7 +990,7 @@ class ValidationValidatorTest extends TestCase
         $trans->addLines(['validation.attributes.firstname' => 'Firstname'], 'en');
         $trans->addLines(['validation.attributes.lastname' => 'Lastname'], 'en');
         $v = new Validator($trans, ['firstname' => 'Bob', 'lastname' => 'Smith'], ['lastname' => 'alliteration:firstname']);
-        $v->addExtension('alliteration', function ($attribute, $value, $parameters, $validator) {
+        $v->addExtension('alliteration', function ($attribute, $value, $parameters, $validator): bool {
             $other = Arr::get($validator->getData(), $parameters[0]);
 
             return $value[0] == $other[0];
@@ -925,7 +1007,7 @@ class ValidationValidatorTest extends TestCase
         $customAttributes = ['firstname' => 'Firstname', 'lastname' => 'Lastname'];
         $v = new Validator($trans, ['firstname' => 'Bob', 'lastname' => 'Smith'], ['lastname' => 'alliteration:firstname']);
         $v->addCustomAttributes($customAttributes);
-        $v->addExtension('alliteration', function ($attribute, $value, $parameters, $validator) {
+        $v->addExtension('alliteration', function ($attribute, $value, $parameters, $validator): bool {
             $other = Arr::get($validator->getData(), $parameters[0]);
 
             return $value[0] == $other[0];
@@ -1192,7 +1274,7 @@ class ValidationValidatorTest extends TestCase
         $trans = $this->getIlluminateArrayTranslator();
         $validator = new Validator($trans,
             ['foo' => true],
-            ['foo' => function (string $attribute, mixed $value, \Closure $fail) {
+            ['foo' => function (string $attribute, mixed $value, \Closure $fail): void {
                 $fail(':attribute must be false');
             },
             ], ['foo' => ['required' => 'Foo is required']]);
@@ -1314,93 +1396,97 @@ class ValidationValidatorTest extends TestCase
     public function testValidateCurrentPassword()
     {
         // Fails when user is not logged in.
-        $auth = Mockery::mock(Guard::class);
-        $auth->expects('guard')->andReturn($auth);
-        $auth->expects('guest')->andReturn(true);
+        $guard = Double::for(Guard::class);
+        $guard->expects('guest')->returns(true);
+        $auth = Double::for(AuthFactory::class);
+        $auth->expects('guard')->returns($guard);
 
-        $hasher = Mockery::mock(Hasher::class);
+        $hasher = Double::for(Hasher::class);
 
-        $container = Mockery::mock(Container::class);
-        $container->expects('make')->with('auth')->andReturn($auth);
-        $container->expects('make')->with('hash')->andReturn($hasher);
+        $container = Double::for(Container::class, override: true);
+        $container->expects('make')->with('auth')->returns($auth);
+        $container->expects('make')->with('hash')->returns($hasher);
 
         $trans = $this->getTranslator();
-        $trans->shouldReceive('get')->andReturnArg(0);
+        $trans->allows('get')->resolves(fn (...$args) => $args[0]);
 
         $v = new Validator($trans, ['password' => 'foo'], ['password' => 'current_password']);
-        $v->setContainer($container);
+        $v->setContainer($container->instance());
 
         $this->assertFalse($v->passes());
 
         // Fails when password is incorrect.
-        $user = Mockery::mock(Authenticatable::class);
+        $user = Double::for(Authenticatable::class);
         $user->expects('getAuthPassword');
 
-        $auth = Mockery::mock(Guard::class);
-        $auth->expects('guard')->andReturn($auth);
-        $auth->expects('guest')->andReturn(false);
-        $auth->expects('user')->andReturn($user);
+        $guard = Double::for(Guard::class);
+        $guard->expects('guest')->returns(false);
+        $guard->expects('user')->returns($user);
+        $auth = Double::for(AuthFactory::class);
+        $auth->expects('guard')->returns($guard);
 
-        $hasher = Mockery::mock(Hasher::class);
-        $hasher->expects('check')->andReturn(false);
+        $hasher = Double::for(Hasher::class);
+        $hasher->expects('check')->returns(false);
 
-        $container = Mockery::mock(Container::class);
-        $container->expects('make')->with('auth')->andReturn($auth);
-        $container->expects('make')->with('hash')->andReturn($hasher);
+        $container = Double::for(Container::class, override: true);
+        $container->expects('make')->with('auth')->returns($auth);
+        $container->expects('make')->with('hash')->returns($hasher);
 
         $trans = $this->getTranslator();
-        $trans->shouldReceive('get')->andReturnArg(0);
+        $trans->allows('get')->resolves(fn (...$args) => $args[0]);
 
         $v = new Validator($trans, ['password' => 'foo'], ['password' => 'current_password']);
-        $v->setContainer($container);
+        $v->setContainer($container->instance());
 
         $this->assertFalse($v->passes());
 
         // Succeeds when password is correct.
-        $user = Mockery::mock(Authenticatable::class);
+        $user = Double::for(Authenticatable::class);
         $user->expects('getAuthPassword');
 
-        $auth = Mockery::mock(Guard::class);
-        $auth->expects('guard')->andReturn($auth);
-        $auth->expects('guest')->andReturn(false);
-        $auth->expects('user')->andReturn($user);
+        $guard = Double::for(Guard::class);
+        $guard->expects('guest')->returns(false);
+        $guard->expects('user')->returns($user);
+        $auth = Double::for(AuthFactory::class);
+        $auth->expects('guard')->returns($guard);
 
-        $hasher = Mockery::mock(Hasher::class);
-        $hasher->expects('check')->andReturn(true);
+        $hasher = Double::for(Hasher::class);
+        $hasher->expects('check')->returns(true);
 
-        $container = Mockery::mock(Container::class);
-        $container->expects('make')->with('auth')->andReturn($auth);
-        $container->expects('make')->with('hash')->andReturn($hasher);
+        $container = Double::for(Container::class, override: true);
+        $container->expects('make')->with('auth')->returns($auth);
+        $container->expects('make')->with('hash')->returns($hasher);
 
         $trans = $this->getTranslator();
-        $trans->shouldReceive('get')->andReturnArg(0);
+        $trans->allows('get')->resolves(fn (...$args) => $args[0]);
 
         $v = new Validator($trans, ['password' => 'foo'], ['password' => 'current_password']);
-        $v->setContainer($container);
+        $v->setContainer($container->instance());
 
         $this->assertTrue($v->passes());
 
         // We can use a specific guard.
-        $user = Mockery::mock(Authenticatable::class);
+        $user = Double::for(Authenticatable::class);
         $user->expects('getAuthPassword');
 
-        $auth = Mockery::mock(Guard::class);
-        $auth->expects('guard')->with('custom')->andReturn($auth);
-        $auth->expects('guest')->andReturn(false);
-        $auth->expects('user')->andReturn($user);
+        $guard = Double::for(Guard::class);
+        $guard->expects('guest')->returns(false);
+        $guard->expects('user')->returns($user);
+        $auth = Double::for(AuthFactory::class);
+        $auth->expects('guard')->with('custom')->returns($guard);
 
-        $hasher = Mockery::mock(Hasher::class);
-        $hasher->expects('check')->andReturn(true);
+        $hasher = Double::for(Hasher::class);
+        $hasher->expects('check')->returns(true);
 
-        $container = Mockery::mock(Container::class);
-        $container->expects('make')->with('auth')->andReturn($auth);
-        $container->expects('make')->with('hash')->andReturn($hasher);
+        $container = Double::for(Container::class, override: true);
+        $container->expects('make')->with('auth')->returns($auth);
+        $container->expects('make')->with('hash')->returns($hasher);
 
         $trans = $this->getTranslator();
-        $trans->shouldReceive('get')->andReturnArg(0);
+        $trans->allows('get')->resolves(fn (...$args) => $args[0]);
 
         $v = new Validator($trans, ['password' => 'foo'], ['password' => 'current_password:custom']);
-        $v->setContainer($container);
+        $v->setContainer($container->instance());
 
         $this->assertTrue($v->passes());
     }
@@ -2301,31 +2387,31 @@ class ValidationValidatorTest extends TestCase
 
         // If file is not successfully uploaded validation should fail with a
         // 'uploaded' error message instead of the original rule.
-        $file = Mockery::mock(UploadedFile::class);
-        $file->expects('isValid')->andReturn(false);
-        $file->shouldNotReceive('getSize');
+        $file = Double::for(UploadedFile::class);
+        $file->expects('isValid')->returns(false);
+        $file->expects('getSize')->never();
         $v = new Validator($trans, ['photo' => $file], ['photo' => 'Max:10']);
         $this->assertTrue($v->fails());
         $this->assertEquals(['validation.uploaded'], $v->errors()->get('photo'));
 
         // Even "required" will not run if the file failed to upload.
-        $file = Mockery::mock(UploadedFile::class);
-        $file->expects('isValid')->andReturn(false);
+        $file = Double::for(UploadedFile::class);
+        $file->expects('isValid')->returns(false);
         $v = new Validator($trans, ['photo' => $file], ['photo' => 'required']);
         $this->assertTrue($v->fails());
         $this->assertEquals(['validation.uploaded'], $v->errors()->get('photo'));
 
         // It should only fail with that rule if a validation rule implies it's
         // a file. Otherwise it should fail with the regular rule.
-        $file = Mockery::mock(UploadedFile::class);
-        $file->expects('isValid')->andReturn(false);
+        $file = Double::for(UploadedFile::class);
+        $file->expects('isValid')->returns(false);
         $v = new Validator($trans, ['photo' => $file], ['photo' => 'string']);
         $this->assertTrue($v->fails());
         $this->assertEquals(['validation.string'], $v->errors()->get('photo'));
 
         // Validation shouldn't continue if a file failed to upload.
-        $file = Mockery::mock(UploadedFile::class);
-        $file->expects('isValid')->andReturn(false);
+        $file = Double::for(UploadedFile::class);
+        $file->expects('isValid')->returns(false);
         $v = new Validator($trans, ['photo' => $file], ['photo' => 'file|mimes:pdf|min:10']);
         $this->assertTrue($v->fails());
         $this->assertEquals(['validation.uploaded'], $v->errors()->get('photo'));
@@ -2469,6 +2555,7 @@ class ValidationValidatorTest extends TestCase
         $this->assertFalse($v->passes());
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     public function testGreaterThan()
     {
         $trans = $this->getIlluminateArrayTranslator();
@@ -2567,6 +2654,7 @@ class ValidationValidatorTest extends TestCase
         ], $v->messages()->keys());
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     public function testLessThan()
     {
         $trans = $this->getIlluminateArrayTranslator();
@@ -2608,6 +2696,7 @@ class ValidationValidatorTest extends TestCase
         $this->assertTrue($v->fails());
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     public function testGreaterThanOrEqual()
     {
         $trans = $this->getIlluminateArrayTranslator();
@@ -2649,6 +2738,7 @@ class ValidationValidatorTest extends TestCase
         $this->assertTrue($v->passes());
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     public function testLessThanOrEqual()
     {
         $trans = $this->getIlluminateArrayTranslator();
@@ -3823,6 +3913,12 @@ class ValidationValidatorTest extends TestCase
 
         $v = new Validator($trans, ['foo' => 1.23], ['foo' => 'Decimal:0,3']);
         $this->assertTrue($v->passes());
+
+        $v = new Validator($trans, ['foo' => '1e5'], ['foo' => 'Decimal:0']);
+        $this->assertFalse($v->passes());
+
+        $v = new Validator($trans, ['foo' => '1.5e3'], ['foo' => 'Decimal:0,3']);
+        $this->assertFalse($v->passes());
     }
 
     public function testValidateInt()
@@ -3899,6 +3995,7 @@ class ValidationValidatorTest extends TestCase
         $this->assertFalse($v->passes());
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     public function testValidateSize()
     {
         $trans = $this->getIlluminateArrayTranslator();
@@ -3943,6 +4040,7 @@ class ValidationValidatorTest extends TestCase
         $this->assertFalse($v->passes());
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     public function testValidateBetween()
     {
         $trans = $this->getIlluminateArrayTranslator();
@@ -3999,6 +4097,7 @@ class ValidationValidatorTest extends TestCase
         $this->assertFalse($v->passes());
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     public function testValidateMin()
     {
         $trans = $this->getIlluminateArrayTranslator();
@@ -4058,6 +4157,7 @@ class ValidationValidatorTest extends TestCase
         $this->assertFalse($v->passes());
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     public function testValidateMax()
     {
         $trans = $this->getIlluminateArrayTranslator();
@@ -4207,6 +4307,7 @@ class ValidationValidatorTest extends TestCase
         ];
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     public function testProperMessagesAreReturnedForSizes()
     {
         $trans = $this->getIlluminateArrayTranslator();
@@ -4230,6 +4331,7 @@ class ValidationValidatorTest extends TestCase
         $this->assertSame('file', $v->messages()->first('photo'));
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     public function testValidateGtPlaceHolderIsReplacedProperly()
     {
         $trans = $this->getIlluminateArrayTranslator();
@@ -4272,6 +4374,7 @@ class ValidationValidatorTest extends TestCase
         $this->assertEquals(4, $v->messages()->first('items'));
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     public function testValidateLtPlaceHolderIsReplacedProperly()
     {
         $trans = $this->getIlluminateArrayTranslator();
@@ -4314,6 +4417,7 @@ class ValidationValidatorTest extends TestCase
         $this->assertEquals(2, $v->messages()->first('items'));
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     public function testValidateGtePlaceHolderIsReplacedProperly()
     {
         $trans = $this->getIlluminateArrayTranslator();
@@ -4356,6 +4460,7 @@ class ValidationValidatorTest extends TestCase
         $this->assertEquals(4, $v->messages()->first('items'));
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     public function testValidateLtePlaceHolderIsReplacedProperly()
     {
         $trans = $this->getIlluminateArrayTranslator();
@@ -4550,8 +4655,53 @@ class ValidationValidatorTest extends TestCase
         $v = new Validator($trans, ['foo' => ['0100', '100']], ['foo.*' => 'distinct:strict']);
         $this->assertTrue($v->passes());
 
+        $v = new Validator($trans, ['foo' => ['bar', 1, '1.0']], ['foo.*' => 'distinct']);
+        $this->assertFalse($v->passes());
+        $this->assertSame(['foo.1', 'foo.2'], $v->errors()->keys());
+
+        $v = new Validator($trans, ['foo' => ['bar', 'baz', true]], ['foo.*' => 'distinct']);
+        $this->assertFalse($v->passes());
+        $this->assertSame(['foo.0', 'foo.1', 'foo.2'], $v->errors()->keys());
+
+        $v = new Validator($trans, ['foo' => ['bar', "\u{212A}", 'k']], ['foo.*' => 'distinct:ignore_case']);
+        $this->assertFalse($v->passes());
+        $this->assertSame(['foo.1', 'foo.2'], $v->errors()->keys());
+
         $v = new Validator($trans, ['users' => [['name' => ['John']], ['name' => ['john']]]], ['users.*.name' => 'distinct:ignore_case']);
         $this->assertTrue($v->passes());
+
+        $v = new Validator($trans, ['foo' => ["caf\xE9", 'bar']], ['foo.*' => 'distinct:ignore_case']);
+        $this->assertTrue($v->passes());
+
+        $v = new Validator($trans, ['foo' => ["caf\xE9", "caf\xE9"]], ['foo.*' => 'distinct:ignore_case']);
+        $this->assertFalse($v->passes());
+
+        $v = new Validator($trans, ['foo' => ["\xFF", 'bar', 'BAR']], ['foo.*' => 'distinct:ignore_case']);
+        $this->assertFalse($v->passes());
+        $this->assertSame(['foo.1', 'foo.2'], $v->errors()->keys());
+
+        $v = new Validator($trans, ['foo' => ["\xFF" => 'bar', "\xFE" => 'bar']], ['foo.*' => 'distinct']);
+        $this->assertFalse($v->passes());
+
+        $v = new Validator($trans, ['foo' => ['' => ['bar' => ['a' => 'baz', 'b' => 'baz']]]], ['foo.*.bar.*' => 'distinct']);
+        $this->assertFalse($v->passes());
+
+        $v = new Validator($trans, ['foo' => ['99999999999999999999', '099999999999999999999', '1e400', '2e400']], ['foo.*' => 'distinct']);
+        $this->assertTrue($v->passes());
+
+        $v = new Validator($trans, ['foo' => ['99999999999999999999', 1e20, '1e400', INF]], ['foo.*' => 'distinct']);
+        $this->assertFalse($v->passes());
+        $this->assertSame(['foo.0', 'foo.1', 'foo.2', 'foo.3'], $v->errors()->keys());
+
+        $file = new UploadedFile(__FILE__, 'foo.php', null, null, true);
+
+        $v = new Validator($trans, ['foo' => [['file' => $file, 'name' => 'bar'], ['name' => 'baz']]], ['foo.*' => 'distinct:strict']);
+        $this->assertTrue($v->passes());
+
+        foreach (["\u{A7DA}" => "\u{A7DB}", "\u{1FD3}" => "\u{0390}"] as $upper => $lower) {
+            $v = new Validator($trans, ['foo' => [$upper, $lower]], ['foo.*' => 'distinct:ignore_case']);
+            $this->assertSame(preg_match('/^'.$upper.'$/iu', $lower) === 1, $v->fails());
+        }
     }
 
     public function testValidateDistinctForTopLevelArrays()
@@ -4560,6 +4710,10 @@ class ValidationValidatorTest extends TestCase
 
         $v = new Validator($trans, ['foo', 'foo'], ['*' => 'distinct']);
         $this->assertFalse($v->passes());
+
+        $v = new Validator($trans, ['bar', 'foo', 'foo'], ['*' => 'distinct']);
+        $this->assertFalse($v->passes());
+        $this->assertSame([1, 2], $v->errors()->keys());
 
         $v = new Validator($trans, [['foo' => 1], ['foo' => 1]], ['*' => 'array', '*.foo' => 'distinct']);
         $this->assertFalse($v->passes());
@@ -4581,46 +4735,44 @@ class ValidationValidatorTest extends TestCase
     {
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['email' => 'foo'], ['email' => 'Unique:users']);
-        $mock = Mockery::mock(DatabasePresenceVerifierInterface::class);
+        $mock = Double::for(DatabasePresenceVerifierInterface::class);
         $mock->expects('setConnection')->with(null);
-        $mock->expects('getCount')->with('users', 'email', 'foo', null, null, [])->andReturn(0);
+        $mock->expects('getCount')->with('users', 'email', 'foo', null, null, [])->returns(0);
         $v->setPresenceVerifier($mock);
         $this->assertTrue($v->passes());
 
         $v = new Validator($trans, ['email' => 'foo'], ['email' => 'Unique:connection.users']);
-        $mock = Mockery::mock(DatabasePresenceVerifierInterface::class);
+        $mock = Double::for(DatabasePresenceVerifierInterface::class);
         $mock->expects('setConnection')->with('connection');
-        $mock->expects('getCount')->with('users', 'email', 'foo', null, null, [])->andReturn(0);
+        $mock->expects('getCount')->with('users', 'email', 'foo', null, null, [])->returns(0);
         $v->setPresenceVerifier($mock);
         $this->assertTrue($v->passes());
 
         $v = new Validator($trans, ['email' => 'foo'], ['email' => 'Unique:users,email_addr,1']);
-        $mock = Mockery::mock(DatabasePresenceVerifierInterface::class);
+        $mock = Double::for(DatabasePresenceVerifierInterface::class);
         $mock->expects('setConnection')->with(null);
-        $mock->expects('getCount')->with('users', 'email_addr', 'foo', '1', 'id', [])->andReturn(1);
+        $mock->expects('getCount')->with('users', 'email_addr', 'foo', '1', 'id', [])->returns(1);
         $v->setPresenceVerifier($mock);
         $this->assertFalse($v->passes());
 
         $v = new Validator($trans, ['email' => 'foo'], ['email' => 'Unique:users,email_addr,1,id_col']);
-        $mock = Mockery::mock(DatabasePresenceVerifierInterface::class);
+        $mock = Double::for(DatabasePresenceVerifierInterface::class);
         $mock->expects('setConnection')->with(null);
-        $mock->expects('getCount')->with('users', 'email_addr', 'foo', '1', 'id_col', [])->andReturn(2);
+        $mock->expects('getCount')->with('users', 'email_addr', 'foo', '1', 'id_col', [])->returns(2);
         $v->setPresenceVerifier($mock);
         $this->assertFalse($v->passes());
 
         $v = new Validator($trans, ['users' => [['id' => 1, 'email' => 'foo']]], ['users.*.email' => 'Unique:users,email,[users.*.id]']);
-        $mock = Mockery::mock(DatabasePresenceVerifierInterface::class);
+        $mock = Double::for(DatabasePresenceVerifierInterface::class);
         $mock->expects('setConnection')->with(null);
-        $mock->expects('getCount')->with('users', 'email', 'foo', '1', 'id', [])->andReturn(1);
+        $mock->expects('getCount')->with('users', 'email', 'foo', '1', 'id', [])->returns(1);
         $v->setPresenceVerifier($mock);
         $this->assertFalse($v->passes());
 
         $v = new Validator($trans, ['email' => 'foo'], ['email' => 'Unique:users,email_addr,NULL,id_col,foo,bar']);
-        $mock = Mockery::mock(DatabasePresenceVerifierInterface::class);
+        $mock = Double::for(DatabasePresenceVerifierInterface::class);
         $mock->expects('setConnection')->with(null);
-        $mock->expects('getCount')->withArgs(function () {
-            return func_get_args() === ['users', 'email_addr', 'foo', null, 'id_col', ['foo' => 'bar']];
-        })->andReturn(2);
+        $mock->expects('getCount')->with('users', 'email_addr', 'foo', null, 'id_col', ['foo' => 'bar'])->returns(2);
         $v->setPresenceVerifier($mock);
         $this->assertFalse($v->passes());
     }
@@ -4631,25 +4783,25 @@ class ValidationValidatorTest extends TestCase
         $v = new Validator($trans, [['email' => 'foo', 'type' => 'bar']], [
             '*.email' => 'unique:users', '*.type' => 'exists:user_types',
         ]);
-        $mock = Mockery::mock(DatabasePresenceVerifierInterface::class);
+        $mock = Double::for(DatabasePresenceVerifierInterface::class);
         $mock->expects('setConnection')->times(2)->with(null);
-        $mock->expects('getCount')->with('users', 'email', 'foo', null, null, [])->andReturn(0);
-        $mock->expects('getCount')->with('user_types', 'type', 'bar', null, null, [])->andReturn(1);
+        $mock->expects('getCount')->with('users', 'email', 'foo', null, null, [])->returns(0);
+        $mock->expects('getCount')->with('user_types', 'type', 'bar', null, null, [])->returns(1);
         $v->setPresenceVerifier($mock);
         $this->assertTrue($v->passes());
 
         $trans = $this->getIlluminateArrayTranslator();
-        $closure = function () {
+        $closure = function (): void {
             //
         };
         $v = new Validator($trans, [['email' => 'foo', 'type' => 'bar']], [
             '*.email' => (new Unique('users'))->where($closure),
             '*.type' => (new Exists('user_types'))->where($closure),
         ]);
-        $mock = Mockery::mock(DatabasePresenceVerifierInterface::class);
+        $mock = Double::for(DatabasePresenceVerifierInterface::class);
         $mock->expects('setConnection')->times(2)->with(null);
-        $mock->expects('getCount')->with('users', 'email', 'foo', null, 'id', [$closure])->andReturn(0);
-        $mock->expects('getCount')->with('user_types', 'type', 'bar', null, null, [$closure])->andReturn(1);
+        $mock->expects('getCount')->with('users', 'email', 'foo', null, 'id', [$closure])->returns(0);
+        $mock->expects('getCount')->with('user_types', 'type', 'bar', null, null, [$closure])->returns(1);
         $v->setPresenceVerifier($mock);
         $this->assertTrue($v->passes());
     }
@@ -4658,45 +4810,45 @@ class ValidationValidatorTest extends TestCase
     {
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['email' => 'foo'], ['email' => 'Exists:users']);
-        $mock = Mockery::mock(DatabasePresenceVerifierInterface::class);
+        $mock = Double::for(DatabasePresenceVerifierInterface::class);
         $mock->expects('setConnection')->with(null);
-        $mock->expects('getCount')->with('users', 'email', 'foo', null, null, [])->andReturn(1);
+        $mock->expects('getCount')->with('users', 'email', 'foo', null, null, [])->returns(1);
         $v->setPresenceVerifier($mock);
         $this->assertTrue($v->passes());
 
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['email' => 'foo'], ['email' => 'Exists:users,email,account_id,1,name,taylor']);
-        $mock = Mockery::mock(DatabasePresenceVerifierInterface::class);
+        $mock = Double::for(DatabasePresenceVerifierInterface::class);
         $mock->expects('setConnection')->with(null);
-        $mock->expects('getCount')->with('users', 'email', 'foo', null, null, ['account_id' => 1, 'name' => 'taylor'])->andReturn(1);
+        $mock->expects('getCount')->with('users', 'email', 'foo', null, null, ['account_id' => '1', 'name' => 'taylor'])->returns(1);
         $v->setPresenceVerifier($mock);
         $this->assertTrue($v->passes());
 
         $v = new Validator($trans, ['email' => 'foo'], ['email' => 'Exists:users,email_addr']);
-        $mock = Mockery::mock(DatabasePresenceVerifierInterface::class);
+        $mock = Double::for(DatabasePresenceVerifierInterface::class);
         $mock->expects('setConnection')->with(null);
-        $mock->expects('getCount')->with('users', 'email_addr', 'foo', null, null, [])->andReturn(0);
+        $mock->expects('getCount')->with('users', 'email_addr', 'foo', null, null, [])->returns(0);
         $v->setPresenceVerifier($mock);
         $this->assertFalse($v->passes());
 
         $v = new Validator($trans, ['email' => ['foo']], ['email' => 'Exists:users,email_addr']);
-        $mock = Mockery::mock(DatabasePresenceVerifierInterface::class);
+        $mock = Double::for(DatabasePresenceVerifierInterface::class);
         $mock->expects('setConnection')->with(null);
-        $mock->expects('getMultiCount')->with('users', 'email_addr', ['foo'], [])->andReturn(0);
+        $mock->expects('getMultiCount')->with('users', 'email_addr', ['foo'], [])->returns(0);
         $v->setPresenceVerifier($mock);
         $this->assertFalse($v->passes());
 
         $v = new Validator($trans, ['email' => 'foo'], ['email' => 'Exists:connection.users']);
-        $mock = Mockery::mock(DatabasePresenceVerifierInterface::class);
+        $mock = Double::for(DatabasePresenceVerifierInterface::class);
         $mock->expects('setConnection')->with('connection');
-        $mock->expects('getCount')->with('users', 'email', 'foo', null, null, [])->andReturn(1);
+        $mock->expects('getCount')->with('users', 'email', 'foo', null, null, [])->returns(1);
         $v->setPresenceVerifier($mock);
         $this->assertTrue($v->passes());
 
         $v = new Validator($trans, ['email' => ['foo', 'foo']], ['email' => 'exists:users,email_addr']);
-        $mock = Mockery::mock(DatabasePresenceVerifierInterface::class);
+        $mock = Double::for(DatabasePresenceVerifierInterface::class);
         $mock->expects('setConnection')->with(null);
-        $mock->expects('getMultiCount')->with('users', 'email_addr', ['foo', 'foo'], [])->andReturn(1);
+        $mock->expects('getMultiCount')->with('users', 'email_addr', ['foo', 'foo'], [])->returns(1);
         $v->setPresenceVerifier($mock);
         $this->assertTrue($v->passes());
     }
@@ -4705,20 +4857,21 @@ class ValidationValidatorTest extends TestCase
     {
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['id' => 'foo'], ['id' => 'Integer|Exists:users,id']);
-        $mock = Mockery::mock(DatabasePresenceVerifierInterface::class);
-        $mock->shouldReceive('getCount')->never();
+        $mock = Double::for(DatabasePresenceVerifierInterface::class);
+        $mock->expects('getCount')->never();
         $v->setPresenceVerifier($mock);
         $this->assertFalse($v->passes());
 
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['id' => '1'], ['id' => 'Integer|Exists:users,id']);
-        $mock = Mockery::mock(DatabasePresenceVerifierInterface::class);
+        $mock = Double::for(DatabasePresenceVerifierInterface::class);
         $mock->expects('setConnection')->with(null);
-        $mock->expects('getCount')->with('users', 'id', '1', null, null, [])->andReturn(1);
+        $mock->expects('getCount')->with('users', 'id', '1', null, null, [])->returns(1);
         $v->setPresenceVerifier($mock);
         $this->assertTrue($v->passes());
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     public function testValidateGtMessagesAreCorrect()
     {
         $trans = $this->getIlluminateArrayTranslator();
@@ -4759,6 +4912,7 @@ class ValidationValidatorTest extends TestCase
         $this->assertSame('The array field must have more than 4 items.', $v->messages()->first('array'));
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     public function testValidateGteMessagesAreCorrect()
     {
         $trans = $this->getIlluminateArrayTranslator();
@@ -4799,6 +4953,7 @@ class ValidationValidatorTest extends TestCase
         $this->assertSame('The array field must have 4 items or more.', $v->messages()->first('array'));
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     public function testValidateLtMessagesAreCorrect()
     {
         $trans = $this->getIlluminateArrayTranslator();
@@ -4839,6 +4994,7 @@ class ValidationValidatorTest extends TestCase
         $this->assertSame('The array field must have less than 2 items.', $v->messages()->first('array'));
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     public function testValidateLteMessagesAreCorrect()
     {
         $trans = $this->getIlluminateArrayTranslator();
@@ -5028,11 +5184,8 @@ class ValidationValidatorTest extends TestCase
 
     public function testValidateEmailWithCustomClassCheck()
     {
-        $container = Mockery::mock(Container::class);
-        $container->expects('make')->with(NoRFCWarningsValidation::class)->andReturn(new NoRFCWarningsValidation);
-
         $v = new Validator($this->getIlluminateArrayTranslator(), ['x' => 'foo@bar '], ['x' => 'email:'.NoRFCWarningsValidation::class]);
-        $v->setContainer($container);
+        $v->setContainer(new Container);
 
         $this->assertFalse($v->passes());
     }
@@ -5428,6 +5581,7 @@ class ValidationValidatorTest extends TestCase
         $this->assertFalse($property->getValue());
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     public function testValidateImage()
     {
         $trans = $this->getIlluminateArrayTranslator();
@@ -5501,6 +5655,7 @@ class ValidationValidatorTest extends TestCase
         $this->assertTrue($v->passes());
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     public function testValidateImageDoesNotAllowPhpExtensionsOnImageMime()
     {
         $trans = $this->getIlluminateArrayTranslator();
@@ -5516,7 +5671,7 @@ class ValidationValidatorTest extends TestCase
     public function testValidateImageDimensions()
     {
         // Knowing that demo image.png has width = 3 and height = 2
-        $uploadedFile = new UploadedFile(__DIR__.'/fixtures/image.png', '', null, null, true);
+        $uploadedFile = new UploadedFile(__DIR__.'/Fixtures/image.png', '', null, null, true);
         $trans = $this->getIlluminateArrayTranslator();
 
         $v = new Validator($trans, ['x' => 'file'], ['x' => 'dimensions']);
@@ -5573,7 +5728,7 @@ class ValidationValidatorTest extends TestCase
         $this->assertTrue($v->fails());
 
         // Knowing that demo image2.png has width = 4 and height = 2
-        $uploadedFile = new UploadedFile(__DIR__.'/fixtures/image2.png', '', null, null, true);
+        $uploadedFile = new UploadedFile(__DIR__.'/Fixtures/image2.png', '', null, null, true);
         $trans = $this->getIlluminateArrayTranslator();
 
         // Ensure validation doesn't erroneously fail when ratio has no fractional part
@@ -5581,48 +5736,69 @@ class ValidationValidatorTest extends TestCase
         $this->assertTrue($v->passes());
 
         // This test fails without suppressing warnings on getimagesize() due to a read error.
-        $emptyUploadedFile = new UploadedFile(__DIR__.'/fixtures/empty.png', '', null, null, true);
+        $emptyUploadedFile = new UploadedFile(__DIR__.'/Fixtures/empty.png', '', null, null, true);
         $trans = $this->getIlluminateArrayTranslator();
 
         $v = new Validator($trans, ['x' => $emptyUploadedFile], ['x' => 'dimensions:min_width=1']);
         $this->assertTrue($v->fails());
 
         // Knowing that demo image3.png has width = 7 and height = 10
-        $uploadedFile = new UploadedFile(__DIR__.'/fixtures/image3.png', '', null, null, true);
+        $uploadedFile = new UploadedFile(__DIR__.'/Fixtures/image3.png', '', null, null, true);
         $trans = $this->getIlluminateArrayTranslator();
 
         // Ensure validation doesn't erroneously fail when ratio has no fractional part
         $v = new Validator($trans, ['x' => $uploadedFile], ['x' => 'dimensions:ratio=2/3']);
         $this->assertTrue($v->passes());
 
-        // Ensure svg images always pass as size is irrelevant (image/svg+xml)
-        $svgXmlUploadedFile = new UploadedFile(__DIR__.'/fixtures/image.svg', '', 'image/svg+xml', null, true);
+        // Ensure svg images fail unless svg is explicitly allowed for the attribute
+        $svgFiles = [
+            new UploadedFile(__DIR__.'/Fixtures/image.svg', '', 'image/svg+xml', null, true),
+            new File(__DIR__.'/Fixtures/image.svg', '', 'image/svg+xml', null, true),
+            new UploadedFile(__DIR__.'/Fixtures/image2.svg', '', 'image/svg', null, true),
+            new File(__DIR__.'/Fixtures/image2.svg', '', 'image/svg', null, true),
+        ];
         $trans = $this->getIlluminateArrayTranslator();
 
-        $v = new Validator($trans, ['x' => $svgXmlUploadedFile], ['x' => 'dimensions:max_width=1,max_height=1']);
+        foreach ($svgFiles as $svgFile) {
+            $v = new Validator($trans, ['x' => $svgFile], ['x' => 'dimensions:max_width=1,max_height=1']);
+            $this->assertTrue($v->fails());
+
+            $v = new Validator($trans, ['x' => $svgFile], ['x' => 'image|dimensions:max_width=1,max_height=1']);
+            $this->assertTrue($v->fails());
+
+            $v = new Validator($trans, ['x' => $svgFile], ['x' => 'mimes:png,jpg|dimensions:max_width=1,max_height=1']);
+            $this->assertTrue($v->fails());
+
+            $v = new Validator($trans, ['x' => $svgFile], ['x' => 'mimetypes:image/svg+xml,image/svg|dimensions:max_width=1,max_height=1']);
+            $this->assertTrue($v->passes());
+
+            $v = new Validator($trans, ['x' => $svgFile], ['x' => ['dimensions:max_width=1,max_height=1', 'mimetypes:image/svg+xml,image/svg']]);
+            $this->assertTrue($v->passes());
+
+            $v = new Validator($trans, ['x' => $svgFile], ['x' => ValidationRule::dimensions()->maxWidth(1)->maxHeight(1)]);
+            $this->assertTrue($v->fails());
+        }
+
+        // Ensure svg files detected as image/svg+xml pass when svg is allowed by a sibling rule
+        $svgXmlUploadedFile = new UploadedFile(__DIR__.'/Fixtures/image.svg', 'image.svg', 'image/svg+xml', null, true);
+
+        $v = new Validator($trans, ['x' => $svgXmlUploadedFile], ['x' => 'image:allow_svg|dimensions:max_width=1,max_height=1']);
         $this->assertTrue($v->passes());
 
-        $svgXmlFile = new File(__DIR__.'/fixtures/image.svg', '', 'image/svg+xml', null, true);
-        $trans = $this->getIlluminateArrayTranslator();
-
-        $v = new Validator($trans, ['x' => $svgXmlFile], ['x' => 'dimensions:max_width=1,max_height=1']);
+        $v = new Validator($trans, ['x' => $svgXmlUploadedFile], ['x' => 'mimes:png,svg|dimensions:max_width=1,max_height=1']);
         $this->assertTrue($v->passes());
 
-        // Ensure svg images always pass as size is irrelevant (image/svg)
-        $svgUploadedFile = new UploadedFile(__DIR__.'/fixtures/image2.svg', '', 'image/svg', null, true);
-        $trans = $this->getIlluminateArrayTranslator();
+        // Ensure raster images are still checked when svg is allowed
+        $uploadedFile = new UploadedFile(__DIR__.'/Fixtures/image.png', '', null, null, true);
 
-        $v = new Validator($trans, ['x' => $svgUploadedFile], ['x' => 'dimensions:max_width=1,max_height=1']);
-        $this->assertTrue($v->passes());
+        $v = new Validator($trans, ['x' => $uploadedFile], ['x' => 'image:allow_svg|dimensions:max_width=1']);
+        $this->assertTrue($v->fails());
 
-        $svgFile = new File(__DIR__.'/fixtures/image2.svg', '', 'image/svg', null, true);
-        $trans = $this->getIlluminateArrayTranslator();
-
-        $v = new Validator($trans, ['x' => $svgFile], ['x' => 'dimensions:max_width=1,max_height=1']);
+        $v = new Validator($trans, ['x' => $uploadedFile], ['x' => 'image:allow_svg|dimensions:max_width=10']);
         $this->assertTrue($v->passes());
 
         // Knowing that demo image4.png has width = 64 and height = 65
-        $uploadedFile = new UploadedFile(__DIR__.'/fixtures/image4.png', '', null, null, true);
+        $uploadedFile = new UploadedFile(__DIR__.'/Fixtures/image4.png', '', null, null, true);
         $trans = $this->getIlluminateArrayTranslator();
 
         // Ensure validation doesn't erroneously fail when ratio doesn't matches
@@ -5638,13 +5814,14 @@ class ValidationValidatorTest extends TestCase
         $this->assertTrue($v->passes());
 
         // Knowing that demo image5.png has width = 1366 and height = 768
-        $uploadedFile = new UploadedFile(__DIR__.'/fixtures/image5.png', '', null, null, true);
+        $uploadedFile = new UploadedFile(__DIR__.'/Fixtures/image5.png', '', null, null, true);
         $trans = $this->getIlluminateArrayTranslator();
 
         $v = new Validator($trans, ['x' => $uploadedFile], ['x' => 'dimensions:ratio=16/9']);
         $this->assertTrue($v->passes());
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     public function testValidateMimetypes()
     {
         $trans = $this->getIlluminateArrayTranslator();
@@ -5671,6 +5848,7 @@ class ValidationValidatorTest extends TestCase
         $this->assertTrue($v->passes());
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     public function testValidateMime()
     {
         $trans = $this->getIlluminateArrayTranslator();
@@ -5701,6 +5879,7 @@ class ValidationValidatorTest extends TestCase
         $this->assertTrue($v->passes());
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     public function testValidateExtension()
     {
         $trans = $this->getIlluminateArrayTranslator();
@@ -5733,6 +5912,7 @@ class ValidationValidatorTest extends TestCase
         $this->assertFalse($v->passes());
     }
 
+    #[AllowMockObjectsWithoutExpectations]
     public function testValidateMimeEnforcesPhpCheck()
     {
         $trans = $this->getIlluminateArrayTranslator();
@@ -6545,6 +6725,10 @@ class ValidationValidatorTest extends TestCase
         // Ensure commas are not interpreted as parameter separators
         $v = new Validator($trans, ['x' => 'foo bar'], ['x' => 'NotRegex:/x{3,}/i']);
         $this->assertTrue($v->passes());
+
+        // Ensure a failed match is not treated as no match
+        $v = new Validator($trans, ['x' => "foo\xFF"], ['x' => 'NotRegex:/foo/u']);
+        $this->assertFalse($v->passes());
     }
 
     public function testValidateDateAndFormat()
@@ -6942,6 +7126,19 @@ class ValidationValidatorTest extends TestCase
         $this->assertTrue($v->passes());
     }
 
+    public function testBeforeAndAfterDoNotThrowOnNonDateValues()
+    {
+        $trans = $this->getIlluminateArrayTranslator();
+        $v = new Validator($trans, ['start' => ['2000-01-01'], 'ends' => '2013-01-01'], ['start' => 'date', 'ends' => 'date|after:start']);
+        $this->assertTrue($v->fails());
+
+        $v = new Validator($trans, ['start' => ['2000-01-01'], 'ends' => '2013-01-01'], ['start' => 'date_format:Y-m-d', 'ends' => 'date_format:Y-m-d|after:start']);
+        $this->assertTrue($v->fails());
+
+        $v = new Validator($trans, ['x' => new DateTimeImmutable('2000-01-01')], ['x' => 'date_format:Y-m-d|before:2012-01-01']);
+        $this->assertTrue($v->fails());
+    }
+
     public function testWeakBeforeAndAfter()
     {
         $trans = $this->getIlluminateArrayTranslator();
@@ -7052,42 +7249,42 @@ class ValidationValidatorTest extends TestCase
     {
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['x' => 'foo'], ['x' => 'Required']);
-        $v->sometimes('x', 'Confirmed', function ($i) {
+        $v->sometimes('x', 'Confirmed', function ($i): bool {
             return $i->x === 'foo';
         });
         $this->assertEquals(['x' => ['Required', 'Confirmed']], $v->getRules());
 
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['x' => ''], ['y' => 'Required']);
-        $v->sometimes('x', 'Required', function ($i) {
+        $v->sometimes('x', 'Required', function ($i): bool {
             return true;
         });
         $this->assertEquals(['x' => ['Required'], 'y' => ['Required']], $v->getRules());
 
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['x' => 'foo'], ['x' => 'Required']);
-        $v->sometimes('x', 'Confirmed', function ($i) {
+        $v->sometimes('x', 'Confirmed', function ($i): bool {
             return $i->x === 'bar';
         });
         $this->assertEquals(['x' => ['Required']], $v->getRules());
 
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['x' => 'foo'], ['x' => 'Required']);
-        $v->sometimes('x', 'Foo|Bar', function ($i) {
+        $v->sometimes('x', 'Foo|Bar', function ($i): bool {
             return $i->x === 'foo';
         });
         $this->assertEquals(['x' => ['Required', 'Foo', 'Bar']], $v->getRules());
 
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['x' => 'foo'], ['x' => 'Required']);
-        $v->sometimes('x', ['Foo', 'Bar:Baz'], function ($i) {
+        $v->sometimes('x', ['Foo', 'Bar:Baz'], function ($i): bool {
             return $i->x === 'foo';
         });
         $this->assertEquals(['x' => ['Required', 'Foo', 'Bar:Baz']], $v->getRules());
 
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['foo' => [['name' => 'first', 'title' => null]]], []);
-        $v->sometimes('foo.*.name', 'Required|String', function ($i) {
+        $v->sometimes('foo.*.name', 'Required|String', function ($i): bool {
             return is_null($i['foo'][0]['title']);
         });
         $this->assertEquals(['foo.0.name' => ['Required', 'String']], $v->getRules());
@@ -7098,7 +7295,7 @@ class ValidationValidatorTest extends TestCase
         // ['users'] -> if users is not empty it must be validated as array
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['users' => [['name' => 'Taylor'], ['name' => 'Abigail']]], ['users.*.name' => 'required|string']);
-        $v->sometimes(['users'], 'array', function ($i, $item) {
+        $v->sometimes(['users'], 'array', function ($i, $item): bool {
             return $item !== null;
         });
         $this->assertEquals(['users' => ['array'], 'users.0.name' => ['required', 'string'], 'users.1.name' => ['required', 'string']], $v->getRules());
@@ -7106,7 +7303,7 @@ class ValidationValidatorTest extends TestCase
         // ['users'] -> if users is null no rules will be applied
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['users' => null], ['users.*.name' => 'required|string']);
-        $v->sometimes(['users'], 'array', function ($i, $item) {
+        $v->sometimes(['users'], 'array', function ($i, $item): bool {
             return (bool) $item;
         });
         $this->assertSame([], $v->getRules());
@@ -7114,7 +7311,7 @@ class ValidationValidatorTest extends TestCase
         // ['company.users'] -> if users is not empty it must be validated as array
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['company' => ['users' => [['name' => 'Taylor'], ['name' => 'Abigail']]]], ['company.users.*.name' => 'required|string']);
-        $v->sometimes(['company.users'], 'array', function ($i, $item) {
+        $v->sometimes(['company.users'], 'array', function ($i, $item): bool {
             return $item->users !== null;
         });
         $this->assertEquals(['company.users' => ['array'], 'company.users.0.name' => ['required', 'string'], 'company.users.1.name' => ['required', 'string']], $v->getRules());
@@ -7122,7 +7319,7 @@ class ValidationValidatorTest extends TestCase
         // ['company.users'] -> if users is null no rules will be applied
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['company' => ['users' => null]], ['company' => 'required', 'company.users.*.name' => 'required|string']);
-        $v->sometimes(['company.users'], 'array', function ($i, $item) {
+        $v->sometimes(['company.users'], 'array', function ($i, $item): bool {
             return (bool) $item->users;
         });
         $this->assertEquals(['company' => ['required']], $v->getRules());
@@ -7130,7 +7327,7 @@ class ValidationValidatorTest extends TestCase
         // ['company.*'] -> if users is not empty it must be validated as array
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['company' => ['users' => [['name' => 'Taylor'], ['name' => 'Abigail']]]], ['company.users.*.name' => 'required|string']);
-        $v->sometimes(['company.*'], 'array', function ($i, $item) {
+        $v->sometimes(['company.*'], 'array', function ($i, $item): bool {
             return $item !== null;
         });
         $this->assertEquals(['company.users' => ['array'], 'company.users.0.name' => ['required', 'string'], 'company.users.1.name' => ['required', 'string']], $v->getRules());
@@ -7138,7 +7335,7 @@ class ValidationValidatorTest extends TestCase
         // ['company.*'] -> if users is null no rules will be applied
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['company' => ['users' => null]], ['company' => 'required', 'company.users.*.name' => 'required|string']);
-        $v->sometimes(['company.*'], 'array', function ($i, $item) {
+        $v->sometimes(['company.*'], 'array', function ($i, $item): bool {
             return (bool) $item;
         });
         $this->assertEquals(['company' => ['required']], $v->getRules());
@@ -7146,7 +7343,7 @@ class ValidationValidatorTest extends TestCase
         // ['users.*'] -> all nested array items in users must be validated as array
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['users' => [['name' => 'Taylor'], ['name' => 'Abigail']]], ['users.*.name' => 'required|string']);
-        $v->sometimes(['users.*'], 'array', function ($i, $item) {
+        $v->sometimes(['users.*'], 'array', function ($i, $item): bool {
             return (bool) $item;
         });
         $this->assertEquals(['users.0' => ['array'], 'users.1' => ['array'], 'users.0.name' => ['required', 'string'], 'users.1.name' => ['required', 'string']], $v->getRules());
@@ -7154,7 +7351,7 @@ class ValidationValidatorTest extends TestCase
         // ['company.users.*'] -> all nested array items in users must be validated as array
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['company' => ['users' => [['name' => 'Taylor'], ['name' => 'Abigail']]]], ['company.users.*.name' => 'required|string']);
-        $v->sometimes(['company.users.*'], 'array', function () {
+        $v->sometimes(['company.users.*'], 'array', function (): bool {
             return true;
         });
         $this->assertEquals(['company.users.0' => ['array'], 'company.users.1' => ['array'], 'company.users.0.name' => ['required', 'string'], 'company.users.1.name' => ['required', 'string']], $v->getRules());
@@ -7162,7 +7359,7 @@ class ValidationValidatorTest extends TestCase
         // ['company.*.*'] -> all nested array items in users must be validated as array
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['company' => ['users' => [['name' => 'Taylor'], ['name' => 'Abigail']]]], ['company.users.*.name' => 'required|string']);
-        $v->sometimes(['company.*.*'], 'array', function ($i, $item) {
+        $v->sometimes(['company.*.*'], 'array', function ($i, $item): bool {
             return true;
         });
         $this->assertEquals(['company.users.0' => ['array'], 'company.users.1' => ['array'], 'company.users.0.name' => ['required', 'string'], 'company.users.1.name' => ['required', 'string']], $v->getRules());
@@ -7170,7 +7367,7 @@ class ValidationValidatorTest extends TestCase
         // ['user.profile.value'] -> multiple true cases, the item based condition does match and the optional validation is added
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['user' => ['profile' => ['photo' => 'image.jpg', 'type' => 'email', 'value' => 'test@test.com']]], ['user.profile.*' => ['required']]);
-        $v->sometimes(['user.profile.value'], 'email', function ($i, $item) {
+        $v->sometimes(['user.profile.value'], 'email', function ($i, $item): bool {
             return $item->type === 'email';
         });
         $v->sometimes('user.profile.photo', 'mimes:jpg,bmp,png', function ($i, $item) {
@@ -7181,7 +7378,7 @@ class ValidationValidatorTest extends TestCase
         // ['user.profile.value'] -> multiple true cases with middle wildcard, the item based condition does match and the optional validation is added
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['user' => ['profile' => ['photo' => 'image.jpg', 'type' => 'email', 'value' => 'test@test.com']]], ['user.profile.*' => ['required']]);
-        $v->sometimes('user.*.value', 'email', function ($i, $item) {
+        $v->sometimes('user.*.value', 'email', function ($i, $item): bool {
             return $item->type === 'email';
         });
         $v->sometimes('user.*.photo', 'mimes:jpg,bmp,png', function ($i, $item) {
@@ -7192,10 +7389,10 @@ class ValidationValidatorTest extends TestCase
         // ['profiles.*.value'] -> true and false cases for the same field with middle wildcard, the item based condition does match and the optional validation is added
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['profiles' => [['type' => 'email'], ['type' => 'string']]], ['profiles.*.value' => ['required']]);
-        $v->sometimes(['profiles.*.value'], 'email', function ($i, $item) {
+        $v->sometimes(['profiles.*.value'], 'email', function ($i, $item): bool {
             return $item->type === 'email';
         });
-        $v->sometimes('profiles.*.value', 'url', function ($i, $item) {
+        $v->sometimes('profiles.*.value', 'url', function ($i, $item): bool {
             return $item->type !== 'email';
         });
         $this->assertEquals(['profiles.0.value' => ['required', 'email'], 'profiles.1.value' => ['required', 'url']], $v->getRules());
@@ -7203,7 +7400,7 @@ class ValidationValidatorTest extends TestCase
         // ['profiles.*.value'] -> true case with middle wildcard, the item based condition does match and the optional validation is added
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['profiles' => [['type' => 'email'], ['type' => 'string']]], ['profiles.*.value' => ['required']]);
-        $v->sometimes(['profiles.*.value'], 'email', function ($i, $item) {
+        $v->sometimes(['profiles.*.value'], 'email', function ($i, $item): bool {
             return $item->type === 'email';
         });
         $this->assertEquals(['profiles.0.value' => ['required', 'email'], 'profiles.1.value' => ['required']], $v->getRules());
@@ -7211,7 +7408,7 @@ class ValidationValidatorTest extends TestCase
         // ['profiles.*.value'] -> false case with middle wildcard, the item based condition does not match and the optional validation is not added
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['profiles' => [['type' => 'string'], ['type' => 'string']]], ['profiles.*.value' => ['required']]);
-        $v->sometimes(['profiles.*.value'], 'email', function ($i, $item) {
+        $v->sometimes(['profiles.*.value'], 'email', function ($i, $item): bool {
             return $item->type === 'email';
         });
         $this->assertEquals(['profiles.0.value' => ['required'], 'profiles.1.value' => ['required']], $v->getRules());
@@ -7219,7 +7416,7 @@ class ValidationValidatorTest extends TestCase
         // ['users.profiles.*.value'] -> true case nested and with middle wildcard, the item based condition does match and the optional validation is added
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['users' => ['profiles' => [['type' => 'email'], ['type' => 'string']]]], ['users.profiles.*.value' => ['required']]);
-        $v->sometimes(['users.profiles.*.value'], 'email', function ($i, $item) {
+        $v->sometimes(['users.profiles.*.value'], 'email', function ($i, $item): bool {
             return $item->type === 'email';
         });
         $this->assertEquals(['users.profiles.0.value' => ['required', 'email'], 'users.profiles.1.value' => ['required']], $v->getRules());
@@ -7227,7 +7424,7 @@ class ValidationValidatorTest extends TestCase
         // ['users.*.*.value'] -> true case nested and with double middle wildcard, the item based condition does match and the optional validation is added
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['users' => ['profiles' => [['type' => 'email'], ['type' => 'string']]]], ['users.profiles.*.value' => ['required']]);
-        $v->sometimes(['users.*.*.value'], 'email', function ($i, $item) {
+        $v->sometimes(['users.*.*.value'], 'email', function ($i, $item): bool {
             return $item->type === 'email';
         });
         $this->assertEquals(['users.profiles.0.value' => ['required', 'email'], 'users.profiles.1.value' => ['required']], $v->getRules());
@@ -7235,7 +7432,7 @@ class ValidationValidatorTest extends TestCase
         // 'user.value' -> true case nested with string, the item based condition does match and the optional validation is added
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['user' => ['name' => 'username', 'type' => 'email', 'value' => 'test@test.com']], ['user.*' => ['required']]);
-        $v->sometimes('user.value', 'email', function ($i, $item) {
+        $v->sometimes('user.value', 'email', function ($i, $item): bool {
             return $item->type === 'email';
         });
         $this->assertEquals(['user.name' => ['required'], 'user.type' => ['required'], 'user.value' => ['required', 'email']], $v->getRules());
@@ -7243,7 +7440,7 @@ class ValidationValidatorTest extends TestCase
         // 'user.value' -> standard true case with string, the INPUT based condition does match and the optional validation is added
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['name' => 'username', 'type' => 'email', 'value' => 'test@test.com'], ['*' => ['required']]);
-        $v->sometimes('value', 'email', function ($i) {
+        $v->sometimes('value', 'email', function ($i): bool {
             return $i->type === 'email';
         });
         $this->assertEquals(['name' => ['required'], 'type' => ['required'], 'value' => ['required', 'email']], $v->getRules());
@@ -7251,7 +7448,7 @@ class ValidationValidatorTest extends TestCase
         // ['value'] -> standard true case with array, the INPUT based condition does match and the optional validation is added
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['name' => 'username', 'type' => 'email', 'value' => 'test@test.com'], ['*' => ['required']]);
-        $v->sometimes(['value'], 'email', function ($i, $item) {
+        $v->sometimes(['value'], 'email', function ($i, $item): bool {
             return $i->type === 'email';
         });
         $this->assertEquals(['name' => ['required'], 'type' => ['required'], 'value' => ['required', 'email']], $v->getRules());
@@ -7267,7 +7464,7 @@ class ValidationValidatorTest extends TestCase
         // ['attendee.*'] -> if attendee name is set, all other fields will be required as well
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['attendee' => ['name' => 'Taylor', 'title' => 'Creator of Laravel', 'type' => 'Developer']], ['attendee.*' => 'string']);
-        $v->sometimes(['attendee.*'], 'required', function ($i, $item) {
+        $v->sometimes(['attendee.*'], 'required', function ($i, $item): bool {
             return (bool) $item;
         });
         $this->assertEquals(['attendee.name' => ['string', 'required'], 'attendee.title' => ['string', 'required'], 'attendee.type' => ['string', 'required']], $v->getRules());
@@ -7282,7 +7479,7 @@ class ValidationValidatorTest extends TestCase
                 ['start' => '2016-04-19', 'end' => '2017-04-19'],
             ],
         ], []);
-        $v->sometimes('foo.*.start', ['before:foo.*.end'], function () {
+        $v->sometimes('foo.*.start', ['before:foo.*.end'], function (): bool {
             return true;
         });
         $this->assertTrue($v->passes());
@@ -7292,7 +7489,7 @@ class ValidationValidatorTest extends TestCase
                 ['start' => '2016-04-19', 'end' => '2017-04-19'],
             ],
         ], []);
-        $v->sometimes('foo.*.start', 'before:foo.*.end', function () {
+        $v->sometimes('foo.*.start', 'before:foo.*.end', function (): bool {
             return true;
         });
         $this->assertTrue($v->passes());
@@ -7302,7 +7499,7 @@ class ValidationValidatorTest extends TestCase
                 ['start' => '2016-04-19', 'end' => '2017-04-19'],
             ],
         ], []);
-        $v->sometimes('foo.*.end', ['before:foo.*.start'], function () {
+        $v->sometimes('foo.*.end', ['before:foo.*.start'], function (): bool {
             return true;
         });
 
@@ -7313,7 +7510,7 @@ class ValidationValidatorTest extends TestCase
                 ['start' => '2016-04-19', 'end' => '2017-04-19'],
             ],
         ], []);
-        $v->sometimes('foo.*.end', ['after:foo.*.start'], function () {
+        $v->sometimes('foo.*.end', ['after:foo.*.start'], function (): bool {
             return true;
         });
         $this->assertTrue($v->passes());
@@ -7323,7 +7520,7 @@ class ValidationValidatorTest extends TestCase
                 ['start' => '2016-04-19', 'end' => '2017-04-19'],
             ],
         ], []);
-        $v->sometimes('foo.*.start', ['after:foo.*.end'], function () {
+        $v->sometimes('foo.*.start', ['after:foo.*.end'], function (): bool {
             return true;
         });
         $this->assertTrue($v->fails());
@@ -7334,7 +7531,7 @@ class ValidationValidatorTest extends TestCase
         $trans = $this->getIlluminateArrayTranslator();
         $trans->addLines(['validation.foo' => 'foo!'], 'en');
         $v = new Validator($trans, ['name' => 'taylor'], ['name' => 'foo']);
-        $v->addExtension('foo', function () {
+        $v->addExtension('foo', function (): bool {
             return false;
         });
         $this->assertFalse($v->passes());
@@ -7344,7 +7541,7 @@ class ValidationValidatorTest extends TestCase
         $trans = $this->getIlluminateArrayTranslator();
         $trans->addLines(['validation.foo_bar' => 'foo!'], 'en');
         $v = new Validator($trans, ['name' => 'taylor'], ['name' => 'foo_bar']);
-        $v->addExtension('FooBar', function () {
+        $v->addExtension('FooBar', function (): bool {
             return false;
         });
         $this->assertFalse($v->passes());
@@ -7353,7 +7550,7 @@ class ValidationValidatorTest extends TestCase
 
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['name' => 'taylor'], ['name' => 'foo_bar']);
-        $v->addExtension('FooBar', function () {
+        $v->addExtension('FooBar', function (): bool {
             return false;
         });
         $v->setFallbackMessages(['foo_bar' => 'foo!']);
@@ -7364,7 +7561,7 @@ class ValidationValidatorTest extends TestCase
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['name' => 'taylor'], ['name' => 'foo_bar']);
         $v->addExtensions([
-            'FooBar' => function () {
+            'FooBar' => function (): bool {
                 return false;
             },
         ]);
@@ -7379,12 +7576,8 @@ class ValidationValidatorTest extends TestCase
         $trans = $this->getIlluminateArrayTranslator();
         $trans->addLines(['validation.foo' => 'foo!'], 'en');
         $v = new Validator($trans, ['name' => 'taylor'], ['name' => 'foo']);
-        $container = Mockery::mock(Container::class);
-        $v->setContainer($container);
-        $v->addExtension('foo', 'Foo@bar');
-        $foo = Mockery::mock(stdClass::class);
-        $container->expects('make')->with('Foo')->andReturn($foo);
-        $foo->expects('bar')->andReturn(false);
+        $v->setContainer(new Container);
+        $v->addExtension('foo', ClassBasedValidatorStub::class.'@bar');
         $this->assertFalse($v->passes());
         $v->messages()->setFormat(':message');
         $this->assertSame('foo!', $v->messages()->first('name'));
@@ -7395,12 +7588,8 @@ class ValidationValidatorTest extends TestCase
         $trans = $this->getIlluminateArrayTranslator();
         $trans->addLines(['validation.foo' => 'foo!'], 'en');
         $v = new Validator($trans, ['name' => 'taylor'], ['name' => 'foo']);
-        $container = Mockery::mock(Container::class);
-        $v->setContainer($container);
-        $v->addExtension('foo', 'Foo');
-        $foo = Mockery::mock(stdClass::class);
-        $container->expects('make')->with('Foo')->andReturn($foo);
-        $foo->expects('validate')->andReturn(false);
+        $v->setContainer(new Container);
+        $v->addExtension('foo', ConventionalValidatorStub::class);
         $this->assertFalse($v->passes());
         $v->messages()->setFormat(':message');
         $this->assertSame('foo!', $v->messages()->first('name'));
@@ -7410,7 +7599,7 @@ class ValidationValidatorTest extends TestCase
     {
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, [], ['implicit_rule' => 'foo']);
-        $v->addImplicitExtension('implicit_rule', function () {
+        $v->addImplicitExtension('implicit_rule', function (): bool {
             return true;
         });
         $this->assertTrue($v->passes());
@@ -7425,7 +7614,7 @@ class ValidationValidatorTest extends TestCase
             ],
             ['*.name' => 'dependent_rule:*.age']
         );
-        $v->addDependentExtension('dependent_rule', function ($name) use ($v) {
+        $v->addDependentExtension('dependent_rule', function ($name) use ($v): bool {
             return Arr::get($v->getData(), $name) === 'Jamie';
         });
         $this->assertTrue($v->passes());
@@ -7629,7 +7818,7 @@ class ValidationValidatorTest extends TestCase
         $this->assertFalse($v->fails());
 
         $v = new Validator($trans, ['foo.bar' => 'valid'], []);
-        $v->sometimes('foo\.bar', 'required', fn () => true);
+        $v->sometimes('foo\.bar', 'required', fn (): bool => true);
         $this->assertFalse($v->fails());
 
         $v = new Validator($trans, ['name' => 'ab'], ['name' => 'required']);
@@ -8058,6 +8247,22 @@ class ValidationValidatorTest extends TestCase
         $this->assertTrue($v->messages()->has('foo.0.bar.1.name'));
     }
 
+    public function testValidateImplicitEachWithAsterisksRequiredIfAndEmptyKey()
+    {
+        $trans = $this->getIlluminateArrayTranslator();
+
+        $v = new Validator($trans, [
+            'users' => [
+                '' => ['role' => 'admin'],
+            ],
+        ], [
+            'users.*.invite_code' => ['Required_if:users.*.role,admin'],
+        ]);
+
+        $this->assertFalse($v->passes());
+        $this->assertTrue($v->messages()->has('users..invite_code'));
+    }
+
     public function testValidateImplicitEachWithAsterisksRequiredUnless()
     {
         $trans = $this->getIlluminateArrayTranslator();
@@ -8364,6 +8569,13 @@ class ValidationValidatorTest extends TestCase
 
         $data = ['cat' => ['cat1' => ['name' => '1', 'price' => 1]], ['cat2' => ['name' => 2]]];
         $this->assertEquals(['cat' => ['cat1' => ['name' => '1']]], ValidationData::extractDataFromPath('cat.cat1.name', $data));
+
+        $data = ['cat' => ['name' => '__missing__', 'age' => null]];
+        $this->assertSame(['cat' => ['name' => '__missing__']], ValidationData::extractDataFromPath('cat.name', $data));
+        $this->assertSame(['cat' => ['age' => null]], ValidationData::extractDataFromPath('cat.age', $data));
+        $this->assertSame([], ValidationData::extractDataFromPath('cat.absent', $data));
+        $this->assertSame($data, ValidationData::extractDataFromPath(null, $data));
+        $this->assertSame([], ValidationData::extractDataFromPath(null, []));
     }
 
     public function testParsingTablesFromModels()
@@ -8613,7 +8825,7 @@ class ValidationValidatorTest extends TestCase
             $this->getIlluminateArrayTranslator(),
             ['name' => 'taylor'],
             [
-                'name.*' => function ($attribute, $value, $fail) {
+                'name.*' => function ($attribute, $value, $fail): void {
                     if ($value !== 'taylor') {
                         $fail(':attribute was '.$value.' instead of taylor');
                     }
@@ -8628,7 +8840,7 @@ class ValidationValidatorTest extends TestCase
             $this->getIlluminateArrayTranslator(),
             ['name' => 'adam'],
             [
-                'name' => function ($attribute, $value, $fail) {
+                'name' => function ($attribute, $value, $fail): void {
                     if ($value !== 'taylor') {
                         $fail(':attribute was '.$value.' instead of taylor');
                     }
@@ -8656,7 +8868,7 @@ class ValidationValidatorTest extends TestCase
                         return ':attribute must be AR or TX';
                     }
                 },
-                'name' => function ($attribute, $value, $fail) {
+                'name' => function ($attribute, $value, $fail): void {
                     if ($value !== 'taylor') {
                         $fail(':attribute must be taylor');
                     }
@@ -8664,7 +8876,7 @@ class ValidationValidatorTest extends TestCase
                 'number' => [
                     'required',
                     'integer',
-                    function ($attribute, $value, $fail) {
+                    function ($attribute, $value, $fail): void {
                         if ($value % 4 !== 0) {
                             $fail(':attribute must be divisible by 4');
                         }
@@ -8986,7 +9198,7 @@ class ValidationValidatorTest extends TestCase
         $post = ['first' => 'john', 'preferred' => 'john', 'last' => 'doe', 'type' => 'admin'];
 
         $v = new Validator($this->getIlluminateArrayTranslator(), $post, ['first' => 'required', 'preferred' => 'required']);
-        $v->sometimes('type', 'required', function () {
+        $v->sometimes('type', 'required', function (): bool {
             return false;
         });
         $data = $v->validate();
@@ -9001,7 +9213,7 @@ class ValidationValidatorTest extends TestCase
         $rules = ['nested.foo' => 'required', 'array.*' => 'integer'];
 
         $v = new Validator($this->getIlluminateArrayTranslator(), $post, $rules);
-        $v->sometimes('type', 'required', function () {
+        $v->sometimes('type', 'required', function (): bool {
             return false;
         });
         $data = $v->validate();
@@ -9014,7 +9226,7 @@ class ValidationValidatorTest extends TestCase
         $post = ['nested' => ['foo' => 'bar', 'with' => 'extras', 'type' => 'admin']];
 
         $v = new Validator($this->getIlluminateArrayTranslator(), $post, ['nested.foo' => 'required']);
-        $v->sometimes('nested.type', 'required', function () {
+        $v->sometimes('nested.type', 'required', function (): bool {
             return false;
         });
         $data = $v->validate();
@@ -9027,7 +9239,7 @@ class ValidationValidatorTest extends TestCase
         $post = ['nested' => [['bar' => 'baz', 'with' => 'extras', 'type' => 'admin'], ['bar' => 'baz2', 'with' => 'extras', 'type' => 'admin']]];
 
         $v = new Validator($this->getIlluminateArrayTranslator(), $post, ['nested.*.bar' => 'required']);
-        $v->sometimes('nested.*.type', 'required', function () {
+        $v->sometimes('nested.*.type', 'required', function (): bool {
             return false;
         });
         $data = $v->validate();
@@ -9040,7 +9252,7 @@ class ValidationValidatorTest extends TestCase
         $post = ['first' => 'john', 'preferred' => 'john', 'last' => 'doe', 'type' => 'admin'];
 
         $v = new Validator($this->getIlluminateArrayTranslator(), $post, ['first' => 'required', 'preferred' => 'required']);
-        $v->sometimes('type', 'required', function () {
+        $v->sometimes('type', 'required', function (): bool {
             return false;
         });
         $data = $v->validate();
@@ -9056,7 +9268,7 @@ class ValidationValidatorTest extends TestCase
 
         $validateCount = 0;
         $v = new Validator($this->getIlluminateArrayTranslator(), $post, ['first' => 'required', 'preferred' => 'required']);
-        $v->after(function () use (&$validateCount) {
+        $v->after(function () use (&$validateCount): void {
             $validateCount++;
         });
         $data = $v->validate();
@@ -9793,6 +10005,58 @@ class ValidationValidatorTest extends TestCase
         $this->assertSame(['mouse' => null], $validator->invalid());
     }
 
+    public function testExcludedAttributesDoNotExcludeAttributesSharingTheirName()
+    {
+        $validator = new Validator(
+            $this->getIlluminateArrayTranslator(),
+            ['price' => ['amount' => 10], 'price_note' => 'On sale'],
+            ['price' => 'exclude|array', 'price.amount' => 'integer', 'price_note' => 'string']
+        );
+
+        $this->assertTrue($validator->passes());
+        $this->assertSame(['price_note' => 'On sale'], $validator->validated());
+    }
+
+    #[DataProvider('excludeRulesWithDotsAndAsterisksInKeysProvider')]
+    public function testExcludeRulesRemoveAttributesWhenArrayKeysContainDotsOrAsterisks($key, $rules, $item, $expectedItem)
+    {
+        $validator = new Validator($this->getIlluminateArrayTranslator(), ['items' => [$key => $item]], $rules);
+
+        $this->assertTrue($validator->passes());
+        $this->assertSame(['items' => [$key => $expectedItem]], $validator->validated());
+    }
+
+    public static function excludeRulesWithDotsAndAsterisksInKeysProvider()
+    {
+        $cases = [
+            'exclude' => [['items.*.name' => 'string', 'items.*.role' => 'exclude'], ['name' => 'n', 'role' => 'admin'], ['name' => 'n']],
+            'exclude_if' => [['items.*.type' => 'string', 'items.*.role' => 'exclude_if:items.*.type,guest'], ['type' => 'guest', 'role' => 'admin'], ['type' => 'guest']],
+            'exclude_unless' => [['items.*.type' => 'string', 'items.*.role' => 'exclude_unless:items.*.type,admin'], ['type' => 'guest', 'role' => 'admin'], ['type' => 'guest']],
+            'exclude_with' => [['items.*.type' => 'string', 'items.*.role' => 'exclude_with:items.*.type'], ['type' => 'guest', 'role' => 'admin'], ['type' => 'guest']],
+            'exclude_without' => [['items.*.name' => 'string', 'items.*.role' => 'exclude_without:items.*.type'], ['name' => 'n', 'role' => 'admin'], ['name' => 'n']],
+            'ValidationRule::excludeIf' => [['items.*.name' => 'string', 'items.*.role' => [ValidationRule::excludeIf(true), 'string']], ['name' => 'n', 'role' => 'admin'], ['name' => 'n']],
+            'excluded parent' => [['items.*.name' => 'string', 'items.*.meta' => 'exclude', 'items.*.meta.role' => 'string'], ['name' => 'n', 'meta' => ['role' => 'admin']], ['name' => 'n']],
+        ];
+
+        foreach ($cases as $name => [$rules, $item, $expectedItem]) {
+            foreach (['a.b', '*'] as $key) {
+                yield "{$name} with key {$key}" => [$key, $rules, $item, $expectedItem];
+            }
+        }
+    }
+
+    public function testExcludeRuleForDottedKeyOnlyExcludesItsOwnAttribute()
+    {
+        $validator = new Validator(
+            $this->getIlluminateArrayTranslator(),
+            ['items' => ['x.options.0' => ['custom' => 0, 'price' => 1], 'x' => ['options' => [['price' => -100]]]]],
+            ['items' => 'array', 'items.*.price' => 'exclude_unless:items.*.custom,1', 'items.*.options.*.price' => 'required|integer|min:0']
+        );
+
+        $this->assertTrue($validator->fails());
+        $this->assertSame(['items.x.options.0.price'], $validator->errors()->keys());
+    }
+
     public function testExcludeWithValuesAreReallyRemoved()
     {
         $validator = new Validator(
@@ -9984,7 +10248,7 @@ class ValidationValidatorTest extends TestCase
     {
         $trans = $this->getIlluminateArrayTranslator();
         $trans->addLines(['validation.translated-error' => 'Translated error message.'], 'en');
-        $rule = function ($attribute, $value, $fail) {
+        $rule = function ($attribute, $value, $fail): void {
             $fail('validation.translated-error')->translate();
             $fail('validation.not-translated-message')->translate();
         };
@@ -10003,7 +10267,7 @@ class ValidationValidatorTest extends TestCase
     public function testItCanSpecifyTheValidationErrorKeyForTheErrorMessageForClosureBasedRules()
     {
         $trans = $this->getIlluminateArrayTranslator();
-        $rule = function ($attribute, $value, $fail) {
+        $rule = function ($attribute, $value, $fail): void {
             $fail('bar.baz', 'Another attribute error.');
             $fail('This attribute error.');
         };
@@ -10154,6 +10418,51 @@ class ValidationValidatorTest extends TestCase
         ], $validator->messages()->keys());
     }
 
+    #[DataProvider('untrimmableWhitespaceLiteralParameterRules')]
+    public function testItFailsSizeRulesForNumericStringsWithUntrimmableWhitespaceWithoutThrowing($value, $rule)
+    {
+        $trans = $this->getIlluminateArrayTranslator();
+        $validator = new Validator($trans, ['foo' => $value], ['foo' => ['numeric', $rule]]);
+
+        $this->assertFalse($validator->passes());
+    }
+
+    public static function untrimmableWhitespaceLiteralParameterRules()
+    {
+        $data = [];
+
+        foreach (["\x0C5", "5\x0C"] as $value) {
+            foreach (['min:3', 'max:3', 'size:3', 'between:1,5', 'gt:0', 'lt:10', 'gte:0', 'lte:10'] as $rule) {
+                $data[] = [$value, $rule];
+            }
+        }
+
+        return $data;
+    }
+
+    #[DataProvider('untrimmableWhitespaceFieldComparisonRules')]
+    public function testItFailsFieldComparisonRulesForUntrimmableWhitespaceWithoutThrowing($data, $rule)
+    {
+        $trans = $this->getIlluminateArrayTranslator();
+        $validator = new Validator($trans, $data, ['foo' => ['numeric', $rule]]);
+
+        $this->assertFalse($validator->passes());
+    }
+
+    public static function untrimmableWhitespaceFieldComparisonRules()
+    {
+        $data = [];
+
+        foreach (['gt:bar', 'lt:bar', 'gte:bar', 'lte:bar'] as $rule) {
+            foreach (["\x0C5", "5\x0C"] as $value) {
+                $data[] = [['foo' => $value, 'bar' => 5], $rule];
+                $data[] = [['foo' => 5, 'bar' => $value], $rule];
+            }
+        }
+
+        return $data;
+    }
+
     #[DataProvider('outsideRangeExponents')]
     public function testItLimitsLengthOfScientificNotationExponent($value)
     {
@@ -10161,6 +10470,26 @@ class ValidationValidatorTest extends TestCase
         $validator = new Validator($trans, ['foo' => $value], ['foo' => 'numeric|min:3']);
 
         $this->assertFalse($validator->passes());
+    }
+
+    #[DataProvider('outsideRangeExponentRules')]
+    public function testItLimitsScientificNotationExponentForMultipleOfAndFieldComparisons($data, $rule)
+    {
+        $trans = $this->getIlluminateArrayTranslator();
+        $validator = new Validator($trans, $data, ['foo' => ['numeric', $rule]]);
+
+        $this->assertFalse($validator->passes());
+    }
+
+    public static function outsideRangeExponentRules()
+    {
+        return [
+            [['foo' => '1e-100000000'], 'multiple_of:2'],
+            [['foo' => '1e-100000000', 'bar' => 2], 'gt:bar'],
+            [['foo' => '1e-100000000', 'bar' => 2], 'gte:bar'],
+            [['foo' => '1e-100000000', 'bar' => 2], 'lt:bar'],
+            [['foo' => '1e-100000000', 'bar' => 2], 'lte:bar'],
+        ];
     }
 
     public static function outsideRangeExponents()
@@ -10261,7 +10590,7 @@ class ValidationValidatorTest extends TestCase
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['text' => 'abcdef'], ['text' => 'string|max:5']);
 
-        $result = $v->whenFails(function () {
+        $result = $v->whenFails(function (): string {
             return 'whenFails';
         });
 
@@ -10269,7 +10598,7 @@ class ValidationValidatorTest extends TestCase
 
         $v = new Validator($trans, ['text' => 'abc'], ['text' => 'string|max:5']);
 
-        $result = $v->whenFails(function () {
+        $result = $v->whenFails(function (): string {
             return 'whenFails';
         });
 
@@ -10277,9 +10606,9 @@ class ValidationValidatorTest extends TestCase
 
         $v = new Validator($trans, ['text' => 'abc'], ['text' => 'string|max:5']);
 
-        $result = $v->whenFails(function () {
+        $result = $v->whenFails(function (): string {
             return 'whenFails';
-        }, function () {
+        }, function (): string {
             return 'whenNotFails';
         });
 
@@ -10291,7 +10620,7 @@ class ValidationValidatorTest extends TestCase
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['text' => 'abc'], ['text' => 'string|max:5']);
 
-        $result = $v->whenPasses(function () {
+        $result = $v->whenPasses(function (): string {
             return 'whenPasses';
         });
 
@@ -10299,7 +10628,7 @@ class ValidationValidatorTest extends TestCase
 
         $v = new Validator($trans, ['text' => 'abcdef'], ['text' => 'string|max:5']);
 
-        $result = $v->whenPasses(function () {
+        $result = $v->whenPasses(function (): string {
             return 'whenPasses';
         });
 
@@ -10307,9 +10636,9 @@ class ValidationValidatorTest extends TestCase
 
         $v = new Validator($trans, ['text' => 'abcdef'], ['text' => 'string|max:5']);
 
-        $result = $v->whenPasses(function () {
+        $result = $v->whenPasses(function (): string {
             return 'whenPasses';
-        }, function () {
+        }, function (): string {
             return 'whenNotPasses';
         });
 
@@ -10318,7 +10647,7 @@ class ValidationValidatorTest extends TestCase
 
     protected function getTranslator()
     {
-        return Mockery::mock(TranslatorContract::class);
+        return Double::for(TranslatorContract::class);
     }
 
     public function getIlluminateArrayTranslator()
@@ -10326,6 +10655,27 @@ class ValidationValidatorTest extends TestCase
         return new Translator(
             new ArrayLoader, 'en'
         );
+    }
+}
+
+class ClassBasedValidatorStub
+{
+    public function replace(): string
+    {
+        return 'replaced!';
+    }
+
+    public function bar(): bool
+    {
+        return false;
+    }
+}
+
+class ConventionalValidatorStub
+{
+    public function validate(): bool
+    {
+        return false;
     }
 }
 

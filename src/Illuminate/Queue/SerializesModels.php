@@ -23,7 +23,7 @@ trait SerializesModels
         $reflectionClass = new ReflectionClass($this);
 
         [$class, $properties, $classLevelWithoutRelations] = [
-            get_class($this),
+            $this::class,
             $reflectionClass->getProperties(),
             ! is_null(Reflector::getClassAttribute($this, WithoutRelations::class, ascend: true)),
         ];
@@ -68,14 +68,13 @@ trait SerializesModels
     /**
      * Restore the model after serialization.
      *
-     * @param  array  $values
      * @return void
      */
     public function __unserialize(array $values)
     {
         $properties = (new ReflectionClass($this))->getProperties();
 
-        $class = get_class($this);
+        $class = $this::class;
 
         foreach ($properties as $property) {
             if ($property->isStatic()) {
@@ -103,7 +102,6 @@ trait SerializesModels
     /**
      * Get the property value for the given property.
      *
-     * @param  \ReflectionProperty  $property
      * @return mixed
      */
     protected function getPropertyValue(ReflectionProperty $property)

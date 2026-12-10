@@ -4,15 +4,20 @@ namespace Illuminate\Tests\Database;
 
 use Closure;
 use Illuminate\Database\Connection;
+use Illuminate\Database\MariaDbConnection;
+use Illuminate\Database\MySqlConnection;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Database\Schema\Builder;
 use Illuminate\Database\Schema\Grammars\MySqlGrammar;
 use Illuminate\Tests\Database\Fixtures\Models\User;
-use Mockery;
+use JMac\Testing\Double;
+use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
 class DatabaseSchemaBlueprintTest extends TestCase
 {
+    use VerifiesDoubles;
+
     protected function tearDown(): void
     {
         Builder::$defaultMorphKeyType = 'int';
@@ -106,14 +111,14 @@ class DatabaseSchemaBlueprintTest extends TestCase
         $getSql = function ($grammar, $mysql57 = false) {
             if ($grammar === 'MySql') {
                 $connection = $this->getConnection($grammar);
-                $mysql57 ? $connection->shouldReceive('getServerVersion')->andReturn('5.7') : $connection->shouldReceive('getServerVersion')->andReturn('8.0.13');
-                $connection->shouldReceive('isMaria')->andReturn(false);
+                $mysql57 ? $connection->expects('getServerVersion')->returns('5.7') : $connection->expects('getServerVersion')->returns('8.0.13');
+                $connection->expects('isMaria')->returns(false);
 
-                return (new Blueprint($connection, 'users', function ($table) {
+                return (new Blueprint($connection, 'users', function ($table): void {
                     $table->date('created')->useCurrent();
                 }))->toSql();
             } else {
-                return $this->getBlueprint($grammar, 'users', function ($table) {
+                return $this->getBlueprint($grammar, 'users', function ($table): void {
                     $table->date('created')->useCurrent();
                 })->toSql();
             }
@@ -129,7 +134,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
     public function testDefaultCurrentDateTime()
     {
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'users', function ($table) {
+            return $this->getBlueprint($grammar, 'users', function ($table): void {
                 $table->dateTime('created')->useCurrent();
             })->toSql();
         };
@@ -143,7 +148,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
     public function testDefaultCurrentTimestamp()
     {
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'users', function ($table) {
+            return $this->getBlueprint($grammar, 'users', function ($table): void {
                 $table->timestamp('created')->useCurrent();
             })->toSql();
         };
@@ -159,14 +164,14 @@ class DatabaseSchemaBlueprintTest extends TestCase
         $getSql = function ($grammar, $mysql57 = false) {
             if ($grammar === 'MySql') {
                 $connection = $this->getConnection($grammar);
-                $mysql57 ? $connection->shouldReceive('getServerVersion')->andReturn('5.7') : $connection->shouldReceive('getServerVersion')->andReturn('8.0.13');
-                $connection->shouldReceive('isMaria')->andReturn(false);
+                $mysql57 ? $connection->expects('getServerVersion')->returns('5.7') : $connection->expects('getServerVersion')->returns('8.0.13');
+                $connection->expects('isMaria')->returns(false);
 
-                return (new Blueprint($connection, 'users', function ($table) {
+                return (new Blueprint($connection, 'users', function ($table): void {
                     $table->year('birth_year')->useCurrent();
                 }))->toSql();
             } else {
-                return $this->getBlueprint($grammar, 'users', function ($table) {
+                return $this->getBlueprint($grammar, 'users', function ($table): void {
                     $table->year('birth_year')->useCurrent();
                 })->toSql();
             }
@@ -182,7 +187,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
     public function testRemoveColumn()
     {
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'users', function ($table) {
+            return $this->getBlueprint($grammar, 'users', function ($table): void {
                 $table->string('foo');
                 $table->string('remove_this');
                 $table->removeColumn('remove_this');
@@ -196,10 +201,13 @@ class DatabaseSchemaBlueprintTest extends TestCase
     {
         $getSql = function ($grammar) {
             $connection = $this->getConnection($grammar);
-            $connection->shouldReceive('getServerVersion')->andReturn('8.0.4');
-            $connection->shouldReceive('isMaria')->andReturn(false);
 
-            return (new Blueprint($connection, 'users', function ($table) {
+            if ($grammar === 'MySql') {
+                $connection->expects('getServerVersion')->returns('8.0.4');
+                $connection->expects('isMaria')->returns(false);
+            }
+
+            return (new Blueprint($connection, 'users', function ($table): void {
                 $table->renameColumn('foo', 'bar');
             }))->toSql();
         };
@@ -213,15 +221,15 @@ class DatabaseSchemaBlueprintTest extends TestCase
     public function testNativeRenameColumnOnMysql57()
     {
         $connection = $this->getConnection('MySql');
-        $connection->shouldReceive('isMaria')->andReturn(false);
-        $connection->shouldReceive('getServerVersion')->andReturn('5.7');
-        $connection->getSchemaBuilder()->shouldReceive('getColumns')->andReturn([
+        $connection->expects('isMaria')->returns(false);
+        $connection->allows('getServerVersion')->returns('5.7');
+        $connection->getSchemaBuilder()->allows('getColumns')->returns([
             ['name' => 'name', 'type' => 'varchar(255)', 'type_name' => 'varchar', 'nullable' => true, 'collation' => 'utf8mb4_unicode_ci', 'default' => 'foo', 'comment' => null, 'auto_increment' => false, 'generation' => null],
             ['name' => 'id', 'type' => 'bigint unsigned', 'type_name' => 'bigint', 'nullable' => false, 'collation' => null, 'default' => null, 'comment' => 'lorem ipsum', 'auto_increment' => true, 'generation' => null],
             ['name' => 'generated', 'type' => 'int', 'type_name' => 'int', 'nullable' => false, 'collation' => null, 'default' => null, 'comment' => null, 'auto_increment' => false, 'generation' => ['type' => 'stored', 'expression' => 'expression']],
         ]);
 
-        $blueprint = new Blueprint($connection, 'users', function ($table) {
+        $blueprint = new Blueprint($connection, 'users', function ($table): void {
             $table->renameColumn('name', 'title');
             $table->renameColumn('id', 'key');
             $table->renameColumn('generated', 'new_generated');
@@ -237,16 +245,15 @@ class DatabaseSchemaBlueprintTest extends TestCase
     public function testNativeRenameColumnOnLegacyMariaDB()
     {
         $connection = $this->getConnection('MariaDb');
-        $connection->shouldReceive('isMaria')->andReturn(true);
-        $connection->shouldReceive('getServerVersion')->andReturn('10.1.35');
-        $connection->getSchemaBuilder()->shouldReceive('getColumns')->andReturn([
+        $connection->allows('getServerVersion')->returns('10.1.35');
+        $connection->getSchemaBuilder()->allows('getColumns')->returns([
             ['name' => 'name', 'type' => 'varchar(255)', 'type_name' => 'varchar', 'nullable' => true, 'collation' => 'utf8mb4_unicode_ci', 'default' => 'foo', 'comment' => null, 'auto_increment' => false, 'generation' => null],
             ['name' => 'id', 'type' => 'bigint unsigned', 'type_name' => 'bigint', 'nullable' => false, 'collation' => null, 'default' => null, 'comment' => 'lorem ipsum', 'auto_increment' => true, 'generation' => null],
             ['name' => 'generated', 'type' => 'int', 'type_name' => 'int', 'nullable' => false, 'collation' => null, 'default' => null, 'comment' => null, 'auto_increment' => false, 'generation' => ['type' => 'stored', 'expression' => 'expression']],
             ['name' => 'foo', 'type' => 'int', 'type_name' => 'int', 'nullable' => true, 'collation' => null, 'default' => 'NULL', 'comment' => null, 'auto_increment' => false, 'generation' => null],
         ]);
 
-        $blueprint = new Blueprint($connection, 'users', function ($table) {
+        $blueprint = new Blueprint($connection, 'users', function ($table): void {
             $table->renameColumn('name', 'title');
             $table->renameColumn('id', 'key');
             $table->renameColumn('generated', 'new_generated');
@@ -264,7 +271,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
     public function testDropColumn()
     {
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'users', function ($table) {
+            return $this->getBlueprint($grammar, 'users', function ($table): void {
                 $table->dropColumn('foo');
             })->toSql();
         };
@@ -277,7 +284,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
 
     public function testNativeColumnModifyingOnMySql()
     {
-        $blueprint = $this->getBlueprint('MySql', 'users', function ($table) {
+        $blueprint = $this->getBlueprint('MySql', 'users', function ($table): void {
             $table->double('amount')->nullable()->invisible()->after('name')->change();
             $table->timestamp('added_at', 4)->nullable(false)->useCurrent()->useCurrentOnUpdate()->change();
             $table->enum('difficulty', ['easy', 'hard'])->default('easy')->charset('utf8mb4')->collation('unicode')->change();
@@ -303,11 +310,11 @@ class DatabaseSchemaBlueprintTest extends TestCase
             return $this->addCommand('foo');
         });
 
-        MySqlGrammar::macro('compileFoo', function () {
+        MySqlGrammar::macro('compileFoo', function (): string {
             return 'bar';
         });
 
-        $blueprint = $this->getBlueprint('MySql', 'users', function ($table) {
+        $blueprint = $this->getBlueprint('MySql', 'users', function ($table): void {
             $table->foo();
         });
 
@@ -317,7 +324,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
     public function testDefaultUsingIdMorph()
     {
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'comments', function ($table) {
+            return $this->getBlueprint($grammar, 'comments', function ($table): void {
                 $table->morphs('commentable');
             })->toSql();
         };
@@ -332,7 +339,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
     public function testDefaultUsingNullableIdMorph()
     {
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'comments', function ($table) {
+            return $this->getBlueprint($grammar, 'comments', function ($table): void {
                 $table->nullableMorphs('commentable');
             })->toSql();
         };
@@ -349,7 +356,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
         Builder::defaultMorphKeyType('uuid');
 
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'comments', function ($table) {
+            return $this->getBlueprint($grammar, 'comments', function ($table): void {
                 $table->morphs('commentable');
             })->toSql();
         };
@@ -366,7 +373,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
         Builder::defaultMorphKeyType('uuid');
 
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'comments', function ($table) {
+            return $this->getBlueprint($grammar, 'comments', function ($table): void {
                 $table->nullableMorphs('commentable');
             })->toSql();
         };
@@ -383,7 +390,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
         Builder::defaultMorphKeyType('ulid');
 
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'comments', function ($table) {
+            return $this->getBlueprint($grammar, 'comments', function ($table): void {
                 $table->morphs('commentable');
             })->toSql();
         };
@@ -400,7 +407,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
         Builder::defaultMorphKeyType('ulid');
 
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'comments', function ($table) {
+            return $this->getBlueprint($grammar, 'comments', function ($table): void {
                 $table->nullableMorphs('commentable');
             })->toSql();
         };
@@ -415,8 +422,8 @@ class DatabaseSchemaBlueprintTest extends TestCase
     public function testGenerateRelationshipColumnWithIncrementalModel()
     {
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'posts', function ($table) {
-                $table->foreignIdFor('Illuminate\Foundation\Auth\User');
+            return $this->getBlueprint($grammar, 'posts', function ($table): void {
+                $table->foreignIdFor(\Illuminate\Foundation\Auth\User::class);
             })->toSql();
         };
 
@@ -428,7 +435,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
     public function testGenerateRelationshipColumnWithNonIncrementalModel()
     {
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'posts', function ($table) {
+            return $this->getBlueprint($grammar, 'posts', function ($table): void {
                 $table->foreignIdFor(Fixtures\Models\EloquentModelUsingNonIncrementedInt::class);
             })->toSql();
         };
@@ -438,10 +445,23 @@ class DatabaseSchemaBlueprintTest extends TestCase
         ], $getSql('MySql'));
     }
 
+    public function testGenerateRelationshipColumnWithIntegerKeyTypeModel()
+    {
+        $getSql = function ($grammar) {
+            return $this->getBlueprint($grammar, 'posts', function ($table): void {
+                $table->foreignIdFor(Fixtures\Models\EloquentModelUsingIntegerKeyType::class);
+            })->toSql();
+        };
+
+        $this->assertEquals([
+            'alter table `posts` add `model_using_integer_key_type_id` bigint unsigned not null',
+        ], $getSql('MySql'));
+    }
+
     public function testGenerateRelationshipColumnWithUuidModel()
     {
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'posts', function ($table) {
+            return $this->getBlueprint($grammar, 'posts', function ($table): void {
                 $table->foreignIdFor(Fixtures\Models\EloquentModelUsingUuid::class);
             })->toSql();
         };
@@ -454,7 +474,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
     public function testGenerateUuidRelationshipColumnWithUuidModel()
     {
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'posts', function ($table) {
+            return $this->getBlueprint($grammar, 'posts', function ($table): void {
                 $table->foreignUuidFor(Fixtures\Models\EloquentModelUsingUuid::class);
             })->toSql();
         };
@@ -467,7 +487,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
     public function testGenerateRelationshipColumnWithUlidModel()
     {
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'posts', function ($table) {
+            return $this->getBlueprint($grammar, 'posts', function ($table): void {
                 $table->foreignIdFor(Fixtures\Models\EloquentModelUsingUlid::class);
             })->toSql();
         };
@@ -484,7 +504,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
     public function testGenerateUlidRelationshipColumnWithUlidModel()
     {
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'posts', function ($table) {
+            return $this->getBlueprint($grammar, 'posts', function ($table): void {
                 $table->foreignUlidFor(Fixtures\Models\EloquentModelUsingUlid::class);
             })->toSql();
         };
@@ -497,8 +517,8 @@ class DatabaseSchemaBlueprintTest extends TestCase
     public function testGenerateRelationshipConstrainedColumn()
     {
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'posts', function ($table) {
-                $table->foreignIdFor('Illuminate\Foundation\Auth\User')->constrained();
+            return $this->getBlueprint($grammar, 'posts', function ($table): void {
+                $table->foreignIdFor(\Illuminate\Foundation\Auth\User::class)->constrained();
             })->toSql();
         };
 
@@ -511,7 +531,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
     public function testGenerateUuidRelationshipConstrainedColumn()
     {
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'posts', function ($table) {
+            return $this->getBlueprint($grammar, 'posts', function ($table): void {
                 $table->foreignUuidFor(Fixtures\Models\EloquentModelUsingUuid::class)->constrained();
             })->toSql();
         };
@@ -525,7 +545,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
     public function testGenerateUlidRelationshipConstrainedColumn()
     {
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'posts', function ($table) {
+            return $this->getBlueprint($grammar, 'posts', function ($table): void {
                 $table->foreignUlidFor(Fixtures\Models\EloquentModelUsingUlid::class)->constrained();
             })->toSql();
         };
@@ -539,7 +559,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
     public function testGenerateRelationshipForModelWithNonStandardPrimaryKeyName()
     {
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'posts', function ($table) {
+            return $this->getBlueprint($grammar, 'posts', function ($table): void {
                 $table->foreignIdFor(User::class)->constrained();
             })->toSql();
         };
@@ -553,8 +573,8 @@ class DatabaseSchemaBlueprintTest extends TestCase
     public function testDropRelationshipColumnWithIncrementalModel()
     {
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'posts', function ($table) {
-                $table->dropForeignIdFor('Illuminate\Foundation\Auth\User');
+            return $this->getBlueprint($grammar, 'posts', function ($table): void {
+                $table->dropForeignIdFor(\Illuminate\Foundation\Auth\User::class);
             })->toSql();
         };
 
@@ -566,7 +586,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
     public function testDropRelationshipColumnWithUuidModel()
     {
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'posts', function ($table) {
+            return $this->getBlueprint($grammar, 'posts', function ($table): void {
                 $table->dropForeignIdFor(Fixtures\Models\EloquentModelUsingUuid::class);
             })->toSql();
         };
@@ -579,8 +599,8 @@ class DatabaseSchemaBlueprintTest extends TestCase
     public function testDropConstrainedRelationshipColumnWithIncrementalModel()
     {
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'posts', function ($table) {
-                $table->dropConstrainedForeignIdFor('Illuminate\Foundation\Auth\User');
+            return $this->getBlueprint($grammar, 'posts', function ($table): void {
+                $table->dropConstrainedForeignIdFor(\Illuminate\Foundation\Auth\User::class);
             })->toSql();
         };
 
@@ -593,7 +613,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
     public function testDropConstrainedRelationshipColumnWithUuidModel()
     {
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'posts', function ($table) {
+            return $this->getBlueprint($grammar, 'posts', function ($table): void {
                 $table->dropConstrainedForeignIdFor(Fixtures\Models\EloquentModelUsingUuid::class);
             })->toSql();
         };
@@ -607,7 +627,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
     public function testTinyTextColumn()
     {
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'posts', function ($table) {
+            return $this->getBlueprint($grammar, 'posts', function ($table): void {
                 $table->tinyText('note');
             })->toSql();
         };
@@ -621,7 +641,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
     public function testTinyTextNullableColumn()
     {
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'posts', function ($table) {
+            return $this->getBlueprint($grammar, 'posts', function ($table): void {
                 $table->tinyText('note')->nullable();
             })->toSql();
         };
@@ -635,7 +655,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
     public function testRawColumn()
     {
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'posts', function ($table) {
+            return $this->getBlueprint($grammar, 'posts', function ($table): void {
                 $table->rawColumn('legacy_boolean', 'INT(1)')->nullable();
             })->toSql();
         };
@@ -660,7 +680,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
     public function testTableComment()
     {
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'posts', function ($table) {
+            return $this->getBlueprint($grammar, 'posts', function ($table): void {
                 $table->comment('Look at my comment, it is amazing');
             })->toSql();
         };
@@ -673,7 +693,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
     {
         // Test a normal string literal column default.
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'posts', function ($table) {
+            return $this->getBlueprint($grammar, 'posts', function ($table): void {
                 $table->tinyText('note')->default('this will work');
             })->toSql();
         };
@@ -682,7 +702,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
 
         // Test a string literal column default containing an apostrophe (#56124)
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'posts', function ($table) {
+            return $this->getBlueprint($grammar, 'posts', function ($table): void {
                 $table->tinyText('note')->default('this\'ll work too');
             })->toSql();
         };
@@ -691,7 +711,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
 
         // Test a backed enumeration column default
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'posts', function ($table) {
+            return $this->getBlueprint($grammar, 'posts', function ($table): void {
                 $enum = ApostropheBackedEnum::ValueWithoutApostrophe;
                 $table->tinyText('note')->default($enum);
             })->toSql();
@@ -700,7 +720,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
 
         // Test a backed enumeration column default containing an apostrophe (#56124)
         $getSql = function ($grammar) {
-            return $this->getBlueprint($grammar, 'posts', function ($table) {
+            return $this->getBlueprint($grammar, 'posts', function ($table): void {
                 $enum = ApostropheBackedEnum::ValueWithApostrophe;
                 $table->tinyText('note')->default($enum);
             })->toSql();
@@ -710,23 +730,28 @@ class DatabaseSchemaBlueprintTest extends TestCase
 
     protected function getConnection(?string $grammar = null, string $prefix = '')
     {
-        $connection = Mockery::mock(Connection::class);
-        $connection->shouldReceive('getTablePrefix')->andReturn($prefix);
-        $connection->shouldReceive('getConfig')->with('prefix_indexes')->andReturn(true);
-
         $grammar ??= 'MySql';
+
+        $connection = Double::for(match ($grammar) {
+            'MySql' => MySqlConnection::class,
+            'MariaDb' => MariaDbConnection::class,
+            default => Connection::class,
+        });
+        $connection->allows('getTablePrefix')->returns($prefix);
+        $connection->allows('getConfig')->with('prefix_indexes')->returns(true);
+
         $grammarClass = 'Illuminate\Database\Schema\Grammars\\'.$grammar.'Grammar';
         $builderClass = 'Illuminate\Database\Schema\\'.$grammar.'Builder';
 
-        $connection->shouldReceive('getSchemaGrammar')->andReturn(new $grammarClass($connection));
-        $connection->shouldReceive('getSchemaBuilder')->andReturn(Mockery::mock($builderClass));
+        $connection->allows('getSchemaGrammar')->returns(new $grammarClass($connection));
+        $connection->allows('getSchemaBuilder')->returns(Double::for($builderClass));
 
         if ($grammar === 'SQLite') {
-            $connection->shouldReceive('getServerVersion')->andReturn('3.35');
+            $connection->allows('getServerVersion')->returns('3.35');
         }
 
         if ($grammar === 'MySql') {
-            $connection->shouldReceive('isMaria')->andReturn(false);
+            $connection->allows('isMaria')->returns(false);
         }
 
         return $connection;

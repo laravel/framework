@@ -21,7 +21,7 @@ trait CompilesConditionals
      */
     protected function compileAuth($guard = null)
     {
-        $guard = is_null($guard) ? '()' : $guard;
+        $guard ??= '()';
 
         return "<?php if(auth()->guard{$guard}->check()): ?>";
     }
@@ -34,7 +34,7 @@ trait CompilesConditionals
      */
     protected function compileElseAuth($guard = null)
     {
-        $guard = is_null($guard) ? '()' : $guard;
+        $guard ??= '()';
 
         return "<?php elseif(auth()->guard{$guard}->check()): ?>";
     }
@@ -98,7 +98,7 @@ trait CompilesConditionals
      */
     protected function compileGuest($guard = null)
     {
-        $guard = is_null($guard) ? '()' : $guard;
+        $guard ??= '()';
 
         return "<?php if(auth()->guard{$guard}->guest()): ?>";
     }
@@ -111,7 +111,7 @@ trait CompilesConditionals
      */
     protected function compileElseGuest($guard = null)
     {
-        $guard = is_null($guard) ? '()' : $guard;
+        $guard ??= '()';
 
         return "<?php elseif(auth()->guard{$guard}->guest()): ?>";
     }
@@ -412,7 +412,16 @@ trait CompilesConditionals
      */
     protected function compileElsePushIf($expression)
     {
-        $parts = explode(',', $this->stripParentheses($expression), 2);
+        $parts = explode(',', $this->stripParentheses($expression));
+
+        if (count($parts) > 2) {
+            $last = array_pop($parts);
+
+            $parts = [
+                implode(',', $parts),
+                trim($last),
+            ];
+        }
 
         return "<?php \$__env->stopPush(); elseif({$parts[0]}): \$__env->startPush({$parts[1]}); ?>";
     }

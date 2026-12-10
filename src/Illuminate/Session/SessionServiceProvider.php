@@ -19,7 +19,7 @@ class SessionServiceProvider extends ServiceProvider
 
         $this->registerSessionDriver();
 
-        $this->app->singleton(StartSession::class, function ($app) {
+        $this->app->singleton(StartSession::class, function ($app): StartSession {
             return new StartSession($app->make(SessionManager::class), function () use ($app) {
                 return $app->make(CacheFactory::class);
             });
@@ -33,7 +33,7 @@ class SessionServiceProvider extends ServiceProvider
      */
     protected function registerSessionManager()
     {
-        $this->app->singleton('session', function ($app) {
+        $this->app->singleton('session', function ($app): SessionManager {
             return new SessionManager($app);
         });
     }

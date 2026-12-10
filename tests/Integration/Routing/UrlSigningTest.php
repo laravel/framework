@@ -28,7 +28,7 @@ class UrlSigningTest extends TestCase
 
         $this->assertIsString($url = URL::signedRoute('foo', ['id' => 1]));
 
-        tap($this->get($url), function ($response) {
+        tap($this->get($url), function ($response): void {
             $this->assertSame('valid', $response->original);
 
             $this->assertIsString($response->baseRequest->query('signature'));
@@ -37,7 +37,7 @@ class UrlSigningTest extends TestCase
 
     public function testSigningUrlWithCustomRouteSlug()
     {
-        Route::get('/foo/{post:slug}', function (Request $request, $slug) {
+        Route::get('/foo/{post:slug}', function (Request $request, $slug): array {
             return ['slug' => $slug, 'valid' => $request->hasValidSignature() ? 'valid' : 'invalid'];
         })->name('foo');
 
@@ -46,11 +46,36 @@ class UrlSigningTest extends TestCase
 
         $this->assertIsString($url = URL::signedRoute('foo', ['post' => $model]));
 
-        tap($this->get($url), function ($response) {
+        tap($this->get($url), function ($response): void {
             $this->assertSame('valid', $response->original['valid']);
             $this->assertSame('routable-slug', $response->original['slug']);
 
             $this->assertSame('routable-slug', $response->baseRequest->route('post'));
+        });
+    }
+
+    public function testSigningUrlWithPercentSignInRouteSlug()
+    {
+        Route::get('/foo/{post:slug}', function (Request $request, $slug): array {
+            return ['slug' => $slug, 'valid' => $request->hasValidSignature() ? 'valid' : 'invalid'];
+        })->name('foo');
+
+        $model = new RoutableInterfaceStub;
+        $model->slug = '%66oo';
+
+        // The percent sign has to be escaped in the generated URL. Otherwise the router
+        // decodes "%66" back into an "f" when matching the URL and binds a different
+        // model than the one the URL was generated for...
+        $this->assertSame(
+            '/foo/%2566oo',
+            parse_url($url = URL::signedRoute('foo', ['post' => $model]), PHP_URL_PATH)
+        );
+
+        tap($this->get($url), function ($response): void {
+            $this->assertSame('valid', $response->original['valid']);
+            $this->assertSame('%66oo', $response->original['slug']);
+
+            $this->assertSame('%66oo', $response->baseRequest->route('post'));
         });
     }
 
@@ -301,7 +326,7 @@ class UrlSigningTest extends TestCase
 
     public function testSignedMiddlewareIgnoringParameter()
     {
-        Route::get('/foo/{id}', function (Request $request, $id) {
+        Route::get('/foo/{id}', function (Request $request, $id): void {
         })->name('foo')->middleware('signed:relative');
 
         $this->assertIsString($url = URL::signedRoute('foo', ['id' => 1]).'&ignore=me');
@@ -309,7 +334,7 @@ class UrlSigningTest extends TestCase
         $middleware = $this->createValidateSignatureMiddleware(['ignore']);
 
         try {
-            $middleware->handle($request, function ($request) {
+            $middleware->handle($request, function ($request): void {
                 $this->assertTrue($request->hasValidSignatureWhileIgnoring(['ignore']));
             });
         } catch (InvalidSignatureException $exception) {
@@ -319,7 +344,7 @@ class UrlSigningTest extends TestCase
 
     public function testSignedMiddlewareIgnoringParameterViaArgumentsWithRelative()
     {
-        Route::get('/foo/{id}', function (Request $request, $id) {
+        Route::get('/foo/{id}', function (Request $request, $id): void {
         })->name('foo')->middleware('signed:relative,ignore');
 
         $this->assertIsString('https://fake.test'.URL::signedRoute('foo', ['id' => 1, 'ignore' => 'me'], null, false));
@@ -332,7 +357,7 @@ class UrlSigningTest extends TestCase
     {
         ValidateSignature::except(['globally_ignore']);
 
-        Route::get('/foo/{id}', function (Request $request, $id) {
+        Route::get('/foo/{id}', function (Request $request, $id): void {
         })->name('foo')->middleware('signed:relative');
 
         $this->assertIsString($url = URL::signedRoute('foo', ['id' => 1]).'&globally_ignore=me');
@@ -340,7 +365,7 @@ class UrlSigningTest extends TestCase
         $middleware = $this->createValidateSignatureMiddleware(['ignore']);
 
         try {
-            $middleware->handle($request, function ($request) {
+            $middleware->handle($request, function ($request): void {
                 $this->assertTrue($request->hasValidSignatureWhileIgnoring(['globally_ignore']));
             });
         } catch (InvalidSignatureException $exception) {
@@ -350,7 +375,7 @@ class UrlSigningTest extends TestCase
 
     public function testSignedMiddlewareIgnoringParameterViaArgumentsWithoutRelative()
     {
-        Route::get('/foo/{id}', function (Request $request, $id) {
+        Route::get('/foo/{id}', function (Request $request, $id): void {
         })->name('foo')->middleware('signed:ignore');
 
         $this->assertIsString($url = 'https://fake.test'.URL::signedRoute('foo', ['id' => 1, 'ignore' => 'me'], null, false));
@@ -361,7 +386,7 @@ class UrlSigningTest extends TestCase
 
     public function testSignedMiddlewareIgnoringParameterViaClassAndArguments()
     {
-        Route::get('/foo/{id}', function (Request $request, $id) {
+        Route::get('/foo/{id}', function (Request $request, $id): void {
         })->name('foo')->middleware(IgnoreParameterMiddleware::relative('test'));
 
         $this->assertIsString($url = 'https://fake.test'.URL::signedRoute('foo', ['id' => 1, 'ignore' => 'me', 'test' => 'bar'], null, false));

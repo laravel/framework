@@ -11,8 +11,6 @@ class RedisTagSet extends TagSet
     /**
      * Add a reference entry to the tag set's underlying sorted set.
      *
-     * @param  string  $key
-     * @param  int|null  $ttl
      * @param  string|null  $updateWhen
      * @return void
      */
@@ -93,7 +91,7 @@ class RedisTagSet extends TagSet
         $prefix = $this->store->getPrefix();
         $now = Carbon::now()->getTimestamp();
 
-        $flushStaleEntries = function ($pipe) use ($prefix, $now) {
+        $flushStaleEntries = function ($pipe) use ($prefix, $now): void {
             foreach ($this->tagIds() as $tagKey) {
                 $pipe->zremrangebyscore($prefix.$tagKey, 0, $now);
             }

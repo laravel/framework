@@ -32,7 +32,7 @@ class EventCacheCommand extends Command
     {
         $this->callSilent('event:clear');
 
-        file_put_contents(
+        $this->laravel->make('files')->replace(
             $this->laravel->getCachedEventsPath(),
             '<?php return '.var_export($this->getEvents(), true).';'
         );
@@ -52,7 +52,7 @@ class EventCacheCommand extends Command
         foreach ($this->laravel->getProviders(EventServiceProvider::class) as $provider) {
             $providerEvents = array_merge_recursive($provider->shouldDiscoverEvents() ? $provider->discoverEvents() : [], $provider->listens());
 
-            $events[get_class($provider)] = $providerEvents;
+            $events[$provider::class] = $providerEvents;
         }
 
         return $events;

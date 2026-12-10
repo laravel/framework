@@ -10,6 +10,7 @@ use Illuminate\Translation\ArrayLoader;
 use Illuminate\Translation\Translator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\File;
+use Illuminate\Validation\Rules\ImageFile;
 use Illuminate\Validation\ValidationServiceProvider;
 use Illuminate\Validation\Validator;
 use PHPUnit\Framework\TestCase;
@@ -114,6 +115,49 @@ class ValidationImageFileRuleTest extends TestCase
         );
     }
 
+    public function testDefaultReturnsImageFileInstance()
+    {
+        $this->assertInstanceOf(ImageFile::class, ImageFile::default());
+
+        $this->fails(
+            ImageFile::default(),
+            UploadedFile::fake()->createWithContent('foo.txt', 'Hello World!'),
+            ['validation.image'],
+        );
+
+        $this->passes(
+            ImageFile::default(),
+            UploadedFile::fake()->image('foo.png'),
+        );
+    }
+
+    public function testDimensionsWithSvg()
+    {
+        $svg = new UploadedFile(__DIR__.'/Fixtures/image.svg', 'image.svg', 'image/svg+xml', null, true);
+
+        $this->fails(
+            File::image()->dimensions(Rule::dimensions()->maxWidth(1)->maxHeight(1)),
+            $svg,
+            ['validation.image', 'validation.dimensions'],
+        );
+
+        $this->passes(
+            File::image(true)->dimensions(Rule::dimensions()->maxWidth(1)->maxHeight(1)),
+            $svg,
+        );
+
+        $this->passes(
+            File::types(['svg'])->rules(Rule::dimensions()->maxWidth(1)->maxHeight(1)),
+            $svg,
+        );
+
+        $this->fails(
+            File::types(['png'])->rules(Rule::dimensions()->maxWidth(1)->maxHeight(1)),
+            $svg,
+            ['validation.mimes', 'validation.dimensions'],
+        );
+    }
+
     protected function fails($rule, $values, $messages)
     {
         $this->assertValidationRules($rule, $values, false, $messages);
@@ -148,7 +192,7 @@ class ValidationImageFileRuleTest extends TestCase
     {
         $container = Container::getInstance();
 
-        $container->bind('translator', function () {
+        $container->bind('translator', function (): Translator {
             return new Translator(
                 new ArrayLoader, 'en'
             );

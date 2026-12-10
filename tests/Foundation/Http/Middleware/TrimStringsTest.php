@@ -9,6 +9,23 @@ use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 
 class TrimStringsTest extends TestCase
 {
+    public function testNonStringValuesDoNotCheckExclusions()
+    {
+        $middleware = new class extends TrimStrings
+        {
+            protected function shouldSkip($key, $except)
+            {
+                TestCase::fail('Non-string values should not check trimming exclusions.');
+            }
+        };
+
+        $data = ['values' => [[0], [false], [null], [1.5], []]];
+
+        $middleware->handle(new Request($data), function ($request) use ($data): void {
+            $this->assertSame($data, $request->query->all());
+        });
+    }
+
     public function testTrimStringsIgnoringExceptAttribute()
     {
         $middleware = new TrimStringsWithExceptAttribute;
@@ -21,7 +38,7 @@ class TrimStringsTest extends TestCase
         $symfonyRequest->server->set('REQUEST_METHOD', 'GET');
         $request = Request::createFromBase($symfonyRequest);
 
-        $middleware->handle($request, function (Request $request) {
+        $middleware->handle($request, function (Request $request): void {
             $this->assertSame('123', $request->get('abc'));
             $this->assertSame('456', $request->get('xyz'));
             $this->assertSame('  789  ', $request->get('foo'));
@@ -46,7 +63,7 @@ class TrimStringsTest extends TestCase
         $symfonyRequest->server->set('REQUEST_METHOD', 'GET');
         $request = Request::createFromBase($symfonyRequest);
 
-        $middleware->handle($request, function (Request $request) {
+        $middleware->handle($request, function (Request $request): void {
             $this->assertSame('123', $request->get('abc'));
             $this->assertSame('ha', $request->get('zwnbsp'));
             $this->assertSame('だ', $request->get('xyz'));

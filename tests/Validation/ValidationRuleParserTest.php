@@ -2,6 +2,7 @@
 
 namespace Illuminate\Tests\Validation;
 
+use Illuminate\Contracts\Validation\ParameterizedRule;
 use Illuminate\Support\Fluent;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationRuleParser;
@@ -9,6 +10,37 @@ use PHPUnit\Framework\TestCase;
 
 class ValidationRuleParserTest extends TestCase
 {
+    /**
+     * Test that parameterized rules are prepared without being stringified.
+     */
+    public function testParameterizedRulesAreNotStringified()
+    {
+        $rule = new class implements ParameterizedRule
+        {
+            /**
+             * Get the rule name followed by its parameters.
+             */
+            public function toArray(): array
+            {
+                return ['accepted_if', 'other', 'foo\\",bar'];
+            }
+
+            /**
+             * Reject serialization to verify the structured parsing path.
+             */
+            public function __toString(): string
+            {
+                throw new \LogicException('This rule must not be stringified.');
+            }
+        };
+
+        $parser = new ValidationRuleParser([]);
+
+        $this->assertSame(['field' => [$rule]], $parser->explode(['field' => $rule])->rules);
+        $this->assertSame(['field' => [$rule]], $parser->explode(['field' => [$rule]])->rules);
+        $this->assertSame(['AcceptedIf', ['other', 'foo\\",bar']], ValidationRuleParser::parse($rule));
+    }
+
     public function testConditionalRulesAreProperlyExpandedAndFiltered()
     {
         $isAdmin = true;
@@ -19,19 +51,19 @@ class ValidationRuleParserTest extends TestCase
             'password' => Rule::when($isAdmin, 'required|min:2'),
             'username' => ['required', Rule::when($isAdmin, ['min:2'])],
             'address' => ['required', Rule::unless($isAdmin, ['min:2'])],
-            'city' => ['required', Rule::when(function (Fluent $input) {
+            'city' => ['required', Rule::when(function (Fluent $input): bool {
                 return true;
             }, ['min:2'])],
-            'state' => ['required', Rule::when($isAdmin, function (Fluent $input) {
+            'state' => ['required', Rule::when($isAdmin, function (Fluent $input): string {
                 return 'min:2';
             })],
-            'zip' => ['required', Rule::when($isAdmin, function (Fluent $input) {
+            'zip' => ['required', Rule::when($isAdmin, function (Fluent $input): array {
                 return ['min:2'];
             })],
-            'when_cb_true' => Rule::when(fn () => true, ['required'], ['nullable']),
-            'when_cb_false' => Rule::when(fn () => false, ['required'], ['nullable']),
-            'unless_cb_true' => Rule::unless(fn () => true, ['required'], ['nullable']),
-            'unless_cb_false' => Rule::unless(fn () => false, ['required'], ['nullable']),
+            'when_cb_true' => Rule::when(fn (): bool => true, ['required'], ['nullable']),
+            'when_cb_false' => Rule::when(fn (): bool => false, ['required'], ['nullable']),
+            'unless_cb_true' => Rule::unless(fn (): bool => true, ['required'], ['nullable']),
+            'unless_cb_false' => Rule::unless(fn (): bool => false, ['required'], ['nullable']),
         ]);
 
         $this->assertEquals([
@@ -184,7 +216,7 @@ class ValidationRuleParserTest extends TestCase
         ]));
 
         $results = $parser->explode([
-            'users.*.name' => Rule::forEach(function ($value, $attribute, $data, $context) {
+            'users.*.name' => Rule::forEach(function ($value, $attribute, $data, $context): array {
                 $this->assertSame('Taylor Otwell', $value);
                 $this->assertSame('users.0.name', $attribute);
                 $this->assertSame('Taylor Otwell', $data['users.0.name']);
@@ -206,7 +238,7 @@ class ValidationRuleParserTest extends TestCase
         ]));
 
         $results = $parser->explode([
-            'name' => Rule::forEach(function ($value, $attribute, $data, $context) {
+            'name' => Rule::forEach(function ($value, $attribute, $data, $context): string {
                 $this->assertSame('Taylor Otwell', $value);
                 $this->assertSame('name', $attribute);
                 $this->assertEquals(['name' => 'Taylor Otwell', 'email' => 'taylor@laravel.com'], $data);
@@ -252,7 +284,7 @@ class ValidationRuleParserTest extends TestCase
         ]));
 
         $results = $parser->explode([
-            'users.*.name' => Rule::forEach(function ($value, $attribute, $data) {
+            'users.*.name' => Rule::forEach(function ($value, $attribute, $data): array {
                 $this->assertEquals([
                     'users.0.name' => 'Taylor Otwell',
                     'users.1.name' => 'Abigail Otwell',
@@ -297,7 +329,7 @@ class ValidationRuleParserTest extends TestCase
                     $this->assertSame('users.0.name', $attribute);
                     $this->assertEquals(['users.0.name' => 'Taylor Otwell'], $data);
 
-                    return Rule::forEach(function ($value, $attribute, $data) {
+                    return Rule::forEach(function ($value, $attribute, $data): array {
                         $this->assertNull($value);
                         $this->assertSame('users.0.name', $attribute);
                         $this->assertEquals(['users.0.name' => 'Taylor Otwell'], $data);
@@ -322,7 +354,7 @@ class ValidationRuleParserTest extends TestCase
         ]));
 
         $rules = [
-            'items.*' => Rule::forEach(function () {
+            'items.*' => Rule::forEach(function (): array {
                 return ['discounts.*.id' => 'distinct'];
             }),
         ];
@@ -466,6 +498,48 @@ class ValidationRuleParserTest extends TestCase
             'number' => [
                 'numeric',
                 'max:100',
+            ],
+        ], $results->rules);
+    }
+
+    public function testExplodeHandlesArrayRuleWithAdditionalRules()
+    {
+        $parser = (new ValidationRuleParser([
+            'items' => ['foo'],
+        ]));
+
+        $rules = [
+            'items' => Rule::array()->min(1)->max(5),
+        ];
+
+        $results = $parser->explode($rules);
+
+        $this->assertEquals([
+            'items' => [
+                'array',
+                'min:1',
+                'max:5',
+            ],
+        ], $results->rules);
+    }
+
+    public function testExplodeHandlesArrayRuleWithAdditionalRulesInAnArray()
+    {
+        $parser = (new ValidationRuleParser([
+            'items' => ['key_1' => 'foo'],
+        ]));
+
+        $rules = [
+            'items' => ['required', Rule::array(['key_1', 'key_2'])->between(1, 2)],
+        ];
+
+        $results = $parser->explode($rules);
+
+        $this->assertEquals([
+            'items' => [
+                'required',
+                'array:key_1,key_2',
+                'between:1,2',
             ],
         ], $results->rules);
     }

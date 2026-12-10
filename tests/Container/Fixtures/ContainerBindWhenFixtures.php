@@ -1,16 +1,16 @@
 <?php
 
-namespace Illuminate\Tests\Container;
+namespace Illuminate\Tests\Container\Fixtures;
 
 use Illuminate\Container\Attributes\Bind;
 use Illuminate\Container\Attributes\BindWhen;
 use Illuminate\Container\Attributes\Singleton;
 use Illuminate\Contracts\Container\Container as ContainerContract;
 
-#[BindWhen(BindWhenFalseConcrete::class, static function () {
+#[BindWhen(BindWhenFalseConcrete::class, static function (): bool {
     return false;
 })]
-#[BindWhen(BindWhenTrueConcrete::class, static function () {
+#[BindWhen(BindWhenTrueConcrete::class, static function (): bool {
     return true;
 })]
 interface BindWhenInterface
@@ -25,7 +25,7 @@ class BindWhenTrueConcrete implements BindWhenInterface
 {
 }
 
-#[BindWhen(BindWhenSingletonConcrete::class, static function () {
+#[BindWhen(BindWhenSingletonConcrete::class, static function (): bool {
     return true;
 })]
 #[Singleton]
@@ -37,7 +37,7 @@ class BindWhenSingletonConcrete implements BindWhenSingletonInterface
 {
 }
 
-#[BindWhen(BindWhenNoMatchConcrete::class, static function () {
+#[BindWhen(BindWhenNoMatchConcrete::class, static function (): bool {
     return false;
 })]
 interface BindWhenNoMatchInterface
@@ -63,7 +63,7 @@ class BindWhenConditionalConcrete implements BindWhenConditionalInterface
 {
 }
 
-#[BindWhen(BindWhenWinsConcrete::class, static function () {
+#[BindWhen(BindWhenWinsConcrete::class, static function (): bool {
     return true;
 })]
 #[Bind(BindLosesConcrete::class)]
@@ -79,7 +79,7 @@ class BindLosesConcrete implements BindWhenAndBindInterface
 {
 }
 
-#[BindWhen(BindWhenSkippedConcrete::class, static function () {
+#[BindWhen(BindWhenSkippedConcrete::class, static function (): bool {
     return false;
 })]
 #[Bind(BindFallbackConcrete::class)]
@@ -96,7 +96,7 @@ class BindFallbackConcrete implements BindWhenFallbackInterface
 }
 
 #[Bind(BindBeforeConcrete::class, environments: 'foobar')]
-#[BindWhen(BindWhenAfterConcrete::class, static function () {
+#[BindWhen(BindWhenAfterConcrete::class, static function (): bool {
     return true;
 })]
 interface BindBeforeBindWhenInterface

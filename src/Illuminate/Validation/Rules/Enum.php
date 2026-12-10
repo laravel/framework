@@ -17,13 +17,6 @@ class Enum implements Rule, ValidatorAwareRule, Stringable
     use Conditionable;
 
     /**
-     * The type of the enum.
-     *
-     * @var class-string<\UnitEnum>
-     */
-    protected $type;
-
-    /**
      * The current validator instance.
      *
      * @var \Illuminate\Validation\Validator
@@ -47,11 +40,10 @@ class Enum implements Rule, ValidatorAwareRule, Stringable
     /**
      * Create a new rule instance.
      *
-     * @param  class-string<\UnitEnum>  $type
+     * @param  class-string<\UnitEnum>  $type  The type of the enum.
      */
-    public function __construct($type)
+    public function __construct(protected $type)
     {
-        $this->type = $type;
     }
 
     /**
@@ -157,9 +149,9 @@ class Enum implements Rule, ValidatorAwareRule, Stringable
     {
         $cases = ! empty($this->only)
             ? $this->only
-            : array_filter($this->type::cases(), fn ($case) => ! in_array($case, $this->except, true));
+            : array_filter($this->type::cases(), fn ($case): bool => ! in_array($case, $this->except, true));
 
-        $values = array_map(function ($case) {
+        $values = array_map(function ($case): string {
             $value = enum_value($case);
 
             return '"'.str_replace('"', '""', (string) $value).'"';

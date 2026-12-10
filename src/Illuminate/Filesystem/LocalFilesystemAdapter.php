@@ -27,7 +27,7 @@ class LocalFilesystemAdapter extends FilesystemAdapter
     /**
      * The Closure that should be used to resolve the URL generator.
      *
-     * @var \Closure
+     * @var \Closure|null
      */
     protected $urlGeneratorResolver;
 
@@ -60,7 +60,6 @@ class LocalFilesystemAdapter extends FilesystemAdapter
      *
      * @param  string  $path
      * @param  \DateTimeInterface  $expiration
-     * @param  array  $options
      * @return string
      *
      * @throws \RuntimeException
@@ -82,7 +81,7 @@ class LocalFilesystemAdapter extends FilesystemAdapter
         return $url->to($url->temporarySignedRoute(
             'storage.'.$this->disk,
             $expiration,
-            ['path' => strtr(rawurlencode($path), ['%2F' => '/'])],
+            ['path' => $path],
             absolute: false
         ));
     }
@@ -92,7 +91,6 @@ class LocalFilesystemAdapter extends FilesystemAdapter
      *
      * @param  string  $path
      * @param  \DateTimeInterface  $expiration
-     * @param  array  $options
      * @return array
      *
      * @throws \RuntimeException
@@ -115,7 +113,7 @@ class LocalFilesystemAdapter extends FilesystemAdapter
             'url' => $url->to($url->temporarySignedRoute(
                 'storage.'.$this->disk.'.upload',
                 $expiration,
-                ['path' => strtr(rawurlencode($path), ['%2F' => '/']), 'upload' => true],
+                ['path' => $path, 'upload' => true],
                 absolute: false
             )),
             'headers' => [],
@@ -125,7 +123,6 @@ class LocalFilesystemAdapter extends FilesystemAdapter
     /**
      * Specify the name of the disk the adapter is managing.
      *
-     * @param  string  $disk
      * @return $this
      */
     public function diskName(string $disk)
@@ -138,8 +135,6 @@ class LocalFilesystemAdapter extends FilesystemAdapter
     /**
      * Indicate that signed URLs should serve the corresponding files.
      *
-     * @param  bool  $serve
-     * @param  \Closure|null  $urlGeneratorResolver
      * @return $this
      */
     public function shouldServeSignedUrls(bool $serve = true, ?Closure $urlGeneratorResolver = null)

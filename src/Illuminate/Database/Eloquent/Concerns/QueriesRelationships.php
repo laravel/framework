@@ -98,7 +98,7 @@ trait QueriesRelationships
             $count = 1;
         }
 
-        $closure = function ($q) use (&$closure, &$relations, $operator, $count, $callback, $initialRelations) {
+        $closure = function ($q) use (&$closure, &$relations, $operator, $count, $callback, $initialRelations): void {
             // If the same closure is called multiple times, reset the relation array to loop through them again...
             if ($count === 1 && empty($relations)) {
                 $relations = [...$initialRelations];
@@ -185,8 +185,14 @@ trait QueriesRelationships
      */
     public function withWhereHas($relation, ?Closure $callback = null, $operator = '>=', $count = 1)
     {
-        return $this->whereHas(Str::before($relation, ':'), $callback, $operator, $count)
-            ->with($callback ? [$relation => static fn ($query) => $callback($query)] : $relation);
+        if (! $callback) {
+            return $this->whereHas(Str::before($relation, ':'), null, $operator, $count)->with($relation);
+        }
+
+        [$name, $select] = $this->parseNameAndAttributeSelectionConstraint($relation);
+
+        return $this->whereHas($name, $callback, $operator, $count)
+            ->with([$name => $this->combineConstraints([$select, static fn ($query) => $callback($query)])]);
     }
 
     /**
@@ -275,9 +281,9 @@ trait QueriesRelationships
             $type = Relation::getMorphedModel($type) ?? $type;
         }
 
-        return $this->where(function ($query) use ($relation, $callback, $operator, $count, $types, $checkMorphNull) {
+        return $this->where(function ($query) use ($relation, $callback, $operator, $count, $types, $checkMorphNull): void {
             foreach ($types as $type) {
-                $query->orWhere(function ($query) use ($relation, $callback, $operator, $count, $type) {
+                $query->orWhere(function ($query) use ($relation, $callback, $operator, $count, $type): void {
                     $belongsTo = $this->getBelongsToRelation($relation, $type);
 
                     if ($callback) {
@@ -314,6 +320,8 @@ trait QueriesRelationships
                 $relation->getOwnerKeyName()
             );
         });
+
+        $relation->replayMacros($belongsTo->getQuery());
 
         $belongsTo->getQuery()->mergeConstraintsFrom($relation->getQuery());
 
@@ -439,7 +447,11 @@ trait QueriesRelationships
      */
     public function whereRelation($relation, $column, $operator = null, $value = null)
     {
-        return $this->whereHas($relation, function ($query) use ($column, $operator, $value) {
+        if (func_num_args() === 3) {
+            [$value, $operator] = [$operator, '='];
+        }
+
+        return $this->whereHas($relation, function ($query) use ($column, $operator, $value): void {
             if ($column instanceof Closure) {
                 $column($query);
             } else {
@@ -459,6 +471,10 @@ trait QueriesRelationships
      */
     public function withWhereRelation($relation, $column, $operator = null, $value = null)
     {
+        if (func_num_args() === 3) {
+            [$value, $operator] = [$operator, '='];
+        }
+
         return $this->whereRelation($relation, $column, $operator, $value)
             ->with([
                 $relation => static fn ($query) => $column instanceof Closure
@@ -480,7 +496,11 @@ trait QueriesRelationships
      */
     public function orWhereRelation($relation, $column, $operator = null, $value = null)
     {
-        return $this->orWhereHas($relation, function ($query) use ($column, $operator, $value) {
+        if (func_num_args() === 3) {
+            [$value, $operator] = [$operator, '='];
+        }
+
+        return $this->orWhereHas($relation, function ($query) use ($column, $operator, $value): void {
             if ($column instanceof Closure) {
                 $column($query);
             } else {
@@ -502,7 +522,11 @@ trait QueriesRelationships
      */
     public function whereDoesntHaveRelation($relation, $column, $operator = null, $value = null)
     {
-        return $this->whereDoesntHave($relation, function ($query) use ($column, $operator, $value) {
+        if (func_num_args() === 3) {
+            [$value, $operator] = [$operator, '='];
+        }
+
+        return $this->whereDoesntHave($relation, function ($query) use ($column, $operator, $value): void {
             if ($column instanceof Closure) {
                 $column($query);
             } else {
@@ -524,7 +548,11 @@ trait QueriesRelationships
      */
     public function orWhereDoesntHaveRelation($relation, $column, $operator = null, $value = null)
     {
-        return $this->orWhereDoesntHave($relation, function ($query) use ($column, $operator, $value) {
+        if (func_num_args() === 3) {
+            [$value, $operator] = [$operator, '='];
+        }
+
+        return $this->orWhereDoesntHave($relation, function ($query) use ($column, $operator, $value): void {
             if ($column instanceof Closure) {
                 $column($query);
             } else {
@@ -547,7 +575,11 @@ trait QueriesRelationships
      */
     public function whereMorphRelation($relation, $types, $column, $operator = null, $value = null)
     {
-        return $this->whereHasMorph($relation, $types, function ($query) use ($column, $operator, $value) {
+        if (func_num_args() === 4) {
+            [$value, $operator] = [$operator, '='];
+        }
+
+        return $this->whereHasMorph($relation, $types, function ($query) use ($column, $operator, $value): void {
             $query->where($column, $operator, $value);
         });
     }
@@ -566,7 +598,11 @@ trait QueriesRelationships
      */
     public function orWhereMorphRelation($relation, $types, $column, $operator = null, $value = null)
     {
-        return $this->orWhereHasMorph($relation, $types, function ($query) use ($column, $operator, $value) {
+        if (func_num_args() === 4) {
+            [$value, $operator] = [$operator, '='];
+        }
+
+        return $this->orWhereHasMorph($relation, $types, function ($query) use ($column, $operator, $value): void {
             $query->where($column, $operator, $value);
         });
     }
@@ -585,7 +621,11 @@ trait QueriesRelationships
      */
     public function whereMorphDoesntHaveRelation($relation, $types, $column, $operator = null, $value = null)
     {
-        return $this->whereDoesntHaveMorph($relation, $types, function ($query) use ($column, $operator, $value) {
+        if (func_num_args() === 4) {
+            [$value, $operator] = [$operator, '='];
+        }
+
+        return $this->whereDoesntHaveMorph($relation, $types, function ($query) use ($column, $operator, $value): void {
             $query->where($column, $operator, $value);
         });
     }
@@ -604,7 +644,11 @@ trait QueriesRelationships
      */
     public function orWhereMorphDoesntHaveRelation($relation, $types, $column, $operator = null, $value = null)
     {
-        return $this->orWhereDoesntHaveMorph($relation, $types, function ($query) use ($column, $operator, $value) {
+        if (func_num_args() === 4) {
+            [$value, $operator] = [$operator, '='];
+        }
+
+        return $this->orWhereDoesntHaveMorph($relation, $types, function ($query) use ($column, $operator, $value): void {
             $query->where($column, $operator, $value);
         });
     }
@@ -614,6 +658,7 @@ trait QueriesRelationships
      *
      * @param  \Illuminate\Database\Eloquent\Relations\MorphTo<*, *>|string  $relation
      * @param  \Illuminate\Database\Eloquent\Model|iterable<int, \Illuminate\Database\Eloquent\Model>|string|null  $model
+     * @param  string  $boolean
      * @return $this
      *
      * @throws \InvalidArgumentException
@@ -644,11 +689,13 @@ trait QueriesRelationships
             throw new InvalidArgumentException('Collection given to whereMorphedTo method may not be empty.');
         }
 
-        return $this->where(function ($query) use ($relation, $models) {
-            $models->groupBy(fn ($model) => $model->getMorphClass())->each(function ($models) use ($query, $relation) {
-                $query->orWhere(function ($query) use ($relation, $models) {
+        return $this->where(function ($query) use ($relation, $models): void {
+            $models->groupBy(fn ($model) => $model->getMorphClass())->each(function ($models) use ($query, $relation): void {
+                $query->orWhere(function ($query) use ($relation, $models): void {
                     $query->where($relation->qualifyColumn($relation->getMorphType()), $models->first()->getMorphClass())
-                        ->whereIn($relation->qualifyColumn($relation->getForeignKeyName()), $models->map->getKey());
+                        ->whereIn($relation->qualifyColumn($relation->getForeignKeyName()), $models->map(
+                            fn ($model) => $model->getAttribute($relation->getOwnerKeyName() ?? $model->getKeyName())
+                        ));
                 });
             });
         }, null, null, $boolean);
@@ -659,6 +706,7 @@ trait QueriesRelationships
      *
      * @param  \Illuminate\Database\Eloquent\Relations\MorphTo<*, *>|string  $relation
      * @param  \Illuminate\Database\Eloquent\Model|iterable<int, \Illuminate\Database\Eloquent\Model>|string  $model
+     * @param  string  $boolean
      * @return $this
      *
      * @throws \InvalidArgumentException
@@ -687,11 +735,13 @@ trait QueriesRelationships
             throw new InvalidArgumentException('Collection given to whereNotMorphedTo method may not be empty.');
         }
 
-        return $this->whereNot(function ($query) use ($relation, $models) {
-            $models->groupBy(fn ($model) => $model->getMorphClass())->each(function ($models) use ($query, $relation) {
-                $query->orWhere(function ($query) use ($relation, $models) {
+        return $this->whereNot(function ($query) use ($relation, $models): void {
+            $models->groupBy(fn ($model) => $model->getMorphClass())->each(function ($models) use ($query, $relation): void {
+                $query->orWhere(function ($query) use ($relation, $models): void {
                     $query->whereNullSafeEquals($relation->qualifyColumn($relation->getMorphType()), $models->first()->getMorphClass())
-                        ->whereIn($relation->qualifyColumn($relation->getForeignKeyName()), $models->map->getKey());
+                        ->whereIn($relation->qualifyColumn($relation->getForeignKeyName()), $models->map(
+                            fn ($model) => $model->getAttribute($relation->getOwnerKeyName() ?? $model->getKeyName())
+                        ));
                 });
             });
         }, null, null, $boolean);
@@ -724,7 +774,7 @@ trait QueriesRelationships
     /**
      * Add a "belongs to" relationship where clause to the query.
      *
-     * @param  \Illuminate\Database\Eloquent\Model|\Illuminate\Database\Eloquent\Collection<int, \Illuminate\Database\Eloquent\Model>  $related
+     * @param  \Illuminate\Database\Eloquent\Model|\Illuminate\Database\Eloquent\Collection<int, covariant \Illuminate\Database\Eloquent\Model>  $related
      * @param  string|null  $relationshipName
      * @param  string  $boolean
      * @return $this
@@ -746,9 +796,7 @@ trait QueriesRelationships
             throw new InvalidArgumentException('Collection given to whereBelongsTo method may not be empty.');
         }
 
-        if ($relationshipName === null) {
-            $relationshipName = Str::camel(class_basename($related));
-        }
+        $relationshipName ??= Str::camel(class_basename($related));
 
         try {
             $relationship = $this->model->{$relationshipName}();
@@ -772,7 +820,7 @@ trait QueriesRelationships
     /**
      * Add a "BelongsTo" relationship with an "or where" clause to the query.
      *
-     * @param  \Illuminate\Database\Eloquent\Model  $related
+     * @param  \Illuminate\Database\Eloquent\Model|\Illuminate\Database\Eloquent\Collection<int, covariant \Illuminate\Database\Eloquent\Model>  $related
      * @param  string|null  $relationshipName
      * @return $this
      */
@@ -784,7 +832,7 @@ trait QueriesRelationships
     /**
      * Add a "belongs to many" relationship where clause to the query.
      *
-     * @param  \Illuminate\Database\Eloquent\Model|\Illuminate\Database\Eloquent\Collection<int, \Illuminate\Database\Eloquent\Model>  $related
+     * @param  \Illuminate\Database\Eloquent\Model|\Illuminate\Database\Eloquent\Collection<int, covariant \Illuminate\Database\Eloquent\Model>  $related
      * @param  string|null  $relationshipName
      * @param  string  $boolean
      * @return $this
@@ -802,9 +850,7 @@ trait QueriesRelationships
             throw new InvalidArgumentException('Collection given to whereAttachedTo method may not be empty.');
         }
 
-        if ($relationshipName === null) {
-            $relationshipName = Str::plural(Str::camel(class_basename($related)));
-        }
+        $relationshipName ??= Str::plural(Str::camel(class_basename($related)));
 
         try {
             $relationship = $this->model->{$relationshipName}();
@@ -828,7 +874,7 @@ trait QueriesRelationships
     /**
      * Add a "belongs to many" relationship with an "or where" clause to the query.
      *
-     * @param  \Illuminate\Database\Eloquent\Model  $related
+     * @param  \Illuminate\Database\Eloquent\Model|\Illuminate\Database\Eloquent\Collection<int, covariant \Illuminate\Database\Eloquent\Model>  $related
      * @param  string|null  $relationshipName
      * @return $this
      *
@@ -924,7 +970,7 @@ trait QueriesRelationships
 
             if ($function === 'exists') {
                 $this->selectRaw(
-                    sprintf('exists(%s) as %s', $query->toSql(), $this->getQuery()->grammar->wrap($alias)),
+                    sprintf('%s as %s', $this->getQuery()->grammar->compileExistsColumn($query->toSql()), $this->getQuery()->grammar->wrap($alias)),
                     $query->getBindings()
                 )->withCasts([$alias => 'bool']);
             } else {
@@ -1074,11 +1120,6 @@ trait QueriesRelationships
 
     /**
      * Updates the table name for any columns with a new qualified name.
-     *
-     * @param  array  $wheres
-     * @param  string  $from
-     * @param  string  $to
-     * @return array
      */
     protected function requalifyWhereTables(array $wheres, string $from, string $to): array
     {

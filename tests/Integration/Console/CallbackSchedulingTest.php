@@ -80,7 +80,7 @@ class CallbackSchedulingTest extends TestCase
 
         // Register a hook to validate that the mutex was initially created
         $mutexWasCreated = false;
-        $event->before(function () use (&$mutexWasCreated, $event) {
+        $event->before(function () use (&$mutexWasCreated, $event): void {
             $mutexWasCreated = $event->mutex->exists($event);
         });
 
@@ -93,7 +93,7 @@ class CallbackSchedulingTest extends TestCase
         // the "failed" event to check whether our exception was actually thrown
         $failed = false;
         $this->app->make(Dispatcher::class)
-            ->listen(ScheduledTaskFailed::class, function (ScheduledTaskFailed $failure) use (&$failed, $event) {
+            ->listen(ScheduledTaskFailed::class, function (ScheduledTaskFailed $failure) use (&$failed, $event): void {
                 if ($failure->task === $event) {
                     $failed = true;
                 }
@@ -115,7 +115,7 @@ class CallbackSchedulingTest extends TestCase
 
     protected function logger($message)
     {
-        return function () use ($message) {
+        return function () use ($message): void {
             $this->log[] = $message;
         };
     }

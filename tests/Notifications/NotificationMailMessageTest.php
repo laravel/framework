@@ -190,7 +190,7 @@ class NotificationMailMessageTest extends TestCase
 
     public function testCallbackIsSetCorrectly()
     {
-        $callback = function () {
+        $callback = function (): void {
             //
         };
 
@@ -202,7 +202,7 @@ class NotificationMailMessageTest extends TestCase
 
     public function testWhenCallback()
     {
-        $callback = function (MailMessage $mailMessage, $condition) {
+        $callback = function (MailMessage $mailMessage, $condition): void {
             $this->assertTrue($condition);
 
             $mailMessage->cc('cc@example.com');
@@ -238,13 +238,13 @@ class NotificationMailMessageTest extends TestCase
 
     public function testWhenCallbackWithDefault()
     {
-        $callback = function (MailMessage $mailMessage, $condition) {
+        $callback = function (MailMessage $mailMessage, $condition): void {
             $this->assertSame('truthy', $condition);
 
             $mailMessage->cc('truthy@example.com');
         };
 
-        $default = function (MailMessage $mailMessage, $condition) {
+        $default = function (MailMessage $mailMessage, $condition): void {
             $this->assertEquals(0, $condition);
 
             $mailMessage->cc('zero@example.com');
@@ -261,7 +261,7 @@ class NotificationMailMessageTest extends TestCase
 
     public function testUnlessCallback()
     {
-        $callback = function (MailMessage $mailMessage, $condition) {
+        $callback = function (MailMessage $mailMessage, $condition): void {
             $this->assertFalse($condition);
 
             $mailMessage->cc('test@example.com');
@@ -297,13 +297,13 @@ class NotificationMailMessageTest extends TestCase
 
     public function testUnlessCallbackWithDefault()
     {
-        $callback = function (MailMessage $mailMessage, $condition) {
+        $callback = function (MailMessage $mailMessage, $condition): void {
             $this->assertEquals(0, $condition);
 
             $mailMessage->cc('zero@example.com');
         };
 
-        $default = function (MailMessage $mailMessage, $condition) {
+        $default = function (MailMessage $mailMessage, $condition): void {
             $this->assertSame('truthy', $condition);
 
             $mailMessage->cc('truthy@example.com');
@@ -378,7 +378,7 @@ class NotificationMailMessageTest extends TestCase
         {
             public function toMailAttachment()
             {
-                return Attachment::fromData(fn () => 'bar', 'foo.jpg')->withMime('image/png');
+                return Attachment::fromData(fn (): string => 'bar', 'foo.jpg')->withMime('image/png');
             }
         });
 
@@ -398,7 +398,7 @@ class NotificationMailMessageTest extends TestCase
         {
             public function toMailAttachment()
             {
-                return Attachment::fromData(fn () => 'bar', 'foo.jpg')->withMime('image/png');
+                return Attachment::fromData(fn (): string => 'bar', 'foo.jpg')->withMime('image/png');
             }
         };
 
@@ -465,7 +465,7 @@ class NotificationMailMessageTest extends TestCase
 
         $container->instance('files', new Filesystem);
 
-        $container->singleton('filesystem', fn ($container) => new FilesystemManager($container));
+        $container->singleton('filesystem', fn ($container): FilesystemManager => new FilesystemManager($container));
 
         $container->alias('filesystem', FilesystemFactory::class);
     }

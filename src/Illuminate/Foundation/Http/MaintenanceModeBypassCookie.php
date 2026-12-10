@@ -10,7 +10,6 @@ class MaintenanceModeBypassCookie
     /**
      * Create a new maintenance mode bypass cookie.
      *
-     * @param  string  $key
      * @return \Symfony\Component\HttpFoundation\Cookie
      */
     public static function create(string $key)
@@ -26,8 +25,6 @@ class MaintenanceModeBypassCookie
     /**
      * Determine if the given maintenance mode bypass cookie is valid.
      *
-     * @param  string  $cookie
-     * @param  string  $key
      * @return bool
      */
     public static function isValid(string $cookie, string $key)
@@ -36,7 +33,7 @@ class MaintenanceModeBypassCookie
 
         return is_array($payload) &&
             is_numeric($payload['expires_at'] ?? null) &&
-            isset($payload['mac']) &&
+            is_string($payload['mac'] ?? null) &&
             hash_equals(hash_hmac('sha256', $payload['expires_at'], $key), $payload['mac']) &&
             (int) $payload['expires_at'] >= Carbon::now()->getTimestamp();
     }

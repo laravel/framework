@@ -35,7 +35,7 @@ class SupportBinaryCodecTest extends TestCase
 
     public function testRegisterOverridesDefaultFormat()
     {
-        BinaryCodec::register('uuid', fn ($v) => 'custom-encode', fn ($v) => 'custom-decode');
+        BinaryCodec::register('uuid', fn ($v): string => 'custom-encode', fn ($v): string => 'custom-decode');
 
         $this->assertSame('custom-encode', BinaryCodec::encode('test', 'uuid'));
         $this->assertSame('custom-decode', BinaryCodec::decode('test', 'uuid'));
@@ -170,6 +170,6 @@ class SupportBinaryCodecTest extends TestCase
 
         // Invalid UTF-8 sequences
         $this->assertTrue(BinaryCodec::isBinary("\xFF\xFE"));
-        $this->assertTrue(BinaryCodec::isBinary(random_bytes(16)));
+        $this->assertTrue(BinaryCodec::isBinary("\xE3\x81"));
     }
 }

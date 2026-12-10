@@ -80,9 +80,6 @@ trait InteractsWithExceptionHandling
 
         $exceptionHandler = new class($this->originalExceptionHandler, $except) implements ExceptionHandler, WithoutExceptionHandlingHandler
         {
-            protected $except;
-            protected $originalHandler;
-
             /**
              * Create a new class instance.
              *
@@ -90,16 +87,15 @@ trait InteractsWithExceptionHandling
              * @param  list<class-string<\Throwable>>  $except
              * @return void
              */
-            public function __construct($originalHandler, $except = [])
-            {
-                $this->except = $except;
-                $this->originalHandler = $originalHandler;
+            public function __construct(
+                        protected $originalHandler,
+                        protected $except = [],
+            ) {
             }
 
             /**
              * Report or log an exception.
              *
-             * @param  \Throwable  $e
              * @return void
              *
              * @throws \Exception
@@ -112,7 +108,6 @@ trait InteractsWithExceptionHandling
             /**
              * Determine if the exception should be reported.
              *
-             * @param  \Throwable  $e
              * @return false
              */
             public function shouldReport(Throwable $e)
@@ -124,7 +119,6 @@ trait InteractsWithExceptionHandling
              * Render an exception into an HTTP response.
              *
              * @param  \Illuminate\Http\Request  $request
-             * @param  \Throwable  $e
              * @return \Symfony\Component\HttpFoundation\Response
              *
              * @throws \Throwable
@@ -150,7 +144,6 @@ trait InteractsWithExceptionHandling
              * Render an exception to the console.
              *
              * @param  \Symfony\Component\Console\Output\OutputInterface  $output
-             * @param  \Throwable  $e
              * @return void
              */
             public function renderForConsole($output, Throwable $e)
@@ -171,9 +164,7 @@ trait InteractsWithExceptionHandling
     /**
      * Assert that the given callback throws an exception with the given message when invoked.
      *
-     * @param  \Closure  $test
      * @param  (\Closure(\Throwable): bool)|class-string<\Throwable>  $expectedClass
-     * @param  string|null  $expectedMessage
      * @return $this
      */
     protected function assertThrows(Closure $test, string|Closure $expectedClass = Throwable::class, ?string $expectedMessage = null)
@@ -198,17 +189,7 @@ trait InteractsWithExceptionHandling
         );
 
         if (isset($expectedMessage)) {
-            if (! isset($actualMessage)) {
-                Assert::fail(
-                    sprintf(
-                        'Failed asserting that exception of type "%s" with message "%s" was thrown.',
-                        $expectedClass,
-                        $expectedMessage
-                    )
-                );
-            } else {
-                Assert::assertStringContainsString($expectedMessage, $actualMessage);
-            }
+            Assert::assertStringContainsString($expectedMessage, $actualMessage);
         }
 
         return $this;
@@ -217,7 +198,6 @@ trait InteractsWithExceptionHandling
     /**
      * Assert that the given callback does not throw an exception.
      *
-     * @param  \Closure  $test
      * @return $this
      */
     protected function assertDoesntThrow(Closure $test)
@@ -229,7 +209,7 @@ trait InteractsWithExceptionHandling
         } catch (Throwable $exception) {
             $thrown = true;
 
-            $exceptionClass = get_class($exception);
+            $exceptionClass = $exception::class;
             $exceptionMessage = $exception->getMessage();
         }
 

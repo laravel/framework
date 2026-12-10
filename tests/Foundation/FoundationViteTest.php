@@ -115,6 +115,30 @@ class FoundationViteTest extends TestCase
         $this->cleanViteManifest($buildDir);
     }
 
+    public function testItCanRetrieveTheDevServerUrl()
+    {
+        $this->makeViteHotFile();
+
+        $this->assertSame('http://localhost:3000', app(Vite::class)->devServerUrl());
+    }
+
+    public function testTheDevServerUrlIsNullWhenNotRunningHot()
+    {
+        $this->assertNull(app(Vite::class)->devServerUrl());
+    }
+
+    public function testTheDevServerUrlRespectsACustomHotFile()
+    {
+        $this->makeViteHotFile(__DIR__.'/custom-hot');
+
+        $this->assertSame(
+            'http://localhost:3000',
+            app(Vite::class)->useHotFile(__DIR__.'/custom-hot')->devServerUrl()
+        );
+
+        unlink(__DIR__.'/custom-hot');
+    }
+
     public function testViteHotModuleReplacementWithJsOnly()
     {
         $this->makeViteHotFile();
@@ -144,7 +168,7 @@ class FoundationViteTest extends TestCase
 
     public function testItCanGenerateCspNonceWithHotFile()
     {
-        Str::createRandomStringsUsing(fn ($length) => "random-string-with-length:{$length}");
+        Str::createRandomStringsUsing(fn ($length): string => "random-string-with-length:{$length}");
         $this->makeViteHotFile();
 
         $nonce = ViteFacade::useCspNonce();
@@ -164,7 +188,7 @@ class FoundationViteTest extends TestCase
 
     public function testItCanGenerateCspNonceWithManifest()
     {
-        Str::createRandomStringsUsing(fn ($length) => "random-string-with-length:{$length}");
+        Str::createRandomStringsUsing(fn ($length): string => "random-string-with-length:{$length}");
         $this->makeViteManifest();
 
         $nonce = ViteFacade::useCspNonce();
@@ -366,7 +390,7 @@ class FoundationViteTest extends TestCase
         ViteFacade::useScriptTagAttributes([
             'general' => 'attribute',
         ]);
-        ViteFacade::useScriptTagAttributes(function ($src, $url, $chunk, $manifest) {
+        ViteFacade::useScriptTagAttributes(function ($src, $url, $chunk, $manifest): array {
             $this->assertSame('resources/js/app.js', $src);
             $this->assertSame('https://example.com/build/assets/app.versioned.js', $url);
             $this->assertSame([
@@ -437,7 +461,7 @@ class FoundationViteTest extends TestCase
         ViteFacade::useStyleTagAttributes([
             'general' => 'attribute',
         ]);
-        ViteFacade::useStyleTagAttributes(function ($src, $url, $chunk, $manifest) {
+        ViteFacade::useStyleTagAttributes(function ($src, $url, $chunk, $manifest): array {
             $this->assertSame('resources/css/app.css', $src);
             $this->assertSame('https://example.com/build/assets/app.versioned.css', $url);
             $this->assertSame([
@@ -509,7 +533,7 @@ class FoundationViteTest extends TestCase
             ['src' => '@vite/client', 'url' => 'http://localhost:3000/@vite/client'],
             ['src' => 'resources/js/app.js', 'url' => 'http://localhost:3000/resources/js/app.js'],
         ];
-        ViteFacade::useScriptTagAttributes(function ($src, $url, $chunk, $manifest) use (&$expectedArguments) {
+        ViteFacade::useScriptTagAttributes(function ($src, $url, $chunk, $manifest) use (&$expectedArguments): array {
             $args = array_shift($expectedArguments);
 
             $this->assertSame($args['src'], $src);
@@ -541,7 +565,7 @@ class FoundationViteTest extends TestCase
         ViteFacade::useStyleTagAttributes([
             'general' => 'attribute',
         ]);
-        ViteFacade::useStyleTagAttributes(function ($src, $url, $chunk, $manifest) {
+        ViteFacade::useStyleTagAttributes(function ($src, $url, $chunk, $manifest): array {
             $this->assertSame('resources/css/app.css', $src);
             $this->assertSame('http://localhost:3000/resources/css/app.css', $url);
             $this->assertNull($chunk);
@@ -721,7 +745,7 @@ class FoundationViteTest extends TestCase
         $this->assertSame("https://cdn.app.com/{$buildDir}/assets/profile.versioned.png", $vite->asset('resources/images/profile.png'));
 
         // custom behaviour
-        $vite->createAssetPathsUsing(function ($path) {
+        $vite->createAssetPathsUsing(function ($path): string {
             return 'https://tenant-cdn.app.com/'.$path;
         });
         $this->assertSame("https://tenant-cdn.app.com/{$buildDir}/assets/profile.versioned.png", $vite->asset('resources/images/profile.png'));
@@ -754,7 +778,7 @@ class FoundationViteTest extends TestCase
 
     public function testItGeneratesPreloadDirectivesForJsAndCssImports()
     {
-        $manifest = json_decode(file_get_contents(__DIR__.'/fixtures/jetstream-manifest.json'));
+        $manifest = json_decode(file_get_contents(__DIR__.'/Fixtures/jetstream-manifest.json'));
         $buildDir = Str::random();
         $this->makeViteManifest($manifest, $buildDir);
 
@@ -845,7 +869,7 @@ class FoundationViteTest extends TestCase
         ViteFacade::usePreloadTagAttributes([
             'general' => 'attribute',
         ]);
-        ViteFacade::usePreloadTagAttributes(function ($src, $url, $chunk, $manifest) use ($buildDir) {
+        ViteFacade::usePreloadTagAttributes(function ($src, $url, $chunk, $manifest) use ($buildDir): array {
             $this->assertSame([
                 'resources/js/app.js' => [
                     'src' => 'resources/js/app.js',
@@ -867,7 +891,7 @@ class FoundationViteTest extends TestCase
             ], $manifest);
 
             (match ($src) {
-                'resources/js/app.js' => function () use ($url, $chunk, $buildDir) {
+                'resources/js/app.js' => function () use ($url, $chunk, $buildDir): void {
                     $this->assertSame("https://example.com/{$buildDir}/assets/app.versioned.js", $url);
                     $this->assertSame([
                         'src' => 'resources/js/app.js',
@@ -880,13 +904,13 @@ class FoundationViteTest extends TestCase
                         ],
                     ], $chunk);
                 },
-                'import.js' => function () use ($url, $chunk, $buildDir) {
+                'import.js' => function () use ($url, $chunk, $buildDir): void {
                     $this->assertSame("https://example.com/{$buildDir}/assets/import.versioned.js", $url);
                     $this->assertSame([
                         'file' => 'assets/import.versioned.js',
                     ], $chunk);
                 },
-                'resources/css/app.css' => function () use ($url, $chunk, $buildDir) {
+                'resources/css/app.css' => function () use ($url, $chunk, $buildDir): void {
                     $this->assertSame("https://example.com/{$buildDir}/assets/app.versioned.css", $url);
                     $this->assertSame([
                         'src' => 'resources/css/app.css',
@@ -1022,7 +1046,7 @@ class FoundationViteTest extends TestCase
             ], $manifest);
 
             (match ($src) {
-                'resources/js/app.js' => function () use ($url, $chunk, $buildDir) {
+                'resources/js/app.js' => function () use ($url, $chunk, $buildDir): void {
                     $this->assertSame("https://example.com/{$buildDir}/assets/app.versioned.js", $url);
                     $this->assertSame([
                         'src' => 'resources/js/app.js',
@@ -1037,33 +1061,33 @@ class FoundationViteTest extends TestCase
                         ],
                     ], $chunk);
                 },
-                'resources/js/app-nopreload.js' => function () use ($url, $chunk, $buildDir) {
+                'resources/js/app-nopreload.js' => function () use ($url, $chunk, $buildDir): void {
                     $this->assertSame("https://example.com/{$buildDir}/assets/app-nopreload.versioned.js", $url);
                     $this->assertSame([
                         'src' => 'resources/js/app-nopreload.js',
                         'file' => 'assets/app-nopreload.versioned.js',
                     ], $chunk);
                 },
-                'import.js' => function () use ($url, $chunk, $buildDir) {
+                'import.js' => function () use ($url, $chunk, $buildDir): void {
                     $this->assertSame("https://example.com/{$buildDir}/assets/import.versioned.js", $url);
                     $this->assertSame([
                         'file' => 'assets/import.versioned.js',
                     ], $chunk);
                 },
-                'import-nopreload.js' => function () use ($url, $chunk, $buildDir) {
+                'import-nopreload.js' => function () use ($url, $chunk, $buildDir): void {
                     $this->assertSame("https://example.com/{$buildDir}/assets/import-nopreload.versioned.js", $url);
                     $this->assertSame([
                         'file' => 'assets/import-nopreload.versioned.js',
                     ], $chunk);
                 },
-                'resources/css/app.css' => function () use ($url, $chunk, $buildDir) {
+                'resources/css/app.css' => function () use ($url, $chunk, $buildDir): void {
                     $this->assertSame("https://example.com/{$buildDir}/assets/app.versioned.css", $url);
                     $this->assertSame([
                         'src' => 'resources/css/app.css',
                         'file' => 'assets/app.versioned.css',
                     ], $chunk);
                 },
-                'resources/css/app-nopreload.css' => function () use ($url, $chunk, $buildDir) {
+                'resources/css/app-nopreload.css' => function () use ($url, $chunk, $buildDir): void {
                     $this->assertSame("https://example.com/{$buildDir}/assets/app-nopreload.versioned.css", $url);
                     $this->assertSame([
                         'src' => 'resources/css/app-nopreload.css',
@@ -1353,7 +1377,7 @@ class FoundationViteTest extends TestCase
 
     public function testItCanPrefetchEntrypoint()
     {
-        $manifest = json_decode(file_get_contents(__DIR__.'/fixtures/prefetching-manifest.json'));
+        $manifest = json_decode(file_get_contents(__DIR__.'/Fixtures/prefetching-manifest.json'));
         $buildDir = Str::random();
         $this->makeViteManifest($manifest, $buildDir);
         app()->usePublicPath(__DIR__);
@@ -1429,7 +1453,7 @@ class FoundationViteTest extends TestCase
 
     public function testItHandlesSpecifyingPageWithAppJs()
     {
-        $manifest = json_decode(file_get_contents(__DIR__.'/fixtures/prefetching-manifest.json'));
+        $manifest = json_decode(file_get_contents(__DIR__.'/Fixtures/prefetching-manifest.json'));
         $buildDir = Str::random();
         $this->makeViteManifest($manifest, $buildDir);
         app()->usePublicPath(__DIR__);
@@ -1459,7 +1483,7 @@ class FoundationViteTest extends TestCase
 
     public function testItCanSpecifyWaterfallChunks()
     {
-        $manifest = json_decode(file_get_contents(__DIR__.'/fixtures/prefetching-manifest.json'));
+        $manifest = json_decode(file_get_contents(__DIR__.'/Fixtures/prefetching-manifest.json'));
         $buildDir = Str::random();
         $this->makeViteManifest($manifest, $buildDir);
         app()->usePublicPath(__DIR__);
@@ -1495,7 +1519,7 @@ class FoundationViteTest extends TestCase
 
     public function testItCanPrefetchAggressively()
     {
-        $manifest = json_decode(file_get_contents(__DIR__.'/fixtures/prefetching-manifest.json'));
+        $manifest = json_decode(file_get_contents(__DIR__.'/Fixtures/prefetching-manifest.json'));
         $buildDir = Str::random();
         $this->makeViteManifest($manifest, $buildDir);
         app()->usePublicPath(__DIR__);
@@ -1549,7 +1573,7 @@ class FoundationViteTest extends TestCase
 
     public function testAddsAttributesToPrefetchTags()
     {
-        $manifest = json_decode(file_get_contents(__DIR__.'/fixtures/prefetching-manifest.json'));
+        $manifest = json_decode(file_get_contents(__DIR__.'/Fixtures/prefetching-manifest.json'));
         $buildDir = Str::random();
         $this->makeViteManifest($manifest, $buildDir);
         app()->usePublicPath(__DIR__);
@@ -1585,7 +1609,7 @@ class FoundationViteTest extends TestCase
 
     public function testItNormalisesAttributes()
     {
-        $manifest = json_decode(file_get_contents(__DIR__.'/fixtures/prefetching-manifest.json'));
+        $manifest = json_decode(file_get_contents(__DIR__.'/Fixtures/prefetching-manifest.json'));
         $buildDir = Str::random();
         $this->makeViteManifest($manifest, $buildDir);
         app()->usePublicPath(__DIR__);
@@ -1628,7 +1652,7 @@ class FoundationViteTest extends TestCase
 
     public function testItPrefetchesCss()
     {
-        $manifest = json_decode(file_get_contents(__DIR__.'/fixtures/prefetching-manifest.json'));
+        $manifest = json_decode(file_get_contents(__DIR__.'/Fixtures/prefetching-manifest.json'));
         $buildDir = Str::random();
         $this->makeViteManifest($manifest, $buildDir);
         app()->usePublicPath(__DIR__);
@@ -1707,7 +1731,7 @@ class FoundationViteTest extends TestCase
 
     public function testSupportCspNonceInPrefetchScript()
     {
-        $manifest = json_decode(file_get_contents(__DIR__.'/fixtures/prefetching-manifest.json'));
+        $manifest = json_decode(file_get_contents(__DIR__.'/Fixtures/prefetching-manifest.json'));
         $buildDir = Str::random();
         $this->makeViteManifest($manifest, $buildDir);
         app()->usePublicPath(__DIR__);
@@ -1731,7 +1755,7 @@ class FoundationViteTest extends TestCase
 
     public function testItCanConfigureThePrefetchTriggerEvent()
     {
-        $manifest = json_decode(file_get_contents(__DIR__.'/fixtures/prefetching-manifest.json'));
+        $manifest = json_decode(file_get_contents(__DIR__.'/Fixtures/prefetching-manifest.json'));
         $buildDir = Str::random();
         $this->makeViteManifest($manifest, $buildDir);
         app()->usePublicPath(__DIR__);
@@ -1756,6 +1780,98 @@ class FoundationViteTest extends TestCase
 
         app(Vite::class)->flush();
         $this->assertCount(0, app(Vite::class)->preloadedAssets());
+    }
+
+    public function testResolveImportsVisitsSharedChunksOnlyOnce()
+    {
+        $manifest = $this->sharedChunksManifest();
+
+        $vite = new class extends Vite
+        {
+            public function exposedResolveImports($manifest, $chunk)
+            {
+                return $this->resolveImports($manifest, $chunk);
+            }
+        };
+
+        $this->assertSame(
+            ['_a.js', '_shared.js', '_leaf.js', '_b.js'],
+            $vite->exposedResolveImports($manifest, $manifest['resources/js/app.js'])
+        );
+    }
+
+    public function testItRendersSharedChunksOnlyOnce()
+    {
+        $buildDir = Str::random();
+        $this->makeViteManifest($this->sharedChunksManifest(), $buildDir);
+
+        $html = app(Vite::class)->usePrefetchStrategy('aggressive')(['resources/js/app.js'], $buildDir)->toHtml();
+
+        $expectedAssets = Js::from([
+            ['rel' => 'prefetch', 'as' => 'script', 'href' => "https://example.com/{$buildDir}/assets/Show.versioned.js", 'fetchpriority' => 'low'],
+        ]);
+        $this->assertSame(<<<HTML
+        <link rel="preload" as="style" href="https://example.com/{$buildDir}/assets/shared.versioned.css" /><link rel="preload" as="style" href="https://example.com/{$buildDir}/assets/leaf.versioned.css" /><link rel="modulepreload" as="script" href="https://example.com/{$buildDir}/assets/app.versioned.js" /><link rel="modulepreload" as="script" href="https://example.com/{$buildDir}/assets/a.versioned.js" /><link rel="modulepreload" as="script" href="https://example.com/{$buildDir}/assets/shared.versioned.js" /><link rel="modulepreload" as="script" href="https://example.com/{$buildDir}/assets/leaf.versioned.js" /><link rel="modulepreload" as="script" href="https://example.com/{$buildDir}/assets/b.versioned.js" /><link rel="stylesheet" href="https://example.com/{$buildDir}/assets/shared.versioned.css" /><link rel="stylesheet" href="https://example.com/{$buildDir}/assets/leaf.versioned.css" /><script type="module" src="https://example.com/{$buildDir}/assets/app.versioned.js"></script>
+        <script>
+             window.addEventListener('load', () => window.setTimeout(() => {
+                const makeLink = (asset) => {
+                    const link = document.createElement('link')
+
+                    Object.keys(asset).forEach((attribute) => {
+                        link.setAttribute(attribute, asset[attribute])
+                    })
+
+                    return link
+                }
+
+                const fragment = new DocumentFragment;
+                {$expectedAssets}.forEach((asset) => fragment.append(makeLink(asset)))
+                document.head.append(fragment)
+             }))
+        </script>
+        HTML, $html);
+
+        $this->cleanViteManifest($buildDir);
+    }
+
+    protected function sharedChunksManifest()
+    {
+        return [
+            'resources/js/app.js' => [
+                'src' => 'resources/js/app.js',
+                'file' => 'assets/app.versioned.js',
+                'imports' => ['_a.js', '_b.js'],
+                'dynamicImports' => ['resources/js/Pages/Show.vue'],
+                'isEntry' => true,
+            ],
+            'resources/js/Pages/Show.vue' => [
+                'src' => 'resources/js/Pages/Show.vue',
+                'file' => 'assets/Show.versioned.js',
+                'imports' => ['_a.js', '_shared.js'],
+                'isDynamicEntry' => true,
+            ],
+            '_a.js' => [
+                'file' => 'assets/a.versioned.js',
+                'imports' => ['_shared.js'],
+            ],
+            '_b.js' => [
+                'file' => 'assets/b.versioned.js',
+                'imports' => ['_shared.js'],
+            ],
+            '_shared.js' => [
+                'file' => 'assets/shared.versioned.js',
+                'imports' => ['_leaf.js'],
+                'css' => ['assets/shared.versioned.css'],
+            ],
+            '_leaf.js' => [
+                'file' => 'assets/leaf.versioned.js',
+                'css' => ['assets/leaf.versioned.css'],
+            ],
+            'resources/css/shared.css' => [
+                'src' => 'resources/css/shared.css',
+                'file' => 'assets/shared.versioned.css',
+            ],
+        ];
     }
 
     protected function cleanViteManifest($path = 'build')

@@ -2,23 +2,18 @@
 
 namespace Illuminate\Support;
 
+/**
+ * @template TTarget
+ */
 class HigherOrderTapProxy
 {
     /**
-     * The target being tapped.
-     *
-     * @var mixed
-     */
-    public $target;
-
-    /**
      * Create a new tap proxy instance.
      *
-     * @param  mixed  $target
+     * @param  TTarget  $target  The target being tapped.
      */
-    public function __construct($target)
+    public function __construct(public $target)
     {
-        $this->target = $target;
     }
 
     /**
@@ -26,7 +21,7 @@ class HigherOrderTapProxy
      *
      * @param  string  $method
      * @param  array  $parameters
-     * @return mixed
+     * @return TTarget
      */
     public function __call($method, $parameters)
     {

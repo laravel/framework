@@ -93,8 +93,6 @@ class Factory
 
     /**
      * Create a new factory instance.
-     *
-     * @param  \Illuminate\Contracts\Events\Dispatcher|null  $dispatcher
      */
     public function __construct(?Dispatcher $dispatcher = null)
     {
@@ -223,9 +221,6 @@ class Factory
     /**
      * Normalize the given fake response headers.
      *
-     * @param  array  $headers
-     * @return array
-     *
      * @throws \InvalidArgumentException
      */
     protected static function normalizeResponseHeaders(array $headers): array
@@ -267,7 +262,6 @@ class Factory
      * Normalize a scalar to a string without triggering PHP 8.5 non-finite float warnings.
      *
      * @param  scalar  $value
-     * @return string
      */
     protected static function normalizeScalarString($value): string
     {
@@ -314,7 +308,6 @@ class Factory
     /**
      * Get an invokable object that returns a sequence of responses in order for use during stubbing.
      *
-     * @param  array  $responses
      * @return \Illuminate\Http\Client\ResponseSequence
      */
     public function sequence(array $responses = [])
@@ -334,11 +327,9 @@ class Factory
 
         $this->recorded = [];
 
-        if (is_null($callback)) {
-            $callback = function () {
-                return static::response();
-            };
-        }
+        $callback ??= function () {
+            return static::response();
+        };
 
         if (is_array($callback)) {
             foreach ($callback as $url => $callable) {
@@ -378,7 +369,7 @@ class Factory
      */
     public function fakeSequence($url = '*')
     {
-        return tap($this->sequence(), function ($sequence) use ($url) {
+        return tap($this->sequence(), function ($sequence) use ($url): void {
             $this->fake([$url => $sequence]);
         });
     }
@@ -512,7 +503,7 @@ class Factory
         $this->assertSentCount(count($callbacks));
 
         foreach ($callbacks as $index => $url) {
-            $callback = is_callable($url) ? $url : function ($request) use ($url) {
+            $callback = is_callable($url) ? $url : function ($request) use ($url): bool {
                 return $request->url() == $url;
             };
 
@@ -579,7 +570,7 @@ class Factory
     /**
      * Get a collection of the request / response pairs matching the given truth test.
      *
-     * @param  (\Closure(\Illuminate\Http\Client\Request, \Illuminate\Http\Client\Response|null): bool)|callable  $callback
+     * @param  (\Closure(\Illuminate\Http\Client\Request, \Illuminate\Http\Client\Response|null): bool)|callable|null  $callback
      * @return \Illuminate\Support\Collection<int, array{0: \Illuminate\Http\Client\Request, 1: \Illuminate\Http\Client\Response|null}>
      */
     public function recorded($callback = null)
@@ -604,7 +595,7 @@ class Factory
      */
     public function createPendingRequest()
     {
-        return tap($this->newPendingRequest(), function ($request) {
+        return tap($this->newPendingRequest(), function ($request): void {
             $request
                 ->stub($this->stubCallbacks)
                 ->preventStrayRequests($this->preventStrayRequests)

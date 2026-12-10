@@ -37,13 +37,13 @@ class ValidationExcludeUnlessRuleTest extends TestCase
 
     public function testClosureConditionTrue()
     {
-        $rule = Rule::excludeUnless(fn () => true);
+        $rule = Rule::excludeUnless(fn (): bool => true);
         $this->assertSame('', (string) $rule);
     }
 
     public function testClosureConditionFalse()
     {
-        $rule = Rule::excludeUnless(fn () => false);
+        $rule = Rule::excludeUnless(fn (): bool => false);
         $this->assertSame('exclude', (string) $rule);
     }
 

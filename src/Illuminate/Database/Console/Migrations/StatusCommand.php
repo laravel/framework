@@ -37,8 +37,6 @@ class StatusCommand extends BaseCommand
 
     /**
      * Create a new migration rollback command instance.
-     *
-     * @param  \Illuminate\Database\Migrations\Migrator  $migrator
      */
     public function __construct(Migrator $migrator)
     {
@@ -105,22 +103,24 @@ class StatusCommand extends BaseCommand
     /**
      * Get the status for the given run migrations.
      *
-     * @param  array  $ran
-     * @param  array  $batches
      * @return \Illuminate\Support\Collection
      */
     protected function getStatusFor(array $ran, array $batches)
     {
+        $hasPending = false;
+
         return (new Collection($this->getAllMigrationFiles()))
-            ->map(function ($migration) use ($ran, $batches) {
+            ->map(function ($migration) use ($ran, $batches, &$hasPending): array {
                 $migrationName = $this->migrator->getMigrationName($migration);
 
-                $status = in_array($migrationName, $ran)
-                    ? '<fg=green;options=bold>Ran</>'
-                    : '<fg=yellow;options=bold>Pending</>';
-
                 if (in_array($migrationName, $ran)) {
-                    $status = '['.$batches[$migrationName].'] '.$status;
+                    $status = '['.$batches[$migrationName].'] <fg=green;options=bold>Ran</>';
+                } elseif (! $hasPending && $this->migrator->shouldSkip($migration)) {
+                    $status = '<fg=gray;options=bold>Skipped</>';
+                } else {
+                    $hasPending = true;
+
+                    $status = '<fg=yellow;options=bold>Pending</>';
                 }
 
                 return [$migrationName, $status];

@@ -13,7 +13,7 @@ class MakeHttpRequestsTest extends TestCase
     /** {@inheritDoc} */
     protected function defineWebRoutes($router)
     {
-        $router->get('decode', fn (Request $request) => [
+        $router->get('decode', fn (Request $request): array => [
             'url' => $request->fullUrl(),
             'query' => $request->query(),
         ]);

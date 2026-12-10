@@ -20,8 +20,6 @@ class Authorize
 
     /**
      * Create a new middleware instance.
-     *
-     * @param  \Illuminate\Contracts\Auth\Access\Gate  $gate
      */
     public function __construct(Gate $gate)
     {
@@ -44,7 +42,6 @@ class Authorize
      * Handle an incoming request.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure  $next
      * @param  string  $ability
      * @param  array|null  ...$models
      * @return mixed
@@ -82,7 +79,7 @@ class Authorize
      *
      * @param  \Illuminate\Http\Request  $request
      * @param  string  $model
-     * @return \Illuminate\Database\Eloquent\Model|string
+     * @return \Illuminate\Database\Eloquent\Model|string|null
      */
     protected function getModel($request, $model)
     {

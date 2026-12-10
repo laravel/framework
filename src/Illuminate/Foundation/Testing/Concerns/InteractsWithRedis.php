@@ -3,7 +3,6 @@
 namespace Illuminate\Foundation\Testing\Concerns;
 
 use Exception;
-use Illuminate\Contracts\Redis\Factory as Redis;
 use Illuminate\Foundation\Application;
 use Illuminate\Redis\RedisManager;
 use Illuminate\Support\Env;
@@ -52,7 +51,7 @@ trait InteractsWithRedis
                     ],
                     'clusters' => [
                         'default' => array_map(
-                            static fn ($hostAndPort) => [
+                            static fn ($hostAndPort): array => [
                                 'host' => explode(':', $hostAndPort)[0],
                                 'port' => explode(':', $hostAndPort)[1],
                             ],

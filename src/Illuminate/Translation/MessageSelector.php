@@ -54,11 +54,10 @@ class MessageSelector
      *
      * @param  string  $part
      * @param  int  $number
-     * @return mixed
      */
-    private function extractFromString($part, $number)
+    private function extractFromString($part, $number): ?string
     {
-        preg_match('/^[\{\[]([-?\d|*,\.*]*)[\}\]](.*)/s', $part, $matches);
+        preg_match('/^\s*[\{\[]\s*([-?\d|*,\.*]*)\s*[\}\]](.*)/s', $part, $matches);
 
         if (count($matches) !== 3) {
             return null;
@@ -87,12 +86,11 @@ class MessageSelector
      * Strip the inline conditions from each segment, just leaving the text.
      *
      * @param  array  $segments
-     * @return array
      */
-    private function stripConditions($segments)
+    private function stripConditions($segments): array
     {
         return (new Collection($segments))
-            ->map(fn ($part) => preg_replace('/^[\{\[][-?\d|*,\.*]*[\}\]]/', '', $part))
+            ->map(fn ($part) => preg_replace('/^\s*[\{\[]\s*[-?\d|*,\.*]*\s*[\}\]]/', '', $part))
             ->all();
     }
 
@@ -109,6 +107,10 @@ class MessageSelector
      */
     public function getPluralIndex($locale, $number)
     {
+        if (is_numeric($number)) {
+            $number = abs($number);
+        }
+
         switch ($locale) {
             case 'az':
             case 'az_AZ':

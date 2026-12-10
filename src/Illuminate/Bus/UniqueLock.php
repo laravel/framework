@@ -4,12 +4,12 @@ namespace Illuminate\Bus;
 
 use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Contracts\Cache\Repository as Cache;
-use Illuminate\Queue\Attributes\ReadsQueueAttributes;
 use Illuminate\Queue\Attributes\UniqueFor;
+use Illuminate\Support\Traits\ReadsClassAttributes;
 
 class UniqueLock
 {
-    use ReadsQueueAttributes;
+    use ReadsClassAttributes;
 
     /**
      * The cache repository implementation.
@@ -20,8 +20,6 @@ class UniqueLock
 
     /**
      * Create a new unique lock manager instance.
-     *
-     * @param  \Illuminate\Contracts\Cache\Repository  $cache
      */
     public function __construct(Cache $cache)
     {
@@ -99,7 +97,7 @@ class UniqueLock
 
         $jobName = method_exists($job, 'displayName')
             ? hash('xxh128', $job->displayName())
-            : get_class($job);
+            : $job::class;
 
         return 'laravel_unique_job:'.$jobName.':'.$uniqueId;
     }

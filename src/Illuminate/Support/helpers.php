@@ -5,6 +5,7 @@ use Illuminate\Contracts\Support\DeferringDisplayableValue;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Arr;
+use Illuminate\Support\EncodedHtmlString;
 use Illuminate\Support\Env;
 use Illuminate\Support\Fluent;
 use Illuminate\Support\HigherOrderTapProxy;
@@ -18,8 +19,6 @@ use Illuminate\Support\Stringable as SupportStringable;
 if (! function_exists('append_config')) {
     /**
      * Assign high numeric IDs to a config item to force appending.
-     *
-     * @param  array  $array
      */
     function append_config(array $array): array
     {
@@ -85,7 +84,7 @@ if (! function_exists('class_basename')) {
      */
     function class_basename($class): string
     {
-        $class = is_object($class) ? get_class($class) : $class;
+        $class = is_object($class) ? $class::class : $class;
 
         return basename(str_replace('\\', '/', $class));
     }
@@ -101,7 +100,7 @@ if (! function_exists('class_uses_recursive')) {
     function class_uses_recursive($class): array
     {
         if (is_object($class)) {
-            $class = get_class($class);
+            $class = $class::class;
         }
 
         $results = [];
@@ -135,7 +134,7 @@ if (! function_exists('e')) {
             $value = $value->value;
         }
 
-        return htmlspecialchars($value ?? '', ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', $doubleEncode);
+        return (new EncodedHtmlString($value ?? '', $doubleEncode))->toHtml();
     }
 }
 
@@ -283,7 +282,6 @@ if (! function_exists('preg_replace_array')) {
      * Replace a given pattern with each value in the array sequentially.
      *
      * @param  string  $pattern
-     * @param  array  $replacements
      * @param  string  $subject
      */
     function preg_replace_array($pattern, array $replacements, $subject): string
@@ -382,7 +380,7 @@ if (! function_exists('tap')) {
      *
      * @param  TValue  $value
      * @param  (callable(TValue): mixed)|null  $callback
-     * @return ($callback is null ? \Illuminate\Support\HigherOrderTapProxy : TValue)
+     * @return ($callback is null ? \Illuminate\Support\HigherOrderTapProxy<TValue> : TValue)
      */
     function tap($value, $callback = null)
     {

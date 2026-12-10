@@ -4,19 +4,19 @@ namespace Illuminate\Tests\Validation;
 
 use Illuminate\Database\Capsule\Manager as DB;
 use Illuminate\Database\Eloquent\Model as Eloquent;
+use Illuminate\Support\Str;
 use Illuminate\Translation\ArrayLoader;
 use Illuminate\Translation\Translator;
 use Illuminate\Validation\DatabasePresenceVerifier;
 use Illuminate\Validation\Rules\Exists;
 use Illuminate\Validation\Validator;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
 class ValidationExistsRuleTest extends TestCase
 {
     /**
      * Setup the database schema.
-     *
-     * @return void
      */
     protected function setUp(): void
     {
@@ -59,7 +59,7 @@ class ValidationExistsRuleTest extends TestCase
         $rule->where('foo', 'bar');
         $this->assertSame('exists:mysql.users,column,foo,"bar"', (string) $rule);
 
-        $rule = new Exists('Illuminate\Tests\Validation\User', 'column');
+        $rule = new Exists(User::class, 'column');
         $rule->where('foo', 'bar');
         $this->assertSame('exists:users,column,foo,"bar"', (string) $rule);
 
@@ -135,10 +135,10 @@ class ValidationExistsRuleTest extends TestCase
     public function testItChoosesValidRecordsUsingConditionalModifiers()
     {
         $rule = new Exists('users', 'id');
-        $rule->when(true, function ($rule) {
+        $rule->when(true, function ($rule): void {
             $rule->whereNotIn('type', ['foo', 'bar']);
         });
-        $rule->unless(true, function ($rule) {
+        $rule->unless(true, function ($rule): void {
             $rule->whereNotIn('type', ['baz', 'other']);
         });
 
@@ -223,6 +223,76 @@ class ValidationExistsRuleTest extends TestCase
         $this->assertTrue($v->passes());
     }
 
+    public function testItAppliesEveryWhereNotOnTheSameColumn()
+    {
+        $rule = new Exists('users', 'id');
+
+        $rule->whereNot('type', 'foo')->whereNot('type', 'bar');
+
+        User::create(['id' => '1', 'type' => 'foo']);
+        User::create(['id' => '2', 'type' => 'bar']);
+        User::create(['id' => '3', 'type' => 'baz']);
+
+        $trans = $this->getIlluminateArrayTranslator();
+        $v = new Validator($trans, [], ['id' => $rule]);
+        $v->setPresenceVerifier(new DatabasePresenceVerifier(Eloquent::getConnectionResolver()));
+
+        $v->setData(['id' => 1]);
+        $this->assertFalse($v->passes());
+
+        $v->setData(['id' => 2]);
+        $this->assertFalse($v->passes());
+
+        $v->setData(['id' => 3]);
+        $this->assertTrue($v->passes());
+    }
+
+    public function testStringRuleAppliesEveryConditionOnTheSameColumn()
+    {
+        User::create(['id' => '1', 'type' => 'foo']);
+        User::create(['id' => '2', 'type' => 'bar']);
+        User::create(['id' => '3', 'type' => 'baz']);
+
+        $trans = $this->getIlluminateArrayTranslator();
+        $v = new Validator($trans, [], ['id' => 'exists:users,id,type,!foo,type,!bar']);
+        $v->setPresenceVerifier(new DatabasePresenceVerifier(Eloquent::getConnectionResolver()));
+
+        $v->setData(['id' => 1]);
+        $this->assertFalse($v->passes());
+
+        $v->setData(['id' => 2]);
+        $this->assertFalse($v->passes());
+
+        $v->setData(['id' => 3]);
+        $this->assertTrue($v->passes());
+    }
+
+    #[DataProvider('literalWhereValuesProvider')]
+    public function testWhereComparesValuesLiterally(Exists $rule, int $id, bool $passes)
+    {
+        User::create(['id' => '1', 'type' => 'foo']);
+        User::create(['id' => '2', 'type' => 'NOT_NULL']);
+
+        $v = new Validator($this->getIlluminateArrayTranslator(), ['id' => $id], ['id' => $rule]);
+        $v->setPresenceVerifier(new DatabasePresenceVerifier(Eloquent::getConnectionResolver()));
+
+        $this->assertSame($passes, $v->passes());
+    }
+
+    public static function literalWhereValuesProvider()
+    {
+        $breakout = 'x\\",id,NOT_NULL,type,"';
+
+        return [
+            'NOT_NULL is not "is not null"' => [(new Exists('users', 'id'))->where('type', 'NOT_NULL'), 1, false],
+            'NOT_NULL matches itself' => [(new Exists('users', 'id'))->where('type', 'NOT_NULL'), 2, true],
+            'leading ! is not "not equal"' => [(new Exists('users', 'id'))->where('type', '!bar'), 1, false],
+            'Stringable NOT_NULL' => [(new Exists('users', 'id'))->where('type', Str::of('NOT_NULL')), 1, false],
+            'backslash cannot override another where' => [(new Exists('users', 'id'))->where('id', 2)->where('type', $breakout.'!'), 1, false],
+            'whereNot backslash cannot add wheres' => [(new Exists('users', 'id'))->whereNot('type', $breakout.'foo'), 2, true],
+        ];
+    }
+
     public function testItIgnoresSoftDeletes()
     {
         $rule = new Exists('table');
@@ -265,7 +335,7 @@ class ValidationExistsRuleTest extends TestCase
 
     protected function createSchema()
     {
-        $this->schema('default')->create('users', function ($table) {
+        $this->schema('default')->create('users', function ($table): void {
             $table->unsignedInteger('id');
             $table->string('type');
         });
@@ -303,8 +373,6 @@ class ValidationExistsRuleTest extends TestCase
 
     /**
      * Tear down the database schema.
-     *
-     * @return void
      */
     protected function tearDown(): void
     {
@@ -349,12 +417,9 @@ class NoTableNameModel extends Eloquent
 
 class ClassWithRequiredConstructorParameters
 {
-    private $bar;
-    private $baz;
-
-    public function __construct($bar, $baz)
-    {
-        $this->bar = $bar;
-        $this->baz = $baz;
+    public function __construct(
+        private $bar,
+        private $baz,
+    ) {
     }
 }
