@@ -174,7 +174,7 @@ class ModelInspectorTest extends DatabaseTestCase
         $this->assertEquals(ModelInspectorTestModelBuilder::class, $modelInfo['builder']);
     }
 
-    private function assertAttributes($expectedAttributes, $actualAttributes): void
+    private function assertAttributes(array $expectedAttributes, $actualAttributes): void
     {
         foreach (['name', 'increments', 'nullable', 'unique', 'fillable', 'hidden', 'appended', 'cast'] as $key) {
             $this->assertEquals($expectedAttributes[$key], $actualAttributes[$key]);
