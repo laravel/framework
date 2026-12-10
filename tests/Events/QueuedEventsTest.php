@@ -20,6 +20,7 @@ use Illuminate\Events\Dispatcher;
 use Illuminate\Queue\Attributes\CountCrashesAsExceptions;
 use Illuminate\Queue\Attributes\DebounceFor;
 use Illuminate\Queue\CallQueuedHandler;
+use Illuminate\Queue\Events\UniqueJobSkipped;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\Jobs\FakeJob;
 use Illuminate\Queue\QueueManager;
@@ -454,6 +455,28 @@ class QueuedEventsTest extends TestCase
         $d->dispatch('some.event', ['foo', 'bar']);
 
         $fakeQueue->assertNothingPushed();
+    }
+
+    public function testUniqueJobSkippedEventIsDispatchedWhenUniqueListenerIsSkipped()
+    {
+        $container = new Container;
+        $container->instance(Cache::class, new Repository(new ArrayStore));
+
+        $d = new Dispatcher($container);
+        $d->setQueueResolver(fn () => new QueueFake($container));
+
+        $skipped = 0;
+
+        $d->listen(UniqueJobSkipped::class, function () use (&$skipped) {
+            $skipped++;
+        });
+
+        $d->listen('some.event', TestDispatcherShouldBeUnique::class.'@handle');
+
+        $d->dispatch('some.event');
+        $d->dispatch('some.event');
+
+        $this->assertSame(1, $skipped);
     }
 
     public function testQueuePropagatesShouldBeUniqueUntilProcessing()
