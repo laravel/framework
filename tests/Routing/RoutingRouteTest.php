@@ -73,7 +73,7 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('hello', $router->dispatch(Request::create('foo/bar', 'GET'))->getContent());
 
         $router = $this->getRouter();
-        $router->get('foo/bar', function (): void {
+        $router->get('foo/bar', function (): never {
             throw new HttpResponseException(new Response('hello'));
         });
         $this->assertSame('hello', $router->dispatch(Request::create('foo/bar', 'GET'))->getContent());
@@ -252,7 +252,7 @@ class RoutingRouteTest extends TestCase
         $middleware = function ($request, $next): string {
             return 'caught';
         };
-        $router->get('foo/bar', ['middleware' => $middleware, function (): void {
+        $router->get('foo/bar', ['middleware' => $middleware, function (): never {
             throw new HttpResponseException(new Response('hello'));
         }]);
         $response = $router->dispatch(Request::create('foo/bar', 'GET'))->getContent();
@@ -268,7 +268,7 @@ class RoutingRouteTest extends TestCase
 
             return new Response($response->getContent().' caught');
         };
-        $router->get('foo/bar', ['middleware' => $middleware, function () use ($response): void {
+        $router->get('foo/bar', ['middleware' => $middleware, function () use ($response): never {
             throw new HttpResponseException($response);
         }]);
 
@@ -2235,7 +2235,7 @@ class RoutingRouteTest extends TestCase
         $container->instance(Request::class, $request);
         $urlGenerator = new UrlGenerator(new RouteCollection, $request);
         $container->instance(UrlGenerator::class, $urlGenerator);
-        $router->get('contact_us', function (): void {
+        $router->get('contact_us', function (): never {
             throw new Exception('Route should not be reachable.');
         });
         $router->redirect('contact_us', 'contact');
@@ -2254,7 +2254,7 @@ class RoutingRouteTest extends TestCase
         $container->instance(Request::class, $request);
         $urlGenerator = new UrlGenerator(new RouteCollection, $request);
         $container->instance(UrlGenerator::class, $urlGenerator);
-        $router->get('contact_us', function (): void {
+        $router->get('contact_us', function (): never {
             throw new Exception('Route should not be reachable.');
         });
         $router->redirect('contact_us', '/contact');
@@ -2273,7 +2273,7 @@ class RoutingRouteTest extends TestCase
         $container->instance(Request::class, $request);
         $urlGenerator = new UrlGenerator(new RouteCollection, $request);
         $container->instance(UrlGenerator::class, $urlGenerator);
-        $router->get('contact_us', function (): void {
+        $router->get('contact_us', function (): never {
             throw new Exception('Route should not be reachable.');
         });
         $router->redirect('contact_us', 'contact');
@@ -2294,7 +2294,7 @@ class RoutingRouteTest extends TestCase
         $container->instance(Request::class, $request);
         $urlGenerator = new UrlGenerator(new RouteCollection, $request);
         $container->instance(UrlGenerator::class, $urlGenerator);
-        $router->get('users', function (): void {
+        $router->get('users', function (): never {
             throw new Exception('Route should not be reachable.');
         });
         $router->redirect('users', 'users/{user}');
@@ -2311,7 +2311,7 @@ class RoutingRouteTest extends TestCase
         $container->instance(Request::class, $request);
         $urlGenerator = new UrlGenerator(new RouteCollection, $request);
         $container->instance(UrlGenerator::class, $urlGenerator);
-        $router->get('contact_us', function (): void {
+        $router->get('contact_us', function (): never {
             throw new Exception('Route should not be reachable.');
         });
         $router->redirect('contact_us', 'contact', 301);
@@ -2330,7 +2330,7 @@ class RoutingRouteTest extends TestCase
         $container->instance(Request::class, $request);
         $urlGenerator = new UrlGenerator(new RouteCollection, $request);
         $container->instance(UrlGenerator::class, $urlGenerator);
-        $router->get('contact_us', function (): void {
+        $router->get('contact_us', function (): never {
             throw new Exception('Route should not be reachable.');
         });
         $router->permanentRedirect('contact_us', 'contact');

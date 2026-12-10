@@ -267,7 +267,7 @@ class QueueWorkerTest extends TestCase
     {
         $e = new RuntimeException;
 
-        $job = new WorkerFakeJob(function () use ($e): void {
+        $job = new WorkerFakeJob(function () use ($e): never {
             throw $e;
         });
 
@@ -285,7 +285,7 @@ class QueueWorkerTest extends TestCase
     {
         $e = new RuntimeException;
 
-        $job = new WorkerFakeJob(function () use ($e): void {
+        $job = new WorkerFakeJob(function () use ($e): never {
             throw $e;
         });
 
@@ -308,7 +308,7 @@ class QueueWorkerTest extends TestCase
     {
         $e = new RuntimeException;
 
-        $job = new WorkerFakeJob(function () use ($e): void {
+        $job = new WorkerFakeJob(function () use ($e): never {
             throw $e;
         });
 
@@ -333,7 +333,7 @@ class QueueWorkerTest extends TestCase
     {
         $e = new RuntimeException;
 
-        $job = new WorkerFakeJob(function () use ($e): void {
+        $job = new WorkerFakeJob(function () use ($e): never {
             throw $e;
         });
 
@@ -354,7 +354,7 @@ class QueueWorkerTest extends TestCase
     {
         $e = new RuntimeException;
 
-        $job = new WorkerFakeJob(function () use ($e): void {
+        $job = new WorkerFakeJob(function () use ($e): never {
             throw $e;
         });
 
@@ -376,7 +376,7 @@ class QueueWorkerTest extends TestCase
     {
         $e = new RuntimeException;
 
-        $job = new WorkerFakeJob(function ($job) use ($e): void {
+        $job = new WorkerFakeJob(function ($job) use ($e): never {
             // In normal use this would be incremented by being popped off the queue
             $job->attempts++;
 
@@ -401,7 +401,7 @@ class QueueWorkerTest extends TestCase
 
         $e = new RuntimeException;
 
-        $job = new WorkerFakeJob(function ($job) use ($e): void {
+        $job = new WorkerFakeJob(function ($job) use ($e): never {
             // In normal use this would be incremented by being popped off the queue
             $job->attempts++;
 
@@ -563,7 +563,7 @@ class QueueWorkerTest extends TestCase
 
     public function testJobBasedFailedDelay()
     {
-        $job = new WorkerFakeJob(function ($job): void {
+        $job = new WorkerFakeJob(function ($job): never {
             throw new Exception('Something went wrong.');
         });
 
@@ -672,7 +672,7 @@ class QueueWorkerTest extends TestCase
 
     public function testWorkerCanBeKilledUsingCustomCallback()
     {
-        Worker::killUsing(function ($status): void {
+        Worker::killUsing(function ($status): never {
             throw new RuntimeException("Killed with status [{$status}].");
         });
 
@@ -760,7 +760,7 @@ class QueueWorkerTest extends TestCase
         $workerOptions->stopWhenEmpty = true;
 
         $worker = $this->getWorker('default', ['queue' => [
-            $job = new WorkerFakeJob(function (): void {
+            $job = new WorkerFakeJob(function (): never {
                 throw new RuntimeException('server has gone away');
             }),
         ]]);
@@ -782,7 +782,7 @@ class QueueWorkerTest extends TestCase
         $workerOptions->stopWhenEmpty = true;
 
         $worker = $this->getWorker('default', ['queue' => [
-            $job = new WorkerFakeJob(function (): void {
+            $job = new WorkerFakeJob(function (): never {
                 throw new RuntimeException('server has gone away');
             }),
         ]]);
@@ -808,7 +808,7 @@ class QueueWorkerTest extends TestCase
     {
         $e = new RuntimeException;
 
-        $job = new WorkerFakeJob(function () use ($e): void {
+        $job = new WorkerFakeJob(function () use ($e): never {
             throw $e;
         });
 

@@ -543,7 +543,7 @@ class ContextTest extends TestCase
     public function test_scope_sets_keys_and_restores(): void
     {
         $contextInClosure = [];
-        $callback = function () use (&$contextInClosure): void {
+        $callback = function () use (&$contextInClosure): never {
             $contextInClosure = ['data' => Context::all(), 'hidden' => Context::allHidden()];
 
             throw new Exception('test_with_sets_keys_and_restores');

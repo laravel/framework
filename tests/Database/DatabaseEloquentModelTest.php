@@ -1620,7 +1620,7 @@ class DatabaseEloquentModelTest extends TestCase
     public function testUnguardedCallDoesNotChangeUnguardedStateOnException()
     {
         try {
-            Model::unguarded(function (): void {
+            Model::unguarded(function (): never {
                 throw new Exception;
             });
         } catch (Exception) {

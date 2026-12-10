@@ -276,7 +276,7 @@ EOF, __DIR__.'/../../../', ['APP_RUNNING_IN_CONSOLE' => true]);
             };
         });
 
-        Route::get('test-exception', function (): void {
+        Route::get('test-exception', function (): never {
             throw new Exception('Test exception');
         });
 

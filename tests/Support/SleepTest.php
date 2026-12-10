@@ -577,7 +577,7 @@ class SleepTest extends TestCase
 
     public function testItDoesntRunCallbacksWhenNotFaking(): void
     {
-        Sleep::whenFakingSleep(function (): void {
+        Sleep::whenFakingSleep(function (): never {
             throw new Exception('Should not run without faking.');
         });
 

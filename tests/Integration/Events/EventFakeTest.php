@@ -193,7 +193,7 @@ class EventFakeTest extends TestCase
         Event::fake();
 
         try {
-            DB::transaction(function (): void {
+            DB::transaction(function (): never {
                 Event::dispatch(new ShouldDispatchAfterCommitEvent());
 
                 throw new Exception('foo');
