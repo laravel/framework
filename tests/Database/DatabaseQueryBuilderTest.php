@@ -5938,6 +5938,17 @@ SQL;
         $builder->from('users')->update(["options->'))#" => 'John']);
     }
 
+    public function testMariaDbWrappingJson()
+    {
+        $builder = $this->getMariaDbBuilder();
+        $builder->select('items->price')->from('users')->where('users.items->price', '=', 1)->orderBy('items->price');
+        $this->assertSame('select coalesce(json_value(`items`, \'$."price"\'), json_query(`items`, \'$."price"\')) from `users` where coalesce(json_value(`users`.`items`, \'$."price"\'), json_query(`users`.`items`, \'$."price"\')) = ? order by coalesce(json_value(`items`, \'$."price"\'), json_query(`items`, \'$."price"\')) asc', $builder->toSql());
+
+        $builder = $this->getMariaDbBuilder();
+        $builder->select('*')->from('users')->where('items->price->in_usd', '=', 1);
+        $this->assertSame('select * from `users` where coalesce(json_value(`items`, \'$."price"."in_usd"\'), json_query(`items`, \'$."price"."in_usd"\')) = ?', $builder->toSql());
+    }
+
     public function testMySqlWrappingJson()
     {
         $builder = $this->getMySqlBuilder();
