@@ -334,6 +334,14 @@ trait HasAttributes
                 $attributes[$key] = $attributes[$key]->format(explode(':', $value, 2)[1]);
             }
 
+            if (in_array($this->getCastType($key), static::$primitiveCastTypes, true)) {
+                if ($attributes[$key] instanceof Arrayable) {
+                    $attributes[$key] = $attributes[$key]->toArray();
+                }
+
+                continue;
+            }
+
             if ($attributes[$key] instanceof DateTimeInterface &&
                 $this->isClassCastable($key)) {
                 $attributes[$key] = $this->serializeDate($attributes[$key]);
