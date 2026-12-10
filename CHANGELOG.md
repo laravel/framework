@@ -1,6 +1,12 @@
 # Release Notes for 12.x
 
-## [Unreleased](https://github.com/laravel/framework/compare/v12.76.0...12.x)
+## [Unreleased](https://github.com/laravel/framework/compare/v12.77.0...12.x)
+
+## [v12.77.0](https://github.com/laravel/framework/compare/v12.76.0...v12.77.0) - 2026-12-10
+
+* [12.x] Fix exclude rules for array keys containing dots or asterisks by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62859
+* Optimize Collection unique() strict mode for string-only collections by [@jmarble](https://github.com/jmarble) in https://github.com/laravel/framework/pull/57501
+* [12.x] Backport short-form where operator fix  by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62883
 
 ## [v12.76.0](https://github.com/laravel/framework/compare/v12.73.0...v12.76.0) - 2026-12-08
 
