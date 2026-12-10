@@ -236,9 +236,8 @@ class ValidationRuleParser
      * @param  array  $results
      * @param  string  $attribute
      * @param  string|array  $rules
-     * @return void
      */
-    private function mergeRulesForAttributeInto(&$results, $attribute, $rules)
+    private function mergeRulesForAttributeInto(&$results, $attribute, $rules): void
     {
         $merge = head($this->explodeRules([$rules]));
 

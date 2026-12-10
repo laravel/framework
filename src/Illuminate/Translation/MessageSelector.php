@@ -54,9 +54,8 @@ class MessageSelector
      *
      * @param  string  $part
      * @param  int  $number
-     * @return mixed
      */
-    private function extractFromString($part, $number)
+    private function extractFromString($part, $number): ?string
     {
         preg_match('/^\s*[\{\[]\s*([-?\d|*,\.*]*)\s*[\}\]](.*)/s', $part, $matches);
 
