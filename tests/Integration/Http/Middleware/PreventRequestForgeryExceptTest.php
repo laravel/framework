@@ -58,7 +58,7 @@ class PreventRequestForgeryExceptTest extends TestCase
         $this->assertMatchingExcept(['*example.com']);
     }
 
-    private function assertMatchingExcept(array $except, $bool = true): void
+    private function assertMatchingExcept(array $except, bool $bool = true): void
     {
         $this->assertSame($bool, $this->stub->setExcept($except)->checkInExceptArray($this->request));
     }
