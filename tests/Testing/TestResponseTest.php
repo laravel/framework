@@ -3312,6 +3312,21 @@ EOT
         $response->assertStatus(200);
     }
 
+    public function testJsonErrorsAreIncludedInAssertionFailureWithCharsetInContentType(): void
+    {
+        $response = TestResponse::fromBaseResponse(new JsonResponse([
+            'errors' => [
+                'first_name' => ['The first name field is required.'],
+                'last_name' => ['The last name field is required.'],
+            ],
+        ], 422, ['Content-Type' => 'application/json; charset=utf-8']));
+
+        $this->expectException(ExpectationFailedException::class);
+        $this->expectExceptionMessageMatches('/Expected response status code \[200\] but received 422.*The first name field is required.*The last name field is required/s');
+
+        $response->assertStatus(200);
+    }
+
     public function testItHandlesFalseJson(): void
     {
         $response = TestResponse::fromBaseResponse(
