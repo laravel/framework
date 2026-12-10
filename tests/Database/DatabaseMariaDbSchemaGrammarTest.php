@@ -1594,6 +1594,19 @@ class DatabaseMariaDbSchemaGrammarTest extends TestCase
         $this->assertStringContainsString("and rc.constraint_schema = 'my_schema' and rc.table_name = 'users' ", $sql);
     }
 
+    public function testCompileColumnsConstrainsCheckConstraints()
+    {
+        $grammar = $this->getGrammar();
+
+        $sql = $grammar->compileColumns(null, 'users');
+        $this->assertStringContainsString("where k.constraint_schema = schema() and k.table_name = 'users' ", $sql);
+        $this->assertStringContainsString("where c.table_schema = schema() and c.table_name = 'users' ", $sql);
+
+        $sql = $grammar->compileColumns('my_schema', 'users');
+        $this->assertStringContainsString("where k.constraint_schema = 'my_schema' and k.table_name = 'users' ", $sql);
+        $this->assertStringContainsString("where c.table_schema = 'my_schema' and c.table_name = 'users' ", $sql);
+    }
+
     public function getGrammar(?Connection $connection = null)
     {
         return new MariaDbGrammar($connection ?? $this->getConnection());
