@@ -3,7 +3,10 @@
 namespace Illuminate\Workflow\Console;
 
 use Illuminate\Console\Command;
+use Illuminate\Support\Str;
 use Illuminate\Workflow\Entry;
+use Illuminate\Workflow\Kind;
+use Illuminate\Workflow\Status;
 use Illuminate\Workflow\WorkflowManager;
 use Symfony\Component\Console\Attribute\AsCommand;
 
@@ -49,7 +52,13 @@ class ShowCommand extends Command
         $this->components->twoColumnDetail('Wakes At', $run->wakeAt?->format('Y-m-d H:i:s') ?? '-');
 
         if ($run->error) {
-            $this->components->twoColumnDetail('Error', $run->error);
+            $this->components->twoColumnDetail($run->status === Status::Cancelled ? 'Reason' : 'Error', $run->error);
+        }
+
+        foreach ($found['entries'] as $entry) {
+            if (in_array($entry->kind, [Kind::Wait, Kind::Inbox], true) && $entry->status === Status::Pending) {
+                $this->components->twoColumnDetail('Waiting For', $entry->name);
+            }
         }
 
         foreach ($run->attributes as $name => $value) {
@@ -59,7 +68,7 @@ class ShowCommand extends Command
         $this->newLine();
 
         $this->table(
-            ['Kind', 'Name', 'Status', 'Tries', 'Wakes At', 'Finished At'],
+            ['Kind', 'Name', 'Status', 'Tries', 'Wakes At', 'Finished At', 'Error'],
             array_map(fn (Entry $entry) => [
                 $entry->kind->value,
                 $entry->name,
@@ -67,6 +76,7 @@ class ShowCommand extends Command
                 $entry->tries,
                 $entry->wakeAt?->format('Y-m-d H:i:s'),
                 $entry->finishedAt?->format('Y-m-d H:i:s'),
+                Str::limit((string) $entry->error, 60),
             ], $found['entries']),
         );
 
