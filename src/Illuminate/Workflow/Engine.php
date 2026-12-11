@@ -19,6 +19,7 @@ use Illuminate\Workflow\Events\WorkflowStarted;
 use Illuminate\Workflow\Exceptions\InvalidWorkflowException;
 use Illuminate\Workflow\Exceptions\LeaseLostException;
 use Illuminate\Workflow\Exceptions\WorkflowException;
+use Illuminate\Workflow\Exceptions\WorkflowNotFoundException;
 use Illuminate\Workflow\Jobs\AdvanceWorkflow;
 use ReflectionClass;
 use Throwable;
@@ -442,6 +443,8 @@ class Engine implements Dispatcher
 
         try {
             $workflow = $this->decodeWorkflow($record->workflow, $record->input);
+        } catch (WorkflowNotFoundException $e) {
+            return $this->postponeAdvance($record, $lease, $e);
         } catch (Throwable $e) {
             return $this->failAdvance($record, $lease, null, $e);
         }
@@ -525,6 +528,26 @@ class Engine implements Dispatcher
             && $record->wakeAt == $wakeAt
             && $wakeAt > $this->currentTime()
             && $scheduledFor !== static::asTime($wakeAt)->ceilSecond()->getTimestamp();
+    }
+
+    /**
+     * Report an unknown workflow and try the run again later, since a worker may be running older code.
+     *
+     * @return array{held: bool, wake_at: ?\DateTimeInterface, record: ?\Illuminate\Workflow\RunRecord}
+     */
+    protected function postponeAdvance(RunRecord $record, string $lease, WorkflowNotFoundException $exception): array
+    {
+        $this->report($exception);
+
+        $wakeAt = $this->currentTime()->addSeconds($this->leaseSeconds);
+
+        try {
+            $this->store->release($record->id, $lease, new Outcome(Status::Waiting, wakeAt: $wakeAt), $this->currentTime());
+        } catch (LeaseLostException) {
+            return ['held' => false, 'wake_at' => null, 'record' => null];
+        }
+
+        return ['held' => false, 'wake_at' => $wakeAt, 'record' => $record];
     }
 
     /**

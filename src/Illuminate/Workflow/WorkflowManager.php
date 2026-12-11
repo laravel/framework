@@ -5,6 +5,7 @@ namespace Illuminate\Workflow;
 use Illuminate\Support\MultipleInstanceManager;
 use Illuminate\Workflow\Contracts\Store;
 use Illuminate\Workflow\Exceptions\InvalidWorkflowException;
+use Illuminate\Workflow\Exceptions\WorkflowNotFoundException;
 use Illuminate\Workflow\Stores\DatabaseStore;
 use Illuminate\Workflow\Stores\MemoryStore;
 use Illuminate\Workflow\Testing\TestRun;
@@ -102,7 +103,7 @@ class WorkflowManager extends MultipleInstanceManager
      *
      * @return class-string<\Illuminate\Workflow\Workflow>
      *
-     * @throws \Illuminate\Workflow\Exceptions\InvalidWorkflowException
+     * @throws \Illuminate\Workflow\Exceptions\WorkflowNotFoundException
      */
     public function resolveWorkflow(string $name): string
     {
@@ -114,9 +115,13 @@ class WorkflowManager extends MultipleInstanceManager
             return $this->workflows[$name] = $name;
         }
 
+        if ($this->discovered) {
+            $this->discovered = false;
+        }
+
         $this->discover();
 
-        return $this->workflows[$name] ?? throw new InvalidWorkflowException($name);
+        return $this->workflows[$name] ?? throw new WorkflowNotFoundException($name);
     }
 
     /**

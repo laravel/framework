@@ -4,9 +4,11 @@ namespace Illuminate\Tests\Integration\Workflow;
 
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Workflow;
+use Illuminate\Workflow\Exceptions\WorkflowNotFoundException;
 use Illuminate\Workflow\Jobs\AdvanceWorkflow;
 use Illuminate\Workflow\Resumed;
 use Illuminate\Workflow\Run;
@@ -194,6 +196,36 @@ class DatabaseWorkflowTest extends TestCase
 
         $this->assertSame('approve', Workflow::find($id)['record']->attributes['reply']);
         $this->assertSame(Resumed::Buffered, Workflow::resume('reply', 'after'));
+    }
+
+    public function test_runs_of_unknown_workflows_are_retried_later()
+    {
+        Queue::fake();
+        Exceptions::fake();
+
+        $this->freezeSecond();
+
+        $id = Workflow::start(new WaitsForApproval(9));
+
+        DB::table('workflow_runs')->where('id', $id)->update(['workflow' => 'deployed-later']);
+
+        Workflow::advance($id);
+
+        $record = Workflow::find($id)['record'];
+
+        $this->assertSame(Status::Waiting, $record->status);
+        $this->assertEquals(now()->addMinute(), $record->wakeAt);
+
+        Exceptions::assertReported(fn (WorkflowNotFoundException $e) => $e->workflow === 'deployed-later');
+
+        DB::table('workflow_runs')->where('id', $id)->update(['workflow' => WaitsForApproval::class]);
+
+        $this->travel(1)->minute();
+
+        Workflow::advance($id);
+
+        $this->assertSame(Status::Waiting, Workflow::find($id)['record']->status);
+        $this->assertSame(Resumed::Delivered, Workflow::resume('expenses.9.decision', 'approved'));
     }
 
     public function test_wake_times_are_stored_in_the_application_timezone()
