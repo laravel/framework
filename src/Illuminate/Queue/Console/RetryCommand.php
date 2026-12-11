@@ -224,7 +224,9 @@ class RetryCommand extends Command
             }
 
             $data = array_values($instance->data);
-            $instance = (new ReflectionClass($instance->class))->newInstanceWithoutConstructor();
+
+            $instance = (new ReflectionClass($instance->class))
+                ->newInstanceWithoutConstructor();
         }
 
         if (method_exists($instance, 'retryUntil')) {
