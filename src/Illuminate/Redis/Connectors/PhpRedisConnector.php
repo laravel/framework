@@ -2,9 +2,11 @@
 
 namespace Illuminate\Redis\Connectors;
 
+use Exception;
 use Illuminate\Contracts\Redis\Connector;
 use Illuminate\Redis\Connections\PhpRedisClusterConnection;
 use Illuminate\Redis\Connections\PhpRedisConnection;
+use Illuminate\Redis\DetectsLostConnections;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Redis as RedisFacade;
 use Illuminate\Support\Str;
@@ -15,6 +17,8 @@ use RedisCluster;
 
 class PhpRedisConnector implements Connector
 {
+    use DetectsLostConnections;
+
     /**
      * Create a new connection.
      *
@@ -34,7 +38,17 @@ class PhpRedisConnector implements Connector
             ));
         };
 
-        return new PhpRedisConnection($connector(), $connector, $config);
+        try {
+            $client = $connector();
+        } catch (Exception $e) {
+            if (! $this->causedByLostConnection($e)) {
+                throw $e;
+            }
+
+            $client = $connector();
+        }
+
+        return new PhpRedisConnection($client, $connector, $config);
     }
 
     /**

@@ -780,6 +780,29 @@ class PhpRedisConnectorTest extends TestCase
         $this->assertSame($healthyClient, $connection->pipeline());
         $this->assertSame($healthyClient, $connection->client());
     }
+
+    public function testConnectRetriesWhenTheConnectionIsLost()
+    {
+        $connector = new FlakyStubPhpRedisConnector('Redis::pconnect(): SSL: Connection reset by peer');
+
+        $connection = $connector->connect(['host' => '127.0.0.1', 'port' => 6379], []);
+
+        $this->assertSame(2, $connector->attempts);
+        $this->assertSame('client', $connection->client());
+    }
+
+    public function testConnectDoesNotRetryWhenTheConnectionIsRefused()
+    {
+        $connector = new FlakyStubPhpRedisConnector('Redis::connect(): Connection refused');
+
+        try {
+            $connector->connect(['host' => '127.0.0.1', 'port' => 6379], []);
+
+            $this->fail('Expected ErrorException was not thrown.');
+        } catch (ErrorException) {
+            $this->assertSame(1, $connector->attempts);
+        }
+    }
 }
 
 class ClusterStubPhpRedisConnector extends PhpRedisConnector
@@ -797,6 +820,25 @@ class ClusterStubPhpRedisConnector extends PhpRedisConnector
                 throw new RedisException('Connection lost');
             }
         };
+    }
+}
+
+class FlakyStubPhpRedisConnector extends PhpRedisConnector
+{
+    public int $attempts = 0;
+
+    public function __construct(public string $error)
+    {
+        //
+    }
+
+    protected function createClient(array $config)
+    {
+        if (++$this->attempts === 1) {
+            throw new ErrorException($this->error);
+        }
+
+        return 'client';
     }
 }
 
