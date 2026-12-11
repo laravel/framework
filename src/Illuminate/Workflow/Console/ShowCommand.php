@@ -76,7 +76,7 @@ class ShowCommand extends Command
                 $entry->tries,
                 $entry->wakeAt?->format('Y-m-d H:i:s T'),
                 $entry->finishedAt?->format('Y-m-d H:i:s T'),
-                Str::limit((string) $entry->error, 60),
+                Str::limit(strtok((string) $entry->error, "\n") ?: '', 60),
             ], $found['entries']),
         );
 

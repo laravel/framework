@@ -150,7 +150,7 @@ class WorkflowTest extends TestCase
 
         $this->travel(61)->seconds();
 
-        $run->advance()->assertFailed('Step [fragile] was interrupted on its final attempt.');
+        $run->advance()->assertFailed('Step [fragile] was interrupted on its final attempt, because its worker stopped or its lease expired.');
     }
 
     public function test_catching_a_suspension_does_not_run_compensating_steps()

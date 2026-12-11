@@ -73,7 +73,7 @@ class OnboardUser extends Workflow
 
 `handle` is called again from the top every time the run advances. Completed steps return their saved value instead of running again, so everything with a side effect belongs inside a step.
 
-The `#[Queue]`, `#[Connection]`, `#[Tries]`, `#[Backoff]`, and `#[Timeout]` attributes configure where the workflow's advances run and the default retry policy for its steps.
+The `#[Queue]`, `#[Connection]`, `#[Tries]`, `#[Backoff]`, and `#[Timeout]` attributes configure where the workflow's advances run and the default retry policy for its steps. By default, each step is tried 3 times, waiting 10 seconds and then 60 seconds between tries, with no timeout.
 
 ### Workflow properties
 
@@ -228,6 +228,8 @@ Each run stores the name of its workflow. By default the name is the class name,
 ->withWorkflows(discover: [__DIR__.'/../app/Workflows', __DIR__.'/../modules/Billing/Workflows'])
 ```
 
+To rename a workflow class that has no `#[Name]`, give the new class a `#[Name]` holding the old class name, such as `#[Name('App\Workflows\OnboardUser')]`, so its in-flight runs still resolve.
+
 When a worker advances a run whose workflow it cannot resolve, such as an old worker during a rolling deploy, it reports the exception and tries the run again later instead of failing it.
 
 Runs in flight replay your current code, so change workflows with care:
@@ -251,6 +253,7 @@ $id = Workflow::onQueue('high')->delay(now()->addHour())->start(new OnboardUser(
 ```php
 $started = Workflow::startOnce("imports.{$file}", new ImportFile($file));
 
+$started->id;      // The ID of the new or existing run
 $started->outcome; // StartOutcome::New or StartOutcome::Existing
 ```
 

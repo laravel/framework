@@ -306,7 +306,7 @@ class Run
             $entry->tries = $tried;
         } elseif ($found && $recorded->status === Status::Pending && $recorded->wakeAt === null && $tried >= $tries) {
             [$output, $failure] = [null, new FailStepException(new WorkflowException(
-                "Step [{$name}] was interrupted on its final attempt.{$this->previousError($recorded)}"
+                "Step [{$name}] was interrupted on its final attempt, because its worker stopped or its lease expired. If the step takes longer than the store's lease, raise the lease or give the step a timeout.{$this->previousError($recorded)}"
             ))];
 
             $entry->tries = $tried;
