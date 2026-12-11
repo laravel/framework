@@ -108,9 +108,11 @@ class CollectionMakeCommand extends GeneratorCommand
 
         $collection = $this->qualifyClass($this->getNameInput());
 
+        $eol = str_contains($contents, "\r\n") ? "\r\n" : "\n";
+
         $contents = preg_replace(
             '/^((?:(?:abstract|final|readonly)\s+)*class\s+'.preg_quote(class_basename($model), '/').'\b)/m',
-            '#[CollectedBy('.class_basename($collection).'::class)]'.PHP_EOL.'$1',
+            '#[CollectedBy('.class_basename($collection).'::class)]'.$eol.'$1',
             $contents,
             1,
             $count,
@@ -125,7 +127,7 @@ class CollectionMakeCommand extends GeneratorCommand
         $this->files->put($path, $this->addImportsToModel($contents, [
             'Illuminate\Database\Eloquent\Attributes\CollectedBy',
             $collection,
-        ]));
+        ], $eol));
 
         $this->components->info(sprintf('Model [%s] now uses the [%s] collection.', $path, $collection));
     }
@@ -135,9 +137,10 @@ class CollectionMakeCommand extends GeneratorCommand
      *
      * @param  string  $contents
      * @param  array<int, string>  $imports
+     * @param  string  $eol
      * @return string
      */
-    protected function addImportsToModel($contents, array $imports)
+    protected function addImportsToModel($contents, array $imports, $eol)
     {
         $imports = array_filter($imports, fn ($import) => ! str_contains($contents, "use {$import};"));
 
@@ -145,11 +148,11 @@ class CollectionMakeCommand extends GeneratorCommand
             return $contents;
         }
 
-        $uses = implode('', array_map(fn ($import) => "use {$import};".PHP_EOL, $imports));
+        $uses = implode('', array_map(fn ($import) => "use {$import};".$eol, $imports));
 
         return preg_match_all('/^use [^;]+;\R/m', $contents, $matches, PREG_OFFSET_CAPTURE) > 0
             ? substr_replace($contents, $uses, end($matches[0])[1] + strlen(end($matches[0])[0]), 0)
-            : preg_replace('/^(namespace [^;]+;\R)/m', '$1'.PHP_EOL.$uses, $contents, 1);
+            : preg_replace('/^(namespace [^;]+;\R)/m', '$1'.$eol.$uses, $contents, 1);
     }
 
     /**

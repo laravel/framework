@@ -54,4 +54,21 @@ class CollectionMakeCommandTest extends TestCase
             ->expectsOutputToContain('already has a CollectedBy attribute')
             ->assertExitCode(0);
     }
+
+    public function testItKeepsTheLineEndingsOfTheModel()
+    {
+        $this->artisan('make:model', ['name' => 'Foo'])->assertExitCode(0);
+
+        $path = $this->app->basePath('app/Models/Foo.php');
+
+        file_put_contents($path, str_replace("\n", "\r\n", file_get_contents($path)));
+
+        $this->artisan('make:collection', ['name' => 'FooCollection', '--model' => 'Foo'])
+            ->assertExitCode(0);
+
+        $contents = file_get_contents($path);
+
+        $this->assertStringContainsString("#[CollectedBy(FooCollection::class)]\r\nclass Foo extends Model", $contents);
+        $this->assertSame(substr_count($contents, "\n"), substr_count($contents, "\r\n"));
+    }
 }
