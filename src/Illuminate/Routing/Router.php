@@ -653,6 +653,10 @@ class Router implements BindingRegistrar, RegistrarContract
             return $class;
         }
 
+        if (method_exists($group['controller'], $class)) {
+            return $group['controller'].'@'.$class;
+        }
+
         if (class_exists($class)) {
             return $class;
         }
