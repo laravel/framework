@@ -29,7 +29,7 @@ class Engine implements Dispatcher
     use InteractsWithTime;
 
     /**
-     * The number of seconds an advance holds its run before another worker may take it.
+     * The default number of seconds an advance holds its run before another worker may take it.
      */
     public const LEASE_SECONDS = 60;
 
@@ -52,6 +52,7 @@ class Engine implements Dispatcher
         protected WorkflowManager $manager,
         protected Container $container,
         protected EventDispatcher $events,
+        protected int $leaseSeconds = self::LEASE_SECONDS,
     ) {
     }
 
@@ -415,7 +416,7 @@ class Engine implements Dispatcher
      */
     protected function performAdvance(string $id, array $replacements): array
     {
-        $claim = $this->store->claim($id, static::LEASE_SECONDS);
+        $claim = $this->store->claim($id, $this->leaseSeconds);
 
         return match ($claim->state) {
             ClaimState::Held => ['held' => true, 'wake_at' => null, 'record' => null],
@@ -455,6 +456,7 @@ class Engine implements Dispatcher
             startedAt: $record->createdAt ?? $this->currentTime(),
             store: $this->store,
             container: $this->container,
+            leaseSeconds: $this->leaseSeconds,
             entries: $claim->entries,
             attributes: $record->attributes,
             replacements: $replacements,

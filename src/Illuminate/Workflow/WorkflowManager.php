@@ -206,7 +206,10 @@ class WorkflowManager extends MultipleInstanceManager
             throw new InvalidWorkflowException($name, "Workflow store [{$name}] must implement [".Store::class.'].');
         }
 
-        return new Engine($name, $store, $this, $this->app, $this->app['events']);
+        return new Engine(
+            $name, $store, $this, $this->app, $this->app['events'],
+            (int) ($this->getInstanceConfig($name)['lease'] ?? Engine::LEASE_SECONDS),
+        );
     }
 
     /**

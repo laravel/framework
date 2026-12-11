@@ -24,6 +24,11 @@ return [
     | Keep the database store on the same connection as your application
     | data so runs started within a transaction commit along with it.
     |
+    | The "lease" is the number of seconds a worker holds a run before
+    | another worker may take it over. It is renewed before each step
+    | and extended by the step's timeout, so set it above your slowest
+    | step that has no timeout.
+    |
     | Supported drivers: "database", "memory"
     |
     */
@@ -33,6 +38,7 @@ return [
         'database' => [
             'driver' => 'database',
             'connection' => env('DB_WORKFLOW_CONNECTION'),
+            'lease' => 60,
         ],
 
         'memory' => [

@@ -155,6 +155,21 @@ class DatabaseWorkflowTest extends TestCase
         $this->assertSame(Status::Completed, Workflow::find($id)['record']->status);
     }
 
+    public function test_the_lease_is_renewed_to_cover_each_step()
+    {
+        $this->app['config']->set('queue.default', 'sync');
+        $this->app['config']->set('workflow.stores.database.lease', 30);
+
+        $this->freezeSecond();
+
+        $id = Workflow::start(new ReadsItsLease);
+
+        $this->assertSame(
+            ['quick' => now()->addSeconds(30)->getTimestamp(), 'slow' => now()->addSeconds(150)->getTimestamp()],
+            Workflow::find($id)['record']->output === null ? null : json_decode(Workflow::find($id)['record']->output, true),
+        );
+    }
+
     public function test_wake_times_are_stored_in_the_application_timezone()
     {
         Queue::fake();
@@ -178,6 +193,19 @@ class DatabaseWorkflowTest extends TestCase
         } finally {
             date_default_timezone_set($timezone);
         }
+    }
+}
+
+class ReadsItsLease extends BaseWorkflow
+{
+    public function handle(Run $run): array
+    {
+        $lease = fn () => CarbonImmutable::parse(DB::table('workflow_runs')->where('id', $run->id())->value('leased_until'))->getTimestamp();
+
+        return [
+            'quick' => $run->step('quick', $lease),
+            'slow' => $run->step('slow', $lease, timeout: 120),
+        ];
     }
 }
 

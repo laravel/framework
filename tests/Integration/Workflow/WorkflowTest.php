@@ -18,11 +18,13 @@ use Illuminate\Workflow\Events\WorkflowFailed;
 use Illuminate\Workflow\Events\WorkflowStarted;
 use Illuminate\Workflow\Exceptions\DuplicateOperationException;
 use Illuminate\Workflow\Exceptions\InvalidWorkflowException;
+use Illuminate\Workflow\Exceptions\LeaseLostException;
 use Illuminate\Workflow\Exceptions\StepFailedException;
 use Illuminate\Workflow\Jobs\AdvanceWorkflow;
 use Illuminate\Workflow\PendingStart;
 use Illuminate\Workflow\Run;
 use Illuminate\Workflow\StartOutcome;
+use Illuminate\Workflow\Status;
 use Illuminate\Workflow\Workflow as BaseWorkflow;
 use Illuminate\Workflow\WorkflowManager;
 use Orchestra\Testbench\TestCase;
@@ -127,6 +129,24 @@ class WorkflowTest extends TestCase
 
         $this->travel(1)->seconds();
         $run->advance()->assertCompleted()->assertOutput(2);
+    }
+
+    public function test_steps_interrupted_by_a_crash_are_retried_once_the_lease_expires()
+    {
+        $run = Workflow::test(new CrashesOnce(tries: 2))->assertStatus(Status::Running);
+
+        $this->travel(61)->seconds();
+
+        $run->advance()->assertCompleted()->assertOutput(2);
+    }
+
+    public function test_steps_interrupted_on_their_final_attempt_fail()
+    {
+        $run = Workflow::test(new CrashesOnce(tries: 1))->assertStatus(Status::Running);
+
+        $this->travel(61)->seconds();
+
+        $run->advance()->assertFailed('Step [fragile] was interrupted on its final attempt.');
     }
 
     public function test_steps_may_fail_permanently()
@@ -346,6 +366,24 @@ class FailsOnce extends BaseWorkflow
 
             return $attempt->number;
         });
+    }
+}
+
+class CrashesOnce extends BaseWorkflow
+{
+    public function __construct(public int $tries)
+    {
+    }
+
+    public function handle(Run $run): int
+    {
+        return $run->step('fragile', function (Attempt $attempt) {
+            if ($attempt->number === 1) {
+                throw new LeaseLostException('worker died');
+            }
+
+            return $attempt->number;
+        }, tries: $this->tries);
     }
 }
 

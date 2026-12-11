@@ -64,6 +64,7 @@ class Run
         protected DateTimeInterface $startedAt,
         protected Store $store,
         protected Container $container,
+        protected int $leaseSeconds = Engine::LEASE_SECONDS,
         array $entries = [],
         protected array $attributes = [],
         protected array $replacements = [],
@@ -287,7 +288,15 @@ class Run
             [$output, $failure] = [$this->replacements[$name], null];
 
             $entry->tries = $tried;
+        } elseif ($found && $recorded->status === Status::Pending && $recorded->wakeAt === null && $tried >= $tries) {
+            [$output, $failure] = [null, new FailStepException(new WorkflowException(
+                "Step [{$name}] was interrupted on its final attempt.{$this->previousError($recorded)}"
+            ))];
+
+            $entry->tries = $tried;
         } else {
+            $this->beginAttempt($entry, $timeout, $found ? $recorded->error : null);
+
             [$output, $failure] = $this->attempt($name, $entry->tries, $timeout, $callback, $discard);
         }
 
@@ -318,6 +327,31 @@ class Run
         $this->record($entry);
 
         $this->suspend($entry->wakeAt);
+    }
+
+    /**
+     * Record that an attempt has begun and extend the lease to cover it.
+     */
+    protected function beginAttempt(Entry $entry, ?int $timeout, ?string $error): void
+    {
+        $this->store->renew($this->id, $this->lease, $this->leaseSeconds + max(0, $timeout ?? 0));
+
+        $this->record(new Entry(
+            kind: Kind::Step,
+            name: $entry->name,
+            status: Status::Pending,
+            tries: $entry->tries,
+            error: $error,
+            startedAt: $entry->startedAt,
+        ));
+    }
+
+    /**
+     * Get the previous error of a recorded entry as a sentence suffix.
+     */
+    protected function previousError(Entry $entry): string
+    {
+        return ($entry->error ?? '') === '' ? '' : " Last error: {$entry->error}";
     }
 
     /**
