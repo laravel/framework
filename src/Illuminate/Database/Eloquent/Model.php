@@ -222,7 +222,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
     /**
      * The callback that is responsible for handling lazy loading violations.
      *
-     * @var (callable(self, string): mixed)|null
+     * @var (callable(self, string, \Illuminate\Database\LazyLoadingViolationException): mixed)|null
      */
     protected static $lazyLoadingViolationCallback;
 
@@ -236,7 +236,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
     /**
      * The callback that is responsible for handling discarded attribute violations.
      *
-     * @var (callable(self, array): mixed)|null
+     * @var (callable(self, array, \Illuminate\Database\Eloquent\MassAssignmentException): mixed)|null
      */
     protected static $discardedAttributeViolationCallback;
 
@@ -250,7 +250,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
     /**
      * The callback that is responsible for handling missing attribute violations.
      *
-     * @var (callable(self, string): mixed)|null
+     * @var (callable(self, string, \Illuminate\Database\Eloquent\MissingAttributeException): mixed)|null
      */
     protected static $missingAttributeViolationCallback;
 
