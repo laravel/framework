@@ -13,6 +13,7 @@ use Illuminate\Support\Facades\Workflow;
 use Illuminate\Workflow\Attempt;
 use Illuminate\Workflow\Attributes\Name;
 use Illuminate\Workflow\DiscoverWorkflows;
+use Illuminate\Workflow\Filter;
 use Illuminate\Workflow\Events\WorkflowCompleted;
 use Illuminate\Workflow\Events\WorkflowFailed;
 use Illuminate\Workflow\Events\WorkflowStarted;
@@ -20,6 +21,7 @@ use Illuminate\Workflow\Exceptions\DuplicateOperationException;
 use Illuminate\Workflow\Exceptions\InvalidWorkflowException;
 use Illuminate\Workflow\Exceptions\LeaseLostException;
 use Illuminate\Workflow\Exceptions\StepFailedException;
+use Illuminate\Workflow\Exceptions\WorkflowException;
 use Illuminate\Workflow\Jobs\AdvanceWorkflow;
 use Illuminate\Workflow\PendingStart;
 use Illuminate\Workflow\Resumed;
@@ -197,6 +199,31 @@ class WorkflowTest extends TestCase
 
         $this->assertSame('approve', Workflow::find($id)['record']->attributes['reply']);
         $this->assertSame(Resumed::Buffered, Workflow::resume('reply', 'after'));
+    }
+
+    public function test_workflows_may_only_hold_storable_values()
+    {
+        $this->expectException(WorkflowException::class);
+        $this->expectExceptionMessage('Property [owner] of workflow ['.HoldsObjects::class.'] holds an instance of [stdClass].');
+
+        Workflow::start(new HoldsObjects(Suit::Hearts, new \stdClass));
+    }
+
+    public function test_backed_enum_properties_are_restored()
+    {
+        Workflow::test(new HoldsObjects(Suit::Hearts))->assertCompleted()->assertOutput('H');
+    }
+
+    public function test_sleeps_must_end_before_the_year_ten_thousand()
+    {
+        Workflow::test(new SleepsForever)->assertFailed('Workflow delays must end before the year 10000.');
+    }
+
+    public function test_attribute_filters_compare_strings()
+    {
+        Workflow::withAttributes(['expense' => '5'])->start(new Greets('Taylor'));
+
+        $this->assertCount(1, Workflow::list(new Filter(attributes: ['expense' => 5])));
     }
 
     public function test_steps_may_fail_permanently()
@@ -497,6 +524,31 @@ class SwallowsSuspension extends BaseWorkflow
         } catch (Throwable) {
             return 'swallowed';
         }
+    }
+}
+
+enum Suit: string
+{
+    case Hearts = 'H';
+}
+
+class HoldsObjects extends BaseWorkflow
+{
+    public function __construct(public Suit $suit, public ?object $owner = null)
+    {
+    }
+
+    public function handle(Run $run): string
+    {
+        return $run->step('suit', fn () => $this->suit->value);
+    }
+}
+
+class SleepsForever extends BaseWorkflow
+{
+    public function handle(Run $run): void
+    {
+        $run->sleep(PHP_INT_MAX);
     }
 }
 

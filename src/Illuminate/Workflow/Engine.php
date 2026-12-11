@@ -2,6 +2,7 @@
 
 namespace Illuminate\Workflow;
 
+use BackedEnum;
 use Closure;
 use DateInterval;
 use DateTimeInterface;
@@ -22,6 +23,7 @@ use Illuminate\Workflow\Exceptions\WorkflowException;
 use Illuminate\Workflow\Exceptions\WorkflowNotFoundException;
 use Illuminate\Workflow\Jobs\AdvanceWorkflow;
 use ReflectionClass;
+use ReflectionNamedType;
 use Throwable;
 
 class Engine implements Dispatcher
@@ -242,10 +244,13 @@ class Engine implements Dispatcher
 
     /**
      * Schedule an advance for every overdue run.
+     *
+     * Runs are only considered overdue once their wake-up is a full lease late, so jobs that are
+     * merely waiting in a busy queue are not scheduled twice.
      */
     public function recover(): int
     {
-        $overdue = $this->store->overdue($this->currentTime());
+        $overdue = $this->store->overdue($this->currentTime()->subSeconds($this->leaseSeconds));
 
         foreach ($overdue as $run) {
             $this->schedule($run->id, $run->connection, $run->queue);
@@ -589,7 +594,9 @@ class Engine implements Dispatcher
 
         foreach ((new ReflectionClass($workflow))->getProperties() as $property) {
             if (! $property->isStatic() && $property->isInitialized($workflow)) {
-                $properties[$property->getName()] = $property->getValue($workflow);
+                $properties[$property->getName()] = $this->ensureStorable(
+                    $workflow, $property->getName(), $property->getValue($workflow)
+                );
             }
         }
 
@@ -600,6 +607,25 @@ class Engine implements Dispatcher
                 'Unable to encode the properties of workflow ['.$workflow::class."] as JSON: {$e->getMessage()}", previous: $e
             );
         }
+    }
+
+    /**
+     * Ensure the property value survives being stored as JSON and restored.
+     */
+    protected function ensureStorable(Workflow $workflow, string $property, mixed $value): mixed
+    {
+        if (is_array($value)) {
+            foreach ($value as $item) {
+                $this->ensureStorable($workflow, $property, $item);
+            }
+        } elseif (is_object($value) && ! $value instanceof BackedEnum) {
+            throw new WorkflowException(sprintf(
+                'Property [%s] of workflow [%s] holds an instance of [%s]. Workflows may only hold scalars, arrays, and backed enums, so store an identifier such as a model key instead.',
+                $property, $workflow::class, $value::class,
+            ));
+        }
+
+        return $value;
     }
 
     /**
@@ -622,6 +648,11 @@ class Engine implements Dispatcher
 
             $name = $property->getName();
             $value = $properties[$name];
+            $type = $property->getType();
+
+            if ($value !== null && $type instanceof ReflectionNamedType && is_subclass_of($type->getName(), BackedEnum::class)) {
+                $value = $type->getName()::from($value);
+            }
 
             Closure::bind(function ($workflow) use ($name, $value) {
                 $workflow->{$name} = $value;

@@ -6,6 +6,7 @@ use Carbon\CarbonImmutable;
 use DateInterval;
 use DateTimeInterface;
 use Illuminate\Support\Facades\Date;
+use InvalidArgumentException;
 
 trait InteractsWithTime
 {
@@ -24,11 +25,17 @@ trait InteractsWithTime
     {
         $from = $from === null ? $this->currentTime() : static::asTime($from);
 
-        return match (true) {
+        $time = match (true) {
             $delay instanceof DateTimeInterface => static::asTime($delay),
             $delay instanceof DateInterval => $from->add($delay),
             default => $from->addSeconds(max(0, $delay)),
         };
+
+        if ($time->year > 9999 || (is_int($delay) && $time < $from)) {
+            throw new InvalidArgumentException('Workflow delays must end before the year 10000.');
+        }
+
+        return $time;
     }
 
     /**

@@ -7,7 +7,7 @@ class Filter
     /**
      * Create a new run list filter.
      *
-     * @param  array<string, string>  $attributes
+     * @param  array<string, string|int|float|bool|\Stringable>  $attributes
      */
     public function __construct(
         public ?Status $status = null,
@@ -15,6 +15,9 @@ class Filter
         public array $attributes = [],
         public ?int $limit = null,
     ) {
+        $this->attributes = array_map(
+            fn ($value) => is_bool($value) ? ($value ? '1' : '0') : (string) $value, $attributes
+        );
     }
 
     /**

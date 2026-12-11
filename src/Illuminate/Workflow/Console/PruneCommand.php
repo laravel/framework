@@ -34,8 +34,16 @@ class PruneCommand extends Command
      */
     public function handle(WorkflowManager $workflows)
     {
+        $hours = $this->option('hours');
+
+        if (! is_numeric($hours) || $hours < 0) {
+            $this->components->error('The number of hours must be a positive number.');
+
+            return self::FAILURE;
+        }
+
         $count = $workflows->store($this->option('store'))->prune(
-            Carbon::now()->subHours((int) $this->option('hours'))
+            Carbon::now()->subHours((int) $hours)
         );
 
         $this->components->info("{$count} finished workflow ".Str::plural('run', $count).' deleted.');

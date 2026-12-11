@@ -115,6 +115,10 @@ class DatabaseWorkflowTest extends TestCase
 
         $this->artisan('workflow:list')->expectsOutputToContain($id)->assertSuccessful();
         $this->artisan('workflow:show', ['id' => $id])->expectsOutputToContain(WaitsForApproval::class)->assertSuccessful();
+        $this->artisan('workflow:recover')->expectsOutputToContain('Scheduled 0 overdue workflow runs.')->assertSuccessful();
+
+        $this->travel(2)->minutes();
+
         $this->artisan('workflow:recover')->expectsOutputToContain('Scheduled 1 overdue workflow run.')->assertSuccessful();
         $this->artisan('workflow:cancel', ['id' => $id])->assertSuccessful();
 
@@ -122,6 +126,7 @@ class DatabaseWorkflowTest extends TestCase
 
         $this->travel(2)->days();
 
+        $this->artisan('workflow:prune', ['--hours' => 'abc'])->assertFailed();
         $this->artisan('workflow:prune')->expectsOutputToContain('1 finished workflow run deleted.')->assertSuccessful();
 
         $this->assertNull(Workflow::find($id));
