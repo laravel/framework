@@ -34,14 +34,14 @@ class BlueprintState
     /**
      * The primary key.
      *
-     * @var \Illuminate\Database\Schema\IndexDefinition|null
+     * @var \Illuminate\Database\Schema\IndexDefinition|\Illuminate\Support\Fluent|null
      */
     private $primaryKey;
 
     /**
      * The indexes.
      *
-     * @var \Illuminate\Database\Schema\IndexDefinition[]
+     * @var array<int, \Illuminate\Database\Schema\IndexDefinition|\Illuminate\Support\Fluent>
      */
     private array $indexes;
 
@@ -105,7 +105,7 @@ class BlueprintState
     /**
      * Get the primary key.
      *
-     * @return \Illuminate\Database\Schema\IndexDefinition|null
+     * @return \Illuminate\Database\Schema\IndexDefinition|\Illuminate\Support\Fluent|null
      */
     public function getPrimaryKey()
     {
@@ -125,7 +125,7 @@ class BlueprintState
     /**
      * Get the indexes.
      *
-     * @return \Illuminate\Database\Schema\IndexDefinition[]
+     * @return array<int, \Illuminate\Database\Schema\IndexDefinition|\Illuminate\Support\Fluent>
      */
     public function getIndexes()
     {
