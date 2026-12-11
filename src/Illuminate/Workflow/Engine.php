@@ -19,7 +19,6 @@ use Illuminate\Workflow\Events\WorkflowStarted;
 use Illuminate\Workflow\Exceptions\InvalidWorkflowException;
 use Illuminate\Workflow\Exceptions\LeaseLostException;
 use Illuminate\Workflow\Exceptions\WorkflowException;
-use Illuminate\Workflow\Exceptions\WorkflowSuspended;
 use Illuminate\Workflow\Jobs\AdvanceWorkflow;
 use ReflectionClass;
 use Throwable;
@@ -464,14 +463,18 @@ class Engine implements Dispatcher
 
         try {
             $output = $this->container->call([$workflow, 'handle'], [Run::class => $run]);
-        } catch (WorkflowSuspended $e) {
-            return $this->releaseLease($record, $lease, $run, new Outcome(Status::Waiting, wakeAt: $e->wakeAt))
-                ? ['held' => false, 'wake_at' => $e->wakeAt, 'record' => $record]
-                : $done;
         } catch (LeaseLostException) {
             return $done;
         } catch (Throwable $e) {
-            return $this->failAdvance($record, $lease, $workflow, $e);
+            if ($run->suspension() === null) {
+                return $this->failAdvance($record, $lease, $workflow, $e);
+            }
+        }
+
+        if (($suspension = $run->suspension()) !== null) {
+            return $this->releaseLease($record, $lease, $run, new Outcome(Status::Waiting, wakeAt: $suspension->wakeAt))
+                ? ['held' => false, 'wake_at' => $suspension->wakeAt, 'record' => $record]
+                : $done;
         }
 
         try {

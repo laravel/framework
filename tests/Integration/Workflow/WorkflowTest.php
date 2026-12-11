@@ -30,6 +30,7 @@ use Illuminate\Workflow\WorkflowManager;
 use Orchestra\Testbench\TestCase;
 use RuntimeException;
 use SplFileInfo;
+use Throwable;
 
 class WorkflowTest extends TestCase
 {
@@ -147,6 +148,28 @@ class WorkflowTest extends TestCase
         $this->travel(61)->seconds();
 
         $run->advance()->assertFailed('Step [fragile] was interrupted on its final attempt.');
+    }
+
+    public function test_catching_a_suspension_does_not_run_compensating_steps()
+    {
+        CompensatesOnFailure::$log = [];
+
+        $run = Workflow::test(new CompensatesOnFailure)->assertWaitingFor('payment.confirmed');
+
+        $this->assertSame(['charge'], CompensatesOnFailure::$log);
+
+        $run->resume('payment.confirmed', true)->assertCompleted()->assertOutput('shipped');
+
+        $this->assertSame(['charge', 'ship'], CompensatesOnFailure::$log);
+    }
+
+    public function test_swallowing_a_suspension_still_suspends_the_run()
+    {
+        Workflow::test(new SwallowsSuspension)
+            ->assertWaitingFor('reply')
+            ->resume('reply', 'hello')
+            ->assertCompleted()
+            ->assertOutput('hello');
     }
 
     public function test_steps_may_fail_permanently()
@@ -395,6 +418,46 @@ class CrashesOnce extends BaseWorkflow
 
             return $attempt->number;
         }, tries: $this->tries);
+    }
+}
+
+class CompensatesOnFailure extends BaseWorkflow
+{
+    public static array $log = [];
+
+    public function handle(Run $run): string
+    {
+        $run->do('charge', function () {
+            static::$log[] = 'charge';
+        });
+
+        try {
+            $run->waitFor('payment.confirmed');
+
+            $run->do('ship', function () {
+                static::$log[] = 'ship';
+            });
+
+            return 'shipped';
+        } catch (Throwable $e) {
+            $run->do('refund', function () {
+                static::$log[] = 'refund';
+            });
+
+            throw $e;
+        }
+    }
+}
+
+class SwallowsSuspension extends BaseWorkflow
+{
+    public function handle(Run $run): string
+    {
+        try {
+            return $run->waitFor('reply');
+        } catch (Throwable) {
+            return 'swallowed';
+        }
     }
 }
 

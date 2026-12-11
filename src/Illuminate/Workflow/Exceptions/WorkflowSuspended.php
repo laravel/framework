@@ -8,7 +8,9 @@ use RuntimeException;
 /**
  * Signals that the current advance should end because the run is waiting.
  *
- * Workflow code must not catch this exception.
+ * Workflow code that catches this exception should rethrow it. Once thrown, every
+ * further step, sleep, or wait in the same advance rethrows it, and the advance
+ * ends as suspended even if the workflow swallows it.
  *
  * @internal
  */

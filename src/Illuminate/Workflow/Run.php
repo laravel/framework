@@ -51,6 +51,11 @@ class Run
     protected int $tokens = 0;
 
     /**
+     * The suspension that ended this advance, if any.
+     */
+    protected ?WorkflowSuspended $suspension = null;
+
+    /**
      * Create a new run advance instance.
      *
      * @param  array<\Illuminate\Workflow\Entry>  $entries
@@ -458,6 +463,10 @@ class Run
      */
     protected function reach(Kind $kind, string $name): array
     {
+        if ($this->suspension !== null) {
+            throw $this->suspension;
+        }
+
         $key = $this->entryKey($kind, $name);
 
         if (isset($this->reached[$key])) {
@@ -498,7 +507,17 @@ class Run
      */
     protected function suspend(?DateTimeInterface $wakeAt): never
     {
-        throw new WorkflowSuspended($wakeAt);
+        throw $this->suspension = new WorkflowSuspended($wakeAt);
+    }
+
+    /**
+     * Get the suspension that ended this advance, even if the workflow caught it.
+     *
+     * @internal
+     */
+    public function suspension(): ?WorkflowSuspended
+    {
+        return $this->suspension;
     }
 
     /**
