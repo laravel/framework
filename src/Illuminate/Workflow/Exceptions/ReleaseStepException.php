@@ -14,6 +14,6 @@ class ReleaseStepException extends WorkflowException
      */
     public function __construct(public string $step, public DateTimeInterface $availableAt)
     {
-        parent::__construct("Step [{$step}] was released back to the workflow.");
+        parent::__construct("Step [{$step}] was released and has been attempted too many times.");
     }
 }

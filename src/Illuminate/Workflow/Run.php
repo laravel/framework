@@ -311,8 +311,7 @@ class Run
 
         $entry->error = $failure->getMessage();
 
-        if ($failure instanceof FailStepException ||
-            (! $failure instanceof ReleaseStepException && $entry->tries >= $tries)) {
+        if ($failure instanceof FailStepException || $entry->tries >= $tries) {
             $entry->status = Status::Failed;
             $entry->finishedAt = $this->currentTime();
 

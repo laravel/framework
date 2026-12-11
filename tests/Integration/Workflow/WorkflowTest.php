@@ -175,6 +175,17 @@ class WorkflowTest extends TestCase
         $run->advance()->assertCompleted()->assertOutput(2);
     }
 
+    public function test_releases_count_towards_the_steps_tries()
+    {
+        $run = Workflow::test(new AlwaysReleases)->assertWaiting();
+
+        $this->travel(30)->seconds();
+        $run->advance()->assertWaiting();
+
+        $this->travel(30)->seconds();
+        $run->advance()->assertFailed('Step [poll] was released and has been attempted too many times.');
+    }
+
     public function test_duplicate_step_names_fail_the_run()
     {
         Event::fake([WorkflowFailed::class]);
@@ -405,7 +416,15 @@ class ReleasesStep extends BaseWorkflow
             }
 
             return $attempt->number;
-        }, tries: 1);
+        }, tries: 2);
+    }
+}
+
+class AlwaysReleases extends BaseWorkflow
+{
+    public function handle(Run $run): void
+    {
+        $run->do('poll', fn (Attempt $attempt) => $attempt->release(30), tries: 3);
     }
 }
 
