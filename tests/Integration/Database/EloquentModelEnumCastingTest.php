@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Illuminate\Tests\Integration\Database;
 
 use Illuminate\Database\Eloquent\Casts\AsEnumArrayObject;
@@ -156,7 +158,7 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
             'integer_status_array' => json_encode([1, 2]),
             'arrayable_status' => 'pending',
         ], collect(DB::table('enum_casts')->where('id', $model->id)->first())->map(function ($value) {
-            return str_replace(', ', ',', $value);
+            return str_replace(', ', ',', (string) $value);
         })->all());
     }
 
@@ -184,7 +186,7 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
             'integer_status_array' => json_encode([1, 2]),
             'arrayable_status' => 'pending',
         ], collect(DB::table('enum_casts')->where('id', $model->id)->first())->map(function ($value) {
-            return str_replace(', ', ',', $value);
+            return str_replace(', ', ',', (string) $value);
         })->all());
     }
 

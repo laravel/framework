@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Illuminate\Tests\Support;
 
 use ArrayAccess;
@@ -2250,7 +2252,7 @@ class SupportCollectionTest extends TestCase
     public function testSortByMany($collection)
     {
         $sortLocaleString = php_version_compare('8.6', '>=') ? 5 : SORT_LOCALE_STRING;
-        $defaultLocale = setlocale(LC_ALL, 0);
+        $defaultLocale = setlocale(LC_ALL, '0');
 
         $data = new $collection([['item' => '1'], ['item' => '10'], ['item' => 5], ['item' => 20]]);
         $expected = $data->pluck('item')->toArray();

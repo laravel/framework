@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Illuminate\Tests\Foundation;
 
 use Illuminate\Contracts\Console\Kernel;
@@ -314,7 +316,7 @@ Working directory: expected-working-directory');
     public function testCanGetHelpWithoutInstantiatingDependencies()
     {
         $help = (new DocsCommand())->getHelp();
-        $this->stringContains('php artisan docs', $help);
+        $this->assertStringContainsString('php artisan docs', $help);
     }
 
     protected function command()

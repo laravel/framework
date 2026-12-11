@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Illuminate\Tests\Foundation\Http\Middleware;
 
 use Illuminate\Http\Exceptions\MalformedUrlException;

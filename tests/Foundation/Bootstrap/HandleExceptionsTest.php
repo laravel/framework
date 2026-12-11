@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Illuminate\Tests\Foundation\Bootstrap;
 
 use Error;
@@ -359,7 +361,7 @@ class HandleExceptionsTest extends TestCase
         $handler = $this->getRealLogger();
         $this->app->instance('env', 'testing');
 
-        Env::getRepository()->set('LOG_DEPRECATIONS_WHILE_TESTING', true);
+        Env::getRepository()->set('LOG_DEPRECATIONS_WHILE_TESTING', '1');
 
         $this->handleExceptions()->handleError(
             E_DEPRECATED,

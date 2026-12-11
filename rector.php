@@ -61,7 +61,6 @@ $skipPHPUnitSetList = [
     AssertEqualsOrAssertSameFloatParameterToSpecificMethodsTypeRector::class,
     AssertEqualsToSameRector::class,
     AssertIssetToSpecificMethodRector::class,
-    DeclareStrictTypesTestsRector::class,
     FinalizeTestCaseClassRector::class,
     NarrowUnusedSetUpDefinedPropertyRector::class,
     NoSetupWithParentCallOverrideRector::class,
@@ -109,6 +108,10 @@ return RectorConfig::configure()
         ClassOnThisVariableObjectRector::class,
         ClosureDelegatingCallToFirstClassCallableRector::class,
         ClosureToArrowFunctionRector::class,
+        // its deprecation tests rely on loose type coercion
+        DeclareStrictTypesTestsRector::class => [
+            'tests/Integration/Support/ExceptionsFacadeTest.php',
+        ],
         DynamicClassConstFetchRector::class,
         FunctionFirstClassCallableRector::class,
         GetDebugTypeRector::class,

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Illuminate\Tests\Validation;
 
 use Countable;
@@ -5753,9 +5755,9 @@ class ValidationValidatorTest extends TestCase
         // Ensure svg images fail unless svg is explicitly allowed for the attribute
         $svgFiles = [
             new UploadedFile(__DIR__.'/Fixtures/image.svg', '', 'image/svg+xml', null, true),
-            new File(__DIR__.'/Fixtures/image.svg', '', 'image/svg+xml', null, true),
+            new File(__DIR__.'/Fixtures/image.svg', false, 'image/svg+xml', null, true),
             new UploadedFile(__DIR__.'/Fixtures/image2.svg', '', 'image/svg', null, true),
-            new File(__DIR__.'/Fixtures/image2.svg', '', 'image/svg', null, true),
+            new File(__DIR__.'/Fixtures/image2.svg', false, 'image/svg', null, true),
         ];
         $trans = $this->getIlluminateArrayTranslator();
 

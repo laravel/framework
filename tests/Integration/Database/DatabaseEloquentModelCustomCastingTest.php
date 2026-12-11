@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Illuminate\Tests\Integration\Database;
 
 use Exception;
@@ -636,7 +638,7 @@ final class Decimal
         $parts = explode('.', (string) $value);
 
         $this->scale = strlen($parts[1]);
-        $this->value = (int) str_replace('.', '', $value);
+        $this->value = (int) str_replace('.', '', (string) $value);
     }
 
     public function getValue()
@@ -646,7 +648,7 @@ final class Decimal
 
     public function __toString()
     {
-        return substr_replace($this->value, '.', -$this->scale, 0);
+        return substr_replace((string) $this->value, '.', -$this->scale, 0);
     }
 }
 

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Illuminate\Tests\Validation;
 
 use Illuminate\Validation\Validator;
@@ -33,7 +35,7 @@ class ValidationAddFailureTest extends TestCase
         $attribute = 'Eugene';
         $validator = $this->makeValidator();
         $validator->addFailure($attribute, 'not_in');
-        $messages = json_decode($validator->messages());
+        $messages = json_decode($validator->messages()->toJson());
         $this->assertSame('validation.required', $messages->{'foo.bar.baz'}[0], 'initial data in messages is lost');
         $this->assertSame('validation.not_in', $messages->{$attribute}[0], 'new data in messages was not added');
     }

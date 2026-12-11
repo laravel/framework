@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Illuminate\Tests\Broadcasting;
 
 use Illuminate\Broadcasting\Mercure\CachingTokenProvider;

@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Illuminate\Tests\Filesystem;
 
 use GuzzleHttp\Psr7\Stream;

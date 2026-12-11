@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Illuminate\Tests\Queue;
 
 use Exception;
@@ -172,7 +174,7 @@ class DatabaseFailedJobProviderTest extends TestCase
 
         $this->provider->log('database', 'default', json_encode(['uuid' => (string) $uuid]), $exception);
 
-        $exception = (string) mb_convert_encoding($exception, 'UTF-8');
+        $exception = (string) mb_convert_encoding((string) $exception, 'UTF-8');
 
         $this->assertSame(1, $this->failedJobsTable()->count());
         $this->assertSame($exception, $this->failedJobsTable()->first()->exception);

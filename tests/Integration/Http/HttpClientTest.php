@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Illuminate\Tests\Integration\Http;
 
 use Illuminate\Http\Client\Events\RequestSending;
@@ -56,7 +58,7 @@ class HttpClientTest extends TestCase
             $pool->as('forge')
                 ->get('https://forge.laravel.com')
                 ->then(function (Response $response): int {
-                    return strlen($response->getBody());
+                    return strlen((string) $response->getBody());
                 });
 
             $pool->as('nightwatch')
