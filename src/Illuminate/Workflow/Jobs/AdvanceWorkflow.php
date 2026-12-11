@@ -6,6 +6,7 @@ use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
+use Illuminate\Queue\Jobs\SyncJob;
 use Illuminate\Workflow\WorkflowManager;
 
 class AdvanceWorkflow implements ShouldQueue
@@ -39,6 +40,8 @@ class AdvanceWorkflow implements ShouldQueue
      */
     public function handle(WorkflowManager $workflows): void
     {
-        $workflows->store($this->store)->wake($this->runId, $this->wakeAt);
+        $workflows->store($this->store)->wake(
+            $this->runId, $this->job instanceof SyncJob ? null : $this->wakeAt
+        );
     }
 }
