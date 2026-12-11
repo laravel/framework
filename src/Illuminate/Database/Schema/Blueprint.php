@@ -82,7 +82,7 @@ class Blueprint
     /**
      * The column to add new columns after.
      *
-     * @var string
+     * @var string|null
      */
     public $after;
 

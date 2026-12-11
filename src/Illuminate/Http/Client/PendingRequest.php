@@ -88,7 +88,7 @@ class PendingRequest
     /**
      * The raw body for the request.
      *
-     * @var \Psr\Http\Message\StreamInterface|string
+     * @var \Psr\Http\Message\StreamInterface|string|null
      */
     protected $pendingBody;
 

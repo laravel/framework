@@ -119,7 +119,7 @@ class DateFactory
     /**
      * This callable may be used to intercept date creation.
      *
-     * @var callable
+     * @var callable|null
      */
     protected static $callable;
 
