@@ -345,7 +345,7 @@ class MemoryStore implements Store
 
         $run = $this->runs[$id]['run'];
 
-        if ($run->status !== Status::Failed || $run->purge) {
+        if ($run->status !== Status::Failed || $run->purged()) {
             return false;
         }
 
@@ -515,7 +515,7 @@ class MemoryStore implements Store
             $kept['unique_holder'] = '';
         }
 
-        if ($kept['run']->purge) {
+        if ($kept['run']->shouldPurge()) {
             foreach ($kept['entries'] as $entry) {
                 $entry->output = null;
                 $entry->error = null;
@@ -524,7 +524,7 @@ class MemoryStore implements Store
 
         $this->releaseTokens($id);
 
-        if ($kept['run']->status !== Status::Failed || $kept['run']->purge) {
+        if ($kept['run']->status !== Status::Failed) {
             $this->forgetValues($id);
         }
     }

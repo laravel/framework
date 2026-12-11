@@ -38,7 +38,7 @@ class PendingStart
     public array $tokens = [];
 
     /**
-     * Whether to purge the run's payload data when it finishes.
+     * Whether to purge the run's payload data when it completes or is cancelled.
      */
     public ?bool $purge = null;
 
@@ -112,7 +112,7 @@ class PendingStart
     }
 
     /**
-     * Purge the run's payload data when it finishes.
+     * Purge the run's payload data when it completes or is cancelled. Failed runs keep it so they may be retried.
      *
      * @return $this
      */

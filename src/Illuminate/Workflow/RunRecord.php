@@ -71,7 +71,7 @@ class RunRecord
             $this->wakeAt = $outcome->wakeAt;
         }
 
-        if ($this->purge && $this->status->ended()) {
+        if ($this->shouldPurge()) {
             $this->forgetData();
         }
     }
@@ -85,11 +85,21 @@ class RunRecord
         $this->wakeAt = null;
         $this->finishedAt = $now;
 
-        if ($this->purge) {
+        if ($this->shouldPurge()) {
             $this->forgetData();
         }
 
         $this->error = $reason;
+    }
+
+    /**
+     * Determine if the run's payload should be purged now that it has ended.
+     *
+     * Failed runs keep their payload so that they may be inspected and retried.
+     */
+    public function shouldPurge(): bool
+    {
+        return $this->purge && $this->status->ended() && $this->status !== Status::Failed;
     }
 
     /**

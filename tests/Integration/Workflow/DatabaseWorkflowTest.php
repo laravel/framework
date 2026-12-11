@@ -3,11 +3,14 @@
 namespace Illuminate\Tests\Integration\Workflow;
 
 use Carbon\CarbonImmutable;
+use Illuminate\Queue\Attributes\Tries;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Exceptions;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Workflow;
+use Illuminate\Workflow\Attributes\PurgeWhenFinished;
+use Illuminate\Workflow\Exceptions\StepFailedException;
 use Illuminate\Workflow\Exceptions\WorkflowNotFoundException;
 use Illuminate\Workflow\Jobs\AdvanceWorkflow;
 use Illuminate\Workflow\Resumed;
@@ -228,6 +231,34 @@ class DatabaseWorkflowTest extends TestCase
         $this->assertSame(Resumed::Delivered, Workflow::resume('expenses.9.decision', 'approved'));
     }
 
+    public function test_purged_runs_keep_their_data_until_they_succeed()
+    {
+        $this->app['config']->set('queue.default', 'sync');
+
+        Exceptions::fake();
+
+        FailsUntilFixed::$fixed = false;
+
+        $id = Workflow::start(new FailsUntilFixed('secret'));
+
+        $record = Workflow::find($id)['record'];
+
+        $this->assertSame(Status::Failed, $record->status);
+        $this->assertSame('{"payload":"secret"}', $record->input);
+        $this->assertStringEndsWith('failed: Not fixed yet.', $record->error);
+
+        Exceptions::assertReported(fn (StepFailedException $e) => $e->getPrevious()->getMessage() === 'Not fixed yet.');
+
+        FailsUntilFixed::$fixed = true;
+
+        $this->assertTrue(Workflow::retry($id));
+
+        $record = Workflow::find($id)['record'];
+
+        $this->assertSame(Status::Completed, $record->status);
+        $this->assertTrue($record->purged());
+    }
+
     public function test_wake_times_are_stored_in_the_application_timezone()
     {
         Queue::fake();
@@ -264,6 +295,21 @@ class ReadsItsLease extends BaseWorkflow
             'quick' => $run->step('quick', $lease),
             'slow' => $run->step('slow', $lease, timeout: 120),
         ];
+    }
+}
+
+#[PurgeWhenFinished, Tries(1)]
+class FailsUntilFixed extends BaseWorkflow
+{
+    public static bool $fixed = false;
+
+    public function __construct(public string $payload)
+    {
+    }
+
+    public function handle(Run $run): void
+    {
+        $run->do('fragile', fn () => static::$fixed ?: throw new RuntimeException('Not fixed yet.'));
     }
 }
 

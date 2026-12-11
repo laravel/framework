@@ -565,6 +565,8 @@ class Engine implements Dispatcher
             return ['held' => false, 'wake_at' => null, 'record' => null];
         }
 
+        $this->report($exception);
+
         if ($workflow !== null) {
             try {
                 $workflow->failed($exception);

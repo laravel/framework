@@ -412,7 +412,7 @@ class DatabaseStore implements Store
         $retried = $this->table('workflow_runs')
             ->where('id', $id)
             ->where('status', Status::Failed->value)
-            ->where('purge_data', false)
+            ->where('input', '!=', RunRecord::PURGED_INPUT)
             ->update([
                 'status' => Status::Pending->value,
                 'error' => null,
@@ -630,7 +630,7 @@ class DatabaseStore implements Store
             'unique_key' => null,
         ];
 
-        if ($record->purge) {
+        if ($record->shouldPurge()) {
             $values['input'] = $record->input;
             $values['context'] = $record->context;
         }
@@ -641,7 +641,7 @@ class DatabaseStore implements Store
             return false;
         }
 
-        if ($record->purge) {
+        if ($record->shouldPurge()) {
             $this->table('workflow_steps')
                 ->where('run_id', $record->id)
                 ->update([
@@ -652,7 +652,7 @@ class DatabaseStore implements Store
 
         $this->releaseTokens([$record->id]);
 
-        if ($record->status !== Status::Failed || $record->purge) {
+        if ($record->status !== Status::Failed) {
             $this->forgetValues([$record->id]);
         }
 
