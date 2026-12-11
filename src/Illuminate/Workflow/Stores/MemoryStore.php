@@ -200,7 +200,7 @@ class MemoryStore implements Store
         $key = $this->valueKey($owner['run'], $token);
         $this->values[$key][] = $value;
 
-        $due = $owner['number'] > 0 && $owner['number'] <= count($this->values[$key]);
+        $due = $owner['number'] > 0 && $owner['number'] === count($this->values[$key]);
 
         return [$owner['run'], $due];
     }

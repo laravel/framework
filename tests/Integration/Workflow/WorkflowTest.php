@@ -22,6 +22,7 @@ use Illuminate\Workflow\Exceptions\LeaseLostException;
 use Illuminate\Workflow\Exceptions\StepFailedException;
 use Illuminate\Workflow\Jobs\AdvanceWorkflow;
 use Illuminate\Workflow\PendingStart;
+use Illuminate\Workflow\Resumed;
 use Illuminate\Workflow\Run;
 use Illuminate\Workflow\StartOutcome;
 use Illuminate\Workflow\Status;
@@ -170,6 +171,32 @@ class WorkflowTest extends TestCase
             ->resume('reply', 'hello')
             ->assertCompleted()
             ->assertOutput('hello');
+    }
+
+    public function test_resumes_report_whether_the_run_was_waiting_for_the_value()
+    {
+        Queue::fake();
+
+        $id = Workflow::claimToken('expenses.8.decision')->start(new WaitsForApproval(8));
+
+        $this->assertSame(Resumed::Buffered, Workflow::resume('expenses.8.decision', 'early'));
+
+        Workflow::advance($id);
+
+        $this->assertSame('"early"', Workflow::find($id)['record']->output);
+        $this->assertSame(Resumed::NotFound, Workflow::resume('expenses.8.decision', 'late'));
+
+        $id = Workflow::start(new WaitsBrieflyThenNaps);
+
+        Workflow::advance($id);
+
+        $this->assertSame(Resumed::Delivered, Workflow::resume('reply', 'approve'));
+        $this->assertSame(Resumed::Buffered, Workflow::resume('reply', 'reject'));
+
+        Workflow::advance($id);
+
+        $this->assertSame('approve', Workflow::find($id)['record']->attributes['reply']);
+        $this->assertSame(Resumed::Buffered, Workflow::resume('reply', 'after'));
     }
 
     public function test_steps_may_fail_permanently()
@@ -349,6 +376,18 @@ class WaitsForApproval extends BaseWorkflow
     public function handle(Run $run): string
     {
         return $run->waitFor("expenses.{$this->expenseId}.decision");
+    }
+}
+
+class WaitsBrieflyThenNaps extends BaseWorkflow
+{
+    public function handle(Run $run): void
+    {
+        [$reply] = $run->waitWithin('reply', 60);
+
+        $run->setAttribute('reply', $reply ?? 'none');
+
+        $run->sleep(3600);
     }
 }
 

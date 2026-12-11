@@ -170,6 +170,32 @@ class DatabaseWorkflowTest extends TestCase
         );
     }
 
+    public function test_resumes_report_whether_the_run_was_waiting_for_the_value()
+    {
+        Queue::fake();
+
+        $id = Workflow::claimToken('expenses.8.decision')->start(new WaitsForApproval(8));
+
+        $this->assertSame(Resumed::Buffered, Workflow::resume('expenses.8.decision', 'early'));
+
+        Workflow::advance($id);
+
+        $this->assertSame('"early"', Workflow::find($id)['record']->output);
+        $this->assertSame(Resumed::NotFound, Workflow::resume('expenses.8.decision', 'late'));
+
+        $id = Workflow::start(new WaitsBrieflyThenNaps);
+
+        Workflow::advance($id);
+
+        $this->assertSame(Resumed::Delivered, Workflow::resume('reply', 'approve'));
+        $this->assertSame(Resumed::Buffered, Workflow::resume('reply', 'reject'));
+
+        Workflow::advance($id);
+
+        $this->assertSame('approve', Workflow::find($id)['record']->attributes['reply']);
+        $this->assertSame(Resumed::Buffered, Workflow::resume('reply', 'after'));
+    }
+
     public function test_wake_times_are_stored_in_the_application_timezone()
     {
         Queue::fake();

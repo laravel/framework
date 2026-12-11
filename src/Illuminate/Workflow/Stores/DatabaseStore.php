@@ -239,8 +239,7 @@ class DatabaseStore implements Store
         $due = $this->table('workflow_waits')
             ->where('token', $token)
             ->where('run_id', $owner)
-            ->whereNotNull('number')
-            ->where('number', '<=', $number)
+            ->where('number', $number)
             ->exists();
 
         return [$owner, $due];

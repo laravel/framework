@@ -166,7 +166,11 @@ class Engine implements Dispatcher
             return Resumed::NotFound;
         }
 
-        if ($due && ($record = $this->store->find($owner)) !== null) {
+        if (! $due) {
+            return Resumed::Buffered;
+        }
+
+        if (($record = $this->store->find($owner)) !== null) {
             $this->schedule($owner, $record->connection, $record->queue);
         }
 
