@@ -590,6 +590,10 @@ class Schedule
         Container::getInstance()->make(EventDispatcher::class)->listen(
             [ScheduledTaskFinished::class, ScheduledTaskFailed::class],
             function ($event) use ($threshold, $handler): void {
+                if ($event instanceof ScheduledTaskFinished && $event->task->exitCode != 0 && ! $event->task->runInBackground) {
+                    return;
+                }
+
                 if (! is_null($event->runtime) && $event->runtime > $threshold) {
                     $handler($event->task, $event->runtime);
                 }
