@@ -96,6 +96,10 @@ class ApiInstallCommand extends Command
 
         $content = file_get_contents($appBootstrapPath);
 
+        if ($this->option('force') && preg_match('/^\h*api\h*:/m', $content)) {
+            return;
+        }
+
         if (str_contains($content, '// api: ')) {
             (new Filesystem)->replaceInFile(
                 '// api: ',
