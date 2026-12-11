@@ -39,35 +39,38 @@ class CollectionMakeCommand extends GeneratorCommand
 
     /**
      * Execute the console command.
-     *
-     * @return bool|null
      */
-    public function handle()
+    public function handle(): ?bool
     {
         if (parent::handle() === false) {
             return false;
         }
 
-        if ($this->option('model')) {
-            $this->addCollectedByAttributeToModel();
+        $model = $this->modelOption();
+
+        if ($model !== null) {
+            $this->addCollectedByAttributeToModel($model);
         }
+
+        return null;
     }
 
     /**
      * Build the class with the given name.
      *
      * @param  string  $name
-     * @return string
      */
-    protected function buildClass($name)
+    protected function buildClass($name): string
     {
         $stub = parent::buildClass($name);
 
-        if (! $this->option('model')) {
+        $model = $this->modelOption();
+
+        if ($model === null) {
             return $stub;
         }
 
-        $modelClass = $this->parseModel($this->option('model'));
+        $modelClass = $this->parseModel($model);
 
         $replace = [
             '{{ namespacedModel }}' => $modelClass,
@@ -83,12 +86,10 @@ class CollectionMakeCommand extends GeneratorCommand
 
     /**
      * Add the "CollectedBy" attribute to the model so it uses the generated collection.
-     *
-     * @return void
      */
-    protected function addCollectedByAttributeToModel()
+    protected function addCollectedByAttributeToModel(string $model): void
     {
-        $model = $this->parseModel($this->option('model'));
+        $model = $this->parseModel($model);
 
         $path = $this->getPath($model);
 
@@ -110,7 +111,7 @@ class CollectionMakeCommand extends GeneratorCommand
 
         $eol = str_contains($contents, "\r\n") ? "\r\n" : "\n";
 
-        $contents = preg_replace(
+        $attributed = preg_replace(
             '/^((?:(?:abstract|final|readonly)\s+)*class\s+'.preg_quote(class_basename($model), '/').'\b)/m',
             '#[CollectedBy('.class_basename($collection).'::class)]'.$eol.'$1',
             $contents,
@@ -118,13 +119,13 @@ class CollectionMakeCommand extends GeneratorCommand
             $count,
         );
 
-        if ($count === 0) {
+        if ($attributed === null || $count === 0) {
             $this->components->warn("Unable to find the [{$model}] class declaration, add the CollectedBy attribute to it yourself.");
 
             return;
         }
 
-        $this->files->put($path, $this->addImportsToModel($contents, [
+        $this->files->put($path, $this->addImportsToModel($attributed, [
             'Illuminate\Database\Eloquent\Attributes\CollectedBy',
             $collection,
         ], $eol));
@@ -135,35 +136,43 @@ class CollectionMakeCommand extends GeneratorCommand
     /**
      * Add the given imports to the model if they are missing.
      *
-     * @param  string  $contents
      * @param  array<int, string>  $imports
-     * @param  string  $eol
-     * @return string
      */
-    protected function addImportsToModel($contents, array $imports, $eol)
+    protected function addImportsToModel(string $contents, array $imports, string $eol): string
     {
-        $imports = array_filter($imports, fn ($import) => ! str_contains($contents, "use {$import};"));
+        $imports = array_filter($imports, fn (string $import): bool => ! str_contains($contents, "use {$import};"));
 
         if ($imports === []) {
             return $contents;
         }
 
-        $uses = implode('', array_map(fn ($import) => "use {$import};".$eol, $imports));
+        $uses = implode('', array_map(fn (string $import): string => "use {$import};".$eol, $imports));
 
-        return preg_match_all('/^use [^;]+;\R/m', $contents, $matches, PREG_OFFSET_CAPTURE) > 0
-            ? substr_replace($contents, $uses, end($matches[0])[1] + strlen(end($matches[0])[0]), 0)
-            : preg_replace('/^(namespace [^;]+;\R)/m', '$1'.$eol.$uses, $contents, 1);
+        if (preg_match_all('/^use [^;]+;\R/m', $contents, $matches, PREG_OFFSET_CAPTURE) > 0) {
+            [$lastUse, $offset] = $matches[0][count($matches[0]) - 1];
+
+            return substr_replace($contents, $uses, $offset + strlen($lastUse), 0);
+        }
+
+        return preg_replace('/^(namespace [^;]+;\R)/m', '$1'.$eol.$uses, $contents, 1) ?? $contents;
+    }
+
+    /**
+     * Get the model given through the "model" option.
+     */
+    protected function modelOption(): ?string
+    {
+        $model = $this->option('model');
+
+        return is_string($model) && $model !== '' ? $model : null;
     }
 
     /**
      * Get the fully-qualified model class name.
      *
-     * @param  string  $model
-     * @return string
-     *
      * @throws \InvalidArgumentException
      */
-    protected function parseModel($model)
+    protected function parseModel(string $model): string
     {
         if (preg_match('/[^A-Za-z0-9_\/\\\\]/', $model)) {
             throw new InvalidArgumentException('Model name contains invalid characters.');
@@ -174,23 +183,18 @@ class CollectionMakeCommand extends GeneratorCommand
 
     /**
      * Get the stub file for the generator.
-     *
-     * @return string
      */
-    protected function getStub()
+    protected function getStub(): string
     {
-        return $this->option('model')
+        return $this->modelOption() !== null
             ? $this->resolveStubPath('/stubs/collection.model.stub')
             : $this->resolveStubPath('/stubs/collection.stub');
     }
 
     /**
      * Resolve the fully-qualified path to the stub.
-     *
-     * @param  string  $stub
-     * @return string
      */
-    protected function resolveStubPath($stub)
+    protected function resolveStubPath(string $stub): string
     {
         return file_exists($customPath = $this->laravel->basePath(trim($stub, '/')))
             ? $customPath
@@ -201,19 +205,16 @@ class CollectionMakeCommand extends GeneratorCommand
      * Get the default namespace for the class.
      *
      * @param  string  $rootNamespace
-     * @return string
      */
-    protected function getDefaultNamespace($rootNamespace)
+    protected function getDefaultNamespace($rootNamespace): string
     {
         return $rootNamespace.'\Collections';
     }
 
     /**
      * Interact further with the user if they were prompted for missing arguments.
-     *
-     * @return void
      */
-    protected function afterPromptingForMissingArguments(InputInterface $input, OutputInterface $output)
+    protected function afterPromptingForMissingArguments(InputInterface $input, OutputInterface $output): void
     {
         if ($this->isReservedName($this->getNameInput()) || $this->didReceiveOptions($input)) {
             return;
@@ -224,7 +225,7 @@ class CollectionMakeCommand extends GeneratorCommand
             $this->findAvailableModels(),
         );
 
-        if ($model) {
+        if ($model !== '') {
             $input->setOption('model', $model);
         }
     }

@@ -6,7 +6,10 @@ use {{ namespacedModel }};
 use Illuminate\Database\Eloquent\Collection;
 
 /**
- * @extends Collection<array-key, {{ model }}>
+ * @template TKey of array-key
+ * @template TModel of {{ model }}
+ *
+ * @extends Collection<TKey, TModel>
  */
 class {{ class }} extends Collection
 {

@@ -32,7 +32,8 @@ class CollectionMakeCommandTest extends TestCase
             'namespace App\Collections;',
             'use App\Models\Foo;',
             'use Illuminate\Database\Eloquent\Collection;',
-            '@extends Collection<array-key, Foo>',
+            '@template TModel of Foo',
+            '@extends Collection<TKey, TModel>',
             'class FooCollection extends Collection',
         ], 'app/Collections/FooCollection.php');
     }
