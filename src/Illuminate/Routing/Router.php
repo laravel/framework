@@ -653,6 +653,13 @@ class Router implements BindingRegistrar, RegistrarContract
             return $class;
         }
 
+        // When the group's controller has a method by this name we will use it, since
+        // class names are case-insensitive and "view" would otherwise be taken for
+        // the global "View" class alias as soon as that alias has been loaded.
+        if (method_exists($group['controller'], $class)) {
+            return $group['controller'].'@'.$class;
+        }
+
         if (class_exists($class)) {
             return $class;
         }
