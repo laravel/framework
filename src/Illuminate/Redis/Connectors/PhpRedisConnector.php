@@ -41,7 +41,11 @@ class PhpRedisConnector implements Connector
         try {
             $client = $connector();
         } catch (Exception $e) {
-            $client = $this->causedByLostConnection($e) ? $connector() : throw $e;
+            if (! $this->causedByLostConnection($e)) {
+                throw $e;
+            }
+
+            $client = $connector();
         }
 
         return new PhpRedisConnection($client, $connector, $config);
