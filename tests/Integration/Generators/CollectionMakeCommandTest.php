@@ -2,14 +2,19 @@
 
 namespace Illuminate\Tests\Integration\Generators;
 
+use Illuminate\Support\Facades\File;
+
 class CollectionMakeCommandTest extends TestCase
 {
-    protected $files = [
+    /**
+     * @var array<int, string>
+     */
+    protected array $files = [
         'app/Collections/FooCollection.php',
         'app/Models/Foo.php',
     ];
 
-    public function testItCanGenerateCollectionFile()
+    public function testItCanGenerateCollectionFile(): void
     {
         $this->artisan('make:collection', ['name' => 'FooCollection'])
             ->assertExitCode(0);
@@ -22,7 +27,7 @@ class CollectionMakeCommandTest extends TestCase
         ], 'app/Collections/FooCollection.php');
     }
 
-    public function testItCanGenerateCollectionFileWithModel()
+    public function testItCanGenerateCollectionFileWithModel(): void
     {
         $this->artisan('make:collection', ['name' => 'FooCollection', '--model' => 'Foo'])
             ->expectsOutputToContain('add the CollectedBy attribute to it yourself')
@@ -38,7 +43,7 @@ class CollectionMakeCommandTest extends TestCase
         ], 'app/Collections/FooCollection.php');
     }
 
-    public function testItAddsCollectedByAttributeToModel()
+    public function testItAddsCollectedByAttributeToModel(): void
     {
         $this->artisan('make:model', ['name' => 'Foo'])->assertExitCode(0);
 
@@ -56,18 +61,18 @@ class CollectionMakeCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
-    public function testItKeepsTheLineEndingsOfTheModel()
+    public function testItKeepsTheLineEndingsOfTheModel(): void
     {
         $this->artisan('make:model', ['name' => 'Foo'])->assertExitCode(0);
 
-        $path = $this->app->basePath('app/Models/Foo.php');
+        $path = base_path('app/Models/Foo.php');
 
-        file_put_contents($path, str_replace("\n", "\r\n", file_get_contents($path)));
+        File::put($path, str_replace("\n", "\r\n", File::get($path)));
 
         $this->artisan('make:collection', ['name' => 'FooCollection', '--model' => 'Foo'])
             ->assertExitCode(0);
 
-        $contents = file_get_contents($path);
+        $contents = File::get($path);
 
         $this->assertStringContainsString("#[CollectedBy(FooCollection::class)]\r\nclass Foo extends Model", $contents);
         $this->assertSame(substr_count($contents, "\n"), substr_count($contents, "\r\n"));
