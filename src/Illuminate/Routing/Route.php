@@ -1269,6 +1269,20 @@ class Route
     }
 
     /**
+     * Exclude middleware from the route and append its replacement.
+     *
+     * @param  string|string[]  $middleware
+     * @param  string|string[]  $replacement
+     * @return $this
+     */
+    public function replaceMiddleware(array|string $middleware, array|string $replacement)
+    {
+        return $this
+            ->withoutMiddleware($middleware)
+            ->middleware($replacement);
+    }
+
+    /**
      * Specify middleware that should be removed from the given route.
      *
      * @param  array|string  $middleware
