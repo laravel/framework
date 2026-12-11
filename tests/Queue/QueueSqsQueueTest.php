@@ -549,6 +549,28 @@ class QueueSqsQueueTest extends TestCase
         Str::createUuidsNormally();
     }
 
+    public function testPushProperlyPushesJobObjectWithZeroMessageGroupOntoSqsFifoQueue()
+    {
+        Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
+
+        $job = (new FakeSqsJob())->onGroup('0');
+
+        $queue = new SqsQueue($this->sqs, $this->fifoQueueName, $this->prefix);
+        $container = Double::for(Container::class, override: true);
+        $queue->setContainer($container->instance());
+        $this->expectSqsCommand('sendMessage', [
+            'QueueUrl' => $this->fifoQueueUrl,
+            'MessageBody' => $this->isPayloadOf(FakeSqsJob::class),
+            'MessageGroupId' => '0',
+            'MessageDeduplicationId' => $this->mockedDeduplicationId,
+        ], $this->mockedSendMessageResponseModel);
+        $id = $queue->push($job, $this->mockedData, $this->fifoQueueName);
+        $this->assertEquals($this->mockedMessageId, $id);
+        $container->received('bound')->with('events')->times(2);
+
+        Str::createUuidsNormally();
+    }
+
     public function testPushProperlyPushesJobObjectWithoutMessageGroupOntoSqsFifoQueue()
     {
         Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);

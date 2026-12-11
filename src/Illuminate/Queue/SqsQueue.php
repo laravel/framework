@@ -619,7 +619,7 @@ class SqsQueue extends Queue implements QueueContract, ClearableQueue
 
         $options['MessageDeduplicationId'] = $messageDeduplicationId;
 
-        return array_filter($options);
+        return array_filter($options, fn ($value): bool => $value !== null && $value !== 0);
     }
 
     /**
