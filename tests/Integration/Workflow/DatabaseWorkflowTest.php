@@ -2,13 +2,16 @@
 
 namespace Illuminate\Tests\Integration\Workflow;
 
+use Carbon\CarbonImmutable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Workflow;
 use Illuminate\Workflow\Jobs\AdvanceWorkflow;
 use Illuminate\Workflow\Resumed;
+use Illuminate\Workflow\Run;
 use Illuminate\Workflow\Status;
+use Illuminate\Workflow\Workflow as BaseWorkflow;
 use Orchestra\Testbench\TestCase;
 use RuntimeException;
 
@@ -116,5 +119,42 @@ class DatabaseWorkflowTest extends TestCase
         $this->artisan('workflow:prune')->expectsOutputToContain('1 finished workflow run deleted.')->assertSuccessful();
 
         $this->assertNull(Workflow::find($id));
+    }
+
+    public function test_wake_times_are_stored_in_the_application_timezone()
+    {
+        Queue::fake();
+
+        $timezone = date_default_timezone_get();
+
+        date_default_timezone_set('America/New_York');
+
+        try {
+            $wakeAt = CarbonImmutable::now('UTC')->addHour()->startOfSecond();
+
+            $id = Workflow::start(new SleepsUntil($wakeAt->toIso8601String()));
+
+            Workflow::advance($id);
+
+            $record = Workflow::find($id)['record'];
+
+            $this->assertSame(Status::Waiting, $record->status);
+            $this->assertSame($wakeAt->getTimestamp(), $record->wakeAt->getTimestamp());
+            $this->assertSame('America/New_York', $record->wakeAt->getTimezone()->getName());
+        } finally {
+            date_default_timezone_set($timezone);
+        }
+    }
+}
+
+class SleepsUntil extends BaseWorkflow
+{
+    public function __construct(public string $until)
+    {
+    }
+
+    public function handle(Run $run): void
+    {
+        $run->sleepUntil(CarbonImmutable::parse($this->until));
     }
 }

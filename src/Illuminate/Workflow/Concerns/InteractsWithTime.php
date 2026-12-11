@@ -22,22 +22,22 @@ trait InteractsWithTime
      */
     protected function timeFrom(DateTimeInterface|DateInterval|int $delay, ?DateTimeInterface $from = null): CarbonImmutable
     {
-        $from = $from === null ? $this->currentTime() : CarbonImmutable::instance($from);
+        $from = $from === null ? $this->currentTime() : static::asTime($from);
 
         return match (true) {
-            $delay instanceof DateTimeInterface => CarbonImmutable::instance($delay),
+            $delay instanceof DateTimeInterface => static::asTime($delay),
             $delay instanceof DateInterval => $from->add($delay),
             default => $from->addSeconds(max(0, $delay)),
         };
     }
 
     /**
-     * Convert a stored date value into a Carbon instance.
+     * Convert a date value into a Carbon instance in the application's timezone.
      */
     protected static function asTime(mixed $value): ?CarbonImmutable
     {
         if ($value instanceof DateTimeInterface) {
-            return CarbonImmutable::instance($value);
+            return Date::instance($value)->toImmutable()->setTimezone(date_default_timezone_get());
         }
 
         if (is_string($value) && $value !== '') {
@@ -45,5 +45,13 @@ trait InteractsWithTime
         }
 
         return null;
+    }
+
+    /**
+     * Convert a date value into a storable string in the application's timezone.
+     */
+    protected static function fromDateTime(?DateTimeInterface $value): ?string
+    {
+        return static::asTime($value)?->format('Y-m-d H:i:s.u');
     }
 }

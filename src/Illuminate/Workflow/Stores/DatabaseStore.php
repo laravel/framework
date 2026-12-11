@@ -68,8 +68,8 @@ class DatabaseStore implements Store
             'connection' => $record->connection,
             'queue' => $record->queue,
             'status' => $record->status->value,
-            'wake_at' => $this->formatDate($record->wakeAt),
-            'created_at' => $this->formatDate($record->createdAt),
+            'wake_at' => static::fromDateTime($record->wakeAt),
+            'created_at' => static::fromDateTime($record->createdAt),
             'unique_key' => ($run->unique !== null && $run->unique !== '') ? $run->unique : null,
             'purge_data' => $record->purge,
         ];
@@ -115,11 +115,11 @@ class DatabaseStore implements Store
             ->whereIn('status', $this->unfinished)
             ->where(function (Builder $query) use ($now) {
                 $query->whereNull('leased_until')
-                    ->orWhere('leased_until', '<=', $this->formatDate($now));
+                    ->orWhere('leased_until', '<=', static::fromDateTime($now));
             })
             ->update([
                 'status' => Status::Running->value,
-                'leased_until' => $this->formatDate($now->addSeconds($leaseSeconds)),
+                'leased_until' => static::fromDateTime($now->addSeconds($leaseSeconds)),
                 'lease_token' => $token,
             ]);
 
@@ -163,9 +163,9 @@ class DatabaseStore implements Store
                 'tries' => $entry->tries,
                 'output' => $this->nullableString($entry->output),
                 'error' => $this->nullableString($entry->error),
-                'wake_at' => $this->formatDate($entry->wakeAt),
-                'started_at' => $this->formatDate($entry->startedAt) ?? $this->formatDate($this->currentTime()),
-                'finished_at' => $this->formatDate($entry->finishedAt),
+                'wake_at' => static::fromDateTime($entry->wakeAt),
+                'started_at' => static::fromDateTime($entry->startedAt) ?? static::fromDateTime($this->currentTime()),
+                'finished_at' => static::fromDateTime($entry->finishedAt),
             ]],
             ['run_id', 'kind', 'name'],
             ['status', 'tries', 'output', 'error', 'wake_at', 'finished_at'],
@@ -227,7 +227,7 @@ class DatabaseStore implements Store
         }
 
         $number = $this->keep($owner, $token, $value);
-        $now = $this->formatDate($this->currentTime());
+        $now = static::fromDateTime($this->currentTime());
 
         $this->table('workflow_waits')
             ->where('token', $token)
@@ -278,7 +278,7 @@ class DatabaseStore implements Store
     public function renew(string $id, string $lease, int $durationSeconds): void
     {
         $renewed = $this->holding($id, $lease)->update([
-            'leased_until' => $this->formatDate(
+            'leased_until' => static::fromDateTime(
                 $this->currentTime()->addSeconds($durationSeconds)
             ),
         ]);
@@ -296,7 +296,7 @@ class DatabaseStore implements Store
         if ($outcome->status !== Status::Completed && $outcome->status !== Status::Failed) {
             $released = $this->holding($id, $lease)->update([
                 'status' => Status::Waiting->value,
-                'wake_at' => $this->formatDate($outcome->wakeAt),
+                'wake_at' => static::fromDateTime($outcome->wakeAt),
                 'leased_until' => null,
                 'lease_token' => null,
             ]);
@@ -417,7 +417,7 @@ class DatabaseStore implements Store
             ->update([
                 'status' => Status::Pending->value,
                 'error' => null,
-                'wake_at' => $this->formatDate($now),
+                'wake_at' => static::fromDateTime($now),
                 'finished_at' => null,
             ]);
 
@@ -445,12 +445,12 @@ class DatabaseStore implements Store
         $query = $this->table('workflow_runs')->where(function (Builder $query) use ($now, $system) {
             $query->where(function (Builder $q) use ($now) {
                 $q->whereIn('status', [Status::Pending->value, Status::Waiting->value])
-                    ->where('wake_at', '<=', $this->formatDate($now));
+                    ->where('wake_at', '<=', static::fromDateTime($now));
             })->orWhere(function (Builder $q) use ($system) {
                 $q->where('status', Status::Running->value)
                     ->where(function (Builder $inner) use ($system) {
                         $inner->whereNull('leased_until')
-                            ->orWhere('leased_until', '<=', $this->formatDate($system));
+                            ->orWhere('leased_until', '<=', static::fromDateTime($system));
                     });
             })->orWhere(function (Builder $q) {
                 $q->where('status', Status::Waiting->value)
@@ -475,7 +475,7 @@ class DatabaseStore implements Store
 
         while (true) {
             $ids = $this->table('workflow_runs')
-                ->where('finished_at', '<', $this->formatDate($before))
+                ->where('finished_at', '<', static::fromDateTime($before))
                 ->orderBy('finished_at')
                 ->limit(static::CHUNK)
                 ->pluck('id')
@@ -604,7 +604,7 @@ class DatabaseStore implements Store
                 'token' => $token,
                 'number' => $next,
                 'value' => $value,
-                'created_at' => $this->formatDate($this->currentTime()),
+                'created_at' => static::fromDateTime($this->currentTime()),
             ]);
 
             if ($inserted === 1) {
@@ -625,7 +625,7 @@ class DatabaseStore implements Store
             'output' => $this->nullableString($record->output),
             'error' => $this->nullableString($record->error),
             'wake_at' => null,
-            'finished_at' => $this->formatDate($record->finishedAt),
+            'finished_at' => static::fromDateTime($record->finishedAt),
             'leased_until' => null,
             'lease_token' => null,
             'unique_key' => null,
@@ -807,14 +807,6 @@ class DatabaseStore implements Store
     protected function tableName(string $name): string
     {
         return $name;
-    }
-
-    /**
-     * Format a date for storage, or null.
-     */
-    protected function formatDate(?DateTimeInterface $value): ?string
-    {
-        return $value?->format('Y-m-d H:i:s.u');
     }
 
     /**
