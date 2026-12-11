@@ -120,7 +120,7 @@ class ThrottlesExceptionsWithRedisTest extends TestCase
                 return $this;
             }
         };
-        $next = function () {
+        $next = function (): never {
             throw new RuntimeException('Whoops!');
         };
 
@@ -154,7 +154,7 @@ class ThrottlesExceptionsWithRedisTest extends TestCase
         };
         $expectedException = new RuntimeException('Whoops!');
         $receivedException = null;
-        $next = function () use ($expectedException) {
+        $next = function () use ($expectedException): never {
             throw $expectedException;
         };
 

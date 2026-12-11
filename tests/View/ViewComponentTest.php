@@ -168,7 +168,7 @@ class TestSampleViewComponent extends Component
 
     protected $protectedCounter = 0;
 
-    private $privateCounter = 0;
+    private int $privateCounter = 0;
 
     public function render()
     {

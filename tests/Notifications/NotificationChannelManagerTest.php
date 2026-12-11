@@ -232,7 +232,7 @@ class NotificationChannelManagerTest extends TestCase
         $manager->extend('test', function () {
             return new class
             {
-                private $count = 0;
+                private int $count = 0;
 
                 public function send($notifiable, Notification $notification)
                 {

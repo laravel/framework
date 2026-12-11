@@ -302,7 +302,7 @@ class HandleExceptionsTest extends TestCase
 
     public function testIgnoreDeprecationIfLoggerUnresolvable()
     {
-        $this->app->bind(LogManager::class, function () {
+        $this->app->bind(LogManager::class, function (): never {
             throw new RuntimeException('unresolvable');
         });
 
@@ -337,7 +337,7 @@ class HandleExceptionsTest extends TestCase
     public function testItIgnoreDeprecationLoggingWhenRunningUnitTests()
     {
         $resolved = false;
-        $this->app->bind(LogManager::class, function () use (&$resolved) {
+        $this->app->bind(LogManager::class, function () use (&$resolved): never {
             $resolved = true;
 
             throw new RuntimeException();

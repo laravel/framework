@@ -85,7 +85,7 @@ class CallbackSchedulingTest extends TestCase
         });
 
         // We'll trigger an exception in an "after" hook to test exception handling
-        $event->after(function () {
+        $event->after(function (): never {
             throw new RuntimeException;
         });
 

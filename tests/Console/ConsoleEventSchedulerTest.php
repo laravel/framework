@@ -15,10 +15,7 @@ use PHPUnit\Framework\TestCase;
 
 class ConsoleEventSchedulerTest extends TestCase
 {
-    /**
-     * @var \Illuminate\Console\Scheduling\Schedule
-     */
-    private $schedule;
+    private ?Schedule $schedule = null;
 
     protected function setUp(): void
     {

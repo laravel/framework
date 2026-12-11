@@ -180,7 +180,7 @@ class EventsDispatcherTest extends TestCase
 
             return 'here';
         });
-        $d->listen('foo', function ($foo) {
+        $d->listen('foo', function ($foo): never {
             throw new Exception('should not be called');
         });
 
@@ -216,7 +216,7 @@ class EventsDispatcherTest extends TestCase
             return false;
         });
 
-        $d->listen('foo', function ($foo) {
+        $d->listen('foo', function ($foo): never {
             throw new Exception('should not be called');
         });
 

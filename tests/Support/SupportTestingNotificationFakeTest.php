@@ -17,20 +17,11 @@ use PHPUnit\Framework\TestCase;
 
 class SupportTestingNotificationFakeTest extends TestCase
 {
-    /**
-     * @var \Illuminate\Support\Testing\Fakes\NotificationFake
-     */
-    private $fake;
+    private NotificationFake $fake;
 
-    /**
-     * @var \Illuminate\Tests\Notifications\Fixtures\NotificationStub
-     */
-    private $notification;
+    private NotificationStub $notification;
 
-    /**
-     * @var \Illuminate\Tests\Support\UserStub
-     */
-    private $user;
+    private UserStub $user;
 
     protected function setUp(): void
     {

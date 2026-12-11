@@ -153,7 +153,7 @@ class DatabaseEloquentTimestampsTest extends TestCase
         $user->timestamps = true;
 
         try {
-            $user->withoutTimestamps(function () use ($user) {
+            $user->withoutTimestamps(function () use ($user): never {
                 $this->assertFalse($user->usesTimestamps());
                 throw new RuntimeException();
             });

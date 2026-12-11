@@ -65,7 +65,7 @@ class FileCacheLockTest extends TestCase
         $firstLock = Cache::lock('foo', 10);
 
         try {
-            $firstLock->block(1, function () {
+            $firstLock->block(1, function (): never {
                 throw new Exception('failed');
             });
         } catch (Exception) {

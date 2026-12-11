@@ -272,7 +272,7 @@ final class JsonFormatterTest extends TestCase
 
     public function testNoHandlerSet_mergesExceptionContext()
     {
-        $this->app->bind(ExceptionHandlerContract::class, function () {
+        $this->app->bind(ExceptionHandlerContract::class, function (): never {
             throw new Exception('this never works');
         });
         Log::warning('fail', ['exception' => new ContextProvidingException('Oh no!')]);

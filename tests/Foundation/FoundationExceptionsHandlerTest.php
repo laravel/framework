@@ -588,27 +588,27 @@ class FoundationExceptionsHandlerTest extends TestCase
 
     public function testAssertExceptionIsThrown()
     {
-        $this->assertThrows(function () {
+        $this->assertThrows(function (): never {
             throw new Exception;
         });
-        $this->assertThrows(function () {
+        $this->assertThrows(function (): never {
             throw new CustomException;
         });
-        $this->assertThrows(function () {
+        $this->assertThrows(function (): never {
             throw new CustomException;
         }, CustomException::class);
-        $this->assertThrows(function () {
+        $this->assertThrows(function (): never {
             throw new Exception('Some message.');
         }, expectedMessage: 'Some message.');
-        $this->assertThrows(function () {
+        $this->assertThrows(function (): never {
             throw new CustomException('Some message.');
         }, expectedMessage: 'Some message.');
-        $this->assertThrows(function () {
+        $this->assertThrows(function (): never {
             throw new CustomException('Some message.');
         }, expectedClass: CustomException::class, expectedMessage: 'Some message.');
 
         try {
-            $this->assertThrows(function () {
+            $this->assertThrows(function (): never {
                 throw new Exception;
             }, CustomException::class);
             $testFailed = true;
@@ -621,7 +621,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         }
 
         try {
-            $this->assertThrows(function () {
+            $this->assertThrows(function (): never {
                 throw new Exception('Some message.');
             }, expectedClass: Exception::class, expectedMessage: 'Other message.');
             $testFailed = true;
@@ -633,14 +633,14 @@ class FoundationExceptionsHandlerTest extends TestCase
             Assert::fail('assertThrows failed: non matching message are thrown.');
         }
 
-        $this->assertThrows(function () {
+        $this->assertThrows(function (): never {
             throw new CustomException('Some message.');
         }, function (CustomException $exception): bool {
             return $exception->getMessage() === 'Some message.';
         });
 
         try {
-            $this->assertThrows(function () {
+            $this->assertThrows(function (): never {
                 throw new CustomException('Some message.');
             }, function (CustomException $exception): bool {
                 return false;
@@ -655,7 +655,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         }
 
         try {
-            $this->assertThrows(function () {
+            $this->assertThrows(function (): never {
                 throw new Exception('Some message.');
             }, function (CustomException $exception): bool {
                 return true;
@@ -673,7 +673,7 @@ class FoundationExceptionsHandlerTest extends TestCase
     public function testAssertNoExceptionIsThrown()
     {
         try {
-            $this->assertDoesntThrow(function () {
+            $this->assertDoesntThrow(function (): never {
                 throw new Exception;
             });
 
@@ -890,7 +890,7 @@ class FoundationExceptionsHandlerTest extends TestCase
             return false;
         });
         $resolved = false;
-        $this->container->bind(RateLimiter::class, function () use (&$resolved) {
+        $this->container->bind(RateLimiter::class, function () use (&$resolved): never {
             $resolved = true;
 
             throw new Exception('Error resolving rate limiter.');

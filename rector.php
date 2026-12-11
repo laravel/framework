@@ -15,14 +15,12 @@ use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
 use Rector\Php55\Rector\Class_\ClassConstantToSelfClassRector;
 use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
 use Rector\Php70\Rector\FuncCall\RandomFunctionRector;
-use Rector\Php70\Rector\MethodCall\ThisCallOnStaticMethodToStaticCallRector;
 use Rector\Php71\Rector\BinaryOp\BinaryOpBetweenNumberAndStringRector;
 use Rector\Php71\Rector\FuncCall\RemoveExtraParametersRector;
 use Rector\Php74\Rector\Closure\ClosureToArrowFunctionRector;
 use Rector\Php80\Rector\Class_\StringableForToStringRector;
 use Rector\Php80\Rector\ClassConstFetch\ClassOnThisVariableObjectRector;
 use Rector\Php80\Rector\Switch_\ChangeSwitchToMatchRector;
-use Rector\Php80\Rector\Ternary\GetDebugTypeRector;
 use Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector;
 use Rector\Php81\Rector\Property\ReadOnlyPropertyRector;
 use Rector\Php83\Rector\ClassConst\AddTypeToConstRector;
@@ -41,7 +39,9 @@ use Rector\PHPUnit\CodeQuality\Rector\StmtsAwareInterface\DeclareStrictTypesTest
 use Rector\PHPUnit\Set\PHPUnitSetList;
 use Rector\Privatization\Rector\Class_\FinalizeTestCaseClassRector;
 use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanStrictReturnsRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\NumericReturnTypeFromStrictScalarReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnNeverTypeRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnCastRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnNewRector;
@@ -50,9 +50,12 @@ use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictNativeCallRect
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictNewArrayRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictParamRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictTypedPropertyRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\StringReturnTypeFromStrictScalarReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\StringReturnTypeFromStrictStringReturnsRector;
+use Rector\TypeDeclaration\Rector\Closure\AddClosureNeverReturnTypeRector;
 use Rector\TypeDeclaration\Rector\Closure\AddClosureVoidReturnTypeWhereNoReturnRector;
 use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
+use Rector\TypeDeclaration\Rector\Property\TypedPropertyFromAssignsRector;
 
 $skipPHPUnitSetList = [
     AddInstanceofAssertForNullableInstanceRector::class,
@@ -90,6 +93,13 @@ $testsOnlyRules = [
     StringReturnTypeFromStrictStringReturnsRector::class,
 ];
 
+// public method return types, tests and types only, nothing outside can extend them
+$testReturnTypeRules = [
+    BoolReturnTypeFromBooleanConstReturnsRector::class,
+    NumericReturnTypeFromStrictScalarReturnsRector::class,
+    StringReturnTypeFromStrictScalarReturnsRector::class,
+];
+
 return RectorConfig::configure()
     ->withRootFiles()
     ->withPaths([
@@ -111,15 +121,13 @@ return RectorConfig::configure()
         ClosureToArrowFunctionRector::class,
         DynamicClassConstFetchRector::class,
         FunctionFirstClassCallableRector::class,
-        GetDebugTypeRector::class,
         RandomFunctionRector::class,
         ReadOnlyPropertyRector::class,
         RemoveExtraParametersRector::class,
         StringClassNameToClassConstantRector::class,
         StringableForToStringRector::class,
-        ThisCallOnStaticMethodToStaticCallRector::class,
         'tests/Foundation/fixtures/bad-syntax-strategy.php',
-        ...array_fill_keys($closureReturnTypeRules, [
+        ...array_fill_keys([...$closureReturnTypeRules, ...$testReturnTypeRules], [
             __DIR__.'/config',
             __DIR__.'/src',
         ]),
@@ -132,12 +140,15 @@ return RectorConfig::configure()
     ->withRules([
         ...$closureReturnTypeRules,
         ...$testsOnlyRules,
+        ...$testReturnTypeRules,
+        AddClosureNeverReturnTypeRector::class,
         CompactToVariablesRector::class,
         RemoveUselessParamTagRector::class,
         RemoveUselessReturnTagRector::class,
         RemoveUselessVarTagRector::class,
         SortCallLikeNamedArgsRector::class,
         StrlenZeroToIdenticalEmptyStringRector::class,
+        TypedPropertyFromAssignsRector::class,
     ])
     ->withPreparedSets(
         deadCode: false,

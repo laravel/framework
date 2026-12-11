@@ -81,7 +81,7 @@ class RedisCacheLockTest extends TestCase
         $firstLock = Cache::store('redis')->lock('foo', 10);
 
         try {
-            $firstLock->block(1, function () {
+            $firstLock->block(1, function (): never {
                 throw new Exception('failed');
             });
         } catch (Exception) {
