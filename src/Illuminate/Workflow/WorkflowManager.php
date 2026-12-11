@@ -127,14 +127,20 @@ class WorkflowManager extends MultipleInstanceManager
     /**
      * Run the workflow against an in-memory store for testing.
      *
+     * The in-memory store becomes the default store, so application code that resumes
+     * tokens or lists runs during the test reaches the run under test.
+     *
      * @param  array<string, mixed>  $steps  Fake step outputs keyed by step name.
      */
-    public function test(Workflow $workflow, array $steps = []): TestRun
+    public function test(Workflow $workflow, array $steps = [], ?PendingStart $pending = null): TestRun
     {
-        $engine = (new Engine('testing', new MemoryStore, $this, $this->app, $this->app['events']))
-            ->withoutScheduling();
+        $engine = $this->instances[TestRun::STORE] ??= (new Engine(
+            TestRun::STORE, new MemoryStore, $this, $this->app, $this->app['events']
+        ))->withoutScheduling();
 
-        return new TestRun($engine, $engine->start($workflow), $steps);
+        $this->setDefaultInstance(TestRun::STORE);
+
+        return new TestRun($engine, $engine->dispatchStart($pending ?? $engine->newPendingStart(), $workflow), $steps);
     }
 
     /**

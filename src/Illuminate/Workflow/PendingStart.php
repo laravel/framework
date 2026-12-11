@@ -4,7 +4,9 @@ namespace Illuminate\Workflow;
 
 use DateInterval;
 use DateTimeInterface;
+use Illuminate\Container\Container;
 use Illuminate\Workflow\Contracts\Dispatcher;
+use Illuminate\Workflow\Testing\TestRun;
 
 class PendingStart
 {
@@ -149,5 +151,15 @@ class PendingStart
     public function startOnce(string $key, Workflow $workflow): Started
     {
         return $this->dispatcher->dispatchStartOnce($this, $key, $workflow);
+    }
+
+    /**
+     * Run the workflow with these options against an in-memory store for testing.
+     *
+     * @param  array<string, mixed>  $steps  Fake step outputs keyed by step name.
+     */
+    public function test(Workflow $workflow, array $steps = []): TestRun
+    {
+        return Container::getInstance()->make(WorkflowManager::class)->test($workflow, $steps, $this);
     }
 }

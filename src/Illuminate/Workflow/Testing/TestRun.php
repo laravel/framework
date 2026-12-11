@@ -3,6 +3,7 @@
 namespace Illuminate\Workflow\Testing;
 
 use Closure;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Workflow\Engine;
 use Illuminate\Workflow\Entry;
@@ -13,6 +14,11 @@ use PHPUnit\Framework\Assert as PHPUnit;
 
 class TestRun
 {
+    /**
+     * The name of the in-memory store that test runs use.
+     */
+    public const STORE = 'testing';
+
     /**
      * The maximum number of advances performed before the run is considered stuck.
      */
@@ -85,6 +91,40 @@ class TestRun
         }
 
         PHPUnit::fail("Workflow run [{$this->id}] did not settle after ".static::MAX_ADVANCES.' advances.');
+    }
+
+    /**
+     * Travel to each of the run's wake-up times and advance it until it finishes or waits for a token.
+     *
+     * Wait timeouts are wake-up times too, so a run waiting within a timeout will time out.
+     *
+     * @return $this
+     */
+    public function fastForward(): static
+    {
+        for ($i = 0; $i < static::MAX_ADVANCES; $i++) {
+            $record = $this->record();
+
+            if ($record->status->ended() || $record->wakeAt === null) {
+                return $this;
+            }
+
+            if ($record->wakeAt > Date::now()) {
+                Carbon::setTestNow($record->wakeAt);
+            }
+
+            $this->advance();
+        }
+
+        PHPUnit::fail("Workflow run [{$this->id}] did not settle after ".static::MAX_ADVANCES.' advances.');
+    }
+
+    /**
+     * Get the token that the run's "newToken" call with the given number generates.
+     */
+    public function newToken(int $number = 1): string
+    {
+        return "{$this->id}.{$number}";
     }
 
     /**

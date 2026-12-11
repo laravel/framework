@@ -226,6 +226,33 @@ class WorkflowTest extends TestCase
         $this->assertCount(1, Workflow::list(new Filter(attributes: ['expense' => 5])));
     }
 
+    public function test_test_runs_may_be_started_with_options()
+    {
+        $run = Workflow::claimToken('expenses.3.decision')
+            ->attribute('expense', '3')
+            ->test(new WaitsForApproval(3))
+            ->assertAttribute('expense', '3')
+            ->assertWaitingFor('expenses.3.decision');
+
+        $this->assertSame(Resumed::Delivered, Workflow::resume('expenses.3.decision', 'approved'));
+        $this->assertCount(1, Workflow::list(new Filter(attributes: ['expense' => '3'])));
+
+        $run->advance()->assertCompleted()->assertOutput('approved');
+    }
+
+    public function test_test_runs_may_fast_forward_through_sleeps_and_backoff()
+    {
+        Workflow::test(new FailsOnce)->fastForward()->assertCompleted()->assertOutput(2);
+        Workflow::test(new SleepsForAnHour)->fastForward()->assertCompleted()->assertStepRan('after nap');
+    }
+
+    public function test_test_runs_expose_generated_tokens()
+    {
+        $run = Workflow::test(new WaitsForNewToken);
+
+        $run->assertWaitingFor($run->newToken())->resume($run->newToken(), 'hello')->assertOutput('hello');
+    }
+
     public function test_steps_may_fail_permanently()
     {
         Event::fake([WorkflowFailed::class]);
@@ -549,6 +576,14 @@ class SleepsForever extends BaseWorkflow
     public function handle(Run $run): void
     {
         $run->sleep(PHP_INT_MAX);
+    }
+}
+
+class WaitsForNewToken extends BaseWorkflow
+{
+    public function handle(Run $run): string
+    {
+        return $run->waitFor($run->newToken());
     }
 }
 

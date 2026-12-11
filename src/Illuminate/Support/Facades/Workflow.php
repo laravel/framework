@@ -9,7 +9,7 @@ use Illuminate\Support\Testing\Fakes\WorkflowFake;
  * @method static \Illuminate\Workflow\WorkflowManager register(string ...$workflows)
  * @method static array workflows()
  * @method static string resolveWorkflow(string $name)
- * @method static \Illuminate\Workflow\Testing\TestRun test(\Illuminate\Workflow\Workflow $workflow, array $steps = [])
+ * @method static \Illuminate\Workflow\Testing\TestRun test(\Illuminate\Workflow\Workflow $workflow, array $steps = [], \Illuminate\Workflow\PendingStart|null $pending = null)
  * @method static \Illuminate\Workflow\WorkflowManager extend(string $name, \Closure $callback)
  * @method static string start(\Illuminate\Workflow\Workflow $workflow)
  * @method static \Illuminate\Workflow\Started startOnce(string $key, \Illuminate\Workflow\Workflow $workflow)
