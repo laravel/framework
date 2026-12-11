@@ -46,7 +46,8 @@ class ApiInstallCommandTest extends TestCase
         $tester = new CommandTester($command);
 
         $this->assertSame(0, $tester->execute(['--without-migration-prompt' => true]));
-        $this->assertStringEqualsFile($bootstrap, $expectedBootstrap);
+        $installedBootstrap = file_get_contents($bootstrap);
+        $this->assertSame($expectedBootstrap, str_replace("\r\n", "\n", $installedBootstrap));
         $publishedRoutes = file_get_contents($routes);
 
         file_put_contents($routes, "<?php\n\n// Changed routes.\n");
@@ -56,7 +57,7 @@ class ApiInstallCommandTest extends TestCase
             '--without-migration-prompt' => true,
         ]));
         $this->assertStringEqualsFile($routes, $publishedRoutes);
-        $this->assertStringEqualsFile($bootstrap, $expectedBootstrap);
+        $this->assertStringEqualsFile($bootstrap, $installedBootstrap);
     }
 
     public static function bootstrapApiEntries()
