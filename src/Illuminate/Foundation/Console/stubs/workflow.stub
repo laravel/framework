@@ -2,9 +2,11 @@
 
 namespace {{ namespace }};
 
+use Illuminate\Workflow\Attributes\Name;
 use Illuminate\Workflow\Run;
 use Illuminate\Workflow\Workflow;
 
+#[Name('{{ name }}')]
 class {{ class }} extends Workflow
 {
     /**

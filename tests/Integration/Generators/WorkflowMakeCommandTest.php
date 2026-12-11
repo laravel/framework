@@ -16,8 +16,10 @@ class WorkflowMakeCommandTest extends TestCase
 
         $this->assertFileContains([
             'namespace App\Workflows;',
+            'use Illuminate\Workflow\Attributes\Name;',
             'use Illuminate\Workflow\Run;',
             'use Illuminate\Workflow\Workflow;',
+            "#[Name('onboard-user')]",
             'class OnboardUser extends Workflow',
             'public function handle(Run $run): void',
         ], 'app/Workflows/OnboardUser.php');

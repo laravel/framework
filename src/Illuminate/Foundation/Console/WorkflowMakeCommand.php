@@ -4,6 +4,7 @@ namespace Illuminate\Foundation\Console;
 
 use Illuminate\Console\Concerns\CreatesMatchingTest;
 use Illuminate\Console\GeneratorCommand;
+use Illuminate\Support\Str;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputOption;
 
@@ -41,6 +42,19 @@ class WorkflowMakeCommand extends GeneratorCommand
     protected function getStub()
     {
         return $this->resolveStubPath('/stubs/workflow.stub');
+    }
+
+    /**
+     * Build the class with the given name.
+     *
+     * @param  string  $name
+     * @return string
+     */
+    protected function buildClass($name)
+    {
+        return str_replace(
+            '{{ name }}', Str::kebab(class_basename($name)), parent::buildClass($name)
+        );
     }
 
     /**
