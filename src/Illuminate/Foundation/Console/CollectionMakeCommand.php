@@ -69,8 +69,15 @@ class CollectionMakeCommand extends GeneratorCommand
 
         $modelClass = $this->parseModel($this->option('model'));
 
+        $replace = [
+            '{{ namespacedModel }}' => $modelClass,
+            '{{namespacedModel}}' => $modelClass,
+            '{{ model }}' => class_basename($modelClass),
+            '{{model}}' => class_basename($modelClass),
+        ];
+
         return str_replace(
-            ['{{ namespacedModel }}', '{{namespacedModel}}'], $modelClass, $stub
+            array_keys($replace), array_values($replace), $stub
         );
     }
 

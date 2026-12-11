@@ -17,6 +17,7 @@ class CollectionMakeCommandTest extends TestCase
         $this->assertFileContains([
             'namespace App\Collections;',
             'use Illuminate\Support\Collection;',
+            '@extends Collection<TKey, TValue>',
             'class FooCollection extends Collection',
         ], 'app/Collections/FooCollection.php');
     }
@@ -31,7 +32,7 @@ class CollectionMakeCommandTest extends TestCase
             'namespace App\Collections;',
             'use App\Models\Foo;',
             'use Illuminate\Database\Eloquent\Collection;',
-            '@extends \Illuminate\Database\Eloquent\Collection<array-key, \App\Models\Foo>',
+            '@extends Collection<array-key, Foo>',
             'class FooCollection extends Collection',
         ], 'app/Collections/FooCollection.php');
     }
