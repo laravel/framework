@@ -7,7 +7,7 @@ use Orchestra\Testbench\TestCase;
 
 class RenderingMailWithLocaleTest extends TestCase
 {
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set('app.locale', 'en');
 

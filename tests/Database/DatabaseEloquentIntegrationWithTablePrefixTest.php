@@ -32,7 +32,7 @@ class DatabaseEloquentIntegrationWithTablePrefixTest extends TestCase
         $this->createSchema();
     }
 
-    protected function createSchema()
+    protected function createSchema(): void
     {
         $this->schema('default')->create('users', function ($table): void {
             $table->increments('id');

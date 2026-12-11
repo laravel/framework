@@ -298,7 +298,7 @@ class SupportTestingNotificationFakeTest extends TestCase
 
 class NotificationWithFalsyShouldSendStub extends Notification
 {
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return ['mail'];
     }

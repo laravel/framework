@@ -10,7 +10,7 @@ class EloquentHasOneOfManyTest extends DatabaseTestCase
 {
     public $retrievedLogins;
 
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('users', function ($table): void {
             $table->id();

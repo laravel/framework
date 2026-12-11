@@ -114,7 +114,7 @@ class ViewTest extends TestCase
     {
         $arrayable = new class implements Arrayable
         {
-            public function toArray()
+            public function toArray(): array
             {
                 return ['foo' => 'bar', 'baz' => ['qux', 'corge']];
             }

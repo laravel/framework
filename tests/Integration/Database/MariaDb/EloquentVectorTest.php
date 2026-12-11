@@ -11,7 +11,7 @@ use Orchestra\Testbench\Attributes\RequiresDatabase;
 #[RequiresDatabase('mariadb', '>=11.7.0')]
 class EloquentVectorTest extends MariaDbTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('documents', function (Blueprint $table): void {
             $table->increments('id');
@@ -20,7 +20,7 @@ class EloquentVectorTest extends MariaDbTestCase
         });
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         Schema::dropIfExists('documents');
     }

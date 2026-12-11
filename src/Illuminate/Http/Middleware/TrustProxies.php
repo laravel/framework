@@ -61,7 +61,6 @@ class TrustProxies
     /**
      * Ensure the X-Forwarded-Prefix header only contains valid URL paths.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return void
      */
     protected function normalizeForwardedPrefix(Request $request)

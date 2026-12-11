@@ -105,7 +105,7 @@ class NotificationDatabaseChannelCustomizeTypeTestNotification extends Notificat
 
 class ExtendedDatabaseChannel extends DatabaseChannel
 {
-    protected function buildPayload($notifiable, Notification $notification)
+    protected function buildPayload($notifiable, Notification $notification): array
     {
         return array_merge(parent::buildPayload($notifiable, $notification), [
             'something' => 'else',

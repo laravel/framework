@@ -9,7 +9,7 @@ use Orchestra\Testbench\TestCase;
 
 class PreventStaleDatabaseReadsTest extends TestCase
 {
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set('database.connections.testing', [
             'driver' => 'sqlite',
@@ -21,7 +21,7 @@ class PreventStaleDatabaseReadsTest extends TestCase
         $app['config']->set('session.driver', 'array');
     }
 
-    protected function defineRoutes($router)
+    protected function defineRoutes($router): void
     {
         $router->middleware([StartSession::class, PreventStaleDatabaseReads::class])->group(function ($router): void {
             $router->get('read', fn () => DB::select('select 1'));

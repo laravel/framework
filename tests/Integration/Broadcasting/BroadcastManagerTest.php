@@ -724,7 +724,7 @@ class TestForwardedEvent implements ShouldBroadcast
 
 class TestEventOnMercureAndLog extends TestEvent
 {
-    public function broadcastConnections()
+    public function broadcastConnections(): array
     {
         return ['mercure', 'log'];
     }
@@ -807,7 +807,7 @@ class CustomBroadcastDriver
     {
     }
 
-    public function __invoke()
+    public function __invoke(): object
     {
         return $this->driver;
     }

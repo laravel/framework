@@ -8780,7 +8780,7 @@ class ValidationValidatorTest extends TestCase
             [
                 'name' => new class implements Rule
                 {
-                    public function passes($attribute, $value)
+                    public function passes($attribute, $value): bool
                     {
                         return $value === 'taylor';
                     }
@@ -8803,7 +8803,7 @@ class ValidationValidatorTest extends TestCase
                 'name' => [
                     new class implements Rule
                     {
-                        public function passes($attribute, $value)
+                        public function passes($attribute, $value): bool
                         {
                             return $value === 'taylor';
                         }
@@ -8858,7 +8858,7 @@ class ValidationValidatorTest extends TestCase
             [
                 'states.*' => new class implements Rule
                 {
-                    public function passes($attribute, $value)
+                    public function passes($attribute, $value): bool
                     {
                         return in_array($value, ['AK', 'HI']);
                     }
@@ -8897,12 +8897,12 @@ class ValidationValidatorTest extends TestCase
             [
                 'name' => new class implements Rule
                 {
-                    public function passes($attribute, $value)
+                    public function passes($attribute, $value): bool
                     {
                         return $value === 'taylor';
                     }
 
-                    public function message()
+                    public function message(): array
                     {
                         return [':attribute must be taylor', ':attribute must be a first name'];
                     }
@@ -8922,12 +8922,12 @@ class ValidationValidatorTest extends TestCase
                 'name' => [
                     new class implements Rule
                     {
-                        public function passes($attribute, $value)
+                        public function passes($attribute, $value): bool
                         {
                             return $value === 'taylor';
                         }
 
-                        public function message()
+                        public function message(): array
                         {
                             return [':attribute must be taylor', ':attribute must be a first name'];
                         }
@@ -8956,12 +8956,12 @@ class ValidationValidatorTest extends TestCase
                             $this->data = $data;
                         }
 
-                        public function passes($attribute, $value)
+                        public function passes($attribute, $value): bool
                         {
                             return $value === $this->data['password_confirmation'];
                         }
 
-                        public function message()
+                        public function message(): array
                         {
                             return ['The :attribute confirmation does not match.'];
                         }
@@ -8986,12 +8986,12 @@ class ValidationValidatorTest extends TestCase
                             $this->data = $data;
                         }
 
-                        public function passes($attribute, $value)
+                        public function passes($attribute, $value): bool
                         {
                             return $value === $this->data['password_confirmation'];
                         }
 
-                        public function message()
+                        public function message(): array
                         {
                             return ['The :attribute confirmation does not match.'];
                         }
@@ -9020,7 +9020,7 @@ class ValidationValidatorTest extends TestCase
                             $this->validator = $validator;
                         }
 
-                        public function passes($attribute, $value)
+                        public function passes($attribute, $value): bool
                         {
                             if ($this->validator->errors()->hasAny(['base', $attribute])) {
                                 return true;
@@ -9029,7 +9029,7 @@ class ValidationValidatorTest extends TestCase
                             return $value === 2 * $this->validator->getData()['base'];
                         }
 
-                        public function message()
+                        public function message(): array
                         {
                             return ['The :attribute must be the double of base.'];
                         }
@@ -9056,7 +9056,7 @@ class ValidationValidatorTest extends TestCase
                             $this->validator = $validator;
                         }
 
-                        public function passes($attribute, $value)
+                        public function passes($attribute, $value): bool
                         {
                             if ($this->validator->errors()->hasAny(['base', $attribute])) {
                                 return true;
@@ -9065,7 +9065,7 @@ class ValidationValidatorTest extends TestCase
                             return $value === 2 * $this->validator->getData()['base'];
                         }
 
-                        public function message()
+                        public function message(): array
                         {
                             return ['The :attribute must be the double of base.'];
                         }
@@ -9093,7 +9093,7 @@ class ValidationValidatorTest extends TestCase
                             $this->validator = $validator;
                         }
 
-                        public function passes($attribute, $value)
+                        public function passes($attribute, $value): bool
                         {
                             if ($this->validator->errors()->hasAny(['base', $attribute])) {
                                 return true;
@@ -9102,7 +9102,7 @@ class ValidationValidatorTest extends TestCase
                             return $value === 2 * $this->validator->getData()['base'];
                         }
 
-                        public function message()
+                        public function message(): array
                         {
                             return ['The :attribute must be the double of base.'];
                         }
@@ -9124,7 +9124,7 @@ class ValidationValidatorTest extends TestCase
             [
                 'foo' => new class implements Rule
                 {
-                    public function passes($attribute, $value)
+                    public function passes($attribute, $value): bool
                     {
                         return $value === ['foo.bar' => 'baz'];
                     }

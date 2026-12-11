@@ -16,7 +16,7 @@ use Illuminate\Support\Stringable;
 
 class DatabaseCustomCastsTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('test_eloquent_model_with_custom_casts', function (Blueprint $table): void {
             $table->increments('id');
@@ -360,10 +360,8 @@ class TestEloquentModelWithNullableCustomCasts extends Model
 
     /**
      * Get the attributes that should be cast.
-     *
-     * @return array
      */
-    protected function casts()
+    protected function casts(): array
     {
         return [
             'array_object' => AsArrayObject::nullable(),
@@ -376,7 +374,7 @@ class TestEloquentModelWithNullableCustomCasts extends Model
 
 class FluentWithCallback extends Fluent
 {
-    public static function make($attributes = [])
+    public static function make($attributes = []): static
     {
         return new static($attributes);
     }

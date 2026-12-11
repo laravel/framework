@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 
 class DatabaseSqlServerSchemaBuilderTest extends SqlServerTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('users', function (Blueprint $table): void {
             $table->integer('id');
@@ -18,7 +18,7 @@ class DatabaseSqlServerSchemaBuilderTest extends SqlServerTestCase
         });
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         Schema::drop('users');
         Schema::dropIfExists('computed');

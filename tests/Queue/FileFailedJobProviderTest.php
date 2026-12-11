@@ -242,7 +242,7 @@ class FileFailedJobProviderTest extends TestCase
         $this->assertSame(2, $this->provider->count('connection-2', 'queue-1'));
     }
 
-    public function logFailedJob($connection = 'connection', $queue = 'queue')
+    public function logFailedJob($connection = 'connection', $queue = 'queue'): array
     {
         $uuid = Str::uuid();
 

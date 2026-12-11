@@ -9,7 +9,7 @@ use Illuminate\Support\Str;
 
 class JoinLateralTest extends SqlServerTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('users', function (Blueprint $table): void {
             $table->id('id');
@@ -24,7 +24,7 @@ class JoinLateralTest extends SqlServerTestCase
         });
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         Schema::drop('posts');
         Schema::drop('users');

@@ -19,7 +19,7 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
         }
     }
 
-    protected function defineDatabaseMigrations()
+    protected function defineDatabaseMigrations(): void
     {
         if (in_array($this->driver, ['mariadb', 'mysql'])) {
             Schema::createDatabase('my_schema');
@@ -33,7 +33,7 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
         }
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         if (in_array($this->driver, ['mariadb', 'mysql'])) {
             Schema::dropDatabaseIfExists('my_schema');
@@ -47,7 +47,7 @@ class SchemaBuilderSchemaNameTest extends DatabaseTestCase
         }
     }
 
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         parent::defineEnvironment($app);
 

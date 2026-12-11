@@ -115,7 +115,7 @@ class ThrottlesExceptionsWithRedisTest extends TestCase
 
         $job = new class
         {
-            public function release()
+            public function release(): self
             {
                 return $this;
             }
@@ -145,7 +145,7 @@ class ThrottlesExceptionsWithRedisTest extends TestCase
         {
             public $releasedAfter;
 
-            public function release($delay)
+            public function release($delay): self
             {
                 $this->releasedAfter = $delay;
 
@@ -182,7 +182,7 @@ class CircuitBreakerWithRedisTestJob
     {
     }
 
-    public function handle()
+    public function handle(): never
     {
         static::$handled = true;
 

@@ -295,7 +295,7 @@ class StandAloneCommand
 
 class StandAloneHandler
 {
-    public function handle(StandAloneCommand $command)
+    public function handle(StandAloneCommand $command): \Illuminate\Tests\Bus\StandAloneCommand
     {
         return $command;
     }
@@ -305,7 +305,7 @@ class ShouldNotBeDispatched implements ShouldQueue
 {
     use InteractsWithQueue, Queueable;
 
-    public function handle()
+    public function handle(): never
     {
         throw new RuntimeException('This should not be run');
     }

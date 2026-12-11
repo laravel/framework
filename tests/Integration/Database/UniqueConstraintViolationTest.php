@@ -10,7 +10,7 @@ use Orchestra\Testbench\Attributes\RequiresDatabase;
 
 class UniqueConstraintViolationTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('test_unique_constraint', function (Blueprint $table): void {
             $table->id();

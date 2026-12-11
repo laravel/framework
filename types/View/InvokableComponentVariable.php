@@ -17,7 +17,6 @@ assertType('true', $variable());
  * @param  InvokableComponentVariable<bool>  $flag
  * @param  InvokableComponentVariable<array{string, int}>  $pair
  * @param  InvokableComponentVariable<string|null>  $nullable
- * @param  InvokableComponentVariable  $untyped
  * @param  InvokableComponentVariable<User>  $user
  * @param  InvokableComponentVariable<Collection<int, User>>  $users
  */

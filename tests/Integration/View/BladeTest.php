@@ -358,7 +358,7 @@ class BladeTest extends TestCase
 
     /** {@inheritdoc} */
     #[\Override]
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set('view.paths', [__DIR__.'/Fixtures/templates']);
     }

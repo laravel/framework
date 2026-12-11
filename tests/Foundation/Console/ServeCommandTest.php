@@ -25,7 +25,7 @@ class ServeCommandTest extends TestCase
         $this->assertSame([$expectedHost, $expectedPort], $command->getHostAndPortForTesting());
     }
 
-    public static function hostAndPortProvider()
+    public static function hostAndPortProvider(): array
     {
         return [
             'hostname with port' => ['localhost:8888', 'localhost', '8888'],

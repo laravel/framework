@@ -12,7 +12,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[RequiresDatabase('sqlite')]
 class DatabaseSqliteConnectionTest extends DatabaseTestCase
 {
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         parent::defineEnvironment($app);
 
@@ -25,7 +25,7 @@ class DatabaseSqliteConnectionTest extends DatabaseTestCase
         ]);
     }
 
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         if (! Schema::hasTable('json_table')) {
             Schema::create('json_table', function (Blueprint $table): void {
@@ -34,7 +34,7 @@ class DatabaseSqliteConnectionTest extends DatabaseTestCase
         }
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         Schema::drop('json_table');
     }
@@ -53,7 +53,7 @@ class DatabaseSqliteConnectionTest extends DatabaseTestCase
         $this->assertSame($count, DB::table('json_table')->whereJsonContainsKey($column)->count());
     }
 
-    public static function jsonContainsKeyDataProvider()
+    public static function jsonContainsKeyDataProvider(): array
     {
         return [
             'string key' => [4, 'json_col->foo'],

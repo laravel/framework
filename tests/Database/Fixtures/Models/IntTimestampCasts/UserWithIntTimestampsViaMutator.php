@@ -16,7 +16,7 @@ class UserWithIntTimestampsViaMutator extends Model
         return Carbon::parse($value);
     }
 
-    protected function setUpdatedAtAttribute($value)
+    protected function setUpdatedAtAttribute($value): void
     {
         $this->attributes['updated_at'] = Carbon::parse($value)->getTimestamp();
     }
@@ -26,7 +26,7 @@ class UserWithIntTimestampsViaMutator extends Model
         return Carbon::parse($value);
     }
 
-    protected function setCreatedAtAttribute($value)
+    protected function setCreatedAtAttribute($value): void
     {
         $this->attributes['created_at'] = Carbon::parse($value)->getTimestamp();
     }

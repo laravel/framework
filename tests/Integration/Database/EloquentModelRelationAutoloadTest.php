@@ -13,7 +13,7 @@ use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
 class EloquentModelRelationAutoloadTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('tags', function (Blueprint $table): void {
             $table->increments('id');
@@ -294,7 +294,7 @@ class TagFactory extends Factory
 {
     protected $model = Tag::class;
 
-    public function definition()
+    public function definition(): array
     {
         return [];
     }

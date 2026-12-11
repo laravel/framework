@@ -11,13 +11,13 @@ use function Orchestra\Testbench\artisan;
 class EloquentTransactionWithAfterCommitUsingRefreshDatabaseOnMultipleConnectionsTest extends EloquentTransactionWithAfterCommitUsingRefreshDatabaseTest
 {
     /** {@inheritDoc} */
-    protected function connectionsToTransact()
+    protected function connectionsToTransact(): array
     {
         return [null, 'second'];
     }
 
     /** {@inheritDoc} */
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         artisan($this, 'migrate', ['--database' => 'second']);
     }

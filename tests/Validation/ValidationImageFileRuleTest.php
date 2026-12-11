@@ -158,12 +158,12 @@ class ValidationImageFileRuleTest extends TestCase
         );
     }
 
-    protected function fails($rule, $values, $messages)
+    protected function fails($rule, $values, $messages): void
     {
         $this->assertValidationRules($rule, $values, false, $messages);
     }
 
-    protected function assertValidationRules($rule, $values, $result, $messages)
+    protected function assertValidationRules($rule, $values, $result, $messages): void
     {
         $values = Arr::wrap($values);
 
@@ -183,7 +183,7 @@ class ValidationImageFileRuleTest extends TestCase
         }
     }
 
-    protected function passes($rule, $values)
+    protected function passes($rule, $values): void
     {
         $this->assertValidationRules($rule, $values, true, []);
     }
@@ -225,7 +225,7 @@ class UploadedFileWithCustomImageSizeMethod extends UploadedFile
         return 'png';
     }
 
-    public function dimensions()
+    public function dimensions(): array
     {
         return [200, 200];
     }

@@ -12,7 +12,7 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 #[RequiresPhpExtension('pdo_mysql')]
 class FulltextTest extends MariaDbTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('articles', function (Blueprint $table): void {
             $table->id('id');
@@ -22,7 +22,7 @@ class FulltextTest extends MariaDbTestCase
         });
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         Schema::drop('articles');
     }

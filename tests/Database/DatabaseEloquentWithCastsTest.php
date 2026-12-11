@@ -26,7 +26,7 @@ class DatabaseEloquentWithCastsTest extends TestCase
         $this->createSchema();
     }
 
-    protected function createSchema()
+    protected function createSchema(): void
     {
         $this->schema()->create('times', function ($table): void {
             $table->increments('id');

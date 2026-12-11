@@ -978,7 +978,7 @@ class TestDispatcherWithDeduplicatorMethod implements ShouldQueue
 
 class TestDispatcherMiddleware implements ShouldQueue
 {
-    public function middleware($a, $b)
+    public function middleware($a, $b): array
     {
         return [new TestMiddleware($a, $b)];
     }
@@ -1126,7 +1126,7 @@ class TestDispatcherUniqueIdFromMethod implements ShouldQueue, ShouldBeUnique
         //
     }
 
-    public function uniqueId($event)
+    public function uniqueId($event): string
     {
         return 'unique-id-'.$event['id'];
     }

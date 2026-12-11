@@ -3052,7 +3052,7 @@ class EloquentBuilderTestPluckStub
     {
     }
 
-    public function __get($key)
+    public function __get($key): string
     {
         return 'foo_'.$this->attributes[$key];
     }
@@ -3064,7 +3064,7 @@ class EloquentBuilderTestPluckDatesStub extends Model
     {
     }
 
-    protected function asDateTime($value)
+    protected function asDateTime($value): string
     {
         return 'date_'.$value;
     }

@@ -123,7 +123,7 @@ class AuthDatabaseTokenRepositoryTest extends TestCase
         return new DatabaseTokenRepository($connection, new BcryptHasher(['rounds' => 4]), 'table', 'key');
     }
 
-    protected function insertToken(DatabaseTokenRepository $repo, $email, $token, Carbon $createdAt)
+    protected function insertToken(DatabaseTokenRepository $repo, $email, $token, Carbon $createdAt): void
     {
         $repo->getConnection()->table('table')->insert([
             'email' => $email,

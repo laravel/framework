@@ -69,17 +69,17 @@ class SkipMiddlewareTest extends TestCase
         $this->assertJobWasSkipped($job);
     }
 
-    protected function assertJobRanSuccessfully(SkipTestJob $class)
+    protected function assertJobRanSuccessfully(SkipTestJob $class): void
     {
         $this->assertJobHandled(class: $class, expectedHandledValue: true);
     }
 
-    protected function assertJobWasSkipped(SkipTestJob $class)
+    protected function assertJobWasSkipped(SkipTestJob $class): void
     {
         $this->assertJobHandled(class: $class, expectedHandledValue: false);
     }
 
-    protected function assertJobHandled(SkipTestJob $class, bool $expectedHandledValue)
+    protected function assertJobHandled(SkipTestJob $class, bool $expectedHandledValue): void
     {
         $class::$handled = false;
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);

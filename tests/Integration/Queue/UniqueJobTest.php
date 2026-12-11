@@ -32,7 +32,7 @@ use RuntimeException;
 #[WithMigration('queue')]
 class UniqueJobTest extends QueueTestCase
 {
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         parent::defineEnvironment($app);
 
@@ -385,7 +385,7 @@ class UniqueJobTest extends QueueTestCase
             {
                 return new class extends NullQueue
                 {
-                    public function push($job, $data = '', $queue = null)
+                    public function push($job, $data = '', $queue = null): never
                     {
                         throw new RuntimeException('Queue unavailable.');
                     }
@@ -412,7 +412,7 @@ class UniqueJobTest extends QueueTestCase
             {
                 return new class extends NullQueue
                 {
-                    public function push($job, $data = '', $queue = null)
+                    public function push($job, $data = '', $queue = null): never
                     {
                         throw new RuntimeException('Queue unavailable.');
                     }
@@ -437,7 +437,7 @@ class UniqueJobTest extends QueueTestCase
         $this->assertTrue($this->app->get(Cache::class)->lock($lockKey, 10)->get());
     }
 
-    protected function getLockKey($job)
+    protected function getLockKey($job): string
     {
         return 'laravel_unique_job:'.(is_string($job) ? $job : $job::class).':';
     }

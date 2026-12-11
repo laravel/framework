@@ -28,14 +28,14 @@ class HigherOrderProxyTest extends TestCase
         $items = new Collection([
             new class
             {
-                public function shout($s)
+                public function shout($s): string
                 {
                     return strtoupper($s);
                 }
             },
             new class
             {
-                public function shout($s)
+                public function shout($s): string
                 {
                     return strtoupper($s).'!';
                 }

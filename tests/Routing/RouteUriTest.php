@@ -16,10 +16,7 @@ class RouteUriTest extends TestCase
         $this->assertEquals($expectedBindingFields, $parsed->bindingFields);
     }
 
-    /**
-     * @return array
-     */
-    public static function uriProvider()
+    public static function uriProvider(): array
     {
         return [
             [

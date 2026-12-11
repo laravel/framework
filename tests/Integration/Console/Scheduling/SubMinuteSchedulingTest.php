@@ -273,7 +273,7 @@ class SubMinuteSchedulingTest extends TestCase
         $this->assertEquals(60, $runs);
     }
 
-    public static function frequencyProvider()
+    public static function frequencyProvider(): array
     {
         return [
             'everySecond' => ['everySecond', 60],

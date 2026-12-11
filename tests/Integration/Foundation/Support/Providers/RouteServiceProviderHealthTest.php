@@ -29,7 +29,7 @@ class RouteServiceProviderHealthTest extends TestCase
             )->create();
     }
 
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set('app.key', Str::random(32));
     }

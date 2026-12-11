@@ -10,7 +10,7 @@ use function Laravel\Prompts\text;
 
 class PromptsValidationTest extends TestCase
 {
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app[Kernel::class]->registerCommand(new DummyPromptsValidationCommand());
         $app[Kernel::class]->registerCommand(new DummyPromptsWithLaravelRulesCommand());
@@ -94,12 +94,12 @@ class DummyPromptsWithLaravelRulesMessagesAndAttributesCommand extends Command
         text('What is your name?', validate: ['name' => 'required']);
     }
 
-    protected function validationMessages()
+    protected function validationMessages(): array
     {
         return ['name.required' => 'Your :attribute is mandatory.'];
     }
 
-    protected function validationAttributes()
+    protected function validationAttributes(): array
     {
         return ['name' => 'full name'];
     }

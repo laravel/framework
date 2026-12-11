@@ -19,7 +19,7 @@ class EloquentStrictLoadingTest extends DatabaseTestCase
         Model::preventLazyLoading();
     }
 
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('test_model1', function (Blueprint $table): void {
             $table->increments('id');
@@ -202,7 +202,7 @@ class EloquentStrictLoadingTestModel1WithCustomHandler extends Model
         return $this->hasMany(EloquentStrictLoadingTestModel2::class, 'model_1_id');
     }
 
-    protected function handleLazyLoadingViolation($key)
+    protected function handleLazyLoadingViolation($key): never
     {
         throw new RuntimeException("Violated {$key}");
     }

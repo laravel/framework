@@ -2523,7 +2523,7 @@ class RouteTestControllerMiddleware
 
 class RouteTestControllerMiddlewareTwo
 {
-    public function handle($request, $next)
+    public function handle($request, $next): \Illuminate\Http\Response
     {
         return new Response('caught');
     }
@@ -2569,12 +2569,12 @@ class ResponsableResponse implements Responsable
 
 class RouteBindingStub
 {
-    public function bind($value, $route)
+    public function bind($value, $route): string
     {
         return strtoupper($value);
     }
 
-    public function find($value, $route)
+    public function find($value, $route): string
     {
         return strtolower($value);
     }
@@ -2587,14 +2587,14 @@ class RouteModelBindingStub extends Model
         return 'id';
     }
 
-    public function where($key, $value)
+    public function where($key, $value): static
     {
         $this->value = $value;
 
         return $this;
     }
 
-    public function first()
+    public function first(): string
     {
         return strtoupper($this->value);
     }
@@ -2607,7 +2607,7 @@ class RouteModelBindingNullStub extends Model
         return 'id';
     }
 
-    public function where($key, $value)
+    public function where($key, $value): static
     {
         return $this;
     }
@@ -2620,7 +2620,7 @@ class RouteModelBindingNullStub extends Model
 
 class RouteModelBindingClosureStub
 {
-    public function findAlternate($value)
+    public function findAlternate($value): string
     {
         return strtolower($value).'alt';
     }
@@ -2638,7 +2638,7 @@ class RoutingTestMiddlewareGroupOne
 
 class RoutingTestMiddlewareGroupTwo
 {
-    public function handle($request, $next, $parameter = null)
+    public function handle($request, $next, $parameter = null): \Illuminate\Http\Response
     {
         return new Response('caught '.$parameter);
     }
@@ -2661,7 +2661,7 @@ class RoutingTestUserModel extends Model
         return 'id';
     }
 
-    public function where($key, $value)
+    public function where($key, $value): static
     {
         $this->value = $value;
 
@@ -2686,14 +2686,14 @@ class RoutingTestPostModel extends Model
         return 'id';
     }
 
-    public function where($key, $value)
+    public function where($key, $value): static
     {
         $this->value = $value;
 
         return $this;
     }
 
-    public function first()
+    public function first(): static
     {
         return $this;
     }
@@ -2711,19 +2711,19 @@ class RoutingTestTeamModel extends Model
         return 'id';
     }
 
-    public function where($key, $value)
+    public function where($key, $value): static
     {
         $this->value = $value;
 
         return $this;
     }
 
-    public function first()
+    public function first(): static
     {
         return $this;
     }
 
-    public function firstOrFail()
+    public function firstOrFail(): static
     {
         return $this;
     }
@@ -2741,7 +2741,7 @@ class RoutingTestNonExistingUserModel extends RoutingTestUserModel
         //
     }
 
-    public function firstOrFail()
+    public function firstOrFail(): never
     {
         throw new ModelNotFoundException;
     }
@@ -2749,7 +2749,7 @@ class RoutingTestNonExistingUserModel extends RoutingTestUserModel
 
 class RoutingTestTeamWithoutUserModel extends RoutingTestTeamModel
 {
-    public function users()
+    public function users(): never
     {
         throw new ModelNotFoundException();
     }
@@ -2778,7 +2778,7 @@ class ActionCountStub extends Controller
         });
     }
 
-    public function __invoke()
+    public function __invoke(): array
     {
         $this->invokedCount++;
 

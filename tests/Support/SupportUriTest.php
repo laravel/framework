@@ -602,7 +602,7 @@ class CustomUrlGeneratorResolver implements UrlGenerator
         return 'App\\Http\\Controllers';
     }
 
-    public function setRootControllerNamespace($rootNamespace)
+    public function setRootControllerNamespace($rootNamespace): static
     {
         return $this;
     }

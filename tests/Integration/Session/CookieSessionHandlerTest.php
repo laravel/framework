@@ -39,7 +39,7 @@ class CookieSessionHandlerTest extends TestCase
         $this->assertTrue($secureSessionValueCookie->isSecure());
     }
 
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set('app.key', Str::random(32));
         $app['config']->set('session.driver', 'cookie');

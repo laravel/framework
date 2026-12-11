@@ -7,7 +7,7 @@ use Illuminate\Http\Resources\JsonApi\JsonApiResource;
 
 class ObjectBackedJsonApiResource extends JsonApiResource
 {
-    public function toId(Request $request)
+    public function toId(Request $request): string
     {
         return (string) $this->resource->id;
     }
@@ -17,7 +17,7 @@ class ObjectBackedJsonApiResource extends JsonApiResource
         return 'things';
     }
 
-    public function toAttributes(Request $request)
+    public function toAttributes(Request $request): array
     {
         return ['name' => $this->resource->name];
     }

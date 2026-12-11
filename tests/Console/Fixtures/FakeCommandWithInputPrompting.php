@@ -14,7 +14,7 @@ class FakeCommandWithInputPrompting extends Command implements PromptsForMissing
 
     public $prompted = false;
 
-    protected function configurePrompts(InputInterface $input)
+    protected function configurePrompts(InputInterface $input): void
     {
         Prompt::interactive(true);
         Prompt::fallbackWhen(true);

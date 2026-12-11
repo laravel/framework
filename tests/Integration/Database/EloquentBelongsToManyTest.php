@@ -16,7 +16,7 @@ use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
 class EloquentBelongsToManyTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
@@ -1773,7 +1773,7 @@ class User extends Model
     public $timestamps = true;
     protected $guarded = [];
 
-    protected static function boot()
+    protected static function boot(): void
     {
         parent::boot();
 
@@ -1841,7 +1841,7 @@ class Post extends Model
     protected $guarded = [];
     protected $touches = ['touchingTags'];
 
-    protected static function boot()
+    protected static function boot(): void
     {
         parent::boot();
 

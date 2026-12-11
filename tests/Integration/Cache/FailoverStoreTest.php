@@ -52,7 +52,7 @@ class CantSerialize
 {
     public static bool $throwException = true;
 
-    public function __serialize()
+    public function __serialize(): array
     {
         if (self::$throwException) {
             throw new \Exception('You cannot serialize this.');

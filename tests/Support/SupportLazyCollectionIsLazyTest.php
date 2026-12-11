@@ -1769,7 +1769,7 @@ class SupportLazyCollectionIsLazyTest extends TestCase
         return new LazyCollection($source);
     }
 
-    protected function rescue($callback)
+    protected function rescue($callback): void
     {
         try {
             $callback();

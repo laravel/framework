@@ -20,7 +20,7 @@ class PreviousUrlTest extends TestCase
         $this->assertEquals(422, $response->status());
     }
 
-    protected function getApplicationProviders($app)
+    protected function getApplicationProviders($app): array
     {
         $providers = parent::getApplicationProviders($app);
 
@@ -32,7 +32,7 @@ class PreviousUrlTest extends TestCase
 
 class DummyFormRequest extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return [
             'foo' => [

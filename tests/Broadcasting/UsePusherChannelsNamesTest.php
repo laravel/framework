@@ -54,7 +54,7 @@ class UsePusherChannelsNamesTest extends TestCase
         );
     }
 
-    public static function channelsProvider()
+    public static function channelsProvider(): array
     {
         $prefixesInfos = [
             ['prefix' => 'private-', 'guarded' => true],

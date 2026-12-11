@@ -29,7 +29,7 @@ class NamedScopeUser extends User
     }
 
     #[Scope]
-    protected function verifiedWithoutReturn(Builder $builder, bool $email = true)
+    protected function verifiedWithoutReturn(Builder $builder, bool $email = true): void
     {
         $this->verified($builder, $email);
     }

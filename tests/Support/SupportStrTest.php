@@ -819,7 +819,7 @@ class SupportStrTest extends TestCase
 
         $container->instance('translator', new class
         {
-            public function get($key, array $replace = [], $locale = null)
+            public function get($key, array $replace = [], $locale = null): string
             {
                 return str_replace(':name', $replace['name'], $key).' '.$locale;
             }
@@ -1631,7 +1631,7 @@ class SupportStrTest extends TestCase
         $this->assertSame('❤Mu<br />lti<br />Byt<br />e☆❤<br />☆❤☆<br />❤', Str::wordWrap('❤Multi Byte☆❤☆❤☆❤', 3, '<br />', true));
     }
 
-    public static function validUuidList()
+    public static function validUuidList(): array
     {
         return [
             ['a0a2a2d2-0b87-4a18-83f2-2529882be2de'],
@@ -1647,7 +1647,7 @@ class SupportStrTest extends TestCase
         ];
     }
 
-    public static function invalidUuidList()
+    public static function invalidUuidList(): array
     {
         return [
             ['not a valid uuid so we can test this'],
@@ -1663,7 +1663,7 @@ class SupportStrTest extends TestCase
         ];
     }
 
-    public static function uuidVersionList()
+    public static function uuidVersionList(): array
     {
         return [
             ['00000000-0000-0000-0000-000000000000', null, true],
@@ -1717,7 +1717,7 @@ class SupportStrTest extends TestCase
         ];
     }
 
-    public static function strContainsProvider()
+    public static function strContainsProvider(): array
     {
         return [
             ['Taylor', 'ylo', true, true],
@@ -1736,7 +1736,7 @@ class SupportStrTest extends TestCase
         ];
     }
 
-    public static function strContainsAllProvider()
+    public static function strContainsAllProvider(): array
     {
         return [
             ['Taylor Otwell', ['taylor', 'otwell'], false, false],
@@ -1749,7 +1749,7 @@ class SupportStrTest extends TestCase
         ];
     }
 
-    public static function strDoesntContainProvider()
+    public static function strDoesntContainProvider(): array
     {
         return [
             ['Tar', 'ylo', true, true],

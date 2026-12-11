@@ -663,10 +663,7 @@ class AuthAccessGateTest extends TestCase
         $gate->define('foo', $callback);
     }
 
-    /**
-     * @return array
-     */
-    public static function notCallableDataProvider()
+    public static function notCallableDataProvider(): array
     {
         return [
             [1],
@@ -1147,7 +1144,7 @@ class AuthAccessGateTest extends TestCase
         $this->assertEquals($expectedHasValue, $gate->has($abilitiesToCheck));
     }
 
-    public static function hasAbilitiesTestDataProvider()
+    public static function hasAbilitiesTestDataProvider(): array
     {
         $abilities = ['foo' => 'foo', 'bar' => 'bar'];
         $noAbilities = [];
@@ -1275,7 +1272,7 @@ class AccessGateTestClassForGuest
 
 class AccessGateTestStaticClass
 {
-    public static function foo($user)
+    public static function foo($user): bool
     {
         return $user->id === 1;
     }
@@ -1283,7 +1280,7 @@ class AccessGateTestStaticClass
 
 class AccessGateTestClass
 {
-    public function foo($user)
+    public function foo($user): bool
     {
         return $user->id === 1;
     }
@@ -1291,7 +1288,7 @@ class AccessGateTestClass
 
 class AccessGateTestInvokableClass
 {
-    public function __invoke($user)
+    public function __invoke($user): bool
     {
         return $user->id === 1;
     }
@@ -1527,7 +1524,7 @@ class AccessGateTestPolicyWithDeniedResponseObject
 
 class AccessGateTestPolicyThrowingAuthorizationException
 {
-    public function create()
+    public function create(): never
     {
         throw new AuthorizationException('Not allowed.', 'some_code');
     }

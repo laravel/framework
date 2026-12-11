@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Schema;
 
 class DatabaseEloquentMySqlIntegrationTest extends MySqlTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         if (! Schema::hasTable('database_eloquent_mysql_integration_users')) {
             Schema::create('database_eloquent_mysql_integration_users', function (Blueprint $table): void {
@@ -21,7 +21,7 @@ class DatabaseEloquentMySqlIntegrationTest extends MySqlTestCase
         }
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         Schema::drop('database_eloquent_mysql_integration_users');
     }

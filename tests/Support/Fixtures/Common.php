@@ -11,7 +11,7 @@ use Traversable;
 
 class TestArrayableObject implements Arrayable
 {
-    public function toArray()
+    public function toArray(): array
     {
         return ['foo' => 'bar'];
     }

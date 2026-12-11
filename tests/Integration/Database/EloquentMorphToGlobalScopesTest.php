@@ -14,7 +14,7 @@ use WeakReference;
 
 class EloquentMorphToGlobalScopesTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');

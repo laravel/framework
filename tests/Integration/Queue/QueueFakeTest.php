@@ -9,7 +9,7 @@ use Orchestra\Testbench\TestCase;
 
 class QueueFakeTest extends TestCase
 {
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set('queue.default', 'sync');
     }

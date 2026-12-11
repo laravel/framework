@@ -21,7 +21,7 @@ class RouteRedirectTest extends TestCase
         $response->assertStatus(301);
     }
 
-    public static function routeRedirectDataSets()
+    public static function routeRedirectDataSets(): array
     {
         return [
             'route redirect with no parameters' => ['from', 'to', '/from', '/to'],

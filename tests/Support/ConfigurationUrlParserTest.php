@@ -48,7 +48,7 @@ class ConfigurationUrlParserTest extends TestCase
         ], (new ConfigurationUrlParser)->parseConfiguration('some-particular-alias://null'));
     }
 
-    public static function databaseUrls()
+    public static function databaseUrls(): array
     {
         return [
             'simple URL' => [

@@ -673,14 +673,14 @@ class DatabaseEloquentCollectionTest extends TestCase
         $c = new Collection([
             new class
             {
-                public function getQueueableRelations()
+                public function getQueueableRelations(): array
                 {
                     return ['user'];
                 }
             },
             new class
             {
-                public function getQueueableRelations()
+                public function getQueueableRelations(): array
                 {
                     return ['user', 'comments'];
                 }
@@ -695,14 +695,14 @@ class DatabaseEloquentCollectionTest extends TestCase
         $c = new Collection([
             'foo' => new class
             {
-                public function getQueueableRelations()
+                public function getQueueableRelations(): array
                 {
                     return [];
                 }
             },
             'bar' => new class
             {
-                public function getQueueableRelations()
+                public function getQueueableRelations(): array
                 {
                     return [];
                 }

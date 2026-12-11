@@ -906,7 +906,7 @@ class JobChainingTestThrowJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable;
 
-    public function handle()
+    public function handle(): never
     {
         throw new \Exception();
     }
@@ -968,7 +968,7 @@ class JobRunRecorder
         self::$results[] = $id;
     }
 
-    public static function recordFailure(string $message)
+    public static function recordFailure(string $message): string
     {
         self::$failures[] = $message;
 

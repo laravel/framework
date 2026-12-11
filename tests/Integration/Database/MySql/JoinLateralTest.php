@@ -13,7 +13,7 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 #[RequiresOperatingSystem('Linux|Darwin')]
 class JoinLateralTest extends MySqlTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('users', function (Blueprint $table): void {
             $table->id('id');
@@ -28,7 +28,7 @@ class JoinLateralTest extends MySqlTestCase
         });
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         Schema::drop('posts');
         Schema::drop('users');
@@ -52,7 +52,7 @@ class JoinLateralTest extends MySqlTestCase
         ]);
     }
 
-    protected function checkMySqlVersion()
+    protected function checkMySqlVersion(): void
     {
         $mySqlVersion = DB::select('select version()')[0]->{'version()'} ?? '';
 

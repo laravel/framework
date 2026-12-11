@@ -66,7 +66,7 @@ class UniqueJobSchedulingTest extends TestCase
             {
                 return new class extends NullQueue
                 {
-                    public function push($job, $data = '', $queue = null)
+                    public function push($job, $data = '', $queue = null): never
                     {
                         throw new RuntimeException('Queue unavailable.');
                     }

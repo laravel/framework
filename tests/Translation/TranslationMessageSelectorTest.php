@@ -47,7 +47,7 @@ class TranslationMessageSelectorTest extends TestCase
         $this->assertSame('items', $selector->choose('item|items', null, 'en'));
     }
 
-    public static function chooseTestData()
+    public static function chooseTestData(): array
     {
         return [
             ['first', 'first', 1],

@@ -93,7 +93,7 @@ class CloudBootstrapperTest extends TestCase
         }
     }
 
-    public static function legacyPostgresHosts()
+    public static function legacyPostgresHosts(): array
     {
         return [
             ['test.pg.laravel.cloud', 'pgsql'],
@@ -151,7 +151,7 @@ class CloudBootstrapperTest extends TestCase
         $this->assertSame($config, $this->app['config']->get('database.connections'));
     }
 
-    public static function postgresHosts()
+    public static function postgresHosts(): array
     {
         return [
             'direct' => ['test.pg.laravel.cloud', 'test-pooler.pg.laravel.cloud', 'test.pg.laravel.cloud'],

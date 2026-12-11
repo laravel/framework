@@ -14,7 +14,7 @@ use RuntimeException;
 #[RequiresPhpExtension('pdo_pgsql')]
 class DatabasePostgresConnectionTest extends PostgresTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         if (! Schema::hasTable('json_table')) {
             Schema::create('json_table', function (Blueprint $table): void {
@@ -23,7 +23,7 @@ class DatabasePostgresConnectionTest extends PostgresTestCase
         }
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         Schema::drop('json_table');
     }
@@ -44,7 +44,7 @@ class DatabasePostgresConnectionTest extends PostgresTestCase
         $this->assertSame(! $expected, DB::table('json_table')->whereNotNull("json_col->$key")->exists());
     }
 
-    public static function jsonWhereNullDataProvider()
+    public static function jsonWhereNullDataProvider(): array
     {
         return [
             'key not exists' => [true, 'invalid'],
@@ -142,7 +142,7 @@ class DatabasePostgresConnectionTest extends PostgresTestCase
         DB::hasCommitId(DB::getLastCommitId(), wait: 1);
     }
 
-    public static function jsonContainsKeyDataProvider()
+    public static function jsonContainsKeyDataProvider(): array
     {
         return [
             'string key' => [4, 'json_col->foo'],

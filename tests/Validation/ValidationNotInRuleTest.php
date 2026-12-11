@@ -100,7 +100,7 @@ class ValidationNotInRuleTest extends TestCase
         $this->assertFalse($v->passes());
     }
 
-    public static function numericallyEqualValuesProvider()
+    public static function numericallyEqualValuesProvider(): array
     {
         return [
             ['not_in:1', '1'],
@@ -132,7 +132,7 @@ class ValidationNotInRuleTest extends TestCase
         $this->assertTrue($v->passes());
     }
 
-    public static function differentValuesProvider()
+    public static function differentValuesProvider(): array
     {
         return [
             ['not_in:1', '2'],

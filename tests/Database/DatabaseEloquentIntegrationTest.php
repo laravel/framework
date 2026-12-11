@@ -61,7 +61,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->createSchema();
     }
 
-    protected function createSchema()
+    protected function createSchema(): void
     {
         $this->schema('default')->create('test_orders', function ($table): void {
             $table->increments('id');
@@ -3859,7 +3859,7 @@ class EloquentTestUserWithStringCastId extends EloquentTestUser
 
 class EloquentTestUserWithCustomDateSerialization extends EloquentTestUser
 {
-    protected function serializeDate(DateTimeInterface $date)
+    protected function serializeDate(DateTimeInterface $date): string
     {
         return $date->format('d-m-y');
     }

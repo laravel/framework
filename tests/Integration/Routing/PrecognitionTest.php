@@ -1490,7 +1490,7 @@ class PrecognitionTestController
 
 class PrecognitionTestRequest extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         $rules = [
             'required_integer' => 'required|integer',
@@ -1509,7 +1509,7 @@ class PrecognitionTestRequest extends FormRequest
 
 class NestedPrecognitionTestRequest extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return [
             'nested' => ['required', 'array', 'min:1'],
@@ -1520,7 +1520,7 @@ class NestedPrecognitionTestRequest extends FormRequest
 
 class PrecognitionRequestWithEscapedDots extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return [
             'escaped\.dot' => ['required'],
@@ -1538,7 +1538,7 @@ class ClassThatBindsOnInstantiation
 
 class PrecognitionInvokingController extends HandlePrecognitiveRequests
 {
-    protected function prepareForPrecognition($request)
+    protected function prepareForPrecognition($request): void
     {
         parent::prepareForPrecognition($request);
 

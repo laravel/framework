@@ -66,7 +66,7 @@ class BladeEchoHandlerTest extends AbstractBladeTestCase
         eval((new Stringable($this->compiler->compileString($blade)))->remove(['<?php', '?>']));
     }
 
-    public static function handlerLogicDataProvider()
+    public static function handlerLogicDataProvider(): array
     {
         return [
             ['{{$exampleObject}}'],
@@ -91,7 +91,7 @@ class BladeEchoHandlerTest extends AbstractBladeTestCase
         $this->assertSame($expectedOutput, $output);
     }
 
-    public static function handlerWorksWithIterableDataProvider()
+    public static function handlerWorksWithIterableDataProvider(): array
     {
         return [
             ['{{[1,"two",3]}}', function (iterable $arr) {
@@ -113,7 +113,7 @@ class BladeEchoHandlerTest extends AbstractBladeTestCase
         $this->assertSame($expectedOutput, $output);
     }
 
-    public static function nonStringableDataProvider()
+    public static function nonStringableDataProvider(): array
     {
         return [
             ['{{"foo" . "bar"}}', 'foobar'],

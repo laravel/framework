@@ -31,7 +31,7 @@ class DatabaseEloquentInverseRelationMorphManyTest extends TestCase
         $this->createSchema();
     }
 
-    protected function createSchema()
+    protected function createSchema(): void
     {
         $this->schema()->create('test_posts', function ($table): void {
             $table->increments('id');
@@ -327,7 +327,7 @@ class MorphManyInversePostModelFactory extends Factory
 {
     protected $model = MorphManyInversePostModel::class;
 
-    public function definition()
+    public function definition(): array
     {
         return [];
     }
@@ -362,7 +362,7 @@ class MorphManyInverseCommentModelFactory extends Factory
 {
     protected $model = MorphManyInverseCommentModel::class;
 
-    public function definition()
+    public function definition(): array
     {
         return [
             'commentable_type' => MorphManyInversePostModel::class,

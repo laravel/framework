@@ -2036,7 +2036,7 @@ class QueueTest extends TestCase
         {
             public $recorder;
 
-            public function setContainer($container)
+            public function setContainer($container): self
             {
                 return $this;
             }
@@ -2357,7 +2357,7 @@ class QueueTest extends TestCase
                 parent::__construct($app);
             }
 
-            public function getQueue($queue)
+            public function getQueue($queue): string
             {
                 $queue ??= 'default';
 
@@ -2379,12 +2379,12 @@ class QueueTest extends TestCase
                 return 'cloud';
             }
 
-            public function setConfig(array $config)
+            public function setConfig(array $config): self
             {
                 return $this;
             }
 
-            public function setContainer($container)
+            public function setContainer($container): self
             {
                 return $this;
             }

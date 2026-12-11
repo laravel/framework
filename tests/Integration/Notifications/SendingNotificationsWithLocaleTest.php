@@ -20,7 +20,7 @@ use Orchestra\Testbench\TestCase;
 
 class SendingNotificationsWithLocaleTest extends TestCase
 {
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set('mail.driver', 'array');
 
@@ -281,7 +281,7 @@ class NotifiableEmailLocalePreferredUser extends Model implements HasLocalePrefe
 
 class GreetingMailNotification extends Notification
 {
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return [MailChannel::class];
     }
@@ -296,7 +296,7 @@ class GreetingMailNotification extends Notification
 
 class GreetingMailNotificationWithMailable extends Notification
 {
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return [MailChannel::class];
     }

@@ -120,7 +120,7 @@ class CallbackSchedulingTest extends TestCase
         };
     }
 
-    protected function assertLogged(...$message)
+    protected function assertLogged(...$message): void
     {
         $this->assertEquals($message, $this->log);
     }

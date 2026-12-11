@@ -14,7 +14,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 class EloquentWhereHasTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
@@ -125,7 +125,7 @@ class EloquentWhereHasTest extends DatabaseTestCase
         $this->assertEquals($userOrWhereHas->first()->id, $query->first()->id);
     }
 
-    public static function dataProviderWhereRelationCallback()
+    public static function dataProviderWhereRelationCallback(): array
     {
         $callbackArray = function ($value): array {
             $callbackEloquent = function (EloquentBuilder $builder) use ($value): void {

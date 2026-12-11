@@ -307,7 +307,7 @@ class ScheduleListCommandTest extends TestCase
         $this->assertSame(['Europe/Amsterdam', 'Europe/Zurich'], array_column($data, 'timezone'));
     }
 
-    public static function daylightSavingTimeDatesProvider()
+    public static function daylightSavingTimeDatesProvider(): array
     {
         return [
             'summer time' => ['2026-09-30 12:00:00 UTC'],
@@ -370,7 +370,7 @@ class ScheduleListCommandTest extends TestCase
         $this->assertSame('2023-01-01 08:00:00 +00:00', $data[0]['next_due_date']);
     }
 
-    public static function expressionTimezoneConversionProvider()
+    public static function expressionTimezoneConversionProvider(): array
     {
         return [
             // [cron expression, event timezone, display timezone, expected expressions]

@@ -18,7 +18,7 @@ class DatabaseMariaDbConnectionTest extends MariaDbTestCase
     const JSON_COL = 'json_col';
     const FLOAT_VAL = 0.2;
 
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         if (! Schema::hasTable(self::TABLE)) {
             Schema::create(self::TABLE, function (Blueprint $table): void {
@@ -28,7 +28,7 @@ class DatabaseMariaDbConnectionTest extends MariaDbTestCase
         }
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         Schema::drop(self::TABLE);
     }
@@ -45,7 +45,7 @@ class DatabaseMariaDbConnectionTest extends MariaDbTestCase
         );
     }
 
-    public static function floatComparisonsDataProvider()
+    public static function floatComparisonsDataProvider(): array
     {
         return [
             [0.2, '=', true],
@@ -83,7 +83,7 @@ class DatabaseMariaDbConnectionTest extends MariaDbTestCase
         $this->assertSame(! $expected, DB::table(self::TABLE)->whereNotNull(self::JSON_COL.'->'.$key)->exists());
     }
 
-    public static function jsonWhereNullDataProvider()
+    public static function jsonWhereNullDataProvider(): array
     {
         return [
             'key not exists' => [true, 'invalid'],
@@ -150,7 +150,7 @@ class DatabaseMariaDbConnectionTest extends MariaDbTestCase
         $this->assertFalse(DB::hasCommitId('4294967295-4294967295-18446744073709551615'));
     }
 
-    public static function jsonContainsKeyDataProvider()
+    public static function jsonContainsKeyDataProvider(): array
     {
         return [
             'string key' => [4, 'json_col->foo'],

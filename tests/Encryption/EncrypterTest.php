@@ -260,7 +260,7 @@ class EncrypterTest extends TestCase
         $this->assertTrue(Encrypter::supported($key, 'aes-128-cbc'));
     }
 
-    public static function provideTamperedData()
+    public static function provideTamperedData(): array
     {
         $validIv = base64_encode(str_repeat('.', 16));
 

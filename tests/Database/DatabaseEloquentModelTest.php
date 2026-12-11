@@ -3362,7 +3362,7 @@ class DatabaseEloquentModelTest extends TestCase
 
         $model = new class extends Model
         {
-            protected static function boot()
+            protected static function boot(): void
             {
                 parent::boot();
 
@@ -3709,7 +3709,7 @@ class EloquentModelCamelStub extends EloquentModelStub
 
 class EloquentDateModelStub extends EloquentModelStub
 {
-    public function getDates()
+    public function getDates(): array
     {
         return ['created_at', 'updated_at'];
     }
@@ -3789,7 +3789,7 @@ class EloquentModelBootingTestStub extends Model
         unset(static::$booted[static::class], static::$bootedCallbacks[static::class]);
     }
 
-    public static function isBooted()
+    public static function isBooted(): bool
     {
         return array_key_exists(static::class, static::$booted);
     }
@@ -3925,7 +3925,7 @@ class EloquentModelCastingStub extends Model
         return $this->attributes['jsonAttributeWithUnicode'];
     }
 
-    protected function serializeDate(DateTimeInterface $date)
+    protected function serializeDate(DateTimeInterface $date): string
     {
         return $date->format('Y-m-d H:i:s');
     }
@@ -3941,7 +3941,7 @@ class EloquentModelDynamicHiddenStub extends Model
     protected $table = 'stub';
     protected $guarded = [];
 
-    public function getHidden()
+    public function getHidden(): array
     {
         return ['age', 'id'];
     }
@@ -3964,7 +3964,7 @@ class EloquentModelDynamicVisibleStub extends Model
     protected $table = 'stub';
     protected $guarded = [];
 
-    public function getVisible()
+    public function getVisible(): array
     {
         return ['name', 'id'];
     }
@@ -4372,7 +4372,7 @@ class CustomEloquentCollection extends Collection
 
 class EloquentModelWithUseFactoryAttributeFactory extends Factory
 {
-    public function definition()
+    public function definition(): array
     {
         return [];
     }

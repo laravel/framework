@@ -12,7 +12,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[RequiresDatabase('sqlite')]
 class DatabaseSqliteIndexHintTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('posts', function (Blueprint $table): void {
             $table->id();
@@ -26,7 +26,7 @@ class DatabaseSqliteIndexHintTest extends DatabaseTestCase
         ]);
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         Schema::drop('posts');
     }
@@ -37,7 +37,7 @@ class DatabaseSqliteIndexHintTest extends DatabaseTestCase
         $this->assertSame(1, DB::table('posts')->forceIndex($index)->where('user_id', 1)->count());
     }
 
-    public static function forceIndexDataProvider()
+    public static function forceIndexDataProvider(): array
     {
         return [
             'named index' => ['posts_user_id_index'],

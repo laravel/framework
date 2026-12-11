@@ -67,7 +67,7 @@ class SendingNotificationsViaAnonymousNotifiableTest extends TestCase
 
 class TestMailNotificationForAnonymousNotifiable extends Notification
 {
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return [TestCustomChannel::class, AnotherTestCustomChannel::class];
     }

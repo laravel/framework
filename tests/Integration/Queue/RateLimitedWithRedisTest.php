@@ -262,7 +262,7 @@ class RedisNonAdminTestJob extends RedisRateLimitedTestJob
 
 class RedisRateLimitedDontReleaseTestJob extends RedisRateLimitedTestJob
 {
-    public function middleware()
+    public function middleware(): array
     {
         return [(new RateLimitedWithRedis($this->key))->dontRelease()];
     }

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 
 class DatabaseExplainTest extends MySqlTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         if (! Schema::hasTable('db_explain_tbl')) {
             Schema::create('db_explain_tbl', function (Blueprint $table): void {
@@ -19,7 +19,7 @@ class DatabaseExplainTest extends MySqlTestCase
         }
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         Schema::dropIfExists('db_explain_tbl');
     }

@@ -10,7 +10,7 @@ use RuntimeException;
 class DispatcherTest extends TestCase
 {
     /** {@inheritdoc} */
-    protected function defineRoutes($router)
+    protected function defineRoutes($router): void
     {
         $router->get('/test', function () {
             dispatch(fn () => throw new RuntimeException('thrown after response'))

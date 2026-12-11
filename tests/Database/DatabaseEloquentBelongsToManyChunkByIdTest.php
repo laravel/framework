@@ -93,7 +93,7 @@ class DatabaseEloquentBelongsToManyChunkByIdTest extends TestCase
     /**
      * Helpers...
      */
-    protected function seedData()
+    protected function seedData(): void
     {
         $user = BelongsToManyChunkByIdTestTestUser::create(['id' => 1, 'email' => 'taylorotwell@gmail.com']);
         BelongsToManyChunkByIdTestTestArticle::query()->insert([

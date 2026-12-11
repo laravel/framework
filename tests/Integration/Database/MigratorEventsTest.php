@@ -16,7 +16,7 @@ use RuntimeException;
 
 class MigratorEventsTest extends TestCase
 {
-    protected function migrateOptions()
+    protected function migrateOptions(): array
     {
         return [
             '--path' => realpath(__DIR__.'/Fixtures/'),

@@ -13,7 +13,7 @@ class ArrayFilesystem implements Filesystem
         return $path;
     }
 
-    public function exists($path)
+    public function exists($path): bool
     {
         return array_key_exists($path, $this->files) || $this->files($path) !== [];
     }
@@ -95,7 +95,7 @@ class ArrayFilesystem implements Filesystem
         return false;
     }
 
-    public function size($path)
+    public function size($path): int
     {
         return strlen($this->files[$path] ?? '');
     }
@@ -105,7 +105,7 @@ class ArrayFilesystem implements Filesystem
         return 0;
     }
 
-    public function files($directory = null, $recursive = false)
+    public function files($directory = null, $recursive = false): array
     {
         $directory = trim((string) $directory, '/');
 
@@ -119,12 +119,12 @@ class ArrayFilesystem implements Filesystem
         return $this->files($directory, true);
     }
 
-    public function directories($directory = null, $recursive = false)
+    public function directories($directory = null, $recursive = false): array
     {
         return [];
     }
 
-    public function allDirectories($directory = null)
+    public function allDirectories($directory = null): array
     {
         return [];
     }

@@ -98,7 +98,7 @@ class CommandSchedulingTest extends TestCase
         $this->assertLogged(...$expected);
     }
 
-    public static function executionProvider()
+    public static function executionProvider(): array
     {
         return [
             'Foreground' => [false, ['foreground:before', 'handled', 'foreground:after']],
@@ -106,7 +106,7 @@ class CommandSchedulingTest extends TestCase
         ];
     }
 
-    protected function waitForLogMessages(...$messages)
+    protected function waitForLogMessages(...$messages): void
     {
         $tries = 0;
         $sleep = 100000; // 100K microseconds = 0.1 second
@@ -124,7 +124,7 @@ class CommandSchedulingTest extends TestCase
         } while ($tries < $limit);
     }
 
-    protected function restoreArtisanScript()
+    protected function restoreArtisanScript(): void
     {
         $path = base_path('artisan');
 
@@ -156,14 +156,14 @@ class CommandSchedulingTest extends TestCase
         $this->fail("Unable to restore the artisan script at [{$path}].");
     }
 
-    protected function assertLogged(...$messages)
+    protected function assertLogged(...$messages): void
     {
         $log = trim($this->fs->get($this->logfile));
 
         $this->assertEquals(implode("\n", $messages), $log);
     }
 
-    protected function writeArtisanScript()
+    protected function writeArtisanScript(): void
     {
         $path = base_path('artisan');
 

@@ -442,7 +442,7 @@ class JobWillFail implements ShouldQueue
 {
     use Dispatchable, Queueable;
 
-    public function handle()
+    public function handle(): never
     {
         throw new RuntimeException;
     }

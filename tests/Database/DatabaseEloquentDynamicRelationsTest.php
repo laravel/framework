@@ -132,7 +132,7 @@ class FakeHasManyRel extends HasMany
         //
     }
 
-    public function getResults()
+    public function getResults(): array
     {
         return ['many' => 'related'];
     }

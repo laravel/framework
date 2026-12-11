@@ -233,7 +233,7 @@ class MailMailableAssertionsTest extends TestCase
 
 class MailableAssertionsStub extends Mailable
 {
-    protected function renderForAssertions()
+    protected function renderForAssertions(): array
     {
         $text = <<<'EOD'
         # List
@@ -273,7 +273,7 @@ class MailableAssertionsStub extends Mailable
 
 class MailableAssertionsBladeEscapedStub extends Mailable
 {
-    protected function renderForAssertions()
+    protected function renderForAssertions(): array
     {
         $text = "It's a wonderful day";
 

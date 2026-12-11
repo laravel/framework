@@ -13,7 +13,7 @@ class EloquentCastTest extends MariaDbTestCase
 {
     protected $driver = 'mariadb';
 
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('users', function ($table): void {
             $table->increments('id');
@@ -30,7 +30,7 @@ class EloquentCastTest extends MariaDbTestCase
         });
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         Schema::drop('users');
     }

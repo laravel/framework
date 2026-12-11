@@ -11,7 +11,7 @@ class PreventRequestForgeryExceptStub extends PreventRequestForgery
         return $this->inExceptArray($request);
     }
 
-    public function setExcept(array $except)
+    public function setExcept(array $except): static
     {
         $this->except = $except;
 

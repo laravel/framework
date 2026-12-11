@@ -557,7 +557,7 @@ class FoundationExceptionsHandlerTest extends TestCase
 
         $handler = new class($this->container) extends Handler
         {
-            protected function registerErrorViewPaths()
+            protected function registerErrorViewPaths(): void
             {
             }
 
@@ -777,7 +777,7 @@ class FoundationExceptionsHandlerTest extends TestCase
     {
         $handler = new class($this->container) extends Handler
         {
-            protected function throttle($e)
+            protected function throttle($e): void
             {
                 //
             }
@@ -856,7 +856,7 @@ class FoundationExceptionsHandlerTest extends TestCase
     {
         $handler = new class($this->container) extends Handler
         {
-            protected function throttle($e)
+            protected function throttle($e): never
             {
                 throw new RuntimeException('Something went wrong in the throttle method.');
             }
@@ -922,7 +922,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         {
             public $attempted = false;
 
-            public function attempt($key, $maxAttempts, Closure $callback, $decaySeconds = 60)
+            public function attempt($key, $maxAttempts, Closure $callback, $decaySeconds = 60): never
             {
                 $this->attempted = true;
 
@@ -1069,7 +1069,7 @@ class RenderableException extends Exception
 
 class ContextProvidingException extends Exception
 {
-    public function context()
+    public function context(): array
     {
         return [
             'foo' => 'bar',
@@ -1099,7 +1099,7 @@ class FakeErrorViewFactory implements ViewFactory
     {
     }
 
-    public function exists($view)
+    public function exists($view): bool
     {
         return in_array($view, $this->views, true);
     }

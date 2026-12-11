@@ -42,7 +42,7 @@ class ArrayFilesystem extends Filesystem
      */
     public $deletes = [];
 
-    public function exists($path)
+    public function exists($path): bool
     {
         return array_key_exists($path, $this->files);
     }

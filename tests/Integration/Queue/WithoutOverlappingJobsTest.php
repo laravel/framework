@@ -200,7 +200,7 @@ class OverlappingTestJob
 
 class SkipOverlappingTestJob extends OverlappingTestJob
 {
-    public function middleware()
+    public function middleware(): array
     {
         return [(new WithoutOverlapping)->dontRelease()];
     }
@@ -208,7 +208,7 @@ class SkipOverlappingTestJob extends OverlappingTestJob
 
 class FailedOverlappingTestJob extends OverlappingTestJob
 {
-    public function handle()
+    public function handle(): never
     {
         static::$handled = true;
 

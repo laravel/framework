@@ -1234,7 +1234,7 @@ class ContainerContextualBindingCallTarget
     {
     }
 
-    public function work(IContainerContractStub $stub)
+    public function work(IContainerContractStub $stub): \Illuminate\Tests\Container\IContainerContractStub
     {
         return $stub;
     }

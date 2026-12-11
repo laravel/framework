@@ -117,7 +117,7 @@ class EventListCommandTest extends TestCase
 
 class ExampleSubscriber
 {
-    public function subscribe()
+    public function subscribe(): array
     {
         return [
             'ExampleSubscriberEventName' => [

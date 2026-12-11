@@ -34,7 +34,7 @@ class DynamoBatchTest extends TestCase
         parent::setUp();
     }
 
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set('queue.batching', [
             'driver' => 'dynamodb',
@@ -180,7 +180,7 @@ class BatchRunRecorder
         self::$results[] = $id;
     }
 
-    public static function recordFailure(string $message)
+    public static function recordFailure(string $message): string
     {
         self::$failures[] = $message;
 

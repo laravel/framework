@@ -8,7 +8,7 @@ class CustomDateClass
     {
     }
 
-    public static function instance($original)
+    public static function instance($original): static
     {
         return new static($original);
     }

@@ -220,7 +220,7 @@ class AuthenticateSessionTest extends TestCase
 
 class LegacySessionGuard extends SessionGuard
 {
-    public function hashPasswordForCookie($passwordHash)
+    public function hashPasswordForCookie($passwordHash): never
     {
         throw new BadMethodCallException;
     }

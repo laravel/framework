@@ -41,7 +41,7 @@ class CookieTest extends TestCase
         $this->assertEquals($now->addMinute()->getTimestamp(), $response->headers->getCookies()[1]->getExpiresTime());
     }
 
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         Exceptions::spy()->shouldReceive('render')->andReturn(new Response);
 

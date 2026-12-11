@@ -38,7 +38,7 @@ class FoundationHelpersTest extends TestCase
 
         $testClass = new class
         {
-            public function test(int $a)
+            public function test(int $a): int
             {
                 return $a;
             }

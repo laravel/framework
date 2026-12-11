@@ -815,7 +815,7 @@ class ClusterStubPhpRedisConnector extends PhpRedisConnector
 
         return new class
         {
-            public function get($key)
+            public function get($key): never
             {
                 throw new RedisException('Connection lost');
             }

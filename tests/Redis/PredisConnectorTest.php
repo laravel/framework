@@ -327,7 +327,7 @@ class PredisConnectorTest extends TestCase
         $this->assertCount(1, $client->calls);
     }
 
-    public static function pipelineAndTransactionMethods()
+    public static function pipelineAndTransactionMethods(): array
     {
         return [['pipeline'], ['transaction'], ['Pipeline']];
     }
@@ -344,7 +344,7 @@ class PredisConnectorTest extends TestCase
         return new ConnectionException($this->createStub(NodeConnectionInterface::class), 'Stream is already at the end');
     }
 
-    protected function requiresPredisRetrySupport()
+    protected function requiresPredisRetrySupport(): void
     {
         if (! class_exists(Retry::class)) {
             $this->markTestSkipped('Predis retry support is not available.');

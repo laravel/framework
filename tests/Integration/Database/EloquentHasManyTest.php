@@ -12,7 +12,7 @@ use Illuminate\Support\Str;
 
 class EloquentHasManyTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('eloquent_has_many_test_users', function ($table): void {
             $table->id();

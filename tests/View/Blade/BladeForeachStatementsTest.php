@@ -105,7 +105,7 @@ test
         $this->compiler->compileString($string);
     }
 
-    public static function invalidForeachStatementsDataProvider()
+    public static function invalidForeachStatementsDataProvider(): array
     {
         return [
             ['@foreach'],

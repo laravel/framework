@@ -44,7 +44,7 @@ class WithCommandRoutingTest extends TestCase
         $this->assertCount($before, $bootedCallbacks->getValue($this->app));
     }
 
-    protected function setCurrentApplication(Application $app)
+    protected function setCurrentApplication(Application $app): void
     {
         $app->instance('app', $app);
         $app->instance(Container::class, $app);

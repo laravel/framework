@@ -46,7 +46,7 @@ class BroadcastingInstallCommandTest extends TestCase
         );
     }
 
-    public static function frameworkFiles()
+    public static function frameworkFiles(): array
     {
         return [
             ['react', 'app.tsx'],

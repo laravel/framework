@@ -15,7 +15,7 @@ use Orchestra\Testbench\TestCase;
 
 class SendingMailWithLocaleTest extends TestCase
 {
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set('mail.driver', 'array');
 

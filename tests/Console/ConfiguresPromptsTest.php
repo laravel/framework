@@ -21,7 +21,7 @@ class ConfiguresPromptsTest extends TestCase
         $this->assertSame($expectedReturn, $this->answer($prompt, $answer));
     }
 
-    public static function selectDataProvider()
+    public static function selectDataProvider(): array
     {
         return [
             'list with no default' => [fn () => select('Test', ['a', 'b', 'c']), 'b', 'b'],
@@ -39,7 +39,7 @@ class ConfiguresPromptsTest extends TestCase
         $this->assertSame($expectedReturn, $this->answer($prompt, $answer));
     }
 
-    public static function multiselectDataProvider()
+    public static function multiselectDataProvider(): array
     {
         return [
             'list with no default' => [fn () => multiselect('Test', ['a', 'b', 'c']), '', []],

@@ -11,7 +11,7 @@ use stdClass;
 
 class EloquentModelJsonCastingTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('json_casts', function (Blueprint $table): void {
             $table->increments('id');

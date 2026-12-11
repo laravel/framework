@@ -9,7 +9,7 @@ class ThrowExceptionCommand extends Command
 {
     protected $signature = 'throw-exception-command';
 
-    public function handle()
+    public function handle(): never
     {
         throw new Exception('Thrown inside ThrowExceptionCommand');
     }

@@ -381,7 +381,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         return Cache::store('database');
     }
 
-    protected function countQueries(callable $callback)
+    protected function countQueries(callable $callback): int
     {
         $connection = $this->getStore()->getStore()->getConnection();
 
@@ -407,12 +407,12 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         return config('cache.stores.database.lock_table') ?: 'cache_locks';
     }
 
-    protected function withCachePrefix(string $key)
+    protected function withCachePrefix(string $key): string
     {
         return config('cache.prefix').$key;
     }
 
-    protected function insertToCacheTable(string $key, $value, $ttl = 60)
+    protected function insertToCacheTable(string $key, $value, $ttl = 60): void
     {
         DB::table($this->getCacheTableName())
             ->insert(
@@ -424,7 +424,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
             );
     }
 
-    protected function insertToLocksTable(string $key, string $owner, $ttl = 60)
+    protected function insertToLocksTable(string $key, string $owner, $ttl = 60): void
     {
         DB::table($this->getLocksTableName())
             ->insert(

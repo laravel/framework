@@ -16,7 +16,7 @@ use Illuminate\Support\Facades\Schema;
 
 class DatabaseEloquentModelCustomCastingTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('test_eloquent_model_with_custom_casts', function (Blueprint $table): void {
             $table->increments('id');
@@ -388,7 +388,7 @@ class DOBCaster implements CastsAttributes
         return Carbon::parse($value);
     }
 
-    public function set($model, $key, $value, $attributes)
+    public function set($model, $key, $value, $attributes): array
     {
         if ($value instanceof Carbon) {
             return [$key => $value->toDateString()];
@@ -408,7 +408,7 @@ class HashCaster implements CastsInboundAttributes
     {
     }
 
-    public function set($model, $key, $value, $attributes)
+    public function set($model, $key, $value, $attributes): array
     {
         return [$key => hash($this->algorithm, $value)];
     }
@@ -416,12 +416,12 @@ class HashCaster implements CastsInboundAttributes
 
 class UppercaseCaster implements CastsAttributes
 {
-    public function get($model, $key, $value, $attributes)
+    public function get($model, $key, $value, $attributes): string
     {
         return strtoupper($value);
     }
 
-    public function set($model, $key, $value, $attributes)
+    public function set($model, $key, $value, $attributes): array
     {
         return [$key => strtoupper($value)];
     }
@@ -438,7 +438,7 @@ class AddressCaster implements CastsAttributes
         return new Address($attributes['address_line_one'], $attributes['address_line_two']);
     }
 
-    public function set($model, $key, $value, $attributes)
+    public function set($model, $key, $value, $attributes): array
     {
         if (is_null($value)) {
             return [
@@ -458,7 +458,7 @@ class JsonCaster implements CastsAttributes
         return json_decode($value, true);
     }
 
-    public function set($model, $key, $value, $attributes)
+    public function set($model, $key, $value, $attributes): string|false
     {
         return json_encode($value);
     }
@@ -506,7 +506,7 @@ class DecimalCaster implements CastsAttributes, DeviatesCastableAttributes, Seri
         return new Decimal($value);
     }
 
-    public function set($model, $key, $value, $attributes)
+    public function set($model, $key, $value, $attributes): string
     {
         return (string) $value;
     }
@@ -521,7 +521,7 @@ class DecimalCaster implements CastsAttributes, DeviatesCastableAttributes, Seri
         return new Decimal($attributes[$key] - ($value instanceof Decimal ? (string) $value : $value));
     }
 
-    public function serialize($model, $key, $value, $attributes)
+    public function serialize($model, $key, $value, $attributes): string
     {
         return (string) $value;
     }
@@ -542,7 +542,7 @@ class ValueObjectCaster implements CastsAttributes
         return unserialize($value);
     }
 
-    public function set($model, $key, $value, $attributes)
+    public function set($model, $key, $value, $attributes): string
     {
         return serialize($value);
     }
@@ -574,12 +574,12 @@ class ValueObject implements Castable
                 return unserialize($value);
             }
 
-            public function set($model, $key, $value, $attributes)
+            public function set($model, $key, $value, $attributes): string
             {
                 return serialize($value);
             }
 
-            public function serialize($model, $key, $value, $attributes)
+            public function serialize($model, $key, $value, $attributes): string
             {
                 return serialize($value);
             }

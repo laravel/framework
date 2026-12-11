@@ -252,7 +252,7 @@ class DatabaseEloquentPolymorphicIntegrationTest extends TestCase
     /**
      * Helpers...
      */
-    protected function seedData()
+    protected function seedData(): void
     {
         $taylor = TestUser::create(['id' => 1, 'email' => 'taylorotwell@gmail.com']);
 
