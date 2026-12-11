@@ -270,7 +270,7 @@ class Engine implements Dispatcher
     /**
      * Advance the run once and schedule its next wake-up.
      */
-    public function wake(string $id): void
+    public function wake(string $id, ?int $scheduledFor = null): void
     {
         $result = $this->performAdvance($id, []);
 
@@ -282,9 +282,15 @@ class Engine implements Dispatcher
             return;
         }
 
-        if ($result['wake_at'] !== null && $result['record'] !== null) {
-            $this->schedule($id, $result['record']->connection, $result['record']->queue, $result['wake_at']);
+        if ($result['wake_at'] === null || $result['record'] === null) {
+            return;
         }
+
+        if ($this->alreadyScheduled($result['record'], $result['wake_at'], $scheduledFor)) {
+            return;
+        }
+
+        $this->schedule($id, $result['record']->connection, $result['record']->queue, $result['wake_at']);
     }
 
     /**
@@ -332,7 +338,9 @@ class Engine implements Dispatcher
             return;
         }
 
-        $pending = AdvanceWorkflow::dispatch($id, $this->name)
+        $at = $at === null ? null : static::asTime($at)->ceilSecond();
+
+        $pending = AdvanceWorkflow::dispatch($id, $this->name, $at?->getTimestamp())
             ->onConnection($connection !== '' ? $connection : null)
             ->onQueue($queue !== '' ? $queue : null)
             ->afterCommit();
@@ -456,7 +464,7 @@ class Engine implements Dispatcher
             $output = $this->container->call([$workflow, 'handle'], [Run::class => $run]);
         } catch (WorkflowSuspended $e) {
             return $this->releaseLease($record, $lease, $run, new Outcome(Status::Waiting, wakeAt: $e->wakeAt))
-                ? $this->nextWake($record, $e->wakeAt)
+                ? ['held' => false, 'wake_at' => $e->wakeAt, 'record' => $record]
                 : $done;
         } catch (LeaseLostException) {
             return $done;
@@ -498,22 +506,16 @@ class Engine implements Dispatcher
     }
 
     /**
-     * Determine when a suspended run should next be woken.
+     * Determine if an advance job is already queued for the run's next wake-up.
      *
-     * @return array{held: bool, wake_at: ?\DateTimeInterface, record: ?\Illuminate\Workflow\RunRecord}
+     * A job that wakes the run before its wake time is due must reschedule itself, since no other job will.
      */
-    protected function nextWake(RunRecord $record, ?DateTimeInterface $wakeAt): array
+    protected function alreadyScheduled(RunRecord $record, DateTimeInterface $wakeAt, ?int $scheduledFor): bool
     {
-        $alreadyScheduled = $record->wakeAt !== null
-            && $wakeAt !== null
+        return $record->wakeAt !== null
             && $record->wakeAt == $wakeAt
-            && $wakeAt > $this->currentTime();
-
-        return [
-            'held' => false,
-            'wake_at' => $alreadyScheduled ? null : $wakeAt,
-            'record' => $alreadyScheduled ? null : $record,
-        ];
+            && $wakeAt > $this->currentTime()
+            && $scheduledFor !== static::asTime($wakeAt)->ceilSecond()->getTimestamp();
     }
 
     /**

@@ -30,6 +30,7 @@ class AdvanceWorkflow implements ShouldQueue
     public function __construct(
         public string $runId,
         public ?string $store = null,
+        public ?int $wakeAt = null,
     ) {
     }
 
@@ -38,6 +39,6 @@ class AdvanceWorkflow implements ShouldQueue
      */
     public function handle(WorkflowManager $workflows): void
     {
-        $workflows->store($this->store)->wake($this->runId);
+        $workflows->store($this->store)->wake($this->runId, $this->wakeAt);
     }
 }

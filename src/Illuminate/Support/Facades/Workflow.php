@@ -28,7 +28,7 @@ use Illuminate\Support\Testing\Fakes\WorkflowFake;
  * @method static int recover()
  * @method static int prune(\DateTimeInterface $before)
  * @method static void advance(string $id, array $replacements = [])
- * @method static void wake(string $id)
+ * @method static void wake(string $id, int|null $scheduledFor = null)
  * @method static void assertStarted(string|\Closure $workflow, callable|int|null $callback = null)
  * @method static void assertStartedTimes(string $workflow, int $times = 1)
  * @method static void assertNotStarted(string|\Closure $workflow, callable|null $callback = null)

@@ -12,6 +12,7 @@ use Illuminate\Workflow\Resumed;
 use Illuminate\Workflow\Run;
 use Illuminate\Workflow\Status;
 use Illuminate\Workflow\Workflow as BaseWorkflow;
+use Illuminate\Workflow\WorkflowManager;
 use Orchestra\Testbench\TestCase;
 use RuntimeException;
 
@@ -121,6 +122,39 @@ class DatabaseWorkflowTest extends TestCase
         $this->assertNull(Workflow::find($id));
     }
 
+    public function test_advance_jobs_that_arrive_early_reschedule_the_wake_up()
+    {
+        Queue::fake();
+
+        $this->freezeSecond();
+
+        $id = Workflow::start(new NapsBriefly);
+
+        Queue::pushed(AdvanceWorkflow::class)->last()->handle($this->app->make(WorkflowManager::class));
+
+        $wakeUp = Queue::pushed(AdvanceWorkflow::class)->last();
+
+        $this->assertSame(now()->addSeconds(30)->getTimestamp(), $wakeUp->wakeAt);
+
+        $this->travel(29)->seconds();
+
+        $wakeUp->handle($this->app->make(WorkflowManager::class));
+
+        $this->assertSame(Status::Waiting, Workflow::find($id)['record']->status);
+        $this->assertCount(3, Queue::pushed(AdvanceWorkflow::class));
+        $this->assertSame($wakeUp->wakeAt, Queue::pushed(AdvanceWorkflow::class)->last()->wakeAt);
+
+        (new AdvanceWorkflow($id, 'database'))->handle($this->app->make(WorkflowManager::class));
+
+        $this->assertCount(3, Queue::pushed(AdvanceWorkflow::class));
+
+        $this->travel(1)->seconds();
+
+        $wakeUp->handle($this->app->make(WorkflowManager::class));
+
+        $this->assertSame(Status::Completed, Workflow::find($id)['record']->status);
+    }
+
     public function test_wake_times_are_stored_in_the_application_timezone()
     {
         Queue::fake();
@@ -144,6 +178,14 @@ class DatabaseWorkflowTest extends TestCase
         } finally {
             date_default_timezone_set($timezone);
         }
+    }
+}
+
+class NapsBriefly extends BaseWorkflow
+{
+    public function handle(Run $run): void
+    {
+        $run->sleep(30);
     }
 }
 
