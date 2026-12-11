@@ -22,6 +22,7 @@ use Illuminate\Workflow\Exceptions\LeaseLostException;
 use Illuminate\Workflow\Exceptions\WorkflowException;
 use Illuminate\Workflow\Exceptions\WorkflowNotFoundException;
 use Illuminate\Workflow\Jobs\AdvanceWorkflow;
+use Illuminate\Workflow\Jobs\RecoverWorkflow;
 use ReflectionClass;
 use ReflectionNamedType;
 use Throwable;
@@ -217,8 +218,22 @@ class Engine implements Dispatcher
             return false;
         }
 
+        try {
+            $workflow = $this->decodeWorkflow($record->workflow, $record->input);
+        } catch (Throwable) {
+            $workflow = null;
+        }
+
         if (! $this->store->cancel($id, $reason, $this->currentTime())) {
             return false;
+        }
+
+        if ($workflow !== null) {
+            try {
+                $workflow->cancelled($reason);
+            } catch (Throwable $e) {
+                $this->report($e);
+            }
         }
 
         $this->events->dispatch(new WorkflowCancelled($id, $record->workflow, $reason));
@@ -233,13 +248,41 @@ class Engine implements Dispatcher
     {
         $record = $this->store->find($id);
 
-        if ($record === null || ! $this->store->retry($id, $this->currentTime())) {
+        if ($record === null || $record->status !== Status::Failed) {
+            return false;
+        }
+
+        $this->ensureRetryable($record, $this->store->entries($id));
+
+        if (! $this->store->retry($id, $this->currentTime())) {
             return false;
         }
 
         $this->schedule($id, $record->connection, $record->queue);
 
         return true;
+    }
+
+    /**
+     * Ensure the failed run did not go on to run other steps, such as compensation, that a retry would leave in place.
+     *
+     * @param  array<\Illuminate\Workflow\Entry>  $entries
+     *
+     * @throws \Illuminate\Workflow\Exceptions\WorkflowException
+     */
+    protected function ensureRetryable(RunRecord $record, array $entries): void
+    {
+        $failed = null;
+
+        foreach ($entries as $entry) {
+            if ($entry->status === Status::Failed) {
+                $failed = $entry;
+            } elseif ($failed !== null) {
+                throw new WorkflowException(
+                    "Workflow run [{$record->id}] reached [{$entry->name}] after step [{$failed->name}] failed, such as to compensate for it. Start a new run instead of retrying it."
+                );
+            }
+        }
     }
 
     /**
@@ -253,7 +296,7 @@ class Engine implements Dispatcher
         $overdue = $this->store->overdue($this->currentTime()->subSeconds($this->leaseSeconds));
 
         foreach ($overdue as $run) {
-            $this->schedule($run->id, $run->connection, $run->queue);
+            $this->schedule($run->id, $run->connection, $run->queue, job: RecoverWorkflow::class);
         }
 
         return count($overdue);
@@ -341,8 +384,10 @@ class Engine implements Dispatcher
 
     /**
      * Dispatch a job that advances the run once its current database transactions commit.
+     *
+     * @param  class-string<\Illuminate\Workflow\Jobs\AdvanceWorkflow>  $job
      */
-    protected function schedule(string $id, string $connection, string $queue, ?DateTimeInterface $at = null): void
+    protected function schedule(string $id, string $connection, string $queue, ?DateTimeInterface $at = null, string $job = AdvanceWorkflow::class): void
     {
         if (! $this->scheduling) {
             return;
@@ -350,7 +395,7 @@ class Engine implements Dispatcher
 
         $at = $at === null ? null : static::asTime($at)->ceilSecond();
 
-        $pending = AdvanceWorkflow::dispatch($id, $this->name, $at?->getTimestamp())
+        $pending = $job::dispatch($id, $this->name, $at?->getTimestamp())
             ->onConnection($connection !== '' ? $connection : null)
             ->onQueue($queue !== '' ? $queue : null)
             ->afterCommit();

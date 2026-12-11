@@ -37,4 +37,14 @@ abstract class Workflow
     {
         //
     }
+
+    /**
+     * Handle the run being cancelled, such as by undoing completed steps.
+     *
+     * Steps may not be run from this method, since the run has already ended.
+     */
+    public function cancelled(string $reason): void
+    {
+        //
+    }
 }

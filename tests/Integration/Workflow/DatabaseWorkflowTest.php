@@ -13,6 +13,7 @@ use Illuminate\Workflow\Attributes\PurgeWhenFinished;
 use Illuminate\Workflow\Exceptions\StepFailedException;
 use Illuminate\Workflow\Exceptions\WorkflowNotFoundException;
 use Illuminate\Workflow\Jobs\AdvanceWorkflow;
+use Illuminate\Workflow\Jobs\RecoverWorkflow;
 use Illuminate\Workflow\Resumed;
 use Illuminate\Workflow\Run;
 use Illuminate\Workflow\Status;
@@ -273,6 +274,20 @@ class DatabaseWorkflowTest extends TestCase
 
         $this->assertSame(Status::Completed, $record->status);
         $this->assertTrue($record->purged());
+    }
+
+    public function test_recovery_does_not_queue_duplicate_jobs_while_one_is_pending()
+    {
+        Queue::fake();
+
+        Workflow::start(new WaitsForApproval(10));
+
+        $this->travel(2)->minutes();
+
+        Workflow::recover();
+        Workflow::recover();
+
+        Queue::assertPushed(RecoverWorkflow::class, 1);
     }
 
     public function test_wake_times_are_stored_in_the_application_timezone()

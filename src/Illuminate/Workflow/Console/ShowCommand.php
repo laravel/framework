@@ -49,7 +49,7 @@ class ShowCommand extends Command
         $this->components->twoColumnDetail('<fg=green;options=bold>Run</>', $run->id);
         $this->components->twoColumnDetail('Workflow', $run->workflow);
         $this->components->twoColumnDetail('Status', $run->status->value);
-        $this->components->twoColumnDetail('Wakes At', $run->wakeAt?->format('Y-m-d H:i:s') ?? '-');
+        $this->components->twoColumnDetail('Wakes At', $run->wakeAt?->format('Y-m-d H:i:s T') ?? '-');
 
         if ($run->error) {
             $this->components->twoColumnDetail($run->status === Status::Cancelled ? 'Reason' : 'Error', $run->error);
@@ -74,8 +74,8 @@ class ShowCommand extends Command
                 $entry->name,
                 $entry->status->value,
                 $entry->tries,
-                $entry->wakeAt?->format('Y-m-d H:i:s'),
-                $entry->finishedAt?->format('Y-m-d H:i:s'),
+                $entry->wakeAt?->format('Y-m-d H:i:s T'),
+                $entry->finishedAt?->format('Y-m-d H:i:s T'),
                 Str::limit((string) $entry->error, 60),
             ], $found['entries']),
         );

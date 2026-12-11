@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Workflow\Engine;
 use Illuminate\Workflow\Entry;
 use Illuminate\Workflow\Kind;
+use Illuminate\Workflow\Run;
 use Illuminate\Workflow\RunRecord;
 use Illuminate\Workflow\Status;
 use PHPUnit\Framework\Assert as PHPUnit;
@@ -81,13 +82,11 @@ class TestRun
     public function advance(): static
     {
         for ($i = 0; $i < static::MAX_ADVANCES; $i++) {
-            $this->engine->advance($this->id, $this->steps);
-
-            $record = $this->record();
-
-            if ($record->status->ended() || ! $this->due($record)) {
+            if (! $this->due($this->record())) {
                 return $this;
             }
+
+            $this->engine->advance($this->id, $this->steps);
         }
 
         PHPUnit::fail("Workflow run [{$this->id}] did not settle after ".static::MAX_ADVANCES.' advances.');
@@ -124,7 +123,7 @@ class TestRun
      */
     public function newToken(int $number = 1): string
     {
-        return "{$this->id}.{$number}";
+        return Run::tokenFor($this->id, $number);
     }
 
     /**
@@ -393,15 +392,15 @@ class TestRun
      */
     protected function due(RunRecord $record): bool
     {
-        if ($record->status === Status::Pending) {
-            return true;
-        }
-
-        if ($record->status !== Status::Waiting) {
+        if ($record->status->ended()) {
             return false;
         }
 
-        if ($record->wakeAt !== null && $record->wakeAt <= Date::now()) {
+        if ($record->status === Status::Pending && $record->wakeAt === null) {
+            return true;
+        }
+
+        if ($record->status !== Status::Running && $record->wakeAt !== null && $record->wakeAt <= Date::now()) {
             return true;
         }
 

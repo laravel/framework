@@ -4,6 +4,7 @@ namespace Illuminate\Workflow;
 
 use DateInterval;
 use DateTimeInterface;
+use Illuminate\Container\Container as ContainerInstance;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Workflow\Concerns\InteractsWithTime;
 use Illuminate\Workflow\Contracts\Store;
@@ -188,9 +189,19 @@ class Run
      */
     public function newToken(): string
     {
-        $this->tokens++;
+        return static::tokenFor($this->id, ++$this->tokens);
+    }
 
-        return "{$this->id}.{$this->tokens}";
+    /**
+     * Get the token that the given run's numbered "newToken" call generates.
+     *
+     * The token is signed with the application key so it cannot be guessed from the run ID.
+     */
+    public static function tokenFor(string $id, int $number): string
+    {
+        $key = (string) ContainerInstance::getInstance()->make('config')->get('app.key');
+
+        return "{$id}.{$number}.".substr(hash_hmac('sha256', "{$id}.{$number}", $key), 0, 16);
     }
 
     /**

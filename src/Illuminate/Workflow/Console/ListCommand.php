@@ -73,9 +73,9 @@ class ListCommand extends Command
                 $run->workflow,
                 $run->status->value,
                 (new Collection($run->attributes))->map(fn ($value, $name) => "{$name}={$value}")->implode(', '),
-                $run->wakeAt?->format('Y-m-d H:i:s'),
-                $run->createdAt?->format('Y-m-d H:i:s'),
-                $run->finishedAt?->format('Y-m-d H:i:s'),
+                $run->wakeAt?->format('Y-m-d H:i:s T'),
+                $run->createdAt?->format('Y-m-d H:i:s T'),
+                $run->finishedAt?->format('Y-m-d H:i:s T'),
             ], $runs),
         );
 

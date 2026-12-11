@@ -253,6 +253,41 @@ class WorkflowTest extends TestCase
         $run->assertWaitingFor($run->newToken())->resume($run->newToken(), 'hello')->assertOutput('hello');
     }
 
+    public function test_test_runs_honor_start_delays()
+    {
+        $run = Workflow::delay(3600)->test(new Greets('Taylor'))->assertStepNotRan('greet');
+
+        $this->travel(1)->hour();
+
+        $run->advance()->assertCompleted()->assertStepRan('greet');
+    }
+
+    public function test_cancelled_runs_call_the_cancelled_hook()
+    {
+        RecordsCancellation::$reason = null;
+
+        Workflow::test(new RecordsCancellation)->cancel('account deleted')->assertCancelled();
+
+        $this->assertSame('account deleted', RecordsCancellation::$reason);
+    }
+
+    public function test_runs_that_compensated_after_failing_may_not_be_retried()
+    {
+        $run = Workflow::test(new CompensatesFailedCharge)->assertFailed()->assertStepRan('release stock');
+
+        $this->expectException(WorkflowException::class);
+        $this->expectExceptionMessage('reached [release stock] after step [charge] failed');
+
+        $run->retry();
+    }
+
+    public function test_generated_tokens_are_signed()
+    {
+        $run = Workflow::test(new WaitsForNewToken);
+
+        $this->assertMatchesRegularExpression('/^'.preg_quote($run->id(), '/').'\.1\.[0-9a-f]{16}$/', $run->newToken());
+    }
+
     public function test_steps_may_fail_permanently()
     {
         Event::fake([WorkflowFailed::class]);
@@ -584,6 +619,37 @@ class WaitsForNewToken extends BaseWorkflow
     public function handle(Run $run): string
     {
         return $run->waitFor($run->newToken());
+    }
+}
+
+class RecordsCancellation extends BaseWorkflow
+{
+    public static ?string $reason = null;
+
+    public function handle(Run $run): void
+    {
+        $run->waitFor('never');
+    }
+
+    public function cancelled(string $reason): void
+    {
+        static::$reason = $reason;
+    }
+}
+
+class CompensatesFailedCharge extends BaseWorkflow
+{
+    public function handle(Run $run): void
+    {
+        $run->do('reserve stock', fn () => null);
+
+        try {
+            $run->do('charge', fn () => throw new RuntimeException('Card declined.'), tries: 1);
+        } catch (Throwable $e) {
+            $run->do('release stock', fn () => null);
+
+            throw $e;
+        }
     }
 }
 

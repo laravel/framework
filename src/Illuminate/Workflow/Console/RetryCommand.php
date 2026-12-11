@@ -3,6 +3,7 @@
 namespace Illuminate\Workflow\Console;
 
 use Illuminate\Console\Command;
+use Illuminate\Workflow\Exceptions\WorkflowException;
 use Illuminate\Workflow\WorkflowManager;
 use Symfony\Component\Console\Attribute\AsCommand;
 
@@ -35,7 +36,15 @@ class RetryCommand extends Command
         $store = $workflows->store($this->option('store'));
 
         foreach ($this->argument('id') as $id) {
-            if ($store->retry($id)) {
+            try {
+                $retried = $store->retry($id);
+            } catch (WorkflowException $e) {
+                $this->components->error($e->getMessage());
+
+                continue;
+            }
+
+            if ($retried) {
                 $this->components->info("Workflow run [{$id}] has been pushed back onto the queue.");
             } else {
                 $this->components->error("Unable to find a failed workflow run with ID [{$id}].");
