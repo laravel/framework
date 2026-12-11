@@ -127,7 +127,7 @@ abstract class Factory
     /**
      * @deprecated use $modelNameResolvers
      *
-     * @var callable(self): class-string<TModel>
+     * @var (callable(self): class-string<TModel>)|null
      */
     protected static $modelNameResolver;
 
@@ -141,7 +141,7 @@ abstract class Factory
     /**
      * The factory name resolver.
      *
-     * @var callable
+     * @var callable|null
      */
     protected static $factoryNameResolver;
 

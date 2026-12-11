@@ -35,7 +35,7 @@ class Queue implements QueueContract, ClearableQueue
     /**
      * The date the last job started processing.
      *
-     * @var \Carbon\CarbonImmutable
+     * @var \Carbon\CarbonImmutable|null
      */
     protected $processingJobStartedAt = null;
 
