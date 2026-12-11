@@ -5,6 +5,7 @@ namespace Illuminate\Tests\Queue;
 use Illuminate\Contracts\Events\Dispatcher;
 use Illuminate\Contracts\Queue\Queue as QueueContract;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
+use Illuminate\Events\CallQueuedListener;
 use Illuminate\Foundation\Application;
 use Illuminate\Queue\Attributes\RetryFor;
 use Illuminate\Queue\Console\RetryCommand;
@@ -197,6 +198,60 @@ class QueueRetryCommandTest extends TestCase
             queue: 'default',
             payload: ['retryUntil' => 0],
             job: new QueueRetryCommandTestJobWithRetryForAttribute
+        );
+
+        $failer->expects('find')->with('1')->returns($job);
+        $queue->expects('pushRaw')->with(Argument::satisfies(function ($payload): bool {
+            return json_decode($payload, true)['retryUntil'] === Carbon::now()->addSeconds(90)->getTimestamp();
+        }), 'default', []);
+        $failer->expects('forget')->with(1);
+
+        $this->runRetryCommand(['id' => ['1']], $failer, ['database' => $queue]);
+
+        Carbon::setTestNow();
+    }
+
+    public function testRefreshesTheRetryUntilTimestampWhenTheQueuedListenerDefinesRetryUntil()
+    {
+        $failer = Double::for(FailedJobProviderInterface::class);
+        $queue = Double::for(QueueContract::class);
+
+        $listener = new CallQueuedListener(QueueRetryCommandTestListenerWithRetryUntil::class, 'handle', [1234567890]);
+        $listener->retryUntil = 0;
+
+        $job = $this->failedJob(
+            id: '1',
+            connection: 'database',
+            queue: 'default',
+            payload: ['retryUntil' => 0],
+            job: $listener
+        );
+
+        $failer->expects('find')->with('1')->returns($job);
+        $queue->expects('pushRaw')->with(Argument::satisfies(function ($payload): bool {
+            return json_decode($payload, true)['retryUntil'] === 1234567890;
+        }), 'default', []);
+        $failer->expects('forget')->with(1);
+
+        $this->runRetryCommand(['id' => ['1']], $failer, ['database' => $queue]);
+    }
+
+    public function testRefreshesTheRetryUntilTimestampWhenTheQueuedListenerDefinesRetryForAttribute()
+    {
+        Carbon::setTestNow('2026-01-01 00:00:00');
+
+        $failer = Double::for(FailedJobProviderInterface::class);
+        $queue = Double::for(QueueContract::class);
+
+        $listener = new CallQueuedListener(QueueRetryCommandTestListenerWithRetryForAttribute::class, 'handle', []);
+        $listener->retryUntil = 0;
+
+        $job = $this->failedJob(
+            id: '1',
+            connection: 'database',
+            queue: 'default',
+            payload: ['retryUntil' => 0],
+            job: $listener
         );
 
         $failer->expects('find')->with('1')->returns($job);
@@ -771,6 +826,20 @@ class QueueRetryCommandTestJobWithRetryUntil
 
 #[RetryFor(90)]
 class QueueRetryCommandTestJobWithRetryForAttribute
+{
+    //
+}
+
+class QueueRetryCommandTestListenerWithRetryUntil
+{
+    public function retryUntil(int $retryUntil)
+    {
+        return $retryUntil;
+    }
+}
+
+#[RetryFor(90)]
+class QueueRetryCommandTestListenerWithRetryForAttribute
 {
     //
 }
