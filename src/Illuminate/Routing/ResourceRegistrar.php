@@ -71,7 +71,7 @@ class ResourceRegistrar
      *
      * @param  string  $name
      * @param  string  $controller
-     * @return \Illuminate\Routing\RouteCollection
+     * @return \Illuminate\Routing\RouteCollection|null
      */
     public function register($name, $controller, array $options = [])
     {
@@ -137,7 +137,7 @@ class ResourceRegistrar
      *
      * @param  string  $name
      * @param  string  $controller
-     * @return \Illuminate\Routing\RouteCollection
+     * @return \Illuminate\Routing\RouteCollection|null
      */
     public function singleton($name, $controller, array $options = [])
     {
