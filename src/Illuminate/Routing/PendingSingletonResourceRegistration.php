@@ -281,7 +281,7 @@ class PendingSingletonResourceRegistration
     /**
      * Register the singleton resource route.
      *
-     * @return \Illuminate\Routing\RouteCollection
+     * @return \Illuminate\Routing\RouteCollection|null
      */
     public function register()
     {
