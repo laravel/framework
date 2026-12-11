@@ -55,8 +55,19 @@ class EncodedHtmlString extends HtmlString
     #[\Override]
     public function toHtml()
     {
-        $value = $this->html;
+        return static::encode($this->html, $this->doubleEncode);
+    }
 
+    /**
+     * Encode the given value using the current encoder.
+     *
+     * @internal
+     *
+     * @param  \Illuminate\Contracts\Support\DeferringDisplayableValue|\Illuminate\Contracts\Support\Htmlable|\BackedEnum|string|int|float|null  $value
+     * @return string
+     */
+    public static function encode($value, bool $doubleEncode = true)
+    {
         if ($value instanceof DeferringDisplayableValue) {
             $value = $value->resolveDisplayableValue();
         }
@@ -69,9 +80,11 @@ class EncodedHtmlString extends HtmlString
             $value = $value->value;
         }
 
-        return (static::$encodeUsingFactory ?? function ($value, $doubleEncode) {
-            return static::convert($value, doubleEncode: $doubleEncode);
-        })($value, $this->doubleEncode);
+        if (static::$encodeUsingFactory) {
+            return (static::$encodeUsingFactory)($value, $doubleEncode);
+        }
+
+        return static::convert($value, doubleEncode: $doubleEncode);
     }
 
     /**
