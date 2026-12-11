@@ -541,7 +541,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertNull($handler->getErrorView(new HttpException(404)));
     }
 
-    private function executeScenarioWhereErrorViewThrowsWhileRenderingAndDebugIs($debug)
+    private function executeScenarioWhereErrorViewThrowsWhileRenderingAndDebugIs(bool $debug): void
     {
         $viewFactory = new FakeErrorViewFactory(
             ['errors::404'], new Exception('Rendering this view throws an exception')

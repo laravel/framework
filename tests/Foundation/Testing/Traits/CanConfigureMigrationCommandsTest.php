@@ -15,7 +15,7 @@ class CanConfigureMigrationCommandsTest extends TestCase
         $this->traitObject = new CanConfigureMigrationCommandsTestMockClass();
     }
 
-    private function __reflectAndSetupAccessibleForProtectedTraitMethod($methodName)
+    private function __reflectAndSetupAccessibleForProtectedTraitMethod(string $methodName): ReflectionMethod
     {
         return new ReflectionMethod(
             $this->traitObject::class,

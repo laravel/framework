@@ -3349,7 +3349,7 @@ EOT
         $response->assertStatus(200);
     }
 
-    private function makeMockResponse($content)
+    private function makeMockResponse(array $content)
     {
         $view = Double::for(View::class);
 

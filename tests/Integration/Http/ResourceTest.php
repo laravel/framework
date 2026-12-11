@@ -2068,7 +2068,7 @@ class ResourceTest extends TestCase
         ], $content);
     }
 
-    private function assertJsonResourceResponse($data, $expectedJson)
+    private function assertJsonResourceResponse(array $data, array $expectedJson): void
     {
         Route::get('/', function () use ($data): JsonResource {
             return new JsonResource($data);

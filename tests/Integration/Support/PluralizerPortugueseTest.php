@@ -98,7 +98,7 @@ class PluralizerPortugueseTest extends TestCase
         $this->assertPluralStudly('AlgumUsuários', 'AlgumUsuário', collect(['um', 'dois']));
     }
 
-    private function assertPluralStudly($expected, $value, $count = 2)
+    private function assertPluralStudly(string $expected, string $value, $count = 2): void
     {
         $this->assertSame($expected, Str::pluralStudly($value, $count));
     }

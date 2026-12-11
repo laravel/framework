@@ -2286,7 +2286,7 @@ class QueueTest extends TestCase
      * @param  array<int, Result|callable>  $results
      * @return array{Queue, MockHandler}
      */
-    private function mockedQueue(array $results = [])
+    private function mockedQueue(array $results = []): array
     {
         $handler = new MockHandler($results);
 
@@ -2338,7 +2338,7 @@ class QueueTest extends TestCase
      *
      * @return array{Queue, object{jobs: array}}
      */
-    private function fakeQueue($sqs = null)
+    private function fakeQueue($sqs = null): array
     {
         // Enable the agent so pop() long-polls the faked runtime socket.
         $this->app['config']->set('queue.connections.cloud.agent', [
@@ -2423,7 +2423,7 @@ class QueueTest extends TestCase
      * scripted jobs (204 once drained) and POST /result is accepted (and
      * recorded for assertions). The returned object scripts jobs via pushJob().
      */
-    private function fakeAgent()
+    private function fakeAgent(): object
     {
         $agent = new class
         {
@@ -2508,7 +2508,7 @@ class QueueTest extends TestCase
         );
     }
 
-    private function fakeFailer()
+    private function fakeFailer(): FileFailedJobProvider
     {
         return new FileFailedJobProvider(tempnam(sys_get_temp_dir(), 'cloud_failed_job_test_'));
     }
