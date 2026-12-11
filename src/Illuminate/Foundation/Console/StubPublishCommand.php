@@ -42,6 +42,8 @@ class StubPublishCommand extends Command
             __DIR__.'/stubs/cast.stub' => 'cast.stub',
             __DIR__.'/stubs/class.stub' => 'class.stub',
             __DIR__.'/stubs/class.invokable.stub' => 'class.invokable.stub',
+            __DIR__.'/stubs/collection.model.stub' => 'collection.model.stub',
+            __DIR__.'/stubs/collection.stub' => 'collection.stub',
             __DIR__.'/stubs/console.stub' => 'console.stub',
             __DIR__.'/stubs/enum.stub' => 'enum.stub',
             __DIR__.'/stubs/enum.backed.stub' => 'enum.backed.stub',

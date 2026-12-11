@@ -1,0 +1,14 @@
+<?php
+
+namespace {{ namespace }};
+
+use {{ namespacedModel }};
+use Illuminate\Database\Eloquent\Collection;
+
+/**
+ * @extends \Illuminate\Database\Eloquent\Collection<array-key, \{{ namespacedModel }}>
+ */
+class {{ class }} extends Collection
+{
+    //
+}
