@@ -798,7 +798,7 @@ class PhpRedisConnectorTest extends TestCase
         try {
             $connector->connect(['host' => '127.0.0.1', 'port' => 6379], []);
 
-            $this->fail('Expected the connection to fail.');
+            $this->fail('Expected ErrorException was not thrown.');
         } catch (ErrorException) {
             $this->assertSame(1, $connector->attempts);
         }
