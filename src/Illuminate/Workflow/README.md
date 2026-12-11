@@ -139,7 +139,9 @@ $result = Workflow::resume("expenses.{$expense->id}.decision", 'approved');
 
 - `Resumed::Delivered`: the run was waiting for the value and will be advanced to read it.
 - `Resumed::Buffered`: the run owns the token but is not waiting for this value, such as a second click after a decision was already delivered, or a value that arrives before the run reaches its wait. The value is kept until the run asks for it, or discarded when the run finishes.
-- `Resumed::NotFound`: no unfinished run owns the token.
+- `Resumed::NotFound`: no unfinished run owns the token, because it never existed, has not been claimed yet, or its run has finished.
+
+`Buffered` does not tell an early value from a late one. When the difference matters, such as to tell someone their approval came too late, record the decision in your own model and check it before resuming.
 
 A run only owns a token once it reaches the wait. When a value may arrive before that, such as a webhook racing the run's first steps, claim the token when starting the run so the value is buffered instead of lost:
 
@@ -149,7 +151,9 @@ Workflow::claimToken("payments.{$order->id}.confirmed")->start(new CheckoutOrder
 
 A token is owned by one unfinished run at a time; claiming a token that another run owns throws a `TokenOwnedException`.
 
-`$run->newToken()` generates a token unique to the run, such as for a one-off approval link. To receive several values on one token, such as a comment thread, open an inbox:
+`$run->newToken()` generates a token unique to the run, such as for a one-off approval link. Tokens are signed with your application key, so they cannot be guessed from the run ID. Still protect the routes that resume them, such as with signed URLs.
+
+To receive several values on one token, such as a comment thread, open an inbox:
 
 ```php
 $inbox = $run->inbox("expenses.{$this->expenseId}.comments");
@@ -163,6 +167,12 @@ for ($round = 1; ; $round++) {
 
     $run->do("notify employee {$round}", fn () => $this->notifyEmployee($comment));
 }
+```
+
+Each `Workflow::resume()` call on the inbox's token adds the next value:
+
+```php
+Workflow::resume("expenses.{$expense->id}.comments", ['action' => 'comment', 'body' => $request->body]);
 ```
 
 A run may read an inbox at most 1,000 times.
@@ -182,6 +192,17 @@ try {
     $run->do('release stock', fn () => $inventory->release($this->orderId));
 
     throw $e;
+}
+```
+
+Compensation must not be retried: `workflow:retry` refuses runs that ran further steps after the failure. Start a new run instead.
+
+When a run is cancelled, the workflow's `cancelled` method is called with the reason. The run has already ended, so undo its work directly or by dispatching jobs, rather than with steps:
+
+```php
+public function cancelled(string $reason): void
+{
+    RefundOrder::dispatch($this->orderId);
 }
 ```
 
@@ -211,7 +232,7 @@ When a worker advances a run whose workflow it cannot resolve, such as an old wo
 
 Runs in flight replay your current code, so change workflows with care:
 
-- Renaming a completed step makes it run again under its new name.
+- Renaming a completed step makes it run again under its new name, with a new `$attempt->key`. Rename steps only when running them again is safe.
 - A new property is not set for runs that started before it existed. Give it a default value outside the constructor or make it nullable.
 - Restart your queue workers after deploying, as with any queued job.
 
@@ -225,7 +246,7 @@ $id = OnboardUser::start($user->id);
 $id = Workflow::onQueue('high')->delay(now()->addHour())->start(new OnboardUser($user->id));
 ```
 
-`startOnce` starts a run unless an unfinished run already holds the key, like a unique job. Once that run finishes, the key may be used again:
+`startOnce` starts a run unless an unfinished run already holds the key, like a unique job. Once that run finishes, the key may be used again, so guard against repeating finished work, such as charging an order twice, with your own records:
 
 ```php
 $started = Workflow::startOnce("imports.{$file}", new ImportFile($file));
@@ -238,6 +259,10 @@ Runs started or resumed inside a database transaction are written as part of tha
 ## Failures
 
 When a step runs out of tries, or `handle` throws, the run fails. The exception is reported through your application's exception handler, the workflow's `failed` method is called, and a `WorkflowFailed` event is dispatched. `WorkflowStarted`, `WorkflowCompleted`, and `WorkflowCancelled` events are dispatched too.
+
+A run's status is `waiting` whenever it is not being advanced: while it sleeps, waits for a token, or backs off before retrying a step. `workflow:show` lists what it is waiting for.
+
+Exceptions that retrying cannot fix, such as a deleted model, should fail the step at once with `$attempt->fail($e)`.
 
 Fix the cause, then retry the run from its failed step:
 
@@ -291,7 +316,7 @@ $this->get(URL::signedRoute('expenses.approve', ['expense' => 1]))->assertOk();
 $run->advance()->assertCompleted();
 ```
 
-Use `$run->newToken()` to get the tokens the run generated with `$run->newToken()`.
+A test run's `newToken($number)` returns the token that the workflow's numbered `$run->newToken()` call generated, so you can resume it.
 
 ## Operating workflows
 
