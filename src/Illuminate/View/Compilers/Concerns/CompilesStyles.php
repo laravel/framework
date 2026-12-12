@@ -12,7 +12,7 @@ trait CompilesStyles
      */
     protected function compileStyle($expression)
     {
-        $expression = $expression ?? '([])';
+        $expression ??= '([])';
 
         return "style=\"<?php echo \Illuminate\Support\Arr::toCssStyles{$expression} ?>\"";
     }

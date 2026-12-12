@@ -12,7 +12,7 @@ trait CompilesClasses
      */
     protected function compileClass($expression)
     {
-        $expression = $expression ?? '([])';
+        $expression ??= '([])';
 
         return "class=\"<?php echo \Illuminate\Support\Arr::toCssClasses{$expression}; ?>\"";
     }
