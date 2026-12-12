@@ -19,7 +19,6 @@ use Rector\Php80\Rector\Class_\StringableForToStringRector;
 use Rector\Php80\Rector\Switch_\ChangeSwitchToMatchRector;
 use Rector\Php80\Rector\Ternary\GetDebugTypeRector;
 use Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector;
-use Rector\Php83\Rector\FuncCall\DynamicClassConstFetchRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\NarrowUnusedSetUpDefinedPropertyRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\YieldDataProviderRector;
 use Rector\PHPUnit\CodeQuality\Rector\ClassMethod\AddInstanceofAssertForNullableInstanceRector;
@@ -97,7 +96,6 @@ return RectorConfig::configure()
         BinaryOpBetweenNumberAndStringRector::class,
         ChangeSwitchToMatchRector::class,
         ClosureToArrowFunctionRector::class,
-        DynamicClassConstFetchRector::class,
         GetDebugTypeRector::class,
         RandomFunctionRector::class,
         StringableForToStringRector::class,
