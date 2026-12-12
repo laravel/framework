@@ -128,7 +128,7 @@ class ValidationDateRuleTest extends TestCase
 
     public function testChainedRules()
     {
-        $rule = Rule::date('Y-m-d H:i:s')
+        $rule = Rule::date()
             ->format('Y-m-d')
             ->after('2024-01-01 00:00:00')
             ->before('2025-01-01 00:00:00');
