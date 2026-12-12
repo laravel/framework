@@ -15,7 +15,7 @@ class TypedPropertyTestClass
     public function __construct(
         public ModelSerializationTestUser $user,
         protected int $id,
-        private array $names,
+        private readonly array $names,
     ) {
     }
 

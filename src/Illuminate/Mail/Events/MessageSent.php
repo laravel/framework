@@ -67,6 +67,6 @@ class MessageSent
             return $this->sent->getOriginalMessage();
         }
 
-        throw new Exception('Unable to access undefined property on '.__CLASS__.': '.$key);
+        throw new Exception('Unable to access undefined property on '.self::class.': '.$key);
     }
 }

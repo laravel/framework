@@ -213,14 +213,14 @@ class BroadcastManagerTest extends TestCase
         $manager = new BroadcastManager($this->getApp([
             'broadcasting' => [
                 'connections' => [
-                    __CLASS__ => [
-                        'driver' => __CLASS__,
+                    self::class => [
+                        'driver' => self::class,
                     ],
                 ],
             ],
         ]));
-        $manager->extend(__CLASS__, fn () => $this);
-        $this->assertSame($manager, $manager->connection(__CLASS__));
+        $manager->extend(self::class, fn () => $this);
+        $this->assertSame($manager, $manager->connection(self::class));
     }
 
     public function testCustomDriverStaticClosure()
@@ -228,8 +228,8 @@ class BroadcastManagerTest extends TestCase
         $manager = new BroadcastManager($this->getApp([
             'broadcasting' => [
                 'connections' => [
-                    __CLASS__ => [
-                        'driver' => __CLASS__,
+                    self::class => [
+                        'driver' => self::class,
                     ],
                 ],
             ],
@@ -237,8 +237,8 @@ class BroadcastManagerTest extends TestCase
 
         $driver = new stdClass;
 
-        $manager->extend(__CLASS__, static fn () => $driver);
-        $this->assertSame($driver, $manager->connection(__CLASS__));
+        $manager->extend(self::class, static fn () => $driver);
+        $this->assertSame($driver, $manager->connection(self::class));
     }
 
     public function testInvokableObjectDriverClosure()
@@ -246,8 +246,8 @@ class BroadcastManagerTest extends TestCase
         $manager = new BroadcastManager($this->getApp([
             'broadcasting' => [
                 'connections' => [
-                    __CLASS__ => [
-                        'driver' => __CLASS__,
+                    self::class => [
+                        'driver' => self::class,
                     ],
                 ],
             ],
@@ -256,8 +256,8 @@ class BroadcastManagerTest extends TestCase
         $driver = new stdClass;
         $creator = new CustomBroadcastDriver($driver);
 
-        $manager->extend(__CLASS__, $creator(...));
-        $this->assertSame($driver, $manager->connection(__CLASS__));
+        $manager->extend(self::class, $creator(...));
+        $this->assertSame($driver, $manager->connection(self::class));
     }
 
     public function test_throw_exception_when_driver_creation_fails()

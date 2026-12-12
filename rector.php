@@ -5,28 +5,20 @@ declare(strict_types=1);
 use Rector\CodeQuality\Rector\FuncCall\CompactToVariablesRector;
 use Rector\CodeQuality\Rector\FuncCall\SortCallLikeNamedArgsRector;
 use Rector\CodeQuality\Rector\Identical\StrlenZeroToIdenticalEmptyStringRector;
-use Rector\CodingStyle\Rector\ArrowFunction\ArrowFunctionDelegatingCallToFirstClassCallableRector;
 use Rector\CodingStyle\Rector\Closure\ClosureDelegatingCallToFirstClassCallableRector;
-use Rector\CodingStyle\Rector\FuncCall\FunctionFirstClassCallableRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnTagRector;
 use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
-use Rector\Php55\Rector\Class_\ClassConstantToSelfClassRector;
 use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
 use Rector\Php70\Rector\FuncCall\RandomFunctionRector;
 use Rector\Php70\Rector\MethodCall\ThisCallOnStaticMethodToStaticCallRector;
 use Rector\Php71\Rector\BinaryOp\BinaryOpBetweenNumberAndStringRector;
-use Rector\Php71\Rector\FuncCall\RemoveExtraParametersRector;
 use Rector\Php74\Rector\Closure\ClosureToArrowFunctionRector;
 use Rector\Php80\Rector\Class_\StringableForToStringRector;
-use Rector\Php80\Rector\ClassConstFetch\ClassOnThisVariableObjectRector;
 use Rector\Php80\Rector\Switch_\ChangeSwitchToMatchRector;
 use Rector\Php80\Rector\Ternary\GetDebugTypeRector;
 use Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector;
-use Rector\Php81\Rector\Property\ReadOnlyPropertyRector;
-use Rector\Php83\Rector\ClassConst\AddTypeToConstRector;
-use Rector\Php83\Rector\FuncCall\DynamicClassConstFetchRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\NarrowUnusedSetUpDefinedPropertyRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\YieldDataProviderRector;
 use Rector\PHPUnit\CodeQuality\Rector\ClassMethod\AddInstanceofAssertForNullableInstanceRector;
@@ -100,25 +92,24 @@ return RectorConfig::configure()
     ])
     ->withSkip([
         ...$skipPHPUnitSetList,
-        AddTypeToConstRector::class,
         ArrayToFirstClassCallableRector::class,
-        ArrowFunctionDelegatingCallToFirstClassCallableRector::class,
         BinaryOpBetweenNumberAndStringRector::class,
         ChangeSwitchToMatchRector::class,
-        ClassConstantToSelfClassRector::class,
-        ClassOnThisVariableObjectRector::class,
-        ClosureDelegatingCallToFirstClassCallableRector::class,
         ClosureToArrowFunctionRector::class,
-        DynamicClassConstFetchRector::class,
-        FunctionFirstClassCallableRector::class,
         GetDebugTypeRector::class,
         RandomFunctionRector::class,
-        ReadOnlyPropertyRector::class,
-        RemoveExtraParametersRector::class,
-        StringClassNameToClassConstantRector::class,
         StringableForToStringRector::class,
         ThisCallOnStaticMethodToStaticCallRector::class,
         'tests/Foundation/fixtures/bad-syntax-strategy.php',
+        // the closure is bound to the console kernel
+        ClosureDelegatingCallToFirstClassCallableRector::class => [
+            __DIR__.'/tests/Foundation/Cloud/ExceptionReportingTest.php',
+        ],
+        // PHPStan type assertions and a generated cache file
+        StringClassNameToClassConstantRector::class => [
+            __DIR__.'/tests/Integration/Routing/Fixtures/bootstrap/cache/services.php',
+            __DIR__.'/types',
+        ],
         ...array_fill_keys($closureReturnTypeRules, [
             __DIR__.'/config',
             __DIR__.'/src',

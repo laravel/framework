@@ -896,12 +896,12 @@ class SupportArrTest extends TestCase
         $this->assertTrue(Arr::hasAny($array, 'age'));
         $this->assertTrue(Arr::hasAny($array, 'city'));
         $this->assertFalse(Arr::hasAny($array, 'foo'));
-        $this->assertTrue(Arr::hasAny($array, 'name', 'email'));
+        $this->assertTrue(Arr::hasAny($array, 'name'));
         $this->assertTrue(Arr::hasAny($array, ['name', 'email']));
 
         $array = ['name' => 'Taylor', 'email' => 'foo'];
-        $this->assertTrue(Arr::hasAny($array, 'name', 'email'));
-        $this->assertFalse(Arr::hasAny($array, 'surname', 'password'));
+        $this->assertTrue(Arr::hasAny($array, 'name'));
+        $this->assertFalse(Arr::hasAny($array, 'surname'));
         $this->assertFalse(Arr::hasAny($array, ['surname', 'password']));
 
         $array = ['foo' => ['bar' => null, 'baz' => '']];

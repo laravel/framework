@@ -149,16 +149,16 @@ class AuthenticateMiddlewareTest extends TestCase
 
     public function testCustomDriverClosureBoundObjectIsAuthManager()
     {
-        $this->auth->extend(__CLASS__, fn () => $this);
-        $this->assertSame($this->auth, $this->auth->guard(__CLASS__));
+        $this->auth->extend(self::class, fn () => $this);
+        $this->assertSame($this->auth, $this->auth->guard(self::class));
     }
 
     public function testCustomDriverStatic()
     {
         $driver = new stdClass;
 
-        $this->auth->extend(__CLASS__, fn () => $driver);
-        $this->assertSame($driver, $this->auth->guard(__CLASS__));
+        $this->auth->extend(self::class, fn () => $driver);
+        $this->assertSame($driver, $this->auth->guard(self::class));
     }
 
     public function testCustomInvokableDriver()
@@ -166,8 +166,8 @@ class AuthenticateMiddlewareTest extends TestCase
         $driver = new stdClass;
         $creator = new CustomAuthDriver($driver);
 
-        $this->auth->extend(__CLASS__, $creator(...));
-        $this->assertSame($driver, $this->auth->guard(__CLASS__));
+        $this->auth->extend(self::class, $creator(...));
+        $this->assertSame($driver, $this->auth->guard(self::class));
     }
 
     public function testAuthManagerCanResolveBackedEnumGuard()
@@ -212,7 +212,7 @@ class AuthenticateMiddlewareTest extends TestCase
                 'guards' => [
                     'default' => ['driver' => 'default'],
                     'secondary' => ['driver' => 'secondary'],
-                    __CLASS__ => ['driver' => __CLASS__],
+                    self::class => ['driver' => self::class],
                 ],
             ],
         ]);

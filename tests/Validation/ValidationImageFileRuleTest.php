@@ -86,7 +86,6 @@ class ValidationImageFileRuleTest extends TestCase
         $this->passes(
             File::image()->dimensions(Rule::dimensions()->maxRatio(1 / 2)),
             UploadedFile::fake()->image('foo.png', 100, 300),
-            ['validation.dimensions'],
         );
 
         $this->passes(
