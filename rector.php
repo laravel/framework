@@ -99,7 +99,6 @@ return RectorConfig::configure()
         ArrayToFirstClassCallableRector::class,
         BinaryOpBetweenNumberAndStringRector::class,
         ChangeSwitchToMatchRector::class,
-        ClosureDelegatingCallToFirstClassCallableRector::class,
         ClosureToArrowFunctionRector::class,
         DynamicClassConstFetchRector::class,
         GetDebugTypeRector::class,
@@ -108,6 +107,10 @@ return RectorConfig::configure()
         StringableForToStringRector::class,
         ThisCallOnStaticMethodToStaticCallRector::class,
         'tests/Foundation/fixtures/bad-syntax-strategy.php',
+        // the closure is bound to the console kernel
+        ClosureDelegatingCallToFirstClassCallableRector::class => [
+            __DIR__.'/tests/Foundation/Cloud/ExceptionReportingTest.php',
+        ],
         // PHPStan type assertions and a generated cache file
         StringClassNameToClassConstantRector::class => [
             __DIR__.'/tests/Integration/Routing/Fixtures/bootstrap/cache/services.php',
