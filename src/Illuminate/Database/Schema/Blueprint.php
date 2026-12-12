@@ -173,20 +173,6 @@ class Blueprint
     }
 
     /**
-     * Get all of the commands matching the given names.
-     *
-     * @deprecated Will be removed in a future Laravel version.
-     *
-     * @param  array  $names
-     * @return \Illuminate\Support\Collection
-     */
-    protected function commandsNamed(array $names)
-    {
-        return (new Collection($this->commands))
-            ->filter(fn ($command) => in_array($command->name, $names));
-    }
-
-    /**
      * Add the commands that are implied by the blueprint's state.
      *
      * @return void
