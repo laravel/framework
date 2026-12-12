@@ -686,17 +686,6 @@ return [
                 'default' => false,
                 'description' => 'Indicate any provided migration file paths are pre-resolved absolute paths',
             ],
-            [
-                'name' => 'fullpath',
-                'shortcut' => null,
-                'negatable' => false,
-                'valueRequired' => false,
-                'valueOptional' => false,
-                'isArray' => false,
-                'acceptValue' => false,
-                'default' => false,
-                'description' => 'Output the full path of the migration (Deprecated)',
-            ],
         ],
     ],
     \Illuminate\Database\Console\Migrations\RefreshCommand::class => [
