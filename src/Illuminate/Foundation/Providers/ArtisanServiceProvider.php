@@ -93,6 +93,7 @@ use Illuminate\Foundation\Console\VendorPublishCommand;
 use Illuminate\Foundation\Console\ViewCacheCommand;
 use Illuminate\Foundation\Console\ViewClearCommand;
 use Illuminate\Foundation\Console\ViewMakeCommand;
+use Illuminate\Foundation\Console\WorkflowMakeCommand;
 use Illuminate\Foundation\DevCommands;
 use Illuminate\Notifications\Console\NotificationTableCommand;
 use Illuminate\Queue\Console\BatchesTableCommand;
@@ -117,6 +118,13 @@ use Illuminate\Routing\Console\MiddlewareMakeCommand;
 use Illuminate\Session\Console\SessionGarbageCollectCommand;
 use Illuminate\Session\Console\SessionTableCommand;
 use Illuminate\Support\ServiceProvider;
+use Illuminate\Workflow\Console\CancelCommand as WorkflowCancelCommand;
+use Illuminate\Workflow\Console\ListCommand as WorkflowListCommand;
+use Illuminate\Workflow\Console\PruneCommand as WorkflowPruneCommand;
+use Illuminate\Workflow\Console\RecoverCommand as WorkflowRecoverCommand;
+use Illuminate\Workflow\Console\RetryCommand as WorkflowRetryCommand;
+use Illuminate\Workflow\Console\ShowCommand as WorkflowShowCommand;
+use Illuminate\Workflow\Console\TableCommand as WorkflowTableCommand;
 
 class ArtisanServiceProvider extends ServiceProvider implements DeferrableProvider
 {
@@ -189,6 +197,12 @@ class ArtisanServiceProvider extends ServiceProvider implements DeferrableProvid
         'Up' => UpCommand::class,
         'ViewCache' => ViewCacheCommand::class,
         'ViewClear' => ViewClearCommand::class,
+        'WorkflowCancel' => WorkflowCancelCommand::class,
+        'WorkflowList' => WorkflowListCommand::class,
+        'WorkflowPrune' => WorkflowPruneCommand::class,
+        'WorkflowRecover' => WorkflowRecoverCommand::class,
+        'WorkflowRetry' => WorkflowRetryCommand::class,
+        'WorkflowShow' => WorkflowShowCommand::class,
     ];
 
     /**
@@ -245,6 +259,8 @@ class ArtisanServiceProvider extends ServiceProvider implements DeferrableProvid
         'TraitMake' => TraitMakeCommand::class,
         'VendorPublish' => VendorPublishCommand::class,
         'ViewMake' => ViewMakeCommand::class,
+        'WorkflowMake' => WorkflowMakeCommand::class,
+        'WorkflowTable' => WorkflowTableCommand::class,
     ];
 
     /**

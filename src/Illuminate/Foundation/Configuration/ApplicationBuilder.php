@@ -17,6 +17,7 @@ use Illuminate\Http\Middleware\PrefersJsonResponses;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Broadcast;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Workflow\WorkflowManager;
 use Laravel\Folio\Folio;
 use WeakMap;
 
@@ -104,6 +105,25 @@ class ApplicationBuilder
         }
 
         $this->pendingProviders[AppEventServiceProvider::class] = true;
+
+        return $this;
+    }
+
+    /**
+     * Configure workflow discovery for the application.
+     *
+     * @param  iterable<int, string>|bool  $discover
+     * @return $this
+     */
+    public function withWorkflows(iterable|bool $discover = true)
+    {
+        if (is_iterable($discover)) {
+            WorkflowManager::discoverWorkflowsWithin($discover);
+        }
+
+        if ($discover === false) {
+            WorkflowManager::disableWorkflowDiscovery();
+        }
 
         return $this;
     }

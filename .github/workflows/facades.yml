@@ -77,7 +77,8 @@ jobs:
             Illuminate\\Support\\Facades\\URL \
             Illuminate\\Support\\Facades\\Validator \
             Illuminate\\Support\\Facades\\View \
-            Illuminate\\Support\\Facades\\Vite
+            Illuminate\\Support\\Facades\\Vite \
+            Illuminate\\Support\\Facades\\Workflow
 
       - name: Commit facade docblocks
         uses: stefanzweifel/git-auto-commit-action@d0b01107b5db882071f96de5dd4b54961ea93f4c # v7
