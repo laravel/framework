@@ -1934,18 +1934,6 @@ class Blueprint
     }
 
     /**
-     * Get the table prefix.
-     *
-     * @deprecated Use DB::getTablePrefix()
-     *
-     * @return string
-     */
-    public function getPrefix()
-    {
-        return $this->connection->getTablePrefix();
-    }
-
-    /**
      * Get the columns on the blueprint.
      *
      * @return \Illuminate\Database\Schema\ColumnDefinition[]
