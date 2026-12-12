@@ -139,7 +139,7 @@ class ManagerTest extends TestCase
 
 class CustomDriver
 {
-    public function __construct(private object $object)
+    public function __construct(private readonly object $object)
     {
     }
 

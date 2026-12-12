@@ -35,7 +35,7 @@ class OutputStyle extends SymfonyStyle implements NewLineAware
      */
     public function __construct(
         InputInterface $input,
-        private OutputInterface $output,
+        private readonly OutputInterface $output,
     ) {
         parent::__construct($input, $output);
     }

@@ -813,7 +813,7 @@ class QueueRetryCommandTestJob
 
 class QueueRetryCommandTestJobWithRetryUntil
 {
-    public function __construct(private int $retryUntil = 0)
+    public function __construct(private readonly int $retryUntil = 0)
     {
         //
     }

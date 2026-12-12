@@ -669,7 +669,7 @@ class DateObjectCaster implements CastsAttributes
 
 class DateTimezoneCasterWithObjectCaching implements CastsAttributes
 {
-    public function __construct(private string $timezone = 'UTC')
+    public function __construct(private readonly string $timezone = 'UTC')
     {
     }
 

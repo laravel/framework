@@ -2295,7 +2295,7 @@ class HttpClientTest extends TestCase
         $apiClient = new class($this->factory->buildClient())
         {
             public function __construct(
-                private GuzzleClient $client,
+                private readonly GuzzleClient $client,
             ) {
             }
 

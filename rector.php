@@ -22,7 +22,6 @@ use Rector\Php80\Rector\ClassConstFetch\ClassOnThisVariableObjectRector;
 use Rector\Php80\Rector\Switch_\ChangeSwitchToMatchRector;
 use Rector\Php80\Rector\Ternary\GetDebugTypeRector;
 use Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector;
-use Rector\Php81\Rector\Property\ReadOnlyPropertyRector;
 use Rector\Php83\Rector\ClassConst\AddTypeToConstRector;
 use Rector\Php83\Rector\FuncCall\DynamicClassConstFetchRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\NarrowUnusedSetUpDefinedPropertyRector;
@@ -109,7 +108,6 @@ return RectorConfig::configure()
         DynamicClassConstFetchRector::class,
         GetDebugTypeRector::class,
         RandomFunctionRector::class,
-        ReadOnlyPropertyRector::class,
         RemoveExtraParametersRector::class,
         StringClassNameToClassConstantRector::class,
         StringableForToStringRector::class,

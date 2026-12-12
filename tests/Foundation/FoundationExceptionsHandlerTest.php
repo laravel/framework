@@ -1138,7 +1138,7 @@ class FakeErrorViewFactory implements ViewFactory
 
 class CustomReporter
 {
-    public function __construct(private ReportingService $service)
+    public function __construct(private readonly ReportingService $service)
     {
     }
 

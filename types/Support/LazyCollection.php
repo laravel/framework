@@ -968,7 +968,7 @@ class LazyZoo
     /**
      * @var \Illuminate\Support\Collection<int, LazyAnimal>
      */
-    private Collection $animals;
+    private readonly Collection $animals;
 
     public function __construct()
     {

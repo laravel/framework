@@ -28,8 +28,8 @@ class AssertableJson implements Arrayable
      * @param  string|null  $path  The "dot" path to the current scope.
      */
     protected function __construct(
-        private array $props,
-        private ?string $path = null,
+        private readonly array $props,
+        private readonly ?string $path = null,
     ) {
     }
 
