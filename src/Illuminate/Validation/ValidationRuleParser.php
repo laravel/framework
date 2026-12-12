@@ -170,11 +170,13 @@ class ValidationRuleParser
 
                         $compiled = $rule->compile($key, $value, $data, $context);
 
-                        $this->implicitAttributes = array_merge_recursive(
-                            $compiled->implicitAttributes,
-                            $this->implicitAttributes,
-                            [$attribute => [$key]]
-                        );
+                        foreach ($compiled->implicitAttributes as $implicitAttribute => $implicitKeys) {
+                            foreach ($implicitKeys as $implicitKey) {
+                                $this->implicitAttributes[$implicitAttribute][] = $implicitKey;
+                            }
+                        }
+
+                        $this->implicitAttributes[$attribute][] = $key;
 
                         foreach ($compiled->rules as $compiledAttribute => $compiledRules) {
                             $this->mergeRulesForAttributeInto($results, $compiledAttribute, $compiledRules);
