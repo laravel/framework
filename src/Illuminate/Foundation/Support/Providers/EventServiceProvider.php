@@ -135,7 +135,7 @@ class EventServiceProvider extends ServiceProvider
      */
     public function shouldDiscoverEvents()
     {
-        return $this::class === __CLASS__ && static::$shouldDiscoverEvents === true;
+        return $this::class === self::class && static::$shouldDiscoverEvents === true;
     }
 
     /**

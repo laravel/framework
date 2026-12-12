@@ -109,6 +109,6 @@ class BroadcastNotificationCreated implements ShouldBroadcast
     {
         return method_exists($this->notification, 'broadcastAs')
             ? $this->notification->broadcastAs()
-            : __CLASS__;
+            : self::class;
     }
 }

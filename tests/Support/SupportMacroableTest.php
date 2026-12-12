@@ -23,10 +23,10 @@ class SupportMacroableTest extends TestCase
     public function testRegisterMacro()
     {
         $macroable = $this->macroable;
-        $macroable::macro(__CLASS__, function (): string {
+        $macroable::macro(self::class, function (): string {
             return 'Taylor';
         });
-        $this->assertSame('Taylor', $macroable::{__CLASS__}());
+        $this->assertSame('Taylor', $macroable::{self::class}());
     }
 
     public function testHasMacro()
@@ -42,10 +42,10 @@ class SupportMacroableTest extends TestCase
     public function testRegisterMacroAndCallWithoutStatic()
     {
         $macroable = $this->macroable;
-        $macroable::macro(__CLASS__, function (): string {
+        $macroable::macro(self::class, function (): string {
             return 'Taylor';
         });
-        $this->assertSame('Taylor', $macroable->{__CLASS__}());
+        $this->assertSame('Taylor', $macroable->{self::class}());
     }
 
     public function testWhenCallingMacroClosureIsBoundToObject()

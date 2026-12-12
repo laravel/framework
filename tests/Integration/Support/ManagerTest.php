@@ -20,8 +20,8 @@ class ManagerTest extends TestCase
     public function testCustomDriverClosureBoundObjectIsManager()
     {
         $manager = new NullableManager($this->app);
-        $manager->extend(__CLASS__, fn () => $this);
-        $this->assertSame($manager, $manager->driver(__CLASS__));
+        $manager->extend(self::class, fn () => $this);
+        $this->assertSame($manager, $manager->driver(self::class));
     }
 
     public function testCustomDriverStaticClosure()
@@ -29,8 +29,8 @@ class ManagerTest extends TestCase
         $manager = new NullableManager($this->app);
         $driver = new stdClass;
 
-        $manager->extend(__CLASS__, static fn () => $driver);
-        $this->assertSame($driver, $manager->driver(__CLASS__));
+        $manager->extend(self::class, static fn () => $driver);
+        $this->assertSame($driver, $manager->driver(self::class));
     }
 
     public function testInvokableObjectDriverClosure()
@@ -39,8 +39,8 @@ class ManagerTest extends TestCase
         $driver = new stdClass;
         $creator = new CustomDriver($driver);
 
-        $manager->extend(__CLASS__, $creator(...));
-        $this->assertSame($driver, $manager->driver(__CLASS__));
+        $manager->extend(self::class, $creator(...));
+        $this->assertSame($driver, $manager->driver(self::class));
     }
 
     public function testEnumDriverCanBeResolved()

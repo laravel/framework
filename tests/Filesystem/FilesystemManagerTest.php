@@ -763,8 +763,8 @@ class FilesystemManagerTest extends TestCase
                 ],
             ];
         }));
-        $manager->extend(__CLASS__, fn () => $this);
-        $this->assertSame($manager, $manager->disk(__CLASS__));
+        $manager->extend(self::class, fn () => $this);
+        $this->assertSame($manager, $manager->disk(self::class));
     }
 
     public function testCustomDriverStaticClosure()
@@ -779,8 +779,8 @@ class FilesystemManagerTest extends TestCase
 
         $driver = new stdClass;
 
-        $manager->extend(__CLASS__, static fn () => $driver);
-        $this->assertSame($driver, $manager->disk(__CLASS__));
+        $manager->extend(self::class, static fn () => $driver);
+        $this->assertSame($driver, $manager->disk(self::class));
     }
 
     public function testInvokableObjectDriverClosure()
@@ -796,8 +796,8 @@ class FilesystemManagerTest extends TestCase
         $driver = new stdClass;
         $creator = new CustomFilesystemDriver($driver);
 
-        $manager->extend(__CLASS__, $creator(...));
-        $this->assertSame($driver, $manager->disk(__CLASS__));
+        $manager->extend(self::class, $creator(...));
+        $this->assertSame($driver, $manager->disk(self::class));
     }
 
     // public function testKeepTrackOfAdapterDecoration()

@@ -138,7 +138,7 @@ class FoundationDevListCommandTest extends TestCase
         $output = $this->getJsonOutput();
 
         $this->assertArrayHasKey('source', $output[0]);
-        $this->assertStringContainsString(__CLASS__, $output[0]['source']);
+        $this->assertStringContainsString(self::class, $output[0]['source']);
     }
 
     public function testFormatSourceWithClassAndFunction()
