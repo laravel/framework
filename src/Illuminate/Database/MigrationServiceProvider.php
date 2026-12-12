@@ -162,9 +162,7 @@ class MigrationServiceProvider extends ServiceProvider implements DeferrableProv
             // creation of the migrations, and may be extended by these developers.
             $creator = $app['migration.creator'];
 
-            $composer = $app['composer'];
-
-            return new MigrateMakeCommand($creator, $composer);
+            return new MigrateMakeCommand($creator);
         });
     }
 

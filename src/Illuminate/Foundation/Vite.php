@@ -604,7 +604,9 @@ class Vite implements Htmlable
             && ! array_key_exists($this->integrityKey, $chunk ?? [])
             && $this->scriptTagAttributesResolvers === []
             && $this->styleTagAttributesResolvers === []) {
-            return $this->makeTag($url);
+            return $this->isCssPath($url)
+                ? $this->makeStylesheetTagWithAttributes($url, [])
+                : $this->makeScriptTagWithAttributes($url, []);
         }
 
         if ($this->isCssPath($url)) {
@@ -726,49 +728,6 @@ class Vite implements Htmlable
         }
 
         return $attributes;
-    }
-
-    /**
-     * Generate an appropriate tag for the given URL in HMR mode.
-     *
-     * @deprecated Will be removed in a future Laravel version.
-     *
-     * @param  string  $url
-     * @return string
-     */
-    protected function makeTag($url)
-    {
-        if ($this->isCssPath($url)) {
-            return $this->makeStylesheetTag($url);
-        }
-
-        return $this->makeScriptTag($url);
-    }
-
-    /**
-     * Generate a script tag for the given URL.
-     *
-     * @deprecated Will be removed in a future Laravel version.
-     *
-     * @param  string  $url
-     * @return string
-     */
-    protected function makeScriptTag($url)
-    {
-        return $this->makeScriptTagWithAttributes($url, []);
-    }
-
-    /**
-     * Generate a stylesheet tag for the given URL in HMR mode.
-     *
-     * @deprecated Will be removed in a future Laravel version.
-     *
-     * @param  string  $url
-     * @return string
-     */
-    protected function makeStylesheetTag($url)
-    {
-        return $this->makeStylesheetTagWithAttributes($url, []);
     }
 
     /**
@@ -963,7 +922,7 @@ class Vite implements Htmlable
      * @param  string  $buildDirectory
      * @return array
      *
-     * @throws \Illuminate\Foundation\ViteManifestNotFoundException
+     * @throws \Illuminate\Foundation\ViteException
      */
     protected function manifest($buildDirectory)
     {
@@ -971,7 +930,7 @@ class Vite implements Htmlable
 
         if (! isset(static::$manifests[$path])) {
             if (! is_file($path)) {
-                throw new ViteManifestNotFoundException("Vite manifest not found at: $path");
+                throw new ViteException("Vite manifest not found at: $path");
             }
 
             static::$manifests[$path] = json_decode(file_get_contents($path), true);

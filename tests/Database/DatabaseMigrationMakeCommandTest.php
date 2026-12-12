@@ -5,7 +5,6 @@ namespace Illuminate\Tests\Database;
 use Illuminate\Database\Console\Migrations\MigrateMakeCommand;
 use Illuminate\Database\Migrations\MigrationCreator;
 use Illuminate\Foundation\Application;
-use Illuminate\Support\Composer;
 use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
@@ -19,8 +18,7 @@ class DatabaseMigrationMakeCommandTest extends TestCase
     public function testBasicCreateDumpsAutoload()
     {
         $creator = Double::for(MigrationCreator::class);
-        $composer = Double::for(Composer::class);
-        $command = new MigrateMakeCommand($creator, $composer);
+        $command = new MigrateMakeCommand($creator);
         $app = new Application;
         $app->useDatabasePath(__DIR__);
         $command->setLaravel($app);
@@ -32,10 +30,7 @@ class DatabaseMigrationMakeCommandTest extends TestCase
     public function testBasicCreateGivesCreatorProperArguments()
     {
         $creator = Double::for(MigrationCreator::class);
-        $command = new MigrateMakeCommand(
-            $creator,
-            Double::for(Composer::class)
-        );
+        $command = new MigrateMakeCommand($creator);
         $app = new Application;
         $app->useDatabasePath(__DIR__);
         $command->setLaravel($app);
@@ -47,10 +42,7 @@ class DatabaseMigrationMakeCommandTest extends TestCase
     public function testBasicCreateGivesCreatorProperArgumentsWhenNameIsStudlyCase()
     {
         $creator = Double::for(MigrationCreator::class);
-        $command = new MigrateMakeCommand(
-            $creator,
-            Double::for(Composer::class)
-        );
+        $command = new MigrateMakeCommand($creator);
         $app = new Application;
         $app->useDatabasePath(__DIR__);
         $command->setLaravel($app);
@@ -62,10 +54,7 @@ class DatabaseMigrationMakeCommandTest extends TestCase
     public function testBasicCreateGivesCreatorProperArgumentsWhenTableIsSet()
     {
         $creator = Double::for(MigrationCreator::class);
-        $command = new MigrateMakeCommand(
-            $creator,
-            Double::for(Composer::class)
-        );
+        $command = new MigrateMakeCommand($creator);
         $app = new Application;
         $app->useDatabasePath(__DIR__);
         $command->setLaravel($app);
@@ -77,10 +66,7 @@ class DatabaseMigrationMakeCommandTest extends TestCase
     public function testBasicCreateGivesCreatorProperArgumentsWhenCreateTablePatternIsFound()
     {
         $creator = Double::for(MigrationCreator::class);
-        $command = new MigrateMakeCommand(
-            $creator,
-            Double::for(Composer::class)
-        );
+        $command = new MigrateMakeCommand($creator);
         $app = new Application;
         $app->useDatabasePath(__DIR__);
         $command->setLaravel($app);
@@ -92,10 +78,7 @@ class DatabaseMigrationMakeCommandTest extends TestCase
     public function testCanSpecifyPathToCreateMigrationsIn()
     {
         $creator = Double::for(MigrationCreator::class);
-        $command = new MigrateMakeCommand(
-            $creator,
-            Double::for(Composer::class)
-        );
+        $command = new MigrateMakeCommand($creator);
         $app = new Application;
         $command->setLaravel($app);
         $app->setBasePath('/home/laravel');
