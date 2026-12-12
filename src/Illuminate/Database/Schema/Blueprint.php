@@ -1986,20 +1986,6 @@ class Blueprint
     }
 
     /**
-     * Get the columns on the blueprint that should be changed.
-     *
-     * @deprecated Will be removed in a future Laravel version.
-     *
-     * @return \Illuminate\Database\Schema\ColumnDefinition[]
-     */
-    public function getChangedColumns()
-    {
-        return array_filter($this->columns, function ($column) {
-            return (bool) $column->change;
-        });
-    }
-
-    /**
      * Get the default time precision.
      */
     protected function defaultTimePrecision(): ?int
