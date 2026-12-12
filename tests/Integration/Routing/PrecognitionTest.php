@@ -18,7 +18,7 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\Validator;
 use Orchestra\Testbench\TestCase;
 
-function fail()
+function fail(): never
 {
     throw new Exception('This code should not be reached.');
 }
