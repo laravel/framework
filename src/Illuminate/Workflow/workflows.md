@@ -304,7 +304,9 @@ try {
 }
 ```
 
-Sleeping and waiting end the current advance by throwing an internal exception, which a `catch (Throwable)` block will also catch. Once a run is suspended, every further step, sleep, or wait in the same advance rethrows the suspension, and the advance ends as suspended even if the exception is swallowed. Catch `StepFailedException` when compensating a failed step. Code in `finally` executes during suspension, and an exception thrown there fails the run.
+A sleep, a wait, or a retry delay pauses the workflow without entering `catch` blocks, even `catch (Throwable)`. If the step exhausts its attempts, you can catch `StepFailedException` to compensate for it.
+
+Laravel runs each advance in a fresh PHP Fiber. When the workflow pauses, Laravel discards the Fiber and keeps the journal. PHP still runs `finally` blocks during cleanup, so use them to release local resources. Starting another workflow operation from cleanup or throwing an exception there fails the run. Do not suspend or retain the workflow's Fiber yourself.
 
 Compensated runs may not be retried, since the `workflow:retry` command refuses runs that ran further steps after their failure. Instead, start a new run.
 
@@ -370,6 +372,16 @@ $started->outcome; // StartOutcome::New or StartOutcome::Existing...
 ### Database Transactions
 
 Runs started or resumed inside a database transaction are written as part of that transaction, and their first advance is dispatched only after the transaction commits. If the transaction is rolled back, the run never existed. To receive this guarantee, keep the workflow tables on the same database connection as your application's data.
+
+Inside `handle`, keep a transaction within a single step. A workflow cannot suspend with a Laravel transaction it opened still in progress. Complete the transaction before waiting for another process:
+
+```php
+$run->do('reserve stock', fn () => DB::transaction(
+    fn () => $inventory->reserve($this->orderId)
+));
+
+$run->waitFor("payments.{$this->orderId}.confirmed");
+```
 
 <a name="deploying-workflows"></a>
 ## Deploying Workflows

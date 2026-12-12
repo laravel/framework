@@ -51,6 +51,62 @@ class DatabaseWorkflowTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_suspending_in_a_transaction_rolls_back_and_fails_the_run()
+    {
+        Queue::fake();
+        Exceptions::fake();
+
+        $id = Workflow::start(new WaitsInTransaction);
+        Workflow::advance($id);
+
+        $run = Workflow::find($id);
+        $this->assertSame(Status::Failed, $run['record']->status);
+        $this->assertStringContainsString('Cannot suspend a workflow inside a database transaction', $run['record']->error);
+        $this->assertEmpty($run['entries']);
+        $this->assertDatabaseCount('workflow_waits', 0);
+        $this->assertSame(0, DB::transactionLevel());
+        $this->assertFalse(DB::getPdo()->inTransaction());
+    }
+
+    public function test_manual_transactions_are_cleaned_up_without_rolling_back_the_callers_transaction()
+    {
+        Queue::fake();
+        Exceptions::fake();
+
+        DB::transaction(function () {
+            $id = Workflow::start(new LeavesTransactionOpen);
+            Workflow::advance($id);
+
+            $this->assertSame(Status::Failed, Workflow::find($id)['record']->status);
+            $this->assertStringContainsString('Cannot suspend', Workflow::find($id)['record']->error);
+            $this->assertSame(1, DB::transactionLevel());
+            $this->assertTrue(DB::getPdo()->inTransaction());
+
+            $next = Workflow::start(new CommitsBeforeWaiting);
+            Workflow::advance($next);
+            $this->assertSame(Status::Waiting, Workflow::find($next)['record']->status);
+            $this->assertSame(1, DB::transactionLevel());
+        });
+
+        $this->assertFalse(DB::getPdo()->inTransaction());
+    }
+
+    public function test_cleanup_cannot_leave_a_transaction_open_on_another_connection()
+    {
+        Queue::fake();
+        Exceptions::fake();
+
+        config(['database.connections.secondary' => config('database.connections.testing')]);
+
+        $id = Workflow::start(new OpensTransactionDuringCleanup);
+        Workflow::advance($id);
+
+        $this->assertSame(Status::Failed, Workflow::find($id)['record']->status);
+        $this->assertStringContainsString('left a database transaction open', Workflow::find($id)['record']->error);
+        $this->assertSame(0, DB::connection('secondary')->transactionLevel());
+        $this->assertFalse(DB::connection('secondary')->getPdo()->inTransaction());
+    }
+
     public function test_sync_queue_leaves_delayed_work_for_recovery()
     {
         config(['queue.default' => 'sync']);
@@ -570,6 +626,46 @@ class FailsToCompensate extends BaseWorkflow
             $run->do('charge', fn () => throw new RuntimeException('declined'), tries: 1);
         } catch (StepFailedException) {
             $run->do('undo', fn () => throw new RuntimeException('offline'), tries: 1);
+        }
+    }
+}
+
+class WaitsInTransaction extends BaseWorkflow
+{
+    public function handle(Run $run): void
+    {
+        DB::transaction(fn () => $run->waitFor('payment'));
+    }
+}
+
+class LeavesTransactionOpen extends BaseWorkflow
+{
+    public function handle(Run $run): void
+    {
+        DB::beginTransaction();
+
+        $run->sleep(60);
+    }
+}
+
+class CommitsBeforeWaiting extends BaseWorkflow
+{
+    public function handle(Run $run): void
+    {
+        $run->step('read', fn () => DB::transaction(fn () => DB::scalar('select 1')));
+
+        $run->sleep(60);
+    }
+}
+
+class OpensTransactionDuringCleanup extends BaseWorkflow
+{
+    public function handle(Run $run): void
+    {
+        try {
+            $run->sleep(60);
+        } finally {
+            DB::connection('secondary')->beginTransaction();
         }
     }
 }

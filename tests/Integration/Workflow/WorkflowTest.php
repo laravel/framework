@@ -2,6 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Workflow;
 
+use Fiber;
 use Illuminate\Contracts\Config\Repository as Config;
 use Illuminate\Queue\Attributes\Backoff;
 use Illuminate\Queue\Attributes\Connection;
@@ -34,6 +35,7 @@ use Orchestra\Testbench\TestCase;
 use RuntimeException;
 use SplFileInfo;
 use Throwable;
+use WeakReference;
 
 class WorkflowTest extends TestCase
 {
@@ -232,7 +234,7 @@ class WorkflowTest extends TestCase
         $run->advance()->assertFailed('Step [fragile] was interrupted on its final attempt, because its worker stopped or its lease expired.');
     }
 
-    public function test_catching_a_suspension_does_not_run_compensating_steps()
+    public function test_waiting_does_not_enter_the_compensation_handler()
     {
         CompensatesOnFailure::$log = [];
 
@@ -245,13 +247,56 @@ class WorkflowTest extends TestCase
         $this->assertSame(['charge', 'ship'], CompensatesOnFailure::$log);
     }
 
-    public function test_swallowing_a_suspension_still_suspends_the_run()
+    public function test_suspensions_bypass_catch_and_release_the_stack_before_the_next_advance()
     {
-        Workflow::test(new SwallowsSuspension)
-            ->assertWaitingFor('reply')
-            ->resume('reply', 'hello')
-            ->assertCompleted()
-            ->assertOutput('hello');
+        TracksExecution::$events = [];
+
+        $run = Workflow::test(new TracksExecution)->assertSleeping();
+        $this->assertSame(['cleanup'], TracksExecution::$events);
+        $this->assertNull(TracksExecution::$fiber->get());
+
+        $this->travel(1)->minute();
+        $run->advance()->assertWaiting();
+        $this->assertSame(['cleanup', 'cleanup'], TracksExecution::$events);
+        $this->assertNull(TracksExecution::$fiber->get());
+
+        $run->fastForward()->assertWaitingFor('reply');
+        $this->assertSame(['cleanup', 'cleanup', 'cleanup'], TracksExecution::$events);
+        $this->assertNull(TracksExecution::$fiber->get());
+
+        $run->resume('reply', 'hello')->assertCompleted()->assertOutput('hello');
+        $this->assertSame(['cleanup', 'cleanup', 'cleanup', 'cleanup'], TracksExecution::$events);
+    }
+
+    public function test_real_failures_still_reach_a_broad_catch()
+    {
+        TracksExecution::$events = [];
+
+        Workflow::test(new TracksExecution(fail: true))->fastForward()->assertCompleted()->assertOutput('compensated');
+
+        $this->assertSame(['cleanup', 'cleanup', StepFailedException::class, 'cleanup'], TracksExecution::$events);
+    }
+
+    public function test_only_the_workflow_can_suspend_its_own_fiber()
+    {
+        Workflow::test(new SuspendsDirectly)->assertFailed('suspending the Fiber directly');
+        Workflow::test(new SuspendsNestedFiber)->assertFailed('active workflow Fiber');
+    }
+
+    public function test_a_retained_fiber_cannot_leave_the_run_waiting()
+    {
+        try {
+            Workflow::test(new RetainsExecutionFiber)->assertFailed('must not retain a reference');
+        } finally {
+            RetainsExecutionFiber::$fiber = null;
+        }
+    }
+
+    public function test_cleanup_cannot_dispatch_another_step()
+    {
+        Workflow::test(new RunsStepDuringCleanup)
+            ->assertFailed('active workflow Fiber')
+            ->assertStepNotRan('refund');
     }
 
     public function test_resumes_report_whether_the_run_was_waiting_for_the_value()
@@ -647,6 +692,8 @@ class CompensatesOnFailure extends BaseWorkflow
 
             return 'shipped';
         } catch (Throwable $e) {
+            static::$log[] = 'caught';
+
             $run->do('refund', function () {
                 static::$log[] = 'refund';
             });
@@ -656,14 +703,76 @@ class CompensatesOnFailure extends BaseWorkflow
     }
 }
 
-class SwallowsSuspension extends BaseWorkflow
+class TracksExecution extends BaseWorkflow
 {
+    public static array $events = [];
+
+    public static WeakReference $fiber;
+
+    public function __construct(public bool $fail = false)
+    {
+    }
+
     public function handle(Run $run): string
     {
+        static::$fiber = WeakReference::create(Fiber::getCurrent());
+
         try {
+            $run->sleep(60);
+
+            $run->do('charge', function (Attempt $attempt) {
+                if ($attempt->number === 1 || $this->fail) {
+                    throw new RuntimeException('Payment declined.');
+                }
+            }, tries: 2, backoff: 10);
+
             return $run->waitFor('reply');
-        } catch (Throwable) {
-            return 'swallowed';
+        } catch (Throwable $e) {
+            static::$events[] = $e::class;
+
+            return 'compensated';
+        } finally {
+            static::$events[] = 'cleanup';
+        }
+    }
+}
+
+class SuspendsDirectly extends BaseWorkflow
+{
+    public function handle(Run $run): void
+    {
+        Fiber::suspend();
+    }
+}
+
+class SuspendsNestedFiber extends BaseWorkflow
+{
+    public function handle(Run $run): void
+    {
+        (new Fiber(fn () => $run->sleep(10)))->start();
+    }
+}
+
+class RetainsExecutionFiber extends BaseWorkflow
+{
+    public static ?Fiber $fiber = null;
+
+    public function handle(Run $run): void
+    {
+        static::$fiber = Fiber::getCurrent();
+
+        $run->sleep(60);
+    }
+}
+
+class RunsStepDuringCleanup extends BaseWorkflow
+{
+    public function handle(Run $run): void
+    {
+        try {
+            $run->sleep(10);
+        } finally {
+            $run->do('refund', fn () => null);
         }
     }
 }

@@ -15,7 +15,6 @@ use Illuminate\Workflow\Exceptions\ReleaseStepException;
 use Illuminate\Workflow\Exceptions\StepFailedException;
 use Illuminate\Workflow\Exceptions\StepTimedOutException;
 use Illuminate\Workflow\Exceptions\WorkflowException;
-use Illuminate\Workflow\Exceptions\WorkflowSuspended;
 use Throwable;
 
 class Run
@@ -52,11 +51,6 @@ class Run
     protected int $tokens = 0;
 
     /**
-     * The suspension that ended this advance, if any.
-     */
-    protected ?WorkflowSuspended $suspension = null;
-
-    /**
      * The step callback currently executing, if any.
      */
     protected ?string $activeStep = null;
@@ -75,6 +69,7 @@ class Run
         protected DateTimeInterface $startedAt,
         protected Store $store,
         protected Container $container,
+        protected WorkflowExecution $execution,
         protected int $leaseSeconds = Engine::LEASE_SECONDS,
         iterable $entries = [],
         protected array $attributes = [],
@@ -265,7 +260,7 @@ class Run
         $received = $raw !== null;
 
         if (! $received && ($entry->wakeAt === null || $entry->wakeAt > $now)) {
-            $this->suspend($entry->wakeAt);
+            $this->execution->suspend($entry->wakeAt);
         }
 
         $entry->status = Status::Completed;
@@ -305,7 +300,7 @@ class Run
             }
 
             if ($recorded->wakeAt !== null && $recorded->wakeAt > $startedAt) {
-                $this->suspend($recorded->wakeAt);
+                $this->execution->suspend($recorded->wakeAt);
             }
 
             $tried = $recorded->tries;
@@ -361,7 +356,7 @@ class Run
 
         $this->record($entry);
 
-        $this->suspend($entry->wakeAt);
+        $this->execution->suspend($entry->wakeAt);
     }
 
     /**
@@ -404,7 +399,7 @@ class Run
             $value = $this->container->call($callback, [
                 Attempt::class => new Attempt($this->id, $name, $number),
             ]);
-        } catch (WorkflowSuspended|LeaseLostException $e) {
+        } catch (LeaseLostException $e) {
             throw $e;
         } catch (Throwable $e) {
             return [null, $e];
@@ -480,7 +475,7 @@ class Run
         }
 
         if ($entry->wakeAt !== null && $entry->wakeAt > $now) {
-            $this->suspend($entry->wakeAt);
+            $this->execution->suspend($entry->wakeAt);
         }
 
         $entry->status = Status::Completed;
@@ -502,9 +497,7 @@ class Run
             ));
         }
 
-        if ($this->suspension !== null) {
-            throw $this->suspension;
-        }
+        $this->execution->ensureRunning();
 
         $key = $this->entryKey($kind, $name);
 
@@ -537,26 +530,6 @@ class Run
         $this->store->record($this->id, $this->lease, $entry);
 
         $this->journal[$this->entryKey($entry->kind, $entry->name)] = $entry;
-    }
-
-    /**
-     * Suspend the run until the given time, or until a value is resumed when null.
-     *
-     * @throws \Illuminate\Workflow\Exceptions\WorkflowSuspended
-     */
-    protected function suspend(?DateTimeInterface $wakeAt): never
-    {
-        throw $this->suspension = new WorkflowSuspended($wakeAt);
-    }
-
-    /**
-     * Get the suspension that ended this advance, even if the workflow caught it.
-     *
-     * @internal
-     */
-    public function suspension(): ?WorkflowSuspended
-    {
-        return $this->suspension;
     }
 
     /**

@@ -530,6 +530,8 @@ class Engine implements Dispatcher
             ));
         }
 
+        $execution = new WorkflowExecution($this->container->bound('db') ? $this->container->make('db') : null);
+
         $run = new Run(
             id: $record->id,
             lease: $lease,
@@ -537,26 +539,25 @@ class Engine implements Dispatcher
             startedAt: $record->createdAt ?? $this->currentTime(),
             store: $this->store,
             container: $this->container,
+            execution: $execution,
             leaseSeconds: $this->leaseSeconds,
             entries: $claim->entries,
             attributes: $record->attributes,
             replacements: $replacements,
         );
 
-        $output = null;
-
         try {
-            $output = $this->container->call([$workflow, 'handle'], [Run::class => $run]);
+            $output = $execution->execute(fn () => $this->container->call([$workflow, 'handle'], [Run::class => $run]));
         } catch (LeaseLostException) {
             return $done;
         } catch (Throwable $e) {
-            if ($e !== $run->suspension()) {
-                return $this->failAdvance($record, $lease, $workflow, $e);
-            }
+            return $this->failAdvance($record, $lease, $workflow, $e);
         }
 
-        if (($suspension = $run->suspension()) !== null) {
-            return $this->releaseLease($record, $lease, $run, new Outcome(Status::Waiting, wakeAt: $suspension->wakeAt, context: $record->clearMissingWorkflowAttempts()))
+        if ($suspension = $execution->suspension) {
+            $suspension->context = $record->clearMissingWorkflowAttempts();
+
+            return $this->releaseLease($record, $lease, $run, $suspension)
                 ? new AdvanceResult($record, $suspension->wakeAt)
                 : $done;
         }
