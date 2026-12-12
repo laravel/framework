@@ -107,10 +107,14 @@ return RectorConfig::configure()
         GetDebugTypeRector::class,
         RandomFunctionRector::class,
         RemoveExtraParametersRector::class,
-        StringClassNameToClassConstantRector::class,
         StringableForToStringRector::class,
         ThisCallOnStaticMethodToStaticCallRector::class,
         'tests/Foundation/fixtures/bad-syntax-strategy.php',
+        // PHPStan type assertions and a generated cache file
+        StringClassNameToClassConstantRector::class => [
+            __DIR__.'/tests/Integration/Routing/Fixtures/bootstrap/cache/services.php',
+            __DIR__.'/types',
+        ],
         ...array_fill_keys($closureReturnTypeRules, [
             __DIR__.'/config',
             __DIR__.'/src',
