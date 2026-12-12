@@ -304,6 +304,18 @@ class SupportHelpersTest extends TestCase
         $this->assertNull(data_get($arrayAccess, 'email', 'Not found'));
     }
 
+    public function testDataGetWithPlainArrayKeys()
+    {
+        $array = ['a' => null, '1' => 'one', 'b' => ['c' => false, '0' => 'zero']];
+
+        $this->assertNull(data_get($array, 'a', 'Not found'));
+        $this->assertSame('one', data_get($array, '1'));
+        $this->assertFalse(data_get($array, 'b.c', 'Not found'));
+        $this->assertSame('zero', data_get($array, 'b.0'));
+        $this->assertSame('Not found', data_get($array, 'b.x', 'Not found'));
+        $this->assertFalse(data_get($array, ['b', 'c'], 'Not found'));
+    }
+
     public function testDataGetWithNestedArrays()
     {
         $array = [
