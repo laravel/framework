@@ -626,18 +626,6 @@ class Kernel implements KernelContract
      * Get the application's route middleware aliases.
      *
      * @return array
-     *
-     * @deprecated
-     */
-    public function getRouteMiddleware()
-    {
-        return $this->getMiddlewareAliases();
-    }
-
-    /**
-     * Get the application's route middleware aliases.
-     *
-     * @return array
      */
     public function getMiddlewareAliases()
     {
