@@ -18,7 +18,6 @@ use Rector\Php71\Rector\BinaryOp\BinaryOpBetweenNumberAndStringRector;
 use Rector\Php71\Rector\FuncCall\RemoveExtraParametersRector;
 use Rector\Php74\Rector\Closure\ClosureToArrowFunctionRector;
 use Rector\Php80\Rector\Class_\StringableForToStringRector;
-use Rector\Php80\Rector\ClassConstFetch\ClassOnThisVariableObjectRector;
 use Rector\Php80\Rector\Switch_\ChangeSwitchToMatchRector;
 use Rector\Php80\Rector\Ternary\GetDebugTypeRector;
 use Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector;
@@ -102,7 +101,6 @@ return RectorConfig::configure()
         ArrowFunctionDelegatingCallToFirstClassCallableRector::class,
         BinaryOpBetweenNumberAndStringRector::class,
         ChangeSwitchToMatchRector::class,
-        ClassOnThisVariableObjectRector::class,
         ClosureDelegatingCallToFirstClassCallableRector::class,
         ClosureToArrowFunctionRector::class,
         DynamicClassConstFetchRector::class,
