@@ -518,6 +518,8 @@ class Engine implements Dispatcher
             replacements: $replacements,
         );
 
+        $output = null;
+
         try {
             $output = $this->container->call([$workflow, 'handle'], [Run::class => $run]);
         } catch (LeaseLostException) {
