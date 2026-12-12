@@ -1224,6 +1224,27 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('test-url', $url->route('foo'));
     }
 
+    public function testMissingNamedRouteResolverCanBeRetrievedAndChained()
+    {
+        $url = new UrlGenerator(
+            new RouteCollection,
+            Request::create('http://www.foo.com/')
+        );
+
+        $this->assertNull($url->getMissingNamedRouteResolver());
+
+        $url->resolveMissingNamedRoutesUsing(fn ($name, $parameters, $absolute) => $name === 'first' ? 'first-url' : null);
+
+        $previous = $url->getMissingNamedRouteResolver();
+
+        $url->resolveMissingNamedRoutesUsing(
+            fn ($name, $parameters, $absolute) => $name === 'second' ? 'second-url' : $previous($name, $parameters, $absolute)
+        );
+
+        $this->assertSame('first-url', $url->route('first'));
+        $this->assertSame('second-url', $url->route('second'));
+    }
+
     public function testPassedParametersHavePrecedenceOverDefaults()
     {
         $url = new UrlGenerator(

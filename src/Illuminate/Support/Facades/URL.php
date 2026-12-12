@@ -43,6 +43,7 @@ namespace Illuminate\Support\Facades;
  * @method static \Illuminate\Routing\UrlGenerator setKeyResolver(callable $keyResolver)
  * @method static \Illuminate\Routing\UrlGenerator withKeyResolver(callable $keyResolver)
  * @method static \Illuminate\Routing\UrlGenerator resolveMissingNamedRoutesUsing(callable $missingNamedRouteResolver)
+ * @method static callable|null getMissingNamedRouteResolver()
  * @method static string getRootControllerNamespace()
  * @method static \Illuminate\Routing\UrlGenerator setRootControllerNamespace(string $rootNamespace)
  * @method static void macro(string $name, object|callable $macro)

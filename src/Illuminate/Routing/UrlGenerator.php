@@ -926,6 +926,16 @@ class UrlGenerator implements UrlGeneratorContract
     }
 
     /**
+     * Get the callback used to attempt to resolve missing named routes.
+     *
+     * @return callable|null
+     */
+    public function getMissingNamedRouteResolver()
+    {
+        return $this->missingNamedRouteResolver;
+    }
+
+    /**
      * Get the root controller namespace.
      *
      * @return string
