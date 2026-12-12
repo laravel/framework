@@ -27,10 +27,10 @@ class QueryBuilderInsertTest extends DatabaseTestCase
             $column => $given,
         ]);
 
-        $this->assertDatabaseHas('example', [
-            'id' => 1,
-            $column => $this->castAsJson($expected),
-        ]);
+        $this->assertSame(
+            $expected,
+            json_decode(DB::table('example')->whereId(1)->value($column), true)
+        );
     }
 
     #[DataProvider('jsonValuesDataProvider')]
@@ -41,10 +41,10 @@ class QueryBuilderInsertTest extends DatabaseTestCase
             $column => $given,
         ]);
 
-        $this->assertDatabaseHas('example', [
-            'id' => 1,
-            $column => $this->castAsJson($expected),
-        ]);
+        $this->assertSame(
+            $expected,
+            json_decode(DB::table('example')->whereId(1)->value($column), true)
+        );
     }
 
     #[DataProvider('jsonValuesDataProvider')]
@@ -57,10 +57,10 @@ class QueryBuilderInsertTest extends DatabaseTestCase
             [$column => $given],
         );
 
-        $this->assertDatabaseHas('example', [
-            'id' => 1,
-            $column => $this->castAsJson($expected),
-        ]);
+        $this->assertSame(
+            $expected,
+            json_decode(DB::table('example')->whereId(1)->value($column), true)
+        );
     }
 
     #[DataProvider('jsonValuesDataProvider')]
@@ -72,15 +72,15 @@ class QueryBuilderInsertTest extends DatabaseTestCase
             ['id' => 2, $column => $given]
         ]);
 
-        $this->assertDatabaseHas('example', [
-            'id' => 1, 
-            $column => $this->castAsJson($expected),
-        ]);
+        $this->assertSame(
+            $expected,
+            json_decode(DB::table('example')->whereId(1)->value($column), true)
+        );
 
-        $this->assertDatabaseHas('example', [
-            'id' => 2, 
-            'payload' => $this->castAsJson($expected),
-        ]);
+        $this->assertSame(
+            $expected,
+            json_decode(DB::table('example')->whereId(2)->value($column), true)
+        );
     }
 
     #[DataProvider('jsonValuesDataProvider')]
@@ -92,10 +92,10 @@ class QueryBuilderInsertTest extends DatabaseTestCase
             $column => $given,
         ]);
 
-        $this->assertDatabaseHas('example', [
-            'id' => 1, 
-            $column => $this->castAsJson($expected),
-        ]);
+        $this->assertSame(
+            $expected,
+            json_decode(DB::table('example')->whereId(1)->value($column), true)
+        );
     }
 
     public static function jsonValuesDataProvider()
