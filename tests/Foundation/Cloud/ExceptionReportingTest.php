@@ -2563,7 +2563,7 @@ class ExceptionReportingTest extends TestCase
 
             $this->assertSame([
                 'file' => 'src/Illuminate/Container/BoundMethod.php',
-                'line' => 35,
+                'line' => 42,
                 // PHP only names the file and line of a closure from 8.4.
                 'function' => PHP_VERSION_ID < 80400
                     ? '{closure}'
