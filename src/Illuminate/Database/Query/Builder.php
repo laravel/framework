@@ -4147,6 +4147,8 @@ class Builder implements BuilderContract
             }
         }
 
+        $values = $this->grammar->prepareValuesForInsert($values);
+
         $this->applyBeforeQueryCallbacks();
 
         // Finally, we will run this query against the database connection and return
@@ -4179,6 +4181,8 @@ class Builder implements BuilderContract
             }
         }
 
+        $values = $this->grammar->prepareValuesForInsert($values);
+
         $this->applyBeforeQueryCallbacks();
 
         return $this->connection->affectingStatement(
@@ -4195,6 +4199,8 @@ class Builder implements BuilderContract
      */
     public function insertGetId(array $values, $sequence = null)
     {
+        $values = $this->grammar->prepareValuesForInsert([$values])[0];
+
         $this->applyBeforeQueryCallbacks();
 
         $sql = $this->grammar->compileInsertGetId($this, $values, $sequence);
@@ -4340,6 +4346,12 @@ class Builder implements BuilderContract
         if (is_null($update)) {
             $update = array_keys(array_first($values));
         }
+
+        if (array_is_list($update) === false) {
+            $update = $this->grammar->prepareValuesForInsert([$update])[0];
+        }
+
+        $values = $this->grammar->prepareValuesForInsert($values);
 
         $this->applyBeforeQueryCallbacks();
 

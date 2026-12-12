@@ -428,6 +428,18 @@ class SQLiteGrammar extends Grammar
     }
 
     /**
+     * Prepare the values for an insert statement.
+     *
+     * @param  array  $values
+     * @return array
+     */
+    #[\Override]
+    public function prepareValuesForInsert(array $values)
+    {
+        return $this->encodeArrayValuesForInsert($values);
+    }
+
+    /**
      * Compile a delete statement into SQL.
      *
      * @param  \Illuminate\Database\Query\Builder  $query
