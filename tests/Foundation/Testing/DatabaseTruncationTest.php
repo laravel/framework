@@ -13,6 +13,8 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
+use function in_array;
+
 class DatabaseTruncationTest extends TestCase
 {
     use DatabaseTruncation;

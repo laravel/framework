@@ -8,6 +8,9 @@ use Illuminate\Foundation\Testing\Traits\CanConfigureMigrationCommands;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 
+use function in_array;
+use function is_array;
+
 trait DatabaseTruncation
 {
     use CanConfigureMigrationCommands;

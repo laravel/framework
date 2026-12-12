@@ -9,6 +9,9 @@ use Illuminate\Support\Sleep;
 use Illuminate\Support\Str;
 use Throwable;
 
+use function count;
+use function is_callable;
+
 class ConcurrencyLimiter
 {
     /**

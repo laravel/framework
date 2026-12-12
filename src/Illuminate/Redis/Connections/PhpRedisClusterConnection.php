@@ -4,6 +4,10 @@ namespace Illuminate\Redis\Connections;
 
 use InvalidArgumentException;
 
+use function func_get_args;
+use function in_array;
+use function is_string;
+
 class PhpRedisClusterConnection extends PhpRedisConnection
 {
     /**

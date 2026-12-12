@@ -26,6 +26,8 @@ use Illuminate\Image\Transformations\Sharpen;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 
+use function in_array;
+
 class ImageTest extends TestCase
 {
     public function test_cover_returns_new_instance()

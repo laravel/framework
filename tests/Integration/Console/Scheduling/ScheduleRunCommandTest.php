@@ -18,6 +18,8 @@ use Orchestra\Testbench\TestCase;
 use ReflectionMethod;
 use ReflectionProperty;
 
+use function is_float;
+
 class ScheduleRunCommandTest extends TestCase
 {
     /**

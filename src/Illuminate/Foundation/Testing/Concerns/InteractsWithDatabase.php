@@ -13,6 +13,10 @@ use Illuminate\Testing\Constraints\NotSoftDeletedInDatabase;
 use Illuminate\Testing\Constraints\SoftDeletedInDatabase;
 use PHPUnit\Framework\Constraint\LogicalNot as ReverseConstraint;
 
+use function is_array;
+use function is_null;
+use function is_object;
+
 trait InteractsWithDatabase
 {
     /**

@@ -5,6 +5,9 @@ namespace Illuminate\View;
 use Illuminate\Filesystem\Filesystem;
 use InvalidArgumentException;
 
+use function count;
+use function strlen;
+
 class FileViewFinder implements ViewFinderInterface
 {
     /**

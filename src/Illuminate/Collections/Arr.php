@@ -15,6 +15,21 @@ use SortDirection;
 use Traversable;
 use WeakMap;
 
+use function array_key_exists;
+use function array_slice;
+use function count;
+use function func_num_args;
+use function gettype;
+use function in_array;
+use function is_array;
+use function is_bool;
+use function is_float;
+use function is_int;
+use function is_null;
+use function is_object;
+use function is_string;
+use function sprintf;
+
 class Arr
 {
     use Macroable;

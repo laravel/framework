@@ -13,7 +13,12 @@ use Symfony\Component\Console\Input\InputInterface;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Process\Process;
 
+use function count;
+use function extension_loaded;
 use function Illuminate\Support\php_binary;
+use function in_array;
+use function is_int;
+use function is_null;
 use function Termwind\terminal;
 
 #[AsCommand(name: 'serve')]

@@ -7,6 +7,9 @@ use Closure;
 use Countable;
 use Illuminate\Support\Collection;
 
+use function count;
+use function is_null;
+
 class DeferredCallbackCollection implements ArrayAccess, Countable
 {
     /**

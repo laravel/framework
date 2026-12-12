@@ -5,6 +5,11 @@ namespace Illuminate\Http\Middleware;
 use Illuminate\Contracts\Foundation\Application;
 use Illuminate\Http\Request;
 
+use function call_user_func;
+use function is_array;
+use function is_callable;
+use function is_null;
+
 class TrustHosts
 {
     /**

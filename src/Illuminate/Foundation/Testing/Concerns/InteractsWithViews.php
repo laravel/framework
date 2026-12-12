@@ -9,6 +9,8 @@ use Illuminate\Testing\TestComponent;
 use Illuminate\Testing\TestView;
 use Illuminate\View\View;
 
+use function in_array;
+
 trait InteractsWithViews
 {
     /**

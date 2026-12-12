@@ -13,6 +13,8 @@ use RuntimeException;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Output\OutputInterface;
 
+use function in_array;
+
 class MigratorTest extends TestCase
 {
     private BufferedOutput $output;

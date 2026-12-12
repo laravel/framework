@@ -4,7 +4,9 @@ namespace Illuminate\Console\Scheduling;
 
 use Illuminate\Support\Reflector;
 
+use function func_get_args;
 use function Illuminate\Support\enum_value;
+use function is_array;
 
 trait ManagesAttributes
 {

@@ -11,6 +11,8 @@ use PHPUnit\Framework\Attributes\IgnoreDeprecations;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
+use function sprintf;
+
 #[IgnoreDeprecations]
 class Ably2BroadcasterTest extends TestCase
 {

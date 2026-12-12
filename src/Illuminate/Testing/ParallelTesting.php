@@ -5,6 +5,8 @@ namespace Illuminate\Testing;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Support\Str;
 
+use function call_user_func;
+
 class ParallelTesting
 {
     /**

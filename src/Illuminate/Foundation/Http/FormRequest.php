@@ -20,6 +20,8 @@ use Illuminate\Support\Arr;
 use Illuminate\Validation\ValidatesWhenResolvedTrait;
 use ReflectionClass;
 
+use function is_array;
+
 class FormRequest extends Request implements ValidatesWhenResolved
 {
     use InteractsWithModels, ValidatesWhenResolvedTrait;

@@ -27,6 +27,8 @@ use ReflectionException;
 use RuntimeException;
 
 use function Illuminate\Support\enum_value;
+use function is_array;
+use function is_string;
 
 /**
  * @mixin \Illuminate\Contracts\Filesystem\Filesystem

@@ -5,6 +5,9 @@ namespace Illuminate\Database\Connectors;
 use Illuminate\Database\Concerns\ParsesSearchPath;
 use PDO;
 
+use function count;
+use function is_null;
+
 class PostgresConnector extends Connector implements ConnectorInterface
 {
     use ParsesSearchPath;

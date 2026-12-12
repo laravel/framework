@@ -5,6 +5,9 @@ namespace Illuminate\Foundation\Http\Concerns;
 use Closure;
 use Illuminate\Support\Str;
 
+use function is_array;
+use function is_null;
+
 trait InteractsWithModels
 {
     /**

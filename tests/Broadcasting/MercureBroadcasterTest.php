@@ -28,6 +28,10 @@ use Symfony\Component\Mercure\Jwt\DefaultClaimsTokenFactory;
 use Symfony\Component\Mercure\Jwt\WebTokenFactory;
 use Symfony\Component\Mercure\Update;
 
+use function array_key_exists;
+use function is_null;
+use function strlen;
+
 class MercureBroadcasterTest extends TestCase
 {
     use VerifiesDoubles;

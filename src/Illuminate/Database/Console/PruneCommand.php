@@ -14,6 +14,9 @@ use InvalidArgumentException;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Finder\Finder;
 
+use function in_array;
+use function sprintf;
+
 #[AsCommand(name: 'model:prune')]
 class PruneCommand extends Command
 {

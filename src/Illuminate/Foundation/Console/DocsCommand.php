@@ -16,6 +16,8 @@ use Symfony\Component\Process\ExecutableFinder;
 use Symfony\Component\Process\Process;
 use Throwable;
 
+use function in_array;
+use function is_callable;
 use function Laravel\Prompts\suggest;
 
 #[AsCommand(name: 'docs')]

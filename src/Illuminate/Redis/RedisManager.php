@@ -15,6 +15,7 @@ use ReflectionException;
 use RuntimeException;
 
 use function Illuminate\Support\enum_value;
+use function in_array;
 
 /**
  * @mixin \Illuminate\Redis\Connections\Connection

@@ -4,6 +4,8 @@ namespace Illuminate\Hashing;
 
 use RuntimeException;
 
+use function is_null;
+
 class Argon2IdHasher extends ArgonHasher
 {
     /**

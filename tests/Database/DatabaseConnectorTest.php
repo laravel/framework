@@ -15,6 +15,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 
+use function in_array;
+
 class DatabaseConnectorTest extends TestCase
 {
     use VerifiesDoubles;

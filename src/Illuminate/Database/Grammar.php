@@ -8,6 +8,9 @@ use Illuminate\Support\Stringable;
 use Illuminate\Support\Traits\Macroable;
 use RuntimeException;
 
+use function count;
+use function is_array;
+
 abstract class Grammar
 {
     use Macroable;

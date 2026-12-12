@@ -14,7 +14,11 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection as BaseCollection;
 
+use function count;
+use function func_num_args;
 use function Illuminate\Support\enum_value;
+use function is_array;
+use function is_null;
 
 /**
  * @template TRelatedModel of \Illuminate\Database\Eloquent\Model

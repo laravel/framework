@@ -4,6 +4,8 @@ namespace Illuminate\Routing;
 
 use Illuminate\Contracts\Routing\ResponseFactory;
 
+use function in_array;
+
 class ViewController extends Controller
 {
     /**

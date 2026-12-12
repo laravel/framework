@@ -7,6 +7,8 @@ use Illuminate\Validation\Rules\File;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
+use function is_null;
+
 class TranslatorTest extends TestCase
 {
     /**

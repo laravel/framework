@@ -8,6 +8,14 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
+use function count;
+use function func_num_args;
+use function in_array;
+use function is_array;
+use function is_null;
+use function is_string;
+use function sprintf;
+
 class PostgresGrammar extends Grammar
 {
     /**

@@ -8,6 +8,8 @@ use Orchestra\Testbench\Attributes\WithEnv;
 use Orchestra\Testbench\TestCase;
 use RuntimeException;
 
+use function array_key_exists;
+
 #[WithEnv('APP_KEY', 'AckfSECXIvnK5r28GVIWUAxmbBSjTsmF')]
 class ProcessDriverSecurityTest extends TestCase
 {

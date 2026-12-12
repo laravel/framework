@@ -7,6 +7,8 @@ use Ably\PubSub\Models\Message as AblyMessage;
 use Ably\PubSub\PubSubHttpClient;
 use Illuminate\Broadcasting\BroadcastException;
 
+use function sprintf;
+
 /**
  * @template TClient of \Ably\PubSub\PubSubHttpClient
  *

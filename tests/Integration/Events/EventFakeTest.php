@@ -15,6 +15,8 @@ use Illuminate\Support\Facades\Schema;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\ExpectationFailedException;
 
+use function sprintf;
+
 class EventFakeTest extends TestCase
 {
     use LazilyRefreshDatabase;

@@ -6,6 +6,8 @@ use Closure;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
+use function is_string;
+
 class TrimStrings extends TransformsRequest
 {
     /**

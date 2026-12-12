@@ -8,6 +8,9 @@ use Illuminate\Support\InteractsWithTime;
 use Illuminate\Support\Traits\Macroable;
 use Symfony\Component\HttpFoundation\Cookie;
 
+use function is_bool;
+use function is_null;
+
 class CookieJar implements JarContract
 {
     use InteractsWithTime, Macroable;

@@ -11,6 +11,8 @@ use League\Flysystem\UnableToCopyFile;
 use League\Flysystem\UnableToMoveFile;
 use League\Flysystem\UnableToReadFile;
 
+use function is_resource;
+
 class ReadThroughFilesystemAdapter implements FilesystemAdapter
 {
     /**

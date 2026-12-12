@@ -23,6 +23,12 @@ use Psr\Http\Client\ClientExceptionInterface;
 use Symfony\Component\Process\Process;
 use Throwable;
 
+use function extension_loaded;
+use function in_array;
+use function is_callable;
+use function is_null;
+use function is_string;
+
 class Event
 {
     use Macroable, ManagesAttributes, ManagesFrequencies, ReflectsClosures, Tappable;

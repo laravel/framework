@@ -7,6 +7,9 @@ use InvalidArgumentException;
 use ReflectionException;
 use RuntimeException;
 
+use function array_key_exists;
+use function is_null;
+
 abstract class MultipleInstanceManager
 {
     use RebindsCallbacksToSelf;

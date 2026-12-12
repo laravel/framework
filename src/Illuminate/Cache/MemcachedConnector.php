@@ -4,6 +4,8 @@ namespace Illuminate\Cache;
 
 use Memcached;
 
+use function count;
+
 class MemcachedConnector
 {
     /**

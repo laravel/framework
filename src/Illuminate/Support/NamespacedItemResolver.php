@@ -2,6 +2,9 @@
 
 namespace Illuminate\Support;
 
+use function array_slice;
+use function count;
+
 class NamespacedItemResolver
 {
     /**

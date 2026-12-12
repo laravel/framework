@@ -11,6 +11,8 @@ use Illuminate\Queue\TimeoutExceededException;
 use Illuminate\Support\InteractsWithTime;
 use Throwable;
 
+use function in_array;
+
 abstract class Job
 {
     use InteractsWithTime;

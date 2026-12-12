@@ -15,6 +15,14 @@ use LogicException;
 use Redis;
 use RedisCluster;
 
+use function array_key_exists;
+use function defined;
+use function extension_loaded;
+use function is_array;
+use function is_int;
+use function is_null;
+use function is_string;
+
 class PhpRedisConnector implements Connector
 {
     use DetectsLostConnections;

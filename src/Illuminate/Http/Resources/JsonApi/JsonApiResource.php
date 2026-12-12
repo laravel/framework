@@ -8,6 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 
+use function sprintf;
+
 class JsonApiResource extends JsonResource
 {
     use Concerns\ResolvesJsonApiElements,

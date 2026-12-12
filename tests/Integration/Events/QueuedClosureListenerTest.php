@@ -9,6 +9,9 @@ use Illuminate\Support\Facades\Event;
 use Laravel\SerializableClosure\SerializableClosure;
 use Orchestra\Testbench\TestCase;
 
+use function call_user_func;
+use function is_callable;
+
 class QueuedClosureListenerTest extends TestCase
 {
     public function testAnonymousQueuedListenerIsQueued()

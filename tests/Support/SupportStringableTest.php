@@ -15,6 +15,8 @@ use League\CommonMark\Extension\ExtensionInterface;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\VarDumper\VarDumper;
 
+use function chr;
+
 class SupportStringableTest extends TestCase
 {
     protected Container $container;

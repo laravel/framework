@@ -12,6 +12,9 @@ use Symfony\Component\Console\Application as ConsoleApplication;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 
+use function is_int;
+use function sprintf;
+
 trait InteractsWithExceptionHandling
 {
     use ReflectsClosures;

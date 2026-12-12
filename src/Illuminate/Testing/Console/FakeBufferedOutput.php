@@ -4,6 +4,9 @@ namespace Illuminate\Testing\Console;
 
 use Symfony\Component\Console\Output\BufferedOutput;
 
+use function count;
+use function in_array;
+
 /**
  * @internal
  */

@@ -40,6 +40,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+use function func_num_args;
+use function is_string;
+
 class BusBatchTest extends TestCase
 {
     use VerifiesDoubles;

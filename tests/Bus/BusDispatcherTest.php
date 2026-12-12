@@ -20,6 +20,8 @@ use JMac\Testing\Matching\Argument;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+use function count;
+
 class BusDispatcherTest extends TestCase
 {
     use VerifiesDoubles;

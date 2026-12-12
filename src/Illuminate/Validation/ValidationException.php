@@ -6,6 +6,9 @@ use Exception;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator as ValidatorFacade;
 
+use function count;
+use function is_string;
+
 class ValidationException extends Exception
 {
     /**

@@ -14,6 +14,11 @@ use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Console\Question\ChoiceQuestion;
 use Symfony\Component\Console\Question\Question;
 
+use function count;
+use function is_callable;
+use function is_int;
+use function is_null;
+
 trait InteractsWithIO
 {
     /**

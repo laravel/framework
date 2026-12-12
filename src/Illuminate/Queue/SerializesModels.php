@@ -7,6 +7,9 @@ use Illuminate\Support\Reflector;
 use ReflectionClass;
 use ReflectionProperty;
 
+use function array_key_exists;
+use function is_null;
+
 trait SerializesModels
 {
     use SerializesAndRestoresModelIdentifiers;

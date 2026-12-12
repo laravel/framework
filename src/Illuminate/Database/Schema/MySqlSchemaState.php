@@ -9,6 +9,8 @@ use Pdo\Mysql;
 use Symfony\Component\Process\Exception\ProcessFailedException;
 use Symfony\Component\Process\Process;
 
+use function is_array;
+
 class MySqlSchemaState extends SchemaState
 {
     /**

@@ -6,6 +6,8 @@ use InvalidArgumentException;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Console\Input\InputOption;
 
+use function count;
+
 class Parser
 {
     /**

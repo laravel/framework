@@ -17,6 +17,11 @@ use Illuminate\Support\InteractsWithTime;
 use InvalidArgumentException;
 use Throwable;
 
+use function count;
+use function in_array;
+use function is_null;
+use function is_string;
+
 class Kernel implements KernelContract
 {
     use InteractsWithTime;

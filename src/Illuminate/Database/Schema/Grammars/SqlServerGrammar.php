@@ -6,6 +6,11 @@ use Illuminate\Database\Query\Expression;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Fluent;
 
+use function in_array;
+use function is_array;
+use function is_null;
+use function sprintf;
+
 class SqlServerGrammar extends Grammar
 {
     /**

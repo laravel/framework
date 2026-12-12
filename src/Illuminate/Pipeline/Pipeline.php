@@ -10,6 +10,12 @@ use Illuminate\Support\Traits\Macroable;
 use RuntimeException;
 use Throwable;
 
+use function func_get_args;
+use function is_array;
+use function is_callable;
+use function is_null;
+use function is_object;
+
 class Pipeline implements PipelineContract
 {
     use Conditionable;

@@ -11,6 +11,8 @@ use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
+use function sprintf;
+
 class DatabaseEloquentBuilderCreateOrFirstTest extends TestCase
 {
     protected function setUp(): void

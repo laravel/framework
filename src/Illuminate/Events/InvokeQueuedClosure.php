@@ -4,6 +4,8 @@ namespace Illuminate\Events;
 
 use Illuminate\Support\Collection;
 
+use function call_user_func;
+
 class InvokeQueuedClosure
 {
     /**

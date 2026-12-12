@@ -8,6 +8,8 @@ use Illuminate\Contracts\Auth\Factory as Auth;
 use Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests;
 use Illuminate\Http\Request;
 
+use function call_user_func;
+
 class Authenticate implements AuthenticatesRequests
 {
     /**

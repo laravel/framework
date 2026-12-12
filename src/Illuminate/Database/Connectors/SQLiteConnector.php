@@ -4,6 +4,8 @@ namespace Illuminate\Database\Connectors;
 
 use Illuminate\Database\SQLiteDatabaseDoesNotExistException;
 
+use function function_exists;
+
 class SQLiteConnector extends Connector implements ConnectorInterface
 {
     /**

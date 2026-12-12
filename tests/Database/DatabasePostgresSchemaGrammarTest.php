@@ -16,6 +16,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 
+use function is_null;
+
 class DatabasePostgresSchemaGrammarTest extends TestCase
 {
     use VerifiesDoubles;

@@ -8,6 +8,9 @@ use RuntimeException;
 use SessionHandlerInterface;
 use Symfony\Component\HttpFoundation\Request;
 
+use function is_array;
+use function is_null;
+
 class CookieSessionHandler implements SessionHandlerInterface
 {
     use InteractsWithTime;

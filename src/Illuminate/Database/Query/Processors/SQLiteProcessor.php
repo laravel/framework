@@ -2,6 +2,8 @@
 
 namespace Illuminate\Database\Query\Processors;
 
+use function in_array;
+
 class SQLiteProcessor extends Processor
 {
     /** @inheritDoc */

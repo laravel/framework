@@ -12,6 +12,11 @@ use Symfony\Component\Routing\Exception\ResourceNotFoundException;
 use Symfony\Component\Routing\Matcher\CompiledUrlMatcher;
 use Symfony\Component\Routing\RequestContext;
 
+use function array_slice;
+use function count;
+use function is_null;
+use function is_string;
+
 class CompiledRouteCollection extends AbstractRouteCollection
 {
     /**

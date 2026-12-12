@@ -11,6 +11,9 @@ use PHPUnit\Framework\Assert as PHPUnit;
 use RuntimeException;
 use Throwable;
 
+use function is_null;
+use function is_string;
+
 trait InteractsWithQueue
 {
     use InteractsWithTime;

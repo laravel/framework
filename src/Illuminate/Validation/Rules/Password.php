@@ -16,6 +16,11 @@ use InvalidArgumentException;
 use IteratorAggregate;
 use Traversable;
 
+use function call_user_func;
+use function is_callable;
+use function is_null;
+use function is_string;
+
 class Password implements DataAwareRule, ImplicitRule, IteratorAggregate, Rule, ValidatorAwareRule
 {
     use Conditionable;

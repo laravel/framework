@@ -22,6 +22,10 @@ use Symfony\Component\Mailer\Envelope;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 use Symfony\Component\Mime\Email;
 
+use function is_array;
+use function is_null;
+use function is_string;
+
 class Mailer implements MailerContract, MailQueueContract
 {
     use Macroable;

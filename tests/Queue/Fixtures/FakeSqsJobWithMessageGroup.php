@@ -5,6 +5,8 @@ namespace Illuminate\Tests\Queue\Fixtures;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
+use function call_user_func;
+
 class FakeSqsJobWithMessageGroup implements ShouldQueue
 {
     use Queueable;

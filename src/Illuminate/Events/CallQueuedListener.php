@@ -9,6 +9,9 @@ use Illuminate\Contracts\Queue\Job;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Queue\InteractsWithQueue;
 
+use function is_object;
+use function is_string;
+
 class CallQueuedListener implements ShouldQueue
 {
     use InteractsWithQueue, Queueable;

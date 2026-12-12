@@ -7,7 +7,10 @@ use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
+use function array_key_exists;
 use function Illuminate\Support\enum_value;
+use function is_array;
+use function is_null;
 
 trait DatabaseRule
 {

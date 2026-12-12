@@ -10,6 +10,8 @@ use Symfony\Component\Process\Exception\ProcessFailedException;
 use Symfony\Component\Process\Process;
 use UnexpectedValueException;
 
+use function is_array;
+
 #[AsCommand(name: 'db')]
 class DbCommand extends Command
 {

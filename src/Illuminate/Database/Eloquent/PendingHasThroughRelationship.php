@@ -9,6 +9,9 @@ use Illuminate\Database\Eloquent\Relations\MorphOneOrMany;
 use Illuminate\Support\Str;
 use Illuminate\Support\Stringable;
 
+use function is_string;
+use function sprintf;
+
 /**
  * @template TIntermediateModel of \Illuminate\Database\Eloquent\Model
  * @template TDeclaringModel of \Illuminate\Database\Eloquent\Model

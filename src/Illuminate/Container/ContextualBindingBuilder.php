@@ -5,6 +5,8 @@ namespace Illuminate\Container;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Container\ContextualBindingBuilder as ContextualBindingBuilderContract;
 
+use function is_array;
+
 class ContextualBindingBuilder implements ContextualBindingBuilderContract
 {
     /**

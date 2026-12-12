@@ -4,6 +4,8 @@ namespace Illuminate\Queue\Attributes;
 
 use Attribute;
 
+use function count;
+
 #[Attribute(Attribute::TARGET_CLASS)]
 class Backoff
 {

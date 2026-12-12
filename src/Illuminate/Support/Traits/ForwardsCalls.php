@@ -5,6 +5,8 @@ namespace Illuminate\Support\Traits;
 use BadMethodCallException;
 use Error;
 
+use function sprintf;
+
 trait ForwardsCalls
 {
     /**

@@ -22,6 +22,9 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
 
+use function array_slice;
+use function is_array;
+
 #[RequiresPhpExtension('redis')]
 class RedisStoreTest extends TestCase
 {

@@ -5,6 +5,9 @@ namespace Illuminate\Queue\Middleware;
 use Closure;
 use Throwable;
 
+use function call_user_func;
+use function is_array;
+
 class FailOnException
 {
     /**

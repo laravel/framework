@@ -7,6 +7,10 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Env;
 
+use function dirname;
+use function in_array;
+use function is_null;
+
 class PackageManifest
 {
     /**

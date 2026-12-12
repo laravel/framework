@@ -10,6 +10,8 @@ use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use Redis;
 
+use function defined;
+
 class PhpRedisCacheLockTest extends TestCase
 {
     use InteractsWithRedis;

@@ -4,6 +4,8 @@ namespace Illuminate\Http\Resources\JsonApi\Exceptions;
 
 use RuntimeException;
 
+use function sprintf;
+
 class ResourceIdentificationException extends RuntimeException
 {
     /**

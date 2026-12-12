@@ -24,6 +24,9 @@ use Illuminate\Pipeline\Pipeline;
 use Illuminate\Queue\Events\JobDebounced;
 use RuntimeException;
 
+use function is_null;
+use function is_string;
+
 class CallQueuedHandler
 {
     /**

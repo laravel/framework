@@ -15,6 +15,7 @@ use RuntimeException;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Throwable;
 
+use function in_array;
 use function Laravel\Prompts\confirm;
 
 #[AsCommand(name: 'migrate')]

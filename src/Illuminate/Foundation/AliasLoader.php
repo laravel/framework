@@ -2,6 +2,10 @@
 
 namespace Illuminate\Foundation;
 
+use function dirname;
+use function is_null;
+use function strlen;
+
 class AliasLoader
 {
     /**

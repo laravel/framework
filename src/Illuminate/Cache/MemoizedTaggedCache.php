@@ -2,7 +2,10 @@
 
 namespace Illuminate\Cache;
 
+use function array_key_exists;
 use function Illuminate\Support\enum_value;
+use function is_array;
+use function is_null;
 
 class MemoizedTaggedCache extends TaggedCache
 {

@@ -17,7 +17,12 @@ use Illuminate\Support\Str;
 use Laravel\SerializableClosure\SerializableClosure;
 use RuntimeException;
 
+use function array_key_exists;
 use function Illuminate\Support\defer;
+use function is_array;
+use function is_null;
+use function is_string;
+use function strlen;
 
 class ProcessDriver implements Driver
 {

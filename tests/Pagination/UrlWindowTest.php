@@ -6,6 +6,8 @@ use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Pagination\UrlWindow;
 use PHPUnit\Framework\TestCase;
 
+use function count;
+
 class UrlWindowTest extends TestCase
 {
     public function testPresenterCanDetermineIfThereAreAnyPagesToShow()

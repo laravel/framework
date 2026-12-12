@@ -14,6 +14,8 @@ use Orchestra\Testbench\Attributes\DefineEnvironment;
 use PDO;
 use PDOException;
 
+use function in_array;
+
 class QueryBuilderTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void

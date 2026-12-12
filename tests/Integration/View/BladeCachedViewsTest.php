@@ -8,6 +8,7 @@ use Illuminate\Support\Facades\View;
 use Orchestra\Testbench\Attributes\WithCachedViews;
 use Orchestra\Testbench\TestCase;
 
+use function dirname;
 use function Illuminate\Filesystem\join_paths;
 
 #[WithCachedViews]

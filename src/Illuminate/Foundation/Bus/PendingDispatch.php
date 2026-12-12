@@ -17,6 +17,8 @@ use Illuminate\Support\Traits\Conditionable;
 use LogicException;
 use Throwable;
 
+use function is_null;
+
 class PendingDispatch
 {
     use Conditionable, InteractsWithUniqueJobs, ReadsQueueAttributes;

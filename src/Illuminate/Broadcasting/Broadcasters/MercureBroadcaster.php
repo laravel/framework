@@ -18,6 +18,10 @@ use Symfony\Component\Mercure\HubRegistry;
 use Symfony\Component\Mercure\Jwt\Grant;
 use Symfony\Component\Mercure\Update;
 
+use function count;
+use function function_exists;
+use function sprintf;
+
 /**
  * @author Kévin Dunglas <kevin@dunglas.dev>
  */

@@ -29,6 +29,12 @@ use Symfony\Component\Console\Command\Command as SymfonyCommand;
 use Throwable;
 
 use function Illuminate\Support\enum_value;
+use function in_array;
+use function is_array;
+use function is_int;
+use function is_null;
+use function is_string;
+use function sprintf;
 
 /**
  * @mixin \Illuminate\Console\Scheduling\PendingEventAttributes

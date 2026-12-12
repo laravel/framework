@@ -5,6 +5,9 @@ namespace Illuminate\Tests\Queue\Fixtures;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Foundation\Queue\Queueable;
 
+use function call_user_func;
+use function func_get_args;
+
 class FakeSqsJobWithDeduplication implements ShouldQueue
 {
     use Queueable;

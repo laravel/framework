@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Tests\Database\Fixtures\Models\Integration\Post;
 use Illuminate\Tests\Integration\Database\Fixtures\PostStringyKey;
 
+use function in_array;
+
 class EloquentDeleteTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void

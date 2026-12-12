@@ -5,6 +5,8 @@ namespace Illuminate\Foundation\Testing\Concerns;
 use Illuminate\Foundation\Testing\Wormhole;
 use Illuminate\Support\Carbon;
 
+use function is_null;
+
 trait InteractsWithTime
 {
     /**

@@ -12,7 +12,9 @@ use Illuminate\Support\Queue\Concerns\ResolvesQueueRoutes;
 use InvalidArgumentException;
 use UnitEnum;
 
+use function call_user_func;
 use function Illuminate\Support\enum_value;
+use function is_null;
 
 /**
  * @mixin \Illuminate\Contracts\Queue\Queue

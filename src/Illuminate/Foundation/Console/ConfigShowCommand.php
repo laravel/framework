@@ -6,6 +6,13 @@ use Illuminate\Console\Command;
 use Illuminate\Support\Arr;
 use Symfony\Component\Console\Attribute\AsCommand;
 
+use function is_array;
+use function is_bool;
+use function is_null;
+use function is_object;
+use function is_string;
+use function sprintf;
+
 #[AsCommand(name: 'config:show')]
 class ConfigShowCommand extends Command
 {

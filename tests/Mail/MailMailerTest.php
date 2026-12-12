@@ -18,6 +18,8 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mime\Address;
 
+use function count;
+
 class MailMailerTest extends TestCase
 {
     use VerifiesDoubles;

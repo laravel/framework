@@ -4,6 +4,8 @@ namespace Illuminate\View\Compilers\Concerns;
 
 use Illuminate\Support\Js;
 
+use function sprintf;
+
 trait CompilesJs
 {
     /**

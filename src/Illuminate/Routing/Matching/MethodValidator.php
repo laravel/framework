@@ -5,6 +5,8 @@ namespace Illuminate\Routing\Matching;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Route;
 
+use function in_array;
+
 class MethodValidator implements ValidatorInterface
 {
     /**

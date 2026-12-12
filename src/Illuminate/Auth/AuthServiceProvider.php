@@ -10,6 +10,8 @@ use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Support\ServiceProvider;
 
+use function call_user_func;
+
 class AuthServiceProvider extends ServiceProvider
 {
     /**

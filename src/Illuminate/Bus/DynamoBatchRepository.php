@@ -8,6 +8,8 @@ use Carbon\CarbonImmutable;
 use Closure;
 use Illuminate\Support\Str;
 
+use function is_null;
+
 class DynamoBatchRepository implements BatchRepository
 {
     /**

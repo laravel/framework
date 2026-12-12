@@ -9,6 +9,8 @@ use InvalidArgumentException;
 use JsonSerializable;
 use Symfony\Component\HttpFoundation\JsonResponse as BaseJsonResponse;
 
+use function in_array;
+
 class JsonResponse extends BaseJsonResponse
 {
     use ResponseTrait, Macroable {

@@ -14,6 +14,20 @@ use SortDirection;
 use stdClass;
 use Traversable;
 
+use function array_key_exists;
+use function array_slice;
+use function count;
+use function func_get_args;
+use function func_num_args;
+use function in_array;
+use function is_array;
+use function is_bool;
+use function is_callable;
+use function is_float;
+use function is_null;
+use function is_object;
+use function is_string;
+
 /**
  * @template TKey of array-key
  *

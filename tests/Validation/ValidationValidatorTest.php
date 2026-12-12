@@ -42,6 +42,11 @@ use RuntimeException;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
+use function func_get_args;
+use function in_array;
+use function is_null;
+use function sprintf;
+
 class ValidationValidatorTest extends TestCase
 {
     use VerifiesDoubles;

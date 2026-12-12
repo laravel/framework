@@ -8,6 +8,8 @@ use Illuminate\Foundation\Http\Kernel as HttpKernel;
 use Illuminate\Http\Middleware\PrefersJsonResponses;
 use PHPUnit\Framework\TestCase;
 
+use function dirname;
+
 class FoundationApplicationBuilderTest extends TestCase
 {
     protected function tearDown(): void

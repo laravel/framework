@@ -4,6 +4,8 @@ namespace Illuminate\Support\Defer;
 
 use Illuminate\Support\Str;
 
+use function call_user_func;
+
 class DeferredCallback
 {
     /**

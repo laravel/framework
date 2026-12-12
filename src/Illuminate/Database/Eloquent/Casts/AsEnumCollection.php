@@ -7,7 +7,11 @@ use Illuminate\Contracts\Database\Eloquent\Castable;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Support\Collection;
 
+use function constant;
 use function Illuminate\Support\enum_value;
+use function is_array;
+use function is_int;
+use function is_string;
 
 class AsEnumCollection implements Castable
 {

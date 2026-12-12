@@ -33,6 +33,8 @@ use ReflectionProperty;
 use stdClass;
 use TypeError;
 
+use function in_array;
+
 class ContainerTest extends TestCase
 {
     protected function setUp(): void

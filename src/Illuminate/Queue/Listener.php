@@ -5,8 +5,10 @@ namespace Illuminate\Queue;
 use Closure;
 use Symfony\Component\Process\Process;
 
+use function call_user_func;
 use function Illuminate\Support\artisan_binary;
 use function Illuminate\Support\php_binary;
+use function is_null;
 
 class Listener
 {

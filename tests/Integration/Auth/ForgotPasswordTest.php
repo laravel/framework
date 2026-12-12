@@ -16,6 +16,8 @@ use Orchestra\Testbench\Attributes\WithMigration;
 use Orchestra\Testbench\Factories\UserFactory;
 use Orchestra\Testbench\TestCase;
 
+use function is_null;
+
 #[WithMigration]
 class ForgotPasswordTest extends TestCase
 {

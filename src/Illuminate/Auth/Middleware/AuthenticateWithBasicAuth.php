@@ -5,6 +5,8 @@ namespace Illuminate\Auth\Middleware;
 use Closure;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
 
+use function func_get_args;
+
 class AuthenticateWithBasicAuth
 {
     /**

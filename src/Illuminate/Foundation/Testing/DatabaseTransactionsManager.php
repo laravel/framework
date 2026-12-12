@@ -4,6 +4,8 @@ namespace Illuminate\Foundation\Testing;
 
 use Illuminate\Database\DatabaseTransactionsManager as BaseManager;
 
+use function count;
+
 class DatabaseTransactionsManager extends BaseManager
 {
     /**

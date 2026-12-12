@@ -9,6 +9,9 @@ use Pusher\ApiErrorException;
 use Pusher\Pusher;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
+use function is_string;
+use function sprintf;
+
 class PusherBroadcaster extends Broadcaster
 {
     use UsePusherChannelConventions;

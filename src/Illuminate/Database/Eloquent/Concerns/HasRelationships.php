@@ -25,6 +25,12 @@ use Illuminate\Database\Eloquent\Relations\Relation;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
+use function array_key_exists;
+use function call_user_func;
+use function in_array;
+use function is_null;
+use function is_string;
+
 trait HasRelationships
 {
     /**

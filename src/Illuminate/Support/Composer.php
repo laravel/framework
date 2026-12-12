@@ -8,6 +8,10 @@ use RuntimeException;
 use Symfony\Component\Console\Output\OutputInterface;
 use Symfony\Component\Process\Process;
 
+use function array_key_exists;
+use function call_user_func;
+use function is_null;
+
 class Composer
 {
     /**

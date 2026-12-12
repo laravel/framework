@@ -7,6 +7,8 @@ use Illuminate\Foundation\Application;
 use Illuminate\Redis\RedisManager;
 use Illuminate\Support\Env;
 
+use function extension_loaded;
+
 trait InteractsWithRedis
 {
     /**

@@ -18,6 +18,9 @@ use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 
+use function is_null;
+use function is_string;
+
 class Middleware
 {
     /**

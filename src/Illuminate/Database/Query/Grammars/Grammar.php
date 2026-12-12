@@ -12,6 +12,15 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use RuntimeException;
 
+use function count;
+use function gettype;
+use function in_array;
+use function is_array;
+use function is_null;
+use function is_resource;
+use function is_string;
+use function strlen;
+
 class Grammar extends BaseGrammar
 {
     use CompilesJsonPaths;

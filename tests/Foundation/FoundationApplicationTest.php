@@ -17,6 +17,8 @@ use stdClass;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
+use function sprintf;
+
 class FoundationApplicationTest extends TestCase
 {
     public function testSetLocaleSetsLocaleAndFiresLocaleChangedEvent()

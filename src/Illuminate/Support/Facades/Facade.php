@@ -16,6 +16,8 @@ use Mockery;
 use Mockery\LegacyMockInterface;
 use RuntimeException;
 
+use function func_get_args;
+
 abstract class Facade
 {
     /**

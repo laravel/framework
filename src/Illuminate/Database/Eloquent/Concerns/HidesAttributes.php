@@ -6,6 +6,9 @@ use Illuminate\Database\Eloquent\Attributes\Hidden;
 use Illuminate\Database\Eloquent\Attributes\Initialize;
 use Illuminate\Database\Eloquent\Attributes\Visible;
 
+use function func_get_args;
+use function is_array;
+
 trait HidesAttributes
 {
     /**

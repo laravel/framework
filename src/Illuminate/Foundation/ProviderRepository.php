@@ -6,6 +6,10 @@ use Exception;
 use Illuminate\Contracts\Foundation\Application as ApplicationContract;
 use Illuminate\Filesystem\Filesystem;
 
+use function count;
+use function dirname;
+use function is_null;
+
 class ProviderRepository
 {
     /**

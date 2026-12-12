@@ -17,6 +17,13 @@ use InvalidArgumentException;
 use Symfony\Component\HttpFoundation\HeaderUtils;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 
+use function array_key_exists;
+use function call_user_func;
+use function in_array;
+use function is_array;
+use function is_null;
+use function is_string;
+
 class UrlGenerator implements UrlGeneratorContract
 {
     use InteractsWithTime, Macroable;

@@ -10,6 +10,8 @@ use Illuminate\Support\Js;
 use Illuminate\Support\Str;
 use Orchestra\Testbench\TestCase;
 
+use function sprintf;
+
 class FoundationViteTest extends TestCase
 {
     protected function setUp(): void

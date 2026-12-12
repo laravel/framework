@@ -6,6 +6,10 @@ use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Collection;
 use UnexpectedValueException;
 
+use function array_key_exists;
+use function is_array;
+use function is_string;
+
 /** @implements Arrayable<array-key, mixed> */
 class Cursor implements Arrayable
 {

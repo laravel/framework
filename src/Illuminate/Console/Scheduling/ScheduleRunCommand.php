@@ -18,6 +18,8 @@ use Illuminate\Support\Sleep;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Throwable;
 
+use function sprintf;
+
 #[AsCommand(name: 'schedule:run')]
 class ScheduleRunCommand extends Command
 {

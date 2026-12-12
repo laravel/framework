@@ -22,6 +22,8 @@ use Orchestra\Testbench\Attributes\WithConfig;
 use Orchestra\Testbench\TestCase;
 use Throwable;
 
+use function func_get_args;
+
 #[WithConfig('cache.default', 'redis')]
 #[WithConfig('cache.prefix', 'laravel-cache-')]
 class MemoizedStoreTest extends TestCase

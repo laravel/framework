@@ -5,6 +5,8 @@ namespace Illuminate\Console\Concerns;
 use Illuminate\Console\Signals;
 use Illuminate\Support\Collection;
 
+use function is_null;
+
 trait InteractsWithSignals
 {
     /**

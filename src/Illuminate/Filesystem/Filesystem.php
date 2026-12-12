@@ -14,6 +14,13 @@ use Symfony\Component\Filesystem\Filesystem as SymfonyFilesystem;
 use Symfony\Component\Finder\Finder;
 use Symfony\Component\Mime\MimeTypes;
 
+use function dirname;
+use function func_get_args;
+use function function_exists;
+use function is_array;
+use function is_null;
+use function sprintf;
+
 class Filesystem
 {
     use Conditionable, Macroable;

@@ -10,7 +10,11 @@ use Illuminate\Support\Fluent;
 use RuntimeException;
 use UnitEnum;
 
+use function count;
 use function Illuminate\Support\enum_value;
+use function is_bool;
+use function is_null;
+use function sprintf;
 
 abstract class Grammar extends BaseGrammar
 {

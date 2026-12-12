@@ -5,6 +5,10 @@ namespace Illuminate\Support;
 use Illuminate\Support\Traits\ParsesSqlServerConfigurationUrls;
 use InvalidArgumentException;
 
+use function is_array;
+use function is_null;
+use function is_string;
+
 class ConfigurationUrlParser
 {
     use ParsesSqlServerConfigurationUrls;

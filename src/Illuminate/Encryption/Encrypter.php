@@ -8,6 +8,12 @@ use Illuminate\Contracts\Encryption\EncryptException;
 use Illuminate\Contracts\Encryption\StringEncrypter;
 use RuntimeException;
 
+use function is_array;
+use function is_string;
+use function openssl_decrypt;
+use function openssl_encrypt;
+use function strlen;
+
 class Encrypter implements EncrypterContract, StringEncrypter
 {
     /**
@@ -103,7 +109,7 @@ class Encrypter implements EncrypterContract, StringEncrypter
     {
         $iv = random_bytes(openssl_cipher_iv_length(strtolower($this->cipher)));
 
-        $value = \openssl_encrypt(
+        $value = openssl_encrypt(
             $serialize ? serialize($value) : $value,
             strtolower($this->cipher), $this->key, 0, $iv, $tag
         );
@@ -176,7 +182,7 @@ class Encrypter implements EncrypterContract, StringEncrypter
                 continue;
             }
 
-            $decrypted = \openssl_decrypt(
+            $decrypted = openssl_decrypt(
                 $payload['value'], strtolower($this->cipher), $key, 0, $iv, $tag ?? ''
             );
 
@@ -190,7 +196,7 @@ class Encrypter implements EncrypterContract, StringEncrypter
         }
 
         if ($this->shouldValidateMac()) {
-            $decrypted = \openssl_decrypt(
+            $decrypted = openssl_decrypt(
                 $payload['value'], strtolower($this->cipher), $validKey, 0, $iv, $tag ?? ''
             );
         }

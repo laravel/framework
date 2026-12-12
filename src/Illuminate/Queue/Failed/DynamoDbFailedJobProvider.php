@@ -9,6 +9,8 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Date;
 
+use function is_null;
+
 class DynamoDbFailedJobProvider implements FailedJobProviderInterface
 {
     /**

@@ -7,6 +7,10 @@ use Illuminate\Contracts\Cache\CanFlushLocks;
 use Illuminate\Contracts\Cache\LockProvider;
 use Illuminate\Contracts\Cache\Store;
 
+use function array_key_exists;
+use function func_get_args;
+use function is_array;
+
 class MemoizedStore implements CanFlushLocks, LockProvider, Store
 {
     /**

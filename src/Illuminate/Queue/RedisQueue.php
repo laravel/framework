@@ -14,7 +14,11 @@ use Illuminate\Redis\Connections\PredisClusterConnection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
+use function defined;
 use function Illuminate\Support\enum_value;
+use function is_array;
+use function is_null;
+use function is_object;
 
 class RedisQueue extends Queue implements QueueContract, ClearableQueue
 {

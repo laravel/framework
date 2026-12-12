@@ -14,6 +14,8 @@ use Illuminate\Support\Str;
 use Orchestra\Testbench\TestCase;
 use ReflectionProperty;
 
+use function count;
+
 class WithScheduleTest extends TestCase
 {
     protected function setUp(): void

@@ -34,6 +34,11 @@ use Laravel\SerializableClosure\SerializableClosure;
 use LogicException;
 use PHPUnit\Framework\TestCase;
 
+use function call_user_func;
+use function count;
+use function is_callable;
+use function is_string;
+
 class QueuedEventsTest extends TestCase
 {
     use VerifiesDoubles;

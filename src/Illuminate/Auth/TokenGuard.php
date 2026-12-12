@@ -7,6 +7,9 @@ use Illuminate\Contracts\Auth\UserProvider;
 use Illuminate\Http\Request;
 use Illuminate\Support\Traits\Macroable;
 
+use function is_null;
+use function is_string;
+
 class TokenGuard implements Guard
 {
     use GuardHelpers, Macroable;

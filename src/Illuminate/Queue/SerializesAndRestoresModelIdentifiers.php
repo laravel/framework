@@ -10,6 +10,11 @@ use Illuminate\Database\Eloquent\Relations\Concerns\AsPivot;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Support\Collection;
 
+use function count;
+use function in_array;
+use function is_array;
+use function is_null;
+
 trait SerializesAndRestoresModelIdentifiers
 {
     /**

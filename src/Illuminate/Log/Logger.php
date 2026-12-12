@@ -11,6 +11,8 @@ use Illuminate\Support\Traits\Conditionable;
 use Psr\Log\LoggerInterface;
 use RuntimeException;
 
+use function is_array;
+
 class Logger implements LoggerInterface
 {
     use Conditionable;

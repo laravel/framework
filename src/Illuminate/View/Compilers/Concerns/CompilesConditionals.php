@@ -4,6 +4,8 @@ namespace Illuminate\View\Compilers\Concerns;
 
 use Illuminate\Support\Str;
 
+use function count;
+
 trait CompilesConditionals
 {
     /**

@@ -6,6 +6,10 @@ use Illuminate\Contracts\Database\Eloquent\Castable;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Database\Eloquent\JsonEncodingException;
 
+use function in_array;
+use function is_array;
+use function is_null;
+
 class AsArrayObject implements Castable
 {
     /**

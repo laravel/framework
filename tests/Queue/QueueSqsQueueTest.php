@@ -38,6 +38,11 @@ use PHPUnit\Framework\Attributes\After;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+use function count;
+use function is_array;
+use function is_callable;
+use function is_string;
+
 class QueueSqsQueueTest extends TestCase
 {
     use VerifiesDoubles;

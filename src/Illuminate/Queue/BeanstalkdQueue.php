@@ -13,6 +13,7 @@ use Pheanstalk\Values\JobId;
 use Pheanstalk\Values\TubeName;
 
 use function Illuminate\Support\enum_value;
+use function is_object;
 
 class BeanstalkdQueue extends Queue implements QueueContract
 {

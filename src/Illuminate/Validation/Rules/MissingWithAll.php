@@ -5,6 +5,9 @@ namespace Illuminate\Validation\Rules;
 use Illuminate\Contracts\Validation\ParameterizedRule;
 use Illuminate\Validation\Rules\Concerns\FormatsParameters;
 
+use function func_get_args;
+use function is_array;
+
 class MissingWithAll implements ParameterizedRule
 {
     use FormatsParameters;

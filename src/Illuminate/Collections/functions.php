@@ -2,6 +2,8 @@
 
 namespace Illuminate\Support;
 
+use function function_exists;
+
 if (! function_exists('Illuminate\Support\enum_value')) {
     /**
      * Return a scalar value for the given value that might be an enum.

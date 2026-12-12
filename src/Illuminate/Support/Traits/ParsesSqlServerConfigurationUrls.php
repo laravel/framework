@@ -2,6 +2,10 @@
 
 namespace Illuminate\Support\Traits;
 
+use function array_key_exists;
+use function is_null;
+use function strlen;
+
 trait ParsesSqlServerConfigurationUrls
 {
     /**

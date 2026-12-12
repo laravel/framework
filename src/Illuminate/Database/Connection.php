@@ -25,7 +25,17 @@ use PDO;
 use PDOStatement;
 use RuntimeException;
 
+use function call_user_func;
+use function count;
 use function Illuminate\Support\enum_value;
+use function is_array;
+use function is_bool;
+use function is_callable;
+use function is_float;
+use function is_int;
+use function is_null;
+use function is_resource;
+use function is_string;
 
 class Connection implements ConnectionInterface
 {

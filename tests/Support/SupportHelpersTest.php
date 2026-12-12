@@ -28,6 +28,9 @@ use RuntimeException;
 use stdClass;
 use Traversable;
 
+use function array_key_exists;
+use function is_object;
+
 class SupportHelpersTest extends TestCase
 {
     protected function setUp(): void

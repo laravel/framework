@@ -12,6 +12,10 @@ use Predis\Client;
 use Predis\Retry\Retry;
 use Predis\Retry\Strategy\RetryStrategyInterface;
 
+use function array_key_exists;
+use function is_array;
+use function is_string;
+
 class PredisConnector implements Connector
 {
     /**

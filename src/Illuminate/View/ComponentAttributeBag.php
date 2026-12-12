@@ -19,6 +19,10 @@ use JsonSerializable;
 use Stringable;
 use Traversable;
 
+use function is_bool;
+use function is_null;
+use function is_string;
+
 class ComponentAttributeBag implements Arrayable, ArrayAccess, IteratorAggregate, JsonSerializable, Htmlable, Stringable
 {
     use Conditionable, InteractsWithData, Macroable;

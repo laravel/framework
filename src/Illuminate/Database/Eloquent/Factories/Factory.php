@@ -20,7 +20,14 @@ use ReflectionClass;
 use Throwable;
 use UnitEnum;
 
+use function array_key_exists;
+use function count;
+use function func_get_args;
+use function get_class;
 use function Illuminate\Support\enum_value;
+use function is_array;
+use function is_callable;
+use function is_string;
 
 /**
  * @template TModel of \Illuminate\Database\Eloquent\Model

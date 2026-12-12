@@ -10,6 +10,8 @@ use Illuminate\Validation\Validator;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
+use function is_bool;
+
 class ValidationRuleBuilderMethodTest extends TestCase
 {
     /**

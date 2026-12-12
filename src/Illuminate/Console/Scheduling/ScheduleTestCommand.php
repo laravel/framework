@@ -6,7 +6,9 @@ use Illuminate\Console\Application;
 use Illuminate\Console\Command;
 use Symfony\Component\Console\Attribute\AsCommand;
 
+use function count;
 use function Laravel\Prompts\select;
+use function sprintf;
 
 #[AsCommand(name: 'schedule:test')]
 class ScheduleTestCommand extends Command

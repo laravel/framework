@@ -20,6 +20,8 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
+use function sprintf;
+
 class FoundationHelpersTest extends TestCase
 {
     protected function setUp(): void

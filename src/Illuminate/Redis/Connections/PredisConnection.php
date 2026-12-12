@@ -8,6 +8,8 @@ use Illuminate\Support\Collection;
 use Predis\Command\Argument\ArrayableArgument;
 use Predis\Connection\ConnectionException;
 
+use function in_array;
+
 /**
  * @mixin \Predis\Client
  */

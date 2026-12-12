@@ -40,6 +40,9 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+use function is_float;
+use function is_null;
+
 class QueueWorkerTest extends TestCase
 {
     use VerifiesDoubles;

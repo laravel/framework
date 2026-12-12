@@ -9,6 +9,8 @@ use Illuminate\Support\Traits\Macroable;
 use PHPUnit\Framework\Assert as PHPUnit;
 use RuntimeException;
 
+use function count;
+
 class Sleep
 {
     use Macroable;

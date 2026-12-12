@@ -5,6 +5,11 @@ namespace Illuminate\Http\Middleware;
 use Closure;
 use Illuminate\Http\Request;
 
+use function is_array;
+use function is_int;
+use function is_null;
+use function is_string;
+
 class TrustProxies
 {
     /**

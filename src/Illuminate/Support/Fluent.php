@@ -13,6 +13,11 @@ use IteratorAggregate;
 use JsonSerializable;
 use Traversable;
 
+use function array_key_exists;
+use function count;
+use function func_get_args;
+use function is_array;
+
 /**
  * @template TKey of array-key
  * @template TValue

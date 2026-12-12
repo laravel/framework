@@ -5,6 +5,8 @@ namespace Illuminate\Database\Concerns;
 use Illuminate\Support\Str;
 use Illuminate\Support\Stringable;
 
+use function count;
+
 trait CompilesJsonPaths
 {
     /**

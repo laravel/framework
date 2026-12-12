@@ -10,6 +10,9 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\LazyCollection;
 use Illuminate\Support\ServiceProvider;
 
+use function in_array;
+use function is_string;
+
 class EventServiceProvider extends ServiceProvider
 {
     /**

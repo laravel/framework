@@ -13,6 +13,10 @@ use Illuminate\Support\Str;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Throwable;
 
+use function is_null;
+use function is_string;
+use function sprintf;
+
 #[AsCommand(name: 'down')]
 class DownCommand extends Command
 {

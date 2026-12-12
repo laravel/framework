@@ -7,6 +7,9 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Throwable;
 
+use function count;
+use function is_null;
+
 class CronExpressionTimezoneConverter
 {
     /**

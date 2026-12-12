@@ -5,7 +5,11 @@ namespace Illuminate\Foundation\Exceptions\Renderer;
 use Illuminate\Foundation\Concerns\ResolvesDumpSource;
 use Symfony\Component\ErrorHandler\Exception\FlattenException;
 
+use function array_slice;
+use function count;
 use function Illuminate\Filesystem\join_paths;
+use function is_array;
+use function is_string;
 
 class Frame
 {

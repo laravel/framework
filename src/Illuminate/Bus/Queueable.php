@@ -10,7 +10,10 @@ use Laravel\SerializableClosure\SerializableClosure;
 use PHPUnit\Framework\Assert as PHPUnit;
 use RuntimeException;
 
+use function get_class;
 use function Illuminate\Support\enum_value;
+use function is_array;
+use function is_object;
 
 trait Queueable
 {

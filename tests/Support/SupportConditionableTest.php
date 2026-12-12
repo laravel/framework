@@ -5,6 +5,8 @@ namespace Illuminate\Tests\Support;
 use Illuminate\Support\Traits\Conditionable;
 use PHPUnit\Framework\TestCase;
 
+use function in_array;
+
 class SupportConditionableTest extends TestCase
 {
     public function testWhenConditionCallback()

@@ -8,6 +8,9 @@ use InvalidArgumentException;
 use ReflectionException;
 use RuntimeException;
 
+use function is_null;
+use function sprintf;
+
 abstract class Manager
 {
     use RebindsCallbacksToSelf;

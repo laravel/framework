@@ -4,6 +4,8 @@ namespace Illuminate\Database\Eloquent\Factories;
 
 use Countable;
 
+use function count;
+
 class Sequence implements Countable
 {
     /**

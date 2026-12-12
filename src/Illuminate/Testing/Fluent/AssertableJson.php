@@ -11,6 +11,9 @@ use Illuminate\Support\Traits\Tappable;
 use Illuminate\Testing\AssertableJsonString;
 use PHPUnit\Framework\Assert as PHPUnit;
 
+use function is_null;
+use function sprintf;
+
 class AssertableJson implements Arrayable
 {
     use Concerns\Has,

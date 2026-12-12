@@ -5,6 +5,9 @@ namespace Illuminate\Database\Eloquent\Factories;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
+use function call_user_func;
+use function is_callable;
+
 class BelongsToManyRelationship
 {
     /**

@@ -34,7 +34,10 @@ use ReflectionException;
 use RuntimeException;
 use Throwable;
 
+use function function_exists;
 use function Illuminate\Support\enum_value;
+use function is_null;
+use function is_object;
 
 /**
  * @mixin \Illuminate\Contracts\Broadcasting\Broadcaster

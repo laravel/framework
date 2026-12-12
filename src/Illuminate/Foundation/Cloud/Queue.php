@@ -14,6 +14,10 @@ use Illuminate\Support\Stringable;
 use Illuminate\Support\Traits\ForwardsCalls;
 use Symfony\Component\Console\Input\ArgvInput;
 
+use function func_get_args;
+use function is_array;
+use function is_string;
+
 class Queue implements QueueContract, ClearableQueue
 {
     use ForwardsCalls;

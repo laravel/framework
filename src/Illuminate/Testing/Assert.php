@@ -7,6 +7,8 @@ use Illuminate\Testing\Constraints\ArraySubset;
 use Illuminate\Testing\Exceptions\InvalidArgumentException;
 use PHPUnit\Framework\Assert as PHPUnit;
 
+use function is_array;
+
 /**
  * @internal This class is not meant to be used or overwritten outside the framework itself.
  */

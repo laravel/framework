@@ -6,6 +6,11 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Onceable;
 use WeakMap;
 
+use function array_key_exists;
+use function call_user_func;
+use function is_callable;
+use function is_null;
+
 trait PreventsCircularRecursion
 {
     /**

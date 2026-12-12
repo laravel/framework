@@ -6,6 +6,9 @@ use Closure;
 use Illuminate\Contracts\View\View as ViewContract;
 use Illuminate\Support\Str;
 
+use function func_get_args;
+use function is_string;
+
 trait ManagesEvents
 {
     /**

@@ -12,6 +12,8 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Str;
 use RuntimeException;
 
+use function is_null;
+
 class MariaDbConnection extends MySqlConnection
 {
     /**

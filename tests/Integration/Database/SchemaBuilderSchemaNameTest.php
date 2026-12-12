@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Schema;
 use Orchestra\Testbench\Attributes\RequiresDatabase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
+use function in_array;
+
 class SchemaBuilderSchemaNameTest extends DatabaseTestCase
 {
     protected function setUp(): void

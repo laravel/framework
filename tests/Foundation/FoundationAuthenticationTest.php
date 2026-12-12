@@ -15,6 +15,8 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
+use function is_null;
+
 class FoundationAuthenticationTest extends TestCase
 {
     use InteractsWithAuthentication;

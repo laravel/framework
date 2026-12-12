@@ -47,7 +47,19 @@ use RuntimeException;
 use Stringable;
 use ValueError;
 
+use function array_key_exists;
+use function call_user_func;
+use function constant;
+use function count;
+use function func_get_args;
 use function Illuminate\Support\enum_value;
+use function in_array;
+use function is_array;
+use function is_callable;
+use function is_null;
+use function is_object;
+use function is_string;
+use function sprintf;
 
 trait HasAttributes
 {
@@ -2480,7 +2492,7 @@ trait HasAttributes
         // instance on retrieval, which makes it quite convenient to work with
         // date fields without having to create a mutator for each property.
         if ($value !== null
-            && \in_array($key, $this->getDates(), false)) {
+            && in_array($key, $this->getDates(), false)) {
             return $this->asDateTime($value);
         }
 

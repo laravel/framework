@@ -13,6 +13,9 @@ use ReflectionProperty;
 use Symfony\Component\ErrorHandler\Exception\FlattenException;
 use Throwable;
 
+use function count;
+use function sprintf;
+
 /*
  * This file contains parts of https://github.com/spatie/laravel-ignition.
  *

@@ -5,6 +5,8 @@ namespace Illuminate\Tests\Database\Fixtures;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Database\Eloquent\Model;
 
+use function is_array;
+
 class TestCast implements CastsAttributes
 {
     /**

@@ -7,6 +7,8 @@ use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Queue\Attributes\UniqueFor;
 use Illuminate\Support\Traits\ReadsClassAttributes;
 
+use function is_string;
+
 class UniqueLock
 {
     use ReadsClassAttributes;

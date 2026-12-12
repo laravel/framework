@@ -6,6 +6,8 @@ use Illuminate\Support\Once;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
+use function count;
+
 class OnceTest extends TestCase
 {
     protected function tearDown(): void

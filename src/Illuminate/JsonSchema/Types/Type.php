@@ -7,6 +7,8 @@ use Illuminate\JsonSchema\JsonSchema;
 use Illuminate\JsonSchema\Serializer;
 use InvalidArgumentException;
 
+use function is_string;
+
 abstract class Type extends JsonSchema
 {
     /**

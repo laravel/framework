@@ -36,6 +36,18 @@ use Psr\Http\Message\StreamInterface;
 use Symfony\Component\VarDumper\VarDumper;
 use Throwable;
 
+use function call_user_func;
+use function count;
+use function func_get_args;
+use function func_num_args;
+use function is_array;
+use function is_callable;
+use function is_float;
+use function is_null;
+use function is_resource;
+use function is_scalar;
+use function is_string;
+
 /**
  * @template TAsync of bool = false
  */

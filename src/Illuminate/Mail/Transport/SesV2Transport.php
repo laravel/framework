@@ -12,6 +12,10 @@ use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mailer\Transport\AbstractTransport;
 use Symfony\Component\Mime\Message;
 
+use function in_array;
+use function is_int;
+use function sprintf;
+
 class SesV2Transport extends AbstractTransport implements Stringable
 {
     /**

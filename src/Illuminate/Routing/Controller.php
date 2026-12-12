@@ -4,6 +4,8 @@ namespace Illuminate\Routing;
 
 use BadMethodCallException;
 
+use function sprintf;
+
 abstract class Controller
 {
     /**

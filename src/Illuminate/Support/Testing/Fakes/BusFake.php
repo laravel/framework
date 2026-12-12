@@ -14,6 +14,13 @@ use Illuminate\Support\Traits\ReflectsClosures;
 use PHPUnit\Framework\Assert as PHPUnit;
 use RuntimeException;
 
+use function array_slice;
+use function count;
+use function get_class;
+use function is_array;
+use function is_string;
+use function sprintf;
+
 class BusFake implements Fake, QueueingDispatcher
 {
     use MatchesProperties, ReflectsClosures;

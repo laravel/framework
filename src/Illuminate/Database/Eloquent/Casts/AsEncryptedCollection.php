@@ -10,6 +10,11 @@ use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
+use function is_array;
+use function is_callable;
+use function is_null;
+use function is_string;
+
 class AsEncryptedCollection implements Castable
 {
     /**

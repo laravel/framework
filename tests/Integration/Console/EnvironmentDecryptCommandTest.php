@@ -7,6 +7,8 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Tests\Integration\Console\Fixtures\ArrayFilesystem;
 use Orchestra\Testbench\TestCase;
 
+use function strlen;
+
 class EnvironmentDecryptCommandTest extends TestCase
 {
     protected $filesystem;

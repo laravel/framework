@@ -9,6 +9,11 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use InvalidArgumentException;
 
+use function array_key_exists;
+use function in_array;
+use function is_null;
+use function is_string;
+
 trait CanBeOneOfMany
 {
     /**

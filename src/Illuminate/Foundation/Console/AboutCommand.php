@@ -10,6 +10,12 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Stringable;
 use Symfony\Component\Console\Attribute\AsCommand;
 
+use function count;
+use function in_array;
+use function is_array;
+use function is_callable;
+use function is_string;
+
 #[AsCommand(name: 'about')]
 class AboutCommand extends Command
 {

@@ -16,6 +16,9 @@ use PHPUnit\Framework\Attributes\BeforeClass;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+use function dirname;
+use function strlen;
+
 class CacheFileStoreTest extends TestCase
 {
     use VerifiesDoubles;

@@ -15,6 +15,10 @@ use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\MessageConverter;
 use Symfony\Contracts\HttpClient\HttpClientInterface;
 
+use function in_array;
+use function is_int;
+use function sprintf;
+
 class CloudflareTransport extends AbstractTransport
 {
     /**

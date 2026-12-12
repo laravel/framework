@@ -33,6 +33,9 @@ use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+use function dirname;
+use function strlen;
+
 class FilesystemAdapterTest extends TestCase
 {
     use VerifiesDoubles;

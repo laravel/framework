@@ -5,6 +5,8 @@ namespace Illuminate\Process;
 use Illuminate\Support\Collection;
 use Symfony\Component\Process\Process;
 
+use function is_array;
+
 class FakeProcessDescription
 {
     /**

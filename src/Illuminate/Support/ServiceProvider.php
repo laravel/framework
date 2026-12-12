@@ -10,6 +10,14 @@ use Illuminate\Contracts\Support\DeferrableProvider;
 use Illuminate\Database\Eloquent\Factory as ModelFactory;
 use Illuminate\View\Compilers\BladeCompiler;
 
+use function array_key_exists;
+use function count;
+use function func_get_args;
+use function function_exists;
+use function is_array;
+use function is_null;
+use function is_string;
+
 /**
  * @property array<string, string> $bindings All of the container bindings that should be registered.
  * @property array<array-key, string> $singletons All of the singletons that should be registered.

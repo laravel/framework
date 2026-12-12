@@ -25,6 +25,10 @@ use Illuminate\Image\Transformations\Sharpen;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 
+use function array_slice;
+use function sprintf;
+use function strlen;
+
 #[RequiresPhpExtension('imagick')]
 class ImagickDriverTest extends TestCase
 {

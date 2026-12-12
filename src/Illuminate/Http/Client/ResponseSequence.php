@@ -6,6 +6,8 @@ use Closure;
 use Illuminate\Support\Traits\Macroable;
 use OutOfBoundsException;
 
+use function count;
+
 class ResponseSequence
 {
     use Macroable;

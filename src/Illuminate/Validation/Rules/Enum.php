@@ -11,6 +11,8 @@ use Stringable;
 use TypeError;
 
 use function Illuminate\Support\enum_value;
+use function in_array;
+use function is_null;
 
 class Enum implements Rule, ValidatorAwareRule, Stringable
 {

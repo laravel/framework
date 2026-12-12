@@ -6,6 +6,9 @@ use Illuminate\Redis\Connections\PhpRedisConnection;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\LazyCollection;
 
+use function is_array;
+use function is_null;
+
 class RedisTagSet extends TagSet
 {
     /**

@@ -10,6 +10,9 @@ use Laravel\Prompts\Prompt;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\InputOption;
 
+use function count;
+use function sprintf;
+
 #[AsCommand(name: 'dev:list')]
 class DevListCommand extends Command
 {

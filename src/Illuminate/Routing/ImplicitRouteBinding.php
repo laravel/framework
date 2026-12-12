@@ -8,6 +8,9 @@ use Illuminate\Routing\Exceptions\BackedEnumCaseNotFoundException;
 use Illuminate\Support\Reflector;
 use Illuminate\Support\Str;
 
+use function array_key_exists;
+use function is_null;
+
 class ImplicitRouteBinding
 {
     /**

@@ -6,6 +6,8 @@ use Exception;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 
+use function is_object;
+
 class SqlServerProcessor extends Processor
 {
     /**

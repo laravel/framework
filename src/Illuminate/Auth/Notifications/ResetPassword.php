@@ -6,6 +6,8 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\Lang;
 
+use function call_user_func;
+
 class ResetPassword extends Notification
 {
     /**

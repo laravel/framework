@@ -8,6 +8,9 @@ use Illuminate\Contracts\Auth\UserProvider;
 use Illuminate\Contracts\Hashing\Hasher as HasherContract;
 use Illuminate\Contracts\Support\Arrayable;
 
+use function is_array;
+use function is_null;
+
 class EloquentUserProvider implements UserProvider
 {
     /**

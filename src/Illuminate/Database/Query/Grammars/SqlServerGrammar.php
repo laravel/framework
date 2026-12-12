@@ -9,6 +9,10 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
+use function is_bool;
+use function is_null;
+use function is_string;
+
 class SqlServerGrammar extends Grammar
 {
     /**

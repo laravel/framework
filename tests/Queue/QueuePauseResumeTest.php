@@ -17,6 +17,9 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+use function count;
+use function in_array;
+
 class QueuePauseResumeTest extends TestCase
 {
     use VerifiesDoubles;

@@ -8,6 +8,8 @@ use Illuminate\Redis\Limiters\DurationLimiter;
 use Illuminate\Support\InteractsWithTime;
 use Throwable;
 
+use function call_user_func;
+
 class ThrottlesExceptionsWithRedis extends ThrottlesExceptions
 {
     use InteractsWithTime;

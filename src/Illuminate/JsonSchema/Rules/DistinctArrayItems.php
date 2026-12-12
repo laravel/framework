@@ -5,6 +5,9 @@ namespace Illuminate\JsonSchema\Rules;
 use Closure;
 use Illuminate\Contracts\Validation\ValidationRule;
 
+use function array_slice;
+use function in_array;
+
 class DistinctArrayItems implements ValidationRule
 {
     /**
@@ -34,7 +37,7 @@ class DistinctArrayItems implements ValidationRule
      */
     public static function normalize(mixed $value): mixed
     {
-        if (! is_array($value)) {
+        if (! \is_array($value)) {
             return $value;
         }
 

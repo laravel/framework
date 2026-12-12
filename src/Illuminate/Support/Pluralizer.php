@@ -4,6 +4,10 @@ namespace Illuminate\Support;
 
 use Doctrine\Inflector\InflectorFactory;
 
+use function count;
+use function in_array;
+use function is_null;
+
 class Pluralizer
 {
     /**

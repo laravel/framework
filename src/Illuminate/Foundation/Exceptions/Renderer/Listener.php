@@ -11,6 +11,10 @@ use Laravel\Octane\Events\RequestTerminated;
 use Laravel\Octane\Events\TaskReceived;
 use Laravel\Octane\Events\TickReceived;
 
+use function array_slice;
+use function count;
+use function strlen;
+
 class Listener
 {
     /**

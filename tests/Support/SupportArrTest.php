@@ -24,6 +24,8 @@ use PHPUnit\Framework\TestCase;
 use stdClass;
 use WeakMap;
 
+use function is_string;
+
 include_once 'Fixtures/Common.php';
 include_once 'Fixtures/Enums.php';
 

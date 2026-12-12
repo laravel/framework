@@ -10,6 +10,8 @@ use ReflectionIntersectionType;
 use ReflectionUnionType;
 use RuntimeException;
 
+use function in_array;
+
 trait ReflectsClosures
 {
     /**

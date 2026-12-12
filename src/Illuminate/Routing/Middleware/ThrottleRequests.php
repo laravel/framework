@@ -13,7 +13,13 @@ use Illuminate\Support\InteractsWithTime;
 use RuntimeException;
 use Symfony\Component\HttpFoundation\Response;
 
+use function func_get_args;
+use function func_num_args;
+use function get_class;
 use function Illuminate\Support\enum_value;
+use function is_callable;
+use function is_null;
+use function is_string;
 
 class ThrottleRequests
 {

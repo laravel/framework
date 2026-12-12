@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Vite as ViteFacade;
 use Illuminate\Support\HtmlString;
 use Mockery;
 
+use function func_get_args;
+
 trait InteractsWithContainer
 {
     /**

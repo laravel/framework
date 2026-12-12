@@ -4,6 +4,8 @@ namespace Illuminate\Database\Eloquent;
 
 use RuntimeException;
 
+use function is_null;
+
 class RelationNotFoundException extends RuntimeException
 {
     /**

@@ -8,6 +8,9 @@ use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
 use Symfony\Component\Process\Process;
 
+use function in_array;
+use function strlen;
+
 #[RequiresOperatingSystem('Linux|Darwin')]
 class FilesystemTest extends TestCase
 {

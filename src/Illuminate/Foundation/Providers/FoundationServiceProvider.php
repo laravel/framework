@@ -36,6 +36,8 @@ use Symfony\Component\ErrorHandler\ErrorRenderer\HtmlErrorRenderer;
 use Symfony\Component\VarDumper\Caster\StubCaster;
 use Symfony\Component\VarDumper\Cloner\AbstractCloner;
 
+use function in_array;
+
 class FoundationServiceProvider extends AggregateServiceProvider
 {
     /**
