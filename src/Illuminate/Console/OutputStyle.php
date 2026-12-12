@@ -27,15 +27,6 @@ class OutputStyle extends SymfonyStyle implements NewLineAware
     protected $newLinesWritten = 1;
 
     /**
-     * If the last output written wrote a new line.
-     *
-     * @var bool
-     *
-     * @deprecated use $newLinesWritten
-     */
-    protected $newLineWritten = false;
-
-    /**
      * Create a new Console OutputStyle instance.
      *
      * @param  \Symfony\Component\Console\Input\InputInterface  $input
@@ -68,7 +59,6 @@ class OutputStyle extends SymfonyStyle implements NewLineAware
     public function write(string|iterable $messages, bool $newline = false, int $options = 0): void
     {
         $this->newLinesWritten = $this->trailingNewLineCount($messages) + (int) $newline;
-        $this->newLineWritten = $this->newLinesWritten > 0;
 
         parent::write($messages, $newline, $options);
     }
@@ -81,7 +71,6 @@ class OutputStyle extends SymfonyStyle implements NewLineAware
     {
         if ($this->output->getVerbosity() >= $type) {
             $this->newLinesWritten = $this->trailingNewLineCount($messages) + 1;
-            $this->newLineWritten = true;
         }
 
         parent::writeln($messages, $type);
@@ -94,7 +83,6 @@ class OutputStyle extends SymfonyStyle implements NewLineAware
     public function newLine(int $count = 1): void
     {
         $this->newLinesWritten += $count;
-        $this->newLineWritten = $this->newLinesWritten > 0;
 
         parent::newLine($count);
     }
@@ -109,20 +97,6 @@ class OutputStyle extends SymfonyStyle implements NewLineAware
         }
 
         return $this->newLinesWritten;
-    }
-
-    /**
-     * {@inheritdoc}
-     *
-     * @deprecated use newLinesWritten
-     */
-    public function newLineWritten()
-    {
-        if ($this->output instanceof static && $this->output->newLineWritten()) {
-            return true;
-        }
-
-        return $this->newLineWritten;
     }
 
     /**
