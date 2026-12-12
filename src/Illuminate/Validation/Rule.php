@@ -936,9 +936,17 @@ class Rule
      */
     public static function compile($attribute, $rules, $data = null)
     {
-        $parser = new ValidationRuleParser(
-            Arr::undot(Arr::wrap($data))
-        );
+        static $lastData = null, $lastUndotted = [];
+
+        // Wildcard expansion compiles every element against the same data, so
+        // reuse the previous undot result instead of rebuilding it each time.
+        $wrapped = Arr::wrap($data);
+
+        if ($wrapped !== $lastData) {
+            [$lastData, $lastUndotted] = [$wrapped, Arr::undot($wrapped)];
+        }
+
+        $parser = new ValidationRuleParser($lastUndotted);
 
         if (is_array($rules) && ! array_is_list($rules)) {
             $nested = [];
