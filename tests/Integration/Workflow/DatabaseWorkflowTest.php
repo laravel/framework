@@ -10,10 +10,14 @@ use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Facades\Workflow;
 use Illuminate\Workflow\Attributes\PurgeWhenFinished;
+use Illuminate\Workflow\Entry;
+use Illuminate\Workflow\Exceptions\LeaseLostException;
 use Illuminate\Workflow\Exceptions\StepFailedException;
+use Illuminate\Workflow\Exceptions\WorkflowException;
 use Illuminate\Workflow\Exceptions\WorkflowNotFoundException;
 use Illuminate\Workflow\Jobs\AdvanceWorkflow;
 use Illuminate\Workflow\Jobs\RecoverWorkflow;
+use Illuminate\Workflow\Kind;
 use Illuminate\Workflow\Resumed;
 use Illuminate\Workflow\Run;
 use Illuminate\Workflow\Status;
@@ -45,6 +49,150 @@ class DatabaseWorkflowTest extends TestCase
         }
 
         parent::tearDown();
+    }
+
+    public function test_sync_queue_leaves_delayed_work_for_recovery()
+    {
+        config(['queue.default' => 'sync']);
+
+        $id = Workflow::delay(3600)->start(new Greets('Taylor'));
+
+        $this->assertSame(Status::Pending, Workflow::find($id)['record']->status);
+
+        $this->travel(62)->minutes();
+        Workflow::recover();
+
+        $this->assertSame(Status::Completed, Workflow::find($id)['record']->status);
+    }
+
+    public function test_sync_queue_does_not_recursively_wake_a_held_run()
+    {
+        config(['queue.default' => 'sync']);
+
+        $id = Queue::fakeFor(fn () => Workflow::start(new Greets('Taylor')));
+        Workflow::store()->getStore()->claim($id, 60);
+
+        $jobs = 0;
+
+        Queue::before(function () use (&$jobs) {
+            $this->assertLessThan(2, ++$jobs);
+        });
+
+        Workflow::wake($id);
+
+        $this->assertSame(Status::Running, Workflow::find($id)['record']->status);
+    }
+
+    public function test_generated_tokens_buffer_replies_during_the_sending_step()
+    {
+        Queue::fake();
+
+        $id = Workflow::start(new ReceivesImmediateReply);
+        Workflow::advance($id);
+
+        $this->assertSame('"approved"', Workflow::find($id)['record']->output);
+    }
+
+    public function test_generated_tokens_survive_key_rotation()
+    {
+        Queue::fake();
+
+        $id = Workflow::start(new WaitsForNewToken);
+        Workflow::advance($id);
+        $token = Run::tokenFor($id, 1);
+
+        config(['app.key' => 'rotated']);
+
+        $this->assertSame(Resumed::Delivered, Workflow::resume($token, 'approved'));
+        Workflow::advance($id);
+
+        $this->assertSame('"approved"', Workflow::find($id)['record']->output);
+    }
+
+    public function test_wait_deadlines_use_arrival_time_even_when_workers_are_late()
+    {
+        Queue::fake();
+
+        foreach ([9 => '[true,true]', 11 => '[null,false]'] as $delay => $expected) {
+            $id = Workflow::start(new WaitsTenSeconds);
+            Workflow::advance($id);
+
+            $this->travel($delay)->seconds();
+            Workflow::resume('decision', true);
+            $this->travel(5)->seconds();
+            Workflow::advance($id);
+
+            $this->assertSame($expected, Workflow::find($id)['record']->output);
+        }
+    }
+
+    public function test_failed_compensation_also_prevents_retry()
+    {
+        Queue::fake();
+        Exceptions::fake();
+
+        $id = Workflow::start(new FailsToCompensate);
+        Workflow::advance($id);
+
+        $this->expectException(WorkflowException::class);
+        $this->expectExceptionMessage('reached [undo] after step [charge] failed');
+
+        Workflow::retry($id);
+    }
+
+    public function test_a_cancelled_worker_cannot_record_more_steps()
+    {
+        Queue::fake();
+
+        $id = Workflow::start(new Greets('Taylor'));
+        $store = Workflow::store()->getStore();
+        $claim = $store->claim($id, 60);
+        Workflow::cancel($id);
+
+        $this->expectException(LeaseLostException::class);
+
+        $store->record($id, $claim->lease, new Entry(Kind::Step, 'stale', Status::Completed));
+    }
+
+    public function test_failed_attribute_writes_roll_back_the_run_and_its_tokens()
+    {
+        Queue::fake();
+
+        DB::listen(function ($query) {
+            if (str_contains($query->sql, 'insert into "workflow_attributes"')) {
+                throw new RuntimeException('invalid attribute');
+            }
+        });
+
+        try {
+            Workflow::claimToken('approval')->attribute('key', 'value')->start(new Greets('Taylor'));
+            $this->fail('Expected the attribute insert to fail.');
+        } catch (RuntimeException $e) {
+            $this->assertStringContainsString('invalid attribute', $e->getMessage());
+        }
+
+        $this->assertDatabaseCount('workflow_runs', 0);
+        $this->assertDatabaseCount('workflow_waits', 0);
+        Queue::assertNothingPushed();
+    }
+
+    public function test_recovery_streams_only_scheduling_fields()
+    {
+        Queue::fake();
+
+        for ($i = 0; $i < 201; $i++) {
+            Workflow::start(new Greets('Taylor'));
+        }
+
+        $this->travel(2)->minutes();
+
+        $runs = Workflow::store()->getStore()->overdue(now());
+
+        foreach ($runs as $run) {
+            $this->assertSame(['id', 'connection', 'queue'], array_keys((array) $run));
+            break;
+        }
+        $this->assertSame(201, Workflow::recover());
     }
 
     public function test_runs_advance_through_the_database_store()
@@ -218,6 +366,36 @@ class DatabaseWorkflowTest extends TestCase
         $this->assertSame(Resumed::Buffered, Workflow::resume('reply', 'after'));
     }
 
+    public function test_permanently_missing_workflows_stop_retrying()
+    {
+        Queue::fake();
+        Exceptions::fake();
+
+        config(['workflow.missing_workflow_tries' => 2]);
+
+        $id = Workflow::start(new Greets('Taylor'));
+        DB::table('workflow_runs')->where('id', $id)->update(['workflow' => 'missing']);
+
+        Workflow::advance($id);
+        $this->assertSame(Status::Waiting, Workflow::find($id)['record']->status);
+
+        $this->travel(1)->minute();
+        Workflow::advance($id);
+        $this->assertSame(Status::Failed, Workflow::find($id)['record']->status);
+    }
+
+    public function test_cancellation_reports_an_unavailable_workflow()
+    {
+        Queue::fake();
+        Exceptions::fake();
+
+        $id = Workflow::start(new Greets('Taylor'));
+        DB::table('workflow_runs')->where('id', $id)->update(['workflow' => 'missing']);
+
+        $this->assertTrue(Workflow::cancel($id));
+        Exceptions::assertReported(WorkflowNotFoundException::class);
+    }
+
     public function test_runs_of_unknown_workflows_are_retried_later()
     {
         Queue::fake();
@@ -284,8 +462,8 @@ class DatabaseWorkflowTest extends TestCase
 
         $this->travel(2)->minutes();
 
-        Workflow::recover();
-        Workflow::recover();
+        $this->assertSame(1, Workflow::recover());
+        $this->assertSame(0, Workflow::recover());
 
         Queue::assertPushed(RecoverWorkflow::class, 1);
     }
@@ -361,5 +539,37 @@ class SleepsUntil extends BaseWorkflow
     public function handle(Run $run): void
     {
         $run->sleepUntil(CarbonImmutable::parse($this->until));
+    }
+}
+
+class ReceivesImmediateReply extends BaseWorkflow
+{
+    public function handle(Run $run): string
+    {
+        $token = $run->newToken();
+
+        $run->do('send', fn () => Workflow::resume($token, 'approved'));
+
+        return $run->waitFor($token);
+    }
+}
+
+class WaitsTenSeconds extends BaseWorkflow
+{
+    public function handle(Run $run): array
+    {
+        return $run->waitWithin('decision', 10);
+    }
+}
+
+class FailsToCompensate extends BaseWorkflow
+{
+    public function handle(Run $run): void
+    {
+        try {
+            $run->do('charge', fn () => throw new RuntimeException('declined'), tries: 1);
+        } catch (StepFailedException) {
+            $run->do('undo', fn () => throw new RuntimeException('offline'), tries: 1);
+        }
     }
 }

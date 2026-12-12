@@ -15,6 +15,9 @@ return [
 
     'default' => env('WORKFLOW_STORE', 'database'),
 
+    // Allow workers from a previous deployment time to restart.
+    'missing_workflow_tries' => 10,
+
     /*
     |--------------------------------------------------------------------------
     | Workflow Stores

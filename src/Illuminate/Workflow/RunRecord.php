@@ -52,10 +52,41 @@ class RunRecord
     }
 
     /**
+     * Track consecutive attempts by workers that cannot resolve this workflow.
+     */
+    public function incrementMissingWorkflowAttempts(): int
+    {
+        $context = json_decode($this->context, true, flags: JSON_THROW_ON_ERROR);
+        $context['missing_workflow_attempts'] = ($context['missing_workflow_attempts'] ?? 0) + 1;
+
+        $this->context = json_encode($context, JSON_THROW_ON_ERROR);
+
+        return $context['missing_workflow_attempts'];
+    }
+
+    /**
+     * Return the updated context only when a previously missing workflow was found.
+     */
+    public function clearMissingWorkflowAttempts(): ?string
+    {
+        if ($this->context === '{}') {
+            return null;
+        }
+
+        $context = json_decode($this->context, true, flags: JSON_THROW_ON_ERROR);
+
+        unset($context['missing_workflow_attempts']);
+
+        return json_encode((object) $context, JSON_THROW_ON_ERROR);
+    }
+
+    /**
      * Apply an advance outcome to the record.
      */
     public function end(Outcome $outcome, DateTimeInterface $now): void
     {
+        $this->context = $outcome->context ?? $this->context;
+
         if ($outcome->status === Status::Completed) {
             $this->status = Status::Completed;
             $this->output = $outcome->output;

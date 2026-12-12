@@ -10,9 +10,12 @@ use Illuminate\Workflow\Contracts\Store;
 use Illuminate\Workflow\Entry;
 use Illuminate\Workflow\Exceptions\LeaseLostException;
 use Illuminate\Workflow\Exceptions\TokenOwnedException;
+use Illuminate\Workflow\Exceptions\WorkflowException;
 use Illuminate\Workflow\Filter;
+use Illuminate\Workflow\Kind;
 use Illuminate\Workflow\NewRun;
 use Illuminate\Workflow\Outcome;
+use Illuminate\Workflow\Run;
 use Illuminate\Workflow\RunRecord;
 use Illuminate\Workflow\Status;
 
@@ -44,7 +47,7 @@ class MemoryStore implements Store
     /**
      * Resume values keyed by "runId\0token".
      *
-     * @var array<string, array<int, string>>
+     * @var array<string, array<int, array{value: string, created_at: \DateTimeInterface}>>
      */
     protected array $values = [];
 
@@ -132,6 +135,16 @@ class MemoryStore implements Store
             throw new LeaseLostException($id);
         }
 
+        if ($entry->kind === Kind::Token) {
+            $token = json_decode($entry->output, true, flags: JSON_THROW_ON_ERROR);
+
+            if (($owner = $this->otherOwner($token, $id)) !== null) {
+                throw new TokenOwnedException($token, $owner);
+            }
+
+            $this->owners[$token] = ['run' => $id, 'number' => 0];
+        }
+
         foreach ($this->runs[$id]['entries'] as $i => $existing) {
             if ($existing->kind === $entry->kind && $existing->name === $entry->name) {
                 $this->runs[$id]['entries'][$i] = clone $entry;
@@ -144,11 +157,9 @@ class MemoryStore implements Store
     }
 
     /**
-     * Claim a token for the run and return a resume value when available.
-     *
-     * @return array{0: ?string, 1: bool}
+     * Return the numbered JSON value if it arrived by the deadline, or null.
      */
-    public function wait(string $id, string $lease, string $token, int $number): array
+    public function wait(string $id, string $lease, string $token, int $number, ?DateTimeInterface $deadline = null): ?string
     {
         if ($this->holding($id, $lease) === null) {
             throw new LeaseLostException($id);
@@ -160,29 +171,13 @@ class MemoryStore implements Store
 
         $values = $this->values[$this->valueKey($id, $token)] ?? [];
 
-        if ($number >= 1 && $number <= count($values)) {
-            $this->owners[$token] = ['run' => $id, 'number' => 0];
+        $message = $values[$number - 1] ?? null;
+        $received = $message !== null && ($deadline === null || $message['created_at'] <= $deadline);
+        $expired = $deadline !== null && $deadline <= $this->currentTime();
 
-            return [$values[$number - 1], true];
-        }
+        $this->owners[$token] = ['run' => $id, 'number' => $received || $expired ? 0 : $number];
 
-        $this->owners[$token] = ['run' => $id, 'number' => $number];
-
-        return [null, false];
-    }
-
-    /**
-     * Clear the waiting number for a token while retaining ownership.
-     */
-    public function stopWaiting(string $id, string $lease, string $token): void
-    {
-        if ($this->holding($id, $lease) === null) {
-            throw new LeaseLostException($id);
-        }
-
-        if (isset($this->owners[$token]) && $this->owners[$token]['run'] === $id) {
-            $this->owners[$token] = ['run' => $id, 'number' => 0];
-        }
+        return $received ? $message['value'] : null;
     }
 
     /**
@@ -198,7 +193,12 @@ class MemoryStore implements Store
 
         $owner = $this->owners[$token];
         $key = $this->valueKey($owner['run'], $token);
-        $this->values[$key][] = $value;
+
+        if (count($this->values[$key] ?? []) >= Run::INBOX_READS) {
+            throw new WorkflowException('A workflow token may receive at most '.Run::INBOX_READS.' values.');
+        }
+
+        $this->values[$key][] = ['value' => $value, 'created_at' => $this->currentTime()];
 
         $due = $owner['number'] > 0 && $owner['number'] === count($this->values[$key]);
 
@@ -349,6 +349,22 @@ class MemoryStore implements Store
             return false;
         }
 
+        $tokens = [];
+
+        foreach ($this->runs[$id]['entries'] as $entry) {
+            if ($entry->kind === Kind::Token) {
+                $token = json_decode($entry->output, true, flags: JSON_THROW_ON_ERROR);
+
+                if (($owner = $this->otherOwner($token, $id)) !== null) {
+                    throw new TokenOwnedException($token, $owner);
+                }
+
+                $tokens[$token] = ['run' => $id, 'number' => 0];
+            }
+        }
+
+        $this->owners = $tokens + $this->owners;
+
         $run->status = Status::Pending;
         $run->error = null;
         $run->wakeAt = $now;
@@ -365,9 +381,9 @@ class MemoryStore implements Store
     /**
      * List overdue runs that should be advanced.
      *
-     * @return array<\Illuminate\Workflow\RunRecord>
+     * @return iterable<object{id: string, connection: string, queue: string}>
      */
-    public function overdue(DateTimeInterface $now): array
+    public function overdue(DateTimeInterface $now): iterable
     {
         $resumed = [];
 
@@ -378,8 +394,6 @@ class MemoryStore implements Store
                 $resumed[$owner['run']] = true;
             }
         }
-
-        $overdue = [];
 
         foreach ($this->order as $id) {
             $kept = $this->runs[$id];
@@ -400,11 +414,9 @@ class MemoryStore implements Store
             }
 
             if ($due) {
-                $overdue[] = $this->cloneRecord($run);
+                yield (object) ['id' => $id, 'connection' => $run->connection, 'queue' => $run->queue];
             }
         }
-
-        return $overdue;
     }
 
     /**

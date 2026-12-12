@@ -53,6 +53,85 @@ class WorkflowTest extends TestCase
         parent::tearDown();
     }
 
+    public function test_test_runs_do_not_leak_their_store_into_application_code()
+    {
+        $first = Workflow::test(new WaitsForApproval(1));
+        $second = Workflow::test(new WaitsForApproval(2));
+
+        $this->assertSame('memory', config('workflow.default'));
+        $this->assertSame('testing', Workflow::store()->getName());
+
+        unset($second);
+        $this->assertNotNull(Workflow::find($first->id()));
+
+        unset($first);
+        $this->assertSame('memory', Workflow::store()->getName());
+    }
+
+    public function test_recursive_workflow_inputs_are_rejected()
+    {
+        $input = [];
+        $input['self'] = &$input;
+
+        $this->expectException(WorkflowException::class);
+        $this->expectExceptionMessage('recursive');
+
+        Workflow::start(new ArrayInput($input));
+    }
+
+    public function test_enums_in_arrays_must_be_stored_by_value()
+    {
+        $this->expectException(WorkflowException::class);
+        $this->expectExceptionMessage('backing value');
+
+        Workflow::start(new ArrayInput([Suit::Hearts]));
+    }
+
+    public function test_inherited_private_inputs_and_promoted_defaults_are_restored()
+    {
+        $serializer = new \Illuminate\Workflow\WorkflowSerializer;
+
+        $input = $serializer->encode(new InheritedInput('Taylor'));
+
+        $this->assertSame('{"name":"Taylor"}', $input);
+        $this->assertSame('Taylor', $serializer->decode(InheritedInput::class, $input)->name());
+        $this->assertSame('guest', $serializer->decode(InheritedInput::class, '{}')->name());
+    }
+
+    public function test_nested_operations_fail_immediately()
+    {
+        Workflow::test(new WaitsInsideStep)
+            ->assertFailed('Cannot start wait [inner] inside step [outer]');
+    }
+
+    public function test_an_error_in_finally_is_not_swallowed_during_suspension()
+    {
+        Workflow::test(new FailsDuringCleanup)->assertFailed('Cleanup failed.');
+    }
+
+    public function test_tokens_cannot_buffer_more_values_than_an_inbox_can_read()
+    {
+        $run = Workflow::test(new WaitsForApproval(1));
+
+        for ($i = 0; $i < Run::INBOX_READS; $i++) {
+            Workflow::resume('expenses.1.decision', $i);
+        }
+
+        $this->expectException(WorkflowException::class);
+        $this->expectExceptionMessage('at most 1000 values');
+
+        Workflow::resume('expenses.1.decision', 'overflow');
+    }
+
+    public function test_late_inbox_messages_are_available_to_the_next_read()
+    {
+        $run = Workflow::test(new ReadsAfterTimeout);
+
+        $this->travel(11)->seconds();
+
+        $run->resume('messages', 'late')->assertOutput([[null, false], 'late']);
+    }
+
     public function test_workflow_runs_to_completion()
     {
         Event::fake([WorkflowStarted::class, WorkflowCompleted::class]);
@@ -708,4 +787,57 @@ class NamedWorkflow extends BaseWorkflow
     {
         //
     }
+}
+
+class WaitsInsideStep extends BaseWorkflow
+{
+    public function handle(Run $run): void
+    {
+        $run->do('outer', fn () => $run->waitFor('inner'));
+    }
+}
+
+class FailsDuringCleanup extends BaseWorkflow
+{
+    public function handle(Run $run): void
+    {
+        try {
+            $run->waitFor('decision');
+        } finally {
+            throw new RuntimeException('Cleanup failed.');
+        }
+    }
+}
+
+class ReadsAfterTimeout extends BaseWorkflow
+{
+    public function handle(Run $run): array
+    {
+        $inbox = $run->inbox('messages');
+
+        return [$inbox->nextWithin(10), $inbox->next()];
+    }
+}
+
+class ArrayInput extends BaseWorkflow
+{
+    public function __construct(public array $input)
+    {
+    }
+}
+
+abstract class ParentInput extends BaseWorkflow
+{
+    public function __construct(private readonly string $name = 'guest')
+    {
+    }
+
+    public function name(): string
+    {
+        return $this->name;
+    }
+}
+
+class InheritedInput extends ParentInput
+{
 }

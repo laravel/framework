@@ -57,9 +57,14 @@ class Run
     protected ?WorkflowSuspended $suspension = null;
 
     /**
+     * The step callback currently executing, if any.
+     */
+    protected ?string $activeStep = null;
+
+    /**
      * Create a new run advance instance.
      *
-     * @param  array<\Illuminate\Workflow\Entry>  $entries
+     * @param  iterable<\Illuminate\Workflow\Entry>  $entries
      * @param  array<string, string>  $attributes
      * @param  array<string, string>  $replacements  JSON-encoded step outputs keyed by step name.
      */
@@ -71,7 +76,7 @@ class Run
         protected Store $store,
         protected Container $container,
         protected int $leaseSeconds = Engine::LEASE_SECONDS,
-        array $entries = [],
+        iterable $entries = [],
         protected array $attributes = [],
         protected array $replacements = [],
     ) {
@@ -189,7 +194,25 @@ class Run
      */
     public function newToken(): string
     {
-        return static::tokenFor($this->id, ++$this->tokens);
+        $name = (string) ++$this->tokens;
+
+        if ($recorded = $this->reach(Kind::Token, $name)) {
+            return json_decode($recorded->output, true, flags: JSON_THROW_ON_ERROR);
+        }
+
+        $token = static::tokenFor($this->id, $this->tokens);
+        $now = $this->currentTime();
+
+        $this->record(new Entry(
+            kind: Kind::Token,
+            name: $name,
+            status: Status::Completed,
+            output: json_encode($token, JSON_THROW_ON_ERROR),
+            startedAt: $now,
+            finishedAt: $now,
+        ));
+
+        return $token;
     }
 
     /**
@@ -213,9 +236,9 @@ class Run
      */
     public function wait(Kind $kind, string $name, string $token, int $number, DateTimeInterface|DateInterval|int|null $timeout): array
     {
-        [$recorded, $found] = $this->reach($kind, $name);
+        $recorded = $this->reach($kind, $name);
 
-        if ($found && $recorded->status === Status::Completed) {
+        if ($recorded !== null && $recorded->status === Status::Completed) {
             $received = $recorded->output !== null && $recorded->output !== '';
 
             return [$received ? json_decode($recorded->output, true) : null, $received];
@@ -231,21 +254,18 @@ class Run
             wakeAt: $timeout === null ? null : $this->timeFrom($timeout, $now),
         );
 
-        if ($found) {
+        if ($recorded !== null) {
             $entry->startedAt = $recorded->startedAt;
             $entry->wakeAt = $recorded->wakeAt;
         } else {
             $this->record($entry);
         }
 
-        [$raw, $received] = $this->store->wait($this->id, $this->lease, $token, $number);
+        $raw = $this->store->wait($this->id, $this->lease, $token, $number, $entry->wakeAt);
+        $received = $raw !== null;
 
-        if (! $received) {
-            if ($entry->wakeAt === null || $entry->wakeAt > $this->currentTime()) {
-                $this->suspend($entry->wakeAt);
-            }
-
-            $this->store->stopWaiting($this->id, $this->lease, $token);
+        if (! $received && ($entry->wakeAt === null || $entry->wakeAt > $now)) {
+            $this->suspend($entry->wakeAt);
         }
 
         $entry->status = Status::Completed;
@@ -270,12 +290,12 @@ class Run
         $backoff = $backoff === null ? $this->definition->backoff : array_values((array) $backoff);
         $timeout ??= $this->definition->timeout;
 
-        [$recorded, $found] = $this->reach(Kind::Step, $name);
+        $recorded = $this->reach(Kind::Step, $name);
 
         $tried = 0;
         $startedAt = $this->currentTime();
 
-        if ($found) {
+        if ($recorded !== null) {
             if ($recorded->status === Status::Completed) {
                 return $recorded->output ?? '';
             }
@@ -304,14 +324,14 @@ class Run
             [$output, $failure] = [$this->replacements[$name], null];
 
             $entry->tries = $tried;
-        } elseif ($found && $recorded->status === Status::Pending && $recorded->wakeAt === null && $tried >= $tries) {
+        } elseif ($recorded !== null && $recorded->status === Status::Pending && $recorded->wakeAt === null && $tried >= $tries) {
             [$output, $failure] = [null, new FailStepException(new WorkflowException(
                 "Step [{$name}] was interrupted on its final attempt, because its worker stopped or its lease expired. If the step takes longer than the store's lease, raise the lease or give the step a timeout.{$this->previousError($recorded)}"
             ))];
 
             $entry->tries = $tried;
         } else {
-            $this->beginAttempt($entry, $timeout, $found ? $recorded->error : null);
+            $this->beginAttempt($entry, $timeout, $recorded?->error);
 
             [$output, $failure] = $this->attempt($name, $entry->tries, $timeout, $callback, $discard);
         }
@@ -378,6 +398,8 @@ class Run
     {
         $started = microtime(true);
 
+        $this->activeStep = $name;
+
         try {
             $value = $this->container->call($callback, [
                 Attempt::class => new Attempt($this->id, $name, $number),
@@ -386,6 +408,8 @@ class Run
             throw $e;
         } catch (Throwable $e) {
             return [null, $e];
+        } finally {
+            $this->activeStep = null;
         }
 
         if ($timeout !== null && $timeout > 0 && (microtime(true) - $started) > $timeout) {
@@ -432,9 +456,9 @@ class Run
             $name = 'sleep '.(++$this->sleeps);
         }
 
-        [$recorded, $found] = $this->reach(Kind::Sleep, $name);
+        $recorded = $this->reach(Kind::Sleep, $name);
 
-        if ($found && $recorded->status === Status::Completed) {
+        if ($recorded !== null && $recorded->status === Status::Completed) {
             return;
         }
 
@@ -448,7 +472,7 @@ class Run
             wakeAt: $this->timeFrom($duration, $now),
         );
 
-        if ($found) {
+        if ($recorded !== null) {
             $entry->startedAt = $recorded->startedAt;
             $entry->wakeAt = $recorded->wakeAt;
         } else {
@@ -468,12 +492,16 @@ class Run
     /**
      * Mark an operation as reached and return what the journal holds for it.
      *
-     * @return array{0: \Illuminate\Workflow\Entry|null, 1: bool}
-     *
      * @throws \Illuminate\Workflow\Exceptions\DuplicateOperationException
      */
-    protected function reach(Kind $kind, string $name): array
+    protected function reach(Kind $kind, string $name): ?Entry
     {
+        if ($this->activeStep !== null) {
+            throw new FailStepException(new WorkflowException(
+                "Cannot start {$kind->value} [{$name}] inside step [{$this->activeStep}]. Move the operation outside the step callback."
+            ));
+        }
+
         if ($this->suspension !== null) {
             throw $this->suspension;
         }
@@ -486,7 +514,7 @@ class Run
 
         $this->reached[$key] = true;
 
-        return isset($this->journal[$key]) ? [$this->journal[$key], true] : [null, false];
+        return $this->journal[$key] ?? null;
     }
 
     /**

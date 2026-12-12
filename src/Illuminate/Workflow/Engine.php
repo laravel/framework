@@ -2,10 +2,10 @@
 
 namespace Illuminate\Workflow;
 
-use BackedEnum;
-use Closure;
 use DateInterval;
 use DateTimeInterface;
+use Illuminate\Bus\UniqueLock;
+use Illuminate\Contracts\Bus\Dispatcher as Bus;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Events\Dispatcher as EventDispatcher;
@@ -23,8 +23,6 @@ use Illuminate\Workflow\Exceptions\WorkflowException;
 use Illuminate\Workflow\Exceptions\WorkflowNotFoundException;
 use Illuminate\Workflow\Jobs\AdvanceWorkflow;
 use Illuminate\Workflow\Jobs\RecoverWorkflow;
-use ReflectionClass;
-use ReflectionNamedType;
 use Throwable;
 
 class Engine implements Dispatcher
@@ -56,6 +54,7 @@ class Engine implements Dispatcher
         protected Container $container,
         protected EventDispatcher $events,
         protected int $leaseSeconds = self::LEASE_SECONDS,
+        protected WorkflowSerializer $serializer = new WorkflowSerializer,
     ) {
     }
 
@@ -219,8 +218,10 @@ class Engine implements Dispatcher
         }
 
         try {
-            $workflow = $this->decodeWorkflow($record->workflow, $record->input);
-        } catch (Throwable) {
+            $workflow = $this->serializer->decode($this->manager->resolveWorkflow($record->workflow), $record->input);
+        } catch (Throwable $e) {
+            $this->report($e);
+
             $workflow = null;
         }
 
@@ -275,12 +276,14 @@ class Engine implements Dispatcher
         $failed = null;
 
         foreach ($entries as $entry) {
-            if ($entry->status === Status::Failed) {
-                $failed = $entry;
-            } elseif ($failed !== null) {
+            if ($failed !== null) {
                 throw new WorkflowException(
                     "Workflow run [{$record->id}] reached [{$entry->name}] after step [{$failed->name}] failed, such as to compensate for it. Start a new run instead of retrying it."
                 );
+            }
+
+            if ($entry->status === Status::Failed) {
+                $failed = $entry;
             }
         }
     }
@@ -293,13 +296,16 @@ class Engine implements Dispatcher
      */
     public function recover(): int
     {
+        $count = 0;
         $overdue = $this->store->overdue($this->currentTime()->subSeconds($this->leaseSeconds));
 
         foreach ($overdue as $run) {
-            $this->schedule($run->id, $run->connection, $run->queue, job: RecoverWorkflow::class);
+            if ($this->schedule($run->id, $run->connection, $run->queue, job: RecoverWorkflow::class)) {
+                $count++;
+            }
         }
 
-        return count($overdue);
+        return $count;
     }
 
     /**
@@ -313,6 +319,8 @@ class Engine implements Dispatcher
     /**
      * Advance the run once without scheduling its next wake-up.
      *
+     * @internal
+     *
      * @param  array<string, string>  $replacements  JSON-encoded step outputs keyed by step name.
      */
     public function advance(string $id, array $replacements = []): void
@@ -322,12 +330,14 @@ class Engine implements Dispatcher
 
     /**
      * Advance the run once and schedule its next wake-up.
+     *
+     * @internal
      */
     public function wake(string $id, ?int $scheduledFor = null): void
     {
         $result = $this->performAdvance($id, []);
 
-        if ($result['held']) {
+        if ($result->held) {
             if (($record = $this->store->find($id)) !== null) {
                 $this->schedule($id, $record->connection, $record->queue, $this->currentTime()->addSeconds(static::HELD_RETRY_SECONDS));
             }
@@ -335,15 +345,15 @@ class Engine implements Dispatcher
             return;
         }
 
-        if ($result['wake_at'] === null || $result['record'] === null) {
+        if ($result->wakeAt === null || $result->record === null) {
             return;
         }
 
-        if ($this->alreadyScheduled($result['record'], $result['wake_at'], $scheduledFor)) {
+        if ($this->alreadyScheduled($result->record, $result->wakeAt, $scheduledFor)) {
             return;
         }
 
-        $this->schedule($id, $result['record']->connection, $result['record']->queue, $result['wake_at']);
+        $this->schedule($id, $result->record->connection, $result->record->queue, $result->wakeAt);
     }
 
     /**
@@ -387,22 +397,38 @@ class Engine implements Dispatcher
      *
      * @param  class-string<\Illuminate\Workflow\Jobs\AdvanceWorkflow>  $job
      */
-    protected function schedule(string $id, string $connection, string $queue, ?DateTimeInterface $at = null, string $job = AdvanceWorkflow::class): void
+    protected function schedule(string $id, string $connection, string $queue, ?DateTimeInterface $at = null, string $job = AdvanceWorkflow::class): bool
     {
         if (! $this->scheduling) {
-            return;
+            return false;
         }
 
-        $at = $at === null ? null : static::asTime($at)->ceilSecond();
+        $at = $at !== null && $at > $this->currentTime() ? static::asTime($at)->ceilSecond() : null;
 
-        $pending = $job::dispatch($id, $this->name, $at?->getTimestamp())
+        $advance = (new $job($id, $this->name, $at?->getTimestamp()))
             ->onConnection($connection !== '' ? $connection : null)
             ->onQueue($queue !== '' ? $queue : null)
             ->afterCommit();
 
-        if ($at !== null && $at > $this->currentTime()) {
-            $pending->delay($at);
+        if ($at !== null) {
+            $advance->delay($at);
         }
+
+        $lock = $advance instanceof RecoverWorkflow ? $this->container->make(UniqueLock::class) : null;
+
+        if ($lock && ! $lock->acquire($advance)) {
+            return false;
+        }
+
+        try {
+            $this->container->make(Bus::class)->dispatch($advance);
+        } catch (Throwable $e) {
+            $lock?->release($advance);
+
+            throw $e;
+        }
+
+        return true;
     }
 
     /**
@@ -449,7 +475,7 @@ class Engine implements Dispatcher
         return new NewRun(
             id: (string) Str::uuid7(),
             workflow: $definition->name,
-            input: $this->encodeWorkflow($workflow),
+            input: $this->serializer->encode($workflow),
             context: '{}',
             connection: $connection,
             queue: $queue,
@@ -466,15 +492,14 @@ class Engine implements Dispatcher
      * Claim and advance a run.
      *
      * @param  array<string, string>  $replacements
-     * @return array{held: bool, wake_at: ?\DateTimeInterface, record: ?\Illuminate\Workflow\RunRecord}
      */
-    protected function performAdvance(string $id, array $replacements): array
+    protected function performAdvance(string $id, array $replacements): AdvanceResult
     {
         $claim = $this->store->claim($id, $this->leaseSeconds);
 
         return match ($claim->state) {
-            ClaimState::Held => ['held' => true, 'wake_at' => null, 'record' => null],
-            ClaimState::Ended => ['held' => false, 'wake_at' => null, 'record' => null],
+            ClaimState::Held => new AdvanceResult(held: true),
+            ClaimState::Ended => new AdvanceResult,
             ClaimState::Claimed => $this->advanceClaimed($claim, $replacements),
         };
     }
@@ -483,16 +508,16 @@ class Engine implements Dispatcher
      * Run the claimed workflow's handle method once.
      *
      * @param  array<string, string>  $replacements
-     * @return array{held: bool, wake_at: ?\DateTimeInterface, record: ?\Illuminate\Workflow\RunRecord}
      */
-    protected function advanceClaimed(Claim $claim, array $replacements): array
+    protected function advanceClaimed(Claim $claim, array $replacements): AdvanceResult
     {
         $record = $claim->run;
         $lease = $claim->lease;
-        $done = ['held' => false, 'wake_at' => null, 'record' => null];
+        $done = new AdvanceResult;
 
         try {
-            $workflow = $this->decodeWorkflow($record->workflow, $record->input);
+            $workflow = $this->serializer->decode($this->manager->resolveWorkflow($record->workflow), $record->input);
+            $definition = Definition::for($workflow);
         } catch (WorkflowNotFoundException $e) {
             return $this->postponeAdvance($record, $lease, $e);
         } catch (Throwable $e) {
@@ -508,7 +533,7 @@ class Engine implements Dispatcher
         $run = new Run(
             id: $record->id,
             lease: $lease,
-            definition: Definition::for($workflow),
+            definition: $definition,
             startedAt: $record->createdAt ?? $this->currentTime(),
             store: $this->store,
             container: $this->container,
@@ -525,14 +550,14 @@ class Engine implements Dispatcher
         } catch (LeaseLostException) {
             return $done;
         } catch (Throwable $e) {
-            if ($run->suspension() === null) {
+            if ($e !== $run->suspension()) {
                 return $this->failAdvance($record, $lease, $workflow, $e);
             }
         }
 
         if (($suspension = $run->suspension()) !== null) {
-            return $this->releaseLease($record, $lease, $run, new Outcome(Status::Waiting, wakeAt: $suspension->wakeAt))
-                ? ['held' => false, 'wake_at' => $suspension->wakeAt, 'record' => $record]
+            return $this->releaseLease($record, $lease, $run, new Outcome(Status::Waiting, wakeAt: $suspension->wakeAt, context: $record->clearMissingWorkflowAttempts()))
+                ? new AdvanceResult($record, $suspension->wakeAt)
                 : $done;
         }
 
@@ -584,37 +609,41 @@ class Engine implements Dispatcher
 
     /**
      * Report an unknown workflow and try the run again later, since a worker may be running older code.
-     *
-     * @return array{held: bool, wake_at: ?\DateTimeInterface, record: ?\Illuminate\Workflow\RunRecord}
      */
-    protected function postponeAdvance(RunRecord $record, string $lease, WorkflowNotFoundException $exception): array
+    protected function postponeAdvance(RunRecord $record, string $lease, WorkflowNotFoundException $exception): AdvanceResult
     {
+        $attempts = $record->incrementMissingWorkflowAttempts();
+
+        if ($attempts >= $this->container->make('config')->get('workflow.missing_workflow_tries', 10)) {
+            return $this->failAdvance($record, $lease, null, $exception);
+        }
+
         $this->report($exception);
 
         $wakeAt = $this->currentTime()->addSeconds($this->leaseSeconds);
 
         try {
-            $this->store->release($record->id, $lease, new Outcome(Status::Waiting, wakeAt: $wakeAt), $this->currentTime());
+            $this->store->release($record->id, $lease, new Outcome(
+                Status::Waiting, wakeAt: $wakeAt, context: $record->context,
+            ), $this->currentTime());
         } catch (LeaseLostException) {
-            return ['held' => false, 'wake_at' => null, 'record' => null];
+            return new AdvanceResult;
         }
 
-        return ['held' => false, 'wake_at' => $wakeAt, 'record' => $record];
+        return new AdvanceResult($record, $wakeAt);
     }
 
     /**
      * Permanently fail a claimed run.
-     *
-     * @return array{held: bool, wake_at: ?\DateTimeInterface, record: ?\Illuminate\Workflow\RunRecord}
      */
-    protected function failAdvance(RunRecord $record, string $lease, ?Workflow $workflow, Throwable $exception): array
+    protected function failAdvance(RunRecord $record, string $lease, ?Workflow $workflow, Throwable $exception): AdvanceResult
     {
         try {
             $this->store->release(
-                $record->id, $lease, new Outcome(Status::Failed, error: $exception->getMessage()), $this->currentTime()
+                $record->id, $lease, new Outcome(Status::Failed, error: $exception->getMessage(), context: $record->clearMissingWorkflowAttempts()), $this->currentTime()
             );
         } catch (LeaseLostException) {
-            return ['held' => false, 'wake_at' => null, 'record' => null];
+            return new AdvanceResult;
         }
 
         $this->report($exception);
@@ -629,84 +658,7 @@ class Engine implements Dispatcher
 
         $this->events->dispatch(new WorkflowFailed($record->id, $record->workflow, $exception));
 
-        return ['held' => false, 'wake_at' => null, 'record' => null];
-    }
-
-    /**
-     * Encode the workflow's properties for persistence.
-     */
-    protected function encodeWorkflow(Workflow $workflow): string
-    {
-        $properties = [];
-
-        foreach ((new ReflectionClass($workflow))->getProperties() as $property) {
-            if (! $property->isStatic() && $property->isInitialized($workflow)) {
-                $properties[$property->getName()] = $this->ensureStorable(
-                    $workflow, $property->getName(), $property->getValue($workflow)
-                );
-            }
-        }
-
-        try {
-            return json_encode((object) $properties, JSON_THROW_ON_ERROR);
-        } catch (Throwable $e) {
-            throw new WorkflowException(
-                'Unable to encode the properties of workflow ['.$workflow::class."] as JSON: {$e->getMessage()}", previous: $e
-            );
-        }
-    }
-
-    /**
-     * Ensure the property value survives being stored as JSON and restored.
-     */
-    protected function ensureStorable(Workflow $workflow, string $property, mixed $value): mixed
-    {
-        if (is_array($value)) {
-            foreach ($value as $item) {
-                $this->ensureStorable($workflow, $property, $item);
-            }
-        } elseif (is_object($value) && ! $value instanceof BackedEnum) {
-            throw new WorkflowException(sprintf(
-                'Property [%s] of workflow [%s] holds an instance of [%s]. Workflows may only hold scalars, arrays, and backed enums, so store an identifier such as a model key instead.',
-                $property, $workflow::class, $value::class,
-            ));
-        }
-
-        return $value;
-    }
-
-    /**
-     * Restore a workflow instance from its stored properties.
-     */
-    protected function decodeWorkflow(string $name, string $input): Workflow
-    {
-        $class = $this->manager->resolveWorkflow($name);
-
-        $properties = json_decode($input, true, 512, JSON_THROW_ON_ERROR);
-
-        $reflection = new ReflectionClass($class);
-
-        $workflow = $reflection->newInstanceWithoutConstructor();
-
-        foreach ($reflection->getProperties() as $property) {
-            if ($property->isStatic() || ! array_key_exists($property->getName(), $properties ?? [])) {
-                continue;
-            }
-
-            $name = $property->getName();
-            $value = $properties[$name];
-            $type = $property->getType();
-
-            if ($value !== null && $type instanceof ReflectionNamedType && is_subclass_of($type->getName(), BackedEnum::class)) {
-                $value = $type->getName()::from($value);
-            }
-
-            Closure::bind(function ($workflow) use ($name, $value) {
-                $workflow->{$name} = $value;
-            }, null, $property->getDeclaringClass()->getName())($workflow);
-        }
-
-        return $workflow;
+        return new AdvanceResult;
     }
 
     /**

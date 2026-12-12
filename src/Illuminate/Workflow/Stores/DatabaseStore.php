@@ -13,9 +13,12 @@ use Illuminate\Workflow\Contracts\Store;
 use Illuminate\Workflow\Entry;
 use Illuminate\Workflow\Exceptions\LeaseLostException;
 use Illuminate\Workflow\Exceptions\TokenOwnedException;
+use Illuminate\Workflow\Exceptions\WorkflowException;
 use Illuminate\Workflow\Filter;
+use Illuminate\Workflow\Kind;
 use Illuminate\Workflow\NewRun;
 use Illuminate\Workflow\Outcome;
+use Illuminate\Workflow\Run;
 use Illuminate\Workflow\RunRecord;
 use Illuminate\Workflow\Status;
 use RuntimeException;
@@ -58,48 +61,50 @@ class DatabaseStore implements Store
      */
     public function create(NewRun $run): ?string
     {
-        $record = RunRecord::fromNewRun($run);
+        return $this->connection->transaction(function () use ($run) {
+            $record = RunRecord::fromNewRun($run);
 
-        $row = [
-            'id' => $record->id,
-            'workflow' => $record->workflow,
-            'input' => $record->input,
-            'context' => $record->context,
-            'connection' => $record->connection,
-            'queue' => $record->queue,
-            'status' => $record->status->value,
-            'wake_at' => static::fromDateTime($record->wakeAt),
-            'created_at' => static::fromDateTime($record->createdAt),
-            'unique_key' => ($run->unique !== null && $run->unique !== '') ? $run->unique : null,
-            'purge_data' => $record->purge,
-        ];
+            $row = [
+                'id' => $record->id,
+                'workflow' => $record->workflow,
+                'input' => $record->input,
+                'context' => $record->context,
+                'connection' => $record->connection,
+                'queue' => $record->queue,
+                'status' => $record->status->value,
+                'wake_at' => static::fromDateTime($record->wakeAt),
+                'created_at' => static::fromDateTime($record->createdAt),
+                'unique_key' => ($run->unique !== null && $run->unique !== '') ? $run->unique : null,
+                'purge_data' => $record->purge,
+            ];
 
-        if ($run->unique === null || $run->unique === '') {
-            $this->table('workflow_runs')->insert($row);
-            $this->created($run);
-
-            return null;
-        }
-
-        for ($i = 0; $i < static::NUMBER_TRIES; $i++) {
-            $created = $this->table('workflow_runs')->insertOrIgnore($row);
-
-            if ($created === 1) {
+            if ($run->unique === null || $run->unique === '') {
+                $this->table('workflow_runs')->insert($row);
                 $this->created($run);
 
                 return null;
             }
 
-            $holder = $this->table('workflow_runs')
-                ->where('unique_key', $run->unique)
-                ->value('id');
+            for ($i = 0; $i < static::NUMBER_TRIES; $i++) {
+                $created = $this->table('workflow_runs')->insertOrIgnore($row);
 
-            if ($holder !== null) {
-                return (string) $holder;
+                if ($created === 1) {
+                    $this->created($run);
+
+                    return null;
+                }
+
+                $holder = $this->table('workflow_runs')
+                    ->where('unique_key', $run->unique)
+                    ->value('id');
+
+                if ($holder !== null) {
+                    return (string) $holder;
+                }
             }
-        }
 
-        throw new RuntimeException("Unable to create a workflow run for unique key [{$run->unique}].");
+            throw new RuntimeException("Unable to create a workflow run for unique key [{$run->unique}].");
+        });
     }
 
     /**
@@ -142,7 +147,7 @@ class DatabaseStore implements Store
         return new Claim(
             ClaimState::Claimed,
             $run,
-            $this->entries($id),
+            $this->journal($id),
             $token,
         );
     }
@@ -152,65 +157,57 @@ class DatabaseStore implements Store
      */
     public function record(string $id, string $lease, Entry $entry): void
     {
-        $this->checkLease($id, $lease);
+        $this->connection->transaction(function () use ($id, $lease, $entry) {
+            $this->checkLease($id, $lease);
 
-        $this->table('workflow_steps')->upsert(
-            [[
-                'run_id' => $id,
-                'kind' => $entry->kind->value,
-                'name' => $entry->name,
-                'status' => $entry->status->value,
-                'tries' => $entry->tries,
-                'output' => $this->nullableString($entry->output),
-                'error' => $this->nullableString($entry->error),
-                'wake_at' => static::fromDateTime($entry->wakeAt),
-                'started_at' => static::fromDateTime($entry->startedAt) ?? static::fromDateTime($this->currentTime()),
-                'finished_at' => static::fromDateTime($entry->finishedAt),
-            ]],
-            ['run_id', 'kind', 'name'],
-            ['status', 'tries', 'output', 'error', 'wake_at', 'finished_at'],
-        );
+            if ($entry->kind === Kind::Token) {
+                $this->take(json_decode($entry->output, true, flags: JSON_THROW_ON_ERROR), $id, 0);
+            }
+
+            $this->table('workflow_steps')->upsert(
+                [[
+                    'run_id' => $id,
+                    'kind' => $entry->kind->value,
+                    'name' => $entry->name,
+                    'status' => $entry->status->value,
+                    'tries' => $entry->tries,
+                    'output' => $this->nullableString($entry->output),
+                    'error' => $this->nullableString($entry->error),
+                    'wake_at' => static::fromDateTime($entry->wakeAt),
+                    'started_at' => static::fromDateTime($entry->startedAt) ?? static::fromDateTime($this->currentTime()),
+                    'finished_at' => static::fromDateTime($entry->finishedAt),
+                ]],
+                ['run_id', 'kind', 'name'],
+                ['status', 'tries', 'output', 'error', 'wake_at', 'finished_at'],
+            );
+        });
     }
 
     /**
-     * Claim a token for the run and return a resume value when available.
-     *
-     * @return array{0: ?string, 1: bool}
+     * Return the numbered JSON value if it arrived by the deadline, or null.
      */
-    public function wait(string $id, string $lease, string $token, int $number): array
+    public function wait(string $id, string $lease, string $token, int $number, ?DateTimeInterface $deadline = null): ?string
     {
-        $this->checkLease($id, $lease);
-        $this->take($token, $id, $number);
+        return $this->connection->transaction(function () use ($id, $lease, $token, $number, $deadline) {
+            $this->checkLease($id, $lease);
+            $this->take($token, $id, $number);
 
-        $value = $this->table('workflow_resumes')
-            ->where('run_id', $id)
-            ->where('token', $token)
-            ->where('number', $number)
-            ->value('value');
+            $value = $this->table('workflow_resumes')
+                ->where('run_id', $id)
+                ->where('token', $token)
+                ->where('number', $number)
+                ->when($deadline, fn ($query) => $query->where('created_at', '<=', static::fromDateTime($deadline)))
+                ->value('value');
 
-        if ($value === null) {
-            return [null, false];
-        }
+            if ($value !== null || ($deadline !== null && $deadline <= $this->currentTime())) {
+                $this->table('workflow_waits')
+                    ->where('token', $token)
+                    ->where('run_id', $id)
+                    ->update(['number' => null, 'resumed_at' => null]);
+            }
 
-        $this->stopWaiting($id, $lease, $token);
-
-        return [(string) $value, true];
-    }
-
-    /**
-     * Clear the waiting number for a token while retaining ownership.
-     */
-    public function stopWaiting(string $id, string $lease, string $token): void
-    {
-        $this->checkLease($id, $lease);
-
-        $this->table('workflow_waits')
-            ->where('token', $token)
-            ->where('run_id', $id)
-            ->update([
-                'number' => null,
-                'resumed_at' => null,
-            ]);
+            return $value;
+        });
     }
 
     /**
@@ -220,29 +217,31 @@ class DatabaseStore implements Store
      */
     public function resume(string $token, string $value): array
     {
-        [$owner, $found] = $this->owner($token);
+        return $this->connection->transaction(function () use ($token, $value) {
+            [$owner, $found] = $this->owner($token);
 
-        if (! $found) {
-            return [null, false];
-        }
+            if (! $found) {
+                return [null, false];
+            }
 
-        $number = $this->keep($owner, $token, $value);
-        $now = static::fromDateTime($this->currentTime());
+            $number = $this->keep($owner, $token, $value);
+            $now = static::fromDateTime($this->currentTime());
 
-        $this->table('workflow_waits')
-            ->where('token', $token)
-            ->where('run_id', $owner)
-            ->whereNotNull('number')
-            ->where('number', '<=', $number)
-            ->update(['resumed_at' => $now]);
+            $this->table('workflow_waits')
+                ->where('token', $token)
+                ->where('run_id', $owner)
+                ->whereNotNull('number')
+                ->where('number', '<=', $number)
+                ->update(['resumed_at' => $now]);
 
-        $due = $this->table('workflow_waits')
-            ->where('token', $token)
-            ->where('run_id', $owner)
-            ->where('number', $number)
-            ->exists();
+            $due = $this->table('workflow_waits')
+                ->where('token', $token)
+                ->where('run_id', $owner)
+                ->where('number', $number)
+                ->exists();
 
-        return [$owner, $due];
+            return [$owner, $due];
+        });
     }
 
     /**
@@ -265,10 +264,12 @@ class DatabaseStore implements Store
      */
     public function setAttributes(string $id, string $lease, array $attributes): void
     {
-        $this->checkLease($id, $lease);
+        $this->connection->transaction(function () use ($id, $lease, $attributes) {
+            $this->checkLease($id, $lease);
 
-        $this->table('workflow_attributes')->where('run_id', $id)->delete();
-        $this->writeAttributes($id, $attributes);
+            $this->table('workflow_attributes')->where('run_id', $id)->delete();
+            $this->writeAttributes($id, $attributes);
+        });
     }
 
     /**
@@ -282,7 +283,8 @@ class DatabaseStore implements Store
             ),
         ]);
 
-        if ($renewed === 0) {
+        // MySQL reports zero affected rows when the expiration is unchanged.
+        if ($renewed === 0 && ! $this->holding($id, $lease)->exists()) {
             throw new LeaseLostException($id);
         }
     }
@@ -292,32 +294,35 @@ class DatabaseStore implements Store
      */
     public function release(string $id, string $lease, Outcome $outcome, DateTimeInterface $now): void
     {
-        if ($outcome->status !== Status::Completed && $outcome->status !== Status::Failed) {
-            $released = $this->holding($id, $lease)->update([
-                'status' => Status::Waiting->value,
-                'wake_at' => static::fromDateTime($outcome->wakeAt),
-                'leased_until' => null,
-                'lease_token' => null,
-            ]);
+        $this->connection->transaction(function () use ($id, $lease, $outcome, $now) {
+            if ($outcome->status !== Status::Completed && $outcome->status !== Status::Failed) {
+                $released = $this->holding($id, $lease)->update([
+                    ...($outcome->context === null ? [] : ['context' => $outcome->context]),
+                    'status' => Status::Waiting->value,
+                    'wake_at' => static::fromDateTime($outcome->wakeAt),
+                    'leased_until' => null,
+                    'lease_token' => null,
+                ]);
 
-            if ($released === 0) {
+                if ($released === 0) {
+                    throw new LeaseLostException($id);
+                }
+
+                return;
+            }
+
+            $record = $this->find($id);
+
+            if ($record === null) {
                 throw new LeaseLostException($id);
             }
 
-            return;
-        }
+            $record->end($outcome, $now);
 
-        $record = $this->find($id);
-
-        if ($record === null) {
-            throw new LeaseLostException($id);
-        }
-
-        $record->end($outcome, $now);
-
-        if (! $this->finish($record, $this->holding($id, $lease))) {
-            throw new LeaseLostException($id);
-        }
+            if (! $this->finish($record, $this->holding($id, $lease))) {
+                throw new LeaseLostException($id);
+            }
+        });
     }
 
     /**
@@ -339,15 +344,25 @@ class DatabaseStore implements Store
      */
     public function entries(string $id): array
     {
+        return iterator_to_array($this->journal($id), false);
+    }
+
+    /**
+     * Stream journal rows into the run's index without retaining a second copy.
+     *
+     * @return iterable<\Illuminate\Workflow\Entry>
+     */
+    protected function journal(string $id): iterable
+    {
         return $this->table('workflow_steps')
             ->where('run_id', $id)
             ->orderBy('id')
-            ->get([
+            ->select([
                 'kind', 'name', 'status', 'tries', 'output', 'error',
                 'wake_at', 'started_at', 'finished_at',
             ])
-            ->map(fn ($row) => Entry::fromArray((array) $row))
-            ->all();
+            ->cursor()
+            ->map(fn ($row) => Entry::fromArray((array) $row));
     }
 
     /**
@@ -390,18 +405,20 @@ class DatabaseStore implements Store
      */
     public function cancel(string $id, string $reason, DateTimeInterface $now): bool
     {
-        $record = $this->find($id);
+        return $this->connection->transaction(function () use ($id, $reason, $now) {
+            $record = $this->find($id);
 
-        if ($record === null || $record->status->ended()) {
-            return false;
-        }
+            if ($record === null || $record->status->ended()) {
+                return false;
+            }
 
-        $record->cancel($reason, $now);
+            $record->cancel($reason, $now);
 
-        return $this->finish(
-            $record,
-            $this->table('workflow_runs')->where('id', $id)->whereIn('status', $this->unfinished),
-        );
+            return $this->finish(
+                $record,
+                $this->table('workflow_runs')->where('id', $id)->whereIn('status', $this->unfinished),
+            );
+        });
     }
 
     /**
@@ -409,35 +426,46 @@ class DatabaseStore implements Store
      */
     public function retry(string $id, DateTimeInterface $now): bool
     {
-        $retried = $this->table('workflow_runs')
-            ->where('id', $id)
-            ->where('status', Status::Failed->value)
-            ->where('input', '!=', RunRecord::PURGED_INPUT)
-            ->update([
-                'status' => Status::Pending->value,
-                'error' => null,
-                'wake_at' => static::fromDateTime($now),
-                'finished_at' => null,
-            ]);
+        return $this->connection->transaction(function () use ($id, $now) {
+            $retried = $this->table('workflow_runs')
+                ->where('id', $id)
+                ->where('status', Status::Failed->value)
+                ->where('input', '!=', RunRecord::PURGED_INPUT)
+                ->update([
+                    'status' => Status::Pending->value,
+                    'error' => null,
+                    'wake_at' => static::fromDateTime($now),
+                    'finished_at' => null,
+                ]);
 
-        if ($retried === 0) {
-            return false;
-        }
+            if ($retried === 0) {
+                return false;
+            }
 
-        $this->table('workflow_steps')
-            ->where('run_id', $id)
-            ->where('status', Status::Failed->value)
-            ->delete();
+            $tokens = $this->table('workflow_steps')
+                ->where('run_id', $id)
+                ->where('kind', Kind::Token->value)
+                ->pluck('output');
 
-        return true;
+            foreach ($tokens as $token) {
+                $this->take(json_decode($token, true, flags: JSON_THROW_ON_ERROR), $id, 0);
+            }
+
+            $this->table('workflow_steps')
+                ->where('run_id', $id)
+                ->where('status', Status::Failed->value)
+                ->delete();
+
+            return true;
+        });
     }
 
     /**
      * List overdue runs that should be advanced.
      *
-     * @return array<\Illuminate\Workflow\RunRecord>
+     * @return iterable<object{id: string, connection: string, queue: string}>
      */
-    public function overdue(DateTimeInterface $now): array
+    public function overdue(DateTimeInterface $now): iterable
     {
         $system = $this->currentTime();
 
@@ -460,9 +488,9 @@ class DatabaseStore implements Store
                             ->whereNotNull('resumed_at');
                     });
             });
-        })->orderBy('id');
+        });
 
-        return $this->selectRuns($query);
+        return $query->select(['id', 'connection', 'queue'])->lazyById(static::CHUNK);
     }
 
     /**
@@ -473,23 +501,32 @@ class DatabaseStore implements Store
         $deleted = 0;
 
         while (true) {
-            $ids = $this->table('workflow_runs')
-                ->where('finished_at', '<', static::fromDateTime($before))
-                ->orderBy('finished_at')
-                ->limit(static::CHUNK)
-                ->pluck('id')
-                ->all();
+            $count = $this->connection->transaction(function () use ($before) {
+                $ids = $this->table('workflow_runs')
+                    ->where('finished_at', '<', static::fromDateTime($before))
+                    ->orderBy('finished_at')
+                    ->lockForUpdate()
+                    ->limit(static::CHUNK)
+                    ->pluck('id')
+                    ->all();
 
-            if ($ids === []) {
+                if ($ids === []) {
+                    return 0;
+                }
+
+                $this->table('workflow_steps')->whereIn('run_id', $ids)->delete();
+                $this->table('workflow_attributes')->whereIn('run_id', $ids)->delete();
+                $this->releaseTokens($ids);
+                $this->forgetValues($ids);
+
+                return $this->table('workflow_runs')->whereIn('id', $ids)->delete();
+            });
+
+            $deleted += $count;
+
+            if ($count === 0) {
                 return $deleted;
             }
-
-            $this->table('workflow_steps')->whereIn('run_id', $ids)->delete();
-            $this->table('workflow_attributes')->whereIn('run_id', $ids)->delete();
-            $this->releaseTokens($ids);
-            $this->forgetValues($ids);
-
-            $deleted += $this->table('workflow_runs')->whereIn('id', $ids)->delete();
         }
     }
 
@@ -499,14 +536,7 @@ class DatabaseStore implements Store
     protected function created(NewRun $run): void
     {
         foreach ($run->tokens as $token) {
-            try {
-                $this->take($token, $run->id, 0);
-            } catch (TokenOwnedException $e) {
-                $this->releaseTokens([$run->id]);
-                $this->table('workflow_runs')->where('id', $run->id)->delete();
-
-                throw $e;
-            }
+            $this->take($token, $run->id, 0);
         }
 
         $this->writeAttributes($run->id, $run->attributes);
@@ -571,7 +601,8 @@ class DatabaseStore implements Store
         $active = $this->table('workflow_runs')
             ->where('id', $owner)
             ->whereIn('status', $this->unfinished)
-            ->exists();
+            ->lockForUpdate()
+            ->first(['id']);
 
         if ($active) {
             return [$owner, true];
@@ -590,28 +621,29 @@ class DatabaseStore implements Store
      */
     protected function keep(string $owner, string $token, string $value): int
     {
-        for ($i = 0; $i < static::NUMBER_TRIES; $i++) {
-            $last = $this->table('workflow_resumes')
-                ->where('run_id', $owner)
-                ->where('token', $token)
-                ->max('number');
+        // The owning run is locked for the duration of resume.
+        $last = $this->table('workflow_resumes')
+            ->where('run_id', $owner)
+            ->where('token', $token)
+            ->orderByDesc('number')
+            ->lockForUpdate()
+            ->value('number');
 
-            $next = ((int) $last) + 1;
+        $next = ((int) $last) + 1;
 
-            $inserted = $this->table('workflow_resumes')->insertOrIgnore([
-                'run_id' => $owner,
-                'token' => $token,
-                'number' => $next,
-                'value' => $value,
-                'created_at' => static::fromDateTime($this->currentTime()),
-            ]);
-
-            if ($inserted === 1) {
-                return $next;
-            }
+        if ($next > Run::INBOX_READS) {
+            throw new WorkflowException('A workflow token may receive at most '.Run::INBOX_READS.' values.');
         }
 
-        throw new RuntimeException("Unable to store a resume value for token [{$token}] due to contention.");
+        $this->table('workflow_resumes')->insert([
+            'run_id' => $owner,
+            'token' => $token,
+            'number' => $next,
+            'value' => $value,
+            'created_at' => static::fromDateTime($this->currentTime()),
+        ]);
+
+        return $next;
     }
 
     /**
@@ -621,6 +653,7 @@ class DatabaseStore implements Store
     {
         $values = [
             'status' => $record->status->value,
+            'context' => $record->context,
             'output' => $this->nullableString($record->output),
             'error' => $this->nullableString($record->error),
             'wake_at' => null,
@@ -632,7 +665,6 @@ class DatabaseStore implements Store
 
         if ($record->shouldPurge()) {
             $values['input'] = $record->input;
-            $values['context'] = $record->context;
         }
 
         $finished = $guarded->update($values);
@@ -664,7 +696,7 @@ class DatabaseStore implements Store
      */
     protected function checkLease(string $id, string $lease): void
     {
-        $held = $this->holding($id, $lease)->exists();
+        $held = $this->holding($id, $lease)->lockForUpdate()->first(['id']);
 
         if (! $held) {
             throw new LeaseLostException($id);
@@ -797,7 +829,7 @@ class DatabaseStore implements Store
      */
     protected function table(string $name): Builder
     {
-        return $this->connection->table($this->tableName($name));
+        return $this->connection->table($this->tableName($name))->useWritePdo();
     }
 
     /**

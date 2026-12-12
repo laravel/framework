@@ -14,6 +14,7 @@ class Outcome
         public ?DateTimeInterface $wakeAt = null,
         public ?string $output = null,
         public ?string $error = null,
+        public ?string $context = null,
     ) {
     }
 }

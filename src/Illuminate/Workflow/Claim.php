@@ -7,12 +7,12 @@ class Claim
     /**
      * Create a new claim result.
      *
-     * @param  array<\Illuminate\Workflow\Entry>  $entries
+     * @param  iterable<\Illuminate\Workflow\Entry>  $entries
      */
     public function __construct(
         public ClaimState $state,
         public ?RunRecord $run = null,
-        public array $entries = [],
+        public iterable $entries = [],
         public ?string $lease = null,
     ) {
     }

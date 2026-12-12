@@ -9,6 +9,7 @@ use Illuminate\Workflow\Exceptions\WorkflowNotFoundException;
 use Illuminate\Workflow\Stores\DatabaseStore;
 use Illuminate\Workflow\Stores\MemoryStore;
 use Illuminate\Workflow\Testing\TestRun;
+use WeakMap;
 
 use function Illuminate\Support\enum_value;
 
@@ -40,6 +41,13 @@ class WorkflowManager extends MultipleInstanceManager
      * Indicates if workflow discovery has already run.
      */
     protected bool $discovered = false;
+
+    /**
+     * Test runs sharing the temporary in-memory store.
+     *
+     * @var \WeakMap<\Illuminate\Workflow\Testing\TestRun, bool>|null
+     */
+    protected ?WeakMap $testRuns = null;
 
     /**
      * Get a workflow engine for the given store.
@@ -134,13 +142,21 @@ class WorkflowManager extends MultipleInstanceManager
      */
     public function test(Workflow $workflow, array $steps = [], ?PendingStart $pending = null): TestRun
     {
-        $engine = $this->instances[TestRun::STORE] ??= (new Engine(
-            TestRun::STORE, new MemoryStore, $this, $this->app, $this->app['events']
-        ))->withoutScheduling();
+        $this->testRuns ??= new WeakMap;
 
-        $this->setDefaultInstance(TestRun::STORE);
+        if (! count($this->testRuns)) {
+            $this->instances[TestRun::STORE] = (new Engine(
+                TestRun::STORE, new MemoryStore, $this, $this->app, $this->app['events']
+            ))->withoutScheduling();
+        }
 
-        return new TestRun($engine, $engine->dispatchStart($pending ?? $engine->newPendingStart(), $workflow), $steps);
+        $engine = $this->instances[TestRun::STORE];
+
+        $run = new TestRun($engine, $engine->dispatchStart($pending ?? $engine->newPendingStart(), $workflow), $steps);
+
+        $this->testRuns[$run] = true;
+
+        return $run->advance();
     }
 
     /**
@@ -230,6 +246,10 @@ class WorkflowManager extends MultipleInstanceManager
      */
     public function getDefaultInstance()
     {
+        if ($this->testRuns && count($this->testRuns)) {
+            return TestRun::STORE;
+        }
+
         return $this->config->get('workflow.default') ?? 'database';
     }
 

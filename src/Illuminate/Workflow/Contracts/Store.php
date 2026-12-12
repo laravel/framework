@@ -25,21 +25,14 @@ interface Store
     public function claim(string $id, int $leaseSeconds): Claim;
 
     /**
-     * Record or replace a journal entry.
+     * Record or replace a journal entry, reserving generated tokens atomically.
      */
     public function record(string $id, string $lease, Entry $entry): void;
 
     /**
-     * Claim a token for the run and return a resume value when available.
-     *
-     * @return array{0: ?string, 1: bool}
+     * Return the numbered JSON value if it arrived by the deadline, or null.
      */
-    public function wait(string $id, string $lease, string $token, int $number): array;
-
-    /**
-     * Clear the waiting number for a token while retaining ownership.
-     */
-    public function stopWaiting(string $id, string $lease, string $token): void;
+    public function wait(string $id, string $lease, string $token, int $number, ?DateTimeInterface $deadline = null): ?string;
 
     /**
      * Deliver a resume value to the token's owning run.
@@ -102,9 +95,9 @@ interface Store
     /**
      * List overdue runs that should be advanced.
      *
-     * @return array<\Illuminate\Workflow\RunRecord>
+     * @return iterable<object{id: string, connection: string, queue: string}>
      */
-    public function overdue(DateTimeInterface $now): array;
+    public function overdue(DateTimeInterface $now): iterable;
 
     /**
      * Delete finished runs older than the given timestamp.

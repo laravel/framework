@@ -4,14 +4,14 @@ namespace Illuminate\Workflow\Jobs;
 
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
-use Illuminate\Foundation\Bus\Dispatchable;
 use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Queue\Jobs\SyncJob;
+use Illuminate\Support\Facades\Date;
 use Illuminate\Workflow\WorkflowManager;
 
 class AdvanceWorkflow implements ShouldQueue
 {
-    use Dispatchable, InteractsWithQueue, Queueable;
+    use InteractsWithQueue, Queueable;
 
     /**
      * The number of times the job may be attempted.
@@ -40,8 +40,11 @@ class AdvanceWorkflow implements ShouldQueue
      */
     public function handle(WorkflowManager $workflows): void
     {
-        $workflows->store($this->store)->wake(
-            $this->runId, $this->job instanceof SyncJob ? null : $this->wakeAt
-        );
+        // Sync queues ignore delays. Leave future work for workflow:recover.
+        if ($this->job instanceof SyncJob && $this->wakeAt !== null && $this->wakeAt > Date::now()->getTimestamp()) {
+            return;
+        }
+
+        $workflows->store($this->store)->wake($this->runId, $this->wakeAt);
     }
 }

@@ -43,8 +43,6 @@ class TestRun
         array $steps = [],
     ) {
         $this->fakeSteps($steps);
-
-        $this->advance();
     }
 
     /**
@@ -123,7 +121,9 @@ class TestRun
      */
     public function newToken(int $number = 1): string
     {
-        return Run::tokenFor($this->id, $number);
+        $token = $this->entry(Kind::Token, (string) $number);
+
+        return $token === null ? Run::tokenFor($this->id, $number) : json_decode($token->output, true, flags: JSON_THROW_ON_ERROR);
     }
 
     /**
@@ -175,7 +175,7 @@ class TestRun
      */
     public function record(): RunRecord
     {
-        return $this->engine->find($this->id)['record'];
+        return $this->engine->getStore()->find($this->id);
     }
 
     /**
@@ -185,7 +185,7 @@ class TestRun
      */
     public function entries(): array
     {
-        return $this->engine->find($this->id)['entries'];
+        return $this->engine->getStore()->entries($this->id);
     }
 
     /**
@@ -404,8 +404,12 @@ class TestRun
             return true;
         }
 
-        return in_array($this->id, array_map(
-            fn (RunRecord $run) => $run->id, $this->engine->getStore()->overdue(Date::now())
-        ), true);
+        foreach ($this->engine->getStore()->overdue(Date::now()) as $run) {
+            if ($run->id === $this->id) {
+                return true;
+            }
+        }
+
+        return false;
     }
 }

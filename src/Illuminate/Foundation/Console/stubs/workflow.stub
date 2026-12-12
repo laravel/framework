@@ -22,6 +22,7 @@ class {{ class }} extends Workflow
      */
     public function handle(Run $run): void
     {
-        //
+        // Each advance replays this method. Put side effects and reads that
+        // affect branching in named steps. Make each step safe to retry.
     }
 }

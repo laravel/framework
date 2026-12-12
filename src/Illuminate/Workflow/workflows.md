@@ -25,7 +25,7 @@
 <a name="introduction"></a>
 ## Introduction
 
-Some processes in your application span minutes, days, or weeks: onboarding a new user, approving an expense, or importing a large file. Workflows let you write such a process as a single PHP class. Laravel runs each step of the workflow once, stores what it returned, and carries the run across sleeps, webhooks, deployments, and worker restarts.
+Some processes in your application span minutes, days, or weeks: onboarding a new user, approving an expense, or importing a large file. Workflows let you write such a process as a single PHP class. Laravel records the result of each completed step, reuses it on replay, and carries the run across sleeps, webhooks, deployments, and worker restarts.
 
 <a name="installation"></a>
 ## Installation
@@ -115,19 +115,21 @@ class OnboardUser extends Workflow
 }
 ```
 
-The `handle` method is called again from the top every time the run advances. Completed steps return their stored value instead of running again, so any code with a side effect should be placed inside a step.
+Each advance calls `handle` from the beginning. Put side effects and reads that affect branching, such as a database query or a random choice, inside named steps. A replay uses the recorded values even if the underlying data has changed.
+
+A worker may stop after sending a request but before recording its result. Make that request safe to repeat. The `Attempt` passed to a step provides a stable `$attempt->key` across retries that you can pass to services supporting idempotency keys.
 
 The `Queue`, `Connection`, `Tries`, `Backoff`, and `Timeout` attributes configure where the workflow's advances are queued and the default retry policy for its steps. By default, each step is attempted 3 times, waiting 10 seconds and then 60 seconds between attempts, with no timeout.
 
 <a name="workflow-properties"></a>
 ### Workflow Properties
 
-A workflow's properties are stored as JSON when the run starts. They may contain scalars, arrays, and backed enums. Starting a workflow with any other object as a property, such as an Eloquent model, will throw an exception; instead, store the model's key and retrieve the model inside a step.
+A workflow's properties are stored as JSON when the run starts. Use scalars, arrays of JSON values, or properties typed as a specific backed enum. Inside arrays, store the backing value. Starting a workflow with any other object as a property, such as an Eloquent model, will throw an exception; instead, store the model's key and retrieve the model inside a step.
 
 <a name="steps"></a>
 ### Steps
 
-The `step` method runs the given closure once and returns its result. The `do` method does the same, but discards the result. Step names must be unique within a run, so steps inside loops should include the loop key in their name, such as `"import chunk {$index}"`:
+The `step` method runs a closure and returns its recorded result on replay. The `do` method does the same, but discards the result. Step names must be unique within a run, so steps inside loops should include the loop key in their name, such as `"import chunk {$index}"`:
 
 ```php
 $total = $run->step('calculate total', fn () => $this->order()->total());
@@ -136,6 +138,8 @@ $run->do('send receipt', fn () => $this->sendReceipt($total));
 ```
 
 Step results are stored as JSON, so objects are returned as arrays, even the first time a step runs. For this reason, steps should return arrays or scalar values.
+
+Call steps, sleeps, waits, and `newToken()` from `handle` or its helpers. Nesting them inside a step callback fails that step immediately.
 
 Each step may override the workflow's `tries`, `backoff`, and `timeout`:
 
@@ -172,6 +176,8 @@ Each attempt is recorded before its closure runs, so an attempt interrupted by a
 <a name="sleeping"></a>
 ### Sleeping
 
+Use a queue connection that supports delayed jobs. The `sync` driver runs immediate work inline and leaves delayed starts, sleeps, and retry delays for `workflow:recover` or a manual test advance. Recovery normally waits until a wake-up is at least one lease overdue. Use `Workflow::test()` and `fastForward()` to exercise delays in tests.
+
 The `sleep` method pauses the run for a number of seconds or until a given time. The `sleepUntil` method accepts a time in any timezone:
 
 ```php
@@ -195,7 +201,11 @@ A run may wait for a value delivered to a token by your application, such as fro
 
 ```php
 $decision = $run->waitFor("expenses.{$this->expenseId}.decision");
+```
 
+To impose a deadline, use `waitWithin` instead. A value received by the deadline counts even if a worker runs later. A later value cannot satisfy this wait.
+
+```php
 [$decision, $received] = $run->waitWithin("expenses.{$this->expenseId}.decision", now()->addDays(2));
 
 if (! $received) {
@@ -227,7 +237,7 @@ The `resume` method returns an `Illuminate\Workflow\Resumed` enum case:
 <a name="claiming-tokens"></a>
 #### Claiming Tokens
 
-A run only owns a token once it reaches the wait. When a value may arrive before that, such as a webhook racing the run's first steps, you should claim the token when starting the run so the value is buffered instead of lost:
+A run normally takes ownership of a custom token when it reaches the wait. When a value may arrive before that, such as a webhook racing the run's first steps, you should claim the token when starting the run so the value is buffered instead of lost:
 
 ```php
 Workflow::claimToken("payments.{$order->id}.confirmed")->start(new CheckoutOrder($order->id));
@@ -235,7 +245,7 @@ Workflow::claimToken("payments.{$order->id}.confirmed")->start(new CheckoutOrder
 
 A token is owned by one unfinished run at a time. Claiming a token owned by another run will throw an `Illuminate\Workflow\Exceptions\TokenOwnedException`.
 
-The `newToken` method generates a token unique to the run, which is useful for one-off approval links. Tokens are signed using your application key, so they cannot be guessed from the run's ID. However, you should still protect the routes that resume them, such as by using [signed URLs](/docs/{{version}}/urls#signed-urls):
+The `newToken` method generates a token unique to the run, which is useful for one-off approval links. Laravel reserves the generated token immediately and records it for replay. A reply can arrive while the link is still being sent. The token is signed with your application key when generated and remains stable across key rotation. Keep `newToken()` calls in the same order across deployments. However, you should still protect the routes that resume them, such as by using [signed URLs](/docs/{{version}}/urls#signed-urls):
 
 ```php
 $token = $run->newToken();
@@ -273,7 +283,7 @@ Workflow::resume("expenses.{$expense->id}.comments", [
 ]);
 ```
 
-A run may read an inbox at most 1,000 times.
+A run may read an inbox at most 1,000 times. Each token accepts at most 1,000 values per run, including buffered messages. Additional calls to `resume` throw a `WorkflowException`. A late message remains available for the next inbox read.
 
 <a name="compensation"></a>
 ### Compensation
@@ -287,14 +297,14 @@ try {
     $run->do('charge card', fn () => $gateway->charge($this->orderId));
     $run->waitFor("payments.{$this->orderId}.confirmed");
     $run->do('ship', fn () => $shipping->ship($this->orderId));
-} catch (Throwable $e) {
+} catch (\Illuminate\Workflow\Exceptions\StepFailedException $e) {
     $run->do('release stock', fn () => $inventory->release($this->orderId));
 
     throw $e;
 }
 ```
 
-Sleeping and waiting end the current advance by throwing an internal exception, which a `catch (Throwable)` block will also catch. Once a run is suspended, every further step, sleep, or wait in the same advance rethrows the suspension, and the advance ends as suspended even if the exception is swallowed. So, compensating steps only run for real failures, as long as the compensation happens inside steps.
+Sleeping and waiting end the current advance by throwing an internal exception, which a `catch (Throwable)` block will also catch. Once a run is suspended, every further step, sleep, or wait in the same advance rethrows the suspension, and the advance ends as suspended even if the exception is swallowed. Catch `StepFailedException` when compensating a failed step. Code in `finally` executes during suspension, and an exception thrown there fails the run.
 
 Compensated runs may not be retried, since the `workflow:retry` command refuses runs that ran further steps after their failure. Instead, start a new run.
 
@@ -377,14 +387,14 @@ Named workflows within your application's `app/Workflows` directory are discover
 
 To rename a workflow class that does not have a `Name` attribute, give the new class a `Name` attribute containing the old class name, such as `#[Name('App\Workflows\OnboardUser')]`, so its in-flight runs can still be resolved.
 
-When a worker advances a run whose workflow it cannot resolve, such as an old worker during a rolling deployment, it reports the exception and attempts the run again later instead of failing it.
+A worker that cannot resolve a workflow during a rolling deployment reports the exception and tries again after one lease. After 10 consecutive unsuccessful attempts the run fails. Set `missing_workflow_tries` in `config/workflow.php` to adjust this limit.
 
 In-flight runs replay your current code, so you should change workflows with care:
 
 <div class="content-list" markdown="1">
 
 - Renaming a completed step causes it to run again under its new name, with a new attempt key. Only rename steps when running them again is safe.
-- A new property is not set for runs that started before it existed. Give the property a default value outside the constructor or make it nullable.
+- A new property is not set for runs that started before it existed. Give it an explicit default on the property or promoted constructor parameter. A nullable type alone leaves the property uninitialized.
 - As with any queued job, restart your queue workers after deploying.
 
 </div>
@@ -459,7 +469,7 @@ The `fastForward` method travels to each wake-up and advances the run until it f
 Workflow::test(new OnboardUser($user->id))->fastForward()->assertCompleted();
 ```
 
-Start options apply to test runs. While a test run is active, the `Workflow` facade uses its in-memory store, so your routes and listeners can resume it:
+Start options apply to test runs. While you retain a reference to a test run, the `Workflow` facade uses its in-memory store, so your routes and listeners can resume it:
 
 ```php
 $run = Workflow::claimToken('expenses.1.decision')->test(new ApproveExpense(1));
