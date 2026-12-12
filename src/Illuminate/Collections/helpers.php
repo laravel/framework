@@ -112,7 +112,9 @@ if (! function_exists('data_get')) {
                 default => $segment,
             };
 
-            if (Arr::accessible($target) && Arr::exists($target, $segment)) {
+            if (is_array($target) && is_string($segment) && array_key_exists($segment, $target)) {
+                $target = $target[$segment];
+            } elseif (Arr::accessible($target) && Arr::exists($target, $segment)) {
                 $target = $target[$segment];
             } elseif (is_object($target) && isset($target->{$segment})) {
                 $target = $target->{$segment};
