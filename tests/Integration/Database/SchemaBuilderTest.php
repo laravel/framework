@@ -911,4 +911,34 @@ class SchemaBuilderTest extends DatabaseTestCase
         $this->assertTrue(Schema::hasForeignKeyForColumn('question_id', 'answers', 'questions'));
         $this->assertFalse(Schema::hasForeignKeyForColumn('body', 'answers', 'questions'));
     }
+
+    #[RequiresDatabase('sqlite')]
+    public function testChangePreservesPartialIndexes()
+    {
+        Schema::create('items', function (Blueprint $table): void {
+            $table->increments('id');
+            $table->string('code');
+            $table->boolean('active')->default(true);
+            $table->string('note')->nullable();
+        });
+
+        DB::statement('create unique index "uq_active_code" on "items" ("code") where "active" = 1');
+
+        DB::table('items')->insert([
+            ['code' => 'dup', 'active' => true],
+            ['code' => 'dup', 'active' => false],
+        ]);
+
+        Schema::table('items', function (Blueprint $table): void {
+            $table->string('note')->nullable()->change();
+        });
+
+        $definition = DB::table('sqlite_master')->where('name', 'uq_active_code')->value('sql');
+
+        $this->assertStringContainsString('where "active" = 1', $definition);
+
+        DB::table('items')->insert(['code' => 'dup', 'active' => false]);
+
+        $this->assertSame(3, DB::table('items')->count());
+    }
 }
