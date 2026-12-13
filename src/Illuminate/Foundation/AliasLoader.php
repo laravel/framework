@@ -2,6 +2,8 @@
 
 namespace Illuminate\Foundation;
 
+use RuntimeException;
+
 class AliasLoader
 {
     /**
@@ -106,7 +108,19 @@ class AliasLoader
 
         file_put_contents($tempPath, $stub);
 
-        rename($tempPath, $path);
+        if (! @rename($tempPath, $path)) {
+            $error = error_get_last();
+
+            @unlink($tempPath);
+
+            clearstatcache(true, $path);
+
+            // On Windows, another process loading the stub can prevent us
+            // from replacing it. In that case, use the stub it already wrote.
+            if (! is_file($path)) {
+                throw new RuntimeException($error['message'] ?? "Unable to write facade stub [{$path}].");
+            }
+        }
 
         return $path;
     }
