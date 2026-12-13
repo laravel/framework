@@ -164,7 +164,8 @@ class PostgresGrammar extends Grammar
     {
         $language = $where['options']['language'] ?? 'english';
 
-        if (! in_array($language, $this->validFullTextLanguages())) {
+        if (! in_array($language, $this->validFullTextLanguages()) ||
+            ! $this->serverSupportsFullTextLanguage($language)) {
             $language = 'english';
         }
 
@@ -234,6 +235,30 @@ class PostgresGrammar extends Grammar
             'turkish',
             'yiddish',
         ];
+    }
+
+    /**
+     * Determine if the database server ships with the given full text language.
+     *
+     * @param  string  $language
+     * @return bool
+     */
+    protected function serverSupportsFullTextLanguage($language)
+    {
+        $version = match ($language) {
+            'estonian' => '18',
+            'esperanto', 'polish' => '19',
+            default => null,
+        };
+
+        if (is_null($version)) {
+            return true;
+        }
+
+        // Reopen a closed connection first, just like running the query would...
+        $this->connection->reconnectIfMissingConnection();
+
+        return version_compare($this->connection->getServerVersion(), $version, '>=');
     }
 
     /**
