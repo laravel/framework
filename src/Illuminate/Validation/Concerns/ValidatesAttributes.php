@@ -278,7 +278,7 @@ trait ValidatesAttributes
             return false;
         }
 
-        if ($format = $this->getDateFormat($attribute)) {
+        if ($format = $this->getDateFormatForValue($attribute, $value)) {
             return $this->checkDateTimeOrder($format, $value, $parameters[0], $operator);
         }
 
@@ -300,6 +300,30 @@ trait ValidatesAttributes
         if ($result = $this->getRule($attribute, 'DateFormat')) {
             return $result[1][0];
         }
+    }
+
+    /**
+     * Get the date format of an attribute that matches the given value.
+     *
+     * Falls back to the first format when none of them match.
+     *
+     * @param  string  $attribute
+     * @param  mixed  $value
+     * @return string|null
+     */
+    protected function getDateFormatForValue($attribute, $value)
+    {
+        if (! $result = $this->getRule($attribute, 'DateFormat')) {
+            return null;
+        }
+
+        foreach ($result[1] as $format) {
+            if ($this->validateDateFormat($attribute, $value, [$format])) {
+                return $format;
+            }
+        }
+
+        return $result[1][0];
     }
 
     /**
@@ -328,7 +352,7 @@ trait ValidatesAttributes
     {
         $firstDate = $this->getDateTimeWithOptionalFormat($format, $first);
 
-        $format = $this->getDateFormat($second) ?: $format;
+        $format = $this->getDateFormatForValue($second, $this->getValue($second)) ?: $format;
 
         if (! $secondDate = $this->getDateTimeWithOptionalFormat($format, $second)) {
             if (is_null($second = $this->getValue($second))) {

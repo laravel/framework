@@ -7008,6 +7008,29 @@ class ValidationValidatorTest extends TestCase
         $this->assertTrue($v->fails());
     }
 
+    public function testBeforeAndAfterWithMultipleDateFormats()
+    {
+        $trans = $this->getIlluminateArrayTranslator();
+
+        $v = new Validator($trans, ['x' => '15/01/2025'], ['x' => 'date_format:Y-m-d,d/m/Y|after:2025-01-10']);
+        $this->assertTrue($v->passes());
+
+        $v = new Validator($trans, ['x' => '05/01/2025'], ['x' => 'date_format:Y-m-d,d/m/Y|after:2025-01-10']);
+        $this->assertTrue($v->fails());
+
+        $v = new Validator($trans, ['x' => '02/03/2025'], ['x' => 'date_format:Y-m-d,d/m/Y|before:2025-02-10']);
+        $this->assertTrue($v->fails());
+
+        $v = new Validator($trans, ['x' => '10/01/2025'], ['x' => 'date_format:Y-m-d,d/m/Y|date_equals:2025-01-10']);
+        $this->assertTrue($v->passes());
+
+        $v = new Validator($trans, ['start' => '2025-01-10', 'ends' => '05/01/2025'], ['start' => 'date_format:Y-m-d', 'ends' => 'date_format:Y-m-d,d/m/Y|after:start']);
+        $this->assertTrue($v->fails());
+
+        $v = new Validator($trans, ['start' => '10/01/2025', 'ends' => '2025-01-15'], ['start' => 'date_format:Y-m-d,d/m/Y', 'ends' => 'date_format:Y-m-d|after:start']);
+        $this->assertTrue($v->passes());
+    }
+
     public function testBeforeAndAfterWithFormat()
     {
         $trans = $this->getIlluminateArrayTranslator();
