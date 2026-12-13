@@ -1946,15 +1946,46 @@ trait ValidatesAttributes
     {
         $this->requireParameterCount(1, $parameters, 'in_array');
 
-        $explicitPath = ValidationData::getLeadingExplicitAttributePath($parameters[0]);
+        $groups = $this->getInArrayValueGroups($parameters[0]);
+
+        [, $groupsToCompare] = $this->getDistinctValueGroups($value, 'strict');
+
+        foreach ($groupsToCompare as $group) {
+            if (in_array($value, $groups[$group] ?? [], true)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Get the values of the given attribute for the "in_array" rule, grouped by value.
+     *
+     * @param  string  $attribute
+     * @return array<string, array>
+     */
+    protected function getInArrayValueGroups($attribute)
+    {
+        if (property_exists($this, 'inArrayValueGroups') && array_key_exists($attribute, $this->inArrayValueGroups)) {
+            return $this->inArrayValueGroups[$attribute];
+        }
+
+        $explicitPath = ValidationData::getLeadingExplicitAttributePath($attribute);
 
         $attributeData = ValidationData::extractDataFromPath($explicitPath, $this->data);
 
-        $otherValues = Arr::where(Arr::dot($attributeData), function ($value, $key) use ($parameters) {
-            return Str::is($parameters[0], $key);
+        $values = Arr::where(Arr::dot($attributeData), function ($value, $key) use ($attribute) {
+            return Str::is($attribute, $key);
         });
 
-        return in_array($value, $otherValues, true);
+        $groups = $this->groupDistinctValues($values, 'strict');
+
+        if (property_exists($this, 'inArrayValueGroups')) {
+            $this->inArrayValueGroups[$attribute] = $groups;
+        }
+
+        return $groups;
     }
 
     /**

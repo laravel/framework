@@ -2440,6 +2440,17 @@ class ValidationValidatorTest extends TestCase
         $this->assertSame('The value of foo.2 does not exist in bar.*.', $v->messages()->first('foo.2'));
     }
 
+    public function testValidateInArrayOnLargeArrays()
+    {
+        $trans = $this->getIlluminateArrayTranslator();
+        $data = ['foo' => range(1, 3000), 'bar' => range(1, 3000)];
+        $v = new Validator($trans, $data, ['foo.*' => 'in_array:bar.*']);
+
+        $start = microtime(true);
+        $this->assertTrue($v->passes());
+        $this->assertLessThan(1, microtime(true) - $start);
+    }
+
     public function testValidateHexColor()
     {
         $trans = $this->getIlluminateArrayTranslator();
