@@ -26,6 +26,7 @@ use Illuminate\Validation\FakeDnsGetRecordWrapper;
 use Illuminate\Validation\Rules\Exists;
 use Illuminate\Validation\Rules\Unique;
 use Illuminate\Validation\ValidationData;
+use Illuminate\Validation\ValidationRuleParser;
 use InvalidArgumentException;
 use Stringable;
 use Symfony\Component\HttpFoundation\File\File;
@@ -282,11 +283,28 @@ trait ValidatesAttributes
             return $this->checkDateTimeOrder($format, $value, $parameters[0], $operator);
         }
 
-        if (is_null($date = $this->getDateTimestamp($parameters[0]))) {
+        if ($this->comparesToWildcardField() ||
+            is_null($date = $this->getDateTimestamp($parameters[0]))) {
             $date = $this->getDateTimestamp($this->getValue($parameters[0]));
         }
 
         return $this->compare($this->getDateTimestamp($value), $date, $operator);
+    }
+
+    /**
+     * Determine if the current rule compares against a wildcard field, whose asterisks were replaced by data keys.
+     *
+     * @return bool
+     */
+    protected function comparesToWildcardField()
+    {
+        if (! is_string($this->currentRule)) {
+            return false;
+        }
+
+        [, $parameters] = ValidationRuleParser::parse($this->currentRule);
+
+        return str_contains($parameters[0] ?? '', '*');
     }
 
     /**
@@ -330,7 +348,8 @@ trait ValidatesAttributes
 
         $format = $this->getDateFormat($second) ?: $format;
 
-        if (! $secondDate = $this->getDateTimeWithOptionalFormat($format, $second)) {
+        if ($this->comparesToWildcardField() ||
+            ! $secondDate = $this->getDateTimeWithOptionalFormat($format, $second)) {
             if (is_null($second = $this->getValue($second))) {
                 return true;
             }
