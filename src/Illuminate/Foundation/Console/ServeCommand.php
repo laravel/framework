@@ -3,6 +3,7 @@
 namespace Illuminate\Foundation\Console;
 
 use Illuminate\Console\Command;
+use Illuminate\Console\Signals;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Env;
@@ -243,9 +244,19 @@ class ServeCommand extends Command
      */
     protected function canManageServerWorkers()
     {
-        return ! windows_os()
-            && extension_loaded('pcntl')
-            && extension_loaded('posix');
+        if (windows_os() || ! extension_loaded('pcntl') || ! extension_loaded('posix')) {
+            return false;
+        }
+
+        // A server in its own process group can only be stopped from the signal trap,
+        // which is not registered when signals are unavailable, such as in tests.
+        $signalsAvailable = false;
+
+        Signals::whenAvailable(function () use (&$signalsAvailable): void {
+            $signalsAvailable = true;
+        });
+
+        return $signalsAvailable;
     }
 
     /**
