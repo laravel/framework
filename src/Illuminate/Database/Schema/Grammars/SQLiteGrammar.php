@@ -338,12 +338,15 @@ class SQLiteGrammar extends Grammar
                 );
             })->all();
 
+        [$schema, $tableName] = $this->connection->getSchemaBuilder()->parseSchemaAndTable($blueprint->getTable());
+
+        $partialIndexes = $this->compilePartialIndexes($schema, $tableName);
+
         $indexes = (new Collection($blueprint->getState()->getIndexes()))
             ->reject(fn ($index) => str_starts_with('sqlite_', $index->index))
-            ->map(fn ($index) => $this->{'compile'.ucfirst($index->name)}($blueprint, $index))
+            ->map(fn ($index) => $partialIndexes[$index->index] ?? $this->{'compile'.ucfirst($index->name)}($blueprint, $index))
             ->all();
 
-        [, $tableName] = $this->connection->getSchemaBuilder()->parseSchemaAndTable($blueprint->getTable());
         $tempTable = $this->wrapTable($blueprint, '__temp__'.$this->connection->getTablePrefix());
         $table = $this->wrapTable($blueprint);
         $columnNames = implode(', ', $columnNames);
@@ -362,6 +365,25 @@ class SQLiteGrammar extends Grammar
             sprintf('drop table %s', $table),
             sprintf('alter table %s rename to %s', $tempTable, $this->wrapTable($tableName)),
         ], $indexes, [$foreignKeyConstraintsEnabled ? $this->compileEnableForeignKeyConstraints() : null]));
+    }
+
+    /**
+     * Get the original definitions of the partial indexes on the given table.
+     *
+     * The index introspection pragmas do not expose the predicate of a partial
+     * index, so the original definition is replayed when a table is rebuilt.
+     *
+     * @param  string|null  $schema
+     * @param  string  $table
+     * @return array<string, string>
+     */
+    protected function compilePartialIndexes($schema, $table)
+    {
+        return (new Collection($this->connection->select(sprintf(
+            'select "name", "sql" from %s.sqlite_master where type = \'index\' and tbl_name = %s and "sql" is not null and "sql" like \'%%where%%\'',
+            $this->wrapValue($schema ?? 'main'),
+            $this->quoteString($table)
+        ))))->mapWithKeys(fn ($index) => [$index->name => $index->sql])->all();
     }
 
     /** @inheritDoc */
