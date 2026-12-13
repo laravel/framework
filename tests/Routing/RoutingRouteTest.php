@@ -2199,6 +2199,29 @@ class RoutingRouteTest extends TestCase
         $this->assertEquals(302, $response->getStatusCode());
     }
 
+    public function testRouteRedirectToRoute()
+    {
+        $container = new Container;
+        $router = new Router(new Dispatcher, $container);
+        $container->instance(Registrar::class, $router);
+        $request = Request::create('contact_us', 'GET');
+        $container->instance(Request::class, $request);
+        $router->get('contact')->name('contact.show');
+        $router->get('contact_us', function () {
+            throw new Exception('Route should not be reachable.');
+        });
+
+        $router->getRoutes()->refreshNameLookups();
+        $router->redirectToRoute('contact_us', 'contact.show');
+
+        $urlGenerator = new UrlGenerator($router->getRoutes(), $request);
+        $container->instance(UrlGenerator::class, $urlGenerator);
+        $response = $router->dispatch($request);
+
+        $this->assertTrue($response->isRedirect('/contact'));
+        $this->assertEquals(302, $response->getStatusCode());
+    }
+
     public function testRouteRedirectRetainsExistingStartingForwardSlash()
     {
         $container = new Container;

@@ -272,6 +272,27 @@ class Router implements BindingRegistrar, RegistrarContract
     }
 
     /**
+     * Create a redirect from one URI to the given route.
+     *
+     * @param  string  $uri
+     * @param  string  $destinationRouteName
+     * @param  int  $status
+     * @return \Illuminate\Routing\Route
+     *
+     * @throws \Symfony\Component\HttpKernel\Exception\NotFoundHttpException
+     */
+    public function redirectToRoute($uri, $destinationRouteName, $status = 302)
+    {
+        $route = $this->routes->getByName($destinationRouteName);
+
+        if (is_null($route)) {
+            abort(404);
+        }
+
+        return $this->redirect($uri, '/'.ltrim($route->uri(), '/'), $status);
+    }
+
+    /**
      * Create a permanent redirect from one URI to another.
      *
      * @param  string  $uri
