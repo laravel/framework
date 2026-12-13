@@ -230,6 +230,11 @@ class Kernel implements KernelContract
             return null;
         }
 
+        // Remove the marker so processes started by this command keep writing to their own output...
+        unset($_SERVER['__LARAVEL_CLOUD_LOG_OUTPUT'], $_ENV['__LARAVEL_CLOUD_LOG_OUTPUT']);
+
+        putenv('__LARAVEL_CLOUD_LOG_OUTPUT');
+
         $socket = @stream_socket_client(CloudBootstrapper::socket(), timeout: 2);
 
         return $socket ? new StreamOutput($socket) : null;
