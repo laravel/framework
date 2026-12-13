@@ -3,6 +3,7 @@
 namespace Illuminate\Tests\Integration\Database\Sqlite;
 
 use Closure;
+use Illuminate\Database\QueryException;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
@@ -501,6 +502,125 @@ class DatabaseSchemaBlueprintTest extends TestCase
         Schema::table('users', function (Blueprint $table): void {
             $table->dropForeign('something');
         });
+    }
+
+    public function testFailedTableRebuildIsRolledBackAndRestoresForeignKeyConstraints()
+    {
+        Schema::enableForeignKeyConstraints();
+        $this->createItemsTableWithNullPrice();
+
+        $this->assertChangingPriceToNotNullableFails();
+
+        $this->assertFalse(Schema::hasTable('__temp__items'));
+        $this->assertSame(2, DB::table('items')->count());
+        $this->assertSame(1, (int) DB::scalar('pragma foreign_keys'));
+
+        DB::table('items')->whereNull('price')->update(['price' => 50]);
+        $this->changePriceToNotNullable();
+
+        $this->assertFalse(Schema::getColumns('items')[1]['nullable']);
+    }
+
+    public function testFailedTableRebuildKeepsForeignKeyConstraintsDisabled()
+    {
+        Schema::disableForeignKeyConstraints();
+        $this->createItemsTableWithNullPrice();
+
+        $this->assertChangingPriceToNotNullableFails();
+
+        $this->assertFalse(Schema::hasTable('__temp__items'));
+        $this->assertSame(0, (int) DB::scalar('pragma foreign_keys'));
+    }
+
+    public function testFailedTableRebuildInsideTransactionOnlyRollsBackTheRebuild()
+    {
+        $this->createItemsTableWithNullPrice();
+
+        DB::transaction(function (): void {
+            DB::table('items')->insert(['id' => 3, 'price' => 300]);
+
+            $this->assertChangingPriceToNotNullableFails();
+        });
+
+        $this->assertFalse(Schema::hasTable('__temp__items'));
+        $this->assertSame(3, DB::table('items')->count());
+    }
+
+    public function testTableRebuildDoesNotCascadeDeletesToChildRows()
+    {
+        Schema::enableForeignKeyConstraints();
+        $this->createItemsTableWithNullPrice();
+        Schema::create('children', function (Blueprint $table): void {
+            $table->id();
+            $table->foreignId('item_id')->constrained('items')->cascadeOnDelete();
+        });
+        DB::table('children')->insert([['item_id' => 1], ['item_id' => 2]]);
+        DB::table('items')->whereNull('price')->update(['price' => 50]);
+
+        $this->changePriceToNotNullable();
+
+        $this->assertSame(2, DB::table('children')->count());
+        $this->assertSame(1, (int) DB::scalar('pragma foreign_keys'));
+    }
+
+    public function testTableRebuildPretendOutputIsUnchanged()
+    {
+        Schema::enableForeignKeyConstraints();
+        $this->createItemsTableWithNullPrice();
+
+        $queries = array_column(DB::pretend(fn () => $this->changePriceToNotNullable()), 'query');
+
+        $this->assertContains('pragma foreign_keys', $queries);
+        $this->assertSame([
+            'pragma foreign_keys',
+            'create table "__temp__items" ()',
+            'insert into "__temp__items" () select  from "items"',
+            'drop table "items"',
+            'alter table "__temp__items" rename to "items"',
+        ], array_slice($queries, array_search('pragma foreign_keys', $queries)));
+    }
+
+    public function testDroppingReferencedTableStillEnforcesForeignKeyConstraints()
+    {
+        Schema::enableForeignKeyConstraints();
+        $this->createItemsTableWithNullPrice();
+        Schema::create('children', function (Blueprint $table): void {
+            $table->id();
+            $table->foreignId('item_id')->constrained('items')->restrictOnDelete();
+        });
+        DB::table('children')->insert(['item_id' => 1]);
+
+        $this->expectException(QueryException::class);
+        $this->expectExceptionMessage('FOREIGN KEY constraint failed');
+
+        Schema::drop('items');
+    }
+
+    protected function createItemsTableWithNullPrice(): void
+    {
+        Schema::create('items', function (Blueprint $table): void {
+            $table->id();
+            $table->integer('price')->nullable();
+        });
+
+        DB::table('items')->insert([['id' => 1, 'price' => 100], ['id' => 2, 'price' => null]]);
+    }
+
+    protected function changePriceToNotNullable(): void
+    {
+        Schema::table('items', function (Blueprint $table): void {
+            $table->integer('price')->nullable(false)->change();
+        });
+    }
+
+    protected function assertChangingPriceToNotNullableFails(): void
+    {
+        try {
+            $this->changePriceToNotNullable();
+            $this->fail('The table rebuild should have failed on the null price.');
+        } catch (QueryException) {
+            //
+        }
     }
 
     protected function getBlueprint(

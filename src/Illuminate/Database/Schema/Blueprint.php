@@ -117,8 +117,47 @@ class Blueprint
      */
     public function build()
     {
-        foreach ($this->toSql() as $statement) {
-            $this->connection->statement($statement);
+        $statements = $this->toSql();
+
+        $runStatements = function () use ($statements) {
+            foreach ($statements as $statement) {
+                $this->connection->statement($statement);
+            }
+        };
+
+        if ($this->connection->pretending() || $this->commandsNamed(['alter'])->isEmpty()) {
+            $runStatements();
+
+            return;
+        }
+
+        $this->runTableRebuildInTransaction($runStatements);
+    }
+
+    /**
+     * Run the SQLite table rebuild in a transaction, restoring foreign key constraints afterwards.
+     *
+     * @param  \Closure(): void  $runStatements
+     * @return void
+     */
+    protected function runTableRebuildInTransaction(Closure $runStatements)
+    {
+        $schema = $this->connection->getSchemaBuilder();
+
+        $foreignKeyConstraintsEnabled = (bool) $this->connection->scalar($this->grammar->pragma('foreign_keys'));
+
+        // SQLite ignores this pragma inside a transaction, and dropping the old
+        // table with the constraints enabled would cascade to its child rows.
+        if ($foreignKeyConstraintsEnabled) {
+            $schema->disableForeignKeyConstraints();
+        }
+
+        try {
+            $this->connection->transaction($runStatements);
+        } finally {
+            if ($foreignKeyConstraintsEnabled) {
+                $schema->enableForeignKeyConstraints();
+            }
         }
     }
 
