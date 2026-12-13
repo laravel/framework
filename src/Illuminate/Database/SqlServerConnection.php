@@ -9,6 +9,7 @@ use Illuminate\Database\Query\Processors\SqlServerProcessor;
 use Illuminate\Database\Schema\Grammars\SqlServerGrammar as SchemaGrammar;
 use Illuminate\Database\Schema\SqlServerBuilder;
 use Illuminate\Filesystem\Filesystem;
+use PDOException;
 use RuntimeException;
 use Throwable;
 
@@ -61,6 +62,29 @@ class SqlServerConnection extends Connection
             }
 
             return $result;
+        }
+    }
+
+    /**
+     * {@inheritdoc}
+     */
+    protected function handleTransactionException(Throwable $e, $currentAttempt, $maxAttempts)
+    {
+        $level = $this->transactionLevel();
+
+        try {
+            parent::handleTransactionException($e, $currentAttempt, $maxAttempts);
+        } catch (PDOException $rollbackException) {
+            if ($rollbackException === $e || $level < 2 || (int) ($rollbackException->errorInfo[1] ?? 0) !== 6401) {
+                throw $rollbackException;
+            }
+
+            // If SQL Server has discarded the savepoint, a partial rollback
+            // is no longer possible. End the driver transaction and clear
+            // Laravel's transaction levels before reporting the original error.
+            $this->rollBack(0);
+
+            throw $e;
         }
     }
 
