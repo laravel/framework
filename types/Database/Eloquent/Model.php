@@ -50,6 +50,8 @@ function test(User $user, Post $post, Comment $comment, Article $article): void
     assertType('User', $user->restoreOrCreate());
     assertType('User', $user->createOrRestore());
 
+    assertType('array{}|array{class-string<Illuminate\Http\Resources\Json\JsonResource>, class-string<Illuminate\Http\Resources\Json\JsonResource>}', User::guessResourceName());
+
     assertType("'foo'", User::withoutEvents(fn (): string => 'foo'));
     assertType("'foo'", User::withoutBroadcasting(fn (): string => 'foo'));
     assertType("'foo'", User::withoutTimestampsOn([], fn (): string => 'foo'));
