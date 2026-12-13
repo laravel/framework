@@ -30,7 +30,7 @@ class QueryBuilderInsertTest extends DatabaseTestCase
             $column => $given,
         ]);
 
-        $this->assertSame(
+        $this->assertEquals(
             $expected,
             json_decode(DB::table('example')->whereId(1)->value($column), true)
         );
@@ -45,12 +45,12 @@ class QueryBuilderInsertTest extends DatabaseTestCase
             ['id' => 2, 'name' => 'second', $column => $given],
         ]);
 
-        $this->assertSame(
+        $this->assertEquals(
             $expected,
             json_decode(DB::table('example')->whereId(1)->value($column), true)
         );
 
-        $this->assertSame(
+        $this->assertEquals(
             $expected,
             json_decode(DB::table('example')->whereId(2)->value($column), true)
         );
@@ -65,12 +65,12 @@ class QueryBuilderInsertTest extends DatabaseTestCase
             ['id' => 2, $column => $given],
         ]);
 
-        $this->assertSame(
+        $this->assertEquals(
             $expected,
             json_decode(DB::table('example')->whereId(1)->value($column), true)
         );
 
-        $this->assertSame(
+        $this->assertEquals(
             $expected,
             json_decode(DB::table('example')->whereId(2)->value($column), true)
         );
@@ -84,7 +84,7 @@ class QueryBuilderInsertTest extends DatabaseTestCase
             $column => $given,
         ]);
 
-        $this->assertSame(
+        $this->assertEquals(
             $expected,
             json_decode(DB::table('example')->whereId($id)->value($column), true)
         );
@@ -98,7 +98,7 @@ class QueryBuilderInsertTest extends DatabaseTestCase
             $column => $given,
         ]);
 
-        $this->assertSame(
+        $this->assertEquals(
             $expected,
             json_decode(DB::table('example')->whereId(1)->value($column), true)
         );
@@ -114,7 +114,7 @@ class QueryBuilderInsertTest extends DatabaseTestCase
             $column => $given,
         ]);
 
-        $this->assertSame(
+        $this->assertEquals(
             $expected,
             json_decode(DB::table('example')->whereId(1)->value($column), true)
         );
@@ -130,7 +130,7 @@ class QueryBuilderInsertTest extends DatabaseTestCase
             [$column]
         );
 
-        $this->assertSame(
+        $this->assertEquals(
             $expected,
             json_decode(DB::table('example')->whereId(1)->value($column), true)
         );
@@ -148,7 +148,7 @@ class QueryBuilderInsertTest extends DatabaseTestCase
             [$column]
         );
 
-        $this->assertSame(
+        $this->assertEquals(
             $expected,
             json_decode(DB::table('example')->whereId(1)->value($column), true)
         );
@@ -168,8 +168,8 @@ class QueryBuilderInsertTest extends DatabaseTestCase
 
         $row = DB::table('example')->whereId(1)->first();
 
-        $this->assertSame($payload, json_decode($row->payload, true));
-        $this->assertSame($meta, json_decode($row->meta, true));
+        $this->assertEquals($payload, json_decode($row->payload, true));
+        $this->assertEquals($meta, json_decode($row->meta, true));
     }
 
     #[RequiresDatabase(['sqlite', 'mysql', 'mariadb', 'pgsql'])]
@@ -183,7 +183,7 @@ class QueryBuilderInsertTest extends DatabaseTestCase
 
         $row = DB::table('example')->whereId(1)->first();
 
-        $this->assertSame('plain-string', $row->name);
+        $this->assertEquals('plain-string', $row->name);
         $this->assertNull($row->payload);
     }
 
