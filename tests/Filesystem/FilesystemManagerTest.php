@@ -724,6 +724,65 @@ class FilesystemManagerTest extends TestCase
         $this->assertSame('private', $primary->getVisibility('primary.txt'));
     }
 
+    #[RequiresOperatingSystem('Linux|Darwin')]
+    public function testReadThroughDisksRetainFallbackVisibilityWhenPromotingFiles(): void
+    {
+        $filesystem = $this->readThroughFilesystemManager([], ['visibility' => 'public']);
+        $primary = $filesystem->disk('primary');
+        $fallback = $filesystem->disk('fallback');
+        $readThrough = $filesystem->disk('read-through');
+
+        $fallback->put('private.txt', 'private contents', 'private');
+        $fallback->put('private-stream.txt', 'private contents', 'private');
+        $fallback->put('public.txt', 'public contents', 'public');
+
+        $this->assertSame('private contents', $readThrough->get('private.txt'));
+        $this->assertSame('private', $primary->getVisibility('private.txt'));
+
+        $stream = $readThrough->readStream('private-stream.txt');
+        $this->assertSame('private contents', stream_get_contents($stream));
+        fclose($stream);
+        $this->assertSame('private', $primary->getVisibility('private-stream.txt'));
+
+        $this->assertSame('public contents', $readThrough->get('public.txt'));
+        $this->assertSame('public', $primary->getVisibility('public.txt'));
+    }
+
+    #[RequiresOperatingSystem('Linux|Darwin')]
+    public function testReadThroughDisksRetainFallbackVisibilityWhenCopyingOrMovingFiles(): void
+    {
+        $filesystem = $this->readThroughFilesystemManager([], ['visibility' => 'public']);
+        $primary = $filesystem->disk('primary');
+        $fallback = $filesystem->disk('fallback');
+        $readThrough = $filesystem->disk('read-through');
+
+        $fallback->put('copy.txt', 'contents', 'private');
+        $fallback->put('move.txt', 'contents', 'private');
+
+        $this->assertTrue($readThrough->copy('copy.txt', 'copied.txt'));
+        $this->assertSame('private', $primary->getVisibility('copied.txt'));
+
+        $this->assertTrue($readThrough->move('move.txt', 'moved.txt'));
+        $this->assertSame('private', $primary->getVisibility('moved.txt'));
+    }
+
+    #[RequiresOperatingSystem('Linux|Darwin')]
+    public function testReadThroughDisksHonorVisibilityOptionsWhenCopyingFallbackFiles(): void
+    {
+        $filesystem = $this->readThroughFilesystemManager([], ['visibility' => 'public']);
+        $primary = $filesystem->disk('primary');
+        $fallback = $filesystem->disk('fallback');
+        $driver = $filesystem->disk('read-through')->getDriver();
+
+        $fallback->put('source.txt', 'contents', 'private');
+
+        $driver->copy('source.txt', 'explicit.txt', ['visibility' => 'public']);
+        $this->assertSame('public', $primary->getVisibility('explicit.txt'));
+
+        $driver->copy('source.txt', 'not-retained.txt', ['retain_visibility' => false]);
+        $this->assertSame('public', $primary->getVisibility('not-retained.txt'));
+    }
+
     public function testReadThroughDisksDelegateUrlsToTheDiskContainingTheFile(): void
     {
         $filesystem = $this->readThroughFilesystemManager([], [
