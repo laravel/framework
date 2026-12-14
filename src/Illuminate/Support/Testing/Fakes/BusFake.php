@@ -518,6 +518,40 @@ class BusFake implements Fake, QueueingDispatcher
     }
 
     /**
+     * Assert if a job was batched based on a truth-test callback.
+     *
+     * @param  string|\Closure  $command
+     * @param  callable|array<string, mixed>|int|null  $callback
+     * @return void
+     */
+    public function assertBatchedJob($command, $callback = null)
+    {
+        if ($command instanceof Closure) {
+            [$command, $callback] = [$this->firstClosureParameterType($command), $command];
+        }
+
+        if (is_numeric($callback)) {
+            $count = $this->batchedJobs($command)->count();
+
+            PHPUnit::assertSame(
+                $callback, $count,
+                sprintf(
+                    "The expected [{$command}] job was batched {$count} %s instead of {$callback} %s.",
+                    Str::plural('time', $count),
+                    Str::plural('time', $callback)
+                )
+            );
+
+            return;
+        }
+
+        PHPUnit::assertTrue(
+            $this->batchedJobs($command, $callback)->isNotEmpty(),
+            "The expected [{$command}] job was not batched."
+        );
+    }
+
+    /**
      * Assert the number of batches that have been dispatched.
      *
      * @param  int  $count
@@ -621,6 +655,23 @@ class BusFake implements Fake, QueueingDispatcher
         }
 
         return (new Collection($this->batches))->filter(fn ($batch) => $callback($batch));
+    }
+
+    /**
+     * Get all of the batched jobs, including chained jobs, matching a truth-test callback.
+     *
+     * @param  string  $command
+     * @param  callable|array<string, mixed>|null  $callback
+     * @return \Illuminate\Support\Collection
+     */
+    public function batchedJobs($command, $callback = null)
+    {
+        $callback = $this->resolveTruthTest($callback) ?: fn (): bool => true;
+
+        return (new Collection($this->batches))
+            ->flatMap(fn (PendingBatch $batch) => $batch->jobs->flatten())
+            ->filter(fn ($job) => $job instanceof $command && $callback($job))
+            ->values();
     }
 
     /**
