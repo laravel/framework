@@ -204,6 +204,8 @@ class Migrator
 
         $this->fireMigrationEvent(new MigrationsStarted('up', $options));
 
+        $startedAt = microtime(true);
+
         $this->write(Info::class, 'Running migrations.');
 
         // Once we have the array of migrations, we will spin through them and run the
@@ -217,7 +219,9 @@ class Migrator
             }
         }
 
-        $this->fireMigrationEvent(new MigrationsEnded('up', $options));
+        $duration = round((microtime(true) - $startedAt) * 1000, 2);
+
+        $this->fireMigrationEvent(new MigrationsEnded('up', $options, $duration));
 
         $this->output?->writeln('');
     }
@@ -322,6 +326,8 @@ class Migrator
 
         $this->fireMigrationEvent(new MigrationsStarted('down', $options));
 
+        $startedAt = microtime(true);
+
         $this->write(Info::class, 'Rolling back migrations.');
 
         // Next we will run through all of the migrations and call the "down" method
@@ -344,7 +350,9 @@ class Migrator
             );
         }
 
-        $this->fireMigrationEvent(new MigrationsEnded('down', $options));
+        $duration = round((microtime(true) - $startedAt) * 1000, 2);
+
+        $this->fireMigrationEvent(new MigrationsEnded('down', $options, $duration));
 
         return $rolledBack;
     }
