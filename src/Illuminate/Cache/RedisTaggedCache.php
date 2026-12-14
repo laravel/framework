@@ -209,7 +209,7 @@ class RedisTaggedCache extends TaggedCache
         $this->event(new CacheFlushing($this->getName()));
 
         $redisPrefix = match (true) {
-            $connection instanceof PhpRedisConnection => $connection->client()->getOption(\Redis::OPT_PREFIX),
+            $connection instanceof PhpRedisConnection => $connection->client()->_prefix(''),
             $connection instanceof PredisConnection => $connection->client()->getOptions()->prefix,
         };
 

@@ -5,6 +5,8 @@ namespace Illuminate\Tests\Cache;
 use Illuminate\Cache\RedisStore;
 use Illuminate\Cache\RedisTaggedCache;
 use Illuminate\Cache\RedisTagSet;
+use Illuminate\Contracts\Redis\Factory;
+use Illuminate\Redis\Connections\PhpRedisConnection;
 use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -73,6 +75,44 @@ class CacheRedisTaggedCacheTest extends TestCase
             'decrement' => ['decrement', [2], 'decrement', [2]],
             'touch' => ['touch', [60], 'touch', [60]],
         ];
+    }
+
+    public function testFlushReadsThePhpRedisPrefixFromTheClient()
+    {
+        $client = new class
+        {
+            public array $evals = [];
+
+            public function _prefix($key)
+            {
+                return 'connection:'.$key;
+            }
+
+            public function zscan($key, &$cursor, $pattern, $count)
+            {
+                if ($cursor === 0) {
+                    return false;
+                }
+
+                $cursor = 0;
+
+                return ['entry' => 1];
+            }
+
+            public function eval($script, $arguments, $numberOfKeys)
+            {
+                $this->evals[] = [$arguments, $numberOfKeys];
+            }
+        };
+
+        $factory = $this->createStub(Factory::class);
+        $factory->method('connection')->willReturn(new PhpRedisConnection($client));
+        $cache = (new RedisStore($factory, 'prefix:'))->tags(['store']);
+
+        $this->assertTrue($cache->flush());
+        $this->assertSame([
+            [['prefix:entry', 'connection:prefix:', 'connection:prefix:tag:store:entries'], 1],
+        ], $client->evals);
     }
 
     private function getCache(): array
