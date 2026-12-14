@@ -8423,6 +8423,21 @@ class ValidationValidatorTest extends TestCase
             ],
         ], ['foo.*.start' => ['after:foo.*.end']]);
         $this->assertTrue($v->fails());
+
+        $v = new Validator($trans, [
+            '@4102444800' => ['start' => '2099-06-01', 'end' => '2000-01-01'],
+        ], ['*.start' => ['before:*.end']]);
+        $this->assertTrue($v->fails());
+
+        $v = new Validator($trans, [
+            '@0' => ['start' => '2099-06-01', 'end' => '2000-01-01'],
+        ], ['*.end' => ['after:*.start']]);
+        $this->assertTrue($v->fails());
+
+        $v = new Validator($trans, [
+            '@4102444800' => ['start' => '2099-06-01', 'end' => '2000-01-01'],
+        ], ['*.start' => ['date_format:Y-m-d', 'before_or_equal:*.end']]);
+        $this->assertTrue($v->fails());
     }
 
     public function testGetLeadingExplicitAttributePath()
