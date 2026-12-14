@@ -203,7 +203,7 @@ trait ResolvesJsonApiElements
 
         $resourceRelationshipKeys = $resourceRelationships->keys();
 
-        $this->resource->loadMissing($resourceRelationshipKeys->all() ?? []);
+        $this->loadMissingRelationshipsForInclusion(new EloquentCollection([$this->resource]), $resourceRelationshipKeys->all());
 
         $this->loadedRelationshipsMap = [];
 
@@ -354,7 +354,7 @@ trait ResolvesJsonApiElements
                 ->keyBy(fn ($relationResolver) => $relationResolver->relationName)
                 ->only(array_map(fn ($relationship) => explode('.', $relationship, 2)[0], $requestedRelationships));
 
-            $relatedModels->loadMissing($resourceRelationships->keys()->all());
+            $this->loadMissingRelationshipsForInclusion($relatedModels, $resourceRelationships->keys()->all());
 
             foreach ($resourceRelationships as $relationName => $relationResolver) {
                 $nestedRelationships = (new Collection($requestedRelationships))
@@ -375,6 +375,23 @@ trait ResolvesJsonApiElements
                 );
             }
         });
+    }
+
+    /**
+     * Load the given relationships that are missing on the models for inclusion.
+     *
+     * The relationships loaded here are only meant for the "relationships" and "included" members, so they are
+     * hidden from the models' array form to keep them out of the "attributes" of resources built from it.
+     */
+    protected function loadMissingRelationshipsForInclusion(EloquentCollection $models, array $relations): void
+    {
+        $missingRelations = $models->map(
+            fn ($model) => array_values(array_filter($relations, fn ($relation) => ! $model->relationLoaded($relation)))
+        );
+
+        $models->loadMissing($relations);
+
+        $models->each(fn ($model, $key) => $model->makeHidden($missingRelations[$key]));
     }
 
     /**
