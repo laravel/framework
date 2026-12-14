@@ -355,9 +355,15 @@ class Rule
      */
     public static function compile($attribute, $rules, $data = null)
     {
-        $parser = new ValidationRuleParser(
-            Arr::undot(Arr::wrap($data))
-        );
+        static $lastData = null, $lastUndotted = [];
+
+        $wrapped = Arr::wrap($data);
+
+        if ($wrapped !== $lastData) {
+            [$lastData, $lastUndotted] = [$wrapped, Arr::undot($wrapped)];
+        }
+
+        $parser = new ValidationRuleParser($lastUndotted);
 
         if (is_array($rules) && ! array_is_list($rules)) {
             $nested = [];
