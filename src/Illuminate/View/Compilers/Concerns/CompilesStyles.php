@@ -2,8 +2,6 @@
 
 namespace Illuminate\View\Compilers\Concerns;
 
-use function is_null;
-
 trait CompilesStyles
 {
     /**
