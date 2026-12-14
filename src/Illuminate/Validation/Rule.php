@@ -357,8 +357,6 @@ class Rule
     {
         static $lastData = null, $lastUndotted = [];
 
-        // Wildcard expansion compiles every element against the same data, so
-        // reuse the previous undot result instead of rebuilding it each time.
         $wrapped = Arr::wrap($data);
 
         if ($wrapped !== $lastData) {
