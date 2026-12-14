@@ -263,22 +263,6 @@ trait ValidatesAttributes
     }
 
     /**
-     * Determine if the current rule compares against a wildcard field, whose asterisks were replaced by data keys.
-     *
-     * @return bool
-     */
-    protected function comparesToWildcardField()
-    {
-        if (! is_string($this->currentRule)) {
-            return false;
-        }
-
-        [, $parameters] = ValidationRuleParser::parse($this->currentRule);
-
-        return str_contains($parameters[0] ?? '', '*');
-    }
-
-    /**
      * Get the date format for an attribute if it has one.
      *
      * @param  string  $attribute
@@ -3233,6 +3217,22 @@ trait ValidatesAttributes
         }
 
         return $value instanceof File;
+    }
+
+    /**
+     * Determine if the current rule compares against a wildcard field, whose asterisks were replaced by data keys.
+     *
+     * @return bool
+     */
+    protected function comparesToWildcardField()
+    {
+        if (! is_string($this->currentRule)) {
+            return false;
+        }
+
+        [, $parameters] = ValidationRuleParser::parse($this->currentRule);
+
+        return str_contains($parameters[0] ?? '', '*');
     }
 
     /**
