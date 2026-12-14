@@ -7,6 +7,7 @@ use Illuminate\Foundation\Validation\ValidatesRequests;
 use Illuminate\Http\Middleware\HandleCors;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
+use Orchestra\Testbench\Attributes\WithConfig;
 use Orchestra\Testbench\TestCase;
 
 class HandleCorsTest extends TestCase
@@ -245,10 +246,9 @@ class HandleCorsTest extends TestCase
         $this->assertEquals(302, $crawler->getStatusCode());
     }
 
+    #[WithConfig('cors.paths', ['*api*'])]
     public function testWildcardPathsDoNotMatchTheQueryString()
     {
-        $this->app['config']->set('cors.paths', ['*api*']);
-
         $crawler = $this->call('POST', 'web/ping?x=api', [], [], [], [
             'HTTP_ORIGIN' => 'http://localhost',
         ]);
@@ -264,10 +264,9 @@ class HandleCorsTest extends TestCase
         $this->assertEquals(200, $crawler->getStatusCode());
     }
 
+    #[WithConfig('cors.paths', ['*?api=*'])]
     public function testPathsCanMatchTheQueryStringExplicitly()
     {
-        $this->app['config']->set('cors.paths', ['*?api=*']);
-
         $crawler = $this->call('POST', 'web/ping?api=1', [], [], [], [
             'HTTP_ORIGIN' => 'http://localhost',
         ]);
