@@ -189,9 +189,9 @@ class QueueFake extends QueueManager implements Fake, Queue
     }
 
     /**
-     * Assert if a job was pushed based on a truth-test callback.
+     * Assert if a job was pushed on a specific queue based on a truth-test callback.
      *
-     * @param  \UnitEnum|string  $queue
+     * @param  \UnitEnum|string|null  $queue
      * @param  string|\Closure  $job
      * @param  callable|array<string, mixed>|null  $callback
      * @return void
@@ -206,13 +206,48 @@ class QueueFake extends QueueManager implements Fake, Queue
 
         $callback = $this->resolveTruthTest($callback);
 
-        $this->assertPushed($job, function ($job, $pushedQueue) use ($callback, $queue) {
+        $matched = $this->pushed($job, function ($job, $pushedQueue) use ($callback, $queue) {
             if (enum_value($pushedQueue) !== $queue) {
                 return false;
             }
 
             return $callback ? $callback(...func_get_args()) : true;
-        });
+        })->isNotEmpty();
+
+        PHPUnit::assertTrue($matched, $matched ? '' : $this->pushedOnFailureMessage($job, $queue));
+    }
+
+    /**
+     * Get the failure message for a job that was expected on a specific queue.
+     *
+     * @param  string  $job
+     * @param  string|int|null  $queue
+     * @return string
+     */
+    protected function pushedOnFailureMessage($job, $queue)
+    {
+        $describeQueue = fn ($name) => match (true) {
+            is_null($name) => 'the default queue',
+            is_string($name) && is_numeric($name) => "queue [\"{$name}\"]",
+            default => "queue [{$name}]",
+        };
+
+        $expected = $describeQueue($queue);
+        $message = "The expected [{$job}] job was not pushed on {$expected}.";
+
+        if (! $this->hasPushed($job)) {
+            return $message;
+        }
+
+        $queues = (new Collection($this->jobs[$job]))->pluck('queue');
+
+        if ($queues->containsStrict($queue)) {
+            return "None of the [{$job}] jobs pushed on {$expected} matched the given criteria.";
+        }
+
+        $actual = $queues->uniqueStrict()->map($describeQueue)->join(', ', ' and ');
+
+        return $message." It was pushed on {$actual}.";
     }
 
     /**

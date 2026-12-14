@@ -159,10 +159,9 @@ class SupportTestingQueueFakeTest extends TestCase
 
         try {
             $this->fake->assertPushedOn('bar', JobStub::class);
-            $this->fake->assertPushedOn(QueueNameEnumStub::Bar, JobStub::class);
             $this->fail();
         } catch (ExpectationFailedException $e) {
-            $this->assertStringContainsString('The expected [Illuminate\Tests\Support\JobStub] job was not pushed.', $e->getMessage());
+            $this->assertStringContainsString('The expected [Illuminate\Tests\Support\JobStub] job was not pushed on queue [bar]. It was pushed on queue [foo].', $e->getMessage());
         }
 
         $this->fake->assertPushedOn('foo', JobStub::class);
@@ -171,20 +170,69 @@ class SupportTestingQueueFakeTest extends TestCase
 
     public function testAssertPushedOnWithClosure()
     {
-        $this->fake->push($this->job, '', 'foo');
+        $this->fake->pushOn('foo', $this->job, ['id' => 1]);
+        $this->fake->pushOn('bar', $this->job, ['id' => 2]);
+
+        $calls = [];
 
         try {
-            $this->fake->assertPushedOn('bar', function (JobStub $job): bool {
-                return true;
+            $this->fake->assertPushedOn('bar', function (JobStub $job, $queue, $data) use (&$calls): bool {
+                $calls[] = [$job, $queue, $data];
+
+                return false;
             });
             $this->fail();
         } catch (ExpectationFailedException $e) {
-            $this->assertStringContainsString('The expected [Illuminate\Tests\Support\JobStub] job was not pushed.', $e->getMessage());
+            $this->assertStringContainsString('None of the [Illuminate\Tests\Support\JobStub] jobs pushed on queue [bar] matched the given criteria.', $e->getMessage());
         }
+
+        $this->assertSame([[$this->job, 'bar', ['id' => 2]]], $calls);
 
         $this->fake->assertPushedOn('foo', function (JobStub $job): bool {
             return true;
         });
+    }
+
+    public function testAssertPushedOnReportsOnlyDistinctQueuesForTheExpectedJob()
+    {
+        $this->fake->pushOn(QueueNameEnumStub::Foo, $this->job);
+        $this->fake->pushOn('foo', $this->job);
+        $this->fake->push($this->job);
+        $this->fake->pushOn('bar', new JobToFakeStub);
+
+        $this->expectException(ExpectationFailedException::class);
+        $this->expectExceptionMessage('The expected [Illuminate\Tests\Support\JobStub] job was not pushed on queue [bar]. It was pushed on queue [foo] and the default queue.');
+
+        $this->fake->assertPushedOn(QueueNameEnumStub::Bar, JobStub::class);
+    }
+
+    public function testAssertPushedOnReportsMissingJobOnDefaultQueue()
+    {
+        $this->expectException(ExpectationFailedException::class);
+        $this->expectExceptionMessage('The expected [Illuminate\Tests\Support\JobStub] job was not pushed on the default queue.');
+
+        $this->fake->assertPushedOn(null, JobStub::class);
+    }
+
+    public function testAssertPushedOnReportsMismatchedProperties()
+    {
+        $this->fake->pushOn('foo', new JobWithPropertiesStub('pending'));
+        $this->fake->pushOn('bar', new JobWithPropertiesStub('complete'));
+
+        $this->expectException(ExpectationFailedException::class);
+        $this->expectExceptionMessage('None of the [Illuminate\Tests\Support\JobWithPropertiesStub] jobs pushed on queue [foo] matched the given criteria.');
+
+        $this->fake->assertPushedOn('foo', JobWithPropertiesStub::class, ['status' => 'complete']);
+    }
+
+    public function testAssertPushedOnDistinguishesNumericStringsFromIntegers()
+    {
+        $this->fake->pushOn(QueueNumberEnumStub::One, $this->job);
+
+        $this->expectException(ExpectationFailedException::class);
+        $this->expectExceptionMessage('The expected [Illuminate\Tests\Support\JobStub] job was not pushed on queue ["1"]. It was pushed on queue [1].');
+
+        $this->fake->assertPushedOn('1', JobStub::class);
     }
 
     public function testAssertPushedTimes()
@@ -860,6 +908,11 @@ enum QueueNameEnumStub: string
 {
     case Foo = 'foo';
     case Bar = 'bar';
+}
+
+enum QueueNumberEnumStub: int
+{
+    case One = 1;
 }
 
 class JobStub

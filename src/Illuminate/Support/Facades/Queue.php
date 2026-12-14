@@ -61,7 +61,7 @@ use Illuminate\Support\Testing\Fakes\QueueFake;
  * @method static void assertPushed(string|\Closure $job, callable|array|int|null $callback = null)
  * @method static void assertPushedTimes(string $job, int $times = 1)
  * @method static void assertPushedOnce(string $job)
- * @method static void assertPushedOn(\UnitEnum|string $queue, string|\Closure $job, callable|array|null $callback = null)
+ * @method static void assertPushedOn(\UnitEnum|string|null $queue, string|\Closure $job, callable|array|null $callback = null)
  * @method static void assertPushedWithChain(string $job, array $expectedChain = [], callable|null $callback = null)
  * @method static void assertPushedWithoutChain(string $job, callable|null $callback = null)
  * @method static void assertClosurePushed(callable|int|null $callback = null)
