@@ -211,7 +211,8 @@
         "sort-packages": true,
         "audit": {
             "ignore": {
-                "GHSA-vvj3-c3rp-c85p": "Ensure testing features are compatible with affected PHPUnit versions"
+                "GHSA-vvj3-c3rp-c85p": "Ensure testing features are compatible with affected PHPUnit versions",
+                "PKSA-dsy9-9bhh-pkx6": "laravel/pint is a dev-only tool and its patched versions require PHP 8.3"
             }
         },
         "allow-plugins": {
