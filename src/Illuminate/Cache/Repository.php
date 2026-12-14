@@ -709,7 +709,7 @@ class Repository implements ArrayAccess, CacheContract
                 $lock['seconds'] ?? 0,
                 $lock['owner'] ?? null,
             )->get(function () use ($key, $callback, $created, $ttl): void {
-                if ($created !== $this->get(self::FLEXIBLE_CREATED_KEY_PREFIX.$key)) {
+                if ($created !== $this->getForRefresh(self::FLEXIBLE_CREATED_KEY_PREFIX.$key)) {
                     return;
                 }
 
@@ -723,6 +723,19 @@ class Repository implements ArrayAccess, CacheContract
         defer($refresh, "illuminate:cache:flexible:{$this->itemKey($key)}", $alwaysDefer);
 
         return $value;
+    }
+
+    /**
+     * Retrieve the current value without consulting the memoized cache.
+     *
+     * @param  string  $key
+     * @return mixed
+     */
+    protected function getForRefresh($key)
+    {
+        return $this->store instanceof MemoizedStore
+            ? $this->store->getFresh($key)
+            : $this->get($key);
     }
 
     /**

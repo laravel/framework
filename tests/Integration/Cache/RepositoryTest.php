@@ -10,6 +10,7 @@ use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Orchestra\Testbench\Attributes\WithMigration;
 use Orchestra\Testbench\TestCase;
+use PHPUnit\Framework\Attributes\TestWith;
 
 #[WithMigration('cache')]
 class RepositoryTest extends TestCase
@@ -328,6 +329,36 @@ class RepositoryTest extends TestCase
         $cache->clear();
         $this->assertSame(['foo' => null, 'bar' => null, 'baz' => null], $cache->many([TestCacheKey::FOO, TestCacheKey::BAR, TestCacheKey::BAZ]));
         $this->assertSame(['foo' => 'default', 'qux' => 'default'], $cache->getMultiple([TestCacheKey::FOO, TestCacheKey::QUX], 'default'));
+    }
+
+    #[TestWith([false])]
+    #[TestWith([true])]
+    public function testMemoizedFlexibleSkipsRefreshWhenAnotherRequestHasRefreshedTheValue(bool $tagged): void
+    {
+        $this->freezeTime();
+
+        $cache = Cache::store('array');
+        $memo = Cache::memo('array');
+
+        if ($tagged) {
+            $cache = $cache->tags(['users']);
+            $memo = $memo->tags(['users']);
+        }
+
+        $cache->flexible('profile', [10, 20], fn () => 'original');
+        $this->travel(11)->seconds();
+
+        $this->assertSame('original', $memo->flexible('profile', [10, 20], fn () => 'late'));
+
+        // Another request refreshes the same key before the first callback runs.
+        $pending = defer()[0];
+        unset(defer()[0]);
+        $cache->flexible('profile', [10, 20], fn () => 'fresh');
+        defer()->invoke();
+
+        $this->assertSame('fresh', $cache->get('profile'));
+        $pending();
+        $this->assertSame('fresh', $cache->get('profile'));
     }
 
     public function testFlexibleDeferLabelIsScopedToTagGroup(): void

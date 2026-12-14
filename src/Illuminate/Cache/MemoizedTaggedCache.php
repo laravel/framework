@@ -68,6 +68,14 @@ class MemoizedTaggedCache extends TaggedCache
     }
 
     /**
+     * {@inheritdoc}
+     */
+    protected function getForRefresh($key)
+    {
+        return $this->taggedCache->get($key);
+    }
+
+    /**
      * Retrieve multiple items from the cache by key.
      *
      * @return array

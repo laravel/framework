@@ -58,6 +58,17 @@ class MemoizedStore implements CanFlushLocks, LockProvider, Store
     }
 
     /**
+     * Retrieve the current value without consulting the memoized cache.
+     *
+     * @param  string  $key
+     * @return mixed
+     */
+    public function getFresh($key)
+    {
+        return $this->repository->get($key);
+    }
+
+    /**
      * Retrieve multiple items from the cache by key.
      *
      * Items not found in the cache will have a null value.
