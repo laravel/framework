@@ -27,6 +27,9 @@ use RuntimeException;
 use Throwable;
 
 use function Illuminate\Support\enum_value;
+use function is_callable;
+use function is_null;
+use function is_string;
 
 /**
  * @mixin \Illuminate\Log\Logger

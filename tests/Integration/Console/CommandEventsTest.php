@@ -14,6 +14,8 @@ use Orchestra\Testbench\Foundation\Application as Testbench;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
+use function sprintf;
+
 class CommandEventsTest extends TestCase
 {
     use WithConsoleEvents;

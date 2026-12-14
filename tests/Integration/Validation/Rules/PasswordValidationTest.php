@@ -7,6 +7,8 @@ use Illuminate\Validation\Rules\Password;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\TestWith;
 
+use function sprintf;
+
 class PasswordValidationTest extends TestCase
 {
     #[TestWith(['0'])]

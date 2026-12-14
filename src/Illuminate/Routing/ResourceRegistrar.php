@@ -4,6 +4,11 @@ namespace Illuminate\Routing;
 
 use Illuminate\Support\Str;
 
+use function array_slice;
+use function in_array;
+use function is_string;
+use function sprintf;
+
 class ResourceRegistrar
 {
     /**

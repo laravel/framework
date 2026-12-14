@@ -22,6 +22,8 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 
+use function is_null;
+
 class SendQueuedNotifications implements ShouldQueue
 {
     use InteractsWithQueue, Queueable, ReadsQueueAttributes, SerializesModels;

@@ -9,6 +9,8 @@ use Illuminate\Support\Str;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
+use function is_null;
+
 class CommandSchedulingTest extends TestCase
 {
     /**

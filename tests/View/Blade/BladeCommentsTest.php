@@ -2,6 +2,8 @@
 
 namespace Illuminate\Tests\View\Blade;
 
+use function sprintf;
+
 class BladeCommentsTest extends AbstractBladeTestCase
 {
     public function testCommentsAreCompiled()

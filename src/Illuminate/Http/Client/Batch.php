@@ -10,7 +10,9 @@ use GuzzleHttp\Utils;
 use Illuminate\Http\Client\Promises\LazyPromise;
 use Illuminate\Support\Defer\DeferredCallback;
 
+use function call_user_func;
 use function Illuminate\Support\defer;
+use function is_null;
 
 /**
  * @mixin \Illuminate\Http\Client\Factory

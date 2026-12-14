@@ -11,6 +11,10 @@ use Illuminate\Database\Eloquent\Relations\Concerns\SupportsInverseRelations;
 use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Arr;
 
+use function array_key_exists;
+use function is_array;
+use function is_null;
+
 /**
  * @template TRelatedModel of \Illuminate\Database\Eloquent\Model
  * @template TDeclaringModel of \Illuminate\Database\Eloquent\Model

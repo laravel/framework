@@ -7,6 +7,8 @@ use Illuminate\Foundation\Precognition;
 use Illuminate\Http\Request;
 use Illuminate\Validation\ValidationException;
 
+use function is_array;
+
 trait ValidatesRequests
 {
     /**

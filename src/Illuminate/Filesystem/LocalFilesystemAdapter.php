@@ -6,6 +6,8 @@ use Closure;
 use Illuminate\Support\Traits\Conditionable;
 use RuntimeException;
 
+use function call_user_func;
+
 class LocalFilesystemAdapter extends FilesystemAdapter
 {
     use Conditionable;

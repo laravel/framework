@@ -10,6 +10,10 @@ use Illuminate\Support\Collection;
 use RuntimeException;
 use Throwable;
 
+use function func_get_args;
+use function in_array;
+use function is_object;
+
 class FailoverQueue extends Queue implements QueueContract
 {
     /**

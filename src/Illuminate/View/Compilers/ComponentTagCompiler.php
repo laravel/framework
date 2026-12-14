@@ -14,6 +14,10 @@ use Illuminate\View\ViewFinderInterface;
 use InvalidArgumentException;
 use ReflectionClass;
 
+use function in_array;
+use function is_array;
+use function is_null;
+
 /**
  * @author Spatie bvba <info@spatie.be>
  * @author Taylor Otwell <taylor@laravel.com>

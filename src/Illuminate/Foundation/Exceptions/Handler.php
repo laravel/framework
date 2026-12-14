@@ -53,6 +53,11 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use Throwable;
 use WeakMap;
 
+use function call_user_func;
+use function is_callable;
+use function is_null;
+use function is_string;
+
 class Handler implements ExceptionHandlerContract
 {
     use ReflectsClosures;

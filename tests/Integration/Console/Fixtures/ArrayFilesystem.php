@@ -5,6 +5,9 @@ namespace Illuminate\Tests\Integration\Console\Fixtures;
 use Illuminate\Contracts\Filesystem\FileNotFoundException;
 use Illuminate\Filesystem\Filesystem;
 
+use function array_key_exists;
+use function strlen;
+
 class ArrayFilesystem extends Filesystem
 {
     /**

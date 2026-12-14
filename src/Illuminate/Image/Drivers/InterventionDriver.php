@@ -32,6 +32,8 @@ use Intervention\Image\Encoders\WebpEncoder;
 use Intervention\Image\ImageManager;
 use Intervention\Image\Interfaces\ImageInterface;
 
+use function in_array;
+
 abstract class InterventionDriver implements Driver
 {
     /**

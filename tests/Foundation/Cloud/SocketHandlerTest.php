@@ -8,6 +8,8 @@ use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+use function is_resource;
+
 #[RequiresOperatingSystem('Linux')]
 class SocketHandlerTest extends TestCase
 {

@@ -17,6 +17,8 @@ use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\TestCase;
 use WeakReference;
 
+use function is_string;
+
 class MailMailableTest extends TestCase
 {
     use VerifiesDoubles;

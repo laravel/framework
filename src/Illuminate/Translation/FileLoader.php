@@ -7,6 +7,9 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Collection;
 use RuntimeException;
 
+use function is_null;
+use function is_string;
+
 class FileLoader implements Loader
 {
     /**

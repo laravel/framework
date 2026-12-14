@@ -18,6 +18,12 @@ use Illuminate\Support\Traits\ForwardsCalls;
 use Illuminate\Support\Traits\ReflectsClosures;
 use PHPUnit\Framework\Assert as PHPUnit;
 
+use function count;
+use function is_array;
+use function is_null;
+use function is_string;
+use function sprintf;
+
 class MailFake implements Factory, Fake, Mailer, MailQueue
 {
     use Conditionable, ForwardsCalls, ReflectsClosures;

@@ -8,6 +8,10 @@ use Illuminate\Support\Traits\Dumpable;
 use Illuminate\Support\Traits\InteractsWithData;
 use Traversable;
 
+use function func_get_args;
+use function is_array;
+use function is_null;
+
 class ValidatedInput implements ValidatedData
 {
     use Dumpable, InteractsWithData;

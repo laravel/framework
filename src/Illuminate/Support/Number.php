@@ -6,6 +6,11 @@ use Illuminate\Support\Traits\Macroable;
 use NumberFormatter;
 use RuntimeException;
 
+use function count;
+use function extension_loaded;
+use function is_null;
+use function sprintf;
+
 class Number
 {
     use Macroable;

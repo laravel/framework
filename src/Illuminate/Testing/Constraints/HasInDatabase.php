@@ -6,6 +6,8 @@ use Illuminate\Contracts\Database\Query\Expression;
 use Illuminate\Database\Connection;
 use PHPUnit\Framework\Constraint\Constraint;
 
+use function sprintf;
+
 class HasInDatabase extends Constraint
 {
     /**

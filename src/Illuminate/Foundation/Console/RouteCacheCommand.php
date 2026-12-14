@@ -10,6 +10,8 @@ use Illuminate\Routing\AbstractRouteCollection;
 use Illuminate\Support\Facades\Facade;
 use Symfony\Component\Console\Attribute\AsCommand;
 
+use function count;
+
 #[AsCommand(name: 'route:cache')]
 class RouteCacheCommand extends Command
 {

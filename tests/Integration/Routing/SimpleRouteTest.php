@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Tests\Routing\Fixtures\RouteNameEnum;
 use Orchestra\Testbench\TestCase;
 
+use function route;
+
 class SimpleRouteTest extends TestCase
 {
     public function testSimpleRouteThroughTheFramework()
@@ -31,7 +33,7 @@ class SimpleRouteTest extends TestCase
             return 'Hello World';
         })->name(RouteNameEnum::UserIndex);
 
-        $response = $this->get(\route(RouteNameEnum::UserIndex, ['foo' => 'bar']));
+        $response = $this->get(route(RouteNameEnum::UserIndex, ['foo' => 'bar']));
 
         $this->assertSame('Hello World', $response->content());
 

@@ -21,6 +21,8 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use LogicException;
 use PHPUnit\Framework\TestCase;
 
+use function func_get_args;
+
 class QueueSyncQueueTest extends TestCase
 {
     use VerifiesDoubles;

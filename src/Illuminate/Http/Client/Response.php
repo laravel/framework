@@ -11,6 +11,9 @@ use Illuminate\Support\Traits\Tappable;
 use LogicException;
 use Stringable;
 
+use function is_callable;
+use function is_null;
+
 /**
  * @mixin \Psr\Http\Message\ResponseInterface
  */

@@ -31,6 +31,9 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
+use function array_key_exists;
+use function count;
+
 class DatabaseEloquentBuilderTest extends TestCase
 {
     use RestoresConnectionResolver;

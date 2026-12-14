@@ -4,6 +4,9 @@ namespace Illuminate\Translation;
 
 use Illuminate\Support\Collection;
 
+use function count;
+use function is_null;
+
 class MessageSelector
 {
     /**

@@ -5,6 +5,11 @@ namespace Illuminate\Validation\Rules;
 use Illuminate\Contracts\Validation\ParameterizedRule;
 use Illuminate\Validation\Rules\Concerns\FormatsParameters;
 
+use function array_slice;
+use function func_get_args;
+use function is_array;
+use function is_null;
+
 class PresentIf implements ParameterizedRule
 {
     use FormatsParameters;

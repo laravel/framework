@@ -8,6 +8,8 @@ use Illuminate\Console\Prohibitable;
 use Illuminate\Encryption\Encrypter;
 use Symfony\Component\Console\Attribute\AsCommand;
 
+use function strlen;
+
 #[AsCommand(name: 'key:generate')]
 class KeyGenerateCommand extends Command
 {

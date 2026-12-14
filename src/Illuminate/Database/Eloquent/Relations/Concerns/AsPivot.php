@@ -6,6 +6,10 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\MorphPivot;
 use Illuminate\Support\Str;
 
+use function array_key_exists;
+use function is_array;
+use function sprintf;
+
 trait AsPivot
 {
     /**

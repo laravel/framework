@@ -15,6 +15,8 @@ use Orchestra\Testbench\Factories\UserFactory;
 use Orchestra\Testbench\TestCase;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 
+use function is_null;
+
 #[WithMigration]
 class ForgotPasswordWithoutDefaultRoutesTest extends TestCase
 {

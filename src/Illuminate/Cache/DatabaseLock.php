@@ -8,6 +8,8 @@ use Illuminate\Database\QueryException;
 use Illuminate\Database\SqlServerConnection;
 use Throwable;
 
+use function count;
+
 class DatabaseLock extends Lock
 {
     use DetectsConcurrencyErrors;

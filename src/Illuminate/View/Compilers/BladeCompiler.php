@@ -15,6 +15,11 @@ use Illuminate\View\Component;
 use InvalidArgumentException;
 use ParseError;
 
+use function call_user_func;
+use function is_array;
+use function is_null;
+use function strlen;
+
 class BladeCompiler extends Compiler implements CompilerInterface
 {
     use Concerns\CompilesAuthorizations,

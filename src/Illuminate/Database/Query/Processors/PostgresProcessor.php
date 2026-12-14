@@ -4,6 +4,8 @@ namespace Illuminate\Database\Query\Processors;
 
 use Illuminate\Database\Query\Builder;
 
+use function is_object;
+
 class PostgresProcessor extends Processor
 {
     /**

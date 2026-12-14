@@ -10,6 +10,8 @@ use Illuminate\Contracts\Cache\Lock;
 use Illuminate\Contracts\Cache\LockProvider;
 use Throwable;
 
+use function is_null;
+
 class AwsCredentialCache
 {
     /**

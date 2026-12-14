@@ -7,6 +7,8 @@ use Illuminate\Support\Str;
 use ReflectionFunction;
 use ReflectionMethod;
 
+use function is_string;
+
 class RouteSignatureParameters
 {
     /**

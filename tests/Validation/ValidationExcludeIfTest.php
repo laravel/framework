@@ -13,6 +13,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
+use function gettype;
+
 class ValidationExcludeIfTest extends TestCase
 {
     public function testItReturnsStringVersionOfRuleWhenCast()

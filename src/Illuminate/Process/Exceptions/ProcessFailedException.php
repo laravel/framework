@@ -5,6 +5,8 @@ namespace Illuminate\Process\Exceptions;
 use Illuminate\Contracts\Process\ProcessResult;
 use RuntimeException;
 
+use function sprintf;
+
 class ProcessFailedException extends RuntimeException
 {
     /**

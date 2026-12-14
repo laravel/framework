@@ -8,6 +8,9 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
+use function count;
+use function is_array;
+
 class SQLiteGrammar extends Grammar
 {
     /**

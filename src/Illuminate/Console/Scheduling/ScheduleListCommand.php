@@ -14,6 +14,13 @@ use ReflectionFunction;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Terminal;
 
+use function call_user_func;
+use function in_array;
+use function is_array;
+use function is_null;
+use function is_string;
+use function sprintf;
+
 #[AsCommand(name: 'schedule:list')]
 class ScheduleListCommand extends Command
 {

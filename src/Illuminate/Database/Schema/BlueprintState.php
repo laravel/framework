@@ -8,6 +8,9 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Fluent;
 use Illuminate\Support\Str;
 
+use function in_array;
+use function is_null;
+
 class BlueprintState
 {
     /**

@@ -2,6 +2,8 @@
 
 namespace Illuminate\Cache;
 
+use function is_null;
+
 class CacheLock extends Lock
 {
     /**

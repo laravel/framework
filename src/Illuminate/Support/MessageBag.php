@@ -9,6 +9,13 @@ use Illuminate\Contracts\Support\MessageProvider;
 use JsonSerializable;
 use Stringable;
 
+use function array_key_exists;
+use function count;
+use function func_get_args;
+use function in_array;
+use function is_array;
+use function is_null;
+
 class MessageBag implements Jsonable, JsonSerializable, MessageBagContract, MessageProvider, Stringable
 {
     /**

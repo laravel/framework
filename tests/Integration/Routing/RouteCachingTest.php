@@ -4,6 +4,8 @@ namespace Illuminate\Tests\Integration\Routing;
 
 use Orchestra\Testbench\TestCase;
 
+use function dirname;
+
 class RouteCachingTest extends TestCase
 {
     public function testWildcardCatchAllRoutes()

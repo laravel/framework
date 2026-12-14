@@ -2,6 +2,8 @@
 
 namespace Illuminate\View\Compilers\Concerns;
 
+use function sprintf;
+
 trait CompilesComments
 {
     /**

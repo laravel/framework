@@ -7,6 +7,8 @@ use Illuminate\Database\DeadlockException;
 use RuntimeException;
 use Throwable;
 
+use function is_int;
+
 /**
  * @mixin \Illuminate\Database\Connection
  */

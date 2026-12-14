@@ -18,6 +18,9 @@ use Iterator;
 use RuntimeException;
 use Throwable;
 
+use function func_get_args;
+use function is_null;
+
 class FailedJobProvider implements FailedJobProviderInterface, CountableFailedJobProvider, PrunableFailedJobProvider
 {
     /**

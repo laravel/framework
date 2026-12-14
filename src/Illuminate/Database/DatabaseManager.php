@@ -14,7 +14,11 @@ use PDO;
 use RuntimeException;
 use UnitEnum;
 
+use function call_user_func;
 use function Illuminate\Support\enum_value;
+use function is_int;
+use function is_null;
+use function is_string;
 
 /**
  * @mixin \Illuminate\Database\Connection

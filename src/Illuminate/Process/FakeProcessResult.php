@@ -6,6 +6,9 @@ use Illuminate\Contracts\Process\ProcessResult as ProcessResultContract;
 use Illuminate\Process\Exceptions\ProcessFailedException;
 use Illuminate\Support\Collection;
 
+use function is_array;
+use function is_string;
+
 class FakeProcessResult implements ProcessResultContract
 {
     /**

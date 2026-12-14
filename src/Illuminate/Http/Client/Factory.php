@@ -19,6 +19,16 @@ use JsonException;
 use PHPUnit\Framework\Assert as PHPUnit;
 use Psr\Http\Message\StreamInterface;
 
+use function count;
+use function is_array;
+use function is_callable;
+use function is_float;
+use function is_int;
+use function is_null;
+use function is_resource;
+use function is_scalar;
+use function is_string;
+
 /**
  * @mixin \Illuminate\Http\Client\PendingRequest
  */

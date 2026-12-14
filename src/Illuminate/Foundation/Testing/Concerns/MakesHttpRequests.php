@@ -13,6 +13,9 @@ use Illuminate\Testing\TestResponse;
 use Symfony\Component\HttpFoundation\File\UploadedFile as SymfonyUploadedFile;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 
+use function is_array;
+use function is_null;
+
 trait MakesHttpRequests
 {
     /**

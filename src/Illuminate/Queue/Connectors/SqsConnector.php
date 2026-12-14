@@ -10,6 +10,10 @@ use Illuminate\Queue\SqsQueue;
 use Illuminate\Support\Arr;
 use InvalidArgumentException;
 
+use function array_key_exists;
+use function is_array;
+use function is_string;
+
 class SqsConnector implements ConnectorInterface
 {
     /**

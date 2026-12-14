@@ -16,6 +16,8 @@ use Illuminate\Validation\Validator;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
+use function is_object;
+
 class ValidationPasswordRuleTest extends TestCase
 {
     public function testString()

@@ -26,6 +26,9 @@ use stdClass;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 
+use function count;
+use function is_null;
+
 class QueueRetryCommandTest extends TestCase
 {
     use VerifiesDoubles;

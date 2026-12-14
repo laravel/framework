@@ -8,6 +8,8 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
+use function array_slice;
+
 class TranslationFileLoaderTest extends TestCase
 {
     use VerifiesDoubles;

@@ -4,6 +4,9 @@ namespace Illuminate\Tests\Cache\Fixtures;
 
 use Illuminate\Contracts\Filesystem\Filesystem;
 
+use function array_key_exists;
+use function strlen;
+
 class ArrayFilesystem implements Filesystem
 {
     public array $files = [];

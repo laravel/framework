@@ -4,6 +4,8 @@ namespace Illuminate\Http\Middleware;
 
 use Closure;
 
+use function in_array;
+
 class PrefersJsonResponses
 {
     /**

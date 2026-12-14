@@ -10,6 +10,14 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection as BaseCollection;
 use LogicException;
 
+use function count;
+use function func_get_args;
+use function func_num_args;
+use function is_array;
+use function is_callable;
+use function is_null;
+use function is_string;
+
 /**
  * @template TKey of array-key
  * @template TModel of \Illuminate\Database\Eloquent\Model

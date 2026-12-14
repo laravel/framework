@@ -14,6 +14,9 @@ use Illuminate\Support\Facades\Event;
 use Orchestra\Testbench\TestCase;
 use RuntimeException;
 
+use function is_array;
+use function is_float;
+
 class MigratorEventsTest extends TestCase
 {
     protected function migrateOptions(): array

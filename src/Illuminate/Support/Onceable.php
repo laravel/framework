@@ -6,6 +6,10 @@ use Closure;
 use Illuminate\Contracts\Support\HasOnceHash;
 use Laravel\SerializableClosure\Support\ReflectionClosure;
 
+use function is_null;
+use function is_object;
+use function sprintf;
+
 class Onceable
 {
     /**

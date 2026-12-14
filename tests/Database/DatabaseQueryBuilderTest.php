@@ -47,6 +47,8 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use stdClass;
 
+use function count;
+
 include_once 'Fixtures/Enums/Enums.php';
 
 class DatabaseQueryBuilderTest extends TestCase

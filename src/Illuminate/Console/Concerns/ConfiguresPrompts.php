@@ -19,6 +19,11 @@ use Laravel\Prompts\TextPrompt;
 use stdClass;
 use Symfony\Component\Console\Input\InputInterface;
 
+use function defined;
+use function is_array;
+use function is_callable;
+use function is_string;
+
 trait ConfiguresPrompts
 {
     /**

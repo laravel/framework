@@ -7,6 +7,8 @@ use Fruitcake\Cors\CorsService;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Http\Request;
 
+use function is_string;
+
 class HandleCors
 {
     /**

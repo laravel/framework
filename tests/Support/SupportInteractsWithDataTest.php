@@ -6,6 +6,9 @@ use Illuminate\Support\Traits\InteractsWithData;
 use Illuminate\Tests\Support\Concerns\TestsInteractsWithDataContract;
 use PHPUnit\Framework\TestCase;
 
+use function func_get_args;
+use function is_array;
+
 class SupportInteractsWithDataTest extends TestCase
 {
     use TestsInteractsWithDataContract;

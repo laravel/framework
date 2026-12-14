@@ -44,6 +44,11 @@
         "encoding": true,
         "full_opening_tag": true,
         "function_declaration": true,
+        "global_namespace_import": {
+            "import_classes": null,
+            "import_constants": null,
+            "import_functions": true
+        },
         "heredoc_to_nowdoc": true,
         "include": true,
         "increment_style": {
@@ -70,6 +75,13 @@
             "strategy": "no_multi_line"
         },
         "native_function_casing": true,
+        "native_function_invocation": {
+            "include": [
+                "@compiler_optimized"
+            ],
+            "scope": "namespaced",
+            "strict": false
+        },
         "native_type_declaration_casing": true,
         "no_alternative_syntax": true,
         "no_binary_string": true,

@@ -30,6 +30,8 @@ use Laravel\SerializableClosure\SerializableClosure;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
+use function call_user_func;
+
 class NotificationChannelManagerTest extends TestCase
 {
     use VerifiesDoubles;

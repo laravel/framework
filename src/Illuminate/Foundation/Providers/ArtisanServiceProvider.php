@@ -118,6 +118,8 @@ use Illuminate\Session\Console\SessionGarbageCollectCommand;
 use Illuminate\Session\Console\SessionTableCommand;
 use Illuminate\Support\ServiceProvider;
 
+use function extension_loaded;
+
 class ArtisanServiceProvider extends ServiceProvider implements DeferrableProvider
 {
     /**

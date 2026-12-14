@@ -23,6 +23,9 @@ use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Output\ConsoleOutput;
 
+use function count;
+use function is_null;
+
 class PendingCommand
 {
     use Conditionable, Macroable, Tappable;

@@ -32,6 +32,9 @@ use Illuminate\Tests\Database\Fixtures\Models\Integration\Post;
 use Illuminate\Tests\Database\Fixtures\Models\Integration\User;
 use PHPUnit\Framework\TestCase;
 
+use function count;
+use function in_array;
+
 class DatabaseEloquentIntegrationTest extends TestCase
 {
     /**

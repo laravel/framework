@@ -24,6 +24,9 @@ use PHPUnit\Framework\Attributes\RequiresFunction;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 
+use function array_slice;
+use function strlen;
+
 #[RequiresPhpExtension('gd')]
 class GdDriverTest extends TestCase
 {

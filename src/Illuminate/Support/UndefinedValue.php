@@ -4,6 +4,8 @@ namespace Illuminate\Support;
 
 use JsonSerializable;
 
+use function is_null;
+
 class UndefinedValue implements JsonSerializable
 {
     /**

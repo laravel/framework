@@ -11,6 +11,11 @@ use Illuminate\Support\Collection;
 use InvalidArgumentException;
 use ReflectionClass;
 
+use function func_get_args;
+use function is_array;
+use function is_null;
+use function is_object;
+
 trait HasEvents
 {
     /**

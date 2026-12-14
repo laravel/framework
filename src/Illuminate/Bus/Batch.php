@@ -17,6 +17,11 @@ use Illuminate\Support\Collection;
 use JsonSerializable;
 use Throwable;
 
+use function count;
+use function function_exists;
+use function is_array;
+use function is_null;
+
 class Batch implements Arrayable, JsonSerializable
 {
     /**

@@ -16,6 +16,9 @@ use PHPUnit\Framework\TestCase;
 use Predis\Client;
 use Redis;
 
+use function defined;
+use function is_array;
+
 class RedisConnectionTest extends TestCase
 {
     use InteractsWithRedis;

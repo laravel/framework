@@ -6,6 +6,9 @@ use Closure;
 use Illuminate\Foundation\Bus\PendingChain;
 use Illuminate\Queue\CallQueuedClosure;
 
+use function func_get_args;
+use function is_string;
+
 class PendingChainFake extends PendingChain
 {
     /**

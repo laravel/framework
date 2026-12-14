@@ -4,6 +4,8 @@ namespace Illuminate\Foundation\Testing\Concerns;
 
 use ErrorException;
 
+use function in_array;
+
 trait InteractsWithDeprecationHandling
 {
     /**

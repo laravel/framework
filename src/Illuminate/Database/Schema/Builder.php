@@ -11,6 +11,12 @@ use InvalidArgumentException;
 use LogicException;
 use RuntimeException;
 
+use function call_user_func;
+use function count;
+use function in_array;
+use function is_null;
+use function is_string;
+
 class Builder
 {
     use Macroable;

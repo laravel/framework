@@ -19,6 +19,8 @@ use Illuminate\Support\Queue\Concerns\ResolvesQueueRoutes;
 use Illuminate\Support\Traits\ReadsClassAttributes;
 use RuntimeException;
 
+use function array_key_exists;
+
 class Dispatcher implements QueueingDispatcher
 {
     use ReadsClassAttributes, ResolvesQueueRoutes;

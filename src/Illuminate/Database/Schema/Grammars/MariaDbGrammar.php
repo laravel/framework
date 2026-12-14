@@ -5,6 +5,9 @@ namespace Illuminate\Database\Schema\Grammars;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Fluent;
 
+use function in_array;
+use function sprintf;
+
 class MariaDbGrammar extends MySqlGrammar
 {
     /**

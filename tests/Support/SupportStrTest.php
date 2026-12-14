@@ -15,6 +15,9 @@ use ReflectionClass;
 use TypeError;
 use ValueError;
 
+use function chr;
+use function strlen;
+
 class SupportStrTest extends TestCase
 {
     public function testStringCanBeLimitedByWords(): void

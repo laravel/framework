@@ -7,6 +7,9 @@ use Illuminate\Bus\PendingBatch;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Traits\ReflectsClosures;
 
+use function count;
+use function is_string;
+
 class PendingBatchFake extends PendingBatch
 {
     use ReflectsClosures;

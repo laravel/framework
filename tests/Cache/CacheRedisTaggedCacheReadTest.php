@@ -16,6 +16,8 @@ use Predis\Pipeline\Pipeline;
 use Redis;
 use RedisException;
 
+use function count;
+
 class CacheRedisTaggedCacheReadTest extends TestCase
 {
     public function testManyReadsTaggedHitsAndMissesInOnePipeline()

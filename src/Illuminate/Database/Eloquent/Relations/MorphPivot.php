@@ -2,6 +2,9 @@
 
 namespace Illuminate\Database\Eloquent\Relations;
 
+use function is_array;
+use function sprintf;
+
 class MorphPivot extends Pivot
 {
     /**

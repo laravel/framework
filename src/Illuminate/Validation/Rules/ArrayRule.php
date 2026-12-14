@@ -6,7 +6,9 @@ use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Arr;
 use Stringable;
 
+use function func_get_args;
 use function Illuminate\Support\enum_value;
+use function is_array;
 
 class ArrayRule implements Stringable
 {

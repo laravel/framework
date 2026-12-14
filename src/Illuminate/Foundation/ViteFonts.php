@@ -2,6 +2,10 @@
 
 namespace Illuminate\Foundation;
 
+use function dirname;
+use function in_array;
+use function is_array;
+
 class ViteFonts
 {
     /**

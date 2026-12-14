@@ -9,7 +9,9 @@ use InvalidArgumentException;
 use ReflectionException;
 use RuntimeException;
 
+use function count;
 use function Illuminate\Support\enum_value;
+use function is_null;
 
 /**
  * @mixin \Illuminate\Contracts\Auth\Guard

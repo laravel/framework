@@ -20,6 +20,8 @@ use Symfony\Component\HttpFoundation\InputBag;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 use Symfony\Component\HttpFoundation\Session\SessionInterface;
 
+use function strlen;
+
 class HttpRequestTest extends TestCase
 {
     use TestsInteractsWithDataContract;

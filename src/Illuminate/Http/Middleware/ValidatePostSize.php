@@ -5,6 +5,8 @@ namespace Illuminate\Http\Middleware;
 use Closure;
 use Illuminate\Http\Exceptions\PostTooLargeException;
 
+use function ini_get;
+
 class ValidatePostSize
 {
     /**

@@ -9,6 +9,9 @@ use Illuminate\Contracts\Events\Dispatcher;
 use RuntimeException;
 use Throwable;
 
+use function func_get_args;
+use function in_array;
+
 class FailoverStore extends TaggableStore implements CanFlushLocks, LockProvider
 {
     /**

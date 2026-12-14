@@ -6,6 +6,10 @@ use Error;
 use Illuminate\Contracts\Hashing\Hasher as HasherContract;
 use RuntimeException;
 
+use function defined;
+use function is_int;
+use function is_null;
+
 class ArgonHasher extends AbstractHasher implements HasherContract
 {
     /**

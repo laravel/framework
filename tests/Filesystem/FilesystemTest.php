@@ -15,7 +15,10 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 use SplFileInfo;
 
+use function function_exists;
 use function Orchestra\Testbench\terminate;
+use function sprintf;
+use function strlen;
 
 class FilesystemTest extends TestCase
 {

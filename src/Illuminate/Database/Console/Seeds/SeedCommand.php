@@ -9,6 +9,8 @@ use Illuminate\Database\ConnectionResolverInterface as Resolver;
 use Illuminate\Database\Eloquent\Model;
 use Symfony\Component\Console\Attribute\AsCommand;
 
+use function in_array;
+
 #[AsCommand(name: 'db:seed')]
 class SeedCommand extends Command
 {

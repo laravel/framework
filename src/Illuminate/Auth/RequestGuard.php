@@ -7,6 +7,9 @@ use Illuminate\Contracts\Auth\UserProvider;
 use Illuminate\Http\Request;
 use Illuminate\Support\Traits\Macroable;
 
+use function call_user_func;
+use function is_null;
+
 class RequestGuard implements Guard
 {
     use GuardHelpers, Macroable;

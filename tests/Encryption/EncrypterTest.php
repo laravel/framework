@@ -8,6 +8,8 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+use function strlen;
+
 class EncrypterTest extends TestCase
 {
     public function testEncryption(): void

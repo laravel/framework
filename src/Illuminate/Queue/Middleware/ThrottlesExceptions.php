@@ -7,6 +7,9 @@ use Illuminate\Cache\RateLimiter;
 use Illuminate\Container\Container;
 use Throwable;
 
+use function call_user_func;
+use function is_string;
+
 class ThrottlesExceptions
 {
     /**

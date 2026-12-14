@@ -6,6 +6,9 @@ use Illuminate\Contracts\Support\Htmlable;
 use InvalidArgumentException;
 use Stringable;
 
+use function function_exists;
+use function is_string;
+
 class ComponentSlot implements Htmlable, Stringable
 {
     /**

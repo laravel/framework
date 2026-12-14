@@ -6,6 +6,8 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
+use function count;
+
 class DatabaseSqlServerSchemaBuilderTest extends SqlServerTestCase
 {
     protected function afterRefreshingDatabase(): void

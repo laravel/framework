@@ -32,6 +32,15 @@ use stdClass;
 use Symfony\Bridge\PsrHttpMessage\Factory\HttpFoundationFactory;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
+use function array_key_exists;
+use function call_user_func;
+use function func_get_args;
+use function in_array;
+use function is_array;
+use function is_object;
+use function is_string;
+use function spl_object_id;
+
 /**
  * @mixin \Illuminate\Routing\RouteRegistrar
  */
@@ -1443,7 +1452,7 @@ class Router implements BindingRegistrar, RegistrarContract
         $result = [];
 
         foreach ($middleware as $value) {
-            $key = \is_object($value) ? \spl_object_id($value) : $value;
+            $key = is_object($value) ? spl_object_id($value) : $value;
 
             if (! isset($seen[$key])) {
                 $seen[$key] = true;

@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Date;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
+use function is_null;
+
 class DatabaseEloquentModelAttributeCastingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void

@@ -2,6 +2,8 @@
 
 namespace Illuminate\Tests\Console\Fixtures;
 
+use function count;
+
 class FakeSignalsRegistry
 {
     protected $signalHandlers = [

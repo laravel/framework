@@ -9,6 +9,9 @@ use Illuminate\Support\ViewErrorBag;
 use PHPUnit\Framework\ExpectationFailedException;
 use ReflectionProperty;
 
+use function is_null;
+use function is_string;
+
 /**
  * @internal
  *

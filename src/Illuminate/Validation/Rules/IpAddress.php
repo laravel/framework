@@ -5,6 +5,9 @@ namespace Illuminate\Validation\Rules;
 use InvalidArgumentException;
 use Stringable;
 
+use function in_array;
+use function sprintf;
+
 class IpAddress implements Stringable
 {
     /**

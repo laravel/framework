@@ -8,6 +8,10 @@ use Illuminate\Support\Str;
 use LogicException;
 use UnexpectedValueException;
 
+use function is_array;
+use function is_null;
+use function is_string;
+
 class RouteAction
 {
     /**

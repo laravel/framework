@@ -19,6 +19,8 @@ use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionProperty;
 
+use function is_null;
+
 class DatabaseConnectionFactoryTest extends TestCase
 {
     use VerifiesDoubles;

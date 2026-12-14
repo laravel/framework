@@ -12,6 +12,8 @@ use Illuminate\Translation\Translator;
 use Illuminate\Validation\DatabasePresenceVerifier;
 use Illuminate\Validation\Validator;
 
+use function sprintf;
+
 class ValidatorTest extends DatabaseTestCase
 {
     protected function setUp(): void

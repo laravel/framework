@@ -10,6 +10,8 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Number;
 use Symfony\Component\Console\Attribute\AsCommand;
 
+use function count;
+use function is_null;
 use function Laravel\Prompts\search;
 
 #[AsCommand(name: 'db:table')]

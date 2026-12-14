@@ -9,6 +9,8 @@ use Illuminate\Support\Facades\Facade;
 use Orchestra\Testbench\TestCase;
 use ReflectionProperty;
 
+use function count;
+
 class WithCommandRoutingTest extends TestCase
 {
     protected function resolveApplication()

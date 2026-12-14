@@ -14,6 +14,10 @@ use RuntimeException;
 use Symfony\Component\Process\Exception\ProcessTimedOutException as SymfonyTimeoutException;
 use Symfony\Component\Process\Process;
 
+use function is_array;
+use function is_int;
+use function is_string;
+
 class PendingProcess
 {
     use Conditionable, Macroable;

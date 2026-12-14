@@ -5,6 +5,9 @@ namespace Illuminate\Database\Connectors\Concerns;
 use Illuminate\Support\Arr;
 use PDO;
 
+use function array_key_exists;
+use function is_array;
+
 trait ConfiguresPooledConnections
 {
     /**

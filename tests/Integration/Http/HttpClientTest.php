@@ -13,6 +13,8 @@ use Illuminate\Support\Facades\Http;
 use Orchestra\Testbench\TestCase;
 use RuntimeException;
 
+use function strlen;
+
 class HttpClientTest extends TestCase
 {
     public function testGlobalMiddlewarePersistsBeforeWeDispatchEvent(): void

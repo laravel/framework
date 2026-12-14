@@ -9,6 +9,10 @@ use Illuminate\Http\Resources\Json\ResourceCollection;
 use LogicException;
 use ReflectionClass;
 
+use function is_object;
+use function is_string;
+use function sprintf;
+
 trait TransformsToResourceCollection
 {
     /**

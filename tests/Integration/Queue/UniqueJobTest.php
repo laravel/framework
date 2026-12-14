@@ -27,6 +27,8 @@ use Orchestra\Testbench\Attributes\WithMigration;
 use Orchestra\Testbench\Factories\UserFactory;
 use RuntimeException;
 
+use function is_string;
+
 #[WithMigration]
 #[WithMigration('cache')]
 #[WithMigration('queue')]

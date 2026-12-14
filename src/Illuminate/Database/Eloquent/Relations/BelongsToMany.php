@@ -20,7 +20,13 @@ use Illuminate\Support\Str;
 use InvalidArgumentException;
 use SortDirection;
 
+use function count;
+use function func_get_args;
+use function func_num_args;
 use function Illuminate\Support\enum_value;
+use function is_array;
+use function is_null;
+use function is_string;
 
 /**
  * @template TRelatedModel of \Illuminate\Database\Eloquent\Model

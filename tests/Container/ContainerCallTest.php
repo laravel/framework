@@ -10,6 +10,8 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use stdClass;
 
+use function func_get_args;
+
 class ContainerCallTest extends TestCase
 {
     public function testCallWithAtSignBasedClassReferencesWithoutMethodThrowsException()

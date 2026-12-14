@@ -9,6 +9,8 @@ use Illuminate\Validation\Rules\File;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\TestWith;
 
+use function sprintf;
+
 class FileValidationTest extends TestCase
 {
     #[TestWith(['0'])]

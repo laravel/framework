@@ -8,6 +8,10 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Traits\Macroable;
 use PHPUnit\Framework\Assert as PHPUnit;
 
+use function count;
+use function is_array;
+use function is_null;
+
 class Factory
 {
     use Macroable {

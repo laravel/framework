@@ -51,6 +51,8 @@ use Ramsey\Uuid\Uuid;
 use RuntimeException;
 use Throwable;
 
+use function strlen;
+
 #[WithMigration]
 #[WithMigration('laravel', 'queue')]
 class QueueTest extends TestCase

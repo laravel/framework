@@ -8,6 +8,13 @@ use Illuminate\Support\Fluent;
 use Illuminate\Support\Stringable;
 use LogicException;
 
+use function array_key_exists;
+use function in_array;
+use function is_array;
+use function is_bool;
+use function is_null;
+use function sprintf;
+
 class PostgresGrammar extends Grammar
 {
     /**

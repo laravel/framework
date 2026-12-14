@@ -5,6 +5,8 @@ namespace Illuminate\Auth;
 use Exception;
 use Illuminate\Http\Request;
 
+use function call_user_func;
+
 class AuthenticationException extends Exception
 {
     /**

@@ -14,6 +14,10 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
 
+use function is_array;
+use function is_null;
+use function strlen;
+
 class DatabaseEloquentModelCustomCastingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void

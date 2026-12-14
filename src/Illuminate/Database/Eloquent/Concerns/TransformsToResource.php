@@ -8,6 +8,9 @@ use Illuminate\Support\Str;
 use LogicException;
 use ReflectionClass;
 
+use function is_string;
+use function sprintf;
+
 trait TransformsToResource
 {
     /**

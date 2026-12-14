@@ -4,6 +4,8 @@ namespace Illuminate\Database\Eloquent;
 
 use OutOfBoundsException;
 
+use function sprintf;
+
 class MissingAttributeException extends OutOfBoundsException
 {
     /**

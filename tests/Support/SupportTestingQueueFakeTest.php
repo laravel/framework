@@ -15,6 +15,9 @@ use Illuminate\Support\Testing\Fakes\QueueFake;
 use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\TestCase;
 
+use function is_object;
+use function sprintf;
+
 class SupportTestingQueueFakeTest extends TestCase
 {
     /**

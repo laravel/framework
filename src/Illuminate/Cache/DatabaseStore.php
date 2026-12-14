@@ -17,6 +17,10 @@ use Illuminate\Support\InteractsWithTime;
 use Illuminate\Support\Str;
 use RuntimeException;
 
+use function count;
+use function is_array;
+use function is_null;
+
 class DatabaseStore implements CanFlushLocks, LockProvider, Store
 {
     use InteractsWithTime;

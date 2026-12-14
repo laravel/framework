@@ -10,6 +10,10 @@ use Illuminate\Support\Stringable;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
+use function is_bool;
+use function is_int;
+use function is_string;
+
 class SetCacheHeaders
 {
     /**

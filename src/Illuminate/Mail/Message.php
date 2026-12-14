@@ -11,6 +11,10 @@ use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\Part\DataPart;
 use Symfony\Component\Mime\Part\File;
 
+use function is_array;
+use function is_null;
+use function is_string;
+
 /**
  * @mixin \Symfony\Component\Mime\Email
  */

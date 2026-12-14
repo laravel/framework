@@ -10,6 +10,10 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Stringable;
 use Symfony\Component\Console\Attribute\AsCommand;
 
+use function dirname;
+use function function_exists;
+use function sprintf;
+
 #[AsCommand(name: 'make:view')]
 class ViewMakeCommand extends GeneratorCommand
 {

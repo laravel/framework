@@ -20,6 +20,8 @@ use Orchestra\Testbench\Attributes\WithConfig;
 use Orchestra\Testbench\TestCase;
 use Schema;
 
+use function is_array;
+
 class ModelSerializationTest extends TestCase
 {
     use RefreshDatabase;

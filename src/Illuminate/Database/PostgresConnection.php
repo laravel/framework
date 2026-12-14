@@ -13,6 +13,9 @@ use Illuminate\Filesystem\Filesystem;
 use PDO;
 use RuntimeException;
 
+use function is_bool;
+use function is_null;
+
 class PostgresConnection extends Connection
 {
     /**

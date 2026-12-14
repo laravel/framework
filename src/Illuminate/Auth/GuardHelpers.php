@@ -5,6 +5,8 @@ namespace Illuminate\Auth;
 use Illuminate\Contracts\Auth\Authenticatable as AuthenticatableContract;
 use Illuminate\Contracts\Auth\UserProvider;
 
+use function is_null;
+
 /**
  * These methods are typically the same across all guards.
  */

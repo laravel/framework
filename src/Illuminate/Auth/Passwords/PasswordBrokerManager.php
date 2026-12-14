@@ -6,6 +6,7 @@ use Illuminate\Contracts\Auth\PasswordBrokerFactory as FactoryContract;
 use InvalidArgumentException;
 
 use function Illuminate\Support\enum_value;
+use function is_null;
 
 /**
  * @mixin \Illuminate\Contracts\Auth\PasswordBroker

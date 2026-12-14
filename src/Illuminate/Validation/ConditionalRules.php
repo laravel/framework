@@ -4,6 +4,10 @@ namespace Illuminate\Validation;
 
 use Illuminate\Support\Fluent;
 
+use function call_user_func;
+use function is_callable;
+use function is_string;
+
 class ConditionalRules
 {
     /**

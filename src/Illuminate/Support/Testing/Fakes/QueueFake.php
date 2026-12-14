@@ -20,7 +20,12 @@ use Illuminate\Support\Str;
 use Illuminate\Support\Traits\ReflectsClosures;
 use PHPUnit\Framework\Assert as PHPUnit;
 
+use function call_user_func;
+use function func_get_args;
+use function get_class;
 use function Illuminate\Support\enum_value;
+use function is_object;
+use function sprintf;
 
 /**
  * @phpstan-type RawPushType array{"payload": string, "queue": string|null, "options": array<array-key, mixed>}

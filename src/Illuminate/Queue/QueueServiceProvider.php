@@ -25,6 +25,9 @@ use Illuminate\Support\Facades\Facade;
 use Illuminate\Support\ServiceProvider;
 use Laravel\SerializableClosure\SerializableClosure;
 
+use function array_key_exists;
+use function is_null;
+
 class QueueServiceProvider extends ServiceProvider implements DeferrableProvider
 {
     use SerializesAndRestoresModelIdentifiers;

@@ -9,6 +9,8 @@ use JsonSerializable;
 use Stringable;
 use UnitEnum;
 
+use function is_string;
+
 class Js implements Htmlable, Stringable
 {
     /**

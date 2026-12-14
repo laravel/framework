@@ -9,6 +9,8 @@ use Illuminate\Bus\PendingBatch;
 use Illuminate\Bus\UpdatedBatchJobCounts;
 use Illuminate\Support\Str;
 
+use function count;
+
 class BatchRepositoryFake implements BatchRepository
 {
     /**

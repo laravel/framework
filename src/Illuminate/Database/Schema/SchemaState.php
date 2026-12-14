@@ -6,6 +6,8 @@ use Illuminate\Database\Connection;
 use Illuminate\Filesystem\Filesystem;
 use Symfony\Component\Process\Process;
 
+use function call_user_func;
+
 abstract class SchemaState
 {
     /**

@@ -8,6 +8,8 @@ use Illuminate\Support\Facades\Storage;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 
+use function strlen;
+
 #[RequiresPhpExtension('gd')]
 class ImageTest extends TestCase
 {

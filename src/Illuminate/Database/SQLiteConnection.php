@@ -10,6 +10,8 @@ use Illuminate\Database\Schema\SQLiteBuilder;
 use Illuminate\Database\Schema\SqliteSchemaState;
 use Illuminate\Filesystem\Filesystem;
 
+use function is_null;
+
 class SQLiteConnection extends Connection
 {
     /**

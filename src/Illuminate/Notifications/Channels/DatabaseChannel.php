@@ -5,6 +5,8 @@ namespace Illuminate\Notifications\Channels;
 use Illuminate\Notifications\Notification;
 use RuntimeException;
 
+use function is_array;
+
 class DatabaseChannel
 {
     /**

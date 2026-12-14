@@ -12,6 +12,8 @@ use Orchestra\Testbench\TestCase;
 use ReflectionMethod;
 use SensitiveParameter;
 
+use function call_user_func;
+
 class MakesHttpRequestsTest extends TestCase
 {
     public function testFromSetsHeaderAndSession()

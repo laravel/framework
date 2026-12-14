@@ -5,6 +5,8 @@ namespace Illuminate\Tests\Container;
 use Illuminate\Container\RewindableGenerator;
 use PHPUnit\Framework\TestCase;
 
+use function count;
+
 class RewindableGeneratorTest extends TestCase
 {
     public function testCountUsesProvidedValue()

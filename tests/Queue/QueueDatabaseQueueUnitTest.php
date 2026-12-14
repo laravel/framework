@@ -11,6 +11,8 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use stdClass;
 
+use function array_slice;
+
 class QueueDatabaseQueueUnitTest extends TestCase
 {
     use VerifiesDoubles;

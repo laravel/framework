@@ -7,6 +7,8 @@ use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Database\Eloquent\JsonEncodingException;
 use Illuminate\Support\Facades\Crypt;
 
+use function is_null;
+
 class AsEncryptedArrayObject implements Castable
 {
     /**

@@ -20,6 +20,11 @@ use Illuminate\Support\Facades\Route;
 use Laravel\Folio\Folio;
 use WeakMap;
 
+use function is_array;
+use function is_callable;
+use function is_null;
+use function is_string;
+
 class ApplicationBuilder
 {
     /**

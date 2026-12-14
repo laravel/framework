@@ -7,6 +7,10 @@ use Illuminate\Database\ConnectionResolverInterface;
 use Illuminate\Database\Query\Expression;
 use Illuminate\Database\Query\Grammars\SQLiteGrammar;
 
+use function is_bool;
+use function is_int;
+use function is_null;
+
 class DatabasePresenceVerifier implements DatabasePresenceVerifierInterface
 {
     /**

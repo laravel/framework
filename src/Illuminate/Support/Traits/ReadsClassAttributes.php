@@ -5,6 +5,9 @@ namespace Illuminate\Support\Traits;
 use Exception;
 use ReflectionClass;
 
+use function count;
+use function is_null;
+
 trait ReadsClassAttributes
 {
     /**

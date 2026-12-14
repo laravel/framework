@@ -18,6 +18,8 @@ use ReflectionProperty;
 use Throwable;
 
 use function Illuminate\Support\enum_value;
+use function is_array;
+use function is_null;
 
 class BroadcastEvent implements ShouldQueue
 {

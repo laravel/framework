@@ -18,6 +18,7 @@ use PDO;
 use Throwable;
 
 use function Illuminate\Support\enum_value;
+use function is_object;
 
 class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
 {

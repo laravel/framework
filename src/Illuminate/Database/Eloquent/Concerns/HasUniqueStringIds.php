@@ -4,6 +4,8 @@ namespace Illuminate\Database\Eloquent\Concerns;
 
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
+use function in_array;
+
 trait HasUniqueStringIds
 {
     /**

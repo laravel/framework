@@ -18,6 +18,10 @@ use ReflectionClass;
 use RuntimeException;
 use Symfony\Component\Console\Attribute\AsCommand;
 
+use function count;
+use function is_null;
+use function is_object;
+
 #[AsCommand(name: 'queue:retry')]
 class RetryCommand extends Command
 {

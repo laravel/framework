@@ -39,7 +39,13 @@ use UnexpectedValueException;
 use ValueError;
 use WeakMap;
 
+use function count;
+use function gettype;
+use function is_null;
+use function is_string;
 use function Orchestra\Testbench\php_version_compare;
+use function sprintf;
+use function strlen;
 
 include_once 'Fixtures/Common.php';
 include_once 'Fixtures/Enums.php';

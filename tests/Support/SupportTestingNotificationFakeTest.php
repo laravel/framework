@@ -15,6 +15,8 @@ use Illuminate\Tests\Notifications\Fixtures\NotificationStub;
 use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\TestCase;
 
+use function get_class;
+
 class SupportTestingNotificationFakeTest extends TestCase
 {
     /**

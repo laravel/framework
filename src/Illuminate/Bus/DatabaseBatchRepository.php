@@ -11,6 +11,8 @@ use Illuminate\Database\Query\Expression;
 use Illuminate\Support\Str;
 use Throwable;
 
+use function is_null;
+
 class DatabaseBatchRepository implements PrunableBatchRepository
 {
     /**

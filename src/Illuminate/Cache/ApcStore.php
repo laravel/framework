@@ -2,6 +2,8 @@
 
 namespace Illuminate\Cache;
 
+use function is_null;
+
 class ApcStore extends TaggableStore
 {
     use RetrievesMultipleKeys;

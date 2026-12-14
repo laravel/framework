@@ -12,6 +12,8 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Stringable;
 use Orchestra\Testbench\TestCase;
 
+use function is_null;
+
 class SendingMailableNotificationsTest extends TestCase
 {
     use RefreshDatabase;

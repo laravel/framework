@@ -16,8 +16,12 @@ use League\Flysystem\UnixVisibility\PortableVisibilityConverter;
 use League\Flysystem\Visibility;
 use Symfony\Component\Console\Attribute\AsCommand;
 
+use function count;
+use function dirname;
+use function is_null;
 use function Laravel\Prompts\search;
 use function Laravel\Prompts\select;
+use function sprintf;
 
 #[AsCommand(name: 'vendor:publish')]
 class VendorPublishCommand extends Command

@@ -8,6 +8,8 @@ use SebastianBergmann\Comparator\ComparisonFailure;
 use SebastianBergmann\Exporter\Exporter;
 use Traversable;
 
+use function is_array;
+
 class ArraySubset extends Constraint
 {
     /**

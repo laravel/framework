@@ -16,6 +16,9 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\ExpectationFailedException;
 
+use function count;
+use function is_null;
+
 class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void

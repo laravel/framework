@@ -12,6 +12,8 @@ use Illuminate\Filesystem\Filesystem;
 use RuntimeException;
 use Throwable;
 
+use function is_null;
+
 class SqlServerConnection extends Connection
 {
     /**

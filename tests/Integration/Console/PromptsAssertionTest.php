@@ -26,6 +26,7 @@ use function Laravel\Prompts\table;
 use function Laravel\Prompts\text;
 use function Laravel\Prompts\textarea;
 use function Laravel\Prompts\warning;
+use function sprintf;
 
 class PromptsAssertionTest extends TestCase
 {

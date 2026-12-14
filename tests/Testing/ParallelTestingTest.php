@@ -7,6 +7,8 @@ use Illuminate\Testing\ParallelTesting;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
+use function in_array;
+
 class ParallelTestingTest extends TestCase
 {
     protected function setUp(): void

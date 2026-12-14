@@ -13,6 +13,9 @@ use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Config;
 use Symfony\Component\Console\Attribute\AsCommand;
 
+use function dirname;
+use function is_array;
+
 #[AsCommand(name: 'schema:dump')]
 class DumpCommand extends Command
 {

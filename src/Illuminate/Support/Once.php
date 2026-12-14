@@ -5,6 +5,8 @@ namespace Illuminate\Support;
 use WeakMap;
 use WeakReference;
 
+use function call_user_func;
+
 class Once
 {
     /**

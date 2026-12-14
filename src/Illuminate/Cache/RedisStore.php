@@ -14,6 +14,12 @@ use Illuminate\Support\Str;
 use Predis\Response\ErrorInterface;
 use RuntimeException;
 
+use function count;
+use function defined;
+use function func_get_args;
+use function is_array;
+use function is_null;
+
 class RedisStore extends TaggableStore implements CanFlushLocks, LockProvider
 {
     use RetrievesMultipleKeys {

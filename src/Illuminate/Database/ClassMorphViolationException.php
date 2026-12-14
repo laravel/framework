@@ -4,6 +4,8 @@ namespace Illuminate\Database;
 
 use RuntimeException;
 
+use function is_object;
+
 class ClassMorphViolationException extends RuntimeException
 {
     /**

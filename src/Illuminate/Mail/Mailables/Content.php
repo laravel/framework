@@ -4,6 +4,8 @@ namespace Illuminate\Mail\Mailables;
 
 use Illuminate\Support\Traits\Conditionable;
 
+use function is_array;
+
 class Content
 {
     use Conditionable;

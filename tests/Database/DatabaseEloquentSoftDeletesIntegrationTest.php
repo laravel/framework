@@ -15,6 +15,8 @@ use Illuminate\Pagination\Paginator;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\TestCase;
 
+use function count;
+
 class DatabaseEloquentSoftDeletesIntegrationTest extends TestCase
 {
     protected function setUp(): void

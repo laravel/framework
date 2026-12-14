@@ -8,6 +8,9 @@ use Illuminate\Contracts\Translation\Translator;
 use Illuminate\Contracts\Validation\Factory as FactoryContract;
 use Illuminate\Support\Str;
 
+use function call_user_func;
+use function is_null;
+
 class Factory implements FactoryContract
 {
     /**

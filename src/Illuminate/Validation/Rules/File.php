@@ -12,6 +12,12 @@ use Illuminate\Support\Traits\Conditionable;
 use Illuminate\Support\Traits\Macroable;
 use InvalidArgumentException;
 
+use function call_user_func;
+use function count;
+use function is_callable;
+use function is_null;
+use function is_string;
+
 class File implements Rule, DataAwareRule, ValidatorAwareRule
 {
     use Conditionable, Macroable;

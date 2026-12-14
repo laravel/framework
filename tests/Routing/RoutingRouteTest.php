@@ -46,6 +46,9 @@ use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 use UnexpectedValueException;
 
+use function func_get_args;
+use function strlen;
+
 include_once __DIR__.'/Fixtures/Enums.php';
 
 class RoutingRouteTest extends TestCase

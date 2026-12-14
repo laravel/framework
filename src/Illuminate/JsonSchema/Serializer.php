@@ -4,6 +4,10 @@ namespace Illuminate\JsonSchema;
 
 use RuntimeException;
 
+use function count;
+use function in_array;
+use function is_array;
+
 class Serializer
 {
     /**

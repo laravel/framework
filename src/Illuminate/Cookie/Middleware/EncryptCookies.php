@@ -11,6 +11,10 @@ use Symfony\Component\HttpFoundation\Cookie;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 
+use function in_array;
+use function is_array;
+use function is_string;
+
 class EncryptCookies
 {
     /**

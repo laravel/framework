@@ -15,6 +15,8 @@ use Illuminate\Validation\ValidationServiceProvider;
 use Illuminate\Validation\Validator;
 use PHPUnit\Framework\TestCase;
 
+use function is_object;
+
 class ValidationImageFileRuleTest extends TestCase
 {
     public function testDimensions()

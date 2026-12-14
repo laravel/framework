@@ -22,6 +22,8 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 use Symfony\Component\Routing\Exception\RouteNotFoundException;
 
+use function sprintf;
+
 include_once 'Fixtures/Enums.php';
 
 class RoutingUrlGeneratorTest extends TestCase

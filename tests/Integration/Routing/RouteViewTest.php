@@ -6,6 +6,8 @@ use Illuminate\Support\Facades\Route;
 use Illuminate\Support\Facades\View;
 use Orchestra\Testbench\TestCase;
 
+use function dirname;
+
 class RouteViewTest extends TestCase
 {
     public function testRouteView()

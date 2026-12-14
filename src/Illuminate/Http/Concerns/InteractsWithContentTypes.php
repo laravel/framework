@@ -4,6 +4,10 @@ namespace Illuminate\Http\Concerns;
 
 use Illuminate\Support\Str;
 
+use function count;
+use function in_array;
+use function is_null;
+
 trait InteractsWithContentTypes
 {
     /**

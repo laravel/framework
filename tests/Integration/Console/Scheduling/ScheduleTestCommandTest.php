@@ -9,6 +9,8 @@ use Illuminate\Console\Scheduling\ScheduleTestCommand;
 use Illuminate\Support\Carbon;
 use Orchestra\Testbench\TestCase;
 
+use function sprintf;
+
 class ScheduleTestCommandTest extends TestCase
 {
     public $schedule;

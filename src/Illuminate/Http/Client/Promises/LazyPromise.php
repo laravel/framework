@@ -6,6 +6,8 @@ use Closure;
 use GuzzleHttp\Promise\PromiseInterface;
 use RuntimeException;
 
+use function call_user_func;
+
 class LazyPromise implements PromiseInterface
 {
     /**

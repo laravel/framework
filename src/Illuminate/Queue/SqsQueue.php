@@ -13,7 +13,14 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
+use function call_user_func;
+use function count;
 use function Illuminate\Support\enum_value;
+use function is_callable;
+use function is_null;
+use function is_object;
+use function sprintf;
+use function strlen;
 
 class SqsQueue extends Queue implements QueueContract, ClearableQueue
 {

@@ -11,6 +11,10 @@ use Illuminate\Support\Traits\InteractsWithData;
 use SplFileInfo;
 use Symfony\Component\HttpFoundation\InputBag;
 
+use function func_get_args;
+use function is_array;
+use function is_null;
+
 trait InteractsWithInput
 {
     use Dumpable, InteractsWithData;

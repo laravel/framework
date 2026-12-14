@@ -7,6 +7,10 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Symfony\Component\Console\Attribute\AsCommand;
 
+use function count;
+use function is_string;
+use function sprintf;
+
 #[AsCommand(name: 'queue:failed')]
 class ListFailedCommand extends Command
 {

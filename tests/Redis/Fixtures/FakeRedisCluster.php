@@ -4,6 +4,8 @@ namespace Illuminate\Tests\Redis\Fixtures;
 
 use RuntimeException;
 
+use function count;
+
 // Stands in for \RedisCluster, keeping the by-reference cursor of scan() that a double cannot.
 class FakeRedisCluster
 {

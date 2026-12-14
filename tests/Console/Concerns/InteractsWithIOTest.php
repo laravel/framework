@@ -12,6 +12,8 @@ use Symfony\Component\Console\Helper\ProgressBar;
 use Symfony\Component\Console\Input\ArgvInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 
+use function count;
+
 class InteractsWithIOTest extends TestCase
 {
     #[DataProvider('iterableDataProvider')]

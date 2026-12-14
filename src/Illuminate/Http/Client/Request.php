@@ -8,6 +8,10 @@ use Illuminate\Support\Traits\Macroable;
 use Illuminate\Support\Uri;
 use LogicException;
 
+use function is_array;
+use function is_null;
+use function is_string;
+
 class Request implements ArrayAccess
 {
     use Macroable;

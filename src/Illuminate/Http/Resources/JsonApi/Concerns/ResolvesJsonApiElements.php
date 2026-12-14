@@ -25,6 +25,12 @@ use JsonException;
 use JsonSerializable;
 use WeakMap;
 
+use function count;
+use function is_int;
+use function is_null;
+use function is_object;
+use function strlen;
+
 trait ResolvesJsonApiElements
 {
     /**

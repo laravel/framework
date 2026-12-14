@@ -4,6 +4,8 @@ namespace Illuminate\JsonSchema\Types;
 
 use InvalidArgumentException;
 
+use function in_array;
+
 class UnionType extends Type
 {
     /**

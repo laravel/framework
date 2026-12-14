@@ -11,6 +11,11 @@ use Illuminate\Support\Arr;
 use Illuminate\Validation\Rule;
 use InvalidArgumentException;
 
+use function count;
+use function in_array;
+use function is_array;
+use function is_null;
+
 class ValidationRules
 {
     /**

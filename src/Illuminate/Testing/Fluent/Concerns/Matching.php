@@ -7,7 +7,10 @@ use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\Assert as PHPUnit;
 
+use function gettype;
 use function Illuminate\Support\enum_value;
+use function is_array;
+use function sprintf;
 
 trait Matching
 {

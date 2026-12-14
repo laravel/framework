@@ -10,6 +10,9 @@ use Illuminate\Support\InteractsWithTime;
 use Illuminate\Support\Traits\Macroable;
 
 use function Illuminate\Support\enum_value;
+use function is_array;
+use function is_callable;
+use function is_null;
 
 class RateLimiter
 {

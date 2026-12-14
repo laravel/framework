@@ -7,6 +7,7 @@ use Illuminate\Contracts\Cache\Repository as Cache;
 use Illuminate\Support\InteractsWithTime;
 
 use function Illuminate\Support\enum_value;
+use function is_null;
 
 class WithoutOverlapping
 {

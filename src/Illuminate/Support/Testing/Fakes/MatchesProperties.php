@@ -5,6 +5,9 @@ namespace Illuminate\Support\Testing\Fakes;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
+use function is_array;
+use function is_callable;
+
 trait MatchesProperties
 {
     /**

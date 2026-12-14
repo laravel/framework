@@ -4,6 +4,8 @@ namespace Illuminate\Console\View\Components;
 
 use InvalidArgumentException;
 
+use function sprintf;
+
 /**
  * @method void alert(string $string, int $verbosity = \Symfony\Component\Console\Output\OutputInterface::VERBOSITY_NORMAL)
  * @method mixed ask(string $question, string $default = null, bool $multiline = false)

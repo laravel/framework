@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Date;
 
+use function is_null;
+
 trait HasTimestamps
 {
     /**

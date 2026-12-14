@@ -16,6 +16,8 @@ use ReflectionClass;
 use SessionHandlerInterface;
 use Symfony\Component\HttpFoundation\Request;
 
+use function count;
+
 class SessionStoreTest extends TestCase
 {
     use VerifiesDoubles;

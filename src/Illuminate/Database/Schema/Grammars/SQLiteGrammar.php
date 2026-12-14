@@ -10,6 +10,11 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Fluent;
 use RuntimeException;
 
+use function in_array;
+use function is_array;
+use function is_null;
+use function sprintf;
+
 class SQLiteGrammar extends Grammar
 {
     /**

@@ -2,6 +2,9 @@
 
 namespace Illuminate\Support;
 
+use function is_array;
+use function is_string;
+
 /**
  * @template TMethod of string
  * @template TValue

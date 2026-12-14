@@ -5,6 +5,9 @@ namespace Illuminate\Routing;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Traits\Macroable;
 
+use function func_get_args;
+use function is_array;
+
 class PendingSingletonResourceRegistration
 {
     use CreatesRegularExpressionRouteConstraints, Macroable;

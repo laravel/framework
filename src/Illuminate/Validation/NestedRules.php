@@ -4,6 +4,8 @@ namespace Illuminate\Validation;
 
 use Illuminate\Contracts\Validation\CompilableRules;
 
+use function call_user_func;
+
 class NestedRules implements CompilableRules
 {
     /**

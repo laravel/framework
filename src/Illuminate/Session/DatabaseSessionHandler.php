@@ -12,6 +12,8 @@ use Illuminate\Support\InteractsWithTime;
 use RuntimeException;
 use SessionHandlerInterface;
 
+use function is_null;
+
 class DatabaseSessionHandler implements ExistenceAwareInterface, SessionHandlerInterface
 {
     use InteractsWithTime;

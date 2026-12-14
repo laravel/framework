@@ -7,6 +7,8 @@ use Illuminate\Cache\RateLimiter;
 use Illuminate\Contracts\Redis\Factory as Redis;
 use Illuminate\Redis\Limiters\DurationLimiter;
 
+use function is_null;
+
 class ThrottleRequestsWithRedis extends ThrottleRequests
 {
     /**

@@ -5,6 +5,10 @@ namespace Illuminate\Foundation\Cloud;
 use RuntimeException;
 use Throwable;
 
+use function count;
+use function gettype;
+use function strlen;
+
 class Events
 {
     /**

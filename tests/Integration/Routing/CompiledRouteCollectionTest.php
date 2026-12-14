@@ -11,6 +11,8 @@ use Orchestra\Testbench\TestCase;
 use Symfony\Component\HttpKernel\Exception\MethodNotAllowedHttpException;
 use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
+use function dirname;
+
 class CompiledRouteCollectionTest extends TestCase
 {
     /**

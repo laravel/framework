@@ -30,6 +30,11 @@ use Illuminate\Queue\Events\WorkerStopping;
 use Illuminate\Support\Carbon;
 use Throwable;
 
+use function call_user_func;
+use function extension_loaded;
+use function ini_get;
+use function is_null;
+
 class Worker
 {
     use DetectsLostConnections;

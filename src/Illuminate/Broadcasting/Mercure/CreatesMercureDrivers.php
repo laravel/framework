@@ -14,6 +14,8 @@ use Symfony\Component\Mercure\Jwt\WebTokenFactory;
 use Symfony\Component\Mercure\ProtocolVersion;
 
 use function Illuminate\Support\enum_value;
+use function sprintf;
+use function strlen;
 
 trait CreatesMercureDrivers
 {

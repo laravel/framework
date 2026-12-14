@@ -7,6 +7,8 @@ use Illuminate\Support\Str;
 use PDOException;
 use Throwable;
 
+use function is_array;
+
 class QueryException extends PDOException
 {
     /**

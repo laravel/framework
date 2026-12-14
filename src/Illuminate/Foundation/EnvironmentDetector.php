@@ -4,6 +4,9 @@ namespace Illuminate\Foundation;
 
 use Closure;
 
+use function array_slice;
+use function is_null;
+
 class EnvironmentDetector
 {
     /**

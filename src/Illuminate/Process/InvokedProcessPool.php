@@ -8,6 +8,8 @@ use Illuminate\Support\Collection;
 use IteratorAggregate;
 use Traversable;
 
+use function count;
+
 class InvokedProcessPool implements Countable, IteratorAggregate
 {
     /**

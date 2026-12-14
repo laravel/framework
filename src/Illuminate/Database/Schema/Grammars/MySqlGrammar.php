@@ -10,6 +10,11 @@ use Illuminate\Support\Fluent;
 use Illuminate\Support\Stringable;
 use RuntimeException;
 
+use function in_array;
+use function is_array;
+use function is_null;
+use function sprintf;
+
 class MySqlGrammar extends Grammar
 {
     /**

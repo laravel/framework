@@ -11,6 +11,8 @@ use ReflectionMethod;
 use ReflectionParameter;
 use stdClass;
 
+use function is_null;
+
 trait ResolvesRouteDependencies
 {
     /**

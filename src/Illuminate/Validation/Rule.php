@@ -60,6 +60,9 @@ use Illuminate\Validation\Rules\Unique;
 use Illuminate\Validation\Rules\Url;
 use Illuminate\Validation\Rules\Uuid;
 
+use function func_get_args;
+use function is_array;
+
 class Rule
 {
     use Macroable;

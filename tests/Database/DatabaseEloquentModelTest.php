@@ -74,6 +74,12 @@ use ReflectionClass;
 use stdClass;
 use Stringable as NativeStringable;
 
+use function array_key_exists;
+use function count;
+use function in_array;
+use function is_null;
+use function is_string;
+
 include_once 'Fixtures/Enums/Enums.php';
 
 class DatabaseEloquentModelTest extends TestCase

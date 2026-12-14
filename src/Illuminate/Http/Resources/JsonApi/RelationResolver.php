@@ -6,6 +6,8 @@ use Closure;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Database\Eloquent\Model;
 
+use function is_string;
+
 /**
  * @internal
  */

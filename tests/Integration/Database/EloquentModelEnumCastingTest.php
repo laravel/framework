@@ -13,6 +13,8 @@ use Illuminate\Tests\Database\Fixtures\Enums\IntegerStatus;
 use Illuminate\Tests\Database\Fixtures\Enums\StringStatus;
 use ValueError;
 
+use function sprintf;
+
 include_once __DIR__.'/../../Database/Fixtures/Enums/Enums.php';
 
 class EloquentModelEnumCastingTest extends DatabaseTestCase

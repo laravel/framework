@@ -5,6 +5,8 @@ namespace Illuminate\Foundation;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Stringable;
 
+use function sprintf;
+
 /*
                                                    .~))>>
                                                   .~)>>

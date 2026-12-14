@@ -5,6 +5,10 @@ namespace Illuminate\Process;
 use Illuminate\Contracts\Process\ProcessResult as ProcessResultContract;
 use OutOfBoundsException;
 
+use function count;
+use function is_array;
+use function is_string;
+
 class FakeProcessSequence
 {
     /**

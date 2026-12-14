@@ -8,6 +8,10 @@ use Illuminate\Support\NodePackageManager;
 use Laravel\Pail\PailServiceProvider;
 use ReflectionClass;
 
+use function count;
+use function function_exists;
+use function in_array;
+
 /**
  * @phpstan-type DevCommandArray array{'name': string, 'command': string, 'source': array{'file': string, 'line': int, 'class'?: string, 'function'?: string}, 'color': string}
  */

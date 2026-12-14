@@ -10,6 +10,8 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
+use function sprintf;
+
 class AblyBroadcasterTest extends TestCase
 {
     use VerifiesDoubles;

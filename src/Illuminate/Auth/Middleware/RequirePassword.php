@@ -7,6 +7,8 @@ use Illuminate\Contracts\Routing\ResponseFactory;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Support\Facades\Date;
 
+use function func_get_args;
+
 class RequirePassword
 {
     /**

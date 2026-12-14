@@ -10,6 +10,8 @@ use Illuminate\Support\Facades\Process;
 use Illuminate\Support\NodePackageManager;
 use Symfony\Component\Console\Attribute\AsCommand;
 
+use function extension_loaded;
+use function sprintf;
 use function Termwind\terminal;
 
 /**
@@ -155,7 +157,7 @@ class DevCommand extends Command
                     '<fg=%s>[%s]</>%s%s',
                     $devCommand['color'],
                     $devCommand['name'],
-                    str_repeat(' ', ($longestName - strlen($devCommand['name'])) + 1),
+                    str_repeat(' ', ($longestName - \strlen($devCommand['name'])) + 1),
                     $devCommand['command'],
                 ),
             );

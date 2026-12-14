@@ -14,7 +14,11 @@ use RuntimeException;
 use Throwable;
 use UnitEnum;
 
+use function function_exists;
 use function Illuminate\Support\enum_value;
+use function is_bool;
+use function is_callable;
+use function sprintf;
 
 /**
  * @phpstan-type TParam (Closure(\Illuminate\Bus\Batch, \Throwable|null): mixed)|(callable(\Illuminate\Bus\Batch, \Throwable|null): mixed)

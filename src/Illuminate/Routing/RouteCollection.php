@@ -5,6 +5,9 @@ namespace Illuminate\Routing;
 use Illuminate\Container\Container;
 use Illuminate\Http\Request;
 
+use function array_key_exists;
+use function is_null;
+
 class RouteCollection extends AbstractRouteCollection
 {
     /**

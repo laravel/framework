@@ -4,6 +4,9 @@ namespace Illuminate\Routing;
 
 use Illuminate\Support\Collection;
 
+use function is_null;
+use function is_string;
+
 class SortedMiddleware extends Collection
 {
     /**

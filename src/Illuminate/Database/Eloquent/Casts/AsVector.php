@@ -11,6 +11,9 @@ use Illuminate\Database\Query\Grammars\MariaDbGrammar;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
+use function is_array;
+use function sprintf;
+
 class AsVector implements Castable
 {
     /**

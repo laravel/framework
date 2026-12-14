@@ -33,6 +33,12 @@ use Symfony\Component\Finder\Finder;
 use Throwable;
 use WeakMap;
 
+use function define;
+use function defined;
+use function func_get_args;
+use function in_array;
+use function is_null;
+
 class Kernel implements KernelContract
 {
     use InteractsWithTime;

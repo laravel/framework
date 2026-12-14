@@ -2,6 +2,8 @@
 
 namespace Illuminate\Queue\Events;
 
+use function is_null;
+
 class JobAttempted
 {
     /**

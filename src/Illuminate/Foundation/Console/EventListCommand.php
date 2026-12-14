@@ -10,6 +10,14 @@ use Illuminate\Support\Collection;
 use ReflectionFunction;
 use Symfony\Component\Console\Attribute\AsCommand;
 
+use function call_user_func;
+use function count;
+use function in_array;
+use function is_array;
+use function is_null;
+use function is_object;
+use function is_string;
+
 #[AsCommand(name: 'event:list')]
 class EventListCommand extends Command
 {

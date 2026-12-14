@@ -5,6 +5,10 @@ namespace Illuminate\Validation\Concerns;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Str;
 
+use function array_slice;
+use function is_array;
+use function is_null;
+
 trait ReplacesAttributes
 {
     /**

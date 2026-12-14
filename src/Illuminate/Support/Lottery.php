@@ -4,6 +4,9 @@ namespace Illuminate\Support;
 
 use RuntimeException;
 
+use function array_key_exists;
+use function is_float;
+
 class Lottery
 {
     /**

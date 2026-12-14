@@ -5,6 +5,9 @@ namespace Illuminate\Testing\Fluent\Concerns;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\Assert as PHPUnit;
 
+use function in_array;
+use function sprintf;
+
 trait Interaction
 {
     /**

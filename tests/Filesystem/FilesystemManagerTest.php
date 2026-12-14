@@ -17,6 +17,8 @@ use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
+use function strlen;
+
 class FilesystemManagerTest extends TestCase
 {
     protected array $temporaryDirectories = [];

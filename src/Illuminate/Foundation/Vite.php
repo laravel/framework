@@ -9,6 +9,13 @@ use Illuminate\Support\Js;
 use Illuminate\Support\Str;
 use Illuminate\Support\Traits\Macroable;
 
+use function array_key_exists;
+use function in_array;
+use function is_callable;
+use function is_int;
+use function is_string;
+use function sprintf;
+
 class Vite implements Htmlable
 {
     use Macroable;

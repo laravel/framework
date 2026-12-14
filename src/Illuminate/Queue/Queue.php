@@ -33,6 +33,11 @@ use Illuminate\Support\Str;
 use RuntimeException;
 use Throwable;
 
+use function is_null;
+use function is_object;
+use function is_string;
+use function sprintf;
+
 abstract class Queue
 {
     use InteractsWithTime, ReadsQueueAttributes, ResolvesQueueRoutes;

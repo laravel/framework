@@ -12,6 +12,11 @@ use Illuminate\Support\Traits\Tappable;
 use JsonSerializable;
 use Stringable as BaseStringable;
 
+use function dirname;
+use function func_get_args;
+use function intval;
+use function is_null;
+
 class Stringable implements JsonSerializable, ArrayAccess, BaseStringable
 {
     use Conditionable, Dumpable, Macroable, Tappable;

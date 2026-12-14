@@ -16,6 +16,11 @@ use Symfony\Component\Console\Output\ConsoleOutput;
 use Symfony\Component\ErrorHandler\Error\FatalError;
 use Throwable;
 
+use function in_array;
+use function is_array;
+use function is_null;
+use function sprintf;
+
 class HandleExceptions
 {
     /**

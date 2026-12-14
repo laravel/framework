@@ -13,6 +13,8 @@ use Illuminate\Support\ProcessUtils;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
+use function count;
+
 class ScheduleListCommandTest extends TestCase
 {
     public $schedule;

@@ -21,6 +21,8 @@ use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Terminal;
 use Throwable;
 
+use function is_null;
+use function sprintf;
 use function Termwind\terminal;
 
 #[AsCommand(name: 'queue:work')]

@@ -9,6 +9,12 @@ use Illuminate\Filesystem\Filesystem;
 use PhpOption\Option;
 use RuntimeException;
 
+use function array_slice;
+use function count;
+use function in_array;
+use function is_null;
+use function is_string;
+
 class Env
 {
     /**

@@ -8,7 +8,10 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Stringable;
 
+use function count;
 use function Illuminate\Support\enum_value;
+use function is_null;
+use function is_string;
 
 class RouteUrlGenerator
 {

@@ -18,6 +18,9 @@ use Symfony\Component\Console\Input\InputOption;
 use Symfony\Component\Console\Output\OutputInterface;
 use Throwable;
 
+use function is_string;
+use function sprintf;
+
 class Command extends SymfonyCommand
 {
     use Concerns\CallsCommands,

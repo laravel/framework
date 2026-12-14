@@ -7,6 +7,9 @@ use Illuminate\Contracts\Cache\Store;
 use Illuminate\Contracts\Filesystem\Filesystem;
 use Illuminate\Support\InteractsWithTime;
 
+use function array_slice;
+use function is_null;
+
 class StorageStore implements Store
 {
     use InteractsWithTime, RetrievesMultipleKeys;

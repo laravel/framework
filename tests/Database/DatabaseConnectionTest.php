@@ -30,6 +30,8 @@ use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
+use function count;
+
 class DatabaseConnectionTest extends TestCase
 {
     use VerifiesDoubles;

@@ -9,6 +9,7 @@ use Orchestra\Testbench\Factories\UserFactory;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
 
+use function dirname;
 use function Illuminate\Filesystem\join_paths;
 
 #[RequiresOperatingSystem('Linux|Darwin')]

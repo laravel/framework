@@ -7,6 +7,10 @@ use Illuminate\Contracts\Hashing\Hasher as HasherContract;
 use InvalidArgumentException;
 use RuntimeException;
 
+use function is_int;
+use function is_null;
+use function strlen;
+
 class BcryptHasher extends AbstractHasher implements HasherContract
 {
     /**

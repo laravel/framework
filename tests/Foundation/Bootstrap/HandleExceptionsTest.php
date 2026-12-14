@@ -19,6 +19,8 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use RuntimeException;
 
+use function sprintf;
+
 class HandleExceptionsTest extends TestCase
 {
     use VerifiesDoubles;

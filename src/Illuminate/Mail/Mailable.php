@@ -33,6 +33,15 @@ use Symfony\Component\Mailer\Header\MetadataHeader;
 use Symfony\Component\Mailer\Header\TagHeader;
 use Symfony\Component\Mime\Address;
 
+use function call_user_func;
+use function count;
+use function in_array;
+use function is_array;
+use function is_int;
+use function is_null;
+use function is_object;
+use function is_string;
+
 class Mailable implements MailableContract, Renderable
 {
     use Conditionable, ForwardsCalls, Localizable, ReadsClassAttributes, Tappable, Macroable {

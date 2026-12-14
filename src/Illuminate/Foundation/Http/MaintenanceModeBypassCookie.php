@@ -5,6 +5,9 @@ namespace Illuminate\Foundation\Http;
 use Illuminate\Support\Carbon;
 use Symfony\Component\HttpFoundation\Cookie;
 
+use function is_array;
+use function is_string;
+
 class MaintenanceModeBypassCookie
 {
     /**
