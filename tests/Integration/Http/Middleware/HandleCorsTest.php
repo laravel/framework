@@ -245,6 +245,48 @@ class HandleCorsTest extends TestCase
         $this->assertEquals(302, $crawler->getStatusCode());
     }
 
+    public function testWildcardPathsDoNotMatchTheQueryString()
+    {
+        $this->app['config']->set('cors.paths', ['*api*']);
+
+        $crawler = $this->call('POST', 'web/ping?x=api', [], [], [], [
+            'HTTP_ORIGIN' => 'http://localhost',
+        ]);
+
+        $this->assertNull($crawler->headers->get('Access-Control-Allow-Origin'));
+        $this->assertEquals(200, $crawler->getStatusCode());
+
+        $crawler = $this->call('POST', 'api/ping?x=1', [], [], [], [
+            'HTTP_ORIGIN' => 'http://localhost',
+        ]);
+
+        $this->assertSame('http://localhost', $crawler->headers->get('Access-Control-Allow-Origin'));
+        $this->assertEquals(200, $crawler->getStatusCode());
+    }
+
+    public function testPathsCanMatchTheQueryStringExplicitly()
+    {
+        $this->app['config']->set('cors.paths', ['*?api=*']);
+
+        $crawler = $this->call('POST', 'web/ping?api=1', [], [], [], [
+            'HTTP_ORIGIN' => 'http://localhost',
+        ]);
+
+        $this->assertSame('http://localhost', $crawler->headers->get('Access-Control-Allow-Origin'));
+
+        $crawler = $this->call('POST', 'web/ping?a=1&api=1', [], [], [], [
+            'HTTP_ORIGIN' => 'http://localhost',
+        ]);
+
+        $this->assertSame('http://localhost', $crawler->headers->get('Access-Control-Allow-Origin'));
+
+        $crawler = $this->call('POST', 'web/ping', [], [], [], [
+            'HTTP_ORIGIN' => 'http://localhost',
+        ]);
+
+        $this->assertNull($crawler->headers->get('Access-Control-Allow-Origin'));
+    }
+
     protected function addWebRoutes(Router $router)
     {
         $router->post('web/ping', [

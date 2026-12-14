@@ -57,6 +57,45 @@ class VerifyCsrfTokenExceptTest extends TestCase
         $this->assertMatchingExcept(['*example.com']);
     }
 
+    public function testFullUrlWildcardPathsDoNotMatchTheQueryString()
+    {
+        $this->request = Request::create('http://example.com/foo/bar?x=webhook', 'POST');
+        $this->assertNonMatchingExcept(['*webhook*']);
+        $this->assertMatchingExcept(['http://example.com/foo/bar']);
+        $this->assertMatchingExcept(['*foo/bar']);
+
+        $this->request = Request::create('http://example.com/foo/bar/?webhook', 'POST');
+        $this->assertNonMatchingExcept(['*webhook*']);
+
+        $this->request = Request::create('http://example.com/webhook/stripe?x=1', 'POST');
+        $this->assertMatchingExcept(['*webhook*']);
+    }
+
+    public function testFullUrlPathsCanMatchTheQueryStringExplicitly()
+    {
+        $this->request = Request::create('http://example.com/foo/bar?webhook=stripe', 'POST');
+        $this->assertMatchingExcept(['*?webhook=*']);
+        $this->assertMatchingExcept(['http://example.com/foo/bar?webhook=*']);
+        $this->assertNonMatchingExcept(['http://example.com/foo/bar?other=*']);
+
+        $this->request = Request::create('http://example.com/foo/bar?a=1&webhook=stripe&z=2', 'POST');
+        $this->assertMatchingExcept(['*?webhook=*']);
+        $this->assertMatchingExcept(['*?webhook=stripe*']);
+        $this->assertMatchingExcept(['http://example.com/foo/bar?webhook=*']);
+        $this->assertMatchingExcept(['*?a=1&webhook=*']);
+        $this->assertNonMatchingExcept(['*?webhook=github*']);
+        $this->assertNonMatchingExcept(['http://example.com/bar/foo?webhook=*']);
+
+        $this->request = Request::create('http://example.com/foo/bar?a=webhook%3D1', 'POST');
+        $this->assertNonMatchingExcept(['*?webhook=*']);
+
+        $this->request = Request::create('http://example.com/foo/bar?xwebhook=1', 'POST');
+        $this->assertNonMatchingExcept(['*?webhook=*']);
+
+        $this->request = Request::create('http://example.com/foo/bar', 'POST');
+        $this->assertNonMatchingExcept(['*?webhook=*']);
+    }
+
     private function assertMatchingExcept(array $except, $bool = true)
     {
         $this->assertSame($bool, $this->stub->setExcept($except)->checkInExceptArray($this->request));
