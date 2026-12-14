@@ -20,11 +20,11 @@ class KernelTest extends TestCase
         $this->assertSame([], $kernel->getMiddlewareGroups());
     }
 
-    public function testGetRouteMiddleware()
+    public function testGetMiddlewareAliases()
     {
         $kernel = new Kernel($this->getApplication(), $this->getRouter());
 
-        $this->assertSame([], $kernel->getRouteMiddleware());
+        $this->assertSame([], $kernel->getMiddlewareAliases());
     }
 
     public function testGetMiddlewarePriority()

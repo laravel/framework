@@ -17,6 +17,7 @@ use Monolog\Handler\TestHandler;
 use Monolog\Logger as Monolog;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use ReflectionProperty;
 use RuntimeException;
 
 class HandleExceptionsTest extends TestCase
@@ -371,19 +372,6 @@ class HandleExceptionsTest extends TestCase
         $this->assertTrue($handler->hasWarningRecords());
     }
 
-    public function testForgetApp()
-    {
-        $instance = $this->handleExceptions();
-
-        $appResolver = fn () => (new ReflectionClass($instance))->getProperty('app')->getValue($instance);
-
-        $this->assertNotNull($appResolver());
-
-        HandleExceptions::forgetApp();
-
-        $this->assertNull($appResolver());
-    }
-
     public function testHandlerForgetsPreviousApp()
     {
         $instance = $this->handleExceptions();
@@ -402,7 +390,7 @@ class HandleExceptionsTest extends TestCase
     {
         $instance = $this->handleExceptions();
 
-        HandleExceptions::forgetApp();
+        (new ReflectionProperty(HandleExceptions::class, 'app'))->setValue(null, null);
 
         // Should not throw when static::$app is null (e.g., during Octane request marshaling)
         $instance->handleError(
