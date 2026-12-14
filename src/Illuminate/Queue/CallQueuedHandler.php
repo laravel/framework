@@ -23,6 +23,7 @@ use Illuminate\Log\Context\Repository as ContextRepository;
 use Illuminate\Pipeline\Pipeline;
 use Illuminate\Queue\Events\JobDebounced;
 use RuntimeException;
+use Throwable;
 
 class CallQueuedHandler
 {
@@ -402,6 +403,10 @@ class CallQueuedHandler
             $command = $this->getCommand($data);
         } catch (ModelNotFoundException $exception) {
             $this->ensureFailedBatchJobIsRecordedForMissingModel($uuid, $data, $e);
+
+            throw $exception;
+        } catch (Throwable $exception) {
+            $this->ensureUniqueJobLockIsReleasedViaContext();
 
             throw $exception;
         }
