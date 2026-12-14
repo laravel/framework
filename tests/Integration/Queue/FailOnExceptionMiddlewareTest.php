@@ -69,6 +69,43 @@ class FailOnExceptionMiddlewareTest extends TestCase
         $expectedToFail ? $job->assertFailed() : $job->assertNotFailed();
     }
 
+    #[DataProvider('middlewareDataProvider')]
+    public function test_middleware_can_be_serialized(
+        string $thrown,
+        FailOnException $middleware,
+        bool $expectedToFail
+    ): void {
+        $this->test_middleware($thrown, unserialize(serialize($middleware)), $expectedToFail);
+    }
+
+    #[TestWith(['abc', true])]
+    #[TestWith(['tots', false])]
+    public function test_middleware_with_closure_can_be_serialized($value, bool $expectedToFail): void
+    {
+        $expected = 'abc';
+
+        FailOnExceptionMiddlewareTestJob::$_middleware = [
+            unserialize(serialize(new FailOnException(fn ($thrown, $job): bool => $job->value === $expected))),
+        ];
+
+        $job = new FailOnExceptionMiddlewareTestJob(InvalidArgumentException::class, $value);
+        $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);
+
+        $fakeJob = new FakeJob();
+        $job->setJob($fakeJob);
+
+        try {
+            $instance->call($fakeJob, [
+                'command' => serialize($job),
+            ]);
+            $this->fail('Did not throw exception');
+        } catch (Throwable) {
+            //
+        }
+
+        $expectedToFail ? $job->assertFailed() : $job->assertNotFailed();
+    }
+
     #[TestWith(['abc', true])]
     #[TestWith(['tots', false])]
     public function test_can_test_against_job_properties($value, bool $expectedToFail): void
