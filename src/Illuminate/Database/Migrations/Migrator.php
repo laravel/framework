@@ -182,13 +182,17 @@ class Migrator
      */
     public function runPending(array $migrations, array $options = [])
     {
+        $connection = $this->resolveConnection($this->connection);
+
+        $target = "database [{$connection->getDatabaseName()}] (connection: {$connection->getName()})";
+
         // First we will just make sure that there are any migrations to run. If there
         // aren't, we will just make a note of it to the developer so they're aware
         // that all of the migrations have been run against this database system.
         if ($migrations === []) {
             $this->fireMigrationEvent(new NoPendingMigrations('up'));
 
-            $this->write(Info::class, 'Nothing to migrate');
+            $this->write(Info::class, "Nothing to migrate on {$target}");
 
             return;
         }
@@ -204,7 +208,7 @@ class Migrator
 
         $this->fireMigrationEvent(new MigrationsStarted('up', $options));
 
-        $this->write(Info::class, 'Running migrations.');
+        $this->write(Info::class, "Running migrations on {$target}.");
 
         // Once we have the array of migrations, we will spin through them and run the
         // migrations "up" so the changes are made to the databases. We'll then log

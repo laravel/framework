@@ -40,7 +40,7 @@ class MigratorTest extends TestCase
 
     public function testMigrate()
     {
-        $this->expectInfo('Running migrations.');
+        $this->expectInfo('Running migrations on database [:memory:] (connection: testing).');
 
         $this->expectTask('2014_10_12_000000_create_people_table', 'DONE');
         $this->expectTask('2015_10_04_000000_modify_people_table', 'DONE');
@@ -67,6 +67,29 @@ class MigratorTest extends TestCase
         $this->assertTrue(DB::getSchemaBuilder()->hasColumn('people', 'first_name'));
         $this->assertTrue(DB::getSchemaBuilder()->hasColumn('people', 'last_name'));
         $this->assertFalse(DB::getSchemaBuilder()->hasColumn('people', 'age'));
+    }
+
+    public function testMigrateOutputShowsTheConnectionAndDatabaseItRunsOn()
+    {
+        $database = tempnam(sys_get_temp_dir(), 'migrator');
+
+        $this->app['config']->set('database.connections.second', [
+            'driver' => 'sqlite',
+            'database' => $database,
+            'prefix' => '',
+        ]);
+
+        $this->subject->usingConnection('second', function () {
+            $this->subject->getRepository()->createRepository();
+
+            $this->subject->run([]);
+        });
+
+        $this->expectInfo("Nothing to migrate on database [{$database}] (connection: second)");
+        $this->assertExpectedOutput();
+
+        DB::purge('second');
+        unlink($database);
     }
 
     public function testWithSkippedMigrations()
@@ -172,7 +195,7 @@ class MigratorTest extends TestCase
 
     public function testPretendMigrate()
     {
-        $this->expectInfo('Running migrations.');
+        $this->expectInfo('Running migrations on database [:memory:] (connection: testing).');
 
         $this->expectTwoColumnDetail('CreatePeopleTable');
         $this->expectBulletList([
@@ -262,7 +285,7 @@ class MigratorTest extends TestCase
     public function testIgnorePretendModeForCallbackOutputDynamicContentIsShown()
     {
         // Persist data to table we can work with.
-        $this->expectInfo('Running migrations.');
+        $this->expectInfo('Running migrations on database [:memory:] (connection: testing).');
         $this->expectTask('2014_10_12_000000_create_people_is_dynamic_table', 'DONE');
 
         $this->subject->run([__DIR__.'/Fixtures/pretending/2014_10_12_000000_create_people_is_dynamic_table.php'], ['pretend' => false]);
@@ -270,7 +293,7 @@ class MigratorTest extends TestCase
         $this->assertTrue(DB::getSchemaBuilder()->hasTable('people'));
 
         // Test the actual functionality.
-        $this->expectInfo('Running migrations.');
+        $this->expectInfo('Running migrations on database [:memory:] (connection: testing).');
         $this->expectTwoColumnDetail('DynamicContentIsShown');
         $this->expectBulletList([
             'create table "blogs" ("id" integer primary key autoincrement not null, "url" varchar, "name" varchar)',
@@ -292,7 +315,7 @@ class MigratorTest extends TestCase
     public function testIgnorePretendModeForCallbackOutputDynamicContentNotShown()
     {
         // Persist data to table we can work with.
-        $this->expectInfo('Running migrations.');
+        $this->expectInfo('Running migrations on database [:memory:] (connection: testing).');
         $this->expectTask('2014_10_12_000000_create_people_non_dynamic_table', 'DONE');
 
         $this->subject->run([__DIR__.'/Fixtures/pretending/2014_10_12_000000_create_people_non_dynamic_table.php'], ['pretend' => false]);
@@ -301,7 +324,7 @@ class MigratorTest extends TestCase
         $this->assertTrue(DB::getSchemaBuilder()->hasTable('people'));
 
         // Test the actual functionality.
-        $this->expectInfo('Running migrations.');
+        $this->expectInfo('Running migrations on database [:memory:] (connection: testing).');
         $this->expectTwoColumnDetail('DynamicContentNotShown');
         $this->expectBulletList([
             'create table "blogs" ("id" integer primary key autoincrement not null, "url" varchar, "name" varchar)',
