@@ -507,13 +507,17 @@ class UrlGenerator implements UrlGeneratorContract
         $expires = $request->query('expires');
 
         if (is_null($expires)) {
-            $queries = HeaderUtils::parseQuery(match (true) {
+            $queryString = match (true) {
                 $request->server->has('VAPOR_RAW_QUERY_STRING') => $request->server->get('VAPOR_RAW_QUERY_STRING'),
-                default => $request->getQueryString() ?? '',
-            });
+                default => (string) $request->server->get('QUERY_STRING'),
+            };
 
-            if (isset($queries['expires'])) {
-                $expires = $queries['expires'];
+            foreach (explode('&', (string) $queryString) as $parameter) {
+                $query = HeaderUtils::parseQuery($parameter);
+
+                if (array_key_exists('expires', $query)) {
+                    $expires = $query['expires'];
+                }
             }
         }
 
