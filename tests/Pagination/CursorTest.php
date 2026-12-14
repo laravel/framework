@@ -3,6 +3,7 @@
 namespace Illuminate\Tests\Pagination;
 
 use Illuminate\Pagination\Cursor;
+use Illuminate\Pagination\InvalidCursorException;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\TestCase;
 
@@ -60,5 +61,14 @@ class CursorTest extends TestCase
         ], true);
 
         $this->assertEquals($now, $cursor->parameter('created_at'));
+    }
+
+    public function testMissingParameterThrowsInvalidCursorException(): void
+    {
+        $cursor = new Cursor(['id' => 422]);
+
+        $this->expectException(InvalidCursorException::class);
+
+        $cursor->parameter('created_at');
     }
 }

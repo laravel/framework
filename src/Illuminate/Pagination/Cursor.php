@@ -4,7 +4,6 @@ namespace Illuminate\Pagination;
 
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Collection;
-use UnexpectedValueException;
 
 /** @implements Arrayable<array-key, mixed> */
 class Cursor implements Arrayable
@@ -39,12 +38,12 @@ class Cursor implements Arrayable
      *
      * @return string|null
      *
-     * @throws \UnexpectedValueException
+     * @throws \Illuminate\Pagination\InvalidCursorException
      */
     public function parameter(string $parameterName)
     {
         if (! array_key_exists($parameterName, $this->parameters)) {
-            throw new UnexpectedValueException("Unable to find parameter [{$parameterName}] in pagination item.");
+            throw new InvalidCursorException("Unable to find parameter [{$parameterName}] in pagination item.");
         }
 
         return $this->parameters[$parameterName];
