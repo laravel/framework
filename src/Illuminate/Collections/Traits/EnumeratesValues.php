@@ -301,7 +301,7 @@ trait EnumeratesValues
     public function eachSpread(callable $callback)
     {
         return $this->each(function ($chunk, $key) use ($callback) {
-            $chunk[] = $key;
+            $chunk = [...$chunk, $key];
 
             return $callback(...$chunk);
         });
@@ -439,7 +439,7 @@ trait EnumeratesValues
     public function mapSpread(callable $callback)
     {
         return $this->map(function ($chunk, $key) use ($callback) {
-            $chunk[] = $key;
+            $chunk = [...$chunk, $key];
 
             return $callback(...$chunk);
         });
