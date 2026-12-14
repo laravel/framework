@@ -107,9 +107,6 @@ class HandleCors
     /**
      * Determine if the request URL matches the given pattern.
      *
-     * The query string is only matched when the pattern contains one, and may
-     * then match starting at any of the request's query parameters.
-     *
      * @param  \Illuminate\Http\Request  $request
      * @param  string  $pattern
      * @return bool
