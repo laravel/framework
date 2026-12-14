@@ -1157,7 +1157,7 @@ class Zoo
     /**
      * @var \Illuminate\Support\Collection<int, Animal>
      */
-    private Collection $animals;
+    private readonly Collection $animals;
 
     public function __construct()
     {

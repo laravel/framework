@@ -401,7 +401,7 @@ class UrlSigningTest extends TestCase
         $this->assertSame('Illuminate\Routing\Middleware\ValidateSignature:relative', $signature);
 
         $signature = (string) ValidateSignature::absolute();
-        $this->assertSame('Illuminate\Routing\Middleware\ValidateSignature', $signature);
+        $this->assertSame(ValidateSignature::class, $signature);
 
         $signature = (string) ValidateSignature::relative(['foo', 'bar']);
         $this->assertSame('Illuminate\Routing\Middleware\ValidateSignature:relative,foo,bar', $signature);

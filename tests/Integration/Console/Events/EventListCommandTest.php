@@ -44,7 +44,7 @@ class EventListCommandTest extends TestCase
             ->expectsOutputToContain('⇂ Illuminate\Tests\Integration\Console\Events\ExampleSubscriber@a')
             ->expectsOutputToContain('Illuminate\Tests\Integration\Console\Events\ExampleBroadcastEvent (ShouldBroadcast)')
             ->expectsOutputToContain('⇂ Illuminate\Tests\Integration\Console\Events\ExampleBroadcastListener')
-            ->expectsOutputToContain('Illuminate\Tests\Integration\Console\Events\ExampleEvent')
+            ->expectsOutputToContain(ExampleEvent::class)
             ->expectsOutputToContain('⇂ Closure at: '.$unixFilePath.':'.$closureLineNumber);
     }
 
@@ -85,8 +85,8 @@ class EventListCommandTest extends TestCase
         $this->assertStringContainsString('ExampleSubscriberEventName', $output);
         $this->assertStringContainsString(json_encode('Illuminate\Tests\Integration\Console\Events\ExampleSubscriber@a'), $output);
         $this->assertStringContainsString(json_encode('Illuminate\Tests\Integration\Console\Events\ExampleBroadcastEvent (ShouldBroadcast)'), $output);
-        $this->assertStringContainsString(json_encode('Illuminate\Tests\Integration\Console\Events\ExampleBroadcastListener'), $output);
-        $this->assertStringContainsString(json_encode('Illuminate\Tests\Integration\Console\Events\ExampleEvent'), $output);
+        $this->assertStringContainsString(json_encode(ExampleBroadcastListener::class), $output);
+        $this->assertStringContainsString(json_encode(ExampleEvent::class), $output);
         $this->assertStringContainsString(json_encode('Closure at: '.$unixFilePath.':'.$closureLineNumber), $output);
     }
 

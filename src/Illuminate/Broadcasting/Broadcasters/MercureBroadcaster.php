@@ -90,7 +90,7 @@ class MercureBroadcaster extends Broadcaster
 
         if ($channelNames === [] ||
             count($channelNames) > 100 ||
-            $channelNames !== array_filter($channelNames, 'is_string')) {
+            $channelNames !== array_filter($channelNames, is_string(...))) {
             throw new AccessDeniedHttpException;
         }
 

@@ -449,7 +449,7 @@ class FoundationDevCommandsTest extends TestCase
 
         $this->assertArrayHasKey('source', $commands[0]);
         $this->assertIsArray($commands[0]['source']);
-        $this->assertSame(__CLASS__, $commands[0]['source']['class']);
+        $this->assertSame(self::class, $commands[0]['source']['class']);
     }
 
     public function testVendorCommandsAreIncludedByDefault()

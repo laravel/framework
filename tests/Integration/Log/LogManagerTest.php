@@ -821,13 +821,13 @@ class LogManagerTest extends TestCase
     public function testCustomDriverClosureBoundObjectIsLogManager()
     {
         $config = $this->app['config'];
-        $config->set('logging.channels.'.__CLASS__, [
-            'driver' => __CLASS__,
+        $config->set('logging.channels.'.self::class, [
+            'driver' => self::class,
         ]);
 
         $manager = new LogManager($this->app);
-        $manager->extend(__CLASS__, fn () => $this);
-        $this->assertSame($manager, $manager->channel(__CLASS__)->getLogger());
+        $manager->extend(self::class, fn () => $this);
+        $this->assertSame($manager, $manager->channel(self::class)->getLogger());
     }
 
     public function testLogManagerCanResolveBackedEnumChannel()

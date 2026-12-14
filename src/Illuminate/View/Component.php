@@ -265,7 +265,7 @@ abstract class Component
      */
     protected function extractPublicProperties()
     {
-        $class = $this::class;
+        $class = static::class;
 
         if (! isset(static::$propertyCache[$class])) {
             $reflection = new ReflectionClass($this);
@@ -292,7 +292,7 @@ abstract class Component
      */
     protected function extractPublicMethods()
     {
-        $class = $this::class;
+        $class = static::class;
 
         if (! isset(static::$methodCache[$class])) {
             $reflection = new ReflectionClass($this);

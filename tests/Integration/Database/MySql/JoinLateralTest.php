@@ -57,9 +57,9 @@ class JoinLateralTest extends MySqlTestCase
         $mySqlVersion = DB::select('select version()')[0]->{'version()'} ?? '';
 
         if (str_contains($mySqlVersion, 'Maria')) {
-            $this->markTestSkipped('Lateral joins are not supported on MariaDB'.__CLASS__);
+            $this->markTestSkipped('Lateral joins are not supported on MariaDB'.self::class);
         } elseif (version_compare($mySqlVersion, '8.0.14', '<')) {
-            $this->markTestSkipped('Lateral joins are not supported on MySQL < 8.0.14'.__CLASS__);
+            $this->markTestSkipped('Lateral joins are not supported on MySQL < 8.0.14'.self::class);
         }
     }
 

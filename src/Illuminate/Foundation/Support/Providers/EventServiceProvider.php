@@ -110,7 +110,7 @@ class EventServiceProvider extends ServiceProvider
         if ($this->app->eventsAreCached()) {
             $cache = require $this->app->getCachedEventsPath();
 
-            return $cache[$this::class] ?? [];
+            return $cache[static::class] ?? [];
         } else {
             return array_merge_recursive(
                 $this->discoveredEvents(),
@@ -138,7 +138,7 @@ class EventServiceProvider extends ServiceProvider
      */
     public function shouldDiscoverEvents()
     {
-        return $this::class === __CLASS__ && static::$shouldDiscoverEvents === true;
+        return static::class === self::class && static::$shouldDiscoverEvents === true;
     }
 
     /**

@@ -576,7 +576,7 @@ class Kernel implements KernelContract
      */
     protected function shouldDiscoverCommands()
     {
-        return $this::class === __CLASS__;
+        return static::class === self::class;
     }
 
     /**

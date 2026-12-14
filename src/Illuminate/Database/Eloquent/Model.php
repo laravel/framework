@@ -730,7 +730,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
             } elseif ($totallyGuarded || static::preventsSilentlyDiscardingAttributes()) {
                 $exception = new MassAssignmentException(sprintf(
                     'Add [%s] to fillable property to allow mass assignment on [%s].',
-                    $key, $this::class
+                    $key, static::class
                 ));
 
                 if (isset(static::$discardedAttributeViolationCallback)) {
@@ -748,7 +748,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
             $exception = new MassAssignmentException(sprintf(
                 'Add fillable property [%s] to allow mass assignment on [%s].',
                 implode(', ', $keys),
-                $this::class
+                static::class
             ));
 
             if (isset(static::$discardedAttributeViolationCallback)) {
@@ -2736,7 +2736,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
      */
     public function broadcastChannelRoute()
     {
-        return str_replace('\\', '.', $this::class).'.{'.Str::camel(class_basename($this)).'}';
+        return str_replace('\\', '.', static::class).'.{'.Str::camel(class_basename($this)).'}';
     }
 
     /**
@@ -2746,7 +2746,7 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
      */
     public function broadcastChannel()
     {
-        return str_replace('\\', '.', $this::class).'.'.$this->getKey();
+        return str_replace('\\', '.', static::class).'.'.$this->getKey();
     }
 
     /**

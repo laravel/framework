@@ -24,7 +24,7 @@ class CustomParameterException extends RuntimeException
 
 class InvokeSerializedClosureCommandTest extends TestCase
 {
-    private const KEY = 'test-envelope-key';
+    private const string KEY = 'test-envelope-key';
 
     protected function setUp(): void
     {

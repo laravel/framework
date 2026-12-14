@@ -327,10 +327,10 @@ class CacheRepositoryTest extends TestCase
     public function testRegisterMacroWithNonStaticCall()
     {
         $repo = $this->getRepository();
-        $repo::macro(__CLASS__, function (): string {
+        $repo::macro(self::class, function (): string {
             return 'Taylor';
         });
-        $this->assertSame('Taylor', $repo->{__CLASS__}());
+        $this->assertSame('Taylor', $repo->{self::class}());
     }
 
     public function testForgettingCacheKey()

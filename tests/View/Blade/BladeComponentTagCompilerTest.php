@@ -396,10 +396,10 @@ class BladeComponentTagCompilerTest extends AbstractBladeTestCase
         $compiler = $this->compiler(namespaces: ['nightshade' => 'Nightshade\\View\\Components']);
 
         $result = $compiler->findClassByComponent('nightshade::calendar');
-        $this->assertSame('Nightshade\\View\\Components\\Calendar', trim($result));
+        $this->assertSame(\Nightshade\View\Components\Calendar::class, trim($result));
 
         $result = $compiler->findClassByComponent('nightshade::accordion');
-        $this->assertSame('Nightshade\\View\\Components\\Accordion\\Accordion', trim($result));
+        $this->assertSame(\Nightshade\View\Components\Accordion\Accordion::class, trim($result));
     }
 
     public function testClassNamesCanBeGuessed()
