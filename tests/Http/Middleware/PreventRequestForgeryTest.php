@@ -142,6 +142,48 @@ class PreventRequestForgeryTest extends TestCase
         $this->assertEquals('OK', $response->getContent());
     }
 
+    public function test_xsrf_token_cookie_can_be_disabled_while_tokens_are_still_verified()
+    {
+        $middleware = new PreventRequestForgeryWithCookieTestStub(
+            new Application,
+            new Encrypter(str_repeat('a', 16))
+        );
+
+        $this->assertTrue($middleware->shouldAddXsrfTokenCookie());
+
+        PreventRequestForgery::useXsrfTokenCookie(false);
+
+        $this->assertFalse($middleware->shouldAddXsrfTokenCookie());
+
+        $response = $middleware->handle(
+            $this->createRequest(['HTTP_SEC_FETCH_SITE' => 'cross-site'], 'test-token'),
+            fn (): Response => new Response('OK')
+        );
+
+        $this->assertSame('OK', $response->getContent());
+        $this->assertSame([], $response->headers->getCookies());
+
+        $this->expectException(TokenMismatchException::class);
+
+        $middleware->handle(
+            $this->createRequest(['HTTP_SEC_FETCH_SITE' => 'cross-site'], 'wrong-token'),
+            fn (): Response => new Response('OK')
+        );
+    }
+
+    public function test_flush_state_restores_xsrf_token_cookie()
+    {
+        PreventRequestForgery::useXsrfTokenCookie(false);
+        PreventRequestForgery::flushState();
+
+        $middleware = new PreventRequestForgeryWithCookieTestStub(
+            new Application,
+            new Encrypter(str_repeat('a', 16))
+        );
+
+        $this->assertTrue($middleware->shouldAddXsrfTokenCookie());
+    }
+
     protected function createRequest(array $server = [], ?string $token = null, string $method = 'POST')
     {
         $request = Request::create(
@@ -177,4 +219,9 @@ class PreventRequestForgeryTestStub extends PreventRequestForgery
     {
         return false;
     }
+}
+
+class PreventRequestForgeryWithCookieTestStub extends PreventRequestForgeryTestStub
+{
+    protected $addHttpCookie = true;
 }

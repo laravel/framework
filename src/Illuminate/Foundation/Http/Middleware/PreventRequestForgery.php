@@ -71,6 +71,13 @@ class PreventRequestForgery
     protected static $originOnly = false;
 
     /**
+     * Indicates whether the XSRF-TOKEN cookie should be added to responses.
+     *
+     * @var bool
+     */
+    protected static $useXsrfTokenCookie = true;
+
+    /**
      * Create a new middleware instance.
      */
     public function __construct(Application $app, Encrypter $encrypter)
@@ -198,7 +205,7 @@ class PreventRequestForgery
      */
     public function shouldAddXsrfTokenCookie()
     {
-        if (static::$originOnly) {
+        if (static::$originOnly || ! static::$useXsrfTokenCookie) {
             return false;
         }
 
@@ -284,6 +291,17 @@ class PreventRequestForgery
     }
 
     /**
+     * Indicate whether the XSRF-TOKEN cookie should be added to responses.
+     *
+     * @param  bool  $use
+     * @return void
+     */
+    public static function useXsrfTokenCookie($use = true)
+    {
+        static::$useXsrfTokenCookie = $use;
+    }
+
+    /**
      * Get the URIs that should be excluded.
      *
      * @return array
@@ -313,5 +331,6 @@ class PreventRequestForgery
         static::$neverVerify = [];
         static::$allowSameSite = false;
         static::$originOnly = false;
+        static::$useXsrfTokenCookie = true;
     }
 }

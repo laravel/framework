@@ -610,7 +610,7 @@ class Middleware
      *
      * @return $this
      */
-    public function preventRequestForgery(array $except = [], bool $originOnly = false, bool $allowSameSite = false)
+    public function preventRequestForgery(array $except = [], bool $originOnly = false, bool $allowSameSite = false, bool $xsrfTokenCookie = true)
     {
         if (! empty($except)) {
             PreventRequestForgery::except($except);
@@ -618,6 +618,7 @@ class Middleware
 
         PreventRequestForgery::useOriginOnly($originOnly);
         PreventRequestForgery::allowSameSite($allowSameSite);
+        PreventRequestForgery::useXsrfTokenCookie($xsrfTokenCookie);
 
         return $this;
     }

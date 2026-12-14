@@ -303,6 +303,7 @@ class MiddlewareTest extends TestCase
         );
 
         $this->assertSame([], $middleware->getExcludedPaths());
+        $this->assertTrue($middleware->shouldAddXsrfTokenCookie());
 
         $configuration->preventRequestForgery(
             except: ['/webhook', '/api/*'],
@@ -315,6 +316,22 @@ class MiddlewareTest extends TestCase
         $reflection = new ReflectionClass(PreventRequestForgery::class);
         $this->assertTrue($reflection->getStaticPropertyValue('originOnly'));
         $this->assertTrue($reflection->getStaticPropertyValue('allowSameSite'));
+    }
+
+    public function testPreventRequestForgeryWithoutXsrfTokenCookie()
+    {
+        $configuration = new Middleware();
+        $middleware = new PreventRequestForgery(
+            new FoundationApplication,
+            new Encrypter(str_repeat('a', 16))
+        );
+
+        $configuration->preventRequestForgery(xsrfTokenCookie: false);
+
+        $this->assertFalse($middleware->shouldAddXsrfTokenCookie());
+
+        $reflection = new ReflectionClass(PreventRequestForgery::class);
+        $this->assertFalse($reflection->getStaticPropertyValue('originOnly'));
     }
 
     public function testRedirectUsersToDoesNotOverwriteRedirectGuestsTo()
