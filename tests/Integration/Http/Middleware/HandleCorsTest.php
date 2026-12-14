@@ -7,6 +7,7 @@ use Illuminate\Foundation\Validation\ValidatesRequests;
 use Illuminate\Http\Middleware\HandleCors;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Router;
+use Orchestra\Testbench\Attributes\WithConfig;
 use Orchestra\Testbench\TestCase;
 
 class HandleCorsTest extends TestCase
@@ -243,6 +244,46 @@ class HandleCorsTest extends TestCase
         ]);
         $this->assertSame('http://localhost', $crawler->headers->get('Access-Control-Allow-Origin'));
         $this->assertEquals(302, $crawler->getStatusCode());
+    }
+
+    #[WithConfig('cors.paths', ['*api*'])]
+    public function testWildcardPathsDoNotMatchTheQueryString()
+    {
+        $crawler = $this->call('POST', 'web/ping?x=api', [], [], [], [
+            'HTTP_ORIGIN' => 'http://localhost',
+        ]);
+
+        $this->assertNull($crawler->headers->get('Access-Control-Allow-Origin'));
+        $this->assertEquals(200, $crawler->getStatusCode());
+
+        $crawler = $this->call('POST', 'api/ping?x=1', [], [], [], [
+            'HTTP_ORIGIN' => 'http://localhost',
+        ]);
+
+        $this->assertSame('http://localhost', $crawler->headers->get('Access-Control-Allow-Origin'));
+        $this->assertEquals(200, $crawler->getStatusCode());
+    }
+
+    #[WithConfig('cors.paths', ['*?api=*'])]
+    public function testPathsCanMatchTheQueryStringExplicitly()
+    {
+        $crawler = $this->call('POST', 'web/ping?api=1', [], [], [], [
+            'HTTP_ORIGIN' => 'http://localhost',
+        ]);
+
+        $this->assertSame('http://localhost', $crawler->headers->get('Access-Control-Allow-Origin'));
+
+        $crawler = $this->call('POST', 'web/ping?a=1&api=1', [], [], [], [
+            'HTTP_ORIGIN' => 'http://localhost',
+        ]);
+
+        $this->assertSame('http://localhost', $crawler->headers->get('Access-Control-Allow-Origin'));
+
+        $crawler = $this->call('POST', 'web/ping', [], [], [], [
+            'HTTP_ORIGIN' => 'http://localhost',
+        ]);
+
+        $this->assertNull($crawler->headers->get('Access-Control-Allow-Origin'));
     }
 
     protected function addWebRoutes(Router $router)
