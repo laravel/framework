@@ -512,9 +512,6 @@ class UrlGenerator implements UrlGeneratorContract
                 default => (string) $request->server->get('QUERY_STRING'),
             };
 
-            // Parse each parameter on its own, since parsing the whole query string at once
-            // stops at "max_input_vars" and could leave out an "expires" parameter that is
-            // placed after a large number of other parameters, such as unsigned ones...
             foreach (explode('&', (string) $queryString) as $parameter) {
                 $query = HeaderUtils::parseQuery($parameter);
 
