@@ -1824,6 +1824,15 @@ class SupportCollectionTest extends TestCase
             $result[] = [$number, $character, $key];
         });
         $this->assertEquals([[1, 'a', 0], [2, 'b', 1]], $result);
+        $this->assertSame([[1, 'a'], [2, 'b']], $c->map->all()->all());
+
+        $c = (new $collection([1, 'a', 2, 'b']))->chunk(2);
+        $result = [];
+        $c->eachSpread(function ($number, $character, $key) use (&$result): void {
+            $result[] = [$number, $character, $key];
+        });
+        $this->assertEquals([[1, 'a', 0], [2, 'b', 1]], $result);
+        $this->assertSame([[1, 'a'], [2 => 2, 3 => 'b']], $c->map->all()->all());
     }
 
     #[DataProvider('collectionClassProvider')]
@@ -3455,6 +3464,14 @@ class SupportCollectionTest extends TestCase
             return "{$number}-{$character}-{$key}";
         });
         $this->assertEquals(['1-a-0', '2-b-1'], $result->all());
+        $this->assertSame([[1, 'a'], [2, 'b']], $c->map->all()->all());
+
+        $c = (new $collection([1, 'a', 2, 'b']))->chunk(2);
+        $result = $c->mapSpread(function ($number, $character, $key): string {
+            return "{$number}-{$character}-{$key}";
+        });
+        $this->assertEquals(['1-a-0', '2-b-1'], $result->all());
+        $this->assertSame([[1, 'a'], [2 => 2, 3 => 'b']], $c->map->all()->all());
     }
 
     #[DataProvider('collectionClassProvider')]
