@@ -1051,6 +1051,7 @@ class PendingRequest
             );
         }
 
+        /** @var bool|null $shouldRetry */
         $shouldRetry = null;
 
         return retry($this->tries ?? 1, function ($attempt) use ($method, $url, $options, &$shouldRetry) {
