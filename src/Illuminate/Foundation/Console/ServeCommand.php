@@ -3,6 +3,7 @@
 namespace Illuminate\Foundation\Console;
 
 use Illuminate\Console\Command;
+use Illuminate\Console\Signals;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Env;
@@ -251,11 +252,23 @@ class ServeCommand extends Command
     /**
      * Determine if the server process should run in its own process group.
      *
+     * The process group is only stopped from a signal trap, so it is not used when signals are unavailable.
+     *
      * @return bool
      */
     protected function runsInProcessGroup()
     {
-        return is_int($this->phpServerWorkers) && $this->canManageServerWorkers();
+        if (! is_int($this->phpServerWorkers) || ! $this->canManageServerWorkers()) {
+            return false;
+        }
+
+        $signalsAvailable = false;
+
+        Signals::whenAvailable(function () use (&$signalsAvailable) {
+            $signalsAvailable = true;
+        });
+
+        return $signalsAvailable;
     }
 
     /**
