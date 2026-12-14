@@ -254,6 +254,57 @@ class UniqueJobTest extends QueueTestCase
         $lock->release($replacement);
     }
 
+    public function testLockIsReleasedWhenFailedJobCannotBeUnserialized()
+    {
+        $this->markTestSkippedWhenUsingSyncQueueDriver();
+
+        UniqueTestUnserializeFailJob::$failOnUnserialize = false;
+
+        $job = new UniqueTestUnserializeFailJob;
+
+        dispatch($job);
+
+        UniqueTestUnserializeFailJob::$failOnUnserialize = true;
+
+        try {
+            $this->runQueueWorkerCommand(['--once' => true]);
+        } finally {
+            UniqueTestUnserializeFailJob::$failOnUnserialize = false;
+        }
+
+        $this->assertTrue($this->app->get(Cache::class)->lock($this->getLockKey($job), 10)->get());
+    }
+
+    public function testFailedJobThatCannotBeUnserializedDoesNotReleaseSubsequentLock()
+    {
+        $this->markTestSkippedWhenUsingSyncQueueDriver();
+
+        UniqueTestUnserializeFailJob::$failOnUnserialize = false;
+
+        $job = new UniqueTestUnserializeFailJob;
+        $cache = $this->app->get(Cache::class);
+        $lock = new UniqueLock($cache);
+
+        dispatch($job);
+
+        $lock->release($job);
+
+        $replacement = new UniqueTestUnserializeFailJob;
+        $this->assertTrue($lock->acquire($replacement));
+
+        UniqueTestUnserializeFailJob::$failOnUnserialize = true;
+
+        try {
+            $this->runQueueWorkerCommand(['--once' => true]);
+        } finally {
+            UniqueTestUnserializeFailJob::$failOnUnserialize = false;
+        }
+
+        $this->assertFalse($cache->lock($this->getLockKey($job), 10)->get());
+
+        $lock->release($replacement);
+    }
+
     public function testQueueFakeReleasesUniqueJobLocksBetweenFakes()
     {
         Queue::fake();
@@ -524,6 +575,20 @@ class UniqueTestFailJob implements ShouldQueue, ShouldBeUnique
         static::$handled = true;
 
         throw new Exception;
+    }
+}
+
+class UniqueTestUnserializeFailJob extends UniqueTestJob
+{
+    public $tries = 1;
+
+    public static $failOnUnserialize = false;
+
+    public function __wakeup()
+    {
+        if (static::$failOnUnserialize) {
+            throw new RuntimeException('Database connection lost while restoring the job.');
+        }
     }
 }
 
