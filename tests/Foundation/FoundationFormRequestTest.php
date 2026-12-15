@@ -539,6 +539,25 @@ class FoundationFormRequestTest extends TestCase
         $this->assertTrue($exception->validator->errors()->has('user.role'));
     }
 
+    public function testFailOnUnknownFieldsFlattensManyNestedArraysInLinearTime()
+    {
+        $request = $this->createRequest(
+            ['name' => 'Taylor', 'items' => array_fill(0, 100000, [1])],
+            FoundationTestFormRequestFailOnUnknownFieldsStub::class,
+            'POST'
+        );
+
+        $start = microtime(true);
+
+        $exception = $this->catchException(ValidationException::class, function () use ($request): void {
+            $request->validateResolved();
+        });
+
+        $this->assertLessThan(5, microtime(true) - $start);
+        $this->assertTrue($exception->validator->errors()->has('items.0.0'));
+        $this->assertTrue($exception->validator->errors()->has('items.99999.0'));
+    }
+
     public function testFailOnUnknownFieldsUsesPreparedInput()
     {
         $request = $this->createRequest(

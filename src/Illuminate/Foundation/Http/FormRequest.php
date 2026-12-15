@@ -255,7 +255,7 @@ class FormRequest extends Request implements ValidatesWhenResolved
             $key = $prefix.str_replace('.', '\.', (string) $key);
 
             if (is_array($value) && $value !== []) {
-                $keys = array_merge($keys, $this->dotInputKeys($value, $key.'.'));
+                array_push($keys, ...$this->dotInputKeys($value, $key.'.'));
             } else {
                 $keys[] = $key;
             }
