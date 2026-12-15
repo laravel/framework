@@ -10,7 +10,7 @@ class RouteGroupControllerTest extends TestCase
 {
     public function testGroupControllerMethodIsUsed()
     {
-        Route::controller(RouteGroupControllerTestController::class)->group(function () {
+        Route::controller(RouteGroupControllerTestController::class)->group(function (): void {
             Route::get('report', 'show');
         });
 
@@ -23,7 +23,7 @@ class RouteGroupControllerTest extends TestCase
         $this->assertTrue(class_exists($alias));
         $this->assertTrue(class_exists($method));
 
-        Route::controller(RouteGroupControllerTestController::class)->group(function () use ($method) {
+        Route::controller(RouteGroupControllerTestController::class)->group(function () use ($method): void {
             Route::get('report', $method);
         });
 
@@ -40,7 +40,7 @@ class RouteGroupControllerTest extends TestCase
 
     public function testInvokableControllerWithFullyQualifiedNameCanBeUsedInGroup()
     {
-        Route::controller(RouteGroupControllerTestController::class)->group(function () {
+        Route::controller(RouteGroupControllerTestController::class)->group(function (): void {
             Route::get('report', RouteGroupControllerTestInvokableController::class);
         });
 
@@ -53,7 +53,7 @@ class RouteGroupControllerTest extends TestCase
             class_alias(RouteGroupControllerTestInvokableController::class, 'RouteGroupControllerTestGlobalInvokableController');
         }
 
-        Route::controller(RouteGroupControllerTestController::class)->group(function () {
+        Route::controller(RouteGroupControllerTestController::class)->group(function (): void {
             Route::get('report', 'RouteGroupControllerTestGlobalInvokableController');
         });
 
@@ -62,7 +62,7 @@ class RouteGroupControllerTest extends TestCase
 
     public function testControllerAndMethodStringOverridesGroupController()
     {
-        Route::controller(RouteGroupControllerTestController::class)->group(function () {
+        Route::controller(RouteGroupControllerTestController::class)->group(function (): void {
             Route::get('report', RouteGroupControllerTestInvokableController::class.'@other');
         });
 

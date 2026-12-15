@@ -14,7 +14,7 @@ class JsonSelectorTest extends MariaDbTestCase
 {
     protected function afterRefreshingDatabase()
     {
-        Schema::create('json_selector', function (Blueprint $table) {
+        Schema::create('json_selector', function (Blueprint $table): void {
             $table->id();
             $table->json('data');
         });

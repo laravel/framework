@@ -472,7 +472,7 @@ class QueuedEventsTest extends TestCase
 
         $skipped = 0;
 
-        $d->listen(UniqueJobSkipped::class, function () use (&$skipped) {
+        $d->listen(UniqueJobSkipped::class, function () use (&$skipped): void {
             $skipped++;
         });
 
