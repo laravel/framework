@@ -641,11 +641,7 @@ class PostgresGrammar extends Grammar
 
         $columns = $this->compileUpdateColumns($query, $values);
 
-        $alias = last(preg_split('/\s+as\s+/i', $query->from));
-
-        $selectSql = $this->compileSelect($query->select($alias.'.ctid'));
-
-        return "update {$table} set {$columns} where {$this->wrap('ctid')} in ({$selectSql})";
+        return "update {$table} set {$columns} where {$this->compilePartitionAwareRowCondition($query)}";
     }
 
     /**
@@ -696,11 +692,23 @@ class PostgresGrammar extends Grammar
     {
         $table = $this->wrapTable($query->from);
 
+        return "delete from {$table} where {$this->compilePartitionAwareRowCondition($query)}";
+    }
+
+    /**
+     * Compile the row condition for updates and deletes with joins or a limit.
+     *
+     * @return string
+     */
+    protected function compilePartitionAwareRowCondition(Builder $query)
+    {
         $alias = last(preg_split('/\s+as\s+/i', $query->from));
 
-        $selectSql = $this->compileSelect($query->select($alias.'.ctid'));
+        // A ctid is only unique within a single physical table, so include the
+        // tableoid to distinguish rows from different partitions.
+        $selectSql = $this->compileSelect($query->select($alias.'.tableoid', $alias.'.ctid'));
 
-        return "delete from {$table} where {$this->wrap('ctid')} in ({$selectSql})";
+        return "({$this->wrap('tableoid')}, {$this->wrap('ctid')}) in ({$selectSql})";
     }
 
     /**
