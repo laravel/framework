@@ -96,7 +96,7 @@ class FoundationServiceProvider extends AggregateServiceProvider
         }
 
         $this->app->booted(function ($app): void {
-            if (($uri = $app->make(Vite::class)->prefetchEndpoint()) === null) {
+            if (($uri = $app->make(Vite::class)->prefetchRoute()) === null) {
                 return;
             }
 

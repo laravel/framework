@@ -1454,8 +1454,8 @@ class FoundationViteTest extends TestCase
         $this->cleanViteManifest($buildDir);
     }
 
-    #[DefineEnvironment('usePrefetchEndpoint')]
-    public function testItCanFetchPrefetchAssetsFromEndpoint()
+    #[DefineEnvironment('usePrefetchRoute')]
+    public function testItCanFetchPrefetchAssetsFromRoute()
     {
         $manifest = json_decode(file_get_contents(__DIR__.'/Fixtures/prefetching-manifest.json'));
         $buildDir = Str::random();
@@ -1487,9 +1487,9 @@ class FoundationViteTest extends TestCase
         $this->cleanViteManifest($buildDir);
     }
 
-    protected function usePrefetchEndpoint($app)
+    protected function usePrefetchRoute($app)
     {
-        $app->make(Vite::class)->usePrefetchEndpoint();
+        $app->make(Vite::class)->usePrefetchRoute();
     }
 
     public function testItHandlesSpecifyingPageWithAppJs()

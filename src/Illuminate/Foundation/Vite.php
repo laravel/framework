@@ -145,7 +145,7 @@ class Vite implements Htmlable
      *
      * @var string|null
      */
-    protected $prefetchEndpoint = null;
+    protected $prefetchRoute = null;
 
     /**
      * Get the preloaded assets.
@@ -393,9 +393,9 @@ class Vite implements Htmlable
      * @param  string|null  $uri
      * @return $this
      */
-    public function usePrefetchEndpoint($uri = '_vite/prefetch')
+    public function usePrefetchRoute($uri = '_vite/prefetch')
     {
-        $this->prefetchEndpoint = $uri;
+        $this->prefetchRoute = $uri;
 
         return $this;
     }
@@ -405,9 +405,9 @@ class Vite implements Htmlable
      *
      * @return string|null
      */
-    public function prefetchEndpoint()
+    public function prefetchRoute()
     {
-        return $this->prefetchEndpoint;
+        return $this->prefetchRoute;
     }
 
     /**
@@ -513,8 +513,8 @@ class Vite implements Htmlable
             return new HtmlString($base);
         }
 
-        if ($this->prefetchEndpoint !== null) {
-            return new HtmlString($base.$this->makePrefetchEndpointScript($entrypoints->all(), $buildDirectory));
+        if ($this->prefetchRoute !== null) {
+            return new HtmlString($base.$this->makePrefetchRouteScript($entrypoints->all(), $buildDirectory));
         }
 
         return (new Collection($this->prefetchAssets($entrypoints->all(), $buildDirectory)))
@@ -645,13 +645,13 @@ class Vite implements Htmlable
     }
 
     /**
-     * Make the script that fetches the assets to prefetch from the prefetch endpoint.
+     * Make the script that fetches the assets to prefetch from the prefetch route.
      *
      * @param  string[]  $entrypoints
      * @param  string  $buildDirectory
      * @return string
      */
-    protected function makePrefetchEndpointScript($entrypoints, $buildDirectory)
+    protected function makePrefetchRouteScript($entrypoints, $buildDirectory)
     {
         $url = Js::from(URL::signedRoute('vite.prefetch', [
             'entrypoints' => $entrypoints,
