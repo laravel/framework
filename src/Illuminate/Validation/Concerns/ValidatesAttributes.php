@@ -35,7 +35,6 @@ use ValueError;
 
 use function array_key_exists;
 use function array_slice;
-use function constant;
 use function count;
 use function gettype;
 use function in_array;
