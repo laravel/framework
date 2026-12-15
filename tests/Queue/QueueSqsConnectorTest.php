@@ -82,7 +82,7 @@ class QueueSqsConnectorTest extends TestCase
 
         $credentials = (new AwsCredentialCache(fn (): Repository => $repository))->resolve(
             'credentials',
-            function () use (&$calls) {
+            function () use (&$calls): PromiseInterface {
                 $calls++;
 
                 return Create::promiseFor(new Credentials('fresh-key', 'fresh-secret', expires: time() + 3600));
@@ -99,7 +99,7 @@ class QueueSqsConnectorTest extends TestCase
         $repository = new Repository(new ArrayStore);
         $cache = new AwsCredentialCache(fn (): Repository => $repository);
         $calls = 0;
-        $provider = function () use (&$calls) {
+        $provider = function () use (&$calls): PromiseInterface {
             $calls++;
 
             return Create::promiseFor(new Credentials('shared-key', 'shared-secret', expires: time() + 3600));
@@ -118,7 +118,7 @@ class QueueSqsConnectorTest extends TestCase
         $repository = new Repository(new ArrayStore);
         $cache = new AwsCredentialCache(fn (): Repository => $repository);
         $calls = 0;
-        $provider = function () use (&$calls) {
+        $provider = function () use (&$calls): PromiseInterface {
             $calls++;
 
             return Create::promiseFor(new Credentials('constant-key', 'constant-secret'));

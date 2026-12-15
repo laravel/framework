@@ -177,7 +177,7 @@ class ValidationForEachTest extends TestCase
                 return [
                     'discounts.*.id' => 'distinct',
                     'discounts.*.type' => 'in:percent,absolute',
-                    'discounts.*' => Rule::forEach(function ($value) {
+                    'discounts.*' => Rule::forEach(function ($value): array {
                         return $value['type'] === 'percent'
                             ? ['discount' => 'numeric|min:0|max:100']
                             : ['discount' => 'numeric'];

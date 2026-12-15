@@ -22,7 +22,7 @@ class UrlSigningTest extends TestCase
 
     public function testSigningUrl()
     {
-        Route::get('/foo/{id}', function (Request $request, $id) {
+        Route::get('/foo/{id}', function (Request $request, $id): string {
             return $request->hasValidSignature() ? 'valid' : 'invalid';
         })->name('foo');
 
@@ -81,7 +81,7 @@ class UrlSigningTest extends TestCase
 
     public function testTemporarySignedUrls()
     {
-        Route::get('/foo/{id}', function (Request $request, $id) {
+        Route::get('/foo/{id}', function (Request $request, $id): string {
             return $request->hasValidSignature() ? 'valid' : 'invalid';
         })->name('foo');
 
@@ -97,7 +97,7 @@ class UrlSigningTest extends TestCase
     {
         $this->expectExceptionObject(new InvalidArgumentException('reserved'));
 
-        Route::get('/foo/{id}', function (Request $request, $id) {
+        Route::get('/foo/{id}', function (Request $request, $id): string {
             return $request->hasValidSignature() ? 'valid' : 'invalid';
         })->name('foo');
 
@@ -106,7 +106,7 @@ class UrlSigningTest extends TestCase
 
     public function testSignedUrlWithUrlWithoutSignatureParameter()
     {
-        Route::get('/foo/{id}', function (Request $request, $id) {
+        Route::get('/foo/{id}', function (Request $request, $id): string {
             return $request->hasValidSignature() ? 'valid' : 'invalid';
         })->name('foo');
 
@@ -115,7 +115,7 @@ class UrlSigningTest extends TestCase
 
     public function testSignedUrlWithNullParameter()
     {
-        Route::get('/foo/{id}', function (Request $request, $id) {
+        Route::get('/foo/{id}', function (Request $request, $id): string {
             return $request->hasValidSignature() ? 'valid' : 'invalid';
         })->name('foo');
 
@@ -125,7 +125,7 @@ class UrlSigningTest extends TestCase
 
     public function testSignedUrlWithEmptyStringParameter()
     {
-        Route::get('/foo/{id}', function (Request $request, $id) {
+        Route::get('/foo/{id}', function (Request $request, $id): string {
             return $request->hasValidSignature() ? 'valid' : 'invalid';
         })->name('foo');
 
@@ -135,7 +135,7 @@ class UrlSigningTest extends TestCase
 
     public function testSignedUrlWithMultipleParameters()
     {
-        Route::get('/foo/{id}', function (Request $request, $id) {
+        Route::get('/foo/{id}', function (Request $request, $id): string {
             return $request->hasValidSignature() ? 'valid' : 'invalid';
         })->name('foo');
 
@@ -145,7 +145,7 @@ class UrlSigningTest extends TestCase
 
     public function testSignedUrlWithSignatureTextInKeyOrValue()
     {
-        Route::get('/foo/{id}', function (Request $request, $id) {
+        Route::get('/foo/{id}', function (Request $request, $id): string {
             return $request->hasValidSignature() ? 'valid' : 'invalid';
         })->name('foo');
 
@@ -155,7 +155,7 @@ class UrlSigningTest extends TestCase
 
     public function testSignedUrlWithAppendedNullParameterInvalid()
     {
-        Route::get('/foo/{id}', function (Request $request, $id) {
+        Route::get('/foo/{id}', function (Request $request, $id): string {
             return $request->hasValidSignature() ? 'valid' : 'invalid';
         })->name('foo');
 
@@ -165,7 +165,7 @@ class UrlSigningTest extends TestCase
 
     public function testSignedUrlPrefersVaporRawQueryStringOverQueryString()
     {
-        Route::get('/foo/{id}', function (Request $request, $id) {
+        Route::get('/foo/{id}', function (Request $request, $id): string {
             return $request->hasValidSignature() ? 'valid' : 'invalid';
         })->name('foo');
 
@@ -179,7 +179,7 @@ class UrlSigningTest extends TestCase
 
     public function testSignedUrlIsInvalidWhenVaporRawQueryStringDoesNotMatch()
     {
-        Route::get('/foo/{id}', function (Request $request, $id) {
+        Route::get('/foo/{id}', function (Request $request, $id): string {
             return $request->hasValidSignature() ? 'valid' : 'invalid';
         })->name('foo');
 
@@ -192,7 +192,7 @@ class UrlSigningTest extends TestCase
 
     public function testSignedUrlFallsBackToQueryStringWhenVaporRawQueryStringIsAbsent()
     {
-        Route::get('/foo/{id}', function (Request $request, $id) {
+        Route::get('/foo/{id}', function (Request $request, $id): string {
             return $request->hasValidSignature() ? 'valid' : 'invalid';
         })->name('foo');
 
@@ -203,7 +203,7 @@ class UrlSigningTest extends TestCase
 
     public function testSignedUrlParametersParsedCorrectly()
     {
-        Route::get('/foo/{id}', function (Request $request, $id) {
+        Route::get('/foo/{id}', function (Request $request, $id): string {
             return $request->hasValidSignature()
                 && (int) $id === 1
                 && $request->has('paramEmpty')
@@ -223,7 +223,7 @@ class UrlSigningTest extends TestCase
 
     public function testExceptedParametersCanBeAddedInAnyOrder()
     {
-        Route::get('/foo/{id}', function (Request $request, $id) {
+        Route::get('/foo/{id}', function (Request $request, $id): string {
             return $request->hasValidSignatureWhileIgnoring(['one', 'two', 'three']) ? 'valid' : 'invalid';
         })->name('foo');
 
@@ -238,7 +238,7 @@ class UrlSigningTest extends TestCase
     public function testUnusualExceptedParametersWorksAsExpected()
     {
         $this->withoutExceptionHandling();
-        Route::get('/foo/{id}', function (Request $request, $id) {
+        Route::get('/foo/{id}', function (Request $request, $id): string {
             return $request->hasValidSignatureWhileIgnoring(['']) ? 'valid' : 'invalid';
         })->name('foo');
 
@@ -248,7 +248,7 @@ class UrlSigningTest extends TestCase
 
         $this->assertSame('valid', $this->get($url)->original);
 
-        Route::get('/foo/{id}', function (Request $request, $id) {
+        Route::get('/foo/{id}', function (Request $request, $id): string {
             return $request->hasValidSignatureWhileIgnoring(['*', '[a-z]+']) ? 'valid' : 'invalid';
         })->name('foo');
 
@@ -261,7 +261,7 @@ class UrlSigningTest extends TestCase
 
     public function testExceptedParameterCanBeAPrefixOrSuffixOfAnotherParameter()
     {
-        Route::get('/foo/{id}', function (Request $request, $id) {
+        Route::get('/foo/{id}', function (Request $request, $id): string {
             return $request->hasValidSignatureWhileIgnoring(['pre', 'fix']) ? 'valid' : 'invalid';
         })->name('foo');
 
@@ -275,7 +275,7 @@ class UrlSigningTest extends TestCase
 
     public function testSignedMiddleware()
     {
-        Route::get('/foo/{id}', function (Request $request, $id) {
+        Route::get('/foo/{id}', function (Request $request, $id): string {
             return $request->hasValidSignature() ? 'valid' : 'invalid';
         })->name('foo')->middleware(ValidateSignature::class);
 
@@ -286,7 +286,7 @@ class UrlSigningTest extends TestCase
 
     public function testSignedMiddlewareWithInvalidUrl()
     {
-        Route::get('/foo/{id}', function (Request $request, $id) {
+        Route::get('/foo/{id}', function (Request $request, $id): string {
             return $request->hasValidSignature() ? 'valid' : 'invalid';
         })->name('foo')->middleware(ValidateSignature::class);
 
@@ -313,7 +313,7 @@ class UrlSigningTest extends TestCase
 
     public function testSignedMiddlewareWithRelativePath()
     {
-        Route::get('/foo/relative', function (Request $request) {
+        Route::get('/foo/relative', function (Request $request): string {
             return $request->hasValidSignature($absolute = false) ? 'valid' : 'invalid';
         })->name('foo')->middleware('signed:relative');
 
@@ -412,7 +412,7 @@ class UrlSigningTest extends TestCase
 
     public function testUrlsSignedByPreviousAppKeysAreValidWhenAddedAsPreviousKeys()
     {
-        Route::get('/foo/{id}', function (Request $request, $id) {
+        Route::get('/foo/{id}', function (Request $request, $id): string {
             return $request->hasValidSignature() ? 'valid' : 'invalid';
         })->name('foo');
 

@@ -419,7 +419,7 @@ class GdDriverTest extends TestCase
         };
         $received = null;
 
-        $driver->transformUsing($transformation::class, function (ImageInterface $image, Transformation $transformation) use (&$received) {
+        $driver->transformUsing($transformation::class, function (ImageInterface $image, Transformation $transformation) use (&$received): ImageInterface {
             $received = $transformation;
 
             return $image->scaleDown(50, 50);

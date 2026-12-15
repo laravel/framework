@@ -301,7 +301,7 @@ class BroadcasterTest extends TestCase
 
     public function testUserAuthenticationWithInvalidUser()
     {
-        $this->broadcaster->resolveAuthenticatedUserUsing(function ($request) {
+        $this->broadcaster->resolveAuthenticatedUserUsing(function ($request): null {
             return null;
         });
 

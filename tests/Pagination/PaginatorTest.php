@@ -65,7 +65,7 @@ class PaginatorTest extends TestCase
     {
         $p = new Paginator(['item1', 'item2', 'item3'], 3, 1, ['path' => 'http://website.com/test']);
 
-        $p->through(function ($item) {
+        $p->through(function ($item): string {
             return substr($item, 4, 1);
         });
 

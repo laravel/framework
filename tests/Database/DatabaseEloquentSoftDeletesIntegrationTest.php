@@ -163,7 +163,7 @@ class DatabaseEloquentSoftDeletesIntegrationTest extends TestCase
             return 1;
         });
 
-        CursorPaginator::currentCursorResolver(function () {
+        CursorPaginator::currentCursorResolver(function (): null {
             return null;
         });
 

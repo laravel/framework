@@ -243,7 +243,7 @@ class ImageTest extends TestCase
     {
         $called = false;
 
-        $image = new Image(function () use (&$called) {
+        $image = new Image(function () use (&$called): string {
             $called = true;
 
             return $this->fakeImageContents();

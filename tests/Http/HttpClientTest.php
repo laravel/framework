@@ -2,6 +2,7 @@
 
 namespace Illuminate\Tests\Http;
 
+use Closure;
 use Exception;
 use GuzzleHttp\Client as GuzzleClient;
 use GuzzleHttp\Exception\ConnectException;
@@ -3027,7 +3028,7 @@ class HttpClientTest extends TestCase
         ]);
 
         $this->factory
-            ->retry(3, function ($attempt, $exception) {
+            ->retry(3, function ($attempt, $exception): int|float {
                 $this->assertInstanceOf(RequestException::class, $exception);
 
                 return $attempt * 100;
@@ -4517,7 +4518,7 @@ class HttpClientTest extends TestCase
         }))->globalMiddleware(Middleware::mapResponse(function ($response) use (&$requests) {
             // Test adding headers in incoming response..
             return $response->withHeader('X-Count', (string) count($requests));
-        }))->globalMiddleware(function ($handler) {
+        }))->globalMiddleware(function ($handler): Closure {
             // Test wrapping request in timing function...
             return function ($request, $options) use ($handler) {
                 $startedAt = Carbon::now();

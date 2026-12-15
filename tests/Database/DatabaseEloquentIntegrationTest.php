@@ -1025,7 +1025,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         Paginator::currentPageResolver(function (): int {
             return 1;
         });
-        $models = EloquentTestUser::oldest('id')->paginate(function ($total) {
+        $models = EloquentTestUser::oldest('id')->paginate(function ($total): int {
             return $total <= 3 ? 3 : 2;
         });
 
@@ -1041,7 +1041,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         Paginator::currentPageResolver(function (): int {
             return 2;
         });
-        $models = EloquentTestUser::oldest('id')->paginate(function ($total) {
+        $models = EloquentTestUser::oldest('id')->paginate(function ($total): int {
             return $total <= 3 ? 3 : 2;
         });
 
@@ -1053,7 +1053,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         Paginator::currentPageResolver(function (): int {
             return 1;
         });
-        $models = EloquentTestUser::oldest('id')->paginate(function ($total) {
+        $models = EloquentTestUser::oldest('id')->paginate(function ($total): int {
             return $total <= 3 ? 3 : 2;
         });
 
@@ -1067,7 +1067,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         Paginator::currentPageResolver(function (): int {
             return 2;
         });
-        $models = EloquentTestUser::oldest('id')->paginate(function ($total) {
+        $models = EloquentTestUser::oldest('id')->paginate(function ($total): int {
             return $total <= 3 ? 3 : 2;
         });
 
@@ -1147,7 +1147,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
             ['id' => 3, 'email' => 'foo@gmail.com'],
         ]);
 
-        CursorPaginator::currentCursorResolver(function () {
+        CursorPaginator::currentCursorResolver(function (): null {
             return null;
         });
         $models = EloquentTestUser::oldest('id')->cursorPaginate(2);
@@ -1199,7 +1199,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
 
     public function testCursorPaginatedModelCollectionRetrievalWhenNoElements()
     {
-        CursorPaginator::currentCursorResolver(function () {
+        CursorPaginator::currentCursorResolver(function (): null {
             return null;
         });
         $models = EloquentTestUser::oldest('id')->cursorPaginate(2);

@@ -11,7 +11,7 @@ class ResolvingCallbackTest extends TestCase
     public function testResolvingCallbacksAreCalledForSpecificAbstracts()
     {
         $container = new Container;
-        $container->resolving('foo', function ($object) {
+        $container->resolving('foo', function ($object): string {
             return $object->name = 'taylor';
         });
         $container->bind('foo', function (): stdClass {
@@ -25,7 +25,7 @@ class ResolvingCallbackTest extends TestCase
     public function testResolvingCallbacksAreCalled()
     {
         $container = new Container;
-        $container->resolving(function ($object) {
+        $container->resolving(function ($object): string {
             return $object->name = 'taylor';
         });
         $container->bind('foo', function (): stdClass {
@@ -39,7 +39,7 @@ class ResolvingCallbackTest extends TestCase
     public function testResolvingCallbacksAreCalledForType()
     {
         $container = new Container;
-        $container->resolving(stdClass::class, function ($object) {
+        $container->resolving(stdClass::class, function ($object): string {
             return $object->name = 'taylor';
         });
         $container->bind('foo', function (): stdClass {
@@ -54,7 +54,7 @@ class ResolvingCallbackTest extends TestCase
     {
         $container = new Container;
         $container->alias(stdClass::class, 'std');
-        $container->resolving('std', function ($object) {
+        $container->resolving('std', function ($object): string {
             return $object->name = 'taylor';
         });
         $container->bind('foo', function (): stdClass {

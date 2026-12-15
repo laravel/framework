@@ -102,7 +102,7 @@ class CacheRedisTaggedCacheReadTest extends TestCase
 
     private function expectPipeline(Client $client, array $keys, array $results): void
     {
-        $client->expects($this->once())->method('pipeline')->willReturnCallback(function ($callback) use ($keys, $results) {
+        $client->expects($this->once())->method('pipeline')->willReturnCallback(function ($callback) use ($keys, $results): array {
             $pipeline = $this->getMockBuilder(Pipeline::class)
                 ->disableOriginalConstructor()
                 ->onlyMethods(['__call'])

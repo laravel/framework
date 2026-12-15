@@ -66,7 +66,7 @@ class WithScheduleTest extends TestCase
         $this->app->forgetInstance(Schedule::class);
 
         foreach (range(1, 3) as $request) {
-            $events = $this->inClonedApplication(function ($app) {
+            $events = $this->inClonedApplication(function ($app): int {
                 $app->make(ConsoleKernel::class)->all();
 
                 return count($app->make(Schedule::class)->events());

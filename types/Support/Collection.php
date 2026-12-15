@@ -151,13 +151,13 @@ assertType('Illuminate\Support\Collection<int, array<int, int|User>>', $collecti
 assertType('Illuminate\Support\Collection<int, int>', $collection::make([3, 4])->diff([1, 2]));
 assertType('Illuminate\Support\Collection<int, string>', $collection::make(['string-1'])->diff(['string-2']));
 
-assertType('Illuminate\Support\Collection<int, int>', $collection::make([3, 4])->diffUsing([1, 2], function ($intA, $intB) {
+assertType('Illuminate\Support\Collection<int, int>', $collection::make([3, 4])->diffUsing([1, 2], function ($intA, $intB): int {
     assertType('int', $intA);
     assertType('int', $intB);
 
     return -1;
 }));
-assertType('Illuminate\Support\Collection<int, string>', $collection::make(['string-1'])->diffUsing(['string-2'], function ($stringA, $stringB) {
+assertType('Illuminate\Support\Collection<int, string>', $collection::make(['string-1'])->diffUsing(['string-2'], function ($stringA, $stringB): int {
     assertType('string', $stringA);
     assertType('string', $stringB);
 
@@ -167,13 +167,13 @@ assertType('Illuminate\Support\Collection<int, string>', $collection::make(['str
 assertType('Illuminate\Support\Collection<int, int>', $collection::make([3, 4])->diffAssoc([1, 2]));
 assertType('Illuminate\Support\Collection<string, string>', $collection::make(['string' => 'string'])->diffAssoc(['string' => 'string']));
 
-assertType('Illuminate\Support\Collection<int, int>', $collection::make([3, 4])->diffAssocUsing([1, 2], function ($intA, $intB) {
+assertType('Illuminate\Support\Collection<int, int>', $collection::make([3, 4])->diffAssocUsing([1, 2], function ($intA, $intB): int {
     assertType('int', $intA);
     assertType('int', $intB);
 
     return -1;
 }));
-assertType('Illuminate\Support\Collection<int, string>', $collection::make(['string-1'])->diffAssocUsing(['string-2'], function ($intA, $intB) {
+assertType('Illuminate\Support\Collection<int, string>', $collection::make(['string-1'])->diffAssocUsing(['string-2'], function ($intA, $intB): int {
     assertType('int', $intA);
     assertType('int', $intB);
 
@@ -183,13 +183,13 @@ assertType('Illuminate\Support\Collection<int, string>', $collection::make(['str
 assertType('Illuminate\Support\Collection<int, int>', $collection::make([3, 4])->diffKeys([1, 2]));
 assertType('Illuminate\Support\Collection<string, string>', $collection::make(['string' => 'string'])->diffKeys(['string' => 'string']));
 
-assertType('Illuminate\Support\Collection<int, int>', $collection::make([3, 4])->diffKeysUsing([1, 2], function ($intA, $intB) {
+assertType('Illuminate\Support\Collection<int, int>', $collection::make([3, 4])->diffKeysUsing([1, 2], function ($intA, $intB): int {
     assertType('int', $intA);
     assertType('int', $intB);
 
     return -1;
 }));
-assertType('Illuminate\Support\Collection<int, string>', $collection::make(['string-1'])->diffKeysUsing(['string-2'], function ($intA, $intB) {
+assertType('Illuminate\Support\Collection<int, string>', $collection::make(['string-1'])->diffKeysUsing(['string-2'], function ($intA, $intB): int {
     assertType('int', $intA);
     assertType('int', $intB);
 
@@ -216,7 +216,7 @@ assertType('Illuminate\Support\Collection<int, int|string>', $collection::make([
         return true;
     }));
 
-assertType('Illuminate\Support\Collection<int, User>', $collection->each(function ($user) {
+assertType('Illuminate\Support\Collection<int, User>', $collection->each(function ($user): null {
     assertType('User', $user);
 
     return null;
@@ -230,7 +230,7 @@ assertType('Illuminate\Support\Collection<int, User>', $collection->each(functio
 }));
 
 assertType('Illuminate\Support\Collection<int, array{string}>', $collection::make([['string']])
-    ->eachSpread(function ($int, $string) {
+    ->eachSpread(function ($int, $string): null {
         // assertType('int', $int);
         // assertType('int', $string);
 
@@ -892,7 +892,7 @@ assertType('Illuminate\Support\Collection<string, string>', $collection::make(['
 
 assertType('mixed', $collection::make([1])->sum('string'));
 assertType('mixed', $collection::make([['count' => 1]])->sum('count'));
-assertType('int<1, 2>', $collection::make(['string'])->sum(function ($string) {
+assertType('int<1, 2>', $collection::make(['string'])->sum(function ($string): int {
     assertType('string', $string);
 
     return mt_rand(1, 2);

@@ -1013,7 +1013,7 @@ class FoundationViteTest extends TestCase
                 'file' => 'assets/app-nopreload.versioned.css',
             ],
         ], $buildDir);
-        ViteFacade::usePreloadTagAttributes(function ($src, $url, $chunk, $manifest) use ($buildDir) {
+        ViteFacade::usePreloadTagAttributes(function ($src, $url, $chunk, $manifest) use ($buildDir): false|array {
             $this->assertSame([
                 'resources/js/app.js' => [
                     'src' => 'resources/js/app.js',

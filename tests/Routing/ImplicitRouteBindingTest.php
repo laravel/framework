@@ -110,7 +110,7 @@ class ImplicitRouteBindingTest extends TestCase
     {
         $this->expectNotToPerformAssertions();
 
-        $action = ['uses' => function (ImplicitRouteBindingUser $user) {
+        $action = ['uses' => function (ImplicitRouteBindingUser $user): ImplicitRouteBindingUser {
             return $user;
         }];
 

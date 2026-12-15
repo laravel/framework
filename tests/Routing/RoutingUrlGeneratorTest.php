@@ -97,7 +97,7 @@ class RoutingUrlGeneratorTest extends TestCase
         $route = new Route(['GET'], '/named-route', ['as' => 'plain']);
         $routes->add($route);
 
-        $url->formatHostUsing(function ($host) {
+        $url->formatHostUsing(function ($host): array|string {
             return str_replace('foo.com', 'foo.org', $host);
         });
 

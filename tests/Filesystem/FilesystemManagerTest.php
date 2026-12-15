@@ -4,6 +4,7 @@ namespace Illuminate\Tests\Filesystem;
 
 use Aws\Exception\CredentialsException;
 use GuzzleHttp\Promise\Create;
+use GuzzleHttp\Promise\PromiseInterface;
 use GuzzleHttp\Psr7\Response;
 use Illuminate\Contracts\Filesystem\Filesystem as FilesystemContract;
 use Illuminate\Filesystem\Filesystem;
@@ -126,7 +127,7 @@ class FilesystemManagerTest extends TestCase
                 'credentials' => [
                     'provider' => 'ecs',
                     'timeout' => 7,
-                    'client' => function ($request, $options) use (&$requests) {
+                    'client' => function ($request, $options) use (&$requests): PromiseInterface {
                         $requests++;
                         $this->assertEquals(7, $options['timeout']);
 

@@ -53,7 +53,7 @@ abstract class TestCase extends \Orchestra\Testbench\TestCase
             return new ArrayBackedJsonApiResource(['id' => (int) $id, 'name' => 'test']);
         });
 
-        $router->get('users/{userId}/with-array-relationship', function ($userId) {
+        $router->get('users/{userId}/with-array-relationship', function ($userId): UserWithArrayRelationshipResource {
             $resource = new UserWithArrayRelationshipResource(User::find($userId));
             $resource->loadedRelationshipsMap = [
                 [new ArrayBackedJsonApiResource(['id' => 99, 'name' => 'test']), 'things', '99', true],
@@ -62,7 +62,7 @@ abstract class TestCase extends \Orchestra\Testbench\TestCase
             return $resource;
         });
 
-        $router->get('users/{userId}/with-duplicate-instances', function ($userId) {
+        $router->get('users/{userId}/with-duplicate-instances', function ($userId): UserWithArrayRelationshipResource {
             $instance1 = User::find($userId);
             $instance2 = User::find($userId);
 

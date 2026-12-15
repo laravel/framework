@@ -974,7 +974,7 @@ class SupportHelpersTest extends TestCase
             );
         }));
 
-        $this->assertEquals(10, optional(5, function ($number) {
+        $this->assertEquals(10, optional(5, function ($number): int|float {
             return $number * 2;
         }));
     }
@@ -1107,7 +1107,7 @@ class SupportHelpersTest extends TestCase
             }
 
             throw new RuntimeException;
-        }, function ($attempt, $exception) {
+        }, function ($attempt, $exception): int|float {
             $this->assertInstanceOf(RuntimeException::class, $exception);
 
             return $attempt * 100;
@@ -1214,7 +1214,7 @@ class SupportHelpersTest extends TestCase
 
     public function testTransform()
     {
-        $this->assertEquals(10, transform(5, function ($value) {
+        $this->assertEquals(10, transform(5, function ($value): int|float {
             return $value * 2;
         }));
 
@@ -1240,7 +1240,7 @@ class SupportHelpersTest extends TestCase
     {
         $this->assertEquals(10, with(10));
 
-        $this->assertEquals(10, with(5, function ($five) {
+        $this->assertEquals(10, with(5, function ($five): int|float {
             return $five + 5;
         }));
     }
@@ -1759,7 +1759,7 @@ class SupportHelpersTest extends TestCase
     {
         SupportLazyClass::$constructorCalled = false;
 
-        $instance = lazy(SupportLazyClass::class, function (SupportLazyClass $instance) {
+        $instance = lazy(SupportLazyClass::class, function (SupportLazyClass $instance): SupportLazyClass {
             $instance->__construct('foo');
 
             return $instance;
@@ -1944,7 +1944,7 @@ class SupportHelpersTest extends TestCase
     {
         SupportLazyClass::$constructorCalled = false;
 
-        $instance = lazy(function (SupportLazyClass $instance) {
+        $instance = lazy(function (SupportLazyClass $instance): SupportLazyClass {
             $instance->__construct('foo');
 
             return $instance;
@@ -2070,7 +2070,7 @@ class SupportHelpersTest extends TestCase
     {
         SupportLazyClass::$constructorCalled = false;
 
-        $instance = proxy(SupportLazyClass::class, function (SupportLazyClass $proxy) {
+        $instance = proxy(SupportLazyClass::class, function (SupportLazyClass $proxy): SupportLazyClass {
             $proxy->__construct('foo');
 
             return $proxy;
@@ -2147,7 +2147,7 @@ class SupportHelpersTest extends TestCase
     {
         SupportLazyClass::$constructorCalled = false;
 
-        $instance = proxy(function (SupportLazyClass $proxy) {
+        $instance = proxy(function (SupportLazyClass $proxy): SupportLazyClass {
             $proxy->__construct('foo');
 
             return $proxy;

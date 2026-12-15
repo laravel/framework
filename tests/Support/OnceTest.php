@@ -376,7 +376,7 @@ class OnceTest extends TestCase
 
             public function null()
             {
-                return once(function () {
+                return once(function (): null {
                     $this->i++;
 
                     return null;

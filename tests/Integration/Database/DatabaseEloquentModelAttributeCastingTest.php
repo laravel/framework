@@ -351,10 +351,10 @@ class TestEloquentModelWithAttributeCast extends Model
     public function uppercase(): Attribute
     {
         return Attribute::make(
-            function ($value) {
+            function ($value): string {
                 return strtoupper($value);
             },
-            function ($value) {
+            function ($value): string {
                 return strtoupper($value);
             }
         );
@@ -389,7 +389,7 @@ class TestEloquentModelWithAttributeCast extends Model
             function ($value) {
                 return json_decode($value, true);
             },
-            function ($value) {
+            function ($value): string|false {
                 return json_encode($value);
             }
         );
@@ -409,7 +409,7 @@ class TestEloquentModelWithAttributeCast extends Model
 
     public function password(): Attribute
     {
-        return new Attribute(null, function ($value) {
+        return new Attribute(null, function ($value): string {
             return hash('sha256', $value);
         });
     }
@@ -457,7 +457,7 @@ class TestEloquentModelWithAttributeCast extends Model
 
     public function virtualNullCached(): Attribute
     {
-        return Attribute::get(function () {
+        return Attribute::get(function (): null {
             $this->virtualNullCalls++;
 
             return null;

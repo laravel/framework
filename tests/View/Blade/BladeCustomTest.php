@@ -18,7 +18,7 @@ class BladeCustomTest extends AbstractBladeTestCase
 
     public function testCustomExtensionsAreCompiled()
     {
-        $this->compiler->extend(function ($value) {
+        $this->compiler->extend(function ($value): array|string {
             return str_replace('foo', 'bar', $value);
         });
         $this->assertSame('bar', $this->compiler->compileString('foo'));

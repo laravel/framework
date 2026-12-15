@@ -196,7 +196,7 @@ class RoutingRouteTest extends TestCase
     public function testNotModifiedResponseIsProperlyReturned()
     {
         $router = $this->getRouter();
-        $router->get('test', function () {
+        $router->get('test', function (): SymfonyResponse {
             return (new SymfonyResponse('test', 304, ['foo' => 'bar']))->setLastModified(new DateTime);
         });
 
@@ -1067,7 +1067,7 @@ class RoutingRouteTest extends TestCase
         $router->get('foo/{bar}', ['middleware' => SubstituteBindings::class, 'uses' => function ($name) {
             return $name;
         }]);
-        $router->bind('bar', function ($value) {
+        $router->bind('bar', function ($value): string {
             return strtoupper($value);
         });
         $this->assertSame('TAYLOR', $router->dispatch(Request::create('foo/taylor', 'GET'))->getContent());
@@ -1162,7 +1162,7 @@ class RoutingRouteTest extends TestCase
         $router->get('foo/{bar}', ['middleware' => SubstituteBindings::class, 'uses' => function ($name) {
             return $name;
         }]);
-        $router->model('bar', RouteModelBindingNullStub::class, function ($value) {
+        $router->model('bar', RouteModelBindingNullStub::class, function ($value): string {
             return (new RouteModelBindingClosureStub)->findAlternate($value);
         });
         $this->assertSame('tayloralt', $router->dispatch(Request::create('foo/TAYLOR', 'GET'))->getContent());
@@ -1443,7 +1443,7 @@ class RoutingRouteTest extends TestCase
     public function testRoutePreservingOriginalParametersState()
     {
         $router = $this->getRouter();
-        $router->bind('bar', function ($value) {
+        $router->bind('bar', function ($value): int {
             return strlen($value);
         });
         $router->get('foo/{bar}', [

@@ -2111,7 +2111,7 @@ class DatabaseEloquentModelTest extends TestCase
         $events->allows('forget');
         EloquentModelSaveStub::observe(EloquentTestObserverStub::class);
 
-        $model = EloquentModelSaveStub::withoutEvents(function () {
+        $model = EloquentModelSaveStub::withoutEvents(function (): EloquentModelSaveStub {
             $model = new EloquentModelSaveStub;
             $model->save();
 

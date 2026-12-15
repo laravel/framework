@@ -5,6 +5,7 @@ namespace Illuminate\Tests\Foundation\Cloud;
 use Closure;
 use Exception;
 use Illuminate\Auth\GenericUser;
+use Illuminate\Console\Application;
 use Illuminate\Console\Events\ScheduledTaskFinished;
 use Illuminate\Console\Events\ScheduledTaskStarting;
 use Illuminate\Console\Scheduling\Schedule;
@@ -4347,7 +4348,7 @@ class ExceptionReportingTest extends TestCase
 
     protected function getArtisan(): \Illuminate\Console\Application
     {
-        return (function () {
+        return (function (): Application {
             return $this->getArtisan();
         })->call($this->app->make(\Illuminate\Contracts\Console\Kernel::class));
     }

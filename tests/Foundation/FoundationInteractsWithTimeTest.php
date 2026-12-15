@@ -31,7 +31,7 @@ class FoundationInteractsWithTimeTest extends TestCase
 
     public function testFreezeTimeReturnsCallbackResultEvenWhenNull()
     {
-        $actual = $this->freezeTime(function () {
+        $actual = $this->freezeTime(function (): null {
             return null;
         });
 
@@ -61,7 +61,7 @@ class FoundationInteractsWithTimeTest extends TestCase
 
     public function testFreezeSecondReturnsCallbackResultEvenWhenNull()
     {
-        $actual = $this->freezeSecond(function () {
+        $actual = $this->freezeSecond(function (): null {
             return null;
         });
 

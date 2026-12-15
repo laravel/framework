@@ -115,14 +115,14 @@ class ContainerCallTest extends TestCase
     public function testClosureCallWithInjectedDependency()
     {
         $container = new Container;
-        $resolved = $container->call(function (ContainerCallConcreteStub $stub) {
+        $resolved = $container->call(function (ContainerCallConcreteStub $stub): ContainerCallConcreteStub {
             return $stub;
         }, ['foo' => 'bar']);
 
         $this->assertInstanceOf(ContainerCallConcreteStub::class, $resolved);
 
         $given = new ContainerCallConcreteStub;
-        $resolved = $container->call(function (ContainerCallConcreteStub $stub) {
+        $resolved = $container->call(function (ContainerCallConcreteStub $stub): ContainerCallConcreteStub {
             return $stub;
         }, ['foo' => 'bar', 'stub' => $given]);
 
@@ -132,14 +132,14 @@ class ContainerCallTest extends TestCase
     public function testCallWithDependencies()
     {
         $container = new Container;
-        $result = $container->call(function (stdClass $foo, $bar = []) {
+        $result = $container->call(function (stdClass $foo, $bar = []): array {
             return func_get_args();
         });
 
         $this->assertInstanceOf(stdClass::class, $result[0]);
         $this->assertSame([], $result[1]);
 
-        $result = $container->call(function (stdClass $foo, $bar = []) {
+        $result = $container->call(function (stdClass $foo, $bar = []): array {
             return func_get_args();
         }, ['bar' => 'taylor']);
 
@@ -147,7 +147,7 @@ class ContainerCallTest extends TestCase
         $this->assertSame('taylor', $result[1]);
 
         $stub = new ContainerCallConcreteStub;
-        $result = $container->call(function (stdClass $foo, ContainerCallConcreteStub $bar) {
+        $result = $container->call(function (stdClass $foo, ContainerCallConcreteStub $bar): array {
             return func_get_args();
         }, [ContainerCallConcreteStub::class => $stub]);
 
@@ -155,7 +155,7 @@ class ContainerCallTest extends TestCase
         $this->assertSame($stub, $result[1]);
 
         // Wrap a function...
-        $result = $container->wrap(function (stdClass $foo, $bar = []) {
+        $result = $container->wrap(function (stdClass $foo, $bar = []): array {
             return func_get_args();
         }, ['bar' => 'taylor']);
 
@@ -179,7 +179,7 @@ class ContainerCallTest extends TestCase
             ];
         });
 
-        $result = $container->call(function (stdClass $foo, ContainerCallConcreteStub ...$bar) {
+        $result = $container->call(function (stdClass $foo, ContainerCallConcreteStub ...$bar): array {
             return func_get_args();
         });
 
@@ -259,7 +259,7 @@ class ContainerCallTest extends TestCase
     {
         $container = new Container;
 
-        $result = $container->call(function (?ContainerCallConcreteStub $stub = null) {
+        $result = $container->call(function (?ContainerCallConcreteStub $stub = null): ?ContainerCallConcreteStub {
             return $stub;
         });
 
@@ -271,7 +271,7 @@ class ContainerCallTest extends TestCase
         $container = new Container;
         $container->bind(ContainerCallConcreteStub::class);
 
-        $result = $container->call(function (?ContainerCallConcreteStub $stub = null) {
+        $result = $container->call(function (?ContainerCallConcreteStub $stub = null): ?ContainerCallConcreteStub {
             return $stub;
         });
 

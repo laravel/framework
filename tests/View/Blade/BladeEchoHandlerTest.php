@@ -94,7 +94,7 @@ class BladeEchoHandlerTest extends AbstractBladeTestCase
     public static function handlerWorksWithIterableDataProvider(): array
     {
         return [
-            ['{{[1,"two",3]}}', function (iterable $arr) {
+            ['{{[1,"two",3]}}', function (iterable $arr): string {
                 return implode(', ', $arr);
             }, '1, two, 3'],
         ];

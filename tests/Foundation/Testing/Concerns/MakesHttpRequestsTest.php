@@ -74,7 +74,7 @@ class MakesHttpRequestsTest extends TestCase
 
     public function testWithBasicAuthSetsAuthorizationHeader()
     {
-        $callback = function ($username, $password) {
+        $callback = function ($username, $password): string {
             return base64_encode("$username:$password");
         };
 

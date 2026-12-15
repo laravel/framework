@@ -1557,7 +1557,7 @@ class SupportStringableTest extends TestCase
     public function testReplaceMatches()
     {
         $stringable = $this->stringable('Hello world!');
-        $result = $stringable->replaceMatches('/world/', function ($match) {
+        $result = $stringable->replaceMatches('/world/', function ($match): string {
             return strtoupper($match[0]);
         });
 

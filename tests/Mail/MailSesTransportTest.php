@@ -135,7 +135,7 @@ class MailSesTransportTest extends TestCase
 
         $container->instance('view', $this->createMock(Factory::class));
 
-        $container->bind('events', function () {
+        $container->bind('events', function (): null {
             return null;
         });
 

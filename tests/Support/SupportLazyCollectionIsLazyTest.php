@@ -431,13 +431,13 @@ class SupportLazyCollectionIsLazyTest extends TestCase
         $data = $this->make([1, 2, 3, 4, 5]);
 
         $this->assertDoesNotEnumerateCollection($data, function ($collection): void {
-            $collection->flatMap(function ($values) {
+            $collection->flatMap(function ($values): int|float {
                 return array_sum($values);
             });
         });
 
         $this->assertEnumeratesCollection($data, 3, function ($collection): void {
-            $collection->flatMap(function ($value) {
+            $collection->flatMap(function ($value): array {
                 return range(1, $value);
             })->take(5)->all();
         });
@@ -488,13 +488,13 @@ class SupportLazyCollectionIsLazyTest extends TestCase
     public function testGroupByIsLazy()
     {
         $this->assertDoesNotEnumerate(function ($collection): void {
-            $collection->groupBy(function ($value) {
+            $collection->groupBy(function ($value): int {
                 return $value % 5;
             });
         });
 
         $this->assertEnumeratesOnce(function ($collection): void {
-            $collection->groupBy(function ($value) {
+            $collection->groupBy(function ($value): int {
                 return $value % 5;
             })->all();
         });
@@ -693,13 +693,13 @@ class SupportLazyCollectionIsLazyTest extends TestCase
     public function testMapIsLazy()
     {
         $this->assertDoesNotEnumerate(function ($collection): void {
-            $collection->map(function ($value) {
+            $collection->map(function ($value): int|float {
                 return $value + 1;
             });
         });
 
         $this->assertEnumerates(2, function ($collection): void {
-            $collection->map(function ($value) {
+            $collection->map(function ($value): int|float {
                 return $value + 1;
             })->take(2)->all();
         });
@@ -939,7 +939,7 @@ class SupportLazyCollectionIsLazyTest extends TestCase
         });
 
         $this->assertEnumeratesOnce(function ($collection): void {
-            $collection->reduce(function ($total, $value) {
+            $collection->reduce(function ($total, $value): float|int|array {
                 return $total + $value;
             }, 0);
         });
@@ -965,13 +965,13 @@ class SupportLazyCollectionIsLazyTest extends TestCase
     public function testRejectIsLazy()
     {
         $this->assertDoesNotEnumerate(function ($collection): void {
-            $collection->reject(function ($value) {
+            $collection->reject(function ($value): int {
                 return $value % 2;
             });
         });
 
         $this->assertEnumeratesOnce(function ($collection): void {
-            $collection->reject(function ($value) {
+            $collection->reject(function ($value): int {
                 return $value % 2;
             })->all();
         });

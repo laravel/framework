@@ -936,7 +936,7 @@ class ValidationEmailRuleTest extends TestCase
     {
         $container = Container::getInstance();
 
-        $container->bind('translator', function () {
+        $container->bind('translator', function (): Translator {
             $translator = new Translator(
                 new ArrayLoader, 'en'
             );

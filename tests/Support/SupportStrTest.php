@@ -2166,7 +2166,7 @@ class SupportStrTest extends TestCase
 
         $this->assertSame('foo baZ baR', $result);
 
-        $result = Str::replaceMatches('/(\d+)/', function ($match) {
+        $result = Str::replaceMatches('/(\d+)/', function ($match): int|float {
             return $match[1] * 2;
         }, 'foo 123 bar 456');
 

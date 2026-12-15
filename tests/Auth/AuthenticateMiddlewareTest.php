@@ -244,7 +244,7 @@ class AuthenticateMiddlewareTest extends TestCase
      */
     protected function createAuthDriver($authenticated)
     {
-        return new RequestGuard(function () use ($authenticated) {
+        return new RequestGuard(function () use ($authenticated): ?stdClass {
             return $authenticated ? new stdClass : null;
         }, new Request, Double::for(EloquentUserProvider::class));
     }

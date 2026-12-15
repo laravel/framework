@@ -39,7 +39,7 @@ class ContainerExtendTest extends TestCase
     public function testExtendInstancesArePreserved()
     {
         $container = new Container;
-        $container->bind('foo', function () {
+        $container->bind('foo', function (): stdClass {
             $obj = new stdClass;
             $obj->foo = 'bar';
 
@@ -165,7 +165,7 @@ class ContainerExtendTest extends TestCase
     public function testUnsetExtend()
     {
         $container = new Container;
-        $container->bind('foo', function () {
+        $container->bind('foo', function (): stdClass {
             $obj = new stdClass;
             $obj->foo = 'bar';
 
