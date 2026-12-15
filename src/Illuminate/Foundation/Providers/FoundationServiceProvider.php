@@ -106,7 +106,7 @@ class FoundationServiceProvider extends AggregateServiceProvider
                 return response()->json(app(Vite::class)->prefetchAssets(
                     (array) $request->query('entrypoints', []),
                     $request->query('build'),
-                ))->header('Cache-Control', 'public, max-age='.max(0, (int) $request->query('expires') - now()->getTimestamp()).', immutable');
+                ))->header('Cache-Control', 'public, max-age=31536000, immutable');
             })->name('vite.prefetch');
         });
     }
