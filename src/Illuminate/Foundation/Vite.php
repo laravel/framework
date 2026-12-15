@@ -688,7 +688,7 @@ class Vite implements Htmlable
                         return link
                     }
 
-                    const isAlreadyLoaded = (asset) => document.querySelector(`link[href="\${CSS.escape(asset.href)}"]`) !== null
+                    const isntAlreadyLoaded = (asset) => document.querySelector(`link[href="\${CSS.escape(asset.href)}"]`) === null
 
                     const loadNext = (assets, count) => window.setTimeout(() => {
                         if (count > assets.length) {
@@ -717,7 +717,7 @@ class Vite implements Htmlable
 
                     fetch({$url}, { priority: 'low' })
                         .then((response) => response.json())
-                        .then((assets) => loadNext(assets.filter((asset) => ! isAlreadyLoaded(asset)), {$concurrency}))
+                        .then((assets) => loadNext(assets.filter(isntAlreadyLoaded), {$concurrency}))
                         .catch(() => {})
                 }))
             </script>
