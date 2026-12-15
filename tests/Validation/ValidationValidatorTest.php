@@ -729,6 +729,23 @@ class ValidationValidatorTest extends TestCase
         $this->assertSame('empty is not a valid email', $v->messages()->first('email'));
     }
 
+    public function testUnlessRulesRespectPlaceholderCase()
+    {
+        $trans = $this->getIlluminateArrayTranslator();
+        $trans->addLines([
+            'validation.missing_unless' => 'Missing unless :Other is :Value.',
+            'validation.present_unless' => 'Present unless :OTHER is :VALUE.',
+        ], 'en');
+
+        $v = new Validator($trans, ['status' => 'draft', 'title' => 'Example'], [
+            'title' => 'missing_unless:status,published',
+            'body' => 'present_unless:status,published',
+        ]);
+
+        $this->assertSame('Missing unless Status is Published.', $v->errors()->first('title'));
+        $this->assertSame('Present unless STATUS is PUBLISHED.', $v->errors()->first('body'));
+    }
+
     public function testCapitalizedDisplayableValuesAreReplaced()
     {
         // accepted_if
