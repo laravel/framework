@@ -6,7 +6,6 @@ use Closure;
 use Illuminate\Console\CommandInput;
 use Illuminate\Console\OutputStyle;
 use Illuminate\Contracts\Support\Arrayable;
-use Illuminate\Support\Str;
 use Symfony\Component\Console\Formatter\OutputFormatterStyle;
 use Symfony\Component\Console\Helper\Table;
 use Symfony\Component\Console\Input\InputInterface;
@@ -391,7 +390,7 @@ trait InteractsWithIO
      */
     public function alert($string, $verbosity = null)
     {
-        $length = Str::length(strip_tags($string)) + 12;
+        $length = mb_strwidth(strip_tags($string)) + 12;
 
         $this->comment(str_repeat('*', $length), $verbosity);
         $this->comment('*     '.$string.'     *', $verbosity);
