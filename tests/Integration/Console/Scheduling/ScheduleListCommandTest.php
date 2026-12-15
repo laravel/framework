@@ -29,14 +29,14 @@ class ScheduleListCommandTest extends TestCase
         $this->schedule = $this->app->make(Schedule::class);
     }
 
-    public function testDisplayEmptySchedule()
+    public function testDisplayEmptySchedule(): void
     {
         $this->artisan(ScheduleListCommand::class)
             ->assertSuccessful()
             ->expectsOutputToContain('No scheduled tasks have been defined.');
     }
 
-    public function testDisplayEmptyScheduleAsJson()
+    public function testDisplayEmptyScheduleAsJson(): void
     {
         $this->withoutMockingConsoleOutput()->artisan(ScheduleListCommand::class, ['--json' => true]);
         $output = Artisan::output();
@@ -45,7 +45,7 @@ class ScheduleListCommandTest extends TestCase
         $this->assertJsonStringEqualsJsonString('[]', $output);
     }
 
-    public function testDisplaySchedule()
+    public function testDisplaySchedule(): void
     {
         $this->schedule->command(FooCommand::class)->quarterly();
         $this->schedule->command('inspire')->twiceDaily(14, 18);
@@ -79,7 +79,7 @@ class ScheduleListCommandTest extends TestCase
             ->expectsOutput('  * *     * *      *  Closure at: '.$closureFilePath.':'.$closureLineNumber.'  Next Due: 1 minute from now');
     }
 
-    public function testDisplayScheduleAsJson()
+    public function testDisplayScheduleAsJson(): void
     {
         $this->schedule->command(FooCommand::class)->quarterly();
         $this->schedule->command('inspire')->twiceDaily(14, 18);
@@ -124,7 +124,7 @@ class ScheduleListCommandTest extends TestCase
         $this->assertStringContainsString('ScheduleListCommandTest.php', $data[8]['command']);
     }
 
-    public function testDisplayScheduleAsJsonWithEnvironmentData()
+    public function testDisplayScheduleAsJsonWithEnvironmentData(): void
     {
         $environment = 'production';
         $this->schedule->command(FooCommand::class)->quarterly()->environments($environment);
@@ -142,7 +142,7 @@ class ScheduleListCommandTest extends TestCase
         $this->assertContains($environment, $data[0]['environments']);
     }
 
-    public function testDisplayScheduleAsJsonWithOnOneServerData()
+    public function testDisplayScheduleAsJsonWithOnOneServerData(): void
     {
         $this->schedule->command(FooCommand::class)->quarterly()->onOneServer();
         $this->schedule->command('inspire')->everyMinute();
@@ -160,7 +160,7 @@ class ScheduleListCommandTest extends TestCase
         $this->assertSame([true, false, true], array_column($data, 'on_one_server'));
     }
 
-    public function testDisplayScheduleWithEnvironmentFilterAsJson()
+    public function testDisplayScheduleWithEnvironmentFilterAsJson(): void
     {
         $this->schedule->command(FooCommand::class)->environments('production')->everyMinute();
         $this->schedule->command('inspire')->environments('local')->everyTwoMinutes();
@@ -188,7 +188,7 @@ class ScheduleListCommandTest extends TestCase
         $this->assertSame([], $data[1]['environments']);
     }
 
-    public function testDisplayScheduleWithMultipleEnvironmentFilterAsJson()
+    public function testDisplayScheduleWithMultipleEnvironmentFilterAsJson(): void
     {
         $this->schedule->command(FooCommand::class)->environments('production')->everyMinute();
         $this->schedule->command('foobar', ['a' => 'b'])->environments(['staging', 'local'])->everyTwoMinutes();
@@ -219,7 +219,7 @@ class ScheduleListCommandTest extends TestCase
         $this->assertSame([], $data[2]['environments']);
     }
 
-    public function testDisplayScheduleWithSortAsJson()
+    public function testDisplayScheduleWithSortAsJson(): void
     {
         $this->schedule->command(FooCommand::class)->quarterly();
         $this->schedule->command('inspire')->twiceDaily(14, 18);
@@ -250,7 +250,7 @@ class ScheduleListCommandTest extends TestCase
         $this->assertSame('php artisan foo:command', $data[2]['command']);
     }
 
-    public function testDisplayScheduleAsJsonWithTimezone()
+    public function testDisplayScheduleAsJsonWithTimezone(): void
     {
         $this->schedule->command('inspire')->daily();
 
@@ -270,7 +270,7 @@ class ScheduleListCommandTest extends TestCase
         $this->assertSame('php artisan inspire', $data[0]['command']);
     }
 
-    public function testDisplayScheduleAsJsonUsesTheEventsOwnExpressionAndTimezone()
+    public function testDisplayScheduleAsJsonUsesTheEventsOwnExpressionAndTimezone(): void
     {
         $this->schedule->command('inspire')->cron('0 9 * * *')->timezone('Europe/Zurich');
         $this->schedule->command('inspire')->cron('0 9 * * *')->timezone(new DateTimeZone('America/New_York'));
@@ -295,7 +295,7 @@ class ScheduleListCommandTest extends TestCase
     }
 
     #[DataProvider('daylightSavingTimeDatesProvider')]
-    public function testDisplayScheduleAsJsonExpressionDoesNotChangeAcrossDaylightSavingTime($now)
+    public function testDisplayScheduleAsJsonExpressionDoesNotChangeAcrossDaylightSavingTime($now): void
     {
         Carbon::setTestNow($now);
 
@@ -317,7 +317,7 @@ class ScheduleListCommandTest extends TestCase
         ];
     }
 
-    public function testDisplayScheduleAsJsonUsesTheScheduleTimezone()
+    public function testDisplayScheduleAsJsonUsesTheScheduleTimezone(): void
     {
         config(['app.schedule_timezone' => 'Europe/Zurich']);
         $this->app->forgetInstance(Schedule::class);
@@ -331,7 +331,7 @@ class ScheduleListCommandTest extends TestCase
         $this->assertSame('Europe/Zurich', $data[0]['timezone']);
     }
 
-    public function testDisplayScheduleAsJsonIgnoresTheAppTimezoneForEventsWithTheirOwnTimezone()
+    public function testDisplayScheduleAsJsonIgnoresTheAppTimezoneForEventsWithTheirOwnTimezone(): void
     {
         config(['app.timezone' => 'Europe/Zurich']);
 
@@ -344,7 +344,7 @@ class ScheduleListCommandTest extends TestCase
         $this->assertSame('America/New_York', $data[0]['timezone']);
     }
 
-    public function testDisplayScheduleAsJsonDoesNotSplitEventsIntoMultipleRows()
+    public function testDisplayScheduleAsJsonDoesNotSplitEventsIntoMultipleRows(): void
     {
         $this->schedule->command('inspire')->cron('0 0 1 1-12/3 *')->timezone('Asia/Tokyo');
 
@@ -356,7 +356,7 @@ class ScheduleListCommandTest extends TestCase
         $this->assertSame('Asia/Tokyo', $data[0]['timezone']);
     }
 
-    public function testDisplayScheduleAsJsonConvertsEventsToTheTimezoneOption()
+    public function testDisplayScheduleAsJsonConvertsEventsToTheTimezoneOption(): void
     {
         $this->schedule->command('inspire')->cron('0 9 * * *')->timezone('Europe/Zurich');
         $this->schedule->command('inspire')->daily();
@@ -497,7 +497,7 @@ class ScheduleListCommandTest extends TestCase
     }
 
     #[DataProvider('expressionTimezoneConversionProvider')]
-    public function testExpressionTimezoneConversion($expression, $eventTimezone, $displayTimezone, $expectedExpressions)
+    public function testExpressionTimezoneConversion($expression, $eventTimezone, $displayTimezone, $expectedExpressions): void
     {
         $this->schedule->command('inspire')->cron($expression)->timezone($eventTimezone);
 
@@ -516,7 +516,7 @@ class ScheduleListCommandTest extends TestCase
         }
     }
 
-    public function testExpressionTimezoneConversionUsesOffsetAtNextRunDate()
+    public function testExpressionTimezoneConversionUsesOffsetAtNextRunDate(): void
     {
         // Listed during BST (UTC+1), but both events next run after DST has
         // ended, so they convert with the UTC+0 offset in effect when they run.
@@ -535,7 +535,7 @@ class ScheduleListCommandTest extends TestCase
         $this->assertSame(['0 0 30 10 *', '0 23 29 6 *'], array_column($data, 'expression'));
     }
 
-    public function testExpressionTimezoneConversionAcrossDstTransitionUsesOffsetAtNextRunDate()
+    public function testExpressionTimezoneConversionAcrossDstTransitionUsesOffsetAtNextRunDate(): void
     {
         Carbon::setTestNow('2024-10-26 22:30:00 UTC');
 
@@ -551,7 +551,7 @@ class ScheduleListCommandTest extends TestCase
         $this->assertSame(['0 1,23 * * *'], array_column($data, 'expression'));
     }
 
-    public function testExpressionTimezoneConversionForMonthlyEventWhoseNextRunsStraddleDstTransition()
+    public function testExpressionTimezoneConversionForMonthlyEventWhoseNextRunsStraddleDstTransition(): void
     {
         // The next run (October 1st) is in BST (UTC+1), the one after (November 1st) is in GMT (UTC+0).
         Carbon::setTestNow('2024-09-15');
@@ -568,7 +568,7 @@ class ScheduleListCommandTest extends TestCase
         $this->assertSame(['0 8 1 * *'], array_column($data, 'expression'));
     }
 
-    public function testDisplayScheduleCliSplitsExpressionWhenMixedCarry()
+    public function testDisplayScheduleCliSplitsExpressionWhenMixedCarry(): void
     {
         // 13+8=21 (no carry), 17+8=1 (carry +1) — the fixed day forces two CLI rows
         $this->schedule->command('inspire')->cron('0 13,17 1 * *')->timezone('America/Los_Angeles');
@@ -579,7 +579,7 @@ class ScheduleListCommandTest extends TestCase
             ->expectsOutputToContain('0 1  2 * *');
     }
 
-    public function testDisplayScheduleCliMergesMixedCarryWhenDaysAreWildcards()
+    public function testDisplayScheduleCliMergesMixedCarryWhenDaysAreWildcards(): void
     {
         // 13+8=21 (no carry), 17+8=1 (carry +1) — wildcard days merge into one CLI row
         $this->schedule->command('inspire')->twiceDaily(13, 17)->timezone('America/Los_Angeles');
@@ -589,7 +589,7 @@ class ScheduleListCommandTest extends TestCase
             ->expectsOutputToContain('0 1,21 * * *');
     }
 
-    public function testDisplayScheduleCliConvertsExpression()
+    public function testDisplayScheduleCliConvertsExpression(): void
     {
         // 8:00 AM LA (UTC-8 in January) = 16:00 UTC
         $this->schedule->command('inspire')->dailyAt('08:00')->timezone('America/Los_Angeles');
@@ -599,7 +599,7 @@ class ScheduleListCommandTest extends TestCase
             ->expectsOutputToContain('0 16 * * *');
     }
 
-    public function testDisplayScheduleAsJsonInVerboseMode()
+    public function testDisplayScheduleAsJsonInVerboseMode(): void
     {
         $this->schedule->command(FooCommand::class)->quarterly();
         $this->schedule->command('inspire')->everyMinute();
@@ -628,7 +628,7 @@ class ScheduleListCommandTest extends TestCase
         $this->assertStringContainsString('ScheduleListCommandTest.php', $data[2]['command']);
     }
 
-    public function testDisplayScheduleWithSort()
+    public function testDisplayScheduleWithSort(): void
     {
         $this->schedule->command(FooCommand::class)->quarterly();
         $this->schedule->command('inspire')->twiceDaily(14, 18);
@@ -662,7 +662,7 @@ class ScheduleListCommandTest extends TestCase
             ->expectsOutput('  0 0     1 1-12/3 *  php artisan foo:command .... Next Due: 3 months from now');
     }
 
-    public function testDisplayScheduleInVerboseMode()
+    public function testDisplayScheduleInVerboseMode(): void
     {
         $this->schedule->command(FooCommand::class)->everyMinute();
 
@@ -672,7 +672,7 @@ class ScheduleListCommandTest extends TestCase
             ->expectsOutput('             ⇁ This is the description of the command.');
     }
 
-    public function testDisplayScheduleSubMinute()
+    public function testDisplayScheduleSubMinute(): void
     {
         $this->schedule->command('inspire')->weekly()->everySecond();
         $this->schedule->command('inspire')->everyTwoSeconds();
@@ -693,7 +693,7 @@ class ScheduleListCommandTest extends TestCase
             ->expectsOutput('  * * * * * 30s  php artisan inspire ........... Next Due: 30 seconds from now');
     }
 
-    public function testClosureCommandsMayBeScheduled()
+    public function testClosureCommandsMayBeScheduled(): void
     {
         $closure = function (): void {
         };

@@ -8,7 +8,7 @@ use function dirname;
 
 class RouteCachingTest extends TestCase
 {
-    public function testWildcardCatchAllRoutes()
+    public function testWildcardCatchAllRoutes(): void
     {
         $this->routes(dirname(__DIR__, 2).'/Routing/Fixtures/wildcard_catch_all_routes.php');
 
@@ -16,7 +16,7 @@ class RouteCachingTest extends TestCase
         $this->get('/bar')->assertSee('Wildcard route');
     }
 
-    public function testRedirectRoutes()
+    public function testRedirectRoutes(): void
     {
         $this->routes(dirname(__DIR__, 2).'/Routing/Fixtures/redirect_routes.php');
 
@@ -25,7 +25,7 @@ class RouteCachingTest extends TestCase
         $this->get('/foo/1')->assertRedirect('/foo/1/bar');
     }
 
-    public function testQueryRoutes()
+    public function testQueryRoutes(): void
     {
         $this->routes(dirname(__DIR__, 2).'/Routing/Fixtures/query_routes.php');
 

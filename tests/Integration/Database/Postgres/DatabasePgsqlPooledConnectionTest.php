@@ -26,7 +26,7 @@ class DatabasePgsqlPooledConnectionTest extends PostgresTestCase
         ]));
     }
 
-    public function testPooledAndDirectConnectionsUseExpectedPrepareModes()
+    public function testPooledAndDirectConnectionsUseExpectedPrepareModes(): void
     {
         $this->assertTrue(
             DB::connection('pgsql')->getPdo()->getAttribute(PDO::ATTR_EMULATE_PREPARES)
@@ -37,12 +37,12 @@ class DatabasePgsqlPooledConnectionTest extends PostgresTestCase
         );
     }
 
-    public function testRuntimeSchemaInspectionWorksThroughPooledConnection()
+    public function testRuntimeSchemaInspectionWorksThroughPooledConnection(): void
     {
         $this->assertIsBool(DB::connection('pgsql')->getSchemaBuilder()->hasTable('migrations'));
     }
 
-    public function testEloquentModelsStayOnTheDirectConnection()
+    public function testEloquentModelsStayOnTheDirectConnection(): void
     {
         $direct = DB::connection('pgsql::direct');
         $schema = $direct->getSchemaBuilder();
@@ -71,7 +71,7 @@ class DatabasePgsqlPooledConnectionTest extends PostgresTestCase
         }
     }
 
-    public function testPooledConnectionCanBindBooleansWithEmulatedPrepares()
+    public function testPooledConnectionCanBindBooleansWithEmulatedPrepares(): void
     {
         $schema = DB::connection('pgsql::direct')->getSchemaBuilder();
 

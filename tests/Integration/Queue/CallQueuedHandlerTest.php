@@ -202,7 +202,7 @@ class CallQueuedHandlerTestJob
 
     public static $handled = false;
 
-    public function handle()
+    public function handle(): void
     {
         static::$handled = true;
     }
@@ -235,7 +235,7 @@ class CallQueuedHandlerTestJobWithMiddleware extends AbstractCallQueuedHandlerTe
 
     public static $handled = false;
 
-    public function handle()
+    public function handle(): void
     {
         static::$handled = true;
     }

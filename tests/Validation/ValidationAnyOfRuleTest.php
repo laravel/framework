@@ -23,7 +23,7 @@ class ValidationAnyOfRuleTest extends TestCase
     private array $dotNotationNestedRules;
     private array $nestedRules;
 
-    public function testBasicValidation()
+    public function testBasicValidation(): void
     {
         $rule = Rule::anyOf([
             ['required', 'uuid:4'],
@@ -69,7 +69,7 @@ class ValidationAnyOfRuleTest extends TestCase
         $this->assertFalse($validator->passes());
     }
 
-    public function testBasicStringValidation()
+    public function testBasicStringValidation(): void
     {
         $rule = Rule::anyOf([
             'required|uuid:4',
@@ -115,7 +115,7 @@ class ValidationAnyOfRuleTest extends TestCase
         $this->assertFalse($validator->passes());
     }
 
-    public function testAssociativeArrayValueAgainstPlainRules()
+    public function testAssociativeArrayValueAgainstPlainRules(): void
     {
         $rule = Rule::anyOf([
             ['string', 'email'],
@@ -138,7 +138,7 @@ class ValidationAnyOfRuleTest extends TestCase
         $this->assertTrue($validator->passes());
     }
 
-    public function testTaggedUnionObjects()
+    public function testTaggedUnionObjects(): void
     {
         $validator = new Validator(resolve('translator'), [
             'data' => [
@@ -189,7 +189,7 @@ class ValidationAnyOfRuleTest extends TestCase
         $this->assertFalse($validator->passes());
     }
 
-    public function testNestedValidation()
+    public function testNestedValidation(): void
     {
         $validator = new Validator(resolve('translator'), [
             'user' => [
@@ -244,7 +244,7 @@ class ValidationAnyOfRuleTest extends TestCase
         $this->assertFalse($validator->passes());
     }
 
-    public function testStarRuleSimple()
+    public function testStarRuleSimple(): void
     {
         $rule = [
             'persons.*.age' => ['required', Rule::anyOf([
@@ -278,7 +278,7 @@ class ValidationAnyOfRuleTest extends TestCase
         $this->assertTrue($validator->passes());
     }
 
-    public function testStarRuleNested()
+    public function testStarRuleNested(): void
     {
         $rule = [
             'persons.*.birth' => ['required', Rule::anyOf([
@@ -372,7 +372,7 @@ class ValidationAnyOfRuleTest extends TestCase
         ];
     }
 
-    public function testCustomMessageUsingDotNotationAndFqcnWorks()
+    public function testCustomMessageUsingDotNotationAndFqcnWorks(): void
     {
         $v = new Validator(
             resolve('translator'),

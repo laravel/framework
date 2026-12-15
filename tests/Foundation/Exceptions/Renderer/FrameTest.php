@@ -12,7 +12,7 @@ class FrameTest extends TestCase
 {
     #[RequiresOperatingSystem('Linux|Darwin')]
     #[DataProvider('unixFileDataProvider')]
-    public function test_it_normalizes_file_path_on_unix($frameData, $basePath, $expected)
+    public function test_it_normalizes_file_path_on_unix($frameData, $basePath, $expected): void
     {
         $exception = new FlattenException;
         $classMap = [];
@@ -47,7 +47,7 @@ class FrameTest extends TestCase
 
     #[RequiresOperatingSystem('Windows')]
     #[DataProvider('windowsFileDataProvider')]
-    public function test_it_normalizes_file_path_on_windows($frameData, $basePath, $expected)
+    public function test_it_normalizes_file_path_on_windows($frameData, $basePath, $expected): void
     {
         $exception = new FlattenException;
         $classMap = [];
@@ -82,7 +82,7 @@ class FrameTest extends TestCase
 
     #[RequiresOperatingSystem('Linux|Darwin')]
     #[DataProvider('unixIsFromVendorDataProvider')]
-    public function test_it_determines_if_frame_is_from_vendor_on_unix($frameData, $basePath, $expected)
+    public function test_it_determines_if_frame_is_from_vendor_on_unix($frameData, $basePath, $expected): void
     {
         $exception = new FlattenException;
         $classMap = [];
@@ -117,7 +117,7 @@ class FrameTest extends TestCase
 
     #[RequiresOperatingSystem('Windows')]
     #[DataProvider('windowsIsFromVendorDataProvider')]
-    public function test_it_determines_if_frame_is_from_vendor_on_windows($frameData, $basePath, $expected)
+    public function test_it_determines_if_frame_is_from_vendor_on_windows($frameData, $basePath, $expected): void
     {
         $exception = new FlattenException;
         $classMap = [];

@@ -8419,7 +8419,7 @@ class QueryBuilderTestGetStub extends Builder
 {
     protected $getCallback;
 
-    public function onGet(Closure $callback)
+    public function onGet(Closure $callback): void
     {
         $this->getCallback = $callback;
     }

@@ -17,7 +17,7 @@ use ReflectionProperty;
 
 class CloudBootstrapperTest extends TestCase
 {
-    public function test_it_configures_a_read_replica_connection_after_configuration_is_loaded()
+    public function test_it_configures_a_read_replica_connection_after_configuration_is_loaded(): void
     {
         $_SERVER['DB_READ_HOST'] = 'read.example.com';
         $this->app['config']->set('database.default', 'mysql');
@@ -34,7 +34,7 @@ class CloudBootstrapperTest extends TestCase
         unset($_SERVER['DB_READ_HOST']);
     }
 
-    public function test_it_stores_the_exceptions_config_after_configuration_is_loaded()
+    public function test_it_stores_the_exceptions_config_after_configuration_is_loaded(): void
     {
         $_SERVER['LARAVEL_CLOUD_EXCEPTIONS'] = json_encode(['capture_request_payload' => true]);
 
@@ -45,7 +45,7 @@ class CloudBootstrapperTest extends TestCase
         unset($_SERVER['LARAVEL_CLOUD_EXCEPTIONS']);
     }
 
-    public function test_it_does_not_configure_a_read_replica_connection_without_a_read_host()
+    public function test_it_does_not_configure_a_read_replica_connection_without_a_read_host(): void
     {
         unset($_SERVER['DB_READ_HOST']);
 
@@ -64,7 +64,7 @@ class CloudBootstrapperTest extends TestCase
 
     #[WithEnv('DB_POOLING', null)]
     #[DataProvider('legacyPostgresHosts')]
-    public function test_it_retains_legacy_behavior_without_the_environment_variable($host, $migrationConnection)
+    public function test_it_retains_legacy_behavior_without_the_environment_variable($host, $migrationConnection): void
     {
         $config = ['driver' => 'pgsql', 'host' => $host, 'database' => 'test'];
         $this->app['config']->set('database.connections', [
@@ -102,7 +102,7 @@ class CloudBootstrapperTest extends TestCase
     }
 
     #[WithEnv('DB_POOLING', null)]
-    public function test_legacy_pooler_configuration_preserves_existing_pdo_options()
+    public function test_legacy_pooler_configuration_preserves_existing_pdo_options(): void
     {
         $options = [PDO::ATTR_TIMEOUT => 5, PDO::ATTR_PERSISTENT => true];
         $this->app['config']->set('database.connections.pgsql', [
@@ -122,7 +122,7 @@ class CloudBootstrapperTest extends TestCase
 
     #[DataProvider('postgresHosts')]
     #[WithEnv('DB_POOLING', 'true')]
-    public function test_it_configures_native_pooled_connections_and_a_legacy_direct_connection($host, $pooledHost, $directHost)
+    public function test_it_configures_native_pooled_connections_and_a_legacy_direct_connection($host, $pooledHost, $directHost): void
     {
         $this->app['config']->set('database.connections.pgsql', [
             'driver' => 'pgsql', 'host' => $host, 'database' => 'test',
@@ -161,7 +161,7 @@ class CloudBootstrapperTest extends TestCase
     }
 
     #[WithEnv('DB_POOLING', 'true')]
-    public function test_it_resolves_database_urls_before_configuring_pooling()
+    public function test_it_resolves_database_urls_before_configuring_pooling(): void
     {
         $this->app['config']->set('database.connections', [
             'pgsql' => [
@@ -188,7 +188,7 @@ class CloudBootstrapperTest extends TestCase
     }
 
     #[WithEnv('DB_POOLING', 'false')]
-    public function test_opt_out_forces_direct_hosts_and_preserves_direct_credentials()
+    public function test_opt_out_forces_direct_hosts_and_preserves_direct_credentials(): void
     {
         $this->app['config']->set('database.connections.pgsql', [
             'driver' => 'pgsql', 'database' => 'test',
@@ -216,7 +216,7 @@ class CloudBootstrapperTest extends TestCase
     }
 
     #[WithEnv('DB_POOLING', 'true')]
-    public function test_it_preserves_explicit_direct_configuration_and_existing_legacy_connections()
+    public function test_it_preserves_explicit_direct_configuration_and_existing_legacy_connections(): void
     {
         $direct = [
             'host' => 'custom-direct.example.com', 'username' => 'direct-user',
@@ -243,7 +243,7 @@ class CloudBootstrapperTest extends TestCase
     }
 
     #[WithEnv('DB_POOLING', 'true')]
-    public function test_it_leaves_unrelated_connections_unchanged()
+    public function test_it_leaves_unrelated_connections_unchanged(): void
     {
         $connections = [
             'mysql' => ['driver' => 'mysql', 'host' => 'test.pg.laravel.cloud'],
@@ -261,7 +261,7 @@ class CloudBootstrapperTest extends TestCase
     }
 
     #[WithEnv('DB_POOLING', 'true')]
-    public function test_cloud_migrations_use_native_direct_connections_for_each_connection_name()
+    public function test_cloud_migrations_use_native_direct_connections_for_each_connection_name(): void
     {
         foreach (['pgsql', 'reporting'] as $name) {
             $this->app['config']->set("database.connections.{$name}", [
@@ -297,7 +297,7 @@ class CloudBootstrapperTest extends TestCase
         }
     }
 
-    public function test_it_can_configure_disks()
+    public function test_it_can_configure_disks(): void
     {
         $filesystemDisk = [$_ENV['FILESYSTEM_DISK'] ?? null, $_SERVER['FILESYSTEM_DISK'] ?? null, getenv('FILESYSTEM_DISK')];
 
@@ -340,7 +340,7 @@ class CloudBootstrapperTest extends TestCase
         $putenvDisk === false ? putenv('FILESYSTEM_DISK') : putenv('FILESYSTEM_DISK='.$putenvDisk);
     }
 
-    public function test_it_configures_disks_with_cacheable_credential_providers()
+    public function test_it_configures_disks_with_cacheable_credential_providers(): void
     {
         $_SERVER['LARAVEL_CLOUD_DISK_CONFIG'] = json_encode([
             [
@@ -373,7 +373,7 @@ class CloudBootstrapperTest extends TestCase
         }
     }
 
-    public function test_it_does_not_override_a_different_filesystem_disk()
+    public function test_it_does_not_override_a_different_filesystem_disk(): void
     {
         $_SERVER['LARAVEL_CLOUD_DISK_CONFIG'] = json_encode(
             [
@@ -399,7 +399,7 @@ class CloudBootstrapperTest extends TestCase
         unset($_SERVER['LARAVEL_CLOUD_DISK_CONFIG'], $_SERVER['FILESYSTEM_DISK']);
     }
 
-    public function test_it_does_not_override_a_different_filesystem_disk_defined_only_in_the_env_superglobal()
+    public function test_it_does_not_override_a_different_filesystem_disk_defined_only_in_the_env_superglobal(): void
     {
         $filesystemDisk = [$_SERVER['FILESYSTEM_DISK'] ?? null, getenv('FILESYSTEM_DISK')];
 
@@ -434,7 +434,7 @@ class CloudBootstrapperTest extends TestCase
         $putenvDisk === false ? putenv('FILESYSTEM_DISK') : putenv('FILESYSTEM_DISK='.$putenvDisk);
     }
 
-    public function test_it_does_not_change_the_default_disk_when_no_cloud_disk_is_default()
+    public function test_it_does_not_change_the_default_disk_when_no_cloud_disk_is_default(): void
     {
         $_SERVER['LARAVEL_CLOUD_DISK_CONFIG'] = json_encode(
             [
@@ -468,7 +468,7 @@ class CloudBootstrapperTest extends TestCase
         unset($_SERVER['LARAVEL_CLOUD_DISK_CONFIG']);
     }
 
-    public function test_it_uses_the_cloud_default_disk_when_the_filesystem_disk_is_blank()
+    public function test_it_uses_the_cloud_default_disk_when_the_filesystem_disk_is_blank(): void
     {
         $_SERVER['LARAVEL_CLOUD_DISK_CONFIG'] = json_encode(
             [
@@ -493,7 +493,7 @@ class CloudBootstrapperTest extends TestCase
         unset($_SERVER['LARAVEL_CLOUD_DISK_CONFIG'], $_SERVER['FILESYSTEM_DISK']);
     }
 
-    public function test_it_can_configure_scoped_disks()
+    public function test_it_can_configure_scoped_disks(): void
     {
         $_SERVER['LARAVEL_CLOUD_DISK_CONFIG'] = json_encode(
             [
@@ -522,7 +522,7 @@ class CloudBootstrapperTest extends TestCase
         unset($_SERVER['LARAVEL_CLOUD_DISK_CONFIG']);
     }
 
-    public function test_it_respects_log_levels()
+    public function test_it_respects_log_levels(): void
     {
         if (isset($_SERVER['LOG_LEVEL'])) {
             $logLevelBackup = $_SERVER['LOG_LEVEL'];
@@ -541,14 +541,14 @@ class CloudBootstrapperTest extends TestCase
         }
     }
 
-    public function test_it_configures_a_cloud_logging_socket_timeout()
+    public function test_it_configures_a_cloud_logging_socket_timeout(): void
     {
         CloudBootstrapper::configureCloudLogging($this->app);
 
         $this->assertSame(2.0, $this->app['config']->get('logging.channels.laravel-cloud-socket.with.timeout'));
     }
 
-    public function test_it_configures_the_cloud_json_logging_formatter()
+    public function test_it_configures_the_cloud_json_logging_formatter(): void
     {
         CloudBootstrapper::configureCloudLogging($this->app);
 
@@ -558,7 +558,7 @@ class CloudBootstrapperTest extends TestCase
         ], $this->app['config']->get('logging.channels.laravel-cloud-socket.formatter_with'));
     }
 
-    public function test_it_configures_the_cloud_line_logging_formatter()
+    public function test_it_configures_the_cloud_line_logging_formatter(): void
     {
         $_SERVER['LARAVEL_CLOUD_LOG_FORMAT'] = 'line';
 
@@ -570,14 +570,14 @@ class CloudBootstrapperTest extends TestCase
         unset($_SERVER['LARAVEL_CLOUD_LOG_FORMAT']);
     }
 
-    public function test_it_configures_the_cloud_logging_handler()
+    public function test_it_configures_the_cloud_logging_handler(): void
     {
         CloudBootstrapper::configureCloudLogging($this->app);
 
         $this->assertSame(SocketHandler::class, $this->app['config']->get('logging.channels.laravel-cloud-socket.handler'));
     }
 
-    public function test_it_aliases_cloud_logging_channel()
+    public function test_it_aliases_cloud_logging_channel(): void
     {
         CloudBootstrapper::configureCloudLogging($this->app);
 
@@ -587,7 +587,7 @@ class CloudBootstrapperTest extends TestCase
         );
     }
 
-    public function test_it_does_not_replace_existing_cloud_logging_channel()
+    public function test_it_does_not_replace_existing_cloud_logging_channel(): void
     {
         $this->app['config']->set('logging.channels.cloud', [
             'driver' => 'single',

@@ -10,162 +10,162 @@ class CommandInputTest extends TestCase
 {
     use TestsInteractsWithDataContract;
 
-    public function testExistsMethod()
+    public function testExistsMethod(): void
     {
         $this->assertDataExistsContract();
         $this->assertDataExistsNestedContract();
     }
 
-    public function testHasMethod()
+    public function testHasMethod(): void
     {
         $this->assertDataHasContract();
         $this->assertDataHasNestedContract();
     }
 
-    public function testHasAnyMethod()
+    public function testHasAnyMethod(): void
     {
         $this->assertDataHasAnyContract();
         $this->assertDataHasAnyNestedContract();
     }
 
-    public function testWhenHasMethod()
+    public function testWhenHasMethod(): void
     {
         $this->assertDataWhenHasContract();
         $this->assertDataWhenHasNestedContract();
     }
 
-    public function testFilledMethod()
+    public function testFilledMethod(): void
     {
         $this->assertDataFilledContract();
         $this->assertDataFilledNestedContract();
     }
 
-    public function testIsNotFilledMethod()
+    public function testIsNotFilledMethod(): void
     {
         $this->assertDataIsNotFilledContract();
         $this->assertDataIsNotFilledNestedContract();
     }
 
-    public function testAnyFilledMethod()
+    public function testAnyFilledMethod(): void
     {
         $this->assertDataAnyFilledContract();
         $this->assertDataAnyFilledNestedContract();
     }
 
-    public function testWhenFilledMethod()
+    public function testWhenFilledMethod(): void
     {
         $this->assertDataWhenFilledContract();
         $this->assertDataWhenFilledNestedContract();
     }
 
-    public function testWhenEnumMethod()
+    public function testWhenEnumMethod(): void
     {
         $this->assertDataWhenEnumContract();
     }
 
-    public function testMissingMethod()
+    public function testMissingMethod(): void
     {
         $this->assertDataMissingContract();
         $this->assertDataMissingNestedContract();
     }
 
-    public function testWhenMissingMethod()
+    public function testWhenMissingMethod(): void
     {
         $this->assertDataWhenMissingContract();
         $this->assertDataWhenMissingNestedContract();
     }
 
-    public function testStrMethod()
+    public function testStrMethod(): void
     {
         $this->assertDataStrContract();
     }
 
-    public function testStringMethod()
+    public function testStringMethod(): void
     {
         $this->assertDataStringContract();
         $this->assertDataStringStrictContract();
     }
 
-    public function testBooleanMethod()
+    public function testBooleanMethod(): void
     {
         $this->assertDataBooleanContract();
         $this->assertDataBooleanStrictContract();
         $this->assertDataBooleanStrictNativeValuesContract();
     }
 
-    public function testIntegerMethod()
+    public function testIntegerMethod(): void
     {
         $this->assertDataIntegerContract();
         $this->assertDataIntegerStrictContract();
     }
 
-    public function testFloatMethod()
+    public function testFloatMethod(): void
     {
         $this->assertDataFloatContract();
         $this->assertDataFloatStrictContract();
     }
 
-    public function testClampMethod()
+    public function testClampMethod(): void
     {
         $this->assertDataClampContract();
     }
 
-    public function testDateMethod()
+    public function testDateMethod(): void
     {
         $this->assertDataDateContract();
     }
 
-    public function testIntervalMethod()
+    public function testIntervalMethod(): void
     {
         $this->assertDataIntervalContract();
     }
 
-    public function testUuidMethod()
+    public function testUuidMethod(): void
     {
         $this->assertDataUuidContract();
     }
 
-    public function testUlidMethod()
+    public function testUlidMethod(): void
     {
         $this->assertDataUlidContract();
     }
 
-    public function testEnumMethod()
+    public function testEnumMethod(): void
     {
         $this->assertDataEnumContract();
         $this->assertDataEnumNestedContract();
     }
 
-    public function testEnumsMethod()
+    public function testEnumsMethod(): void
     {
         $this->assertDataEnumsContract();
     }
 
-    public function testArrayMethod()
+    public function testArrayMethod(): void
     {
         $this->assertDataArrayContract();
         $this->assertDataArrayArrayableContract();
     }
 
-    public function testCollectMethod()
+    public function testCollectMethod(): void
     {
         $this->assertDataCollectContract();
         $this->assertDataCollectNestedContract();
     }
 
-    public function testOnlyMethod()
+    public function testOnlyMethod(): void
     {
         $this->assertDataOnlyContract();
         $this->assertDataOnlyNestedContract();
     }
 
-    public function testExceptMethod()
+    public function testExceptMethod(): void
     {
         $this->assertDataExceptContract();
         $this->assertDataExceptNestedContract();
     }
 
-    public function testNullValues()
+    public function testNullValues(): void
     {
         $this->assertDataNullValuesContract();
         $this->assertDataNullValuesIgnoreDefaultsContract();

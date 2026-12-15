@@ -8,7 +8,7 @@ class FactoryMakeCommandTest extends TestCase
         'database/factories/FooFactory.php',
     ];
 
-    public function testItCanGenerateFactoryFile()
+    public function testItCanGenerateFactoryFile(): void
     {
         $this->artisan('make:factory', ['name' => 'FooFactory'])
             ->assertExitCode(0);

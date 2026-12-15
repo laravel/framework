@@ -8,18 +8,18 @@ use PHPUnit\Framework\TestCase;
 
 class SupportNumberTest extends TestCase
 {
-    public function testDefaultLocale()
+    public function testDefaultLocale(): void
     {
         $this->assertSame('en', Number::defaultLocale());
     }
 
-    public function testDefaultCurrency()
+    public function testDefaultCurrency(): void
     {
         $this->assertSame('USD', Number::defaultCurrency());
     }
 
     #[RequiresPhpExtension('intl')]
-    public function testFormat()
+    public function testFormat(): void
     {
         $this->assertSame('0', Number::format(0));
         $this->assertSame('0', Number::format(0.0));
@@ -56,7 +56,7 @@ class SupportNumberTest extends TestCase
     }
 
     #[RequiresPhpExtension('intl')]
-    public function testFormatWithDifferentLocale()
+    public function testFormatWithDifferentLocale(): void
     {
         $this->assertSame('123,456,789', Number::format(123456789, locale: 'en'));
         $this->assertSame('123.456.789', Number::format(123456789, locale: 'de'));
@@ -66,7 +66,7 @@ class SupportNumberTest extends TestCase
     }
 
     #[RequiresPhpExtension('intl')]
-    public function testFormatWithAppLocale()
+    public function testFormatWithAppLocale(): void
     {
         $this->assertSame('123,456,789', Number::format(123456789));
 
@@ -77,20 +77,20 @@ class SupportNumberTest extends TestCase
         Number::useLocale('en');
     }
 
-    public function testSpellout()
+    public function testSpellout(): void
     {
         $this->assertSame('ten', Number::spell(10));
         $this->assertSame('one point two', Number::spell(1.2));
     }
 
     #[RequiresPhpExtension('intl')]
-    public function testSpelloutWithLocale()
+    public function testSpelloutWithLocale(): void
     {
         $this->assertSame('trois', Number::spell(3, 'fr'));
     }
 
     #[RequiresPhpExtension('intl')]
-    public function testSpelloutWithThreshold()
+    public function testSpelloutWithThreshold(): void
     {
         $this->assertSame('9', Number::spell(9, after: 10));
         $this->assertSame('10', Number::spell(10, after: 10));
@@ -104,7 +104,7 @@ class SupportNumberTest extends TestCase
         $this->assertSame('100,000', Number::spell(100000, until: 50000));
     }
 
-    public function testOrdinal()
+    public function testOrdinal(): void
     {
         $this->assertSame('1st', Number::ordinal(1));
         $this->assertSame('2nd', Number::ordinal(2));
@@ -112,7 +112,7 @@ class SupportNumberTest extends TestCase
     }
 
     #[RequiresPhpExtension('intl')]
-    public function testSpellOrdinal()
+    public function testSpellOrdinal(): void
     {
         $this->assertSame('first', Number::spellOrdinal(1));
         $this->assertSame('second', Number::spellOrdinal(2));
@@ -120,7 +120,7 @@ class SupportNumberTest extends TestCase
     }
 
     #[RequiresPhpExtension('intl')]
-    public function testToPercent()
+    public function testToPercent(): void
     {
         $this->assertSame('0%', Number::percentage(0, precision: 0));
         $this->assertSame('0%', Number::percentage(0));
@@ -148,7 +148,7 @@ class SupportNumberTest extends TestCase
     }
 
     #[RequiresPhpExtension('intl')]
-    public function testToCurrency()
+    public function testToCurrency(): void
     {
         $this->assertSame('$0.00', Number::currency(0));
         $this->assertSame('$1.00', Number::currency(1));
@@ -173,7 +173,7 @@ class SupportNumberTest extends TestCase
     }
 
     #[RequiresPhpExtension('intl')]
-    public function testToCurrencyWithDifferentLocale()
+    public function testToCurrencyWithDifferentLocale(): void
     {
         $this->assertSame('1,00 €', Number::currency(1, 'EUR', 'de'));
         $this->assertSame('1,00 $', Number::currency(1, 'USD', 'de'));
@@ -184,7 +184,7 @@ class SupportNumberTest extends TestCase
         $this->assertSame('1 234,56 $US', Number::currency(1234.56, 'USD', 'fr'));
     }
 
-    public function testBytesToHuman()
+    public function testBytesToHuman(): void
     {
         $this->assertSame('0 B', Number::fileSize(0));
         $this->assertSame('0.00 B', Number::fileSize(0, precision: 2));
@@ -213,7 +213,7 @@ class SupportNumberTest extends TestCase
         $this->assertSame('NaN B', Number::fileSize(NAN));
     }
 
-    public function testClamp()
+    public function testClamp(): void
     {
         $this->assertSame(2, Number::clamp(1, 2, 3));
         $this->assertSame(3, Number::clamp(5, 2, 3));
@@ -222,7 +222,7 @@ class SupportNumberTest extends TestCase
         $this->assertSame(1, Number::clamp(-10, 1, 5));
     }
 
-    public function testToHuman()
+    public function testToHuman(): void
     {
         $this->assertSame('1', Number::forHumans(1));
         $this->assertSame('1.00', Number::forHumans(1, precision: 2));
@@ -300,7 +300,7 @@ class SupportNumberTest extends TestCase
         $this->assertSame('NaN', Number::forHumans(NAN));
     }
 
-    public function testSummarize()
+    public function testSummarize(): void
     {
         $this->assertSame('1', Number::abbreviate(1));
         $this->assertSame('1.00', Number::abbreviate(1, precision: 2));
@@ -379,7 +379,7 @@ class SupportNumberTest extends TestCase
         $this->assertSame('NaN', Number::abbreviate(NAN));
     }
 
-    public function testPairs()
+    public function testPairs(): void
     {
         $this->assertSame([[0, 10], [10, 20], [20, 25]], Number::pairs(25, 10, 0, 0));
         $this->assertSame([[0, 9], [10, 19], [20, 25]], Number::pairs(25, 10, 0, 1));
@@ -395,7 +395,7 @@ class SupportNumberTest extends TestCase
         $this->assertSame([[0.5, 2.5], [3.0, 5.0], [5.5, 7.5], [8.0, 10.0]], Number::pairs(10, 2.5, 0.5, 0.5));
     }
 
-    public function testPairsIncludesUpperBoundWhenItStartsANewPair()
+    public function testPairsIncludesUpperBoundWhenItStartsANewPair(): void
     {
         $this->assertSame([[0, 9], [10, 19], [20, 20]], Number::pairs(20, 10));
         $this->assertSame([[0, 9], [10, 19], [20, 21]], Number::pairs(21, 10));
@@ -405,19 +405,19 @@ class SupportNumberTest extends TestCase
         $this->assertSame([], Number::pairs(5, 10, 10));
     }
 
-    public function testPairsThrowsWhenByIsZero()
+    public function testPairsThrowsWhenByIsZero(): void
     {
         $this->expectException(\InvalidArgumentException::class);
 
         Number::pairs(100, 0);
     }
 
-    public function testPairsWithNegativeByWorksLikePositive()
+    public function testPairsWithNegativeByWorksLikePositive(): void
     {
         $this->assertSame(Number::pairs(100, 10), Number::pairs(100, -10));
     }
 
-    public function testTrim()
+    public function testTrim(): void
     {
         $this->assertSame(12, Number::trim(12));
         $this->assertSame(120, Number::trim(120));
@@ -432,7 +432,7 @@ class SupportNumberTest extends TestCase
     }
 
     #[RequiresPhpExtension('intl')]
-    public function testParse()
+    public function testParse(): void
     {
         $this->assertSame(1234.0, Number::parse('1,234'));
         $this->assertSame(1234.5, Number::parse('1,234.5'));
@@ -444,7 +444,7 @@ class SupportNumberTest extends TestCase
     }
 
     #[RequiresPhpExtension('intl')]
-    public function testParseInt()
+    public function testParseInt(): void
     {
         $this->assertSame(1234, Number::parseInt('1,234'));
         $this->assertSame(1234, Number::parseInt('1,234.5'));
@@ -459,7 +459,7 @@ class SupportNumberTest extends TestCase
     }
 
     #[RequiresPhpExtension('intl')]
-    public function testParseFloat()
+    public function testParseFloat(): void
     {
         $this->assertSame(1234.0, Number::parseFloat('1,234'));
         $this->assertSame(1234.5, Number::parseFloat('1,234.5'));

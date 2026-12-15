@@ -9,7 +9,7 @@ use RuntimeException;
 
 class SupportReflectsClosuresTest extends TestCase
 {
-    public function testReflectsClosures()
+    public function testReflectsClosures(): void
     {
         $this->assertParameterTypes([ExampleParameter::class], function (ExampleParameter $one) {
             // assert the Closure isn't actually executed
@@ -38,7 +38,7 @@ class SupportReflectsClosuresTest extends TestCase
         });
     }
 
-    public function testItReturnsTheFirstParameterType()
+    public function testItReturnsTheFirstParameterType(): void
     {
         $type = ReflectsClosuresClass::reflectFirst(function (ExampleParameter $a): void {
             //
@@ -47,7 +47,7 @@ class SupportReflectsClosuresTest extends TestCase
         $this->assertInstanceOf($type, new ExampleParameter);
     }
 
-    public function testItThrowsWhenNoParameters()
+    public function testItThrowsWhenNoParameters(): void
     {
         $this->expectException(RuntimeException::class);
 
@@ -56,7 +56,7 @@ class SupportReflectsClosuresTest extends TestCase
         });
     }
 
-    public function testItThrowsWhenNoFirstParameterType()
+    public function testItThrowsWhenNoFirstParameterType(): void
     {
         $this->expectException(RuntimeException::class);
 
@@ -65,7 +65,7 @@ class SupportReflectsClosuresTest extends TestCase
         });
     }
 
-    public function testItWorksWithUnionTypes()
+    public function testItWorksWithUnionTypes(): void
     {
         $types = ReflectsClosuresClass::reflectFirstAll(function (ExampleParameter $a, $b): void {
             //
@@ -85,7 +85,7 @@ class SupportReflectsClosuresTest extends TestCase
         ], $types);
     }
 
-    public function testItWorksWithUnionTypesWithNoTypeHints()
+    public function testItWorksWithUnionTypesWithNoTypeHints(): void
     {
         $this->expectException(RuntimeException::class);
 
@@ -94,7 +94,7 @@ class SupportReflectsClosuresTest extends TestCase
         });
     }
 
-    public function testItWorksWithUnionTypesWithNoArguments()
+    public function testItWorksWithUnionTypesWithNoArguments(): void
     {
         $this->expectException(RuntimeException::class);
 

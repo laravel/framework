@@ -10,7 +10,7 @@ use Orchestra\Testbench\TestCase;
 
 class AttachingFromStorageTest extends TestCase
 {
-    public function testItCanAttachFromStorage()
+    public function testItCanAttachFromStorage(): void
     {
         Storage::disk('local')->put('/dir/foo.png', 'expected body contents');
         $mail = new MailMessage();
@@ -31,7 +31,7 @@ class AttachingFromStorageTest extends TestCase
         Storage::disk('local')->delete('/dir/foo.png');
     }
 
-    public function testItCanAttachFromStorageAndFallbackToStorageNameAndMime()
+    public function testItCanAttachFromStorageAndFallbackToStorageNameAndMime(): void
     {
         Storage::disk()->put('/dir/foo.png', 'expected body contents');
         $mail = new MailMessage();
@@ -55,7 +55,7 @@ class AttachingFromStorageTest extends TestCase
         Storage::disk('local')->delete('/dir/foo.png');
     }
 
-    public function testItCanChainAttachWithMailMessage()
+    public function testItCanChainAttachWithMailMessage(): void
     {
         Storage::disk('local')->put('/dir/foo.png', 'expected body contents');
         $message = new MailMessage();
@@ -67,7 +67,7 @@ class AttachingFromStorageTest extends TestCase
         $this->assertSame($message, $result);
     }
 
-    public function testItCanCheckForStorageBasedAttachments()
+    public function testItCanCheckForStorageBasedAttachments(): void
     {
         Storage::disk()->put('/dir/foo.png', 'expected body contents');
         $mailable = new Mailable();

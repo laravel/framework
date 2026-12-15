@@ -83,7 +83,7 @@ class HttpClientTest extends TestCase
         Response::flushState();
     }
 
-    public function testStubbedResponsesAreReturnedAfterFaking()
+    public function testStubbedResponsesAreReturnedAfterFaking(): void
     {
         $this->factory->fake();
 
@@ -92,7 +92,7 @@ class HttpClientTest extends TestCase
         $this->assertTrue($response->ok());
     }
 
-    public function testCreatedRequest()
+    public function testCreatedRequest(): void
     {
         $this->factory->fake([
             'vapor.laravel.com' => $this->factory::response('', HttpResponse::HTTP_CREATED),
@@ -106,7 +106,7 @@ class HttpClientTest extends TestCase
         $this->assertFalse($response->created());
     }
 
-    public function testFakeResponseHeaderValuesAreSerialized()
+    public function testFakeResponseHeaderValuesAreSerialized(): void
     {
         $response = $this->factory::response('OK', 200, [
             'X-Int' => 123,
@@ -125,7 +125,7 @@ class HttpClientTest extends TestCase
         $this->assertSame(['first', '123', '1', '', ''], $response->getHeader('X-Multiple'));
     }
 
-    public function testFakeResponseHeaderValuesNormalizeNonFiniteFloats()
+    public function testFakeResponseHeaderValuesNormalizeNonFiniteFloats(): void
     {
         $response = $this->factory::response('OK', 200, [
             'X-Nan' => NAN,
@@ -141,14 +141,14 @@ class HttpClientTest extends TestCase
     }
 
     #[DataProvider('invalidFakeResponseHeaderValuesProvider')]
-    public function testInvalidFakeResponseHeaderValuesAreRejected($value)
+    public function testInvalidFakeResponseHeaderValuesAreRejected($value): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('HTTP fake response header values must be scalar, null, Laravel Stringable, or arrays of scalar, null, or Laravel Stringable values.'));
 
         $this->factory::response('OK', 200, ['X-Test' => $value]);
     }
 
-    public function testStatusCodeShorthand()
+    public function testStatusCodeShorthand(): void
     {
         $this->factory->fake([
             'forge.laravel.com' => 204,
@@ -162,7 +162,7 @@ class HttpClientTest extends TestCase
         $this->assertTrue($response->created());
     }
 
-    public function testBodyShorthands()
+    public function testBodyShorthands(): void
     {
         $this->factory->fake([
             'google.com' => 'Hello World',
@@ -179,7 +179,7 @@ class HttpClientTest extends TestCase
         $this->assertSame(['foo' => 'bar'], $response->json());
     }
 
-    public function testFakeResponseSupportsPsr7StreamBody()
+    public function testFakeResponseSupportsPsr7StreamBody(): void
     {
         $stream = Utils::streamFor('Hello World');
 
@@ -189,7 +189,7 @@ class HttpClientTest extends TestCase
         $this->assertSame('Hello World', (string) $response->getBody());
     }
 
-    public function testFakeResponseSupportsResourceBody()
+    public function testFakeResponseSupportsResourceBody(): void
     {
         $resource = fopen('php://temp', 'w+');
         fwrite($resource, 'Hello World');
@@ -200,21 +200,21 @@ class HttpClientTest extends TestCase
         $this->assertSame('Hello World', (string) $response->getBody());
     }
 
-    public function testFakeResponseRejectsUnsupportedBody()
+    public function testFakeResponseRejectsUnsupportedBody(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('HTTP fake response body must be a string, array, stream resource, Psr\Http\Message\StreamInterface, or null.'));
 
         $this->factory::response(new stdClass);
     }
 
-    public function testFakeResponseRejectsNonStreamResourceBody()
+    public function testFakeResponseRejectsNonStreamResourceBody(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('HTTP fake response body must be a string, array, stream resource, Psr\Http\Message\StreamInterface, or null.'));
 
         $this->factory::response(stream_context_create());
     }
 
-    public function testAcceptedRequest()
+    public function testAcceptedRequest(): void
     {
         $this->factory->fake([
             'vapor.laravel.com' => $this->factory::response('', HttpResponse::HTTP_ACCEPTED),
@@ -228,7 +228,7 @@ class HttpClientTest extends TestCase
         $this->assertFalse($response->accepted());
     }
 
-    public function testMovedPermanentlyRequest()
+    public function testMovedPermanentlyRequest(): void
     {
         $this->factory->fake([
             'vapor.laravel.com' => $this->factory::response('', HttpResponse::HTTP_MOVED_PERMANENTLY),
@@ -242,7 +242,7 @@ class HttpClientTest extends TestCase
         $this->assertFalse($response->movedPermanently());
     }
 
-    public function testNoContentRequest()
+    public function testNoContentRequest(): void
     {
         $this->factory->fake([
             'vapor.laravel.com' => $this->factory::response('', HttpResponse::HTTP_NO_CONTENT),
@@ -256,7 +256,7 @@ class HttpClientTest extends TestCase
         $this->assertFalse($response->noContent());
     }
 
-    public function testFoundRequest()
+    public function testFoundRequest(): void
     {
         $this->factory->fake([
             'vapor.laravel.com' => $this->factory::response('', HttpResponse::HTTP_FOUND),
@@ -284,7 +284,7 @@ class HttpClientTest extends TestCase
         $this->assertFalse($response->notModified());
     }
 
-    public function testBadRequestRequest()
+    public function testBadRequestRequest(): void
     {
         $this->factory->fake([
             'vapor.laravel.com' => $this->factory::response('', HttpResponse::HTTP_BAD_REQUEST),
@@ -298,7 +298,7 @@ class HttpClientTest extends TestCase
         $this->assertFalse($response->badRequest());
     }
 
-    public function testPaymentRequiredRequest()
+    public function testPaymentRequiredRequest(): void
     {
         $this->factory->fake([
             'vapor.laravel.com' => $this->factory::response('', HttpResponse::HTTP_PAYMENT_REQUIRED),
@@ -312,7 +312,7 @@ class HttpClientTest extends TestCase
         $this->assertFalse($response->paymentRequired());
     }
 
-    public function testRequestTimeoutRequest()
+    public function testRequestTimeoutRequest(): void
     {
         $this->factory->fake([
             'vapor.laravel.com' => $this->factory::response('', HttpResponse::HTTP_REQUEST_TIMEOUT),
@@ -326,7 +326,7 @@ class HttpClientTest extends TestCase
         $this->assertFalse($response->requestTimeout());
     }
 
-    public function testConflictResponseRequest()
+    public function testConflictResponseRequest(): void
     {
         $this->factory->fake([
             'vapor.laravel.com' => $this->factory::response('', HttpResponse::HTTP_CONFLICT),
@@ -340,7 +340,7 @@ class HttpClientTest extends TestCase
         $this->assertFalse($response->conflict());
     }
 
-    public function testUnprocessableContentRequest()
+    public function testUnprocessableContentRequest(): void
     {
         $this->factory->fake([
             'vapor.laravel.com' => $this->factory::response('', HttpResponse::HTTP_UNPROCESSABLE_ENTITY),
@@ -354,7 +354,7 @@ class HttpClientTest extends TestCase
         $this->assertFalse($response->unprocessableContent());
     }
 
-    public function testUnprocessableEntityRequest()
+    public function testUnprocessableEntityRequest(): void
     {
         $this->factory->fake([
             'vapor.laravel.com' => $this->factory::response('', HttpResponse::HTTP_UNPROCESSABLE_ENTITY),
@@ -368,7 +368,7 @@ class HttpClientTest extends TestCase
         $this->assertFalse($response->unprocessableEntity());
     }
 
-    public function testTooManyRequestsRequest()
+    public function testTooManyRequestsRequest(): void
     {
         $this->factory->fake([
             'vapor.laravel.com' => $this->factory::response('', HttpResponse::HTTP_TOO_MANY_REQUESTS),
@@ -382,7 +382,7 @@ class HttpClientTest extends TestCase
         $this->assertFalse($response->tooManyRequests());
     }
 
-    public function testUnauthorizedRequest()
+    public function testUnauthorizedRequest(): void
     {
         $this->factory->fake([
             'laravel.com' => $this->factory::response('', 401),
@@ -393,7 +393,7 @@ class HttpClientTest extends TestCase
         $this->assertTrue($response->unauthorized());
     }
 
-    public function testForbiddenRequest()
+    public function testForbiddenRequest(): void
     {
         $this->factory->fake([
             'laravel.com' => $this->factory::response('', 403),
@@ -404,7 +404,7 @@ class HttpClientTest extends TestCase
         $this->assertTrue($response->forbidden());
     }
 
-    public function testNotFoundResponse()
+    public function testNotFoundResponse(): void
     {
         $this->factory->fake([
             'laravel.com' => $this->factory::response('', 404),
@@ -415,7 +415,7 @@ class HttpClientTest extends TestCase
         $this->assertTrue($response->notFound());
     }
 
-    public function testResponseBodyCasting()
+    public function testResponseBodyCasting(): void
     {
         $this->factory->fake([
             '*' => ['result' => ['foo' => 'bar']],
@@ -433,7 +433,7 @@ class HttpClientTest extends TestCase
         $this->assertSame(['foo' => 'bar'], $response['result']);
     }
 
-    public function testResponseObjectAsArray()
+    public function testResponseObjectAsArray(): void
     {
         $this->factory->fake([
             '*' => [['foo' => 'bar'], ['bar' => 'foo']],
@@ -447,7 +447,7 @@ class HttpClientTest extends TestCase
         $this->assertSame('bar', $response->object()[0]->foo);
     }
 
-    public function testResponseObjectAsObject()
+    public function testResponseObjectAsObject(): void
     {
         $this->factory->fake([
             '*' => ['result' => ['foo' => 'bar']],
@@ -459,7 +459,7 @@ class HttpClientTest extends TestCase
         $this->assertSame('bar', $response->object()->result->foo);
     }
 
-    public function testResponseObjectIsTappable()
+    public function testResponseObjectIsTappable(): void
     {
         $bar = null;
         $this->factory->fake([
@@ -474,7 +474,7 @@ class HttpClientTest extends TestCase
         $this->assertSame('bar', $bar);
     }
 
-    public function testResponseObjectIsMacroable()
+    public function testResponseObjectIsMacroable(): void
     {
         Response::macro('movieFields', function () {
             return $this->collect()
@@ -504,7 +504,7 @@ class HttpClientTest extends TestCase
         ], $response->movieFields());
     }
 
-    public function testResponseCanBeReturnedAsResource()
+    public function testResponseCanBeReturnedAsResource(): void
     {
         $this->factory->fake([
             '*' => ['result' => ['foo' => 'bar']],
@@ -516,7 +516,7 @@ class HttpClientTest extends TestCase
         $this->assertSame('{"result":{"foo":"bar"}}', stream_get_contents($response->resource()));
     }
 
-    public function testResponseCanBeReturnedAsCollection()
+    public function testResponseCanBeReturnedAsCollection(): void
     {
         $this->factory->fake([
             '*' => ['result' => ['foo' => 'bar']],
@@ -531,7 +531,7 @@ class HttpClientTest extends TestCase
         $this->assertEquals(collect(), $response->collect('missing_key'));
     }
 
-    public function testResponseCanBeReturnedAsFluent()
+    public function testResponseCanBeReturnedAsFluent(): void
     {
         $this->factory->fake([
             '*' => ['result' => ['foo' => 'bar']],
@@ -546,7 +546,7 @@ class HttpClientTest extends TestCase
         $this->assertEquals(new Fluent([]), $response->fluent('missing_key'));
     }
 
-    public function testSendRequestBodyAsJsonByDefault()
+    public function testSendRequestBodyAsJsonByDefault(): void
     {
         $body = '{"test":"phpunit"}';
 
@@ -562,7 +562,7 @@ class HttpClientTest extends TestCase
         $this->factory->withBody($body)->send('get', 'http://foo.com/api');
     }
 
-    public function testSendRequestBodyWithManyAmpersands()
+    public function testSendRequestBodyWithManyAmpersands(): void
     {
         $body = str_repeat('A thousand &. ', 1000);
 
@@ -578,7 +578,7 @@ class HttpClientTest extends TestCase
         $this->factory->withBody($body, 'text/plain')->send('post', 'http://foo.com/api');
     }
 
-    public function testSendStreamRequestBody()
+    public function testSendStreamRequestBody(): void
     {
         $string = 'Look at me, i am a stream!!';
         $resource = fopen('php://temp', 'w');
@@ -598,7 +598,7 @@ class HttpClientTest extends TestCase
         $this->factory->withBody($body, 'text/plain')->send('post', 'http://foo.com/api');
     }
 
-    public function testUrlsCanBeStubbedByPath()
+    public function testUrlsCanBeStubbedByPath(): void
     {
         $this->factory->fake([
             'foo.com/*' => ['page' => 'foo'],
@@ -620,7 +620,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testCanSendJsonData()
+    public function testCanSendJsonData(): void
     {
         $this->factory->fake();
 
@@ -640,7 +640,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testCanSendFormData()
+    public function testCanSendFormData(): void
     {
         $this->factory->fake();
 
@@ -656,7 +656,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testCanSendJsonDataWithQueryMethod()
+    public function testCanSendJsonDataWithQueryMethod(): void
     {
         $this->factory->fake();
 
@@ -672,7 +672,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testCanSendFormDataWithQueryMethod()
+    public function testCanSendFormDataWithQueryMethod(): void
     {
         $this->factory->fake();
 
@@ -688,7 +688,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testQueryParametersNormalizeNonFiniteFloats()
+    public function testQueryParametersNormalizeNonFiniteFloats(): void
     {
         $this->factory->fake();
 
@@ -704,7 +704,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testFormParamsNormalizeNonFiniteFloats()
+    public function testFormParamsNormalizeNonFiniteFloats(): void
     {
         $this->factory->fake();
 
@@ -722,7 +722,7 @@ class HttpClientTest extends TestCase
     }
 
     #[DataProvider('methodsReceivingArrayableDataProvider')]
-    public function testCanSendArrayableFormData(string $method)
+    public function testCanSendArrayableFormData(string $method): void
     {
         $this->factory->fake();
 
@@ -739,7 +739,7 @@ class HttpClientTest extends TestCase
     }
 
     #[DataProvider('methodsReceivingArrayableDataProvider')]
-    public function testCanSendJsonSerializableData(string $method)
+    public function testCanSendJsonSerializableData(string $method): void
     {
         $this->factory->fake();
 
@@ -762,7 +762,7 @@ class HttpClientTest extends TestCase
     }
 
     #[DataProvider('methodsReceivingArrayableDataProvider')]
-    public function testPrefersJsonSerializableOverArrayableData(string $method)
+    public function testPrefersJsonSerializableOverArrayableData(string $method): void
     {
         $this->factory->fake();
 
@@ -790,7 +790,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testCanSendJsonDataWithStringable()
+    public function testCanSendJsonDataWithStringable(): void
     {
         $this->factory->fake();
 
@@ -810,7 +810,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testHeaderValuesAreSerialized()
+    public function testHeaderValuesAreSerialized(): void
     {
         $this->factory->fake();
 
@@ -844,7 +844,7 @@ class HttpClientTest extends TestCase
     }
 
     #[DataProvider('invalidHeaderValuesProvider')]
-    public function testInvalidHeaderValuesAreRejected($value)
+    public function testInvalidHeaderValuesAreRejected($value): void
     {
         $this->factory->fake();
 
@@ -853,7 +853,7 @@ class HttpClientTest extends TestCase
         $this->factory->withHeaders(['X-Test' => $value])->post('http://foo.com/json');
     }
 
-    public function testHeaderValuesProvidedThroughOptionsAreSerialized()
+    public function testHeaderValuesProvidedThroughOptionsAreSerialized(): void
     {
         $this->factory->fake();
 
@@ -868,7 +868,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testRequestHeadersAreCheckedCaseInsensitively()
+    public function testRequestHeadersAreCheckedCaseInsensitively(): void
     {
         $this->factory->fake();
 
@@ -883,7 +883,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testContentTypeHeadersAreCheckedCaseInsensitively()
+    public function testContentTypeHeadersAreCheckedCaseInsensitively(): void
     {
         $this->factory->fake();
 
@@ -899,7 +899,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testCanSendFormDataWithStringable()
+    public function testCanSendFormDataWithStringable(): void
     {
         $this->factory->fake();
 
@@ -915,7 +915,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testCanSendFormDataWithStringableInArrays()
+    public function testCanSendFormDataWithStringableInArrays(): void
     {
         $this->factory->fake();
 
@@ -930,7 +930,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testRecordedCallsAreEmptiedWhenFakeIsCalled()
+    public function testRecordedCallsAreEmptiedWhenFakeIsCalled(): void
     {
         $this->factory->fake([
             'http://foo.com/*' => ['page' => 'foo'],
@@ -947,7 +947,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertNothingSent();
     }
 
-    public function testSpecificRequestIsNotBeingSent()
+    public function testSpecificRequestIsNotBeingSent(): void
     {
         $this->factory->fake();
 
@@ -961,14 +961,14 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testNoRequestIsNotBeingSent()
+    public function testNoRequestIsNotBeingSent(): void
     {
         $this->factory->fake();
 
         $this->factory->assertNothingSent();
     }
 
-    public function testRequestCount()
+    public function testRequestCount(): void
     {
         $this->factory->fake();
         $this->factory->assertSentCount(0);
@@ -986,7 +986,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertSentCount(2);
     }
 
-    public function testCanSendMultipartData()
+    public function testCanSendMultipartData(): void
     {
         $this->factory->fake();
 
@@ -1005,7 +1005,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testFilesCanBeAttached()
+    public function testFilesCanBeAttached(): void
     {
         $this->factory->fake();
 
@@ -1020,7 +1020,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testAttachPreservesEmptyContents()
+    public function testAttachPreservesEmptyContents(): void
     {
         $this->factory->fake();
 
@@ -1035,7 +1035,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testAttachPreservesFalseyStringContentsAndName()
+    public function testAttachPreservesFalseyStringContentsAndName(): void
     {
         $this->factory->fake();
 
@@ -1049,7 +1049,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testAttachHeaderValuesAreSerialized()
+    public function testAttachHeaderValuesAreSerialized(): void
     {
         $this->factory->fake();
 
@@ -1062,7 +1062,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testMultipartHeaderValuesAreSerialized()
+    public function testMultipartHeaderValuesAreSerialized(): void
     {
         $this->factory->fake();
 
@@ -1094,7 +1094,7 @@ class HttpClientTest extends TestCase
     }
 
     #[DataProvider('invalidMultipartHeaderValuesProvider')]
-    public function testInvalidMultipartHeaderValuesAreRejected($value)
+    public function testInvalidMultipartHeaderValuesAreRejected($value): void
     {
         $this->factory->fake();
 
@@ -1109,7 +1109,7 @@ class HttpClientTest extends TestCase
         ]);
     }
 
-    public function testCanSendMultipartDataWithSimplifiedParameters()
+    public function testCanSendMultipartDataWithSimplifiedParameters(): void
     {
         $this->factory->fake();
 
@@ -1125,7 +1125,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testCanSendMultipartDataWithBothSimplifiedAndExtendedParameters()
+    public function testCanSendMultipartDataWithBothSimplifiedAndExtendedParameters(): void
     {
         $this->factory->fake();
 
@@ -1149,7 +1149,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testCanSendMultipartDataWithArrayValues()
+    public function testCanSendMultipartDataWithArrayValues(): void
     {
         $this->factory->fake();
 
@@ -1168,7 +1168,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testMultipartContentsNormalizeNonFiniteFloats()
+    public function testMultipartContentsNormalizeNonFiniteFloats(): void
     {
         $this->factory->fake();
 
@@ -1189,7 +1189,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testCanSendMultipartDataWithFileAndArrayValues()
+    public function testCanSendMultipartDataWithFileAndArrayValues(): void
     {
         $this->factory->fake();
 
@@ -1213,7 +1213,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testItCanSendToken()
+    public function testItCanSendToken(): void
     {
         $this->factory->fake();
 
@@ -1225,7 +1225,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testItCanSendUserAgent()
+    public function testItCanSendUserAgent(): void
     {
         $this->factory->fake();
 
@@ -1237,7 +1237,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testItOnlySendsOneUserAgentHeader()
+    public function testItOnlySendsOneUserAgentHeader(): void
     {
         $this->factory->fake();
 
@@ -1254,7 +1254,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testSequenceBuilder()
+    public function testSequenceBuilder(): void
     {
         $this->factory->fake([
             '*' => $this->factory->sequence()
@@ -1290,7 +1290,7 @@ class HttpClientTest extends TestCase
         $this->factory->get('https://example.com');
     }
 
-    public function testSequenceBuilderCanKeepGoingWhenEmpty()
+    public function testSequenceBuilderCanKeepGoingWhenEmpty(): void
     {
         $this->factory->fake([
             '*' => $this->factory->sequence()
@@ -1305,7 +1305,7 @@ class HttpClientTest extends TestCase
         $this->factory->get('https://laravel.com');
     }
 
-    public function testAssertSequencesAreEmpty()
+    public function testAssertSequencesAreEmpty(): void
     {
         $this->factory->fake([
             '*' => $this->factory->sequence()
@@ -1319,7 +1319,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertSequencesAreEmpty();
     }
 
-    public function testFakeSequence()
+    public function testFakeSequence(): void
     {
         $this->factory->fakeSequence()
             ->pushStatus(201)
@@ -1329,7 +1329,7 @@ class HttpClientTest extends TestCase
         $this->assertSame(301, $this->factory->get('https://example.com')->status());
     }
 
-    public function testWithCookies()
+    public function testWithCookies(): void
     {
         $this->factory->fakeSequence()->pushStatus(200);
 
@@ -1347,7 +1347,7 @@ class HttpClientTest extends TestCase
         $this->assertSame('https://laravel.com', $responseCookie['Domain']);
     }
 
-    public function testWithQueryParameters()
+    public function testWithQueryParameters(): void
     {
         $this->factory->fake();
 
@@ -1360,7 +1360,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testWithArrayQueryParameters()
+    public function testWithArrayQueryParameters(): void
     {
         $this->factory->fake();
 
@@ -1373,7 +1373,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testWithQueryParametersAllowsAddingMoreOnRequest()
+    public function testWithQueryParametersAllowsAddingMoreOnRequest(): void
     {
         $this->factory->fake();
 
@@ -1388,7 +1388,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testWithQueryParametersAllowsOverridingParameterOnRequest()
+    public function testWithQueryParametersAllowsOverridingParameterOnRequest(): void
     {
         $this->factory->fake();
 
@@ -1405,7 +1405,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testWithStringableQueryParameters()
+    public function testWithStringableQueryParameters(): void
     {
         $this->factory->fake();
 
@@ -1418,7 +1418,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testWithArrayStringableQueryParameters()
+    public function testWithArrayStringableQueryParameters(): void
     {
         $this->factory->fake();
 
@@ -1431,7 +1431,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testGetWithArrayQueryParam()
+    public function testGetWithArrayQueryParam(): void
     {
         $this->factory->fake();
 
@@ -1443,7 +1443,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testGetWithArrayableQueryParam()
+    public function testGetWithArrayableQueryParam(): void
     {
         $this->factory->fake();
 
@@ -1455,7 +1455,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testGetWithStringQueryParam()
+    public function testGetWithStringQueryParam(): void
     {
         $this->factory->fake();
 
@@ -1467,7 +1467,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testRequestUriMethod()
+    public function testRequestUriMethod(): void
     {
         $this->factory->fake();
 
@@ -1479,7 +1479,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testGetWithQuery()
+    public function testGetWithQuery(): void
     {
         $this->factory->fake();
 
@@ -1492,7 +1492,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testGetWithQueryWontEncode()
+    public function testGetWithQueryWontEncode(): void
     {
         $this->factory->fake();
 
@@ -1506,7 +1506,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testGetWithArrayQueryParamOverwrites()
+    public function testGetWithArrayQueryParamOverwrites(): void
     {
         $this->factory->fake();
 
@@ -1518,7 +1518,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testGetWithArrayQueryParamEncodes()
+    public function testGetWithArrayQueryParamEncodes(): void
     {
         $this->factory->fake();
 
@@ -1530,7 +1530,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testWithBaseUrl()
+    public function testWithBaseUrl(): void
     {
         $this->factory->fake();
 
@@ -1549,7 +1549,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testCanConfirmManyHeaders()
+    public function testCanConfirmManyHeaders(): void
     {
         $this->factory->fake();
 
@@ -1567,7 +1567,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testCanConfirmManyHeadersUsingAString()
+    public function testCanConfirmManyHeadersUsingAString(): void
     {
         $this->factory->fake();
 
@@ -1582,7 +1582,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testItMergesMultipleHeaders()
+    public function testItMergesMultipleHeaders(): void
     {
         $this->factory->fake();
 
@@ -1600,7 +1600,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testItCanReplaceHeaders()
+    public function testItCanReplaceHeaders(): void
     {
         $this->factory->fake();
 
@@ -1616,7 +1616,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testItCanReplaceHeadersWhenNoHeadersYetSet()
+    public function testItCanReplaceHeadersWhenNoHeadersYetSet(): void
     {
         $this->factory->fake();
 
@@ -1630,7 +1630,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testCanConfirmSingleStringHeader()
+    public function testCanConfirmSingleStringHeader(): void
     {
         $this->factory->fake();
 
@@ -1644,7 +1644,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testCanConfirmSingleArrayHeader()
+    public function testCanConfirmSingleArrayHeader(): void
     {
         $this->factory->fake();
 
@@ -1658,14 +1658,14 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testExceptionAccessorOnSuccess()
+    public function testExceptionAccessorOnSuccess(): void
     {
         $resp = new Response(new Psr7Response());
 
         $this->assertNull($resp->toException());
     }
 
-    public function testExceptionAccessorOnFailure()
+    public function testExceptionAccessorOnFailure(): void
     {
         $error = [
             'error' => [
@@ -1748,7 +1748,7 @@ class HttpClientTest extends TestCase
         throw tap(new RequestException(new Response($response)), fn ($exception) => $exception->report());
     }
 
-    public function testRequestLevelTruncationLevelOnRequestException()
+    public function testRequestLevelTruncationLevelOnRequestException(): void
     {
         RequestException::truncateAt(60);
 
@@ -1774,7 +1774,7 @@ class HttpClientTest extends TestCase
         $this->assertEquals(60, RequestException::$truncateAt);
     }
 
-    public function testNoTruncationOnRequestLevel()
+    public function testNoTruncationOnRequestLevel(): void
     {
         RequestException::truncateAt(60);
 
@@ -1797,7 +1797,7 @@ class HttpClientTest extends TestCase
         $this->assertEquals(60, RequestException::$truncateAt);
     }
 
-    public function testRequestExceptionDoesNotTruncateButRequestDoes()
+    public function testRequestExceptionDoesNotTruncateButRequestDoes(): void
     {
         RequestException::dontTruncate();
 
@@ -1819,7 +1819,7 @@ class HttpClientTest extends TestCase
         $this->assertFalse(RequestException::$truncateAt);
     }
 
-    public function testAsyncRequestExceptionsRespectRequestTruncation()
+    public function testAsyncRequestExceptionsRespectRequestTruncation(): void
     {
         RequestException::dontTruncate();
         $this->factory->fake([
@@ -1845,7 +1845,7 @@ class HttpClientTest extends TestCase
         throw new RequestException(new Response($response));
     }
 
-    public function testReportingExceptionTwiceDoesNotIncludeSummaryTwice()
+    public function testReportingExceptionTwiceDoesNotIncludeSummaryTwice(): void
     {
         RequestException::dontTruncate();
 
@@ -1867,7 +1867,7 @@ class HttpClientTest extends TestCase
 
     #[TestWith([false])]
     #[TestWith([120])]
-    public function testStreamingResponseExceptionMessageIsNotSummarizedWhenBodyIsNotSeekable(int|false $truncateAt)
+    public function testStreamingResponseExceptionMessageIsNotSummarizedWhenBodyIsNotSeekable(int|false $truncateAt): void
     {
         RequestException::$truncateAt = $truncateAt;
 
@@ -1902,7 +1902,7 @@ class HttpClientTest extends TestCase
         $this->assertTrue($throwCallbackCalled);
     }
 
-    public function testOnErrorDoesntCallClosureOnInformational()
+    public function testOnErrorDoesntCallClosureOnInformational(): void
     {
         $status = 0;
         $client = $this->factory->fake([
@@ -1918,7 +1918,7 @@ class HttpClientTest extends TestCase
         $this->assertSame(101, $response->status());
     }
 
-    public function testOnErrorDoesntCallClosureOnSuccess()
+    public function testOnErrorDoesntCallClosureOnSuccess(): void
     {
         $status = 0;
         $client = $this->factory->fake([
@@ -1934,7 +1934,7 @@ class HttpClientTest extends TestCase
         $this->assertSame(201, $response->status());
     }
 
-    public function testOnErrorDoesntCallClosureOnRedirection()
+    public function testOnErrorDoesntCallClosureOnRedirection(): void
     {
         $status = 0;
         $client = $this->factory->fake([
@@ -1950,7 +1950,7 @@ class HttpClientTest extends TestCase
         $this->assertSame(301, $response->status());
     }
 
-    public function testOnErrorCallsClosureOnClientError()
+    public function testOnErrorCallsClosureOnClientError(): void
     {
         $status = 0;
         $client = $this->factory->fake([
@@ -1966,7 +1966,7 @@ class HttpClientTest extends TestCase
         $this->assertSame(401, $response->status());
     }
 
-    public function testOnErrorCallsClosureOnServerError()
+    public function testOnErrorCallsClosureOnServerError(): void
     {
         $status = 0;
         $client = $this->factory->fake([
@@ -1982,7 +1982,7 @@ class HttpClientTest extends TestCase
         $this->assertSame(501, $response->status());
     }
 
-    public function testSinkToFile()
+    public function testSinkToFile(): void
     {
         $this->factory->fakeSequence()->push('abc123');
 
@@ -2000,7 +2000,7 @@ class HttpClientTest extends TestCase
         unlink($destination);
     }
 
-    public function testSinkToResource()
+    public function testSinkToResource(): void
     {
         $this->factory->fakeSequence()->push('abc123');
 
@@ -2012,7 +2012,7 @@ class HttpClientTest extends TestCase
         $this->assertSame('abc123', stream_get_contents($resource));
     }
 
-    public function testSinkWhenStubbedByPath()
+    public function testSinkWhenStubbedByPath(): void
     {
         $this->factory->fake([
             'foo.com/*' => ['page' => 'foo'],
@@ -2025,7 +2025,7 @@ class HttpClientTest extends TestCase
         $this->assertSame(json_encode(['page' => 'foo']), stream_get_contents($resource));
     }
 
-    public function testCanAssertAgainstOrderOfHttpRequestsWithUrlStrings()
+    public function testCanAssertAgainstOrderOfHttpRequestsWithUrlStrings(): void
     {
         $this->factory->fake();
 
@@ -2042,7 +2042,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertSentInOrder($exampleUrls);
     }
 
-    public function testAssertionsSentOutOfOrderThrowAssertionFailed()
+    public function testAssertionsSentOutOfOrderThrowAssertionFailed(): void
     {
         $this->factory->fake();
 
@@ -2061,7 +2061,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertSentInOrder($exampleUrls);
     }
 
-    public function testWrongNumberOfRequestsThrowAssertionFailed()
+    public function testWrongNumberOfRequestsThrowAssertionFailed(): void
     {
         $this->factory->fake();
 
@@ -2079,7 +2079,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertSentInOrder($exampleUrls);
     }
 
-    public function testCanAssertAgainstOrderOfHttpRequestsWithCallables()
+    public function testCanAssertAgainstOrderOfHttpRequestsWithCallables(): void
     {
         $this->factory->fake();
 
@@ -2102,7 +2102,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertSentInOrder($exampleUrls);
     }
 
-    public function testCanAssertAgainstOrderOfHttpRequestsWithCallablesAndHeaders()
+    public function testCanAssertAgainstOrderOfHttpRequestsWithCallablesAndHeaders(): void
     {
         $this->factory->fake();
 
@@ -2140,7 +2140,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertSentInOrder($executionOrder);
     }
 
-    public function testCanAssertAgainstOrderOfHttpRequestsWithCallablesAndHeadersFailsCorrectly()
+    public function testCanAssertAgainstOrderOfHttpRequestsWithCallablesAndHeadersFailsCorrectly(): void
     {
         $this->factory->fake();
 
@@ -2180,7 +2180,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertSentInOrder($executionOrder);
     }
 
-    public function testCanDump()
+    public function testCanDump(): void
     {
         $dumped = [];
 
@@ -2199,7 +2199,7 @@ class HttpClientTest extends TestCase
         VarDumper::setHandler(null);
     }
 
-    public function testResponseCanDump()
+    public function testResponseCanDump(): void
     {
         $dumped = [];
 
@@ -2219,7 +2219,7 @@ class HttpClientTest extends TestCase
         VarDumper::setHandler(null);
     }
 
-    public function testResponseCanDumpWithKey()
+    public function testResponseCanDumpWithKey(): void
     {
         $dumped = [];
 
@@ -2239,7 +2239,7 @@ class HttpClientTest extends TestCase
         VarDumper::setHandler(null);
     }
 
-    public function testResponseCanDumpHeaders()
+    public function testResponseCanDumpHeaders(): void
     {
         $dumped = [];
 
@@ -2258,7 +2258,7 @@ class HttpClientTest extends TestCase
         VarDumper::setHandler(null);
     }
 
-    public function testResponseSequenceIsMacroable()
+    public function testResponseSequenceIsMacroable(): void
     {
         ResponseSequence::macro('customMethod', function (): string {
             return 'yes!';
@@ -2267,7 +2267,7 @@ class HttpClientTest extends TestCase
         $this->assertSame('yes!', $this->factory->fakeSequence()->customMethod());
     }
 
-    public function testRequestsCanBeAsync()
+    public function testRequestsCanBeAsync(): void
     {
         $request = new PendingRequest($this->factory);
 
@@ -2278,7 +2278,7 @@ class HttpClientTest extends TestCase
         $this->assertSame($promise, $request->getPromise());
     }
 
-    public function testClientCanBeSet()
+    public function testClientCanBeSet(): void
     {
         $client = $this->factory->buildClient();
 
@@ -2291,7 +2291,7 @@ class HttpClientTest extends TestCase
         $this->assertSame($client, $request->buildClient());
     }
 
-    public function testClientCanBeUsedExternally()
+    public function testClientCanBeUsedExternally(): void
     {
         $this->factory->fake([
             '200.com' => $this->factory::response('hello', 200),
@@ -2315,7 +2315,7 @@ class HttpClientTest extends TestCase
         $this->assertSame('hello', $response->getBody()->getContents());
     }
 
-    public function testRequestsCanReplaceOptions()
+    public function testRequestsCanReplaceOptions(): void
     {
         $request = new PendingRequest($this->factory);
 
@@ -2328,7 +2328,7 @@ class HttpClientTest extends TestCase
         $this->assertSame(['connect_timeout' => 20, 'crypto_method' => 33, 'http_errors' => true, 'timeout' => 30], $request->getOptions());
     }
 
-    public function testGlobalConfigurationCanBeDisabledForRequestsCreatedWithinCallback()
+    public function testGlobalConfigurationCanBeDisabledForRequestsCreatedWithinCallback(): void
     {
         $this->factory->fake();
         $this->factory->globalOptions(['force_ip_resolve' => 'v4']);
@@ -2344,7 +2344,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertSent(fn (Request $request): bool => $request->url() === 'http://laravel.com/global' && $request->hasHeader('X-Global'));
     }
 
-    public function testGlobalConfigurationIsRestoredAfterWithoutGlobalConfigurationCallback()
+    public function testGlobalConfigurationIsRestoredAfterWithoutGlobalConfigurationCallback(): void
     {
         $middleware = fn ($handler) => $handler;
 
@@ -2363,7 +2363,7 @@ class HttpClientTest extends TestCase
         $this->assertSame([$middleware], $this->factory->getGlobalMiddleware());
     }
 
-    public function testMultipleRequestsAreSentInThePool()
+    public function testMultipleRequestsAreSentInThePool(): void
     {
         $this->factory->fake([
             '200.com' => $this->factory::response('', 200),
@@ -2384,7 +2384,7 @@ class HttpClientTest extends TestCase
         $this->assertSame(500, $responses[2]->status());
     }
 
-    public function testMultipleRequestsAreSentInThePoolWithKeys()
+    public function testMultipleRequestsAreSentInThePoolWithKeys(): void
     {
         $this->factory->fake([
             '200.com' => $this->factory::response('', 200),
@@ -2407,7 +2407,7 @@ class HttpClientTest extends TestCase
         $this->assertSame(500, $responses['test500']->status());
     }
 
-    public function testMiddlewareRunsInPool()
+    public function testMiddlewareRunsInPool(): void
     {
         $this->factory->fake(function (Request $request) {
             return $this->factory::response('Fake');
@@ -2432,7 +2432,7 @@ class HttpClientTest extends TestCase
         $this->assertSame(['hyped-for' => 'laravel-movie'], json_decode(tap($history[0]['request']->getBody())->rewind()->getContents(), true));
     }
 
-    public function testPoolConcurrency()
+    public function testPoolConcurrency(): void
     {
         $this->factory->fake([
             '200.com' => $this->factory::response('', 200),
@@ -2453,7 +2453,7 @@ class HttpClientTest extends TestCase
         $this->assertSame(500, $responses[2]->status());
     }
 
-    public function testTheRequestSendingAndResponseReceivedEventsAreFiredWhenARequestIsSent()
+    public function testTheRequestSendingAndResponseReceivedEventsAreFiredWhenARequestIsSent(): void
     {
         $events = new EventFake(new Dispatcher);
 
@@ -2469,7 +2469,7 @@ class HttpClientTest extends TestCase
         $events->assertDispatchedTimes(ResponseReceived::class, 5);
     }
 
-    public function testTheRequestSendingAndResponseReceivedEventsAreFiredWhenARequestIsSentAsync()
+    public function testTheRequestSendingAndResponseReceivedEventsAreFiredWhenARequestIsSentAsync(): void
     {
         $events = new EventFake(new Dispatcher);
 
@@ -2488,7 +2488,7 @@ class HttpClientTest extends TestCase
         $events->assertDispatchedTimes(ResponseReceived::class, 5);
     }
 
-    public function testTheRequestSendingAndResponseReceivedEventsAreFiredForEveryRetry()
+    public function testTheRequestSendingAndResponseReceivedEventsAreFiredForEveryRetry(): void
     {
         Sleep::fake();
 
@@ -2508,7 +2508,7 @@ class HttpClientTest extends TestCase
         $events->assertDispatchedTimes(ResponseReceived::class, 2);
     }
 
-    public function testTheTransferStatsAreCalledSafelyWhenFakingTheRequest()
+    public function testTheTransferStatsAreCalledSafelyWhenFakingTheRequest(): void
     {
         $this->factory->fake(['https://example.com' => ['world' => 'Hello world']]);
         $stats = $this->factory->get('https://example.com')->handlerStats();
@@ -2520,7 +2520,7 @@ class HttpClientTest extends TestCase
         $this->assertNull($effectiveUri);
     }
 
-    public function testTransferStatsArePresentWhenFakingTheRequestUsingAPromiseResponse()
+    public function testTransferStatsArePresentWhenFakingTheRequestUsingAPromiseResponse(): void
     {
         $this->factory->fake(['https://example.com' => $this->factory::response()]);
         $effectiveUri = $this->factory->get('https://example.com')->effectiveUri();
@@ -2528,7 +2528,7 @@ class HttpClientTest extends TestCase
         $this->assertSame('https://example.com', (string) $effectiveUri);
     }
 
-    public function testPendingRequestIsReleasedWithoutGarbageCollectionAfterThrow()
+    public function testPendingRequestIsReleasedWithoutGarbageCollectionAfterThrow(): void
     {
         $this->factory->fake(['https://example.com' => $this->factory::response(str_repeat('x', 1024))]);
 
@@ -2547,7 +2547,7 @@ class HttpClientTest extends TestCase
         }
     }
 
-    public function testClonedClientsWorkSuccessfullyWithTheRequestObject()
+    public function testClonedClientsWorkSuccessfullyWithTheRequestObject(): void
     {
         $events = new EventFake(new Dispatcher);
 
@@ -2562,7 +2562,7 @@ class HttpClientTest extends TestCase
         $events->assertDispatchedTimes(ResponseReceived::class, 1);
     }
 
-    public function testRequestIsMacroable()
+    public function testRequestIsMacroable(): void
     {
         Request::macro('customMethod', function (): string {
             return 'yes!';
@@ -2577,7 +2577,7 @@ class HttpClientTest extends TestCase
         $this->factory->get('https://example.com');
     }
 
-    public function testRequestExceptionIsThrownWhenRetriesExhausted()
+    public function testRequestExceptionIsThrownWhenRetriesExhausted(): void
     {
         Sleep::fake();
 
@@ -2601,7 +2601,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertSentCount(2);
     }
 
-    public function testRequestExceptionIsThrownWhenRetriesExhaustedWithBackoffArray()
+    public function testRequestExceptionIsThrownWhenRetriesExhaustedWithBackoffArray(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['error'], 403),
@@ -2623,7 +2623,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertSentCount(2);
     }
 
-    public function testRequestExceptionIsThrownWithoutRetriesIfRetryNotNecessary()
+    public function testRequestExceptionIsThrownWithoutRetriesIfRetryNotNecessary(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['error'], 500),
@@ -2652,7 +2652,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertSentCount(1);
     }
 
-    public function testRequestExceptionIsThrownWithoutRetriesIfRetryNotNecessaryWithBackoffArray()
+    public function testRequestExceptionIsThrownWithoutRetriesIfRetryNotNecessaryWithBackoffArray(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['error'], 500),
@@ -2681,7 +2681,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertSentCount(1);
     }
 
-    public function testRequestExceptionIsNotThrownWhenDisabledAndRetriesExhausted()
+    public function testRequestExceptionIsNotThrownWhenDisabledAndRetriesExhausted(): void
     {
         Sleep::fake();
 
@@ -2698,7 +2698,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertSentCount(2);
     }
 
-    public function testRequestExceptionIsNotThrownWhenDisabledAndRetriesExhaustedWithBackoffArray()
+    public function testRequestExceptionIsNotThrownWhenDisabledAndRetriesExhaustedWithBackoffArray(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['error'], 403),
@@ -2713,7 +2713,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertSentCount(3);
     }
 
-    public function testAsyncRequestRetriesWithBackoffArray()
+    public function testAsyncRequestRetriesWithBackoffArray(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['error'], 403),
@@ -2730,7 +2730,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertSentCount(3);
     }
 
-    public function testAsyncRequestRetriesWithIntegerTries()
+    public function testAsyncRequestRetriesWithIntegerTries(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['error'], 403),
@@ -2747,7 +2747,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertSentCount(2);
     }
 
-    public function testAsyncRetryCallbackReceivesHttpMethod()
+    public function testAsyncRetryCallbackReceivesHttpMethod(): void
     {
         $method = null;
 
@@ -2771,7 +2771,7 @@ class HttpClientTest extends TestCase
         $this->assertTrue($response->successful());
     }
 
-    public function testRequestExceptionIsNotThrownWithoutRetriesIfRetryNotNecessary()
+    public function testRequestExceptionIsNotThrownWithoutRetriesIfRetryNotNecessary(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['error'], 500),
@@ -2794,7 +2794,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertSentCount(1);
     }
 
-    public function testRequestExceptionIsNotThrownWithoutRetriesIfRetryNotNecessaryWithBackoffArray()
+    public function testRequestExceptionIsNotThrownWithoutRetriesIfRetryNotNecessaryWithBackoffArray(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['error'], 500),
@@ -2817,7 +2817,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertSentCount(1);
     }
 
-    public function testRequestCanBeModifiedInRetryCallback()
+    public function testRequestCanBeModifiedInRetryCallback(): void
     {
         Sleep::fake();
 
@@ -2844,7 +2844,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testRequestCanBeModifiedInRetryCallbackWithBackoffArray()
+    public function testRequestCanBeModifiedInRetryCallbackWithBackoffArray(): void
     {
         $this->factory->fake([
             '*' => $this->factory->sequence()
@@ -2869,7 +2869,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testRetriedMultipartRequestsResendAttachedStreamContents()
+    public function testRetriedMultipartRequestsResendAttachedStreamContents(): void
     {
         $bodies = [];
 
@@ -2902,7 +2902,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testAsyncRetriedMultipartRequestsResendAttachedStreamContents()
+    public function testAsyncRetriedMultipartRequestsResendAttachedStreamContents(): void
     {
         $bodies = [];
 
@@ -2933,7 +2933,7 @@ class HttpClientTest extends TestCase
         }
     }
 
-    public function testExhaustedRetriesWithAttachedStreamThrowConnectionException()
+    public function testExhaustedRetriesWithAttachedStreamThrowConnectionException(): void
     {
         $bodies = [];
 
@@ -2966,7 +2966,7 @@ class HttpClientTest extends TestCase
         }
     }
 
-    public function testExceptionThrownInRetryCallbackWithoutRetrying()
+    public function testExceptionThrownInRetryCallbackWithoutRetrying(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['error'], 500),
@@ -2991,7 +2991,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertSentCount(1);
     }
 
-    public function testExceptionThrownInRetryCallbackWithoutRetryingWithBackoffArray()
+    public function testExceptionThrownInRetryCallbackWithoutRetryingWithBackoffArray(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['error'], 500),
@@ -3016,7 +3016,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertSentCount(1);
     }
 
-    public function testRequestsWillBeWaitingSleepMillisecondsReceivedBeforeRetry()
+    public function testRequestsWillBeWaitingSleepMillisecondsReceivedBeforeRetry(): void
     {
         Sleep::fake();
 
@@ -3046,7 +3046,7 @@ class HttpClientTest extends TestCase
         ]);
     }
 
-    public function testRequestExceptionReturnedWhenRetriesExhaustedInPool()
+    public function testRequestExceptionReturnedWhenRetriesExhaustedInPool(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['error'], 403),
@@ -3062,7 +3062,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertSentCount(2);
     }
 
-    public function testRequestExceptionIsReturnedWithoutRetriesIfRetryNotNecessaryInPool()
+    public function testRequestExceptionIsReturnedWithoutRetriesIfRetryNotNecessaryInPool(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['error'], 500),
@@ -3086,7 +3086,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertSentCount(1);
     }
 
-    public function testRequestExceptionIsNotReturnedWhenDisabledAndRetriesExhaustedInPool()
+    public function testRequestExceptionIsNotReturnedWhenDisabledAndRetriesExhaustedInPool(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['error'], 403),
@@ -3103,7 +3103,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertSentCount(2);
     }
 
-    public function testRequestExceptionIsNotReturnedWithoutRetriesIfRetryNotNecessaryInPool()
+    public function testRequestExceptionIsNotReturnedWithoutRetriesIfRetryNotNecessaryInPool(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['error'], 500),
@@ -3128,7 +3128,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertSentCount(1);
     }
 
-    public function testRequestCanBeModifiedInRetryCallbackInPool()
+    public function testRequestCanBeModifiedInRetryCallbackInPool(): void
     {
         $this->factory->fake([
             '*' => $this->factory->sequence()
@@ -3153,7 +3153,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testHandleRequestExeptionWithNoResponseInPoolConsideredConnectionException()
+    public function testHandleRequestExeptionWithNoResponseInPoolConsideredConnectionException(): void
     {
         $requestException = new GuzzleRequestException('Error', new \GuzzleHttp\Psr7\Request('GET', '/'));
         $this->factory->fake([
@@ -3170,7 +3170,7 @@ class HttpClientTest extends TestCase
         $this->assertSame($requestException, $responses[0]->getPrevious());
     }
 
-    public function testExceptionThrownInRetryCallbackIsReturnedWithoutRetryingInPool()
+    public function testExceptionThrownInRetryCallbackIsReturnedWithoutRetryingInPool(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['error'], 500),
@@ -3189,7 +3189,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertSentCount(1);
     }
 
-    public function testExceptionThrowInMiddlewareAllowsRetry()
+    public function testExceptionThrowInMiddlewareAllowsRetry(): void
     {
         $middleware = Middleware::mapRequest(function (RequestInterface $request) {
             throw new RuntimeException;
@@ -3205,7 +3205,7 @@ class HttpClientTest extends TestCase
             })->post('https://example.com');
     }
 
-    public function testRequestsWillBeWaitingSleepMillisecondsReceivedInBackoffArray()
+    public function testRequestsWillBeWaitingSleepMillisecondsReceivedInBackoffArray(): void
     {
         Sleep::fake();
 
@@ -3233,7 +3233,7 @@ class HttpClientTest extends TestCase
         ]);
     }
 
-    public function testFailedRequest()
+    public function testFailedRequest(): void
     {
         $requestException = $this->factory::failedRequest(['code' => 'not_found'], 404, ['X-RateLimit-Remaining' => 199]);
 
@@ -3243,7 +3243,7 @@ class HttpClientTest extends TestCase
         $this->assertEquals(199, $requestException->response->header('X-RateLimit-Remaining'));
     }
 
-    public function testFailedRequestHeaderValuesNormalizeNonFiniteFloats()
+    public function testFailedRequestHeaderValuesNormalizeNonFiniteFloats(): void
     {
         $exception = $this->factory::failedRequest('error', 500, [
             'X-Nan' => NAN,
@@ -3258,7 +3258,7 @@ class HttpClientTest extends TestCase
         $this->assertSame('-INF', $exception->response->header('X-Negative-Inf'));
     }
 
-    public function testFakeConnectionException()
+    public function testFakeConnectionException(): void
     {
         $this->factory->fake($this->factory::failedConnection('Fake'));
 
@@ -3280,7 +3280,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testFakeConnectionExceptionWithinFakeClosure()
+    public function testFakeConnectionExceptionWithinFakeClosure(): void
     {
         $this->factory->fake(fn () => $this->factory::failedConnection('Fake'));
 
@@ -3299,7 +3299,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertSentCount(1);
     }
 
-    public function testFakeConnectionExceptionWithinArray()
+    public function testFakeConnectionExceptionWithinArray(): void
     {
         $this->factory->fake(['*' => $this->factory::failedConnection('Fake')]);
 
@@ -3318,7 +3318,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertSentCount(1);
     }
 
-    public function testFakeConnectionExceptionWithinSequence()
+    public function testFakeConnectionExceptionWithinSequence(): void
     {
         $this->factory->fake([
             '*' => $this->factory->sequence()
@@ -3343,7 +3343,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertSentCount(2);
     }
 
-    public function testMiddlewareRunsWhenFaked()
+    public function testMiddlewareRunsWhenFaked(): void
     {
         $this->factory->fake(function (Request $request) {
             return $this->factory::response('Fake');
@@ -3366,7 +3366,7 @@ class HttpClientTest extends TestCase
         $this->assertSame(['hyped-for' => 'laravel-movie'], json_decode(tap($history[0]['request']->getBody())->rewind()->getContents(), true));
     }
 
-    public function testMiddlewareRunsAndCanChangeRequestOnAssertSent()
+    public function testMiddlewareRunsAndCanChangeRequestOnAssertSent(): void
     {
         $this->factory->fake(function (Request $request) {
             return $this->factory::response('Fake');
@@ -3385,7 +3385,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testSslCertificateErrorsConvertedToConnectionException()
+    public function testSslCertificateErrorsConvertedToConnectionException(): void
     {
         $this->factory->fake(function () {
             $request = new GuzzleRequest('HEAD', 'https://ssl-error.laravel.example');
@@ -3400,7 +3400,7 @@ class HttpClientTest extends TestCase
         $this->factory->head('https://ssl-error.laravel.example');
     }
 
-    public function testConnectExceptionIsConvertedToConnectionExceptionEvenWhenWithoutFactory()
+    public function testConnectExceptionIsConvertedToConnectionExceptionEvenWhenWithoutFactory(): void
     {
         $this->expectExceptionObject(new ConnectionException('cURL error 60: SSL certificate problem'));
 
@@ -3416,7 +3416,7 @@ class HttpClientTest extends TestCase
         $pendingRequest->head('https://ssl-error.laravel.example');
     }
 
-    public function testRequestExceptionWithoutResponseIsConvertedToConnectionExceptionEvenWhenWithoutFactory()
+    public function testRequestExceptionWithoutResponseIsConvertedToConnectionExceptionEvenWhenWithoutFactory(): void
     {
         $this->expectExceptionObject(new ConnectionException('cURL error 28: Operation timed out'));
 
@@ -3432,7 +3432,7 @@ class HttpClientTest extends TestCase
         $pendingRequest->get('https://timeout-laravel.example');
     }
 
-    public function testRequestExceptionWithResponseIsConvertedToConnectionExceptionEvenWhenWithoutFactory()
+    public function testRequestExceptionWithResponseIsConvertedToConnectionExceptionEvenWhenWithoutFactory(): void
     {
         $this->expectExceptionObject(new ConnectionException('cURL error 28: Operation timed out'));
 
@@ -3451,7 +3451,7 @@ class HttpClientTest extends TestCase
         $pendingRequest->get('https://timeout-laravel.example');
     }
 
-    public function testTooManyRedirectsExceptionIsConvertedToConnectionExceptionEvenWhenWithoutFactory()
+    public function testTooManyRedirectsExceptionIsConvertedToConnectionExceptionEvenWhenWithoutFactory(): void
     {
         $this->expectExceptionObject(new ConnectionException('Maximum number of redirects (5) exceeded'));
 
@@ -3468,7 +3468,7 @@ class HttpClientTest extends TestCase
         $pendingRequest->maxRedirects(5)->get('https://redirect.laravel.example');
     }
 
-    public function testTooManyRedirectsExceptionConvertedToConnectionException()
+    public function testTooManyRedirectsExceptionConvertedToConnectionException(): void
     {
         $this->factory->fake(function () {
             $request = new GuzzleRequest('GET', 'https://redirect.laravel.example');
@@ -3486,7 +3486,7 @@ class HttpClientTest extends TestCase
         $this->factory->maxRedirects(5)->get('https://redirect.laravel.example');
     }
 
-    public function testTooManyRedirectsWithFakedRedirectChain()
+    public function testTooManyRedirectsWithFakedRedirectChain(): void
     {
         $this->factory->fake([
             '1.example.com' => $this->factory::response(null, 301, ['Location' => 'https://2.example.com']),
@@ -3499,7 +3499,7 @@ class HttpClientTest extends TestCase
         $this->factory->maxRedirects(1)->get('https://1.example.com');
     }
 
-    public function testRequestExceptionIsNotThrownIfThePendingRequestIsSetToThrowOnFailureButTheResponseIsSuccessful()
+    public function testRequestExceptionIsNotThrownIfThePendingRequestIsSetToThrowOnFailureButTheResponseIsSuccessful(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['success'], 200),
@@ -3512,7 +3512,7 @@ class HttpClientTest extends TestCase
         $this->assertSame(200, $response->status());
     }
 
-    public function testRequestExceptionIsThrownIfThePendingRequestIsSetToThrowOnFailure()
+    public function testRequestExceptionIsThrownIfThePendingRequestIsSetToThrowOnFailure(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['error'], 403),
@@ -3532,7 +3532,7 @@ class HttpClientTest extends TestCase
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
-    public function testRequestExceptionIsThrownIfTheThrowIfOnThePendingRequestIsSetToTrueOnFailure()
+    public function testRequestExceptionIsThrownIfTheThrowIfOnThePendingRequestIsSetToTrueOnFailure(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['error'], 403),
@@ -3552,7 +3552,7 @@ class HttpClientTest extends TestCase
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
-    public function testRequestExceptionIsNotThrownIfTheThrowIfOnThePendingRequestIsSetToFalseOnFailure()
+    public function testRequestExceptionIsNotThrownIfTheThrowIfOnThePendingRequestIsSetToFalseOnFailure(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['error'], 403),
@@ -3565,7 +3565,7 @@ class HttpClientTest extends TestCase
         $this->assertSame(403, $response->status());
     }
 
-    public function testRequestExceptionIsThrownIfTheThrowIfClosureOnThePendingRequestReturnsTrue()
+    public function testRequestExceptionIsThrownIfTheThrowIfClosureOnThePendingRequestReturnsTrue(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['error'], 403),
@@ -3599,7 +3599,7 @@ class HttpClientTest extends TestCase
         $this->assertTrue($hitThrowCallback);
     }
 
-    public function testRequestExceptionIsNotThrownIfTheThrowIfClosureOnThePendingRequestReturnsFalse()
+    public function testRequestExceptionIsNotThrownIfTheThrowIfClosureOnThePendingRequestReturnsFalse(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['error'], 403),
@@ -3622,7 +3622,7 @@ class HttpClientTest extends TestCase
         $this->assertFalse($hitThrowCallback);
     }
 
-    public function testRequestExceptionIsThrownIfTheThrowUnlessClosureOnThePendingRequestReturnsFalse()
+    public function testRequestExceptionIsThrownIfTheThrowUnlessClosureOnThePendingRequestReturnsFalse(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['error'], 403),
@@ -3647,7 +3647,7 @@ class HttpClientTest extends TestCase
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
-    public function testRequestExceptionIsNotThrownIfTheThrowUnlessClosureOnThePendingRequestReturnsTrue()
+    public function testRequestExceptionIsNotThrownIfTheThrowUnlessClosureOnThePendingRequestReturnsTrue(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['error'], 403),
@@ -3665,7 +3665,7 @@ class HttpClientTest extends TestCase
         $this->assertSame(403, $response->status());
     }
 
-    public function testRequestExceptionIsThrownWithCallbackIfThePendingRequestIsSetToThrowOnFailure()
+    public function testRequestExceptionIsThrownWithCallbackIfThePendingRequestIsSetToThrowOnFailure(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['error'], 403),
@@ -3691,7 +3691,7 @@ class HttpClientTest extends TestCase
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
-    public function testRequestExceptionIsThrownIfTheRequestFails()
+    public function testRequestExceptionIsThrownIfTheRequestFails(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response('', 400),
@@ -3709,7 +3709,7 @@ class HttpClientTest extends TestCase
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
-    public function testRequestExceptionIsThrownWithCallbackIfTheRequestFails()
+    public function testRequestExceptionIsThrownWithCallbackIfTheRequestFails(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response('', 400),
@@ -3733,7 +3733,7 @@ class HttpClientTest extends TestCase
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
-    public function testRequestExceptionIsNotThrownIfTheRequestDoesNotFail()
+    public function testRequestExceptionIsNotThrownIfTheRequestDoesNotFail(): void
     {
         $this->factory->fake([
             '*' => ['result' => ['foo' => 'bar']],
@@ -3744,7 +3744,7 @@ class HttpClientTest extends TestCase
         $this->assertSame('{"result":{"foo":"bar"}}', $response->body());
     }
 
-    public function testRequestExceptionIsNotReturnedIfThePendingRequestIsSetToThrowOnFailureButTheResponseIsSuccessfulInPool()
+    public function testRequestExceptionIsNotReturnedIfThePendingRequestIsSetToThrowOnFailureButTheResponseIsSuccessfulInPool(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['success'], 200),
@@ -3758,7 +3758,7 @@ class HttpClientTest extends TestCase
         $this->assertSame(200, $response->status());
     }
 
-    public function testRequestExceptionIsReturnedIfThePendingRequestIsSetToThrowOnFailureInPool()
+    public function testRequestExceptionIsReturnedIfThePendingRequestIsSetToThrowOnFailureInPool(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['error'], 403),
@@ -3772,7 +3772,7 @@ class HttpClientTest extends TestCase
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
-    public function testRequestExceptionIsReturnedIfTheThrowIfOnThePendingRequestIsSetToTrueOnFailureInPool()
+    public function testRequestExceptionIsReturnedIfTheThrowIfOnThePendingRequestIsSetToTrueOnFailureInPool(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['error'], 403),
@@ -3786,7 +3786,7 @@ class HttpClientTest extends TestCase
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
-    public function testRequestExceptionIsNotReturnedIfTheThrowIfOnThePendingRequestIsSetToFalseOnFailureInPool()
+    public function testRequestExceptionIsNotReturnedIfTheThrowIfOnThePendingRequestIsSetToFalseOnFailureInPool(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['error'], 403),
@@ -3800,7 +3800,7 @@ class HttpClientTest extends TestCase
         $this->assertSame(403, $response->status());
     }
 
-    public function testRequestExceptionIsReturnedIfTheThrowIfClosureOnThePendingRequestReturnsTrueInPool()
+    public function testRequestExceptionIsReturnedIfTheThrowIfClosureOnThePendingRequestReturnsTrueInPool(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['error'], 403),
@@ -3829,7 +3829,7 @@ class HttpClientTest extends TestCase
         $this->assertCount(1, $hitThrowCallback);
     }
 
-    public function testRequestExceptionIsNotReturnedIfTheThrowIfClosureOnThePendingRequestReturnsFalseInPool()
+    public function testRequestExceptionIsNotReturnedIfTheThrowIfClosureOnThePendingRequestReturnsFalseInPool(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['error'], 403),
@@ -3852,7 +3852,7 @@ class HttpClientTest extends TestCase
         $this->assertSame(403, $response->status());
     }
 
-    public function testRequestExceptionIsReturnedWithCallbackIfThePendingRequestIsSetToThrowOnFailureInPool()
+    public function testRequestExceptionIsReturnedWithCallbackIfThePendingRequestIsSetToThrowOnFailureInPool(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['error'], 403),
@@ -3872,7 +3872,7 @@ class HttpClientTest extends TestCase
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
-    public function testRequestExceptionIsReturnedAfterLastRetryInPool()
+    public function testRequestExceptionIsReturnedAfterLastRetryInPool(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['error'], 403),
@@ -3888,7 +3888,7 @@ class HttpClientTest extends TestCase
         $this->factory->assertSentCount(3);
     }
 
-    public function testRequestExceptionIsThrowIfConditionIsSatisfied()
+    public function testRequestExceptionIsThrowIfConditionIsSatisfied(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response('', 400),
@@ -3906,7 +3906,7 @@ class HttpClientTest extends TestCase
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
-    public function testRequestExceptionIsNotThrownIfConditionIsNotSatisfied()
+    public function testRequestExceptionIsNotThrownIfConditionIsNotSatisfied(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['result' => ['foo' => 'bar']], 400),
@@ -3917,7 +3917,7 @@ class HttpClientTest extends TestCase
         $this->assertSame('{"result":{"foo":"bar"}}', $response->body());
     }
 
-    public function testRequestExceptionIsThrownWhenUnlessConditionIsNotSatisfied()
+    public function testRequestExceptionIsThrownWhenUnlessConditionIsNotSatisfied(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response('', 400),
@@ -3935,7 +3935,7 @@ class HttpClientTest extends TestCase
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
-    public function testRequestExceptionIsNotThrownWhenUnlessConditionIsSatisfied()
+    public function testRequestExceptionIsNotThrownWhenUnlessConditionIsSatisfied(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['result' => ['foo' => 'bar']], 400),
@@ -3946,7 +3946,7 @@ class HttpClientTest extends TestCase
         $this->assertSame('{"result":{"foo":"bar"}}', $response->body());
     }
 
-    public function testRequestExceptionIsThrowIfConditionClosureIsSatisfied()
+    public function testRequestExceptionIsThrowIfConditionClosureIsSatisfied(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response('', 400),
@@ -3976,7 +3976,7 @@ class HttpClientTest extends TestCase
         $this->assertTrue($hitThrowCallback);
     }
 
-    public function testRequestExceptionIsNotThrownIfConditionClosureIsNotSatisfied()
+    public function testRequestExceptionIsNotThrownIfConditionClosureIsNotSatisfied(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['result' => ['foo' => 'bar']], 400),
@@ -3996,7 +3996,7 @@ class HttpClientTest extends TestCase
         $this->assertFalse($hitThrowCallback);
     }
 
-    public function testRequestExceptionIsThrownWhenUnlessConditionClosureIsNotSatisfied()
+    public function testRequestExceptionIsThrownWhenUnlessConditionClosureIsNotSatisfied(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response('', 400),
@@ -4018,7 +4018,7 @@ class HttpClientTest extends TestCase
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
-    public function testRequestExceptionIsNotThrownWhenUnlessConditionClosureIsSatisfied()
+    public function testRequestExceptionIsNotThrownWhenUnlessConditionClosureIsSatisfied(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response(['result' => ['foo' => 'bar']], 400),
@@ -4033,7 +4033,7 @@ class HttpClientTest extends TestCase
         $this->assertSame('{"result":{"foo":"bar"}}', $response->body());
     }
 
-    public function testRequestExceptionIsThrownIfStatusCodeIsSatisfied()
+    public function testRequestExceptionIsThrownIfStatusCodeIsSatisfied(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response('', 400),
@@ -4051,7 +4051,7 @@ class HttpClientTest extends TestCase
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
-    public function testRequestExceptionIsThrownIfStatusCodeIsSatisfiedWithClosure()
+    public function testRequestExceptionIsThrownIfStatusCodeIsSatisfiedWithClosure(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response('', 400),
@@ -4069,7 +4069,7 @@ class HttpClientTest extends TestCase
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
-    public function testRequestExceptionIsNotThrownIfStatusCodeIsNotSatisfied()
+    public function testRequestExceptionIsNotThrownIfStatusCodeIsNotSatisfied(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response('', 400),
@@ -4086,7 +4086,7 @@ class HttpClientTest extends TestCase
         $this->assertNull($exception);
     }
 
-    public function testRequestExceptionIsThrownUnlessStatusCodeIsSatisfied()
+    public function testRequestExceptionIsThrownUnlessStatusCodeIsSatisfied(): void
     {
         $this->factory->fake([
             'http://foo.com/api/400' => $this->factory::response('', 400),
@@ -4156,7 +4156,7 @@ class HttpClientTest extends TestCase
         $this->assertNull($exception);
     }
 
-    public function testRequestExceptionIsThrownIfIsClientError()
+    public function testRequestExceptionIsThrownIfIsClientError(): void
     {
         $this->factory->fake([
             'http://foo.com/api/400' => $this->factory::response('', 400),
@@ -4208,7 +4208,7 @@ class HttpClientTest extends TestCase
         $this->assertNull($exception);
     }
 
-    public function testThrowIfStatusWorksWithNonErrorStatusCodes()
+    public function testThrowIfStatusWorksWithNonErrorStatusCodes(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response('', 201),
@@ -4237,7 +4237,7 @@ class HttpClientTest extends TestCase
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
-    public function testThrowUnlessStatusWorksWithNonErrorStatusCodes()
+    public function testThrowUnlessStatusWorksWithNonErrorStatusCodes(): void
     {
         $this->factory->fake([
             '*' => $this->factory::response('', 201),
@@ -4276,7 +4276,7 @@ class HttpClientTest extends TestCase
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
-    public function testRequestExceptionIsThrownIfIsServerError()
+    public function testRequestExceptionIsThrownIfIsServerError(): void
     {
         $this->factory->fake([
             'http://foo.com/api/400' => $this->factory::response('', 400),
@@ -4328,7 +4328,7 @@ class HttpClientTest extends TestCase
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
-    public function testItCanEnforceFaking()
+    public function testItCanEnforceFaking(): void
     {
         $this->factory->preventStrayRequests();
         $this->factory->fake(['https://vapor.laravel.com' => Factory::response('ok', 200)]);
@@ -4344,7 +4344,7 @@ class HttpClientTest extends TestCase
         $this->factory->get('https://laravel.com');
     }
 
-    public function testItCanEnforceFakingInThePool()
+    public function testItCanEnforceFakingInThePool(): void
     {
         $this->factory->preventStrayRequests();
         $this->factory->fake(['https://vapor.laravel.com' => Factory::response('ok', 200)]);
@@ -4370,7 +4370,7 @@ class HttpClientTest extends TestCase
         $this->assertSame('Attempted request to [https://laravel.com] without a matching fake.', $exception->getMessage());
     }
 
-    public function testPreventingStrayRequests()
+    public function testPreventingStrayRequests(): void
     {
         $this->assertFalse($this->factory->preventingStrayRequests());
 
@@ -4379,7 +4379,7 @@ class HttpClientTest extends TestCase
         $this->assertTrue($this->factory->preventingStrayRequests());
     }
 
-    public function testAllowingStrayRequestUrls()
+    public function testAllowingStrayRequestUrls(): void
     {
         $this->assertFalse($this->factory->preventingStrayRequests());
         $this->assertTrue($this->factory->isAllowedRequestUrl('127.0.0.1'));
@@ -4394,7 +4394,7 @@ class HttpClientTest extends TestCase
         $this->assertTrue($this->factory->isAllowedRequestUrl('127.0.0.1'));
     }
 
-    public function testItCanAddAuthorizationHeaderIntoRequestUsingBeforeSendingCallback()
+    public function testItCanAddAuthorizationHeaderIntoRequestUsingBeforeSendingCallback(): void
     {
         $this->factory->fake();
 
@@ -4496,7 +4496,7 @@ class HttpClientTest extends TestCase
         $this->assertTrue($onStatsFunctionCalled);
     }
 
-    public function testItCanAddGlobalMiddleware()
+    public function testItCanAddGlobalMiddleware(): void
     {
         Carbon::setTestNow(Carbon::today());
         $requests = [];
@@ -4547,7 +4547,7 @@ class HttpClientTest extends TestCase
         $this->assertSame('12 seconds', $responses[1]->header('X-Duration'));
     }
 
-    public function testItCanAddGlobalRequestMiddleware()
+    public function testItCanAddGlobalRequestMiddleware(): void
     {
         $requests = [];
         $this->factory->fake(function ($r) use (&$requests) {
@@ -4566,7 +4566,7 @@ class HttpClientTest extends TestCase
         $this->assertSame(['Laravel Framework/1.0'], $requests[1]->header('User-Agent'));
     }
 
-    public function testItCanAddGlobalResponseMiddleware()
+    public function testItCanAddGlobalResponseMiddleware(): void
     {
         $responses = [];
         $this->factory->fake(function ($r) use (&$request) {
@@ -4583,14 +4583,14 @@ class HttpClientTest extends TestCase
         $this->assertSame('Bar', $responses[1]->header('X-Foo'));
     }
 
-    public function testItCanGetTheGlobalMiddleware()
+    public function testItCanGetTheGlobalMiddleware(): void
     {
         $this->factory->globalMiddleware($middleware = fn (): null => null);
 
         $this->assertEquals([$middleware], $this->factory->getGlobalMiddleware());
     }
 
-    public function testItCanAddRequestMiddleware()
+    public function testItCanAddRequestMiddleware(): void
     {
         $requests = [];
         $this->factory->fake(function ($r) use (&$requests) {
@@ -4608,7 +4608,7 @@ class HttpClientTest extends TestCase
         $this->assertStringStartsWith('GuzzleHttp/', $requests[1]->header('User-Agent')[0]);
     }
 
-    public function testItCanAddResponseMiddleware()
+    public function testItCanAddResponseMiddleware(): void
     {
         $responses = [];
         $this->factory->fake(function ($r) use (&$request) {
@@ -4650,7 +4650,7 @@ class HttpClientTest extends TestCase
         $this->assertSame('expected content', $response->body());
     }
 
-    public function testItCanHaveGlobalDefaultValues()
+    public function testItCanHaveGlobalDefaultValues(): void
     {
         $factory = new Factory;
         $timeout = null;
@@ -4697,7 +4697,7 @@ class HttpClientTest extends TestCase
         $this->assertSame(['true'], $headers['X-Bar']);
     }
 
-    public function testItCanCreatePendingRequest()
+    public function testItCanCreatePendingRequest(): void
     {
         $factory = new Factory();
 
@@ -5095,7 +5095,7 @@ class HttpClientTest extends TestCase
         ];
     }
 
-    public function testAfterResponse()
+    public function testAfterResponse(): void
     {
         $this->factory->fake([
             'http://200.com*' => $this->factory::response('OK'),
@@ -5116,7 +5116,7 @@ class HttpClientTest extends TestCase
         $this->assertSame('ok', $response->body());
     }
 
-    public function testAfterResponseWithThrows()
+    public function testAfterResponseWithThrows(): void
     {
         $this->factory->fake([
             'http://500.com*' => $this->factory::response('oh no', 500),
@@ -5131,7 +5131,7 @@ class HttpClientTest extends TestCase
         }
     }
 
-    public function testAfterResponseWithAsync()
+    public function testAfterResponseWithAsync(): void
     {
         $this->factory->fake([
             'http://200.com*' => $this->factory::response('OK', 200),
@@ -5159,7 +5159,7 @@ class HttpClientTest extends TestCase
         $this->assertInstanceOf(TestResponse::class, $o['401-throwing']->response);
     }
 
-    public function testRespectsDefaultFlags()
+    public function testRespectsDefaultFlags(): void
     {
         Response::$defaultJsonDecodingFlags = JSON_BIGINT_AS_STRING;
 
@@ -5182,7 +5182,7 @@ class HttpClientTest extends TestCase
         $this->assertIsFloat($response->fluent(flags: 0)->get('value'));
     }
 
-    public function testJsonDecodingIsCachedWhenFlagsMatch()
+    public function testJsonDecodingIsCachedWhenFlagsMatch(): void
     {
         Response::$defaultJsonDecodingFlags = JSON_BIGINT_AS_STRING;
 
@@ -5213,7 +5213,7 @@ class HttpClientTest extends TestCase
         $this->assertSame(3, $response->bodyCallCount);
     }
 
-    public function testJsonDecodingIsCachedForFalsyPayloads()
+    public function testJsonDecodingIsCachedForFalsyPayloads(): void
     {
         $payloads = [
             ['[]', []],
@@ -5240,7 +5240,7 @@ class HttpClientTest extends TestCase
         }
     }
 
-    public function testJsonDecodingWithFalsyPayloadRespectsFlags()
+    public function testJsonDecodingWithFalsyPayloadRespectsFlags(): void
     {
         $response = new BodyTrackingResponse(Factory::psr7Response('0'));
 
@@ -5257,7 +5257,7 @@ class HttpClientTest extends TestCase
         $this->assertSame(2, $response->bodyCallCount);
     }
 
-    public function testJsonDecodingWithEmptyArrayRespectsKeyAccess()
+    public function testJsonDecodingWithEmptyArrayRespectsKeyAccess(): void
     {
         $response = new BodyTrackingResponse(Factory::psr7Response('[]'));
 
@@ -5270,7 +5270,7 @@ class HttpClientTest extends TestCase
         $this->assertSame(1, $response->bodyCallCount);
     }
 
-    public function testNetworkExceptionIsConvertedToConnectionException()
+    public function testNetworkExceptionIsConvertedToConnectionException(): void
     {
         if (! class_exists(NetworkException::class)) {
             $this->markTestSkipped('NetworkException requires guzzlehttp/guzzle ^8.0.');
@@ -5291,7 +5291,7 @@ class HttpClientTest extends TestCase
         $pendingRequest->get('https://network-error.laravel.example');
     }
 
-    public function testNetworkExceptionInPoolIsConsideredConnectionException()
+    public function testNetworkExceptionInPoolIsConsideredConnectionException(): void
     {
         if (! class_exists(NetworkException::class)) {
             $this->markTestSkipped('NetworkException requires guzzlehttp/guzzle ^8.0.');
@@ -5313,7 +5313,7 @@ class HttpClientTest extends TestCase
         $this->assertSame($networkException, $responses[0]->getPrevious());
     }
 
-    public function testUrlsWithoutTemplateExpressionsAreNotExpanded()
+    public function testUrlsWithoutTemplateExpressionsAreNotExpanded(): void
     {
         $this->factory->fake();
 
@@ -5324,7 +5324,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testUrlsWithBracesAreNotExpandedWithoutUrlParameters()
+    public function testUrlsWithBracesAreNotExpandedWithoutUrlParameters(): void
     {
         $this->factory->fake();
 
@@ -5341,7 +5341,7 @@ class HttpClientTest extends TestCase
         });
     }
 
-    public function testUrlsWithTemplateExpressionsAreStillExpanded()
+    public function testUrlsWithTemplateExpressionsAreStillExpanded(): void
     {
         $this->factory->fake();
 

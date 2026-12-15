@@ -15,7 +15,7 @@ class DatabaseEloquentStrictMorphsTest extends TestCase
         Relation::requireMorphMap();
     }
 
-    public function testStrictModeThrowsAnExceptionOnClassMap()
+    public function testStrictModeThrowsAnExceptionOnClassMap(): void
     {
         $this->expectException(ClassMorphViolationException::class);
 
@@ -24,7 +24,7 @@ class DatabaseEloquentStrictMorphsTest extends TestCase
         $model->getMorphClass();
     }
 
-    public function testStrictModeDoesNotThrowExceptionWhenMorphMap()
+    public function testStrictModeDoesNotThrowExceptionWhenMorphMap(): void
     {
         $model = new TestModel;
 
@@ -36,7 +36,7 @@ class DatabaseEloquentStrictMorphsTest extends TestCase
         $this->assertSame('test', $morphName);
     }
 
-    public function testMapsCanBeEnforcedInOneMethod()
+    public function testMapsCanBeEnforcedInOneMethod(): void
     {
         $model = new TestModel;
 
@@ -50,14 +50,14 @@ class DatabaseEloquentStrictMorphsTest extends TestCase
         $this->assertSame('test', $morphName);
     }
 
-    public function testMapIgnoreGenericPivotClass()
+    public function testMapIgnoreGenericPivotClass(): void
     {
         $pivotModel = new Pivot();
 
         $pivotModel->getMorphClass();
     }
 
-    public function testMapCanBeEnforcedToCustomPivotClass()
+    public function testMapCanBeEnforcedToCustomPivotClass(): void
     {
         $this->expectException(ClassMorphViolationException::class);
 
@@ -66,7 +66,7 @@ class DatabaseEloquentStrictMorphsTest extends TestCase
         $pivotModel->getMorphClass();
     }
 
-    public function testGetActualClassNameForMorphReturnsMappedClassWhenRequireMorphMapIsOn()
+    public function testGetActualClassNameForMorphReturnsMappedClassWhenRequireMorphMapIsOn(): void
     {
         Relation::morphMap([
             'test' => TestModel::class,
@@ -75,21 +75,21 @@ class DatabaseEloquentStrictMorphsTest extends TestCase
         $this->assertSame(TestModel::class, Model::getActualClassNameForMorph('test'));
     }
 
-    public function testGetActualClassNameForMorphThrowsWhenTypeNotInMorphMapAndRequireMorphMapIsOn()
+    public function testGetActualClassNameForMorphThrowsWhenTypeNotInMorphMapAndRequireMorphMapIsOn(): void
     {
         $this->expectException(ClassMorphViolationException::class);
 
         Model::getActualClassNameForMorph('not-in-morph-map');
     }
 
-    public function testGetActualClassNameForMorphFallsBackToRawStringWhenRequireMorphMapIsOff()
+    public function testGetActualClassNameForMorphFallsBackToRawStringWhenRequireMorphMapIsOff(): void
     {
         Relation::requireMorphMap(false);
 
         $this->assertSame(TestModel::class, Model::getActualClassNameForMorph(TestModel::class));
     }
 
-    public function testMorphToLazyLoadingThrowsWhenTypeNotInMorphMapAndRequireMorphMapIsOn()
+    public function testMorphToLazyLoadingThrowsWhenTypeNotInMorphMapAndRequireMorphMapIsOn(): void
     {
         $this->expectException(ClassMorphViolationException::class);
 

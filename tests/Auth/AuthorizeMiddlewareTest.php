@@ -51,7 +51,7 @@ class AuthorizeMiddlewareTest extends TestCase
         Container::setInstance(null);
     }
 
-    public function testItCanGenerateDefinitionViaStaticMethod()
+    public function testItCanGenerateDefinitionViaStaticMethod(): void
     {
         $signature = Authorize::using('ability');
         $this->assertSame('Illuminate\Auth\Middleware\Authorize:ability', $signature);
@@ -63,7 +63,7 @@ class AuthorizeMiddlewareTest extends TestCase
         $this->assertSame('Illuminate\Auth\Middleware\Authorize:ability,model,App\Models\Comment', $signature);
     }
 
-    public function testSimpleAbilityUnauthorized()
+    public function testSimpleAbilityUnauthorized(): void
     {
         $this->expectExceptionObject(new AuthorizationException('This action is unauthorized.'));
 
@@ -83,7 +83,7 @@ class AuthorizeMiddlewareTest extends TestCase
         $this->router->dispatch(Request::create('dashboard', 'GET'));
     }
 
-    public function testSimpleAbilityAuthorized()
+    public function testSimpleAbilityAuthorized(): void
     {
         $this->gate()->define('view-dashboard', function ($user): bool {
             return true;
@@ -101,7 +101,7 @@ class AuthorizeMiddlewareTest extends TestCase
         $this->assertSame('success', $response->content());
     }
 
-    public function testSimpleAbilityWithStringParameter()
+    public function testSimpleAbilityWithStringParameter(): void
     {
         $this->gate()->define('view-dashboard', function ($user, $param): bool {
             return $param === 'some string';
@@ -119,7 +119,7 @@ class AuthorizeMiddlewareTest extends TestCase
         $this->assertSame('success', $response->content());
     }
 
-    public function testSimpleAbilityWithBackedEnumParameter()
+    public function testSimpleAbilityWithBackedEnumParameter(): void
     {
         $this->gate()->define('view-dashboard', function ($user): bool {
             return true;
@@ -136,7 +136,7 @@ class AuthorizeMiddlewareTest extends TestCase
         $this->assertSame('success', $response->content());
     }
 
-    public function testSimpleAbilityWithNullParameter()
+    public function testSimpleAbilityWithNullParameter(): void
     {
         $this->gate()->define('view-dashboard', function ($user, $param = null): bool {
             $this->assertNull($param);
@@ -154,7 +154,7 @@ class AuthorizeMiddlewareTest extends TestCase
         $this->router->dispatch(Request::create('dashboard', 'GET'));
     }
 
-    public function testSimpleAbilityWithOptionalParameter()
+    public function testSimpleAbilityWithOptionalParameter(): void
     {
         $post = new stdClass;
 
@@ -188,7 +188,7 @@ class AuthorizeMiddlewareTest extends TestCase
         $this->assertSame('success', $response->content());
     }
 
-    public function testSimpleAbilityWithStringParameterFromRouteParameter()
+    public function testSimpleAbilityWithStringParameterFromRouteParameter(): void
     {
         $this->gate()->define('view-dashboard', function ($user, $param): bool {
             return $param === 'true';
@@ -206,7 +206,7 @@ class AuthorizeMiddlewareTest extends TestCase
         $this->assertSame('success', $response->content());
     }
 
-    public function testSimpleAbilityWithStringParameter0FromRouteParameter()
+    public function testSimpleAbilityWithStringParameter0FromRouteParameter(): void
     {
         $this->gate()->define('view-dashboard', function ($user, $param): bool {
             return $param === '0';
@@ -224,7 +224,7 @@ class AuthorizeMiddlewareTest extends TestCase
         $this->assertSame('success', $response->content());
     }
 
-    public function testModelTypeUnauthorized()
+    public function testModelTypeUnauthorized(): void
     {
         $this->expectExceptionObject(new AuthorizationException('This action is unauthorized.'));
 
@@ -244,7 +244,7 @@ class AuthorizeMiddlewareTest extends TestCase
         $this->router->dispatch(Request::create('users/create', 'GET'));
     }
 
-    public function testModelTypeAuthorized()
+    public function testModelTypeAuthorized(): void
     {
         $this->gate()->define('create', function ($user, $model): bool {
             $this->assertSame('App\User', $model);
@@ -264,7 +264,7 @@ class AuthorizeMiddlewareTest extends TestCase
         $this->assertSame('success', $response->content());
     }
 
-    public function testModelUnauthorized()
+    public function testModelUnauthorized(): void
     {
         $this->expectExceptionObject(new AuthorizationException('This action is unauthorized.'));
 
@@ -290,7 +290,7 @@ class AuthorizeMiddlewareTest extends TestCase
         $this->router->dispatch(Request::create('posts/1/edit', 'GET'));
     }
 
-    public function testModelAuthorized()
+    public function testModelAuthorized(): void
     {
         $post = new stdClass;
 
@@ -316,7 +316,7 @@ class AuthorizeMiddlewareTest extends TestCase
         $this->assertSame('success', $response->content());
     }
 
-    public function testModelInstanceAsParameter()
+    public function testModelInstanceAsParameter(): void
     {
         $instance = new class extends Model {};
 

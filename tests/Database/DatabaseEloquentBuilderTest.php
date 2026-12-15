@@ -3012,17 +3012,17 @@ class EloquentBuilderTestHigherOrderWhereScopeStub extends Model
 {
     protected $table = 'table';
 
-    public function scopeOne($query)
+    public function scopeOne($query): void
     {
         $query->where('one', 'foo');
     }
 
-    public function scopeTwo($query)
+    public function scopeTwo($query): void
     {
         $query->where('two', 'bar');
     }
 
-    public function scopeThree($query)
+    public function scopeThree($query): void
     {
         $query->where('three', 'baz');
     }
@@ -3032,7 +3032,7 @@ class EloquentBuilderTestDynamicScopeStub extends Model
 {
     protected $table = 'table';
 
-    public function scopeDynamic($query, $foo = 'foo', $bar = 'bar')
+    public function scopeDynamic($query, $foo = 'foo', $bar = 'bar'): void
     {
         $query->where($foo, $bar);
     }

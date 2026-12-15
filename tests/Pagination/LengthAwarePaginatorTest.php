@@ -28,7 +28,7 @@ class LengthAwarePaginatorTest extends TestCase
         unset($this->p);
     }
 
-    public function testLengthAwarePaginatorGetAndSetPageName()
+    public function testLengthAwarePaginatorGetAndSetPageName(): void
     {
         $this->assertSame('page', $this->p->getPageName());
 
@@ -36,7 +36,7 @@ class LengthAwarePaginatorTest extends TestCase
         $this->assertSame('p', $this->p->getPageName());
     }
 
-    public function testLengthAwarePaginatorCanGiveMeRelevantPageInformation()
+    public function testLengthAwarePaginatorCanGiveMeRelevantPageInformation(): void
     {
         $this->assertEquals(2, $this->p->lastPage());
         $this->assertEquals(2, $this->p->currentPage());
@@ -45,7 +45,7 @@ class LengthAwarePaginatorTest extends TestCase
         $this->assertEquals(['item1', 'item2', 'item3', 'item4'], $this->p->items());
     }
 
-    public function testLengthAwarePaginatorSetCorrectInformationWithNoItems()
+    public function testLengthAwarePaginatorSetCorrectInformationWithNoItems(): void
     {
         $paginator = new LengthAwarePaginator([], 0, 2, 1);
 
@@ -64,7 +64,7 @@ class LengthAwarePaginatorTest extends TestCase
         $this->assertSame(0, $paginator->perPage());
     }
 
-    public function testLengthAwarePaginatorOnFirstAndLastPage()
+    public function testLengthAwarePaginatorOnFirstAndLastPage(): void
     {
         $paginator = new LengthAwarePaginator(['1', '2', '3', '4'], 4, 2, 2);
 
@@ -77,7 +77,7 @@ class LengthAwarePaginatorTest extends TestCase
         $this->assertTrue($paginator->onFirstPage());
     }
 
-    public function testLengthAwarePaginatorCanGenerateUrls()
+    public function testLengthAwarePaginatorCanGenerateUrls(): void
     {
         $this->p->setPath('http://website.com');
         $this->p->setPageName('foo');
@@ -103,7 +103,7 @@ class LengthAwarePaginatorTest extends TestCase
         );
     }
 
-    public function testLengthAwarePaginatorCanGenerateUrlsWithQuery()
+    public function testLengthAwarePaginatorCanGenerateUrlsWithQuery(): void
     {
         $this->p->setPath('http://website.com?sort_by=date');
         $this->p->setPageName('foo');
@@ -114,7 +114,7 @@ class LengthAwarePaginatorTest extends TestCase
         );
     }
 
-    public function testLengthAwarePaginatorCanGenerateUrlsWithoutTrailingSlashes()
+    public function testLengthAwarePaginatorCanGenerateUrlsWithoutTrailingSlashes(): void
     {
         $this->p->setPath('http://website.com/test');
         $this->p->setPageName('foo');
@@ -135,7 +135,7 @@ class LengthAwarePaginatorTest extends TestCase
         );
     }
 
-    public function testLengthAwarePaginatorCorrectlyGenerateUrlsWithQueryAndSpaces()
+    public function testLengthAwarePaginatorCorrectlyGenerateUrlsWithQueryAndSpaces(): void
     {
         $this->p->setPath('http://website.com?key=value%20with%20spaces');
         $this->p->setPageName('foo');
@@ -146,7 +146,7 @@ class LengthAwarePaginatorTest extends TestCase
         );
     }
 
-    public function testItRetrievesThePaginatorOptions()
+    public function testItRetrievesThePaginatorOptions(): void
     {
         $this->assertSame($this->options, $this->p->getOptions());
     }

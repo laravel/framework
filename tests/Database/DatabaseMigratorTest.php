@@ -119,7 +119,7 @@ class DatabaseMigratorTest extends TestCase
                 //
             }
 
-            public function up()
+            public function up(): void
             {
                 $this->test->assertSame('pgsql::direct', $this->resolver->getDefaultConnection());
             }
@@ -183,7 +183,7 @@ class DatabaseMigratorTestResolver implements ConnectionResolverInterface
         return $this->default;
     }
 
-    public function setDefaultConnection($name)
+    public function setDefaultConnection($name): void
     {
         $this->default = $name;
     }
@@ -261,7 +261,7 @@ class DatabaseMigratorTestRepository implements MigrationRepositoryInterface
         //
     }
 
-    public function setSource($name)
+    public function setSource($name): void
     {
         $this->source = $name;
     }

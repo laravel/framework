@@ -41,7 +41,7 @@ class MiddlewareTest extends TestCase
         }
     }
 
-    public function testConvertEmptyStringsToNull()
+    public function testConvertEmptyStringsToNull(): void
     {
         $configuration = new Middleware();
         $middleware = new ConvertEmptyStringsToNull();
@@ -91,7 +91,7 @@ class MiddlewareTest extends TestCase
         $this->assertSame('', $request->get('bbb'));
     }
 
-    public function testTrimStrings()
+    public function testTrimStrings(): void
     {
         $configuration = new Middleware();
         $middleware = new TrimStrings();
@@ -131,7 +131,7 @@ class MiddlewareTest extends TestCase
         $this->assertSame('  789  ', $request->get('ccc'));
     }
 
-    public function testTrustProxies()
+    public function testTrustProxies(): void
     {
         $configuration = new Middleware();
         $middleware = new TrustProxies;
@@ -165,7 +165,7 @@ class MiddlewareTest extends TestCase
         ], $method->invoke($middleware));
     }
 
-    public function testTrustHeaders()
+    public function testTrustHeaders(): void
     {
         $configuration = new Middleware();
         $middleware = new TrustProxies;
@@ -202,7 +202,7 @@ class MiddlewareTest extends TestCase
             Request::HEADER_X_FORWARDED_PORT, $method->invoke($middleware));
     }
 
-    public function testTrustHosts()
+    public function testTrustHosts(): void
     {
         $app = new FoundationApplication;
         $configuration = new Middleware();
@@ -255,7 +255,7 @@ class MiddlewareTest extends TestCase
         $this->assertEquals(['^(.+\.)?laravel\.test$'], $middleware->hosts());
     }
 
-    public function testEncryptCookies()
+    public function testEncryptCookies(): void
     {
         $configuration = new Middleware();
         $encrypter = new Encrypter(str_repeat('a', 16));
@@ -273,7 +273,7 @@ class MiddlewareTest extends TestCase
         $this->assertTrue($middleware->isDisabled('bbb'));
     }
 
-    public function testPreventRequestsDuringMaintenance()
+    public function testPreventRequestsDuringMaintenance(): void
     {
         $configuration = new Middleware();
 
@@ -294,7 +294,7 @@ class MiddlewareTest extends TestCase
         $this->assertTrue($method->invoke($middleware, $request));
     }
 
-    public function testPreventRequestForgery()
+    public function testPreventRequestForgery(): void
     {
         $configuration = new Middleware();
         $middleware = new PreventRequestForgery(
@@ -317,7 +317,7 @@ class MiddlewareTest extends TestCase
         $this->assertTrue($reflection->getStaticPropertyValue('allowSameSite'));
     }
 
-    public function testRedirectUsersToDoesNotOverwriteRedirectGuestsTo()
+    public function testRedirectUsersToDoesNotOverwriteRedirectGuestsTo(): void
     {
         $middleware = new Middleware;
 
@@ -339,7 +339,7 @@ class MiddlewareTest extends TestCase
         $this->assertSame('/dashboard', $usersCallback(null));
     }
 
-    public function testRedirectGuestsToNullRegistersNullCallback()
+    public function testRedirectGuestsToNullRegistersNullCallback(): void
     {
         $middleware = new Middleware;
 
@@ -352,7 +352,7 @@ class MiddlewareTest extends TestCase
         $this->assertNull($callback(null));
     }
 
-    public function testReplace()
+    public function testReplace(): void
     {
         $middleware = new Middleware;
 
@@ -362,7 +362,7 @@ class MiddlewareTest extends TestCase
         $this->assertSame(['ReplacedMiddleware', 'SecondMiddleware'], $middleware->getGlobalMiddleware());
     }
 
-    public function testReplaceWithArray()
+    public function testReplaceWithArray(): void
     {
         $middleware = new Middleware;
 
@@ -379,7 +379,7 @@ class MiddlewareTest extends TestCase
         ], $middleware->getGlobalMiddleware());
     }
 
-    public function testReplaceDefaultMiddlewareWithArray()
+    public function testReplaceDefaultMiddlewareWithArray(): void
     {
         $middleware = new Middleware;
 
@@ -390,7 +390,7 @@ class MiddlewareTest extends TestCase
         $this->assertSame('AfterMiddleware', $global[array_search(TrustProxies::class, $global) + 1]);
     }
 
-    public function testReplaceMissingMiddlewareWithArray()
+    public function testReplaceMissingMiddlewareWithArray(): void
     {
         $middleware = new Middleware;
 
@@ -400,7 +400,7 @@ class MiddlewareTest extends TestCase
         $this->assertSame(['FirstMiddleware'], $middleware->getGlobalMiddleware());
     }
 
-    public function testRemoveReplacedMiddleware()
+    public function testRemoveReplacedMiddleware(): void
     {
         $middleware = new Middleware;
 
@@ -411,7 +411,7 @@ class MiddlewareTest extends TestCase
         $this->assertSame(['AfterMiddleware', 'SecondMiddleware'], $middleware->getGlobalMiddleware());
     }
 
-    public function testReplaceInGroup()
+    public function testReplaceInGroup(): void
     {
         $middleware = new Middleware;
 
@@ -421,7 +421,7 @@ class MiddlewareTest extends TestCase
         $this->assertSame(['ReplacedMiddleware', 'SecondMiddleware'], $middleware->getMiddlewareGroups()['custom']);
     }
 
-    public function testReplaceInGroupWithArray()
+    public function testReplaceInGroupWithArray(): void
     {
         $middleware = new Middleware;
 
@@ -436,7 +436,7 @@ class MiddlewareTest extends TestCase
         ], $middleware->getMiddlewareGroups()['custom']);
     }
 
-    public function testReplaceInWebGroupWithArray()
+    public function testReplaceInWebGroupWithArray(): void
     {
         $middleware = new Middleware;
 
@@ -449,7 +449,7 @@ class MiddlewareTest extends TestCase
         $this->assertSame('AfterMiddleware', $web[array_search(StartSession::class, $web) + 1]);
     }
 
-    public function testInsertBefore()
+    public function testInsertBefore(): void
     {
         $middleware = new Middleware;
 
@@ -464,7 +464,7 @@ class MiddlewareTest extends TestCase
         ], $middleware->getGlobalMiddleware());
     }
 
-    public function testInsertAfter()
+    public function testInsertAfter(): void
     {
         $middleware = new Middleware;
 
@@ -474,7 +474,7 @@ class MiddlewareTest extends TestCase
         $this->assertSame(['FirstMiddleware', 'AfterMiddleware', 'SecondMiddleware'], $middleware->getGlobalMiddleware());
     }
 
-    public function testInsertBeforeInGroup()
+    public function testInsertBeforeInGroup(): void
     {
         $middleware = new Middleware;
 
@@ -489,7 +489,7 @@ class MiddlewareTest extends TestCase
         ], $middleware->getMiddlewareGroups()['custom']);
     }
 
-    public function testInsertAfterInGroup()
+    public function testInsertAfterInGroup(): void
     {
         $middleware = new Middleware;
 

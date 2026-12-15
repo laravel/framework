@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 
 class WormholeTest extends TestCase
 {
-    public function testCanTravelBackToPresent()
+    public function testCanTravelBackToPresent(): void
     {
         // Preserve the timelines we want to compare the reality with...
         $present = Date::now();
@@ -26,7 +26,7 @@ class WormholeTest extends TestCase
         $this->assertEquals($present->format('Y-m-d'), Wormhole::back()->format('Y-m-d'));
     }
 
-    public function testCarbonImmutableCompatibility()
+    public function testCarbonImmutableCompatibility(): void
     {
         // Tell the Date Factory to use CarbonImmutable...
         Date::use(CarbonImmutable::class);
@@ -45,7 +45,7 @@ class WormholeTest extends TestCase
         $this->assertEquals($future->format('Y-m-d'), Date::now()->format('Y-m-d'));
     }
 
-    public function testItCanTravelByMicroseconds()
+    public function testItCanTravelByMicroseconds(): void
     {
         Carbon::setTestNow(Carbon::parse('2000-01-01 00:00:00')->startOfSecond());
 

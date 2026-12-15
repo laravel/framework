@@ -60,7 +60,7 @@ class RouteListCommandTest extends TestCase
         $this->app->addCommands([$command]);
     }
 
-    public function testNoMiddlewareIfNotVerbose()
+    public function testNoMiddlewareIfNotVerbose(): void
     {
         $this->app->call('route:list');
         $output = $this->app->output();
@@ -68,7 +68,7 @@ class RouteListCommandTest extends TestCase
         $this->assertStringNotContainsString('exampleMiddleware', $output);
     }
 
-    public function testSortRouteListAsc()
+    public function testSortRouteListAsc(): void
     {
         $this->app->call('route:list', ['--json' => true, '--sort' => 'domain,uri']);
         $output = $this->app->output();
@@ -86,7 +86,7 @@ class RouteListCommandTest extends TestCase
         }
     }
 
-    public function testSortRouteListDesc()
+    public function testSortRouteListDesc(): void
     {
         $this->app->call('route:list', ['--json' => true, '--sort' => 'domain,uri', '--reverse' => true]);
         $output = $this->app->output();
@@ -104,7 +104,7 @@ class RouteListCommandTest extends TestCase
         }
     }
 
-    public function testSortRouteListDefault()
+    public function testSortRouteListDefault(): void
     {
         $this->app->call('route:list', ['--json' => true]);
         $output = $this->app->output();
@@ -122,7 +122,7 @@ class RouteListCommandTest extends TestCase
         }
     }
 
-    public function testSortRouteListPrecedence()
+    public function testSortRouteListPrecedence(): void
     {
         $this->app->call('route:list', ['--json' => true, '--sort' => 'definition']);
         $output = $this->app->output();
@@ -140,7 +140,7 @@ class RouteListCommandTest extends TestCase
         }
     }
 
-    public function testMiddlewareGroupsAssignmentInCli()
+    public function testMiddlewareGroupsAssignmentInCli(): void
     {
         $this->app->call('route:list', ['-v' => true]);
         $output = $this->app->output();
@@ -156,7 +156,7 @@ class RouteListCommandTest extends TestCase
         $this->assertStringNotContainsString('Middleware 5', $output);
     }
 
-    public function testMiddlewareGroupsExpandInCliIfVeryVerbose()
+    public function testMiddlewareGroupsExpandInCliIfVeryVerbose(): void
     {
         $this->app->call('route:list', ['-vv' => true]);
         $output = $this->app->output();
@@ -172,7 +172,7 @@ class RouteListCommandTest extends TestCase
         $this->assertStringNotContainsString('auth', $output);
     }
 
-    public function testMiddlewareGroupsAssignmentInJson()
+    public function testMiddlewareGroupsAssignmentInJson(): void
     {
         $this->app->call('route:list', ['--json' => true, '-v' => true]);
         $output = $this->app->output();
@@ -188,7 +188,7 @@ class RouteListCommandTest extends TestCase
         $this->assertStringNotContainsString('Middleware 5', $output);
     }
 
-    public function testMiddlewareGroupsExpandInJsonIfVeryVerbose()
+    public function testMiddlewareGroupsExpandInJsonIfVeryVerbose(): void
     {
         $this->app->call('route:list', ['--json' => true, '-vv' => true]);
         $output = $this->app->output();
@@ -204,7 +204,7 @@ class RouteListCommandTest extends TestCase
         $this->assertStringNotContainsString('auth', $output);
     }
 
-    public function testMiddlewareGroupsExpandCorrectlySortedIfVeryVerbose()
+    public function testMiddlewareGroupsExpandCorrectlySortedIfVeryVerbose(): void
     {
         $this->app->call('route:list', ['--json' => true, '-vv' => true]);
         $output = $this->app->output();
@@ -220,7 +220,7 @@ class RouteListCommandTest extends TestCase
         $this->assertEquals(['exampleMiddleware'], $routes[2]['middleware']);
     }
 
-    public function testFilterByMiddleware()
+    public function testFilterByMiddleware(): void
     {
         $this->app->call('route:list', ['--json' => true, '-v' => true, '--middleware' => 'auth']);
         $output = $this->app->output();
@@ -233,14 +233,14 @@ class RouteListCommandTest extends TestCase
         $this->assertStringContainsString('RouteListCommandTest.php:', $routes[0]['path']);
     }
 
-    public function testJsonOutputIsEmptyArrayWhenNoRoutesMatch()
+    public function testJsonOutputIsEmptyArrayWhenNoRoutesMatch(): void
     {
         $this->app->call('route:list', ['--json' => true, '--path' => 'missing']);
 
         $this->assertSame('[]', trim($this->app->output()));
     }
 
-    public function testJsonOutputIsEmptyArrayWhenApplicationHasNoRoutes()
+    public function testJsonOutputIsEmptyArrayWhenApplicationHasNoRoutes(): void
     {
         $laravel = new \Illuminate\Foundation\Application(__DIR__);
         $router = new Router(new \Illuminate\Events\Dispatcher($laravel));
@@ -261,7 +261,7 @@ class RouteListCommandTest extends TestCase
         $this->assertSame('[]', trim($app->output()));
     }
 
-    public function testClosureRouteShowsPathInCli()
+    public function testClosureRouteShowsPathInCli(): void
     {
         RouteListCommand::resolveTerminalWidthUsing(fn (): int => 200);
 
@@ -273,7 +273,7 @@ class RouteListCommandTest extends TestCase
         RouteListCommand::resolveTerminalWidthUsing(null);
     }
 
-    public function testRouteListAlignsRoutesWithMultibyteUris()
+    public function testRouteListAlignsRoutesWithMultibyteUris(): void
     {
         $laravel = new \Illuminate\Foundation\Application(__DIR__);
         $router = new Router(new \Illuminate\Events\Dispatcher($laravel));
@@ -311,7 +311,7 @@ class RouteListCommandTest extends TestCase
         $this->assertSame(mb_strwidth($asciiLine), mb_strwidth($multibyteLine));
     }
 
-    public function testControllerRoutePathIsNull()
+    public function testControllerRoutePathIsNull(): void
     {
         $laravel = new \Illuminate\Foundation\Application(__DIR__);
         $router = new Router(new \Illuminate\Events\Dispatcher($laravel));

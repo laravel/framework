@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 
 class DatabaseEloquentHasManyTest extends TestCase
 {
-    public function testRelationIsProperlyInitialized()
+    public function testRelationIsProperlyInitialized(): void
     {
         $relation = $this->getRelationWithRealQuery();
         $model = new EloquentHasManyModelStub;
@@ -26,7 +26,7 @@ class DatabaseEloquentHasManyTest extends TestCase
         $this->assertCount(0, $model->getRelation('foo'));
     }
 
-    public function testEagerConstraintsAreProperlyAdded()
+    public function testEagerConstraintsAreProperlyAdded(): void
     {
         $relation = $this->getRelationWithRealQuery();
         $model1 = new EloquentHasManyModelStub;
@@ -39,7 +39,7 @@ class DatabaseEloquentHasManyTest extends TestCase
         $this->assertSame([1], $relation->getBindings());
     }
 
-    public function testEagerConstraintsAreProperlyAddedWithStringKey()
+    public function testEagerConstraintsAreProperlyAddedWithStringKey(): void
     {
         $parent = new EloquentHasManyModelStub;
         $parent->setKeyType('string');
@@ -54,7 +54,7 @@ class DatabaseEloquentHasManyTest extends TestCase
         $this->assertSame(['1', 1, 2], $relation->getBindings());
     }
 
-    public function testModelsAreProperlyMatchedToParents()
+    public function testModelsAreProperlyMatchedToParents(): void
     {
         $relation = $this->getRelationWithRealQuery();
 

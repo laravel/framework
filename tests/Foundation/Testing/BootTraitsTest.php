@@ -14,12 +14,12 @@ trait TestTrait
     public $setUp = false;
     public $tearDown = false;
 
-    public function setUpTestTrait()
+    public function setUpTestTrait(): void
     {
         $this->setUp = true;
     }
 
-    public function tearDownTestTrait()
+    public function tearDownTestTrait(): void
     {
         $this->tearDown = true;
     }
@@ -31,13 +31,13 @@ trait TestTraitWithAttributes
     public $attributeTearDown = false;
 
     #[SetUp]
-    public function initializeSearch()
+    public function initializeSearch(): void
     {
         $this->attributeSetUp = true;
     }
 
     #[TearDown]
-    public function cleanUpSearch()
+    public function cleanUpSearch(): void
     {
         $this->attributeTearDown = true;
     }
@@ -64,7 +64,7 @@ class TestCaseWithBothTraits extends FoundationTestCase
 
 class BootTraitsTest extends TestCase
 {
-    public function testSetUpAndTearDownTraits()
+    public function testSetUpAndTearDownTraits(): void
     {
         $testCase = new TestCaseWithTrait('foo');
 
@@ -79,7 +79,7 @@ class BootTraitsTest extends TestCase
         $this->assertTrue($testCase->tearDown);
     }
 
-    public function testSetUpAndTearDownWithAttributes()
+    public function testSetUpAndTearDownWithAttributes(): void
     {
         $testCase = new TestCaseWithAttributeTrait('foo');
 
@@ -94,7 +94,7 @@ class BootTraitsTest extends TestCase
         $this->assertTrue($testCase->attributeTearDown);
     }
 
-    public function testConventionalAndAttributeTraitsWorkTogether()
+    public function testConventionalAndAttributeTraitsWorkTogether(): void
     {
         $testCase = new TestCaseWithBothTraits('foo');
 

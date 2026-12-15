@@ -38,7 +38,7 @@ class AuthListenersSendEmailVerificationNotificationHandleFunctionTest extends T
                 return false;
             }
 
-            public function sendEmailVerificationNotification()
+            public function sendEmailVerificationNotification(): void
             {
                 $this->notificationSent = true;
             }
@@ -79,17 +79,17 @@ class AuthListenersSendEmailVerificationNotificationHandleFunctionTest extends T
                 return $this->verified;
             }
 
-            public function markEmailAsVerified()
+            public function markEmailAsVerified(): void
             {
                 $this->verified = true;
             }
 
-            public function markEmailAsUnverified()
+            public function markEmailAsUnverified(): void
             {
                 $this->verified = false;
             }
 
-            public function sendEmailVerificationNotification()
+            public function sendEmailVerificationNotification(): void
             {
                 $this->notificationSent = true;
             }

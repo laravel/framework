@@ -18,7 +18,7 @@ class SendingMailableNotificationsTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set('mail.driver', 'array');
 
@@ -29,7 +29,7 @@ class SendingMailableNotificationsTest extends TestCase
         $app['view']->addLocation(__DIR__.'/Fixtures');
     }
 
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
@@ -38,12 +38,12 @@ class SendingMailableNotificationsTest extends TestCase
         });
     }
 
-    protected function beforeRefreshingDatabase()
+    protected function beforeRefreshingDatabase(): void
     {
         Schema::dropIfExists('users');
     }
 
-    public function testMarkdownNotification()
+    public function testMarkdownNotification(): void
     {
         $user = MailableNotificationUser::forceCreate([
             'email' => 'nuno@laravel.com',
@@ -73,7 +73,7 @@ class SendingMailableNotificationsTest extends TestCase
         $this->assertStringContainsString("Content-ID: <{$matches[1]}>", $email);
     }
 
-    public function testCanSetTheme()
+    public function testCanSetTheme(): void
     {
         $user = MailableNotificationUser::forceCreate([
             'email' => 'nuno@laravel.com',

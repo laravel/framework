@@ -52,7 +52,7 @@ class ValidationRuleCanTest extends TestCase
         Facade::setFacadeApplication(null);
     }
 
-    public function testValidationFails()
+    public function testValidationFails(): void
     {
         $this->gate()->define('update-company', function ($user, $value): bool {
             $this->assertSame('1', $value);
@@ -69,7 +69,7 @@ class ValidationRuleCanTest extends TestCase
         $this->assertTrue($v->fails());
     }
 
-    public function testValidationPasses()
+    public function testValidationPasses(): void
     {
         $this->gate()->define('update-company', function ($user, $class, $model, $value): bool {
             $this->assertEquals(\App\Models\Company::class, $class);
@@ -88,7 +88,7 @@ class ValidationRuleCanTest extends TestCase
         $this->assertTrue($v->passes());
     }
 
-    public function testCustomMessageUsingDotNotationAndFqcnWorks()
+    public function testCustomMessageUsingDotNotationAndFqcnWorks(): void
     {
         $v = new Validator(
             resolve('translator'),

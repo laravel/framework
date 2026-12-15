@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 class RouteGroupControllerTest extends TestCase
 {
-    public function testGroupControllerMethodIsUsed()
+    public function testGroupControllerMethodIsUsed(): void
     {
         Route::controller(RouteGroupControllerTestController::class)->group(function (): void {
             Route::get('report', 'show');
@@ -18,7 +18,7 @@ class RouteGroupControllerTest extends TestCase
     }
 
     #[DataProvider('methodsNamedAfterGlobalAliases')]
-    public function testGroupControllerMethodNamedAfterALoadedGlobalAliasIsUsed(string $alias, string $method)
+    public function testGroupControllerMethodNamedAfterALoadedGlobalAliasIsUsed(string $alias, string $method): void
     {
         $this->assertTrue(class_exists($alias));
         $this->assertTrue(class_exists($method));
@@ -38,7 +38,7 @@ class RouteGroupControllerTest extends TestCase
         ];
     }
 
-    public function testInvokableControllerWithFullyQualifiedNameCanBeUsedInGroup()
+    public function testInvokableControllerWithFullyQualifiedNameCanBeUsedInGroup(): void
     {
         Route::controller(RouteGroupControllerTestController::class)->group(function (): void {
             Route::get('report', RouteGroupControllerTestInvokableController::class);
@@ -47,7 +47,7 @@ class RouteGroupControllerTest extends TestCase
         $this->get('report')->assertOk()->assertSee('invokable controller');
     }
 
-    public function testInvokableControllerInTheGlobalNamespaceCanBeUsedInGroup()
+    public function testInvokableControllerInTheGlobalNamespaceCanBeUsedInGroup(): void
     {
         if (! class_exists('RouteGroupControllerTestGlobalInvokableController')) {
             class_alias(RouteGroupControllerTestInvokableController::class, 'RouteGroupControllerTestGlobalInvokableController');
@@ -60,7 +60,7 @@ class RouteGroupControllerTest extends TestCase
         $this->get('report')->assertOk()->assertSee('invokable controller');
     }
 
-    public function testControllerAndMethodStringOverridesGroupController()
+    public function testControllerAndMethodStringOverridesGroupController(): void
     {
         Route::controller(RouteGroupControllerTestController::class)->group(function (): void {
             Route::get('report', RouteGroupControllerTestInvokableController::class.'@other');

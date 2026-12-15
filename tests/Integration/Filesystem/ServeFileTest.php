@@ -30,7 +30,7 @@ class ServeFileTest extends TestCase
         parent::setUp();
     }
 
-    public function testItCanServeAnExistingFile()
+    public function testItCanServeAnExistingFile(): void
     {
         $url = Storage::temporaryUrl('serve-file-test.txt', Carbon::now()->addMinute());
 
@@ -39,7 +39,7 @@ class ServeFileTest extends TestCase
         $this->assertSame('Hello World', $response->streamedContent());
     }
 
-    public function testItWill404OnMissingFile()
+    public function testItWill404OnMissingFile(): void
     {
         $url = Storage::temporaryUrl('serve-missing-test.txt', Carbon::now()->addMinute());
 
@@ -48,7 +48,7 @@ class ServeFileTest extends TestCase
         $response->assertNotFound();
     }
 
-    public function testItWill403OnWrongSignature()
+    public function testItWill403OnWrongSignature(): void
     {
         $url = Storage::temporaryUrl('serve-file-test.txt', Carbon::now()->addMinute());
 
@@ -60,7 +60,7 @@ class ServeFileTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testItCanServeAFileWithUriDelimitersInThePath()
+    public function testItCanServeAFileWithUriDelimitersInThePath(): void
     {
         $url = Storage::temporaryUrl('serve-file-test.txt?pad=x', Carbon::now()->addMinute());
 
@@ -70,7 +70,7 @@ class ServeFileTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testTemporaryUrlPreservesPathSeparatorsInNestedPaths()
+    public function testTemporaryUrlPreservesPathSeparatorsInNestedPaths(): void
     {
         $url = Storage::temporaryUrl('nested/folder/serve-file-test.txt', Carbon::now()->addMinute());
 
@@ -82,7 +82,7 @@ class ServeFileTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testUriDelimitersInThePathCannotHideAnExpiredUrl()
+    public function testUriDelimitersInThePathCannotHideAnExpiredUrl(): void
     {
         $url = Storage::temporaryUrl('serve-file-test.txt?pad=x', Carbon::now()->subMinute());
 

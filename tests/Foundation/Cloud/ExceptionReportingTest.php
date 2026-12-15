@@ -237,7 +237,7 @@ class ExceptionReportingTest extends TestCase
                 return $this->inner->reportable($callback);
             }
 
-            public function report(Throwable $e)
+            public function report(Throwable $e): void
             {
                 $this->inner->report($e);
             }
@@ -252,7 +252,7 @@ class ExceptionReportingTest extends TestCase
                 return $this->inner->render($request, $e);
             }
 
-            public function renderForConsole($output, Throwable $e)
+            public function renderForConsole($output, Throwable $e): void
             {
                 $this->inner->renderForConsole($output, $e);
             }
@@ -4456,7 +4456,7 @@ class ExceptionHandlerWithoutContextForException implements ExceptionHandler
         return $this;
     }
 
-    public function report(Throwable $e)
+    public function report(Throwable $e): void
     {
         foreach ($this->reportUsingCallbacks as $reportUsing) {
             $reportUsing($e);
@@ -4604,7 +4604,7 @@ class ExceptionHandlerThatThrowsFromContextForException implements ExceptionHand
         return $this;
     }
 
-    public function report(Throwable $e)
+    public function report(Throwable $e): void
     {
         foreach ($this->reportUsingCallbacks as $reportUsing) {
             $reportUsing($e);
@@ -4715,7 +4715,7 @@ class ExceptionReportingJobThatReportsException implements ShouldQueue
         }
     }
 
-    public function handle()
+    public function handle(): void
     {
         call_user_func($this->callback);
 
@@ -4748,7 +4748,7 @@ class ExceptionReportingSensitiveInputTestCommand extends \Illuminate\Console\Co
         {--p|proxy=}
         {--force}';
 
-    public function handle()
+    public function handle(): void
     {
         report(new RuntimeException('Whoops!'));
     }
@@ -4758,7 +4758,7 @@ class ExceptionReportingTestCommand extends \Illuminate\Console\Command
 {
     protected $signature = 'test-class-command {--flag=}';
 
-    public function handle()
+    public function handle(): void
     {
         report(new RuntimeException('Whoops!'));
     }

@@ -9,7 +9,7 @@ class ResourceMakeCommandTest extends TestCase
         'app/Http/Resources/FooResourceCollection.php',
     ];
 
-    public function testItCanGenerateResourceFile()
+    public function testItCanGenerateResourceFile(): void
     {
         $this->artisan('make:resource', ['name' => 'FooResource'])
             ->assertExitCode(0);
@@ -21,7 +21,7 @@ class ResourceMakeCommandTest extends TestCase
         ], 'app/Http/Resources/FooResource.php');
     }
 
-    public function testItCanGenerateResourceCollectionFile()
+    public function testItCanGenerateResourceCollectionFile(): void
     {
         $this->artisan('make:resource', ['name' => 'FooResourceCollection', '--collection' => true])
             ->assertExitCode(0);
@@ -33,7 +33,7 @@ class ResourceMakeCommandTest extends TestCase
         ], 'app/Http/Resources/FooResourceCollection.php');
     }
 
-    public function testItCanGenerateJsonApiResourceFile()
+    public function testItCanGenerateJsonApiResourceFile(): void
     {
         $this->artisan('make:resource', ['name' => 'FooResource', '--json-api' => true])
             ->assertExitCode(0);

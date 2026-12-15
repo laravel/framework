@@ -44,7 +44,7 @@ class EncryptCookiesTest extends TestCase
         EncryptCookiesTestMiddleware::except(['globally_unencrypted_cookie']);
     }
 
-    public function testSetCookieEncryption()
+    public function testSetCookieEncryption(): void
     {
         $this->router->get($this->setCookiePath, [
             'middleware' => EncryptCookiesTestMiddleware::class,
@@ -66,7 +66,7 @@ class EncryptCookiesTest extends TestCase
         $this->assertSame('value', $cookies[4]->getValue());
     }
 
-    public function testQueuedCookieEncryption()
+    public function testQueuedCookieEncryption(): void
     {
         $this->router->get($this->queueCookiePath, [
             'middleware' => [EncryptCookiesTestMiddleware::class, AddQueuedCookiesToResponseTestMiddleware::class],
@@ -99,7 +99,7 @@ class EncryptCookiesTest extends TestCase
         );
     }
 
-    public function testCookieDecryption()
+    public function testCookieDecryption(): void
     {
         $cookies = [
             'encrypted_cookie' => $this->getEncryptedCookieValue('encrypted_cookie', 'value'),

@@ -18,7 +18,7 @@ class EloquentModelHashedCastingTest extends DatabaseTestCase
         });
     }
 
-    public function testHashedWithBcrypt()
+    public function testHashedWithBcrypt(): void
     {
         Config::set('hashing.driver', 'bcrypt');
         Config::set('hashing.bcrypt.rounds', 5);
@@ -36,7 +36,7 @@ class EloquentModelHashedCastingTest extends DatabaseTestCase
         ]);
     }
 
-    public function testNotHashedIfAlreadyHashedWithBcrypt()
+    public function testNotHashedIfAlreadyHashedWithBcrypt(): void
     {
         Config::set('hashing.driver', 'bcrypt');
         Config::set('hashing.bcrypt.rounds', 13);
@@ -53,7 +53,7 @@ class EloquentModelHashedCastingTest extends DatabaseTestCase
         ]);
     }
 
-    public function testNotHashedIfNullWithBrcypt()
+    public function testNotHashedIfNullWithBrcypt(): void
     {
         Config::set('hashing.driver', 'bcrypt');
         Config::set('hashing.bcrypt.rounds', 13);
@@ -69,7 +69,7 @@ class EloquentModelHashedCastingTest extends DatabaseTestCase
         ]);
     }
 
-    public function testPassingHashWithHigherCostThrowsExceptionWithBcrypt()
+    public function testPassingHashWithHigherCostThrowsExceptionWithBcrypt(): void
     {
         Config::set('hashing.driver', 'bcrypt');
         Config::set('hashing.bcrypt.rounds', 10);
@@ -82,7 +82,7 @@ class EloquentModelHashedCastingTest extends DatabaseTestCase
         ]);
     }
 
-    public function testPassingHashWithLowerCostDoesNotThrowExceptionWithBcrypt()
+    public function testPassingHashWithLowerCostDoesNotThrowExceptionWithBcrypt(): void
     {
         Config::set('hashing.driver', 'bcrypt');
         Config::set('hashing.bcrypt.rounds', 13);
@@ -99,7 +99,7 @@ class EloquentModelHashedCastingTest extends DatabaseTestCase
         ]);
     }
 
-    public function testPassingDifferentHashAlgorithmThrowsExceptionWithBcrypt()
+    public function testPassingDifferentHashAlgorithmThrowsExceptionWithBcrypt(): void
     {
         Config::set('hashing.driver', 'bcrypt');
         Config::set('hashing.bcrypt.rounds', 13);
@@ -112,7 +112,7 @@ class EloquentModelHashedCastingTest extends DatabaseTestCase
         ]);
     }
 
-    public function testHashedWithArgon()
+    public function testHashedWithArgon(): void
     {
         Config::set('hashing.driver', 'argon');
         Config::set('hashing.argon.memory', 1234);
@@ -134,7 +134,7 @@ class EloquentModelHashedCastingTest extends DatabaseTestCase
         ]);
     }
 
-    public function testNotHashedIfAlreadyHashedWithArgon()
+    public function testNotHashedIfAlreadyHashedWithArgon(): void
     {
         Config::set('hashing.driver', 'argon');
         Config::set('hashing.argon.memory', 1234);
@@ -153,7 +153,7 @@ class EloquentModelHashedCastingTest extends DatabaseTestCase
         ]);
     }
 
-    public function testNotHashedIfNullWithArgon()
+    public function testNotHashedIfNullWithArgon(): void
     {
         Config::set('hashing.driver', 'argon');
         Config::set('hashing.argon.memory', 1234);
@@ -171,7 +171,7 @@ class EloquentModelHashedCastingTest extends DatabaseTestCase
         ]);
     }
 
-    public function testPassingHashWithHigherMemoryThrowsExceptionWithArgon()
+    public function testPassingHashWithHigherMemoryThrowsExceptionWithArgon(): void
     {
         Config::set('hashing.driver', 'argon');
         Config::set('hashing.argon.memory', 1234);
@@ -186,7 +186,7 @@ class EloquentModelHashedCastingTest extends DatabaseTestCase
         ]);
     }
 
-    public function testPassingHashWithHigherTimeThrowsExceptionWithArgon()
+    public function testPassingHashWithHigherTimeThrowsExceptionWithArgon(): void
     {
         Config::set('hashing.driver', 'argon');
         Config::set('hashing.argon.memory', 1234);
@@ -201,7 +201,7 @@ class EloquentModelHashedCastingTest extends DatabaseTestCase
         ]);
     }
 
-    public function testPassingHashWithHigherThreadsThrowsExceptionWithArgon()
+    public function testPassingHashWithHigherThreadsThrowsExceptionWithArgon(): void
     {
         Config::set('hashing.driver', 'argon');
         Config::set('hashing.argon.memory', 1234);
@@ -216,7 +216,7 @@ class EloquentModelHashedCastingTest extends DatabaseTestCase
         ]);
     }
 
-    public function testPassingHashWithLowerMemoryThrowsExceptionWithArgon()
+    public function testPassingHashWithLowerMemoryThrowsExceptionWithArgon(): void
     {
         Config::set('hashing.driver', 'argon');
         Config::set('hashing.argon.memory', 3456);
@@ -235,7 +235,7 @@ class EloquentModelHashedCastingTest extends DatabaseTestCase
         ]);
     }
 
-    public function testPassingHashWithLowerTimeThrowsExceptionWithArgon()
+    public function testPassingHashWithLowerTimeThrowsExceptionWithArgon(): void
     {
         Config::set('hashing.driver', 'argon');
         Config::set('hashing.argon.memory', 2345);
@@ -254,7 +254,7 @@ class EloquentModelHashedCastingTest extends DatabaseTestCase
         ]);
     }
 
-    public function testPassingHashWithLowerThreadsThrowsExceptionWithArgon()
+    public function testPassingHashWithLowerThreadsThrowsExceptionWithArgon(): void
     {
         Config::set('hashing.driver', 'argon');
         Config::set('hashing.argon.memory', 2345);
@@ -273,7 +273,7 @@ class EloquentModelHashedCastingTest extends DatabaseTestCase
         ]);
     }
 
-    public function testPassingDifferentHashAlgorithmThrowsExceptionWithArgonAndBcrypt()
+    public function testPassingDifferentHashAlgorithmThrowsExceptionWithArgonAndBcrypt(): void
     {
         Config::set('hashing.driver', 'argon');
         Config::set('hashing.bcrypt.rounds', 13);
@@ -286,7 +286,7 @@ class EloquentModelHashedCastingTest extends DatabaseTestCase
         ]);
     }
 
-    public function testPassingDifferentHashAlgorithmThrowsExceptionWithArgon2idAndBcrypt()
+    public function testPassingDifferentHashAlgorithmThrowsExceptionWithArgon2idAndBcrypt(): void
     {
         Config::set('hashing.driver', 'argon2id');
         Config::set('hashing.argon.memory', 2345);

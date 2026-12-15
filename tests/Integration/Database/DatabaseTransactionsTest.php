@@ -18,7 +18,7 @@ class DatabaseTransactionsTest extends DatabaseTestCase
         ]);
     }
 
-    public function testTransactionCallbacks()
+    public function testTransactionCallbacks(): void
     {
         [$firstObject, $secondObject, $thirdObject] = [
             new TestObjectForTransactions(),
@@ -41,7 +41,7 @@ class DatabaseTransactionsTest extends DatabaseTestCase
         $this->assertFalse($thirdObject->ran);
     }
 
-    public function testTransactionCallbacksDoNotInterfereWithOneAnother()
+    public function testTransactionCallbacksDoNotInterfereWithOneAnother(): void
     {
         [$firstObject, $secondObject, $thirdObject] = [
             new TestObjectForTransactions(),
@@ -75,7 +75,7 @@ class DatabaseTransactionsTest extends DatabaseTestCase
         $this->assertFalse($thirdObject->ran);
     }
 
-    public function testTransactionsDoNotAffectDifferentConnections()
+    public function testTransactionsDoNotAffectDifferentConnections(): void
     {
         [$firstObject, $secondObject, $thirdObject] = [
             new TestObjectForTransactions(),
@@ -106,7 +106,7 @@ class DatabaseTransactionsTest extends DatabaseTestCase
         $this->assertFalse($thirdObject->ran);
     }
 
-    public function testAfterRollbackCallbacksAreExecuted()
+    public function testAfterRollbackCallbacksAreExecuted(): void
     {
         $afterCommitRan = false;
         $afterRollbackRan = false;
@@ -138,7 +138,7 @@ class TestObjectForTransactions
 
     public $runs = 0;
 
-    public function handle()
+    public function handle(): void
     {
         $this->ran = true;
         $this->runs++;

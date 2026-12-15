@@ -40,7 +40,7 @@ class PreventStaleDatabaseReadsTest extends TestCase
         $this->freezeTime();
     }
 
-    public function testReadsUseTheReadConnectionWithoutARecentWrite()
+    public function testReadsUseTheReadConnectionWithoutARecentWrite(): void
     {
         DB::enableQueryLog();
 
@@ -49,7 +49,7 @@ class PreventStaleDatabaseReadsTest extends TestCase
         $this->assertSame('read', DB::getQueryLog()[0]['readWriteType']);
     }
 
-    public function testReadsUseTheWriteConnectionAfterAWrite()
+    public function testReadsUseTheWriteConnectionAfterAWrite(): void
     {
         $this->post('write')->assertOk();
 
@@ -63,7 +63,7 @@ class PreventStaleDatabaseReadsTest extends TestCase
         $this->assertSame('write', DB::getQueryLog()[0]['readWriteType']);
     }
 
-    public function testReadsUseTheReadConnectionOnceTheDelayHasPassed()
+    public function testReadsUseTheReadConnectionOnceTheDelayHasPassed(): void
     {
         $this->post('write')->assertOk();
 
@@ -77,7 +77,7 @@ class PreventStaleDatabaseReadsTest extends TestCase
         $this->assertSame('read', DB::getQueryLog()[0]['readWriteType']);
     }
 
-    public function testTheDelayCanBeCustomized()
+    public function testTheDelayCanBeCustomized(): void
     {
         $this->post('write')->assertOk();
 
@@ -91,7 +91,7 @@ class PreventStaleDatabaseReadsTest extends TestCase
         $this->assertSame('write', DB::getQueryLog()[0]['readWriteType']);
     }
 
-    public function testTheConnectionStopsBeingStickyOnceTheDelayHasPassed()
+    public function testTheConnectionStopsBeingStickyOnceTheDelayHasPassed(): void
     {
         $this->post('write')->assertOk();
 

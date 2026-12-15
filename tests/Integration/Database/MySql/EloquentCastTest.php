@@ -35,7 +35,7 @@ class EloquentCastTest extends MySqlTestCase
         Schema::drop('users');
     }
 
-    public function testItCastTimestampsCreatedByTheBuilderWhenTimeHasNotPassed()
+    public function testItCastTimestampsCreatedByTheBuilderWhenTimeHasNotPassed(): void
     {
         Carbon::setTestNow($now = Carbon::now());
         $createdAt = $now->getTimestamp();
@@ -78,7 +78,7 @@ class EloquentCastTest extends MySqlTestCase
         $this->assertSame($createdAt, $mutatorUser->fresh()->updated_at->getTimestamp());
     }
 
-    public function testItCastTimestampsCreatedByTheBuilderWhenTimeHasPassed()
+    public function testItCastTimestampsCreatedByTheBuilderWhenTimeHasPassed(): void
     {
         Carbon::setTestNow($now = Carbon::now());
         $createdAt = $now->getTimestamp();
@@ -124,7 +124,7 @@ class EloquentCastTest extends MySqlTestCase
         $this->assertSame($updatedAt, $mutatorUser->fresh()->updated_at->getTimestamp());
     }
 
-    public function testItCastTimestampsUpdatedByAMutator()
+    public function testItCastTimestampsUpdatedByAMutator(): void
     {
         Carbon::setTestNow($now = Carbon::now());
 

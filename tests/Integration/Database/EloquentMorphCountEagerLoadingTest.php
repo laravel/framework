@@ -51,7 +51,7 @@ class EloquentMorphCountEagerLoadingTest extends DatabaseTestCase
         (new Comment)->commentable()->associate($video)->save();
     }
 
-    public function testWithMorphCountLoading()
+    public function testWithMorphCountLoading(): void
     {
         $comments = Comment::query()
             ->with(['commentable' => function (MorphTo $morphTo): void {
@@ -65,7 +65,7 @@ class EloquentMorphCountEagerLoadingTest extends DatabaseTestCase
         $this->assertNull($comments[1]->commentable->views_count);
     }
 
-    public function testWithMorphCountLoadingWithSingleRelation()
+    public function testWithMorphCountLoadingWithSingleRelation(): void
     {
         $comments = Comment::query()
             ->with(['commentable' => function (MorphTo $morphTo): void {

@@ -20,7 +20,7 @@ class SendingMarkdownMailTest extends TestCase
             ->addLocation(__DIR__.'/Fixtures');
     }
 
-    public function testMailIsSent()
+    public function testMailIsSent(): void
     {
         $mailable = new BasicMailable();
 
@@ -30,7 +30,7 @@ class SendingMarkdownMailTest extends TestCase
             ->assertSeeInHtml('My basic content');
     }
 
-    public function testMailMayHaveSpecificTextView()
+    public function testMailMayHaveSpecificTextView(): void
     {
         $mailable = new BasicMailableWithTextView();
 
@@ -41,7 +41,7 @@ class SendingMarkdownMailTest extends TestCase
             ->assertDontSeeInText('My basic content');
     }
 
-    public function testEmbed()
+    public function testEmbed(): void
     {
         Mail::to('test@mail.com')->send($mailable = new EmbedMailable());
 
@@ -67,7 +67,7 @@ class SendingMarkdownMailTest extends TestCase
         $this->assertStringContainsString('Content-ID: <', $email);
     }
 
-    public function testEmbedData()
+    public function testEmbedData(): void
     {
         Mail::to('test@mail.com')->send($mailable = new EmbedDataMailable());
 
@@ -83,7 +83,7 @@ class SendingMarkdownMailTest extends TestCase
         EOT, $email);
     }
 
-    public function testEmbedMultilineImage()
+    public function testEmbedMultilineImage(): void
     {
         Mail::to('test@mail.com')->send($mailable = new EmbedMultilineMailable());
 
@@ -95,7 +95,7 @@ class SendingMarkdownMailTest extends TestCase
         $this->assertStringNotContainsString('src="cid:', $html);
     }
 
-    public function testEmbeddedImagesAreInlinedWhenRenderingMailable()
+    public function testEmbeddedImagesAreInlinedWhenRenderingMailable(): void
     {
         $html = app('mailer')->render('embed-image', [
             'image' => __DIR__.'/Fixtures/empty_image.jpg',
@@ -105,7 +105,7 @@ class SendingMarkdownMailTest extends TestCase
         $this->assertStringNotContainsString('src="cid:', $html);
     }
 
-    public function testMessageAsPublicPropertyMayBeDefinedAsViewData()
+    public function testMessageAsPublicPropertyMayBeDefinedAsViewData(): void
     {
         Mail::to('test@mail.com')->send($mailable = new MessageAsPublicPropertyMailable());
 
@@ -118,7 +118,7 @@ class SendingMarkdownMailTest extends TestCase
         $this->assertStringContainsString('My message is: My message.', $email);
     }
 
-    public function testMessageAsWithNamedParameterMayBeDefinedAsViewData()
+    public function testMessageAsWithNamedParameterMayBeDefinedAsViewData(): void
     {
         Mail::to('test@mail.com')->send($mailable = new MessageAsWithNamedParameterMailable());
 
@@ -131,7 +131,7 @@ class SendingMarkdownMailTest extends TestCase
         $this->assertStringContainsString('My message is: My message.', $email);
     }
 
-    public function testTheme()
+    public function testTheme(): void
     {
         Mail::to('test@mail.com')->send(new BasicMailable());
         $this->assertSame('default', app(Markdown::class)->getTheme());
@@ -143,7 +143,7 @@ class SendingMarkdownMailTest extends TestCase
         $this->assertSame('default', app(Markdown::class)->getTheme());
     }
 
-    public function testEmbeddedImageContentIdConsistencyAcrossMailerFailoverClones()
+    public function testEmbeddedImageContentIdConsistencyAcrossMailerFailoverClones(): void
     {
         Mail::to('test@mail.com')->send($mailable = new EmbedImageMailable);
 

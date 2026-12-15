@@ -12,7 +12,7 @@ class JsonApiRelationshipsInAttributesTest extends TestCase
 {
     /** {@inheritdoc} */
     #[\Override]
-    protected function defineRoutes($router)
+    protected function defineRoutes($router): void
     {
         parent::defineRoutes($router);
 
@@ -24,7 +24,7 @@ class JsonApiRelationshipsInAttributesTest extends TestCase
         $router->get('attributeless/posts/{postId}', fn ($postId): AttributelessPostResource => new AttributelessPostResource(Post::find($postId)));
     }
 
-    public function testCollectionDoesNotExposeIncludedRelationshipsInAttributes()
+    public function testCollectionDoesNotExposeIncludedRelationshipsInAttributes(): void
     {
         $this->createPostsWithComments();
 
@@ -36,7 +36,7 @@ class JsonApiRelationshipsInAttributesTest extends TestCase
             ->assertDontSee('secret comment');
     }
 
-    public function testPaginatedCollectionDoesNotExposeIncludedRelationshipsInAttributes()
+    public function testPaginatedCollectionDoesNotExposeIncludedRelationshipsInAttributes(): void
     {
         $this->createPostsWithComments();
 
@@ -47,7 +47,7 @@ class JsonApiRelationshipsInAttributesTest extends TestCase
             ->assertDontSee('secret comment');
     }
 
-    public function testSingleResourceDoesNotExposeIncludedRelationshipsInAttributes()
+    public function testSingleResourceDoesNotExposeIncludedRelationshipsInAttributes(): void
     {
         [$post] = $this->createPostsWithComments();
 
@@ -58,7 +58,7 @@ class JsonApiRelationshipsInAttributesTest extends TestCase
             ->assertDontSee('secret comment');
     }
 
-    public function testCollectionDoesNotExposeNestedIncludedRelationshipsInAttributes()
+    public function testCollectionDoesNotExposeNestedIncludedRelationshipsInAttributes(): void
     {
         $this->createPostsWithComments();
 
@@ -70,7 +70,7 @@ class JsonApiRelationshipsInAttributesTest extends TestCase
         $this->assertIncludedCommentsDoNotExposeCommenter($response->json('included'));
     }
 
-    public function testSingleResourceDoesNotExposeNestedIncludedRelationshipsInAttributes()
+    public function testSingleResourceDoesNotExposeNestedIncludedRelationshipsInAttributes(): void
     {
         [$post] = $this->createPostsWithComments();
 
@@ -82,7 +82,7 @@ class JsonApiRelationshipsInAttributesTest extends TestCase
         $this->assertIncludedCommentsDoNotExposeCommenter($response->json('included'));
     }
 
-    public function testRelationshipsLoadedByTheApplicationAreStillSerializedInAttributes()
+    public function testRelationshipsLoadedByTheApplicationAreStillSerializedInAttributes(): void
     {
         $this->createPostsWithComments();
 

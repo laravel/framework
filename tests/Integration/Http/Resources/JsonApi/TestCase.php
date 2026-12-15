@@ -27,7 +27,7 @@ abstract class TestCase extends \Orchestra\Testbench\TestCase
 
     /** {@inheritdoc} */
     #[\Override]
-    protected function defineRoutes($router)
+    protected function defineRoutes($router): void
     {
         $router->get('users', function () {
             return User::paginate(5)->toResourceCollection();
@@ -77,7 +77,7 @@ abstract class TestCase extends \Orchestra\Testbench\TestCase
     }
 
     /** {@inheritdoc} */
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         require __DIR__.'/Fixtures/migrations.php';
     }

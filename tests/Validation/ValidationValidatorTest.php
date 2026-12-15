@@ -8999,7 +8999,7 @@ class ValidationValidatorTest extends TestCase
                     {
                         protected $data;
 
-                        public function setData($data)
+                        public function setData($data): void
                         {
                             $this->data = $data;
                         }
@@ -9029,7 +9029,7 @@ class ValidationValidatorTest extends TestCase
                     {
                         protected $data;
 
-                        public function setData($data)
+                        public function setData($data): void
                         {
                             $this->data = $data;
                         }
@@ -9063,7 +9063,7 @@ class ValidationValidatorTest extends TestCase
                     {
                         protected $validator;
 
-                        public function setValidator($validator)
+                        public function setValidator($validator): void
                         {
                             $this->validator = $validator;
                         }
@@ -9099,7 +9099,7 @@ class ValidationValidatorTest extends TestCase
                     {
                         protected $validator;
 
-                        public function setValidator($validator)
+                        public function setValidator($validator): void
                         {
                             $this->validator = $validator;
                         }
@@ -9136,7 +9136,7 @@ class ValidationValidatorTest extends TestCase
                     {
                         protected $validator;
 
-                        public function setValidator($validator)
+                        public function setValidator($validator): void
                         {
                             $this->validator = $validator;
                         }

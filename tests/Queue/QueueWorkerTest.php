@@ -992,7 +992,7 @@ class InsomniacWorker extends Worker
     public $stopOnMemoryExceeded = false;
     public $currentTime;
 
-    public function sleep($seconds)
+    public function sleep($seconds): void
     {
         $this->sleptFor = $seconds;
 
@@ -1011,7 +1011,7 @@ class InsomniacWorker extends Worker
         parent::notifyJobOfSignal($signal);
     }
 
-    public function registerTimeoutHandler($connectionName, $queue, $job, WorkerOptions $options)
+    public function registerTimeoutHandler($connectionName, $queue, $job, WorkerOptions $options): void
     {
         parent::registerTimeoutHandler($connectionName, $queue, $job, $options);
     }
@@ -1151,7 +1151,7 @@ class WorkerFakeJob implements QueueJobContract
         return $this->id;
     }
 
-    public function fire()
+    public function fire(): void
     {
         $this->fired = true;
         $this->callback->__invoke($this);
@@ -1192,7 +1192,7 @@ class WorkerFakeJob implements QueueJobContract
         return $this->retryUntil;
     }
 
-    public function delete()
+    public function delete(): void
     {
         $this->deleted = true;
     }
@@ -1202,7 +1202,7 @@ class WorkerFakeJob implements QueueJobContract
         return $this->deleted;
     }
 
-    public function release($delay = 0)
+    public function release($delay = 0): void
     {
         $this->released = true;
 
@@ -1224,12 +1224,12 @@ class WorkerFakeJob implements QueueJobContract
         return $this->attempts;
     }
 
-    public function markAsFailed()
+    public function markAsFailed(): void
     {
         $this->failed = true;
     }
 
-    public function fail($e = null)
+    public function fail($e = null): void
     {
         $this->markAsFailed();
 

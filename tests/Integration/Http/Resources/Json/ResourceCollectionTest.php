@@ -12,7 +12,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 class ResourceCollectionTest extends TestCase
 {
     #[DataProvider('toArrayDataProvider')]
-    public function testItCanReturnToArray(ResourceCollection $collection, mixed $expected)
+    public function testItCanReturnToArray(ResourceCollection $collection, mixed $expected): void
     {
         $request = Request::create('GET', '/');
 

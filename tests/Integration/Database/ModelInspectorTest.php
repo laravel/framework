@@ -35,7 +35,7 @@ class ModelInspectorTest extends DatabaseTestCase
         });
     }
 
-    public function test_extracts_model_data()
+    public function test_extracts_model_data(): void
     {
         $extractor = new ModelInspector($this->app);
         $modelInfo = $extractor->inspect(ModelInspectorTestModel::class);
@@ -45,7 +45,7 @@ class ModelInspectorTest extends DatabaseTestCase
         $this->assertSame(ModelInspectorTestModelResource::class, $modelInfo['resource']);
     }
 
-    public function test_command_returns_json()
+    public function test_command_returns_json(): void
     {
         $this->withoutMockingConsoleOutput()->artisan('model:show', ['model' => ModelInspectorTestModel::class, '--json' => true]);
         $o = Artisan::output();

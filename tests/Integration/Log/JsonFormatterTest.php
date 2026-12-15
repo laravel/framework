@@ -31,7 +31,7 @@ final class JsonFormatterTest extends TestCase
         ]]);
     }
 
-    public function testExceptionContextIsEnrichedOnDirectLogging()
+    public function testExceptionContextIsEnrichedOnDirectLogging(): void
     {
         Log::error('fail', ['exception' => new ContextProvidingException('Something went wrong')]);
 
@@ -42,7 +42,7 @@ final class JsonFormatterTest extends TestCase
         $this->assertSame(ContextProvidingException::class, $exceptionData['class']);
     }
 
-    public function testExceptionContextIsNotDuplicatedWhenGoingThroughReport()
+    public function testExceptionContextIsNotDuplicatedWhenGoingThroughReport(): void
     {
         $exception = new ContextProvidingException('Something went wrong');
 
@@ -58,7 +58,7 @@ final class JsonFormatterTest extends TestCase
         $this->assertArrayNotHasKey('foo', $exceptionData);
     }
 
-    public function testStackDriverEnrichesBothHandlersOnDirectLogging()
+    public function testStackDriverEnrichesBothHandlersOnDirectLogging(): void
     {
         $handlerA = new TestHandler();
         $handlerB = new TestHandler();
@@ -81,7 +81,7 @@ final class JsonFormatterTest extends TestCase
         }
     }
 
-    public function testStackDriverSkipsEnrichmentOnBothHandlersWhenReporting()
+    public function testStackDriverSkipsEnrichmentOnBothHandlersWhenReporting(): void
     {
         $handlerA = new TestHandler();
         $handlerB = new TestHandler();
@@ -110,7 +110,7 @@ final class JsonFormatterTest extends TestCase
         }
     }
 
-    public function testPreviousExceptionContextIsAlsoEnriched()
+    public function testPreviousExceptionContextIsAlsoEnriched(): void
     {
         $previous = new ContextProvidingException('Root cause');
         $outer = new RuntimeException('Wrapper', 0, $previous);
@@ -128,7 +128,7 @@ final class JsonFormatterTest extends TestCase
         $this->assertSame('bar', $previousData['foo']);
     }
 
-    public function testReportEnrichesPreviousExceptionContext()
+    public function testReportEnrichesPreviousExceptionContext(): void
     {
         $exception = new RuntimeException('Wrapper', 0, new ContextProvidingException('Root cause'));
 
@@ -151,7 +151,7 @@ final class JsonFormatterTest extends TestCase
         $this->assertSame('bar', $previousData['foo']);
     }
 
-    public function testExceptionWithoutContextMethodIsNotEnriched()
+    public function testExceptionWithoutContextMethodIsNotEnriched(): void
     {
         Log::error('fail', ['exception' => new RuntimeException('Plain exception')]);
 
@@ -163,7 +163,7 @@ final class JsonFormatterTest extends TestCase
         $this->assertArrayNotHasKey('foo', $exceptionData);
     }
 
-    public function testContextCallbacksAreIncludedInFormatterEnrichment()
+    public function testContextCallbacksAreIncludedInFormatterEnrichment(): void
     {
         $this->app->make(ExceptionHandlerContract::class)->buildContextUsing(function (Throwable $e): array {
             return ['callback_key' => 'callback_value'];
@@ -180,7 +180,7 @@ final class JsonFormatterTest extends TestCase
         $this->assertSame('callback_value', $exceptionData['callback_key']);
     }
 
-    public function testNonScalarContextValuesAreNormalized()
+    public function testNonScalarContextValuesAreNormalized(): void
     {
         $exception = new ObjectContextException('Has objects in context');
 
@@ -193,7 +193,7 @@ final class JsonFormatterTest extends TestCase
         $this->assertSame(ObjectContextException::class, $exceptionData['class']);
     }
 
-    public function testBothOuterAndPreviousContextEnrichedOnDirectLogging()
+    public function testBothOuterAndPreviousContextEnrichedOnDirectLogging(): void
     {
         $previous = new ContextProvidingException('Root cause');
         $outer = new AnotherContextProvidingException('Wrapper', 0, $previous);
@@ -218,7 +218,7 @@ final class JsonFormatterTest extends TestCase
         $this->assertArrayNotHasKey('outer_key', $previousData);
     }
 
-    public function testBothOuterAndPreviousContextOnReport()
+    public function testBothOuterAndPreviousContextOnReport(): void
     {
         $previous = new ContextProvidingException('Root cause');
         $outer = new AnotherContextProvidingException('Wrapper', 0, $previous);
@@ -242,7 +242,7 @@ final class JsonFormatterTest extends TestCase
         $this->assertSame(ContextProvidingException::class, $previousData['class']);
     }
 
-    public function testFormatterHandlesNormalizationDepthLimit()
+    public function testFormatterHandlesNormalizationDepthLimit(): void
     {
         $formatter = new JsonFormatter();
         $formatter->setMaxNormalizeDepth(3);
@@ -270,7 +270,7 @@ final class JsonFormatterTest extends TestCase
         $this->assertSame(ContextProvidingException::class, $exceptionData['previous']['class']);
     }
 
-    public function testNoHandlerSet_mergesExceptionContext()
+    public function testNoHandlerSet_mergesExceptionContext(): void
     {
         $this->app->bind(ExceptionHandlerContract::class, function () {
             throw new Exception('this never works');

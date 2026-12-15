@@ -1002,7 +1002,7 @@ class TestMiddleware
     ) {
     }
 
-    public function handle($job, $next)
+    public function handle($job, $next): void
     {
         $next($job);
     }
@@ -1114,7 +1114,7 @@ class TestDispatcherShouldBeUniqueUntilProcessing implements ShouldQueue, Should
     public static $cache = null;
     public static $expectedLockKey = '';
 
-    public function handle()
+    public function handle(): void
     {
         $lock = Double::for(Lock::class);
         $lock->expects('get')->returns(true);

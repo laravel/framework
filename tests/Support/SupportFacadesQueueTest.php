@@ -115,7 +115,7 @@ class OtherQueueJobStub
 
 class QueueForStub
 {
-    public function pushJob()
+    public function pushJob(): void
     {
         Queue::push(new QueueJobStub);
     }

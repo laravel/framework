@@ -31,7 +31,7 @@ class QueueTransactionTest extends DatabaseTestCase
     }
 
     #[DataProvider('timeoutJobs')]
-    public function testItCanHandleTimeoutJob($job)
+    public function testItCanHandleTimeoutJob($job): void
     {
         dispatch($job);
 

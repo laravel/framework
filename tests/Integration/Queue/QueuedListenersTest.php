@@ -10,7 +10,7 @@ use Queue;
 
 class QueuedListenersTest extends TestCase
 {
-    public function testListenersCanBeQueuedOptionally()
+    public function testListenersCanBeQueuedOptionally(): void
     {
         Queue::fake();
 

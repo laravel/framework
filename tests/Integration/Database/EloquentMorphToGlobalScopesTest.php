@@ -34,7 +34,7 @@ class EloquentMorphToGlobalScopesTest extends DatabaseTestCase
         (new Comment)->commentable()->associate($post)->save();
     }
 
-    public function testWithGlobalScopes()
+    public function testWithGlobalScopes(): void
     {
         $comments = Comment::with('commentable')->get();
 
@@ -42,7 +42,7 @@ class EloquentMorphToGlobalScopesTest extends DatabaseTestCase
         $this->assertNull($comments[1]->commentable);
     }
 
-    public function testWithoutGlobalScope()
+    public function testWithoutGlobalScope(): void
     {
         $comments = Comment::with(['commentable' => function ($query): void {
             $query->withoutGlobalScopes([SoftDeletingScope::class]);
@@ -52,7 +52,7 @@ class EloquentMorphToGlobalScopesTest extends DatabaseTestCase
         $this->assertNotNull($comments[1]->commentable);
     }
 
-    public function testWithoutGlobalScopes()
+    public function testWithoutGlobalScopes(): void
     {
         $comments = Comment::with(['commentable' => function ($query): void {
             $query->withoutGlobalScopes();
@@ -63,7 +63,7 @@ class EloquentMorphToGlobalScopesTest extends DatabaseTestCase
     }
 
     #[DataProvider('softDeleteConstraints')]
-    public function testRelationIsReleasedWithoutGarbageCollectionAfterSoftDeleteConstraint(string $method)
+    public function testRelationIsReleasedWithoutGarbageCollectionAfterSoftDeleteConstraint(string $method): void
     {
         $comment = Comment::first();
 
@@ -90,7 +90,7 @@ class EloquentMorphToGlobalScopesTest extends DatabaseTestCase
         ];
     }
 
-    public function testLazyLoading()
+    public function testLazyLoading(): void
     {
         $comment = Comment::latest('id')->first();
         $post = $comment->commentable()->withoutGlobalScopes()->first();

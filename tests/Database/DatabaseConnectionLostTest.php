@@ -12,7 +12,7 @@ use Throwable;
 class DatabaseConnectionLostTest extends TestCase
 {
     #[DataProvider('shouldBeLostProvider')]
-    public function test_lost_connection_detector_matches_exception_message($message)
+    public function test_lost_connection_detector_matches_exception_message($message): void
     {
         $detector = new LostConnectionDetector;
         $this->assertTrue($detector->causedByLostConnection(new PDOException($message)));
@@ -33,14 +33,14 @@ class DatabaseConnectionLostTest extends TestCase
         ];
     }
 
-    public function test_lost_connection_detector_does_not_match_unrelated_eof_message()
+    public function test_lost_connection_detector_does_not_match_unrelated_eof_message(): void
     {
         $detector = new LostConnectionDetector;
 
         $this->assertFalse($detector->causedByLostConnection(new Exception('Unexpected EOF while parsing application data')));
     }
 
-    public function test_lost_connection_detector_can_detect_using_callback()
+    public function test_lost_connection_detector_can_detect_using_callback(): void
     {
         $detector = new LostConnectionDetector;
 

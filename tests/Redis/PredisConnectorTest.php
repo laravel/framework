@@ -16,7 +16,7 @@ use Predis\Retry\Strategy\NoBackoff;
 
 class PredisConnectorTest extends TestCase
 {
-    public function testFormatHostLeavesConfigUnchangedWhenHostIsMissing()
+    public function testFormatHostLeavesConfigUnchangedWhenHostIsMissing(): void
     {
         $connector = new TestablePredisConnector;
 
@@ -25,7 +25,7 @@ class PredisConnectorTest extends TestCase
         $this->assertSame($config, $connector->testFormatHost($config));
     }
 
-    public function testFormatHostLeavesConfigUnchangedWhenHostHasNoScheme()
+    public function testFormatHostLeavesConfigUnchangedWhenHostHasNoScheme(): void
     {
         $connector = new TestablePredisConnector;
 
@@ -34,7 +34,7 @@ class PredisConnectorTest extends TestCase
         $this->assertSame($config, $connector->testFormatHost($config));
     }
 
-    public function testFormatHostUsesHostSchemeWhenSchemeNotConfigured()
+    public function testFormatHostUsesHostSchemeWhenSchemeNotConfigured(): void
     {
         $connector = new TestablePredisConnector;
 
@@ -46,7 +46,7 @@ class PredisConnectorTest extends TestCase
         ]));
     }
 
-    public function testFormatHostKeepsExplicitSchemeWhenMatchingHostScheme()
+    public function testFormatHostKeepsExplicitSchemeWhenMatchingHostScheme(): void
     {
         $connector = new TestablePredisConnector;
 
@@ -59,7 +59,7 @@ class PredisConnectorTest extends TestCase
         ]));
     }
 
-    public function testFormatHostAcceptsCaseInsensitiveMatchingScheme()
+    public function testFormatHostAcceptsCaseInsensitiveMatchingScheme(): void
     {
         $connector = new TestablePredisConnector;
 
@@ -72,7 +72,7 @@ class PredisConnectorTest extends TestCase
         ]));
     }
 
-    public function testFormatHostThrowsOnConflictingScheme()
+    public function testFormatHostThrowsOnConflictingScheme(): void
     {
         $connector = new TestablePredisConnector;
 
@@ -84,7 +84,7 @@ class PredisConnectorTest extends TestCase
         ]);
     }
 
-    public function testFormatRetryCreatesRetryFromScalarOptions()
+    public function testFormatRetryCreatesRetryFromScalarOptions(): void
     {
         $this->requiresPredisRetrySupport();
 
@@ -108,7 +108,7 @@ class PredisConnectorTest extends TestCase
         $this->assertSame(2000000, $config['retry']->getStrategy()->getCap());
     }
 
-    public function testFormatRetryCreatesRetryFromScalarOptionsWithNamedArray()
+    public function testFormatRetryCreatesRetryFromScalarOptionsWithNamedArray(): void
     {
         $this->requiresPredisRetrySupport();
 
@@ -134,7 +134,7 @@ class PredisConnectorTest extends TestCase
         $this->assertSame(2000000, $config['retry']->getStrategy()->getCap());
     }
 
-    public function testFormatRetryDoesNotTreatPhpRedisBackoffOptionsAsPredisRetryConfig()
+    public function testFormatRetryDoesNotTreatPhpRedisBackoffOptionsAsPredisRetryConfig(): void
     {
         $connector = new TestablePredisConnector;
 
@@ -149,7 +149,7 @@ class PredisConnectorTest extends TestCase
         $this->assertSame($config, $connector->testFormatRetry($config));
     }
 
-    public function testFormatRetryUsesConstantBackoff()
+    public function testFormatRetryUsesConstantBackoff(): void
     {
         $this->requiresPredisRetrySupport();
 
@@ -166,7 +166,7 @@ class PredisConnectorTest extends TestCase
         $this->assertSame(250000, $config['retry']->getStrategy()->compute(0));
     }
 
-    public function testFormatRetryUsesNoBackoff()
+    public function testFormatRetryUsesNoBackoff(): void
     {
         $this->requiresPredisRetrySupport();
 
@@ -183,7 +183,7 @@ class PredisConnectorTest extends TestCase
         $this->assertSame(0, $config['retry']->getStrategy()->compute(0));
     }
 
-    public function testConnectToClusterFormatsRetryParameters()
+    public function testConnectToClusterFormatsRetryParameters(): void
     {
         $this->requiresPredisRetrySupport();
 
@@ -209,7 +209,7 @@ class PredisConnectorTest extends TestCase
         $this->assertInstanceOf(NoBackoff::class, $parameters->retry->getStrategy());
     }
 
-    public function testFormatRetryKeepsExplicitRetryInstance()
+    public function testFormatRetryKeepsExplicitRetryInstance(): void
     {
         $this->requiresPredisRetrySupport();
 
@@ -226,7 +226,7 @@ class PredisConnectorTest extends TestCase
         $this->assertSame(5, $config['max_retries']);
     }
 
-    public function testFormatRetryThrowsForInvalidBackoffAlgorithm()
+    public function testFormatRetryThrowsForInvalidBackoffAlgorithm(): void
     {
         $this->requiresPredisRetrySupport();
 
@@ -242,7 +242,7 @@ class PredisConnectorTest extends TestCase
         ]);
     }
 
-    public function testConnectionAutomaticallyRetriesReadOnlyCommandAfterLosingTheConnection()
+    public function testConnectionAutomaticallyRetriesReadOnlyCommandAfterLosingTheConnection(): void
     {
         $client = new FailingPredisClient($this->connectionException(), failures: 1, result: 'bar');
 
@@ -252,7 +252,7 @@ class PredisConnectorTest extends TestCase
         $this->assertSame([['get', ['foo']], ['get', ['foo']]], $client->calls);
     }
 
-    public function testConnectionAutomaticallyRetriesIdempotentWriteAfterLosingTheConnection()
+    public function testConnectionAutomaticallyRetriesIdempotentWriteAfterLosingTheConnection(): void
     {
         $client = new FailingPredisClient($this->connectionException(), failures: 1, result: true);
 
@@ -262,7 +262,7 @@ class PredisConnectorTest extends TestCase
         $this->assertCount(2, $client->calls);
     }
 
-    public function testConnectionDoesNotAutomaticallyRetryNonIdempotentWrite()
+    public function testConnectionDoesNotAutomaticallyRetryNonIdempotentWrite(): void
     {
         $client = new FailingPredisClient($exception = $this->connectionException(), failures: 1);
 
@@ -278,7 +278,7 @@ class PredisConnectorTest extends TestCase
         $this->assertCount(1, $client->calls);
     }
 
-    public function testConnectionDoesNotAutomaticallyRetrySetWithOptions()
+    public function testConnectionDoesNotAutomaticallyRetrySetWithOptions(): void
     {
         $client = new FailingPredisClient($exception = $this->connectionException(), failures: 1);
 
@@ -294,7 +294,7 @@ class PredisConnectorTest extends TestCase
         $this->assertCount(1, $client->calls);
     }
 
-    public function testConnectionStopsRetryingAfterConfiguredAttempts()
+    public function testConnectionStopsRetryingAfterConfiguredAttempts(): void
     {
         $client = new FailingPredisClient($exception = $this->connectionException(), failures: 4);
 
@@ -311,7 +311,7 @@ class PredisConnectorTest extends TestCase
     }
 
     #[DataProvider('pipelineAndTransactionMethods')]
-    public function testConnectionDoesNotRetryPipelinesOrTransactionsEvenWhenCommandRetriesAreConfigured($method)
+    public function testConnectionDoesNotRetryPipelinesOrTransactionsEvenWhenCommandRetriesAreConfigured($method): void
     {
         $client = new FailingPredisClient($exception = $this->connectionException(), failures: 1);
 
@@ -332,7 +332,7 @@ class PredisConnectorTest extends TestCase
         return [['pipeline'], ['transaction'], ['Pipeline']];
     }
 
-    public function testConnectPassesCommandRetriesToTheConnection()
+    public function testConnectPassesCommandRetriesToTheConnection(): void
     {
         $connection = (new TestablePredisConnector)->connect(['host' => '127.0.0.1', 'command_retries' => 2], []);
 

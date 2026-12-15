@@ -3612,7 +3612,7 @@ class EloquentModelStub extends Model
         return json_decode($value, true);
     }
 
-    public function setListItemsAttribute($value)
+    public function setListItemsAttribute($value): void
     {
         $this->attributes['list_items'] = json_encode($value);
     }
@@ -3622,7 +3622,7 @@ class EloquentModelStub extends Model
         return '******';
     }
 
-    public function setPasswordAttribute($value)
+    public function setPasswordAttribute($value): void
     {
         $this->attributes['password_hash'] = sha1($value);
     }
@@ -3672,22 +3672,22 @@ class EloquentModelStub extends Model
         return 'appended';
     }
 
-    public function scopePublished(Builder $builder)
+    public function scopePublished(Builder $builder): void
     {
         $this->scopesCalled[] = 'published';
     }
 
-    public function scopeCategory(Builder $builder, $category)
+    public function scopeCategory(Builder $builder, $category): void
     {
         $this->scopesCalled['category'] = $category;
     }
 
-    public function scopeFramework(Builder $builder, $framework, $version)
+    public function scopeFramework(Builder $builder, $framework, $version): void
     {
         $this->scopesCalled['framework'] = [$framework, $version];
     }
 
-    public function scopeDate(Builder $builder, Carbon $date)
+    public function scopeDate(Builder $builder, Carbon $date): void
     {
         $this->scopesCalled['date'] = $date;
     }
@@ -3697,7 +3697,7 @@ trait FooBarTrait
 {
     public $fooBarIsInitialized = false;
 
-    public function initializeFooBarTrait()
+    public function initializeFooBarTrait(): void
     {
         $this->fooBarIsInitialized = true;
     }
@@ -3737,7 +3737,7 @@ class EloquentModelSaveStub extends Model
         $this->fireModelEvent('saved', false);
     }
 
-    public function setIncrementing($value)
+    public function setIncrementing($value): void
     {
         $this->incrementing = $value;
     }
@@ -3790,7 +3790,7 @@ class EloquentModelWithoutTableStub extends Model
 
 class EloquentModelBootingTestStub extends Model
 {
-    public static function unboot()
+    public static function unboot(): void
     {
         unset(static::$booted[static::class], static::$bootedCallbacks[static::class]);
     }
@@ -3835,7 +3835,7 @@ class EloquentModelAppendsWithExistingAttributeStub extends Model
 
 class EloquentModelGetMutatorsStub extends Model
 {
-    public static function resetMutatorCache()
+    public static function resetMutatorCache(): void
     {
         static::$mutatorCache = [];
     }
@@ -4338,7 +4338,7 @@ class EloquentModelWithMutators extends Model
         );
     }
 
-    public function setFullAddressAttribute($fullAddress)
+    public function setFullAddressAttribute($fullAddress): void
     {
         [$addressLineOne, $addressLineTwo] = explode(', ', $fullAddress);
 
@@ -4392,7 +4392,7 @@ class EloquentModelWithUseFactoryAttribute extends Model
 
 trait EloquentTraitBootingCallbackTestStub
 {
-    public static function bootEloquentTraitBootingCallbackTestStub()
+    public static function bootEloquentTraitBootingCallbackTestStub(): void
     {
         static::whenBooted(fn (): bool => static::$bootHasFinished = true);
     }
@@ -4404,7 +4404,7 @@ class EloquentModelBootingCallbackTestStub extends Model
 
     public static bool $bootHasFinished = false;
 
-    public static function unboot()
+    public static function unboot(): void
     {
         unset(static::$booted[static::class], static::$bootedCallbacks[static::class]);
         static::$bootHasFinished = false;
@@ -4510,7 +4510,7 @@ class GuardedAttributeTestModel extends Model
         'name' => null,
     ];
 
-    public function setIsAdminAttribute($value)
+    public function setIsAdminAttribute($value): void
     {
         $this->attributes['is_admin'] = (bool) $value;
     }

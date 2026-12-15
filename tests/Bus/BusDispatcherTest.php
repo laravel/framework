@@ -255,7 +255,7 @@ class BusDispatcherBasicCommand
 
 class BusDispatcherTestCustomQueueCommand implements ShouldQueue
 {
-    public function queue($queue, $command)
+    public function queue($queue, $command): void
     {
         $queue->push($command);
     }

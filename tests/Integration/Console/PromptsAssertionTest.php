@@ -37,7 +37,7 @@ class PromptsAssertionTest extends TestCase
             {
                 protected $signature = 'test:text';
 
-                public function handle()
+                public function handle(): void
                 {
                     $name = text('What is your name?', 'John');
 
@@ -64,7 +64,7 @@ class PromptsAssertionTest extends TestCase
                     parent::__construct();
                 }
 
-                public function handle()
+                public function handle(): void
                 {
                     $value = pause('Press any key to continue...');
                     $this->test->assertEquals(true, $value);
@@ -84,7 +84,7 @@ class PromptsAssertionTest extends TestCase
             {
                 protected $signature = 'test:textarea';
 
-                public function handle()
+                public function handle(): void
                 {
                     $name = textarea('What is your name?', 'John');
 
@@ -106,7 +106,7 @@ class PromptsAssertionTest extends TestCase
             {
                 protected $signature = 'test:number';
 
-                public function handle()
+                public function handle(): void
                 {
                     $count = number('How many people?');
 
@@ -128,7 +128,7 @@ class PromptsAssertionTest extends TestCase
             {
                 protected $signature = 'test:suggest';
 
-                public function handle()
+                public function handle(): void
                 {
                     $name = suggest('What is your name?', ['John', 'Jane']);
 
@@ -150,7 +150,7 @@ class PromptsAssertionTest extends TestCase
             {
                 protected $signature = 'test:autocomplete';
 
-                public function handle()
+                public function handle(): void
                 {
                     $name = autocomplete('What is your name?', ['John', 'Jane']);
 
@@ -172,7 +172,7 @@ class PromptsAssertionTest extends TestCase
             {
                 protected $signature = 'test:password';
 
-                public function handle()
+                public function handle(): void
                 {
                     $name = password('What is your password?');
 
@@ -194,7 +194,7 @@ class PromptsAssertionTest extends TestCase
             {
                 protected $signature = 'test:confirm';
 
-                public function handle()
+                public function handle(): void
                 {
                     $confirmed = confirm('Is your name John?');
 
@@ -225,7 +225,7 @@ class PromptsAssertionTest extends TestCase
             {
                 protected $signature = 'test:select';
 
-                public function handle()
+                public function handle(): void
                 {
                     $name = select(
                         label: 'What is your name?',
@@ -250,7 +250,7 @@ class PromptsAssertionTest extends TestCase
             {
                 protected $signature = 'test:select';
 
-                public function handle()
+                public function handle(): void
                 {
                     $name = select(
                         label: 'What is your name?',
@@ -275,7 +275,7 @@ class PromptsAssertionTest extends TestCase
             {
                 protected $signature = 'test:select';
 
-                public function handle()
+                public function handle(): void
                 {
                     $name = select(
                         label: 'What is your name?',
@@ -300,7 +300,7 @@ class PromptsAssertionTest extends TestCase
             {
                 protected $signature = 'test:multiselect';
 
-                public function handle()
+                public function handle(): void
                 {
                     $names = multiselect(
                         label: 'Which names do you like?',
@@ -326,7 +326,7 @@ class PromptsAssertionTest extends TestCase
             {
                 protected $signature = 'test:multiselect';
 
-                public function handle()
+                public function handle(): void
                 {
                     $names = multiselect(
                         label: 'Which names do you like?',
@@ -360,7 +360,7 @@ class PromptsAssertionTest extends TestCase
             {
                 protected $signature = 'test:search';
 
-                public function handle()
+                public function handle(): void
                 {
                     $options = collect(['John', 'Jane', 'Sally', 'Jack']);
 
@@ -389,7 +389,7 @@ class PromptsAssertionTest extends TestCase
             {
                 protected $signature = 'test:multisearch';
 
-                public function handle()
+                public function handle(): void
                 {
                     $options = collect(['John', 'Jane', 'Sally', 'Jack']);
 
@@ -427,7 +427,7 @@ class PromptsAssertionTest extends TestCase
             {
                 protected $signature = 'test:select';
 
-                public function handle()
+                public function handle(): void
                 {
                     $name = select(
                         label: 'What is your name?',
@@ -461,7 +461,7 @@ class PromptsAssertionTest extends TestCase
             {
                 protected $signature = 'test:select';
 
-                public function handle()
+                public function handle(): void
                 {
                     $name = select(
                         label: 'What is your name?',
@@ -488,7 +488,7 @@ class PromptsAssertionTest extends TestCase
             {
                 protected $signature = 'test:confirm';
 
-                public function handle()
+                public function handle(): void
                 {
                     confirm('Is your name John?');
                 }
@@ -507,7 +507,7 @@ class PromptsAssertionTest extends TestCase
             {
                 protected $signature = 'test:notes';
 
-                public function handle()
+                public function handle(): void
                 {
                     intro('Starting');
                     info('Information');
@@ -536,7 +536,7 @@ class PromptsAssertionTest extends TestCase
             {
                 protected $signature = 'test:notes';
 
-                public function handle()
+                public function handle(): void
                 {
                     info('Information');
                 }
@@ -558,7 +558,7 @@ class PromptsAssertionTest extends TestCase
             {
                 protected $signature = 'test:table';
 
-                public function handle()
+                public function handle(): void
                 {
                     table(['Name', 'Email'], [
                         ['Taylor Otwell', 'taylor@laravel.com'],
@@ -583,7 +583,7 @@ class PromptsAssertionTest extends TestCase
             {
                 protected $signature = 'test:table';
 
-                public function handle()
+                public function handle(): void
                 {
                     table(['Name', 'Email'], [
                         ['Taylor Otwell', 'taylor@laravel.com'],

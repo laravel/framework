@@ -22,7 +22,7 @@ class ConnectorTest extends DatabaseTestCase
         Schema::dropDatabaseIfExists($this->databasePath);
     }
 
-    public function testConnectionConfigurations()
+    public function testConnectionConfigurations(): void
     {
         $schema = DB::build([
             'driver' => 'sqlite',

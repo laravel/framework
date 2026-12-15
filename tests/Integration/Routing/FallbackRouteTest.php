@@ -7,7 +7,7 @@ use Orchestra\Testbench\TestCase;
 
 class FallbackRouteTest extends TestCase
 {
-    public function testBasicFallback()
+    public function testBasicFallback(): void
     {
         Route::fallback(function () {
             return response('fallback', 404);
@@ -22,7 +22,7 @@ class FallbackRouteTest extends TestCase
         $this->assertEquals(404, $this->get('/non-existing')->getStatusCode());
     }
 
-    public function testFallbackWithPrefix()
+    public function testFallbackWithPrefix(): void
     {
         Route::group(['prefix' => 'prefix'], function (): void {
             Route::fallback(function () {
@@ -40,7 +40,7 @@ class FallbackRouteTest extends TestCase
         $this->assertStringContainsString('Not Found', $this->get('/non-existing')->getContent());
     }
 
-    public function testFallbackWithWildcards()
+    public function testFallbackWithWildcards(): void
     {
         Route::fallback(function () {
             return response('fallback', 404);
@@ -64,7 +64,7 @@ class FallbackRouteTest extends TestCase
         });
     }
 
-    public function testNoRoutes()
+    public function testNoRoutes(): void
     {
         Route::fallback(function () {
             return response('fallback', 404);
@@ -74,7 +74,7 @@ class FallbackRouteTest extends TestCase
         $this->assertEquals(404, $this->get('/non-existing')->getStatusCode());
     }
 
-    public function testRespondWithNamedFallbackRoute()
+    public function testRespondWithNamedFallbackRoute(): void
     {
         Route::fallback(function () {
             return response('fallback', 404);
@@ -88,7 +88,7 @@ class FallbackRouteTest extends TestCase
         $this->assertStringContainsString('fallback', $this->get('/one')->getContent());
     }
 
-    public function testNoFallbacks()
+    public function testNoFallbacks(): void
     {
         Route::get('one', function (): string {
             return 'one';

@@ -38,7 +38,7 @@ class DatabaseCustomCastsTest extends DatabaseTestCase
         });
     }
 
-    public function test_custom_casting()
+    public function test_custom_casting(): void
     {
         $model = new TestEloquentModelWithCustomCasts;
 
@@ -87,7 +87,7 @@ class DatabaseCustomCastsTest extends DatabaseTestCase
         );
     }
 
-    public function test_as_html_string_is_serialized_as_string()
+    public function test_as_html_string_is_serialized_as_string(): void
     {
         $model = new class extends Model
         {
@@ -104,7 +104,7 @@ class DatabaseCustomCastsTest extends DatabaseTestCase
         $this->assertSame(['body' => null], $model->toArray());
     }
 
-    public function test_custom_casting_using_create()
+    public function test_custom_casting_using_create(): void
     {
         $model = TestEloquentModelWithCustomCasts::create([
             'array_object' => ['name' => 'Taylor'],
@@ -125,7 +125,7 @@ class DatabaseCustomCastsTest extends DatabaseTestCase
         $this->assertTrue(Hash::check('secret', $model->password));
     }
 
-    public function test_custom_casting_nullable_values()
+    public function test_custom_casting_nullable_values(): void
     {
         $model = new TestEloquentModelWithCustomCastsNullable();
 
@@ -172,7 +172,7 @@ class DatabaseCustomCastsTest extends DatabaseTestCase
         );
     }
 
-    public function test_default_casts_still_persist_null_as_json_null_literal()
+    public function test_default_casts_still_persist_null_as_json_null_literal(): void
     {
         $model = new TestEloquentModelWithCustomCastsNullable();
         $model->array_object_json = null;
@@ -185,7 +185,7 @@ class DatabaseCustomCastsTest extends DatabaseTestCase
         );
     }
 
-    public function test_nullable_class_casts_persist_real_null()
+    public function test_nullable_class_casts_persist_real_null(): void
     {
         $model = new TestEloquentModelWithNullableCustomCasts();
 
@@ -215,7 +215,7 @@ class DatabaseCustomCastsTest extends DatabaseTestCase
         $this->assertEquals(['name' => 'Taylor'], $model->fresh()->array_object_json->toArray());
     }
 
-    public function test_as_collection_nullable_with_custom_collection_class()
+    public function test_as_collection_nullable_with_custom_collection_class(): void
     {
         $model = new TestEloquentModelWithCustomCasts();
         $model->mergeCasts([
@@ -234,7 +234,7 @@ class DatabaseCustomCastsTest extends DatabaseTestCase
         $this->assertSame('bar', $collection->first());
     }
 
-    public function test_as_collection_with_map_into()
+    public function test_as_collection_with_map_into(): void
     {
         $model = new TestEloquentModelWithCustomCasts();
         $model->mergeCasts([
@@ -249,7 +249,7 @@ class DatabaseCustomCastsTest extends DatabaseTestCase
         $this->assertSame('bar', $model->collection->first()->foo);
     }
 
-    public function test_as_custom_collection_with_map_into()
+    public function test_as_custom_collection_with_map_into(): void
     {
         $model = new TestEloquentModelWithCustomCasts();
         $model->mergeCasts([

@@ -18,36 +18,36 @@ class ValidationExcludeUnlessRuleTest extends TestCase
         $this->translator = new Translator(new ArrayLoader, 'en');
     }
 
-    public function testInstanceOf()
+    public function testInstanceOf(): void
     {
         $this->assertInstanceOf(ExcludeUnless::class, Rule::excludeUnless(true));
     }
 
-    public function testBooleanConditionTrue()
+    public function testBooleanConditionTrue(): void
     {
         $rule = Rule::excludeUnless(true);
         $this->assertSame('', (string) $rule);
     }
 
-    public function testBooleanConditionFalse()
+    public function testBooleanConditionFalse(): void
     {
         $rule = Rule::excludeUnless(false);
         $this->assertSame('exclude', (string) $rule);
     }
 
-    public function testClosureConditionTrue()
+    public function testClosureConditionTrue(): void
     {
         $rule = Rule::excludeUnless(fn (): bool => true);
         $this->assertSame('', (string) $rule);
     }
 
-    public function testClosureConditionFalse()
+    public function testClosureConditionFalse(): void
     {
         $rule = Rule::excludeUnless(fn (): bool => false);
         $this->assertSame('exclude', (string) $rule);
     }
 
-    public function testFieldIsExcludedWhenConditionFalse()
+    public function testFieldIsExcludedWhenConditionFalse(): void
     {
         $validator = new Validator(
             $this->translator,
@@ -62,7 +62,7 @@ class ValidationExcludeUnlessRuleTest extends TestCase
         $this->assertArrayNotHasKey('extra', $validator->validated());
     }
 
-    public function testFieldIsKeptWhenConditionTrue()
+    public function testFieldIsKeptWhenConditionTrue(): void
     {
         $validator = new Validator(
             $this->translator,
@@ -77,7 +77,7 @@ class ValidationExcludeUnlessRuleTest extends TestCase
         $this->assertArrayHasKey('extra', $validator->validated());
     }
 
-    public function testInvalidConditionThrows()
+    public function testInvalidConditionThrows(): void
     {
         $this->expectException(\InvalidArgumentException::class);
 

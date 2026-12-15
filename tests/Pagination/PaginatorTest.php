@@ -7,7 +7,7 @@ use PHPUnit\Framework\TestCase;
 
 class PaginatorTest extends TestCase
 {
-    public function testSimplePaginatorReturnsRelevantContextInformation()
+    public function testSimplePaginatorReturnsRelevantContextInformation(): void
     {
         /** @var Paginator<int, string> $p */
         $p = new Paginator(['item3', 'item4', 'item5'], 2, 2);
@@ -33,35 +33,35 @@ class PaginatorTest extends TestCase
         $this->assertEquals($pageInfo, $p->toArray());
     }
 
-    public function testPaginatorRemovesTrailingSlashes()
+    public function testPaginatorRemovesTrailingSlashes(): void
     {
         $p = new Paginator(['item1', 'item2', 'item3'], 2, 2, ['path' => 'http://website.com/test/']);
 
         $this->assertSame('http://website.com/test?page=1', $p->previousPageUrl());
     }
 
-    public function testPaginatorGeneratesUrlsWithoutTrailingSlash()
+    public function testPaginatorGeneratesUrlsWithoutTrailingSlash(): void
     {
         $p = new Paginator(['item1', 'item2', 'item3'], 2, 2, ['path' => 'http://website.com/test']);
 
         $this->assertSame('http://website.com/test?page=1', $p->previousPageUrl());
     }
 
-    public function testItRetrievesThePaginatorOptions()
+    public function testItRetrievesThePaginatorOptions(): void
     {
         $p = new Paginator(['item1', 'item2', 'item3'], 2, 2, ['path' => 'http://website.com/test']);
 
         $this->assertSame(['path' => 'http://website.com/test'], $p->getOptions());
     }
 
-    public function testPaginatorReturnsPath()
+    public function testPaginatorReturnsPath(): void
     {
         $p = new Paginator(['item1', 'item2', 'item3'], 2, 2, ['path' => 'http://website.com/test']);
 
         $this->assertSame('http://website.com/test', $p->path());
     }
 
-    public function testCanTransformPaginatorItems()
+    public function testCanTransformPaginatorItems(): void
     {
         $p = new Paginator(['item1', 'item2', 'item3'], 3, 1, ['path' => 'http://website.com/test']);
 
@@ -73,7 +73,7 @@ class PaginatorTest extends TestCase
         $this->assertSame(['1', '2', '3'], $p->items());
     }
 
-    public function testPaginatorToJson()
+    public function testPaginatorToJson(): void
     {
         $p = new Paginator(['item1', 'item2', 'item3'], 3, 1);
         $results = $p->toJson();
@@ -83,7 +83,7 @@ class PaginatorTest extends TestCase
         $this->assertSame($expected, $results);
     }
 
-    public function testPaginatorToPrettyJson()
+    public function testPaginatorToPrettyJson(): void
     {
         $p = new Paginator(['item/1', 'item/2', 'item/3'], 3, 1);
         $results = $p->toPrettyJson();
@@ -101,7 +101,7 @@ class PaginatorTest extends TestCase
         $this->assertStringContainsString('item/1', $results);
     }
 
-    public function testCurrentPageIsResolvedUsingPageName()
+    public function testCurrentPageIsResolvedUsingPageName(): void
     {
         Paginator::currentPageResolver(fn ($pageName) => ['page' => 3, 'comments' => 2][$pageName]);
 

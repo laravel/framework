@@ -13,7 +13,7 @@ class SupportFluentTest extends TestCase
 {
     use TestsInteractsWithDataContract;
 
-    public function testAttributesAreSetByConstructor()
+    public function testAttributesAreSetByConstructor(): void
     {
         $array = ['name' => 'Taylor', 'age' => 25];
         $fluent = new Fluent($array);
@@ -25,7 +25,7 @@ class SupportFluentTest extends TestCase
         $this->assertEquals($array, $fluent->getAttributes());
     }
 
-    public function testAttributesAreSetByConstructorGivenstdClass()
+    public function testAttributesAreSetByConstructorGivenstdClass(): void
     {
         $array = ['name' => 'Taylor', 'age' => 25];
         $fluent = new Fluent((object) $array);
@@ -37,7 +37,7 @@ class SupportFluentTest extends TestCase
         $this->assertEquals($array, $fluent->getAttributes());
     }
 
-    public function testAttributesAreSetByConstructorGivenArrayIterator()
+    public function testAttributesAreSetByConstructorGivenArrayIterator(): void
     {
         $array = ['name' => 'Taylor', 'age' => 25];
         $fluent = new Fluent(new FluentArrayIteratorStub($array));
@@ -49,7 +49,7 @@ class SupportFluentTest extends TestCase
         $this->assertEquals($array, $fluent->getAttributes());
     }
 
-    public function testGetMethodReturnsAttribute()
+    public function testGetMethodReturnsAttribute(): void
     {
         $fluent = new Fluent(['name' => 'Taylor']);
 
@@ -59,7 +59,7 @@ class SupportFluentTest extends TestCase
         $this->assertNull($fluent->foo);
     }
 
-    public function testSetMethodSetsAttribute()
+    public function testSetMethodSetsAttribute(): void
     {
         $fluent = new Fluent;
 
@@ -74,7 +74,7 @@ class SupportFluentTest extends TestCase
         $this->assertSame(['color' => 'silver'], $fluent->computer);
     }
 
-    public function testArrayAccessToAttributes()
+    public function testArrayAccessToAttributes(): void
     {
         $fluent = new Fluent(['attributes' => '1']);
 
@@ -86,7 +86,7 @@ class SupportFluentTest extends TestCase
         $this->assertTrue($fluent['attributes']);
     }
 
-    public function testMagicMethodsCanBeUsedToSetAttributes()
+    public function testMagicMethodsCanBeUsedToSetAttributes(): void
     {
         $fluent = new Fluent;
 
@@ -100,7 +100,7 @@ class SupportFluentTest extends TestCase
         $this->assertInstanceOf(Fluent::class, $fluent->programmer());
     }
 
-    public function testIssetMagicMethod()
+    public function testIssetMagicMethod(): void
     {
         $array = ['name' => 'Taylor', 'age' => 25];
         $fluent = new Fluent($array);
@@ -112,7 +112,7 @@ class SupportFluentTest extends TestCase
         $this->assertFalse(isset($fluent->name));
     }
 
-    public function testToArrayReturnsAttribute()
+    public function testToArrayReturnsAttribute(): void
     {
         $array = ['name' => 'Taylor', 'age' => 25];
         $fluent = new Fluent($array);
@@ -120,7 +120,7 @@ class SupportFluentTest extends TestCase
         $this->assertEquals($array, $fluent->toArray());
     }
 
-    public function testToJsonEncodesTheToArrayResult()
+    public function testToJsonEncodesTheToArrayResult(): void
     {
         $fluent = new Fluent(['foo']);
         $results = $fluent->toJson();
@@ -128,7 +128,7 @@ class SupportFluentTest extends TestCase
         $this->assertJsonStringEqualsJsonString(json_encode(['foo']), $results);
     }
 
-    public function testToPrettyJson()
+    public function testToPrettyJson(): void
     {
         $fluent = new Fluent(['foo' => 'bar', 'bar' => 'foo']);
         $results = $fluent->toPrettyJson();
@@ -140,7 +140,7 @@ class SupportFluentTest extends TestCase
         $this->assertStringContainsString('    ', $results);
     }
 
-    public function testScope()
+    public function testScope(): void
     {
         $fluent = new Fluent(['user' => ['name' => 'taylor']]);
         $this->assertEquals(['taylor'], $fluent->scope('user.name')->toArray());
@@ -154,7 +154,7 @@ class SupportFluentTest extends TestCase
         $this->assertEquals(['forge', 'vapour', 'spark'], $fluent->scope('authors.taylor.products')->toArray());
     }
 
-    public function testToCollection()
+    public function testToCollection(): void
     {
         $fluent = new Fluent(['forge', 'vapour', 'spark']);
         $this->assertEquals(['forge', 'vapour', 'spark'], $fluent->collect()->all());
@@ -163,60 +163,60 @@ class SupportFluentTest extends TestCase
         $this->assertEquals(['forge', 'vapour', 'spark'], $fluent->collect('authors.taylor.products')->all());
     }
 
-    public function testStringMethod()
+    public function testStringMethod(): void
     {
         $this->assertDataStringContract();
         $this->assertDataStringStrictContract();
     }
 
-    public function testBooleanMethod()
+    public function testBooleanMethod(): void
     {
         $this->assertDataBooleanContract();
         $this->assertDataBooleanStrictContract();
         $this->assertDataBooleanStrictNativeValuesContract();
     }
 
-    public function testIntegerMethod()
+    public function testIntegerMethod(): void
     {
         $this->assertDataIntegerContract();
         $this->assertDataIntegerStrictContract();
     }
 
-    public function testFloatMethod()
+    public function testFloatMethod(): void
     {
         $this->assertDataFloatContract();
         $this->assertDataFloatStrictContract();
     }
 
-    public function testArrayMethod()
+    public function testArrayMethod(): void
     {
         $this->assertDataArrayContract();
         $this->assertDataArrayArrayableContract();
     }
 
-    public function testCollectMethod()
+    public function testCollectMethod(): void
     {
         $this->assertDataCollectContract();
         $this->assertDataCollectNestedContract();
     }
 
-    public function testDateMethod()
+    public function testDateMethod(): void
     {
         $this->assertDataDateContract();
     }
 
-    public function testEnumMethod()
+    public function testEnumMethod(): void
     {
         $this->assertDataEnumContract();
         $this->assertDataEnumNestedContract();
     }
 
-    public function testEnumsMethod()
+    public function testEnumsMethod(): void
     {
         $this->assertDataEnumsContract();
     }
 
-    public function testFill()
+    public function testFill(): void
     {
         $fluent = new Fluent(['name' => 'John Doe']);
 
@@ -232,7 +232,7 @@ class SupportFluentTest extends TestCase
         ], $fluent->getAttributes());
     }
 
-    public function testMacroable()
+    public function testMacroable(): void
     {
         Fluent::macro('foo', function () {
             return $this->fill([
@@ -252,7 +252,7 @@ class SupportFluentTest extends TestCase
         ], $fluent->foo()->all());
     }
 
-    public function testFluentIsIterable()
+    public function testFluentIsIterable(): void
     {
         $fluent = new Fluent([
             'name' => 'Taylor',
@@ -271,7 +271,7 @@ class SupportFluentTest extends TestCase
         ], $result);
     }
 
-    public function testFluentIsEmpty()
+    public function testFluentIsEmpty(): void
     {
         $fluent = new Fluent;
 
@@ -279,7 +279,7 @@ class SupportFluentTest extends TestCase
         $this->assertFalse($fluent->isNotEmpty());
     }
 
-    public function testFluentIsNotEmpty()
+    public function testFluentIsNotEmpty(): void
     {
         $fluent = new Fluent([
             'name' => 'Taylor',
@@ -290,109 +290,109 @@ class SupportFluentTest extends TestCase
         $this->assertFalse($fluent->isEmpty());
     }
 
-    public function testExistsMethod()
+    public function testExistsMethod(): void
     {
         $this->assertDataExistsContract();
         $this->assertDataExistsNestedContract();
     }
 
-    public function testHasMethod()
+    public function testHasMethod(): void
     {
         $this->assertDataHasContract();
         $this->assertDataHasNestedContract();
     }
 
-    public function testHasAnyMethod()
+    public function testHasAnyMethod(): void
     {
         $this->assertDataHasAnyContract();
         $this->assertDataHasAnyNestedContract();
     }
 
-    public function testWhenHasMethod()
+    public function testWhenHasMethod(): void
     {
         $this->assertDataWhenHasContract();
         $this->assertDataWhenHasNestedContract();
     }
 
-    public function testFilledMethod()
+    public function testFilledMethod(): void
     {
         $this->assertDataFilledContract();
         $this->assertDataFilledNestedContract();
     }
 
-    public function testIsNotFilledMethod()
+    public function testIsNotFilledMethod(): void
     {
         $this->assertDataIsNotFilledContract();
         $this->assertDataIsNotFilledNestedContract();
     }
 
-    public function testAnyFilledMethod()
+    public function testAnyFilledMethod(): void
     {
         $this->assertDataAnyFilledContract();
         $this->assertDataAnyFilledNestedContract();
     }
 
-    public function testWhenFilledMethod()
+    public function testWhenFilledMethod(): void
     {
         $this->assertDataWhenFilledContract();
         $this->assertDataWhenFilledNestedContract();
     }
 
-    public function testWhenEnumMethod()
+    public function testWhenEnumMethod(): void
     {
         $this->assertDataWhenEnumContract();
     }
 
-    public function testMissingMethod()
+    public function testMissingMethod(): void
     {
         $this->assertDataMissingContract();
         $this->assertDataMissingNestedContract();
     }
 
-    public function testWhenMissingMethod()
+    public function testWhenMissingMethod(): void
     {
         $this->assertDataWhenMissingContract();
         $this->assertDataWhenMissingNestedContract();
     }
 
-    public function testStrMethod()
+    public function testStrMethod(): void
     {
         $this->assertDataStrContract();
     }
 
-    public function testClampMethod()
+    public function testClampMethod(): void
     {
         $this->assertDataClampContract();
     }
 
-    public function testIntervalMethod()
+    public function testIntervalMethod(): void
     {
         $this->assertDataIntervalContract();
     }
 
-    public function testUuidMethod()
+    public function testUuidMethod(): void
     {
         $this->assertDataUuidContract();
     }
 
-    public function testUlidMethod()
+    public function testUlidMethod(): void
     {
         $this->assertDataUlidContract();
     }
 
-    public function testOnlyMethod()
+    public function testOnlyMethod(): void
     {
         $this->assertDataOnlyContract();
         $this->assertDataOnlyNestedContract();
     }
 
-    public function testExceptMethod()
+    public function testExceptMethod(): void
     {
         $this->assertDataExceptContract();
         $this->assertDataExceptNestedContract();
     }
 
-    public function testNullValues()
+    public function testNullValues(): void
     {
         $this->assertDataNullValuesContract();
         $this->assertDataNullValuesIgnoreDefaultsContract();

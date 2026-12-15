@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 class DatabaseSoftDeletingScopeTest extends TestCase
 {
-    public function testApplyingScopeToABuilder()
+    public function testApplyingScopeToABuilder(): void
     {
         $builder = $this->newBuilder(scoped: false);
 
@@ -21,7 +21,7 @@ class DatabaseSoftDeletingScopeTest extends TestCase
         $this->assertSame('select * from "users" where "users"."deleted_at" is null', $builder->toSql());
     }
 
-    public function testRestoreExtension()
+    public function testRestoreExtension(): void
     {
         $connection = $this->newConnection();
         $builder = $this->newBuilder($connection);
@@ -31,7 +31,7 @@ class DatabaseSoftDeletingScopeTest extends TestCase
         $this->assertSame(0, $connection->table('users')->whereNotNull('deleted_at')->count());
     }
 
-    public function testWithTrashedExtension()
+    public function testWithTrashedExtension(): void
     {
         $builder = $this->newBuilder();
 
@@ -39,14 +39,14 @@ class DatabaseSoftDeletingScopeTest extends TestCase
         $this->assertSame('select * from "users"', $builder->withTrashed()->toSql());
     }
 
-    public function testOnlyTrashedExtension()
+    public function testOnlyTrashedExtension(): void
     {
         $builder = $this->newBuilder();
 
         $this->assertSame('select * from "users" where "users"."deleted_at" is not null', $builder->onlyTrashed()->toSql());
     }
 
-    public function testWithoutTrashedExtension()
+    public function testWithoutTrashedExtension(): void
     {
         $builder = $this->newBuilder();
 

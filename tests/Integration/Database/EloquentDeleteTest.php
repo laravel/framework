@@ -109,7 +109,7 @@ class EloquentDeleteTest extends DatabaseTestCase
             ->delete();
     }
 
-    public function testForceDeletedEventIsFired()
+    public function testForceDeletedEventIsFired(): void
     {
         $role = Role::create([]);
         $this->assertInstanceOf(Role::class, $role);
@@ -123,7 +123,7 @@ class EloquentDeleteTest extends DatabaseTestCase
         $this->assertEquals($role->id, RoleObserver::$model->id);
     }
 
-    public function testForceDeletingEventIsFired()
+    public function testForceDeletingEventIsFired(): void
     {
         $role = Role::create([]);
         $this->assertInstanceOf(Role::class, $role);
@@ -134,7 +134,7 @@ class EloquentDeleteTest extends DatabaseTestCase
         $this->assertEquals($role->id, RoleObserver::$model->id);
     }
 
-    public function testDeleteQuietly()
+    public function testDeleteQuietly(): void
     {
         $_SERVER['(-_-)'] = '\(^_^)/';
         Post::deleting(fn (): null => $_SERVER['(-_-)'] = null);
@@ -158,7 +158,7 @@ class EloquentDeleteTest extends DatabaseTestCase
         unset($_SERVER['(-_-)']);
     }
 
-    public function testDestroy()
+    public function testDestroy(): void
     {
         Schema::create('my_posts', function (Blueprint $table): void {
             $table->increments('my_id');
@@ -219,7 +219,7 @@ class RoleObserver
 {
     public static $model;
 
-    public function forceDeleted($model)
+    public function forceDeleted($model): void
     {
         static::$model = $model;
     }

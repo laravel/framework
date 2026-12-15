@@ -236,7 +236,7 @@ class NotificationChannelManagerTest extends TestCase
             {
                 private $count = 0;
 
-                public function send($notifiable, Notification $notification)
+                public function send($notifiable, Notification $notification): void
                 {
                     if ($this->count > 1) {
                         throw new \Exception();
@@ -769,7 +769,7 @@ class NotificationChannelManagerWithAfterSendingMethodNotification extends Notif
         return ['test'];
     }
 
-    public function afterSending($notifiable, $channel, $response)
+    public function afterSending($notifiable, $channel, $response): void
     {
         static::$afterSendingNotifiable = $notifiable;
         static::$afterSendingChannel = $channel;

@@ -14,7 +14,7 @@ class ConvertEmptyStringsToNullTest extends TestCase
         ConvertEmptyStringsToNull::flushState();
     }
 
-    public function testConvertsEmptyStringsToNull()
+    public function testConvertsEmptyStringsToNull(): void
     {
         $middleware = new ConvertEmptyStringsToNull;
         $symfonyRequest = new SymfonyRequest([
@@ -30,7 +30,7 @@ class ConvertEmptyStringsToNullTest extends TestCase
         });
     }
 
-    public function testSkipConvertsEmptyStringsToNull()
+    public function testSkipConvertsEmptyStringsToNull(): void
     {
         $middleware = new ConvertEmptyStringsToNull;
         ConvertEmptyStringsToNull::skipWhen(fn ($request): bool => '' === $request->baz);

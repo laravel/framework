@@ -13,7 +13,7 @@ class ImplicitBackedEnumRouteBindingTest extends TestCase
         $app['config']->set(['app.key' => 'AckfSECXIvnK5r28GVIWUAxmbBSjTsmF']);
     }
 
-    public function testWithRouteCachingEnabled()
+    public function testWithRouteCachingEnabled(): void
     {
         $this->defineCacheRoutes(<<<PHP
 <?php
@@ -48,7 +48,7 @@ PHP);
         $response->assertSee('fruits');
     }
 
-    public function testWithoutRouteCachingEnabled()
+    public function testWithoutRouteCachingEnabled(): void
     {
         config(['app.key' => str_repeat('a', 32)]);
 

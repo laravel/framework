@@ -12,7 +12,7 @@ use ReflectionClass;
 
 class SendingBroadcastsViaAnonymousEventTest extends TestCase
 {
-    public function testBroadcastIsSent()
+    public function testBroadcastIsSent(): void
     {
         EventFacade::fake();
 
@@ -29,7 +29,7 @@ class SendingBroadcastsViaAnonymousEventTest extends TestCase
         });
     }
 
-    public function testBroadcastIsSentNow()
+    public function testBroadcastIsSentNow(): void
     {
         EventFacade::fake();
 
@@ -44,7 +44,7 @@ class SendingBroadcastsViaAnonymousEventTest extends TestCase
         });
     }
 
-    public function testDefaultNameIsSet()
+    public function testDefaultNameIsSet(): void
     {
         EventFacade::fake();
 
@@ -57,7 +57,7 @@ class SendingBroadcastsViaAnonymousEventTest extends TestCase
         });
     }
 
-    public function testDefaultPayloadIsSet()
+    public function testDefaultPayloadIsSet(): void
     {
         EventFacade::fake();
 
@@ -68,7 +68,7 @@ class SendingBroadcastsViaAnonymousEventTest extends TestCase
         });
     }
 
-    public function testSendToMultipleChannels()
+    public function testSendToMultipleChannels(): void
     {
         EventFacade::fake();
 
@@ -88,7 +88,7 @@ class SendingBroadcastsViaAnonymousEventTest extends TestCase
         });
     }
 
-    public function testSendViaANonDefaultConnection()
+    public function testSendViaANonDefaultConnection(): void
     {
         EventFacade::fake();
 
@@ -101,7 +101,7 @@ class SendingBroadcastsViaAnonymousEventTest extends TestCase
         });
     }
 
-    public function testSendToOthersOnly()
+    public function testSendToOthersOnly(): void
     {
         EventFacade::fake();
 
@@ -122,7 +122,7 @@ class SendingBroadcastsViaAnonymousEventTest extends TestCase
         });
     }
 
-    public function testSendToPrivateChannel()
+    public function testSendToPrivateChannel(): void
     {
         EventFacade::fake();
 
@@ -135,7 +135,7 @@ class SendingBroadcastsViaAnonymousEventTest extends TestCase
         });
     }
 
-    public function testSendToPresenceChannel()
+    public function testSendToPresenceChannel(): void
     {
         EventFacade::fake();
 

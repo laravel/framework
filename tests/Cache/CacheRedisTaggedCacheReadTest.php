@@ -20,7 +20,7 @@ use function count;
 
 class CacheRedisTaggedCacheReadTest extends TestCase
 {
-    public function testManyReadsTaggedHitsAndMissesInOnePipeline()
+    public function testManyReadsTaggedHitsAndMissesInOnePipeline(): void
     {
         $client = $this->createMock(Client::class);
         $redis = new PredisConnection($client);
@@ -41,7 +41,7 @@ class CacheRedisTaggedCacheReadTest extends TestCase
         ], $cache->many(['hit', '123', 'miss' => fn (): string => 'fallback']));
     }
 
-    public function testManyUsesIndividualReadsWithPredisCluster()
+    public function testManyUsesIndividualReadsWithPredisCluster(): void
     {
         $redis = $this->getMockBuilder(PredisClusterConnection::class)
             ->disableOriginalConstructor()
@@ -59,7 +59,7 @@ class CacheRedisTaggedCacheReadTest extends TestCase
         $this->assertSame(['hit' => 'cached', 'miss' => 'fallback'], $cache->many(['hit', 'miss' => 'fallback']));
     }
 
-    public function testFlexibleReadsFreshTaggedValueAndTimestampInOnePipeline()
+    public function testFlexibleReadsFreshTaggedValueAndTimestampInOnePipeline(): void
     {
         $client = $this->createMock(Client::class);
         $redis = new PredisConnection($client);
@@ -76,7 +76,7 @@ class CacheRedisTaggedCacheReadTest extends TestCase
     }
 
     #[RequiresPhpExtension('redis')]
-    public function testManyRetriesPhpRedisReadsWhenThePipelineLosesItsConnection()
+    public function testManyRetriesPhpRedisReadsWhenThePipelineLosesItsConnection(): void
     {
         $failedClient = $this->createMock(Redis::class);
         $failedClient->expects($this->once())->method('pipeline')->willReturnSelf();

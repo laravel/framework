@@ -372,7 +372,7 @@ class FirstJob implements ShouldQueue
 
     public static $ran = false;
 
-    public function handle()
+    public function handle(): void
     {
         static::$ran = true;
     }
@@ -384,7 +384,7 @@ class SecondJob implements ShouldQueue
 
     public static $ran = false;
 
-    public function handle()
+    public function handle(): void
     {
         static::$ran = true;
     }
@@ -396,7 +396,7 @@ class ThirdJob implements ShouldQueue
 
     public static $ran = false;
 
-    public function handle()
+    public function handle(): void
     {
         sleep(1);
 
@@ -408,7 +408,7 @@ class WritingJob implements ShouldQueue
 {
     use Dispatchable, Queueable;
 
-    public function handle()
+    public function handle(): void
     {
         DB::table('users')->insert([
             'name' => 'BigT',
@@ -422,7 +422,7 @@ class ReleasingJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable;
 
-    public function handle()
+    public function handle(): void
     {
         $this->release(30);
     }
@@ -432,7 +432,7 @@ class ManuallyFailingJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable;
 
-    public function handle()
+    public function handle(): void
     {
         $this->fail('Manually failed.');
     }

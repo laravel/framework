@@ -19,7 +19,7 @@ use Throwable;
 
 class ExceptionsFacadeTest extends TestCase
 {
-    public function testFakeAssertReported()
+    public function testFakeAssertReported(): void
     {
         Exceptions::fake();
 
@@ -36,7 +36,7 @@ class ExceptionsFacadeTest extends TestCase
         $this->assertSame($thrownException, $reported[0]);
     }
 
-    public function testFakeAssertReportedCount()
+    public function testFakeAssertReportedCount(): void
     {
         Exceptions::fake();
 
@@ -46,7 +46,7 @@ class ExceptionsFacadeTest extends TestCase
         Exceptions::assertReportedCount(2);
     }
 
-    public function testFakeAssertReportedCountMayFail()
+    public function testFakeAssertReportedCountMayFail(): void
     {
         Exceptions::fake();
 
@@ -58,7 +58,7 @@ class ExceptionsFacadeTest extends TestCase
         Exceptions::assertReportedCount(1);
     }
 
-    public function testFakeAssertReportedWithFakedExceptions()
+    public function testFakeAssertReportedWithFakedExceptions(): void
     {
         Exceptions::fake([
             RuntimeException::class,
@@ -76,7 +76,7 @@ class ExceptionsFacadeTest extends TestCase
         Exceptions::assertReportedCount(2);
     }
 
-    public function testFakeAssertReportedAsStringMayFail()
+    public function testFakeAssertReportedAsStringMayFail(): void
     {
         $this->expectExceptionObject(new ExpectationFailedException('The expected [InvalidArgumentException] exception was not reported.'));
 
@@ -88,7 +88,7 @@ class ExceptionsFacadeTest extends TestCase
         Exceptions::assertReported(InvalidArgumentException::class);
     }
 
-    public function testFakeAssertReportedAsClosureMayFail()
+    public function testFakeAssertReportedAsClosureMayFail(): void
     {
         $this->expectExceptionObject(new ExpectationFailedException('The expected [InvalidArgumentException] exception was not reported.'));
 
@@ -100,7 +100,7 @@ class ExceptionsFacadeTest extends TestCase
         Exceptions::assertReported(fn (InvalidArgumentException $e): bool => $e->getMessage() === 'test 2');
     }
 
-    public function testFakeAssertReportedWithFakedExceptionsMayFail()
+    public function testFakeAssertReportedWithFakedExceptionsMayFail(): void
     {
         $this->expectExceptionObject(new ExpectationFailedException('The expected [RuntimeException] exception was not reported.'));
 
@@ -113,7 +113,7 @@ class ExceptionsFacadeTest extends TestCase
         Exceptions::assertReported(RuntimeException::class);
     }
 
-    public function testFakeAssertNotReported()
+    public function testFakeAssertNotReported(): void
     {
         Exceptions::fake();
 
@@ -129,7 +129,7 @@ class ExceptionsFacadeTest extends TestCase
         Exceptions::assertReportedCount(2);
     }
 
-    public function testFakeAssertNotReportedWithFakedExceptions()
+    public function testFakeAssertNotReportedWithFakedExceptions(): void
     {
         Exceptions::fake([
             InvalidArgumentException::class,
@@ -141,7 +141,7 @@ class ExceptionsFacadeTest extends TestCase
         Exceptions::assertNotReported(RuntimeException::class);
     }
 
-    public function testFakeAssertNotReportedMayFail()
+    public function testFakeAssertNotReportedMayFail(): void
     {
         $this->expectExceptionObject(new ExpectationFailedException('The expected [RuntimeException] exception was reported.'));
 
@@ -152,7 +152,7 @@ class ExceptionsFacadeTest extends TestCase
         Exceptions::assertNotReported(RuntimeException::class);
     }
 
-    public function testFakeAssertNotReportedAsClosureMayFail()
+    public function testFakeAssertNotReportedAsClosureMayFail(): void
     {
         $this->expectExceptionObject(new ExpectationFailedException('The expected [RuntimeException] exception was reported.'));
 
@@ -163,7 +163,7 @@ class ExceptionsFacadeTest extends TestCase
         Exceptions::assertNotReported(fn (RuntimeException $e): bool => $e->getMessage() === 'test 1');
     }
 
-    public function testResolvesExceptionHandler()
+    public function testResolvesExceptionHandler(): void
     {
         $this->assertInstanceOf(
             ExceptionHandler::class,
@@ -171,14 +171,14 @@ class ExceptionsFacadeTest extends TestCase
         );
     }
 
-    public function testFakeAssertNothingReported()
+    public function testFakeAssertNothingReported(): void
     {
         Exceptions::fake();
 
         Exceptions::assertNothingReported();
     }
 
-    public function testFakeAssertNothingReportedWithFakedExceptions()
+    public function testFakeAssertNothingReportedWithFakedExceptions(): void
     {
         Exceptions::fake([
             InvalidArgumentException::class,
@@ -189,7 +189,7 @@ class ExceptionsFacadeTest extends TestCase
         Exceptions::assertNothingReported();
     }
 
-    public function testFakeAssertNothingReportedMayFail()
+    public function testFakeAssertNothingReportedMayFail(): void
     {
         $this->expectExceptionObject(new ExpectationFailedException('The following exceptions were reported: RuntimeException, RuntimeException, InvalidArgumentException.'));
 
@@ -202,7 +202,7 @@ class ExceptionsFacadeTest extends TestCase
         Exceptions::assertNothingReported();
     }
 
-    public function testFakeMethodReturnsExceptionHandlerFake()
+    public function testFakeMethodReturnsExceptionHandlerFake(): void
     {
         $this->assertInstanceOf(ExceptionHandlerFake::class, $fake = Exceptions::fake());
         $this->assertInstanceOf(ExceptionHandlerFake::class, Exceptions::getFacadeRoot());
@@ -213,14 +213,14 @@ class ExceptionsFacadeTest extends TestCase
         $this->assertInstanceOf(Handler::class, $fake->handler());
     }
 
-    public function testReportedExceptionsAreNotThrownByDefault()
+    public function testReportedExceptionsAreNotThrownByDefault(): void
     {
         report(new Exception('Test exception'));
 
         $this->assertTrue(true);
     }
 
-    public function testReportedExceptionsAreNotThrownByDefaultWithExceptionHandling()
+    public function testReportedExceptionsAreNotThrownByDefaultWithExceptionHandling(): void
     {
         Route::get('/', function (): void {
             report(new Exception('Test exception'));
@@ -229,7 +229,7 @@ class ExceptionsFacadeTest extends TestCase
         $this->get('/')->assertStatus(200);
     }
 
-    public function testReportedExceptionsAreNotThrownByDefaultWithoutExceptionHandling()
+    public function testReportedExceptionsAreNotThrownByDefaultWithoutExceptionHandling(): void
     {
         $this->withoutExceptionHandling();
 
@@ -240,7 +240,7 @@ class ExceptionsFacadeTest extends TestCase
         $this->get('/')->assertStatus(200);
     }
 
-    public function testThrowOnReport()
+    public function testThrowOnReport(): void
     {
         Exceptions::fake()->throwOnReport();
 
@@ -249,7 +249,7 @@ class ExceptionsFacadeTest extends TestCase
         report(new Exception('Test exception'));
     }
 
-    public function testThrowOnReportDoesNotThrowExceptionsThatShouldNotBeReported()
+    public function testThrowOnReportDoesNotThrowExceptionsThatShouldNotBeReported(): void
     {
         Exceptions::fake()->throwOnReport();
 
@@ -270,7 +270,7 @@ class ExceptionsFacadeTest extends TestCase
         Exceptions::assertReportedCount(0);
     }
 
-    public function testThrowOnReportWithExceptionHandling()
+    public function testThrowOnReportWithExceptionHandling(): void
     {
         Exceptions::fake()->throwOnReport();
 
@@ -283,7 +283,7 @@ class ExceptionsFacadeTest extends TestCase
         $this->get('/');
     }
 
-    public function testThrowOnReportWithoutExceptionHandling()
+    public function testThrowOnReportWithoutExceptionHandling(): void
     {
         Exceptions::fake()->throwOnReport();
 
@@ -298,7 +298,7 @@ class ExceptionsFacadeTest extends TestCase
         $this->get('/');
     }
 
-    public function testThrowOnReportRegardlessOfTheCallingOrderOfWithoutExceptionHandling()
+    public function testThrowOnReportRegardlessOfTheCallingOrderOfWithoutExceptionHandling(): void
     {
         Exceptions::fake()->throwOnReport();
 
@@ -316,7 +316,7 @@ class ExceptionsFacadeTest extends TestCase
         $this->get('/');
     }
 
-    public function testThrowOnReportRegardlessOfTheCallingOrderOfWithExceptionHandling()
+    public function testThrowOnReportRegardlessOfTheCallingOrderOfWithExceptionHandling(): void
     {
         Exceptions::fake()->throwOnReport();
 
@@ -334,7 +334,7 @@ class ExceptionsFacadeTest extends TestCase
         $this->get('/');
     }
 
-    public function testThrowOnReportWithFakedExceptions()
+    public function testThrowOnReportWithFakedExceptions(): void
     {
         Exceptions::fake([InvalidArgumentException::class])->throwOnReport();
 
@@ -345,7 +345,7 @@ class ExceptionsFacadeTest extends TestCase
         report(new InvalidArgumentException('Test exception'));
     }
 
-    public function testThrowOnReportWithFakedExceptionsFromFacade()
+    public function testThrowOnReportWithFakedExceptionsFromFacade(): void
     {
         Exceptions::fake([InvalidArgumentException::class])->throwOnReport();
 
@@ -358,7 +358,7 @@ class ExceptionsFacadeTest extends TestCase
         report(new InvalidArgumentException('Test exception'));
     }
 
-    public function testThrowOnReporEvenWhenAppReportablesReturnFalse()
+    public function testThrowOnReporEvenWhenAppReportablesReturnFalse(): void
     {
         app(ExceptionHandler::class)->reportable(function (Throwable $e): bool {
             return false;
@@ -371,7 +371,7 @@ class ExceptionsFacadeTest extends TestCase
         report(new Exception('Test exception'));
     }
 
-    public function testAppReportablesAreNotCalledIfExceptionIsNotFaked()
+    public function testAppReportablesAreNotCalledIfExceptionIsNotFaked(): void
     {
         app(ExceptionHandler::class)->reportable(function (Throwable $e) {
             throw new InvalidArgumentException($e->getMessage());
@@ -384,7 +384,7 @@ class ExceptionsFacadeTest extends TestCase
         Exceptions::assertReported(Exception::class);
     }
 
-    public function testThrowOnReportLeaveAppReportablesUntouched()
+    public function testThrowOnReportLeaveAppReportablesUntouched(): void
     {
         app(ExceptionHandler::class)->reportable(function (Throwable $e) {
             throw new InvalidArgumentException($e->getMessage());
@@ -397,7 +397,7 @@ class ExceptionsFacadeTest extends TestCase
         report(new Exception('My exception message'));
     }
 
-    public function testThrowReportedExceptions()
+    public function testThrowReportedExceptions(): void
     {
         Exceptions::fake();
 
@@ -408,7 +408,7 @@ class ExceptionsFacadeTest extends TestCase
         Exceptions::throwFirstReported();
     }
 
-    public function testThrowReportedExceptionsWithFakedExceptions()
+    public function testThrowReportedExceptionsWithFakedExceptions(): void
     {
         Exceptions::fake([InvalidArgumentException::class]);
 
@@ -420,7 +420,7 @@ class ExceptionsFacadeTest extends TestCase
         Exceptions::throwFirstReported();
     }
 
-    public function testThrowReportedExceptionsWhenThereIsNone()
+    public function testThrowReportedExceptionsWhenThereIsNone(): void
     {
         Exceptions::fake();
 
@@ -435,7 +435,7 @@ class ExceptionsFacadeTest extends TestCase
         $this->doesNotPerformAssertions();
     }
 
-    public function testFakingExceptionsThatShouldNotBeReportedWithExceptionHandling()
+    public function testFakingExceptionsThatShouldNotBeReportedWithExceptionHandling(): void
     {
         Exceptions::fake();
 
@@ -456,7 +456,7 @@ class ExceptionsFacadeTest extends TestCase
         Exceptions::assertNothingReported();
     }
 
-    public function testFakingExceptionsThatShouldNotBeReportedWithRescueAndWithoutExceptionHandling()
+    public function testFakingExceptionsThatShouldNotBeReportedWithRescueAndWithoutExceptionHandling(): void
     {
         Exceptions::fake();
 
@@ -479,7 +479,7 @@ class ExceptionsFacadeTest extends TestCase
         Exceptions::assertReportedCount(3);
     }
 
-    public function testRescue()
+    public function testRescue(): void
     {
         Exceptions::fake();
 
@@ -488,7 +488,7 @@ class ExceptionsFacadeTest extends TestCase
         Exceptions::assertReported(Exception::class);
     }
 
-    public function testRescueWithoutReport()
+    public function testRescueWithoutReport(): void
     {
         Exceptions::fake();
 
@@ -497,7 +497,7 @@ class ExceptionsFacadeTest extends TestCase
         Exceptions::assertNothingReported();
     }
 
-    public function testFlowBetweenFakeAndTestExceptionHandling()
+    public function testFlowBetweenFakeAndTestExceptionHandling(): void
     {
         $this->assertInstanceOf(Handler::class, app(ExceptionHandler::class));
 
@@ -527,7 +527,7 @@ class ExceptionsFacadeTest extends TestCase
         $this->assertFalse((new \ReflectionClass(Exceptions::fake()->handler()))->isAnonymous());
     }
 
-    public function testFlowBetweenTestExceptionHandlingAndFake()
+    public function testFlowBetweenTestExceptionHandlingAndFake(): void
     {
         $this->withoutExceptionHandling();
         $this->assertTrue((new \ReflectionClass(app(ExceptionHandler::class)))->isAnonymous());
@@ -548,7 +548,7 @@ class ExceptionsFacadeTest extends TestCase
         $this->assertFalse((new \ReflectionClass(Exceptions::fake()->handler()))->isAnonymous());
     }
 
-    public function testWithDeprecationHandling()
+    public function testWithDeprecationHandling(): void
     {
         Exceptions::fake();
 
@@ -561,7 +561,7 @@ class ExceptionsFacadeTest extends TestCase
         Exceptions::assertNothingReported();
     }
 
-    public function testWithoutDeprecationHandler()
+    public function testWithoutDeprecationHandler(): void
     {
         Exceptions::fake();
 

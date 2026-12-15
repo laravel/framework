@@ -11,7 +11,7 @@ class ValidatedInputTest extends TestCase
 {
     use TestsInteractsWithDataContract;
 
-    public function test_can_access_input()
+    public function test_can_access_input(): void
     {
         $input = new ValidatedInput(['name' => 'Taylor', 'votes' => 100]);
 
@@ -23,7 +23,7 @@ class ValidatedInputTest extends TestCase
         $this->assertEquals(['name' => 'Taylor', 'votes' => 100], $input->all());
     }
 
-    public function test_can_merge_items()
+    public function test_can_merge_items(): void
     {
         $input = new ValidatedInput(['name' => 'Taylor']);
 
@@ -36,86 +36,86 @@ class ValidatedInputTest extends TestCase
         $this->assertEquals(['name' => 'Taylor', 'votes' => 100], $input->all());
     }
 
-    public function test_exists_method()
+    public function test_exists_method(): void
     {
         $this->assertDataExistsContract();
         $this->assertDataExistsNestedContract();
     }
 
-    public function test_has_method()
+    public function test_has_method(): void
     {
         $this->assertDataHasContract();
         $this->assertDataHasNestedContract();
     }
 
-    public function test_has_any_method()
+    public function test_has_any_method(): void
     {
         $this->assertDataHasAnyContract();
         $this->assertDataHasAnyNestedContract();
     }
 
-    public function test_when_has_method()
+    public function test_when_has_method(): void
     {
         $this->assertDataWhenHasContract();
         $this->assertDataWhenHasNestedContract();
     }
 
-    public function test_filled_method()
+    public function test_filled_method(): void
     {
         $this->assertDataFilledContract();
         $this->assertDataFilledNestedContract();
     }
 
-    public function test_is_not_filled_method()
+    public function test_is_not_filled_method(): void
     {
         $this->assertDataIsNotFilledContract();
         $this->assertDataIsNotFilledNestedContract();
     }
 
-    public function test_any_filled_method()
+    public function test_any_filled_method(): void
     {
         $this->assertDataAnyFilledContract();
         $this->assertDataAnyFilledNestedContract();
     }
 
-    public function test_when_filled_method()
+    public function test_when_filled_method(): void
     {
         $this->assertDataWhenFilledContract();
         $this->assertDataWhenFilledNestedContract();
     }
 
-    public function test_when_enum_method()
+    public function test_when_enum_method(): void
     {
         $this->assertDataWhenEnumContract();
     }
 
-    public function test_missing_method()
+    public function test_missing_method(): void
     {
         $this->assertDataMissingContract();
         $this->assertDataMissingNestedContract();
     }
 
-    public function test_when_missing_method()
+    public function test_when_missing_method(): void
     {
         $this->assertDataWhenMissingContract();
         $this->assertDataWhenMissingNestedContract();
     }
 
-    public function test_keys_method()
+    public function test_keys_method(): void
     {
         $input = new ValidatedInput(['name' => 'Fatih', 'surname' => 'AYDIN', 'foo' => ['bar' => null, 'baz' => '']]);
 
         $this->assertEquals(['name', 'surname', 'foo'], $input->keys());
     }
 
-    public function test_all_method()
+    public function test_all_method(): void
     {
         $input = new ValidatedInput(['name' => 'Fatih', 'surname' => 'AYDIN', 'foo' => ['bar' => null, 'baz' => '']]);
 
         $this->assertEquals(['name' => 'Fatih', 'surname' => 'AYDIN', 'foo' => ['bar' => null, 'baz' => '']], $input->all());
     }
 
-    public function test_input_method()
+    public function test_input_method(): void
     {
         $input = new ValidatedInput(['name' => 'Fatih', 'surname' => 'AYDIN', 'foo' => ['bar' => null, 'baz' => '']]);
 
@@ -124,79 +124,79 @@ class ValidatedInputTest extends TestCase
         $this->assertSame('test', $input->input('foo.bat', 'test'));
     }
 
-    public function test_str_method()
+    public function test_str_method(): void
     {
         $this->assertDataStrContract();
     }
 
-    public function test_string_method()
+    public function test_string_method(): void
     {
         $this->assertDataStringContract();
         $this->assertDataStringStrictContract();
     }
 
-    public function test_boolean_method()
+    public function test_boolean_method(): void
     {
         $this->assertDataBooleanContract();
         $this->assertDataBooleanStrictContract();
         $this->assertDataBooleanStrictNativeValuesContract();
     }
 
-    public function test_integer_method()
+    public function test_integer_method(): void
     {
         $this->assertDataIntegerContract();
         $this->assertDataIntegerStrictContract();
     }
 
-    public function test_float_method()
+    public function test_float_method(): void
     {
         $this->assertDataFloatContract();
         $this->assertDataFloatStrictContract();
     }
 
-    public function test_clamp_method()
+    public function test_clamp_method(): void
     {
         $this->assertDataClampContract();
     }
 
-    public function test_date_method()
+    public function test_date_method(): void
     {
         $this->assertDataDateContract();
     }
 
-    public function test_interval_method()
+    public function test_interval_method(): void
     {
         $this->assertDataIntervalContract();
     }
 
-    public function test_uuid_method()
+    public function test_uuid_method(): void
     {
         $this->assertDataUuidContract();
     }
 
-    public function test_ulid_method()
+    public function test_ulid_method(): void
     {
         $this->assertDataUlidContract();
     }
 
-    public function test_enum_method()
+    public function test_enum_method(): void
     {
         $this->assertDataEnumContract();
         $this->assertDataEnumNestedContract();
     }
 
-    public function test_enums_method()
+    public function test_enums_method(): void
     {
         $this->assertDataEnumsContract();
     }
 
-    public function test_array_method()
+    public function test_array_method(): void
     {
         $this->assertDataArrayContract();
         $this->assertDataArrayArrayableContract();
     }
 
-    public function test_file_method()
+    public function test_file_method(): void
     {
         $file = UploadedFile::fake()->create('document.pdf');
 
@@ -213,25 +213,25 @@ class ValidatedInputTest extends TestCase
         $this->assertSame('default', $input->file('name', 'default'));
     }
 
-    public function test_collect_method()
+    public function test_collect_method(): void
     {
         $this->assertDataCollectContract();
         $this->assertDataCollectNestedContract();
     }
 
-    public function test_only_method()
+    public function test_only_method(): void
     {
         $this->assertDataOnlyContract();
         $this->assertDataOnlyNestedContract();
     }
 
-    public function test_except_method()
+    public function test_except_method(): void
     {
         $this->assertDataExceptContract();
         $this->assertDataExceptNestedContract();
     }
 
-    public function test_null_values()
+    public function test_null_values(): void
     {
         $this->assertDataNullValuesContract();
         $this->assertDataNullValuesIgnoreDefaultsContract();

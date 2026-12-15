@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 
 class AfterResolvingAttributeCallbackTest extends TestCase
 {
-    public function testCallbackIsCalledAfterDependencyResolutionWithAttribute()
+    public function testCallbackIsCalledAfterDependencyResolutionWithAttribute(): void
     {
         $container = new Container();
 
@@ -25,7 +25,7 @@ class AfterResolvingAttributeCallbackTest extends TestCase
         $this->assertEquals(Tenant::TenantB, $hasTenantB->property->tenant);
     }
 
-    public function testCallbackIsCalledAfterClassWithAttributeIsResolved()
+    public function testCallbackIsCalledAfterClassWithAttributeIsResolved(): void
     {
         $container = new Container();
 
@@ -40,7 +40,7 @@ class AfterResolvingAttributeCallbackTest extends TestCase
         $this->assertTrue($instance->hasBooted);
     }
 
-    public function testCallbackIsCalledAfterClassWithConstructorAndAttributeIsResolved()
+    public function testCallbackIsCalledAfterClassWithConstructorAndAttributeIsResolved(): void
     {
         $container = new Container();
 
@@ -58,7 +58,7 @@ class AfterResolvingAttributeCallbackTest extends TestCase
         $this->assertSame('the-right-value', $instance->value);
     }
 
-    public function testCallbackIsCalledOnAppCall()
+    public function testCallbackIsCalledOnAppCall(): void
     {
         $container = new Container();
 

@@ -672,7 +672,7 @@ class BusBatchTest extends TestCase
         {
             use Batchable;
 
-            public function handle()
+            public function handle(): void
             {
             }
         };

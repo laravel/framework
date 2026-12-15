@@ -10,7 +10,7 @@ use Orchestra\Testbench\TestCase;
 
 class ResponseTest extends TestCase
 {
-    public function testResponseWithInvalidJsonThrowsException()
+    public function testResponseWithInvalidJsonThrowsException(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('Malformed UTF-8 characters, possibly incorrectly encoded'));
 

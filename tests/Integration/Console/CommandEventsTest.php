@@ -142,7 +142,7 @@ class CommandEventsTest extends TestCase
         $laravel->terminate();
     }
 
-    protected function assertLogged(...$messages)
+    protected function assertLogged(...$messages): void
     {
         $log = trim($this->files->get($this->logfile));
 

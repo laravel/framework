@@ -46,7 +46,7 @@ class MemoizedStoreTest extends TestCase
         parent::setUp();
     }
 
-    public function test_it_can_memoize_when_retrieving_single_value()
+    public function test_it_can_memoize_when_retrieving_single_value(): void
     {
         Cache::put('name', 'Tim', 60);
 
@@ -63,7 +63,7 @@ class MemoizedStoreTest extends TestCase
         $this->assertSame('Tim', $memoized);
     }
 
-    public function test_null_values_are_memoized_when_retrieving_single_value()
+    public function test_null_values_are_memoized_when_retrieving_single_value(): void
     {
         $live = Cache::get('name');
         $memoized = Cache::memo()->get('name');
@@ -78,7 +78,7 @@ class MemoizedStoreTest extends TestCase
         $this->assertNull($memoized);
     }
 
-    public function test_it_can_memoize_when_retrieving_multiple_values()
+    public function test_it_can_memoize_when_retrieving_multiple_values(): void
     {
         Cache::put('name.0', 'Tim', 60);
         Cache::put('name.1', 'Taylor', 60);
@@ -97,7 +97,7 @@ class MemoizedStoreTest extends TestCase
         $this->assertSame(['name.0' => 'Tim', 'name.1' => 'Taylor'], $memoized);
     }
 
-    public function test_it_uses_correct_keys_for_getMultiple()
+    public function test_it_uses_correct_keys_for_getMultiple(): void
     {
         $data = [
             'a' => 'string-value',
@@ -124,7 +124,7 @@ class MemoizedStoreTest extends TestCase
         $this->assertSame($cacheValue, $memoValue);
     }
 
-    public function test_it_uses_correct_keys_for_getMultiple_with_empty_prefix()
+    public function test_it_uses_correct_keys_for_getMultiple_with_empty_prefix(): void
     {
         Cache::setPrefix(null);
 
@@ -139,7 +139,7 @@ class MemoizedStoreTest extends TestCase
         $this->assertSame($data, Cache::memo()->many(array_keys($data)));
     }
 
-    public function test_null_values_are_memoized_when_retrieving_multiple_values()
+    public function test_null_values_are_memoized_when_retrieving_multiple_values(): void
     {
         $live = Cache::getMultiple(['name.0', 'name.1']);
         $memoized = Cache::memo()->getMultiple(['name.0', 'name.1']);
@@ -155,7 +155,7 @@ class MemoizedStoreTest extends TestCase
         $this->assertSame(['name.0' => null, 'name.1' => null], $memoized);
     }
 
-    public function test_it_can_retrieve_already_memoized_and_not_yet_memoized_values_when_retrieving_multiple_values()
+    public function test_it_can_retrieve_already_memoized_and_not_yet_memoized_values_when_retrieving_multiple_values(): void
     {
         Cache::put('name.0', 'Tim', 60);
         Cache::put('name.1', 'Taylor', 60);
@@ -174,7 +174,7 @@ class MemoizedStoreTest extends TestCase
         $this->assertSame(['name.0' => 'Tim', 'name.1' => 'Otwell'], $memoized);
     }
 
-    public function test_put_forgets_memoized_value()
+    public function test_put_forgets_memoized_value(): void
     {
         Cache::put(['name.0' => 'Tim', 'name.1' => 'Taylor'], 60);
 
@@ -192,7 +192,7 @@ class MemoizedStoreTest extends TestCase
         $this->assertSame(['name.0' => 'MacDonald', 'name.1' => 'Otwell'], $memoized);
     }
 
-    public function test_put_many_forgets_memoized_value()
+    public function test_put_many_forgets_memoized_value(): void
     {
         Cache::memo()->put(['name.0' => 'Tim', 'name.1' => 'Taylor'], 60);
 
@@ -209,7 +209,7 @@ class MemoizedStoreTest extends TestCase
         $this->assertSame(['name.0' => 'MacDonald', 'name.1' => 'Taylor'], $memoized);
     }
 
-    public function test_increment_forgets_memoized_value()
+    public function test_increment_forgets_memoized_value(): void
     {
         Cache::put('count', 1, 60);
 
@@ -226,7 +226,7 @@ class MemoizedStoreTest extends TestCase
         $this->assertSame('2', $memoized);
     }
 
-    public function test_decrement_forgets_memoized_value()
+    public function test_decrement_forgets_memoized_value(): void
     {
         Cache::put('count', 1, 60);
 
@@ -243,7 +243,7 @@ class MemoizedStoreTest extends TestCase
         $this->assertSame('0', $memoized);
     }
 
-    public function test_forever_forgets_memoized_value()
+    public function test_forever_forgets_memoized_value(): void
     {
         Cache::put('name', 'Tim', 60);
 
@@ -260,7 +260,7 @@ class MemoizedStoreTest extends TestCase
         $this->assertSame('Taylor', $memoized);
     }
 
-    public function test_forget_forgets_memoized_value()
+    public function test_forget_forgets_memoized_value(): void
     {
         Cache::put('name', 'Tim', 60);
 
@@ -277,7 +277,7 @@ class MemoizedStoreTest extends TestCase
         $this->assertNull($memoized);
     }
 
-    public function test_flush_forgets_memoized_value()
+    public function test_flush_forgets_memoized_value(): void
     {
         Cache::put(['name.0' => 'Tim', 'name.1' => 'Taylor'], 60);
 
@@ -294,7 +294,7 @@ class MemoizedStoreTest extends TestCase
         $this->assertSame(['name.0' => null, 'name.1' => null], $memoized);
     }
 
-    public function test_memoized_driver_uses_underlying_drivers_prefix()
+    public function test_memoized_driver_uses_underlying_drivers_prefix(): void
     {
         $this->assertSame('laravel-cache-', Cache::memo()->getPrefix());
 
@@ -303,7 +303,7 @@ class MemoizedStoreTest extends TestCase
         $this->assertSame('foo', Cache::memo()->getPrefix());
     }
 
-    public function test_memoized_keys_are_prefixed()
+    public function test_memoized_keys_are_prefixed(): void
     {
         $redis = Cache::store('redis');
 
@@ -321,7 +321,7 @@ class MemoizedStoreTest extends TestCase
         $this->assertSame('Taylor', $value);
     }
 
-    public function test_it_dispatches_decorated_driver_events_only()
+    public function test_it_dispatches_decorated_driver_events_only(): void
     {
         $redis = Cache::driver('redis');
         $events = [];
@@ -412,7 +412,7 @@ class MemoizedStoreTest extends TestCase
         $this->assertCount(15, $events);
     }
 
-    public function test_it_resets_cache_store_with_scoped_instances()
+    public function test_it_resets_cache_store_with_scoped_instances(): void
     {
         Cache::put('name', 'Tim', 60);
 
@@ -430,7 +430,7 @@ class MemoizedStoreTest extends TestCase
         $this->assertSame('Taylor', $memoized);
     }
 
-    public function test_it_throws_when_underlying_store_does_not_support_locks()
+    public function test_it_throws_when_underlying_store_does_not_support_locks(): void
     {
         $this->freezeTime();
         $exceptions = [];
@@ -507,7 +507,7 @@ class MemoizedStoreTest extends TestCase
         $this->assertSame('This cache store does not support locks.', $exceptions[0]->getMessage());
     }
 
-    public function test_it_supports_with_flexible()
+    public function test_it_supports_with_flexible(): void
     {
         $this->freezeTime();
         Cache::flexible('key', [10, 20], 'value-1');
@@ -520,7 +520,7 @@ class MemoizedStoreTest extends TestCase
         $this->assertSame('value-2', $value);
     }
 
-    public function test_it_supports_restore_lock()
+    public function test_it_supports_restore_lock(): void
     {
         $owner = Cache::lock('foo', 10)->owner();
 

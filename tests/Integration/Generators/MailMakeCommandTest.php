@@ -11,7 +11,7 @@ class MailMakeCommandTest extends TestCase
         'tests/Feature/Mail/*.php',
     ];
 
-    public function testItCanGenerateMailFile()
+    public function testItCanGenerateMailFile(): void
     {
         $this->artisan('make:mail', ['name' => 'FooMail'])
             ->assertExitCode(0);
@@ -26,7 +26,7 @@ class MailMakeCommandTest extends TestCase
         $this->assertFilenameNotExists('tests/Feature/Mail/FooMailTest.php');
     }
 
-    public function testItCanGenerateMailFileWithMarkdownOption()
+    public function testItCanGenerateMailFileWithMarkdownOption(): void
     {
         $this->artisan('make:mail', ['name' => 'FooMail', '--markdown' => 'foo-mail'])
             ->assertExitCode(0);
@@ -47,7 +47,7 @@ class MailMakeCommandTest extends TestCase
         ], 'resources/views/foo-mail.blade.php');
     }
 
-    public function testErrorsWillBeDisplayedWhenMarkdownsAlreadyExist()
+    public function testErrorsWillBeDisplayedWhenMarkdownsAlreadyExist(): void
     {
         $existingMarkdownPath = 'resources/views/existing-markdown.blade.php';
         $this->app['files']
@@ -73,7 +73,7 @@ class MailMakeCommandTest extends TestCase
         ], $existingMarkdownPath);
     }
 
-    public function testItCanGenerateMailFileWithViewOption()
+    public function testItCanGenerateMailFileWithViewOption(): void
     {
         $this->artisan('make:mail', ['name' => 'FooMail', '--view' => 'foo-mail'])
             ->assertExitCode(0);
@@ -89,7 +89,7 @@ class MailMakeCommandTest extends TestCase
         $this->assertFilenameExists('resources/views/foo-mail.blade.php');
     }
 
-    public function testErrorsWillBeDisplayedWhenViewsAlreadyExist()
+    public function testErrorsWillBeDisplayedWhenViewsAlreadyExist(): void
     {
         $existingViewPath = 'resources/views/existing-template.blade.php';
         $this->app['files']
@@ -114,7 +114,7 @@ class MailMakeCommandTest extends TestCase
         ], $existingViewPath);
     }
 
-    public function testItCanGenerateMailFileWithTest()
+    public function testItCanGenerateMailFileWithTest(): void
     {
         $this->artisan('make:mail', ['name' => 'FooMail', '--test' => true])
             ->assertExitCode(0);
@@ -124,7 +124,7 @@ class MailMakeCommandTest extends TestCase
         $this->assertFilenameExists('tests/Feature/Mail/FooMailTest.php');
     }
 
-    public function testItCanGenerateMailWithNoInitialInput()
+    public function testItCanGenerateMailWithNoInitialInput(): void
     {
         $this->artisan('make:mail')
             ->expectsQuestion('What should the mailable be named?', 'FooMail')
@@ -135,7 +135,7 @@ class MailMakeCommandTest extends TestCase
         $this->assertFilenameDoesNotExists('resources/views/mail/foo-mail.blade.php');
     }
 
-    public function testItCanGenerateMailWithViewWithNoInitialInput()
+    public function testItCanGenerateMailWithViewWithNoInitialInput(): void
     {
         $this->artisan('make:mail')
             ->expectsQuestion('What should the mailable be named?', 'MyFooMail')
@@ -146,7 +146,7 @@ class MailMakeCommandTest extends TestCase
         $this->assertFilenameExists('resources/views/mail/my-foo-mail.blade.php');
     }
 
-    public function testItCanGenerateMailWithMarkdownViewWithNoInitialInput()
+    public function testItCanGenerateMailWithMarkdownViewWithNoInitialInput(): void
     {
         $this->artisan('make:mail')
             ->expectsQuestion('What should the mailable be named?', 'FooMail')

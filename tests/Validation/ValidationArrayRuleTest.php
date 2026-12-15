@@ -14,7 +14,7 @@ include_once 'Fixtures/Enums.php';
 
 class ValidationArrayRuleTest extends TestCase
 {
-    public function testItCorrectlyFormatsAStringVersionOfTheRule()
+    public function testItCorrectlyFormatsAStringVersionOfTheRule(): void
     {
         $rule = Rule::array();
 
@@ -50,7 +50,7 @@ class ValidationArrayRuleTest extends TestCase
         $this->assertSame('array:1,2,3', (string) $rule);
     }
 
-    public function testItCorrectlyFormatsTheSizeConstraints()
+    public function testItCorrectlyFormatsTheSizeConstraints(): void
     {
         $this->assertSame('array|min:1', (string) Rule::array()->min(1));
         $this->assertSame('array|max:5', (string) Rule::array()->max(5));
@@ -61,7 +61,7 @@ class ValidationArrayRuleTest extends TestCase
         $this->assertSame('array:key_1,key_2|min:1', (string) Rule::array(['key_1', 'key_2'])->min(1));
     }
 
-    public function testSizeValidation()
+    public function testSizeValidation(): void
     {
         $trans = new Translator(new ArrayLoader, 'en');
 
@@ -93,7 +93,7 @@ class ValidationArrayRuleTest extends TestCase
         $this->assertTrue($v->passes());
     }
 
-    public function testArrayValidation()
+    public function testArrayValidation(): void
     {
         $trans = new Translator(new ArrayLoader, 'en');
 

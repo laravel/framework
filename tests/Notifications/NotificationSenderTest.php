@@ -270,7 +270,7 @@ class NotificationSenderTest extends TestCase
             {
             }
 
-            public function send($notifiable, $notification)
+            public function send($notifiable, $notification): void
             {
                 $this->events->dispatch(new NotificationFailed($notifiable, $notification, 'push'));
             }

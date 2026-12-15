@@ -10,7 +10,7 @@ use Orchestra\Testbench\TestCase;
 
 class EventStreamResponseTest extends TestCase
 {
-    public function testEventStreamResponse()
+    public function testEventStreamResponse(): void
     {
         Route::get('/stream', function () {
             return response()->eventStream(function () {
@@ -40,7 +40,7 @@ class EventStreamResponseTest extends TestCase
         $this->assertStringContainsString('data: </stream>', $content);
     }
 
-    public function testEventStreamMessagesWithLineBreaksAreSentAsMultipleDataLines()
+    public function testEventStreamMessagesWithLineBreaksAreSentAsMultipleDataLines(): void
     {
         Route::get('/stream', function () {
             return response()->eventStream(function () {
@@ -60,7 +60,7 @@ class EventStreamResponseTest extends TestCase
         $this->assertStringContainsString("event: update\ndata: </stream>\n\n", $content);
     }
 
-    public function testEventStreamEndMessageWithLineBreaksIsSentAsMultipleDataLines()
+    public function testEventStreamEndMessageWithLineBreaksIsSentAsMultipleDataLines(): void
     {
         Route::get('/stream', function () {
             return response()->eventStream(function () {
@@ -73,7 +73,7 @@ class EventStreamResponseTest extends TestCase
         $this->assertStringEndsWith("event: end\ndata: done\ndata: bye\n\n", $content);
     }
 
-    public function testEventStreamMessageCannotStartAnotherEvent()
+    public function testEventStreamMessageCannotStartAnotherEvent(): void
     {
         Route::get('/stream', function () {
             return response()->eventStream(function () {
@@ -86,7 +86,7 @@ class EventStreamResponseTest extends TestCase
         $this->assertSame("event: update\ndata: harmless\ndata: \ndata: event: injected\ndata: data: evil\n\n", $content);
     }
 
-    public function testEventStreamExceptionDoesNotLeakToClient()
+    public function testEventStreamExceptionDoesNotLeakToClient(): void
     {
         Route::get('/stream', function () {
             return response()->eventStream(function () {
@@ -112,7 +112,7 @@ class EventStreamResponseTest extends TestCase
         $this->assertStringNotContainsString('data: </stream>', $content);
     }
 
-    public function testEventStreamExceptionIsReportedToExceptionHandler()
+    public function testEventStreamExceptionIsReportedToExceptionHandler(): void
     {
         Route::get('/stream', function () {
             return response()->eventStream(function () {

@@ -14,7 +14,7 @@ class StatusCommandTest extends TestCase
         $this->app->make('migrator')->getRepository()->createRepository();
     }
 
-    public function testMigrationsThatShouldNotRunAreReportedAsSkipped()
+    public function testMigrationsThatShouldNotRunAreReportedAsSkipped(): void
     {
         $this->app->make('migrator')->run([__DIR__.'/Fixtures']);
 
@@ -24,7 +24,7 @@ class StatusCommandTest extends TestCase
             ->assertSuccessful();
     }
 
-    public function testSkippedMigrationsAreNotConsideredPending()
+    public function testSkippedMigrationsAreNotConsideredPending(): void
     {
         $this->app->make('migrator')->run([__DIR__.'/Fixtures']);
 
@@ -33,7 +33,7 @@ class StatusCommandTest extends TestCase
             ->assertSuccessful();
     }
 
-    public function testShouldRunIsNotEvaluatedAfterThePendingMigrationsItMayDependOn()
+    public function testShouldRunIsNotEvaluatedAfterThePendingMigrationsItMayDependOn(): void
     {
         $this->artisan('migrate:status', ['--path' => __DIR__.'/Fixtures/status', '--realpath' => true, '--pending' => 100])
             ->doesntExpectOutputToContain('2024_01_01_000000_create_airlines_table')

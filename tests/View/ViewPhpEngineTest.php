@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 
 class ViewPhpEngineTest extends TestCase
 {
-    public function testViewsMayBeProperlyRendered()
+    public function testViewsMayBeProperlyRendered(): void
     {
         $engine = new PhpEngine(new Filesystem);
         $this->assertSame('Hello World

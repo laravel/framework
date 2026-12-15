@@ -26,7 +26,7 @@ class InsertOrIgnoreReturningTest extends MariaDbTestCase
         Schema::drop('users');
     }
 
-    public function testInsertOrIgnoreReturningOnlyReturnsInsertedRows()
+    public function testInsertOrIgnoreReturningOnlyReturnsInsertedRows(): void
     {
         DB::table('users')->insert(['email' => 'taylor@laravel.com', 'name' => 'Taylor']);
 
@@ -41,7 +41,7 @@ class InsertOrIgnoreReturningTest extends MariaDbTestCase
         $this->assertSame('Taylor', DB::table('users')->where('email', 'taylor@laravel.com')->value('name'));
     }
 
-    public function testInsertOrIgnoreReturningReturnsEmptyCollectionWhenAllRowsAreIgnored()
+    public function testInsertOrIgnoreReturningReturnsEmptyCollectionWhenAllRowsAreIgnored(): void
     {
         DB::table('users')->insert(['email' => 'taylor@laravel.com', 'name' => 'Taylor']);
 

@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 class DatabaseEloquentComparesRelatedModelsTest extends TestCase
 {
     #[DataProvider('relationTypes')]
-    public function testIsNotNull(string $type)
+    public function testIsNotNull(string $type): void
     {
         [$relation] = $this->newRelation($type, 1);
 
@@ -26,7 +26,7 @@ class DatabaseEloquentComparesRelatedModelsTest extends TestCase
     }
 
     #[DataProvider('comparisons')]
-    public function testIsComparesKeysTableAndConnection(string $type, mixed $parentKey, mixed $relatedKey, string $table, string $connection, bool $expected)
+    public function testIsComparesKeysTableAndConnection(string $type, mixed $parentKey, mixed $relatedKey, string $table, string $connection, bool $expected): void
     {
         [$relation, $relatedKeyAttribute] = $this->newRelation($type, $parentKey);
 

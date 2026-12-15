@@ -9,7 +9,7 @@ class TestMakeCommandTest extends TestCase
         'tests/Unit/FooTest.php',
     ];
 
-    public function testItCanGenerateFeatureTest()
+    public function testItCanGenerateFeatureTest(): void
     {
         $this->artisan('make:test', ['name' => 'FooTest'])
             ->assertExitCode(0);
@@ -23,7 +23,7 @@ class TestMakeCommandTest extends TestCase
         ], 'tests/Feature/FooTest.php');
     }
 
-    public function testItCanGenerateUnitTest()
+    public function testItCanGenerateUnitTest(): void
     {
         $this->artisan('make:test', ['name' => 'FooTest', '--unit' => true])
             ->assertExitCode(0);
@@ -35,7 +35,7 @@ class TestMakeCommandTest extends TestCase
         ], 'tests/Unit/FooTest.php');
     }
 
-    public function testItCanGenerateFeatureTestUsingPest()
+    public function testItCanGenerateFeatureTestUsingPest(): void
     {
         $this->artisan('make:test', ['name' => 'FooTest', '--pest' => true])
             ->assertExitCode(0);
@@ -47,7 +47,7 @@ class TestMakeCommandTest extends TestCase
         ], 'tests/Feature/FooTest.php');
     }
 
-    public function testItCanGenerateUnitTestUsingPest()
+    public function testItCanGenerateUnitTestUsingPest(): void
     {
         $this->artisan('make:test', ['name' => 'FooTest', '--unit' => true, '--pest' => true])
             ->assertExitCode(0);

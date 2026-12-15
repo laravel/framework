@@ -33,7 +33,7 @@ class FilesystemManagerTest extends TestCase
         parent::tearDown();
     }
 
-    public function testEcsS3DiskUsesExplicitEndpointAndIgnoresStaticCredentials()
+    public function testEcsS3DiskUsesExplicitEndpointAndIgnoresStaticCredentials(): void
     {
         $environment = [
             'AWS_ACCESS_KEY_ID' => 'ambient-r2-key',
@@ -76,7 +76,7 @@ class FilesystemManagerTest extends TestCase
         }
     }
 
-    public function testS3DisksRouteAccessPointsAndR2ToTheirOwnEndpoints()
+    public function testS3DisksRouteAccessPointsAndR2ToTheirOwnEndpoints(): void
     {
         $previous = getenv('AWS_ENDPOINT_URL');
         putenv('AWS_ENDPOINT_URL=https://ambient.example.com');
@@ -116,7 +116,7 @@ class FilesystemManagerTest extends TestCase
         }
     }
 
-    public function testS3CredentialProviderOptionsAndMemoization()
+    public function testS3CredentialProviderOptionsAndMemoization(): void
     {
         $previous = getenv('AWS_CONTAINER_CREDENTIALS_RELATIVE_URI');
         putenv('AWS_CONTAINER_CREDENTIALS_RELATIVE_URI=/credentials');
@@ -151,14 +151,14 @@ class FilesystemManagerTest extends TestCase
         }
     }
 
-    public function testS3InstanceCredentialProvider()
+    public function testS3InstanceCredentialProvider(): void
     {
         $config = $this->s3Config(['credentials' => 'instance']);
 
         $this->assertIsCallable($config['credentials']);
     }
 
-    public function testS3RejectsUnknownCredentialProviders()
+    public function testS3RejectsUnknownCredentialProviders(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Invalid credential provider [unknown].');
@@ -166,7 +166,7 @@ class FilesystemManagerTest extends TestCase
         $this->s3Config(['credentials' => 'unknown']);
     }
 
-    public function testS3PreservesExistingCredentialConfigurations()
+    public function testS3PreservesExistingCredentialConfigurations(): void
     {
         foreach ([false, ['key' => 'key', 'secret' => 'secret'], fn (): null => null] as $credentials) {
             $this->assertSame($credentials, $this->s3Config(['credentials' => $credentials])['credentials']);
@@ -189,7 +189,7 @@ class FilesystemManagerTest extends TestCase
         })->config($config);
     }
 
-    public function testExceptionThrownOnUnsupportedDriver()
+    public function testExceptionThrownOnUnsupportedDriver(): void
     {
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('Invalid credential provider [unknown].');
@@ -197,7 +197,7 @@ class FilesystemManagerTest extends TestCase
         $this->s3Config(['credentials' => 'unknown']);
     }
 
-    public function testCanBuildOnDemandDisk()
+    public function testCanBuildOnDemandDisk(): void
     {
         $filesystem = new FilesystemManager(new Application);
 
@@ -213,7 +213,7 @@ class FilesystemManagerTest extends TestCase
         rmdir(__DIR__.'/../../my-custom-path');
     }
 
-    public function testCanSetDiskUsingEnum()
+    public function testCanSetDiskUsingEnum(): void
     {
         $filesystem = new FilesystemManager(new Application);
         $filesystem->set(FilesystemManagerTestDisk::Local, $disk = new stdClass);
@@ -221,7 +221,7 @@ class FilesystemManagerTest extends TestCase
         $this->assertSame($disk, $filesystem->disk('local'));
     }
 
-    public function testCanForgetDiskUsingEnum()
+    public function testCanForgetDiskUsingEnum(): void
     {
         $filesystem = $this->filesystemManagerWithLocalDisks();
         $filesystem->set('local', $local = new stdClass);
@@ -237,7 +237,7 @@ class FilesystemManagerTest extends TestCase
         $this->assertNotSame($backup, $filesystem->disk('backup'));
     }
 
-    public function testCanPurgeDiskUsingEnum()
+    public function testCanPurgeDiskUsingEnum(): void
     {
         $filesystem = $this->filesystemManagerWithLocalDisks();
         $filesystem->set('local', $local = new stdClass);
@@ -247,7 +247,7 @@ class FilesystemManagerTest extends TestCase
         $this->assertNotSame($local, $filesystem->disk('local'));
     }
 
-    public function testCanBuildLocalDisksThatLazilyCreateTheirRootDirectory()
+    public function testCanBuildLocalDisksThatLazilyCreateTheirRootDirectory(): void
     {
         $filesystem = new FilesystemManager(new Application);
         $root = $this->temporaryDirectory('lazy-root');
@@ -266,7 +266,7 @@ class FilesystemManagerTest extends TestCase
         $this->assertSame('file content', $disk->get('filename.txt'));
     }
 
-    public function testCanBuildLocalDisksThatEagerlyCreateTheirRootDirectory()
+    public function testCanBuildLocalDisksThatEagerlyCreateTheirRootDirectory(): void
     {
         $filesystem = new FilesystemManager(new Application);
         $root = $this->temporaryDirectory('eager-root');
@@ -281,7 +281,7 @@ class FilesystemManagerTest extends TestCase
 
     #[TestWith(['sftp'])]
     #[TestWith(['ftp'])]
-    public function testCanBuildRemoteDisksThatDetectMimeTypesUsingThePath(string $driver)
+    public function testCanBuildRemoteDisksThatDetectMimeTypesUsingThePath(string $driver): void
     {
         $filesystem = new FilesystemManager(new Application);
 
@@ -296,7 +296,7 @@ class FilesystemManagerTest extends TestCase
         $this->assertSame('text/csv', $disk->mimeType('export.csv'));
     }
 
-    public function testCanBuildReadOnlyDisks()
+    public function testCanBuildReadOnlyDisks(): void
     {
         $filesystem = new FilesystemManager(new Application);
 
@@ -329,7 +329,7 @@ class FilesystemManagerTest extends TestCase
         rmdir(__DIR__.'/../../my-custom-path');
     }
 
-    public function testCanBuildScopedDisks()
+    public function testCanBuildScopedDisks(): void
     {
         try {
             $filesystem = new FilesystemManager(tap(new Application, function ($app): void {
@@ -356,7 +356,7 @@ class FilesystemManagerTest extends TestCase
         }
     }
 
-    public function testCanBuildScopedDiskFromScopedDisk()
+    public function testCanBuildScopedDiskFromScopedDisk(): void
     {
         try {
             $filesystem = new FilesystemManager(tap(new Application, function ($app): void {
@@ -389,7 +389,7 @@ class FilesystemManagerTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testCanBuildScopedDisksWithVisibility()
+    public function testCanBuildScopedDisksWithVisibility(): void
     {
         try {
             $filesystem = new FilesystemManager(tap(new Application, function ($app): void {
@@ -420,7 +420,7 @@ class FilesystemManagerTest extends TestCase
         }
     }
 
-    public function testCanBuildScopedDisksWithThrow()
+    public function testCanBuildScopedDisksWithThrow(): void
     {
         try {
             $filesystem = new FilesystemManager(tap(new Application, function ($app): void {
@@ -447,7 +447,7 @@ class FilesystemManagerTest extends TestCase
         }
     }
 
-    public function testCanBuildInlineScopedDisks()
+    public function testCanBuildInlineScopedDisks(): void
     {
         try {
             $filesystem = new FilesystemManager(new Application);
@@ -472,7 +472,7 @@ class FilesystemManagerTest extends TestCase
         }
     }
 
-    public function testCanBuildReadThroughDisks()
+    public function testCanBuildReadThroughDisks(): void
     {
         $filesystem = $this->readThroughFilesystemManager();
         $primary = $filesystem->disk('primary');
@@ -500,7 +500,7 @@ class FilesystemManagerTest extends TestCase
         $this->assertTrue($fallback->missing('written.txt'));
     }
 
-    public function testReadThroughDisksPromoteStreams()
+    public function testReadThroughDisksPromoteStreams(): void
     {
         $filesystem = $this->readThroughFilesystemManager();
         $primary = $filesystem->disk('primary');
@@ -517,7 +517,7 @@ class FilesystemManagerTest extends TestCase
         fclose($stream);
     }
 
-    public function testReadThroughDisksDoNotCopyWhenDisabled()
+    public function testReadThroughDisksDoNotCopyWhenDisabled(): void
     {
         $filesystem = $this->readThroughFilesystemManager([
             'copy' => false,
@@ -541,7 +541,7 @@ class FilesystemManagerTest extends TestCase
         fclose($stream);
     }
 
-    public function testReadThroughDisksDeleteFilesFromBothDisks()
+    public function testReadThroughDisksDeleteFilesFromBothDisks(): void
     {
         $filesystem = $this->readThroughFilesystemManager();
         $primary = $filesystem->disk('primary');
@@ -557,7 +557,7 @@ class FilesystemManagerTest extends TestCase
         $this->assertTrue($readThrough->missing('file.txt'));
     }
 
-    public function testReadThroughDisksDeleteDirectoriesFromBothDisks()
+    public function testReadThroughDisksDeleteDirectoriesFromBothDisks(): void
     {
         $filesystem = $this->readThroughFilesystemManager();
         $primary = $filesystem->disk('primary');
@@ -573,7 +573,7 @@ class FilesystemManagerTest extends TestCase
         $this->assertTrue($readThrough->directoryMissing('directory'));
     }
 
-    public function testReadThroughDisksDoNotResurrectMovedFiles()
+    public function testReadThroughDisksDoNotResurrectMovedFiles(): void
     {
         $filesystem = $this->readThroughFilesystemManager();
         $primary = $filesystem->disk('primary');
@@ -590,7 +590,7 @@ class FilesystemManagerTest extends TestCase
         $this->assertTrue($readThrough->missing('source.txt'));
     }
 
-    public function testReadThroughDisksMoveFilesThatOnlyExistOnTheFallbackDisk()
+    public function testReadThroughDisksMoveFilesThatOnlyExistOnTheFallbackDisk(): void
     {
         $filesystem = $this->readThroughFilesystemManager();
         $primary = $filesystem->disk('primary');
@@ -605,7 +605,7 @@ class FilesystemManagerTest extends TestCase
         $this->assertTrue($readThrough->missing('source.txt'));
     }
 
-    public function testReadThroughDisksCopyFilesThatOnlyExistOnTheFallbackDisk()
+    public function testReadThroughDisksCopyFilesThatOnlyExistOnTheFallbackDisk(): void
     {
         $filesystem = $this->readThroughFilesystemManager();
         $primary = $filesystem->disk('primary');
@@ -620,7 +620,7 @@ class FilesystemManagerTest extends TestCase
         $this->assertSame('contents', $readThrough->get('source.txt'));
     }
 
-    public function testReadThroughDisksCopyFromTheFallbackDiskWithoutPromotingTheSourceWhenDisabled()
+    public function testReadThroughDisksCopyFromTheFallbackDiskWithoutPromotingTheSourceWhenDisabled(): void
     {
         $filesystem = $this->readThroughFilesystemManager([
             'copy' => false,
@@ -642,7 +642,7 @@ class FilesystemManagerTest extends TestCase
         $this->assertTrue($fallback->missing('source.txt'));
     }
 
-    public function testReadThroughDisksFailToMoveOrCopyMissingFiles()
+    public function testReadThroughDisksFailToMoveOrCopyMissingFiles(): void
     {
         $filesystem = $this->readThroughFilesystemManager();
         $readThrough = $filesystem->disk('read-through');
@@ -651,7 +651,7 @@ class FilesystemManagerTest extends TestCase
         $this->assertFalse($readThrough->copy('missing.txt', 'destination.txt'));
     }
 
-    public function testReadThroughDisksFailToMoveOrCopyWhenThePrimaryDiskIsUnwritable()
+    public function testReadThroughDisksFailToMoveOrCopyWhenThePrimaryDiskIsUnwritable(): void
     {
         $filesystem = $this->readThroughFilesystemManager([
             'primary' => [
@@ -670,7 +670,7 @@ class FilesystemManagerTest extends TestCase
         $this->assertSame('contents', $fallback->get('source.txt'));
     }
 
-    public function testReadThroughDiskPromotionFailuresAreBestEffortByDefault()
+    public function testReadThroughDiskPromotionFailuresAreBestEffortByDefault(): void
     {
         $filesystem = $this->readThroughFilesystemManager([
             'primary' => [
@@ -685,7 +685,7 @@ class FilesystemManagerTest extends TestCase
         $this->assertSame('fallback contents', $filesystem->disk('read-through')->get('fallback.txt'));
     }
 
-    public function testReadThroughDiskCanThrowOnPromotionFailures()
+    public function testReadThroughDiskCanThrowOnPromotionFailures(): void
     {
         $filesystem = $this->readThroughFilesystemManager([
             'primary' => [
@@ -705,7 +705,7 @@ class FilesystemManagerTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testReadThroughDisksSetVisibilityOnTheDiskContainingTheFile()
+    public function testReadThroughDisksSetVisibilityOnTheDiskContainingTheFile(): void
     {
         $filesystem = $this->readThroughFilesystemManager();
         $primary = $filesystem->disk('primary');
@@ -724,7 +724,7 @@ class FilesystemManagerTest extends TestCase
         $this->assertSame('private', $primary->getVisibility('primary.txt'));
     }
 
-    public function testReadThroughDisksDelegateUrlsToTheDiskContainingTheFile()
+    public function testReadThroughDisksDelegateUrlsToTheDiskContainingTheFile(): void
     {
         $filesystem = $this->readThroughFilesystemManager([], [
             'url' => 'https://primary.test',
@@ -757,7 +757,7 @@ class FilesystemManagerTest extends TestCase
         ], $readThrough->temporaryUploadUrl('file.txt', $expiration, ['version' => 1]));
     }
 
-    public function testCustomDriverClosureBoundObjectIsFilesystemManager()
+    public function testCustomDriverClosureBoundObjectIsFilesystemManager(): void
     {
         $manager = new FilesystemManager(tap(new Application, function ($app): void {
             $app['config'] = [
@@ -770,7 +770,7 @@ class FilesystemManagerTest extends TestCase
         $this->assertSame($manager, $manager->disk(self::class));
     }
 
-    public function testCustomDriverStaticClosure()
+    public function testCustomDriverStaticClosure(): void
     {
         $manager = new FilesystemManager(tap(new Application, static function ($app): void {
             $app['config'] = [
@@ -786,7 +786,7 @@ class FilesystemManagerTest extends TestCase
         $this->assertSame($driver, $manager->disk(self::class));
     }
 
-    public function testInvokableObjectDriverClosure()
+    public function testInvokableObjectDriverClosure(): void
     {
         $manager = new FilesystemManager(tap(new Application, static function ($app): void {
             $app['config'] = [

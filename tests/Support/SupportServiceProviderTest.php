@@ -240,7 +240,7 @@ class ServiceProviderForTestingOne extends ServiceProvider
         //
     }
 
-    public function boot()
+    public function boot(): void
     {
         $this->publishes(['source/unmarked/one' => 'destination/unmarked/one']);
         $this->publishes(['source/tagged/one' => 'destination/tagged/one'], 'some_tag');
@@ -251,7 +251,7 @@ class ServiceProviderForTestingOne extends ServiceProvider
         $this->publishesMigrations(['source/tagged/multiple_two' => 'destination/tagged/multiple_two'], ['tag_four', 'tag_five']);
     }
 
-    public function loadTranslationsFrom($path, $namespace = null)
+    public function loadTranslationsFrom($path, $namespace = null): void
     {
         $this->callAfterResolving('translator', fn ($translator) => is_null($namespace)
             ? $translator->addPath($path)
@@ -266,7 +266,7 @@ class ServiceProviderForTestingTwo extends ServiceProvider
         //
     }
 
-    public function boot()
+    public function boot(): void
     {
         $this->publishes(['source/unmarked/two/a' => 'destination/unmarked/two/a']);
         $this->publishes(['source/unmarked/two/b' => 'destination/unmarked/two/b']);

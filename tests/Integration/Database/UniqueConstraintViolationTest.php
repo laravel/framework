@@ -50,7 +50,7 @@ class UniqueConstraintViolationTest extends DatabaseTestCase
     }
 
     #[RequiresDatabase('sqlite')]
-    public function testSqliteUniqueConstraint()
+    public function testSqliteUniqueConstraint(): void
     {
         $e = $this->createUniqueModel();
         $this->assertSame(['name'], $e->columns);
@@ -58,7 +58,7 @@ class UniqueConstraintViolationTest extends DatabaseTestCase
     }
 
     #[RequiresDatabase('sqlite')]
-    public function testSqliteUniqueCompositeConstraint()
+    public function testSqliteUniqueCompositeConstraint(): void
     {
         $e = $this->createCompositeModel();
         $this->assertSame(['first_name', 'last_name'], $e->columns);
@@ -66,7 +66,7 @@ class UniqueConstraintViolationTest extends DatabaseTestCase
     }
 
     #[RequiresDatabase('mysql')]
-    public function testMysqlUniqueConstraint()
+    public function testMysqlUniqueConstraint(): void
     {
         $e = $this->createUniqueModel();
         $this->assertSame('single_unique_idx', $e->index);
@@ -74,7 +74,7 @@ class UniqueConstraintViolationTest extends DatabaseTestCase
     }
 
     #[RequiresDatabase('mysql')]
-    public function testMysqlUniqueCompositeConstraint()
+    public function testMysqlUniqueCompositeConstraint(): void
     {
         $e = $this->createCompositeModel();
         $this->assertSame('unique_composite_idx', $e->index);
@@ -82,7 +82,7 @@ class UniqueConstraintViolationTest extends DatabaseTestCase
     }
 
     #[RequiresDatabase('pgsql')]
-    public function testPostgresUniqueConstraint()
+    public function testPostgresUniqueConstraint(): void
     {
         $e = $this->createUniqueModel();
         $this->assertSame('single_unique_idx', $e->index);
@@ -90,7 +90,7 @@ class UniqueConstraintViolationTest extends DatabaseTestCase
     }
 
     #[RequiresDatabase('pgsql')]
-    public function testPostgresUniqueCompositeConstraint()
+    public function testPostgresUniqueCompositeConstraint(): void
     {
         $e = $this->createCompositeModel();
         $this->assertSame('unique_composite_idx', $e->index);
@@ -98,7 +98,7 @@ class UniqueConstraintViolationTest extends DatabaseTestCase
     }
 
     #[RequiresDatabase('sqlsrv')]
-    public function testSqlServerUniqueConstraint()
+    public function testSqlServerUniqueConstraint(): void
     {
         $e = $this->createUniqueModel();
         $this->assertSame('single_unique_idx', $e->index);
@@ -106,7 +106,7 @@ class UniqueConstraintViolationTest extends DatabaseTestCase
     }
 
     #[RequiresDatabase('sqlsrv')]
-    public function testSqlServerUniqueCompositeConstraint()
+    public function testSqlServerUniqueCompositeConstraint(): void
     {
         $e = $this->createCompositeModel();
         $this->assertSame('unique_composite_idx', $e->index);
