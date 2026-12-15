@@ -404,16 +404,14 @@ class Vite implements Htmlable
     }
 
     /**
-     * Fetch the assets to prefetch from the given URI instead of writing them to the HTML.
+     * Fetch the assets to prefetch for the given entrypoints from a route instead of writing them to the HTML.
      *
-     * @param  string|string[]  $entrypoints
-     * @param  string  $uri
      * @return $this
      */
-    public function usePrefetchRoute($entrypoints, $uri = '_vite/prefetch')
+    public function usePrefetchRoute(string $entrypoint, string ...$entrypoints)
     {
-        $this->prefetchRouteEntrypoints = (array) $entrypoints;
-        $this->prefetchRoute = $uri;
+        $this->prefetchRouteEntrypoints = [$entrypoint, ...$entrypoints];
+        $this->prefetchRoute = '_vite/prefetch';
 
         return $this;
     }
