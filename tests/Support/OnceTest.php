@@ -21,7 +21,7 @@ class OnceTest extends TestCase
         {
             public function rand()
             {
-                return once(fn () => mt_rand(1, PHP_INT_MAX));
+                return once(fn (): int => mt_rand(1, PHP_INT_MAX));
             }
         };
 
@@ -229,7 +229,7 @@ class OnceTest extends TestCase
 
     public function testMemoizationWhenOnceIsWithinClosure()
     {
-        $resolver = fn () => once(fn () => mt_rand(1, PHP_INT_MAX));
+        $resolver = fn () => once(fn (): int => mt_rand(1, PHP_INT_MAX));
 
         $first = $resolver();
         $second = $resolver();
@@ -297,15 +297,15 @@ class OnceTest extends TestCase
     {
         $this->markTestSkipped('This test shows a limitation of the current implementation.');
 
-        $result = [once(fn () => mt_rand(1, PHP_INT_MAX)), once(fn () => mt_rand(1, PHP_INT_MAX))];
+        $result = [once(fn (): int => mt_rand(1, PHP_INT_MAX)), once(fn (): int => mt_rand(1, PHP_INT_MAX))];
 
         $this->assertNotSame($result[0], $result[1]);
     }
 
     public function testResultIsDifferentWhenCalledFromDifferentClosures()
     {
-        $resolver = fn () => once(fn () => mt_rand(1, PHP_INT_MAX));
-        $resolver2 = fn () => once(fn () => mt_rand(1, PHP_INT_MAX));
+        $resolver = fn () => once(fn (): int => mt_rand(1, PHP_INT_MAX));
+        $resolver2 = fn () => once(fn (): int => mt_rand(1, PHP_INT_MAX));
 
         $first = $resolver();
         $second = $resolver2();
@@ -319,7 +319,7 @@ class OnceTest extends TestCase
         {
             public function rand()
             {
-                return once(fn () => mt_rand(1, PHP_INT_MAX));
+                return once(fn (): int => mt_rand(1, PHP_INT_MAX));
             }
         };
 
@@ -327,7 +327,7 @@ class OnceTest extends TestCase
         {
             public function rand()
             {
-                return once(fn () => mt_rand(1, PHP_INT_MAX));
+                return once(fn (): int => mt_rand(1, PHP_INT_MAX));
             }
         };
 
@@ -343,7 +343,7 @@ class OnceTest extends TestCase
         {
             public function rand()
             {
-                return once(fn () => once(fn () => mt_rand(1, PHP_INT_MAX)));
+                return once(fn () => once(fn (): int => mt_rand(1, PHP_INT_MAX)));
             }
         };
 
@@ -404,19 +404,19 @@ $GLOBALS['onceable2'] = fn () => once(fn (): string => $letter.mt_rand(1, PHP_IN
 
 function my_rand()
 {
-    return once(fn () => mt_rand(1, PHP_INT_MAX));
+    return once(fn (): int => mt_rand(1, PHP_INT_MAX));
 }
 
 class MyClass
 {
     public function rand()
     {
-        return once(fn () => mt_rand(1, PHP_INT_MAX));
+        return once(fn (): int => mt_rand(1, PHP_INT_MAX));
     }
 
     public static function staticRand()
     {
-        return once(fn () => mt_rand(1, PHP_INT_MAX));
+        return once(fn (): int => mt_rand(1, PHP_INT_MAX));
     }
 
     public function callRand()

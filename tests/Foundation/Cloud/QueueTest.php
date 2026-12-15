@@ -244,7 +244,7 @@ class QueueTest extends TestCase
 
     public function testItBindsQueueConnectorAndNewsUpSqsConnector()
     {
-        $this->app->bind(SqsConnector::class, fn () => throw new RuntimeException('Should not be resolved'));
+        $this->app->bind(SqsConnector::class, fn (): never => throw new RuntimeException('Should not be resolved'));
         CloudBootstrapper::registerEvents($this->app);
         CloudBootstrapper::bootManagedQueues($this->app);
 
@@ -1261,7 +1261,7 @@ class QueueTest extends TestCase
         [$queue] = $this->fakeQueue();
 
         // An unreachable socket must escalate as an unrecoverable fault, not idle.
-        Http::fake(fn () => throw new ConnectionException('Connection refused'));
+        Http::fake(fn (): never => throw new ConnectionException('Connection refused'));
 
         $this->expectException(AgentUnreachableException::class);
 
@@ -2520,7 +2520,7 @@ class QueueTest extends TestCase
      */
     private function assertAgentResults(array $expected): void
     {
-        $results = Http::recorded(fn ($request) => str_ends_with($request->url(), '/result'))
+        $results = Http::recorded(fn ($request): bool => str_ends_with($request->url(), '/result'))
             ->map(fn ($record) => $record[0]->data())
             ->values()
             ->all();

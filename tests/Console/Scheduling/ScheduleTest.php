@@ -141,8 +141,8 @@ final class ScheduleTest extends TestCase
 
             $schedule->command('inspire')->everyMinute();
             $schedule->job(JobToTestWithSchedule::class)->daily();
-            $schedule->call(fn () => null)->name('prune')->hourly();
-            $schedule->call(fn () => null)->hourly();
+            $schedule->call(fn (): null => null)->name('prune')->hourly();
+            $schedule->call(fn (): null => null)->hourly();
 
             [$command, $job, $closure, $unnamedClosure] = $schedule->events();
 

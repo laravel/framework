@@ -160,16 +160,16 @@ class SupportHelpersTest extends TestCase
         $this->assertSame('There', when(1 === 1, 'There')); // strict types
         $this->assertSame('There', when(1 == '1', 'There')); // loose types
         $this->assertNull(when(1 == 2, 'There'));
-        $this->assertNull(when('1', fn () => null));
-        $this->assertNull(when(0, fn () => null));
+        $this->assertNull(when('1', fn (): null => null));
+        $this->assertNull(when(0, fn (): null => null));
         $this->assertSame('True', when([1, 2, 3, 4], 'True')); // Array
         $this->assertNull(when([], 'True')); // Empty Array = Falsy
         $this->assertSame('True', when(new stdClass, fn (): string => 'True')); // Object
         $this->assertSame('World', when(false, 'Hello', 'World'));
         $this->assertSame('World', when(1 === 0, 'Hello', 'World')); // strict types
         $this->assertSame('World', when(1 == '0', 'Hello', 'World')); // loose types
-        $this->assertNull(when('', fn (): string => 'There', fn () => null));
-        $this->assertNull(when(0, fn (): string => 'There', fn () => null));
+        $this->assertNull(when('', fn (): string => 'There', fn (): null => null));
+        $this->assertNull(when(0, fn (): string => 'There', fn (): null => null));
         $this->assertSame('False', when([], 'True', 'False'));  // Empty Array = Falsy
         $this->assertTrue(when(true, fn ($value) => $value, fn ($value): bool => ! $value)); // lazy evaluation
         $this->assertTrue(when(false, fn ($value) => $value, fn ($value): bool => ! $value)); // lazy evaluation

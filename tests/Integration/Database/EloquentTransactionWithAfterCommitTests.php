@@ -167,7 +167,7 @@ trait EloquentTransactionWithAfterCommitTests
 
                 $this->assertSame($rootTransactionLevel + 1, DB::transactionLevel());
 
-                DB::afterCommit(fn () => throw new \RuntimeException());
+                DB::afterCommit(fn (): never => throw new \RuntimeException());
                 DB::afterCommit(fn () => $secondObject->handle());
             });
         }, \RuntimeException::class);

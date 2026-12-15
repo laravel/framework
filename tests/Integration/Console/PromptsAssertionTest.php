@@ -367,7 +367,7 @@ class PromptsAssertionTest extends TestCase
                     $name = search(
                         label: 'What is your name?',
                         options: fn (string $value) => $value !== ''
-                            ? $options->filter(fn ($title) => str_contains($title, $value))->values()->toArray()
+                            ? $options->filter(fn ($title): bool => str_contains($title, $value))->values()->toArray()
                             : []
                     );
 
@@ -396,7 +396,7 @@ class PromptsAssertionTest extends TestCase
                     $names = multisearch(
                         label: 'Which names do you like?',
                         options: fn (string $value) => $value !== ''
-                            ? $options->filter(fn ($title) => str_contains($title, $value))->values()->toArray()
+                            ? $options->filter(fn ($title): bool => str_contains($title, $value))->values()->toArray()
                             : []
                     );
 
@@ -438,7 +438,7 @@ class PromptsAssertionTest extends TestCase
                     $title = multisearch(
                         label: 'What is your title?',
                         options: fn (string $value) => $value !== ''
-                            ? $titles->filter(fn ($title) => str_contains($title, $value))->values()->toArray()
+                            ? $titles->filter(fn ($title): bool => str_contains($title, $value))->values()->toArray()
                             : []
                     );
 

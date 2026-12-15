@@ -114,7 +114,7 @@ class CommandTrapTest extends TestCase
         $command = new Command;
         $registry = $this->registry;
 
-        (fn () => $this->signals = new Signals($registry))->call($command);
+        (fn (): Signals => $this->signals = new Signals($registry))->call($command);
 
         return $command;
     }

@@ -109,7 +109,7 @@ class InvokeSerializedClosureCommandTest extends TestCase
     public function testItHandlesExceptionsGracefully()
     {
         // Create a closure that throws an exception
-        $closure = fn () => throw new RuntimeException('Test exception');
+        $closure = fn (): never => throw new RuntimeException('Test exception');
         $serialized = serialize(new SerializableClosure($closure));
 
         // Create a new output buffer
@@ -132,7 +132,7 @@ class InvokeSerializedClosureCommandTest extends TestCase
     public function testItHandlesCustomExceptionWithParameters()
     {
         // Create a closure that throws an exception with parameters
-        $closure = fn () => throw new CustomParameterException('Test param');
+        $closure = fn (): never => throw new CustomParameterException('Test param');
         $serialized = serialize(new SerializableClosure($closure));
 
         // Create a new output buffer

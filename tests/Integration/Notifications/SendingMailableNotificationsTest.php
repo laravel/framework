@@ -62,7 +62,7 @@ class SendingMailableNotificationsTest extends TestCase
         preg_match('/Embed content: cid:([^<\s]+)/', $message->getHtmlBody(), $matches);
 
         $filename = explode(' file: ', (new Stringable($textBody))->explode("\n")
-            ->filter(fn ($line) => str_contains($line, 'Embed file: '))
+            ->filter(fn ($line): bool => str_contains($line, 'Embed file: '))
             ->first())[1];
 
         // The HTML view is compiled with a different echo format, so its compiled filename has a suffix.

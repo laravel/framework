@@ -126,7 +126,7 @@ class LotteryTest extends TestCase
             1 => true,
             // 2 => ...
             3 => true,
-        ], fn () => throw new RuntimeException('Missing key in sequence.'));
+        ], fn (): never => throw new RuntimeException('Missing key in sequence.'));
 
         $result = Lottery::odds(1, 10000)->winner(fn (): string => 'winner')->loser(fn (): string => 'loser')->choose();
         $this->assertSame('winner', $result);

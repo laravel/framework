@@ -2799,7 +2799,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $result = $query->pipe(fn (Builder $query): int => 5);
         $this->assertSame(5, $result);
 
-        $result = $query->pipe(fn (Builder $query) => null);
+        $result = $query->pipe(fn (Builder $query): null => null);
         $this->assertSame($query, $result);
 
         $result = $query->pipe(function (Builder $query): void {

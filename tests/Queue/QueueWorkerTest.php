@@ -77,7 +77,7 @@ class QueueWorkerTest extends TestCase
         $this->events->assertDispatchedOnce(JobPopped::class);
         $this->events->assertDispatchedOnce(JobProcessing::class);
         $this->events->assertDispatchedOnce(JobProcessed::class);
-        $this->events->assertDispatched(fn (JobProcessed $event) => is_float($event->duration));
+        $this->events->assertDispatched(fn (JobProcessed $event): bool => is_float($event->duration));
     }
 
     public function testJobPoppingEvent()
@@ -499,7 +499,7 @@ class QueueWorkerTest extends TestCase
         $worker->setCache($cache = new Repository(new ArrayStore));
 
         $released = new WorkerFakeJob(fn ($job) => $job->release());
-        $thrown = new WorkerFakeJob(fn () => throw new RuntimeException);
+        $thrown = new WorkerFakeJob(fn (): never => throw new RuntimeException);
         $released->uuid = $thrown->uuid = 'uuid';
         $released->maxExceptions = $thrown->maxExceptions = 2;
         $released->payload = $thrown->payload = ['countCrashesAsExceptions' => true];
@@ -967,7 +967,7 @@ class QueueWorkerTest extends TestCase
 
     private function timeOutJob(InsomniacWorker $worker, WorkerFakeJob $job): void
     {
-        Worker::killUsing(fn () => throw new RuntimeException('Killed.'));
+        Worker::killUsing(fn (): never => throw new RuntimeException('Killed.'));
 
         try {
             $worker->registerTimeoutHandler('default', 'queue', $job, $this->workerOptions(['timeout' => 0]));

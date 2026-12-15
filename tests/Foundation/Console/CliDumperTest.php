@@ -188,7 +188,7 @@ class CliDumperTest extends TestCase
 
     public function testUnresolvableSource()
     {
-        CliDumper::resolveDumpSourceUsing(fn () => null);
+        CliDumper::resolveDumpSourceUsing(fn (): null => null);
 
         $output = $this->dump('string');
 

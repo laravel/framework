@@ -24,7 +24,7 @@ class AuthenticateSessionTest extends TestCase
 
     protected function tearDown(): void
     {
-        AuthenticateSession::redirectUsing(fn () => null);
+        AuthenticateSession::redirectUsing(fn (): null => null);
 
         parent::tearDown();
     }

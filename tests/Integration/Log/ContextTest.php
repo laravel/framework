@@ -2,6 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Log;
 
+use Closure;
 use Exception;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Log\ContextLogProcessor;
@@ -596,7 +597,7 @@ class ContextTest extends TestCase
 
         $this->app->bind(
             ContextLogProcessor::class,
-            fn () => function (LogRecord $record): LogRecord {
+            fn (): Closure => function (LogRecord $record): LogRecord {
                 $logChannel = Context::getHidden('log_channel_name');
 
                 return $record->with(

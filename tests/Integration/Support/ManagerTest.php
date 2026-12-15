@@ -29,7 +29,7 @@ class ManagerTest extends TestCase
         $manager = new NullableManager($this->app);
         $driver = new stdClass;
 
-        $manager->extend(self::class, static fn () => $driver);
+        $manager->extend(self::class, static fn (): stdClass => $driver);
         $this->assertSame($driver, $manager->driver(self::class));
     }
 
@@ -48,7 +48,7 @@ class ManagerTest extends TestCase
         $manager = new NullableManager($this->app);
         $driver = new stdClass;
 
-        $manager->extend('my_driver', static fn () => $driver);
+        $manager->extend('my_driver', static fn (): stdClass => $driver);
         $this->assertSame($driver, $manager->driver(ManagerDriverName::MyDriver));
     }
 
@@ -81,7 +81,7 @@ class ManagerTest extends TestCase
         $manager = new NullableManager($this->app);
         $driver = new stdClass;
 
-        $manager->extend('MyDriver', static fn () => $driver);
+        $manager->extend('MyDriver', static fn (): stdClass => $driver);
         $this->assertSame($driver, $manager->driver(ManagerUnitDriverName::MyDriver));
     }
 
@@ -90,7 +90,7 @@ class ManagerTest extends TestCase
         $manager = $this->managerWithDefault(ManagerDriverName::MyDriver);
         $driver = new stdClass;
 
-        $manager->extend('my_driver', static fn () => $driver);
+        $manager->extend('my_driver', static fn (): stdClass => $driver);
 
         $this->assertSame($driver, $manager->driver());
         $this->assertSame($driver, $manager->driver('my_driver'));
@@ -102,7 +102,7 @@ class ManagerTest extends TestCase
         $manager = $this->managerWithDefault(ManagerUnitDriverName::MyDriver);
         $driver = new stdClass;
 
-        $manager->extend('MyDriver', static fn () => $driver);
+        $manager->extend('MyDriver', static fn (): stdClass => $driver);
 
         $this->assertSame($driver, $manager->driver());
         $this->assertSame(['MyDriver' => $driver], $manager->getDrivers());

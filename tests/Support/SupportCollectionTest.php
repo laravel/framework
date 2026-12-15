@@ -2764,7 +2764,7 @@ class SupportCollectionTest extends TestCase
         ]);
 
         $this->assertEquals(['amir (verified)', 'taylor (verified)'], $data->pluck(fn (array $row): string => "{$row['name']} (verified)")->all());
-        $this->assertEquals(['php/python' => 'amir', 'php/asp/java' => 'taylor'], $data->pluck('name', fn (array $row) => implode('/', $row['skill']['backend']))->all());
+        $this->assertEquals(['php/python' => 'amir', 'php/asp/java' => 'taylor'], $data->pluck('name', fn (array $row): string => implode('/', $row['skill']['backend']))->all());
     }
 
     #[DataProvider('collectionClassProvider')]
@@ -4288,7 +4288,7 @@ class SupportCollectionTest extends TestCase
     public function testContainsStrict($collection)
     {
         $c = new $collection([1, null, 2]);
-        $this->assertTrue($c->containsStrict(fn ($value) => is_null($value)));
+        $this->assertTrue($c->containsStrict(fn ($value): bool => is_null($value)));
         $this->assertFalse($c->containsStrict(fn ($value): bool => $value === 0));
 
         $c = new $collection([1, 3, 5, '02']);
@@ -6472,7 +6472,7 @@ class SupportCollectionTest extends TestCase
         $this->assertSame('my-tag', $rejected->tag);
 
         // map
-        $mapped = $collection->map(fn ($v) => $v * 2);
+        $mapped = $collection->map(fn ($v): int|float => $v * 2);
         $this->assertInstanceOf(TestCollectionWithExtraState::class, $mapped);
         $this->assertSame('my-tag', $mapped->tag);
         $this->assertSame([2, 4, 6, 8, 10], $mapped->all());
@@ -6579,7 +6579,7 @@ class SupportCollectionTest extends TestCase
         $this->assertSame([1, 2, 3], $range->all());
 
         // times
-        $times = TestCollectionWithExtraState::times(3, fn ($i) => $i * 10, 'times-tag');
+        $times = TestCollectionWithExtraState::times(3, fn ($i): int|float => $i * 10, 'times-tag');
         $this->assertInstanceOf(TestCollectionWithExtraState::class, $times);
         $this->assertSame('times-tag', $times->tag);
         $this->assertSame([10, 20, 30], $times->all());

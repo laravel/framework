@@ -1443,7 +1443,7 @@ class DatabaseEloquentModelTest extends TestCase
             {
                 return Attribute::make(
                     get: fn ($value): Fluent => new Fluent(json_decode($value, true)),
-                    set: fn ($value) => json_encode($value),
+                    set: fn ($value): string|false => json_encode($value),
                 );
             }
         };
@@ -4394,7 +4394,7 @@ trait EloquentTraitBootingCallbackTestStub
 {
     public static function bootEloquentTraitBootingCallbackTestStub()
     {
-        static::whenBooted(fn () => static::$bootHasFinished = true);
+        static::whenBooted(fn (): bool => static::$bootHasFinished = true);
     }
 }
 

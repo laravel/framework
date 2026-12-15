@@ -15,7 +15,7 @@ class RendererTest extends TestCase
 {
     protected function defineRoutes($router): void
     {
-        $router->get('failed', fn () => throw new RuntimeException('Bad route!'));
+        $router->get('failed', fn (): never => throw new RuntimeException('Bad route!'));
         $router->get('failed-with-previous', function () {
             throw new RuntimeException(
                 'First exception', previous: new RuntimeException(

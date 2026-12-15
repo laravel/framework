@@ -59,7 +59,7 @@ class MiddlewareTest extends TestCase
         $symfonyRequest->server->set('REQUEST_METHOD', 'GET');
         $request = Request::createFromBase($symfonyRequest);
 
-        $request = $middleware->handle($request, fn (Request $request) => $request);
+        $request = $middleware->handle($request, fn (Request $request): Request => $request);
 
         $this->assertSame('  123  ', $request->get('aaa'));
         $this->assertNull($request->get('bbb'));
@@ -72,7 +72,7 @@ class MiddlewareTest extends TestCase
         $symfonyRequest->server->set('REQUEST_METHOD', 'GET');
         $request = Request::createFromBase($symfonyRequest);
 
-        $request = $middleware->handle($request, fn (Request $request) => $request);
+        $request = $middleware->handle($request, fn (Request $request): Request => $request);
 
         $this->assertSame('  123  ', $request->get('aaa'));
         $this->assertSame('', $request->get('bbb'));
@@ -85,7 +85,7 @@ class MiddlewareTest extends TestCase
         $symfonyRequest->server->set('REQUEST_METHOD', 'GET');
         $request = Request::createFromBase($symfonyRequest);
 
-        $request = $middleware->handle($request, fn (Request $request) => $request);
+        $request = $middleware->handle($request, fn (Request $request): Request => $request);
 
         $this->assertSame('  123  ', $request->get('aaa'));
         $this->assertSame('', $request->get('bbb'));
@@ -109,7 +109,7 @@ class MiddlewareTest extends TestCase
         $symfonyRequest->server->set('REQUEST_METHOD', 'GET');
         $request = Request::createFromBase($symfonyRequest);
 
-        $request = $middleware->handle($request, fn (Request $request) => $request);
+        $request = $middleware->handle($request, fn (Request $request): Request => $request);
 
         $this->assertSame('  123  ', $request->get('aaa'));
         $this->assertSame('456', $request->get('bbb'));
@@ -124,7 +124,7 @@ class MiddlewareTest extends TestCase
         $symfonyRequest->server->set('REQUEST_METHOD', 'GET');
         $request = Request::createFromBase($symfonyRequest);
 
-        $request = $middleware->handle($request, fn (Request $request) => $request);
+        $request = $middleware->handle($request, fn (Request $request): Request => $request);
 
         $this->assertSame('  123  ', $request->get('aaa'));
         $this->assertSame('  456  ', $request->get('bbb'));

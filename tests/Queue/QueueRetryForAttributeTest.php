@@ -118,7 +118,7 @@ class QueueRetryForAttributeTest extends TestCase
         $dispatcher = new Dispatcher;
         $queue = new QueueFake(new Container);
 
-        $dispatcher->setQueueResolver(fn () => $queue);
+        $dispatcher->setQueueResolver(fn (): QueueFake => $queue);
         $dispatcher->listen('some.event', RetryForAttributeListener::class.'@handle');
         $dispatcher->dispatch('some.event', ['foo']);
 

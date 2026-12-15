@@ -100,7 +100,7 @@ class ProcessDriverSecurityTest extends TestCase
         $factory = new ProcessFactory;
         $factory->fake();
 
-        $deferred = (new ProcessDriver($factory))->defer(fn () => null);
+        $deferred = (new ProcessDriver($factory))->defer(fn (): null => null);
 
         $deferred();
 

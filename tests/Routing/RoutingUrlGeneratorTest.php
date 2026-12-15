@@ -1244,8 +1244,8 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame(
             'https://www.foo.com/bar/concreteTenant/concretePost',
             $url->route('bar', [
-                'tenant' => tap(new RoutableInterfaceStub, fn ($x) => $x->key = 'concreteTenant'),
-                'post' => tap(new RoutableInterfaceStub, fn ($x) => $x->key = 'concretePost'),
+                'tenant' => tap(new RoutableInterfaceStub, fn ($x): string => $x->key = 'concreteTenant'),
+                'post' => tap(new RoutableInterfaceStub, fn ($x): string => $x->key = 'concretePost'),
             ]),
         );
 
@@ -1253,8 +1253,8 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame(
             'https://www.foo.com/bar/concreteTenant/concretePost',
             $url->route('bar', [
-                tap(new RoutableInterfaceStub, fn ($x) => $x->key = 'concreteTenant'),
-                tap(new RoutableInterfaceStub, fn ($x) => $x->key = 'concretePost'),
+                tap(new RoutableInterfaceStub, fn ($x): string => $x->key = 'concreteTenant'),
+                tap(new RoutableInterfaceStub, fn ($x): string => $x->key = 'concretePost'),
             ]),
         );
     }

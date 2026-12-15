@@ -314,7 +314,7 @@ class BladeTest extends TestCase
 
         $compiledFiles = Finder::create()->in(Config::get('view.compiled'))->files();
         $found = collect($compiledFiles)
-            ->contains(fn (SplFileInfo $file) => str_contains($file->getContents(), 'echo "<?php echo e($scriptMessage); ?>" > output.log'));
+            ->contains(fn (SplFileInfo $file): bool => str_contains($file->getContents(), 'echo "<?php echo e($scriptMessage); ?>" > output.log'));
         $this->assertTrue($found);
     }
 

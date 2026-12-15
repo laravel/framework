@@ -18,10 +18,10 @@ class JsonApiRelationshipsInAttributesTest extends TestCase
 
         $router->get('guest/posts', fn () => GuestPostResource::collection(Post::all()));
         $router->get('guest/posts-paginated', fn () => GuestPostResource::collection(Post::paginate(5)));
-        $router->get('guest/posts/{postId}', fn ($postId) => new GuestPostResource(Post::find($postId)));
+        $router->get('guest/posts/{postId}', fn ($postId): GuestPostResource => new GuestPostResource(Post::find($postId)));
         $router->get('guest/posts-with-comments', fn () => GuestPostResource::collection(Post::with('comments')->get()));
         $router->get('attributeless/posts', fn () => AttributelessPostResource::collection(Post::all()));
-        $router->get('attributeless/posts/{postId}', fn ($postId) => new AttributelessPostResource(Post::find($postId)));
+        $router->get('attributeless/posts/{postId}', fn ($postId): AttributelessPostResource => new AttributelessPostResource(Post::find($postId)));
     }
 
     public function testCollectionDoesNotExposeIncludedRelationshipsInAttributes()
@@ -117,7 +117,7 @@ class JsonApiRelationshipsInAttributesTest extends TestCase
      */
     protected function assertIncludedCommentsDoNotExposeCommenter(array $included): void
     {
-        $comments = array_values(array_filter($included, fn ($resource) => $resource['type'] === 'comments'));
+        $comments = array_values(array_filter($included, fn ($resource): bool => $resource['type'] === 'comments'));
 
         $this->assertNotEmpty($comments);
 

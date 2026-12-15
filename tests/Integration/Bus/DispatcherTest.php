@@ -13,7 +13,7 @@ class DispatcherTest extends TestCase
     protected function defineRoutes($router): void
     {
         $router->get('/test', function () {
-            dispatch(fn () => throw new RuntimeException('thrown after response'))
+            dispatch(fn (): never => throw new RuntimeException('thrown after response'))
                 ->afterResponse();
 
             return response('response before dispatch');

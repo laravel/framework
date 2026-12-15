@@ -239,7 +239,7 @@ class DatabaseEloquentHasManyThroughIntegrationTest extends TestCase
 
         foreach ([$ids, new Collection($ids)] as $ids) {
             $this->assertEqualsCanonicalizing([5, 6], $country->posts()->findOrFail($ids)->modelKeys());
-            $this->assertEqualsCanonicalizing([5, 6], $country->posts()->findOr($ids, fn () => $this->fail('Unexpected callback.'))->modelKeys());
+            $this->assertEqualsCanonicalizing([5, 6], $country->posts()->findOr($ids, fn (): never => $this->fail('Unexpected callback.'))->modelKeys());
         }
 
         $country->posts()->whereKey(5)->delete();

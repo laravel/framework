@@ -807,7 +807,7 @@ class LogManagerTest extends TestCase
         $manager = new LogManager($this->app);
 
         $loggerSpy = new LoggerSpy();
-        $manager->extend('spy', fn () => $loggerSpy);
+        $manager->extend('spy', fn (): LoggerSpy => $loggerSpy);
 
         // When
         $logger = $manager->channel('spy');

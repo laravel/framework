@@ -52,11 +52,11 @@ class SendingMarkdownMailTest extends TestCase
         $email = app('mailer')->getSymfonyTransport()->messages()[0]->getOriginalMessage()->toString();
 
         $cid = rtrim(explode(' cid:', (new Stringable($email))->explode("\r\n")
-            ->filter(fn ($line) => str_contains($line, ' content: cid:'))
+            ->filter(fn ($line): bool => str_contains($line, ' content: cid:'))
             ->first())[1], '=');
 
         $filename = explode('Embed file: ', (new Stringable($email))->explode("\r\n")
-            ->filter(fn ($line) => str_contains($line, ' file:'))
+            ->filter(fn ($line): bool => str_contains($line, ' file:'))
             ->first())[1];
 
         // The HTML view is compiled with a different echo format, so its compiled filename has a suffix.

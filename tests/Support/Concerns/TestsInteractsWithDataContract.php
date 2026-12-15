@@ -135,7 +135,7 @@ trait TestsInteractsWithDataContract
         $this->assertTrue($bar);
 
         $this->assertSame('callback-Taylor', $data->whenHas('name', fn ($value): string => 'callback-'.$value));
-        $this->assertSame($data, $data->whenHas('name', fn () => null));
+        $this->assertSame($data, $data->whenHas('name', fn (): null => null));
         $this->assertSame($data, $data->whenHas('missing', fn ($value): string => 'callback-'.$value));
         $this->assertSame('default', $data->whenHas('missing', fn ($value): string => 'callback-'.$value, fn (): string => 'default'));
     }
@@ -292,7 +292,7 @@ trait TestsInteractsWithDataContract
         $this->assertTrue($bar);
 
         $this->assertSame('callback-Taylor', $data->whenFilled('name', fn ($value): string => 'callback-'.$value));
-        $this->assertSame($data, $data->whenFilled('name', fn () => null));
+        $this->assertSame($data, $data->whenFilled('name', fn (): null => null));
         $this->assertSame($data, $data->whenFilled('age', fn ($value): string => 'callback-'.$value));
         $this->assertSame('default', $data->whenFilled('age', fn ($value): string => 'callback-'.$value, fn (): string => 'default'));
     }
@@ -361,7 +361,7 @@ trait TestsInteractsWithDataContract
         $this->assertTrue($default);
 
         $this->assertSame('callback-A', $data->whenEnum('status', TestStringBackedEnum::class, fn ($value): string => 'callback-'.$value->value));
-        $this->assertSame($data, $data->whenEnum('status', TestStringBackedEnum::class, fn () => null));
+        $this->assertSame($data, $data->whenEnum('status', TestStringBackedEnum::class, fn (): null => null));
         $this->assertSame($data, $data->whenEnum('missing', TestStringBackedEnum::class, fn (): string => 'callback'));
         $this->assertSame('default', $data->whenEnum('missing', TestStringBackedEnum::class, fn (): string => 'callback', fn (): string => 'default'));
     }
@@ -423,7 +423,7 @@ trait TestsInteractsWithDataContract
         $this->assertTrue($bar);
 
         $this->assertSame('callback', $data->whenMissing('missing', fn (): string => 'callback'));
-        $this->assertSame($data, $data->whenMissing('missing', fn () => null));
+        $this->assertSame($data, $data->whenMissing('missing', fn (): null => null));
         $this->assertSame($data, $data->whenMissing('name', fn (): string => 'callback'));
         $this->assertSame('default', $data->whenMissing('name', fn (): string => 'callback', fn (): string => 'default'));
     }

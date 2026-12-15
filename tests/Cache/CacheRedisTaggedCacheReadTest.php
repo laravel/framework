@@ -72,7 +72,7 @@ class CacheRedisTaggedCacheReadTest extends TestCase
             'prefix:'.$cache->taggedItemKey(RedisTaggedCache::FLEXIBLE_CREATED_KEY_PREFIX.'key'),
         ], [serialize('cached'), Carbon::now()->getTimestamp()]);
 
-        $this->assertSame('cached', $cache->flexible('key', [60, 120], fn () => $this->fail('The cached value is fresh.')));
+        $this->assertSame('cached', $cache->flexible('key', [60, 120], fn (): never => $this->fail('The cached value is fresh.')));
     }
 
     #[RequiresPhpExtension('redis')]

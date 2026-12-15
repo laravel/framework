@@ -308,7 +308,7 @@ class ExceptionsFacadeTest extends TestCase
             ->withoutExceptionHandling();
 
         Route::get('/', function (): void {
-            rescue(fn () => throw new Exception('Test exception'));
+            rescue(fn (): never => throw new Exception('Test exception'));
         });
 
         $this->expectExceptionObject(new Exception('Test exception'));
@@ -326,7 +326,7 @@ class ExceptionsFacadeTest extends TestCase
             ->withExceptionHandling();
 
         Route::get('/', function (): void {
-            rescue(fn () => throw new Exception('Test exception'));
+            rescue(fn (): never => throw new Exception('Test exception'));
         });
 
         $this->expectExceptionObject(new Exception('Test exception'));
@@ -469,12 +469,12 @@ class ExceptionsFacadeTest extends TestCase
         $this->get('/validation')->assertStatus(200);
 
         Route::get('/model', function (): void {
-            rescue(fn () => throw new ModelNotFoundException());
+            rescue(fn (): never => throw new ModelNotFoundException());
         });
 
         $this->get('/model')->assertStatus(200);
 
-        rescue(fn () => throw new ModelNotFoundException());
+        rescue(fn (): never => throw new ModelNotFoundException());
 
         Exceptions::assertReportedCount(3);
     }
@@ -483,7 +483,7 @@ class ExceptionsFacadeTest extends TestCase
     {
         Exceptions::fake();
 
-        rescue(fn () => throw new Exception('Test exception'));
+        rescue(fn (): never => throw new Exception('Test exception'));
 
         Exceptions::assertReported(Exception::class);
     }
@@ -492,7 +492,7 @@ class ExceptionsFacadeTest extends TestCase
     {
         Exceptions::fake();
 
-        rescue(fn () => throw new Exception('Test exception'), null, false);
+        rescue(fn (): never => throw new Exception('Test exception'), null, false);
 
         Exceptions::assertNothingReported();
     }

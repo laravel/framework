@@ -64,7 +64,7 @@ class AttachableTest extends TestCase
 
         $attachable->toMailAttachment()->attachWith(
             fn ($path, $attachment) => $notification->withPathAttachment($path, $attachment->as, $attachment->mime, $attachment->size()),
-            fn () => null
+            fn (): null => null
         );
 
         $this->assertSame([
@@ -101,7 +101,7 @@ class AttachableTest extends TestCase
         };
 
         $attachable->toMailAttachment()->attachWith(
-            fn () => null,
+            fn (): null => null,
             fn ($data, $attachment) => $notification->withDataAttachment($data(), $attachment->as, $attachment->mime, $attachment->size()),
         );
 

@@ -62,7 +62,7 @@ class TestCachesTest extends TestCase
     public function testCachePrefixAppendsToken(string $prefix, string $token, string $expected)
     {
         Container::getInstance()['config']->set('cache.prefix', $prefix);
-        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn () => $token);
+        Container::getInstance()->make(ParallelTesting::class)->resolveTokenUsing(fn (): string => $token);
 
         $this->assertSame($expected, $this->getParallelSafeCachePrefix());
     }

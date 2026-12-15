@@ -51,7 +51,7 @@ class RelationResolverTest extends TestCase
 
     public function testResolvesClosureReturningNull()
     {
-        $resolver = new RelationResolver('author', fn () => null);
+        $resolver = new RelationResolver('author', fn (): null => null);
 
         $this->assertNull($resolver->handle(new RelationResolverTestModel));
         $this->assertNull($resolver->resourceClass());

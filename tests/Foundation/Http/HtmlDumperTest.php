@@ -96,7 +96,7 @@ class HtmlDumperTest extends TestCase
 
     public function testUnresolvableSource()
     {
-        HtmlDumper::resolveDumpSourceUsing(fn () => null);
+        HtmlDumper::resolveDumpSourceUsing(fn (): null => null);
 
         $output = $this->dump('string');
 

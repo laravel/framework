@@ -149,7 +149,7 @@ class Ably2BroadcasterTest extends TestCase
     {
         $request = new Request(['channel_name' => $channel]);
 
-        $request->setUserResolver(fn () => null);
+        $request->setUserResolver(fn (): null => null);
 
         return $request;
     }

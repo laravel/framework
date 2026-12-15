@@ -52,7 +52,7 @@ class FoundationDevListCommandTest extends TestCase
             ->assertSuccessful();
 
         $this->artisan('dev:list', ['--json' => true])
-            ->expectsOutput(json_encode(array_map(fn ($command) => array_merge($command, [
+            ->expectsOutput(json_encode(array_map(fn ($command): array => array_merge($command, [
                 'source' => $this->formatSource($command['source']),
             ]), DevCommands::commands())))
             ->assertSuccessful();

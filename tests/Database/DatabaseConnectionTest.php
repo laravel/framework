@@ -418,7 +418,7 @@ class DatabaseConnectionTest extends TestCase
             $called++;
         });
 
-        $connection->transaction(fn () => null);
+        $connection->transaction(fn (): null => null);
         $this->assertSame(0, $called);
 
         $connection->transaction(function ($connection): void {
@@ -827,7 +827,7 @@ class DatabaseConnectionTest extends TestCase
         $connection = (new MySqlConnection($writePdo))->setReadPdo($readPdo);
         $connection->useWriteConnectionWhenReading();
 
-        $connection->usingWritePdo(fn () => null);
+        $connection->usingWritePdo(fn (): null => null);
 
         $this->assertSame($writePdo, $connection->getReadPdo());
     }

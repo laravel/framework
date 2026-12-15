@@ -1569,13 +1569,13 @@ class ResourceTest extends TestCase
     {
         $request = new Request(server: ['CONTENT_LENGTH' => '4']);
         $post = new ValidatePostSize;
-        $post->handle($request, fn () => null);
+        $post->handle($request, fn (): null => null);
 
         $this->expectExceptionObject(new PostTooLargeException('The POST data is too large.'));
 
         $request = new Request(server: ['CONTENT_LENGTH' => '2147483640']);
         $post = new ValidatePostSize;
-        $post->handle($request, fn () => null);
+        $post->handle($request, fn (): null => null);
     }
 
     public function testLeadingMergeKeyedValueIsMergedCorrectlyWhenFirstValueIsMissing()

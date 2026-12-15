@@ -57,8 +57,8 @@ PHP);
     public function testOutputIsMappedToArrayInput()
     {
         $input = [
-            'first' => fn () => 1 + 1,
-            'second' => fn () => 2 + 2,
+            'first' => fn (): int => 1 + 1,
+            'second' => fn (): int => 2 + 2,
         ];
 
         $processOutput = Concurrency::driver('process')->run($input);
@@ -128,7 +128,7 @@ PHP);
         $this->expectExceptionObject(new Exception('This is a different exception'));
 
         Concurrency::run([
-            fn () => throw new Exception(
+            fn (): never => throw new Exception(
                 'This is a different exception',
             ),
         ]);
@@ -138,7 +138,7 @@ PHP);
     {
         $this->expectExceptionObject(new ExceptionWithoutParam('Test'));
         Concurrency::run([
-            fn () => throw new ExceptionWithoutParam('Test'),
+            fn (): never => throw new ExceptionWithoutParam('Test'),
         ]);
     }
 
@@ -147,7 +147,7 @@ PHP);
         $this->expectException(ExceptionWithParam::class);
         $this->expectExceptionMessage('API request to https://api.example.com failed with status 400 Bad Request');
         Concurrency::run([
-            fn () => throw new ExceptionWithParam(
+            fn (): never => throw new ExceptionWithParam(
                 'https://api.example.com',
                 400,
                 'Bad Request',
@@ -161,7 +161,7 @@ PHP);
     {
         try {
             Concurrency::run([
-                fn () => throw new ExceptionWithFalseyParam($value),
+                fn (): never => throw new ExceptionWithFalseyParam($value),
             ]);
         } catch (ExceptionWithFalseyParam $e) {
             $this->assertSame($value, $e->value);

@@ -237,7 +237,7 @@ class BroadcastManagerTest extends TestCase
 
         $driver = new stdClass;
 
-        $manager->extend(self::class, static fn () => $driver);
+        $manager->extend(self::class, static fn (): stdClass => $driver);
         $this->assertSame($driver, $manager->connection(self::class));
     }
 
@@ -301,7 +301,7 @@ class BroadcastManagerTest extends TestCase
 
         $driver = new stdClass;
         $manager = new BroadcastManager($app);
-        $manager->extend('log', static fn () => $driver);
+        $manager->extend('log', static fn (): stdClass => $driver);
 
         $this->assertSame($driver, $manager->connection(BroadcastConnectionName::Log));
         $this->assertSame($manager->connection('log'), $manager->connection(BroadcastConnectionName::Log));
@@ -319,7 +319,7 @@ class BroadcastManagerTest extends TestCase
 
         $driver = new stdClass;
         $manager = new BroadcastManager($app);
-        $manager->extend('log', static fn () => $driver);
+        $manager->extend('log', static fn (): stdClass => $driver);
 
         $this->assertSame($driver, $manager->driver(BroadcastConnectionName::Log));
         $this->assertSame($manager->driver('log'), $manager->driver(BroadcastConnectionName::Log));

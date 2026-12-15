@@ -71,7 +71,7 @@ class ExceptionHandlerTest extends TestCase
             }
         };
 
-        Route::get('test-route', fn () => throw $exception);
+        Route::get('test-route', fn (): never => throw $exception);
 
         $this->getJson('test-route')
             ->assertStatus(500)
@@ -130,7 +130,7 @@ class ExceptionHandlerTest extends TestCase
 
     public function testItRendersAuthorizationExceptionsWithStatusButWithoutResponse()
     {
-        Route::get('test-route', fn () => throw (new AuthorizationException())->withStatus(418));
+        Route::get('test-route', fn (): never => throw (new AuthorizationException())->withStatus(418));
 
         // HTTP request...
         $this->get('test-route')
@@ -147,7 +147,7 @@ class ExceptionHandlerTest extends TestCase
 
     public function testItHasFallbackErrorMessageForUnknownStatusCodes()
     {
-        Route::get('test-route', fn () => throw (new AuthorizationException())->withStatus(399));
+        Route::get('test-route', fn (): never => throw (new AuthorizationException())->withStatus(399));
 
         // HTTP request...
         $this->get('test-route')

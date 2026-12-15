@@ -1445,7 +1445,7 @@ class ProcessTest extends TestCase
         $factory->assertRanInOrder([
             'git fetch',
             'git reset --hard origin/main',
-            fn ($process) => str_starts_with($process->command, 'composer install'),
+            fn ($process): bool => str_starts_with($process->command, 'composer install'),
         ]);
     }
 

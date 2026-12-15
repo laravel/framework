@@ -46,7 +46,7 @@ class DatabaseConnectionLostTest extends TestCase
 
         $this->assertFalse($detector->causedByLostConnection(new PDOException('Proxy hiccup')));
 
-        LostConnectionDetector::detectUsing(fn (Throwable $e) => str_contains($e->getMessage(), 'Proxy hiccup'));
+        LostConnectionDetector::detectUsing(fn (Throwable $e): bool => str_contains($e->getMessage(), 'Proxy hiccup'));
 
         $this->assertTrue($detector->causedByLostConnection(new PDOException('SQLSTATE[HY000]: Proxy hiccup')));
         $this->assertTrue($detector->causedByLostConnection(new PDOException('SQLSTATE[HY000]: General error: 2006 MySQL server has gone away')));

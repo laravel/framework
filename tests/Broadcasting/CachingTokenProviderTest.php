@@ -46,7 +46,7 @@ class CachingTokenProviderTest extends TestCase
 
     protected function tokenWithClaims(array $claims): string
     {
-        $encode = fn ($data) => rtrim(strtr(base64_encode(json_encode($data)), '+/', '-_'), '=');
+        $encode = fn ($data): string => rtrim(strtr(base64_encode(json_encode($data)), '+/', '-_'), '=');
 
         return $encode(['alg' => 'none']).'.'.$encode($claims).'.';
     }

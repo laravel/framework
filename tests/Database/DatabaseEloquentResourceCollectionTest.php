@@ -86,7 +86,7 @@ class DatabaseEloquentResourceCollectionTest extends TestCase
         $this->assertInstanceOf(AnonymousResourceCollection::class, $resource);
         $this->assertCount(1, $resource->collection);
 
-        $keyed = (new Collection([$first, $second]))->keyBy(fn ($model) => spl_object_id($model));
+        $keyed = (new Collection([$first, $second]))->keyBy(fn ($model): int => spl_object_id($model));
         $resource = $keyed->toResourceCollection();
 
         $this->assertInstanceOf(AnonymousResourceCollection::class, $resource);

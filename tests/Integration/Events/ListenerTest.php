@@ -19,7 +19,7 @@ class ListenerTest extends TestCase
     public function testClassListenerRunsImmediatelyInsideTransaction()
     {
         $manager = new DatabaseTransactionsManager;
-        $this->app->singleton('db.transactions', fn () => $manager);
+        $this->app->singleton('db.transactions', fn (): DatabaseTransactionsManager => $manager);
 
         Event::listen(ListenerTestEvent::class, ListenerTestListener::class);
 
@@ -44,7 +44,7 @@ class ListenerTest extends TestCase
     public function testClassListenerDoesntRunInsideTransaction()
     {
         $manager = new DatabaseTransactionsManager;
-        $this->app->singleton('db.transactions', fn () => $manager);
+        $this->app->singleton('db.transactions', fn (): DatabaseTransactionsManager => $manager);
 
         Event::listen(ListenerTestEvent::class, ListenerTestListenerAfterCommit::class);
 

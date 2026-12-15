@@ -321,7 +321,7 @@ class HandleExceptionsTest extends TestCase
     public function testIgnoreDeprecationIfLoggingFails()
     {
         $manager = new LogManager($this->app);
-        $manager->extend('capture', fn () => throw new Error('Class "Monolog\Logger" not found'));
+        $manager->extend('capture', fn (): never => throw new Error('Class "Monolog\Logger" not found'));
 
         $this->config->set('logging.channels.null', ['driver' => 'capture']);
         $this->app->instance(LogManager::class, $manager);

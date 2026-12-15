@@ -596,9 +596,9 @@ class JobChainingTest extends QueueTestCase
             new JobChainingNamedTestJob('c2'),
             Bus::batch([
                 new JobChainingTestFailingBatchedJob('fb1'),
-            ])->catch(fn () => JobRunRecorder::recordFailure('batch failed')),
+            ])->catch(fn (): string => JobRunRecorder::recordFailure('batch failed')),
             new JobChainingNamedTestJob('c3'),
-        ])->catch(fn () => JobRunRecorder::recordFailure('chain failed'))->dispatch();
+        ])->catch(fn (): string => JobRunRecorder::recordFailure('chain failed'))->dispatch();
 
         $this->runQueueWorkerCommand(['--stop-when-empty' => true]);
 
@@ -615,9 +615,9 @@ class JobChainingTest extends QueueTestCase
                 new JobChainingTestBatchedJob('b1'),
                 new JobChainingTestFailingBatchedJob('b2'),
                 new JobChainingTestBatchedJob('b3'),
-            ])->allowFailures()->catch(fn () => JobRunRecorder::recordFailure('batch failed')),
+            ])->allowFailures()->catch(fn (): string => JobRunRecorder::recordFailure('batch failed')),
             new JobChainingNamedTestJob('c3'),
-        ])->catch(fn () => JobRunRecorder::recordFailure('chain failed'))->dispatch();
+        ])->catch(fn (): string => JobRunRecorder::recordFailure('chain failed'))->dispatch();
 
         $this->runQueueWorkerCommand(['--stop-when-empty' => true]);
 
@@ -635,9 +635,9 @@ class JobChainingTest extends QueueTestCase
                 new JobChainingTestBatchedJob('b1'),
                 new JobChainingTestFailingBatchedJob('b2'),
                 new JobChainingTestBatchedJob('b3'),
-            ])->allowFailures(false)->catch(fn () => JobRunRecorder::recordFailure('batch failed')),
+            ])->allowFailures(false)->catch(fn (): string => JobRunRecorder::recordFailure('batch failed')),
             new JobChainingNamedTestJob('c3'),
-        ])->catch(fn () => JobRunRecorder::recordFailure('chain failed'))->dispatch();
+        ])->catch(fn (): string => JobRunRecorder::recordFailure('chain failed'))->dispatch();
 
         $this->runQueueWorkerCommand(['--stop-when-empty' => true]);
 

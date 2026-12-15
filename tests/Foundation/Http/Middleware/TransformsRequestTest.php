@@ -21,7 +21,7 @@ class TransformsRequestTest extends TestCase
         $middleware = new $middlewareClass;
         $before = memory_get_usage();
 
-        $middleware->handle($request, fn () => null);
+        $middleware->handle($request, fn (): null => null);
 
         // Copying the 20,000 unchanged inner arrays would require several MiB.
         $this->assertLessThan(1024 * 1024, memory_get_usage() - $before);
@@ -82,7 +82,7 @@ class TransformsRequestTest extends TestCase
 
         $this->expectException(PostTooLargeException::class);
 
-        $middleware->handle(new Request(['foo' => ['bars' => 'value']]), fn () => null);
+        $middleware->handle(new Request(['foo' => ['bars' => 'value']]), fn (): null => null);
     }
 
     public function testKeyBudgetIsSharedAcrossParameterBags()
@@ -97,7 +97,7 @@ class TransformsRequestTest extends TestCase
 
         $this->expectException(PostTooLargeException::class);
 
-        $middleware->handle($request, fn () => null);
+        $middleware->handle($request, fn (): null => null);
     }
 
     public function testKeyBudgetIsSharedAcrossQueryAndFormParameters()
@@ -111,7 +111,7 @@ class TransformsRequestTest extends TestCase
 
         $this->expectException(PostTooLargeException::class);
 
-        $middleware->handle($request, fn () => null);
+        $middleware->handle($request, fn (): null => null);
     }
 
     public function testKeyBudgetResetsWhenMiddlewareIsReused()
@@ -128,7 +128,7 @@ class TransformsRequestTest extends TestCase
         }
 
         try {
-            $middleware->handle(new Request(['12345678901' => 'value']), fn () => null);
+            $middleware->handle(new Request(['12345678901' => 'value']), fn (): null => null);
 
             $this->fail('The key budget should be exceeded.');
         } catch (PostTooLargeException $e) {

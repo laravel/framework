@@ -229,7 +229,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
         Relation::morphMap([], false);
         Eloquent::unsetConnectionResolver();
         Paginator::currentPageResolver(fn (): int => 1);
-        CursorPaginator::currentCursorResolver(fn () => null);
+        CursorPaginator::currentCursorResolver(fn (): null => null);
 
         Str::createUuidsNormally();
         DB::flushQueryLog();
@@ -1912,7 +1912,7 @@ class DatabaseEloquentIntegrationTest extends TestCase
 
         foreach ([$ids, new Collection($ids)] as $ids) {
             $this->assertEqualsCanonicalizing([5, 6], $user->friends()->findOrFail($ids)->modelKeys());
-            $this->assertEqualsCanonicalizing([5, 6], $user->friends()->findOr($ids, fn () => $this->fail('Unexpected callback.'))->modelKeys());
+            $this->assertEqualsCanonicalizing([5, 6], $user->friends()->findOr($ids, fn (): never => $this->fail('Unexpected callback.'))->modelKeys());
         }
 
         $user->friends()->detach(5);

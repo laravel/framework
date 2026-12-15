@@ -151,10 +151,10 @@ class ConcurrencyLimiterTest extends TestCase
 
         $lock = new ConcurrencyLimiterMockThatDoesntRelease($this->repository->getStore(), 'key', 1, 10);
 
-        $lock->block(2, fn () => null);
+        $lock->block(2, fn (): null => null);
 
         try {
-            $lock->block(2, fn () => null, 500);
+            $lock->block(2, fn (): null => null, 500);
             $this->fail('Expected LimiterTimeoutException.');
         } catch (LimiterTimeoutException) {
             // 2s timeout / 500ms faked sleeps advancing Carbon

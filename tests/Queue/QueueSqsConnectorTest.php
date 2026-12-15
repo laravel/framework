@@ -5,6 +5,7 @@ namespace Illuminate\Tests\Queue;
 use Aws\Credentials\Credentials;
 use Closure;
 use GuzzleHttp\Promise\Create;
+use GuzzleHttp\Promise\PromiseInterface;
 use Illuminate\Cache\ArrayStore;
 use Illuminate\Cache\Repository;
 use Illuminate\Queue\AwsCredentialCache;
@@ -67,7 +68,7 @@ class QueueSqsConnectorTest extends TestCase
 
         $provider = fn () => (new AwsCredentialCache(fn () => $repository))->resolve(
             'credentials',
-            fn () => $this->fail('The underlying provider should not be invoked on a cache hit.'),
+            fn (): never => $this->fail('The underlying provider should not be invoked on a cache hit.'),
         );
 
         $this->assertSame('cached-key', $provider()->wait()->getAccessKeyId());
@@ -79,7 +80,7 @@ class QueueSqsConnectorTest extends TestCase
         $repository->forever('credentials', new Credentials('expiring-key', 'expiring-secret', expires: time() + 30));
         $calls = 0;
 
-        $credentials = (new AwsCredentialCache(fn () => $repository))->resolve(
+        $credentials = (new AwsCredentialCache(fn (): Repository => $repository))->resolve(
             'credentials',
             function () use (&$calls) {
                 $calls++;
@@ -96,7 +97,7 @@ class QueueSqsConnectorTest extends TestCase
     public function testCredentialResolutionReusesCredentialsRefreshedByAnotherProcess()
     {
         $repository = new Repository(new ArrayStore);
-        $cache = new AwsCredentialCache(fn () => $repository);
+        $cache = new AwsCredentialCache(fn (): Repository => $repository);
         $calls = 0;
         $provider = function () use (&$calls) {
             $calls++;
@@ -115,7 +116,7 @@ class QueueSqsConnectorTest extends TestCase
     public function testCredentialResolutionCachesCredentialsWithoutAnExpiration()
     {
         $repository = new Repository(new ArrayStore);
-        $cache = new AwsCredentialCache(fn () => $repository);
+        $cache = new AwsCredentialCache(fn (): Repository => $repository);
         $calls = 0;
         $provider = function () use (&$calls) {
             $calls++;
@@ -135,10 +136,10 @@ class QueueSqsConnectorTest extends TestCase
         // A broken cache backend (e.g. Redis down) must behave exactly like a
         // cache miss rather than breaking credential resolution.
         $provider = fn () => (new AwsCredentialCache(
-            fn () => throw new RuntimeException('Cache store is down.'),
+            fn (): never => throw new RuntimeException('Cache store is down.'),
         ))->resolve(
             'credentials',
-            fn () => Create::promiseFor(new Credentials('direct-key', 'direct-secret')),
+            fn (): PromiseInterface => Create::promiseFor(new Credentials('direct-key', 'direct-secret')),
         );
 
         $this->assertSame('direct-key', $provider()->wait()->getAccessKeyId());
@@ -152,11 +153,11 @@ class QueueSqsConnectorTest extends TestCase
         // With the primary store down, the fallback keeps credential fetches
         // deduplicated rather than degrading straight to one fetch per process.
         $provider = fn () => (new AwsCredentialCache(
-            fn () => throw new RuntimeException('Cache store is down.'),
+            fn (): never => throw new RuntimeException('Cache store is down.'),
             fn () => $fallback,
         ))->resolve(
             'credentials',
-            fn () => $this->fail('The underlying provider should not be invoked on a fallback cache hit.'),
+            fn (): never => $this->fail('The underlying provider should not be invoked on a fallback cache hit.'),
         );
 
         $this->assertSame('fallback-key', $provider()->wait()->getAccessKeyId());
@@ -167,13 +168,13 @@ class QueueSqsConnectorTest extends TestCase
         $primary = new Repository(new ArrayStore);
         $fallback = new Repository(new ArrayStore);
 
-        $cache = new AwsCredentialCache(fn () => $primary, fn () => $fallback);
+        $cache = new AwsCredentialCache(fn (): Repository => $primary, fn (): Repository => $fallback);
 
         // The fallback is written through on every set so it is already warm
         // when the primary store becomes unavailable.
         $cache->resolve(
             'credentials',
-            fn () => Create::promiseFor(new Credentials('shared-key', 'shared-secret', expires: time() + 3600)),
+            fn (): PromiseInterface => Create::promiseFor(new Credentials('shared-key', 'shared-secret', expires: time() + 3600)),
         )->wait();
 
         $this->assertSame('shared-key', $primary->get('credentials')->getAccessKeyId());
@@ -188,11 +189,11 @@ class QueueSqsConnectorTest extends TestCase
         $fallback = new Repository(new ArrayStore);
         $fallback->forever('credentials', new Credentials('fallback-key', 'fallback-secret', expires: time() + 3600));
 
-        $cache = new AwsCredentialCache(fn () => $primary, fn () => $fallback);
+        $cache = new AwsCredentialCache(fn (): Repository => $primary, fn (): Repository => $fallback);
 
         $credentials = $cache->resolve(
             'credentials',
-            fn () => $this->fail('The underlying provider should not be invoked on a cache hit.'),
+            fn (): never => $this->fail('The underlying provider should not be invoked on a cache hit.'),
         )->wait();
 
         $this->assertSame('primary-key', $credentials->getAccessKeyId());
@@ -201,11 +202,11 @@ class QueueSqsConnectorTest extends TestCase
     public function testCredentialResolutionFallsBackToADirectFetchWhenEveryCacheStoreIsUnavailable()
     {
         $provider = fn () => (new AwsCredentialCache(
-            fn () => throw new RuntimeException('Cache store is down.'),
-            fn () => throw new RuntimeException('Fallback store is down too.'),
+            fn (): never => throw new RuntimeException('Cache store is down.'),
+            fn (): never => throw new RuntimeException('Fallback store is down too.'),
         ))->resolve(
             'credentials',
-            fn () => Create::promiseFor(new Credentials('direct-key', 'direct-secret')),
+            fn (): PromiseInterface => Create::promiseFor(new Credentials('direct-key', 'direct-secret')),
         );
 
         $this->assertSame('direct-key', $provider()->wait()->getAccessKeyId());

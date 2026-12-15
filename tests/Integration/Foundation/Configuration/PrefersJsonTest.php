@@ -36,7 +36,7 @@ class PrefersJsonTest extends TestCase
 
     public function testThrownExceptionRendersAsJsonUnderWildcardAccept()
     {
-        Route::get('boom', fn () => throw new Exception('boom'));
+        Route::get('boom', fn (): never => throw new Exception('boom'));
 
         $this->get('boom', ['Accept' => '*/*'])
             ->assertInternalServerError()

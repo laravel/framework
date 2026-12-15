@@ -167,7 +167,7 @@ class FilesystemManagerTest extends TestCase
 
     public function testS3PreservesExistingCredentialConfigurations()
     {
-        foreach ([false, ['key' => 'key', 'secret' => 'secret'], fn () => null] as $credentials) {
+        foreach ([false, ['key' => 'key', 'secret' => 'secret'], fn (): null => null] as $credentials) {
             $this->assertSame($credentials, $this->s3Config(['credentials' => $credentials])['credentials']);
         }
 
@@ -781,7 +781,7 @@ class FilesystemManagerTest extends TestCase
 
         $driver = new stdClass;
 
-        $manager->extend(self::class, static fn () => $driver);
+        $manager->extend(self::class, static fn (): stdClass => $driver);
         $this->assertSame($driver, $manager->disk(self::class));
     }
 

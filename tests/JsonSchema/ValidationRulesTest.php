@@ -478,14 +478,14 @@ class ValidationRulesTest extends TestCase
 
     public function test_a_schema_within_the_node_limit_builds_rules()
     {
-        $schema = $this->schema(fn ($s) => array_fill(0, JsonSchema::MAX_NODES, $s->string()));
+        $schema = $this->schema(fn ($s): array => array_fill(0, JsonSchema::MAX_NODES, $s->string()));
 
         $this->assertCount(JsonSchema::MAX_NODES, JsonSchema::rules($schema));
     }
 
     public function test_a_schema_beyond_the_node_limit_is_refused()
     {
-        $schema = $this->schema(fn ($s) => array_fill(0, JsonSchema::MAX_NODES + 1, $s->string()));
+        $schema = $this->schema(fn ($s): array => array_fill(0, JsonSchema::MAX_NODES + 1, $s->string()));
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('it expands beyond ['.JsonSchema::MAX_NODES.'] fragments');

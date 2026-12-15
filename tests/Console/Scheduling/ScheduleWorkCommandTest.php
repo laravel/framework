@@ -64,7 +64,7 @@ class ScheduleWorkCommandTest extends TestCase
 
             // Wire the command up to a fake signal registry so we can simulate a
             // signal being delivered without sending a real one to the process.
-            (fn () => $this->signals = new Signals($registry))->call($command);
+            (fn (): Signals => $this->signals = new Signals($registry))->call($command);
 
             $command->callListenForSignals();
 
