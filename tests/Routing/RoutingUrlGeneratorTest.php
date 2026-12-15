@@ -753,7 +753,7 @@ class RoutingUrlGeneratorTest extends TestCase
             Request::create('http://www.foo.com/subdir/current')
         );
 
-        $url->forceRootUrl('http://www.foo.com/subdir');
+        $url->useOrigin('http://www.foo.com/subdir');
 
         $url->getRequest()->headers->set('referer', 'http://www.foo.com/subdir/dashboard?x=1');
         $this->assertSame('/dashboard', $url->previousPath());

@@ -763,19 +763,6 @@ class UrlGenerator implements UrlGeneratorContract
      */
     public function useOrigin(?string $root)
     {
-        $this->forceRootUrl($root);
-    }
-
-    /**
-     * Set the forced root URL.
-     *
-     * @param  string|null  $root
-     * @return void
-     *
-     * @deprecated Use useOrigin
-     */
-    public function forceRootUrl($root)
-    {
         $this->forcedRoot = $root ? rtrim($root, '/') : null;
 
         $this->cachedRoot = null;
