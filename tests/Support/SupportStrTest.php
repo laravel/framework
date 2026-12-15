@@ -1231,6 +1231,7 @@ class SupportStrTest extends TestCase
         $this->assertSame('ム', Str::squish('   ム    '));
         $this->assertSame('laravel php framework', Str::squish('laravelㅤㅤㅤphpㅤframework'));
         $this->assertSame('laravel php framework', Str::squish('laravelᅠᅠᅠᅠᅠᅠᅠᅠᅠᅠphpᅠᅠframework'));
+        $this->assertSame('a b', Str::squish('a'.str_repeat(' ', 100000).'b'));
     }
 
     public function testStudly()
