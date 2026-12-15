@@ -88,7 +88,7 @@ class BladeComponentsTestComponent extends Component
         return '';
     }
 
-    public function shouldRender()
+    public function shouldRender(): bool
     {
         return false;
     }

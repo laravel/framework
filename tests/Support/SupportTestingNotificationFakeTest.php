@@ -305,7 +305,7 @@ class NotificationWithFalsyShouldSendStub extends Notification
         return ['mail'];
     }
 
-    public function shouldSend($notifiable, $channel)
+    public function shouldSend($notifiable, $channel): bool
     {
         return false;
     }
@@ -318,7 +318,7 @@ class NotificationWithShouldSendAndStringViaStub extends Notification
         return 'mail';
     }
 
-    public function shouldSend($notifiable, $channel)
+    public function shouldSend($notifiable, $channel): bool
     {
         return true;
     }

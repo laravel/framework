@@ -1095,7 +1095,7 @@ class ShouldntRetryExceptionHandler implements ExceptionHandler
         //
     }
 
-    public function shouldReport(\Throwable $e)
+    public function shouldReport(\Throwable $e): bool
     {
         return true;
     }
@@ -1110,7 +1110,7 @@ class ShouldntRetryExceptionHandler implements ExceptionHandler
         //
     }
 
-    public function shouldStopRetries(\Throwable $e)
+    public function shouldStopRetries(\Throwable $e): bool
     {
         return true;
     }

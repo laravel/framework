@@ -611,7 +611,7 @@ class NotificationChannelManagerTestCancelledNotification extends Notification
         return $this->line('test')->action('Text', 'url');
     }
 
-    public function shouldSend($notifiable, $channel)
+    public function shouldSend($notifiable, $channel): bool
     {
         return false;
     }
@@ -629,7 +629,7 @@ class NotificationChannelManagerTestNotCancelledNotification extends Notificatio
         return $this->line('test')->action('Text', 'url');
     }
 
-    public function shouldSend($notifiable, $channel)
+    public function shouldSend($notifiable, $channel): bool
     {
         return true;
     }

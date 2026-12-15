@@ -4463,7 +4463,7 @@ class ExceptionHandlerWithoutContextForException implements ExceptionHandler
         }
     }
 
-    public function shouldReport(Throwable $e)
+    public function shouldReport(Throwable $e): bool
     {
         return true;
     }
@@ -4486,7 +4486,7 @@ class ExceptionHandlerWithoutReportable implements ExceptionHandler
         //
     }
 
-    public function shouldReport(Throwable $e)
+    public function shouldReport(Throwable $e): bool
     {
         return true;
     }
@@ -4611,7 +4611,7 @@ class ExceptionHandlerThatThrowsFromContextForException implements ExceptionHand
         }
     }
 
-    public function shouldReport(Throwable $e)
+    public function shouldReport(Throwable $e): bool
     {
         return true;
     }
@@ -4645,7 +4645,7 @@ class GuardThatCountsUserRetrievals implements \Illuminate\Contracts\Auth\Guard
         return $this->user ??= new GenericUser(['id' => 'abc123']);
     }
 
-    public function validate(array $credentials = [])
+    public function validate(array $credentials = []): bool
     {
         return true;
     }

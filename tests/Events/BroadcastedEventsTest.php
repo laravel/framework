@@ -225,7 +225,7 @@ class AlwaysBroadcastEvent implements ShouldBroadcast
 
 class BroadcastFalseCondition extends BroadcastEvent
 {
-    public function broadcastWhen()
+    public function broadcastWhen(): bool
     {
         return false;
     }
