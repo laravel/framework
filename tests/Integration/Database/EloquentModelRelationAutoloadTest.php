@@ -156,6 +156,35 @@ class EloquentModelRelationAutoloadTest extends DatabaseTestCase
         DB::disableQueryLog();
     }
 
+    public function testNestedRelationAutoloadForCachedCollection()
+    {
+        Model::automaticallyEagerLoadRelationships();
+
+        foreach (range(1, 3) as $ignored) {
+            Post::create()->comments()->create(['parent_id' => null])->likes()->create();
+        }
+
+        $cache = new Repository(new ArrayStore(serializesValues: true));
+
+        $cache->forever('posts', Post::with('comments')->get());
+
+        $posts = $cache->get('posts');
+
+        DB::enableQueryLog();
+
+        foreach ($posts as $post) {
+            foreach ($post->comments as $comment) {
+                $this->assertCount(1, $comment->likes);
+            }
+        }
+
+        $this->assertCount(1, DB::getQueryLog());
+
+        Model::automaticallyEagerLoadRelationships(false);
+
+        DB::disableQueryLog();
+    }
+
     public function testRelationAutoloadChainLoadsModelsOfTheGivenClass()
     {
         $post = Post::create();
