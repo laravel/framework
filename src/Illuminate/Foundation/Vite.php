@@ -157,6 +157,13 @@ class Vite implements Htmlable
     protected $prefetchRoute = null;
 
     /**
+     * The entrypoints to prefetch from the prefetch route, instead of those passed to Vite.
+     *
+     * @var string[]|null
+     */
+    protected $prefetchRouteEntrypoints = null;
+
+    /**
      * Get the preloaded assets.
      *
      * @return array
@@ -400,11 +407,13 @@ class Vite implements Htmlable
      * Fetch the assets to prefetch from the given URI instead of writing them to the HTML.
      *
      * @param  string|null  $uri
+     * @param  string[]|null  $entrypoints
      * @return $this
      */
-    public function usePrefetchRoute($uri = '_vite/prefetch')
+    public function usePrefetchRoute($uri = '_vite/prefetch', $entrypoints = null)
     {
         $this->prefetchRoute = $uri;
+        $this->prefetchRouteEntrypoints = $entrypoints;
 
         return $this;
     }
@@ -523,7 +532,7 @@ class Vite implements Htmlable
         }
 
         if ($this->prefetchRoute !== null) {
-            return new HtmlString($base.$this->makePrefetchRouteScript($entrypoints->all(), $buildDirectory));
+            return new HtmlString($base.$this->makePrefetchRouteScript($this->prefetchRouteEntrypoints ?? $entrypoints->all(), $buildDirectory));
         }
 
         return $this->makePrefetchScript($this->prefetchAssets($entrypoints->all(), $buildDirectory), $base);
