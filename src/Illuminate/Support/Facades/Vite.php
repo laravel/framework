@@ -21,7 +21,7 @@ namespace Illuminate\Support\Facades;
  * @method static \Illuminate\Foundation\Vite useWaterfallPrefetching(int|null $concurrency = null)
  * @method static \Illuminate\Foundation\Vite useAggressivePrefetching()
  * @method static \Illuminate\Foundation\Vite usePrefetchStrategy(string|null $strategy, array $config = [])
- * @method static \Illuminate\Foundation\Vite usePrefetchRoute(string|null $uri = '_vite/prefetch', string[]|null $entrypoints = null)
+ * @method static \Illuminate\Foundation\Vite usePrefetchRoute(string|string[] $entrypoints, string $uri = '_vite/prefetch')
  * @method static string|null prefetchRoute()
  * @method static array prefetchAssets(string[] $entrypoints, string|null $buildDirectory = null)
  * @method static \Illuminate\Http\JsonResponse handlePrefetchRequest(\Illuminate\Http\Request $request)

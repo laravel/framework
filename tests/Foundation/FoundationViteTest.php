@@ -1485,10 +1485,6 @@ class FoundationViteTest extends TestCase
         $this->get(str_replace('signature=', 'signature=tampered', $url))->assertForbidden();
 
         $withPage = (string) ViteFacade::withEntryPoints(['resources/js/app.js', 'resources/js/Pages/Auth/Login.vue'])->toHtml();
-        $this->assertStringNotContainsString($matches[1], $withPage);
-
-        ViteFacade::usePrefetchRoute(entrypoints: ['resources/js/app.js']);
-        $withPage = (string) ViteFacade::withEntryPoints(['resources/js/app.js', 'resources/js/Pages/Auth/Login.vue'])->toHtml();
         $this->assertStringContainsString("fetch('{$matches[1]}'", $withPage);
 
         $this->cleanViteManifest($buildDir);
@@ -1496,7 +1492,7 @@ class FoundationViteTest extends TestCase
 
     protected function usePrefetchRoute($app)
     {
-        $app->make(Vite::class)->usePrefetchRoute();
+        $app->make(Vite::class)->usePrefetchRoute('resources/js/app.js');
     }
 
     public function testItHandlesSpecifyingPageWithAppJs()
