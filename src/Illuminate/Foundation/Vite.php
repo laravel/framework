@@ -1173,7 +1173,7 @@ class Vite implements Htmlable
             return static::$manifestHashes[$path];
         }
 
-        if (! is_file($path) || ! $hash = md5_file($path)) {
+        if (! is_file($path) || ! $hash = hash_file('xxh128', $path)) {
             return null;
         }
 
