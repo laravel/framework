@@ -998,6 +998,7 @@ class Collection extends BaseCollection implements QueueableCollection
 
     /**
      * Prepare the object after unserialization.
+     * 
      * @return void
      */
     public function __wakeup()
