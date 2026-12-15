@@ -24,6 +24,7 @@ namespace Illuminate\Support\Facades;
  * @method static \Illuminate\Foundation\Vite usePrefetchRoute(string|null $uri = '_vite/prefetch')
  * @method static string|null prefetchRoute()
  * @method static array prefetchAssets(string[] $entrypoints, string|null $buildDirectory = null)
+ * @method static \Illuminate\Http\JsonResponse handlePrefetchRequest(\Illuminate\Http\Request $request)
  * @method static \Illuminate\Support\HtmlString|void reactRefresh()
  * @method static string|null devServerUrl()
  * @method static string asset(string $asset, string|null $buildDirectory = null)

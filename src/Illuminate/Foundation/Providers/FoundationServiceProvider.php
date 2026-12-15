@@ -100,14 +100,7 @@ class FoundationServiceProvider extends AggregateServiceProvider
                 return;
             }
 
-            Route::get($uri, function (Request $request) {
-                abort_unless($request->hasValidSignature(), 403);
-
-                return response()->json(app(Vite::class)->prefetchAssets(
-                    (array) $request->query('entrypoints', []),
-                    $request->query('build'),
-                ))->header('Cache-Control', 'public, max-age=31536000, immutable');
-            })->name('vite.prefetch');
+            Route::get($uri, [Vite::class, 'handlePrefetchRequest'])->name('vite.prefetch');
         });
     }
 

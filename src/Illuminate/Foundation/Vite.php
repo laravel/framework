@@ -3,6 +3,8 @@
 namespace Illuminate\Foundation;
 
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\HtmlString;
@@ -655,6 +657,22 @@ class Vite implements Htmlable
                     </script>
                     HTML),
             }));
+    }
+
+    /**
+     * Respond with the assets to prefetch for a signed prefetch route request.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return \Illuminate\Http\JsonResponse
+     */
+    public function handlePrefetchRequest(Request $request)
+    {
+        abort_unless($request->hasValidSignature(), 403);
+
+        return new JsonResponse($this->prefetchAssets(
+            (array) $request->query('entrypoints', []),
+            $request->query('build'),
+        ), 200, ['Cache-Control' => 'public, max-age=31536000, immutable']);
     }
 
     /**
