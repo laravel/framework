@@ -81,7 +81,7 @@ class FoundationServiceProvider extends AggregateServiceProvider
             );
         }
 
-        $this->registerVitePrefetchEndpoint();
+        $this->registerVitePrefetchRoute();
     }
 
     /**
@@ -89,7 +89,7 @@ class FoundationServiceProvider extends AggregateServiceProvider
      *
      * @return void
      */
-    protected function registerVitePrefetchEndpoint()
+    protected function registerVitePrefetchRoute()
     {
         if ($this->app instanceof CachesRoutes && $this->app->routesAreCached()) {
             return;
