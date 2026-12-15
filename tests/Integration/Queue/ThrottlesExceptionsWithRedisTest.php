@@ -189,7 +189,7 @@ class CircuitBreakerWithRedisTestJob
         throw new Exception;
     }
 
-    public function middleware()
+    public function middleware(): array
     {
         return [(new ThrottlesExceptionsWithRedis(2, 10 * 60))->by($this->key)];
     }
@@ -210,7 +210,7 @@ class CircuitBreakerWithRedisSuccessfulJob
         static::$handled = true;
     }
 
-    public function middleware()
+    public function middleware(): array
     {
         return [(new ThrottlesExceptionsWithRedis(2, 10 * 60))->by($this->key)];
     }

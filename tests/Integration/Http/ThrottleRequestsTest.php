@@ -120,7 +120,7 @@ class ThrottleRequestsTest extends TestCase
         $this->assertSame('Illuminate\Routing\Middleware\ThrottleRequests:60,1,foo', $signature);
     }
 
-    public static function perMinuteThrottlingDataSet()
+    public static function perMinuteThrottlingDataSet(): array
     {
         return [
             [ThrottleRequests::using('test')],

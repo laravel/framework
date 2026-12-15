@@ -443,7 +443,7 @@ class RateLimitedSerializedPropertyTestJob
         static::$handled = true;
     }
 
-    public function middleware()
+    public function middleware(): array
     {
         return [];
     }
@@ -470,7 +470,7 @@ class RateLimitedTestJobUsingBackedEnum
         static::$handled = true;
     }
 
-    public function middleware()
+    public function middleware(): array
     {
         return [new RateLimited(BackedEnumNamedRateLimited::FOO)];
     }
@@ -487,7 +487,7 @@ class RateLimitedTestJobUsingUnitEnum
         static::$handled = true;
     }
 
-    public function middleware()
+    public function middleware(): array
     {
         return [new RateLimited(UnitEnumNamedRateLimited::LARAVEL)];
     }

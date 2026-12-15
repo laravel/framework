@@ -142,7 +142,7 @@ class ModelWithUuidPrimaryKey extends Eloquent
 
     protected $guarded = [];
 
-    public function uniqueIds()
+    public function uniqueIds(): array
     {
         return [$this->getKeyName(), 'foo', 'bar'];
     }
@@ -156,7 +156,7 @@ class ModelUpsertWithUuidPrimaryKey extends Eloquent
 
     protected $guarded = [];
 
-    public function uniqueIds()
+    public function uniqueIds(): array
     {
         return [$this->getKeyName()];
     }
@@ -170,7 +170,7 @@ class ModelWithUlidPrimaryKey extends Eloquent
 
     protected $guarded = [];
 
-    public function uniqueIds()
+    public function uniqueIds(): array
     {
         return [$this->getKeyName(), 'foo', 'bar'];
     }
@@ -184,7 +184,7 @@ class ModelWithoutUuidPrimaryKey extends Eloquent
 
     protected $guarded = [];
 
-    public function uniqueIds()
+    public function uniqueIds(): array
     {
         return ['foo', 'bar'];
     }

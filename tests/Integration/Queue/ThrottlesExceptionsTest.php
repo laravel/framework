@@ -435,7 +435,7 @@ class CircuitBreakerTestJob
         throw new Exception;
     }
 
-    public function middleware()
+    public function middleware(): array
     {
         return [(new ThrottlesExceptions(2, 10 * 60))->by('test')];
     }
@@ -454,7 +454,7 @@ class CircuitBreakerSkipJob
         throw new Exception;
     }
 
-    public function middleware()
+    public function middleware(): array
     {
         return [(new ThrottlesExceptions(2, 10 * 60))->deleteWhen(Exception::class)];
     }
@@ -473,7 +473,7 @@ class CircuitBreakerFailedJob
         throw new Exception;
     }
 
-    public function middleware()
+    public function middleware(): array
     {
         return [(new ThrottlesExceptions(2, 10 * 60))->failWhen(Exception::class)];
     }
@@ -490,7 +490,7 @@ class CircuitBreakerSuccessfulJob
         static::$handled = true;
     }
 
-    public function middleware()
+    public function middleware(): array
     {
         return [(new ThrottlesExceptions(2, 10 * 60))->by('test')];
     }

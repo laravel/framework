@@ -4047,7 +4047,7 @@ class ModelWithUniqueStringIds extends Eloquent
 
     protected $table = 'users_having_uuids';
 
-    protected function casts()
+    protected function casts(): array
     {
         return [
             'role' => IntBackedRole::class,
@@ -4060,7 +4060,7 @@ class ModelWithUniqueStringIds extends Eloquent
         'role_string' => StringBackedRole::User,
     ];
 
-    public function uniqueIds()
+    public function uniqueIds(): array
     {
         return ['uuid'];
     }

@@ -107,7 +107,7 @@ class PhpRedisBackoffTest extends TestCase
         ]))->connection();
     }
 
-    public static function phpRedisBackoffAlgorithmsProvider()
+    public static function phpRedisBackoffAlgorithmsProvider(): array
     {
         if (! class_exists(Redis::class)) {
             return [];

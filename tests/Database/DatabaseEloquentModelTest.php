@@ -4015,7 +4015,7 @@ class EloquentNonPrimaryUuidModelStub extends EloquentModelStub
         return 'id';
     }
 
-    public function uniqueIds()
+    public function uniqueIds(): array
     {
         return ['uuid'];
     }
@@ -4043,7 +4043,7 @@ class EloquentNonPrimaryUlidModelStub extends EloquentModelStub
         return 'id';
     }
 
-    public function uniqueIds()
+    public function uniqueIds(): array
     {
         return ['ulid'];
     }

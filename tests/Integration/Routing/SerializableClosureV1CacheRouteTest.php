@@ -21,7 +21,7 @@ class SerializableClosureV1CacheRouteTest extends TestCase
 
     /** {@inheritDoc} */
     #[\Override]
-    protected function getPackageProviders($app)
+    protected function getPackageProviders($app): array
     {
         return [
             \Illuminate\Foundation\Support\Providers\RouteServiceProvider::class,

@@ -639,7 +639,7 @@ class NotificationChannelManagerTestQueuedNotification extends Notification impl
 {
     use Queueable;
 
-    public function via()
+    public function via(): array
     {
         return ['test'];
     }
@@ -654,7 +654,7 @@ class NotificationChannelManagerTestQueuedNotificationWithTwoChannels extends No
 {
     use Queueable;
 
-    public function via()
+    public function via(): array
     {
         return ['test', 'test2'];
     }
@@ -669,7 +669,7 @@ class NotificationChannelManagerTestQueuedNotificationWithMessageGroupMethod ext
 {
     use Queueable;
 
-    public function via()
+    public function via(): array
     {
         return ['test', 'test2'];
     }
@@ -689,7 +689,7 @@ class NotificationChannelManagerTestQueuedNotificationWithMessageGroups extends 
 {
     use Queueable;
 
-    public function via()
+    public function via(): array
     {
         return ['test', 'test2'];
     }
@@ -718,7 +718,7 @@ class NotificationChannelManagerTestQueuedNotificationWithDeduplicators extends 
         'test2' => 'deduplication-id-2',
     ];
 
-    public function via()
+    public function via(): array
     {
         return ['test', 'test2'];
     }
@@ -742,7 +742,7 @@ class NotificationChannelManagerTestQueuedNotificationWithDeduplicationId extend
 {
     use Queueable;
 
-    public function via()
+    public function via(): array
     {
         return ['test', 'test2'];
     }
