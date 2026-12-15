@@ -248,6 +248,10 @@ class File implements Rule, DataAwareRule, ValidatorAwareRule
 
         $size = strtolower(trim($size));
 
+        if (preg_match('/^([0-9]+)b$/', $size, $matches)) {
+            return $matches[1] / 1024;
+        }
+
         $value = (float) $size;
 
         return round(match (true) {

@@ -6,6 +6,7 @@ use Illuminate\Http\UploadedFile;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\Rules\File;
+use InvalidArgumentException;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\TestWith;
 
@@ -206,5 +207,40 @@ class FileValidationTest extends TestCase
 
         $this->assertTrue($validator->fails());
         $this->assertSame(['Invalid file encoding'], $validator->messages()->all());
+    }
+
+    public function test_file_size_limits_in_bytes(): void
+    {
+        $file = UploadedFile::fake()->createWithContent('sample.txt', str_repeat('a', 1023));
+
+        $passes = fn ($rule) => Validator::make(['file' => $file], ['file' => $rule])->passes();
+
+        $this->assertTrue($passes(File::default()->size('1023B')));
+        $this->assertFalse($passes(File::default()->size('1024B')));
+        $this->assertTrue($passes(File::default()->min('1000b')));
+        $this->assertFalse($passes(File::default()->min('1024B')));
+        $this->assertTrue($passes(File::default()->max('1023B')));
+        $this->assertFalse($passes(File::default()->max('1022B')));
+        $this->assertTrue($passes(File::default()->between('1023B', '1kb')));
+        $this->assertFalse($passes(File::default()->between('1B', '1022B')));
+        $this->assertFalse($passes(File::default()->min(1)));
+    }
+
+    public function test_byte_limits_preserve_existing_megabyte_limits(): void
+    {
+        $file = UploadedFile::fake()->createWithContent('sample.txt', str_repeat('a', 1_000_000));
+
+        $this->assertTrue(Validator::make(['file' => $file], ['file' => File::default()->min('1000000B')])->passes());
+        $this->assertFalse(Validator::make(['file' => $file], ['file' => File::default()->min('1mb')])->passes());
+    }
+
+    #[TestWith(['1.5B'])]
+    #[TestWith(['-1B'])]
+    #[TestWith(['invalidB'])]
+    public function test_invalid_byte_limits_are_rejected(string $limit): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+
+        File::default()->max($limit);
     }
 }
