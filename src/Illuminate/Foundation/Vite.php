@@ -4,6 +4,7 @@ namespace Illuminate\Foundation;
 
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Js;
 use Illuminate\Support\Str;
@@ -138,6 +139,13 @@ class Vite implements Htmlable
      * @var string
      */
     protected $prefetchEvent = 'load';
+
+    /**
+     * The URI that serves the assets to prefetch, instead of writing them to the HTML.
+     *
+     * @var string|null
+     */
+    protected $prefetchEndpoint = null;
 
     /**
      * Get the preloaded assets.
@@ -380,6 +388,29 @@ class Vite implements Htmlable
     }
 
     /**
+     * Fetch the assets to prefetch from the given URI instead of writing them to the HTML.
+     *
+     * @param  string|null  $uri
+     * @return $this
+     */
+    public function usePrefetchEndpoint($uri = '_vite/prefetch')
+    {
+        $this->prefetchEndpoint = $uri;
+
+        return $this;
+    }
+
+    /**
+     * Get the URI that serves the assets to prefetch.
+     *
+     * @return string|null
+     */
+    public function prefetchEndpoint()
+    {
+        return $this->prefetchEndpoint;
+    }
+
+    /**
      * Generate Vite tags for an entrypoint.
      *
      * @param  string|string[]  $entrypoints
@@ -482,51 +513,11 @@ class Vite implements Htmlable
             return new HtmlString($base);
         }
 
-        $discoveredImports = [];
+        if ($this->prefetchEndpoint !== null) {
+            return new HtmlString($base.$this->makePrefetchEndpointScript($entrypoints->all(), $buildDirectory));
+        }
 
-        return (new Collection($entrypoints))
-            ->flatMap(fn ($entrypoint) => (new Collection($manifest[$entrypoint]['dynamicImports'] ?? []))
-                ->map(fn ($import) => $manifest[$import])
-                ->filter(fn ($chunk): bool => str_ends_with($chunk['file'], '.js') || str_ends_with($chunk['file'], '.css'))
-                ->flatMap($f = function ($chunk) use (&$f, $manifest, &$discoveredImports) {
-                    return (new Collection([...$chunk['imports'] ?? [], ...$chunk['dynamicImports'] ?? []]))
-                        ->reject(function ($import) use (&$discoveredImports): bool {
-                            if (isset($discoveredImports[$import])) {
-                                return true;
-                            }
-
-                            return ! $discoveredImports[$import] = true;
-                        })
-                        ->reduce(
-                            fn ($chunks, $import) => $chunks->merge(
-                                $f($manifest[$import])
-                            ), new Collection([$chunk]))
-                        ->merge((new Collection($chunk['css'] ?? []))->map(
-                            fn ($css) => (new Collection($manifest))->first(fn ($chunk): bool => $chunk['file'] === $css) ?? [
-                                'file' => $css,
-                            ],
-                        ));
-                })
-                ->map(function ($chunk) use ($buildDirectory, $manifest) {
-                    return (new Collection([
-                        ...$this->resolvePreloadTagAttributes(
-                            $chunk['src'] ?? null,
-                            $url = $this->assetPath("{$buildDirectory}/{$chunk['file']}"),
-                            $chunk,
-                            $manifest,
-                        ),
-                        'rel' => 'prefetch',
-                        'fetchpriority' => 'low',
-                        'href' => $url,
-                    ]))->reject(
-                        fn ($value) => in_array($value, [null, false], true)
-                    )->mapWithKeys(fn ($value, $key): array => [
-                        $key = (is_int($key) ? $value : $key) => $value === true ? $key : $value,
-                    ])->all();
-                })
-                ->reject(fn ($attributes): bool => isset($this->preloadedAssets[$attributes['href']])))
-            ->unique('href')
-            ->values()
+        return (new Collection($this->prefetchAssets($entrypoints->all(), $buildDirectory)))
             ->pipe(fn ($assets) => with(Js::from($assets), fn ($assets) => match ($this->prefetchStrategy) {
                 'waterfall' => new HtmlString($base.<<<HTML
 
@@ -592,6 +583,132 @@ class Vite implements Htmlable
                     </script>
                     HTML),
             }));
+    }
+
+    /**
+     * Get the attributes of the assets to prefetch for the given entrypoints.
+     *
+     * @param  string[]  $entrypoints
+     * @param  string|null  $buildDirectory
+     * @return array<int, array<string, string>>
+     */
+    public function prefetchAssets($entrypoints, $buildDirectory = null)
+    {
+        $buildDirectory ??= $this->buildDirectory;
+        $manifest = $this->manifest($buildDirectory);
+        $discoveredImports = [];
+
+        return (new Collection($entrypoints))
+            ->flatMap(fn ($entrypoint) => (new Collection($manifest[$entrypoint]['dynamicImports'] ?? []))
+                ->map(fn ($import) => $manifest[$import])
+                ->filter(fn ($chunk): bool => str_ends_with($chunk['file'], '.js') || str_ends_with($chunk['file'], '.css'))
+                ->flatMap($f = function ($chunk) use (&$f, $manifest, &$discoveredImports) {
+                    return (new Collection([...$chunk['imports'] ?? [], ...$chunk['dynamicImports'] ?? []]))
+                        ->reject(function ($import) use (&$discoveredImports): bool {
+                            if (isset($discoveredImports[$import])) {
+                                return true;
+                            }
+
+                            return ! $discoveredImports[$import] = true;
+                        })
+                        ->reduce(
+                            fn ($chunks, $import) => $chunks->merge(
+                                $f($manifest[$import])
+                            ), new Collection([$chunk]))
+                        ->merge((new Collection($chunk['css'] ?? []))->map(
+                            fn ($css) => (new Collection($manifest))->first(fn ($chunk): bool => $chunk['file'] === $css) ?? [
+                                'file' => $css,
+                            ],
+                        ));
+                })
+                ->map(function ($chunk) use ($buildDirectory, $manifest) {
+                    return (new Collection([
+                        ...$this->resolvePreloadTagAttributes(
+                            $chunk['src'] ?? null,
+                            $url = $this->assetPath("{$buildDirectory}/{$chunk['file']}"),
+                            $chunk,
+                            $manifest,
+                        ),
+                        'rel' => 'prefetch',
+                        'fetchpriority' => 'low',
+                        'href' => $url,
+                    ]))->reject(
+                        fn ($value) => in_array($value, [null, false], true)
+                    )->mapWithKeys(fn ($value, $key): array => [
+                        $key = (is_int($key) ? $value : $key) => $value === true ? $key : $value,
+                    ])->all();
+                })
+                ->reject(fn ($attributes): bool => isset($this->preloadedAssets[$attributes['href']])))
+            ->unique('href')
+            ->values()
+            ->all();
+    }
+
+    /**
+     * Make the script that fetches the assets to prefetch from the prefetch endpoint.
+     *
+     * @param  string[]  $entrypoints
+     * @param  string  $buildDirectory
+     * @return string
+     */
+    protected function makePrefetchEndpointScript($entrypoints, $buildDirectory)
+    {
+        $url = Js::from(URL::signedRoute('vite.prefetch', [
+            'entrypoints' => $entrypoints,
+            'build' => $buildDirectory,
+            'v' => $this->manifestHash($buildDirectory),
+        ]));
+
+        $concurrency = $this->prefetchStrategy === 'waterfall' ? $this->prefetchConcurrently : 'Infinity';
+
+        return <<<HTML
+
+            <script{$this->nonceAttribute()}>
+                 window.addEventListener('{$this->prefetchEvent}', () => window.setTimeout(() => {
+                    const makeLink = (asset) => {
+                        const link = document.createElement('link')
+
+                        Object.keys(asset).forEach((attribute) => {
+                            link.setAttribute(attribute, asset[attribute])
+                        })
+
+                        return link
+                    }
+
+                    const loadNext = (assets, count) => window.setTimeout(() => {
+                        if (count > assets.length) {
+                            count = assets.length
+
+                            if (count === 0) {
+                                return
+                            }
+                        }
+
+                        const fragment = new DocumentFragment
+
+                        while (count > 0) {
+                            const link = makeLink(assets.shift())
+                            fragment.append(link)
+                            count--
+
+                            if (assets.length) {
+                                link.onload = () => loadNext(assets, 1)
+                                link.onerror = () => loadNext(assets, 1)
+                            }
+                        }
+
+                        document.head.append(fragment)
+                    })
+
+                    fetch({$url})
+                        .then((response) => response.json())
+                        .then((assets) => loadNext(assets.filter(
+                            (asset) => ! document.querySelector(`link[href="\${CSS.escape(asset.href)}"]`)
+                        ), {$concurrency}))
+                        .catch(() => {})
+                }))
+            </script>
+            HTML;
     }
 
     /**

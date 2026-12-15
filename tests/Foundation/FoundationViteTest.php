@@ -8,6 +8,7 @@ use Illuminate\Foundation\ViteManifestNotFoundException;
 use Illuminate\Support\Facades\Vite as ViteFacade;
 use Illuminate\Support\Js;
 use Illuminate\Support\Str;
+use Orchestra\Testbench\Attributes\DefineEnvironment;
 use Orchestra\Testbench\TestCase;
 
 use function sprintf;
@@ -1451,6 +1452,44 @@ class FoundationViteTest extends TestCase
         HTML, $html);
 
         $this->cleanViteManifest($buildDir);
+    }
+
+    #[DefineEnvironment('usePrefetchEndpoint')]
+    public function testItCanFetchPrefetchAssetsFromEndpoint()
+    {
+        $manifest = json_decode(file_get_contents(__DIR__.'/Fixtures/prefetching-manifest.json'));
+        $buildDir = Str::random();
+        $this->makeViteManifest($manifest, $buildDir);
+        app()->usePublicPath(__DIR__);
+
+        $html = (string) ViteFacade::withEntryPoints(['resources/js/app.js'])->useBuildDirectory($buildDir)->prefetch(concurrency: 3)->toHtml();
+
+        $this->assertStringNotContainsString('ConfirmPassword', $html);
+        $this->assertStringContainsString(', 3))', $html);
+        $this->assertSame(1, preg_match("/fetch\('([^']+)'\)/", $html, $matches));
+
+        $url = json_decode('"'.$matches[1].'"');
+        $this->assertStringContainsString('v='.md5_file(public_path("{$buildDir}/manifest.json")), urldecode($url));
+
+        $response = $this->get($url);
+
+        $response->assertOk();
+        $response->assertHeader('Cache-Control', 'immutable, max-age=31536000, public');
+        $this->assertCount(18, $response->json());
+        $this->assertSame(
+            ['rel' => 'prefetch', 'as' => 'script', 'href' => "https://example.com/{$buildDir}/assets/ConfirmPassword-CDwcgU8E.js", 'fetchpriority' => 'low'],
+            $response->json(0),
+        );
+        $this->assertSame($response->json(), ViteFacade::prefetchAssets(['resources/js/app.js'], $buildDir));
+
+        $this->get(str_replace('signature=', 'signature=tampered', $url))->assertForbidden();
+
+        $this->cleanViteManifest($buildDir);
+    }
+
+    protected function usePrefetchEndpoint($app)
+    {
+        $app->make(Vite::class)->usePrefetchEndpoint();
     }
 
     public function testItHandlesSpecifyingPageWithAppJs()
