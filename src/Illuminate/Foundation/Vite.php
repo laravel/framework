@@ -108,6 +108,13 @@ class Vite implements Htmlable
     protected static $manifests = [];
 
     /**
+     * The cached manifest file hashes.
+     *
+     * @var array<string, string>
+     */
+    protected static $manifestHashes = [];
+
+    /**
      * The ViteFonts instance.
      *
      * @var \Illuminate\Foundation\ViteFonts|null
@@ -1160,11 +1167,17 @@ class Vite implements Htmlable
             return null;
         }
 
-        if (! is_file($path = $this->manifestPath($buildDirectory))) {
+        $path = $this->manifestPath($buildDirectory);
+
+        if (isset(static::$manifestHashes[$path])) {
+            return static::$manifestHashes[$path];
+        }
+
+        if (! is_file($path) || ! $hash = md5_file($path)) {
             return null;
         }
 
-        return md5_file($path) ?: null;
+        return static::$manifestHashes[$path] = $hash;
     }
 
     /**
