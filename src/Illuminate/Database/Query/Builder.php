@@ -286,6 +286,13 @@ class Builder implements BuilderContract
     public $useWritePdo = false;
 
     /**
+     * Indicates if array values should be cast to JSON on insert operations.
+     *
+     * @var bool
+     */
+    public $castArraysToJson = false;
+
+    /**
      * The custom arguments for the PDOStatement::fetchAll / fetch functions.
      */
     public array $fetchUsing = [];
@@ -4270,6 +4277,10 @@ class Builder implements BuilderContract
 
         $this->applyBeforeQueryCallbacks();
 
+        if ($this->castArraysToJson) {
+            $values = $this->grammar->prepareValuesForInsert($values);
+        }
+
         // Finally, we will run this query against the database connection and return
         // the results. We will need to also flatten these bindings before running
         // the query so they are all in one huge, flattened array for execution.
@@ -4301,6 +4312,10 @@ class Builder implements BuilderContract
         }
 
         $this->applyBeforeQueryCallbacks();
+
+        if ($this->castArraysToJson) {
+            $values = $this->grammar->prepareValuesForInsert($values);
+        }
 
         return $this->connection->affectingStatement(
             $this->grammar->compileInsertOrIgnore($this, $values),
@@ -4341,6 +4356,10 @@ class Builder implements BuilderContract
 
         $this->applyBeforeQueryCallbacks();
 
+        if ($this->castArraysToJson) {
+            $values = $this->grammar->prepareValuesForInsert($values);
+        }
+
         $sql = $this->grammar->compileInsertOrIgnoreReturning($this, $values, $returning, $uniqueBy === null ? null : Arr::wrap($uniqueBy));
 
         $result = new Collection(
@@ -4361,6 +4380,10 @@ class Builder implements BuilderContract
     public function insertGetId(array $values, $sequence = null)
     {
         $this->applyBeforeQueryCallbacks();
+
+        if ($this->castArraysToJson) {
+            $values = $this->grammar->prepareValuesForInsert([$values])[0];
+        }
 
         $sql = $this->grammar->compileInsertGetId($this, $values, $sequence);
 
@@ -4515,6 +4538,14 @@ class Builder implements BuilderContract
         $update ??= array_keys(array_first($values));
 
         $this->applyBeforeQueryCallbacks();
+
+        if ($this->castArraysToJson) {
+            $values = $this->grammar->prepareValuesForInsert($values);
+
+            if (! array_is_list($update)) {
+                $update = $this->grammar->prepareValuesForInsert([$update])[0];
+            }
+        }
 
         $bindings = $this->cleanBindings(array_merge(
             Arr::flatten($values, 1),
@@ -4920,6 +4951,19 @@ class Builder implements BuilderContract
     public function useWritePdo()
     {
         $this->useWritePdo = true;
+
+        return $this;
+    }
+
+    /**
+     * Indicate that array values should be JSON-encoded on insert operations.
+     *
+     * @param  bool  $value
+     * @return $this
+     */
+    public function castArraysToJson($value = true)
+    {
+        $this->castArraysToJson = $value;
 
         return $this;
     }

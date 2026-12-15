@@ -1413,6 +1413,31 @@ class Grammar extends BaseGrammar
     }
 
     /**
+     * Prepare the values for an insert statement.
+     *
+     * @param  array  $values
+     * @return array
+     */
+    public function prepareValuesForInsert(array $values)
+    {
+        return $values;
+    }
+
+    /**
+     * JSON-encode array column values within insert rows.
+     *
+     * @param  array  $values  List of associative rows
+     * @return array
+     */
+    protected function encodeArrayValuesForInsert(array $values)
+    {
+        return array_map(
+            fn ($row) => array_map(fn ($value) => is_array($value) ? json_encode($value) : $value, $row),
+            $values
+        );
+    }
+
+    /**
      * Compile a delete statement into SQL.
      *
      * @return string
