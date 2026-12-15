@@ -3,6 +3,7 @@
 namespace Illuminate\Foundation;
 
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\HtmlString;
@@ -666,7 +667,9 @@ class Vite implements Htmlable
      */
     protected function makePrefetchRouteScript($entrypoints, $buildDirectory)
     {
-        $url = Js::from(URL::signedRoute('vite.prefetch', [
+        $url = Js::from(URL::temporarySignedRoute('vite.prefetch', Carbon::createFromTimestamp(
+            (intdiv(Carbon::now()->getTimestamp(), 86400) + 2) * 86400
+        ), [
             'entrypoints' => $entrypoints,
             'build' => $buildDirectory,
             'v' => $this->manifestHash($buildDirectory),

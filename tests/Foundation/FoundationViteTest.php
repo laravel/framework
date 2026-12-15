@@ -5,6 +5,7 @@ namespace Illuminate\Tests\Foundation;
 use Illuminate\Foundation\Vite;
 use Illuminate\Foundation\ViteException;
 use Illuminate\Foundation\ViteManifestNotFoundException;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Vite as ViteFacade;
 use Illuminate\Support\Js;
 use Illuminate\Support\Str;
@@ -1461,6 +1462,7 @@ class FoundationViteTest extends TestCase
         $buildDir = Str::random();
         $this->makeViteManifest($manifest, $buildDir);
         app()->usePublicPath(__DIR__);
+        $this->travelTo(Carbon::parse('2026-12-15 12:00:00', 'UTC'));
 
         $html = (string) ViteFacade::withEntryPoints(['resources/js/app.js'])->useBuildDirectory($buildDir)->prefetch(concurrency: 3)->toHtml();
 
@@ -1470,11 +1472,12 @@ class FoundationViteTest extends TestCase
 
         $url = json_decode('"'.$matches[1].'"');
         $this->assertStringContainsString('v='.md5_file(public_path("{$buildDir}/manifest.json")), urldecode($url));
+        $this->assertStringContainsString('expires='.Carbon::parse('2026-12-17 00:00:00', 'UTC')->getTimestamp(), $url);
 
         $response = $this->get($url);
 
         $response->assertOk();
-        $response->assertHeader('Cache-Control', 'immutable, max-age=31536000, public');
+        $response->assertHeader('Cache-Control', 'immutable, max-age=129600, public');
         $this->assertCount(18, $response->json());
         $this->assertSame(
             ['rel' => 'prefetch', 'as' => 'script', 'href' => "https://example.com/{$buildDir}/assets/ConfirmPassword-CDwcgU8E.js", 'fetchpriority' => 'low'],
@@ -1483,6 +1486,9 @@ class FoundationViteTest extends TestCase
         $this->assertSame($response->json(), ViteFacade::prefetchAssets(['resources/js/app.js'], $buildDir));
 
         $this->get(str_replace('signature=', 'signature=tampered', $url))->assertForbidden();
+
+        $this->travelTo(Carbon::parse('2026-12-17 00:00:01', 'UTC'));
+        $this->get($url)->assertForbidden();
 
         $this->cleanViteManifest($buildDir);
     }
