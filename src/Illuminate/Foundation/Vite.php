@@ -691,6 +691,8 @@ class Vite implements Htmlable
                         return link
                     }
 
+                    const isLinked = (asset) => document.querySelector(`link[href="\${CSS.escape(asset.href)}"]`) !== null
+
                     const loadNext = (assets, count) => window.setTimeout(() => {
                         if (count > assets.length) {
                             count = assets.length
@@ -718,9 +720,7 @@ class Vite implements Htmlable
 
                     fetch({$url})
                         .then((response) => response.json())
-                        .then((assets) => loadNext(assets.filter(
-                            (asset) => ! document.querySelector(`link[href="\${CSS.escape(asset.href)}"]`)
-                        ), {$concurrency}))
+                        .then((assets) => loadNext(assets.filter((asset) => ! isLinked(asset)), {$concurrency}))
                         .catch(() => {})
                 }))
             </script>
