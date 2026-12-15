@@ -718,7 +718,7 @@ class Vite implements Htmlable
                         document.head.append(fragment)
                     })
 
-                    fetch({$url})
+                    fetch({$url}, { priority: 'low' })
                         .then((response) => response.json())
                         .then((assets) => loadNext(assets.filter((asset) => ! isLinked(asset)), {$concurrency}))
                         .catch(() => {})

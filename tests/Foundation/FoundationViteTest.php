@@ -1468,7 +1468,7 @@ class FoundationViteTest extends TestCase
 
         $this->assertStringNotContainsString('ConfirmPassword', $html);
         $this->assertStringContainsString(', 3))', $html);
-        $this->assertSame(1, preg_match("/fetch\('([^']+)'\)/", $html, $matches));
+        $this->assertSame(1, preg_match("/fetch\('([^']+)', \{ priority: 'low' \}\)/", $html, $matches));
 
         $url = json_decode('"'.$matches[1].'"');
         $this->assertStringContainsString('v='.md5_file(public_path("{$buildDir}/manifest.json")), urldecode($url));
