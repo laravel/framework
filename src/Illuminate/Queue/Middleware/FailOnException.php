@@ -46,30 +46,6 @@ class FailOnException
     }
 
     /**
-     * Prepare the middleware for serialization.
-     *
-     * Notification middleware is resolved when the notification is dispatched and is serialized
-     * with the queued job, so the callback must be serializable.
-     *
-     * @return array{callback: \Laravel\SerializableClosure\SerializableClosure}
-     */
-    public function __serialize(): array
-    {
-        return ['callback' => new SerializableClosure($this->callback)];
-    }
-
-    /**
-     * Restore the middleware after serialization.
-     *
-     * @param  array{callback: \Laravel\SerializableClosure\SerializableClosure}  $data
-     * @return void
-     */
-    public function __unserialize(array $data): void
-    {
-        $this->callback = $data['callback']->getClosure();
-    }
-
-    /**
      * Mark the job as failed if an exception is thrown that passes a truth-test callback.
      *
      * @param  mixed  $job
@@ -88,5 +64,26 @@ class FailOnException
 
             throw $e;
         }
+    }
+
+    /**
+     * Prepare the middleware for serialization.
+     *
+     * @return array{callback: \Laravel\SerializableClosure\SerializableClosure}
+     */
+    public function __serialize(): array
+    {
+        return ['callback' => new SerializableClosure($this->callback)];
+    }
+
+    /**
+     * Restore the middleware after serialization.
+     *
+     * @param  array{callback: \Laravel\SerializableClosure\SerializableClosure}  $data
+     * @return void
+     */
+    public function __unserialize(array $data): void
+    {
+        $this->callback = $data['callback']->getClosure();
     }
 }
