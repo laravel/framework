@@ -132,6 +132,20 @@ class Validator implements ValidatorContract
     protected $distinctValueGroups = [];
 
     /**
+     * The cached data for the "in_array" rule.
+     *
+     * @var array
+     */
+    protected $inArrayValues = [];
+
+    /**
+     * The cached groups of values for the "in_array" rule.
+     *
+     * @var array
+     */
+    protected $inArrayValueGroups = [];
+
+    /**
      * All of the registered "after" callbacks.
      *
      * @var array
@@ -475,7 +489,7 @@ class Validator implements ValidatorContract
     {
         $this->messages = new MessageBag;
 
-        [$this->distinctValues, $this->distinctValueGroups, $this->failedRules] = [[], [], []];
+        [$this->distinctValues, $this->distinctValueGroups, $this->inArrayValues, $this->inArrayValueGroups, $this->failedRules] = [[], [], [], [], []];
 
         // We'll spin through each rule, validating the attributes attached to that
         // rule. Any error messages will be added to the containers with each of

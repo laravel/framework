@@ -1903,15 +1903,56 @@ trait ValidatesAttributes
     {
         $this->requireParameterCount(1, $parameters, 'in_array');
 
-        $explicitPath = ValidationData::getLeadingExplicitAttributePath($parameters[0]);
+        $values = $this->getInArrayValues($parameters[0]);
+
+        if (! property_exists($this, 'inArrayValueGroups')) {
+            return in_array($value, $values);
+        }
+
+        $groups = &$this->inArrayValueGroups[$parameters[0]];
+
+        $groups ??= $this->groupDistinctValues($values, 'loose');
+
+        [, $groupsToCompare] = $this->getDistinctValueGroups($value, 'loose');
+
+        foreach ($groupsToCompare as $group) {
+            if (str_starts_with($group, 'equal-to:')) {
+                $groups[$group] ??= array_slice(array_filter($values, fn ($item) => $item == $value), 0, 1, true);
+            }
+
+            if (in_array($value, $groups[$group] ?? [])) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Get the values of the given attribute for the "in_array" rule.
+     *
+     * @param  string  $attribute
+     * @return array
+     */
+    protected function getInArrayValues($attribute)
+    {
+        if (property_exists($this, 'inArrayValues') && array_key_exists($attribute, $this->inArrayValues)) {
+            return $this->inArrayValues[$attribute];
+        }
+
+        $explicitPath = ValidationData::getLeadingExplicitAttributePath($attribute);
 
         $attributeData = ValidationData::extractDataFromPath($explicitPath, $this->data);
 
-        $otherValues = Arr::where(Arr::dot($attributeData), function ($value, $key) use ($parameters) {
-            return Str::is($parameters[0], $key);
+        $values = Arr::where(Arr::dot($attributeData), function ($value, $key) use ($attribute) {
+            return Str::is($attribute, $key);
         });
 
-        return in_array($value, $otherValues);
+        if (property_exists($this, 'inArrayValues')) {
+            $this->inArrayValues[$attribute] = $values;
+        }
+
+        return $values;
     }
 
     /**
