@@ -511,7 +511,7 @@ class Arr
      */
     public static function get($array, $key, $default = null)
     {
-        if (! static::accessible($array)) {
+        if (! is_array($array) && ! $array instanceof ArrayAccess) {
             return value($default);
         }
 
@@ -519,7 +519,7 @@ class Arr
             return $array;
         }
 
-        if (static::exists($array, $key)) {
+        if (is_array($array) ? array_key_exists(is_float($key) ? (string) $key : $key, $array) : static::exists($array, $key)) {
             return $array[$key];
         }
 
@@ -528,7 +528,7 @@ class Arr
         }
 
         foreach (explode('.', $key) as $segment) {
-            if (static::accessible($array) && static::exists($array, $segment)) {
+            if (is_array($array) ? array_key_exists($segment, $array) : (static::accessible($array) && static::exists($array, $segment))) {
                 $array = $array[$segment];
             } else {
                 return value($default);
@@ -556,12 +556,12 @@ class Arr
         foreach ($keys as $key) {
             $subKeyArray = $array;
 
-            if (static::exists($array, $key)) {
+            if (is_array($array) ? array_key_exists(is_float($key) || is_null($key) ? (string) $key : $key, $array) : static::exists($array, $key)) {
                 continue;
             }
 
             foreach (explode('.', $key) as $segment) {
-                if (static::accessible($subKeyArray) && static::exists($subKeyArray, $segment)) {
+                if (is_array($subKeyArray) ? array_key_exists($segment, $subKeyArray) : (static::accessible($subKeyArray) && static::exists($subKeyArray, $segment))) {
                     $subKeyArray = $subKeyArray[$segment];
                 } else {
                     return false;

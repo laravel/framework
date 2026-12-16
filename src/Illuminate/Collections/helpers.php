@@ -51,7 +51,13 @@ if (! function_exists('data_has')) {
         $key = is_array($key) ? $key : explode('.', $key);
 
         foreach ($key as $segment) {
-            if (Arr::accessible($target) && Arr::exists($target, $segment)) {
+            if (is_array($target)) {
+                if (! array_key_exists(is_float($segment) || is_null($segment) ? (string) $segment : $segment, $target)) {
+                    return false;
+                }
+
+                $target = $target[$segment];
+            } elseif ($target instanceof ArrayAccess && ($target instanceof Enumerable ? $target->has($segment) : $target->offsetExists($segment))) {
                 $target = $target[$segment];
             } elseif (is_object($target) && property_exists($target, $segment)) {
                 $target = $target->{$segment};
