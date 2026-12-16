@@ -431,6 +431,7 @@ class Vite implements Htmlable
         $this->prefetchRouteEntrypoints = $entrypoints instanceof Closure
             ? $entrypoints
             : fn () => $entrypoints;
+
         $this->prefetchRoute = $uri;
         $this->prefetchRouteName = $name;
 
