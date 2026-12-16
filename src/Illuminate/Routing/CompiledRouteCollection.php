@@ -141,11 +141,16 @@ class CompiledRouteCollection extends AbstractRouteCollection
             if ($result = $matcher->matchRequest($trimmedRequest)) {
                 $route = $this->getByName($result['_route']);
             }
-        } catch (ResourceNotFoundException|MethodNotAllowedException) {
+        } catch (ResourceNotFoundException|MethodNotAllowedException $e) {
             try {
                 return $this->routes->match($request);
-            } catch (NotFoundHttpException) {
-                //
+            } catch (NotFoundHttpException $notFound) {
+                // The compiled matcher found no route for any method, so there is no other verb to
+                // offer. Checking other verbs here would use the route regex and could disagree with
+                // the matcher (Symfony 8.2 refuses "." and ".." segments), producing a bogus 405.
+                if ($e instanceof ResourceNotFoundException) {
+                    throw $notFound;
+                }
             }
         }
 
