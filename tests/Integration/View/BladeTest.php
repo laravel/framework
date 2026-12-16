@@ -2,6 +2,7 @@
 
 namespace Illuminate\Tests\Integration\View;
 
+use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Facades\Blade;
 use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\View;
@@ -32,12 +33,12 @@ class BladeTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_rendering_blade_string(): void
+    public function test_rendering_blade_string()
     {
         $this->assertSame('Hello Taylor', Blade::render('Hello {{ $name }}', ['name' => 'Taylor']));
     }
 
-    public function test_rendering_blade_long_maxpathlen_string(): void
+    public function test_rendering_blade_long_maxpathlen_string()
     {
         $longString = str_repeat('a', PHP_MAXPATHLEN);
 
@@ -47,7 +48,7 @@ class BladeTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    public function test_rendering_blade_long_maxpathlen_string_with_exact_length(): void
+    public function test_rendering_blade_long_maxpathlen_string_with_exact_length()
     {
         // The PHP_MAXPATHLEN restriction is only active, if
         // open_basedir is set and active. Otherwise, the check
@@ -71,28 +72,28 @@ class BladeTest extends TestCase
         }
     }
 
-    public function test_rendering_blade_component_instance(): void
+    public function test_rendering_blade_component_instance()
     {
         $component = new HelloComponent('Taylor');
 
         $this->assertSame('Hello Taylor', Blade::renderComponent($component));
     }
 
-    public function test_rendering_raw_template_component_instance(): void
+    public function test_rendering_raw_template_component_instance()
     {
         $component = new RawTemplateHelloComponent('Taylor');
 
         $this->assertSame('Hello Taylor', Blade::renderComponent($component));
     }
 
-    public function test_rendering_raw_template_closure_component_instance(): void
+    public function test_rendering_raw_template_closure_component_instance()
     {
         $component = new RawTemplateClosureComponent('Taylor');
 
         $this->assertSame('Hello Taylor', Blade::renderComponent($component));
     }
 
-    public function test_raw_template_is_never_resolved_as_a_view_name(): void
+    public function test_raw_template_is_never_resolved_as_a_view_name()
     {
         $this->assertTrue(View::exists('hello'));
 
@@ -101,14 +102,14 @@ class BladeTest extends TestCase
         $this->assertSame('hello', Blade::renderComponent($component));
     }
 
-    public function test_basic_blade_rendering(): void
+    public function test_basic_blade_rendering()
     {
         $view = View::make('hello', ['name' => 'Taylor'])->render();
 
         $this->assertSame('Hello Taylor', trim($view));
     }
 
-    public function test_rendering_a_component(): void
+    public function test_rendering_a_component()
     {
         $view = View::make('uses-panel', ['name' => 'Taylor'])->render();
 
@@ -117,7 +118,7 @@ class BladeTest extends TestCase
 </div>', trim($view));
     }
 
-    public function test_rendering_a_dynamic_component(): void
+    public function test_rendering_a_dynamic_component()
     {
         $view = View::make('uses-panel-dynamically', ['name' => 'Taylor'])->render();
 
@@ -126,7 +127,7 @@ class BladeTest extends TestCase
 </div>', trim($view));
     }
 
-    public function test_rendering_the_same_dynamic_component_with_different_attributes(): void
+    public function test_rendering_the_same_dynamic_component_with_different_attributes()
     {
         $view = View::make('varied-dynamic-calls')->render();
 
@@ -138,14 +139,14 @@ class BladeTest extends TestCase
 </span>', trim($view));
     }
 
-    public function test_inline_link_type_attributes_dont_add_extra_spacing_at_end(): void
+    public function test_inline_link_type_attributes_dont_add_extra_spacing_at_end()
     {
         $view = View::make('uses-link')->render();
 
         $this->assertSame('This is a sentence with a <a href="https://laravel.com">link</a>.', trim($view));
     }
 
-    public function test_appendable_attributes(): void
+    public function test_appendable_attributes()
     {
         $view = View::make('uses-appendable-panel', ['name' => 'Taylor', 'withInjectedValue' => true])->render();
 
@@ -160,14 +161,14 @@ class BladeTest extends TestCase
 </div>', trim($view));
     }
 
-    public function tested_nested_anonymous_attribute_proxying_works_correctly(): void
+    public function tested_nested_anonymous_attribute_proxying_works_correctly()
     {
         $view = View::make('uses-child-input')->render();
 
         $this->assertSame('<input class="disabled-class" foo="bar" type="text" disabled />', trim($view));
     }
 
-    public function test_consume_defaults(): void
+    public function test_consume_defaults()
     {
         $view = View::make('consume')->render();
 
@@ -180,7 +181,7 @@ class BladeTest extends TestCase
 <div>Slot: F, Color: yellow, Default: foo</div>', trim($view));
     }
 
-    public function test_consume_with_props(): void
+    public function test_consume_with_props()
     {
         $view = View::make('consume', ['color' => 'rebeccapurple'])->render();
 
@@ -193,7 +194,7 @@ class BladeTest extends TestCase
 <div>Slot: F, Color: yellow, Default: foo</div>', trim($view));
     }
 
-    public function test_name_attribute_can_be_used_if_using_short_slot_names(): void
+    public function test_name_attribute_can_be_used_if_using_short_slot_names()
     {
         $content = Blade::render('<x-input-with-slot>
     <x-slot:input name="my_form_field" class="text-input-lg" data-test="data">Test</x-slot:input>
@@ -204,7 +205,7 @@ class BladeTest extends TestCase
 </div>', trim($content));
     }
 
-    public function test_name_attribute_cant_be_used_if_not_using_short_slot_names(): void
+    public function test_name_attribute_cant_be_used_if_not_using_short_slot_names()
     {
         $content = Blade::render('<x-input-with-slot>
     <x-slot name="input" class="text-input-lg" data-test="data">Test</x-slot>
@@ -215,7 +216,7 @@ class BladeTest extends TestCase
 </div>', trim($content));
     }
 
-    public function test_bound_name_attribute_can_be_used_if_using_short_slot_names(): void
+    public function test_bound_name_attribute_can_be_used_if_using_short_slot_names()
     {
         $content = Blade::render('<x-input-with-slot>
     <x-slot:input :name="\'my_form_field\'" class="text-input-lg" data-test="data">Test</x-slot:input>
@@ -226,7 +227,7 @@ class BladeTest extends TestCase
 </div>', trim($content));
     }
 
-    public function test_bound_name_attribute_can_be_used_if_using_short_slot_names_and_not_first_attribute(): void
+    public function test_bound_name_attribute_can_be_used_if_using_short_slot_names_and_not_first_attribute()
     {
         $content = Blade::render('<x-input-with-slot>
     <x-slot:input class="text-input-lg" :name="\'my_form_field\'" data-test="data">Test</x-slot:input>
@@ -237,7 +238,7 @@ class BladeTest extends TestCase
 </div>', trim($content));
     }
 
-    public function test_dynamic_component_slot_attributes_are_not_compiled_as_blade(): void
+    public function test_dynamic_component_slot_attributes_are_not_compiled_as_blade()
     {
         $payload = '{{ 7191 * 2 }}';
 
@@ -254,7 +255,7 @@ class BladeTest extends TestCase
         $this->assertSame(trim($static), trim($dynamic));
     }
 
-    public function test_dynamic_component_renders_bound_attributes_like_class_component_tag(): void
+    public function test_dynamic_component_renders_bound_attributes_like_class_component_tag()
     {
         Blade::component('attributes-hello', AttributesHelloComponent::class);
         (new ReflectionProperty(DynamicComponent::class, 'compiler'))->setValue(null, null);
@@ -278,7 +279,7 @@ class BladeTest extends TestCase
         );
     }
 
-    public function test_dynamic_component_names_are_not_compiled_as_blade(): void
+    public function test_dynamic_component_names_are_not_compiled_as_blade()
     {
         $cases = [
             ['<x-dynamic-component :component="$payload" />', 'mail::a{{ 7191 * 2 }}'],
@@ -300,25 +301,25 @@ class BladeTest extends TestCase
         }
     }
 
-    public function test_no_name_passed_to_slot_uses_default_name(): void
+    public function test_no_name_passed_to_slot_uses_default_name()
     {
         $content = Blade::render('<x-link href="#"><x-slot>default slot</x-slot></x-link>');
 
         $this->assertSame('<a href="#">default slot</a>', trim($content));
     }
 
-    public function testViewCacheCommandHandlesConfiguredBladeExtensions(): void
+    public function testViewCacheCommandHandlesConfiguredBladeExtensions()
     {
         View::addExtension('sh', 'blade');
         $this->artisan('view:cache');
 
         $compiledFiles = Finder::create()->in(Config::get('view.compiled'))->files();
         $found = collect($compiledFiles)
-            ->contains(fn (SplFileInfo $file): bool => str_contains($file->getContents(), 'echo "<?php echo e($scriptMessage); ?>" > output.log'));
+            ->contains(fn (SplFileInfo $file) => str_contains($file->getContents(), 'echo "<?php echo e($scriptMessage); ?>" > output.log'));
         $this->assertTrue($found);
     }
 
-    public function test_include_scoped_does_not_inherit_parent_scope(): void
+    public function test_include_scoped_does_not_inherit_parent_scope()
     {
         // Regular @include passes parent scope variables
         $regularInclude = View::make('uses-include-regular', [
@@ -337,7 +338,7 @@ class BladeTest extends TestCase
         $this->assertSame('Parent: undefined, Explicit: explicit-value', trim($scopedInclude));
     }
 
-    public function test_view_cache_command_deduplicates_paths_before_compiling(): void
+    public function test_view_cache_command_deduplicates_paths_before_compiling()
     {
         View::addNamespace('templates', join_paths(__DIR__, 'Fixtures', 'templates'));
         View::addNamespace('components', join_paths(__DIR__, 'Fixtures', 'templates', 'components'));
@@ -347,8 +348,32 @@ class BladeTest extends TestCase
         $this->artisan('view:cache');
     }
 
+    public function test_view_cache_command_compiles_sibling_paths_that_share_a_name_prefix()
+    {
+        $directory = join_paths(sys_get_temp_dir(), 'view-cache-'.bin2hex(random_bytes(4)));
+
+        mkdir(join_paths($directory, 'pages'), 0777, true);
+        mkdir(join_paths($directory, 'pages-admin'), 0777, true);
+        file_put_contents(join_paths($directory, 'pages', 'home.blade.php'), '<p>home</p>');
+        file_put_contents(join_paths($directory, 'pages-admin', 'dashboard.blade.php'), '<p>dashboard</p>');
+
+        try {
+            // "pages-admin" begins with the same characters as "pages", but it is
+            // a sibling directory, not a subdirectory, so both must be compiled.
+            View::addNamespace('pages', join_paths($directory, 'pages'));
+            View::addNamespace('admin', join_paths($directory, 'pages-admin'));
+
+            $this->artisan('view:cache');
+
+            $this->assertFileExists(Blade::getCompiledPath(View::getFinder()->find('pages::home')));
+            $this->assertFileExists(Blade::getCompiledPath(View::getFinder()->find('admin::dashboard')));
+        } finally {
+            (new Filesystem)->deleteDirectory($directory);
+        }
+    }
+
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function test_view_cache_command_compiles_namespaced_views_at_the_path_they_render_from(): void
+    public function test_view_cache_command_compiles_namespaced_views_at_the_path_they_render_from()
     {
         View::addNamespace('components', join_paths(__DIR__, 'Fixtures', 'templates', 'components', '..', 'components'));
 
