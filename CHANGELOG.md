@@ -1,6 +1,16 @@
 # Release Notes for 13.x
 
-## [Unreleased](https://github.com/laravel/framework/compare/v13.47.0...13.x)
+## [Unreleased](https://github.com/laravel/framework/compare/v13.48.0...13.x)
+
+## [v13.48.0](https://github.com/laravel/framework/compare/v13.47.0...v13.48.0) - 2026-12-16
+
+* [13.x] Adjust DatabaseMigrationRefreshCommandTest by [@jackbayliss](https://github.com/jackbayliss) in https://github.com/laravel/framework/pull/62977
+* [13.x] Preserve placeholder case in missing_unless and present_unless messages by [@ozhantr](https://github.com/ozhantr) in https://github.com/laravel/framework/pull/62971
+* [13.x] Restore automatic eager loading for unserialized collections by [@jackbayliss](https://github.com/jackbayliss) in https://github.com/laravel/framework/pull/62970
+* [13.x] Prevent PHPUnit fail() from being swallowed in FailOnExceptionMiddlewareTest by [@cosmastech](https://github.com/cosmastech) in https://github.com/laravel/framework/pull/62968
+* [13.x] Restore the `buildRouteCacheFile()` parameter type for commands extending `route:cache` by [@imsvidskiy](https://github.com/imsvidskiy) in https://github.com/laravel/framework/pull/62967
+* [13.x] Add native types to private methods, closures and tests by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62874
+* [13.x] Return 404 instead of a HEAD-only 405 when the compiled route matcher finds no route by [@reidcardwell](https://github.com/reidcardwell) in https://github.com/laravel/framework/pull/62980
 
 ## [v13.47.0](https://github.com/laravel/framework/compare/v13.46.0...v13.47.0) - 2026-12-15
 
