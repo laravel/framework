@@ -115,7 +115,7 @@ if (! function_exists('data_get')) {
 
             if (is_array($target)) {
                 if (! array_key_exists(is_float($segment) ? (string) $segment : $segment, $target)) {
-                    return $default instanceof Closure ? $default() : $default;
+                    return value($default);
                 }
 
                 $target = $target[$segment];
@@ -124,7 +124,7 @@ if (! function_exists('data_get')) {
             } elseif (is_object($target) && isset($target->{$segment})) {
                 $target = $target->{$segment};
             } else {
-                return $default instanceof Closure ? $default() : $default;
+                return value($default);
             }
         }
 
