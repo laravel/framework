@@ -3,9 +3,17 @@
 namespace Illuminate\Tests\Support;
 
 use ArrayAccess;
+use Illuminate\Container\Container;
 use Illuminate\Support\Facades\Facade;
+use JMac\Testing\Double;
+use JMac\Testing\DoubleInterface;
+use JMac\Testing\Exceptions\StaticMethodException;
+use JMac\Testing\Integrations\PHPUnit\PHPUnitUnexpectedCallException;
+use Mockery;
 use Mockery\MockInterface;
+use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\TestCase;
+use RuntimeException;
 use stdClass;
 
 class SupportFacadeTest extends TestCase
@@ -14,6 +22,13 @@ class SupportFacadeTest extends TestCase
     {
         Facade::clearResolvedInstances();
         FacadeStub::setFacadeApplication(null);
+    }
+
+    protected function tearDown(): void
+    {
+        Facade::useMockery();
+
+        parent::tearDown();
     }
 
     public function testFacadeCallsUnderlyingApplication()
@@ -80,6 +95,275 @@ class SupportFacadeTest extends TestCase
         $this->assertSame('baz', $app['foo']->foo('bar'));
     }
 
+    public function testUsesMockeryByDefault()
+    {
+        $this->assertFalse(Facade::usesDouble());
+
+        Facade::useDouble();
+        $this->assertTrue(Facade::usesDouble());
+
+        Facade::useMockery();
+        $this->assertFalse(Facade::usesDouble());
+    }
+
+    public function testShouldHaveReceivedForwardsToMockerySpy()
+    {
+        $app = new ApplicationStub;
+        $app->setAttributes(['foo' => new FacadeStubTarget]);
+        FacadeStub::setFacadeApplication($app);
+
+        $spy = FacadeStub::spy();
+
+        FacadeStub::foo('bar');
+
+        $this->assertInstanceOf(MockInterface::class, $spy);
+        FacadeStub::shouldHaveReceived('foo')->with('bar')->once();
+        FacadeStub::shouldHaveReceived('foo', ['bar']);
+        FacadeStub::shouldNotHaveReceived('foo2');
+    }
+
+    public function testShouldNotReceiveForwardsToMockeryMock()
+    {
+        $app = new ApplicationStub;
+        $app->setAttributes(['foo' => new FacadeStubTarget]);
+        FacadeStub::setFacadeApplication($app);
+
+        FacadeStub::shouldReceive('foo');
+
+        $this->assertInstanceOf(Mockery\ExpectationInterface::class, FacadeStub::shouldNotReceive('foo2'));
+
+        FacadeStub::foo();
+    }
+
+    public function testShouldReceiveReturnsADouble()
+    {
+        Facade::useDouble();
+        $app = new ApplicationStub;
+        $app->setAttributes(['foo' => new FacadeStubTarget]);
+        FacadeStub::setFacadeApplication($app);
+
+        FacadeStub::shouldReceive('foo')->with('bar')->returns('baz');
+
+        $this->assertInstanceOf(DoubleInterface::class, $app['foo']);
+        $this->assertInstanceOf(FacadeStubTarget::class, $app['foo']);
+        $this->assertSame('baz', FacadeStub::foo('bar'));
+    }
+
+    public function testShouldReceiveCreatesAStrictDouble()
+    {
+        Facade::useDouble();
+        $app = new ApplicationStub;
+        $app->setAttributes(['foo' => new FacadeStubTarget]);
+        FacadeStub::setFacadeApplication($app);
+
+        FacadeStub::shouldReceive('foo');
+
+        $this->expectException(PHPUnitUnexpectedCallException::class);
+
+        FacadeStub::foo2();
+    }
+
+    public function testExpectsCreatesAStrictDouble()
+    {
+        Facade::useDouble();
+        $app = new ApplicationStub;
+        $app->setAttributes(['foo' => new FacadeStubTarget]);
+        FacadeStub::setFacadeApplication($app);
+
+        FacadeStub::expects('foo');
+
+        $this->expectException(PHPUnitUnexpectedCallException::class);
+
+        FacadeStub::foo2();
+    }
+
+    public function testSpyReturnsADouble()
+    {
+        Facade::useDouble();
+        $app = new ApplicationStub;
+        $app->setAttributes(['foo' => new FacadeStubTarget]);
+        FacadeStub::setFacadeApplication($app);
+
+        $this->assertInstanceOf(DoubleInterface::class, $spy = FacadeStub::spy());
+        $this->assertSame($spy, $app['foo']);
+
+        $this->assertNull(FacadeStub::foo());
+
+        $spy->received('foo');
+        FacadeStub::shouldHaveReceived('foo');
+    }
+
+    public function testShouldReceiveCanBeCalledTwiceWithDouble()
+    {
+        Facade::useDouble();
+        $app = new ApplicationStub;
+        $app->setAttributes(['foo' => new FacadeStubTarget]);
+        FacadeStub::setFacadeApplication($app);
+
+        FacadeStub::expects('foo')->with('bar')->returns('baz');
+        FacadeStub::expects('foo2')->with('bar2')->returns('baz2');
+
+        $this->assertSame('baz', $app['foo']->foo('bar'));
+        $this->assertSame('baz2', $app['foo']->foo2('bar2'));
+    }
+
+    public function testDoubleRequiresUnderlyingInstance()
+    {
+        Facade::useDouble();
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('A facade root has not been set.');
+
+        FacadeStub::expects('foo');
+    }
+
+    public function testShouldNotReceiveWithDouble()
+    {
+        Facade::useDouble();
+        $app = new ApplicationStub;
+        $app->setAttributes(['foo' => new FacadeStubTarget]);
+        FacadeStub::setFacadeApplication($app);
+
+        FacadeStub::shouldReceive('foo');
+        FacadeStub::shouldNotReceive('foo2');
+
+        FacadeStub::foo();
+
+        $this->expectException(AssertionFailedError::class);
+
+        FacadeStub::foo2();
+    }
+
+    public function testShouldHaveReceivedWithDouble()
+    {
+        Facade::useDouble();
+        $app = new ApplicationStub;
+        $app->setAttributes(['foo' => new FacadeStubTarget]);
+        FacadeStub::setFacadeApplication($app);
+
+        FacadeStub::spy();
+
+        FacadeStub::foo('bar');
+
+        FacadeStub::shouldHaveReceived('foo', ['bar']);
+        FacadeStub::shouldHaveReceived('foo')->with('bar')->times(1);
+        FacadeStub::shouldNotHaveReceived('foo', ['baz']);
+        FacadeStub::shouldNotHaveReceived('foo2');
+
+        $this->expectException(AssertionFailedError::class);
+
+        FacadeStub::shouldHaveReceived('foo', ['baz']);
+    }
+
+    public function testShouldHaveReceivedWithSwappedDouble()
+    {
+        Facade::useDouble();
+
+        FacadeStub::swap(Double::for(FacadeStubTarget::class));
+
+        FacadeStub::foo('bar');
+
+        FacadeStub::shouldHaveReceived('foo')->with('bar');
+    }
+
+    public function testShouldReceiveUsesDoubleBoundInContainer()
+    {
+        Facade::useDouble();
+        $app = new ApplicationStub;
+        $app->setAttributes(['foo' => $double = Double::for(FacadeStubTarget::class)]);
+        FacadeStub::setFacadeApplication($app);
+
+        FacadeStub::shouldReceive('foo')->returns('baz');
+
+        $this->assertSame($double, $app['foo']);
+        $this->assertSame('baz', $double->foo());
+    }
+
+    public function testShouldNotHaveReceivedUsesDoubleBoundInContainer()
+    {
+        Facade::useDouble();
+        $app = new ApplicationStub;
+        $app->setAttributes(['foo' => $double = Double::for(FacadeStubTarget::class)]);
+        FacadeStub::setFacadeApplication($app);
+
+        FacadeStub::shouldNotHaveReceived('foo');
+
+        $double->foo();
+
+        $this->expectException(AssertionFailedError::class);
+
+        FacadeStub::shouldNotHaveReceived('foo');
+    }
+
+    public function testUncachedFacadeWithDouble()
+    {
+        Facade::useDouble();
+        $app = new Container;
+        $app->bind('foo', fn () => new FacadeStubTarget);
+        UncachedFacadeStub::setFacadeApplication($app);
+
+        $this->assertNotSame(UncachedFacadeStub::getFacadeRoot(), UncachedFacadeStub::getFacadeRoot());
+
+        UncachedFacadeStub::expects('foo')->returns('baz');
+        UncachedFacadeStub::expects('foo2')->returns('baz2');
+
+        $this->assertSame('baz', UncachedFacadeStub::foo());
+        $this->assertSame('baz2', $app['foo']->foo2());
+    }
+
+    public function testUncachedFacadeUsesDoubleBoundInContainer()
+    {
+        Facade::useDouble();
+        $app = new Container;
+        $app->instance('foo', $double = Double::for(FacadeStubTarget::class));
+        UncachedFacadeStub::setFacadeApplication($app);
+
+        UncachedFacadeStub::expects('foo')->returns('baz');
+
+        $this->assertSame('baz', $double->foo());
+        UncachedFacadeStub::shouldHaveReceived('foo');
+    }
+
+    public function testPartialMockPassesThroughWithDouble()
+    {
+        Facade::useDouble();
+        $app = new ApplicationStub;
+        $app->setAttributes(['foo' => new FacadeStubTarget]);
+        FacadeStub::setFacadeApplication($app);
+
+        FacadeStub::partialMock()->allows('foo2')->returns('baz');
+
+        $this->assertSame('real', FacadeStub::foo());
+        $this->assertSame('baz', FacadeStub::foo2());
+    }
+
+    public function testRootWithReservedMethodNamesCanBeDoubled()
+    {
+        Facade::useDouble();
+        $app = new ApplicationStub;
+        $app->setAttributes(['foo' => new FacadeStubTargetWithReservedNames]);
+        FacadeStub::setFacadeApplication($app);
+
+        FacadeStub::expects('allows')->with('ability')->returns(true);
+
+        $this->assertInstanceOf(FacadeStubTargetWithReservedNames::class, $app['foo']);
+        $this->assertTrue(FacadeStub::allows('ability'));
+
+        FacadeStub::shouldHaveReceived('allows')->with('ability');
+    }
+
+    public function testStaticMethodCannotBeDoubled()
+    {
+        Facade::useDouble();
+        $app = new ApplicationStub;
+        $app->setAttributes(['foo' => new FacadeStubTarget]);
+        FacadeStub::setFacadeApplication($app);
+
+        $this->expectException(StaticMethodException::class);
+
+        FacadeStub::shouldReceive('staticFoo');
+    }
+
     public function testFacadeResolvesAgainAfterClearingSpecific()
     {
         $app = new ApplicationStub;
@@ -122,6 +406,37 @@ class FacadeStub extends Facade
     protected static function getFacadeAccessor()
     {
         return 'foo';
+    }
+}
+
+class UncachedFacadeStub extends FacadeStub
+{
+    protected static $cached = false;
+}
+
+class FacadeStubTarget
+{
+    public function foo($arg = null)
+    {
+        return 'real';
+    }
+
+    public function foo2($arg = null)
+    {
+        return 'real';
+    }
+
+    public static function staticFoo()
+    {
+        return 'real';
+    }
+}
+
+class FacadeStubTargetWithReservedNames
+{
+    public function allows($ability)
+    {
+        return false;
     }
 }
 
