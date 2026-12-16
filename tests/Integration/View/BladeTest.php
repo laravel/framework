@@ -350,7 +350,7 @@ class BladeTest extends TestCase
 
     public function test_view_cache_command_compiles_sibling_paths_that_share_a_name_prefix(): void
     {
-        $directory = join_paths(sys_get_temp_dir(), 'view-cache-'.bin2hex(random_bytes(4)));
+        $directory = join_paths(realpath(sys_get_temp_dir()), 'view-cache-'.bin2hex(random_bytes(4)));
 
         mkdir(join_paths($directory, 'pages'), 0777, true);
         mkdir(join_paths($directory, 'pages-admin'), 0777, true);
