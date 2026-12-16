@@ -443,6 +443,8 @@ class Vite implements Htmlable
      * Get the URI that serves the assets to prefetch.
      *
      * @return string|null
+     *
+     * @internal
      */
     public function prefetchRoute()
     {
@@ -453,6 +455,8 @@ class Vite implements Htmlable
      * Get the name of the route that serves the assets to prefetch.
      *
      * @return string
+     *
+     * @internal
      */
     public function prefetchRouteName()
     {
@@ -581,6 +585,8 @@ class Vite implements Htmlable
      * @param  string[]  $entrypoints
      * @param  string|null  $buildDirectory
      * @return array<int, array<string, string>>
+     *
+     * @internal
      */
     public function prefetchAssets($entrypoints, $buildDirectory = null)
     {
@@ -716,6 +722,8 @@ class Vite implements Htmlable
      *
      * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Http\JsonResponse
+     *
+     * @internal
      */
     public function handlePrefetchRequest(Request $request)
     {
