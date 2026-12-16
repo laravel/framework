@@ -14,7 +14,7 @@ use RuntimeException;
 
 class SleepTest extends TestCase
 {
-    public function testItSleepsForSeconds()
+    public function testItSleepsForSeconds(): void
     {
         $start = microtime(true);
         Sleep::for(1)->seconds();
@@ -23,12 +23,12 @@ class SleepTest extends TestCase
         $this->assertEqualsWithDelta(1, $end - $start, 0.03);
     }
 
-    public function testCallbacksMayBeExecutedUsingThen()
+    public function testCallbacksMayBeExecutedUsingThen(): void
     {
         $this->assertEquals(123, Sleep::for(1)->milliseconds()->then(fn (): int => 123));
     }
 
-    public function testSleepRespectsWhile()
+    public function testSleepRespectsWhile(): void
     {
         $_SERVER['__sleep.while'] = 0;
 
@@ -45,7 +45,7 @@ class SleepTest extends TestCase
         unset($_SERVER['__sleep.while']);
     }
 
-    public function testItSleepsForSecondsWithMilliseconds()
+    public function testItSleepsForSecondsWithMilliseconds(): void
     {
         $start = microtime(true);
         Sleep::for(1.5)->seconds();
@@ -54,7 +54,7 @@ class SleepTest extends TestCase
         $this->assertEqualsWithDelta(1.5, round($end - $start, 1, PHP_ROUND_HALF_DOWN), 0.03);
     }
 
-    public function testItCanFakeSleeping()
+    public function testItCanFakeSleeping(): void
     {
         Sleep::fake();
 
@@ -65,7 +65,7 @@ class SleepTest extends TestCase
         $this->assertEqualsWithDelta(0, $end - $start, 0.03);
     }
 
-    public function testItCanSpecifyMinutes()
+    public function testItCanSpecifyMinutes(): void
     {
         Sleep::fake();
 
@@ -74,7 +74,7 @@ class SleepTest extends TestCase
         $this->assertSame(90_000_000.0, (float) $sleep->duration->totalMicroseconds);
     }
 
-    public function testItCanSpecifyMinute()
+    public function testItCanSpecifyMinute(): void
     {
         Sleep::fake();
 
@@ -83,7 +83,7 @@ class SleepTest extends TestCase
         $this->assertSame(60_000_000.0, (float) $sleep->duration->totalMicroseconds);
     }
 
-    public function testItCanSpecifySeconds()
+    public function testItCanSpecifySeconds(): void
     {
         Sleep::fake();
 
@@ -92,7 +92,7 @@ class SleepTest extends TestCase
         $this->assertSame(1_500_000.0, (float) $sleep->duration->totalMicroseconds);
     }
 
-    public function testItCanSpecifySecond()
+    public function testItCanSpecifySecond(): void
     {
         Sleep::fake();
 
@@ -101,7 +101,7 @@ class SleepTest extends TestCase
         $this->assertSame(1_000_000.0, (float) $sleep->duration->totalMicroseconds);
     }
 
-    public function testItCanSpecifyMilliseconds()
+    public function testItCanSpecifyMilliseconds(): void
     {
         Sleep::fake();
 
@@ -110,7 +110,7 @@ class SleepTest extends TestCase
         $this->assertSame(1_500.0, (float) $sleep->duration->totalMicroseconds);
     }
 
-    public function testItCanSpecifyMillisecond()
+    public function testItCanSpecifyMillisecond(): void
     {
         Sleep::fake();
 
@@ -119,7 +119,7 @@ class SleepTest extends TestCase
         $this->assertSame(1_000.0, (float) $sleep->duration->totalMicroseconds);
     }
 
-    public function testItCanSpecifyMicroseconds()
+    public function testItCanSpecifyMicroseconds(): void
     {
         Sleep::fake();
 
@@ -129,7 +129,7 @@ class SleepTest extends TestCase
         $this->assertSame(1.0, (float) $sleep->duration->totalMicroseconds);
     }
 
-    public function testItCanSpecifyMicrosecond()
+    public function testItCanSpecifyMicrosecond(): void
     {
         Sleep::fake();
 
@@ -138,7 +138,7 @@ class SleepTest extends TestCase
         $this->assertSame(1.0, (float) $sleep->duration->totalMicroseconds);
     }
 
-    public function testItCanChainDurations()
+    public function testItCanChainDurations(): void
     {
         Sleep::fake();
 
@@ -148,7 +148,7 @@ class SleepTest extends TestCase
         $this->assertSame(1000500.0, (float) $sleep->duration->totalMicroseconds);
     }
 
-    public function testItCanUseDateInterval()
+    public function testItCanUseDateInterval(): void
     {
         Sleep::fake();
 
@@ -157,7 +157,7 @@ class SleepTest extends TestCase
         $this->assertSame(1_005_000.0, (float) $sleep->duration->totalMicroseconds);
     }
 
-    public function testItThrowsForUnknownTimeUnit()
+    public function testItThrowsForUnknownTimeUnit(): void
     {
         try {
             Sleep::for(5);
@@ -167,7 +167,7 @@ class SleepTest extends TestCase
         }
     }
 
-    public function testItCanAssertSequence()
+    public function testItCanAssertSequence(): void
     {
         Sleep::fake();
 
@@ -180,7 +180,7 @@ class SleepTest extends TestCase
         ]);
     }
 
-    public function testItFailsSequenceAssertion()
+    public function testItFailsSequenceAssertion(): void
     {
         Sleep::fake();
 
@@ -198,7 +198,7 @@ class SleepTest extends TestCase
         }
     }
 
-    public function testItCanUseSleep()
+    public function testItCanUseSleep(): void
     {
         Sleep::fake();
 
@@ -209,7 +209,7 @@ class SleepTest extends TestCase
         ]);
     }
 
-    public function testItCanUseUSleep()
+    public function testItCanUseUSleep(): void
     {
         Sleep::fake();
 
@@ -220,7 +220,7 @@ class SleepTest extends TestCase
         ]);
     }
 
-    public function testItCanSleepTillGivenTime()
+    public function testItCanSleepTillGivenTime(): void
     {
         Sleep::fake();
         Carbon::setTestNow($now = Carbon::now());
@@ -232,7 +232,7 @@ class SleepTest extends TestCase
         ]);
     }
 
-    public function testItCanSleepTillGivenTimestamp()
+    public function testItCanSleepTillGivenTimestamp(): void
     {
         Sleep::fake();
         Carbon::setTestNow($today = Carbon::today());
@@ -244,7 +244,7 @@ class SleepTest extends TestCase
         ]);
     }
 
-    public function testItCanSleepTillGivenTimestampAsString()
+    public function testItCanSleepTillGivenTimestampAsString(): void
     {
         Sleep::fake();
         Carbon::setTestNow($today = Carbon::today());
@@ -256,7 +256,7 @@ class SleepTest extends TestCase
         ]);
     }
 
-    public function testItCanSleepTillGivenTimestampAsStringWithMilliseconds()
+    public function testItCanSleepTillGivenTimestampAsStringWithMilliseconds(): void
     {
         Sleep::fake();
         Carbon::setTestNow('2000-01-01 00:00:00.000'); // 946684800
@@ -282,7 +282,7 @@ class SleepTest extends TestCase
         ]);
     }
 
-    public function testSleepingForZeroTime()
+    public function testSleepingForZeroTime(): void
     {
         Sleep::fake();
 
@@ -298,7 +298,7 @@ class SleepTest extends TestCase
         }
     }
 
-    public function testItFailsWhenSequenceContainsTooManySleeps()
+    public function testItFailsWhenSequenceContainsTooManySleeps(): void
     {
         Sleep::fake();
 
@@ -315,7 +315,7 @@ class SleepTest extends TestCase
         }
     }
 
-    public function testSilentlySetsDurationToZeroForNegativeValues()
+    public function testSilentlySetsDurationToZeroForNegativeValues(): void
     {
         Sleep::fake();
 
@@ -326,7 +326,7 @@ class SleepTest extends TestCase
         ]);
     }
 
-    public function testItDoesntCaptureAssertionInstances()
+    public function testItDoesntCaptureAssertionInstances(): void
     {
         Sleep::fake();
 
@@ -347,7 +347,7 @@ class SleepTest extends TestCase
         }
     }
 
-    public function testAssertNeverSlept()
+    public function testAssertNeverSlept(): void
     {
         Sleep::fake();
 
@@ -363,7 +363,7 @@ class SleepTest extends TestCase
         }
     }
 
-    public function testAssertNeverAgainstZeroSecondSleep()
+    public function testAssertNeverAgainstZeroSecondSleep(): void
     {
         Sleep::fake();
 
@@ -379,7 +379,7 @@ class SleepTest extends TestCase
         }
     }
 
-    public function testItCanAssertNoSleepingOccurred()
+    public function testItCanAssertNoSleepingOccurred(): void
     {
         Sleep::fake();
 
@@ -400,7 +400,7 @@ class SleepTest extends TestCase
         }
     }
 
-    public function testItCanAssertSleepCount()
+    public function testItCanAssertSleepCount(): void
     {
         Sleep::fake();
 
@@ -425,7 +425,7 @@ class SleepTest extends TestCase
         }
     }
 
-    public function testAssertSlept()
+    public function testAssertSlept(): void
     {
         Sleep::fake();
 
@@ -457,7 +457,7 @@ class SleepTest extends TestCase
         }
     }
 
-    public function testItCanCreateMacrosViaMacroable()
+    public function testItCanCreateMacrosViaMacroable(): void
     {
         Sleep::fake();
 
@@ -488,7 +488,7 @@ class SleepTest extends TestCase
         $this->assertSame(1234567.0, (float) $sleep->duration->totalMicroseconds);
     }
 
-    public function testItCanReplacePreviouslyDefinedDurations()
+    public function testItCanReplacePreviouslyDefinedDurations(): void
     {
         Sleep::fake();
 
@@ -506,7 +506,7 @@ class SleepTest extends TestCase
         $this->assertSame(500000.0, (float) $sleep->duration->totalMicroseconds);
     }
 
-    public function testItCanSleepConditionallyWhen()
+    public function testItCanSleepConditionallyWhen(): void
     {
         Sleep::fake();
 
@@ -544,7 +544,7 @@ class SleepTest extends TestCase
         Sleep::assertSlept(fn (): bool => true, 4);
     }
 
-    public function testItCanRegisterCallbacksToRunInTests()
+    public function testItCanRegisterCallbacksToRunInTests(): void
     {
         $countA = 0;
         $countB = 0;
@@ -568,7 +568,7 @@ class SleepTest extends TestCase
         $this->assertSame(3.0, (float) $countB);
     }
 
-    public function testItDoesntRunCallbacksWhenNotFaking()
+    public function testItDoesntRunCallbacksWhenNotFaking(): void
     {
         Sleep::whenFakingSleep(function () {
             throw new Exception('Should not run without faking.');
@@ -579,7 +579,7 @@ class SleepTest extends TestCase
         $this->assertTrue(true);
     }
 
-    public function testItDoesNotSyncCarbon()
+    public function testItDoesNotSyncCarbon(): void
     {
         Carbon::setTestNow('2000-01-01 00:00:00');
         Sleep::fake();
@@ -593,7 +593,7 @@ class SleepTest extends TestCase
         $this->assertSame('2000-01-01 00:00:00', Date::now()->toDateTimeString());
     }
 
-    public function testItCanSyncCarbon()
+    public function testItCanSyncCarbon(): void
     {
         Carbon::setTestNow('2000-01-01 00:00:00');
         Sleep::fake();
@@ -616,7 +616,7 @@ class SleepTest extends TestCase
         'syncWithCarbon' => false,
         'datetime' => '2000-01-01 00:00:00',
     ])]
-    public function testFakeCanSetSyncWithCarbon(bool $syncWithCarbon, string $datetime)
+    public function testFakeCanSetSyncWithCarbon(bool $syncWithCarbon, string $datetime): void
     {
         Carbon::setTestNow('2000-01-01 00:00:00');
         Sleep::fake(syncWithCarbon: $syncWithCarbon);
@@ -630,7 +630,7 @@ class SleepTest extends TestCase
         $this->assertSame($datetime, Date::now()->toDateTimeString());
     }
 
-    public function testFakeDoesNotNeedToSyncWithCarbon()
+    public function testFakeDoesNotNeedToSyncWithCarbon(): void
     {
         Carbon::setTestNow('2000-01-01 00:00:00');
         Sleep::fake();

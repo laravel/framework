@@ -58,7 +58,7 @@ class DatabaseEloquentMorphOneOfManyTest extends TestCase
         $this->schema()->drop('comments');
     }
 
-    public function testEagerLoadingAppliesConstraintsToInnerJoinSubQuery()
+    public function testEagerLoadingAppliesConstraintsToInnerJoinSubQuery(): void
     {
         $product = MorphOneOfManyTestProduct::create();
         $relation = $product->current_state();
@@ -66,7 +66,7 @@ class DatabaseEloquentMorphOneOfManyTest extends TestCase
         $this->assertSame('select MAX("states"."id") as "id_aggregate", "states"."stateful_id", "states"."stateful_type" from "states" where "states"."stateful_type" = ? and "states"."stateful_id" = ? and "states"."stateful_id" is not null and "states"."stateful_id" in (1) and "states"."stateful_type" = ? group by "states"."stateful_id", "states"."stateful_type"', $relation->getOneOfManySubQuery()->toSql());
     }
 
-    public function testReceivingModel()
+    public function testReceivingModel(): void
     {
         $product = MorphOneOfManyTestProduct::create();
         $product->states()->create([
@@ -80,7 +80,7 @@ class DatabaseEloquentMorphOneOfManyTest extends TestCase
         $this->assertSame('active', $product->current_state->state);
     }
 
-    public function testMorphType()
+    public function testMorphType(): void
     {
         $product = MorphOneOfManyTestProduct::create();
         $product->states()->create([
@@ -99,7 +99,7 @@ class DatabaseEloquentMorphOneOfManyTest extends TestCase
         $this->assertSame('active', $product->current_state->state);
     }
 
-    public function testForceCreateMorphType()
+    public function testForceCreateMorphType(): void
     {
         $product = MorphOneOfManyTestProduct::create();
         $state = $product->states()->forceCreate([
@@ -110,7 +110,7 @@ class DatabaseEloquentMorphOneOfManyTest extends TestCase
         $this->assertSame(MorphOneOfManyTestProduct::class, $product->current_state->stateful_type);
     }
 
-    public function testExists()
+    public function testExists(): void
     {
         $product = MorphOneOfManyTestProduct::create();
         $previousState = $product->states()->create([
@@ -131,7 +131,7 @@ class DatabaseEloquentMorphOneOfManyTest extends TestCase
         $this->assertTrue($exists);
     }
 
-    public function testWithWhereHas()
+    public function testWithWhereHas(): void
     {
         $product = MorphOneOfManyTestProduct::create();
         $previousState = $product->states()->create([
@@ -155,7 +155,7 @@ class DatabaseEloquentMorphOneOfManyTest extends TestCase
         $this->assertSame($exists->first()->current_state->state, $currentState->state);
     }
 
-    public function testWithWhereRelation()
+    public function testWithWhereRelation(): void
     {
         $product = MorphOneOfManyTestProduct::create();
         $currentState = $product->states()->create([
@@ -172,7 +172,7 @@ class DatabaseEloquentMorphOneOfManyTest extends TestCase
         $this->assertSame($exists->first()->current_state->state, $currentState->state);
     }
 
-    public function testWithExists()
+    public function testWithExists(): void
     {
         $product = MorphOneOfManyTestProduct::create();
 
@@ -186,7 +186,7 @@ class DatabaseEloquentMorphOneOfManyTest extends TestCase
         $this->assertTrue($product->current_state_exists);
     }
 
-    public function testWithExistsWithConstraintsInJoinSubSelect()
+    public function testWithExistsWithConstraintsInJoinSubSelect(): void
     {
         $product = MorphOneOfManyTestProduct::create();
 
@@ -201,7 +201,7 @@ class DatabaseEloquentMorphOneOfManyTest extends TestCase
         $this->assertTrue($product->current_foo_state_exists);
     }
 
-    public function testExistenceQueriesOnSelfReferencingRelation()
+    public function testExistenceQueriesOnSelfReferencingRelation(): void
     {
         $first = MorphOneOfManyTestComment::create();
         $second = MorphOneOfManyTestComment::create();

@@ -4,7 +4,7 @@ namespace Illuminate\Tests\View\Blade;
 
 class BladeUseTest extends AbstractBladeTestCase
 {
-    public function testUseStatementsAreCompiled()
+    public function testUseStatementsAreCompiled(): void
     {
         $expected = "Foo <?php use \SomeNamespace\SomeClass as Foo; ?> bar";
 
@@ -15,7 +15,7 @@ class BladeUseTest extends AbstractBladeTestCase
         $this->assertEquals($expected, $this->compiler->compileString($string));
     }
 
-    public function testUseStatementsWithoutAsAreCompiled()
+    public function testUseStatementsWithoutAsAreCompiled(): void
     {
         $expected = "Foo <?php use \SomeNamespace\SomeClass; ?> bar";
 
@@ -26,7 +26,7 @@ class BladeUseTest extends AbstractBladeTestCase
         $this->assertEquals($expected, $this->compiler->compileString($string));
     }
 
-    public function testUseStatementsWithBackslashAtBeginningAreCompiled()
+    public function testUseStatementsWithBackslashAtBeginningAreCompiled(): void
     {
         $expected = "Foo <?php use \SomeNamespace\SomeClass; ?> bar";
 
@@ -37,7 +37,7 @@ class BladeUseTest extends AbstractBladeTestCase
         $this->assertEquals($expected, $this->compiler->compileString($string));
     }
 
-    public function testUseStatementsWithBackslashAtBeginningAndAliasedAreCompiled()
+    public function testUseStatementsWithBackslashAtBeginningAndAliasedAreCompiled(): void
     {
         $expected = "Foo <?php use \SomeNamespace\SomeClass as Foo; ?> bar";
 
@@ -48,7 +48,7 @@ class BladeUseTest extends AbstractBladeTestCase
         $this->assertEquals($expected, $this->compiler->compileString($string));
     }
 
-    public function testUseStatementsWithBracesAreCompiledCorrectly()
+    public function testUseStatementsWithBracesAreCompiledCorrectly(): void
     {
         $expected = "Foo <?php use \SomeNamespace\{Foo, Bar}; ?> bar";
 
@@ -59,7 +59,7 @@ class BladeUseTest extends AbstractBladeTestCase
         $this->assertEquals($expected, $this->compiler->compileString($string));
     }
 
-    public function testUseStatementWithBracesAndBackslashAreCompiledCorrectly()
+    public function testUseStatementWithBracesAndBackslashAreCompiledCorrectly(): void
     {
         $expected = "Foo <?php use \SomeNamespace\{Foo, Bar}; ?> bar";
 
@@ -70,7 +70,7 @@ class BladeUseTest extends AbstractBladeTestCase
         $this->assertEquals($expected, $this->compiler->compileString($string));
     }
 
-    public function testUseStatementsWithModifiersAreCompiled()
+    public function testUseStatementsWithModifiersAreCompiled(): void
     {
         $expected = 'Foo <?php use function \SomeNamespace\SomeFunction as Foo; ?> bar';
 
@@ -81,7 +81,7 @@ class BladeUseTest extends AbstractBladeTestCase
         $this->assertEquals($expected, $this->compiler->compileString($string));
     }
 
-    public function testUseStatementsWithModifiersWithoutAliasAreCompiled()
+    public function testUseStatementsWithModifiersWithoutAliasAreCompiled(): void
     {
         $expected = 'Foo <?php use const \SomeNamespace\SOME_CONST; ?> bar';
 
@@ -92,7 +92,7 @@ class BladeUseTest extends AbstractBladeTestCase
         $this->assertEquals($expected, $this->compiler->compileString($string));
     }
 
-    public function testUseStatementsWithModifiersAndBackslashAtBeginningAreCompiled()
+    public function testUseStatementsWithModifiersAndBackslashAtBeginningAreCompiled(): void
     {
         $expected = 'Foo <?php use function \SomeNamespace\SomeFunction; ?> bar';
 
@@ -103,7 +103,7 @@ class BladeUseTest extends AbstractBladeTestCase
         $this->assertEquals($expected, $this->compiler->compileString($string));
     }
 
-    public function testUseStatementsWithModifiersBackslashAtBeginningAndAliasedAreCompiled()
+    public function testUseStatementsWithModifiersBackslashAtBeginningAndAliasedAreCompiled(): void
     {
         $expected = 'Foo <?php use const \SomeNamespace\SOME_CONST as Foo; ?> bar';
 
@@ -114,7 +114,7 @@ class BladeUseTest extends AbstractBladeTestCase
         $this->assertEquals($expected, $this->compiler->compileString($string));
     }
 
-    public function testUseStatementsWithModifiersWithBracesAreCompiledCorrectly()
+    public function testUseStatementsWithModifiersWithBracesAreCompiledCorrectly(): void
     {
         $expected = 'Foo <?php use function \SomeNamespace\{Foo, Bar}; ?> bar';
 
@@ -125,7 +125,7 @@ class BladeUseTest extends AbstractBladeTestCase
         $this->assertEquals($expected, $this->compiler->compileString($string));
     }
 
-    public function testUseFunctionStatementWithBracesAndBackslashAreCompiledCorrectly()
+    public function testUseFunctionStatementWithBracesAndBackslashAreCompiledCorrectly(): void
     {
         $expected = 'Foo <?php use const \SomeNamespace\{FOO, BAR}; ?> bar';
 

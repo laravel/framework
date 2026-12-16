@@ -48,7 +48,7 @@ class SupportArrTest extends TestCase
         $this->assertFalse(Arr::accessible(12.34));
         $this->assertFalse(Arr::accessible(true));
         $this->assertFalse(Arr::accessible(new \DateTime));
-        $this->assertFalse(Arr::accessible(static fn () => null));
+        $this->assertFalse(Arr::accessible(static fn (): null => null));
     }
 
     public function testArrayable(): void
@@ -67,10 +67,10 @@ class SupportArrTest extends TestCase
         $this->assertFalse(Arr::arrayable(12.34));
         $this->assertFalse(Arr::arrayable(true));
         $this->assertFalse(Arr::arrayable(new \DateTime));
-        $this->assertFalse(Arr::arrayable(static fn () => null));
+        $this->assertFalse(Arr::arrayable(static fn (): null => null));
     }
 
-    public function testAdd()
+    public function testAdd(): void
     {
         $array = Arr::add(['name' => 'Desk'], 'price', 100);
         $this->assertEquals(['name' => 'Desk', 'price' => 100], $array);
@@ -85,7 +85,7 @@ class SupportArrTest extends TestCase
         $this->assertEquals(['category' => ['type' => 'Table']], Arr::add(['category' => ['type' => 'Table']], 'category.type', 'Chair'));
     }
 
-    public function testPush()
+    public function testPush(): void
     {
         $array = [];
 
@@ -109,7 +109,7 @@ class SupportArrTest extends TestCase
         Arr::push($array, 'foo.bar', 'baz');
     }
 
-    public function testPushWorksWithArrayObject()
+    public function testPushWorksWithArrayObject(): void
     {
         $array = new ArrayObject(['tags' => ['php']]);
 
@@ -120,7 +120,7 @@ class SupportArrTest extends TestCase
         $this->assertSame(['first'], $array['missing']);
     }
 
-    public function testCollapse()
+    public function testCollapse(): void
     {
         // Normal case: a two-dimensional array with different elements
         $data = [['foo', 'bar'], ['baz']];
@@ -148,7 +148,7 @@ class SupportArrTest extends TestCase
         $this->assertEquals([1, 2, 3, 4], Arr::collapse($mixedArray));
     }
 
-    public function testCrossJoin()
+    public function testCrossJoin(): void
     {
         // Single dimension
         $this->assertSame(
@@ -237,7 +237,7 @@ class SupportArrTest extends TestCase
         $this->assertEquals([['one' => 1, 2 => 'second'], 'one'], $values);
     }
 
-    public function testDot()
+    public function testDot(): void
     {
         $array = Arr::dot(['foo' => ['bar' => 'baz']]);
         $this->assertSame(['foo.bar' => 'baz'], $array);
@@ -284,7 +284,7 @@ class SupportArrTest extends TestCase
         ], $array);
     }
 
-    public function testDotWithDepth()
+    public function testDotWithDepth(): void
     {
         $array = Arr::dot(['user' => ['name' => 'Taylor', 'address' => ['city' => 'Dallas']]], '', 1);
         $this->assertSame([
@@ -321,7 +321,7 @@ class SupportArrTest extends TestCase
         $this->assertSame(['prefix.user.name' => 'Taylor'], $array);
     }
 
-    public function testUndot()
+    public function testUndot(): void
     {
         $array = Arr::undot([
             'user.name' => 'Taylor',
@@ -345,7 +345,7 @@ class SupportArrTest extends TestCase
         $this->assertEquals(['foo', 'foo' => ['bar' => 'baz', 'baz' => ['a' => 'b']]], $array);
     }
 
-    public function testExcept()
+    public function testExcept(): void
     {
         $array = ['name' => 'taylor', 'age' => 26];
         $this->assertEquals(['age' => 26], Arr::except($array, ['name']));
@@ -361,7 +361,7 @@ class SupportArrTest extends TestCase
         $this->assertEquals([1 => 'hAz', 2 => [12 => 'baz']], Arr::except($array, 2.5));
     }
 
-    public function testExceptValues()
+    public function testExceptValues(): void
     {
         $array = ['name' => 'taylor', 'age' => 26, 'city' => 'austin'];
         $this->assertEquals(['name' => 'taylor', 'city' => 'austin'], Arr::exceptValues($array, [26]));
@@ -389,7 +389,7 @@ class SupportArrTest extends TestCase
         $this->assertSame([], Arr::exceptValues($array, [1, 0]));
     }
 
-    public function testExists()
+    public function testExists(): void
     {
         $this->assertTrue(Arr::exists([1], 0));
         $this->assertTrue(Arr::exists([null], 0));
@@ -417,11 +417,11 @@ class SupportArrTest extends TestCase
         $array = array_values(Arr::whereNotNull(['a', null, 'b', null, 'c']));
         $this->assertEquals(['a', 'b', 'c'], $array);
 
-        $array = array_values(Arr::whereNotNull([null, 1, 'string', 0.0, false, [], $class = new stdClass(), $function = fn () => null]));
+        $array = array_values(Arr::whereNotNull([null, 1, 'string', 0.0, false, [], $class = new stdClass(), $function = fn (): null => null]));
         $this->assertEquals([1, 'string', 0.0, false, [], $class, $function], $array);
     }
 
-    public function testFirst()
+    public function testFirst(): void
     {
         $array = [100, 200, 300];
 
@@ -469,7 +469,7 @@ class SupportArrTest extends TestCase
         $this->assertNull(Arr::first($cursor));
     }
 
-    public function testFirstWorksWithArrayObject()
+    public function testFirstWorksWithArrayObject(): void
     {
         $arrayObject = new ArrayObject([0, 10, 20]);
 
@@ -478,14 +478,14 @@ class SupportArrTest extends TestCase
         $this->assertSame(0, $result);
     }
 
-    public function testFirstIsLazy()
+    public function testFirstIsLazy(): void
     {
         $this->assertEnumerates(2, function ($collection): void {
             Arr::first($collection, fn ($value): bool => $value === 2);
         });
     }
 
-    public function testFirstWorksWithYieldFrom()
+    public function testFirstWorksWithYieldFrom(): void
     {
         $products = (function () {
             yield from ['Laptop', 'Monitor'];
@@ -495,7 +495,7 @@ class SupportArrTest extends TestCase
         $this->assertSame('Laptop', Arr::first($products, fn ($product): bool => $product === 'Laptop'));
     }
 
-    public function testJoin()
+    public function testJoin(): void
     {
         $this->assertSame('a, b, c', Arr::join(['a', 'b', 'c'], ', '));
 
@@ -508,7 +508,7 @@ class SupportArrTest extends TestCase
         $this->assertSame('', Arr::join([], ', ', ' and '));
     }
 
-    public function testLast()
+    public function testLast(): void
     {
         $array = [100, 200, 300];
 
@@ -549,7 +549,7 @@ class SupportArrTest extends TestCase
         $this->assertEquals(200, $value5);
     }
 
-    public function testLastAcceptsIterables()
+    public function testLastAcceptsIterables(): void
     {
         $items = new ArrayIterator(['first' => 100, 'second' => 200, 'third' => 300]);
 
@@ -558,7 +558,7 @@ class SupportArrTest extends TestCase
         $this->assertSame('default', Arr::last(new ArrayIterator, default: 'default'));
     }
 
-    public function testFlatten()
+    public function testFlatten(): void
     {
         // Flat arrays are unaffected
         $array = ['#foo', '#bar', '#baz'];
@@ -597,13 +597,13 @@ class SupportArrTest extends TestCase
         $this->assertEquals(['#foo', '#bar', '#zap', '#baz'], Arr::flatten($array));
     }
 
-    public function testFlattenWithLazyCollections()
+    public function testFlattenWithLazyCollections(): void
     {
         $array = [new LazyCollection(['#foo', ['#bar']]), ['#baz', new LazyCollection(['#zap'])]];
         $this->assertEquals(['#foo', '#bar', '#baz', '#zap'], Arr::flatten($array));
     }
 
-    public function testFlattenWithDepth()
+    public function testFlattenWithDepth(): void
     {
         // No depth flattens recursively
         $array = [['#foo', ['#bar', ['#baz']]], '#zap'];
@@ -617,7 +617,7 @@ class SupportArrTest extends TestCase
         $this->assertEquals(['#foo', '#bar', ['#baz'], '#zap'], Arr::flatten($array, 2));
     }
 
-    public function testGet()
+    public function testGet(): void
     {
         $array = ['products.desk' => ['price' => 100]];
         $this->assertEquals(['price' => 100], Arr::get($array, 'products.desk'));
@@ -705,7 +705,7 @@ class SupportArrTest extends TestCase
         $this->assertSame('bar', Arr::get(['' => ['' => 'bar']], '.'));
     }
 
-    public function testItGetsAString()
+    public function testItGetsAString(): void
     {
         $test_array = ['string' => 'foo bar', 'integer' => 1234];
 
@@ -725,7 +725,7 @@ class SupportArrTest extends TestCase
         Arr::string($test_array, 'integer');
     }
 
-    public function testItGetsAnInteger()
+    public function testItGetsAnInteger(): void
     {
         $test_array = ['string' => 'foo bar', 'integer' => 1234];
 
@@ -745,7 +745,7 @@ class SupportArrTest extends TestCase
         Arr::integer($test_array, 'string');
     }
 
-    public function testItGetsAFloat()
+    public function testItGetsAFloat(): void
     {
         $test_array = ['string' => 'foo bar', 'float' => 12.34];
 
@@ -765,7 +765,7 @@ class SupportArrTest extends TestCase
         Arr::float($test_array, 'string');
     }
 
-    public function testItGetsABoolean()
+    public function testItGetsABoolean(): void
     {
         $test_array = ['string' => 'foo bar',  'boolean' => true];
 
@@ -785,7 +785,7 @@ class SupportArrTest extends TestCase
         Arr::boolean($test_array, 'string');
     }
 
-    public function testItGetsAnArray()
+    public function testItGetsAnArray(): void
     {
         $test_array = ['string' => 'foo bar', 'array' => ['foo', 'bar']];
 
@@ -805,7 +805,7 @@ class SupportArrTest extends TestCase
         Arr::array($test_array, 'string');
     }
 
-    public function testHas()
+    public function testHas(): void
     {
         $array = ['products.desk' => ['price' => 100]];
         $this->assertTrue(Arr::has($array, 'products.desk'));
@@ -868,7 +868,7 @@ class SupportArrTest extends TestCase
         $this->assertFalse(Arr::has([], ['']));
     }
 
-    public function testHasAllMethod()
+    public function testHasAllMethod(): void
     {
         $array = ['name' => 'Taylor', 'age' => '', 'city' => null];
         $this->assertTrue(Arr::hasAll($array, 'name'));
@@ -891,7 +891,7 @@ class SupportArrTest extends TestCase
         $this->assertFalse(Arr::hasAll($array, ['foo', 'bar', 'baz', 'bar']));
     }
 
-    public function testHasAnyMethod()
+    public function testHasAnyMethod(): void
     {
         $array = ['name' => 'Taylor', 'age' => '', 'city' => null];
         $this->assertTrue(Arr::hasAny($array, 'name'));
@@ -913,35 +913,35 @@ class SupportArrTest extends TestCase
         $this->assertTrue(Arr::hasAny($array, ['foo.bax', 'foo.baz']));
     }
 
-    public function testEvery()
+    public function testEvery(): void
     {
-        $this->assertFalse(Arr::every([1, 2], fn ($value, $key) => is_string($value)));
-        $this->assertFalse(Arr::every(['foo', 2], fn ($value, $key) => is_string($value)));
-        $this->assertTrue(Arr::every(['foo', 'bar'], fn ($value, $key) => is_string($value)));
+        $this->assertFalse(Arr::every([1, 2], fn ($value, $key): bool => is_string($value)));
+        $this->assertFalse(Arr::every(['foo', 2], fn ($value, $key): bool => is_string($value)));
+        $this->assertTrue(Arr::every(['foo', 'bar'], fn ($value, $key): bool => is_string($value)));
     }
 
-    public function testEveryAcceptsIterables()
+    public function testEveryAcceptsIterables(): void
     {
         $items = new ArrayIterator(['first' => 1, 'second' => 2]);
 
         $this->assertTrue(Arr::every($items, fn ($value, $key): bool => is_string($key) && $value > 0));
     }
 
-    public function testSome()
+    public function testSome(): void
     {
-        $this->assertFalse(Arr::some([1, 2], fn ($value, $key) => is_string($value)));
-        $this->assertTrue(Arr::some(['foo', 2], fn ($value, $key) => is_string($value)));
-        $this->assertTrue(Arr::some(['foo', 'bar'], fn ($value, $key) => is_string($value)));
+        $this->assertFalse(Arr::some([1, 2], fn ($value, $key): bool => is_string($value)));
+        $this->assertTrue(Arr::some(['foo', 2], fn ($value, $key): bool => is_string($value)));
+        $this->assertTrue(Arr::some(['foo', 'bar'], fn ($value, $key): bool => is_string($value)));
     }
 
-    public function testSomeAcceptsIterables()
+    public function testSomeAcceptsIterables(): void
     {
         $items = new ArrayIterator(['first' => 1, 'second' => 2]);
 
         $this->assertTrue(Arr::some($items, fn ($value, $key): bool => $key === 'second' && $value === 2));
     }
 
-    public function testIsAssoc()
+    public function testIsAssoc(): void
     {
         $this->assertTrue(Arr::isAssoc(['a' => 'a', 0 => 'b']));
         $this->assertTrue(Arr::isAssoc([1 => 'a', 0 => 'b']));
@@ -960,7 +960,7 @@ class SupportArrTest extends TestCase
         $this->assertTrue(Arr::isAssoc(['foo' => 'bar', 'baz' => 'qux']));
     }
 
-    public function testIsList()
+    public function testIsList(): void
     {
         $this->assertTrue(Arr::isList([]));
         $this->assertTrue(Arr::isList([1, 2, 3]));
@@ -978,7 +978,7 @@ class SupportArrTest extends TestCase
         $this->assertFalse(Arr::isList(['foo' => 'bar', 'baz' => 'qux']));
     }
 
-    public function testOnly()
+    public function testOnly(): void
     {
         $array = ['name' => 'Desk', 'price' => 100, 'orders' => 10];
         $array = Arr::only($array, ['name', 'price']);
@@ -997,7 +997,7 @@ class SupportArrTest extends TestCase
         $this->assertEquals(['bar' => 'baz'], Arr::only(['foo', 'bar' => 'baz'], 'bar'));
     }
 
-    public function testOnlyValues()
+    public function testOnlyValues(): void
     {
         $array = ['name' => 'taylor', 'age' => 26, 'city' => 'austin'];
         $this->assertEquals(['age' => 26], Arr::onlyValues($array, [26]));
@@ -1025,7 +1025,7 @@ class SupportArrTest extends TestCase
         $this->assertEquals(['a' => true, 'b' => false, 'c' => 1, 'd' => 0], Arr::onlyValues($array, [1, 0]));
     }
 
-    public function testPluck()
+    public function testPluck(): void
     {
         $data = [
             'post-1' => [
@@ -1071,7 +1071,7 @@ class SupportArrTest extends TestCase
         $this->assertEquals(['Taylor', 'Abigail'], $array);
     }
 
-    public function testPluckWithArrayValue()
+    public function testPluckWithArrayValue(): void
     {
         $array = [
             ['developer' => ['name' => 'Taylor']],
@@ -1081,7 +1081,7 @@ class SupportArrTest extends TestCase
         $this->assertEquals(['Taylor', 'Abigail'], $array);
     }
 
-    public function testPluckWithKeys()
+    public function testPluckWithKeys(): void
     {
         $array = [
             ['name' => 'Taylor', 'role' => 'developer'],
@@ -1102,7 +1102,7 @@ class SupportArrTest extends TestCase
         ], $test2);
     }
 
-    public function testPluckWithCarbonKeys()
+    public function testPluckWithCarbonKeys(): void
     {
         $array = [
             ['start' => new Carbon('2017-07-25 00:00:00'), 'end' => new Carbon('2017-07-30 00:00:00')],
@@ -1111,14 +1111,14 @@ class SupportArrTest extends TestCase
         $this->assertEquals(['2017-07-25 00:00:00' => '2017-07-30 00:00:00'], $array);
     }
 
-    public function testArrayPluckWithArrayAndObjectValues()
+    public function testArrayPluckWithArrayAndObjectValues(): void
     {
         $array = [(object) ['name' => 'taylor', 'email' => 'foo'], ['name' => 'dayle', 'email' => 'bar']];
         $this->assertEquals(['taylor', 'dayle'], Arr::pluck($array, 'name'));
         $this->assertEquals(['taylor' => 'foo', 'dayle' => 'bar'], Arr::pluck($array, 'email', 'name'));
     }
 
-    public function testArrayPluckWithNestedKeys()
+    public function testArrayPluckWithNestedKeys(): void
     {
         $array = [['user' => ['taylor', 'otwell']], ['user' => ['dayle', 'rees']]];
         $this->assertEquals(['taylor', 'dayle'], Arr::pluck($array, 'user.0'));
@@ -1127,7 +1127,7 @@ class SupportArrTest extends TestCase
         $this->assertEquals(['taylor' => 'otwell', 'dayle' => 'rees'], Arr::pluck($array, ['user', 1], ['user', 0]));
     }
 
-    public function testArrayPluckWithNestedArrays()
+    public function testArrayPluckWithNestedArrays(): void
     {
         $array = [
             [
@@ -1150,7 +1150,7 @@ class SupportArrTest extends TestCase
         $this->assertEquals([['taylorotwell@gmail.com'], [null, null]], Arr::pluck($array, 'users.*.email'));
     }
 
-    public function testMap()
+    public function testMap(): void
     {
         $data = ['first' => 'taylor', 'last' => 'otwell'];
         $mapped = Arr::map($data, function ($value, $key): string {
@@ -1160,7 +1160,7 @@ class SupportArrTest extends TestCase
         $this->assertEquals(['first' => 'taylor', 'last' => 'otwell'], $data);
     }
 
-    public function testMapWithEmptyArray()
+    public function testMapWithEmptyArray(): void
     {
         $mapped = Arr::map([], static function ($value, $key): string {
             return $key.'-'.$value;
@@ -1168,7 +1168,7 @@ class SupportArrTest extends TestCase
         $this->assertSame([], $mapped);
     }
 
-    public function testMapNullValues()
+    public function testMapNullValues(): void
     {
         $data = ['first' => 'taylor', 'last' => null];
         $mapped = Arr::map($data, static function ($value, $key): string {
@@ -1177,7 +1177,7 @@ class SupportArrTest extends TestCase
         $this->assertEquals(['first' => 'first-taylor', 'last' => 'last-'], $mapped);
     }
 
-    public function testMapWithKeys()
+    public function testMapWithKeys(): void
     {
         $data = [
             ['name' => 'Blastoise', 'type' => 'Water', 'idx' => 9],
@@ -1195,7 +1195,7 @@ class SupportArrTest extends TestCase
         );
     }
 
-    public function testMapByReference()
+    public function testMapByReference(): void
     {
         $data = ['first' => 'taylor', 'last' => 'otwell'];
         $mapped = Arr::map($data, 'strrev');
@@ -1204,7 +1204,7 @@ class SupportArrTest extends TestCase
         $this->assertEquals(['first' => 'taylor', 'last' => 'otwell'], $data);
     }
 
-    public function testMapSpread()
+    public function testMapSpread(): void
     {
         $c = [[1, 'a'], [2, 'b']];
 
@@ -1220,7 +1220,7 @@ class SupportArrTest extends TestCase
     }
 
     #[IgnoreDeprecations]
-    public function testPrepend()
+    public function testPrepend(): void
     {
         $array = Arr::prepend(['one', 'two', 'three', 'four'], 'zero');
         $this->assertEquals(['zero', 'one', 'two', 'three', 'four'], $array);
@@ -1262,7 +1262,7 @@ class SupportArrTest extends TestCase
         $this->assertEquals(['one', 'two', null => ['zero']], $array);
     }
 
-    public function testPull()
+    public function testPull(): void
     {
         $array = ['name' => 'Desk', 'price' => 100];
         $name = Arr::pull($array, 'name');
@@ -1288,7 +1288,7 @@ class SupportArrTest extends TestCase
         $this->assertSame([1 => 'Second'], $array);
     }
 
-    public function testQuery()
+    public function testQuery(): void
     {
         $this->assertSame('', Arr::query([]));
         $this->assertSame('foo=bar', Arr::query(['foo' => 'bar']));
@@ -1298,7 +1298,7 @@ class SupportArrTest extends TestCase
         $this->assertSame('foo=bar&bar=', Arr::query(['foo' => 'bar', 'bar' => '']));
     }
 
-    public function testRandom()
+    public function testRandom(): void
     {
         $random = Arr::random(['foo', 'bar', 'baz']);
         $this->assertContains($random, ['foo', 'bar', 'baz']);
@@ -1340,13 +1340,13 @@ class SupportArrTest extends TestCase
         $this->assertCount(2, array_intersect_assoc(['one' => 'foo', 'two' => 'bar', 'three' => 'baz'], $random));
     }
 
-    public function testRandomNotIncrementingKeys()
+    public function testRandomNotIncrementingKeys(): void
     {
         $random = Arr::random(['foo' => 'foo', 'bar' => 'bar', 'baz' => 'baz']);
         $this->assertContains($random, ['foo', 'bar', 'baz']);
     }
 
-    public function testRandomOnEmptyArray()
+    public function testRandomOnEmptyArray(): void
     {
         $random = Arr::random([], 0);
         $this->assertIsArray($random);
@@ -1357,7 +1357,7 @@ class SupportArrTest extends TestCase
         $this->assertCount(0, $random);
     }
 
-    public function testRandomThrowsAnErrorWhenRequestingMoreItemsThanAreAvailable()
+    public function testRandomThrowsAnErrorWhenRequestingMoreItemsThanAreAvailable(): void
     {
         $exceptions = 0;
 
@@ -1382,7 +1382,7 @@ class SupportArrTest extends TestCase
         $this->assertSame(3, $exceptions);
     }
 
-    public function testSet()
+    public function testSet(): void
     {
         $array = ['products' => ['desk' => ['price' => 100]]];
         Arr::set($array, 'products.desk.price', 200);
@@ -1424,7 +1424,7 @@ class SupportArrTest extends TestCase
         $this->assertEquals([1 => 'hAz'], Arr::set($array, 1, 'hAz'));
     }
 
-    public function testShuffleProducesDifferentShuffles()
+    public function testShuffleProducesDifferentShuffles(): void
     {
         $input = range('a', 'z');
 
@@ -1434,7 +1434,7 @@ class SupportArrTest extends TestCase
         );
     }
 
-    public function testShuffleActuallyShuffles()
+    public function testShuffleActuallyShuffles(): void
     {
         $input = range('a', 'z');
 
@@ -1444,7 +1444,7 @@ class SupportArrTest extends TestCase
         );
     }
 
-    public function testShuffleKeepsSameValues()
+    public function testShuffleKeepsSameValues(): void
     {
         $input = range('a', 'z');
         $shuffled = Arr::shuffle($input);
@@ -1453,7 +1453,7 @@ class SupportArrTest extends TestCase
         $this->assertEquals($input, $shuffled);
     }
 
-    public function testSoleReturnsFirstItemInCollectionIfOnlyOneExists()
+    public function testSoleReturnsFirstItemInCollectionIfOnlyOneExists(): void
     {
         $this->assertSame('foo', Arr::sole(['foo']));
 
@@ -1468,26 +1468,26 @@ class SupportArrTest extends TestCase
         );
     }
 
-    public function testSoleThrowsExceptionIfNoItemsExist()
+    public function testSoleThrowsExceptionIfNoItemsExist(): void
     {
         $this->expectException(ItemNotFoundException::class);
 
         Arr::sole(['foo'], fn (string $value): bool => $value === 'baz');
     }
 
-    public function testSoleThrowsExceptionIfMoreThanOneItemExists()
+    public function testSoleThrowsExceptionIfMoreThanOneItemExists(): void
     {
         $this->expectExceptionObject(new MultipleItemsFoundException(2));
 
         Arr::sole(['baz', 'foo', 'baz'], fn (string $value): bool => $value === 'baz');
     }
 
-    public function testEmptyShuffle()
+    public function testEmptyShuffle(): void
     {
         $this->assertSame([], Arr::shuffle([]));
     }
 
-    public function testSort()
+    public function testSort(): void
     {
         $unsorted = [
             ['name' => 'Desk'],
@@ -1513,7 +1513,7 @@ class SupportArrTest extends TestCase
         $this->assertEquals($expected, $sortedWithDotNotation);
     }
 
-    public function testSortDesc()
+    public function testSortDesc(): void
     {
         $unsorted = [
             ['name' => 'Chair'],
@@ -1539,7 +1539,7 @@ class SupportArrTest extends TestCase
         $this->assertEquals($expected, $sortedWithDotNotation);
     }
 
-    public function testSortRecursive()
+    public function testSortRecursive(): void
     {
         $array = [
             'users' => [
@@ -1597,7 +1597,7 @@ class SupportArrTest extends TestCase
         $this->assertEquals($expect, Arr::sortRecursive($array));
     }
 
-    public function testSortRecursiveDesc()
+    public function testSortRecursiveDesc(): void
     {
         $array = [
             'empty' => [],
@@ -1652,7 +1652,7 @@ class SupportArrTest extends TestCase
         $this->assertEquals($expect, Arr::sortRecursiveDesc($array));
     }
 
-    public function testToCssClasses()
+    public function testToCssClasses(): void
     {
         $classes = Arr::toCssClasses([
             'font-bold',
@@ -1671,7 +1671,7 @@ class SupportArrTest extends TestCase
         $this->assertSame('font-bold mt-4 ml-2', $classes);
     }
 
-    public function testToCssStyles()
+    public function testToCssStyles(): void
     {
         $styles = Arr::toCssStyles([
             'font-weight: bold',
@@ -1690,7 +1690,7 @@ class SupportArrTest extends TestCase
         $this->assertSame('font-weight: bold; margin-top: 4px; margin-left: 2px;', $styles);
     }
 
-    public function testWhere()
+    public function testWhere(): void
     {
         $array = [100, '200', 300, '400', 500];
 
@@ -1701,7 +1701,7 @@ class SupportArrTest extends TestCase
         $this->assertEquals([1 => '200', 3 => '400'], $array);
     }
 
-    public function testWhereKey()
+    public function testWhereKey(): void
     {
         $array = ['10' => 1, 'foo' => 3, 20 => 2];
 
@@ -1712,7 +1712,7 @@ class SupportArrTest extends TestCase
         $this->assertEquals(['10' => 1, 20 => 2], $array);
     }
 
-    public function testForget()
+    public function testForget(): void
     {
         $array = ['products' => ['desk' => ['price' => 100]]];
         Arr::forget($array, null);
@@ -1783,7 +1783,7 @@ class SupportArrTest extends TestCase
         $this->assertEquals(['a' => ['b' => ['e.d' => 'literal']], 'e' => []], $array);
     }
 
-    public function testFrom()
+    public function testFrom(): void
     {
         $this->assertSame(['foo' => 'bar'], Arr::from(['foo' => 'bar']));
         $this->assertSame(['foo' => 'bar'], Arr::from((object) ['foo' => 'bar']));
@@ -1809,7 +1809,7 @@ class SupportArrTest extends TestCase
         Arr::from(123);
     }
 
-    public function testWrap()
+    public function testWrap(): void
     {
         $string = 'a';
         $array = ['a'];
@@ -1834,7 +1834,7 @@ class SupportArrTest extends TestCase
         $this->assertSame($obj, Arr::wrap($obj)[0]);
     }
 
-    public function testSortByMany()
+    public function testSortByMany(): void
     {
         $unsorted = [
             ['name' => 'John', 'age' => 8,  'meta' => ['key' => 3]],
@@ -1887,7 +1887,7 @@ class SupportArrTest extends TestCase
         ], $sortedWithCallable);
     }
 
-    public function testKeyBy()
+    public function testKeyBy(): void
     {
         $array = [
             ['id' => '123', 'data' => 'abc'],
@@ -1902,7 +1902,7 @@ class SupportArrTest extends TestCase
         ], Arr::keyBy($array, 'id'));
     }
 
-    public function testPrependKeysWith()
+    public function testPrependKeysWith(): void
     {
         $array = [
             'id' => '123',
@@ -1943,7 +1943,7 @@ class SupportArrTest extends TestCase
         $this->assertEquals([1, 2, 3, 4, 5, 6], Arr::take($array, -10));
     }
 
-    public function testSelect()
+    public function testSelect(): void
     {
         $array = [
             [
@@ -1989,7 +1989,7 @@ class SupportArrTest extends TestCase
         ], Arr::select($array, null));
     }
 
-    public function testReject()
+    public function testReject(): void
     {
         $array = [1, 2, 3, 4, 5, 6];
 
@@ -2017,11 +2017,11 @@ class SupportArrTest extends TestCase
         ], $result);
     }
 
-    public function testPartition()
+    public function testPartition(): void
     {
         $array = ['John', 'Jane', 'Greg'];
 
-        $result = Arr::partition($array, fn (string $value) => str_contains($value, 'J'));
+        $result = Arr::partition($array, fn (string $value): bool => str_contains($value, 'J'));
 
         $this->assertEquals([[0 => 'John', 1 => 'Jane'], [2 => 'Greg']], $result);
     }

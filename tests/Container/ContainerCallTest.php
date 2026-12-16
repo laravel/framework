@@ -14,7 +14,7 @@ use function func_get_args;
 
 class ContainerCallTest extends TestCase
 {
-    public function testCallWithAtSignBasedClassReferencesWithoutMethodThrowsException()
+    public function testCallWithAtSignBasedClassReferencesWithoutMethodThrowsException(): void
     {
         $this->expectException(Error::class);
         $this->expectExceptionMessage('Call to undefined function ContainerTestCallStub()');
@@ -23,7 +23,7 @@ class ContainerCallTest extends TestCase
         $container->call('ContainerTestCallStub');
     }
 
-    public function testCallWithAtSignBasedClassReferences()
+    public function testCallWithAtSignBasedClassReferences(): void
     {
         $container = new Container;
         $result = $container->call(ContainerTestCallStub::class.'@work', ['foo', 'bar']);
@@ -44,7 +44,7 @@ class ContainerCallTest extends TestCase
         $this->assertEquals(['foo', 'bar'], $result);
     }
 
-    public function testCallWithCallableArray()
+    public function testCallWithCallableArray(): void
     {
         $container = new Container;
         $stub = new ContainerTestCallStub;
@@ -52,7 +52,7 @@ class ContainerCallTest extends TestCase
         $this->assertEquals(['foo', 'bar'], $result);
     }
 
-    public function testCallWithStaticMethodNameString()
+    public function testCallWithStaticMethodNameString(): void
     {
         $container = new Container;
         $result = $container->call(ContainerStaticMethodStub::class.'::inject');
@@ -60,7 +60,7 @@ class ContainerCallTest extends TestCase
         $this->assertSame('taylor', $result[1]);
     }
 
-    public function testCallWithGlobalMethodName()
+    public function testCallWithGlobalMethodName(): void
     {
         $container = new Container;
         $result = $container->call('Illuminate\Tests\Container\containerTestInject');
@@ -68,7 +68,7 @@ class ContainerCallTest extends TestCase
         $this->assertSame('taylor', $result[1]);
     }
 
-    public function testCallWithBoundMethod()
+    public function testCallWithBoundMethod(): void
     {
         $container = new Container;
         $container->bindMethod(ContainerTestCallStub::class.'@unresolvable', function ($stub) {
@@ -95,7 +95,7 @@ class ContainerCallTest extends TestCase
         $this->assertSame('taylor', $result[1]);
     }
 
-    public function testBindMethodAcceptsAnArray()
+    public function testBindMethodAcceptsAnArray(): void
     {
         $container = new Container;
         $container->bindMethod([ContainerTestCallStub::class, 'unresolvable'], function ($stub) {
@@ -112,34 +112,34 @@ class ContainerCallTest extends TestCase
         $this->assertEquals(['foo', 'bar'], $result);
     }
 
-    public function testClosureCallWithInjectedDependency()
+    public function testClosureCallWithInjectedDependency(): void
     {
         $container = new Container;
-        $resolved = $container->call(function (ContainerCallConcreteStub $stub) {
+        $resolved = $container->call(function (ContainerCallConcreteStub $stub): ContainerCallConcreteStub {
             return $stub;
         }, ['foo' => 'bar']);
 
         $this->assertInstanceOf(ContainerCallConcreteStub::class, $resolved);
 
         $given = new ContainerCallConcreteStub;
-        $resolved = $container->call(function (ContainerCallConcreteStub $stub) {
+        $resolved = $container->call(function (ContainerCallConcreteStub $stub): ContainerCallConcreteStub {
             return $stub;
         }, ['foo' => 'bar', 'stub' => $given]);
 
         $this->assertSame($given, $resolved);
     }
 
-    public function testCallWithDependencies()
+    public function testCallWithDependencies(): void
     {
         $container = new Container;
-        $result = $container->call(function (stdClass $foo, $bar = []) {
+        $result = $container->call(function (stdClass $foo, $bar = []): array {
             return func_get_args();
         });
 
         $this->assertInstanceOf(stdClass::class, $result[0]);
         $this->assertSame([], $result[1]);
 
-        $result = $container->call(function (stdClass $foo, $bar = []) {
+        $result = $container->call(function (stdClass $foo, $bar = []): array {
             return func_get_args();
         }, ['bar' => 'taylor']);
 
@@ -147,7 +147,7 @@ class ContainerCallTest extends TestCase
         $this->assertSame('taylor', $result[1]);
 
         $stub = new ContainerCallConcreteStub;
-        $result = $container->call(function (stdClass $foo, ContainerCallConcreteStub $bar) {
+        $result = $container->call(function (stdClass $foo, ContainerCallConcreteStub $bar): array {
             return func_get_args();
         }, [ContainerCallConcreteStub::class => $stub]);
 
@@ -155,7 +155,7 @@ class ContainerCallTest extends TestCase
         $this->assertSame($stub, $result[1]);
 
         // Wrap a function...
-        $result = $container->wrap(function (stdClass $foo, $bar = []) {
+        $result = $container->wrap(function (stdClass $foo, $bar = []): array {
             return func_get_args();
         }, ['bar' => 'taylor']);
 
@@ -166,7 +166,7 @@ class ContainerCallTest extends TestCase
         $this->assertSame('taylor', $result[1]);
     }
 
-    public function testCallWithVariadicDependency()
+    public function testCallWithVariadicDependency(): void
     {
         $stub1 = new ContainerCallConcreteStub;
         $stub2 = new ContainerCallConcreteStub;
@@ -179,7 +179,7 @@ class ContainerCallTest extends TestCase
             ];
         });
 
-        $result = $container->call(function (stdClass $foo, ContainerCallConcreteStub ...$bar) {
+        $result = $container->call(function (stdClass $foo, ContainerCallConcreteStub ...$bar): array {
             return func_get_args();
         });
 
@@ -189,7 +189,7 @@ class ContainerCallTest extends TestCase
         $this->assertSame($stub2, $result[2]);
     }
 
-    public function testCallWithCallableObject()
+    public function testCallWithCallableObject(): void
     {
         $container = new Container;
         $callable = new ContainerCallCallableStub;
@@ -198,7 +198,7 @@ class ContainerCallTest extends TestCase
         $this->assertSame('jeffrey', $result[1]);
     }
 
-    public function testCallWithCallableClassString()
+    public function testCallWithCallableClassString(): void
     {
         $container = new Container;
         $result = $container->call(ContainerCallCallableClassStringStub::class);
@@ -207,7 +207,7 @@ class ContainerCallTest extends TestCase
         $this->assertInstanceOf(ContainerTestCallStub::class, $result[2]);
     }
 
-    public function testCallWithoutRequiredParamsThrowsException()
+    public function testCallWithoutRequiredParamsThrowsException(): void
     {
         $this->expectExceptionObject(new BindingResolutionException('Unable to resolve dependency [Parameter #0 [ <required> $foo ]] in class Illuminate\Tests\Container\ContainerTestCallStub'));
 
@@ -215,7 +215,7 @@ class ContainerCallTest extends TestCase
         $container->call(ContainerTestCallStub::class.'@unresolvable');
     }
 
-    public function testCallWithUnnamedParametersThrowsException()
+    public function testCallWithUnnamedParametersThrowsException(): void
     {
         $this->expectExceptionObject(new BindingResolutionException('Unable to resolve dependency [Parameter #0 [ <required> $foo ]] in class Illuminate\Tests\Container\ContainerTestCallStub'));
 
@@ -223,7 +223,7 @@ class ContainerCallTest extends TestCase
         $container->call([new ContainerTestCallStub, 'unresolvable'], ['foo', 'bar']);
     }
 
-    public function testCallWithoutRequiredParamsOnClosureThrowsException()
+    public function testCallWithoutRequiredParamsOnClosureThrowsException(): void
     {
         $this->expectExceptionObject(new BindingResolutionException('Unable to resolve dependency [Parameter #0 [ <required> $foo ]] in class Illuminate\Tests\Container\ContainerCallTest'));
 
@@ -233,7 +233,7 @@ class ContainerCallTest extends TestCase
         });
     }
 
-    public function testCallCleansUpBuildStackAfterException()
+    public function testCallCleansUpBuildStackAfterException(): void
     {
         $container = new Container;
 
@@ -255,23 +255,23 @@ class ContainerCallTest extends TestCase
         $this->assertNotInstanceOf(ContainerCallContextualConcreteStub::class, $dependency);
     }
 
-    public function testCallWithNullableClassParameterDefaultValue()
+    public function testCallWithNullableClassParameterDefaultValue(): void
     {
         $container = new Container;
 
-        $result = $container->call(function (?ContainerCallConcreteStub $stub = null) {
+        $result = $container->call(function (?ContainerCallConcreteStub $stub = null): ?ContainerCallConcreteStub {
             return $stub;
         });
 
         $this->assertNull($result);
     }
 
-    public function testCallWithNullableClassParameterDefaultValueWithBinding()
+    public function testCallWithNullableClassParameterDefaultValueWithBinding(): void
     {
         $container = new Container;
         $container->bind(ContainerCallConcreteStub::class);
 
-        $result = $container->call(function (?ContainerCallConcreteStub $stub = null) {
+        $result = $container->call(function (?ContainerCallConcreteStub $stub = null): ?ContainerCallConcreteStub {
             return $stub;
         });
 

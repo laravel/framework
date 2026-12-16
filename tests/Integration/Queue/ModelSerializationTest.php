@@ -26,7 +26,7 @@ class ModelSerializationTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set('database.connections.custom', [
             'driver' => 'sqlite',
@@ -84,7 +84,7 @@ class ModelSerializationTest extends TestCase
         parent::tearDown();
     }
 
-    public function testItSerializeUserOnDefaultConnection()
+    public function testItSerializeUserOnDefaultConnection(): void
     {
         $defaultConnection = config('database.default');
 
@@ -113,7 +113,7 @@ class ModelSerializationTest extends TestCase
         $this->assertSame('taylor@laravel.com', $unSerialized->users[1]->email);
     }
 
-    public function testItSerializeUserOnDifferentConnection()
+    public function testItSerializeUserOnDifferentConnection(): void
     {
         $user = ModelSerializationTestUser::on('custom')->create([
             'email' => 'mohamed@laravel.com',
@@ -140,7 +140,7 @@ class ModelSerializationTest extends TestCase
         $this->assertSame('taylor@laravel.com', $unSerialized->users[1]->email);
     }
 
-    public function testItFailsIfModelsOnMultiConnections()
+    public function testItFailsIfModelsOnMultiConnections(): void
     {
         $this->expectExceptionObject(new LogicException('Queueing collections with multiple model connections is not supported.'));
 
@@ -159,7 +159,7 @@ class ModelSerializationTest extends TestCase
         unserialize($serialized);
     }
 
-    public function testItReloadsRelationships()
+    public function testItReloadsRelationships(): void
     {
         $order = tap(Order::create(), function (Order $order): void {
             $order->wasRecentlyCreated = false;
@@ -179,7 +179,7 @@ class ModelSerializationTest extends TestCase
         $this->assertEquals($unSerialized->order->getRelations(), $order->getRelations());
     }
 
-    public function testItReloadsRelationshipsOnlyOnce()
+    public function testItReloadsRelationshipsOnlyOnce(): void
     {
         $order = tap(ModelSerializationTestCustomOrder::create(), function (ModelSerializationTestCustomOrder $order): void {
             $order->wasRecentlyCreated = false;
@@ -201,7 +201,7 @@ class ModelSerializationTest extends TestCase
         $this->assertEquals($unSerialized->order->getRelations(), $order->getRelations());
     }
 
-    public function testItReloadsNestedRelationships()
+    public function testItReloadsNestedRelationships(): void
     {
         $order = tap(Order::create(), function (Order $order): void {
             $order->wasRecentlyCreated = false;
@@ -221,7 +221,7 @@ class ModelSerializationTest extends TestCase
         $this->assertEquals($nestedUnSerialized->order->getRelations(), $order->getRelations());
     }
 
-    public function testItReloadsRelationshipsForCollections()
+    public function testItReloadsRelationshipsForCollections(): void
     {
         $order1 = tap(Order::create(), function (Order $order): void {
             $order->wasRecentlyCreated = false;
@@ -251,7 +251,7 @@ class ModelSerializationTest extends TestCase
         $this->assertTrue($unSerialized->orders[1]->relationLoaded('products'));
     }
 
-    public function testItReloadsNestedRelationshipsForCollections()
+    public function testItReloadsNestedRelationshipsForCollections(): void
     {
         $order1 = tap(Order::create(), function (Order $order): void {
             $order->wasRecentlyCreated = false;
@@ -283,7 +283,7 @@ class ModelSerializationTest extends TestCase
         $this->assertTrue($unSerialized->orders[1]->lines->first()->relationLoaded('product'));
     }
 
-    public function testItCanRunModelBootsAndTraitInitializations()
+    public function testItCanRunModelBootsAndTraitInitializations(): void
     {
         $model = new ModelBootTestWithTraitInitialization();
 
@@ -313,7 +313,7 @@ class ModelSerializationTest extends TestCase
     /**
      * Regression test for https://github.com/laravel/framework/issues/23068.
      */
-    public function testItCanUnserializeNestedRelationshipsWithoutPivot()
+    public function testItCanUnserializeNestedRelationshipsWithoutPivot(): void
     {
         $user = tap(User::create([
             'email' => 'taylor@laravel.com',
@@ -335,7 +335,7 @@ class ModelSerializationTest extends TestCase
         unserialize($serialized);
     }
 
-    public function testItSerializesAnEmptyCollection()
+    public function testItSerializesAnEmptyCollection(): void
     {
         $serialized = serialize(new CollectionSerializationTestClass(
             new Collection([])
@@ -344,7 +344,7 @@ class ModelSerializationTest extends TestCase
         unserialize($serialized);
     }
 
-    public function testItSerializesACollectionInCorrectOrder()
+    public function testItSerializesACollectionInCorrectOrder(): void
     {
         ModelSerializationTestUser::create(['email' => 'mohamed@laravel.com']);
         ModelSerializationTestUser::create(['email' => 'taylor@laravel.com']);
@@ -359,7 +359,7 @@ class ModelSerializationTest extends TestCase
         $this->assertSame('mohamed@laravel.com', $unserialized->users->last()->email);
     }
 
-    public function testItSerializesACollectionUsingQueueableIdentifiers()
+    public function testItSerializesACollectionUsingQueueableIdentifiers(): void
     {
         $firstUser = ModelSerializationTestQueueableUser::create([
             'email' => 'mohamed@laravel.com',
@@ -382,7 +382,7 @@ class ModelSerializationTest extends TestCase
         );
     }
 
-    public function testItCanUnserializeACollectionInCorrectOrderAndHandleDeletedModels()
+    public function testItCanUnserializeACollectionInCorrectOrderAndHandleDeletedModels(): void
     {
         ModelSerializationTestUser::create(['email' => '2@laravel.com']);
         ModelSerializationTestUser::create(['email' => '3@laravel.com']);
@@ -402,7 +402,7 @@ class ModelSerializationTest extends TestCase
         $this->assertSame('1@laravel.com', $unserialized->users->last()->email);
     }
 
-    public function testItCanUnserializeCustomCollection()
+    public function testItCanUnserializeCustomCollection(): void
     {
         ModelSerializationTestCustomUser::create(['email' => 'mohamed@laravel.com']);
         ModelSerializationTestCustomUser::create(['email' => 'taylor@laravel.com']);
@@ -416,7 +416,7 @@ class ModelSerializationTest extends TestCase
         $this->assertInstanceOf(ModelSerializationTestCustomUserCollection::class, $unserialized->users);
     }
 
-    public function testItSerializesTypedProperties()
+    public function testItSerializesTypedProperties(): void
     {
         require_once __DIR__.'/Fixtures/typed-properties.php';
 
@@ -450,7 +450,7 @@ class ModelSerializationTest extends TestCase
     }
 
     #[WithConfig('database.default', 'testing')]
-    public function test_model_serialization_structure()
+    public function test_model_serialization_structure(): void
     {
         $user = ModelSerializationTestUser::create([
             'email' => 'taylor@laravel.com',
@@ -464,7 +464,7 @@ class ModelSerializationTest extends TestCase
     }
 
     #[WithConfig('database.default', 'testing')]
-    public function test_it_respects_without_relations_attribute()
+    public function test_it_respects_without_relations_attribute(): void
     {
         $user = User::create([
             'email' => 'taylor@laravel.com',
@@ -478,7 +478,7 @@ class ModelSerializationTest extends TestCase
     }
 
     #[WithConfig('database.default', 'testing')]
-    public function test_it_respects_without_relations_attribute_applied_to_class()
+    public function test_it_respects_without_relations_attribute_applied_to_class(): void
     {
         $user = User::create([
             'email' => 'taylor@laravel.com',
@@ -499,7 +499,7 @@ class ModelSerializationTest extends TestCase
     }
 
     #[WithConfig('database.default', 'testing')]
-    public function test_it_respects_without_relations_attribute_applied_to_parent_class()
+    public function test_it_respects_without_relations_attribute_applied_to_parent_class(): void
     {
         $user = User::create([
             'email' => 'taylor@laravel.com',
@@ -514,7 +514,7 @@ class ModelSerializationTest extends TestCase
         $this->assertSame('hello', $unserialized->value->value);
     }
 
-    public function test_serialization_types_empty_custom_eloquent_collection()
+    public function test_serialization_types_empty_custom_eloquent_collection(): void
     {
         $class = new ModelSerializationTypedCustomCollectionTestClass(
             new ModelSerializationTestCustomUserCollection());
@@ -527,7 +527,7 @@ class ModelSerializationTest extends TestCase
     }
 
     #[WithConfig('database.default', 'testing')]
-    public function test_it_users_morphmap_for_serialization()
+    public function test_it_users_morphmap_for_serialization(): void
     {
         Relation::morphMap([
             'user' => User::class,
@@ -555,7 +555,7 @@ class ModelSerializationTest extends TestCase
     }
 
     #[WithConfig('database.default', 'testing')]
-    public function test_it_users_morphmap_for_serialization_of_collection()
+    public function test_it_users_morphmap_for_serialization_of_collection(): void
     {
         Relation::morphMap([
             'user' => User::class,
@@ -590,26 +590,26 @@ trait TraitBootsAndInitializersTest
 
     public $fooBar = false;
 
-    public function initializeTraitBootsAndInitializersTest()
+    public function initializeTraitBootsAndInitializersTest(): void
     {
         $this->fooBar = ! $this->fooBar;
     }
 
-    public static function bootTraitBootsAndInitializersTest()
+    public static function bootTraitBootsAndInitializersTest(): void
     {
         static::addGlobalScope('foo_bar', function (): void {
         });
     }
 
     #[Boot]
-    public static function nonConventionalBootFunctionInTrait()
+    public static function nonConventionalBootFunctionInTrait(): void
     {
         static::addGlobalScope('booted_attr_in_trait', function (): void {
         });
     }
 
     #[Initialize]
-    public function nonConventionalInitFunctionInTrait()
+    public function nonConventionalInitFunctionInTrait(): void
     {
         $this->initializedViaAttributeInTrait = ! $this->initializedViaAttributeInTrait;
     }
@@ -624,14 +624,14 @@ class ModelBootTestWithTraitInitialization extends Model
     public bool $initializedViaAttributeInClass = false;
 
     #[Boot]
-    public static function nonConventionalBootFunctionInClass()
+    public static function nonConventionalBootFunctionInClass(): void
     {
         static::addGlobalScope('booted_attr_in_class', function (): void {
         });
     }
 
     #[Initialize]
-    public function nonConventionalInitFunctionInClass()
+    public function nonConventionalInitFunctionInClass(): void
     {
         $this->initializedViaAttributeInClass = ! $this->initializedViaAttributeInClass;
     }

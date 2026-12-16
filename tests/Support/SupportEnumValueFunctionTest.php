@@ -15,12 +15,12 @@ include_once 'Fixtures/Enums.php';
 class SupportEnumValueFunctionTest extends TestCase
 {
     #[DataProvider('scalarDataProvider')]
-    public function test_it_can_handle_enum_value($given, $expected)
+    public function test_it_can_handle_enum_value($given, $expected): void
     {
         $this->assertSame($expected, enum_value($given));
     }
 
-    public function test_it_can_fallback_to_use_default_if_value_is_null()
+    public function test_it_can_fallback_to_use_default_if_value_is_null(): void
     {
         $this->assertSame('laravel', enum_value(null, 'laravel'));
         $this->assertSame('laravel', enum_value(null, fn (): string => 'laravel'));

@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
 
 class CursorResourceTest extends TestCase
 {
-    public function testItCanTransformToExplicitResource()
+    public function testItCanTransformToExplicitResource(): void
     {
         $paginator = new CursorResourceTestPaginator([
             new CursorResourceTestModel(),
@@ -22,7 +22,7 @@ class CursorResourceTest extends TestCase
         $this->assertInstanceOf(JsonResource::class, $resource);
     }
 
-    public function testItThrowsExceptionWhenResourceCannotBeFound()
+    public function testItThrowsExceptionWhenResourceCannotBeFound(): void
     {
         $this->expectExceptionObject(new LogicException('Failed to find resource class for model [Illuminate\Tests\Pagination\Fixtures\Models\CursorResourceTestModel].'));
 
@@ -34,7 +34,7 @@ class CursorResourceTest extends TestCase
     }
 
     #[RunInSeparateProcess]
-    public function testItCanGuessResourceWhenNotProvided()
+    public function testItCanGuessResourceWhenNotProvided(): void
     {
         $paginator = new CursorResourceTestPaginator([
             new CursorResourceTestModel(),

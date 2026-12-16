@@ -297,7 +297,7 @@ class RateLimitedTest extends TestCase
         {
             public $released = false;
 
-            public function release()
+            public function release(): void
             {
                 $this->released = true;
             }
@@ -341,7 +341,7 @@ class RateLimitedTest extends TestCase
         {
             public $released = false;
 
-            public function release()
+            public function release(): void
             {
                 $this->released = true;
             }
@@ -384,7 +384,7 @@ class RateLimitedTestJob
 
     public static $handled = false;
 
-    public function handle()
+    public function handle(): void
     {
         static::$handled = true;
     }
@@ -438,12 +438,12 @@ class RateLimitedSerializedPropertyTestJob
         $this->through([(new RateLimited('test'))->releaseAfter(60)]);
     }
 
-    public function handle()
+    public function handle(): void
     {
         static::$handled = true;
     }
 
-    public function middleware()
+    public function middleware(): array
     {
         return [];
     }
@@ -465,12 +465,12 @@ class RateLimitedTestJobUsingBackedEnum
 
     public static $handled = false;
 
-    public function handle()
+    public function handle(): void
     {
         static::$handled = true;
     }
 
-    public function middleware()
+    public function middleware(): array
     {
         return [new RateLimited(BackedEnumNamedRateLimited::FOO)];
     }
@@ -482,12 +482,12 @@ class RateLimitedTestJobUsingUnitEnum
 
     public static $handled = false;
 
-    public function handle()
+    public function handle(): void
     {
         static::$handled = true;
     }
 
-    public function middleware()
+    public function middleware(): array
     {
         return [new RateLimited(UnitEnumNamedRateLimited::LARAVEL)];
     }

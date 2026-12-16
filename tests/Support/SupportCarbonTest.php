@@ -26,7 +26,7 @@ class SupportCarbonTest extends TestCase
         Carbon::serializeUsing(null);
     }
 
-    public function testInstance()
+    public function testInstance(): void
     {
         $this->assertInstanceOf(Carbon::class, $this->now);
         $this->assertInstanceOf(DateTimeInterface::class, $this->now);
@@ -34,7 +34,7 @@ class SupportCarbonTest extends TestCase
         $this->assertInstanceOf(Carbon::class, $this->now);
     }
 
-    public function testCarbonIsMacroableWhenNotCalledStatically()
+    public function testCarbonIsMacroableWhenNotCalledStatically(): void
     {
         Carbon::macro('diffInDecades', function (?Carbon $dt = null, $abs = true): int {
             return (int) ($this->diffInYears($dt, $abs) / 10);
@@ -43,7 +43,7 @@ class SupportCarbonTest extends TestCase
         $this->assertSame(2, $this->now->diffInDecades(Carbon::now()->addYears(25)));
     }
 
-    public function testCarbonIsMacroableWhenCalledStatically()
+    public function testCarbonIsMacroableWhenCalledStatically(): void
     {
         Carbon::macro('twoDaysAgoAtNoon', function () {
             return Carbon::now()->subDays(2)->setTime(12, 0, 0);
@@ -52,21 +52,21 @@ class SupportCarbonTest extends TestCase
         $this->assertSame('2017-06-25 12:00:00', Carbon::twoDaysAgoAtNoon()->toDateTimeString());
     }
 
-    public function testCarbonRaisesExceptionWhenStaticMacroIsNotFound()
+    public function testCarbonRaisesExceptionWhenStaticMacroIsNotFound(): void
     {
         $this->expectExceptionObject(new BadMethodCallException('nonExistingStaticMacro does not exist.'));
 
         Carbon::nonExistingStaticMacro();
     }
 
-    public function testCarbonRaisesExceptionWhenMacroIsNotFound()
+    public function testCarbonRaisesExceptionWhenMacroIsNotFound(): void
     {
         $this->expectExceptionObject(new BadMethodCallException('nonExistingMacro does not exist.'));
 
         Carbon::now()->nonExistingMacro();
     }
 
-    public function testCarbonAllowsCustomSerializer()
+    public function testCarbonAllowsCustomSerializer(): void
     {
         Carbon::serializeUsing(function (Carbon $carbon) {
             return $carbon->getTimestamp();
@@ -77,12 +77,12 @@ class SupportCarbonTest extends TestCase
         $this->assertSame(1498569255, $result);
     }
 
-    public function testCarbonCanSerializeToJson()
+    public function testCarbonCanSerializeToJson(): void
     {
         $this->assertSame('2017-06-27T13:14:15.000000Z', $this->now->jsonSerialize());
     }
 
-    public function testSetStateReturnsCorrectType()
+    public function testSetStateReturnsCorrectType(): void
     {
         $carbon = Carbon::__set_state([
             'date' => '2017-06-27 13:14:15.000000',
@@ -93,7 +93,7 @@ class SupportCarbonTest extends TestCase
         $this->assertInstanceOf(Carbon::class, $carbon);
     }
 
-    public function testDeserializationOccursCorrectly()
+    public function testDeserializationOccursCorrectly(): void
     {
         $carbon = new Carbon('2017-06-27 13:14:15.000000');
         $serialized = 'return '.var_export($carbon, true).';';
@@ -102,7 +102,7 @@ class SupportCarbonTest extends TestCase
         $this->assertInstanceOf(Carbon::class, $deserialized);
     }
 
-    public function testSetTestNowWillPersistBetweenImmutableAndMutableInstance()
+    public function testSetTestNowWillPersistBetweenImmutableAndMutableInstance(): void
     {
         Carbon::setTestNow(new Carbon('2017-06-27 13:14:15.000000'));
 
@@ -111,13 +111,13 @@ class SupportCarbonTest extends TestCase
         $this->assertSame('2017-06-27 13:14:15', BaseCarbonImmutable::now()->toDateTimeString());
     }
 
-    public function testCarbonIsConditionable()
+    public function testCarbonIsConditionable(): void
     {
         $this->assertTrue(Carbon::now()->when(null, fn (Carbon $carbon) => $carbon->addDay())->isToday());
         $this->assertTrue(Carbon::now()->when(true, fn (Carbon $carbon) => $carbon->addDay())->isTomorrow());
     }
 
-    public function testCreateFromUid()
+    public function testCreateFromUid(): void
     {
         $ulid = Carbon::createFromId('01DXH9C4P0ED4AGJJP9CRKQ55C');
         $this->assertSame('2020-01-01 19:30:00.000000', $ulid->toDateTimeString('microsecond'));

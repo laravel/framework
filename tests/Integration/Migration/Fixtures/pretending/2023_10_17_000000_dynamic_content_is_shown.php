@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 
 class DynamicContentIsShown extends Migration
 {
-    public function up()
+    public function up(): void
     {
         Schema::create('blogs', function (Blueprint $table): void {
             $table->increments('id');

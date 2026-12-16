@@ -23,21 +23,21 @@ class RenderingMailWithLocaleTest extends TestCase
         ]);
     }
 
-    public function testMailableRendersInDefaultLocale()
+    public function testMailableRendersInDefaultLocale(): void
     {
         $mail = new RenderedTestMail;
 
         $this->assertStringContainsString('name', $mail->render());
     }
 
-    public function testMailableRendersInSelectedLocale()
+    public function testMailableRendersInSelectedLocale(): void
     {
         $mail = (new RenderedTestMail)->locale('es');
 
         $this->assertStringContainsString('nombre', $mail->render());
     }
 
-    public function testMailableRendersInAppSelectedLocale()
+    public function testMailableRendersInAppSelectedLocale(): void
     {
         $this->app->setLocale('es');
 

@@ -34,7 +34,7 @@ class DatabaseMariaDbConnectionTest extends MariaDbTestCase
     }
 
     #[DataProvider('floatComparisonsDataProvider')]
-    public function testJsonFloatComparison($value, $operator, $shouldMatch)
+    public function testJsonFloatComparison($value, $operator, $shouldMatch): void
     {
         DB::table(self::TABLE)->insert([self::JSON_COL => '{"rank":'.self::FLOAT_VAL.'}']);
 
@@ -60,7 +60,7 @@ class DatabaseMariaDbConnectionTest extends MariaDbTestCase
         ];
     }
 
-    public function testFloatValueStoredCorrectly()
+    public function testFloatValueStoredCorrectly(): void
     {
         DB::table(self::TABLE)->insert([self::FLOAT_COL => self::FLOAT_VAL]);
 
@@ -68,7 +68,7 @@ class DatabaseMariaDbConnectionTest extends MariaDbTestCase
     }
 
     #[DataProvider('jsonWhereNullDataProvider')]
-    public function testJsonWhereNull($expected, $key, array $value = ['value' => 123])
+    public function testJsonWhereNull($expected, $key, array $value = ['value' => 123]): void
     {
         DB::table(self::TABLE)->insert([self::JSON_COL => json_encode($value)]);
 
@@ -76,7 +76,7 @@ class DatabaseMariaDbConnectionTest extends MariaDbTestCase
     }
 
     #[DataProvider('jsonWhereNullDataProvider')]
-    public function testJsonWhereNotNull($expected, $key, array $value = ['value' => 123])
+    public function testJsonWhereNotNull($expected, $key, array $value = ['value' => 123]): void
     {
         DB::table(self::TABLE)->insert([self::JSON_COL => json_encode($value)]);
 
@@ -105,7 +105,7 @@ class DatabaseMariaDbConnectionTest extends MariaDbTestCase
         ];
     }
 
-    public function testJsonPathUpdate()
+    public function testJsonPathUpdate(): void
     {
         DB::table(self::TABLE)->insert([
             [self::JSON_COL => '{"foo":["bar"]}'],
@@ -118,7 +118,7 @@ class DatabaseMariaDbConnectionTest extends MariaDbTestCase
     }
 
     #[DataProvider('jsonContainsKeyDataProvider')]
-    public function testWhereJsonContainsKey($count, $column)
+    public function testWhereJsonContainsKey($count, $column): void
     {
         DB::table(self::TABLE)->insert([
             ['json_col' => '{"foo":{"bar":["baz"]}}'],
@@ -131,7 +131,7 @@ class DatabaseMariaDbConnectionTest extends MariaDbTestCase
         $this->assertSame($count, DB::table(self::TABLE)->whereJsonContainsKey($column)->count());
     }
 
-    public function testLastCommitReadAfterWrite()
+    public function testLastCommitReadAfterWrite(): void
     {
         if (! DB::scalar('select @@log_bin')) {
             $this->markTestSkipped('Commit IDs require log_bin = ON.');

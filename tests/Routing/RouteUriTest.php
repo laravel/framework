@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 class RouteUriTest extends TestCase
 {
     #[DataProvider('uriProvider')]
-    public function testRouteUrisAreProperlyParsed($uri, $expectedParsedUri, $expectedBindingFields)
+    public function testRouteUrisAreProperlyParsed($uri, $expectedParsedUri, $expectedBindingFields): void
     {
         $parsed = RouteUri::parse($uri);
         $this->assertSame($expectedParsedUri, $parsed->uri);

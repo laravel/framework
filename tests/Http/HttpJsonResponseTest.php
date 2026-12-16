@@ -14,7 +14,7 @@ use stdClass;
 class HttpJsonResponseTest extends TestCase
 {
     #[DataProvider('setAndRetrieveDataProvider')]
-    public function testSetAndRetrieveData($data)
+    public function testSetAndRetrieveData($data): void
     {
         $response = new JsonResponse($data);
 
@@ -33,7 +33,7 @@ class HttpJsonResponseTest extends TestCase
         ];
     }
 
-    public function testGetOriginalContent()
+    public function testGetOriginalContent(): void
     {
         $response = new JsonResponse(new JsonResponseTestArrayableObject);
         $this->assertInstanceOf(JsonResponseTestArrayableObject::class, $response->getOriginalContent());
@@ -43,20 +43,20 @@ class HttpJsonResponseTest extends TestCase
         $this->assertInstanceOf(JsonResponseTestArrayableObject::class, $response->getOriginalContent());
     }
 
-    public function testSetAndRetrieveOptions()
+    public function testSetAndRetrieveOptions(): void
     {
         $response = new JsonResponse(['foo' => 'bar']);
         $response->setEncodingOptions(JSON_PRETTY_PRINT);
         $this->assertSame(JSON_PRETTY_PRINT, $response->getEncodingOptions());
     }
 
-    public function testSetAndRetrieveDefaultOptions()
+    public function testSetAndRetrieveDefaultOptions(): void
     {
         $response = new JsonResponse(['foo' => 'bar']);
         $this->assertSame(0, $response->getEncodingOptions());
     }
 
-    public function testSetAndRetrieveStatusCode()
+    public function testSetAndRetrieveStatusCode(): void
     {
         $response = new JsonResponse(['foo' => 'bar'], 404);
         $this->assertSame(404, $response->getStatusCode());
@@ -67,7 +67,7 @@ class HttpJsonResponseTest extends TestCase
     }
 
     #[DataProvider('jsonErrorDataProvider')]
-    public function testInvalidArgumentExceptionOnJsonError($data)
+    public function testInvalidArgumentExceptionOnJsonError($data): void
     {
         $this->expectException(InvalidArgumentException::class);
 
@@ -75,7 +75,7 @@ class HttpJsonResponseTest extends TestCase
     }
 
     #[DataProvider('jsonErrorDataProvider')]
-    public function testGracefullyHandledSomeJsonErrorsWithPartialOutputOnError($data)
+    public function testGracefullyHandledSomeJsonErrorsWithPartialOutputOnError($data): void
     {
         new JsonResponse(['data' => $data], 200, [], JSON_PARTIAL_OUTPUT_ON_ERROR);
     }
@@ -101,7 +101,7 @@ class HttpJsonResponseTest extends TestCase
         ];
     }
 
-    public function testFromJsonString()
+    public function testFromJsonString(): void
     {
         $json_string = '{"foo":"bar"}';
         $response = JsonResponse::fromJsonString($json_string);

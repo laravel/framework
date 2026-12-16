@@ -128,7 +128,7 @@ class SupportFacadesEventTest extends TestCase
 
 class FakeForStub
 {
-    public function dispatch()
+    public function dispatch(): void
     {
         Event::dispatch(EventStub::class);
     }

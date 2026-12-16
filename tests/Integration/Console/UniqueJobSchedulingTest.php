@@ -90,7 +90,7 @@ class UniqueJobSchedulingTest extends TestCase
         Queue::assertPushed(UniqueTestJob::class, 1);
     }
 
-    private function dispatch(...$jobs)
+    private function dispatch(...$jobs): void
     {
         /** @var \Illuminate\Console\Scheduling\Schedule $scheduler */
         $scheduler = $this->app->make(Schedule::class);

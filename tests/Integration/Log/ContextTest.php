@@ -2,6 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Log;
 
+use Closure;
 use Exception;
 use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Log\ContextLogProcessor;
@@ -29,7 +30,7 @@ class ContextTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_it_can_set_values()
+    public function test_it_can_set_values(): void
     {
         $values = [
             'string' => 'string',
@@ -53,7 +54,7 @@ class ContextTest extends TestCase
         }
     }
 
-    public function test_it_can_add_values_when_not_already_present()
+    public function test_it_can_add_values_when_not_already_present(): void
     {
         Context::addIf('foo', 1);
         $this->assertSame(1, Context::get('foo'));
@@ -62,7 +63,7 @@ class ContextTest extends TestCase
         $this->assertSame(1, Context::get('foo'));
     }
 
-    public function test_it_can_listen_to_the_hydrating_event()
+    public function test_it_can_listen_to_the_hydrating_event(): void
     {
         Context::add('one', 1);
         Context::add('two', 2);
@@ -77,7 +78,7 @@ class ContextTest extends TestCase
         $this->assertSame(3, Context::get('three'));
     }
 
-    public function test_it_can_listen_to_the_dehydrated_event()
+    public function test_it_can_listen_to_the_dehydrated_event(): void
     {
         Context::add('one', 1);
         Context::add('two', 2);
@@ -92,7 +93,7 @@ class ContextTest extends TestCase
         $this->assertSame(3, Context::get('three'));
     }
 
-    public function test_it_can_modify_context_while_dehydrating_without_impacting_global_instance()
+    public function test_it_can_modify_context_while_dehydrating_without_impacting_global_instance(): void
     {
         Context::add('one', 1);
         Context::dehydrating(function (Repository $context): void {
@@ -106,12 +107,12 @@ class ContextTest extends TestCase
         $this->assertSame(99, Context::get('one'));
     }
 
-    public function test_dehydrate_returns_null_when_empty()
+    public function test_dehydrate_returns_null_when_empty(): void
     {
         $this->assertNull(Context::dehydrate());
     }
 
-    public function test_hydrating_null_triggers_hydrating_event()
+    public function test_hydrating_null_triggers_hydrating_event(): void
     {
         $called = false;
         Context::hydrated(function () use (&$called): void {
@@ -123,7 +124,7 @@ class ContextTest extends TestCase
         $this->assertTrue($called);
     }
 
-    public function test_it_can_serialize_values()
+    public function test_it_can_serialize_values(): void
     {
         Context::add([
             'string' => 'string',
@@ -177,7 +178,7 @@ class ContextTest extends TestCase
         $this->assertSame(55, Context::getHidden('number'));
     }
 
-    public function test_it_can_push_to_list()
+    public function test_it_can_push_to_list(): void
     {
         Context::push('breadcrumbs', 'foo');
         Context::push('breadcrumbs', 'bar');
@@ -186,7 +187,7 @@ class ContextTest extends TestCase
         $this->assertSame(['foo', 'bar', 'baz', 'qux'], Context::get('breadcrumbs'));
     }
 
-    public function test_throws_when_pushing_to_non_array()
+    public function test_throws_when_pushing_to_non_array(): void
     {
         Context::add('breadcrumbs', 'foo');
 
@@ -194,7 +195,7 @@ class ContextTest extends TestCase
         Context::push('breadcrumbs', 'bar');
     }
 
-    public function test_throws_when_pushing_to_non_list_array()
+    public function test_throws_when_pushing_to_non_list_array(): void
     {
         Context::add('breadcrumbs', ['foo' => 'bar']);
 
@@ -202,7 +203,7 @@ class ContextTest extends TestCase
         Context::push('breadcrumbs', 'bar');
     }
 
-    public function test_it_can_pop_from_list()
+    public function test_it_can_pop_from_list(): void
     {
         Context::push('breadcrumbs', 'foo', 'bar');
 
@@ -211,7 +212,7 @@ class ContextTest extends TestCase
         $this->assertSame([], Context::get('breadcrumbs'));
     }
 
-    public function test_throws_when_popping_from_empty_list()
+    public function test_throws_when_popping_from_empty_list(): void
     {
         Context::push('breadcrumbs', 'bar');
         Context::pop('breadcrumbs');
@@ -221,14 +222,14 @@ class ContextTest extends TestCase
         Context::pop('breadcrumbs');
     }
 
-    public function test_throws_when_popping_from_missing_key()
+    public function test_throws_when_popping_from_missing_key(): void
     {
         $this->expectExceptionObject(new RuntimeException('Unable to pop value from context stack for key [breadcrumbs].'));
 
         Context::pop('breadcrumbs');
     }
 
-    public function test_throws_when_popping_from_non_list_array()
+    public function test_throws_when_popping_from_non_list_array(): void
     {
         Context::add('breadcrumbs', ['foo' => 'bar']);
 
@@ -236,7 +237,7 @@ class ContextTest extends TestCase
         Context::pop('breadcrumbs');
     }
 
-    public function test_it_can_pop_from_hidden_list()
+    public function test_it_can_pop_from_hidden_list(): void
     {
         Context::pushHidden('breadcrumbs', 'foo', 'bar');
 
@@ -245,7 +246,7 @@ class ContextTest extends TestCase
         $this->assertSame([], Context::getHidden('breadcrumbs'));
     }
 
-    public function test_throws_when_popping_from_empty_hidden_list()
+    public function test_throws_when_popping_from_empty_hidden_list(): void
     {
         Context::pushHidden('breadcrumbs', 'bar');
         Context::popHidden('breadcrumbs');
@@ -255,14 +256,14 @@ class ContextTest extends TestCase
         Context::popHidden('breadcrumbs');
     }
 
-    public function test_throws_when_popping_from_missing_hidden_key()
+    public function test_throws_when_popping_from_missing_hidden_key(): void
     {
         $this->expectExceptionObject(new RuntimeException('Unable to pop value from hidden context stack for key [breadcrumbs].'));
 
         Context::popHidden('breadcrumbs');
     }
 
-    public function test_throws_when_popping_from_hidden_non_list_array()
+    public function test_throws_when_popping_from_hidden_non_list_array(): void
     {
         Context::addHidden('breadcrumbs', ['foo' => 'bar']);
 
@@ -270,7 +271,7 @@ class ContextTest extends TestCase
         Context::popHidden('breadcrumbs');
     }
 
-    public function test_it_can_check_if_context_has_been_set()
+    public function test_it_can_check_if_context_has_been_set(): void
     {
         Context::add('foo', 'bar');
         Context::add('null', null);
@@ -280,7 +281,7 @@ class ContextTest extends TestCase
         $this->assertFalse(Context::has('unset'));
     }
 
-    public function test_it_can_check_if_context_is_missing()
+    public function test_it_can_check_if_context_is_missing(): void
     {
         Context::add('foo', 'bar');
 
@@ -288,7 +289,7 @@ class ContextTest extends TestCase
         $this->assertFalse(Context::missing('foo'));
     }
 
-    public function test_it_can_check_if_value_is_in_context_stack()
+    public function test_it_can_check_if_value_is_in_context_stack(): void
     {
         Context::push('foo', 'bar', 'lorem');
 
@@ -297,7 +298,7 @@ class ContextTest extends TestCase
         $this->assertFalse(Context::stackContains('foo', 'doesNotExist'));
     }
 
-    public function test_it_can_check_if_value_is_in_context_stack_with_closures()
+    public function test_it_can_check_if_value_is_in_context_stack_with_closures(): void
     {
         Context::push('foo', 'bar', ['lorem'], 123);
         Context::pushHidden('baz');
@@ -306,7 +307,7 @@ class ContextTest extends TestCase
         $this->assertFalse(Context::stackContains('foo', fn ($value): bool => $value === 'baz'));
     }
 
-    public function test_it_can_check_if_value_is_in_hidden_context_stack()
+    public function test_it_can_check_if_value_is_in_hidden_context_stack(): void
     {
         Context::pushHidden('foo', 'bar', 'lorem');
 
@@ -315,7 +316,7 @@ class ContextTest extends TestCase
         $this->assertFalse(Context::hiddenStackContains('foo', 'doesNotExist'));
     }
 
-    public function test_it_can_check_if_value_is_in_hidden_context_stack_with_closures()
+    public function test_it_can_check_if_value_is_in_hidden_context_stack_with_closures(): void
     {
         Context::pushHidden('foo', 'baz');
         Context::push('foo', 'bar', ['lorem'], 123);
@@ -324,14 +325,14 @@ class ContextTest extends TestCase
         $this->assertFalse(Context::hiddenStackContains('foo', fn ($value): bool => $value === 'bar'));
     }
 
-    public function test_it_cannot_check_if_hidden_value_is_in_non_hidden_context_stack()
+    public function test_it_cannot_check_if_hidden_value_is_in_non_hidden_context_stack(): void
     {
         Context::pushHidden('foo', 'bar', 'lorem');
 
         $this->assertFalse(Context::stackContains('foo', 'bar'));
     }
 
-    public function test_it_can_get_all_values()
+    public function test_it_can_get_all_values(): void
     {
         Context::add('foo', 'bar');
         Context::add('null', null);
@@ -342,14 +343,14 @@ class ContextTest extends TestCase
         ], Context::all());
     }
 
-    public function test_it_silently_ignores_unset_values()
+    public function test_it_silently_ignores_unset_values(): void
     {
         $this->assertNull(Context::get('foo'));
         $this->assertFalse(Context::has('foo'));
         $this->assertSame([], Context::all());
     }
 
-    public function test_it_is_simple_key_value_system()
+    public function test_it_is_simple_key_value_system(): void
     {
         Context::add('parent.child', 5);
 
@@ -357,7 +358,7 @@ class ContextTest extends TestCase
         $this->assertSame(5, Context::get('parent.child'));
     }
 
-    public function test_it_can_retrieve_subset_of_context()
+    public function test_it_can_retrieve_subset_of_context(): void
     {
         Context::add('parent.child.1', 5);
         Context::add('parent.child.2', 6);
@@ -372,7 +373,7 @@ class ContextTest extends TestCase
         ]));
     }
 
-    public function test_it_can_exclude_subset_of_context()
+    public function test_it_can_exclude_subset_of_context(): void
     {
         Context::add('parent.child.1', 5);
         Context::add('parent.child.2', 6);
@@ -386,7 +387,7 @@ class ContextTest extends TestCase
         ]));
     }
 
-    public function test_it_can_exclude_subset_of_hidden_context()
+    public function test_it_can_exclude_subset_of_hidden_context(): void
     {
         Context::addHidden('parent.child.1', 5);
         Context::addHidden('parent.child.2', 6);
@@ -400,7 +401,7 @@ class ContextTest extends TestCase
         ]));
     }
 
-    public function test_it_adds_context_to_logging()
+    public function test_it_adds_context_to_logging(): void
     {
         $path = storage_path('logs/laravel.log');
         file_put_contents($path, '');
@@ -423,7 +424,7 @@ class ContextTest extends TestCase
         Str::createUuidsNormally();
     }
 
-    public function test_it_doesnt_override_log_instance_context()
+    public function test_it_doesnt_override_log_instance_context(): void
     {
         $path = storage_path('logs/laravel.log');
         file_put_contents($path, '');
@@ -442,7 +443,7 @@ class ContextTest extends TestCase
         Str::createUuidsNormally();
     }
 
-    public function test_it_doesnt_allow_context_to_be_used_as_parameters()
+    public function test_it_doesnt_allow_context_to_be_used_as_parameters(): void
     {
         $path = storage_path('logs/laravel.log');
         file_put_contents($path, '');
@@ -459,7 +460,7 @@ class ContextTest extends TestCase
         Str::createUuidsNormally();
     }
 
-    public function test_does_not_add_hidden_context_to_logging()
+    public function test_does_not_add_hidden_context_to_logging(): void
     {
         $path = storage_path('logs/laravel.log');
         file_put_contents($path, '');
@@ -479,7 +480,7 @@ class ContextTest extends TestCase
         Str::createUuidsNormally();
     }
 
-    public function test_it_can_add_hidden()
+    public function test_it_can_add_hidden(): void
     {
         Context::addHidden('foo', 'data');
 
@@ -506,7 +507,7 @@ class ContextTest extends TestCase
         Context::pushHidden('foo', 2);
     }
 
-    public function test_it_can_pull()
+    public function test_it_can_pull(): void
     {
         Context::add('foo', 'data');
 
@@ -519,7 +520,7 @@ class ContextTest extends TestCase
         $this->assertNull(Context::getHidden('foo'));
     }
 
-    public function test_it_adds_context_to_logged_exceptions()
+    public function test_it_adds_context_to_logged_exceptions(): void
     {
         $path = storage_path('logs/laravel.log');
         file_put_contents($path, '');
@@ -539,7 +540,7 @@ class ContextTest extends TestCase
         Str::createUuidsNormally();
     }
 
-    public function test_scope_sets_keys_and_restores()
+    public function test_scope_sets_keys_and_restores(): void
     {
         $contextInClosure = [];
         $callback = function () use (&$contextInClosure) {
@@ -589,14 +590,14 @@ class ContextTest extends TestCase
         ], Context::allHidden());
     }
 
-    public function test_uses_closure_for_context_processor()
+    public function test_uses_closure_for_context_processor(): void
     {
         $path = storage_path('logs/laravel.log');
         file_put_contents($path, '');
 
         $this->app->bind(
             ContextLogProcessor::class,
-            fn () => function (LogRecord $record): LogRecord {
+            fn (): Closure => function (LogRecord $record): LogRecord {
                 $logChannel = Context::getHidden('log_channel_name');
 
                 return $record->with(
@@ -618,7 +619,7 @@ class ContextTest extends TestCase
         file_put_contents($path, '');
     }
 
-    public function test_can_rebind_to_separate_class()
+    public function test_can_rebind_to_separate_class(): void
     {
         $path = storage_path('logs/laravel.log');
         file_put_contents($path, '');
@@ -638,7 +639,7 @@ class ContextTest extends TestCase
         file_put_contents($path, '');
     }
 
-    public function test_it_increments_a_counter()
+    public function test_it_increments_a_counter(): void
     {
         Context::increment('foo');
         $this->assertSame(1, Context::get('foo'));
@@ -647,7 +648,7 @@ class ContextTest extends TestCase
         $this->assertSame(2, Context::get('foo'));
     }
 
-    public function test_it_custom_increments_a_counter()
+    public function test_it_custom_increments_a_counter(): void
     {
         Context::increment('foo', 2);
         $this->assertSame(2, Context::get('foo'));
@@ -656,21 +657,21 @@ class ContextTest extends TestCase
         $this->assertSame(5, Context::get('foo'));
     }
 
-    public function test_it_decrements_a_counter()
+    public function test_it_decrements_a_counter(): void
     {
         Context::increment('foo');
         Context::decrement('foo');
         $this->assertSame(0, Context::get('foo'));
     }
 
-    public function test_it_custom_decrements_a_counter()
+    public function test_it_custom_decrements_a_counter(): void
     {
         Context::increment('foo', 2);
         Context::decrement('foo', 2);
         $this->assertSame(0, Context::get('foo'));
     }
 
-    public function test_it_remembers_a_value()
+    public function test_it_remembers_a_value(): void
     {
         $this->assertSame(1, Context::remember('int', 1));
 
@@ -688,7 +689,7 @@ class ContextTest extends TestCase
         $this->assertSame(1, $closureRunCount);
     }
 
-    public function test_it_remembers_a_hidden_value()
+    public function test_it_remembers_a_hidden_value(): void
     {
         $this->assertSame(1, Context::rememberHidden('int', 1));
 

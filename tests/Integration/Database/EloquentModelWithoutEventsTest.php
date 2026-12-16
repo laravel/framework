@@ -16,7 +16,7 @@ class EloquentModelWithoutEventsTest extends DatabaseTestCase
         });
     }
 
-    public function testWithoutEventsRegistersBootedListenersForLater()
+    public function testWithoutEventsRegistersBootedListenersForLater(): void
     {
         $model = AutoFilledModel::withoutEvents(function () {
             return AutoFilledModel::create();
@@ -36,7 +36,7 @@ class AutoFilledModel extends Model
     public $timestamps = false;
     protected $guarded = [];
 
-    public static function boot()
+    public static function boot(): void
     {
         parent::boot();
 

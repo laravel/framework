@@ -11,7 +11,7 @@ use Orchestra\Testbench\TestCase;
 
 class JsonResponseTest extends TestCase
 {
-    public function testResponseWithInvalidJsonThrowsException()
+    public function testResponseWithInvalidJsonThrowsException(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('Malformed UTF-8 characters, possibly incorrectly encoded'));
 
@@ -30,7 +30,7 @@ class JsonResponseTest extends TestCase
         $this->get('/response');
     }
 
-    public function testResponseSetDataPassesWithPriorJsonErrors()
+    public function testResponseSetDataPassesWithPriorJsonErrors(): void
     {
         $response = new JsonResponse();
 

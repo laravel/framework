@@ -21,7 +21,7 @@ class SubMinuteSchedulingTest extends TestCase
         $this->schedule = $this->app->make(Schedule::class);
     }
 
-    public function test_it_doesnt_wait_for_sub_minute_events_when_nothing_is_scheduled()
+    public function test_it_doesnt_wait_for_sub_minute_events_when_nothing_is_scheduled(): void
     {
         Carbon::setTestNow(Carbon::now()->startOfMinute());
         Sleep::fake();
@@ -32,7 +32,7 @@ class SubMinuteSchedulingTest extends TestCase
         Sleep::assertNeverSlept();
     }
 
-    public function test_it_doesnt_wait_for_sub_minute_events_when_none_are_scheduled()
+    public function test_it_doesnt_wait_for_sub_minute_events_when_none_are_scheduled(): void
     {
         $this->schedule
             ->call(fn (): bool => true)
@@ -48,7 +48,7 @@ class SubMinuteSchedulingTest extends TestCase
     }
 
     #[DataProvider('frequencyProvider')]
-    public function test_it_runs_sub_minute_callbacks($frequency, $expectedRuns)
+    public function test_it_runs_sub_minute_callbacks($frequency, $expectedRuns): void
     {
         $runs = 0;
         $this->schedule->call(function () use (&$runs): void {
@@ -66,7 +66,7 @@ class SubMinuteSchedulingTest extends TestCase
         $this->assertEquals($expectedRuns, $runs);
     }
 
-    public function test_it_runs_multiple_sub_minute_callbacks()
+    public function test_it_runs_multiple_sub_minute_callbacks(): void
     {
         $everySecondRuns = 0;
         $this->schedule->call(function () use (&$everySecondRuns): void {
@@ -90,7 +90,7 @@ class SubMinuteSchedulingTest extends TestCase
         $this->assertEquals(2, $everyThirtySecondsRuns);
     }
 
-    public function test_sub_minute_scheduling_can_be_interrupted()
+    public function test_sub_minute_scheduling_can_be_interrupted(): void
     {
         $runs = 0;
         $this->schedule->call(function () use (&$runs): void {
@@ -117,7 +117,7 @@ class SubMinuteSchedulingTest extends TestCase
         $this->assertEquals(30, $startedAt->diffInSeconds(Carbon::now()));
     }
 
-    public function test_sub_minute_events_stop_for_the_rest_of_the_minute_once_maintenance_mode_is_enabled()
+    public function test_sub_minute_events_stop_for_the_rest_of_the_minute_once_maintenance_mode_is_enabled(): void
     {
         $runs = 0;
         $this->schedule->call(function () use (&$runs): void {
@@ -148,7 +148,7 @@ class SubMinuteSchedulingTest extends TestCase
         $this->assertEquals(30, $runs);
     }
 
-    public function test_sub_minute_events_can_be_run_in_maintenance_mode()
+    public function test_sub_minute_events_can_be_run_in_maintenance_mode(): void
     {
         $runs = 0;
         $this->schedule->call(function () use (&$runs): void {
@@ -175,7 +175,7 @@ class SubMinuteSchedulingTest extends TestCase
         $this->assertEquals(60, $runs);
     }
 
-    public function test_sub_minute_events_can_be_run_when_schedule_is_paused()
+    public function test_sub_minute_events_can_be_run_when_schedule_is_paused(): void
     {
         $runs = 0;
         $this->schedule->call(function () use (&$runs): void {
@@ -200,7 +200,7 @@ class SubMinuteSchedulingTest extends TestCase
         $this->assertEquals(60, $runs);
     }
 
-    public function test_sub_minute_events_stop_for_the_rest_of_the_minute_once_schedule_is_paused()
+    public function test_sub_minute_events_stop_for_the_rest_of_the_minute_once_schedule_is_paused(): void
     {
         $runs = 0;
         $this->schedule->call(function () use (&$runs): void {
@@ -225,7 +225,7 @@ class SubMinuteSchedulingTest extends TestCase
         $this->assertEquals(30, $runs);
     }
 
-    public function test_sub_minute_scheduling_respects_filters()
+    public function test_sub_minute_scheduling_respects_filters(): void
     {
         $runs = 0;
         $this->schedule->call(function () use (&$runs): void {
@@ -243,7 +243,7 @@ class SubMinuteSchedulingTest extends TestCase
         $this->assertEquals(30, $runs);
     }
 
-    public function test_sub_minute_scheduling_can_run_on_one_server()
+    public function test_sub_minute_scheduling_can_run_on_one_server(): void
     {
         $runs = 0;
         $this->schedule->call(function () use (&$runs): void {

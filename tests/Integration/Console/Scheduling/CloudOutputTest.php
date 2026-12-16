@@ -48,7 +48,7 @@ class CloudOutputTest extends TestCase
         parent::tearDown();
     }
 
-    public function test_scheduled_command_output_is_sent_to_the_cloud_log_socket_when_the_scheduler_is_quiet()
+    public function test_scheduled_command_output_is_sent_to_the_cloud_log_socket_when_the_scheduler_is_quiet(): void
     {
         putenv('SHELL_VERBOSITY=-1');
         $_ENV['SHELL_VERBOSITY'] = $_SERVER['SHELL_VERBOSITY'] = -1;
@@ -67,7 +67,7 @@ class CloudOutputTest extends TestCase
         $this->assertSame("first line\nsecond line\n", $this->readSocket());
     }
 
-    public function test_commands_marked_for_cloud_logging_write_their_output_to_the_cloud_log_socket()
+    public function test_commands_marked_for_cloud_logging_write_their_output_to_the_cloud_log_socket(): void
     {
         $_SERVER['__LARAVEL_CLOUD_LOG_OUTPUT'] = '1';
 

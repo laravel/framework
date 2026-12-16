@@ -31,7 +31,7 @@ class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
         });
     }
 
-    public function testBasicBroadcasting()
+    public function testBasicBroadcasting(): void
     {
         Event::fake([BroadcastableModelEventOccurred::class]);
 
@@ -47,14 +47,14 @@ class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
         });
     }
 
-    public function testChannelRouteFormatting()
+    public function testChannelRouteFormatting(): void
     {
         $model = new TestEloquentBroadcastUser;
 
         $this->assertSame('Illuminate.Tests.Integration.Database.TestEloquentBroadcastUser.{testEloquentBroadcastUser}', $model->broadcastChannelRoute());
     }
 
-    public function testBroadcastingOnModelTrashing()
+    public function testBroadcastingOnModelTrashing(): void
     {
         Event::fake([BroadcastableModelEventOccurred::class]);
 
@@ -73,7 +73,7 @@ class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
         });
     }
 
-    public function testBroadcastingForSpecificEventsOnly()
+    public function testBroadcastingForSpecificEventsOnly(): void
     {
         Event::fake([BroadcastableModelEventOccurred::class]);
 
@@ -99,7 +99,7 @@ class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
         });
     }
 
-    public function testBroadcastNameDefault()
+    public function testBroadcastNameDefault(): void
     {
         Event::fake([BroadcastableModelEventOccurred::class]);
 
@@ -117,7 +117,7 @@ class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
         });
     }
 
-    public function testBroadcastNameCanBeDefined()
+    public function testBroadcastNameCanBeDefined(): void
     {
         Event::fake([BroadcastableModelEventOccurred::class]);
 
@@ -147,7 +147,7 @@ class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
         });
     }
 
-    public function testBroadcastPayloadDefault()
+    public function testBroadcastPayloadDefault(): void
     {
         Event::fake([BroadcastableModelEventOccurred::class]);
 
@@ -165,7 +165,7 @@ class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
         });
     }
 
-    public function testBroadcastPayloadCanBeDefined()
+    public function testBroadcastPayloadCanBeDefined(): void
     {
         Event::fake([BroadcastableModelEventOccurred::class]);
 
@@ -195,7 +195,7 @@ class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
         });
     }
 
-    private function assertHandldedBroadcastableEvent(BroadcastableModelEventOccurred $event, Closure $closure)
+    private function assertHandldedBroadcastableEvent(BroadcastableModelEventOccurred $event, Closure $closure): bool
     {
         $broadcaster = new class($closure) implements Broadcaster
         {
@@ -205,15 +205,15 @@ class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
             {
             }
 
-            public function auth($request)
+            public function auth($request): void
             {
             }
 
-            public function validAuthenticationResponse($request, $result)
+            public function validAuthenticationResponse($request, $result): void
             {
             }
 
-            public function broadcast(array $channels, $event, array $payload = [])
+            public function broadcast(array $channels, $event, array $payload = []): void
             {
                 $this->broadcasts++;
 

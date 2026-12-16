@@ -16,13 +16,13 @@ use Throwable;
 
 class EventPingTest extends TestCase
 {
-    public function testPingRescuesTransferExceptions()
+    public function testPingRescuesTransferExceptions(): void
     {
         $handler = new class implements ExceptionHandler
         {
             public array $reported = [];
 
-            public function report(Throwable $e)
+            public function report(Throwable $e): void
             {
                 $this->reported[] = $e;
             }
@@ -32,12 +32,12 @@ class EventPingTest extends TestCase
                 return true;
             }
 
-            public function render($request, Throwable $e)
+            public function render($request, Throwable $e): void
             {
                 //
             }
 
-            public function renderForConsole($output, Throwable $e)
+            public function renderForConsole($output, Throwable $e): void
             {
                 //
             }

@@ -44,7 +44,7 @@ class EloquentMorphToLazyEagerLoadingTest extends DatabaseTestCase
         (new Comment)->commentable()->associate($video)->save();
     }
 
-    public function testLazyEagerLoading()
+    public function testLazyEagerLoading(): void
     {
         $comments = Comment::all();
 

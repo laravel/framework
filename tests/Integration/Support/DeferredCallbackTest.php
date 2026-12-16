@@ -11,7 +11,7 @@ use Orchestra\Testbench\TestCase;
 class DeferredCallbackTest extends TestCase
 {
     #[WithConfig('queue.default', 'sync')]
-    public function test_deferred_callback_is_not_discarded_by_sync_job()
+    public function test_deferred_callback_is_not_discarded_by_sync_job(): void
     {
         $executed = false;
 
@@ -28,7 +28,7 @@ class DeferredCallbackTest extends TestCase
         $this->assertTrue($executed);
     }
 
-    public function test_callbacks_deferred_within_a_deferred_callback_are_invoked()
+    public function test_callbacks_deferred_within_a_deferred_callback_are_invoked(): void
     {
         $result = [];
 

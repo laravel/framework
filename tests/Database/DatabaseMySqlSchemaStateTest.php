@@ -141,7 +141,7 @@ class DatabaseMySqlSchemaStateTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testExecuteDumpProcessForDepth()
+    public function testExecuteDumpProcessForDepth(): void
     {
         $mockProcess = $this->createMock(Process::class);
         $mockProcess->method('setTimeout')->willReturnSelf();

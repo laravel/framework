@@ -11,7 +11,7 @@ use function Orchestra\Testbench\remote;
 class AboutCommandTest extends TestCase
 {
     #[WithEnv('APP_URL', 'http://localhost')]
-    public function testItCanDisplayAboutCommandAsJson()
+    public function testItCanDisplayAboutCommandAsJson(): void
     {
         $process = remote('about --json', ['APP_ENV' => 'local'])->mustRun();
 

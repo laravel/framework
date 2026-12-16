@@ -56,7 +56,7 @@ class FoundationFormRequestModelTest extends TestCase
         parent::tearDown();
     }
 
-    public function testModelCanBeRetrievedUsingAnExplicitClass()
+    public function testModelCanBeRetrievedUsingAnExplicitClass(): void
     {
         $post = BlogPost::create(['account_id' => 1, 'slug' => 'first']);
         $request = FormRequest::create('/', 'POST', ['article_id' => $post->id]);
@@ -64,7 +64,7 @@ class FoundationFormRequestModelTest extends TestCase
         $this->assertTrue($request->model('article_id', BlogPost::class)->is($post));
     }
 
-    public function testModelClassCanBeDiscoveredFromTheInputKey()
+    public function testModelClassCanBeDiscoveredFromTheInputKey(): void
     {
         $post = BlogPost::create(['account_id' => 1, 'slug' => 'first']);
         $request = FormRequest::create('/', 'POST', ['blog_post_id' => $post->id]);
@@ -73,7 +73,7 @@ class FoundationFormRequestModelTest extends TestCase
         $this->assertTrue($request->model('blog_post_id')->is($post));
     }
 
-    public function testDiscoveryPrefersTheModelsNamespaceWhenBothClassesExist()
+    public function testDiscoveryPrefersTheModelsNamespaceWhenBothClassesExist(): void
     {
         $post = BlogPost::create(['account_id' => 1, 'slug' => 'first']);
         $request = FormRequest::create('/', 'POST', ['blog_post_id' => $post->id]);
@@ -82,7 +82,7 @@ class FoundationFormRequestModelTest extends TestCase
         $this->assertSame(BlogPost::class, $request->model('blog_post_id')::class);
     }
 
-    public function testDiscoveryFallsBackToTheApplicationNamespace()
+    public function testDiscoveryFallsBackToTheApplicationNamespace(): void
     {
         $post = LegacyPost::create(['account_id' => 1, 'slug' => 'first']);
         $request = FormRequest::create('/', 'POST', ['legacy_post_id' => $post->id]);
@@ -94,7 +94,7 @@ class FoundationFormRequestModelTest extends TestCase
         $this->assertTrue($model->is($post));
     }
 
-    public function testCallbackCanBePassedAsTheSecondArgument()
+    public function testCallbackCanBePassedAsTheSecondArgument(): void
     {
         $post = BlogPost::create(['account_id' => 1, 'slug' => 'first']);
         $request = FormRequest::create('/', 'POST', ['blog_post_id' => $post->id]);
@@ -111,7 +111,7 @@ class FoundationFormRequestModelTest extends TestCase
         }));
     }
 
-    public function testCallbackCanBePassedWithAnExplicitClass()
+    public function testCallbackCanBePassedWithAnExplicitClass(): void
     {
         $post = BlogPost::create(['account_id' => 1, 'slug' => 'first']);
         $request = FormRequest::create('/', 'POST', ['article_id' => $post->id]);
@@ -127,7 +127,7 @@ class FoundationFormRequestModelTest extends TestCase
         }));
     }
 
-    public function testCallbackCanBePassedWithANullClass()
+    public function testCallbackCanBePassedWithANullClass(): void
     {
         $post = BlogPost::create(['account_id' => 1, 'slug' => 'first']);
         $request = FormRequest::create('/', 'POST', ['blog_post_id' => $post->id]);
@@ -139,7 +139,7 @@ class FoundationFormRequestModelTest extends TestCase
     }
 
     #[DataProvider('emptyInputProvider')]
-    public function testEmptyInputReturnsNullWithoutResolvingAClassOrCallingTheCallback($input)
+    public function testEmptyInputReturnsNullWithoutResolvingAClassOrCallingTheCallback($input): void
     {
         $request = FormRequest::create('/', 'POST', $input);
 
@@ -158,7 +158,7 @@ class FoundationFormRequestModelTest extends TestCase
         ];
     }
 
-    public function testArrayInputReturnsNull()
+    public function testArrayInputReturnsNull(): void
     {
         $first = BlogPost::create(['account_id' => 1, 'slug' => 'first']);
         $second = BlogPost::create(['account_id' => 1, 'slug' => 'second']);
@@ -168,7 +168,7 @@ class FoundationFormRequestModelTest extends TestCase
         $this->assertNull($request->model('blog_post_id'));
     }
 
-    public function testArrayInputReturnsNullForStringKeys()
+    public function testArrayInputReturnsNullForStringKeys(): void
     {
         SlugKeyedBlogPost::create(['account_id' => 1, 'slug' => 'first']);
         $request = FormRequest::create('/', 'POST', ['slug' => ['first']]);
@@ -176,7 +176,7 @@ class FoundationFormRequestModelTest extends TestCase
         $this->assertNull($request->model('slug', SlugKeyedBlogPost::class));
     }
 
-    public function testMissingRecordReturnsNull()
+    public function testMissingRecordReturnsNull(): void
     {
         $request = FormRequest::create('/', 'POST', ['blog_post_id' => 1]);
         $request->setContainer($this->app);
@@ -184,7 +184,7 @@ class FoundationFormRequestModelTest extends TestCase
         $this->assertNull($request->model('blog_post_id'));
     }
 
-    public function testZeroIsAValidIdentifier()
+    public function testZeroIsAValidIdentifier(): void
     {
         $post = BlogPost::create(['id' => 0, 'account_id' => 1, 'slug' => 'first']);
         $request = FormRequest::create('/', 'POST', ['blog_post_id' => 0]);
@@ -193,7 +193,7 @@ class FoundationFormRequestModelTest extends TestCase
         $this->assertTrue($request->model('blog_post_id')->is($post));
     }
 
-    public function testGlobalScopesAreAppliedAndCanBeRemovedByTheCallback()
+    public function testGlobalScopesAreAppliedAndCanBeRemovedByTheCallback(): void
     {
         $post = BlogPost::create(['account_id' => 2, 'slug' => 'first']);
         BlogPost::addGlobalScope('account', function (Builder $query): void {
@@ -209,7 +209,7 @@ class FoundationFormRequestModelTest extends TestCase
         })->is($post));
     }
 
-    public function testCustomStringPrimaryKeyCanBeUsedWithNestedInput()
+    public function testCustomStringPrimaryKeyCanBeUsedWithNestedInput(): void
     {
         $post = BlogPost::create(['account_id' => 1, 'slug' => 'first']);
         $request = FormRequest::create('/', 'POST', ['article' => ['slug' => $post->slug]]);
@@ -220,7 +220,7 @@ class FoundationFormRequestModelTest extends TestCase
         $this->assertSame($post->slug, $model->getKey());
     }
 
-    public function testUnknownModelClassThrowsAnError()
+    public function testUnknownModelClassThrowsAnError(): void
     {
         $request = FormRequest::create('/', 'POST', ['unknown_id' => 1]);
         $request->setContainer($this->app);
@@ -231,7 +231,7 @@ class FoundationFormRequestModelTest extends TestCase
         $request->model('unknown_id');
     }
 
-    public function testModelOrFailCanDiscoverTheModelClass()
+    public function testModelOrFailCanDiscoverTheModelClass(): void
     {
         $post = BlogPost::create(['account_id' => 1, 'slug' => 'first']);
         $request = FormRequest::create('/', 'POST', ['blog_post_id' => $post->id]);
@@ -240,7 +240,7 @@ class FoundationFormRequestModelTest extends TestCase
         $this->assertTrue($request->modelOrFail('blog_post_id')->is($post));
     }
 
-    public function testModelOrFailSupportsAnExplicitClassAndCallback()
+    public function testModelOrFailSupportsAnExplicitClassAndCallback(): void
     {
         $post = BlogPost::create(['account_id' => 1, 'slug' => 'first']);
         $request = FormRequest::create('/', 'POST', ['article_id' => $post->id]);
@@ -252,7 +252,7 @@ class FoundationFormRequestModelTest extends TestCase
         $this->assertTrue($model->is($post));
     }
 
-    public function testModelOrFailSupportsACallbackAsTheSecondArgument()
+    public function testModelOrFailSupportsACallbackAsTheSecondArgument(): void
     {
         $post = BlogPost::create(['account_id' => 1, 'slug' => 'first']);
         $request = FormRequest::create('/', 'POST', ['blog_post_id' => $post->id]);
@@ -265,7 +265,7 @@ class FoundationFormRequestModelTest extends TestCase
         $this->assertTrue($model->is($post));
     }
 
-    public function testModelOrFailThrowsWhenTheRecordDoesNotExist()
+    public function testModelOrFailThrowsWhenTheRecordDoesNotExist(): void
     {
         $request = FormRequest::create('/', 'POST', ['blog_post_id' => 123]);
         $request->setContainer($this->app);
@@ -275,7 +275,7 @@ class FoundationFormRequestModelTest extends TestCase
         $request->modelOrFail('blog_post_id');
     }
 
-    public function testModelOrFailThrowsWhenTheCallbackExcludesTheRecord()
+    public function testModelOrFailThrowsWhenTheCallbackExcludesTheRecord(): void
     {
         $post = BlogPost::create(['account_id' => 1, 'slug' => 'first']);
         $request = FormRequest::create('/', 'POST', ['blog_post_id' => $post->id]);
@@ -289,7 +289,7 @@ class FoundationFormRequestModelTest extends TestCase
     }
 
     #[DataProvider('emptyInputProvider')]
-    public function testModelOrFailThrowsForEmptyInput($input)
+    public function testModelOrFailThrowsForEmptyInput($input): void
     {
         BlogPost::create(['id' => 0, 'account_id' => 1, 'slug' => 'first']);
         $request = FormRequest::create('/', 'POST', $input);
@@ -301,7 +301,7 @@ class FoundationFormRequestModelTest extends TestCase
         });
     }
 
-    public function testModelOrFailThrowsForArrayInput()
+    public function testModelOrFailThrowsForArrayInput(): void
     {
         $post = BlogPost::create(['account_id' => 1, 'slug' => 'first']);
         $request = FormRequest::create('/', 'POST', ['blog_post_id' => [$post->id]]);
@@ -311,7 +311,7 @@ class FoundationFormRequestModelTest extends TestCase
         $request->modelOrFail('blog_post_id', BlogPost::class);
     }
 
-    public function testModelOrFailCanRetrieveAZeroIdentifier()
+    public function testModelOrFailCanRetrieveAZeroIdentifier(): void
     {
         $post = BlogPost::create(['id' => 0, 'account_id' => 1, 'slug' => 'first']);
         $request = FormRequest::create('/', 'POST', ['blog_post_id' => 0]);
@@ -319,7 +319,7 @@ class FoundationFormRequestModelTest extends TestCase
         $this->assertTrue($request->modelOrFail('blog_post_id', BlogPost::class)->is($post));
     }
 
-    public function testModelsCanBeRetrievedUsingAnExplicitClass()
+    public function testModelsCanBeRetrievedUsingAnExplicitClass(): void
     {
         $first = BlogPost::create(['account_id' => 1, 'slug' => 'first']);
         $second = BlogPost::create(['account_id' => 1, 'slug' => 'second']);
@@ -336,7 +336,7 @@ class FoundationFormRequestModelTest extends TestCase
     }
 
     #[DataProvider('collectionKeyProvider')]
-    public function testModelsCanDiscoverTheModelClass($key)
+    public function testModelsCanDiscoverTheModelClass($key): void
     {
         $post = BlogPost::create(['account_id' => 1, 'slug' => 'first']);
         $request = FormRequest::create('/', 'POST', [$key => [$post->id]]);
@@ -356,7 +356,7 @@ class FoundationFormRequestModelTest extends TestCase
         ];
     }
 
-    public function testModelsCanDiscoverAModelInTheApplicationNamespace()
+    public function testModelsCanDiscoverAModelInTheApplicationNamespace(): void
     {
         $post = LegacyPost::create(['account_id' => 1, 'slug' => 'first']);
         $request = FormRequest::create('/', 'POST', ['legacy_post_ids' => [$post->id]]);
@@ -365,7 +365,7 @@ class FoundationFormRequestModelTest extends TestCase
         $this->assertInstanceOf(LegacyPost::class, $request->models('legacy_post_ids')->first());
     }
 
-    public function testModelsSupportsACallbackAsTheSecondArgument()
+    public function testModelsSupportsACallbackAsTheSecondArgument(): void
     {
         $first = BlogPost::create(['account_id' => 1, 'slug' => 'first']);
         $second = BlogPost::create(['account_id' => 2, 'slug' => 'second']);
@@ -379,7 +379,7 @@ class FoundationFormRequestModelTest extends TestCase
         $this->assertSame([$first->id], $models->modelKeys());
     }
 
-    public function testModelsSupportsAnExplicitClassAndCallback()
+    public function testModelsSupportsAnExplicitClassAndCallback(): void
     {
         $first = BlogPost::create(['account_id' => 1, 'slug' => 'first']);
         $second = BlogPost::create(['account_id' => 2, 'slug' => 'second']);
@@ -392,7 +392,7 @@ class FoundationFormRequestModelTest extends TestCase
         $this->assertSame([$second->id], $models->modelKeys());
     }
 
-    public function testModelsSupportsANullClassAndCallback()
+    public function testModelsSupportsANullClassAndCallback(): void
     {
         $post = BlogPost::create(['account_id' => 1, 'slug' => 'first']);
         $request = FormRequest::create('/', 'POST', ['blog_post_ids' => [$post->id]]);
@@ -405,7 +405,7 @@ class FoundationFormRequestModelTest extends TestCase
         $this->assertTrue($models->isEmpty());
     }
 
-    public function testModelsReturnsAnEmptyCollectionWithoutQueryingForMissingOrEmptyInput()
+    public function testModelsReturnsAnEmptyCollectionWithoutQueryingForMissingOrEmptyInput(): void
     {
         $request = FormRequest::create('/', 'POST', ['article_ids' => []]);
         $this->db->getConnection()->enableQueryLog();
@@ -415,7 +415,7 @@ class FoundationFormRequestModelTest extends TestCase
         $this->assertSame([], $this->db->getConnection()->getQueryLog());
     }
 
-    public function testModelsPreservesCustomCollectionsForEmptyInput()
+    public function testModelsPreservesCustomCollectionsForEmptyInput(): void
     {
         $request = FormRequest::create('/', 'POST', ['article_ids' => []]);
 
@@ -424,7 +424,7 @@ class FoundationFormRequestModelTest extends TestCase
         );
     }
 
-    public function testModelsUsesCustomPrimaryKeysAndNestedInput()
+    public function testModelsUsesCustomPrimaryKeysAndNestedInput(): void
     {
         $post = BlogPost::create(['account_id' => 1, 'slug' => 'first']);
         $request = FormRequest::create('/', 'POST', ['articles' => ['slugs' => [$post->slug]]]);
@@ -434,7 +434,7 @@ class FoundationFormRequestModelTest extends TestCase
         $this->assertSame([$post->slug], $models->modelKeys());
     }
 
-    public function testModelGroupsCallbackConditionsBeforeApplyingTheIdentifier()
+    public function testModelGroupsCallbackConditionsBeforeApplyingTheIdentifier(): void
     {
         BlogPost::create(['account_id' => 1, 'slug' => 'first']);
         $post = BlogPost::create(['account_id' => 2, 'slug' => 'second']);
@@ -448,7 +448,7 @@ class FoundationFormRequestModelTest extends TestCase
         $this->assertTrue($model->is($post));
     }
 
-    public function testModelOrFailGroupsCallbackConditionsBeforeApplyingTheIdentifier()
+    public function testModelOrFailGroupsCallbackConditionsBeforeApplyingTheIdentifier(): void
     {
         BlogPost::create(['account_id' => 1, 'slug' => 'first']);
         $request = FormRequest::create('/', 'POST', ['blog_post_id' => 999]);
@@ -461,7 +461,7 @@ class FoundationFormRequestModelTest extends TestCase
         });
     }
 
-    public function testModelsGroupsCallbackConditionsBeforeApplyingTheIdentifiers()
+    public function testModelsGroupsCallbackConditionsBeforeApplyingTheIdentifiers(): void
     {
         BlogPost::create(['account_id' => 1, 'slug' => 'first']);
         $post = BlogPost::create(['account_id' => 2, 'slug' => 'second']);
@@ -475,7 +475,7 @@ class FoundationFormRequestModelTest extends TestCase
         $this->assertSame([$post->id], $models->modelKeys());
     }
 
-    public function testModelsIgnoresNestedArrayInputForIntegerKeys()
+    public function testModelsIgnoresNestedArrayInputForIntegerKeys(): void
     {
         $first = BlogPost::create(['account_id' => 1, 'slug' => 'first']);
         $second = BlogPost::create(['account_id' => 1, 'slug' => 'second']);
@@ -492,7 +492,7 @@ class FoundationFormRequestModelTest extends TestCase
         $this->assertSame([$first->id], $request->models('blog_post_ids', BlogPost::class)->modelKeys());
     }
 
-    public function testModelsIgnoresNestedArrayInputForStringKeys()
+    public function testModelsIgnoresNestedArrayInputForStringKeys(): void
     {
         SlugKeyedBlogPost::create(['account_id' => 1, 'slug' => 'first']);
         SlugKeyedBlogPost::create(['account_id' => 1, 'slug' => 'second']);

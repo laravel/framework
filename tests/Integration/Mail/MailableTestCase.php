@@ -12,13 +12,13 @@ abstract class MailableTestCase extends TestCase
 {
     /** {@inheritdoc} */
     #[\Override]
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['view']->addLocation(__DIR__.'/Fixtures');
     }
 
     #[DataProvider('markdownEncodedDataProvider')]
-    public function testItCanAssertMarkdownEncodedString($given, $expected)
+    public function testItCanAssertMarkdownEncodedString($given, $expected): void
     {
         $mailable = new class($given) extends Mailable
         {

@@ -47,14 +47,14 @@ class EloquentThroughTest extends DatabaseTestCase
         (new Like())->comment()->associate($comment2)->save();
     }
 
-    public function test()
+    public function test(): void
     {
         /** @var Post $post */
         $post = Post::first();
         $this->assertEquals(2, $post->commentLikes()->count());
     }
 
-    public function testMorphManyLocalRelationshipReturnsHasManyThrough()
+    public function testMorphManyLocalRelationshipReturnsHasManyThrough(): void
     {
         /** @var Post $post */
         $post = Post::first();

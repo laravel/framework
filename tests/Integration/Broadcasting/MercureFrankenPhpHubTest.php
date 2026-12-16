@@ -28,7 +28,7 @@ class MercureFrankenPhpHubTest extends TestCase
         $GLOBALS['mercure_published'] = [];
     }
 
-    public function testAMissingUrlResolvesToTheBuiltInHub()
+    public function testAMissingUrlResolvesToTheBuiltInHub(): void
     {
         $hub = (new BroadcastManager($this->getApp([])))->mercure(['secret' => str_repeat('s', 32)]);
 
@@ -39,7 +39,7 @@ class MercureFrankenPhpHubTest extends TestCase
         $this->assertNotNull($hub->getFactory());
     }
 
-    public function testTheBuiltInHubHonorsThePublicUrlAndCookieName()
+    public function testTheBuiltInHubHonorsThePublicUrlAndCookieName(): void
     {
         $hub = (new BroadcastManager($this->getApp([])))->mercure([
             'secret' => str_repeat('s', 32),
@@ -51,7 +51,7 @@ class MercureFrankenPhpHubTest extends TestCase
         $this->assertSame('mercureAuthorization', $hub->getCookieName());
     }
 
-    public function testAnAbsolutePublicUrlNeedsNoUrlGenerator()
+    public function testAnAbsolutePublicUrlNeedsNoUrlGenerator(): void
     {
         $manager = new BroadcastManager($this->getApp(['app' => ['url' => 'https://app.test']]));
         $previous = Container::getInstance();
@@ -70,7 +70,7 @@ class MercureFrankenPhpHubTest extends TestCase
         $this->assertSame('https://hub.test/.well-known/mercure', $claims['aud']);
     }
 
-    public function testTheBuiltInHubNeedsNoPublishSecret()
+    public function testTheBuiltInHubNeedsNoPublishSecret(): void
     {
         $manager = new BroadcastManager($this->getApp([
             'broadcasting' => ['connections' => ['mercure' => [
@@ -85,7 +85,7 @@ class MercureFrankenPhpHubTest extends TestCase
         $this->assertInstanceOf(FrankenPhpHub::class, $broadcaster->getHub());
     }
 
-    public function testTheBuiltInHubDefaultsTheRfc9068Claims()
+    public function testTheBuiltInHubDefaultsTheRfc9068Claims(): void
     {
         $manager = new BroadcastManager($this->getApp(['app' => ['url' => 'https://app.test']]));
 
@@ -100,7 +100,7 @@ class MercureFrankenPhpHubTest extends TestCase
         $this->assertSame('/.well-known/mercure', $hub->getPublicUrl());
     }
 
-    public function testTheBuiltInHubAudienceFallsBackToThePublicUrl()
+    public function testTheBuiltInHubAudienceFallsBackToThePublicUrl(): void
     {
         $manager = new BroadcastManager($this->getApp(['app' => ['url' => 'https://app.test']]));
 
@@ -115,7 +115,7 @@ class MercureFrankenPhpHubTest extends TestCase
     }
 
     #[DataProvider('builtInHubAudienceProvider')]
-    public function testTheBuiltInHubAudience(string $appUrl, array $config, string|array $audience)
+    public function testTheBuiltInHubAudience(string $appUrl, array $config, string|array $audience): void
     {
         $manager = new BroadcastManager($this->getApp(['app' => ['url' => $appUrl]]));
 
@@ -167,7 +167,7 @@ class MercureFrankenPhpHubTest extends TestCase
         ];
     }
 
-    public function testBroadcastingPublishesThroughTheBuiltInHub()
+    public function testBroadcastingPublishesThroughTheBuiltInHub(): void
     {
         $manager = new BroadcastManager($this->getApp([
             'broadcasting' => ['connections' => ['mercure' => [

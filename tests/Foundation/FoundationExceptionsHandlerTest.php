@@ -544,7 +544,7 @@ class FoundationExceptionsHandlerTest extends TestCase
         $this->assertNull($handler->getErrorView(new HttpException(404)));
     }
 
-    private function executeScenarioWhereErrorViewThrowsWhileRenderingAndDebugIs($debug)
+    private function executeScenarioWhereErrorViewThrowsWhileRenderingAndDebugIs(bool $debug): void
     {
         $viewFactory = new FakeErrorViewFactory(
             ['errors::404'], new Exception('Rendering this view throws an exception')
@@ -1048,7 +1048,7 @@ class ResponsableException extends Exception implements Responsable
 
 class ReportableException extends Exception
 {
-    public function report(ReportingService $reportingService)
+    public function report(ReportingService $reportingService): void
     {
         $reportingService->send($this->getMessage());
     }
@@ -1107,7 +1107,7 @@ class FakeErrorViewFactory implements ViewFactory
         return in_array($view, $this->views, true);
     }
 
-    public function make($view, $data = [], $mergeData = [])
+    public function make($view, $data = [], $mergeData = []): void
     {
         if ($this->makeThrows) {
             throw $this->makeThrows;

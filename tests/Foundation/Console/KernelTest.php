@@ -14,7 +14,7 @@ use Symfony\Component\Console\Input\StringInput;
 
 class KernelTest extends TestCase
 {
-    public function testItDispatchesTerminatingEvent()
+    public function testItDispatchesTerminatingEvent(): void
     {
         $called = [];
         $app = new Application;
@@ -36,7 +36,7 @@ class KernelTest extends TestCase
         ], $called);
     }
 
-    public function testFindCommandReturnsNullWhenTheCommandDoesNotExist()
+    public function testFindCommandReturnsNullWhenTheCommandDoesNotExist(): void
     {
         $kernel = $this->makeKernel();
 
@@ -45,7 +45,7 @@ class KernelTest extends TestCase
         $this->assertNull($command);
     }
 
-    public function testFindCommandRetrievesTheCommand()
+    public function testFindCommandRetrievesTheCommand(): void
     {
         $kernel = $this->makeKernel();
         $kernel->registerCommand(new KernelTestCommand);
@@ -55,7 +55,7 @@ class KernelTest extends TestCase
         $this->assertInstanceOf(KernelTestCommand::class, $command);
     }
 
-    public function testFindCommandDoesNotResolveOtherLazilyRegisteredCommands()
+    public function testFindCommandDoesNotResolveOtherLazilyRegisteredCommands(): void
     {
         KernelTestLazyCommand::$constructionAttempts = 0;
         $kernel = $this->makeKernel();
@@ -75,7 +75,7 @@ class KernelTest extends TestCase
         $this->assertInstanceOf(KernelTestLazyCommand::class, $command);
     }
 
-    public function testFindCommandReturnsTheSameInstanceOnSubsequentCalls()
+    public function testFindCommandReturnsTheSameInstanceOnSubsequentCalls(): void
     {
         KernelTestLazyCommand::$constructionAttempts = 0;
         $kernel = $this->makeKernel();
@@ -90,7 +90,7 @@ class KernelTest extends TestCase
         $this->assertSame(1, KernelTestLazyCommand::$constructionAttempts);
     }
 
-    public function testClosureCommandsAreOnlyRegisteredWithTheKernelThatDefinedThem()
+    public function testClosureCommandsAreOnlyRegisteredWithTheKernelThatDefinedThem(): void
     {
         $kernel = $this->makeKernel();
         $kernel->command('kernel-test-closure-command', fn (): int => 0);

@@ -31,24 +31,24 @@ class ArrayFilesystem implements Filesystem
         return null;
     }
 
-    public function put($path, $contents, $options = [])
+    public function put($path, $contents, $options = []): bool
     {
         $this->files[$path] = $contents;
 
         return true;
     }
 
-    public function putFile($path, $file = null, $options = [])
+    public function putFile($path, $file = null, $options = []): bool
     {
         return false;
     }
 
-    public function putFileAs($path, $file, $name = null, $options = [])
+    public function putFileAs($path, $file, $name = null, $options = []): bool
     {
         return false;
     }
 
-    public function writeStream($path, $resource, array $options = [])
+    public function writeStream($path, $resource, array $options = []): bool
     {
         return false;
     }
@@ -58,17 +58,17 @@ class ArrayFilesystem implements Filesystem
         return Filesystem::VISIBILITY_PRIVATE;
     }
 
-    public function setVisibility($path, $visibility)
+    public function setVisibility($path, $visibility): bool
     {
         return true;
     }
 
-    public function prepend($path, $data)
+    public function prepend($path, $data): bool
     {
         return false;
     }
 
-    public function append($path, $data)
+    public function append($path, $data): bool
     {
         return false;
     }
@@ -88,12 +88,12 @@ class ArrayFilesystem implements Filesystem
         return $deleted;
     }
 
-    public function copy($from, $to)
+    public function copy($from, $to): bool
     {
         return false;
     }
 
-    public function move($from, $to)
+    public function move($from, $to): bool
     {
         return false;
     }
@@ -132,7 +132,7 @@ class ArrayFilesystem implements Filesystem
         return [];
     }
 
-    public function makeDirectory($path)
+    public function makeDirectory($path): bool
     {
         return true;
     }

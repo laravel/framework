@@ -215,7 +215,7 @@ class ConcurrencyLimiterTest extends TestCase
      */
     protected function expectsEval($connection, callable $acquire, string $acquiredKey, callable $release): void
     {
-        $connection->expects('command')->with('eval', Argument::any())->times(2)->resolves(function ($command, $args) use ($acquire, $acquiredKey, $release) {
+        $connection->expects('command')->with('eval', Argument::any())->times(2)->resolves(function ($command, $args) use ($acquire, $acquiredKey, $release): string|int {
             if (str_contains($args[0], 'mget')) {
                 $this->assertTrue($acquire($args));
 

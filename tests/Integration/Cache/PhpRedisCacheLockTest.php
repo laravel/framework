@@ -36,7 +36,7 @@ class PhpRedisCacheLockTest extends TestCase
         parent::tearDown();
     }
 
-    public function testRedisLockCanBeAcquiredAndReleasedWithoutSerializationAndCompression()
+    public function testRedisLockCanBeAcquiredAndReleasedWithoutSerializationAndCompression(): void
     {
         $this->app['config']->set('database.redis.client', 'phpredis');
         $this->app['config']->set('cache.stores.redis.connection', 'default');
@@ -57,7 +57,7 @@ class PhpRedisCacheLockTest extends TestCase
         $this->assertNull($store->lockConnection()->get($store->getPrefix().'foo'));
     }
 
-    public function testRedisLockCanBeAcquiredAndReleasedWithPhpSerialization()
+    public function testRedisLockCanBeAcquiredAndReleasedWithPhpSerialization(): void
     {
         $this->app['config']->set('database.redis.client', 'phpredis');
         $this->app['config']->set('cache.stores.redis.connection', 'default');
@@ -78,7 +78,7 @@ class PhpRedisCacheLockTest extends TestCase
         $this->assertNull($store->lockConnection()->get($store->getPrefix().'foo'));
     }
 
-    public function testRedisLockCanBeAcquiredAndReleasedWithJsonSerialization()
+    public function testRedisLockCanBeAcquiredAndReleasedWithJsonSerialization(): void
     {
         $this->app['config']->set('database.redis.client', 'phpredis');
         $this->app['config']->set('cache.stores.redis.connection', 'default');
@@ -99,7 +99,7 @@ class PhpRedisCacheLockTest extends TestCase
         $this->assertNull($store->lockConnection()->get($store->getPrefix().'foo'));
     }
 
-    public function testRedisLockCanBeRefreshedWithPhpSerialization()
+    public function testRedisLockCanBeRefreshedWithPhpSerialization(): void
     {
         $this->app['config']->set('database.redis.client', 'phpredis');
         $this->app['config']->set('cache.stores.redis.connection', 'default');
@@ -120,7 +120,7 @@ class PhpRedisCacheLockTest extends TestCase
         $this->assertNull($store->lockConnection()->get($store->getPrefix().'foo'));
     }
 
-    public function testRedisLockCanBeRefreshedWithJsonSerialization()
+    public function testRedisLockCanBeRefreshedWithJsonSerialization(): void
     {
         $this->app['config']->set('database.redis.client', 'phpredis');
         $this->app['config']->set('cache.stores.redis.connection', 'default');
@@ -141,7 +141,7 @@ class PhpRedisCacheLockTest extends TestCase
         $this->assertNull($store->lockConnection()->get($store->getPrefix().'foo'));
     }
 
-    public function testRedisLockCanBeAcquiredAndReleasedWithIgbinarySerialization()
+    public function testRedisLockCanBeAcquiredAndReleasedWithIgbinarySerialization(): void
     {
         if (! defined('Redis::SERIALIZER_IGBINARY')) {
             $this->markTestSkipped('Redis extension is not configured to support the igbinary serializer.');
@@ -166,7 +166,7 @@ class PhpRedisCacheLockTest extends TestCase
         $this->assertNull($store->lockConnection()->get($store->getPrefix().'foo'));
     }
 
-    public function testRedisLockCanBeAcquiredAndReleasedWithMsgpackSerialization()
+    public function testRedisLockCanBeAcquiredAndReleasedWithMsgpackSerialization(): void
     {
         if (! defined('Redis::SERIALIZER_MSGPACK')) {
             $this->markTestSkipped('Redis extension is not configured to support the msgpack serializer.');
@@ -192,7 +192,7 @@ class PhpRedisCacheLockTest extends TestCase
     }
 
     #[RequiresPhpExtension('lzf')]
-    public function testRedisLockCanBeAcquiredAndReleasedWithLzfCompression()
+    public function testRedisLockCanBeAcquiredAndReleasedWithLzfCompression(): void
     {
         if (! defined('Redis::COMPRESSION_LZF')) {
             $this->markTestSkipped('Redis extension is not configured to support the lzf compression.');
@@ -219,7 +219,7 @@ class PhpRedisCacheLockTest extends TestCase
     }
 
     #[RequiresPhpExtension('zstd')]
-    public function testRedisLockCanBeAcquiredAndReleasedWithZstdCompression()
+    public function testRedisLockCanBeAcquiredAndReleasedWithZstdCompression(): void
     {
         if (! defined('Redis::COMPRESSION_ZSTD')) {
             $this->markTestSkipped('Redis extension is not configured to support the zstd compression.');
@@ -256,7 +256,7 @@ class PhpRedisCacheLockTest extends TestCase
     }
 
     #[RequiresPhpExtension('lz4')]
-    public function testRedisLockCanBeAcquiredAndReleasedWithLz4Compression()
+    public function testRedisLockCanBeAcquiredAndReleasedWithLz4Compression(): void
     {
         if (! defined('Redis::COMPRESSION_LZ4')) {
             $this->markTestSkipped('Redis extension is not configured to support the lz4 compression.');
@@ -301,7 +301,7 @@ class PhpRedisCacheLockTest extends TestCase
     }
 
     #[RequiresPhpExtension('lzf')]
-    public function testRedisLockCanBeAcquiredAndReleasedWithSerializationAndCompression()
+    public function testRedisLockCanBeAcquiredAndReleasedWithSerializationAndCompression(): void
     {
         if (! defined('Redis::COMPRESSION_LZF')) {
             $this->markTestSkipped('Redis extension is not configured to support the lzf compression.');

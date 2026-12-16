@@ -972,7 +972,7 @@ class SupportCollectionTest extends TestCase
     public function testCountableByWithCallback($collection)
     {
         $c = new $collection(['alice', 'aaron', 'bob', 'carla']);
-        $this->assertEquals(['a' => 2, 'b' => 1, 'c' => 1], $c->countBy(function ($name) {
+        $this->assertEquals(['a' => 2, 'b' => 1, 'c' => 1], $c->countBy(function ($name): string {
             return substr($name, 0, 1);
         })->all());
 
@@ -1954,7 +1954,7 @@ class SupportCollectionTest extends TestCase
         $this->assertEquals([
             1 => ['id' => 1, 'first' => 'Taylor', 'last' => 'Otwell'],
             2 => ['id' => 2, 'first' => 'Taylor', 'last' => 'Otwell'],
-        ], $c->unique(function ($item, $key) {
+        ], $c->unique(function ($item, $key): int {
             return $key % 2;
         })->all());
     }
@@ -2764,7 +2764,7 @@ class SupportCollectionTest extends TestCase
         ]);
 
         $this->assertEquals(['amir (verified)', 'taylor (verified)'], $data->pluck(fn (array $row): string => "{$row['name']} (verified)")->all());
-        $this->assertEquals(['php/python' => 'amir', 'php/asp/java' => 'taylor'], $data->pluck('name', fn (array $row) => implode('/', $row['skill']['backend']))->all());
+        $this->assertEquals(['php/python' => 'amir', 'php/asp/java' => 'taylor'], $data->pluck('name', fn (array $row): string => implode('/', $row['skill']['backend']))->all());
     }
 
     #[DataProvider('collectionClassProvider')]
@@ -2870,11 +2870,11 @@ class SupportCollectionTest extends TestCase
 
         $data = new Collection(['name' => 'taylor', 'email' => 'foo']);
 
-        $this->assertSame('taylor', $data->getOrPut('name', function () {
+        $this->assertSame('taylor', $data->getOrPut('name', function (): null {
             return null;
         }));
 
-        $this->assertSame('foo', $data->getOrPut('email', function () {
+        $this->assertSame('foo', $data->getOrPut('email', function (): null {
             return null;
         }));
 
@@ -3431,7 +3431,7 @@ class SupportCollectionTest extends TestCase
     public function testMap($collection)
     {
         $data = new $collection([1, 2, 3]);
-        $mapped = $data->map(function ($item, $key) {
+        $mapped = $data->map(function ($item, $key): int|float {
             return $item * 2;
         });
         $this->assertEquals([2, 4, 6], $mapped->all());
@@ -4018,7 +4018,7 @@ class SupportCollectionTest extends TestCase
         $result = $data->keyBy('rating');
         $this->assertEquals([1 => ['rating' => 1, 'name' => '1'], 2 => ['rating' => 2, 'name' => '2'], 3 => ['rating' => 3, 'name' => '3']], $result->all());
 
-        $result = $data->keyBy(function ($item) {
+        $result = $data->keyBy(function ($item): int|float {
             return $item['rating'] * 2;
         });
         $this->assertEquals([2 => ['rating' => 1, 'name' => '1'], 4 => ['rating' => 2, 'name' => '2'], 6 => ['rating' => 3, 'name' => '3']], $result->all());
@@ -4045,7 +4045,7 @@ class SupportCollectionTest extends TestCase
             ['firstname' => 'Taylor', 'lastname' => 'Otwell', 'locale' => 'US'],
             ['firstname' => 'Lucas', 'lastname' => 'Michot', 'locale' => 'FR'],
         ]);
-        $result = $data->keyBy(function ($item, $key) {
+        $result = $data->keyBy(function ($item, $key): string {
             return strtolower($key.'-'.$item['firstname'].$item['lastname']);
         });
         $this->assertEquals([
@@ -4288,7 +4288,7 @@ class SupportCollectionTest extends TestCase
     public function testContainsStrict($collection)
     {
         $c = new $collection([1, null, 2]);
-        $this->assertTrue($c->containsStrict(fn ($value) => is_null($value)));
+        $this->assertTrue($c->containsStrict(fn ($value): bool => is_null($value)));
         $this->assertFalse($c->containsStrict(fn ($value): bool => $value === 0));
 
         $c = new $collection([1, 3, 5, '02']);
@@ -6472,7 +6472,7 @@ class SupportCollectionTest extends TestCase
         $this->assertSame('my-tag', $rejected->tag);
 
         // map
-        $mapped = $collection->map(fn ($v) => $v * 2);
+        $mapped = $collection->map(fn ($v): int|float => $v * 2);
         $this->assertInstanceOf(TestCollectionWithExtraState::class, $mapped);
         $this->assertSame('my-tag', $mapped->tag);
         $this->assertSame([2, 4, 6, 8, 10], $mapped->all());
@@ -6579,7 +6579,7 @@ class SupportCollectionTest extends TestCase
         $this->assertSame([1, 2, 3], $range->all());
 
         // times
-        $times = TestCollectionWithExtraState::times(3, fn ($i) => $i * 10, 'times-tag');
+        $times = TestCollectionWithExtraState::times(3, fn ($i): int|float => $i * 10, 'times-tag');
         $this->assertInstanceOf(TestCollectionWithExtraState::class, $times);
         $this->assertSame('times-tag', $times->tag);
         $this->assertSame([10, 20, 30], $times->all());

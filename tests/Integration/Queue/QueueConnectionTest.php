@@ -133,7 +133,7 @@ class QueueConnectionTestJob implements ShouldQueue
 
     public static $ran = false;
 
-    public function handle()
+    public function handle(): void
     {
         static::$ran = true;
     }
@@ -145,7 +145,7 @@ class QueueConnectionTestUniqueJob implements ShouldQueue, ShouldBeUnique
 
     public static $ran = false;
 
-    public function handle()
+    public function handle(): void
     {
         static::$ran = true;
     }

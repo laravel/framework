@@ -4,7 +4,7 @@ namespace Illuminate\Tests\Integration\Generators;
 
 class MigrateMakeCommandTest extends TestCase
 {
-    public function testItCanGenerateMigrationFile()
+    public function testItCanGenerateMigrationFile(): void
     {
         $this->artisan('make:migration', ['name' => 'AddBarToFoosTable'])
             ->assertExitCode(0);
@@ -16,7 +16,7 @@ class MigrateMakeCommandTest extends TestCase
         ], 'add_bar_to_foos_table.php');
     }
 
-    public function testItCanGenerateMigrationFileWIthTableOption()
+    public function testItCanGenerateMigrationFileWIthTableOption(): void
     {
         $this->artisan('make:migration', ['name' => 'AddBarToFoosTable', '--table' => 'foobar'])
             ->assertExitCode(0);
@@ -28,7 +28,7 @@ class MigrateMakeCommandTest extends TestCase
         ], 'add_bar_to_foos_table.php');
     }
 
-    public function testItCanGenerateMigrationFileUsingCreateKeyword()
+    public function testItCanGenerateMigrationFileUsingCreateKeyword(): void
     {
         $this->artisan('make:migration', ['name' => 'CreateFoosTable'])
             ->assertExitCode(0);
@@ -41,7 +41,7 @@ class MigrateMakeCommandTest extends TestCase
         ], 'create_foos_table.php');
     }
 
-    public function testItCanGenerateMigrationFileUsingCreateOption()
+    public function testItCanGenerateMigrationFileUsingCreateOption(): void
     {
         $this->artisan('make:migration', ['name' => 'FoosTable', '--create' => 'foobar'])
             ->assertExitCode(0);

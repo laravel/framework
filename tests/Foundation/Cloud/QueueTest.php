@@ -67,7 +67,7 @@ class QueueTest extends TestCase
      */
     private $savedArgv = null;
 
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set('app.key', Str::random(32));
     }
@@ -119,7 +119,7 @@ class QueueTest extends TestCase
         Worker::killUsing(null);
     }
 
-    public function testItDisablesQueueRestartPollingForManagedQueues()
+    public function testItDisablesQueueRestartPollingForManagedQueues(): void
     {
         $argv = $_SERVER['argv'];
         $_SERVER['argv'] = ['artisan', 'queue:work'];
@@ -136,7 +136,7 @@ class QueueTest extends TestCase
         }
     }
 
-    public function testItDisablesQueuePausePollingForManagedQueues()
+    public function testItDisablesQueuePausePollingForManagedQueues(): void
     {
         $argv = $_SERVER['argv'];
         $_SERVER['argv'] = ['artisan', 'queue:work'];
@@ -153,7 +153,7 @@ class QueueTest extends TestCase
         }
     }
 
-    public function testItDefaultsTheMemoryExceededExitCodeForManagedQueues()
+    public function testItDefaultsTheMemoryExceededExitCodeForManagedQueues(): void
     {
         $argv = $_SERVER['argv'];
         $_SERVER['argv'] = ['artisan', 'queue:work'];
@@ -173,7 +173,7 @@ class QueueTest extends TestCase
     }
 
     #[RequiresPhpExtension('pcntl')]
-    public function testItExitsWithTheTimedOutExitCodeWhenKilledForManagedQueues()
+    public function testItExitsWithTheTimedOutExitCodeWhenKilledForManagedQueues(): void
     {
         $argv = $_SERVER['argv'];
         $_SERVER['argv'] = ['artisan', 'queue:work'];
@@ -206,7 +206,7 @@ class QueueTest extends TestCase
         }
     }
 
-    public function testItConfiguresCloudConnectionFromManagedQueuesConfig()
+    public function testItConfiguresCloudConnectionFromManagedQueuesConfig(): void
     {
         $this->app['config']->set('queue.connections.cloud', null);
 
@@ -232,7 +232,7 @@ class QueueTest extends TestCase
         );
     }
 
-    public function testItDoesNotConfigureManagedQueuesWhenNotEnabled()
+    public function testItDoesNotConfigureManagedQueuesWhenNotEnabled(): void
     {
         unset($_SERVER['LARAVEL_CLOUD_MANAGED_QUEUES_CONFIG']);
         $this->app['config']->set('queue.connections.cloud', null);
@@ -242,16 +242,16 @@ class QueueTest extends TestCase
         $this->assertNull($this->app['config']->get('queue.connections.cloud'));
     }
 
-    public function testItBindsQueueConnectorAndNewsUpSqsConnector()
+    public function testItBindsQueueConnectorAndNewsUpSqsConnector(): void
     {
-        $this->app->bind(SqsConnector::class, fn () => throw new RuntimeException('Should not be resolved'));
+        $this->app->bind(SqsConnector::class, fn (): never => throw new RuntimeException('Should not be resolved'));
         CloudBootstrapper::registerEvents($this->app);
         CloudBootstrapper::bootManagedQueues($this->app);
 
         $this->assertInstanceOf(QueueConnector::class, $this->app[QueueConnector::class]);
     }
 
-    public function testItBindsCloudQueue()
+    public function testItBindsCloudQueue(): void
     {
         CloudBootstrapper::registerEvents($this->app);
         CloudBootstrapper::bootManagedQueues($this->app);
@@ -259,7 +259,7 @@ class QueueTest extends TestCase
         $this->assertInstanceOf(Queue::class, $this->app['queue']->connection('cloud'));
     }
 
-    public function testItBindsCloudEventsAsSingleton()
+    public function testItBindsCloudEventsAsSingleton(): void
     {
         CloudBootstrapper::registerEvents($this->app);
         CloudBootstrapper::bootManagedQueues($this->app);
@@ -268,7 +268,7 @@ class QueueTest extends TestCase
         $this->assertSame($this->app[Events::class], $this->app[Events::class]);
     }
 
-    public function testItBindsTheQueueFailer()
+    public function testItBindsTheQueueFailer(): void
     {
         CloudBootstrapper::registerEvents($this->app);
         CloudBootstrapper::bootManagedQueues($this->app);
@@ -276,7 +276,7 @@ class QueueTest extends TestCase
         $this->assertInstanceOf(FailedJobProvider::class, $this->app['queue.failer']);
     }
 
-    public function testItDoesNotRegisterCloudConnectorWhenCloudQueueConnectionIsNotConfigured()
+    public function testItDoesNotRegisterCloudConnectorWhenCloudQueueConnectionIsNotConfigured(): void
     {
         $this->app['config']->set('queue.connections.cloud', null);
 
@@ -287,7 +287,7 @@ class QueueTest extends TestCase
         $this->app['queue']->connection('cloud');
     }
 
-    public function testItDoesNotRegisterCloudConnectorWhenCloudQueueConnectionDriverIsNotCloud()
+    public function testItDoesNotRegisterCloudConnectorWhenCloudQueueConnectionDriverIsNotCloud(): void
     {
         $this->app['config']->set('queue.connections.cloud.driver', 'sqs');
         $originalFailer = $this->app['queue.failer'];
@@ -297,7 +297,7 @@ class QueueTest extends TestCase
         $this->assertSame($originalFailer, $this->app['queue.failer']);
     }
 
-    public function testCredentialCachingIsInertWhenTheDriverIsNotCloud()
+    public function testCredentialCachingIsInertWhenTheDriverIsNotCloud(): void
     {
         $this->app['config']->set('queue.connections.cloud.driver', 'sqs');
 
@@ -309,7 +309,7 @@ class QueueTest extends TestCase
         $this->assertFalse($this->app->bound(QueueConnector::class));
     }
 
-    public function testItDefaultsCredentialCachingForAppLevelSqsConnections()
+    public function testItDefaultsCredentialCachingForAppLevelSqsConnections(): void
     {
         $this->app['config']->set('queue.connections.sqs', ['driver' => 'sqs', 'region' => 'us-east-1', 'queue' => 'default']);
         $this->app['config']->set('queue.connections.redis', ['driver' => 'redis', 'queue' => 'default']);
@@ -329,7 +329,7 @@ class QueueTest extends TestCase
         $this->assertSame(['enabled' => false], $this->app['config']->get('queue.connections.other-sqs.credential_cache'));
     }
 
-    public function testManagedQueueCredentialsAreServedFromTheSharedCacheWithoutFetching()
+    public function testManagedQueueCredentialsAreServedFromTheSharedCacheWithoutFetching(): void
     {
         $_SERVER['AWS_CONTAINER_CREDENTIALS_FULL_URI'] = 'http://169.254.170.23/v1/credentials';
 
@@ -358,7 +358,7 @@ class QueueTest extends TestCase
         }
     }
 
-    public function testItDoesNotEmitEventsWhilePoppingWhenNoJobsAreProcessingAndNoJobsAreAvailableToPop()
+    public function testItDoesNotEmitEventsWhilePoppingWhenNoJobsAreProcessingAndNoJobsAreAvailableToPop(): void
     {
         $eventsFake = $this->fakeEvents();
         [$queue] = $this->fakeQueue();
@@ -368,7 +368,7 @@ class QueueTest extends TestCase
         $this->assertSame([], $eventsFake->emitted);
     }
 
-    public function testAgentRequestsIgnoreGlobalClientConfiguration()
+    public function testAgentRequestsIgnoreGlobalClientConfiguration(): void
     {
         $options = null;
         $hasGlobalHeader = null;
@@ -397,7 +397,7 @@ class QueueTest extends TestCase
         $this->assertFalse($hasGlobalHeader);
     }
 
-    public function testItEmitsStartedEventWhenJobIsSuccessfullyPopped()
+    public function testItEmitsStartedEventWhenJobIsSuccessfullyPopped(): void
     {
         $this->travelTo('2000-01-02 03:04:05.060708');
         $eventsFake = $this->fakeEvents();
@@ -414,7 +414,7 @@ class QueueTest extends TestCase
         ]], $eventsFake->emitted);
     }
 
-    public function testItEmitsProcessedEventWhenNextJobIsAboutToPop()
+    public function testItEmitsProcessedEventWhenNextJobIsAboutToPop(): void
     {
         $this->travelTo('2000-01-02 03:04:05.060708');
         $eventsFake = $this->fakeEvents();
@@ -442,7 +442,7 @@ class QueueTest extends TestCase
         ], $eventsFake->emitted);
     }
 
-    public function testItDoesNotEmitEventsForTheSameJobAfterItHasBeenProcessed()
+    public function testItDoesNotEmitEventsForTheSameJobAfterItHasBeenProcessed(): void
     {
         $this->travelTo('2000-01-02 03:04:05.060708');
         $eventsFake = $this->fakeEvents();
@@ -457,7 +457,7 @@ class QueueTest extends TestCase
         $this->assertCount(2, $eventsFake->emitted);
     }
 
-    public function testItRemembersTheQueueForTheProcessedEvent()
+    public function testItRemembersTheQueueForTheProcessedEvent(): void
     {
         $this->travelTo('2000-01-02 03:04:05.060708');
         $eventsFake = $this->fakeEvents();
@@ -505,7 +505,7 @@ class QueueTest extends TestCase
         ], $eventsFake->emitted);
     }
 
-    public function testPopReceivesFromTheAgentForANonDefaultWorkerQueue()
+    public function testPopReceivesFromTheAgentForANonDefaultWorkerQueue(): void
     {
         $this->fakeEvents();
         [$queue, $agent] = $this->fakeQueue();
@@ -521,7 +521,7 @@ class QueueTest extends TestCase
         $this->assertSame('message-id', $job->getJobId());
     }
 
-    public function testPopReadsTheWorkerQueueFromTheSpaceSeparatedQueueOption()
+    public function testPopReadsTheWorkerQueueFromTheSpaceSeparatedQueueOption(): void
     {
         $this->fakeEvents();
         [$queue, $agent] = $this->fakeQueue();
@@ -536,7 +536,7 @@ class QueueTest extends TestCase
         $this->assertSame('message-id', $job->getJobId());
     }
 
-    public function testPopReceivesFromSqsWhenTheQueueIsNotTheWorkerQueue()
+    public function testPopReceivesFromSqsWhenTheQueueIsNotTheWorkerQueue(): void
     {
         $this->fakeEvents();
         [$queue, $agent] = $this->fakeQueue();
@@ -552,7 +552,7 @@ class QueueTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function testPopReceivesFromSqsForAMultiQueueWorker()
+    public function testPopReceivesFromSqsForAMultiQueueWorker(): void
     {
         $this->fakeEvents();
         [$queue, $agent] = $this->fakeQueue();
@@ -569,7 +569,7 @@ class QueueTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function testPopReceivesFromTheAgentWhenTheQueueOptionIsOmitted()
+    public function testPopReceivesFromTheAgentWhenTheQueueOptionIsOmitted(): void
     {
         $this->fakeEvents();
         // WorkCommand falls back to the connection's top-level "queue" key when
@@ -586,7 +586,7 @@ class QueueTest extends TestCase
         $this->assertSame('message-id', $job->getJobId());
     }
 
-    public function testPopReceivesFromSqsWhenNotRunningAsAQueueWorker()
+    public function testPopReceivesFromSqsWhenNotRunningAsAQueueWorker(): void
     {
         $this->fakeEvents();
         [$queue, $agent] = $this->fakeQueue();
@@ -601,7 +601,7 @@ class QueueTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function testItEmitsFailedJobEvents()
+    public function testItEmitsFailedJobEvents(): void
     {
         $this->travelTo('2000-01-02 03:04:05.060708');
         $eventsFake = $this->fakeEvents();
@@ -648,7 +648,7 @@ class QueueTest extends TestCase
         ], $eventsFake->emitted);
     }
 
-    public function testItEmitsTheExceptionIdWithFailedJobEvents()
+    public function testItEmitsTheExceptionIdWithFailedJobEvents(): void
     {
         $eventsFake = $this->fakeEvents();
         [$queue, $agent] = $this->fakeQueue();
@@ -671,7 +671,7 @@ class QueueTest extends TestCase
         $this->assertSame($reporter->exceptionId($exception), $eventsFake->emitted[1]['exception_id']);
     }
 
-    public function testTheQueueFailerReportsTheExceptionIdWhenExceptionReportingIsEnabled()
+    public function testTheQueueFailerReportsTheExceptionIdWhenExceptionReportingIsEnabled(): void
     {
         CloudBootstrapper::registerEvents($this->app);
         $eventsFake = $this->fakeEvents();
@@ -692,7 +692,7 @@ class QueueTest extends TestCase
         );
     }
 
-    public function testItDoesNotEmitTheExceptionIdWhenExceptionReportingIsDisabled()
+    public function testItDoesNotEmitTheExceptionIdWhenExceptionReportingIsDisabled(): void
     {
         $eventsFake = $this->fakeEvents();
         [$queue, $agent] = $this->fakeQueue();
@@ -708,7 +708,7 @@ class QueueTest extends TestCase
         $this->assertArrayNotHasKey('exception_id', $eventsFake->emitted[1]);
     }
 
-    public function testItEmitsFailedJobEventsWithExceptionPreviewWithMessage()
+    public function testItEmitsFailedJobEventsWithExceptionPreviewWithMessage(): void
     {
         $this->travelTo('2000-01-02 03:04:05.060708');
         $eventsFake = $this->fakeEvents();
@@ -733,7 +733,7 @@ class QueueTest extends TestCase
         );
     }
 
-    public function testItEmitsFailedJobEventsWithExceptionPreviewWithoutMessage()
+    public function testItEmitsFailedJobEventsWithExceptionPreviewWithoutMessage(): void
     {
         $this->travelTo('2000-01-02 03:04:05.060708');
         $eventsFake = $this->fakeEvents();
@@ -758,7 +758,7 @@ class QueueTest extends TestCase
         );
     }
 
-    public function testItTruncatesLongExceptionPreviews()
+    public function testItTruncatesLongExceptionPreviews(): void
     {
         $this->travelTo('2000-01-02 03:04:05.060708');
         $eventsFake = $this->fakeEvents();
@@ -778,7 +778,7 @@ class QueueTest extends TestCase
         $this->assertSame('RuntimeException: '.str_repeat('a', 1001 - strlen('RuntimeException: ')), $eventsFake->emitted[1]['exception_preview']);
     }
 
-    public function testItTruncatesExceptionPreviewsByWidthNotByteCountForMultibyteMessages()
+    public function testItTruncatesExceptionPreviewsByWidthNotByteCountForMultibyteMessages(): void
     {
         $this->travelTo('2000-01-02 03:04:05.060708');
         $eventsFake = $this->fakeEvents();
@@ -800,7 +800,7 @@ class QueueTest extends TestCase
         $this->assertSame('RuntimeException: '.str_repeat('😎', 4).str_repeat('a', 1001 - 4 - strlen('RuntimeException: ')), $eventsFake->emitted[1]['exception_preview']);
     }
 
-    public function testItSanitizesInvalidUtf8InTheExceptionField()
+    public function testItSanitizesInvalidUtf8InTheExceptionField(): void
     {
         $this->travelTo('2000-01-02 03:04:05.060708');
         $eventsFake = $this->fakeEvents();
@@ -824,7 +824,7 @@ class QueueTest extends TestCase
         $this->assertStringContainsString('Bad byte: ?', $eventsFake->emitted[1]['exception_preview']);
     }
 
-    public function testItEmitsFailedJobEventsWithJobDisplayName()
+    public function testItEmitsFailedJobEventsWithJobDisplayName(): void
     {
         $this->travelTo('2000-01-02 03:04:05.060708');
         $eventsFake = $this->fakeEvents();
@@ -848,7 +848,7 @@ class QueueTest extends TestCase
         );
     }
 
-    public function testItEmitsFailedJobEventsWithoutJobDisplayName()
+    public function testItEmitsFailedJobEventsWithoutJobDisplayName(): void
     {
         $this->travelTo('2000-01-02 03:04:05.060708');
         $eventsFake = $this->fakeEvents();
@@ -872,7 +872,7 @@ class QueueTest extends TestCase
         );
     }
 
-    public function testItEmitsReleasedJobEvents()
+    public function testItEmitsReleasedJobEvents(): void
     {
         $this->travelTo('2000-01-02 03:04:05.060708');
         $eventsFake = $this->fakeEvents();
@@ -900,7 +900,7 @@ class QueueTest extends TestCase
         ], $eventsFake->emitted);
     }
 
-    public function testPopReturnsACloudJobBuiltFromTheAgentResponse()
+    public function testPopReturnsACloudJobBuiltFromTheAgentResponse(): void
     {
         $this->fakeEvents();
         [$queue, $agent] = $this->fakeQueue();
@@ -914,7 +914,7 @@ class QueueTest extends TestCase
         $this->assertSame('job-body', $job->getRawBody());
     }
 
-    public function testPopReturnsNullWhenTheAgentHasNoJob()
+    public function testPopReturnsNullWhenTheAgentHasNoJob(): void
     {
         $this->fakeEvents();
         [$queue] = $this->fakeQueue();
@@ -922,7 +922,7 @@ class QueueTest extends TestCase
         $this->assertNull($queue->pop());
     }
 
-    public function testPopReceivesDirectlyFromSqsWhenTheAgentIsDisabled()
+    public function testPopReceivesDirectlyFromSqsWhenTheAgentIsDisabled(): void
     {
         // With the agent disabled (the default) the queue receives from SQS.
         Http::fake();
@@ -949,7 +949,7 @@ class QueueTest extends TestCase
         Http::assertNothingSent();
     }
 
-    public function testPopReturnsNullWhenSqsHasNoMessageAndTheAgentIsDisabled()
+    public function testPopReturnsNullWhenSqsHasNoMessageAndTheAgentIsDisabled(): void
     {
         $this->fakeEvents();
 
@@ -961,7 +961,7 @@ class QueueTest extends TestCase
         $this->assertNull($queue->pop());
     }
 
-    public function testDeletingAJobReportsProcessedToTheAgentWithoutTouchingSqs()
+    public function testDeletingAJobReportsProcessedToTheAgentWithoutTouchingSqs(): void
     {
         $this->fakeEvents();
         [$queue, $agent] = $this->fakeQueue();
@@ -976,7 +976,7 @@ class QueueTest extends TestCase
         ]);
     }
 
-    public function testFailingAJobReportsProcessedExactlyOnce()
+    public function testFailingAJobReportsProcessedExactlyOnce(): void
     {
         $this->fakeEvents();
         [$queue, $agent] = $this->fakeQueue();
@@ -992,7 +992,7 @@ class QueueTest extends TestCase
         ]);
     }
 
-    public function testReleasingAJobReportsReleasedWithTheDelayToTheAgent()
+    public function testReleasingAJobReportsReleasedWithTheDelayToTheAgent(): void
     {
         $this->fakeEvents();
         [$queue, $agent] = $this->fakeQueue();
@@ -1007,7 +1007,7 @@ class QueueTest extends TestCase
         ]);
     }
 
-    public function testPopBuildsTheJobWithTheCloudConnectionName()
+    public function testPopBuildsTheJobWithTheCloudConnectionName(): void
     {
         $this->fakeEvents();
         [$queue, $agent] = $this->fakeQueue();
@@ -1016,7 +1016,7 @@ class QueueTest extends TestCase
         $this->assertSame('cloud', $queue->pop()->getConnectionName());
     }
 
-    public function testPopUsesTheReceiveCountSuppliedByTheAgent()
+    public function testPopUsesTheReceiveCountSuppliedByTheAgent(): void
     {
         $this->fakeEvents();
         [$queue, $agent] = $this->fakeQueue();
@@ -1025,7 +1025,7 @@ class QueueTest extends TestCase
         $this->assertSame(5, $queue->pop()->attempts());
     }
 
-    public function testReportingAnOutcomeOmitsTheReceiptHandleWhenTheAgentDoesNotSupplyOne()
+    public function testReportingAnOutcomeOmitsTheReceiptHandleWhenTheAgentDoesNotSupplyOne(): void
     {
         $this->fakeEvents();
         [$queue, $agent] = $this->fakeQueue();
@@ -1040,7 +1040,7 @@ class QueueTest extends TestCase
         ]);
     }
 
-    public function testPopToleratesANonStringBodyFromTheAgent()
+    public function testPopToleratesANonStringBodyFromTheAgent(): void
     {
         $this->fakeEvents();
         [$queue, $agent] = $this->fakeQueue();
@@ -1052,7 +1052,7 @@ class QueueTest extends TestCase
         $this->assertSame('', $job->getRawBody());
     }
 
-    public function testPopAcceptsAFalsyButValidMessageId()
+    public function testPopAcceptsAFalsyButValidMessageId(): void
     {
         $this->fakeEvents();
         [$queue, $agent] = $this->fakeQueue();
@@ -1062,7 +1062,7 @@ class QueueTest extends TestCase
         $this->assertSame('0', $queue->pop()->getJobId());
     }
 
-    public function testARejectedResultIsReportedOnlyOnce()
+    public function testARejectedResultIsReportedOnlyOnce(): void
     {
         $this->fakeEvents();
         [$queue, $agent] = $this->fakeQueue();
@@ -1086,7 +1086,7 @@ class QueueTest extends TestCase
         ]);
     }
 
-    public function testPopResolvesOverflowPayloadsThroughTheCacheAndCleansUpOnDelete()
+    public function testPopResolvesOverflowPayloadsThroughTheCacheAndCleansUpOnDelete(): void
     {
         $this->fakeEvents();
         config(['queue.connections.cloud.connection.overflow' => [
@@ -1112,7 +1112,7 @@ class QueueTest extends TestCase
         $this->assertNull(Cache::store('array')->get('overflow-pointer'));
     }
 
-    public function testOverflowPayloadIsRetainedWhenTheProcessedReportFails()
+    public function testOverflowPayloadIsRetainedWhenTheProcessedReportFails(): void
     {
         $this->fakeEvents();
         config(['queue.connections.cloud.connection.overflow' => [
@@ -1144,7 +1144,7 @@ class QueueTest extends TestCase
         $this->assertSame($payload, Cache::store('array')->get('overflow-pointer'));
     }
 
-    public function testDeletingPropagatesWhenTheAgentIsUnreachable()
+    public function testDeletingPropagatesWhenTheAgentIsUnreachable(): void
     {
         $this->fakeEvents();
         [$queue, $agent] = $this->fakeQueue($this->failOnAnyRequestSqsClient());
@@ -1160,7 +1160,7 @@ class QueueTest extends TestCase
         $job->delete();
     }
 
-    public function testReleasingPropagatesWhenTheAgentIsUnreachable()
+    public function testReleasingPropagatesWhenTheAgentIsUnreachable(): void
     {
         $this->fakeEvents();
         [$queue, $agent] = $this->fakeQueue($this->failOnAnyRequestSqsClient());
@@ -1176,7 +1176,7 @@ class QueueTest extends TestCase
         $job->release(30);
     }
 
-    public function testReportingThrowsWhenTheAgentRejectsTheResult()
+    public function testReportingThrowsWhenTheAgentRejectsTheResult(): void
     {
         $this->fakeEvents();
         [$queue, $agent] = $this->fakeQueue($this->failOnAnyRequestSqsClient());
@@ -1194,7 +1194,7 @@ class QueueTest extends TestCase
         $job->delete();
     }
 
-    public function testReportingEscalatesWhenTheAgentReturnsAServerError()
+    public function testReportingEscalatesWhenTheAgentReturnsAServerError(): void
     {
         $this->fakeEvents();
         [$queue, $agent] = $this->fakeQueue($this->failOnAnyRequestSqsClient());
@@ -1211,7 +1211,7 @@ class QueueTest extends TestCase
         $job->delete();
     }
 
-    public function testPopThrowsWhenTheAgentReturnsAnError()
+    public function testPopThrowsWhenTheAgentReturnsAnError(): void
     {
         $this->fakeEvents();
         [$queue, $agent] = $this->fakeQueue();
@@ -1227,7 +1227,7 @@ class QueueTest extends TestCase
         $queue->pop();
     }
 
-    public function testPopThrowsWhenTheAgentReturnsAnUnexpectedSuccessStatus()
+    public function testPopThrowsWhenTheAgentReturnsAnUnexpectedSuccessStatus(): void
     {
         $this->fakeEvents();
         [$queue, $agent] = $this->fakeQueue();
@@ -1241,7 +1241,7 @@ class QueueTest extends TestCase
         $queue->pop();
     }
 
-    public function testPopThrowsWhenTheAgentReturnsANonArrayBody()
+    public function testPopThrowsWhenTheAgentReturnsANonArrayBody(): void
     {
         $this->fakeEvents();
         [$queue, $agent] = $this->fakeQueue();
@@ -1255,20 +1255,20 @@ class QueueTest extends TestCase
         $queue->pop();
     }
 
-    public function testPopThrowsWhenTheAgentSocketIsUnreachable()
+    public function testPopThrowsWhenTheAgentSocketIsUnreachable(): void
     {
         $this->fakeEvents();
         [$queue] = $this->fakeQueue();
 
         // An unreachable socket must escalate as an unrecoverable fault, not idle.
-        Http::fake(fn () => throw new ConnectionException('Connection refused'));
+        Http::fake(fn (): never => throw new ConnectionException('Connection refused'));
 
         $this->expectException(AgentUnreachableException::class);
 
         $queue->pop();
     }
 
-    public function testPopRetriesATimedOutLongPollImmediately()
+    public function testPopRetriesATimedOutLongPollImmediately(): void
     {
         $this->fakeEvents();
         [$queue, $agent] = $this->fakeQueue();
@@ -1288,7 +1288,7 @@ class QueueTest extends TestCase
         Sleep::assertNeverSlept();
     }
 
-    public function testPopThrowsWhenEveryLongPollAttemptTimesOut()
+    public function testPopThrowsWhenEveryLongPollAttemptTimesOut(): void
     {
         $this->fakeEvents();
         [$queue, $agent] = $this->fakeQueue();
@@ -1313,7 +1313,7 @@ class QueueTest extends TestCase
         }
     }
 
-    public function testAgentAwareDetectorTreatsAnUnreachableAgentAsALostConnection()
+    public function testAgentAwareDetectorTreatsAnUnreachableAgentAsALostConnection(): void
     {
         $detector = new AgentAwareLostConnectionDetector(new LostConnectionDetector);
 
@@ -1325,7 +1325,7 @@ class QueueTest extends TestCase
         $this->assertTrue($detector->causedByLostConnection(new \RuntimeException('server has gone away')));
     }
 
-    public function testReleasingThenFailingReportsBothOutcomesToTheAgent()
+    public function testReleasingThenFailingReportsBothOutcomesToTheAgent(): void
     {
         $this->fakeEvents();
         [$queue, $agent] = $this->fakeQueue();
@@ -1343,7 +1343,7 @@ class QueueTest extends TestCase
         ]);
     }
 
-    public function testItEmitsJobQueuedEvent()
+    public function testItEmitsJobQueuedEvent(): void
     {
         $this->travelTo('2000-01-02 03:04:05.060708');
         CloudBootstrapper::configureManagedQueues($this->app);
@@ -1409,7 +1409,7 @@ class QueueTest extends TestCase
         ], $eventsFake->emitted);
     }
 
-    public function testItEmitsReleasedEventWhenWorkerStopsBecauseItTimedOut()
+    public function testItEmitsReleasedEventWhenWorkerStopsBecauseItTimedOut(): void
     {
         $argv = $_SERVER['argv'];
         $_SERVER['argv'] = ['artisan', 'queue:work'];
@@ -1447,7 +1447,7 @@ class QueueTest extends TestCase
         }
     }
 
-    public function testItEmitsProcessedEventWhenWorkerStopsForReasonsOtherThanTimedOut()
+    public function testItEmitsProcessedEventWhenWorkerStopsForReasonsOtherThanTimedOut(): void
     {
         $argv = $_SERVER['argv'];
         $_SERVER['argv'] = ['artisan', 'queue:work'];
@@ -1488,7 +1488,7 @@ class QueueTest extends TestCase
         }
     }
 
-    public function testItEmitsProcessedEventWhenWorkerStopsWithoutAReason()
+    public function testItEmitsProcessedEventWhenWorkerStopsWithoutAReason(): void
     {
         $argv = $_SERVER['argv'];
         $_SERVER['argv'] = ['artisan', 'queue:work'];
@@ -1525,7 +1525,7 @@ class QueueTest extends TestCase
         }
     }
 
-    public function testWorkerStoppingListenerEmitsFailedTypeWhenProcessingJobHasFailed()
+    public function testWorkerStoppingListenerEmitsFailedTypeWhenProcessingJobHasFailed(): void
     {
         $argv = $_SERVER['argv'];
         $_SERVER['argv'] = ['artisan', 'queue:work'];
@@ -1549,7 +1549,7 @@ class QueueTest extends TestCase
         }
     }
 
-    public function testWorkerStoppingListenerEmitsReleasedTypeWhenProcessingJobWasReleased()
+    public function testWorkerStoppingListenerEmitsReleasedTypeWhenProcessingJobWasReleased(): void
     {
         $argv = $_SERVER['argv'];
         $_SERVER['argv'] = ['artisan', 'queue:work'];
@@ -1573,7 +1573,7 @@ class QueueTest extends TestCase
         }
     }
 
-    public function testWorkerStoppingListenerDoesNothingWhenNoJobIsProcessing()
+    public function testWorkerStoppingListenerDoesNothingWhenNoJobIsProcessing(): void
     {
         $argv = $_SERVER['argv'];
         $_SERVER['argv'] = ['artisan', 'queue:work'];
@@ -1593,7 +1593,7 @@ class QueueTest extends TestCase
         }
     }
 
-    public function testItDoesNotRegisterWorkerStoppingListenerWhenNotRunningQueueWork()
+    public function testItDoesNotRegisterWorkerStoppingListenerWhenNotRunningQueueWork(): void
     {
         $argv = $_SERVER['argv'];
         $_SERVER['argv'] = ['artisan', 'tinker'];
@@ -1623,7 +1623,7 @@ class QueueTest extends TestCase
         }
     }
 
-    public function testItRespectsDispatchAfterTransaction()
+    public function testItRespectsDispatchAfterTransaction(): void
     {
         $this->travelTo('2000-01-02 03:04:05.060708');
         CloudBootstrapper::configureManagedQueues($this->app);
@@ -1695,7 +1695,7 @@ class QueueTest extends TestCase
         ], $eventsFake->emitted);
     }
 
-    public function testItCapturesDurationForMultipleJobs()
+    public function testItCapturesDurationForMultipleJobs(): void
     {
         $this->travelTo('2000-01-02 03:04:05.060708');
         $eventsFake = $this->fakeEvents();
@@ -1713,7 +1713,7 @@ class QueueTest extends TestCase
         $this->assertSame(500, $eventsFake->emitted[3]['duration_ms']);
     }
 
-    public function testItCapturesUtcTime()
+    public function testItCapturesUtcTime(): void
     {
         date_default_timezone_set('Australia/Melbourne');
         $this->travelTo(Carbon::parse('2000-01-02 03:04:05.060708', 'Australia/Melbourne'));
@@ -1742,7 +1742,7 @@ class QueueTest extends TestCase
         ], $eventsFake->emitted);
     }
 
-    public function testFindProxiesToFailerForNonUrls()
+    public function testFindProxiesToFailerForNonUrls(): void
     {
         $eventsFake = $this->fakeEvents();
         $failer = $this->fakeFailer();
@@ -1753,7 +1753,7 @@ class QueueTest extends TestCase
         $this->assertNull($job);
     }
 
-    public function testFindGetsUrlAndDecryptsResponse()
+    public function testFindGetsUrlAndDecryptsResponse(): void
     {
         $eventsFake = $this->fakeEvents();
         $failer = $this->fakeFailer();
@@ -1791,7 +1791,7 @@ class QueueTest extends TestCase
         Http::assertSent(fn ($request): bool => $request->url() === 'https://cloud.laravel.com/api/jobs/test-job-id?signature=abc');
     }
 
-    public function testFindWrapsTheResponseWhenThePayloadVersionIsMissing()
+    public function testFindWrapsTheResponseWhenThePayloadVersionIsMissing(): void
     {
         $eventsFake = $this->fakeEvents();
         $failer = $this->fakeFailer();
@@ -1825,7 +1825,7 @@ class QueueTest extends TestCase
     #[TestWith(['0'])]
     #[TestWith(['2'])]
     #[TestWith(['1.0'])]
-    public function testFindThrowsWhenThePayloadVersionIsNotSupported(string $version)
+    public function testFindThrowsWhenThePayloadVersionIsNotSupported(string $version): void
     {
         $eventsFake = $this->fakeEvents();
         $failer = $this->fakeFailer();
@@ -1851,7 +1851,7 @@ class QueueTest extends TestCase
         $provider->find('https://cloud.laravel.com/api/jobs/test-job-id?signature=abc')->all();
     }
 
-    public function testForgetEmitsEventAfterFindingAPayloadWithoutAVersion()
+    public function testForgetEmitsEventAfterFindingAPayloadWithoutAVersion(): void
     {
         $this->travelTo('2000-01-02 03:04:05.060708');
         $eventsFake = $this->fakeEvents();
@@ -1889,7 +1889,7 @@ class QueueTest extends TestCase
         ], $eventsFake->emitted);
     }
 
-    public function testFindReturnsNullWhenDecryptionFails()
+    public function testFindReturnsNullWhenDecryptionFails(): void
     {
         $eventsFake = $this->fakeEvents();
         $failer = $this->fakeFailer();
@@ -1911,7 +1911,7 @@ class QueueTest extends TestCase
         }
     }
 
-    public function testFindReturnsNullWhenHttpRequestFails()
+    public function testFindReturnsNullWhenHttpRequestFails(): void
     {
         $eventsFake = $this->fakeEvents();
         $failer = $this->fakeFailer();
@@ -1932,7 +1932,7 @@ class QueueTest extends TestCase
         }
     }
 
-    public function testForgetProxiesToFailerForNonUrls()
+    public function testForgetProxiesToFailerForNonUrls(): void
     {
         $eventsFake = $this->fakeEvents();
         $failer = $this->fakeFailer();
@@ -1950,7 +1950,7 @@ class QueueTest extends TestCase
         $this->assertEmpty($failer->ids());
     }
 
-    public function testForgetEmitsEventAfterFind()
+    public function testForgetEmitsEventAfterFind(): void
     {
         $this->travelTo('2000-01-02 03:04:05.060708');
         $eventsFake = $this->fakeEvents();
@@ -1992,7 +1992,7 @@ class QueueTest extends TestCase
         ], $eventsFake->emitted);
     }
 
-    public function testForgetReturnsFalseWithoutPriorFind()
+    public function testForgetReturnsFalseWithoutPriorFind(): void
     {
         $eventsFake = $this->fakeEvents();
         $failer = $this->fakeFailer();
@@ -2004,7 +2004,7 @@ class QueueTest extends TestCase
         $this->assertEmpty($eventsFake->emitted);
     }
 
-    public function testRetriesAPaginatedCollectionOfFailedJobsAndDoesNotResolveThemAllEagerly()
+    public function testRetriesAPaginatedCollectionOfFailedJobsAndDoesNotResolveThemAllEagerly(): void
     {
         $this->travelTo('2000-01-02 03:04:05.060708');
         $eventsFake = $this->fakeEvents();
@@ -2101,7 +2101,7 @@ class QueueTest extends TestCase
         ], $eventsFake->emitted);
     }
 
-    public function testItThrowsManagedQueueNotFoundExceptionWhenQueueDoesNotExist()
+    public function testItThrowsManagedQueueNotFoundExceptionWhenQueueDoesNotExist(): void
     {
         CloudBootstrapper::configureManagedQueues($this->app);
         CloudBootstrapper::bootManagedQueues($this->app);
@@ -2147,7 +2147,7 @@ class QueueTest extends TestCase
         $queue->push(new FakeJob, queue: 'missing-queue');
     }
 
-    public function testItUsesConfigValuesToNormalizeQueueName()
+    public function testItUsesConfigValuesToNormalizeQueueName(): void
     {
         CloudBootstrapper::configureManagedQueues($this->app);
         CloudBootstrapper::bootManagedQueues($this->app);
@@ -2165,7 +2165,7 @@ class QueueTest extends TestCase
         $this->assertSame('my-queue', $eventsFake->emitted[0]['queue']);
     }
 
-    public function testItNormalizesFifoQueueNamesWithoutLeakingTheSuffix()
+    public function testItNormalizesFifoQueueNamesWithoutLeakingTheSuffix(): void
     {
         CloudBootstrapper::configureManagedQueues($this->app);
         CloudBootstrapper::bootManagedQueues($this->app);
@@ -2185,7 +2185,7 @@ class QueueTest extends TestCase
 
     #[TestWith([['default', 'emails']], 'standard list')]
     #[TestWith([['default' => ['timeout' => 10], 'emails' => ['timeout' => 1]]], 'map keyed by name')]
-    public function testManagedQueuesReturnsTheConfiguredQueueNames($queues)
+    public function testManagedQueuesReturnsTheConfiguredQueueNames($queues): void
     {
         config(['queue.connections.cloud.queues' => $queues]);
         $this->fakeEvents();
@@ -2194,7 +2194,7 @@ class QueueTest extends TestCase
         $this->assertSame(['default', 'emails'], $queue->managedQueues());
     }
 
-    public function testTotalSizeSumsAcrossManagedQueues()
+    public function testTotalSizeSumsAcrossManagedQueues(): void
     {
         config(['queue.connections.cloud.queues' => ['default', 'emails']]);
         $this->fakeEvents();
@@ -2210,7 +2210,7 @@ class QueueTest extends TestCase
         $this->assertSame(12, $queue->totalSize());
     }
 
-    public function testTotalPendingSizeSumsAcrossManagedQueues()
+    public function testTotalPendingSizeSumsAcrossManagedQueues(): void
     {
         config(['queue.connections.cloud.queues' => ['default', 'emails']]);
         $this->fakeEvents();
@@ -2222,7 +2222,7 @@ class QueueTest extends TestCase
         $this->assertSame(4, $queue->totalPendingSize());
     }
 
-    public function testTotalDelayedSizeSumsAcrossManagedQueues()
+    public function testTotalDelayedSizeSumsAcrossManagedQueues(): void
     {
         config(['queue.connections.cloud.queues' => ['default', 'emails']]);
         $this->fakeEvents();
@@ -2234,7 +2234,7 @@ class QueueTest extends TestCase
         $this->assertSame(2, $queue->totalDelayedSize());
     }
 
-    public function testTotalReservedSizeSumsAcrossManagedQueues()
+    public function testTotalReservedSizeSumsAcrossManagedQueues(): void
     {
         config(['queue.connections.cloud.queues' => ['default', 'emails']]);
         $this->fakeEvents();
@@ -2288,7 +2288,7 @@ class QueueTest extends TestCase
      * @param  array<int, Result|callable>  $results
      * @return array{Queue, MockHandler}
      */
-    private function mockedQueue(array $results = [])
+    private function mockedQueue(array $results = []): array
     {
         $handler = new MockHandler($results);
 
@@ -2340,7 +2340,7 @@ class QueueTest extends TestCase
      *
      * @return array{Queue, object{jobs: array}}
      */
-    private function fakeQueue($sqs = null)
+    private function fakeQueue($sqs = null): array
     {
         // Enable the agent so pop() long-polls the faked runtime socket.
         $this->app['config']->set('queue.connections.cloud.agent', [
@@ -2425,7 +2425,7 @@ class QueueTest extends TestCase
      * scripted jobs (204 once drained) and POST /result is accepted (and
      * recorded for assertions). The returned object scripts jobs via pushJob().
      */
-    private function fakeAgent()
+    private function fakeAgent(): object
     {
         $agent = new class
         {
@@ -2510,7 +2510,7 @@ class QueueTest extends TestCase
         );
     }
 
-    private function fakeFailer()
+    private function fakeFailer(): FileFailedJobProvider
     {
         return new FileFailedJobProvider(tempnam(sys_get_temp_dir(), 'cloud_failed_job_test_'));
     }
@@ -2520,7 +2520,7 @@ class QueueTest extends TestCase
      */
     private function assertAgentResults(array $expected): void
     {
-        $results = Http::recorded(fn ($request) => str_ends_with($request->url(), '/result'))
+        $results = Http::recorded(fn ($request): bool => str_ends_with($request->url(), '/result'))
             ->map(fn ($record) => $record[0]->data())
             ->values()
             ->all();

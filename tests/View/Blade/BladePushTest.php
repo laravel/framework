@@ -6,7 +6,7 @@ use Illuminate\Support\Str;
 
 class BladePushTest extends AbstractBladeTestCase
 {
-    public function testPushIsCompiled()
+    public function testPushIsCompiled(): void
     {
         $string = '@push(\'foo\')
 test
@@ -17,7 +17,7 @@ test
         $this->assertEquals($expected, $this->compiler->compileString($string));
     }
 
-    public function testPushIsCompiledWithParenthesis()
+    public function testPushIsCompiledWithParenthesis(): void
     {
         $string = '@push(\'foo):))\')
 test
@@ -28,7 +28,7 @@ test
         $this->assertEquals($expected, $this->compiler->compileString($string));
     }
 
-    public function testPushOnceIsCompiled()
+    public function testPushOnceIsCompiled(): void
     {
         $string = '@pushOnce(\'foo\', \'bar\')
 test
@@ -42,7 +42,7 @@ test
         $this->assertEquals($expected, $this->compiler->compileString($string));
     }
 
-    public function testPushOnceIsCompiledWhenIdIsMissing()
+    public function testPushOnceIsCompiledWhenIdIsMissing(): void
     {
         Str::createUuidsUsing(fn (): string => 'e60e8f77-9ac3-4f71-9f8e-a044ef481d7f');
 
@@ -58,7 +58,7 @@ test
         $this->assertEquals($expected, $this->compiler->compileString($string));
     }
 
-    public function testPushIfIsCompiled()
+    public function testPushIfIsCompiled(): void
     {
         $string = '@pushIf(true, \'foo\')
 test
@@ -70,7 +70,7 @@ test
         $this->assertEquals($expected, $this->compiler->compileString($string));
     }
 
-    public function testPushIfWithMoreThanOneCommaIsCompiled()
+    public function testPushIfWithMoreThanOneCommaIsCompiled(): void
     {
         $string = '@pushIf(Str::startsWith(\'abc\', \'a\'), \'body-end\')
 test
@@ -83,7 +83,7 @@ test
         $this->assertEquals($expected, $this->compiler->compileString($string));
     }
 
-    public function testPushIfWithCommaInStringIsCompiled()
+    public function testPushIfWithCommaInStringIsCompiled(): void
     {
         $string = '@pushIf(Str::startsWith(\'abc,,,\', \'a,,,\'), \'body-end\')
 test
@@ -96,7 +96,7 @@ test
         $this->assertEquals($expected, $this->compiler->compileString($string));
     }
 
-    public function testPushIfElseIsCompiled()
+    public function testPushIfElseIsCompiled(): void
     {
         $string = '@pushIf(true, \'stack\')
 if
@@ -116,7 +116,7 @@ else
         $this->assertEquals($expected, $this->compiler->compileString($string));
     }
 
-    public function testElsePushIfWithMoreThanOneCommaIsCompiled()
+    public function testElsePushIfWithMoreThanOneCommaIsCompiled(): void
     {
         $string = '@pushIf(true, \'stack\')
 if
@@ -132,7 +132,7 @@ elseif
         $this->assertEquals($expected, $this->compiler->compileString($string));
     }
 
-    public function testElsePushIfWithCommaInStringIsCompiled()
+    public function testElsePushIfWithCommaInStringIsCompiled(): void
     {
         $string = '@pushIf(true, \'stack\')
 if

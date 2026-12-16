@@ -78,7 +78,7 @@ class Ably2BroadcasterTest extends TestCase
     public function testAuthCallValidAuthenticationResponseWithPresenceChannelWhenCallbackReturnAnArray()
     {
         $returnData = [1, 2, 3, 4];
-        $this->broadcaster->channel('test', function () use ($returnData) {
+        $this->broadcaster->channel('test', function () use ($returnData): array {
             return $returnData;
         });
 
@@ -149,7 +149,7 @@ class Ably2BroadcasterTest extends TestCase
     {
         $request = new Request(['channel_name' => $channel]);
 
-        $request->setUserResolver(fn () => null);
+        $request->setUserResolver(fn (): null => null);
 
         return $request;
     }

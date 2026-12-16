@@ -425,8 +425,8 @@ class ImageManagerTest extends TestCase
         $secondDriver = new ImageManagerTestDriverStub;
 
         $manager = new ImageManager($app);
-        $manager->extend('custom', fn () => $firstDriver);
-        $manager->extend('custom', fn () => $secondDriver);
+        $manager->extend('custom', fn (): ImageManagerTestDriverStub => $firstDriver);
+        $manager->extend('custom', fn (): ImageManagerTestDriverStub => $secondDriver);
 
         $this->assertSame($secondDriver, $manager->driver('custom'));
     }
@@ -439,8 +439,8 @@ class ImageManagerTest extends TestCase
         $driver2 = new ImageManagerTestDriverStub;
 
         $manager = new ImageManager($app);
-        $manager->extend('one', fn () => $driver1);
-        $manager->extend('two', fn () => $driver2);
+        $manager->extend('one', fn (): ImageManagerTestDriverStub => $driver1);
+        $manager->extend('two', fn (): ImageManagerTestDriverStub => $driver2);
 
         $this->assertSame($driver1, $manager->driver('one'));
         $this->assertSame($driver2, $manager->driver('two'));
@@ -479,7 +479,7 @@ class ImageManagerTest extends TestCase
         $transformation = new class implements Transformation {
             //
         };
-        $callback = fn () => null;
+        $callback = fn (): null => null;
 
         $manager = new ImageManager($app);
         $manager->extend('custom', fn () => $driver);
@@ -520,7 +520,7 @@ class ImageManagerTest extends TestCase
         $transformation = new class implements Transformation {
             //
         };
-        $callback = fn () => null;
+        $callback = fn (): null => null;
 
         $manager = new ImageManager($app);
         $manager->extend('custom', fn () => $driver);

@@ -76,7 +76,7 @@ class DeleteMissingModelJob implements ShouldQueue
         return 'sorry-ma-forgot-to-take-out-the-trash';
     }
 
-    public function handle()
+    public function handle(): void
     {
         self::$handled = true;
     }

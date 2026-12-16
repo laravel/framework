@@ -61,7 +61,7 @@ class RedisQueueTest extends TestCase
      * @param  int  $retryAfter
      * @param  int|null  $blockFor
      */
-    private function setQueue($driver, $default = 'default', $connection = null, $retryAfter = 60, $blockFor = null)
+    private function setQueue($driver, $default = 'default', $connection = null, $retryAfter = 60, $blockFor = null): void
     {
         $this->queue = new RedisQueue($this->redis[$driver], $default, $connection, $retryAfter, $blockFor);
         $this->container = Double::for(Container::class, override: true);

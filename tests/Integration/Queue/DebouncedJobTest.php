@@ -31,7 +31,7 @@ class DebouncedJobTest extends QueueTestCase
         $app['config']->set('cache.default', 'database');
     }
 
-    public function testDebouncedJobDispatchesAndExecutes()
+    public function testDebouncedJobDispatchesAndExecutes(): void
     {
         $this->markTestSkippedWhenUsingQueueDrivers(['beanstalkd']);
 
@@ -44,7 +44,7 @@ class DebouncedJobTest extends QueueTestCase
         $this->assertTrue(DebouncedTestJob::$handled);
     }
 
-    public function testSupersededDebouncedJobIsSkipped()
+    public function testSupersededDebouncedJobIsSkipped(): void
     {
         $this->markTestSkippedWhenUsingQueueDrivers(['sync', 'beanstalkd']);
 
@@ -65,7 +65,7 @@ class DebouncedJobTest extends QueueTestCase
         $this->assertEquals(1, DebouncedTestJob::$handleCount);
     }
 
-    public function testTokenPersistsAfterSuccessfulExecution()
+    public function testTokenPersistsAfterSuccessfulExecution(): void
     {
         $this->markTestSkippedWhenUsingQueueDrivers(['beanstalkd']);
 
@@ -85,7 +85,7 @@ class DebouncedJobTest extends QueueTestCase
         );
     }
 
-    public function testFailedDebouncedJobStillCallsHandler()
+    public function testFailedDebouncedJobStillCallsHandler(): void
     {
         DebouncedTestFailJob::$handled = false;
 
@@ -98,7 +98,7 @@ class DebouncedJobTest extends QueueTestCase
         }
     }
 
-    public function testJobDebouncedEventFiresForSupersededJob()
+    public function testJobDebouncedEventFiresForSupersededJob(): void
     {
         $this->markTestSkippedWhenUsingQueueDrivers(['sync', 'beanstalkd']);
 
@@ -117,14 +117,14 @@ class DebouncedJobTest extends QueueTestCase
         $this->assertEquals(1, $firedCount);
     }
 
-    public function testDebouncedAndUniqueThrowsLogicException()
+    public function testDebouncedAndUniqueThrowsLogicException(): void
     {
         $this->expectExceptionObject(new LogicException('debounced job cannot also implement ShouldBeUnique'));
 
         DebouncedAndUniqueTestJob::dispatch('entity-1');
     }
 
-    public function testDebounceOwnerSurvivesSerialization()
+    public function testDebounceOwnerSurvivesSerialization(): void
     {
         $job = new DebouncedTestJob('entity-1');
         $job->debounceOwner = 'test-owner-token-123';
@@ -134,7 +134,7 @@ class DebouncedJobTest extends QueueTestCase
         $this->assertSame('test-owner-token-123', $restored->debounceOwner);
     }
 
-    public function testDifferentDebounceIdsDoNotInterfere()
+    public function testDifferentDebounceIdsDoNotInterfere(): void
     {
         $this->markTestSkippedWhenUsingQueueDrivers(['sync', 'beanstalkd']);
 
@@ -150,7 +150,7 @@ class DebouncedJobTest extends QueueTestCase
         $this->assertEquals(2, DebouncedTestJob::$handleCount);
     }
 
-    public function testDebounceLockKeyFormat()
+    public function testDebounceLockKeyFormat(): void
     {
         $job = new DebouncedTestJob('entity-1');
 
@@ -160,7 +160,7 @@ class DebouncedJobTest extends QueueTestCase
         $this->assertStringEndsWith(':entity-1', $key);
     }
 
-    public function testQueueFakeCapturesDebouncedJob()
+    public function testQueueFakeCapturesDebouncedJob(): void
     {
         Queue::fake();
 
@@ -169,7 +169,7 @@ class DebouncedJobTest extends QueueTestCase
         Queue::assertPushed(DebouncedTestJob::class);
     }
 
-    public function testJobExecutesWhenCacheTokenIsEvicted()
+    public function testJobExecutesWhenCacheTokenIsEvicted(): void
     {
         $this->markTestSkippedWhenUsingQueueDrivers(['beanstalkd']);
 
@@ -187,7 +187,7 @@ class DebouncedJobTest extends QueueTestCase
         $this->assertTrue(DebouncedTestJob::$handled);
     }
 
-    public function testOwnerAwareReleaseDoesNotWipeNewerLock()
+    public function testOwnerAwareReleaseDoesNotWipeNewerLock(): void
     {
         $cache = $this->app->get(Cache::class);
         $lock = new DebounceLock($cache);
@@ -205,7 +205,7 @@ class DebouncedJobTest extends QueueTestCase
         $this->assertSame($lock->getCurrentOwner($jobB), $ownerB);
     }
 
-    public function testReleaseClearsMaxWaitTimestamp()
+    public function testReleaseClearsMaxWaitTimestamp(): void
     {
         $cache = $this->app->get(Cache::class);
         $lock = new DebounceLock($cache);
@@ -228,7 +228,7 @@ class DebouncedJobTest extends QueueTestCase
         $this->assertFalse($second['maxWaitExceeded']);
     }
 
-    public function testSupersededDebouncedJobDoesNotDispatchChain()
+    public function testSupersededDebouncedJobDoesNotDispatchChain(): void
     {
         $this->markTestSkippedWhenUsingQueueDrivers(['sync', 'beanstalkd']);
 
@@ -251,7 +251,7 @@ class DebouncedJobTest extends QueueTestCase
         $this->assertFalse(ChainReceiverJob::$handled);
     }
 
-    public function testDebounceViaUsesCustomCacheStore()
+    public function testDebounceViaUsesCustomCacheStore(): void
     {
         $this->markTestSkippedWhenUsingQueueDrivers(['beanstalkd']);
 
@@ -268,7 +268,7 @@ class DebouncedJobTest extends QueueTestCase
         $this->assertNull(CacheFacade::store('database')->get($key));
     }
 
-    public function testMaxDebounceWaitForcesImmediateExecution()
+    public function testMaxDebounceWaitForcesImmediateExecution(): void
     {
         $this->markTestSkippedWhenUsingQueueDrivers(['sync', 'beanstalkd']);
 
@@ -291,7 +291,7 @@ class DebouncedJobTest extends QueueTestCase
         $this->assertEquals(0, $job->delay);
     }
 
-    public function testMaxDebounceWaitStartsOverAfterTheDebouncedJobRuns()
+    public function testMaxDebounceWaitStartsOverAfterTheDebouncedJobRuns(): void
     {
         $this->markTestSkippedWhenUsingQueueDrivers(['beanstalkd']);
 
@@ -316,7 +316,7 @@ class DebouncedJobTest extends QueueTestCase
         $this->assertEquals(30, $job->delay);
     }
 
-    public function testMaxDebounceWaitIsNotReleasedWhenMiddlewareReleasesTheJob()
+    public function testMaxDebounceWaitIsNotReleasedWhenMiddlewareReleasesTheJob(): void
     {
         $this->markTestSkippedWhenUsingQueueDrivers(['sync', 'beanstalkd']);
 
@@ -334,7 +334,7 @@ class DebouncedJobTest extends QueueTestCase
         $this->assertEquals(0, $job->delay);
     }
 
-    public function testDebounceWithoutMaxWaitAllowsIndefiniteDelay()
+    public function testDebounceWithoutMaxWaitAllowsIndefiniteDelay(): void
     {
         $this->markTestSkippedWhenUsingQueueDrivers(['beanstalkd']);
 
@@ -354,7 +354,7 @@ class DebouncedJobTest extends QueueTestCase
         $this->assertEquals(30, $job2->delay);
     }
 
-    public function testChildDebouncedJobInheritsFromParent()
+    public function testChildDebouncedJobInheritsFromParent(): void
     {
         $this->markTestSkippedWhenUsingQueueDrivers(['sync', 'beanstalkd']);
 
@@ -394,7 +394,7 @@ class DebouncedTestJob implements ShouldQueue
         return $this->entityId;
     }
 
-    public function handle()
+    public function handle(): void
     {
         static::$handled = true;
         static::$handleCount++;
@@ -452,7 +452,7 @@ class ChainReceiverJob implements ShouldQueue
 
     public static $handled = false;
 
-    public function handle()
+    public function handle(): void
     {
         static::$handled = true;
     }
@@ -481,7 +481,7 @@ class DebouncedWithCustomCacheJob implements ShouldQueue
             ->store('array');
     }
 
-    public function handle()
+    public function handle(): void
     {
         static::$handled = true;
     }
@@ -503,7 +503,7 @@ class DebouncedWithMaxWaitJob implements ShouldQueue
         return $this->entityId;
     }
 
-    public function handle()
+    public function handle(): void
     {
         static::$handleCount++;
     }
@@ -535,7 +535,7 @@ class DebouncedWithReleasingMiddlewareJob implements ShouldQueue
 
 class ReleaseDebouncedJobMiddleware
 {
-    public function handle($job, $next)
+    public function handle($job, $next): void
     {
         $job->release();
     }
@@ -556,7 +556,7 @@ class ChildOfDebouncedTestJob extends DebouncedTestJob implements ShouldQueue
         return $this->entityId;
     }
 
-    public function handle()
+    public function handle(): void
     {
         static::$handleCount++;
     }

@@ -38,13 +38,13 @@ class ForgotPasswordTest extends TestCase
         parent::tearDown();
     }
 
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set('app.key', Str::random(32));
         $app['config']->set('auth.providers.users.model', AuthenticationTestUser::class);
     }
 
-    protected function defineRoutes($router)
+    protected function defineRoutes($router): void
     {
         $router->get('password/reset/{token}', function ($token): string {
             return 'Reset password!';
@@ -55,7 +55,7 @@ class ForgotPasswordTest extends TestCase
         })->name('custom.password.reset');
     }
 
-    public function testItCanSendForgotPasswordEmail()
+    public function testItCanSendForgotPasswordEmail(): void
     {
         Notification::fake();
 
@@ -78,7 +78,7 @@ class ForgotPasswordTest extends TestCase
         );
     }
 
-    public function testItCanTriggerPasswordResetSentEvent()
+    public function testItCanTriggerPasswordResetSentEvent(): void
     {
         Event::fake([PasswordResetLinkSent::class]);
 
@@ -97,7 +97,7 @@ class ForgotPasswordTest extends TestCase
         });
     }
 
-    public function testItCanSendForgotPasswordEmailViaCreateUrlUsing()
+    public function testItCanSendForgotPasswordEmailViaCreateUrlUsing(): void
     {
         Notification::fake();
 
@@ -124,7 +124,7 @@ class ForgotPasswordTest extends TestCase
         );
     }
 
-    public function testItCanSendForgotPasswordEmailViaToMailUsing()
+    public function testItCanSendForgotPasswordEmailViaToMailUsing(): void
     {
         Notification::fake();
 

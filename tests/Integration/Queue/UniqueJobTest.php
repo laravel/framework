@@ -41,7 +41,7 @@ class UniqueJobTest extends QueueTestCase
         $app['config']->set('cache.default', 'database');
     }
 
-    public function testUniqueJobsAreNotDispatched()
+    public function testUniqueJobsAreNotDispatched(): void
     {
         Bus::fake();
 
@@ -63,7 +63,7 @@ class UniqueJobTest extends QueueTestCase
         );
     }
 
-    public function testUniqueJobEmitsUniqueJobSkippedEventWhenAlreadyAcquired()
+    public function testUniqueJobEmitsUniqueJobSkippedEventWhenAlreadyAcquired(): void
     {
         Bus::fake();
 
@@ -83,7 +83,7 @@ class UniqueJobTest extends QueueTestCase
         $this->assertInstanceOf(UniqueTestJob::class, $skipped[0]);
     }
 
-    public function testUniqueJobWithViaDispatched()
+    public function testUniqueJobWithViaDispatched(): void
     {
         Bus::fake();
 
@@ -91,7 +91,7 @@ class UniqueJobTest extends QueueTestCase
         Bus::assertDispatched(UniqueViaJob::class);
     }
 
-    public function testLockIsReleasedForSuccessfulJobs()
+    public function testLockIsReleasedForSuccessfulJobs(): void
     {
         UniqueTestJob::$handled = false;
         dispatch($job = new UniqueTestJob);
@@ -101,7 +101,7 @@ class UniqueJobTest extends QueueTestCase
         $this->assertTrue($this->app->get(Cache::class)->lock($this->getLockKey($job), 10)->get());
     }
 
-    public function testLockIsReleasedForFailedJobs()
+    public function testLockIsReleasedForFailedJobs(): void
     {
         UniqueTestFailJob::$handled = false;
 
@@ -115,7 +115,7 @@ class UniqueJobTest extends QueueTestCase
         }
     }
 
-    public function testLockIsNotReleasedForJobRetries()
+    public function testLockIsNotReleasedForJobRetries(): void
     {
         $this->markTestSkippedWhenUsingSyncQueueDriver();
 
@@ -137,7 +137,7 @@ class UniqueJobTest extends QueueTestCase
         $this->assertTrue($this->app->get(Cache::class)->lock($this->getLockKey($job), 10)->get());
     }
 
-    public function testLockIsNotReleasedForJobReleases()
+    public function testLockIsNotReleasedForJobReleases(): void
     {
         $this->markTestSkippedWhenUsingSyncQueueDriver();
 
@@ -158,7 +158,7 @@ class UniqueJobTest extends QueueTestCase
         $this->assertTrue($this->app->get(Cache::class)->lock($this->getLockKey($job), 10)->get());
     }
 
-    public function testLockCanBeReleasedBeforeProcessing()
+    public function testLockCanBeReleasedBeforeProcessing(): void
     {
         $this->markTestSkippedWhenUsingSyncQueueDriver();
 
@@ -174,7 +174,7 @@ class UniqueJobTest extends QueueTestCase
         $this->assertTrue($this->app->get(Cache::class)->lock($this->getLockKey($job), 10)->get());
     }
 
-    public function testRetryOfUniqueUntilProcessingJobDoesNotReleaseSubsequentLock()
+    public function testRetryOfUniqueUntilProcessingJobDoesNotReleaseSubsequentLock(): void
     {
         $this->markTestSkippedWhenUsingSyncQueueDriver();
 
@@ -194,7 +194,7 @@ class UniqueJobTest extends QueueTestCase
         $this->assertFalse($this->app->get(Cache::class)->lock($this->getLockKey($job), 10)->get());
     }
 
-    public function testRetryOfOwnerlessUniqueUntilProcessingJobDoesNotReleaseSubsequentLock()
+    public function testRetryOfOwnerlessUniqueUntilProcessingJobDoesNotReleaseSubsequentLock(): void
     {
         $this->markTestSkippedWhenUsingSyncQueueDriver();
 
@@ -209,7 +209,7 @@ class UniqueJobTest extends QueueTestCase
         $this->assertFalse($this->app->get(Cache::class)->lock($this->getLockKey($job), 10)->get());
     }
 
-    public function testLockIsReleasedOnModelNotFoundException()
+    public function testLockIsReleasedOnModelNotFoundException(): void
     {
         UniqueTestSerializesModelsJob::$handled = false;
 
@@ -231,7 +231,7 @@ class UniqueJobTest extends QueueTestCase
         }
     }
 
-    public function testModelNotFoundExceptionDoesNotReleaseSubsequentLock()
+    public function testModelNotFoundExceptionDoesNotReleaseSubsequentLock(): void
     {
         $this->markTestSkippedWhenUsingSyncQueueDriver();
 
@@ -256,7 +256,7 @@ class UniqueJobTest extends QueueTestCase
         $lock->release($replacement);
     }
 
-    public function testQueueFakeReleasesUniqueJobLocksBetweenFakes()
+    public function testQueueFakeReleasesUniqueJobLocksBetweenFakes(): void
     {
         Queue::fake();
 
@@ -269,7 +269,7 @@ class UniqueJobTest extends QueueTestCase
         Queue::assertPushed(UniqueTestJob::class);
     }
 
-    public function testQueueFakeForReleasesUniqueJobLocks()
+    public function testQueueFakeForReleasesUniqueJobLocks(): void
     {
         Queue::fakeFor(function (): void {
             UniqueTestJob::dispatch();
@@ -281,7 +281,7 @@ class UniqueJobTest extends QueueTestCase
         );
     }
 
-    public function testQueueFakeReleasesUniqueListenerLocksBetweenFakes()
+    public function testQueueFakeReleasesUniqueListenerLocksBetweenFakes(): void
     {
         Event::listen(UniqueTestEvent::class, UniqueTestListener::class);
 
@@ -296,7 +296,7 @@ class UniqueJobTest extends QueueTestCase
         $this->assertCount(1, Queue::listenersPushed(UniqueTestListener::class));
     }
 
-    public function testQueueFakeForReleasesUniqueListenerLocks()
+    public function testQueueFakeForReleasesUniqueListenerLocks(): void
     {
         Event::listen(UniqueTestEvent::class, UniqueTestListener::class);
 
@@ -311,7 +311,7 @@ class UniqueJobTest extends QueueTestCase
         $this->assertCount(1, Queue::listenersPushed(UniqueTestListener::class));
     }
 
-    public function testQueueFakeExceptForReleasesUniqueJobLocks()
+    public function testQueueFakeExceptForReleasesUniqueJobLocks(): void
     {
         Queue::fakeExceptFor(function (): void {
             UniqueTestJob::dispatch();
@@ -323,7 +323,7 @@ class UniqueJobTest extends QueueTestCase
         );
     }
 
-    public function testQueueFakePreservesUniqueJobLockWithinTest()
+    public function testQueueFakePreservesUniqueJobLockWithinTest(): void
     {
         Queue::fake();
 
@@ -333,7 +333,7 @@ class UniqueJobTest extends QueueTestCase
         Queue::assertPushedTimes(UniqueTestJob::class, 1);
     }
 
-    public function testRolledBackPushDoesNotReleaseAnotherDispatchesUniqueLock()
+    public function testRolledBackPushDoesNotReleaseAnotherDispatchesUniqueLock(): void
     {
         $this->markTestSkippedWhenUsingSyncQueueDriver();
 
@@ -354,7 +354,7 @@ class UniqueJobTest extends QueueTestCase
         $this->assertFalse($this->app->get(Cache::class)->lock($this->getLockKey($job), 10)->get());
     }
 
-    public function testRolledBackQueuedListenerReleasesItsUniqueLock()
+    public function testRolledBackQueuedListenerReleasesItsUniqueLock(): void
     {
         $this->markTestSkippedWhenUsingSyncQueueDriver();
 
@@ -379,7 +379,7 @@ class UniqueJobTest extends QueueTestCase
         $this->assertSame($size + 1, Queue::size());
     }
 
-    public function testLockIsReleasedWhenPushingToTheQueueFails()
+    public function testLockIsReleasedWhenPushingToTheQueueFails(): void
     {
         Queue::extend('failing', fn (): object => new class implements ConnectorInterface
         {
@@ -406,7 +406,7 @@ class UniqueJobTest extends QueueTestCase
         $this->assertTrue($this->app->get(Cache::class)->lock($this->getLockKey(UniqueTestJob::class), 10)->get());
     }
 
-    public function testListenerLockIsReleasedWhenPushingToTheQueueFails()
+    public function testListenerLockIsReleasedWhenPushingToTheQueueFails(): void
     {
         Queue::extend('failing', fn (): object => new class implements ConnectorInterface
         {
@@ -444,7 +444,7 @@ class UniqueJobTest extends QueueTestCase
         return 'laravel_unique_job:'.(is_string($job) ? $job : $job::class).':';
     }
 
-    public function testLockUsesDisplayNameWhenAvailable()
+    public function testLockUsesDisplayNameWhenAvailable(): void
     {
         Bus::fake();
 
@@ -468,7 +468,7 @@ class UniqueJobTest extends QueueTestCase
         );
     }
 
-    public function testUniqueLockCreatesKeyWithClassName()
+    public function testUniqueLockCreatesKeyWithClassName(): void
     {
         $this->assertSame(
             'laravel_unique_job:'.UniqueTestJob::class.':',
@@ -476,7 +476,7 @@ class UniqueJobTest extends QueueTestCase
         );
     }
 
-    public function testUniqueLockCreatesKeyWithIdAndClassName()
+    public function testUniqueLockCreatesKeyWithIdAndClassName(): void
     {
         $this->assertSame(
             'laravel_unique_job:'.UniqueIdTestJob::class.':unique-id-1',
@@ -484,7 +484,7 @@ class UniqueJobTest extends QueueTestCase
         );
     }
 
-    public function testUniqueLockCreatesKeyWithDisplayNameWhenAvailable()
+    public function testUniqueLockCreatesKeyWithDisplayNameWhenAvailable(): void
     {
         $this->assertSame(
             'laravel_unique_job:'.hash('xxh128', 'App\\Actions\\UniqueTestAction').':unique-id-2',
@@ -492,7 +492,7 @@ class UniqueJobTest extends QueueTestCase
         );
     }
 
-    public function testUniqueLockCreatesKeyWithIdAndDisplayNameWhenAvailable()
+    public function testUniqueLockCreatesKeyWithIdAndDisplayNameWhenAvailable(): void
     {
         $this->assertSame(
             'laravel_unique_job:'.hash('xxh128', 'App\\Actions\\UniqueTestAction').':unique-id-2',
@@ -507,7 +507,7 @@ class UniqueTestJob implements ShouldQueue, ShouldBeUnique
 
     public static $handled = false;
 
-    public function handle()
+    public function handle(): void
     {
         static::$handled = true;
     }
@@ -533,7 +533,7 @@ class UniqueTestReleasedJob extends UniqueTestFailJob
 {
     public $tries = 1;
 
-    public function handle()
+    public function handle(): void
     {
         static::$handled = true;
 
@@ -559,7 +559,7 @@ class UniqueUntilProcessingRetryJob implements ShouldQueue, ShouldBeUniqueUntilP
 
     public static $handled = false;
 
-    public function handle()
+    public function handle(): void
     {
         static::$handled = true;
 
@@ -575,7 +575,7 @@ class OwnerlessUniqueUntilProcessingRetryJob implements ShouldQueue, ShouldBeUni
 
     public $tries = 2;
 
-    public function handle()
+    public function handle(): void
     {
         if ($this->attempts() === 1) {
             throw new Exception('First attempt failure.');

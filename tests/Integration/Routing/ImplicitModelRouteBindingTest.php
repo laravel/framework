@@ -87,7 +87,7 @@ PHP);
 
         config(['app.key' => str_repeat('a', 32)]);
 
-        Route::post('/user/{user}', function (ImplicitBindingUser $user) {
+        Route::post('/user/{user}', function (ImplicitBindingUser $user): ImplicitBindingUser {
             return $user;
         })->middleware(['web']);
 
@@ -109,7 +109,7 @@ PHP);
 
         config(['app.key' => str_repeat('a', 32)]);
 
-        Route::post('/user/{user}', function (ImplicitBindingUser $user) {
+        Route::post('/user/{user}', function (ImplicitBindingUser $user): ImplicitBindingUser {
             return $user;
         })->middleware(['web']);
 
@@ -126,7 +126,7 @@ PHP);
 
         config(['app.key' => str_repeat('a', 32)]);
 
-        Route::post('/user/{user}', function (ImplicitBindingUser $user) {
+        Route::post('/user/{user}', function (ImplicitBindingUser $user): ImplicitBindingUser {
             return $user;
         })->middleware(['web'])->withTrashed();
 

@@ -35,21 +35,21 @@ class ThrottlesExceptionsWithRedisTest extends TestCase
         parent::tearDown();
     }
 
-    public function testCircuitIsOpenedForJobErrors()
+    public function testCircuitIsOpenedForJobErrors(): void
     {
         $this->assertJobWasReleasedImmediately(CircuitBreakerWithRedisTestJob::class, $key = Str::random());
         $this->assertJobWasReleasedImmediately(CircuitBreakerWithRedisTestJob::class, $key);
         $this->assertJobWasReleasedWithDelay(CircuitBreakerWithRedisTestJob::class, $key);
     }
 
-    public function testCircuitStaysClosedForSuccessfulJobs()
+    public function testCircuitStaysClosedForSuccessfulJobs(): void
     {
         $this->assertJobRanSuccessfully(CircuitBreakerWithRedisSuccessfulJob::class, $key = Str::random());
         $this->assertJobRanSuccessfully(CircuitBreakerWithRedisSuccessfulJob::class, $key);
         $this->assertJobRanSuccessfully(CircuitBreakerWithRedisSuccessfulJob::class, $key);
     }
 
-    public function testCircuitResetsAfterSuccess()
+    public function testCircuitResetsAfterSuccess(): void
     {
         $this->assertJobWasReleasedImmediately(CircuitBreakerWithRedisTestJob::class, $key = Str::random());
         $this->assertJobRanSuccessfully(CircuitBreakerWithRedisSuccessfulJob::class, $key);
@@ -58,7 +58,7 @@ class ThrottlesExceptionsWithRedisTest extends TestCase
         $this->assertJobWasReleasedWithDelay(CircuitBreakerWithRedisTestJob::class, $key);
     }
 
-    protected function assertJobWasReleasedImmediately($class, $key)
+    protected function assertJobWasReleasedImmediately($class, $key): void
     {
         $class::$handled = false;
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);
@@ -75,7 +75,7 @@ class ThrottlesExceptionsWithRedisTest extends TestCase
         $this->assertTrue($class::$handled);
     }
 
-    protected function assertJobWasReleasedWithDelay($class, $key)
+    protected function assertJobWasReleasedWithDelay($class, $key): void
     {
         $class::$handled = false;
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);
@@ -93,7 +93,7 @@ class ThrottlesExceptionsWithRedisTest extends TestCase
         $this->assertFalse($class::$handled);
     }
 
-    protected function assertJobRanSuccessfully($class, $key)
+    protected function assertJobRanSuccessfully($class, $key): void
     {
         $class::$handled = false;
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);
@@ -109,7 +109,7 @@ class ThrottlesExceptionsWithRedisTest extends TestCase
         $this->assertTrue($class::$handled);
     }
 
-    public function testReportingExceptions()
+    public function testReportingExceptions(): void
     {
         Exceptions::fake();
 
@@ -139,7 +139,7 @@ class ThrottlesExceptionsWithRedisTest extends TestCase
         Exceptions::assertReportedCount(2);
     }
 
-    public function testItCanBackoffUsingException()
+    public function testItCanBackoffUsingException(): void
     {
         $job = new class
         {
@@ -189,7 +189,7 @@ class CircuitBreakerWithRedisTestJob
         throw new Exception;
     }
 
-    public function middleware()
+    public function middleware(): array
     {
         return [(new ThrottlesExceptionsWithRedis(2, 10 * 60))->by($this->key)];
     }
@@ -205,12 +205,12 @@ class CircuitBreakerWithRedisSuccessfulJob
     {
     }
 
-    public function handle()
+    public function handle(): void
     {
         static::$handled = true;
     }
 
-    public function middleware()
+    public function middleware(): array
     {
         return [(new ThrottlesExceptionsWithRedis(2, 10 * 60))->by($this->key)];
     }

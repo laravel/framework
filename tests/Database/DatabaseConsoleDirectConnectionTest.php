@@ -13,7 +13,7 @@ use Symfony\Component\Console\Input\ArrayInput;
 
 class DatabaseConsoleDirectConnectionTest extends TestCase
 {
-    public function testInteractsWithPooledConnectionsUsesDirectVariantWhenConfigured()
+    public function testInteractsWithPooledConnectionsUsesDirectVariantWhenConfigured(): void
     {
         $resolver = new ConnectionResolver([
             'pgsql' => new DatabaseConsoleDirectConnectionTestConnection(true),
@@ -25,7 +25,7 @@ class DatabaseConsoleDirectConnectionTest extends TestCase
         $this->assertSame($directConnection, $command->resolve($resolver, null));
     }
 
-    public function testInteractsWithPooledConnectionsPassesThroughWhenNoDirectVariantIsConfigured()
+    public function testInteractsWithPooledConnectionsPassesThroughWhenNoDirectVariantIsConfigured(): void
     {
         $resolver = new ConnectionResolver([
             'sqlite' => $connection = new DatabaseConsoleDirectConnectionTestConnection(false),
@@ -35,7 +35,7 @@ class DatabaseConsoleDirectConnectionTest extends TestCase
         $this->assertSame($connection, $command->resolve($resolver, 'sqlite'));
     }
 
-    public function testInteractsWithPooledConnectionsPassesThroughExplicitSuffixes()
+    public function testInteractsWithPooledConnectionsPassesThroughExplicitSuffixes(): void
     {
         $resolver = new ConnectionResolver([
             'pgsql::write' => $connection = new DatabaseConsoleDirectConnectionTestConnection(true),
@@ -45,7 +45,7 @@ class DatabaseConsoleDirectConnectionTest extends TestCase
         $this->assertSame($connection, $command->resolve($resolver, 'pgsql::write'));
     }
 
-    public function testDbCommandUsesBasePostgresConnectionWhenDirectEndpointExistsWithoutPooledMode()
+    public function testDbCommandUsesBasePostgresConnectionWhenDirectEndpointExistsWithoutPooledMode(): void
     {
         $connection = $this->dbCommand()->getConnection();
 
@@ -54,7 +54,7 @@ class DatabaseConsoleDirectConnectionTest extends TestCase
         $this->assertArrayHasKey('direct', $connection);
     }
 
-    public function testDbCommandDefaultsToDirectPostgresConnectionWhenPooledModeIsEnabled()
+    public function testDbCommandDefaultsToDirectPostgresConnectionWhenPooledModeIsEnabled(): void
     {
         $connection = $this->dbCommand(pooled: true)->getConnection();
 
@@ -67,7 +67,7 @@ class DatabaseConsoleDirectConnectionTest extends TestCase
         $this->assertArrayNotHasKey('direct', $connection);
     }
 
-    public function testDbCommandPooledOptionUsesBasePooledConnection()
+    public function testDbCommandPooledOptionUsesBasePooledConnection(): void
     {
         $connection = $this->dbCommand(['--pooled' => true])->getConnection();
 
@@ -75,7 +75,7 @@ class DatabaseConsoleDirectConnectionTest extends TestCase
         $this->assertSame('6432', $connection['port']);
     }
 
-    public function testDbCommandReadAndWriteOptionsUsePooledConnectionBranches()
+    public function testDbCommandReadAndWriteOptionsUsePooledConnectionBranches(): void
     {
         $readConnection = $this->dbCommand(['--read' => true], pooled: true)->getConnection();
         $writeConnection = $this->dbCommand(['--write' => true], pooled: true)->getConnection();

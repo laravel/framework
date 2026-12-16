@@ -15,13 +15,13 @@ class OnceHelperTest extends TestCase
 {
     use RefreshDatabase;
 
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         UserFactory::times(3)->create();
         UserFactory::times(2)->unverified()->create();
     }
 
-    public function testItCanCacheStaticMethodWithoutParameters()
+    public function testItCanCacheStaticMethodWithoutParameters(): void
     {
         DB::enableQueryLog();
         DB::flushQueryLog();
@@ -42,7 +42,7 @@ class OnceHelperTest extends TestCase
         DB::disableQueryLog();
     }
 
-    public function testItCanCacheStaticMethodWithParameters()
+    public function testItCanCacheStaticMethodWithParameters(): void
     {
         DB::enableQueryLog();
         DB::flushQueryLog();

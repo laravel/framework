@@ -45,7 +45,7 @@ class DynamoBatchTest extends TestCase
         ]);
     }
 
-    public function test_running_a_batch()
+    public function test_running_a_batch(): void
     {
         Bus::batch([
             new BatchJob('1'),
@@ -55,7 +55,7 @@ class DynamoBatchTest extends TestCase
         $this->assertEquals(['1', '2'], BatchRunRecorder::$results);
     }
 
-    public function test_retrieve_batch_by_id()
+    public function test_retrieve_batch_by_id(): void
     {
         $batch = Bus::batch([
             new BatchJob('1'),
@@ -70,7 +70,7 @@ class DynamoBatchTest extends TestCase
         $this->assertTrue($retrieved->finishedAt->between(Carbon::now()->subSeconds(3), Carbon::now()));
     }
 
-    public function test_retrieve_non_existent_batch()
+    public function test_retrieve_non_existent_batch(): void
     {
         /** @var DynamoBatchRepository */
         $repo = app(DynamoBatchRepository::class);
@@ -78,7 +78,7 @@ class DynamoBatchTest extends TestCase
         $this->assertNull($retrieved);
     }
 
-    public function test_delete_batch_by_id()
+    public function test_delete_batch_by_id(): void
     {
         $batch = Bus::batch([
             new BatchJob('1'),
@@ -93,7 +93,7 @@ class DynamoBatchTest extends TestCase
         $this->assertNull($retrieved);
     }
 
-    public function test_delete_non_existent_batch()
+    public function test_delete_non_existent_batch(): void
     {
         /** @var DynamoBatchRepository */
         $repo = app(DynamoBatchRepository::class);
@@ -102,7 +102,7 @@ class DynamoBatchTest extends TestCase
         $this->assertTrue(true);
     }
 
-    public function test_batch_with_failing_job()
+    public function test_batch_with_failing_job(): void
     {
         $batch = Bus::batch([
             new BatchJob('1'),
@@ -118,7 +118,7 @@ class DynamoBatchTest extends TestCase
         $this->assertTrue($retrieved->cancelledAt->between(Carbon::now()->subSeconds(3), Carbon::now()));
     }
 
-    public function test_get_batches()
+    public function test_get_batches(): void
     {
         $batches = [
             Bus::batch([new BatchJob('1')])->dispatch(),
@@ -154,7 +154,7 @@ class BatchJob implements ShouldQueue
     {
     }
 
-    public function handle()
+    public function handle(): void
     {
         BatchRunRecorder::record($this->id);
     }
@@ -162,7 +162,7 @@ class BatchJob implements ShouldQueue
 
 class FailingJob extends BatchJob
 {
-    public function handle()
+    public function handle(): void
     {
         BatchRunRecorder::recordFailure($this->id);
         $this->fail();
@@ -175,7 +175,7 @@ class BatchRunRecorder
 
     public static $failures = [];
 
-    public static function record(string $id)
+    public static function record(string $id): void
     {
         self::$results[] = $id;
     }
@@ -187,7 +187,7 @@ class BatchRunRecorder
         return $message;
     }
 
-    public static function reset()
+    public static function reset(): void
     {
         self::$results = [];
         self::$failures = [];

@@ -25,7 +25,7 @@ class ScheduleRunCommandTest extends TestCase
     /**
      * @throws BindingResolutionException
      */
-    public function test_failing_command_in_foreground_triggers_event()
+    public function test_failing_command_in_foreground_triggers_event(): void
     {
         Event::fake([
             ScheduledTaskStarting::class,
@@ -59,7 +59,7 @@ class ScheduleRunCommandTest extends TestCase
     /**
      * @throws BindingResolutionException
      */
-    public function test_failing_command_in_background_does_not_trigger_event()
+    public function test_failing_command_in_background_does_not_trigger_event(): void
     {
         Event::fake([
             ScheduledTaskStarting::class,
@@ -90,7 +90,7 @@ class ScheduleRunCommandTest extends TestCase
     /**
      * @throws BindingResolutionException
      */
-    public function test_successful_command_does_not_trigger_event()
+    public function test_successful_command_does_not_trigger_event(): void
     {
         Event::fake([
             ScheduledTaskStarting::class,
@@ -120,7 +120,7 @@ class ScheduleRunCommandTest extends TestCase
     /**
      * @throws BindingResolutionException
      */
-    public function test_command_with_no_explicit_return_does_not_trigger_event()
+    public function test_command_with_no_explicit_return_does_not_trigger_event(): void
     {
         Event::fake([
             ScheduledTaskStarting::class,
@@ -151,7 +151,7 @@ class ScheduleRunCommandTest extends TestCase
     /**
      * @throws BindingResolutionException
      */
-    public function test_successful_command_in_background_does_not_trigger_event()
+    public function test_successful_command_in_background_does_not_trigger_event(): void
     {
         Event::fake([
             ScheduledTaskStarting::class,
@@ -179,7 +179,7 @@ class ScheduleRunCommandTest extends TestCase
         Event::assertNotDispatched(ScheduledTaskFailed::class);
     }
 
-    public function test_overlapping_task_finished_event_indicates_skipped()
+    public function test_overlapping_task_finished_event_indicates_skipped(): void
     {
         Event::fake([
             ScheduledTaskStarting::class,
@@ -199,7 +199,7 @@ class ScheduleRunCommandTest extends TestCase
                 return false;
             }
 
-            public function forget(\Illuminate\Console\Scheduling\Event $event)
+            public function forget(\Illuminate\Console\Scheduling\Event $event): void
             {
                 //
             }
@@ -224,7 +224,7 @@ class ScheduleRunCommandTest extends TestCase
         $this->assertFalse($ran);
     }
 
-    public function test_task_skipped_event_is_dispatched_when_task_ran_on_another_server()
+    public function test_task_skipped_event_is_dispatched_when_task_ran_on_another_server(): void
     {
         Event::fake([
             ScheduledTaskStarting::class,
@@ -253,11 +253,11 @@ class ScheduleRunCommandTest extends TestCase
         $this->assertFalse($ran);
     }
 
-    public function test_task_skipped_event_is_dispatched_when_condition_is_not_met()
+    public function test_task_skipped_event_is_dispatched_when_condition_is_not_met(): void
     {
         Event::fake([ScheduledTaskSkipped::class]);
 
-        $task = $this->app->make(Schedule::class)->call(fn () => null)->everyMinute()->when(fn (): bool => false);
+        $task = $this->app->make(Schedule::class)->call(fn (): null => null)->everyMinute()->when(fn (): bool => false);
 
         $this->artisan('schedule:run');
 
@@ -270,7 +270,7 @@ class ScheduleRunCommandTest extends TestCase
     /**
      * @throws BindingResolutionException
      */
-    public function test_command_with_no_explicit_return_in_background_does_not_trigger_event()
+    public function test_command_with_no_explicit_return_in_background_does_not_trigger_event(): void
     {
         Event::fake([
             ScheduledTaskStarting::class,
@@ -298,7 +298,7 @@ class ScheduleRunCommandTest extends TestCase
         Event::assertNotDispatched(ScheduledTaskFailed::class);
     }
 
-    public function test_repeat_events_does_not_mutate_started_at()
+    public function test_repeat_events_does_not_mutate_started_at(): void
     {
         Carbon::setTestNow('2026-03-25 12:00:30');
 

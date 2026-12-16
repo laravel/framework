@@ -63,7 +63,7 @@ function test(Builder $query, EloquentBuilder $userQuery): void
     assertType('Illuminate\Database\Query\Builder', $query->pipe(function (): void {
         //
     }));
-    assertType('Illuminate\Database\Query\Builder', $query->pipe(fn () => null));
+    assertType('Illuminate\Database\Query\Builder', $query->pipe(fn (): null => null));
     assertType('Illuminate\Database\Query\Builder', $query->pipe(fn ($query) => $query));
     assertType('5', $query->pipe(fn ($query): int => 5));
 }

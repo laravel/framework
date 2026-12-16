@@ -33,7 +33,7 @@ class ValidationExistsRuleTest extends TestCase
         $this->createSchema();
     }
 
-    public function testItCorrectlyFormatsAStringVersionOfTheRule()
+    public function testItCorrectlyFormatsAStringVersionOfTheRule(): void
     {
         $rule = new Exists('table');
         $rule->where('foo', 'bar');
@@ -72,7 +72,7 @@ class ValidationExistsRuleTest extends TestCase
         $this->assertSame('exists:'.ClassWithRequiredConstructorParameters::class.',column,foo,"bar"', (string) $rule);
     }
 
-    public function testItChoosesValidRecordsUsingWhereInRule()
+    public function testItChoosesValidRecordsUsingWhereInRule(): void
     {
         $rule = new Exists('users', 'id');
         $rule->whereIn('type', ['foo', 'bar']);
@@ -102,7 +102,7 @@ class ValidationExistsRuleTest extends TestCase
         $this->assertFalse($v->passes());
     }
 
-    public function testItChoosesValidRecordsUsingWhereNotInRule()
+    public function testItChoosesValidRecordsUsingWhereNotInRule(): void
     {
         $rule = new Exists('users', 'id');
         $rule->whereNotIn('type', ['foo', 'bar']);
@@ -132,7 +132,7 @@ class ValidationExistsRuleTest extends TestCase
         $this->assertTrue($v->passes());
     }
 
-    public function testItChoosesValidRecordsUsingConditionalModifiers()
+    public function testItChoosesValidRecordsUsingConditionalModifiers(): void
     {
         $rule = new Exists('users', 'id');
         $rule->when(true, function ($rule): void {
@@ -167,7 +167,7 @@ class ValidationExistsRuleTest extends TestCase
         $this->assertTrue($v->passes());
     }
 
-    public function testItChoosesValidRecordsUsingWhereNotInAndWhereNotInRulesTogether()
+    public function testItChoosesValidRecordsUsingWhereNotInAndWhereNotInRulesTogether(): void
     {
         $rule = new Exists('users', 'id');
         $rule->whereIn('type', ['foo', 'bar', 'baz'])->whereNotIn('type', ['foo', 'bar']);
@@ -200,7 +200,7 @@ class ValidationExistsRuleTest extends TestCase
         $this->assertTrue($v->passes());
     }
 
-    public function testItChoosesValidRecordsUsingWhereNotRule()
+    public function testItChoosesValidRecordsUsingWhereNotRule(): void
     {
         $rule = new Exists('users', 'id');
 
@@ -223,7 +223,7 @@ class ValidationExistsRuleTest extends TestCase
         $this->assertTrue($v->passes());
     }
 
-    public function testItAppliesEveryWhereNotOnTheSameColumn()
+    public function testItAppliesEveryWhereNotOnTheSameColumn(): void
     {
         $rule = new Exists('users', 'id');
 
@@ -247,7 +247,7 @@ class ValidationExistsRuleTest extends TestCase
         $this->assertTrue($v->passes());
     }
 
-    public function testStringRuleAppliesEveryConditionOnTheSameColumn()
+    public function testStringRuleAppliesEveryConditionOnTheSameColumn(): void
     {
         User::create(['id' => '1', 'type' => 'foo']);
         User::create(['id' => '2', 'type' => 'bar']);
@@ -268,7 +268,7 @@ class ValidationExistsRuleTest extends TestCase
     }
 
     #[DataProvider('literalWhereValuesProvider')]
-    public function testWhereComparesValuesLiterally(Exists $rule, int $id, bool $passes)
+    public function testWhereComparesValuesLiterally(Exists $rule, int $id, bool $passes): void
     {
         User::create(['id' => '1', 'type' => 'foo']);
         User::create(['id' => '2', 'type' => 'NOT_NULL']);
@@ -293,7 +293,7 @@ class ValidationExistsRuleTest extends TestCase
         ];
     }
 
-    public function testItIgnoresSoftDeletes()
+    public function testItIgnoresSoftDeletes(): void
     {
         $rule = new Exists('table');
         $rule->withoutTrashed();
@@ -304,7 +304,7 @@ class ValidationExistsRuleTest extends TestCase
         $this->assertSame('exists:table,NULL,softdeleted_at,"NULL"', (string) $rule);
     }
 
-    public function testItOnlyTrashedSoftDeletes()
+    public function testItOnlyTrashedSoftDeletes(): void
     {
         $rule = new Exists('table');
         $rule->onlyTrashed();
@@ -315,7 +315,7 @@ class ValidationExistsRuleTest extends TestCase
         $this->assertSame('exists:table,NULL,softdeleted_at,"NOT_NULL"', (string) $rule);
     }
 
-    public function testItIsAPartOfListRules()
+    public function testItIsAPartOfListRules(): void
     {
         $rule = new Exists('users', 'id');
 

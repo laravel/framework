@@ -8,7 +8,7 @@ use Orchestra\Testbench\TestCase;
 
 class SupportMailTest extends TestCase
 {
-    public function testItRegisterAndCallMacros()
+    public function testItRegisterAndCallMacros(): void
     {
         Mail::macro('test', fn (string $str): string => $str === 'foo'
             ? 'it works!'
@@ -18,7 +18,7 @@ class SupportMailTest extends TestCase
         $this->assertSame('it works!', Mail::test('foo'));
     }
 
-    public function testItRegisterAndCallMacrosWhenFaked()
+    public function testItRegisterAndCallMacrosWhenFaked(): void
     {
         Mail::macro('test', fn (string $str): string => $str === 'foo'
             ? 'it works!'
@@ -30,7 +30,7 @@ class SupportMailTest extends TestCase
         $this->assertSame('it works!', Mail::test('foo'));
     }
 
-    public function testEmailSent()
+    public function testEmailSent(): void
     {
         Mail::fake();
         Mail::assertNothingSent();

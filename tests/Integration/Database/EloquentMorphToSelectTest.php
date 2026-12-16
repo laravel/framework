@@ -27,14 +27,14 @@ class EloquentMorphToSelectTest extends DatabaseTestCase
         (new Comment)->commentable()->associate($post)->save();
     }
 
-    public function testSelect()
+    public function testSelect(): void
     {
         $comments = Comment::with('commentable:id')->get();
 
         $this->assertEquals(['id' => 1], $comments[0]->commentable->getAttributes());
     }
 
-    public function testSelectRaw()
+    public function testSelectRaw(): void
     {
         $comments = Comment::with(['commentable' => function ($query): void {
             $query->selectRaw('id');
@@ -43,7 +43,7 @@ class EloquentMorphToSelectTest extends DatabaseTestCase
         $this->assertEquals(['id' => 1], $comments[0]->commentable->getAttributes());
     }
 
-    public function testSelectSub()
+    public function testSelectSub(): void
     {
         $comments = Comment::with(['commentable' => function ($query): void {
             $query->selectSub(function ($query): void {
@@ -54,7 +54,7 @@ class EloquentMorphToSelectTest extends DatabaseTestCase
         $this->assertEquals(['id' => 1], $comments[0]->commentable->getAttributes());
     }
 
-    public function testAddSelect()
+    public function testAddSelect(): void
     {
         $comments = Comment::with(['commentable' => function ($query): void {
             $query->addSelect('id');
@@ -63,7 +63,7 @@ class EloquentMorphToSelectTest extends DatabaseTestCase
         $this->assertEquals(['id' => 1], $comments[0]->commentable->getAttributes());
     }
 
-    public function testLazyLoading()
+    public function testLazyLoading(): void
     {
         $comment = Comment::first();
         $post = $comment->commentable()->select('id')->first();

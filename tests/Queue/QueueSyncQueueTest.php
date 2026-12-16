@@ -211,7 +211,7 @@ class SyncQueueTestEntity implements QueueableEntity
 
 class SyncQueueTestHandler
 {
-    public function fire($job, $data)
+    public function fire($job, $data): void
     {
         $_SERVER['__sync.test'] = func_get_args();
     }
@@ -224,7 +224,7 @@ class FailingSyncQueueTestHandler
         throw new Exception;
     }
 
-    public function failed()
+    public function failed(): void
     {
         $_SERVER['__sync.failed'] = true;
     }
@@ -239,7 +239,7 @@ class FailingSyncQueueJob implements ShouldQueue
         throw new LogicException();
     }
 
-    public function failed()
+    public function failed(): void
     {
         $payload = $this->job->payload();
 

@@ -22,7 +22,7 @@ class DatabaseTruncationTest extends DatabaseTestCase
         });
     }
 
-    public function testTruncateTables()
+    public function testTruncateTables(): void
     {
         DB::table('posts')->insert([['title' => 'Laravel'], ['title' => 'Laravel']]);
         DB::table('comments')->insert(['body' => 'Laravel']);

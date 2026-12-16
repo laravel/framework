@@ -42,7 +42,7 @@ class FailoverQueueTest extends TestCase
         $sync = Double::for(Queue::class);
         $queue->expects('connection')->with('sync')->returns($sync);
 
-        $redis->expects('push')->resolves(fn () => throw new \Exception('error'));
+        $redis->expects('push')->resolves(fn (): never => throw new \Exception('error'));
 
         $sync->expects('push');
 

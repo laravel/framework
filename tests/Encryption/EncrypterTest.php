@@ -32,7 +32,7 @@ class EncrypterTest extends TestCase
         $this->assertSame($data, $e->decrypt($encryptedArray));
     }
 
-    public function testRawStringEncryption()
+    public function testRawStringEncryption(): void
     {
         $e = new Encrypter(str_repeat('a', 16));
         $encrypted = $e->encryptString('foo');
@@ -40,7 +40,7 @@ class EncrypterTest extends TestCase
         $this->assertSame('foo', $e->decryptString($encrypted));
     }
 
-    public function testRawStringEncryptionWithPreviousKeys()
+    public function testRawStringEncryptionWithPreviousKeys(): void
     {
         $previous = new Encrypter(str_repeat('b', 16));
         $previousValue = $previous->encryptString('foo');
@@ -52,7 +52,7 @@ class EncrypterTest extends TestCase
         $this->assertSame('foo', $decrypted);
     }
 
-    public function testItValidatesMacOnPerKeyBasis()
+    public function testItValidatesMacOnPerKeyBasis(): void
     {
         // Payload created with (key: str_repeat('b', 16)) but will
         // "successfully" decrypt with (key: str_repeat('a', 16)), however it
@@ -64,7 +64,7 @@ class EncrypterTest extends TestCase
         $this->assertSame('foo', $new->decryptString($encrypted));
     }
 
-    public function testItDecryptsUsingTheFirstMacValidatedKey()
+    public function testItDecryptsUsingTheFirstMacValidatedKey(): void
     {
         $previous = new Encrypter(str_repeat('b', 16));
         $encrypted = $previous->encryptString('foo');
@@ -75,7 +75,7 @@ class EncrypterTest extends TestCase
         $this->assertSame('foo', $new->decryptString($encrypted));
     }
 
-    public function testItDoesNotDecryptWithAKeyWhoseMacDidNotValidate()
+    public function testItDoesNotDecryptWithAKeyWhoseMacDidNotValidate(): void
     {
         $iv = base64_encode('0123456789abcdef');
         $value = openssl_encrypt('foo', 'aes-128-cbc', str_repeat('b', 16), 0, base64_decode($iv));
@@ -92,7 +92,7 @@ class EncrypterTest extends TestCase
         $new->decryptString(base64_encode(json_encode(['iv' => $iv, 'value' => $value, 'mac' => $mac])));
     }
 
-    public function testEncryptionUsingBase64EncodedKey()
+    public function testEncryptionUsingBase64EncodedKey(): void
     {
         $e = new Encrypter(random_bytes(16));
         $encrypted = $e->encrypt('foo');
@@ -100,7 +100,7 @@ class EncrypterTest extends TestCase
         $this->assertSame('foo', $e->decrypt($encrypted));
     }
 
-    public function testEncryptedLengthIsFixed()
+    public function testEncryptedLengthIsFixed(): void
     {
         $e = new Encrypter(str_repeat('a', 16));
         $lengths = [];
@@ -110,7 +110,7 @@ class EncrypterTest extends TestCase
         $this->assertSame(min($lengths), max($lengths));
     }
 
-    public function testWithCustomCipher()
+    public function testWithCustomCipher(): void
     {
         $e = new Encrypter(str_repeat('b', 32), 'AES-256-GCM');
         $encrypted = $e->encrypt('bar');
@@ -123,7 +123,7 @@ class EncrypterTest extends TestCase
         $this->assertSame('foo', $e->decrypt($encrypted));
     }
 
-    public function testCipherNamesCanBeMixedCase()
+    public function testCipherNamesCanBeMixedCase(): void
     {
         $upper = new Encrypter(str_repeat('b', 16), 'AES-128-GCM');
         $encrypted = $upper->encrypt('bar');
@@ -136,7 +136,7 @@ class EncrypterTest extends TestCase
         $this->assertSame('bar', $mixed->decrypt($encrypted));
     }
 
-    public function testThatAnAeadCipherIncludesTag()
+    public function testThatAnAeadCipherIncludesTag(): void
     {
         $e = new Encrypter(str_repeat('b', 32), 'AES-256-GCM');
         $encrypted = $e->encrypt('foo');
@@ -146,7 +146,7 @@ class EncrypterTest extends TestCase
         $this->assertNotEmpty($data->tag);
     }
 
-    public function testThatAnAeadTagMustBeProvidedInFullLength()
+    public function testThatAnAeadTagMustBeProvidedInFullLength(): void
     {
         $e = new Encrypter(str_repeat('b', 32), 'AES-256-GCM');
         $encrypted = $e->encrypt('foo');
@@ -159,7 +159,7 @@ class EncrypterTest extends TestCase
         $e->decrypt($encrypted);
     }
 
-    public function testThatAnAeadTagCantBeModified()
+    public function testThatAnAeadTagCantBeModified(): void
     {
         $e = new Encrypter(str_repeat('b', 32), 'AES-256-GCM');
         $encrypted = $e->encrypt('foo');
@@ -172,7 +172,7 @@ class EncrypterTest extends TestCase
         $e->decrypt($encrypted);
     }
 
-    public function testThatANonAeadCipherIncludesMac()
+    public function testThatANonAeadCipherIncludesMac(): void
     {
         $e = new Encrypter(str_repeat('b', 32), 'AES-256-CBC');
         $encrypted = $e->encrypt('foo');
@@ -182,35 +182,35 @@ class EncrypterTest extends TestCase
         $this->assertNotEmpty($data->mac);
     }
 
-    public function testDoNoAllowLongerKey()
+    public function testDoNoAllowLongerKey(): void
     {
         $this->expectExceptionObject(new RuntimeException('Unsupported cipher or incorrect key length. Supported ciphers are: aes-128-cbc, aes-256-cbc, aes-128-gcm, aes-256-gcm.'));
 
         new Encrypter(str_repeat('z', 32));
     }
 
-    public function testWithBadKeyLength()
+    public function testWithBadKeyLength(): void
     {
         $this->expectExceptionObject(new RuntimeException('Unsupported cipher or incorrect key length. Supported ciphers are: aes-128-cbc, aes-256-cbc, aes-128-gcm, aes-256-gcm.'));
 
         new Encrypter(str_repeat('a', 5));
     }
 
-    public function testWithBadKeyLengthAlternativeCipher()
+    public function testWithBadKeyLengthAlternativeCipher(): void
     {
         $this->expectExceptionObject(new RuntimeException('Unsupported cipher or incorrect key length. Supported ciphers are: aes-128-cbc, aes-256-cbc, aes-128-gcm, aes-256-gcm.'));
 
         new Encrypter(str_repeat('a', 16), 'AES-256-GCM');
     }
 
-    public function testWithUnsupportedCipher()
+    public function testWithUnsupportedCipher(): void
     {
         $this->expectExceptionObject(new RuntimeException('Unsupported cipher or incorrect key length. Supported ciphers are: aes-128-cbc, aes-256-cbc, aes-128-gcm, aes-256-gcm.'));
 
         new Encrypter(str_repeat('c', 16), 'AES-256-CFB8');
     }
 
-    public function testExceptionThrownWhenPayloadIsInvalid()
+    public function testExceptionThrownWhenPayloadIsInvalid(): void
     {
         $this->expectExceptionObject(new DecryptException('The payload is invalid.'));
 
@@ -220,7 +220,7 @@ class EncrypterTest extends TestCase
         $e->decrypt($payload);
     }
 
-    public function testDecryptionExceptionIsThrownWhenUnexpectedTagIsAdded()
+    public function testDecryptionExceptionIsThrownWhenUnexpectedTagIsAdded(): void
     {
         $this->expectExceptionObject(new DecryptException('Unable to use tag because the cipher algorithm does not support AEAD.'));
 
@@ -231,7 +231,7 @@ class EncrypterTest extends TestCase
         $e->decrypt(base64_encode(json_encode($decodedPayload)));
     }
 
-    public function testExceptionThrownWithDifferentKey()
+    public function testExceptionThrownWithDifferentKey(): void
     {
         $this->expectExceptionObject(new DecryptException('The MAC is invalid.'));
 
@@ -240,7 +240,7 @@ class EncrypterTest extends TestCase
         $b->decrypt($a->encrypt('baz'));
     }
 
-    public function testExceptionThrownWhenIvIsTooLong()
+    public function testExceptionThrownWhenIvIsTooLong(): void
     {
         $this->expectExceptionObject(new DecryptException('The payload is invalid.'));
 
@@ -253,7 +253,7 @@ class EncrypterTest extends TestCase
         $e->decrypt($modified_payload);
     }
 
-    public function testSupportedMethodAcceptsAnyCasing()
+    public function testSupportedMethodAcceptsAnyCasing(): void
     {
         $key = str_repeat('a', 16);
 
@@ -281,7 +281,7 @@ class EncrypterTest extends TestCase
     }
 
     #[DataProvider('provideTamperedData')]
-    public function testTamperedPayloadWillGetRejected($payload)
+    public function testTamperedPayloadWillGetRejected($payload): void
     {
         $this->expectExceptionObject(new DecryptException('The payload is invalid.'));
 
@@ -289,7 +289,7 @@ class EncrypterTest extends TestCase
         $enc->decrypt(base64_encode(json_encode($payload)));
     }
 
-    public function testEncryptedReturnsTrueForEncryptedValue()
+    public function testEncryptedReturnsTrueForEncryptedValue(): void
     {
         $e = new Encrypter(str_repeat('a', 16));
         $encrypted = $e->encrypt('foo');
@@ -297,7 +297,7 @@ class EncrypterTest extends TestCase
         $this->assertTrue(Encrypter::appearsEncrypted($encrypted));
     }
 
-    public function testEncryptedReturnsTrueForEncryptedArray()
+    public function testEncryptedReturnsTrueForEncryptedArray(): void
     {
         $e = new Encrypter(str_repeat('a', 16));
         $encrypted = $e->encrypt(['foo' => 'bar']);
@@ -305,14 +305,14 @@ class EncrypterTest extends TestCase
         $this->assertTrue(Encrypter::appearsEncrypted($encrypted));
     }
 
-    public function testEncryptedReturnsFalseForPlainText()
+    public function testEncryptedReturnsFalseForPlainText(): void
     {
         $this->assertFalse(Encrypter::appearsEncrypted('foo'));
         $this->assertFalse(Encrypter::appearsEncrypted('APP_NAME=Laravel'));
         $this->assertFalse(Encrypter::appearsEncrypted("APP_NAME=Laravel\nAPP_ENV=local"));
     }
 
-    public function testEncryptedReturnsFalseForNonString()
+    public function testEncryptedReturnsFalseForNonString(): void
     {
         $this->assertFalse(Encrypter::appearsEncrypted(123));
         $this->assertFalse(Encrypter::appearsEncrypted(['foo' => 'bar']));

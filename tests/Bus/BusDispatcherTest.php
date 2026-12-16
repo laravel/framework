@@ -32,7 +32,7 @@ class BusDispatcherTest extends TestCase
         $container->instance('queue.routes', new QueueRoutes);
         Container::setInstance($container);
         $queue = new QueueFake($container);
-        $dispatcher = new Dispatcher($container, fn () => $queue);
+        $dispatcher = new Dispatcher($container, fn (): QueueFake => $queue);
 
         $dispatcher->dispatch(new BusDispatcherQueueable);
 
@@ -47,7 +47,7 @@ class BusDispatcherTest extends TestCase
         $container->instance('queue.routes', new QueueRoutes);
         Container::setInstance($container);
         $queue = new QueueFake($container);
-        $dispatcher = new Dispatcher($container, fn () => $queue);
+        $dispatcher = new Dispatcher($container, fn (): QueueFake => $queue);
 
         $dispatcher->dispatch(new BusDispatcherTestCustomQueueCommand);
 
@@ -103,7 +103,7 @@ class BusDispatcherTest extends TestCase
         $container->instance('queue.routes', $queueRoutes);
 
         $queue = new QueueFake($container);
-        $dispatcher = new Dispatcher($container, fn () => $queue);
+        $dispatcher = new Dispatcher($container, fn (): QueueFake => $queue);
 
         $dispatcher->dispatch(new BusDispatcherQueueable);
 
@@ -165,7 +165,7 @@ class BusDispatcherTest extends TestCase
     {
         $container = new Container;
         $queue = new QueueFake($container);
-        $dispatcher = new Dispatcher($container, fn () => $queue);
+        $dispatcher = new Dispatcher($container, fn (): QueueFake => $queue);
 
         $dispatcher->dispatch(new BusDispatcherBasicCommand);
 
@@ -176,7 +176,7 @@ class BusDispatcherTest extends TestCase
     {
         $container = new Container;
         $queue = new QueueFake($container);
-        $dispatcher = new Dispatcher($container, fn () => $queue);
+        $dispatcher = new Dispatcher($container, fn (): QueueFake => $queue);
 
         $dispatcher->map([StandAloneCommand::class => StandAloneHandler::class]);
 
@@ -203,7 +203,7 @@ class BusDispatcherTest extends TestCase
         Container::setInstance($container);
 
         $queue = new QueueFake($container);
-        $dispatcher = new Dispatcher($container, fn () => $queue);
+        $dispatcher = new Dispatcher($container, fn (): QueueFake => $queue);
 
         $job = (new ShouldNotBeDispatched)->onConnection('null');
 
@@ -255,7 +255,7 @@ class BusDispatcherBasicCommand
 
 class BusDispatcherTestCustomQueueCommand implements ShouldQueue
 {
-    public function queue($queue, $command)
+    public function queue($queue, $command): void
     {
         $queue->push($command);
     }

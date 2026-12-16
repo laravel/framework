@@ -59,17 +59,17 @@ class DeclarativeSubscriber
         ];
     }
 
-    public function listener1()
+    public function listener1(): void
     {
         self::$string .= 'L1_';
     }
 
-    public function listener2()
+    public function listener2(): void
     {
         self::$string .= 'L2_';
     }
 
-    public function listener3()
+    public function listener3(): void
     {
         self::$string .= 'L3';
     }

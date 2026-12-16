@@ -18,42 +18,42 @@ class ValidationRequiredUnlessRuleTest extends TestCase
         $this->translator = new Translator(new ArrayLoader, 'en');
     }
 
-    public function testInstanceOf()
+    public function testInstanceOf(): void
     {
         $this->assertInstanceOf(RequiredUnless::class, Rule::requiredUnless(true));
     }
 
-    public function testBooleanConditionTrue()
+    public function testBooleanConditionTrue(): void
     {
         $rule = Rule::requiredUnless(true);
         $this->assertSame('', (string) $rule);
     }
 
-    public function testBooleanConditionFalse()
+    public function testBooleanConditionFalse(): void
     {
         $rule = Rule::requiredUnless(false);
         $this->assertSame('required', (string) $rule);
     }
 
-    public function testBooleanConditionNull()
+    public function testBooleanConditionNull(): void
     {
         $rule = Rule::requiredUnless(null);
         $this->assertSame('required', (string) $rule);
     }
 
-    public function testClosureConditionTrue()
+    public function testClosureConditionTrue(): void
     {
         $rule = Rule::requiredUnless(fn (): bool => true);
         $this->assertSame('', (string) $rule);
     }
 
-    public function testClosureConditionFalse()
+    public function testClosureConditionFalse(): void
     {
         $rule = Rule::requiredUnless(fn (): bool => false);
         $this->assertSame('required', (string) $rule);
     }
 
-    public function testFieldIsRequiredWhenConditionFalse()
+    public function testFieldIsRequiredWhenConditionFalse(): void
     {
         $validator = new Validator(
             $this->translator,
@@ -67,7 +67,7 @@ class ValidationRequiredUnlessRuleTest extends TestCase
         $this->assertTrue($validator->fails());
     }
 
-    public function testFieldIsOptionalWhenConditionTrue()
+    public function testFieldIsOptionalWhenConditionTrue(): void
     {
         $validator = new Validator(
             $this->translator,
@@ -81,7 +81,7 @@ class ValidationRequiredUnlessRuleTest extends TestCase
         $this->assertTrue($validator->passes());
     }
 
-    public function testInvalidConditionThrows()
+    public function testInvalidConditionThrows(): void
     {
         $this->expectException(\InvalidArgumentException::class);
 
