@@ -22,7 +22,7 @@ class TypedPropertyTestClass
     /**
      * @return int
      */
-    public function getId()
+    public function getId(): int
     {
         return $this->id;
     }
@@ -30,7 +30,7 @@ class TypedPropertyTestClass
     /**
      * @return array
      */
-    public function getNames()
+    public function getNames(): array
     {
         return $this->names;
     }

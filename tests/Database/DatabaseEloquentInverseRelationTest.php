@@ -350,7 +350,7 @@ class HasInverseRelationStub extends Relation
         $this->foreignKey ??= (new Stringable(class_basename($parent)))->snake()->finish('_id')->toString();
     }
 
-    public function getForeignKeyName()
+    public function getForeignKeyName(): ?string
     {
         return $this->foreignKey;
     }

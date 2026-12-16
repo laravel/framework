@@ -151,7 +151,7 @@ class ForeignKeySchemaBuilderStub extends Builder
         //
     }
 
-    public function getForeignKeys($table)
+    public function getForeignKeys($table): array
     {
         return $this->foreignKeys;
     }
