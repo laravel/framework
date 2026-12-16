@@ -408,7 +408,7 @@ class Euro implements Castable
     {
     }
 
-    public static function castUsing(array $arguments)
+    public static function castUsing(array $arguments): string
     {
         return EuroCaster::class;
     }

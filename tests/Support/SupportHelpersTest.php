@@ -60,7 +60,7 @@ class SupportHelpersTest extends TestCase
             {
             }
 
-            public function toHtml()
+            public function toHtml(): string
             {
                 return $this->html;
             }
