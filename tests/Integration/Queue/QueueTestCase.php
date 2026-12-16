@@ -21,7 +21,6 @@ abstract class QueueTestCase extends TestCase
      * Define the test environment.
      *
      * @param  \Illuminate\Foundation\Application  $app
-     * @return void
      */
     protected function defineEnvironment($app): void
     {

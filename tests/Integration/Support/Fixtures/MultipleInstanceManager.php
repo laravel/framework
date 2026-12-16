@@ -52,7 +52,6 @@ class MultipleInstanceManager extends BaseMultipleInstanceManager
      * Set the default instance name.
      *
      * @param  string  $name
-     * @return void
      */
     public function setDefaultInstance($name): void
     {

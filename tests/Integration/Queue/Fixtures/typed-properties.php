@@ -19,17 +19,11 @@ class TypedPropertyTestClass
     ) {
     }
 
-    /**
-     * @return int
-     */
     public function getId(): int
     {
         return $this->id;
     }
 
-    /**
-     * @return array
-     */
     public function getNames(): array
     {
         return $this->names;

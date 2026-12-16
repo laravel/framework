@@ -31,7 +31,6 @@ class ExceptionHandlerTest extends TestCase
      * Resolve application HTTP exception handler.
      *
      * @param  \Illuminate\Foundation\Application  $app
-     * @return void
      */
     protected function resolveApplicationExceptionHandler($app): void
     {

@@ -27,8 +27,6 @@ class DatabaseEloquentBelongsToManySyncReturnValueTypeTest extends TestCase
 
     /**
      * Setup the database schema.
-     *
-     * @return void
      */
     public function createSchema(): void
     {
