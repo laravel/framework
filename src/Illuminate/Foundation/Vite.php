@@ -159,6 +159,13 @@ class Vite implements Htmlable
     protected $prefetchRoute = null;
 
     /**
+     * The name of the route that serves the assets to prefetch.
+     *
+     * @var string
+     */
+    protected $prefetchRouteName = 'vite.prefetch';
+
+    /**
      * The callback that resolves the entrypoints whose assets the prefetch route serves.
      *
      * @var (\Closure(\Illuminate\Http\Request, string[]): (string|string[]))|null
@@ -410,11 +417,12 @@ class Vite implements Htmlable
      *
      * @param  string|string[]|(\Closure(\Illuminate\Http\Request, string[]): (string|string[]))  $entrypoints
      * @param  string  $uri
+     * @param  string  $name
      * @return $this
      *
      * @throws \InvalidArgumentException
      */
-    public function usePrefetchRoute(string|array|Closure $entrypoints, string $uri = '_vite/prefetch')
+    public function usePrefetchRoute(string|array|Closure $entrypoints, string $uri = '_vite/prefetch', string $name = 'vite.prefetch')
     {
         if ($entrypoints === []) {
             throw new InvalidArgumentException('At least one entrypoint must be given to prefetch from the route.');
@@ -424,6 +432,7 @@ class Vite implements Htmlable
             ? $entrypoints
             : fn () => $entrypoints;
         $this->prefetchRoute = $uri;
+        $this->prefetchRouteName = $name;
 
         return $this;
     }
@@ -436,6 +445,16 @@ class Vite implements Htmlable
     public function prefetchRoute()
     {
         return $this->prefetchRoute;
+    }
+
+    /**
+     * Get the name of the route that serves the assets to prefetch.
+     *
+     * @return string
+     */
+    public function prefetchRouteName()
+    {
+        return $this->prefetchRouteName;
     }
 
     /**
@@ -719,7 +738,7 @@ class Vite implements Htmlable
      */
     protected function makePrefetchRouteScript($entrypoints, $buildDirectory)
     {
-        $url = Js::from(URL::signedRoute('vite.prefetch', [
+        $url = Js::from(URL::signedRoute($this->prefetchRouteName, [
             'entrypoints' => $entrypoints,
             'build' => $buildDirectory,
             'v' => $this->manifestHash($buildDirectory),

@@ -96,11 +96,13 @@ class FoundationServiceProvider extends AggregateServiceProvider
         }
 
         $this->app->booted(function ($app): void {
-            if (($uri = $app->make(Vite::class)->prefetchRoute()) === null) {
+            $vite = $app->make(Vite::class);
+
+            if (($uri = $vite->prefetchRoute()) === null) {
                 return;
             }
 
-            Route::get($uri, [Vite::class, 'handlePrefetchRequest'])->name('vite.prefetch');
+            Route::get($uri, [Vite::class, 'handlePrefetchRequest'])->name($vite->prefetchRouteName());
         });
     }
 
