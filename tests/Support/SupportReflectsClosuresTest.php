@@ -175,7 +175,7 @@ class ReflectsClosuresClass
 {
     use ReflectsClosures;
 
-    public static function reflect($closure)
+    public static function reflect($closure): array
     {
         return array_values((new static)->closureParameterTypes($closure));
     }

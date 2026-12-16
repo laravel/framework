@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 
 class MercureChannelEncrypterTest extends TestCase
 {
-    protected function key()
+    protected function key(): string
     {
         return hash('sha256', 'mercure-encrypter-test-key', true);
     }
