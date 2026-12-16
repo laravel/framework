@@ -119,7 +119,7 @@ if (! function_exists('data_get')) {
             };
 
             if (is_array($target)) {
-                if (! array_key_exists(is_float($segment) ? (string) $segment : $segment, $target)) {
+                if (! array_key_exists(is_float($segment) || is_null($segment) ? (string) $segment : $segment, $target)) {
                     return value($default);
                 }
 
