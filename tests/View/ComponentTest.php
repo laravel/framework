@@ -503,7 +503,7 @@ class TestRawTemplateComponent extends Component
     {
     }
 
-    public function render()
+    public function render(): RawTemplate
     {
         return new RawTemplate('Hello {{ $title }}');
     }
@@ -608,7 +608,7 @@ class TestHtmlableReturningViewComponent extends Component
     {
     }
 
-    public function render()
+    public function render(): HtmlString
     {
         return new HtmlString("<p>Hello {$this->title}</p>");
     }

@@ -188,14 +188,14 @@ class SendingMarkdownMailTest extends TestCase
 
 class BasicMailable extends Mailable
 {
-    public function envelope()
+    public function envelope(): Envelope
     {
         return new Envelope(
             subject: 'My basic title',
         );
     }
 
-    public function content()
+    public function content(): Content
     {
         return new Content(
             markdown: 'basic',
@@ -207,14 +207,14 @@ class BasicMailableWithTheme extends Mailable
 {
     public $theme = 'taylor';
 
-    public function envelope()
+    public function envelope(): Envelope
     {
         return new Envelope(
             subject: 'My basic title',
         );
     }
 
-    public function content()
+    public function content(): Content
     {
         return new Content(
             markdown: 'basic',
@@ -226,14 +226,14 @@ class BasicMailableWithTextView extends Mailable
 {
     public $textView = 'text';
 
-    public function envelope()
+    public function envelope(): Envelope
     {
         return new Envelope(
             subject: 'My basic title',
         );
     }
 
-    public function content()
+    public function content(): Content
     {
         return new Content(
             markdown: 'basic',
@@ -243,14 +243,14 @@ class BasicMailableWithTextView extends Mailable
 
 class EmbedMailable extends Mailable
 {
-    public function envelope()
+    public function envelope(): Envelope
     {
         return new Envelope(
             subject: 'My basic title',
         );
     }
 
-    public function content()
+    public function content(): Content
     {
         return new Content(
             markdown: 'embed',
@@ -260,14 +260,14 @@ class EmbedMailable extends Mailable
 
 class EmbedMultilineMailable extends Mailable
 {
-    public function envelope()
+    public function envelope(): Envelope
     {
         return new Envelope(
             subject: 'My basic title',
         );
     }
 
-    public function content()
+    public function content(): Content
     {
         return new Content(
             markdown: 'embed-multiline',
@@ -277,14 +277,14 @@ class EmbedMultilineMailable extends Mailable
 
 class EmbedDataMailable extends Mailable
 {
-    public function envelope()
+    public function envelope(): Envelope
     {
         return new Envelope(
             subject: 'My basic title',
         );
     }
 
-    public function content()
+    public function content(): Content
     {
         return new Content(
             markdown: 'embed-data',
@@ -294,14 +294,14 @@ class EmbedDataMailable extends Mailable
 
 class EmbedImageMailable extends Mailable
 {
-    public function envelope()
+    public function envelope(): Envelope
     {
         return new Envelope(
             subject: 'My basic title',
         );
     }
 
-    public function content()
+    public function content(): Content
     {
         return new Content(
             markdown: 'embed-image',
@@ -316,14 +316,14 @@ class MessageAsPublicPropertyMailable extends Mailable
 {
     public $message = 'My message';
 
-    public function envelope()
+    public function envelope(): Envelope
     {
         return new Envelope(
             subject: 'My basic title',
         );
     }
 
-    public function content()
+    public function content(): Content
     {
         return new Content(
             markdown: 'message',
@@ -333,14 +333,14 @@ class MessageAsPublicPropertyMailable extends Mailable
 
 class MessageAsWithNamedParameterMailable extends Mailable
 {
-    public function envelope()
+    public function envelope(): Envelope
     {
         return new Envelope(
             subject: 'My basic title',
         );
     }
 
-    public function content()
+    public function content(): Content
     {
         return new Content(
             markdown: 'message',

@@ -2607,7 +2607,7 @@ class RouteTestControllerExceptMiddleware
 
 class ResponsableResponse implements Responsable
 {
-    public function toResponse($request)
+    public function toResponse($request): Response
     {
         return new Response('bar');
     }

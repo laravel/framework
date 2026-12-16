@@ -5357,7 +5357,7 @@ class HttpClientTest extends TestCase
 
 class CustomFactory extends Factory
 {
-    protected function newPendingRequest()
+    protected function newPendingRequest(): object
     {
         return new class extends PendingRequest
         {

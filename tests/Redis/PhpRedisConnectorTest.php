@@ -809,7 +809,7 @@ class ClusterStubPhpRedisConnector extends PhpRedisConnector
 {
     public int $created = 0;
 
-    protected function createRedisClusterInstance(array $servers, array $options)
+    protected function createRedisClusterInstance(array $servers, array $options): object
     {
         $this->created++;
 
