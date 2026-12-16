@@ -6,7 +6,8 @@ use Illuminate\Console\Command;
 use Illuminate\Container\Container;
 use Illuminate\Contracts\Console\Kernel as ConsoleKernelContract;
 use Illuminate\Filesystem\Filesystem;
-use Illuminate\Routing\AbstractRouteCollection;
+use Illuminate\Routing\CompiledRouteCollection;
+use Illuminate\Routing\RouteCollection;
 use Illuminate\Support\Facades\Facade;
 use Symfony\Component\Console\Attribute\AsCommand;
 
@@ -56,6 +57,14 @@ class RouteCacheCommand extends Command
         $this->callSilent('route:clear');
 
         $routes = $this->getFreshApplicationRoutes();
+
+        if ($routes instanceof CompiledRouteCollection) {
+            $routes = tap(new RouteCollection, function ($collection) use ($routes): void {
+                foreach ($routes->getRoutes() as $route) {
+                    $collection->add($route);
+                }
+            });
+        }
 
         if (count($routes) === 0) {
             return $this->components->error("Your application doesn't have any routes.");
@@ -107,7 +116,7 @@ class RouteCacheCommand extends Command
      *
      * @return string
      */
-    protected function buildRouteCacheFile(AbstractRouteCollection $routes)
+    protected function buildRouteCacheFile(RouteCollection $routes)
     {
         $stub = $this->files->get(__DIR__.'/stubs/routes.stub');
 

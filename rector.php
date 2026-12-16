@@ -33,15 +33,20 @@ use Rector\PHPUnit\CodeQuality\Rector\StmtsAwareInterface\DeclareStrictTypesTest
 use Rector\PHPUnit\Set\PHPUnitSetList;
 use Rector\Privatization\Rector\Class_\FinalizeTestCaseClassRector;
 use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\AddMethodCallBasedStrictParamTypeRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\AddVoidReturnTypeWhereNoReturnRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanStrictReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnNeverTypeRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnCastRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnDirectArrayRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnNewRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictFluentReturnRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictNativeCallRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictNewArrayRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictParamRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictTypedPropertyRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\StrictArrayParamDimFetchRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\StringReturnTypeFromStrictStringReturnsRector;
 use Rector\TypeDeclaration\Rector\Closure\AddClosureVoidReturnTypeWhereNoReturnRector;
 use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
@@ -70,15 +75,19 @@ $closureReturnTypeRules = [
 
 // public and protected method types, tests only, not to break code that extends the framework
 $testsOnlyRules = [
+    AddVoidReturnTypeWhereNoReturnRector::class,
+    BoolReturnTypeFromBooleanConstReturnsRector::class,
     BoolReturnTypeFromBooleanStrictReturnsRector::class,
     ReturnNeverTypeRector::class,
     ReturnTypeFromReturnCastRector::class,
+    ReturnTypeFromReturnDirectArrayRector::class,
     ReturnTypeFromReturnNewRector::class,
     ReturnTypeFromStrictFluentReturnRector::class,
     ReturnTypeFromStrictNativeCallRector::class,
     ReturnTypeFromStrictNewArrayRector::class,
     ReturnTypeFromStrictParamRector::class,
     ReturnTypeFromStrictTypedPropertyRector::class,
+    StrictArrayParamDimFetchRector::class,
     StringReturnTypeFromStrictStringReturnsRector::class,
 ];
 
@@ -123,6 +132,7 @@ return RectorConfig::configure()
     ->withRules([
         ...$closureReturnTypeRules,
         ...$testsOnlyRules,
+        AddMethodCallBasedStrictParamTypeRector::class,
         CompactToVariablesRector::class,
         RemoveUselessParamTagRector::class,
         RemoveUselessReturnTagRector::class,

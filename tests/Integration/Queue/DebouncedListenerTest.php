@@ -20,7 +20,7 @@ class DebouncedListenerTest extends QueueTestCase
         $app['config']->set('cache.default', 'database');
     }
 
-    public function testSupersededDebouncedListenerIsSkipped()
+    public function testSupersededDebouncedListenerIsSkipped(): void
     {
         $this->markTestSkippedWhenUsingQueueDrivers(['sync', 'beanstalkd']);
 
@@ -37,7 +37,7 @@ class DebouncedListenerTest extends QueueTestCase
         $this->assertSame(['second'], DebouncedTestListener::$handledValues);
     }
 
-    public function testMaxDebounceWaitStartsOverAfterTheDebouncedListenerRuns()
+    public function testMaxDebounceWaitStartsOverAfterTheDebouncedListenerRuns(): void
     {
         $this->markTestSkippedWhenUsingQueueDrivers(['sync', 'beanstalkd']);
 
@@ -85,7 +85,7 @@ class DebouncedTestListener implements ShouldQueue
         return $event->entityId;
     }
 
-    public function handle(DebouncedTestEvent $event)
+    public function handle(DebouncedTestEvent $event): void
     {
         static::$handledValues[] = $event->value;
     }
@@ -101,7 +101,7 @@ class DebouncedWithMaxWaitListener implements ShouldQueue
         return $event->entityId;
     }
 
-    public function handle(DebouncedTestEvent $event)
+    public function handle(DebouncedTestEvent $event): void
     {
         static::$handledValues[] = $event->value;
     }

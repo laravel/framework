@@ -38,7 +38,7 @@ class RouteListCommandTest extends TestCase
         });
     }
 
-    public function testDisplayRoutesForCli()
+    public function testDisplayRoutesForCli(): void
     {
         $this->withoutMockingConsoleOutput();
 
@@ -76,7 +76,7 @@ class RouteListCommandTest extends TestCase
         $this->assertStringContainsString('Showing [6] routes', $output);
     }
 
-    public function testDisplayRoutesForCliInVerboseMode()
+    public function testDisplayRoutesForCliInVerboseMode(): void
     {
         $this->withoutMockingConsoleOutput();
 
@@ -107,7 +107,7 @@ class RouteListCommandTest extends TestCase
         $this->assertStringContainsString('Showing [4] routes', $output);
     }
 
-    public function testRouteCanBeFilteredByName()
+    public function testRouteCanBeFilteredByName(): void
     {
         $this->withoutDeprecationHandling();
         $this->withoutMockingConsoleOutput();
@@ -131,7 +131,7 @@ class RouteListCommandTest extends TestCase
         $this->assertStringContainsString('Showing [1] routes', $output);
     }
 
-    public function testRouteCanBeFilteredByAction()
+    public function testRouteCanBeFilteredByAction(): void
     {
         $this->withoutDeprecationHandling();
 
@@ -156,7 +156,7 @@ class RouteListCommandTest extends TestCase
             ->expectsOutput('');
     }
 
-    public function testClosurePathIsDisplayedInVerboseMode()
+    public function testClosurePathIsDisplayedInVerboseMode(): void
     {
         $closureLine = __LINE__ + 1;
         $this->router->get('closure-path', function (): void {
@@ -172,7 +172,7 @@ class RouteListCommandTest extends TestCase
             ->expectsOutputToContain($expectedPath);
     }
 
-    public function testClosurePathIsDisplayedInNonVerboseMode()
+    public function testClosurePathIsDisplayedInNonVerboseMode(): void
     {
         RouteListCommand::resolveTerminalWidthUsing(fn (): int => 200);
 
@@ -188,7 +188,7 @@ class RouteListCommandTest extends TestCase
             ->expectsOutputToContain($expectedPath);
     }
 
-    public function testClosurePathIsIncludedInJsonOutput()
+    public function testClosurePathIsIncludedInJsonOutput(): void
     {
         $closureLine = __LINE__ + 1;
         $this->router->get('closure-path', function (): void {
@@ -205,7 +205,7 @@ class RouteListCommandTest extends TestCase
             ->expectsOutputToContain($jsonPath);
     }
 
-    public function testControllerRouteHasNullPathInJsonOutput()
+    public function testControllerRouteHasNullPathInJsonOutput(): void
     {
         $this->router->get('controller-method/{user}', [FooController::class, 'show']);
 
@@ -214,7 +214,7 @@ class RouteListCommandTest extends TestCase
             ->expectsOutputToContain('"path":null');
     }
 
-    public function testDisplayRoutesExceptVendor()
+    public function testDisplayRoutesExceptVendor(): void
     {
         $this->router->get('foo/{user}', [FooController::class, 'show']);
         $this->router->view('view', 'blade.path');
@@ -248,7 +248,7 @@ class RouteListCommandTest extends TestCase
     //         ->expectsOutput('');
     // }
 
-    public function testDisplayRoutesWithBindingFieldsAsJson()
+    public function testDisplayRoutesWithBindingFieldsAsJson(): void
     {
         $this->router->get('users/{user:name}/posts/{post:slug}', function (): void {
             //

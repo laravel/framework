@@ -63,7 +63,7 @@ class JoinLateralTest extends MySqlTestCase
         }
     }
 
-    public function testJoinLateral()
+    public function testJoinLateral(): void
     {
         $subquery = DB::table('posts')
             ->select('title as best_post_title', 'rating as best_post_rating')
@@ -88,7 +88,7 @@ class JoinLateralTest extends MySqlTestCase
         $this->assertCount(0, $userWithoutPosts);
     }
 
-    public function testLeftJoinLateral()
+    public function testLeftJoinLateral(): void
     {
         $subquery = DB::table('posts')
             ->select('title as best_post_title', 'rating as best_post_rating')

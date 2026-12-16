@@ -17,7 +17,7 @@ class SerializableClosureV1QueueTest extends TestCase
 
     /** {@inheritDoc} */
     #[\Override]
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $this->markTestSkippedWhen($this->usingInMemoryDatabase(), 'Test does not support using :memory: database connection');
 
@@ -29,7 +29,7 @@ class SerializableClosureV1QueueTest extends TestCase
     }
 
     /** {@inheritDoc} */
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         UserFactory::new()->create([
             'id' => 100,
@@ -47,7 +47,7 @@ class SerializableClosureV1QueueTest extends TestCase
         ]);
     }
 
-    public function testItCanProcessQueueFromSerializableClosureV1()
+    public function testItCanProcessQueueFromSerializableClosureV1(): void
     {
         $this->assertDatabaseHas('users', [
             'name' => 'Taylor Otwell',

@@ -17,7 +17,7 @@ use function count;
 class InteractsWithIOTest extends TestCase
 {
     #[DataProvider('iterableDataProvider')]
-    public function testWithProgressBarIterable($iterable)
+    public function testWithProgressBarIterable($iterable): void
     {
         $command = new CommandInteractsWithIO;
         $bufferedOutput = new BufferedOutput();
@@ -42,7 +42,7 @@ class InteractsWithIOTest extends TestCase
         yield [['foo' => 'a', 'bar' => 'b', 'baz' => 'c']];
     }
 
-    public function testWithProgressBarInteger()
+    public function testWithProgressBarInteger(): void
     {
         $command = new CommandInteractsWithIO;
         $bufferedOutput = new BufferedOutput();

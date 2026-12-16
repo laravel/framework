@@ -16,7 +16,7 @@ class SupportTestingEventFakeTest extends TestCase
         $this->fake = new EventFake(new EventDispatcher);
     }
 
-    public function testAssertDispatched()
+    public function testAssertDispatched(): void
     {
         try {
             $this->fake->assertDispatched(EventStub::class);
@@ -30,7 +30,7 @@ class SupportTestingEventFakeTest extends TestCase
         $this->fake->assertDispatched(EventStub::class);
     }
 
-    public function testAssertDispatchedWithClosure()
+    public function testAssertDispatchedWithClosure(): void
     {
         $this->fake->dispatch(new EventStub);
 
@@ -39,7 +39,7 @@ class SupportTestingEventFakeTest extends TestCase
         });
     }
 
-    public function testAssertListening()
+    public function testAssertListening(): void
     {
         $dispatcher = new EventDispatcher;
         $dispatcher->listen(EventStub::class, ListenerStub::class);
@@ -49,7 +49,7 @@ class SupportTestingEventFakeTest extends TestCase
         $fake->assertListening(EventStub::class, ListenerStub::class);
     }
 
-    public function testAssertDispatchedWithCallbackInt()
+    public function testAssertDispatchedWithCallbackInt(): void
     {
         $this->fake->dispatch(EventStub::class);
         $this->fake->dispatch(EventStub::class);
@@ -64,7 +64,7 @@ class SupportTestingEventFakeTest extends TestCase
         $this->fake->assertDispatched(EventStub::class, 2);
     }
 
-    public function testAssertDispatchedOnce()
+    public function testAssertDispatchedOnce(): void
     {
         $this->fake->dispatch(EventStub::class);
         $this->fake->dispatch(EventStub::class);
@@ -79,7 +79,7 @@ class SupportTestingEventFakeTest extends TestCase
         $this->fake->assertDispatchedTimes(EventStub::class, 2);
     }
 
-    public function testAssertDispatchedTimes()
+    public function testAssertDispatchedTimes(): void
     {
         $this->fake->dispatch(EventStub::class);
         $this->fake->dispatch(EventStub::class);
@@ -94,7 +94,7 @@ class SupportTestingEventFakeTest extends TestCase
         $this->fake->assertDispatchedTimes(EventStub::class, 2);
     }
 
-    public function testAssertDispatchedWithArrayOfProperties()
+    public function testAssertDispatchedWithArrayOfProperties(): void
     {
         $this->fake->dispatch(new EventWithPropertiesStub('pending'));
 
@@ -102,7 +102,7 @@ class SupportTestingEventFakeTest extends TestCase
         $this->fake->assertNotDispatched(EventWithPropertiesStub::class, ['status' => 'complete']);
     }
 
-    public function testAssertNotDispatched()
+    public function testAssertNotDispatched(): void
     {
         $this->fake->assertNotDispatched(EventStub::class);
 
@@ -116,7 +116,7 @@ class SupportTestingEventFakeTest extends TestCase
         }
     }
 
-    public function testAssertNotDispatchedWithClosure()
+    public function testAssertNotDispatchedWithClosure(): void
     {
         $this->fake->dispatch(new EventStub);
 
@@ -130,7 +130,7 @@ class SupportTestingEventFakeTest extends TestCase
         }
     }
 
-    public function testAssertDispatchedWithIgnore()
+    public function testAssertDispatchedWithIgnore(): void
     {
         $dispatcher = new EventDispatcher;
         $passedThrough = [];
@@ -155,7 +155,7 @@ class SupportTestingEventFakeTest extends TestCase
         $this->assertSame(['Baz'], $passedThrough);
     }
 
-    public function testAssertNothingDispatched()
+    public function testAssertNothingDispatched(): void
     {
         $this->fake->assertNothingDispatched();
 

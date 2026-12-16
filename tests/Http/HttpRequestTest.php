@@ -26,13 +26,13 @@ class HttpRequestTest extends TestCase
 {
     use TestsInteractsWithDataContract;
 
-    public function testInstanceMethod()
+    public function testInstanceMethod(): void
     {
         $request = Request::create('');
         $this->assertSame($request, $request->instance());
     }
 
-    public function testMethodMethod()
+    public function testMethodMethod(): void
     {
         $request = Request::create('', 'GET');
         $this->assertSame('GET', $request->method());
@@ -56,13 +56,13 @@ class HttpRequestTest extends TestCase
         $this->assertSame('OPTIONS', $request->method());
     }
 
-    public function testRootMethod()
+    public function testRootMethod(): void
     {
         $request = Request::create('http://example.com/foo/bar/script.php?test');
         $this->assertSame('http://example.com', $request->root());
     }
 
-    public function testPathMethod()
+    public function testPathMethod(): void
     {
         $request = Request::create('');
         $this->assertSame('/', $request->path());
@@ -71,14 +71,14 @@ class HttpRequestTest extends TestCase
         $this->assertSame('foo/bar', $request->path());
     }
 
-    public function testDecodedPathMethod()
+    public function testDecodedPathMethod(): void
     {
         $request = Request::create('/foo%20bar');
         $this->assertSame('foo bar', $request->decodedPath());
     }
 
     #[DataProvider('segmentProvider')]
-    public function testSegmentMethod($path, $segment, $expected)
+    public function testSegmentMethod($path, $segment, $expected): void
     {
         $request = Request::create($path);
         $this->assertEquals($expected, $request->segment($segment, 'default'));
@@ -95,7 +95,7 @@ class HttpRequestTest extends TestCase
     }
 
     #[DataProvider('segmentsProvider')]
-    public function testSegmentsMethod($path, $expected)
+    public function testSegmentsMethod($path, $expected): void
     {
         $request = Request::create($path);
         $this->assertEquals($expected, $request->segments());
@@ -114,7 +114,7 @@ class HttpRequestTest extends TestCase
         ];
     }
 
-    public function testUrlMethod()
+    public function testUrlMethod(): void
     {
         $request = Request::create('http://foo.com/foo/bar?name=taylor');
         $this->assertSame('http://foo.com/foo/bar', $request->url());
@@ -123,7 +123,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame('http://foo.com/foo/bar', $request->url());
     }
 
-    public function testFullUrlMethod()
+    public function testFullUrlMethod(): void
     {
         $request = Request::create('http://foo.com/foo/bar?name=taylor');
         $this->assertSame('http://foo.com/foo/bar?name=taylor', $request->fullUrl());
@@ -153,7 +153,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame('https://foo.com/?key=value%20with%20spaces', $request->fullUrlWithQuery(['key' => 'value with spaces']));
     }
 
-    public function testFullUrlWithoutQueryMethod()
+    public function testFullUrlWithoutQueryMethod(): void
     {
         $request = Request::create('http://foo.com/foo/bar?name=taylor&age=30');
         $this->assertSame('http://foo.com/foo/bar?age=30', $request->fullUrlWithoutQuery('name'));
@@ -177,7 +177,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame('https://foo.com/?age=30', $request->fullUrlWithoutQuery('name'));
     }
 
-    public function testIsMethod()
+    public function testIsMethod(): void
     {
         $request = Request::create('/foo/bar');
 
@@ -191,7 +191,7 @@ class HttpRequestTest extends TestCase
         $this->assertTrue($request->is('/'));
     }
 
-    public function testFullUrlIsMethod()
+    public function testFullUrlIsMethod(): void
     {
         $request = Request::create('http://example.com/foo/bar');
 
@@ -203,13 +203,13 @@ class HttpRequestTest extends TestCase
         $this->assertTrue($request->fullUrlIs('*'));
     }
 
-    public function testRouteIsMethod()
+    public function testRouteIsMethod(): void
     {
         $request = Request::create('/foo/bar');
 
         $this->assertFalse($request->routeIs('foo.bar'));
 
-        $request->setRouteResolver(function () use ($request) {
+        $request->setRouteResolver(function () use ($request): Route {
             $route = new Route('GET', '/foo/bar', ['as' => 'foo.bar']);
             $route->bind($request);
 
@@ -221,11 +221,11 @@ class HttpRequestTest extends TestCase
         $this->assertFalse($request->routeIs('foo.foo'));
     }
 
-    public function testRouteMethod()
+    public function testRouteMethod(): void
     {
         $request = Request::create('/foo/bar');
 
-        $request->setRouteResolver(function () use ($request) {
+        $request->setRouteResolver(function () use ($request): Route {
             $route = new Route('GET', '/foo/{required}/{optional?}', []);
             $route->bind($request);
 
@@ -238,7 +238,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame('default', $request->route('optional', 'default'));
     }
 
-    public function testAjaxMethod()
+    public function testAjaxMethod(): void
     {
         $request = Request::create('/');
         $this->assertFalse($request->ajax());
@@ -251,7 +251,7 @@ class HttpRequestTest extends TestCase
         $this->assertFalse($request->ajax());
     }
 
-    public function testPrefetchMethod()
+    public function testPrefetchMethod(): void
     {
         $request = Request::create('/');
         $this->assertFalse($request->prefetch());
@@ -292,7 +292,7 @@ class HttpRequestTest extends TestCase
         $this->assertFalse($request->prefetch());
     }
 
-    public function testPjaxMethod()
+    public function testPjaxMethod(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_X_PJAX' => 'true'], '{}');
         $this->assertTrue($request->pjax());
@@ -304,7 +304,7 @@ class HttpRequestTest extends TestCase
         $this->assertFalse($request->pjax());
     }
 
-    public function testSecureMethod()
+    public function testSecureMethod(): void
     {
         $request = Request::create('http://example.com');
         $this->assertFalse($request->secure());
@@ -312,7 +312,7 @@ class HttpRequestTest extends TestCase
         $this->assertTrue($request->secure());
     }
 
-    public function testUserAgentMethod()
+    public function testUserAgentMethod(): void
     {
         $request = Request::create('/', 'GET', [], [], [], [
             'HTTP_USER_AGENT' => 'Laravel',
@@ -321,7 +321,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame('Laravel', $request->userAgent());
     }
 
-    public function testHostMethod()
+    public function testHostMethod(): void
     {
         $request = Request::create('http://example.com');
         $this->assertSame('example.com', $request->host());
@@ -336,7 +336,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame('example.com', $request->host());
     }
 
-    public function testHttpHostMethod()
+    public function testHttpHostMethod(): void
     {
         $request = Request::create('http://example.com');
         $this->assertSame('example.com', $request->httpHost());
@@ -351,7 +351,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame('example.com:8080', $request->httpHost());
     }
 
-    public function testSchemeAndHttpHostMethod()
+    public function testSchemeAndHttpHostMethod(): void
     {
         $request = Request::create('http://example.com');
         $this->assertSame('http://example.com', $request->schemeAndHttpHost());
@@ -366,72 +366,72 @@ class HttpRequestTest extends TestCase
         $this->assertSame('https://example.com:8080', $request->schemeAndHttpHost());
     }
 
-    public function testHasMethod()
+    public function testHasMethod(): void
     {
         $this->assertDataHasContract();
         $this->assertDataHasNestedContract();
     }
 
-    public function testWhenHasMethod()
+    public function testWhenHasMethod(): void
     {
         $this->assertDataWhenHasContract();
         $this->assertDataWhenHasNestedContract();
     }
 
-    public function testWhenFilledMethod()
+    public function testWhenFilledMethod(): void
     {
         $this->assertDataWhenFilledContract();
         $this->assertDataWhenFilledNestedContract();
     }
 
-    public function testWhenEnumMethod()
+    public function testWhenEnumMethod(): void
     {
         $this->assertDataWhenEnumContract();
     }
 
-    public function testMissingMethod()
+    public function testMissingMethod(): void
     {
         $this->assertDataMissingContract();
         $this->assertDataMissingNestedContract();
     }
 
-    public function testWhenMissingMethod()
+    public function testWhenMissingMethod(): void
     {
         $this->assertDataWhenMissingContract();
         $this->assertDataWhenMissingNestedContract();
     }
 
-    public function testHasAnyMethod()
+    public function testHasAnyMethod(): void
     {
         $this->assertDataHasAnyContract();
         $this->assertDataHasAnyNestedContract();
     }
 
-    public function testFilledMethod()
+    public function testFilledMethod(): void
     {
         $this->assertDataFilledContract();
         $this->assertDataFilledNestedContract();
     }
 
-    public function testIsNotFilledMethod()
+    public function testIsNotFilledMethod(): void
     {
         $this->assertDataIsNotFilledContract();
         $this->assertDataIsNotFilledNestedContract();
     }
 
-    public function testFilledAnyMethod()
+    public function testFilledAnyMethod(): void
     {
         $this->assertDataAnyFilledContract();
         $this->assertDataAnyFilledNestedContract();
     }
 
-    public function testExistsMethod()
+    public function testExistsMethod(): void
     {
         $this->assertDataExistsContract();
         $this->assertDataExistsNestedContract();
     }
 
-    public function testInputMethod()
+    public function testInputMethod(): void
     {
         $request = Request::create('/', 'GET', ['name' => 'Taylor']);
         $this->assertSame('Taylor', $request->input('name'));
@@ -442,7 +442,7 @@ class HttpRequestTest extends TestCase
         $this->assertInstanceOf(SymfonyUploadedFile::class, $request['file']);
     }
 
-    public function testFluentMethod()
+    public function testFluentMethod(): void
     {
         $request = Request::create('/', 'GET', [
             'user' => [
@@ -456,84 +456,84 @@ class HttpRequestTest extends TestCase
         $this->assertSame([], $request->fluent('not_found')->toArray());
     }
 
-    public function testStrMethod()
+    public function testStrMethod(): void
     {
         $this->assertDataStrContract();
     }
 
-    public function testStringMethod()
+    public function testStringMethod(): void
     {
         $this->assertDataStringContract();
         $this->assertDataStringStrictContract();
     }
 
-    public function testBooleanMethod()
+    public function testBooleanMethod(): void
     {
         $this->assertDataBooleanContract();
         $this->assertDataBooleanStrictContract();
         $this->assertDataBooleanStrictNativeValuesContract();
     }
 
-    public function testIntegerMethod()
+    public function testIntegerMethod(): void
     {
         $this->assertDataIntegerContract();
         $this->assertDataIntegerStrictContract();
     }
 
-    public function testFloatMethod()
+    public function testFloatMethod(): void
     {
         $this->assertDataFloatContract();
         $this->assertDataFloatStrictContract();
     }
 
-    public function testArrayMethod()
+    public function testArrayMethod(): void
     {
         $this->assertDataArrayContract();
         $this->assertDataArrayArrayableContract();
     }
 
-    public function testCollectMethod()
+    public function testCollectMethod(): void
     {
         $this->assertDataCollectContract();
         $this->assertDataCollectNestedContract();
     }
 
-    public function testDateMethod()
+    public function testDateMethod(): void
     {
         $this->assertDataDateContract();
     }
 
-    public function testIntervalMethod()
+    public function testIntervalMethod(): void
     {
         $this->assertDataIntervalContract();
     }
 
-    public function testUuidMethod()
+    public function testUuidMethod(): void
     {
         $this->assertDataUuidContract();
     }
 
-    public function testUlidMethod()
+    public function testUlidMethod(): void
     {
         $this->assertDataUlidContract();
     }
 
-    public function testEnumMethod()
+    public function testEnumMethod(): void
     {
         $this->assertDataEnumContract();
         $this->assertDataEnumNestedContract();
     }
 
-    public function testEnumsMethod()
+    public function testEnumsMethod(): void
     {
         $this->assertDataEnumsContract();
     }
 
-    public function testArrayAccess()
+    public function testArrayAccess(): void
     {
         $request = Request::create('/', 'GET', ['name' => null, 'foo' => ['bar' => null, 'baz' => '']]);
 
-        $request->setRouteResolver(function () use ($request) {
+        $request->setRouteResolver(function () use ($request): Route {
             $route = new Route('GET', '/foo/bar/{id}/{name}', []);
             $route->bind($request);
             $route->setParameter('id', 'foo');
@@ -559,7 +559,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame('foo', $request['id']);
     }
 
-    public function testArrayAccessWithoutRouteResolver()
+    public function testArrayAccessWithoutRouteResolver(): void
     {
         $request = Request::create('/', 'GET', ['name' => 'Taylor']);
 
@@ -570,7 +570,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame('Taylor', $request['name']);
     }
 
-    public function testAllMethod()
+    public function testAllMethod(): void
     {
         $request = Request::create('/', 'GET', ['name' => 'Taylor', 'age' => null]);
         $this->assertEquals(['name' => 'Taylor', 'age' => null, 'email' => null], $request->all('name', 'age', 'email'));
@@ -585,7 +585,7 @@ class HttpRequestTest extends TestCase
         $this->assertEquals(['developer' => ['name' => 'Taylor', 'age' => null]], $request->all());
     }
 
-    public function testKeysMethod()
+    public function testKeysMethod(): void
     {
         $request = Request::create('/', 'GET', ['name' => 'Taylor', 'age' => null]);
         $this->assertEquals(['name', 'age'], $request->keys());
@@ -606,26 +606,26 @@ class HttpRequestTest extends TestCase
         $this->assertEquals(['name', 'foo'], $request->keys());
     }
 
-    public function testOnlyMethod()
+    public function testOnlyMethod(): void
     {
         $this->assertDataOnlyContract();
         $this->assertDataOnlyNestedContract();
     }
 
-    public function testExceptMethod()
+    public function testExceptMethod(): void
     {
         $this->assertDataExceptContract();
         $this->assertDataExceptNestedContract();
     }
 
-    public function testNullValues()
+    public function testNullValues(): void
     {
         $this->assertDataNullValuesContract();
         $this->assertDataNullValuesIgnoreDefaultsContract();
         $this->assertDataNestedNullValuesContract();
     }
 
-    public function testQueryMethod()
+    public function testQueryMethod(): void
     {
         $request = Request::create('/', 'GET', ['name' => 'Taylor']);
         $this->assertSame(['name' => 'Taylor'], $request->query());
@@ -644,7 +644,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame(['hello' => 'world', 'user' => ['Taylor', 'Mohamed Said']], $request->query->all());
     }
 
-    public function testPostMethod()
+    public function testPostMethod(): void
     {
         $request = Request::create('/', 'POST', ['name' => 'Taylor']);
         $this->assertSame(['name' => 'Taylor'], $request->post());
@@ -655,7 +655,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame('Taylor', $all['name']);
     }
 
-    public function testCookieMethod()
+    public function testCookieMethod(): void
     {
         $request = Request::create('/', 'GET', [], ['name' => 'Taylor']);
         $this->assertSame(['name' => 'Taylor'], $request->cookie());
@@ -666,14 +666,14 @@ class HttpRequestTest extends TestCase
         $this->assertSame('Taylor', $all['name']);
     }
 
-    public function testHasCookieMethod()
+    public function testHasCookieMethod(): void
     {
         $request = Request::create('/', 'GET', [], ['foo' => 'bar']);
         $this->assertTrue($request->hasCookie('foo'));
         $this->assertFalse($request->hasCookie('qu'));
     }
 
-    public function testFileMethod()
+    public function testFileMethod(): void
     {
         $files = [
             'foo' => [
@@ -688,7 +688,7 @@ class HttpRequestTest extends TestCase
         $this->assertInstanceOf(SymfonyUploadedFile::class, $request->file('foo'));
     }
 
-    public function testImageMethod()
+    public function testImageMethod(): void
     {
         $files = [
             'avatar' => [
@@ -703,13 +703,13 @@ class HttpRequestTest extends TestCase
         $this->assertInstanceOf(Image::class, $request->image('avatar'));
     }
 
-    public function testImageMethodReturnsNullForMissingKey()
+    public function testImageMethodReturnsNullForMissingKey(): void
     {
         $request = Request::create('/', 'GET', [], [], []);
         $this->assertNull($request->image('avatar'));
     }
 
-    public function testHasFileMethod()
+    public function testHasFileMethod(): void
     {
         $request = Request::create('/', 'GET', [], [], []);
         $this->assertFalse($request->hasFile('foo'));
@@ -728,7 +728,7 @@ class HttpRequestTest extends TestCase
         $this->assertFalse($request->hasFile('bar'));
     }
 
-    public function testServerMethod()
+    public function testServerMethod(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['foo' => 'bar']);
         $this->assertSame('bar', $request->server('foo'));
@@ -737,7 +737,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame('bar', $all['foo']);
     }
 
-    public function testMergeMethod()
+    public function testMergeMethod(): void
     {
         $request = Request::create('/', 'GET', ['name' => 'Taylor']);
         $merge = ['buddy' => 'Dayle'];
@@ -746,7 +746,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame('Dayle', $request->input('buddy'));
     }
 
-    public function testMergeMethodTreatsAsterisksAsLiteralKeys()
+    public function testMergeMethodTreatsAsterisksAsLiteralKeys(): void
     {
         $request = Request::create('/', 'GET', []);
         $request->merge(['*' => 226]);
@@ -770,7 +770,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame('taylor@laravel.com', $request->input('profile.email'));
     }
 
-    public function testMergeMethodTreatsAsterisksAsLiteralKeysOnJsonRequests()
+    public function testMergeMethodTreatsAsterisksAsLiteralKeysOnJsonRequests(): void
     {
         $request = Request::create('/', 'POST', [], [], [], ['CONTENT_TYPE' => 'application/json'], json_encode(['organisation_id' => 10, 'name' => 'Taylor']));
         $request->merge(['*' => 226]);
@@ -779,7 +779,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame(226, $request->all()['*']);
     }
 
-    public function testMergeIfMissingMethod()
+    public function testMergeIfMissingMethod(): void
     {
         $request = Request::create('/', 'GET', ['name' => 'Taylor']);
         $merge = ['boolean_setting' => 0];
@@ -804,7 +804,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame('Taylor', $request->input('user.first_name'));
     }
 
-    public function testMergeIfMissingMethodTreatsAsterisksAsLiteralKeys()
+    public function testMergeIfMissingMethodTreatsAsterisksAsLiteralKeys(): void
     {
         $request = Request::create('/', 'GET', ['organisation_id' => 10, 'name' => 'Taylor']);
         $request->mergeIfMissing(['*' => 226]);
@@ -813,7 +813,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame(226, $request->all()['*']);
     }
 
-    public function testReplaceMethod()
+    public function testReplaceMethod(): void
     {
         $request = Request::create('/', 'GET', ['name' => 'Taylor']);
         $replace = ['buddy' => 'Dayle'];
@@ -822,14 +822,14 @@ class HttpRequestTest extends TestCase
         $this->assertSame('Dayle', $request->input('buddy'));
     }
 
-    public function testOffsetUnsetMethod()
+    public function testOffsetUnsetMethod(): void
     {
         $request = Request::create('/', 'HEAD', ['name' => 'Taylor']);
         $request->offsetUnset('name');
         $this->assertNull($request->input('name'));
     }
 
-    public function testHeaderMethod()
+    public function testHeaderMethod(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_DO_THIS' => 'foo']);
         $this->assertSame('foo', $request->header('do-this'));
@@ -838,7 +838,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame('foo', $all['do-this'][0]);
     }
 
-    public function testBearerTokenMethod()
+    public function testBearerTokenMethod(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_AUTHORIZATION' => 'Bearer fooBearerbar']);
         $this->assertSame('fooBearerbar', $request->bearerToken());
@@ -859,7 +859,7 @@ class HttpRequestTest extends TestCase
         $this->assertNull($request->bearerToken());
     }
 
-    public function testJSONMethod()
+    public function testJSONMethod(): void
     {
         $payload = ['name' => 'taylor'];
         $request = Request::create('/', 'GET', [], [], [], ['CONTENT_TYPE' => 'application/json'], json_encode($payload));
@@ -871,14 +871,14 @@ class HttpRequestTest extends TestCase
         $this->assertEquals($payload, $data);
     }
 
-    public function testJSONMethodDecodesTopLevelZero()
+    public function testJSONMethodDecodesTopLevelZero(): void
     {
         $request = Request::create('/', 'POST', [], [], [], ['CONTENT_TYPE' => 'application/json'], '0');
 
         $this->assertSame([0], $request->json()->all());
     }
 
-    public function testJSONEmulatingPHPBuiltInServer()
+    public function testJSONEmulatingPHPBuiltInServer(): void
     {
         $payload = ['name' => 'taylor'];
         $content = json_encode($payload);
@@ -919,7 +919,7 @@ class HttpRequestTest extends TestCase
     }
 
     #[DataProvider('getPrefersCases')]
-    public function testPrefersMethod($accept, $prefers, $expected)
+    public function testPrefersMethod($accept, $prefers, $expected): void
     {
         $this->assertSame(
             $expected, Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => $accept])->prefers($prefers)
@@ -927,7 +927,7 @@ class HttpRequestTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testAllInputReturnsInputAndFiles()
+    public function testAllInputReturnsInputAndFiles(): void
     {
         $file = $this->getMockBuilder(UploadedFile::class)->setConstructorArgs([__FILE__, 'photo.jpg'])->getMock();
         $request = Request::create('/?boom=breeze', 'GET', ['foo' => 'bar'], [], ['baz' => $file]);
@@ -935,14 +935,14 @@ class HttpRequestTest extends TestCase
     }
 
     #[AllowMockObjectsWithoutExpectations]
-    public function testAllInputReturnsNestedInputAndFiles()
+    public function testAllInputReturnsNestedInputAndFiles(): void
     {
         $file = $this->getMockBuilder(UploadedFile::class)->setConstructorArgs([__FILE__, 'photo.jpg'])->getMock();
         $request = Request::create('/?boom=breeze', 'GET', ['foo' => ['bar' => 'baz']], [], ['foo' => ['photo' => $file]]);
         $this->assertEquals(['foo' => ['bar' => 'baz', 'photo' => $file], 'boom' => 'breeze'], $request->all());
     }
 
-    public function testAllInputPrefersInputOverFilesForCollidingKeys()
+    public function testAllInputPrefersInputOverFilesForCollidingKeys(): void
     {
         $file = new SymfonyUploadedFile(__FILE__, 'email.txt');
         $request = Request::create('/', 'POST', ['email' => 'taylor@laravel.com'], [], ['email' => $file]);
@@ -952,7 +952,7 @@ class HttpRequestTest extends TestCase
         $this->assertInstanceOf(UploadedFile::class, $request->file('email'));
     }
 
-    public function testAllInputPreservesInputKeyOrderWhenFilesAreMerged()
+    public function testAllInputPreservesInputKeyOrderWhenFilesAreMerged(): void
     {
         $file = new SymfonyUploadedFile(__FILE__, 'photo.jpg');
         $request = Request::create('/', 'POST', [
@@ -968,14 +968,14 @@ class HttpRequestTest extends TestCase
         $this->assertInstanceOf(UploadedFile::class, $items[1]['photo']);
     }
 
-    public function testAllInputReturnsInputAfterReplace()
+    public function testAllInputReturnsInputAfterReplace(): void
     {
         $request = Request::create('/?boom=breeze', 'GET', ['foo' => ['bar' => 'baz']]);
         $request->replace(['foo' => ['bar' => 'baz'], 'boom' => 'breeze']);
         $this->assertEquals(['foo' => ['bar' => 'baz'], 'boom' => 'breeze'], $request->all());
     }
 
-    public function testAllInputWithNumericKeysReturnsInputAfterReplace()
+    public function testAllInputWithNumericKeysReturnsInputAfterReplace(): void
     {
         $request1 = Request::create('/', 'POST', [0 => 'A', 1 => 'B', 2 => 'C']);
         $request1->replace([0 => 'A', 1 => 'B', 2 => 'C']);
@@ -986,7 +986,7 @@ class HttpRequestTest extends TestCase
         $this->assertEquals([1 => 'A', 2 => 'B', 3 => 'C'], $request2->all());
     }
 
-    public function testAllInputAllowsEmptyInputValueToBeReplacedByFile()
+    public function testAllInputAllowsEmptyInputValueToBeReplacedByFile(): void
     {
         $file = new SymfonyUploadedFile(__FILE__, 'avatar.jpg');
         $request = Request::create('/', 'POST', ['avatar' => ''], [], ['avatar' => $file]);
@@ -997,7 +997,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame('avatar.jpg', $result['avatar']->getClientOriginalName());
     }
 
-    public function testAllInputAllowsNullInputValueToBeReplacedByFile()
+    public function testAllInputAllowsNullInputValueToBeReplacedByFile(): void
     {
         $file = new SymfonyUploadedFile(__FILE__, 'avatar.jpg');
         $request = Request::create('/', 'POST', ['avatar' => null], [], ['avatar' => $file]);
@@ -1007,7 +1007,7 @@ class HttpRequestTest extends TestCase
         $this->assertInstanceOf(UploadedFile::class, $result['avatar']);
     }
 
-    public function testAllInputAllowsEmptyArrayToBeReplacedByFile()
+    public function testAllInputAllowsEmptyArrayToBeReplacedByFile(): void
     {
         $file = new SymfonyUploadedFile(__FILE__, 'avatar.jpg');
         $request = Request::create('/', 'POST', ['avatar' => []], [], ['avatar' => $file]);
@@ -1017,7 +1017,7 @@ class HttpRequestTest extends TestCase
         $this->assertInstanceOf(UploadedFile::class, $result['avatar']);
     }
 
-    public function testAllInputPreservesNonEmptyInputValueOverFile()
+    public function testAllInputPreservesNonEmptyInputValueOverFile(): void
     {
         $file = new SymfonyUploadedFile(__FILE__, 'avatar.jpg');
         $request = Request::create('/', 'POST', ['avatar' => 'kept-value'], [], ['avatar' => $file]);
@@ -1028,7 +1028,7 @@ class HttpRequestTest extends TestCase
         $this->assertInstanceOf(UploadedFile::class, $request->file('avatar'));
     }
 
-    public function testAllInputAllowsEmptyNestedInputToBeReplacedByFile()
+    public function testAllInputAllowsEmptyNestedInputToBeReplacedByFile(): void
     {
         $file = new SymfonyUploadedFile(__FILE__, 'photo.jpg');
         $request = Request::create('/', 'POST', [
@@ -1043,7 +1043,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame('photo.jpg', $result['profile']['avatar']->getClientOriginalName());
     }
 
-    public function testAllInputPreservesNonEmptyNestedInputOverFile()
+    public function testAllInputPreservesNonEmptyNestedInputOverFile(): void
     {
         $file = new SymfonyUploadedFile(__FILE__, 'photo.jpg');
         $file2 = new SymfonyUploadedFile(__FILE__, 'bio.txt');
@@ -1061,7 +1061,7 @@ class HttpRequestTest extends TestCase
         $this->assertInstanceOf(UploadedFile::class, $result['profile']['bio']);
     }
 
-    public function testInputWithEmptyFilename()
+    public function testInputWithEmptyFilename(): void
     {
         $invalidFiles = [
             'file' => [
@@ -1080,7 +1080,7 @@ class HttpRequestTest extends TestCase
         $this->assertNull($request->file('file'));
     }
 
-    public function testMultipleFileUploadWithEmptyValue()
+    public function testMultipleFileUploadWithEmptyValue(): void
     {
         $invalidFiles = [
             'file' => [
@@ -1099,7 +1099,7 @@ class HttpRequestTest extends TestCase
         $this->assertEmpty($request->files->all());
     }
 
-    public function testOldMethodCallsSession()
+    public function testOldMethodCallsSession(): void
     {
         $request = Request::create('/');
         $session = new Store('test', new NullSessionHandler);
@@ -1108,7 +1108,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame('boom', $request->old('foo', 'bar'));
     }
 
-    public function testOldMethodCallsSessionWhenDefaultIsArray()
+    public function testOldMethodCallsSessionWhenDefaultIsArray(): void
     {
         $request = Request::create('/');
         $session = new Store('test', new NullSessionHandler);
@@ -1116,7 +1116,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame(['bar'], $request->old('foo', ['bar']));
     }
 
-    public function testOldMethodCanGetDefaultValueFromModelByKey()
+    public function testOldMethodCanGetDefaultValueFromModelByKey(): void
     {
         $request = Request::create('/');
         $model = new Price;
@@ -1126,7 +1126,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame('foobar', $request->old('name', $model));
     }
 
-    public function testFlushMethodCallsSession()
+    public function testFlushMethodCallsSession(): void
     {
         $request = Request::create('/');
         $session = new Store('test', new NullSessionHandler);
@@ -1138,7 +1138,7 @@ class HttpRequestTest extends TestCase
         $this->assertContains('_old_input', $session->get('_flash.new', []));
     }
 
-    public function testExpectsJson()
+    public function testExpectsJson(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => 'application/json']);
         $this->assertTrue($request->expectsJson());
@@ -1165,7 +1165,7 @@ class HttpRequestTest extends TestCase
         $this->assertFalse($request->expectsJson());
     }
 
-    public function testFormatReturnsAcceptableFormat()
+    public function testFormatReturnsAcceptableFormat(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => 'application/json']);
         $this->assertSame('json', $request->format());
@@ -1184,7 +1184,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame('foo', $request->format('foo'));
     }
 
-    public function testWantsMarkdown()
+    public function testWantsMarkdown(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => 'text/markdown']);
         $this->assertTrue($request->wantsMarkdown());
@@ -1199,7 +1199,7 @@ class HttpRequestTest extends TestCase
         $this->assertFalse($request->wantsMarkdown());
     }
 
-    public function testAcceptsMarkdown()
+    public function testAcceptsMarkdown(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => 'text/markdown']);
         $this->assertTrue($request->acceptsMarkdown());
@@ -1212,7 +1212,7 @@ class HttpRequestTest extends TestCase
         $this->assertFalse($request->acceptsMarkdown());
     }
 
-    public function testMatchesType()
+    public function testMatchesType(): void
     {
         $this->assertTrue(Request::matchesType('application/json', 'application/json'));
 
@@ -1225,7 +1225,7 @@ class HttpRequestTest extends TestCase
         $this->assertFalse(Request::matchesType('json', 'application/json'));
     }
 
-    public function testFormatReturnsAcceptsJson()
+    public function testFormatReturnsAcceptsJson(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => 'application/json']);
         $this->assertSame('json', $request->format());
@@ -1244,7 +1244,7 @@ class HttpRequestTest extends TestCase
         $this->assertTrue($request->accepts('application/json'));
     }
 
-    public function testFormatReturnsAcceptsHtml()
+    public function testFormatReturnsAcceptsHtml(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => 'text/html']);
         $this->assertSame('html', $request->format());
@@ -1257,7 +1257,7 @@ class HttpRequestTest extends TestCase
         $this->assertTrue($request->accepts('text/plain'));
     }
 
-    public function testFormatReturnsAcceptsAll()
+    public function testFormatReturnsAcceptsAll(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => '*/*']);
         $this->assertSame('html', $request->format());
@@ -1276,7 +1276,7 @@ class HttpRequestTest extends TestCase
         $this->assertTrue($request->acceptsJson());
     }
 
-    public function testFormatReturnsAcceptsMultiple()
+    public function testFormatReturnsAcceptsMultiple(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => 'application/json,text/*']);
         $this->assertTrue($request->accepts(['text/html', 'application/json']));
@@ -1286,7 +1286,7 @@ class HttpRequestTest extends TestCase
         $this->assertTrue($request->accepts('application/baz+json'));
     }
 
-    public function testFormatReturnsAcceptsCharset()
+    public function testFormatReturnsAcceptsCharset(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => 'application/json; charset=utf-8']);
         $this->assertTrue($request->accepts(['text/html', 'application/json']));
@@ -1296,7 +1296,7 @@ class HttpRequestTest extends TestCase
         $this->assertTrue($request->accepts('application/baz+json'));
     }
 
-    public function testWantsJsonRespectsHeaderChanges()
+    public function testWantsJsonRespectsHeaderChanges(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => '*/*']);
 
@@ -1309,7 +1309,7 @@ class HttpRequestTest extends TestCase
         $this->assertTrue($request->wantsJson(), 'wantsJson() should return true after Accept header is changed to application/json');
     }
 
-    public function testAcceptsJsonRespectsHeaderChanges()
+    public function testAcceptsJsonRespectsHeaderChanges(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => '*/*']);
 
@@ -1320,7 +1320,7 @@ class HttpRequestTest extends TestCase
         $this->assertTrue($request->acceptsJson(), 'acceptsJson() should return true after Accept header is changed to application/json');
     }
 
-    public function testPrefersRespectsHeaderChanges()
+    public function testPrefersRespectsHeaderChanges(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => '*/*']);
 
@@ -1331,7 +1331,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame('json', $request->prefers(['html', 'json']), 'prefers() should return json after Accept header is changed to application/json');
     }
 
-    public function testWantsJsonWorksWhenHeaderSetBeforeFirstCall()
+    public function testWantsJsonWorksWhenHeaderSetBeforeFirstCall(): void
     {
         $request = Request::create('/', 'GET', [], [], [], []);
 
@@ -1340,7 +1340,7 @@ class HttpRequestTest extends TestCase
         $this->assertTrue($request->wantsJson(), 'wantsJson() should return true when Accept header is set to application/json');
     }
 
-    public function testCacheClearedWhenTransitioningFromUnsetToSetHeader()
+    public function testCacheClearedWhenTransitioningFromUnsetToSetHeader(): void
     {
         $request = Request::create('/', 'GET', [], [], [], []);
 
@@ -1353,7 +1353,7 @@ class HttpRequestTest extends TestCase
         $this->assertTrue($request->acceptsJson(), 'acceptsJson() should return true after Accept header is set from null to application/json');
     }
 
-    public function testAcceptsJsonWorksWhenHeaderChangedMultipleTimes()
+    public function testAcceptsJsonWorksWhenHeaderChangedMultipleTimes(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => 'text/html']);
 
@@ -1369,7 +1369,7 @@ class HttpRequestTest extends TestCase
         $this->assertTrue($request->acceptsJson());
     }
 
-    public function testBadAcceptHeader()
+    public function testBadAcceptHeader(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => 'Mozilla/5.0 (Windows; U; Windows NT 5.1; pt-PT; rv:1.9.1.2) Gecko/20090729 Firefox/3.5.2 (.NET CLR 3.5.30729)']);
         $this->assertFalse($request->accepts(['text/html', 'application/json']));
@@ -1390,7 +1390,7 @@ class HttpRequestTest extends TestCase
         $this->assertFalse($request->accepts('text/html'));
     }
 
-    public function testCaseInsensitiveAcceptHeader()
+    public function testCaseInsensitiveAcceptHeader(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => 'APPLICATION/JSON']);
         $this->assertTrue($request->accepts(['text/html', 'application/json']));
@@ -1406,7 +1406,7 @@ class HttpRequestTest extends TestCase
     }
 
     #[DataProvider('jsonContentTypeCases')]
-    public function testIsJsonIsCaseInsensitive($contentType)
+    public function testIsJsonIsCaseInsensitive($contentType): void
     {
         $request = Request::create('/', 'POST', [], [], [], ['CONTENT_TYPE' => $contentType], json_encode(['name' => 'taylor']));
 
@@ -1415,7 +1415,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame(['name' => 'taylor'], $request->all());
     }
 
-    public function testIsJsonIsFalseForNonJsonContentTypesRegardlessOfCase()
+    public function testIsJsonIsFalseForNonJsonContentTypesRegardlessOfCase(): void
     {
         $request = Request::create('/', 'POST', [], [], [], ['CONTENT_TYPE' => 'APPLICATION/X-WWW-FORM-URLENCODED']);
         $this->assertFalse($request->isJson());
@@ -1438,7 +1438,7 @@ class HttpRequestTest extends TestCase
         ];
     }
 
-    public function testSessionMethod()
+    public function testSessionMethod(): void
     {
         $this->expectExceptionObject(new RuntimeException('Session store not set on request.'));
 
@@ -1446,7 +1446,7 @@ class HttpRequestTest extends TestCase
         $request->session();
     }
 
-    public function testHasSessionMethod()
+    public function testHasSessionMethod(): void
     {
         $request = Request::create('/');
 
@@ -1458,7 +1458,7 @@ class HttpRequestTest extends TestCase
         $this->assertTrue($request->hasSession());
     }
 
-    public function testGetSessionMethodWithLaravelSession()
+    public function testGetSessionMethodWithLaravelSession(): void
     {
         $request = Request::create('/');
 
@@ -1472,7 +1472,7 @@ class HttpRequestTest extends TestCase
         $this->assertTrue($laravelSession->isStarted());
     }
 
-    public function testGetSessionMethodWithoutLaravelSession()
+    public function testGetSessionMethodWithoutLaravelSession(): void
     {
         $this->expectExceptionObject(new SessionNotFoundException('There is currently no session available.'));
 
@@ -1481,7 +1481,7 @@ class HttpRequestTest extends TestCase
         $request->getSession();
     }
 
-    public function testUserResolverMakesUserAvailableAsMagicProperty()
+    public function testUserResolverMakesUserAvailableAsMagicProperty(): void
     {
         $request = Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => 'application/json']);
         $request->setUserResolver(function (): string {
@@ -1490,10 +1490,10 @@ class HttpRequestTest extends TestCase
         $this->assertSame('user', $request->user());
     }
 
-    public function testFingerprintMethod()
+    public function testFingerprintMethod(): void
     {
         $request = Request::create('/', 'GET', [], [], [], []);
-        $request->setRouteResolver(function () use ($request) {
+        $request->setRouteResolver(function () use ($request): Route {
             $route = new Route('GET', '/foo/bar/{id}', []);
             $route->bind($request);
 
@@ -1503,7 +1503,7 @@ class HttpRequestTest extends TestCase
         $this->assertEquals(40, mb_strlen($request->fingerprint()));
     }
 
-    public function testFingerprintWithoutRoute()
+    public function testFingerprintWithoutRoute(): void
     {
         $this->expectExceptionObject(new RuntimeException('Unable to generate fingerprint. Route unavailable.'));
 
@@ -1516,7 +1516,7 @@ class HttpRequestTest extends TestCase
      *
      * @link https://github.com/laravel/framework/pull/7052 Correctly fill the $request->request parameter bag on creation.
      */
-    public function testJsonRequestFillsRequestBodyParams()
+    public function testJsonRequestFillsRequestBodyParams(): void
     {
         $body = [
             'foo' => 'bar',
@@ -1539,7 +1539,7 @@ class HttpRequestTest extends TestCase
      *
      * @link https://github.com/laravel/framework/pull/37921 Manually populate POST request body with JSON data only when required.
      */
-    public function testNonJsonRequestDoesntFillRequestBodyParams()
+    public function testNonJsonRequestDoesntFillRequestBodyParams(): void
     {
         $params = ['foo' => 'bar'];
 
@@ -1557,7 +1557,7 @@ class HttpRequestTest extends TestCase
      *
      * @link https://github.com/laravel/framework/issues/10403 Form request object attribute returns empty when have some string.
      */
-    public function testMagicMethods()
+    public function testMagicMethods(): void
     {
         // Simulates QueryStrings.
         $request = Request::create('/', 'GET', ['foo' => 'bar', 'empty' => '']);
@@ -1579,7 +1579,7 @@ class HttpRequestTest extends TestCase
 
         // Simulates Route parameters.
         $request = Request::create('/example/bar', 'GET', ['xyz' => 'overwritten']);
-        $request->setRouteResolver(function () use ($request) {
+        $request->setRouteResolver(function () use ($request): Route {
             $route = new Route('GET', '/example/{foo}/{xyz?}/{undefined?}', []);
             $route->bind($request);
 
@@ -1605,7 +1605,7 @@ class HttpRequestTest extends TestCase
 
         // Simulates empty QueryString and Routes.
         $request = Request::create('/');
-        $request->setRouteResolver(function () use ($request) {
+        $request->setRouteResolver(function () use ($request): Route {
             $route = new Route('GET', '/', []);
             $route->bind($request);
 
@@ -1627,7 +1627,7 @@ class HttpRequestTest extends TestCase
         $this->assertEmpty($request->undefined);
     }
 
-    public function testMagicMethodsPreferInputOverFilesForCollidingKeys()
+    public function testMagicMethodsPreferInputOverFilesForCollidingKeys(): void
     {
         $file = new SymfonyUploadedFile(__FILE__, 'email.txt');
         $request = Request::create('/', 'POST', ['email' => 'taylor@laravel.com'], [], ['email' => $file]);
@@ -1636,7 +1636,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame('taylor@laravel.com', $request['email']);
     }
 
-    public function testMagicMethodsMergeNestedInputAndFilesWhilePreferringInput()
+    public function testMagicMethodsMergeNestedInputAndFilesWhilePreferringInput(): void
     {
         $avatar = new SymfonyUploadedFile(__FILE__, 'avatar.jpg');
         $collision = new SymfonyUploadedFile(__FILE__, 'name.txt');
@@ -1655,7 +1655,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame(['profile' => $expected], $request->all());
     }
 
-    public function testHttpRequestFlashCallsSessionFlashInputWithInputData()
+    public function testHttpRequestFlashCallsSessionFlashInputWithInputData(): void
     {
         $session = new Store('test', new NullSessionHandler);
         $request = Request::create('/', 'GET', ['name' => 'Taylor', 'email' => 'foo']);
@@ -1665,7 +1665,7 @@ class HttpRequestTest extends TestCase
         $this->assertContains('_old_input', $session->get('_flash.new', []));
     }
 
-    public function testHttpRequestFlashOnlyCallsFlashWithProperParameters()
+    public function testHttpRequestFlashOnlyCallsFlashWithProperParameters(): void
     {
         $session = new Store('test', new NullSessionHandler);
         $request = Request::create('/', 'GET', ['name' => 'Taylor', 'email' => 'foo']);
@@ -1675,7 +1675,7 @@ class HttpRequestTest extends TestCase
         $this->assertContains('_old_input', $session->get('_flash.new', []));
     }
 
-    public function testHttpRequestFlashExceptCallsFlashWithProperParameters()
+    public function testHttpRequestFlashExceptCallsFlashWithProperParameters(): void
     {
         $session = new Store('test', new NullSessionHandler);
         $request = Request::create('/', 'GET', ['name' => 'Taylor', 'email' => 'foo']);
@@ -1685,7 +1685,7 @@ class HttpRequestTest extends TestCase
         $this->assertContains('_old_input', $session->get('_flash.new', []));
     }
 
-    public function testGeneratingJsonRequestFromParentRequestUsesCorrectType()
+    public function testGeneratingJsonRequestFromParentRequestUsesCorrectType(): void
     {
         if (! method_exists(SymfonyRequest::class, 'getPayload')) {
             return;
@@ -1699,7 +1699,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame('world', $request->getPayload()->get('hello'));
     }
 
-    public function testCreatingJsonRequestFromBaseDoesNotTriggerRequestPropertyDeprecation()
+    public function testCreatingJsonRequestFromBaseDoesNotTriggerRequestPropertyDeprecation(): void
     {
         $request = Request::createFromBase(
             SymfonyRequest::create('/', 'POST', server: ['CONTENT_TYPE' => 'application/json'], content: '{"hello":"world"}')
@@ -1709,7 +1709,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame('world', $request->input('hello'));
     }
 
-    public function testJsonRequestsCanMergeDataIntoJsonRequest()
+    public function testJsonRequestsCanMergeDataIntoJsonRequest(): void
     {
         if (! method_exists(SymfonyRequest::class, 'getPayload')) {
             return;
@@ -1725,7 +1725,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame('Taylor Otwell', $request->get('name'));
     }
 
-    public function testItCanHaveObjectsInJsonPayload()
+    public function testItCanHaveObjectsInJsonPayload(): void
     {
         if (! method_exists(SymfonyRequest::class, 'getPayload')) {
             return;
@@ -1739,7 +1739,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame(['name' => 'Laravel'], $request->get('framework'));
     }
 
-    public function testItDoesNotGenerateJsonErrorsForEmptyContent()
+    public function testItDoesNotGenerateJsonErrorsForEmptyContent(): void
     {
         // clear any existing errors
         json_encode(null);
@@ -1749,7 +1749,7 @@ class HttpRequestTest extends TestCase
         $this->assertSame(JSON_ERROR_NONE, json_last_error());
     }
 
-    public function testItClampsValues()
+    public function testItClampsValues(): void
     {
         $this->assertDataClampContract();
     }

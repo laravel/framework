@@ -12,7 +12,7 @@ use ReflectionClass;
 
 class DatabaseQueryGrammarTest extends TestCase
 {
-    public function testWhereRawReturnsStringWhenExpressionPassed()
+    public function testWhereRawReturnsStringWhenExpressionPassed(): void
     {
         $connection = new Connection(new PDO('sqlite::memory:'));
         $grammar = new Grammar($connection);
@@ -26,7 +26,7 @@ class DatabaseQueryGrammarTest extends TestCase
         $this->assertSame('select * from "users"', $rawQuery);
     }
 
-    public function testWhereRawReturnsStringWhenStringPassed()
+    public function testWhereRawReturnsStringWhenStringPassed(): void
     {
         $connection = new Connection(new PDO('sqlite::memory:'));
         $grammar = new Grammar($connection);
@@ -40,7 +40,7 @@ class DatabaseQueryGrammarTest extends TestCase
         $this->assertSame('select * from "users"', $rawQuery);
     }
 
-    public function testCompileOrdersAcceptsExpression()
+    public function testCompileOrdersAcceptsExpression(): void
     {
         $connection = new Connection(new PDO('sqlite::memory:'));
         $grammar = new Grammar($connection);
@@ -57,7 +57,7 @@ class DatabaseQueryGrammarTest extends TestCase
         $this->assertSame('order by length("name") desc', strtolower($sql));
     }
 
-    public function testCompileOrdersAcceptsExpressionWithPlaceholders()
+    public function testCompileOrdersAcceptsExpressionWithPlaceholders(): void
     {
         $connection = new Connection(new PDO('sqlite::memory:'));
         $grammar = new Grammar($connection);

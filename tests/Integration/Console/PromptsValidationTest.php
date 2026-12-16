@@ -55,7 +55,7 @@ class DummyPromptsValidationCommand extends Command
 {
     protected $signature = 'prompts-validation-test';
 
-    public function handle()
+    public function handle(): void
     {
         text('What is your name?', validate: fn ($value): ?string => $value == '' ? 'Required!' : null);
     }
@@ -65,7 +65,7 @@ class DummyPromptsWithLaravelRulesCommand extends Command
 {
     protected $signature = 'prompts-laravel-rules-test';
 
-    public function handle()
+    public function handle(): void
     {
         text('What is your name?', validate: 'required');
     }
@@ -75,7 +75,7 @@ class DummyPromptsWithLaravelRulesCommandWithInlineMessagesAndAttributesCommand 
 {
     protected $signature = 'prompts-laravel-rules-inline-test';
 
-    public function handle()
+    public function handle(): void
     {
         text('What is your name?', validate: literal(
             rules: ['name' => 'required'],
@@ -89,7 +89,7 @@ class DummyPromptsWithLaravelRulesMessagesAndAttributesCommand extends Command
 {
     protected $signature = 'prompts-laravel-rules-messages-attributes-test';
 
-    public function handle()
+    public function handle(): void
     {
         text('What is your name?', validate: ['name' => 'required']);
     }

@@ -27,7 +27,7 @@ abstract class DatabaseTestCase extends TestCase
         parent::setUp();
     }
 
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $connection = $app['config']->get('database.default');
 

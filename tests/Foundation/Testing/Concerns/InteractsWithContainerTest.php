@@ -10,7 +10,7 @@ use stdClass;
 
 class InteractsWithContainerTest extends TestCase
 {
-    public function testWithoutViteBindsEmptyHandlerAndReturnsInstance()
+    public function testWithoutViteBindsEmptyHandlerAndReturnsInstance(): void
     {
         $instance = $this->withoutVite();
 
@@ -18,7 +18,7 @@ class InteractsWithContainerTest extends TestCase
         $this->assertSame($this, $instance);
     }
 
-    public function testWithoutViteHandlesReactRefresh()
+    public function testWithoutViteHandlesReactRefresh(): void
     {
         $instance = $this->withoutVite();
 
@@ -26,7 +26,7 @@ class InteractsWithContainerTest extends TestCase
         $this->assertSame($this, $instance);
     }
 
-    public function testWithoutViteHandlesAsset()
+    public function testWithoutViteHandlesAsset(): void
     {
         $instance = $this->withoutVite();
 
@@ -34,7 +34,7 @@ class InteractsWithContainerTest extends TestCase
         $this->assertSame($this, $instance);
     }
 
-    public function testWithViteRestoresOriginalHandlerAndReturnsInstance()
+    public function testWithViteRestoresOriginalHandlerAndReturnsInstance(): void
     {
         $handler = new stdClass;
         $this->app->instance(Vite::class, $handler);
@@ -54,7 +54,7 @@ class InteractsWithContainerTest extends TestCase
         $this->assertSame($this, $instance);
     }
 
-    public function testWithoutMixBindsEmptyHandlerAndReturnsInstance()
+    public function testWithoutMixBindsEmptyHandlerAndReturnsInstance(): void
     {
         $instance = $this->withoutMix();
 
@@ -62,7 +62,7 @@ class InteractsWithContainerTest extends TestCase
         $this->assertSame($this, $instance);
     }
 
-    public function testWithMixRestoresOriginalHandlerAndReturnsInstance()
+    public function testWithMixRestoresOriginalHandlerAndReturnsInstance(): void
     {
         $handler = new stdClass;
         $this->app->instance(Mix::class, $handler);
@@ -74,7 +74,7 @@ class InteractsWithContainerTest extends TestCase
         $this->assertSame($this, $instance);
     }
 
-    public function testWithoutDefer()
+    public function testWithoutDefer(): void
     {
         $called = [];
         defer(function () use (&$called): void {
@@ -95,7 +95,7 @@ class InteractsWithContainerTest extends TestCase
         $this->assertSame([2, 1], $called);
     }
 
-    public function testForgetMock()
+    public function testForgetMock(): void
     {
         $this->app->instance(InstanceStub::class, new class extends InstanceStub
         {

@@ -7,7 +7,7 @@ use Orchestra\Testbench\TestCase;
 
 class RefreshCommandTest extends TestCase
 {
-    public function testRefreshWithoutRealpath()
+    public function testRefreshWithoutRealpath(): void
     {
         $this->app->setBasePath(__DIR__);
 
@@ -18,7 +18,7 @@ class RefreshCommandTest extends TestCase
         $this->migrateRefreshWith($options);
     }
 
-    public function testRefreshWithRealpath()
+    public function testRefreshWithRealpath(): void
     {
         $options = [
             '--path' => realpath(__DIR__.'/Fixtures/'),
@@ -28,7 +28,7 @@ class RefreshCommandTest extends TestCase
         $this->migrateRefreshWith($options);
     }
 
-    private function migrateRefreshWith(array $options)
+    private function migrateRefreshWith(array $options): void
     {
         if ($this->app['config']->get('database.default') !== 'testing') {
             $this->artisan('db:wipe', ['--drop-views' => true]);

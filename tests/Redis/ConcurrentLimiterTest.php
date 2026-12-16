@@ -23,7 +23,7 @@ class ConcurrentLimiterTest extends TestCase
         $this->tearDownRedis();
     }
 
-    public function testItLocksTasksWhenNoSlotAvailable()
+    public function testItLocksTasksWhenNoSlotAvailable(): void
     {
         $store = [];
 
@@ -48,7 +48,7 @@ class ConcurrentLimiterTest extends TestCase
         $this->assertEquals([1, 2, 4], $store);
     }
 
-    public function testItReleasesLockAfterTaskFinishes()
+    public function testItReleasesLockAfterTaskFinishes(): void
     {
         $store = [];
 
@@ -61,7 +61,7 @@ class ConcurrentLimiterTest extends TestCase
         $this->assertEquals([1, 2, 3, 4], $store);
     }
 
-    public function testItReleasesLockIfTaskTookTooLong()
+    public function testItReleasesLockIfTaskTookTooLong(): void
     {
         $store = [];
 
@@ -88,7 +88,7 @@ class ConcurrentLimiterTest extends TestCase
         $this->assertEquals([1, 3], $store);
     }
 
-    public function testItFailsImmediatelyOrRetriesForAWhileBasedOnAGivenTimeout()
+    public function testItFailsImmediatelyOrRetriesForAWhileBasedOnAGivenTimeout(): void
     {
         $store = [];
 
@@ -113,7 +113,7 @@ class ConcurrentLimiterTest extends TestCase
         $this->assertEquals([1, 3], $store);
     }
 
-    public function testItFailsAfterRetryTimeout()
+    public function testItFailsAfterRetryTimeout(): void
     {
         $store = [];
 
@@ -134,7 +134,7 @@ class ConcurrentLimiterTest extends TestCase
         $this->assertEquals([1], $store);
     }
 
-    public function testItReleasesIfErrorIsThrown()
+    public function testItReleasesIfErrorIsThrown(): void
     {
         $store = [];
 

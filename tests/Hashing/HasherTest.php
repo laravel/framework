@@ -24,7 +24,7 @@ class HasherTest extends TestCase
         $this->hashManager = new HashManager($container);
     }
 
-    public function testEmptyHashedValueReturnsFalse()
+    public function testEmptyHashedValueReturnsFalse(): void
     {
         $hasher = new BcryptHasher();
         $this->assertFalse($hasher->check('password', ''));
@@ -34,7 +34,7 @@ class HasherTest extends TestCase
         $this->assertFalse($hasher->check('password', ''));
     }
 
-    public function testNullHashedValueReturnsFalse()
+    public function testNullHashedValueReturnsFalse(): void
     {
         $hasher = new BcryptHasher();
         $this->assertFalse($hasher->check('password', null));
@@ -44,7 +44,7 @@ class HasherTest extends TestCase
         $this->assertFalse($hasher->check('password', null));
     }
 
-    public function testBasicBcryptHashing()
+    public function testBasicBcryptHashing(): void
     {
         $hasher = new BcryptHasher;
         $value = $hasher->make('password');
@@ -57,14 +57,14 @@ class HasherTest extends TestCase
         $this->assertTrue($this->hashManager->isHashed($value));
     }
 
-    public function testBcryptValueTooLong()
+    public function testBcryptValueTooLong(): void
     {
         $this->expectException(\InvalidArgumentException::class);
         $hasher = new BcryptHasher(['limit' => 72]);
         $hasher->make(str_repeat('a', 73));
     }
 
-    public function testBasicArgon2iHashing()
+    public function testBasicArgon2iHashing(): void
     {
         $hasher = new ArgonHasher;
         $value = $hasher->make('password');
@@ -76,7 +76,7 @@ class HasherTest extends TestCase
         $this->assertTrue($this->hashManager->isHashed($value));
     }
 
-    public function testBasicArgon2idHashing()
+    public function testBasicArgon2idHashing(): void
     {
         $hasher = new Argon2IdHasher;
         $value = $hasher->make('password');
@@ -89,7 +89,7 @@ class HasherTest extends TestCase
     }
 
     #[Depends('testBasicBcryptHashing')]
-    public function testBasicBcryptVerification()
+    public function testBasicBcryptVerification(): void
     {
         $this->expectException(RuntimeException::class);
 
@@ -99,7 +99,7 @@ class HasherTest extends TestCase
     }
 
     #[Depends('testBasicArgon2iHashing')]
-    public function testBasicArgon2iVerification()
+    public function testBasicArgon2iVerification(): void
     {
         $this->expectException(RuntimeException::class);
 
@@ -109,7 +109,7 @@ class HasherTest extends TestCase
     }
 
     #[Depends('testBasicArgon2idHashing')]
-    public function testBasicArgon2idVerification()
+    public function testBasicArgon2idVerification(): void
     {
         $this->expectException(RuntimeException::class);
 
@@ -118,26 +118,26 @@ class HasherTest extends TestCase
         (new Argon2IdHasher(['verify' => true]))->check('password', $bcryptHashed);
     }
 
-    public function testIsHashedWithNonHashedValue()
+    public function testIsHashedWithNonHashedValue(): void
     {
         $this->assertFalse($this->hashManager->isHashed('foo'));
     }
 
-    public function testBasicBcryptNotSupported()
+    public function testBasicBcryptNotSupported(): void
     {
         $this->expectException(RuntimeException::class);
 
         (new BcryptHasher(['rounds' => 0]))->make('password');
     }
 
-    public function testBasicArgon2iNotSupported()
+    public function testBasicArgon2iNotSupported(): void
     {
         $this->expectException(RuntimeException::class);
 
         (new ArgonHasher(['time' => 0]))->make('password');
     }
 
-    public function testBasicArgon2idNotSupported()
+    public function testBasicArgon2idNotSupported(): void
     {
         $this->expectException(RuntimeException::class);
 

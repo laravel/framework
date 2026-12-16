@@ -15,7 +15,7 @@ include_once 'Fixtures/Enums.php';
 
 class ValidationRuleDoesntContainTest extends TestCase
 {
-    public function testItCorrectlyFormatsAStringVersionOfTheRule()
+    public function testItCorrectlyFormatsAStringVersionOfTheRule(): void
     {
         $rule = Rule::doesntContain('Taylor');
         $this->assertSame('doesnt_contain:"Taylor"', (string) $rule);
@@ -45,7 +45,7 @@ class ValidationRuleDoesntContainTest extends TestCase
         $this->assertSame('doesnt_contain:"""foo""","""bar""","""baz"""', (string) $rule);
     }
 
-    public function testDoesntContainValidation()
+    public function testDoesntContainValidation(): void
     {
         $trans = new Translator(new ArrayLoader, 'en');
 
@@ -92,7 +92,7 @@ class ValidationRuleDoesntContainTest extends TestCase
 
     #[TestWith([['0e123'], true])]
     #[TestWith([['0'], false])]
-    public function testDoesntContainRuleDoesNotUseLooseComparisons(array $value, bool $expectation)
+    public function testDoesntContainRuleDoesNotUseLooseComparisons(array $value, bool $expectation): void
     {
         $trans = new Translator(new ArrayLoader, 'en');
 
@@ -108,7 +108,7 @@ class ValidationRuleDoesntContainTest extends TestCase
     #[TestWith([[1.5], 'doesnt_contain:1.5'])]
     #[TestWith([[0], 'doesnt_contain:0'])]
     #[TestWith([[1], 'doesnt_contain:3,1'])]
-    public function testDoesntContainRuleFailsForTypedValues(array $value, string $rule)
+    public function testDoesntContainRuleFailsForTypedValues(array $value, string $rule): void
     {
         $trans = new Translator(new ArrayLoader, 'en');
 
@@ -117,7 +117,7 @@ class ValidationRuleDoesntContainTest extends TestCase
         $this->assertTrue($v->fails());
     }
 
-    public function testDoesntContainRuleFailsForTypedValuesUsingRuleObject()
+    public function testDoesntContainRuleFailsForTypedValuesUsingRuleObject(): void
     {
         $trans = new Translator(new ArrayLoader, 'en');
 
@@ -133,7 +133,7 @@ class ValidationRuleDoesntContainTest extends TestCase
     #[TestWith([[false], 'doesnt_contain:0'])]
     #[TestWith([[null], 'doesnt_contain:0'])]
     #[TestWith([[['1']], 'doesnt_contain:1'])]
-    public function testDoesntContainRulePassesForTypedValuesThatAreNotListed(array $value, string $rule)
+    public function testDoesntContainRulePassesForTypedValuesThatAreNotListed(array $value, string $rule): void
     {
         $trans = new Translator(new ArrayLoader, 'en');
 
@@ -142,7 +142,7 @@ class ValidationRuleDoesntContainTest extends TestCase
         $this->assertTrue($v->passes());
     }
 
-    public function testDoesntContainRuleHandlesObjects()
+    public function testDoesntContainRuleHandlesObjects(): void
     {
         $trans = new Translator(new ArrayLoader, 'en');
 

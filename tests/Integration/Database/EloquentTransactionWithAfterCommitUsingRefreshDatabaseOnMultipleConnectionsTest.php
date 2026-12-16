@@ -22,7 +22,7 @@ class EloquentTransactionWithAfterCommitUsingRefreshDatabaseOnMultipleConnection
         artisan($this, 'migrate', ['--database' => 'second']);
     }
 
-    public function testAfterCommitCallbacksAreCalledCorrectlyWhenNoAppTransaction()
+    public function testAfterCommitCallbacksAreCalledCorrectlyWhenNoAppTransaction(): void
     {
         $called = false;
 
@@ -33,7 +33,7 @@ class EloquentTransactionWithAfterCommitUsingRefreshDatabaseOnMultipleConnection
         $this->assertTrue($called);
     }
 
-    public function testAfterCommitCallbacksAreCalledWithWrappingTransactionsCorrectly()
+    public function testAfterCommitCallbacksAreCalledWithWrappingTransactionsCorrectly(): void
     {
         $calls = [];
 

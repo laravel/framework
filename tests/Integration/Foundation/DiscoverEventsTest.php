@@ -24,7 +24,7 @@ class DiscoverEventsTest extends TestCase
         parent::tearDown();
     }
 
-    public function testEventsCanBeDiscovered()
+    public function testEventsCanBeDiscovered(): void
     {
         class_alias(Listener::class, 'Tests\Integration\Foundation\Fixtures\EventDiscovery\Listeners\Listener');
         class_alias(AbstractListener::class, 'Tests\Integration\Foundation\Fixtures\EventDiscovery\Listeners\AbstractListener');
@@ -43,7 +43,7 @@ class DiscoverEventsTest extends TestCase
         ], $events);
     }
 
-    public function testUnionEventsCanBeDiscovered()
+    public function testUnionEventsCanBeDiscovered(): void
     {
         class_alias(UnionListener::class, 'Tests\Integration\Foundation\Fixtures\EventDiscovery\UnionListeners\UnionListener');
 
@@ -79,7 +79,7 @@ class DiscoverEventsTest extends TestCase
         ], $events);
     }
 
-    public function testListenersCanOptOutOfDiscovery()
+    public function testListenersCanOptOutOfDiscovery(): void
     {
         class_alias(RegisteredListener::class, 'Tests\Integration\Foundation\Fixtures\EventDiscovery\ShouldBeDiscoveredListeners\RegisteredListener');
         class_alias(SkippedListener::class, 'Tests\Integration\Foundation\Fixtures\EventDiscovery\ShouldBeDiscoveredListeners\SkippedListener');
@@ -100,7 +100,7 @@ class DiscoverEventsTest extends TestCase
         $this->assertSame([], $events);
     }
 
-    public function testEventsCanBeDiscoveredUsingCustomClassNameGuessing()
+    public function testEventsCanBeDiscoveredUsingCustomClassNameGuessing(): void
     {
         DiscoverEvents::guessClassNamesUsing(function (SplFileInfo $file, $basePath) {
             return (new Stringable($file->getRealPath()))

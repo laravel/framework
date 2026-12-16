@@ -30,7 +30,7 @@ use function strlen;
 #[RequiresPhpExtension('gd')]
 class GdDriverTest extends TestCase
 {
-    public function test_processes_cover()
+    public function test_processes_cover(): void
     {
         $driver = new GdDriver;
         $contents = $this->fakeImageContents(200, 200);
@@ -45,7 +45,7 @@ class GdDriverTest extends TestCase
         $this->assertSame(50, $height);
     }
 
-    public function test_processes_optimize_to_webp()
+    public function test_processes_optimize_to_webp(): void
     {
         $driver = new GdDriver;
 
@@ -56,7 +56,7 @@ class GdDriverTest extends TestCase
         $this->assertSame(IMAGETYPE_WEBP, getimagesizefromstring($result)[2]);
     }
 
-    public function test_processes_optimize_to_jpeg()
+    public function test_processes_optimize_to_jpeg(): void
     {
         $driver = new GdDriver;
 
@@ -67,7 +67,7 @@ class GdDriverTest extends TestCase
         $this->assertSame(IMAGETYPE_JPEG, getimagesizefromstring($result)[2]);
     }
 
-    public function test_processes_optimize_to_png()
+    public function test_processes_optimize_to_png(): void
     {
         $driver = new GdDriver;
 
@@ -78,7 +78,7 @@ class GdDriverTest extends TestCase
         $this->assertSame(IMAGETYPE_PNG, getimagesizefromstring($result)[2]);
     }
 
-    public function test_processes_optimize_to_gif()
+    public function test_processes_optimize_to_gif(): void
     {
         $driver = new GdDriver;
 
@@ -112,7 +112,7 @@ class GdDriverTest extends TestCase
         $this->assertSame([50, 25], array_slice(getimagesizefromstring($result), 0, 2));
     }
 
-    public function test_processes_optimize_to_bmp()
+    public function test_processes_optimize_to_bmp(): void
     {
         $driver = new GdDriver;
 
@@ -123,7 +123,7 @@ class GdDriverTest extends TestCase
         $this->assertSame(IMAGETYPE_BMP, getimagesizefromstring($result)[2]);
     }
 
-    public function test_processes_cover_and_optimize_together()
+    public function test_processes_cover_and_optimize_together(): void
     {
         $driver = new GdDriver;
         $contents = $this->fakeImageContents(300, 300);
@@ -139,7 +139,7 @@ class GdDriverTest extends TestCase
         $this->assertSame(IMAGETYPE_WEBP, $type);
     }
 
-    public function test_processes_contain()
+    public function test_processes_contain(): void
     {
         $driver = new GdDriver;
         $contents = $this->fakeImageContents(400, 200);
@@ -154,7 +154,7 @@ class GdDriverTest extends TestCase
         $this->assertSame(200, $height);
     }
 
-    public function test_processes_contain_with_dominant_background()
+    public function test_processes_contain_with_dominant_background(): void
     {
         $driver = new GdDriver;
         $contents = $this->solidColorImageContents(255, 0, 0, 400, 200);
@@ -169,7 +169,7 @@ class GdDriverTest extends TestCase
         $this->assertSame(200, $height);
     }
 
-    public function test_dominant_color_returns_hex_for_solid_image()
+    public function test_dominant_color_returns_hex_for_solid_image(): void
     {
         $driver = new GdDriver;
         $contents = $this->solidColorImageContents(0, 128, 255);
@@ -185,7 +185,7 @@ class GdDriverTest extends TestCase
         $this->assertSame('#0080ff', $driver->dominantColor($contents));
     }
 
-    public function test_processes_crop()
+    public function test_processes_crop(): void
     {
         $driver = new GdDriver;
         $contents = $this->fakeImageContents(400, 200);
@@ -200,7 +200,7 @@ class GdDriverTest extends TestCase
         $this->assertSame(50, $height);
     }
 
-    public function test_processes_resize()
+    public function test_processes_resize(): void
     {
         $driver = new GdDriver;
         $contents = $this->fakeImageContents(400, 200);
@@ -215,7 +215,7 @@ class GdDriverTest extends TestCase
         $this->assertSame(200, $height);
     }
 
-    public function test_processes_rotate()
+    public function test_processes_rotate(): void
     {
         $driver = new GdDriver;
         $contents = $this->fakeImageContents(100, 50);
@@ -230,7 +230,7 @@ class GdDriverTest extends TestCase
         $this->assertSame(100, $height);
     }
 
-    public function test_processes_rotate_with_dominant_background()
+    public function test_processes_rotate_with_dominant_background(): void
     {
         $driver = new GdDriver;
         $contents = $this->solidColorImageContents(0, 255, 0, 100, 50);
@@ -243,7 +243,7 @@ class GdDriverTest extends TestCase
         $this->assertNotFalse(getimagesizefromstring($result));
     }
 
-    public function test_processes_scale()
+    public function test_processes_scale(): void
     {
         $driver = new GdDriver;
         $contents = $this->fakeImageContents(400, 200);
@@ -258,7 +258,7 @@ class GdDriverTest extends TestCase
         $this->assertSame(100, $height);
     }
 
-    public function test_processes_scale_width_only()
+    public function test_processes_scale_width_only(): void
     {
         $driver = new GdDriver;
         $contents = $this->fakeImageContents(400, 200);
@@ -273,7 +273,7 @@ class GdDriverTest extends TestCase
         $this->assertSame(100, $height);
     }
 
-    public function test_processes_scale_height_only()
+    public function test_processes_scale_height_only(): void
     {
         $driver = new GdDriver;
         $contents = $this->fakeImageContents(400, 200);
@@ -288,7 +288,7 @@ class GdDriverTest extends TestCase
         $this->assertSame(100, $height);
     }
 
-    public function test_scale_does_not_upscale()
+    public function test_scale_does_not_upscale(): void
     {
         $driver = new GdDriver;
         $contents = $this->fakeImageContents(100, 80);
@@ -303,7 +303,7 @@ class GdDriverTest extends TestCase
         $this->assertSame(80, $height);
     }
 
-    public function test_format_conversion_preserves_dimensions()
+    public function test_format_conversion_preserves_dimensions(): void
     {
         $driver = new GdDriver;
         $contents = $this->fakeImageContents(300, 200);
@@ -318,7 +318,7 @@ class GdDriverTest extends TestCase
         $this->assertSame(200, $height);
     }
 
-    public function test_quality_preserves_dimensions()
+    public function test_quality_preserves_dimensions(): void
     {
         $driver = new GdDriver;
         $contents = $this->fakeImageContents(300, 200);
@@ -333,7 +333,7 @@ class GdDriverTest extends TestCase
         $this->assertSame(200, $height);
     }
 
-    public function test_processes_orient()
+    public function test_processes_orient(): void
     {
         $driver = new GdDriver;
         $contents = $this->fakeImageContents(100, 100);
@@ -348,7 +348,7 @@ class GdDriverTest extends TestCase
         $this->assertSame(100, $height);
     }
 
-    public function test_processes_blur()
+    public function test_processes_blur(): void
     {
         $driver = new GdDriver;
         $contents = $this->fakeImageContents(100, 100);
@@ -361,7 +361,7 @@ class GdDriverTest extends TestCase
         $this->assertNotSame($contents, $result);
     }
 
-    public function test_processes_grayscale()
+    public function test_processes_grayscale(): void
     {
         $driver = new GdDriver;
         $contents = $this->fakeImageContents(100, 100);
@@ -374,7 +374,7 @@ class GdDriverTest extends TestCase
         $this->assertNotSame($contents, $result);
     }
 
-    public function test_processes_sharpen()
+    public function test_processes_sharpen(): void
     {
         $driver = new GdDriver;
         $contents = $this->fakeImageContents(100, 100);
@@ -387,7 +387,7 @@ class GdDriverTest extends TestCase
         $this->assertNotSame($contents, $result);
     }
 
-    public function test_processes_flip_vertically()
+    public function test_processes_flip_vertically(): void
     {
         $driver = new GdDriver;
         $contents = $this->fakeImageContents(100, 100);
@@ -399,7 +399,7 @@ class GdDriverTest extends TestCase
         $this->assertNotEmpty($result);
     }
 
-    public function test_processes_flip_horizontally()
+    public function test_processes_flip_horizontally(): void
     {
         $driver = new GdDriver;
         $contents = $this->fakeImageContents(100, 100);
@@ -411,7 +411,7 @@ class GdDriverTest extends TestCase
         $this->assertNotEmpty($result);
     }
 
-    public function test_processes_custom_transformation()
+    public function test_processes_custom_transformation(): void
     {
         $driver = new GdDriver;
         $transformation = new class implements Transformation {
@@ -419,7 +419,7 @@ class GdDriverTest extends TestCase
         };
         $received = null;
 
-        $driver->transformUsing($transformation::class, function (ImageInterface $image, Transformation $transformation) use (&$received) {
+        $driver->transformUsing($transformation::class, function (ImageInterface $image, Transformation $transformation) use (&$received): ImageInterface {
             $received = $transformation;
 
             return $image->scaleDown(50, 50);
@@ -434,7 +434,7 @@ class GdDriverTest extends TestCase
         $this->assertSame(50, $height);
     }
 
-    public function test_throws_for_unsupported_input_format()
+    public function test_throws_for_unsupported_input_format(): void
     {
         $driver = new GdDriver;
 
@@ -443,7 +443,7 @@ class GdDriverTest extends TestCase
         $driver->process('not-an-image', new ImagePipeline);
     }
 
-    public function test_returns_image_without_options()
+    public function test_returns_image_without_options(): void
     {
         $driver = new GdDriver;
         $contents = $this->fakeImageContents(100, 100);
@@ -456,7 +456,7 @@ class GdDriverTest extends TestCase
         $this->assertSame(100, $height);
     }
 
-    public function test_quality_affects_file_size()
+    public function test_quality_affects_file_size(): void
     {
         $driver = new GdDriver;
         $contents = $this->fakeImageContents(100, 100);
@@ -470,7 +470,7 @@ class GdDriverTest extends TestCase
         $this->assertLessThan(strlen($highResult), strlen($lowResult));
     }
 
-    public function test_ensure_requirements_passes()
+    public function test_ensure_requirements_passes(): void
     {
         $driver = new GdDriver;
 
@@ -479,7 +479,7 @@ class GdDriverTest extends TestCase
         $this->assertTrue(true);
     }
 
-    public function test_dimensions_returns_the_decoded_size()
+    public function test_dimensions_returns_the_decoded_size(): void
     {
         $driver = new GdDriver;
         $contents = $driver->process($this->fakeImageContents(320, 240), $this->pipeline(new Cover(200, 150), format: 'png'));

@@ -9,7 +9,7 @@ use Orchestra\Testbench\TestCase;
 
 class HasMiddlewareTest extends TestCase
 {
-    public function test_has_middleware_is_respected()
+    public function test_has_middleware_is_respected(): void
     {
         $route = Route::get('/', [HasMiddlewareTestController::class, 'index']);
         $this->assertEquals(['all', 'only-index'], $route->controllerMiddleware());

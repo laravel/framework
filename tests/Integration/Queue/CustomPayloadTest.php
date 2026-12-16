@@ -37,9 +37,9 @@ class CustomPayloadTest extends TestCase
 
 class QueueServiceProvider extends ServiceProvider
 {
-    public function register()
+    public function register(): void
     {
-        $this->app->bind('one.time.password', function () {
+        $this->app->bind('one.time.password', function (): int {
             return random_int(1, 10);
         });
 

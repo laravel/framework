@@ -32,7 +32,7 @@ class PruneCommandTest extends TestCase
         Application::setInstance($container = new Application(__DIR__.'/Fixtures/Pruning'));
 
         Closure::bind(
-            fn () => $this->namespace = 'Illuminate\\Tests\\Database\\Fixtures\\Pruning\\',
+            fn (): string => $this->namespace = 'Illuminate\\Tests\\Database\\Fixtures\\Pruning\\',
             $container,
             Application::class,
         )();

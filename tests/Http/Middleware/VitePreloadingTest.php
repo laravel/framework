@@ -19,7 +19,7 @@ class VitePreloadingTest extends TestCase
         Facade::clearResolvedInstances();
     }
 
-    public function testItDoesNotSetLinkTagWhenNoTagsHaveBeenPreloaded()
+    public function testItDoesNotSetLinkTagWhenNoTagsHaveBeenPreloaded(): void
     {
         $app = new Container;
         $app->instance(Vite::class, new class extends Vite
@@ -35,7 +35,7 @@ class VitePreloadingTest extends TestCase
         $this->assertNull($response->headers->get('Link'));
     }
 
-    public function testItAddsPreloadLinkHeader()
+    public function testItAddsPreloadLinkHeader(): void
     {
         $app = new Container;
         $app->instance(Vite::class, new class extends Vite
@@ -59,7 +59,7 @@ class VitePreloadingTest extends TestCase
         );
     }
 
-    public function testItDoesNotAttachHeadersToNonIlluminateResponses()
+    public function testItDoesNotAttachHeadersToNonIlluminateResponses(): void
     {
         $app = new Container;
         $app->instance(Vite::class, new class extends Vite
@@ -80,7 +80,7 @@ class VitePreloadingTest extends TestCase
         $this->assertNull($response->headers->get('Link'));
     }
 
-    public function testItDoesNotOverwriteOtherLinkHeaders()
+    public function testItDoesNotOverwriteOtherLinkHeaders(): void
     {
         $app = new Container;
         $app->instance(Vite::class, new class extends Vite
@@ -107,7 +107,7 @@ class VitePreloadingTest extends TestCase
         );
     }
 
-    public function testItCanLimitNumberOfAssetsPreloaded()
+    public function testItCanLimitNumberOfAssetsPreloaded(): void
     {
         $app = new Container;
         $app->instance(Vite::class, new class extends Vite
@@ -143,7 +143,7 @@ class VitePreloadingTest extends TestCase
         );
     }
 
-    public function testFontPreloadEntriesResultInLinkHeaders()
+    public function testFontPreloadEntriesResultInLinkHeaders(): void
     {
         $app = new Container;
         $app->instance(Vite::class, new class extends Vite
@@ -169,7 +169,7 @@ class VitePreloadingTest extends TestCase
         );
     }
 
-    public function testFontPreloadsDoNotOverwriteExistingJsPreloads()
+    public function testFontPreloadsDoNotOverwriteExistingJsPreloads(): void
     {
         $app = new Container;
         $app->instance(Vite::class, new class extends Vite
@@ -200,7 +200,7 @@ class VitePreloadingTest extends TestCase
         );
     }
 
-    public function testLimitAppliesToCombinedJsAndFontPreloads()
+    public function testLimitAppliesToCombinedJsAndFontPreloads(): void
     {
         $app = new Container;
         $app->instance(Vite::class, new class extends Vite
@@ -231,7 +231,7 @@ class VitePreloadingTest extends TestCase
         );
     }
 
-    public function test_it_can_configure_the_middleware()
+    public function test_it_can_configure_the_middleware(): void
     {
         $definition = AddLinkHeadersForPreloadedAssets::using(limit: 5);
 

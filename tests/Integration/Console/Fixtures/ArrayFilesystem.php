@@ -73,7 +73,7 @@ class ArrayFilesystem extends Filesystem
         return strlen($contents);
     }
 
-    public function delete($paths)
+    public function delete($paths): bool
     {
         foreach ((array) $paths as $path) {
             $this->deletes[] = $path;

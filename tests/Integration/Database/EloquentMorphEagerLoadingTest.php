@@ -57,7 +57,7 @@ class EloquentMorphEagerLoadingTest extends DatabaseTestCase
         (new Action)->target()->associate($user2)->save();
     }
 
-    public function testWithMorphLoading()
+    public function testWithMorphLoading(): void
     {
         $comments = Comment::query()
             ->with(['commentable' => function (MorphTo $morphTo): void {
@@ -74,7 +74,7 @@ class EloquentMorphEagerLoadingTest extends DatabaseTestCase
         $this->assertInstanceOf(Video::class, $comments[1]->getRelation('commentable'));
     }
 
-    public function testWithMorphLoadingWithMorphMap()
+    public function testWithMorphLoadingWithMorphMap(): void
     {
         Relation::morphMap(['post' => Post::class]);
 
@@ -95,7 +95,7 @@ class EloquentMorphEagerLoadingTest extends DatabaseTestCase
         }
     }
 
-    public function testWithMorphLoadingWithSingleRelation()
+    public function testWithMorphLoadingWithSingleRelation(): void
     {
         $comments = Comment::query()
             ->with(['commentable' => function (MorphTo $morphTo): void {
@@ -107,7 +107,7 @@ class EloquentMorphEagerLoadingTest extends DatabaseTestCase
         $this->assertTrue($comments[0]->commentable->relationLoaded('user'));
     }
 
-    public function testMorphLoadingMixedWithTrashedRelations()
+    public function testMorphLoadingMixedWithTrashedRelations(): void
     {
         $action = Action::query()
             ->with('target')
@@ -121,7 +121,7 @@ class EloquentMorphEagerLoadingTest extends DatabaseTestCase
         $this->assertInstanceOf(User::class, $action[1]->getRelation('target'));
     }
 
-    public function testMorphWithTrashedRelationLazyLoading()
+    public function testMorphWithTrashedRelationLazyLoading(): void
     {
         $deletedUser = User::forceCreate(['deleted_at' => Carbon::now()]);
 

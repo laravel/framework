@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 class CursorPaginatorTest extends TestCase
 {
-    public function testReturnsRelevantContextInformation()
+    public function testReturnsRelevantContextInformation(): void
     {
         $p = new CursorPaginator($array = [['id' => 1], ['id' => 2], ['id' => 3]], 2, null, [
             'parameters' => ['id'],
@@ -32,7 +32,7 @@ class CursorPaginatorTest extends TestCase
         $this->assertEquals($pageInfo, $p->toArray());
     }
 
-    public function testPaginatorRemovesTrailingSlashes()
+    public function testPaginatorRemovesTrailingSlashes(): void
     {
         $p = new CursorPaginator($array = [['id' => 4], ['id' => 5], ['id' => 6]], 2, null,
             ['path' => 'http://website.com/test/', 'parameters' => ['id']]);
@@ -40,7 +40,7 @@ class CursorPaginatorTest extends TestCase
         $this->assertSame('http://website.com/test?cursor='.$this->getCursor(['id' => 5]), $p->nextPageUrl());
     }
 
-    public function testPaginatorGeneratesUrlsWithoutTrailingSlash()
+    public function testPaginatorGeneratesUrlsWithoutTrailingSlash(): void
     {
         $p = new CursorPaginator($array = [['id' => 4], ['id' => 5], ['id' => 6]], 2, null,
             ['path' => 'http://website.com/test', 'parameters' => ['id']]);
@@ -48,7 +48,7 @@ class CursorPaginatorTest extends TestCase
         $this->assertSame('http://website.com/test?cursor='.$this->getCursor(['id' => 5]), $p->nextPageUrl());
     }
 
-    public function testItRetrievesThePaginatorOptions()
+    public function testItRetrievesThePaginatorOptions(): void
     {
         $p = new CursorPaginator($array = [['id' => 4], ['id' => 5], ['id' => 6]], 2, null,
             $options = ['path' => 'http://website.com/test', 'parameters' => ['id']]);
@@ -56,7 +56,7 @@ class CursorPaginatorTest extends TestCase
         $this->assertSame($p->getOptions(), $options);
     }
 
-    public function testPaginatorReturnsPath()
+    public function testPaginatorReturnsPath(): void
     {
         $p = new CursorPaginator($array = [['id' => 4], ['id' => 5], ['id' => 6]], 2, null,
             $options = ['path' => 'http://website.com/test', 'parameters' => ['id']]);
@@ -64,7 +64,7 @@ class CursorPaginatorTest extends TestCase
         $this->assertSame('http://website.com/test', $p->path());
     }
 
-    public function testCanTransformPaginatorItems()
+    public function testCanTransformPaginatorItems(): void
     {
         $p = new CursorPaginator($array = [['id' => 4], ['id' => 5], ['id' => 6]], 2, null,
             $options = ['path' => 'http://website.com/test', 'parameters' => ['id']]);
@@ -79,7 +79,7 @@ class CursorPaginatorTest extends TestCase
         $this->assertSame([['id' => 6], ['id' => 7]], $p->items());
     }
 
-    public function testCursorPaginatorOnFirstAndLastPage()
+    public function testCursorPaginatorOnFirstAndLastPage(): void
     {
         $paginator = new CursorPaginator([['id' => 1], ['id' => 2], ['id' => 3], ['id' => 4]], 2, null, [
             'parameters' => ['id'],
@@ -115,7 +115,7 @@ class CursorPaginatorTest extends TestCase
         $this->assertSame([['id' => 3], ['id' => 4]], $previous->items());
     }
 
-    public function testReturnEmptyCursorWhenItemsAreEmpty()
+    public function testReturnEmptyCursorWhenItemsAreEmpty(): void
     {
         $cursor = new Cursor(['id' => 25], true);
 
@@ -138,7 +138,7 @@ class CursorPaginatorTest extends TestCase
         ], $p->toArray());
     }
 
-    public function testCursorPaginatorToJson()
+    public function testCursorPaginatorToJson(): void
     {
         $paginator = new CursorPaginator([['id' => 1], ['id' => 2], ['id' => 3], ['id' => 4]], 2, null);
         $results = $paginator->toJson();
@@ -148,7 +148,7 @@ class CursorPaginatorTest extends TestCase
         $this->assertSame($expected, $results);
     }
 
-    public function testCursorPaginatorToPrettyJson()
+    public function testCursorPaginatorToPrettyJson(): void
     {
         $paginator = new CursorPaginator([['id' => '1'], ['id' => '2'], ['id' => '3'], ['id' => '4']], 2, null);
         $results = $paginator->toPrettyJson();

@@ -7,7 +7,7 @@ use PHPUnit\Framework\TestCase;
 
 class SupportNamespacedItemResolverTest extends TestCase
 {
-    public function testResolution()
+    public function testResolution(): void
     {
         $r = new NamespacedItemResolver;
 
@@ -17,7 +17,7 @@ class SupportNamespacedItemResolverTest extends TestCase
         $this->assertEquals([null, 'bar', null], $r->parseKey('bar'));
     }
 
-    public function testParsedItemsAreCached()
+    public function testParsedItemsAreCached(): void
     {
         $r = $this->getMockBuilder(NamespacedItemResolver::class)->onlyMethods(['parseBasicSegments', 'parseNamespacedSegments'])->getMock();
         $r->setParsedKey('foo.bar', ['foo']);
@@ -27,7 +27,7 @@ class SupportNamespacedItemResolverTest extends TestCase
         $this->assertEquals(['foo'], $r->parseKey('foo.bar'));
     }
 
-    public function testParsedItemsMayBeFlushed()
+    public function testParsedItemsMayBeFlushed(): void
     {
         $r = new NamespacedItemResolver;
         $r->setParsedKey('foo.bar', ['stale']);

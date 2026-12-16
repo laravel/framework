@@ -52,7 +52,7 @@ class CacheSchedulingMutexTest extends TestCase
         return $this->event->mutexName().$this->time->format('Hi');
     }
 
-    public function testMutexReceivesCorrectCreate()
+    public function testMutexReceivesCorrectCreate(): void
     {
         $this->cacheFactory->repository = $this->storageRepository();
 
@@ -60,7 +60,7 @@ class CacheSchedulingMutexTest extends TestCase
         $this->assertTrue($this->cacheFactory->repository->has($this->mutexName()));
     }
 
-    public function testCanUseCustomConnection()
+    public function testCanUseCustomConnection(): void
     {
         $this->cacheFactory->repository = $this->storageRepository();
         $this->cacheMutex->useStore('test');
@@ -69,7 +69,7 @@ class CacheSchedulingMutexTest extends TestCase
         $this->assertSame('test', $this->cacheFactory->name);
     }
 
-    public function testPreventsMultipleRuns()
+    public function testPreventsMultipleRuns(): void
     {
         $repository = $this->storageRepository();
         $repository->add($this->mutexName(), true, 3600);
@@ -78,14 +78,14 @@ class CacheSchedulingMutexTest extends TestCase
         $this->assertFalse($this->cacheMutex->create($this->event, $this->time));
     }
 
-    public function testChecksForNonRunSchedule()
+    public function testChecksForNonRunSchedule(): void
     {
         $this->cacheFactory->repository = $this->storageRepository();
 
         $this->assertFalse($this->cacheMutex->exists($this->event, $this->time));
     }
 
-    public function testChecksForAlreadyRunSchedule()
+    public function testChecksForAlreadyRunSchedule(): void
     {
         $repository = $this->storageRepository();
         $repository->add($this->mutexName(), true, 3600);
@@ -94,14 +94,14 @@ class CacheSchedulingMutexTest extends TestCase
         $this->assertTrue($this->cacheMutex->exists($this->event, $this->time));
     }
 
-    public function testMutexReceivesCorrectCreateWithLockProvider()
+    public function testMutexReceivesCorrectCreateWithLockProvider(): void
     {
         $this->cacheFactory->repository = new Repository(new ArrayStore);
 
         $this->assertTrue($this->cacheMutex->create($this->event, $this->time));
     }
 
-    public function testPreventsMultipleRunsWithLockProvider()
+    public function testPreventsMultipleRunsWithLockProvider(): void
     {
         $this->cacheFactory->repository = new Repository(new ArrayStore);
 
@@ -111,14 +111,14 @@ class CacheSchedulingMutexTest extends TestCase
         $this->assertFalse($this->cacheMutex->create($this->event, $this->time));
     }
 
-    public function testChecksForNonRunScheduleWithLockProvider()
+    public function testChecksForNonRunScheduleWithLockProvider(): void
     {
         $this->cacheFactory->repository = new Repository(new ArrayStore);
 
         $this->assertFalse($this->cacheMutex->exists($this->event, $this->time));
     }
 
-    public function testChecksForAlreadyRunScheduleWithLockProvider()
+    public function testChecksForAlreadyRunScheduleWithLockProvider(): void
     {
         $this->cacheFactory->repository = new Repository(new ArrayStore);
 

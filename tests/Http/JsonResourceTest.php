@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
 
 class JsonResourceTest extends TestCase
 {
-    public function testJsonResourceNullAttributes()
+    public function testJsonResourceNullAttributes(): void
     {
         $model = new class extends Model {
         };

@@ -21,7 +21,7 @@ class SerializableClosureV1CacheRouteTest extends TestCase
 
     /** {@inheritDoc} */
     #[\Override]
-    protected function getPackageProviders($app)
+    protected function getPackageProviders($app): array
     {
         return [
             \Illuminate\Foundation\Support\Providers\RouteServiceProvider::class,
@@ -42,7 +42,7 @@ class SerializableClosureV1CacheRouteTest extends TestCase
         unset($_ENV['APP_ROUTES_CACHE']);
     }
 
-    public function testItCanUseCachedRouteFromSerializableClosureV1()
+    public function testItCanUseCachedRouteFromSerializableClosureV1(): void
     {
         $user = UserFactory::new()->create();
 

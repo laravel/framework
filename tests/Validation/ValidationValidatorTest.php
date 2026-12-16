@@ -490,7 +490,7 @@ class ValidationValidatorTest extends TestCase
         $trans = $this->getIlluminateArrayTranslator();
         $trans->addLines(['validation.required' => 'foo bar'], 'en');
         $v = new Validator($trans, ['name' => ''], ['name' => 'Required']);
-        $v->addReplacer('required', function ($message, $attribute, $rule, $parameters) {
+        $v->addReplacer('required', function ($message, $attribute, $rule, $parameters): array|string {
             return str_replace('bar', 'taylor', $message);
         });
         $this->assertFalse($v->passes());
@@ -727,6 +727,23 @@ class ValidationValidatorTest extends TestCase
         $this->assertFalse($v->passes());
         $v->messages()->setFormat(':message');
         $this->assertSame('empty is not a valid email', $v->messages()->first('email'));
+    }
+
+    public function testUnlessRulesRespectPlaceholderCase()
+    {
+        $trans = $this->getIlluminateArrayTranslator();
+        $trans->addLines([
+            'validation.missing_unless' => 'Missing unless :Other is :value.',
+            'validation.present_unless' => 'Present unless :other is :VALUE.',
+        ], 'en');
+
+        $v = new Validator($trans, ['status' => 'draft', 'title' => 'Example'], [
+            'title' => 'missing_unless:status,published',
+            'body' => 'present_unless:status,published',
+        ]);
+
+        $this->assertSame('Missing unless Status is published.', $v->errors()->first('title'));
+        $this->assertSame('Present unless status is PUBLISHED.', $v->errors()->first('body'));
     }
 
     public function testCapitalizedDisplayableValuesAreReplaced()
@@ -1000,7 +1017,7 @@ class ValidationValidatorTest extends TestCase
 
             return $value[0] == $other[0];
         });
-        $v->addReplacer('alliteration', function ($message, $attribute, $rule, $parameters, $validator) {
+        $v->addReplacer('alliteration', function ($message, $attribute, $rule, $parameters, $validator): array|string {
             return str_replace(':other', $validator->getDisplayableAttribute($parameters[0]), $message);
         });
         $this->assertFalse($v->passes());
@@ -1017,7 +1034,7 @@ class ValidationValidatorTest extends TestCase
 
             return $value[0] == $other[0];
         });
-        $v->addReplacer('alliteration', function ($message, $attribute, $rule, $parameters, $validator) {
+        $v->addReplacer('alliteration', function ($message, $attribute, $rule, $parameters, $validator): array|string {
             return str_replace(':other', $validator->getDisplayableAttribute($parameters[0]), $message);
         });
         $this->assertFalse($v->passes());
@@ -8982,7 +8999,7 @@ class ValidationValidatorTest extends TestCase
                     {
                         protected $data;
 
-                        public function setData($data)
+                        public function setData($data): void
                         {
                             $this->data = $data;
                         }
@@ -9012,7 +9029,7 @@ class ValidationValidatorTest extends TestCase
                     {
                         protected $data;
 
-                        public function setData($data)
+                        public function setData($data): void
                         {
                             $this->data = $data;
                         }
@@ -9046,7 +9063,7 @@ class ValidationValidatorTest extends TestCase
                     {
                         protected $validator;
 
-                        public function setValidator($validator)
+                        public function setValidator($validator): void
                         {
                             $this->validator = $validator;
                         }
@@ -9082,7 +9099,7 @@ class ValidationValidatorTest extends TestCase
                     {
                         protected $validator;
 
-                        public function setValidator($validator)
+                        public function setValidator($validator): void
                         {
                             $this->validator = $validator;
                         }
@@ -9119,7 +9136,7 @@ class ValidationValidatorTest extends TestCase
                     {
                         protected $validator;
 
-                        public function setValidator($validator)
+                        public function setValidator($validator): void
                         {
                             $this->validator = $validator;
                         }

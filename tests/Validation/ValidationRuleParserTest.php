@@ -13,7 +13,7 @@ class ValidationRuleParserTest extends TestCase
     /**
      * Test that parameterized rules are prepared without being stringified.
      */
-    public function testParameterizedRulesAreNotStringified()
+    public function testParameterizedRulesAreNotStringified(): void
     {
         $rule = new class implements ParameterizedRule
         {
@@ -41,7 +41,7 @@ class ValidationRuleParserTest extends TestCase
         $this->assertSame(['AcceptedIf', ['other', 'foo\\",bar']], ValidationRuleParser::parse($rule));
     }
 
-    public function testConditionalRulesAreProperlyExpandedAndFiltered()
+    public function testConditionalRulesAreProperlyExpandedAndFiltered(): void
     {
         $isAdmin = true;
 
@@ -82,7 +82,7 @@ class ValidationRuleParserTest extends TestCase
         ], $rules);
     }
 
-    public function testEmptyRulesArePreserved()
+    public function testEmptyRulesArePreserved(): void
     {
         $isAdmin = true;
 
@@ -101,14 +101,14 @@ class ValidationRuleParserTest extends TestCase
         ], $rules);
     }
 
-    public function testEmptyRulesCanBeExploded()
+    public function testEmptyRulesCanBeExploded(): void
     {
         $parser = new ValidationRuleParser(['foo' => 'bar']);
 
         $this->assertIsObject($parser->explode(['foo' => []]));
     }
 
-    public function testConditionalRulesWithDefault()
+    public function testConditionalRulesWithDefault(): void
     {
         $isAdmin = true;
 
@@ -129,7 +129,7 @@ class ValidationRuleParserTest extends TestCase
         ], $rules);
     }
 
-    public function testEmptyConditionalRulesArePreserved()
+    public function testEmptyConditionalRulesArePreserved(): void
     {
         $isAdmin = true;
 
@@ -146,7 +146,7 @@ class ValidationRuleParserTest extends TestCase
         ], $rules);
     }
 
-    public function testExplodeFailsParsingSingleRegexRuleContainingPipe()
+    public function testExplodeFailsParsingSingleRegexRuleContainingPipe(): void
     {
         $data = ['items' => [['type' => 'foo']]];
 
@@ -158,7 +158,7 @@ class ValidationRuleParserTest extends TestCase
         $this->assertSame('bar)$/i', $exploded->rules['items.0.type'][1]);
     }
 
-    public function testExplodeProperlyParsesSingleRegexRuleNotContainingPipe()
+    public function testExplodeProperlyParsesSingleRegexRuleNotContainingPipe(): void
     {
         $data = ['items' => [['type' => 'foo']]];
 
@@ -170,7 +170,7 @@ class ValidationRuleParserTest extends TestCase
         $this->assertSame('max:20', $exploded->rules['items.0.type'][1]);
     }
 
-    public function testExplodeProperlyParsesRegexWithArrayOfRules()
+    public function testExplodeProperlyParsesRegexWithArrayOfRules(): void
     {
         $data = ['items' => [['type' => 'foo']]];
 
@@ -182,7 +182,7 @@ class ValidationRuleParserTest extends TestCase
         $this->assertSame('regex:/^(foo|bar)$/i', $exploded->rules['items.0.type'][1]);
     }
 
-    public function testExplodeProperlyParsesRegexThatDoesNotContainPipe()
+    public function testExplodeProperlyParsesRegexThatDoesNotContainPipe(): void
     {
         $data = ['items' => [['type' => 'foo']]];
 
@@ -194,7 +194,7 @@ class ValidationRuleParserTest extends TestCase
         $this->assertSame('regex:/^(bar)$/i', $exploded->rules['items.0.type'][1]);
     }
 
-    public function testExplodeFailsParsingRegexWithOtherRulesInSingleString()
+    public function testExplodeFailsParsingRegexWithOtherRulesInSingleString(): void
     {
         $data = ['items' => [['type' => 'foo']]];
 
@@ -207,7 +207,7 @@ class ValidationRuleParserTest extends TestCase
         $this->assertSame('bar)$/i', $exploded->rules['items.0.type'][2]);
     }
 
-    public function testExplodeGeneratesNestedRules()
+    public function testExplodeGeneratesNestedRules(): void
     {
         $parser = (new ValidationRuleParser([
             'users' => [
@@ -230,7 +230,7 @@ class ValidationRuleParserTest extends TestCase
         $this->assertEquals(['users.*.name' => ['users.0.name']], $results->implicitAttributes);
     }
 
-    public function testExplodeGeneratesNestedRulesForNonNestedData()
+    public function testExplodeGeneratesNestedRulesForNonNestedData(): void
     {
         $parser = (new ValidationRuleParser([
             'name' => 'Taylor Otwell',
@@ -252,7 +252,7 @@ class ValidationRuleParserTest extends TestCase
         $this->assertSame([], $results->implicitAttributes);
     }
 
-    public function testExplodeHandlesForwardSlashesInWildcardRule()
+    public function testExplodeHandlesForwardSlashesInWildcardRule(): void
     {
         $parser = (new ValidationRuleParser([
             'redirects' => [
@@ -274,7 +274,7 @@ class ValidationRuleParserTest extends TestCase
         ], $results->implicitAttributes);
     }
 
-    public function testExplodeHandlesArraysOfNestedRules()
+    public function testExplodeHandlesArraysOfNestedRules(): void
     {
         $parser = (new ValidationRuleParser([
             'users' => [
@@ -312,7 +312,7 @@ class ValidationRuleParserTest extends TestCase
         ], $results->implicitAttributes);
     }
 
-    public function testExplodeHandlesRecursivelyNestedRules()
+    public function testExplodeHandlesRecursivelyNestedRules(): void
     {
         $parser = (new ValidationRuleParser([
             'users' => [['name' => 'Taylor Otwell']],
@@ -344,7 +344,7 @@ class ValidationRuleParserTest extends TestCase
         $this->assertEquals(['users.*.name' => ['users.0.name']], $results->implicitAttributes);
     }
 
-    public function testExplodeHandlesSegmentingNestedRules()
+    public function testExplodeHandlesSegmentingNestedRules(): void
     {
         $parser = (new ValidationRuleParser([
             'items' => [
@@ -384,7 +384,7 @@ class ValidationRuleParserTest extends TestCase
         ], $results->implicitAttributes);
     }
 
-    public function testExplodeHandlesStringDateRule()
+    public function testExplodeHandlesStringDateRule(): void
     {
         $parser = (new ValidationRuleParser([
             'date' => '2021-01-01',
@@ -404,7 +404,7 @@ class ValidationRuleParserTest extends TestCase
         ], $results->rules);
     }
 
-    public function testExplodeHandlesDateRule()
+    public function testExplodeHandlesDateRule(): void
     {
         $parser = (new ValidationRuleParser([
             'date' => '2021-01-01',
@@ -423,7 +423,7 @@ class ValidationRuleParserTest extends TestCase
         ], $results->rules);
     }
 
-    public function testExplodeHandlesDateRuleWithAdditionalRules()
+    public function testExplodeHandlesDateRuleWithAdditionalRules(): void
     {
         $parser = (new ValidationRuleParser([
             'date' => '2021-01-01',
@@ -443,7 +443,7 @@ class ValidationRuleParserTest extends TestCase
         ], $results->rules);
     }
 
-    public function testExplodeHandlesNumericStringRule()
+    public function testExplodeHandlesNumericStringRule(): void
     {
         $parser = (new ValidationRuleParser([
             'number' => 42,
@@ -463,7 +463,7 @@ class ValidationRuleParserTest extends TestCase
         ], $results->rules);
     }
 
-    public function testExplodeHandlesNumericRule()
+    public function testExplodeHandlesNumericRule(): void
     {
         $parser = (new ValidationRuleParser([
             'number' => 42,
@@ -482,7 +482,7 @@ class ValidationRuleParserTest extends TestCase
         ], $results->rules);
     }
 
-    public function testExplodeHandlesNumericRuleWithAdditionalRules()
+    public function testExplodeHandlesNumericRuleWithAdditionalRules(): void
     {
         $parser = (new ValidationRuleParser([
             'number' => 42,
@@ -502,7 +502,7 @@ class ValidationRuleParserTest extends TestCase
         ], $results->rules);
     }
 
-    public function testExplodeHandlesArrayRuleWithAdditionalRules()
+    public function testExplodeHandlesArrayRuleWithAdditionalRules(): void
     {
         $parser = (new ValidationRuleParser([
             'items' => ['foo'],
@@ -523,7 +523,7 @@ class ValidationRuleParserTest extends TestCase
         ], $results->rules);
     }
 
-    public function testExplodeHandlesArrayRuleWithAdditionalRulesInAnArray()
+    public function testExplodeHandlesArrayRuleWithAdditionalRulesInAnArray(): void
     {
         $parser = (new ValidationRuleParser([
             'items' => ['key_1' => 'foo'],

@@ -10,21 +10,21 @@ use PHPUnit\Framework\TestCase;
 
 class DatabaseConcernsHasAttributesTest extends TestCase
 {
-    public function testWithoutConstructor()
+    public function testWithoutConstructor(): void
     {
         $instance = new HasAttributesWithoutConstructor();
         $attributes = $instance->getMutatedAttributes();
         $this->assertEquals(['some_attribute'], $attributes);
     }
 
-    public function testWithConstructorArguments()
+    public function testWithConstructorArguments(): void
     {
         $instance = new HasAttributesWithConstructorArguments(null);
         $attributes = $instance->getMutatedAttributes();
         $this->assertEquals(['some_attribute'], $attributes);
     }
 
-    public function testRelationsToArray()
+    public function testRelationsToArray(): void
     {
         $model = new class extends Model {
         };
@@ -38,7 +38,7 @@ class DatabaseConcernsHasAttributesTest extends TestCase
         ], $model->relationsToArray());
     }
 
-    public function testCastingEmptyStringToArrayDoesNotError()
+    public function testCastingEmptyStringToArrayDoesNotError(): void
     {
         json_decode('[]');
 
@@ -48,7 +48,7 @@ class DatabaseConcernsHasAttributesTest extends TestCase
         $this->assertSame(JSON_ERROR_NONE, json_last_error());
     }
 
-    public function testUnsettingCachedAttribute()
+    public function testUnsettingCachedAttribute(): void
     {
         $instance = new HasCacheableAttributeWithAccessor();
         $this->assertSame('foo', $instance->getAttribute('cacheableProperty'));

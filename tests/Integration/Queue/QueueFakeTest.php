@@ -14,7 +14,7 @@ class QueueFakeTest extends TestCase
         $app['config']->set('queue.default', 'sync');
     }
 
-    public function testFakeFor()
+    public function testFakeFor(): void
     {
         Queue::fakeFor(function (): void {
             Queue::push(new QueueFakeTestJob);
@@ -22,7 +22,7 @@ class QueueFakeTest extends TestCase
         });
     }
 
-    public function testFakeExceptFor()
+    public function testFakeExceptFor(): void
     {
         Queue::fakeExceptFor(function (): void {
             Queue::push(new QueueFakeTestJob);
@@ -33,14 +33,14 @@ class QueueFakeTest extends TestCase
         }, [QueueFakeTestJob::class]);
     }
 
-    public function testFakeExcept()
+    public function testFakeExcept(): void
     {
         $fake = Queue::fakeExcept([QueueFakeTestJob::class]);
 
         $this->assertInstanceOf(QueueFake::class, $fake);
     }
 
-    public function testFakeForReturnValue()
+    public function testFakeForReturnValue(): void
     {
         $result = Queue::fakeFor(function (): string {
             return 'test-value';
@@ -49,7 +49,7 @@ class QueueFakeTest extends TestCase
         $this->assertSame('test-value', $result);
     }
 
-    public function testFakeExceptForReturnValue()
+    public function testFakeExceptForReturnValue(): void
     {
         $result = Queue::fakeExceptFor(function (): string {
             return 'test-value';

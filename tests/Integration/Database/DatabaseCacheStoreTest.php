@@ -15,7 +15,7 @@ use function count;
 #[WithMigration('cache')]
 class DatabaseCacheStoreTest extends DatabaseTestCase
 {
-    public function testValueCanStoreNewCache()
+    public function testValueCanStoreNewCache(): void
     {
         $store = $this->getStore();
 
@@ -24,7 +24,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         $this->assertSame('bar', $store->get('foo'));
     }
 
-    public function testPutOperationShouldNotStoreExpired()
+    public function testPutOperationShouldNotStoreExpired(): void
     {
         $store = $this->getStore();
 
@@ -33,7 +33,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         $this->assertDatabaseMissing($this->getCacheTableName(), ['key' => $this->withCachePrefix('foo')]);
     }
 
-    public function testValueCanUpdateExistCache()
+    public function testValueCanUpdateExistCache(): void
     {
         $store = $this->getStore();
 
@@ -43,7 +43,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         $this->assertSame('new-bar', $store->get('foo'));
     }
 
-    public function testValueCanUpdateExistCacheInTransaction()
+    public function testValueCanUpdateExistCacheInTransaction(): void
     {
         $store = $this->getStore();
 
@@ -56,7 +56,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         $this->assertSame('new-bar', $store->get('foo'));
     }
 
-    public function testAddOperationShouldNotStoreExpired()
+    public function testAddOperationShouldNotStoreExpired(): void
     {
         $store = $this->getStore();
 
@@ -66,7 +66,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         $this->assertDatabaseMissing($this->getCacheTableName(), ['key' => $this->withCachePrefix('foo')]);
     }
 
-    public function testAddOperationCanStoreNewCache()
+    public function testAddOperationCanStoreNewCache(): void
     {
         $store = $this->getStore();
 
@@ -76,7 +76,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         $this->assertSame('bar', $store->get('foo'));
     }
 
-    public function testAddOperationShouldNotUpdateExistCache()
+    public function testAddOperationShouldNotUpdateExistCache(): void
     {
         $store = $this->getStore();
 
@@ -87,7 +87,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         $this->assertSame('bar', $store->get('foo'));
     }
 
-    public function testAddOperationShouldNotUpdateExistCacheInTransaction()
+    public function testAddOperationShouldNotUpdateExistCacheInTransaction(): void
     {
         $store = $this->getStore();
 
@@ -101,7 +101,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         $this->assertSame('bar', $store->get('foo'));
     }
 
-    public function testAddOperationCanUpdateIfCacheExpired()
+    public function testAddOperationCanUpdateIfCacheExpired(): void
     {
         $store = $this->getStore();
 
@@ -112,7 +112,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         $this->assertSame('new-bar', $store->get('foo'));
     }
 
-    public function testAddOperationCanUpdateIfCacheExpiredInTransaction()
+    public function testAddOperationCanUpdateIfCacheExpiredInTransaction(): void
     {
         $store = $this->getStore();
 
@@ -126,7 +126,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         $this->assertSame('new-bar', $store->get('foo'));
     }
 
-    public function testGetOperationReturnNullIfExpired()
+    public function testGetOperationReturnNullIfExpired(): void
     {
         $store = $this->getStore();
 
@@ -137,7 +137,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         $this->assertNull($result);
     }
 
-    public function testGetOperationCanDeleteExpired()
+    public function testGetOperationCanDeleteExpired(): void
     {
         $store = $this->getStore();
 
@@ -148,7 +148,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         $this->assertDatabaseMissing($this->getCacheTableName(), ['key' => $this->withCachePrefix('foo')]);
     }
 
-    public function testForgetIfExpiredOperationCanDeleteExpired()
+    public function testForgetIfExpiredOperationCanDeleteExpired(): void
     {
         $store = $this->getStore();
 
@@ -159,7 +159,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         $this->assertDatabaseMissing($this->getCacheTableName(), ['key' => $this->withCachePrefix('foo')]);
     }
 
-    public function testForgetIfExpiredOperationShouldNotDeleteUnExpired()
+    public function testForgetIfExpiredOperationShouldNotDeleteUnExpired(): void
     {
         $store = $this->getStore();
 
@@ -170,7 +170,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         $this->assertDatabaseHas($this->getCacheTableName(), ['key' => $this->withCachePrefix('foo')]);
     }
 
-    public function testMany()
+    public function testMany(): void
     {
         $this->insertToCacheTable('first', 'a', 60);
         $this->insertToCacheTable('second', 'b', 60);
@@ -190,7 +190,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         ], $store->many(['first', 'second', 'third']));
     }
 
-    public function testManyWithExpiredKeys()
+    public function testManyWithExpiredKeys(): void
     {
         $this->insertToCacheTable('first', 'a', 0);
         $this->insertToCacheTable('second', 'b', 60);
@@ -204,7 +204,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         $this->assertDatabaseMissing($this->getCacheTableName(), ['key' => $this->withCachePrefix('first')]);
     }
 
-    public function testManyAsAssociativeArray()
+    public function testManyAsAssociativeArray(): void
     {
         $this->insertToCacheTable('first', 'cached', 60);
 
@@ -221,7 +221,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         ], $result);
     }
 
-    public function testPutMany()
+    public function testPutMany(): void
     {
         $store = $this->getStore();
 
@@ -241,7 +241,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         ]);
     }
 
-    public function testPutManyForeverWritesAllValuesInOneQuery()
+    public function testPutManyForeverWritesAllValuesInOneQuery(): void
     {
         $store = $this->getStore();
 
@@ -255,7 +255,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         );
     }
 
-    public function testDeleteMultipleRemovesAllKeysInOneQuery()
+    public function testDeleteMultipleRemovesAllKeysInOneQuery(): void
     {
         $store = $this->getStore();
         $this->insertToCacheTable('first', 'a');
@@ -270,7 +270,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         $this->assertDatabaseMissing($this->getCacheTableName(), ['key' => $this->withCachePrefix('illuminate:cache:flexible:created:first')]);
     }
 
-    public function testManyValuesAreWrittenAndDeletedInChunks()
+    public function testManyValuesAreWrittenAndDeletedInChunks(): void
     {
         $store = $this->getStore();
         $values = [];
@@ -286,7 +286,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         $this->assertSame(0, DB::table($this->getCacheTableName())->count());
     }
 
-    public function testResolvingSQLiteConnectionDoesNotThrowExceptions()
+    public function testResolvingSQLiteConnectionDoesNotThrowExceptions(): void
     {
         $originalConfiguration = config('database');
 
@@ -299,7 +299,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         app('config')->set('database', $originalConfiguration);
     }
 
-    public function testLocksCanBeFlushed()
+    public function testLocksCanBeFlushed(): void
     {
         $store = $this->getStore();
 
@@ -314,7 +314,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         $this->assertTrue($store->lock('lock-3', 60)->acquire());
     }
 
-    public function testFlushLocksDoesNotAffectCacheEntries()
+    public function testFlushLocksDoesNotAffectCacheEntries(): void
     {
         $store = $this->getStore();
 
@@ -327,7 +327,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         $this->assertDatabaseHas($this->getCacheTableName(), ['key' => $this->withCachePrefix('foo')]);
     }
 
-    public function testFlushLocksRemovesExpiredLocksToo()
+    public function testFlushLocksRemovesExpiredLocksToo(): void
     {
         $store = $this->getStore();
 
@@ -340,7 +340,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         $this->assertDatabaseMissing($this->getLocksTableName(), ['key' => $this->withCachePrefix('stale-lock')]);
     }
 
-    public function testHasSeparateLockStoreReturnsTrueWhenTablesAreDifferent()
+    public function testHasSeparateLockStoreReturnsTrueWhenTablesAreDifferent(): void
     {
         $store = new DatabaseStore(
             connection: DB::connection(),
@@ -351,7 +351,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         $this->assertTrue($store->hasSeparateLockStore());
     }
 
-    public function testHasSeparateLockStoreReturnsFalseWhenTablesAreTheSame()
+    public function testHasSeparateLockStoreReturnsFalseWhenTablesAreTheSame(): void
     {
         $store = new DatabaseStore(
             connection: DB::connection(),
@@ -362,7 +362,7 @@ class DatabaseCacheStoreTest extends DatabaseTestCase
         $this->assertFalse($store->hasSeparateLockStore());
     }
 
-    public function testFlushLocksThrowsExceptionWhenTablesAreTheSame()
+    public function testFlushLocksThrowsExceptionWhenTablesAreTheSame(): void
     {
         $store = new DatabaseStore(
             connection: DB::connection(),

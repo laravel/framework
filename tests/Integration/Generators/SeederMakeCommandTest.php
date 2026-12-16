@@ -8,7 +8,7 @@ class SeederMakeCommandTest extends TestCase
         'database/seeders/FooSeeder.php',
     ];
 
-    public function testItCanGenerateSeederFile()
+    public function testItCanGenerateSeederFile(): void
     {
         $this->artisan('make:seeder', ['name' => 'FooSeeder'])
             ->assertExitCode(0);

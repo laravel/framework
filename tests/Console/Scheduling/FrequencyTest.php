@@ -17,13 +17,13 @@ class FrequencyTest extends TestCase
         $this->event = new Event(new FakeEventMutex, 'php foo');
     }
 
-    public function testEveryMinute()
+    public function testEveryMinute(): void
     {
         $this->assertSame('* * * * *', $this->event->getExpression());
         $this->assertSame('* * * * *', $this->event->everyMinute()->getExpression());
     }
 
-    public function testEveryXMinutes()
+    public function testEveryXMinutes(): void
     {
         $this->assertSame('*/2 * * * *', $this->event->everyTwoMinutes()->getExpression());
         $this->assertSame('*/3 * * * *', $this->event->everyThreeMinutes()->getExpression());
@@ -34,42 +34,42 @@ class FrequencyTest extends TestCase
         $this->assertSame('*/30 * * * *', $this->event->everyThirtyMinutes()->getExpression());
     }
 
-    public function testDaily()
+    public function testDaily(): void
     {
         $this->assertSame('0 0 * * *', $this->event->daily()->getExpression());
     }
 
-    public function testDailyAt()
+    public function testDailyAt(): void
     {
         $this->assertSame('8 13 * * *', $this->event->dailyAt('13:08')->getExpression());
     }
 
-    public function testDailyAtParsesMinutesAndIgnoresSecondsWhenSecondsAreDefined()
+    public function testDailyAtParsesMinutesAndIgnoresSecondsWhenSecondsAreDefined(): void
     {
         $this->assertSame('8 13 * * *', $this->event->dailyAt('13:08:10')->getExpression());
     }
 
-    public function testTwiceDaily()
+    public function testTwiceDaily(): void
     {
         $this->assertSame('0 3,15 * * *', $this->event->twiceDaily(3, 15)->getExpression());
     }
 
-    public function testTwiceDailyAt()
+    public function testTwiceDailyAt(): void
     {
         $this->assertSame('5 3,15 * * *', $this->event->twiceDailyAt(3, 15, 5)->getExpression());
     }
 
-    public function testWeekly()
+    public function testWeekly(): void
     {
         $this->assertSame('0 0 * * 0', $this->event->weekly()->getExpression());
     }
 
-    public function testWeeklyOn()
+    public function testWeeklyOn(): void
     {
         $this->assertSame('0 8 * * 1', $this->event->weeklyOn(1, '8:00')->getExpression());
     }
 
-    public function testOverrideWithHourly()
+    public function testOverrideWithHourly(): void
     {
         $this->assertSame('0 * * * *', $this->event->everyFiveMinutes()->hourly()->getExpression());
         $this->assertSame('37 * * * *', $this->event->hourlyAt(37)->getExpression());
@@ -77,7 +77,7 @@ class FrequencyTest extends TestCase
         $this->assertSame('15,30,45 * * * *', $this->event->hourlyAt([15, 30, 45])->getExpression());
     }
 
-    public function testHourly()
+    public function testHourly(): void
     {
         $this->assertSame('0 1-23/2 * * *', $this->event->everyOddHour()->getExpression());
         $this->assertSame('0 */2 * * *', $this->event->everyTwoHours()->getExpression());
@@ -104,124 +104,124 @@ class FrequencyTest extends TestCase
         $this->assertSame('15,30,45 */6 * * *', $this->event->everySixHours([15, 30, 45])->getExpression());
     }
 
-    public function testMonthly()
+    public function testMonthly(): void
     {
         $this->assertSame('0 0 1 * *', $this->event->monthly()->getExpression());
     }
 
-    public function testMonthlyOn()
+    public function testMonthlyOn(): void
     {
         $this->assertSame('0 15 4 * *', $this->event->monthlyOn(4, '15:00')->getExpression());
     }
 
-    public function testLastDayOfMonth()
+    public function testLastDayOfMonth(): void
     {
         Carbon::setTestNow('2020-10-10 10:10:10');
 
         $this->assertSame('0 0 31 * *', $this->event->lastDayOfMonth()->getExpression());
     }
 
-    public function testTwiceMonthly()
+    public function testTwiceMonthly(): void
     {
         $this->assertSame('0 0 1,16 * *', $this->event->twiceMonthly(1, 16)->getExpression());
     }
 
-    public function testTwiceMonthlyAtTime()
+    public function testTwiceMonthlyAtTime(): void
     {
         $this->assertSame('30 1 1,16 * *', $this->event->twiceMonthly(1, 16, '1:30')->getExpression());
     }
 
-    public function testMonthlyOnWithMinutes()
+    public function testMonthlyOnWithMinutes(): void
     {
         $this->assertSame('15 15 4 * *', $this->event->monthlyOn(4, '15:15')->getExpression());
     }
 
-    public function testWeekdaysDaily()
+    public function testWeekdaysDaily(): void
     {
         $this->assertSame('0 0 * * 1-5', $this->event->weekdays()->daily()->getExpression());
     }
 
-    public function testWeekdaysHourly()
+    public function testWeekdaysHourly(): void
     {
         $this->assertSame('0 * * * 1-5', $this->event->weekdays()->hourly()->getExpression());
     }
 
-    public function testWeekdays()
+    public function testWeekdays(): void
     {
         $this->assertSame('* * * * 1-5', $this->event->weekdays()->getExpression());
     }
 
-    public function testWeekends()
+    public function testWeekends(): void
     {
         $this->assertSame('* * * * 6,0', $this->event->weekends()->getExpression());
     }
 
-    public function testSundays()
+    public function testSundays(): void
     {
         $this->assertSame('* * * * 0', $this->event->sundays()->getExpression());
     }
 
-    public function testMondays()
+    public function testMondays(): void
     {
         $this->assertSame('* * * * 1', $this->event->mondays()->getExpression());
     }
 
-    public function testTuesdays()
+    public function testTuesdays(): void
     {
         $this->assertSame('* * * * 2', $this->event->tuesdays()->getExpression());
     }
 
-    public function testWednesdays()
+    public function testWednesdays(): void
     {
         $this->assertSame('* * * * 3', $this->event->wednesdays()->getExpression());
     }
 
-    public function testThursdays()
+    public function testThursdays(): void
     {
         $this->assertSame('* * * * 4', $this->event->thursdays()->getExpression());
     }
 
-    public function testFridays()
+    public function testFridays(): void
     {
         $this->assertSame('* * * * 5', $this->event->fridays()->getExpression());
     }
 
-    public function testSaturdays()
+    public function testSaturdays(): void
     {
         $this->assertSame('* * * * 6', $this->event->saturdays()->getExpression());
     }
 
-    public function testQuarterly()
+    public function testQuarterly(): void
     {
         $this->assertSame('0 0 1 1-12/3 *', $this->event->quarterly()->getExpression());
     }
 
-    public function testQuarterlyOn()
+    public function testQuarterlyOn(): void
     {
         $this->assertSame('0 15 4 1-12/3 *', $this->event->quarterlyOn(4, '15:00')->getExpression());
     }
 
-    public function testYearly()
+    public function testYearly(): void
     {
         $this->assertSame('0 0 1 1 *', $this->event->yearly()->getExpression());
     }
 
-    public function testYearlyOn()
+    public function testYearlyOn(): void
     {
         $this->assertSame('8 15 5 4 *', $this->event->yearlyOn(4, 5, '15:08')->getExpression());
     }
 
-    public function testYearlyOnMondaysOnly()
+    public function testYearlyOnMondaysOnly(): void
     {
         $this->assertSame('1 9 * 7 1', $this->event->mondays()->yearlyOn(7, '*', '09:01')->getExpression());
     }
 
-    public function testYearlyOnTuesdaysAndDayOfMonth20()
+    public function testYearlyOnTuesdaysAndDayOfMonth20(): void
     {
         $this->assertSame('1 9 20 7 2', $this->event->tuesdays()->yearlyOn(7, 20, '09:01')->getExpression());
     }
 
-    public function testFrequencyMacro()
+    public function testFrequencyMacro(): void
     {
         Event::macro('everyXMinutes', function ($x) {
             return $this->spliceIntoPosition(1, "*/{$x}");

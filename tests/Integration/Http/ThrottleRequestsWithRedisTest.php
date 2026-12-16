@@ -19,7 +19,7 @@ class ThrottleRequestsWithRedisTest extends TestCase
 {
     use InteractsWithRedis;
 
-    public function testLockOpensImmediatelyAfterDecay()
+    public function testLockOpensImmediatelyAfterDecay(): void
     {
         $this->ifRedisAvailable(function (): void {
             $now = Carbon::now();
@@ -54,7 +54,7 @@ class ThrottleRequestsWithRedisTest extends TestCase
         });
     }
 
-    public function testItCanThrottleBasedOnResponse()
+    public function testItCanThrottleBasedOnResponse(): void
     {
         $this->ifRedisAvailable(function (): void {
             RateLimiter::for('throttle-not-found', function (Request $request) {
@@ -79,7 +79,7 @@ class ThrottleRequestsWithRedisTest extends TestCase
         });
     }
 
-    public function testItReturnsRemainingAttemptsHeaderWhenResponseIsNotCounted()
+    public function testItReturnsRemainingAttemptsHeaderWhenResponseIsNotCounted(): void
     {
         $this->ifRedisAvailable(function (): void {
             RateLimiter::for('throttle-not-found', function (Request $request) {
@@ -109,7 +109,7 @@ class ThrottleRequestsWithRedisTest extends TestCase
         });
     }
 
-    public function testConcurrentRequestsCannotExceedTheLimit()
+    public function testConcurrentRequestsCannotExceedTheLimit(): void
     {
         $this->ifRedisAvailable(function (): void {
             RateLimiter::for('concurrent', fn () => Limit::perMinute(2)->by('key'));

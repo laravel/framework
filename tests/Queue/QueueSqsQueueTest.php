@@ -472,7 +472,7 @@ class QueueSqsQueueTest extends TestCase
         $queue->setContainer($container->instance());
         $this->expectSqsCommand('sendMessage', ['QueueUrl' => $this->queueUrl, 'MessageBody' => $this->isPayloadOf(FakeSqsJob::class)], $this->mockedSendMessageResponseModel);
 
-        $dispatcher = new Dispatcher($container->instance(), fn () => $queue);
+        $dispatcher = new Dispatcher($container->instance(), fn (): SqsQueue => $queue);
         app()->instance(DispatcherContract::class, $dispatcher);
 
         // Destroy object to trigger dispatch.
@@ -503,7 +503,7 @@ class QueueSqsQueueTest extends TestCase
         $queue->setContainer($container->instance());
         $this->expectSqsCommand('sendMessage', ['QueueUrl' => $this->queueUrl, 'MessageBody' => $this->isPayloadOf(FakeSqsJob::class), 'MessageGroupId' => $this->mockedMessageGroupId], $this->mockedSendMessageResponseModel);
 
-        $dispatcher = new Dispatcher($container->instance(), fn () => $queue);
+        $dispatcher = new Dispatcher($container->instance(), fn (): SqsQueue => $queue);
         app()->instance(DispatcherContract::class, $dispatcher);
 
         // Destroy object to trigger dispatch.
@@ -728,7 +728,7 @@ class QueueSqsQueueTest extends TestCase
             'MessageDeduplicationId' => $this->mockedDeduplicationId,
         ], $this->mockedSendMessageResponseModel);
 
-        $dispatcher = new Dispatcher($container->instance(), fn () => $queue);
+        $dispatcher = new Dispatcher($container->instance(), fn (): SqsQueue => $queue);
         app()->instance(DispatcherContract::class, $dispatcher);
 
         // Destroy object to trigger dispatch.
@@ -755,7 +755,7 @@ class QueueSqsQueueTest extends TestCase
             'MessageDeduplicationId' => $this->mockedDeduplicationId,
         ], $this->mockedSendMessageResponseModel);
 
-        $dispatcher = new Dispatcher($container->instance(), fn () => $queue);
+        $dispatcher = new Dispatcher($container->instance(), fn (): SqsQueue => $queue);
         app()->instance(DispatcherContract::class, $dispatcher);
 
         // Destroy object to trigger dispatch.
@@ -792,7 +792,7 @@ class QueueSqsQueueTest extends TestCase
             'MessageDeduplicationId' => $this->mockedDeduplicationId,
         ], $this->mockedSendMessageResponseModel);
 
-        $dispatcher = new Dispatcher($container->instance(), fn () => $queue);
+        $dispatcher = new Dispatcher($container->instance(), fn (): SqsQueue => $queue);
         app()->instance(DispatcherContract::class, $dispatcher);
 
         // Destroy object to trigger dispatch.
@@ -830,7 +830,7 @@ class QueueSqsQueueTest extends TestCase
             return true;
         }, $this->mockedSendMessageResponseModel);
 
-        $dispatcher = new Dispatcher($container->instance(), fn () => $queue);
+        $dispatcher = new Dispatcher($container->instance(), fn (): SqsQueue => $queue);
         app()->instance(DispatcherContract::class, $dispatcher);
 
         // Destroy object to trigger dispatch.
@@ -897,7 +897,7 @@ class QueueSqsQueueTest extends TestCase
             'MessageDeduplicationId' => $this->mockedDeduplicationId,
         ], $this->mockedSendMessageResponseModel);
 
-        $dispatcher = new Dispatcher($container->instance(), fn () => $queue);
+        $dispatcher = new Dispatcher($container->instance(), fn (): SqsQueue => $queue);
         app()->instance(DispatcherContract::class, $dispatcher);
 
         // Destroy object to trigger dispatch.
@@ -1335,7 +1335,7 @@ class QueueSqsQueueTest extends TestCase
 
         $queue->bulk(range(1, 15), 'data', $this->fifoQueueName);
 
-        $this->assertSame([10, 5], array_map(fn ($args) => count($args['Entries']), $captured));
+        $this->assertSame([10, 5], array_map(fn ($args): int => count($args['Entries']), $captured));
         $this->assertSame($this->fifoQueueUrl, $captured[0]['QueueUrl']);
         $this->assertSame($this->fifoQueueName, $captured[0]['Entries'][0]['MessageGroupId']);
         $this->assertNotEmpty($captured[0]['Entries'][0]['MessageDeduplicationId']);

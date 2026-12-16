@@ -39,7 +39,7 @@ class DatabaseSqliteSchemaBuilderTest extends DatabaseTestCase
         Schema::drop('users');
     }
 
-    public function testGetTablesAndColumnListing()
+    public function testGetTablesAndColumnListing(): void
     {
         $tables = Schema::getTables();
 
@@ -61,7 +61,7 @@ class DatabaseSqliteSchemaBuilderTest extends DatabaseTestCase
         Schema::drop('posts');
     }
 
-    public function testGetViews()
+    public function testGetViews(): void
     {
         DB::connection('conn1')->statement(<<<'SQL'
 CREATE VIEW users_view
@@ -81,7 +81,7 @@ SQL);
         $this->assertEmpty(Schema::getViews());
     }
 
-    public function testGetRawIndex()
+    public function testGetRawIndex(): void
     {
         Schema::create('table', function (Blueprint $table): void {
             $table->id();

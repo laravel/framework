@@ -20,7 +20,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
         ]);
     }
 
-    public function testRenamingAndChangingColumnsWork()
+    public function testRenamingAndChangingColumnsWork(): void
     {
         DB::connection()->getSchemaBuilder()->create('users', function ($table): void {
             $table->string('name');
@@ -45,7 +45,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
         $this->assertEquals($expected, $queries);
     }
 
-    public function testRenamingColumnsWorks()
+    public function testRenamingColumnsWorks(): void
     {
         $schema = DB::connection()->getSchemaBuilder();
 
@@ -64,7 +64,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
         $this->assertTrue($schema->hasColumns('test', ['bar', 'qux']));
     }
 
-    public function testNativeColumnModifyingOnPostgreSql()
+    public function testNativeColumnModifyingOnPostgreSql(): void
     {
         $blueprint = $this->getBlueprint('Postgres', 'users', function ($table): void {
             $table->integer('code')->autoIncrement()->from(10)->comment('my comment')->change();
@@ -133,7 +133,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
         ], $blueprint->toSql());
     }
 
-    public function testNativeColumnModifyingOnSqlServer()
+    public function testNativeColumnModifyingOnSqlServer(): void
     {
         $blueprint = $this->getBlueprint('SqlServer', 'users', function ($table): void {
             $table->timestamp('added_at', 4)->nullable(false)->useCurrent()->change();
@@ -165,7 +165,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
         ], $blueprint->toSql());
     }
 
-    public function testChangingColumnWithCollationWorks()
+    public function testChangingColumnWithCollationWorks(): void
     {
         DB::connection()->getSchemaBuilder()->create('users', function ($table): void {
             $table->string('age');
@@ -202,7 +202,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
         $this->assertEquals($expected, $queries);
     }
 
-    public function testChangingCharColumnsWork()
+    public function testChangingCharColumnsWork(): void
     {
         DB::connection()->getSchemaBuilder()->create('users', function ($table): void {
             $table->string('name');
@@ -224,7 +224,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
         $this->assertEquals($expected, $getSql('SQLite'));
     }
 
-    public function testChangingPrimaryAutoincrementColumnsToNonAutoincrementColumnsWork()
+    public function testChangingPrimaryAutoincrementColumnsToNonAutoincrementColumnsWork(): void
     {
         DB::connection()->getSchemaBuilder()->create('users', function ($table): void {
             $table->increments('id');
@@ -246,7 +246,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
         $this->assertEquals($expected, $getSql('SQLite'));
     }
 
-    public function testChangingDoubleColumnsWork()
+    public function testChangingDoubleColumnsWork(): void
     {
         DB::connection()->getSchemaBuilder()->create('products', function ($table): void {
             $table->integer('price');
@@ -268,7 +268,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
         $this->assertEquals($expected, $getSql('SQLite'));
     }
 
-    public function testChangingColumnsWithDefaultWorks()
+    public function testChangingColumnsWithDefaultWorks(): void
     {
         DB::connection()->getSchemaBuilder()->create('products', function ($table): void {
             $table->integer('changed_col');
@@ -293,7 +293,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
         $this->assertEquals($expected, $getSql('SQLite'));
     }
 
-    public function testRenameIndexWorks()
+    public function testRenameIndexWorks(): void
     {
         DB::connection()->getSchemaBuilder()->create('users', function ($table): void {
             $table->string('name');
@@ -335,7 +335,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
         $this->assertEquals($expected, $getSql('Postgres'));
     }
 
-    public function testAddUniqueIndexWithoutNameWorks()
+    public function testAddUniqueIndexWithoutNameWorks(): void
     {
         DB::connection()->getSchemaBuilder()->create('users', function ($table): void {
             $table->string('name')->nullable();
@@ -381,7 +381,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
         $this->assertEquals($expected, $getSql('SqlServer'));
     }
 
-    public function testAddUniqueIndexWithNameWorks()
+    public function testAddUniqueIndexWithNameWorks(): void
     {
         DB::connection()->getSchemaBuilder()->create('users', function ($table): void {
             $table->string('name')->nullable();
@@ -427,7 +427,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
         $this->assertEquals($expected, $getSql('SqlServer'));
     }
 
-    public function testAddColumnNamedCreateWorks()
+    public function testAddColumnNamedCreateWorks(): void
     {
         Schema::create('users', function (Blueprint $table): void {
             $table->string('name');
@@ -440,7 +440,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
         $this->assertTrue(Schema::hasColumn('users', 'create'));
     }
 
-    public function testDropIndexOnColumnChangeWorks()
+    public function testDropIndexOnColumnChangeWorks(): void
     {
         DB::connection()->getSchemaBuilder()->create('users', function ($table): void {
             $table->string('name')->nullable();
@@ -473,7 +473,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
         );
     }
 
-    public function testItDoesNotSetPrecisionHigherThanSupportedWhenRenamingTimestamps()
+    public function testItDoesNotSetPrecisionHigherThanSupportedWhenRenamingTimestamps(): void
     {
         Schema::create('users', function (Blueprint $table): void {
             $table->timestamp('created_at');
@@ -494,7 +494,7 @@ class DatabaseSchemaBlueprintTest extends TestCase
         }
     }
 
-    public function testItEnsuresDroppingForeignKeyIsAvailable()
+    public function testItEnsuresDroppingForeignKeyIsAvailable(): void
     {
         $this->expectExceptionObject(new RuntimeException('This database driver does not support dropping foreign keys by name.'));
 

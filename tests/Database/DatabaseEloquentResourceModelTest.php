@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
 
 class DatabaseEloquentResourceModelTest extends TestCase
 {
-    public function testItCanTransformToExplicitResource()
+    public function testItCanTransformToExplicitResource(): void
     {
         $model = new EloquentResourceTestResourceModel();
         $resource = $model->toResource(EloquentResourceTestJsonResource::class);
@@ -20,7 +20,7 @@ class DatabaseEloquentResourceModelTest extends TestCase
         $this->assertSame($model, $resource->resource);
     }
 
-    public function testItThrowsExceptionWhenResourceCannotBeFound()
+    public function testItThrowsExceptionWhenResourceCannotBeFound(): void
     {
         $this->expectExceptionObject(new LogicException('Failed to find resource class for model [Illuminate\Tests\Database\Fixtures\Models\EloquentResourceTestResourceModel].'));
 
@@ -28,7 +28,7 @@ class DatabaseEloquentResourceModelTest extends TestCase
         $model->toResource();
     }
 
-    public function testItCanGuessResourceWhenNotProvided()
+    public function testItCanGuessResourceWhenNotProvided(): void
     {
         $model = new EloquentResourceTestResourceModelWithGuessableResource();
 
@@ -40,7 +40,7 @@ class DatabaseEloquentResourceModelTest extends TestCase
         $this->assertSame($model, $resource->resource);
     }
 
-    public function testItCanGuessResourceWhenNotProvidedWithNonResourceSuffix()
+    public function testItCanGuessResourceWhenNotProvidedWithNonResourceSuffix(): void
     {
         $model = new EloquentResourceTestResourceModelWithGuessableResource();
 
@@ -52,7 +52,7 @@ class DatabaseEloquentResourceModelTest extends TestCase
         $this->assertSame($model, $resource->resource);
     }
 
-    public function testItCanGuessResourceName()
+    public function testItCanGuessResourceName(): void
     {
         $model = new EloquentResourceTestResourceModel();
         $this->assertEquals([
@@ -61,7 +61,7 @@ class DatabaseEloquentResourceModelTest extends TestCase
         ], $model::guessResourceName());
     }
 
-    public function testItCanTransformToResourceViaUseResourceAttribute()
+    public function testItCanTransformToResourceViaUseResourceAttribute(): void
     {
         $model = new EloquentResourceTestResourceModelWithUseResourceAttribute();
 

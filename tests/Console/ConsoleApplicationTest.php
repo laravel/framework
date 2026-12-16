@@ -339,7 +339,7 @@ class TestKernel extends Kernel
 {
     public $loadedCommands = [];
 
-    public function loadFrom($paths)
+    public function loadFrom($paths): void
     {
         $this->load($paths);
     }

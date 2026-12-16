@@ -11,7 +11,7 @@ use RuntimeException;
 
 class LineFormatterTest extends TestCase
 {
-    public function test_it_formats_log_levels()
+    public function test_it_formats_log_levels(): void
     {
         $formatter = new LineFormatter;
 
@@ -31,14 +31,14 @@ class LineFormatterTest extends TestCase
         );
     }
 
-    public function test_it_collapses_message_newlines_onto_one_line()
+    public function test_it_collapses_message_newlines_onto_one_line(): void
     {
         $formatted = (new LineFormatter)->format($this->createLogRecord("one\ntwo"));
 
         $this->assertSame("\n  \033[37;44m INFO \033[39;49m one two  \n\n", $formatted);
     }
 
-    public function test_it_appends_context_and_extra()
+    public function test_it_appends_context_and_extra(): void
     {
         $formatted = (new LineFormatter)->format($this->createLogRecord(
             context: ['environment' => 'production'],
@@ -51,7 +51,7 @@ class LineFormatterTest extends TestCase
         );
     }
 
-    public function test_it_normalizes_an_exception_in_the_context()
+    public function test_it_normalizes_an_exception_in_the_context(): void
     {
         $formatted = (new LineFormatter)->format($this->createLogRecord(
             context: ['exception' => new RuntimeException('boom')],
@@ -60,7 +60,7 @@ class LineFormatterTest extends TestCase
         $this->assertStringContainsString('[object] (RuntimeException(code: 0): boom', $formatted);
     }
 
-    public function test_it_omits_empty_context_and_extra()
+    public function test_it_omits_empty_context_and_extra(): void
     {
         $formatted = (new LineFormatter)->format($this->createLogRecord());
 

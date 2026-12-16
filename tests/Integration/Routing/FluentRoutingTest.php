@@ -9,7 +9,7 @@ class FluentRoutingTest extends TestCase
 {
     public static $value = '';
 
-    public function testMiddlewareRunWhenRegisteredAsArrayOrParams()
+    public function testMiddlewareRunWhenRegisteredAsArrayOrParams(): void
     {
         $controller = function (): string {
             return 'Hello World';
@@ -49,7 +49,7 @@ class FluentRoutingTest extends TestCase
         $this->assertSame('1_2', $this->get('both_after')->content());
     }
 
-    public function testEmptyMiddlewareGroupAreHandledGracefully()
+    public function testEmptyMiddlewareGroupAreHandledGracefully(): void
     {
         $controller = function (): string {
             return 'Hello World';

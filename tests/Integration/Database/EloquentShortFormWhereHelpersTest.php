@@ -74,7 +74,7 @@ class EloquentShortFormWhereHelpersTest extends DatabaseTestCase
     }
 
     #[DataProvider('operatorLikeValuesProvider')]
-    public function testWhereRelationTreatsSecondArgumentAsValue($value)
+    public function testWhereRelationTreatsSecondArgumentAsValue($value): void
     {
         $this->assertSame(0, User::whereRelation('tokens', 'token', $value)->count());
         $this->assertSame(0, User::where('id', 0)->orWhereRelation('tokens', 'token', $value)->count());
@@ -84,7 +84,7 @@ class EloquentShortFormWhereHelpersTest extends DatabaseTestCase
     }
 
     #[DataProvider('operatorLikeValuesProvider')]
-    public function testWhereMorphRelationTreatsSecondArgumentAsValue($value)
+    public function testWhereMorphRelationTreatsSecondArgumentAsValue($value): void
     {
         $this->assertSame(0, Image::whereMorphRelation('imageable', [User::class], 'email', $value)->count());
         $this->assertSame(0, Image::where('id', 0)->orWhereMorphRelation('imageable', [User::class], 'email', $value)->count());
@@ -93,7 +93,7 @@ class EloquentShortFormWhereHelpersTest extends DatabaseTestCase
     }
 
     #[DataProvider('operatorLikeValuesProvider')]
-    public function testWherePivotTreatsSecondArgumentAsValue($value)
+    public function testWherePivotTreatsSecondArgumentAsValue($value): void
     {
         $admin = User::where('email', 'admin@example.com')->first();
 
@@ -107,7 +107,7 @@ class EloquentShortFormWhereHelpersTest extends DatabaseTestCase
     }
 
     #[DataProvider('operatorLikeValuesProvider')]
-    public function testHasManyThroughFirstWhereTreatsSecondArgumentAsValue($value)
+    public function testHasManyThroughFirstWhereTreatsSecondArgumentAsValue($value): void
     {
         $country = Country::first();
 
@@ -115,13 +115,13 @@ class EloquentShortFormWhereHelpersTest extends DatabaseTestCase
     }
 
     #[DataProvider('operatorLikeValuesProvider')]
-    public function testWhereNotTreatsSecondArgumentAsValue($value)
+    public function testWhereNotTreatsSecondArgumentAsValue($value): void
     {
         $this->assertSame(2, User::whereNot('email', $value)->count());
         $this->assertSame(2, User::where('id', 0)->orWhereNot('email', $value)->count());
     }
 
-    public function testShortFormHelpersStillMatchTheGivenValue()
+    public function testShortFormHelpersStillMatchTheGivenValue(): void
     {
         $admin = User::where('email', 'admin@example.com')->first();
 
@@ -134,7 +134,7 @@ class EloquentShortFormWhereHelpersTest extends DatabaseTestCase
         $this->assertSame(1, Image::whereMorphRelation('imageable', [User::class], 'email', 'admin@example.com')->count());
     }
 
-    public function testExplicitOperatorFormIsUnchanged()
+    public function testExplicitOperatorFormIsUnchanged(): void
     {
         $admin = User::where('email', 'admin@example.com')->first();
 

@@ -31,7 +31,7 @@ class BroadcastingInstallCommandTest extends TestCase
     }
 
     #[DataProvider('frameworkFiles')]
-    public function testEchoConfigurationIsInjectedIntoTheApplicationFile($package, $file)
+    public function testEchoConfigurationIsInjectedIntoTheApplicationFile($package, $file): void
     {
         file_put_contents($this->basePath.'/package.json', json_encode(['devDependencies' => [$package => '*']]));
         file_put_contents($this->basePath.'/resources/js/'.$file, "import './bootstrap';\n");
@@ -59,7 +59,7 @@ class BroadcastingInstallCommandTest extends TestCase
 
 class BroadcastingInstallCommandTestStub extends BroadcastingInstallCommand
 {
-    public function injectEchoConfiguration($driver)
+    public function injectEchoConfiguration($driver): void
     {
         $this->driver = $driver;
         $this->components = new Factory(new OutputStyle(new ArrayInput([]), new BufferedOutput));

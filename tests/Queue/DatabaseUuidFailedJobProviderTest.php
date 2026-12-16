@@ -12,7 +12,7 @@ use RuntimeException;
 
 class DatabaseUuidFailedJobProviderTest extends TestCase
 {
-    public function testGettingIdsOfAllFailedJobs()
+    public function testGettingIdsOfAllFailedJobs(): void
     {
         $provider = $this->getFailedJobProvider();
 
@@ -26,7 +26,7 @@ class DatabaseUuidFailedJobProviderTest extends TestCase
         $this->assertSame(['uuid-3', 'uuid-4'], $provider->ids('queue-2'));
     }
 
-    public function testGettingAllFailedJobs()
+    public function testGettingAllFailedJobs(): void
     {
         $provider = $this->getFailedJobProvider();
 
@@ -45,7 +45,7 @@ class DatabaseUuidFailedJobProviderTest extends TestCase
         );
     }
 
-    public function testFindingFailedJobsById()
+    public function testFindingFailedJobsById(): void
     {
         $provider = $this->getFailedJobProvider();
 
@@ -57,7 +57,7 @@ class DatabaseUuidFailedJobProviderTest extends TestCase
         $this->assertSame('connection-1', $provider->find('uuid-1')->connection);
     }
 
-    public function testRemovingJobsById()
+    public function testRemovingJobsById(): void
     {
         $provider = $this->getFailedJobProvider();
 
@@ -70,7 +70,7 @@ class DatabaseUuidFailedJobProviderTest extends TestCase
         $this->assertNull($provider->find('uuid-1'));
     }
 
-    public function testRemovingAllFailedJobs()
+    public function testRemovingAllFailedJobs(): void
     {
         $provider = $this->getFailedJobProvider();
 
@@ -84,7 +84,7 @@ class DatabaseUuidFailedJobProviderTest extends TestCase
         $this->assertEmpty($provider->all());
     }
 
-    public function testPruningFailedJobs()
+    public function testPruningFailedJobs(): void
     {
         $provider = $this->getFailedJobProvider();
 
@@ -102,7 +102,7 @@ class DatabaseUuidFailedJobProviderTest extends TestCase
         $this->assertEmpty($provider->all());
     }
 
-    public function testPruningFailedJobsWithRelativeHoursAndMinutes()
+    public function testPruningFailedJobsWithRelativeHoursAndMinutes(): void
     {
         $provider = $this->getFailedJobProvider();
 
@@ -120,7 +120,7 @@ class DatabaseUuidFailedJobProviderTest extends TestCase
         $this->assertEmpty($provider->all());
     }
 
-    public function testJobsCanBeCounted()
+    public function testJobsCanBeCounted(): void
     {
         $provider = $this->getFailedJobProvider();
 
@@ -134,7 +134,7 @@ class DatabaseUuidFailedJobProviderTest extends TestCase
         $this->assertSame(3, $provider->count());
     }
 
-    public function testJobsCanBeCountedByConnection()
+    public function testJobsCanBeCountedByConnection(): void
     {
         $provider = $this->getFailedJobProvider();
 
@@ -148,7 +148,7 @@ class DatabaseUuidFailedJobProviderTest extends TestCase
         $this->assertSame(1, $provider->count('connection-2'));
     }
 
-    public function testJobsCanBeCountedByQueue()
+    public function testJobsCanBeCountedByQueue(): void
     {
         $provider = $this->getFailedJobProvider();
 
@@ -162,7 +162,7 @@ class DatabaseUuidFailedJobProviderTest extends TestCase
         $this->assertSame(1, $provider->count(queue: 'queue-2'));
     }
 
-    public function testJobsCanBeCountedByQueueAndConnection()
+    public function testJobsCanBeCountedByQueueAndConnection(): void
     {
         $provider = $this->getFailedJobProvider();
 

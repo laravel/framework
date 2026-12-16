@@ -12,7 +12,7 @@ class JoinPathsHelperTest extends TestCase
 {
     #[RequiresOperatingSystem('Linux|Darwin')]
     #[DataProvider('unixDataProvider')]
-    public function testItCanMergePathsForUnix(string $expected, string $given)
+    public function testItCanMergePathsForUnix(string $expected, string $given): void
     {
         $this->assertSame($expected, $given);
     }
@@ -44,7 +44,7 @@ class JoinPathsHelperTest extends TestCase
 
     #[RequiresOperatingSystem('Windows')]
     #[DataProvider('windowsDataProvider')]
-    public function testItCanMergePathsForWindows(string $expected, string $given)
+    public function testItCanMergePathsForWindows(string $expected, string $given): void
     {
         $this->assertSame($expected, $given);
     }

@@ -36,7 +36,7 @@ class DatabaseMySqlConnectionTest extends MySqlTestCase
     }
 
     #[DataProvider('floatComparisonsDataProvider')]
-    public function testJsonFloatComparison($value, $operator, $shouldMatch)
+    public function testJsonFloatComparison($value, $operator, $shouldMatch): void
     {
         DB::table(self::TABLE)->insert([self::JSON_COL => '{"rank":'.self::FLOAT_VAL.'}']);
 
@@ -62,7 +62,7 @@ class DatabaseMySqlConnectionTest extends MySqlTestCase
         ];
     }
 
-    public function testFloatValueStoredCorrectly()
+    public function testFloatValueStoredCorrectly(): void
     {
         DB::table(self::TABLE)->insert([self::FLOAT_COL => self::FLOAT_VAL]);
 
@@ -70,7 +70,7 @@ class DatabaseMySqlConnectionTest extends MySqlTestCase
     }
 
     #[DataProvider('jsonWhereNullDataProvider')]
-    public function testJsonWhereNull($expected, $key, array $value = ['value' => 123])
+    public function testJsonWhereNull($expected, $key, array $value = ['value' => 123]): void
     {
         DB::table(self::TABLE)->insert([self::JSON_COL => json_encode($value)]);
 
@@ -78,7 +78,7 @@ class DatabaseMySqlConnectionTest extends MySqlTestCase
     }
 
     #[DataProvider('jsonWhereNullDataProvider')]
-    public function testJsonWhereNotNull($expected, $key, array $value = ['value' => 123])
+    public function testJsonWhereNotNull($expected, $key, array $value = ['value' => 123]): void
     {
         DB::table(self::TABLE)->insert([self::JSON_COL => json_encode($value)]);
 
@@ -87,7 +87,7 @@ class DatabaseMySqlConnectionTest extends MySqlTestCase
 
     #[DataProvider('jsonWhereNullDataProvider')]
     #[RequiresDatabase('mysql', '>=8.0')]
-    public function testJsonWhereNullWithBinaryConnectionCollation($expected, $key, array $value = ['value' => 123])
+    public function testJsonWhereNullWithBinaryConnectionCollation($expected, $key, array $value = ['value' => 123]): void
     {
         DB::table(self::TABLE)->insert([self::JSON_COL => json_encode($value)]);
 
@@ -119,7 +119,7 @@ class DatabaseMySqlConnectionTest extends MySqlTestCase
         ];
     }
 
-    public function testJsonPathUpdate()
+    public function testJsonPathUpdate(): void
     {
         DB::table(self::TABLE)->insert([
             [self::JSON_COL => '{"foo":["bar"]}'],
@@ -132,7 +132,7 @@ class DatabaseMySqlConnectionTest extends MySqlTestCase
     }
 
     #[DataProvider('jsonContainsKeyDataProvider')]
-    public function testWhereJsonContainsKey($count, $column)
+    public function testWhereJsonContainsKey($count, $column): void
     {
         DB::table(self::TABLE)->insert([
             ['json_col' => '{"foo":{"bar":["baz"]}}'],
@@ -160,7 +160,7 @@ class DatabaseMySqlConnectionTest extends MySqlTestCase
     }
 
     #[RequiresDatabase('mysql', '>=8.0.17')]
-    public function testWhereJsonOverlapsWithPath()
+    public function testWhereJsonOverlapsWithPath(): void
     {
         DB::table(self::TABLE)->insert([
             [self::JSON_COL => '{"languages":["en","de"]}'],
@@ -171,7 +171,7 @@ class DatabaseMySqlConnectionTest extends MySqlTestCase
         $this->assertSame(1, DB::table(self::TABLE)->whereJsonDoesntOverlap(self::JSON_COL.'->languages', ['en', 'es'])->count());
     }
 
-    public function testLastInsertIdIsPreserved()
+    public function testLastInsertIdIsPreserved(): void
     {
         if (! Schema::hasTable('auto_id_table')) {
             Schema::create('auto_id_table', function (Blueprint $table): void {
@@ -194,7 +194,7 @@ class DatabaseMySqlConnectionTest extends MySqlTestCase
         }
     }
 
-    public function testLastCommitReadAfterWrite()
+    public function testLastCommitReadAfterWrite(): void
     {
         if (! DB::scalar('select @@log_bin') || DB::scalar('select @@global.gtid_mode') !== 'ON') {
             $this->markTestSkipped('Commit IDs require log_bin = ON and gtid_mode = ON.');

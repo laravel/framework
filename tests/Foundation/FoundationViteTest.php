@@ -29,7 +29,7 @@ class FoundationViteTest extends TestCase
         parent::tearDown();
     }
 
-    public function testViteWithJsOnly()
+    public function testViteWithJsOnly(): void
     {
         $this->makeViteManifest();
 
@@ -38,7 +38,7 @@ class FoundationViteTest extends TestCase
         $this->assertStringEndsWith('<script type="module" src="https://example.com/build/assets/app.versioned.js"></script>', $result->toHtml());
     }
 
-    public function testViteWithCssAndJs()
+    public function testViteWithCssAndJs(): void
     {
         $this->makeViteManifest();
 
@@ -51,7 +51,7 @@ class FoundationViteTest extends TestCase
         );
     }
 
-    public function testViteWithCssImport()
+    public function testViteWithCssImport(): void
     {
         $this->makeViteManifest();
 
@@ -64,7 +64,7 @@ class FoundationViteTest extends TestCase
         );
     }
 
-    public function testViteWithSharedCssImport()
+    public function testViteWithSharedCssImport(): void
     {
         $this->makeViteManifest();
 
@@ -77,7 +77,7 @@ class FoundationViteTest extends TestCase
         );
     }
 
-    public function testViteWithNestedCssImport()
+    public function testViteWithNestedCssImport(): void
     {
         $buildDir = Str::random();
         $this->makeViteManifest([
@@ -117,19 +117,19 @@ class FoundationViteTest extends TestCase
         $this->cleanViteManifest($buildDir);
     }
 
-    public function testItCanRetrieveTheDevServerUrl()
+    public function testItCanRetrieveTheDevServerUrl(): void
     {
         $this->makeViteHotFile();
 
         $this->assertSame('http://localhost:3000', app(Vite::class)->devServerUrl());
     }
 
-    public function testTheDevServerUrlIsNullWhenNotRunningHot()
+    public function testTheDevServerUrlIsNullWhenNotRunningHot(): void
     {
         $this->assertNull(app(Vite::class)->devServerUrl());
     }
 
-    public function testTheDevServerUrlRespectsACustomHotFile()
+    public function testTheDevServerUrlRespectsACustomHotFile(): void
     {
         $this->makeViteHotFile(__DIR__.'/custom-hot');
 
@@ -141,7 +141,7 @@ class FoundationViteTest extends TestCase
         unlink(__DIR__.'/custom-hot');
     }
 
-    public function testViteHotModuleReplacementWithJsOnly()
+    public function testViteHotModuleReplacementWithJsOnly(): void
     {
         $this->makeViteHotFile();
 
@@ -154,7 +154,7 @@ class FoundationViteTest extends TestCase
         );
     }
 
-    public function testViteHotModuleReplacementWithJsAndCss()
+    public function testViteHotModuleReplacementWithJsAndCss(): void
     {
         $this->makeViteHotFile();
 
@@ -168,7 +168,7 @@ class FoundationViteTest extends TestCase
         );
     }
 
-    public function testItCanGenerateCspNonceWithHotFile()
+    public function testItCanGenerateCspNonceWithHotFile(): void
     {
         Str::createRandomStringsUsing(fn ($length): string => "random-string-with-length:{$length}");
         $this->makeViteHotFile();
@@ -188,7 +188,7 @@ class FoundationViteTest extends TestCase
         Str::createRandomStringsNormally();
     }
 
-    public function testItCanGenerateCspNonceWithManifest()
+    public function testItCanGenerateCspNonceWithManifest(): void
     {
         Str::createRandomStringsUsing(fn ($length): string => "random-string-with-length:{$length}");
         $this->makeViteManifest();
@@ -207,7 +207,7 @@ class FoundationViteTest extends TestCase
         Str::createRandomStringsNormally();
     }
 
-    public function testItCanSpecifyCspNonceWithHotFile()
+    public function testItCanSpecifyCspNonceWithHotFile(): void
     {
         $this->makeViteHotFile();
 
@@ -224,7 +224,7 @@ class FoundationViteTest extends TestCase
         );
     }
 
-    public function testItCanSpecifyCspNonceWithManifest()
+    public function testItCanSpecifyCspNonceWithManifest(): void
     {
         $this->makeViteManifest();
 
@@ -240,7 +240,7 @@ class FoundationViteTest extends TestCase
         );
     }
 
-    public function testReactRefreshWithNoNonce()
+    public function testReactRefreshWithNoNonce(): void
     {
         $this->makeViteHotFile();
 
@@ -249,7 +249,7 @@ class FoundationViteTest extends TestCase
         $this->assertStringNotContainsString('nonce', $result);
     }
 
-    public function testReactRefreshNonce()
+    public function testReactRefreshNonce(): void
     {
         $this->makeViteHotFile();
 
@@ -259,7 +259,7 @@ class FoundationViteTest extends TestCase
         $this->assertStringContainsString(sprintf('nonce="%s"', $nonce), $result);
     }
 
-    public function testItCanInjectIntegrityWhenPresentInManifest()
+    public function testItCanInjectIntegrityWhenPresentInManifest(): void
     {
         $buildDir = Str::random();
         $this->makeViteManifest([
@@ -286,7 +286,7 @@ class FoundationViteTest extends TestCase
         $this->cleanViteManifest($buildDir);
     }
 
-    public function testItCanInjectIntegrityWhenPresentInManifestForCss()
+    public function testItCanInjectIntegrityWhenPresentInManifestForCss(): void
     {
         $buildDir = Str::random();
         $this->makeViteManifest([
@@ -322,7 +322,7 @@ class FoundationViteTest extends TestCase
         $this->cleanViteManifest($buildDir);
     }
 
-    public function testItCanInjectIntegrityWhenPresentInManifestForImportedCss()
+    public function testItCanInjectIntegrityWhenPresentInManifestForImportedCss(): void
     {
         $buildDir = Str::random();
         $this->makeViteManifest([
@@ -358,7 +358,7 @@ class FoundationViteTest extends TestCase
         $this->cleanViteManifest($buildDir);
     }
 
-    public function testItCanSpecifyIntegrityKey()
+    public function testItCanSpecifyIntegrityKey(): void
     {
         $buildDir = Str::random();
         $this->makeViteManifest([
@@ -386,7 +386,7 @@ class FoundationViteTest extends TestCase
         $this->cleanViteManifest($buildDir);
     }
 
-    public function testItCanSpecifyArbitraryAttributesForScriptTagsWhenBuilt()
+    public function testItCanSpecifyArbitraryAttributesForScriptTagsWhenBuilt(): void
     {
         $this->makeViteManifest();
         ViteFacade::useScriptTagAttributes([
@@ -457,7 +457,7 @@ class FoundationViteTest extends TestCase
         );
     }
 
-    public function testItCanSpecifyArbitraryAttributesForStylesheetTagsWhenBuild()
+    public function testItCanSpecifyArbitraryAttributesForStylesheetTagsWhenBuild(): void
     {
         $this->makeViteManifest();
         ViteFacade::useStyleTagAttributes([
@@ -525,7 +525,7 @@ class FoundationViteTest extends TestCase
         );
     }
 
-    public function testItCanSpecifyArbitraryAttributesForScriptTagsWhenHotModuleReloading()
+    public function testItCanSpecifyArbitraryAttributesForScriptTagsWhenHotModuleReloading(): void
     {
         $this->makeViteHotFile();
         ViteFacade::useScriptTagAttributes([
@@ -561,7 +561,7 @@ class FoundationViteTest extends TestCase
         );
     }
 
-    public function testItCanSpecifyArbitraryAttributesForStylesheetTagsWhenHotModuleReloading()
+    public function testItCanSpecifyArbitraryAttributesForStylesheetTagsWhenHotModuleReloading(): void
     {
         $this->makeViteHotFile();
         ViteFacade::useStyleTagAttributes([
@@ -591,7 +591,7 @@ class FoundationViteTest extends TestCase
         );
     }
 
-    public function testItCanOverrideAllAttributes()
+    public function testItCanOverrideAllAttributes(): void
     {
         $this->makeViteManifest();
         ViteFacade::useStyleTagAttributes([
@@ -612,7 +612,7 @@ class FoundationViteTest extends TestCase
         );
     }
 
-    public function testItCanGenerateIndividualAssetUrlInBuildMode()
+    public function testItCanGenerateIndividualAssetUrlInBuildMode(): void
     {
         $this->makeViteManifest();
 
@@ -621,7 +621,7 @@ class FoundationViteTest extends TestCase
         $this->assertSame('https://example.com/build/assets/app.versioned.js', $url);
     }
 
-    public function testItCanGenerateIndividualAssetUrlInHotMode()
+    public function testItCanGenerateIndividualAssetUrlInHotMode(): void
     {
         $this->makeViteHotFile();
 
@@ -630,21 +630,21 @@ class FoundationViteTest extends TestCase
         $this->assertSame('http://localhost:3000/resources/js/app.js', $url);
     }
 
-    public function testItThrowsWhenUnableToFindAssetManifestInBuildMode()
+    public function testItThrowsWhenUnableToFindAssetManifestInBuildMode(): void
     {
         $this->expectExceptionObject(new ViteException('Vite manifest not found at: '.public_path('build/manifest.json')));
 
         ViteFacade::asset('resources/js/app.js');
     }
 
-    public function testItThrowsDeprecatedExecptionWhenUnableToFindAssetManifestInBuildMode()
+    public function testItThrowsDeprecatedExecptionWhenUnableToFindAssetManifestInBuildMode(): void
     {
         $this->expectExceptionObject(new ViteManifestNotFoundException('Vite manifest not found at: '.public_path('build/manifest.json')));
 
         ViteFacade::asset('resources/js/app.js');
     }
 
-    public function testItThrowsWhenUnableToFindAssetChunkInBuildMode()
+    public function testItThrowsWhenUnableToFindAssetChunkInBuildMode(): void
     {
         $this->makeViteManifest();
 
@@ -653,7 +653,7 @@ class FoundationViteTest extends TestCase
         ViteFacade::asset('resources/js/missing.js');
     }
 
-    public function testItDoesNotReturnHashInDevMode()
+    public function testItDoesNotReturnHashInDevMode(): void
     {
         $this->makeViteHotFile();
 
@@ -662,7 +662,7 @@ class FoundationViteTest extends TestCase
         $this->cleanViteHotFile();
     }
 
-    public function testItGetsHashInBuildMode()
+    public function testItGetsHashInBuildMode(): void
     {
         $this->makeViteManifest(['a.js' => ['src' => 'a.js']]);
 
@@ -671,7 +671,7 @@ class FoundationViteTest extends TestCase
         $this->cleanViteManifest();
     }
 
-    public function testItGetsDifferentHashesForDifferentManifestsInBuildMode()
+    public function testItGetsDifferentHashesForDifferentManifestsInBuildMode(): void
     {
         $this->makeViteManifest(['a.js' => ['src' => 'a.js']]);
         $this->makeViteManifest(['b.js' => ['src' => 'b.js']], 'admin');
@@ -683,7 +683,7 @@ class FoundationViteTest extends TestCase
         $this->cleanViteManifest('admin');
     }
 
-    public function testViteCanSetEntryPointsWithFluentBuilder()
+    public function testViteCanSetEntryPointsWithFluentBuilder(): void
     {
         $this->makeViteManifest();
 
@@ -699,7 +699,7 @@ class FoundationViteTest extends TestCase
         );
     }
 
-    public function testViteCanOverrideBuildDirectory()
+    public function testViteCanOverrideBuildDirectory(): void
     {
         $this->makeViteManifest(null, 'custom-build');
 
@@ -715,7 +715,7 @@ class FoundationViteTest extends TestCase
         $this->cleanViteManifest('custom-build');
     }
 
-    public function testViteCanOverrideHotFilePath()
+    public function testViteCanOverrideHotFilePath(): void
     {
         $this->makeViteHotFile('cold');
 
@@ -732,7 +732,7 @@ class FoundationViteTest extends TestCase
         $this->cleanViteHotFile('cold');
     }
 
-    public function testViteCanAssetPath()
+    public function testViteCanAssetPath(): void
     {
         $this->makeViteManifest([
             'resources/images/profile.png' => [
@@ -759,7 +759,7 @@ class FoundationViteTest extends TestCase
         $this->cleanViteManifest($buildDir);
     }
 
-    public function testViteIsMacroable()
+    public function testViteIsMacroable(): void
     {
         $this->makeViteManifest([
             'resources/images/profile.png' => [
@@ -778,7 +778,7 @@ class FoundationViteTest extends TestCase
         $this->cleanViteManifest($buildDir);
     }
 
-    public function testItGeneratesPreloadDirectivesForJsAndCssImports()
+    public function testItGeneratesPreloadDirectivesForJsAndCssImports(): void
     {
         $manifest = json_decode(file_get_contents(__DIR__.'/Fixtures/jetstream-manifest.json'));
         $buildDir = Str::random();
@@ -846,7 +846,7 @@ class FoundationViteTest extends TestCase
         $this->cleanViteManifest($buildDir);
     }
 
-    public function testItCanSpecifyAttributesForPreloadedAssets()
+    public function testItCanSpecifyAttributesForPreloadedAssets(): void
     {
         $buildDir = Str::random();
         $this->makeViteManifest([
@@ -978,7 +978,7 @@ class FoundationViteTest extends TestCase
         $this->cleanViteManifest($buildDir);
     }
 
-    public function testItCanSuppressPreloadTagGeneration()
+    public function testItCanSuppressPreloadTagGeneration(): void
     {
         $buildDir = Str::random();
         $this->makeViteManifest([
@@ -1013,7 +1013,7 @@ class FoundationViteTest extends TestCase
                 'file' => 'assets/app-nopreload.versioned.css',
             ],
         ], $buildDir);
-        ViteFacade::usePreloadTagAttributes(function ($src, $url, $chunk, $manifest) use ($buildDir) {
+        ViteFacade::usePreloadTagAttributes(function ($src, $url, $chunk, $manifest) use ($buildDir): false|array {
             $this->assertSame([
                 'resources/js/app.js' => [
                     'src' => 'resources/js/app.js',
@@ -1131,7 +1131,7 @@ class FoundationViteTest extends TestCase
         $this->cleanViteManifest($buildDir);
     }
 
-    public function testPreloadAssetsGetAssetNonce()
+    public function testPreloadAssetsGetAssetNonce(): void
     {
         $buildDir = Str::random();
         $this->makeViteManifest([
@@ -1174,7 +1174,7 @@ class FoundationViteTest extends TestCase
         $this->cleanViteManifest($buildDir);
     }
 
-    public function testCrossoriginAttributeIsInheritedByPreloadTags()
+    public function testCrossoriginAttributeIsInheritedByPreloadTags(): void
     {
         $buildDir = Str::random();
         $this->makeViteManifest([
@@ -1222,7 +1222,7 @@ class FoundationViteTest extends TestCase
         $this->cleanViteManifest($buildDir);
     }
 
-    public function testItCanConfigureTheManifestFilename()
+    public function testItCanConfigureTheManifestFilename(): void
     {
         $buildDir = Str::random();
         app()->usePublicPath(__DIR__);
@@ -1250,7 +1250,7 @@ class FoundationViteTest extends TestCase
         rmdir(public_path($buildDir));
     }
 
-    public function testItOnlyOutputsUniquePreloadTags()
+    public function testItOnlyOutputsUniquePreloadTags(): void
     {
         $buildDir = Str::random();
         $this->makeViteManifest([
@@ -1303,7 +1303,7 @@ class FoundationViteTest extends TestCase
         $this->cleanViteManifest($buildDir);
     }
 
-    public function testItRetrievesAssetContent()
+    public function testItRetrievesAssetContent(): void
     {
         $this->makeViteManifest();
 
@@ -1318,7 +1318,7 @@ class FoundationViteTest extends TestCase
         $this->cleanViteManifest();
     }
 
-    public function testItThrowsWhenUnableToFindFileToRetrieveContent()
+    public function testItThrowsWhenUnableToFindFileToRetrieveContent(): void
     {
         $this->makeViteManifest();
 
@@ -1377,7 +1377,7 @@ class FoundationViteTest extends TestCase
         file_put_contents(public_path("{$path}/manifest.json"), $manifest);
     }
 
-    public function testItCanPrefetchEntrypoint()
+    public function testItCanPrefetchEntrypoint(): void
     {
         $manifest = json_decode(file_get_contents(__DIR__.'/Fixtures/prefetching-manifest.json'));
         $buildDir = Str::random();
@@ -1453,7 +1453,7 @@ class FoundationViteTest extends TestCase
         $this->cleanViteManifest($buildDir);
     }
 
-    public function testItHandlesSpecifyingPageWithAppJs()
+    public function testItHandlesSpecifyingPageWithAppJs(): void
     {
         $manifest = json_decode(file_get_contents(__DIR__.'/Fixtures/prefetching-manifest.json'));
         $buildDir = Str::random();
@@ -1483,7 +1483,7 @@ class FoundationViteTest extends TestCase
         $this->cleanViteManifest($buildDir);
     }
 
-    public function testItCanSpecifyWaterfallChunks()
+    public function testItCanSpecifyWaterfallChunks(): void
     {
         $manifest = json_decode(file_get_contents(__DIR__.'/Fixtures/prefetching-manifest.json'));
         $buildDir = Str::random();
@@ -1519,7 +1519,7 @@ class FoundationViteTest extends TestCase
         $this->cleanViteManifest($buildDir);
     }
 
-    public function testItCanPrefetchAggressively()
+    public function testItCanPrefetchAggressively(): void
     {
         $manifest = json_decode(file_get_contents(__DIR__.'/Fixtures/prefetching-manifest.json'));
         $buildDir = Str::random();
@@ -1573,7 +1573,7 @@ class FoundationViteTest extends TestCase
         $this->cleanViteManifest($buildDir);
     }
 
-    public function testAddsAttributesToPrefetchTags()
+    public function testAddsAttributesToPrefetchTags(): void
     {
         $manifest = json_decode(file_get_contents(__DIR__.'/Fixtures/prefetching-manifest.json'));
         $buildDir = Str::random();
@@ -1609,7 +1609,7 @@ class FoundationViteTest extends TestCase
         $this->cleanViteManifest($buildDir);
     }
 
-    public function testItNormalisesAttributes()
+    public function testItNormalisesAttributes(): void
     {
         $manifest = json_decode(file_get_contents(__DIR__.'/Fixtures/prefetching-manifest.json'));
         $buildDir = Str::random();
@@ -1652,7 +1652,7 @@ class FoundationViteTest extends TestCase
         $this->cleanViteManifest($buildDir);
     }
 
-    public function testItPrefetchesCss()
+    public function testItPrefetchesCss(): void
     {
         $manifest = json_decode(file_get_contents(__DIR__.'/Fixtures/prefetching-manifest.json'));
         $buildDir = Str::random();
@@ -1731,7 +1731,7 @@ class FoundationViteTest extends TestCase
         $this->cleanViteManifest($buildDir);
     }
 
-    public function testSupportCspNonceInPrefetchScript()
+    public function testSupportCspNonceInPrefetchScript(): void
     {
         $manifest = json_decode(file_get_contents(__DIR__.'/Fixtures/prefetching-manifest.json'));
         $buildDir = Str::random();
@@ -1755,7 +1755,7 @@ class FoundationViteTest extends TestCase
         $this->cleanViteManifest($buildDir);
     }
 
-    public function testItCanConfigureThePrefetchTriggerEvent()
+    public function testItCanConfigureThePrefetchTriggerEvent(): void
     {
         $manifest = json_decode(file_get_contents(__DIR__.'/Fixtures/prefetching-manifest.json'));
         $buildDir = Str::random();
@@ -1772,7 +1772,7 @@ class FoundationViteTest extends TestCase
         $this->cleanViteManifest($buildDir);
     }
 
-    public function testItCanFlushState()
+    public function testItCanFlushState(): void
     {
         $this->makeViteManifest();
 
@@ -1784,7 +1784,7 @@ class FoundationViteTest extends TestCase
         $this->assertCount(0, app(Vite::class)->preloadedAssets());
     }
 
-    public function testResolveImportsVisitsSharedChunksOnlyOnce()
+    public function testResolveImportsVisitsSharedChunksOnlyOnce(): void
     {
         $manifest = $this->sharedChunksManifest();
 
@@ -1802,7 +1802,7 @@ class FoundationViteTest extends TestCase
         );
     }
 
-    public function testItRendersSharedChunksOnlyOnce()
+    public function testItRendersSharedChunksOnlyOnce(): void
     {
         $buildDir = Str::random();
         $this->makeViteManifest($this->sharedChunksManifest(), $buildDir);

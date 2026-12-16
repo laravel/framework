@@ -274,7 +274,7 @@ class ContextualAttributeBindingTest extends TestCase
     {
         $container = new Container;
 
-        $container->singleton(ContextRepository::class, function () {
+        $container->singleton(ContextRepository::class, function (): ContextRepository {
             $context = new ContextRepository(new \Illuminate\Events\Dispatcher);
             $context->add('foo', 'foo');
 
@@ -344,7 +344,7 @@ class ContextualAttributeBindingTest extends TestCase
 
         $this->assertSame('Europe/Paris', $value);
 
-        $value = $container->call(function (#[Config('app.locale')] ?string $value) {
+        $value = $container->call(function (#[Config('app.locale')] ?string $value): ?string {
             return $value;
         });
 
@@ -361,13 +361,13 @@ class ContextualAttributeBindingTest extends TestCase
             ],
         ]));
 
-        $value = $container->call(function (TimezoneObject $object) {
+        $value = $container->call(function (TimezoneObject $object): TimezoneObject {
             return $object;
         });
 
         $this->assertSame('Europe/Paris', $value->timezone);
 
-        $value = $container->call(function (LocaleObject $object) {
+        $value = $container->call(function (LocaleObject $object): LocaleObject {
             return $object;
         });
 
@@ -381,7 +381,7 @@ class ContextualAttributeBindingTest extends TestCase
         $container->bind('two', fn (): int => 2);
         $container->tag(['one', 'two'], 'numbers');
 
-        $value = $container->call(function (#[Tag('numbers')] RewindableGenerator $integers) {
+        $value = $container->call(function (#[Tag('numbers')] RewindableGenerator $integers): RewindableGenerator {
             return $integers;
         });
 
@@ -403,7 +403,7 @@ class ContextualAttributeBindingTest extends TestCase
 
         $value = $container->call(function (
             #[ContainerTestParameterAwareAttribute] ?string $name
-        ) {
+        ): ?string {
             return $name;
         });
 

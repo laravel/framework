@@ -322,7 +322,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $result = $query->pipe(fn (Builder $query): int => 5);
         $this->assertSame(5, $result);
 
-        $result = $query->pipe(fn (Builder $query) => null);
+        $result = $query->pipe(fn (Builder $query): null => null);
         $this->assertSame($query, $result);
 
         $result = $query->pipe(function (Builder $query): void {
@@ -6691,7 +6691,7 @@ SQL;
         $builder->expects('forPage')->with($page, $perPage)->returns($builder);
         $builder->expects('get')->returns($results);
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -6721,7 +6721,7 @@ SQL;
             return 1;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -6751,7 +6751,7 @@ SQL;
             return 1;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -6778,7 +6778,7 @@ SQL;
         $builder->expects('forPage')->with($page, $perPage)->returns($builder);
         $builder->expects('get')->returns($results);
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -6805,7 +6805,7 @@ SQL;
         $builder->expects('forPage')->with($page, $perPage)->returns($builder);
         $builder->expects('get')->returns($results);
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -6839,7 +6839,7 @@ SQL;
             return $results;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -6878,7 +6878,7 @@ SQL;
             return $results;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -6918,7 +6918,7 @@ SQL;
             return $results;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -6953,7 +6953,7 @@ SQL;
             return $cursor;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -6977,11 +6977,11 @@ SQL;
 
         $builder->expects('get')->returns($results);
 
-        CursorPaginator::currentCursorResolver(function () {
+        CursorPaginator::currentCursorResolver(function (): null {
             return null;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -7019,7 +7019,7 @@ SQL;
             return $results;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -7058,7 +7058,7 @@ SQL;
             return $results;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -7099,7 +7099,7 @@ SQL;
             return $cursor;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -7140,7 +7140,7 @@ SQL;
             return $cursor;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -7181,7 +7181,7 @@ SQL;
             return $cursor;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -7224,7 +7224,7 @@ SQL;
             return $results;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -7268,7 +7268,7 @@ SQL;
             return $results;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -7313,7 +7313,7 @@ SQL;
             return $results;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -7359,7 +7359,7 @@ SQL;
             return $results;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -7402,7 +7402,7 @@ SQL;
             return $results;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -7445,7 +7445,7 @@ SQL;
             return $results;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -7488,7 +7488,7 @@ SQL;
             return $results;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -7533,7 +7533,7 @@ SQL;
             return $results;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -8419,7 +8419,7 @@ class QueryBuilderTestGetStub extends Builder
 {
     protected $getCallback;
 
-    public function onGet(Closure $callback)
+    public function onGet(Closure $callback): void
     {
         $this->getCallback = $callback;
     }

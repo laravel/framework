@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Cookie;
 
 class CookieTest extends TestCase
 {
-    public function testCookiesAreCreatedWithProperOptions()
+    public function testCookiesAreCreatedWithProperOptions(): void
     {
         $cookie = $this->getCreator();
         $cookie->setDefaultPathAndDomain('foo', 'bar');
@@ -49,7 +49,7 @@ class CookieTest extends TestCase
         $this->assertTrue($c->isHttpOnly());
     }
 
-    public function testCookiesCanSetSecureOptionUsingDefaultPathAndDomain()
+    public function testCookiesCanSetSecureOptionUsingDefaultPathAndDomain(): void
     {
         $cookie = $this->getCreator();
         $cookie->setDefaultPathAndDomain('/path', '/domain', true, 'lax');
@@ -202,7 +202,7 @@ class CookieTest extends TestCase
         $this->assertFalse($cookieJar->hasQueued('foo', '/wrongPath'));
     }
 
-    public function testExpire()
+    public function testExpire(): void
     {
         $cookieJar = $this->getCreator();
         $this->assertCount(0, $cookieJar->getQueuedCookies());
@@ -260,7 +260,7 @@ class CookieTest extends TestCase
         $this->assertEmpty($this->getQueuedPropertyValue($cookieJar));
     }
 
-    public function testCookieJarIsMacroable()
+    public function testCookieJarIsMacroable(): void
     {
         $cookie = $this->getCreator();
         $cookie->macro('foo', function (): string {

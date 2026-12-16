@@ -148,7 +148,7 @@ class QueueBeanstalkdQueueTest extends TestCase
      * @param  int  $timeToRun
      * @param  int  $blockFor
      */
-    private function setQueue($default, $timeToRun, $blockFor = 0)
+    private function setQueue(string $default, int $timeToRun, int $blockFor = 0): void
     {
         $this->queue = new BeanstalkdQueue(
             Double::for(PheanstalkManagerInterface::class, PheanstalkPublisherInterface::class, PheanstalkSubscriberInterface::class),

@@ -4,7 +4,7 @@ namespace Illuminate\Tests\View\Blade;
 
 class BladeExtendsTest extends AbstractBladeTestCase
 {
-    public function testExtendsAreCompiled()
+    public function testExtendsAreCompiled(): void
     {
         $string = "@extends('foo')\ntest";
         $expected = "test\n".'<?php echo $__env->make(\'foo\', array_diff_key(get_defined_vars(), [\'__data\' => 1, \'__path\' => 1]))->render(); ?>';
@@ -15,7 +15,7 @@ class BladeExtendsTest extends AbstractBladeTestCase
         $this->assertEquals($expected, $this->compiler->compileString($string));
     }
 
-    public function testSequentialCompileStringCalls()
+    public function testSequentialCompileStringCalls(): void
     {
         $string = "@extends('foo')\ntest";
         $expected = "test\n".'<?php echo $__env->make(\'foo\', array_diff_key(get_defined_vars(), [\'__data\' => 1, \'__path\' => 1]))->render(); ?>';
@@ -27,7 +27,7 @@ class BladeExtendsTest extends AbstractBladeTestCase
         $this->assertEquals($expected, $this->compiler->compileString($string));
     }
 
-    public function testExtendsFirstAreCompiled()
+    public function testExtendsFirstAreCompiled(): void
     {
         $string = "@extendsFirst(['foo', 'milwad'])\ntest";
         $expected = "test\n".'<?php echo $__env->first([\'foo\', \'milwad\'], array_diff_key(get_defined_vars(), [\'__data\' => 1, \'__path\' => 1]))->render(); ?>';

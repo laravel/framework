@@ -11,7 +11,7 @@ use Psr\Log\LoggerInterface;
 
 class ContextualAttributesBindingIntegrationTest extends TestCase
 {
-    public function testLogAttributeCanSetName()
+    public function testLogAttributeCanSetName(): void
     {
         config(['logging.default' => 'testing']);
         config(['logging.channels' => [
@@ -50,12 +50,12 @@ class LogAttributeTester
     ) {
     }
 
-    public function log(string $line)
+    public function log(string $line): void
     {
         $this->logger->info($line);
     }
 
-    public function logWithName(string $line)
+    public function logWithName(string $line): void
     {
         $this->loggerWithName->info($line);
     }

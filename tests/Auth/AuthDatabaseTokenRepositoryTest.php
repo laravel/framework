@@ -14,7 +14,7 @@ use function strlen;
 
 class AuthDatabaseTokenRepositoryTest extends TestCase
 {
-    public function testCreateInsertsNewRecordIntoTable()
+    public function testCreateInsertsNewRecordIntoTable(): void
     {
         $repo = $this->getRepo();
         $user = $this->getUser('email');
@@ -26,14 +26,14 @@ class AuthDatabaseTokenRepositoryTest extends TestCase
         $this->assertTrue($repo->exists($user, $token));
     }
 
-    public function testExistReturnsFalseIfNoRowFoundForUser()
+    public function testExistReturnsFalseIfNoRowFoundForUser(): void
     {
         $repo = $this->getRepo();
 
         $this->assertFalse($repo->exists($this->getUser('email'), 'token'));
     }
 
-    public function testExistReturnsFalseIfRecordIsExpired()
+    public function testExistReturnsFalseIfRecordIsExpired(): void
     {
         $repo = $this->getRepo();
         $user = $this->getUser('email');
@@ -42,7 +42,7 @@ class AuthDatabaseTokenRepositoryTest extends TestCase
         $this->assertFalse($repo->exists($user, 'token'));
     }
 
-    public function testExistReturnsTrueIfValidRecordExists()
+    public function testExistReturnsTrueIfValidRecordExists(): void
     {
         $repo = $this->getRepo();
         $user = $this->getUser('email');
@@ -51,7 +51,7 @@ class AuthDatabaseTokenRepositoryTest extends TestCase
         $this->assertTrue($repo->exists($user, 'token'));
     }
 
-    public function testExistReturnsFalseIfInvalidToken()
+    public function testExistReturnsFalseIfInvalidToken(): void
     {
         $repo = $this->getRepo();
         $user = $this->getUser('email');
@@ -60,14 +60,14 @@ class AuthDatabaseTokenRepositoryTest extends TestCase
         $this->assertFalse($repo->exists($user, 'wrong-token'));
     }
 
-    public function testRecentlyCreatedReturnsFalseIfNoRowFoundForUser()
+    public function testRecentlyCreatedReturnsFalseIfNoRowFoundForUser(): void
     {
         $repo = $this->getRepo();
 
         $this->assertFalse($repo->recentlyCreatedToken($this->getUser('email')));
     }
 
-    public function testRecentlyCreatedReturnsTrueIfRecordIsRecentlyCreated()
+    public function testRecentlyCreatedReturnsTrueIfRecordIsRecentlyCreated(): void
     {
         Carbon::setTestNow($now = Carbon::now());
 
@@ -78,7 +78,7 @@ class AuthDatabaseTokenRepositoryTest extends TestCase
         $this->assertTrue($repo->recentlyCreatedToken($user));
     }
 
-    public function testRecentlyCreatedReturnsFalseIfValidRecordExists()
+    public function testRecentlyCreatedReturnsFalseIfValidRecordExists(): void
     {
         Carbon::setTestNow($now = Carbon::now());
 
@@ -89,7 +89,7 @@ class AuthDatabaseTokenRepositoryTest extends TestCase
         $this->assertFalse($repo->recentlyCreatedToken($user));
     }
 
-    public function testDeleteMethodDeletesByToken()
+    public function testDeleteMethodDeletesByToken(): void
     {
         $repo = $this->getRepo();
         $user = $this->getUser('email');
@@ -100,7 +100,7 @@ class AuthDatabaseTokenRepositoryTest extends TestCase
         $this->assertFalse($repo->exists($user, 'token'));
     }
 
-    public function testDeleteExpiredMethodDeletesExpiredTokens()
+    public function testDeleteExpiredMethodDeletesExpiredTokens(): void
     {
         $repo = $this->getRepo();
         $this->insertToken($repo, 'expired@example.com', 'expired-token', Carbon::now()->subSeconds(3700));
@@ -147,7 +147,7 @@ class AuthDatabaseTokenRepositoryTest extends TestCase
                 return $this->email;
             }
 
-            public function sendPasswordResetNotification($token)
+            public function sendPasswordResetNotification($token): void
             {
                 //
             }

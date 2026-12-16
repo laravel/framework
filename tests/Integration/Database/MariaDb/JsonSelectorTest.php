@@ -12,9 +12,9 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 #[RequiresPhpExtension('pdo_mysql')]
 class JsonSelectorTest extends MariaDbTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('json_selector', function (Blueprint $table) {
+        Schema::create('json_selector', function (Blueprint $table): void {
             $table->id();
             $table->json('data');
         });
@@ -25,12 +25,12 @@ class JsonSelectorTest extends MariaDbTestCase
         ]);
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         Schema::dropIfExists('json_selector');
     }
 
-    public function testSelectingObjectsAndArrays()
+    public function testSelectingObjectsAndArrays(): void
     {
         $row = DB::table('json_selector')->select('data->options as options', 'data->tags as tags', 'data->name as name')->where('id', 1)->first();
 
@@ -39,12 +39,12 @@ class JsonSelectorTest extends MariaDbTestCase
         $this->assertSame('Taylor 🔨', $row->name);
     }
 
-    public function testMissingPathsAreNull()
+    public function testMissingPathsAreNull(): void
     {
         $this->assertNull(DB::table('json_selector')->where('id', 2)->value('data->options'));
     }
 
-    public function testFilteringOnArrays()
+    public function testFilteringOnArrays(): void
     {
         $this->assertSame([1], DB::table('json_selector')->where('data->tags', '["a","b"]')->pluck('id')->all());
     }

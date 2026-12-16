@@ -69,7 +69,7 @@ class FoundationDocsCommandTest extends TestCase
         $this->assertSame('https://laravel.com/docs/8.x/dusk', $this->openedUrl);
     }
 
-    public function testItMatchesSectionsThatStartWithInput()
+    public function testItMatchesSectionsThatStartWithInput(): void
     {
         $this->artisan('docs el-col uni')
             ->expectsOutputToContain('Opening the docs to: https://laravel.com/docs/8.x/eloquent-collections#method-unique')
@@ -78,7 +78,7 @@ class FoundationDocsCommandTest extends TestCase
         $this->assertSame('https://laravel.com/docs/8.x/eloquent-collections#method-unique', $this->openedUrl);
     }
 
-    public function testItMatchesSectionsWithFuzzyMatching()
+    public function testItMatchesSectionsWithFuzzyMatching(): void
     {
         $this->artisan('docs el-col qery')
             ->expectsOutputToContain('Opening the docs to: https://laravel.com/docs/8.x/eloquent-collections#method-toquery')
@@ -124,7 +124,7 @@ class FoundationDocsCommandTest extends TestCase
     }
 
     #[WithEnv('ARTISAN_DOCS_ASK_STRATEGY', __DIR__.'/Fixtures/always-dusk-ask-strategy.php')]
-    public function testItCanUseCustomAskStrategy()
+    public function testItCanUseCustomAskStrategy(): void
     {
         $this->artisan('docs')
             ->expectsOutputToContain('Opening the docs to: https://laravel.com/docs/8.x/dusk')
@@ -156,13 +156,13 @@ class FoundationDocsCommandTest extends TestCase
     }
 
     #[WithEnv('ARTISAN_DOCS_ASK_STRATEGY', __DIR__.'/Fixtures/process-interrupt-strategy.php')]
-    public function testItCatchesAndHandlesProcessInterruptExceptionsInAskStrategies()
+    public function testItCatchesAndHandlesProcessInterruptExceptionsInAskStrategies(): void
     {
         $this->artisan('docs')->assertExitCode(130);
     }
 
     #[WithEnv('ARTISAN_DOCS_ASK_STRATEGY', __DIR__.'/Fixtures/exception-throwing-strategy.php')]
-    public function testItBubblesUpAskStrategyExceptions()
+    public function testItBubblesUpAskStrategyExceptions(): void
     {
         $this->expectExceptionObject(new RuntimeException('strategy failed'));
 
@@ -170,7 +170,7 @@ class FoundationDocsCommandTest extends TestCase
     }
 
     #[WithEnv('ARTISAN_DOCS_ASK_STRATEGY', __DIR__.'/Fixtures/process-failure-strategy.php')]
-    public function testItBubblesUpNonProcessInterruptExceptionsInAskStrategies()
+    public function testItBubblesUpNonProcessInterruptExceptionsInAskStrategies(): void
     {
         $this->expectException(ProcessFailedException::class);
 
@@ -191,7 +191,7 @@ Working directory: expected-working-directory');
         $this->artisan('docs');
     }
 
-    public function testItCanGuessTheRequestedPageWhenItIsTheStartOfAPageTitle()
+    public function testItCanGuessTheRequestedPageWhenItIsTheStartOfAPageTitle(): void
     {
         $this->artisan('docs elo')
             ->expectsOutputToContain('Opening the docs to: https://laravel.com/docs/8.x/eloquent')
@@ -200,7 +200,7 @@ Working directory: expected-working-directory');
         $this->assertSame('https://laravel.com/docs/8.x/eloquent', $this->openedUrl);
     }
 
-    public function testItCanGuessTheRequestedPageWhenItIsContainedSomewhereInThePageTitle()
+    public function testItCanGuessTheRequestedPageWhenItIsContainedSomewhereInThePageTitle(): void
     {
         $this->artisan('docs quent')
             ->expectsOutputToContain('Opening the docs to: https://laravel.com/docs/8.x/eloquent')
@@ -209,7 +209,7 @@ Working directory: expected-working-directory');
         $this->assertSame('https://laravel.com/docs/8.x/eloquent', $this->openedUrl);
     }
 
-    public function testItCanGuessTheWithTopAndTailMatching()
+    public function testItCanGuessTheWithTopAndTailMatching(): void
     {
         $this->artisan('docs elo-col')
             ->expectsOutputToContain('Opening the docs to: https://laravel.com/docs/8.x/eloquent-collections')
@@ -219,7 +219,7 @@ Working directory: expected-working-directory');
     }
 
     #[WithEnv('ARTISAN_DOCS_OPEN_STRATEGY', __DIR__.'/Fixtures/open-strategy.php')]
-    public function testItCanSpecifyCustomOpenCommandsViaEnvVariables()
+    public function testItCanSpecifyCustomOpenCommandsViaEnvVariables(): void
     {
         $GLOBALS['open-strategy-output-path'] = __DIR__.'/output.txt';
         $this->app[Kernel::class]->registerCommand($this->command()->setUrlOpener(null));
@@ -241,7 +241,7 @@ Working directory: expected-working-directory');
     }
 
     #[WithEnv('ARTISAN_DOCS_OPEN_STRATEGY', __DIR__.'/Fixtures/bad-syntax-strategy.php')]
-    public function testItHandlesBadSyntaxInOpeners()
+    public function testItHandlesBadSyntaxInOpeners(): void
     {
         $this->app[Kernel::class]->registerCommand($this->command()->setUrlOpener(null));
 
@@ -251,7 +251,7 @@ Working directory: expected-working-directory');
     }
 
     #[WithEnv('ARTISAN_DOCS_OPEN_STRATEGY', __DIR__.'/Fixtures/bad-return-strategy.php')]
-    public function testItHandlesBadReturnTypesInOpeners()
+    public function testItHandlesBadReturnTypesInOpeners(): void
     {
         $this->app[Kernel::class]->registerCommand($this->command()->setUrlOpener(null));
 
@@ -260,7 +260,7 @@ Working directory: expected-working-directory');
             ->assertSuccessful();
     }
 
-    public function testItCanPerformSearchAgainstLaravelDotCom()
+    public function testItCanPerformSearchAgainstLaravelDotCom(): void
     {
         $argCache = $_SERVER['argv'];
         $_SERVER['argv'] = explode(' ', 'artisan docs -- here is my search term for the laravel website');
@@ -275,7 +275,7 @@ Working directory: expected-working-directory');
         $_SERVER['argv'] = $argCache;
     }
 
-    public function testUnknownSystemNotifiedToOpenManually()
+    public function testUnknownSystemNotifiedToOpenManually(): void
     {
         $this->app[Kernel::class]->registerCommand($this->command()->setUrlOpener(null)->setSystemOsFamily('Laravel OS'));
 
@@ -284,7 +284,7 @@ Working directory: expected-working-directory');
             ->assertSuccessful();
     }
 
-    public function testGuessedMatchesThatDirectlyContainTheGivenStringRankHigherThanArbitraryMatches()
+    public function testGuessedMatchesThatDirectlyContainTheGivenStringRankHigherThanArbitraryMatches(): void
     {
         $this->artisan('docs ora')
             ->expectsOutputToContain('Opening the docs to: https://laravel.com/docs/8.x/filesystem')
@@ -293,7 +293,7 @@ Working directory: expected-working-directory');
         $this->assertSame('https://laravel.com/docs/8.x/filesystem', $this->openedUrl);
     }
 
-    public function testItHandlesPoorSpelling()
+    public function testItHandlesPoorSpelling(): void
     {
         $this->artisan('docs vewis')
             ->expectsOutputToContain('Opening the docs to: https://laravel.com/docs/8.x/views')
@@ -302,7 +302,7 @@ Working directory: expected-working-directory');
         $this->assertSame('https://laravel.com/docs/8.x/views', $this->openedUrl);
     }
 
-    public function testItHandlesNoInteractionOption()
+    public function testItHandlesNoInteractionOption(): void
     {
         $this->artisan('docs -n')
             ->expectsOutputToContain('Opening the docs to: https://laravel.com/docs/8.x')
@@ -311,7 +311,7 @@ Working directory: expected-working-directory');
         $this->assertSame('https://laravel.com/docs/8.x', $this->openedUrl);
     }
 
-    public function testCanGetHelpWithoutInstantiatingDependencies()
+    public function testCanGetHelpWithoutInstantiatingDependencies(): void
     {
         $help = (new DocsCommand())->getHelp();
         $this->stringContains('php artisan docs', $help);

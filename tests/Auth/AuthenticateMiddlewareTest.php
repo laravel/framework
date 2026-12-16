@@ -157,7 +157,7 @@ class AuthenticateMiddlewareTest extends TestCase
     {
         $driver = new stdClass;
 
-        $this->auth->extend(self::class, fn () => $driver);
+        $this->auth->extend(self::class, fn (): stdClass => $driver);
         $this->assertSame($driver, $this->auth->guard(self::class));
     }
 
@@ -244,7 +244,7 @@ class AuthenticateMiddlewareTest extends TestCase
      */
     protected function createAuthDriver($authenticated)
     {
-        return new RequestGuard(function () use ($authenticated) {
+        return new RequestGuard(function () use ($authenticated): ?stdClass {
             return $authenticated ? new stdClass : null;
         }, new Request, Double::for(EloquentUserProvider::class));
     }

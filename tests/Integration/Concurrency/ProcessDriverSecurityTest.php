@@ -20,7 +20,7 @@ class ProcessDriverSecurityTest extends TestCase
         ConcurrencyEnvelopeGadget::$woken = false;
     }
 
-    public function testForgedResultInTaskOutputIsIgnored()
+    public function testForgedResultInTaskOutputIsIgnored(): void
     {
         $forged = json_encode(['successful' => true, 'result' => serialize(new ConcurrencyEnvelopeGadget)])."\x1f\x8b";
 
@@ -31,7 +31,7 @@ class ProcessDriverSecurityTest extends TestCase
         $this->assertFalse(ConcurrencyEnvelopeGadget::$woken);
     }
 
-    public function testEnvelopeWithInvalidSignatureIsIgnored()
+    public function testEnvelopeWithInvalidSignatureIsIgnored(): void
     {
         $factory = new ProcessFactory;
         $factory->fake(fn ($process) => $factory->result(
@@ -42,20 +42,20 @@ class ProcessDriverSecurityTest extends TestCase
         $this->assertFalse(ConcurrencyEnvelopeGadget::$woken);
     }
 
-    public function testEnvelopeSignedWithTheApplicationKeyIsRejected()
+    public function testEnvelopeSignedWithTheApplicationKeyIsRejected(): void
     {
         $this->assertForgedEnvelopeIsRejected((string) config('app.key'));
     }
 
     #[WithEnv('APP_KEY', '')]
-    public function testEnvelopeSignedWithAnEmptyKeyIsRejected()
+    public function testEnvelopeSignedWithAnEmptyKeyIsRejected(): void
     {
         $this->assertSame('', (string) config('app.key'));
 
         $this->assertForgedEnvelopeIsRejected('');
     }
 
-    public function testGzipCompressedOutputAfterEnvelopeIsIgnored()
+    public function testGzipCompressedOutputAfterEnvelopeIsIgnored(): void
     {
         $factory = new ProcessFactory;
         $factory->fake(fn ($process) => $factory->result(
@@ -65,7 +65,7 @@ class ProcessDriverSecurityTest extends TestCase
         $this->assertSame(['benign'], (new ProcessDriver($factory))->run([fn (): string => 'benign']));
     }
 
-    public function testOutputWithoutEnvelopeThrowsException()
+    public function testOutputWithoutEnvelopeThrowsException(): void
     {
         $factory = new ProcessFactory;
         $factory->fake(fn () => $factory->result('just some task output'));
@@ -76,7 +76,7 @@ class ProcessDriverSecurityTest extends TestCase
         (new ProcessDriver($factory))->run([fn (): string => 'irrelevant']);
     }
 
-    public function testEachTaskReceivesADistinctRandomKey()
+    public function testEachTaskReceivesADistinctRandomKey(): void
     {
         $keys = [];
 
@@ -95,12 +95,12 @@ class ProcessDriverSecurityTest extends TestCase
         $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $keys[0]);
     }
 
-    public function testDeferredTasksDoNotReceiveAKey()
+    public function testDeferredTasksDoNotReceiveAKey(): void
     {
         $factory = new ProcessFactory;
         $factory->fake();
 
-        $deferred = (new ProcessDriver($factory))->defer(fn () => null);
+        $deferred = (new ProcessDriver($factory))->defer(fn (): null => null);
 
         $deferred();
 
@@ -157,7 +157,7 @@ class ConcurrencyEnvelopeGadget
 {
     public static bool $woken = false;
 
-    public function __wakeup()
+    public function __wakeup(): void
     {
         static::$woken = true;
     }

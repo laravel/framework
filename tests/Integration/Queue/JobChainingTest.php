@@ -23,7 +23,7 @@ class JobChainingTest extends QueueTestCase
 
     public static $catchCallbackRan = false;
 
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         parent::defineEnvironment($app);
 
@@ -49,7 +49,7 @@ class JobChainingTest extends QueueTestCase
         parent::setUp();
     }
 
-    public function testJobsCanBeChainedOnSuccess()
+    public function testJobsCanBeChainedOnSuccess(): void
     {
         JobChainingTestFirstJob::dispatch()->chain([
             new JobChainingTestSecondJob,
@@ -61,7 +61,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertTrue(JobChainingTestSecondJob::$ran);
     }
 
-    public function testJobsCanBeChainedOnSuccessUsingPendingChain()
+    public function testJobsCanBeChainedOnSuccessUsingPendingChain(): void
     {
         JobChainingTestFirstJob::withChain([
             new JobChainingTestSecondJob,
@@ -73,7 +73,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertTrue(JobChainingTestSecondJob::$ran);
     }
 
-    public function testJobsCanBeChainedOnSuccessUsingBusFacade()
+    public function testJobsCanBeChainedOnSuccessUsingBusFacade(): void
     {
         Bus::dispatchChain([
             new JobChainingTestFirstJob,
@@ -86,7 +86,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertTrue(JobChainingTestSecondJob::$ran);
     }
 
-    public function testJobsCanBeChainedOnSuccessUsingBusFacadeAsArguments()
+    public function testJobsCanBeChainedOnSuccessUsingBusFacadeAsArguments(): void
     {
         Bus::dispatchChain(
             new JobChainingTestFirstJob,
@@ -99,7 +99,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertTrue(JobChainingTestSecondJob::$ran);
     }
 
-    public function testJobsChainedOnExplicitDelete()
+    public function testJobsChainedOnExplicitDelete(): void
     {
         JobChainingTestDeletingJob::dispatch()->chain([
             new JobChainingTestSecondJob,
@@ -111,7 +111,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertTrue(JobChainingTestSecondJob::$ran);
     }
 
-    public function testJobsCanBeChainedOnSuccessWithSeveralJobs()
+    public function testJobsCanBeChainedOnSuccessWithSeveralJobs(): void
     {
         JobChainingTestFirstJob::dispatch()->chain([
             new JobChainingTestSecondJob,
@@ -125,7 +125,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertTrue(JobChainingTestThirdJob::$ran);
     }
 
-    public function testJobsCanBeChainedOnSuccessUsingHelper()
+    public function testJobsCanBeChainedOnSuccessUsingHelper(): void
     {
         dispatch(new JobChainingTestFirstJob)->chain([
             new JobChainingTestSecondJob,
@@ -137,7 +137,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertTrue(JobChainingTestSecondJob::$ran);
     }
 
-    public function testJobsCanBeChainedViaQueue()
+    public function testJobsCanBeChainedViaQueue(): void
     {
         Queue::push((new JobChainingTestFirstJob)->chain([
             new JobChainingTestSecondJob,
@@ -149,7 +149,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertTrue(JobChainingTestSecondJob::$ran);
     }
 
-    public function testSecondJobIsNotFiredIfFirstFailed()
+    public function testSecondJobIsNotFiredIfFirstFailed(): void
     {
         Queue::push((new JobChainingTestFailingJob)->chain([
             new JobChainingTestSecondJob,
@@ -160,7 +160,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertFalse(JobChainingTestSecondJob::$ran);
     }
 
-    public function testSecondJobIsNotFiredIfFirstReleased()
+    public function testSecondJobIsNotFiredIfFirstReleased(): void
     {
         Queue::push((new JobChainingTestReleasingJob)->chain([
             new JobChainingTestSecondJob,
@@ -171,7 +171,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertFalse(JobChainingTestSecondJob::$ran);
     }
 
-    public function testThirdJobIsNotFiredIfSecondFails()
+    public function testThirdJobIsNotFiredIfSecondFails(): void
     {
         Queue::push((new JobChainingTestFirstJob)->chain([
             new JobChainingTestFailingJob,
@@ -184,7 +184,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertFalse(JobChainingTestThirdJob::$ran);
     }
 
-    public function testCatchCallbackIsCalledOnFailure()
+    public function testCatchCallbackIsCalledOnFailure(): void
     {
         Bus::chain([
             new JobChainingTestFirstJob,
@@ -201,7 +201,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertFalse(JobChainingTestSecondJob::$ran);
     }
 
-    public function testChainJobsUseSameConfig()
+    public function testChainJobsUseSameConfig(): void
     {
         JobChainingTestFirstJob::dispatch()->allOnQueue('some_queue')->allOnConnection('sync1')->chain([
             new JobChainingTestSecondJob,
@@ -220,7 +220,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertSame('sync1', JobChainingTestThirdJob::$usedConnection);
     }
 
-    public function testChainJobsUseOwnConfig()
+    public function testChainJobsUseOwnConfig(): void
     {
         JobChainingTestFirstJob::dispatch()->allOnQueue('some_queue')->allOnConnection('sync1')->chain([
             (new JobChainingTestSecondJob)->onQueue('another_queue')->onConnection('sync2'),
@@ -239,7 +239,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertSame('sync1', JobChainingTestThirdJob::$usedConnection);
     }
 
-    public function testChainJobsUseDefaultConfig()
+    public function testChainJobsUseDefaultConfig(): void
     {
         JobChainingTestFirstJob::dispatch()->onQueue('some_queue')->onConnection('sync1')->chain([
             (new JobChainingTestSecondJob)->onQueue('another_queue')->onConnection('sync2'),
@@ -258,7 +258,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertNull(JobChainingTestThirdJob::$usedConnection);
     }
 
-    public function testChainJobRemovesFalsy()
+    public function testChainJobRemovesFalsy(): void
     {
         $job = (new JobChainingTestFirstJob)->chain([
             new JobChainingTestSecondJob,
@@ -278,7 +278,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertTrue(JobChainingTestSecondJob::$ran);
     }
 
-    public function testChainJobsCanBePrepended()
+    public function testChainJobsCanBePrepended(): void
     {
         JobChainAddingPrependingJob::withChain([new JobChainAddingExistingJob])->dispatch();
 
@@ -289,7 +289,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertTrue(JobChainAddingAddedJob::$ranAt->isBefore(JobChainAddingExistingJob::$ranAt));
     }
 
-    public function testChainJobsCanBePrependedWithoutExistingChain()
+    public function testChainJobsCanBePrependedWithoutExistingChain(): void
     {
         JobChainAddingPrependingJob::dispatch();
 
@@ -298,7 +298,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertNotNull(JobChainAddingAddedJob::$ranAt);
     }
 
-    public function testChainJobsCanBeAppended()
+    public function testChainJobsCanBeAppended(): void
     {
         JobChainAddingAppendingJob::withChain([new JobChainAddingExistingJob])->dispatch();
 
@@ -309,7 +309,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertTrue(JobChainAddingAddedJob::$ranAt->isAfter(JobChainAddingExistingJob::$ranAt));
     }
 
-    public function testChainJobsCanBePrependedBatch()
+    public function testChainJobsCanBePrependedBatch(): void
     {
         Bus::chain([
             new JobChainAddingPrependedBatch('j1'),
@@ -321,7 +321,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertEquals(['j1', 'b1', 'b2', 'j2'], JobRunRecorder::$results);
     }
 
-    public function testChainJobsCanBeAppendedBatch()
+    public function testChainJobsCanBeAppendedBatch(): void
     {
         Bus::chain([
             new JobChainAddingAppendingBatch('j1'),
@@ -333,7 +333,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertEquals(['j1', 'j2', 'b1', 'b2'], JobRunRecorder::$results);
     }
 
-    public function testChainJobsCanBeAppendedWithoutExistingChain()
+    public function testChainJobsCanBeAppendedWithoutExistingChain(): void
     {
         JobChainAddingAppendingJob::dispatch();
 
@@ -342,7 +342,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertNotNull(JobChainAddingAddedJob::$ranAt);
     }
 
-    public function testChainCanBeAppended()
+    public function testChainCanBeAppended(): void
     {
         $chain = Bus::chain();
 
@@ -354,7 +354,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertEquals([$secondJob, $thirdJob], $chain->chain);
     }
 
-    public function testChainCanBeAppendedWithInitialJob()
+    public function testChainCanBeAppendedWithInitialJob(): void
     {
         $chain = Bus::chain([
             $firstJob = new JobChainingNamedTestJob('j1'),
@@ -369,7 +369,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertEquals([$secondJob, $thirdJob], $chain->chain);
     }
 
-    public function testChainRemovesFalsy()
+    public function testChainRemovesFalsy(): void
     {
         $chain = Bus::chain([
             $firstJob = new JobChainingTestFirstJob,
@@ -384,7 +384,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertEquals([$secondJob], $chain->chain);
     }
 
-    public function testChainAppendRemovesFalsy()
+    public function testChainAppendRemovesFalsy(): void
     {
         $chain = Bus::chain([
             $firstJob = new JobChainingNamedTestJob('j1'),
@@ -403,7 +403,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertEquals([$secondJob, $thirdJob], $chain->chain);
     }
 
-    public function testChainCanBePrepended()
+    public function testChainCanBePrepended(): void
     {
         $chain = Bus::chain();
 
@@ -415,7 +415,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertEquals([$secondJob, $firstJob], $chain->chain);
     }
 
-    public function testChainCanBePrependedWithInitialJob()
+    public function testChainCanBePrependedWithInitialJob(): void
     {
         $chain = Bus::chain([
             $firstJob = new JobChainingNamedTestJob('j4'),
@@ -431,7 +431,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertEquals([$thirdJob, $fourthJob, $firstJob], $chain->chain);
     }
 
-    public function testChainPrependRemovesFalsy()
+    public function testChainPrependRemovesFalsy(): void
     {
         $chain = Bus::chain([
             $firstJob = new JobChainingNamedTestJob('j4'),
@@ -451,7 +451,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertEquals([$thirdJob, $fourthJob, $firstJob], $chain->chain);
     }
 
-    public function testBatchCanBeAddedToChain()
+    public function testBatchCanBeAddedToChain(): void
     {
         Bus::chain([
             new JobChainingNamedTestJob('c1'),
@@ -470,7 +470,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertEquals(['c1', 'c2', 'b1', 'b2', 'b3', 'b4', 'c3'], JobRunRecorder::$results);
     }
 
-    public function testBatchInChainUsesCorrectQueue()
+    public function testBatchInChainUsesCorrectQueue(): void
     {
         $otherQueue = $this->getQueueDriver() === 'redis' ? '{other}' : 'other';
         Bus::chain([
@@ -490,7 +490,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertEquals(['c1', 'c2', 'b1', 'b2', 'b3', 'b4', 'c3'], JobRunRecorder::$results);
     }
 
-    public function testDynamicBatchCanBeAddedToChain()
+    public function testDynamicBatchCanBeAddedToChain(): void
     {
         Bus::chain([
             new JobChainingNamedTestJob('c1'),
@@ -519,7 +519,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertCount(11, JobRunRecorder::$results);
     }
 
-    public function testChainBatchChain()
+    public function testChainBatchChain(): void
     {
         Bus::chain([
             new JobChainingNamedTestJob('c1'),
@@ -552,7 +552,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertCount(13, JobRunRecorder::$results);
     }
 
-    public function testChainBatchChainBatch()
+    public function testChainBatchChainBatch(): void
     {
         Bus::chain([
             new JobChainingNamedTestJob('c1'),
@@ -589,16 +589,16 @@ class JobChainingTest extends QueueTestCase
         $this->assertCount(15, JobRunRecorder::$results);
     }
 
-    public function testBatchCatchCallbacks()
+    public function testBatchCatchCallbacks(): void
     {
         Bus::chain([
             new JobChainingNamedTestJob('c1'),
             new JobChainingNamedTestJob('c2'),
             Bus::batch([
                 new JobChainingTestFailingBatchedJob('fb1'),
-            ])->catch(fn () => JobRunRecorder::recordFailure('batch failed')),
+            ])->catch(fn (): string => JobRunRecorder::recordFailure('batch failed')),
             new JobChainingNamedTestJob('c3'),
-        ])->catch(fn () => JobRunRecorder::recordFailure('chain failed'))->dispatch();
+        ])->catch(fn (): string => JobRunRecorder::recordFailure('chain failed'))->dispatch();
 
         $this->runQueueWorkerCommand(['--stop-when-empty' => true]);
 
@@ -606,7 +606,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertEquals(['batch failed', 'chain failed'], JobRunRecorder::$failures);
     }
 
-    public function testChainBatchFailureAllowed()
+    public function testChainBatchFailureAllowed(): void
     {
         Bus::chain([
             new JobChainingNamedTestJob('c1'),
@@ -615,9 +615,9 @@ class JobChainingTest extends QueueTestCase
                 new JobChainingTestBatchedJob('b1'),
                 new JobChainingTestFailingBatchedJob('b2'),
                 new JobChainingTestBatchedJob('b3'),
-            ])->allowFailures()->catch(fn () => JobRunRecorder::recordFailure('batch failed')),
+            ])->allowFailures()->catch(fn (): string => JobRunRecorder::recordFailure('batch failed')),
             new JobChainingNamedTestJob('c3'),
-        ])->catch(fn () => JobRunRecorder::recordFailure('chain failed'))->dispatch();
+        ])->catch(fn (): string => JobRunRecorder::recordFailure('chain failed'))->dispatch();
 
         $this->runQueueWorkerCommand(['--stop-when-empty' => true]);
 
@@ -626,7 +626,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertEquals(['batch failed'], JobRunRecorder::$failures);
     }
 
-    public function testChainBatchFailureNotAllowed()
+    public function testChainBatchFailureNotAllowed(): void
     {
         Bus::chain([
             new JobChainingNamedTestJob('c1'),
@@ -635,9 +635,9 @@ class JobChainingTest extends QueueTestCase
                 new JobChainingTestBatchedJob('b1'),
                 new JobChainingTestFailingBatchedJob('b2'),
                 new JobChainingTestBatchedJob('b3'),
-            ])->allowFailures(false)->catch(fn () => JobRunRecorder::recordFailure('batch failed')),
+            ])->allowFailures(false)->catch(fn (): string => JobRunRecorder::recordFailure('batch failed')),
             new JobChainingNamedTestJob('c3'),
-        ])->catch(fn () => JobRunRecorder::recordFailure('chain failed'))->dispatch();
+        ])->catch(fn (): string => JobRunRecorder::recordFailure('chain failed'))->dispatch();
 
         $this->runQueueWorkerCommand(['--stop-when-empty' => true]);
 
@@ -645,7 +645,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertEquals(['batch failed', 'chain failed'], JobRunRecorder::$failures);
     }
 
-    public function testChainConditionable()
+    public function testChainConditionable(): void
     {
         $chain = Bus::chain([])
             ->onConnection('sync1')
@@ -664,7 +664,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertSame('sync1', $chain->connection);
     }
 
-    public function testBatchConditionable()
+    public function testBatchConditionable(): void
     {
         $batch = Bus::batch([])
             ->onConnection('sync1')
@@ -682,7 +682,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertSame('sync1', $batch->connection());
     }
 
-    public function testJobsAreChainedWhenDispatchIfIsTrue()
+    public function testJobsAreChainedWhenDispatchIfIsTrue(): void
     {
         JobChainingTestFirstJob::withChain([
             new JobChainingTestSecondJob,
@@ -694,7 +694,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertTrue(JobChainingTestSecondJob::$ran);
     }
 
-    public function testJobsAreNotChainedWhenDispatchIfIsFalse()
+    public function testJobsAreNotChainedWhenDispatchIfIsFalse(): void
     {
         JobChainingTestFirstJob::withChain([
             new JobChainingTestSecondJob,
@@ -706,7 +706,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertFalse(JobChainingTestSecondJob::$ran);
     }
 
-    public function testJobsAreChainedWhenDispatchUnlessIsFalse()
+    public function testJobsAreChainedWhenDispatchUnlessIsFalse(): void
     {
         JobChainingTestFirstJob::withChain([
             new JobChainingTestSecondJob,
@@ -718,7 +718,7 @@ class JobChainingTest extends QueueTestCase
         $this->assertTrue(JobChainingTestSecondJob::$ran);
     }
 
-    public function testJobsAreNotChainedWhenDispatchUnlessIsTrue()
+    public function testJobsAreNotChainedWhenDispatchUnlessIsTrue(): void
     {
         JobChainingTestFirstJob::withChain([
             new JobChainingTestSecondJob,
@@ -741,7 +741,7 @@ class JobChainingTestFirstJob implements ShouldQueue
 
     public static $usedConnection = null;
 
-    public function handle()
+    public function handle(): void
     {
         static::$ran = true;
         static::$usedQueue = $this->queue;
@@ -759,7 +759,7 @@ class JobChainingTestSecondJob implements ShouldQueue
 
     public static $usedConnection = null;
 
-    public function handle()
+    public function handle(): void
     {
         static::$ran = true;
         static::$usedQueue = $this->queue;
@@ -777,7 +777,7 @@ class JobChainingTestThirdJob implements ShouldQueue
 
     public static $usedConnection = null;
 
-    public function handle()
+    public function handle(): void
     {
         static::$ran = true;
         static::$usedQueue = $this->queue;
@@ -791,7 +791,7 @@ class JobChainingTestDeletingJob implements ShouldQueue
 
     public static $ran = false;
 
-    public function handle()
+    public function handle(): void
     {
         static::$ran = true;
         $this->delete();
@@ -802,7 +802,7 @@ class JobChainingTestReleasingJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable;
 
-    public function handle()
+    public function handle(): void
     {
         $this->release(30);
     }
@@ -812,7 +812,7 @@ class JobChainingTestFailingJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable;
 
-    public function handle()
+    public function handle(): void
     {
         $this->fail();
     }
@@ -822,7 +822,7 @@ class JobChainAddingPrependingJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable;
 
-    public function handle()
+    public function handle(): void
     {
         $this->prependToChain(new JobChainAddingAddedJob);
     }
@@ -832,7 +832,7 @@ class JobChainAddingAppendingJob implements ShouldQueue
 {
     use Dispatchable, InteractsWithQueue, Queueable;
 
-    public function handle()
+    public function handle(): void
     {
         $this->appendToChain(new JobChainAddingAddedJob);
     }
@@ -846,7 +846,7 @@ class JobChainAddingAppendingBatch implements ShouldQueue
     {
     }
 
-    public function handle()
+    public function handle(): void
     {
         $this->appendToChain(Bus::batch([
             new JobChainingNamedTestJob('b1'),
@@ -865,7 +865,7 @@ class JobChainAddingPrependedBatch implements ShouldQueue
     {
     }
 
-    public function handle()
+    public function handle(): void
     {
         $this->prependToChain(Bus::batch([
             new JobChainingNamedTestJob('b1'),
@@ -883,7 +883,7 @@ class JobChainAddingExistingJob implements ShouldQueue
     /** @var Carbon|null */
     public static $ranAt = null;
 
-    public function handle()
+    public function handle(): void
     {
         static::$ranAt = Carbon::now();
     }
@@ -896,7 +896,7 @@ class JobChainAddingAddedJob implements ShouldQueue
     /** @var Carbon|null */
     public static $ranAt = null;
 
-    public function handle()
+    public function handle(): void
     {
         static::$ranAt = Carbon::now();
     }
@@ -922,7 +922,7 @@ class JobChainingNamedTestJob implements ShouldQueue
     {
     }
 
-    public function handle()
+    public function handle(): void
     {
         JobRunRecorder::record($this->id);
     }
@@ -938,7 +938,7 @@ class JobChainingTestBatchedJob implements ShouldQueue
     ) {
     }
 
-    public function handle()
+    public function handle(): void
     {
         for ($i = 0; $i < $this->times; $i++) {
             $this->batch()->add(new JobChainingTestBatchedJob($this->id.'-'.$i));
@@ -951,7 +951,7 @@ class JobChainingTestFailingBatchedJob implements ShouldQueue
 {
     use Batchable, Dispatchable, InteractsWithQueue, Queueable;
 
-    public function handle()
+    public function handle(): void
     {
         $this->fail();
     }
@@ -963,7 +963,7 @@ class JobRunRecorder
 
     public static $failures = [];
 
-    public static function record(string $id)
+    public static function record(string $id): void
     {
         self::$results[] = $id;
     }
@@ -975,7 +975,7 @@ class JobRunRecorder
         return $message;
     }
 
-    public static function reset()
+    public static function reset(): void
     {
         self::$results = [];
         self::$failures = [];

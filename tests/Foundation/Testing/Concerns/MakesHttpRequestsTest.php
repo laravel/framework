@@ -16,7 +16,7 @@ use function call_user_func;
 
 class MakesHttpRequestsTest extends TestCase
 {
-    public function testFromSetsHeaderAndSession()
+    public function testFromSetsHeaderAndSession(): void
     {
         $this->from('previous/url');
 
@@ -24,7 +24,7 @@ class MakesHttpRequestsTest extends TestCase
         $this->assertSame('previous/url', $this->app['session']->previousUrl());
     }
 
-    public function testFromRouteSetsHeaderAndSession()
+    public function testFromRouteSetsHeaderAndSession(): void
     {
         $router = $this->app->make(Registrar::class);
 
@@ -36,7 +36,7 @@ class MakesHttpRequestsTest extends TestCase
         $this->assertSame('http://localhost/previous/url', $this->app['session']->previousUrl());
     }
 
-    public function testFromRemoveHeader()
+    public function testFromRemoveHeader(): void
     {
         $this->withHeader('name', 'Milwad')->from('previous/url');
 
@@ -47,7 +47,7 @@ class MakesHttpRequestsTest extends TestCase
         $this->assertArrayNotHasKey('name', $this->defaultHeaders);
     }
 
-    public function testFromRemoveHeaders()
+    public function testFromRemoveHeaders(): void
     {
         $this->withHeaders([
             'name' => 'Milwad',
@@ -63,7 +63,7 @@ class MakesHttpRequestsTest extends TestCase
         $this->assertArrayNotHasKey('foo', $this->defaultHeaders);
     }
 
-    public function testWithTokenSetsAuthorizationHeader()
+    public function testWithTokenSetsAuthorizationHeader(): void
     {
         $this->withToken('foobar');
         $this->assertSame('Bearer foobar', $this->defaultHeaders['Authorization']);
@@ -72,9 +72,9 @@ class MakesHttpRequestsTest extends TestCase
         $this->assertSame('Basic foobar', $this->defaultHeaders['Authorization']);
     }
 
-    public function testWithBasicAuthSetsAuthorizationHeader()
+    public function testWithBasicAuthSetsAuthorizationHeader(): void
     {
-        $callback = function ($username, $password) {
+        $callback = function ($username, $password): string {
             return base64_encode("$username:$password");
         };
 
@@ -90,7 +90,7 @@ class MakesHttpRequestsTest extends TestCase
         $this->assertSame('Basic '.$callback($username, $password), $this->defaultHeaders['Authorization']);
     }
 
-    public function testAuthenticationCredentialsAreSensitiveParameters()
+    public function testAuthenticationCredentialsAreSensitiveParameters(): void
     {
         $token = (new ReflectionMethod(MakesHttpRequests::class, 'withToken'))->getParameters()[0];
         $password = (new ReflectionMethod(MakesHttpRequests::class, 'withBasicAuth'))->getParameters()[1];
@@ -99,7 +99,7 @@ class MakesHttpRequestsTest extends TestCase
         $this->assertCount(1, $password->getAttributes(SensitiveParameter::class));
     }
 
-    public function testWithoutTokenRemovesAuthorizationHeader()
+    public function testWithoutTokenRemovesAuthorizationHeader(): void
     {
         $this->withToken('foobar');
         $this->assertSame('Bearer foobar', $this->defaultHeaders['Authorization']);
@@ -108,7 +108,7 @@ class MakesHttpRequestsTest extends TestCase
         $this->assertArrayNotHasKey('Authorization', $this->defaultHeaders);
     }
 
-    public function testWithoutAndWithMiddleware()
+    public function testWithoutAndWithMiddleware(): void
     {
         $this->assertFalse($this->app->has('middleware.disable'));
 
@@ -120,7 +120,7 @@ class MakesHttpRequestsTest extends TestCase
         $this->assertFalse($this->app->has('middleware.disable'));
     }
 
-    public function testWithoutAndWithMiddlewareWithParameter()
+    public function testWithoutAndWithMiddlewareWithParameter(): void
     {
         $next = function ($request) {
             return $request;
@@ -147,7 +147,7 @@ class MakesHttpRequestsTest extends TestCase
         );
     }
 
-    public function testWithCookieSetCookie()
+    public function testWithCookieSetCookie(): void
     {
         $this->withCookie('foo', 'bar');
 
@@ -155,7 +155,7 @@ class MakesHttpRequestsTest extends TestCase
         $this->assertSame('bar', $this->defaultCookies['foo']);
     }
 
-    public function testWithCookiesSetsCookiesAndOverwritesPreviousValues()
+    public function testWithCookiesSetsCookiesAndOverwritesPreviousValues(): void
     {
         $this->withCookie('foo', 'bar');
         $this->withCookies([
@@ -168,7 +168,7 @@ class MakesHttpRequestsTest extends TestCase
         $this->assertSame('new-value', $this->defaultCookies['new-cookie']);
     }
 
-    public function testWithUnencryptedCookieSetCookie()
+    public function testWithUnencryptedCookieSetCookie(): void
     {
         $this->withUnencryptedCookie('foo', 'bar');
 
@@ -176,7 +176,7 @@ class MakesHttpRequestsTest extends TestCase
         $this->assertSame('bar', $this->unencryptedCookies['foo']);
     }
 
-    public function testWithUnencryptedCookiesSetsCookiesAndOverwritesPreviousValues()
+    public function testWithUnencryptedCookiesSetsCookiesAndOverwritesPreviousValues(): void
     {
         $this->withUnencryptedCookie('foo', 'bar');
         $this->withUnencryptedCookies([
@@ -189,7 +189,7 @@ class MakesHttpRequestsTest extends TestCase
         $this->assertSame('new-value', $this->unencryptedCookies['new-cookie']);
     }
 
-    public function testWithoutAndWithCredentials()
+    public function testWithoutAndWithCredentials(): void
     {
         $this->encryptCookies = false;
 
@@ -200,7 +200,7 @@ class MakesHttpRequestsTest extends TestCase
         $this->assertSame(['foo' => 'bar'], $this->prepareCookiesForJsonRequest());
     }
 
-    public function testFollowingRedirects()
+    public function testFollowingRedirects(): void
     {
         $router = $this->app->make(Registrar::class);
         $url = $this->app->make(UrlGenerator::class);
@@ -219,7 +219,7 @@ class MakesHttpRequestsTest extends TestCase
             ->assertSee('OK');
     }
 
-    public function testFollowingRedirectsTerminatesInExpectedOrder()
+    public function testFollowingRedirectsTerminatesInExpectedOrder(): void
     {
         $router = $this->app->make(Registrar::class);
         $url = $this->app->make(UrlGenerator::class);
@@ -242,7 +242,7 @@ class MakesHttpRequestsTest extends TestCase
         $this->assertEquals(['from', 'to'], $callOrder);
     }
 
-    public function testQuerySendsRequestBodyUsingQueryMethod()
+    public function testQuerySendsRequestBodyUsingQueryMethod(): void
     {
         $router = $this->app->make(Registrar::class);
 
@@ -265,7 +265,7 @@ class MakesHttpRequestsTest extends TestCase
             ]);
     }
 
-    public function testQueryJsonSendsJsonRequestBodyUsingQueryMethod()
+    public function testQueryJsonSendsJsonRequestBodyUsingQueryMethod(): void
     {
         $router = $this->app->make(Registrar::class);
 
@@ -286,7 +286,7 @@ class MakesHttpRequestsTest extends TestCase
             ]);
     }
 
-    public function testWithPrecognition()
+    public function testWithPrecognition(): void
     {
         $this->withPrecognition();
         $this->assertSame('true', $this->defaultHeaders['Precognition']);
@@ -317,7 +317,7 @@ class TerminatingMiddleware
         return $next($request);
     }
 
-    public function terminate($request, $response)
+    public function terminate($request, $response): void
     {
         call_user_func(static::$callback, $request, $response);
     }

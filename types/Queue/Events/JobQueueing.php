@@ -7,7 +7,7 @@ use function PHPStan\Testing\assertType;
 $instance = new JobQueueing(
     connectionName: 'connection',
     queue: null,
-    job: fn () => null,
+    job: fn (): null => null,
     payload: '{}',
     delay: null,
 );

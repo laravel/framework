@@ -19,7 +19,7 @@ class MarkdownParserTest extends TestCase
     }
 
     #[DataProvider('markdownDataProvider')]
-    public function testItCanParseMarkdownString($given, $expected)
+    public function testItCanParseMarkdownString($given, $expected): void
     {
         tap(Markdown::parse($given), function ($html) use ($expected): void {
             $this->assertInstanceOf(HtmlString::class, $html);
@@ -30,7 +30,7 @@ class MarkdownParserTest extends TestCase
     }
 
     #[DataProvider('markdownEncodedDataProvider')]
-    public function testItCanParseMarkdownEncodedString($given, $expected)
+    public function testItCanParseMarkdownEncodedString($given, $expected): void
     {
         tap(Markdown::parse($given, encoded: true), function ($html) use ($expected): void {
             $this->assertInstanceOf(HtmlString::class, $html);

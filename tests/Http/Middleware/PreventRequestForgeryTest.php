@@ -173,7 +173,7 @@ class PreventRequestForgeryTestStub extends PreventRequestForgery
 {
     protected $addHttpCookie = false;
 
-    protected function runningUnitTests()
+    protected function runningUnitTests(): bool
     {
         return false;
     }

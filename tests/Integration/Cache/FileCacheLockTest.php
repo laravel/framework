@@ -21,7 +21,7 @@ class FileCacheLockTest extends TestCase
         Cache::lock('foo')->forceRelease();
     }
 
-    public function testLocksCanBeAcquiredAndReleased()
+    public function testLocksCanBeAcquiredAndReleased(): void
     {
         $lock = Cache::lock('foo', 10);
         $this->assertTrue($lock->get());
@@ -34,7 +34,7 @@ class FileCacheLockTest extends TestCase
         Cache::lock('foo')->release();
     }
 
-    public function testLocksCanBlockForSeconds()
+    public function testLocksCanBlockForSeconds(): void
     {
         $this->assertSame('taylor', Cache::lock('foo', 10)->block(1, function (): string {
             return 'taylor';
@@ -44,7 +44,7 @@ class FileCacheLockTest extends TestCase
         $this->assertTrue(Cache::lock('foo', 10)->block(1));
     }
 
-    public function testConcurrentLocksAreReleasedSafely()
+    public function testConcurrentLocksAreReleasedSafely(): void
     {
         Sleep::fake(syncWithCarbon: true);
 
@@ -60,7 +60,7 @@ class FileCacheLockTest extends TestCase
         $this->assertFalse(Cache::lock('foo')->get());
     }
 
-    public function testLocksWithFailedBlockCallbackAreReleased()
+    public function testLocksWithFailedBlockCallbackAreReleased(): void
     {
         $firstLock = Cache::lock('foo', 10);
 
@@ -79,7 +79,7 @@ class FileCacheLockTest extends TestCase
         $this->assertTrue($secondLock->get());
     }
 
-    public function testLocksCanBeReleasedUsingOwnerToken()
+    public function testLocksCanBeReleasedUsingOwnerToken(): void
     {
         $firstLock = Cache::lock('foo', 10);
         $this->assertTrue($firstLock->get());
@@ -91,7 +91,7 @@ class FileCacheLockTest extends TestCase
         $this->assertTrue(Cache::lock('foo')->get());
     }
 
-    public function testOwnerStatusCanBeCheckedAfterRestoringLock()
+    public function testOwnerStatusCanBeCheckedAfterRestoringLock(): void
     {
         $firstLock = Cache::lock('foo', 10);
         $this->assertTrue($firstLock->get());
@@ -101,7 +101,7 @@ class FileCacheLockTest extends TestCase
         $this->assertTrue($secondLock->isOwnedByCurrentProcess());
     }
 
-    public function testCacheRememberReturnsValueWhenLockWithSameKeyExists()
+    public function testCacheRememberReturnsValueWhenLockWithSameKeyExists(): void
     {
         $lock = Cache::lock('my-key', 5);
         $this->assertTrue($lock->get());
@@ -113,7 +113,7 @@ class FileCacheLockTest extends TestCase
         $lock->release();
     }
 
-    public function testIsLocked()
+    public function testIsLocked(): void
     {
         $lock = Cache::lock('foo', 10);
         $this->assertFalse($lock->isLocked());
@@ -125,7 +125,7 @@ class FileCacheLockTest extends TestCase
         $this->assertFalse($lock->isLocked());
     }
 
-    public function testOtherOwnerDoesNotOwnLockAfterRestore()
+    public function testOtherOwnerDoesNotOwnLockAfterRestore(): void
     {
         $firstLock = Cache::lock('foo', 10);
         $this->assertTrue($firstLock->isOwnedBy(null));
@@ -137,7 +137,7 @@ class FileCacheLockTest extends TestCase
         $this->assertFalse($secondLock->isOwnedByCurrentProcess());
     }
 
-    public function testExceptionIfBlockCanNotAcquireLock()
+    public function testExceptionIfBlockCanNotAcquireLock(): void
     {
         Sleep::fake(syncWithCarbon: true);
 
@@ -149,7 +149,7 @@ class FileCacheLockTest extends TestCase
         Cache::lock('foo', 10)->block(5);
     }
 
-    public function testLockCanBeRefreshed()
+    public function testLockCanBeRefreshed(): void
     {
         $lock = Cache::lock('foo', 10);
         $this->assertTrue($lock->get());
@@ -163,7 +163,7 @@ class FileCacheLockTest extends TestCase
         $lock->release();
     }
 
-    public function testLockCannotBeRefreshedByAnotherOwner()
+    public function testLockCannotBeRefreshedByAnotherOwner(): void
     {
         $firstLock = Cache::lock('foo', 10);
         $this->assertTrue($firstLock->get());
@@ -180,7 +180,7 @@ class FileCacheLockTest extends TestCase
         $firstLock->release();
     }
 
-    public function testLockRefreshWithDefaultSeconds()
+    public function testLockRefreshWithDefaultSeconds(): void
     {
         $lock = Cache::lock('foo', 10);
         $this->assertTrue($lock->get());

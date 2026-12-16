@@ -19,14 +19,14 @@ class MercureChannelEncrypterTest extends TestCase
         return hash('sha256', 'mercure-encrypter-test-key', true);
     }
 
-    public function testConstructorRejectsKeysThatAreNot32Bytes()
+    public function testConstructorRejectsKeysThatAreNot32Bytes(): void
     {
         $this->expectException(InvalidArgumentException::class);
 
         new ChannelEncrypter('too-short');
     }
 
-    public function testChannelKeyIsHkdfDerivedAndChannelSpecific()
+    public function testChannelKeyIsHkdfDerivedAndChannelSpecific(): void
     {
         $encrypter = new ChannelEncrypter($this->key());
 
@@ -40,7 +40,7 @@ class MercureChannelEncrypterTest extends TestCase
         );
     }
 
-    public function testChannelJwkExposesTheChannelKeyAsUnpaddedUrlSafeBase64()
+    public function testChannelJwkExposesTheChannelKeyAsUnpaddedUrlSafeBase64(): void
     {
         $encrypter = new ChannelEncrypter($this->key());
 
@@ -56,7 +56,7 @@ class MercureChannelEncrypterTest extends TestCase
         );
     }
 
-    public function testEncryptRoundTripsThroughAStandardJweDecrypter()
+    public function testEncryptRoundTripsThroughAStandardJweDecrypter(): void
     {
         $encrypter = new ChannelEncrypter($this->key());
 
