@@ -2,7 +2,6 @@
 
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
-use Illuminate\Support\Enumerable;
 
 if (! function_exists('collect')) {
     /**
@@ -57,7 +56,7 @@ if (! function_exists('data_has')) {
                 }
 
                 $target = $target[$segment];
-            } elseif ($target instanceof ArrayAccess && ($target instanceof Enumerable ? $target->has($segment) : $target->offsetExists($segment))) {
+            } elseif ($target instanceof ArrayAccess && Arr::exists($target, $segment)) {
                 $target = $target[$segment];
             } elseif (is_object($target) && property_exists($target, $segment)) {
                 $target = $target->{$segment};
@@ -125,7 +124,7 @@ if (! function_exists('data_get')) {
                 }
 
                 $target = $target[$segment];
-            } elseif ($target instanceof ArrayAccess && ($target instanceof Enumerable ? $target->has($segment) : $target->offsetExists($segment))) {
+            } elseif ($target instanceof ArrayAccess && Arr::exists($target, $segment)) {
                 $target = $target[$segment];
             } elseif (is_object($target) && isset($target->{$segment})) {
                 $target = $target->{$segment};
