@@ -17,6 +17,7 @@ use Illuminate\Queue\SqsQueue;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
 use Illuminate\Support\LazyCollection;
+use InvalidArgumentException;
 use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use JMac\Testing\Matching\Argument;
@@ -645,6 +646,43 @@ class QueueRetryCommandTest extends TestCase
         $this->runRetryCommand(['id' => ['1']], $failer, ['sqs' => $queue]);
     }
 
+    public function testRetriesRemainingJobsWhenAJobsDatabaseConnectionNoLongerExists()
+    {
+        $failer = Double::for(FailedJobProviderInterface::class);
+        $queue = Double::for(QueueContract::class);
+
+        $missing = $this->failedJob(id: 'job-1', connection: 'database', queue: 'default', job: new QueueRetryCommandTestJobWithMissingConnection);
+
+        $jobs = new Collection([
+            'job-1' => $missing,
+            'job-2' => $this->failedJob(id: 'job-2', connection: 'database', queue: 'default'),
+        ]);
+
+        $failer->expects('find')->with('batch')->returns($jobs);
+
+        $queue->expects('pushRaw')->with($missing->payload, 'default', []);
+        $failer->expects('forget')->with('job-1');
+
+        $queue->expects('pushRaw')->with($this->retriedPayload(id: 'job-2'), 'default', []);
+        $failer->expects('forget')->with('job-2');
+
+        $this->runRetryCommand(['id' => ['batch']], $failer, ['database' => $queue]);
+    }
+
+    public function testRetriesJobWithoutQueueableOptionsWhenItsDatabaseConnectionNoLongerExists()
+    {
+        $failer = Double::for(FailedJobProviderInterface::class);
+        $queue = Double::for(SqsQueue::class);
+
+        $job = $this->failedJob(id: '1', connection: 'sqs', queue: 'default', job: new QueueRetryCommandTestJobWithMissingConnection);
+
+        $failer->expects('find')->with('1')->returns($job);
+        $queue->expects('pushRaw')->with($job->payload, 'default', []);
+        $failer->expects('forget')->with(1);
+
+        $this->runRetryCommand(['id' => ['1']], $failer, ['sqs' => $queue]);
+    }
+
     public function testDispatchesTheEventBeforePushingAndForgetsTheJobAfterwards()
     {
         $failer = Double::for(FailedJobProviderInterface::class);
@@ -852,5 +890,13 @@ class QueueRetryCommandTestJobWithMissingModel
     public function __unserialize(array $data): void
     {
         throw (new ModelNotFoundException)->setModel('App\\Models\\User', [1]);
+    }
+}
+
+class QueueRetryCommandTestJobWithMissingConnection
+{
+    public function __unserialize(array $data): void
+    {
+        throw new InvalidArgumentException('Database connection [tenant] not configured.');
     }
 }

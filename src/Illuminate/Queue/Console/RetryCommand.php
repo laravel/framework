@@ -14,6 +14,7 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Enumerable;
 use Illuminate\Support\InteractsWithTime;
+use InvalidArgumentException;
 use ReflectionClass;
 use RuntimeException;
 use Symfony\Component\Console\Attribute\AsCommand;
@@ -212,7 +213,7 @@ class RetryCommand extends Command
 
         try {
             $instance = $this->getInstanceFromPayload($payload);
-        } catch (ModelNotFoundException) {
+        } catch (ModelNotFoundException|InvalidArgumentException) {
             return json_encode($payload);
         }
 
@@ -266,7 +267,7 @@ class RetryCommand extends Command
 
         try {
             $instance = $this->getInstanceFromPayload($payload);
-        } catch (ModelNotFoundException) {
+        } catch (ModelNotFoundException|InvalidArgumentException) {
             return [];
         }
 
