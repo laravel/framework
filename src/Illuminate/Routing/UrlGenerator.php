@@ -465,7 +465,9 @@ class UrlGenerator implements UrlGeneratorContract
                 }
 
                 if ($ignoreQuery instanceof Closure) {
-                    return $ignoreQuery($parameter);
+                    parse_str($parameter.'=', $resolved);
+
+                    return $ignoreQuery((string) (array_key_first($resolved) ?? $parameter));
                 }
 
                 return in_array($parameter, $ignoreQuery);
