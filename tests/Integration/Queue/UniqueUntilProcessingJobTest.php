@@ -99,7 +99,7 @@ class UniqueUntilProcessingJobThatReleases extends UniqueTestJobThatDoesNotRelea
         ];
     }
 
-    public function uniqueId()
+    public function uniqueId(): int
     {
         return 100;
     }
@@ -122,7 +122,7 @@ class UniqueUntilProcessingJobThatReleasesOnce extends UniqueTestJobThatDoesNotR
         ];
     }
 
-    public function uniqueId()
+    public function uniqueId(): int
     {
         return 200;
     }

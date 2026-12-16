@@ -103,7 +103,7 @@ class ArrayFilesystem implements Filesystem
         return strlen($this->files[$path] ?? '');
     }
 
-    public function lastModified($path)
+    public function lastModified($path): int
     {
         return 0;
     }

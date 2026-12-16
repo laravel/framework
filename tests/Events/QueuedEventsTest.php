@@ -880,7 +880,7 @@ class TestDispatcherGetDelay implements ShouldQueue
         //
     }
 
-    public function withDelay()
+    public function withDelay(): int
     {
         return 20;
     }
@@ -914,7 +914,7 @@ class TestDispatcherOptions implements ShouldQueue
         return Carbon::now()->addHour();
     }
 
-    public function tries()
+    public function tries(): int
     {
         return 5;
     }
@@ -1053,7 +1053,7 @@ class TestDispatcherGetDelayDynamically implements ShouldQueue
         //
     }
 
-    public function withDelay($event)
+    public function withDelay($event): int
     {
         if ($event['useHighDelay']) {
             return 60;
@@ -1151,7 +1151,7 @@ class TestDispatcherShouldBeUniqueWithCustomCache implements ShouldQueue, Should
         return 'unique-listener-id';
     }
 
-    public function uniqueFor()
+    public function uniqueFor(): int
     {
         return 60;
     }
@@ -1181,7 +1181,7 @@ class TestDispatcherDebouncedHandlerWithDelay implements ShouldQueue
 {
     public $debounceId = 'event-123';
 
-    public function withDelay()
+    public function withDelay(): int
     {
         return 20;
     }

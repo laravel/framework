@@ -4504,7 +4504,7 @@ class ExceptionHandlerWithoutReportable implements ExceptionHandler
 
 class JobThatThrowsWhenInteractedWith extends QueueJob implements JobContract
 {
-    public function attempts()
+    public function attempts(): int
     {
         return 1;
     }
