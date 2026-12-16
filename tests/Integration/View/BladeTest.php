@@ -363,10 +363,11 @@ class BladeTest extends TestCase
             View::addNamespace('pages', join_paths($directory, 'pages'));
             View::addNamespace('admin', join_paths($directory, 'pages-admin'));
 
-            $this->artisan('view:cache');
+            $blade = Blade::partialMock();
+            $blade->expects('compile')->with(realpath(join_paths($directory, 'pages', 'home.blade.php')));
+            $blade->expects('compile')->with(realpath(join_paths($directory, 'pages-admin', 'dashboard.blade.php')));
 
-            $this->assertFileExists(Blade::getCompiledPath(View::getFinder()->find('pages::home')));
-            $this->assertFileExists(Blade::getCompiledPath(View::getFinder()->find('admin::dashboard')));
+            $this->artisan('view:cache');
         } finally {
             (new Filesystem)->deleteDirectory($directory);
         }
