@@ -835,7 +835,7 @@ class QueueRetryCommandTestJobWithRetryForAttribute
 
 class QueueRetryCommandTestListenerWithRetryUntil
 {
-    public function retryUntil(int $retryUntil)
+    public function retryUntil(int $retryUntil): int
     {
         return $retryUntil;
     }
