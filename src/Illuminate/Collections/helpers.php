@@ -2,6 +2,7 @@
 
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Enumerable;
 
 if (! function_exists('collect')) {
     /**
@@ -112,12 +113,18 @@ if (! function_exists('data_get')) {
                 default => $segment,
             };
 
-            if (Arr::accessible($target) && Arr::exists($target, $segment)) {
+            if (is_array($target)) {
+                if (! array_key_exists(is_float($segment) ? (string) $segment : $segment, $target)) {
+                    return $default instanceof Closure ? $default() : $default;
+                }
+
+                $target = $target[$segment];
+            } elseif ($target instanceof ArrayAccess && ($target instanceof Enumerable ? $target->has($segment) : $target->offsetExists($segment))) {
                 $target = $target[$segment];
             } elseif (is_object($target) && isset($target->{$segment})) {
                 $target = $target->{$segment};
             } else {
-                return value($default);
+                return $default instanceof Closure ? $default() : $default;
             }
         }
 
