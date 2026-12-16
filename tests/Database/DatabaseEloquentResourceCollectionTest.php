@@ -2,10 +2,12 @@
 
 namespace Illuminate\Tests\Database;
 
+use Illuminate\Database\Eloquent\Attributes\UseResource;
 use Illuminate\Database\Eloquent\Collection;
 use Illuminate\Http\Resources\Json\AnonymousResourceCollection;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Tests\Database\Fixtures\Models\EloquentResourceCollectionTestModel;
+use Illuminate\Tests\Database\Fixtures\Models\EloquentResourceTestResourceModelWithInheritedUseResourceAttribute;
 use Illuminate\Tests\Database\Fixtures\Models\EloquentResourceTestResourceModelWithUseResourceAttribute;
 use Illuminate\Tests\Database\Fixtures\Models\EloquentResourceTestResourceModelWithUseResourceCollectionAttribute;
 use Illuminate\Tests\Database\Fixtures\Resources\EloquentResourceCollectionTestResource;
@@ -92,4 +94,44 @@ class DatabaseEloquentResourceCollectionTest extends TestCase
         $this->assertInstanceOf(AnonymousResourceCollection::class, $resource);
         $this->assertCount(2, $resource->collection);
     }
+
+    #[RunInSeparateProcess]
+    public function testGuessedResourceTakesPrecedenceOverInheritedUseResourceAttribute(): void
+    {
+        class_alias(EloquentResourceCollectionTestResource::class, 'Illuminate\Tests\Database\Fixtures\Http\Resources\EloquentResourceTestResourceModelWithInheritedUseResourceAttributeResource');
+
+        $model = new EloquentResourceTestResourceModelWithInheritedUseResourceAttribute();
+
+        $resource = (new Collection([$model]))->toResourceCollection();
+
+        $this->assertInstanceOf(AnonymousResourceCollection::class, $resource);
+        $this->assertSame(EloquentResourceCollectionTestResource::class, $resource[0]::class);
+        $this->assertSame($model, $resource[0]->resource);
+    }
+
+    public function testItCanTransformToResourceViaInheritedUseResourceAttribute(): void
+    {
+        $model = new class extends EloquentResourceTestResourceModelWithUseResourceAttribute
+        {
+        };
+
+        $resource = (new Collection([$model]))->toResourceCollection();
+
+        $this->assertInstanceOf(AnonymousResourceCollection::class, $resource);
+        $this->assertInstanceOf(EloquentResourceTestJsonResource::class, $resource[0]);
+        $this->assertSame($model, $resource[0]->resource);
+    }
+
+    public function testItCanOverrideInheritedUseResourceAttribute(): void
+    {
+        $model = new #[UseResource(JsonResource::class)] class extends EloquentResourceTestResourceModelWithUseResourceAttribute
+        {
+        };
+
+        $resource = (new Collection([$model]))->toResourceCollection();
+
+        $this->assertSame(JsonResource::class, $resource[0]::class);
+        $this->assertSame($model, $resource[0]->resource);
+    }
+
 }

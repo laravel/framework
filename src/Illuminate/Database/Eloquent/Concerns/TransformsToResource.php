@@ -46,6 +46,14 @@ trait TransformsToResource
             }
         }
 
+        foreach (class_parents(static::class) as $parentClass) {
+            $resourceClass = $this->resolveResourceFromAttribute($parentClass);
+
+            if ($resourceClass !== null && class_exists($resourceClass)) {
+                return $resourceClass::make($this);
+            }
+        }
+
         throw new LogicException(sprintf('Failed to find resource class for model [%s].', $this::class));
     }
 

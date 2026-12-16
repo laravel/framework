@@ -83,6 +83,14 @@ trait TransformsToResourceCollection
             }
         }
 
+        foreach (class_parents($className) as $parentClass) {
+            $useResource = $this->resolveResourceFromAttribute($parentClass);
+
+            if ($useResource !== null && class_exists($useResource)) {
+                return $useResource::collection($this);
+            }
+        }
+
         throw new LogicException(sprintf('Failed to find resource class for model [%s].', $className));
     }
 
