@@ -45,9 +45,8 @@ class DatabaseMigrationRefreshCommandTest extends TestCase
         $console->expects('find')->with('migrate')->returns($migrateCommand);
         $dispatcher->expects('dispatch')->with(Argument::type(DatabaseRefreshed::class));
 
-        $quote = DIRECTORY_SEPARATOR === '\\' ? '"' : "'";
-        $resetCommand->expects('run')->with(Argument::satisfies(fn ($input): bool => (string) $input === "--force=1 {$quote}migrate:reset{$quote}"), Argument::any());
-        $migrateCommand->expects('run')->with(Argument::satisfies(fn ($input): bool => (string) $input === '--force=1 migrate'), Argument::any());
+        $resetCommand->expects('run')->with(Argument::satisfies(fn ($input): bool => (string) $input === (string) new ArrayInput(['--force' => true, 'command' => 'migrate:reset'])), Argument::any());
+        $migrateCommand->expects('run')->with(Argument::satisfies(fn ($input): bool => (string) $input === (string) new ArrayInput(['--force' => true, 'command' => 'migrate'])), Argument::any());
 
         $this->runCommand($command);
     }
@@ -71,9 +70,8 @@ class DatabaseMigrationRefreshCommandTest extends TestCase
         $console->expects('find')->with('migrate')->returns($migrateCommand);
         $dispatcher->expects('dispatch')->with(Argument::type(DatabaseRefreshed::class));
 
-        $quote = DIRECTORY_SEPARATOR === '\\' ? '"' : "'";
-        $rollbackCommand->expects('run')->with(Argument::satisfies(fn ($input): bool => (string) $input === "--step=2 --force=1 {$quote}migrate:rollback{$quote}"), Argument::any());
-        $migrateCommand->expects('run')->with(Argument::satisfies(fn ($input): bool => (string) $input === '--force=1 migrate'), Argument::any());
+        $rollbackCommand->expects('run')->with(Argument::satisfies(fn ($input): bool => (string) $input === (string) new ArrayInput(['--step' => 2, '--force' => true, 'command' => 'migrate:rollback'])), Argument::any());
+        $migrateCommand->expects('run')->with(Argument::satisfies(fn ($input): bool => (string) $input === (string) new ArrayInput(['--force' => true, 'command' => 'migrate'])), Argument::any());
 
         $this->runCommand($command, ['--step' => 2]);
     }
