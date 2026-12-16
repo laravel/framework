@@ -14,6 +14,7 @@ use Illuminate\Support\Facades\Context;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Str;
+use InvalidArgumentException;
 use Monolog\LogRecord;
 use Orchestra\Testbench\TestCase;
 use RuntimeException;
@@ -704,6 +705,95 @@ class ContextTest extends TestCase
 
         Context::rememberHidden('foo', $closure);
         $this->assertSame(1, $closureRunCount);
+    }
+
+    public function test_it_gets_a_boolean()
+    {
+        Context::add('enabled', true);
+        Context::add('disabled', false);
+
+        $this->assertTrue(Context::boolean('enabled'));
+        $this->assertFalse(Context::boolean('disabled', true));
+        $this->assertTrue(Context::has('enabled'));
+        $this->assertFalse(Context::boolean('disabled'));
+    }
+
+    public function test_it_gets_a_boolean_with_default()
+    {
+        $this->assertFalse(Context::boolean('missing', false));
+        $this->assertTrue(Context::boolean('missing', fn () => true));
+
+        Context::add('empty', null);
+
+        $this->assertFalse(Context::boolean('empty', false));
+    }
+
+    public function test_it_throws_when_getting_non_boolean_as_boolean()
+    {
+        Context::add('foo', 'true');
+
+        $this->expectExceptionObject(new InvalidArgumentException('Context value for key [foo] must be a boolean, string given.'));
+
+        Context::boolean('foo');
+    }
+
+    public function test_it_throws_when_getting_integer_as_boolean()
+    {
+        Context::add('foo', 1);
+
+        $this->expectExceptionObject(new InvalidArgumentException('Context value for key [foo] must be a boolean, integer given.'));
+
+        Context::boolean('foo');
+    }
+
+    public function test_it_throws_when_boolean_is_missing()
+    {
+        $this->expectExceptionObject(new InvalidArgumentException('Context value for key [foo] must be a boolean, NULL given.'));
+
+        Context::boolean('foo');
+    }
+
+    public function test_it_throws_when_boolean_default_is_not_boolean()
+    {
+        $this->expectExceptionObject(new InvalidArgumentException('Context value for key [foo] must be a boolean, string given.'));
+
+        Context::boolean('foo', 'no');
+    }
+
+    public function test_it_gets_a_hidden_boolean()
+    {
+        Context::addHidden('enabled', false);
+
+        $this->assertFalse(Context::booleanHidden('enabled', true));
+        $this->assertFalse(Context::has('enabled'));
+        $this->assertTrue(Context::booleanHidden('missing', fn () => true));
+    }
+
+    public function test_it_throws_when_getting_non_boolean_as_hidden_boolean()
+    {
+        Context::addHidden('foo', 'yes');
+
+        $this->expectExceptionObject(new InvalidArgumentException('Hidden context value for key [foo] must be a boolean, string given.'));
+
+        Context::booleanHidden('foo');
+    }
+
+    public function test_boolean_does_not_read_hidden_context()
+    {
+        Context::addHidden('enabled', true);
+
+        $this->expectExceptionObject(new InvalidArgumentException('Context value for key [enabled] must be a boolean, NULL given.'));
+
+        Context::boolean('enabled');
+    }
+
+    public function test_boolean_getters_read_from_separate_context_stores()
+    {
+        Context::add('enabled', true);
+        Context::addHidden('enabled', false);
+
+        $this->assertTrue(Context::boolean('enabled'));
+        $this->assertFalse(Context::booleanHidden('enabled'));
     }
 }
 

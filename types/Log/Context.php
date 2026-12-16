@@ -13,3 +13,6 @@ assertType('int<-100, 100>', $value);
 $void = $repository->scope(function (): void { // @phpstan-ignore method.void
 });
 assertType('null', $void);
+
+assertType('bool', $repository->boolean('enabled', false));
+assertType('bool', $repository->booleanHidden('enabled', fn (): bool => true));

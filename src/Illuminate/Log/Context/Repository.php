@@ -12,13 +12,17 @@ use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Traits\Conditionable;
 use Illuminate\Support\Traits\Macroable;
+use InvalidArgumentException;
 use RuntimeException;
 use Throwable;
 
 use function array_key_exists;
 use function function_exists;
+use function gettype;
 use function in_array;
 use function is_array;
+use function is_bool;
+use function sprintf;
 
 class Repository
 {
@@ -174,6 +178,46 @@ class Repository
         return tap($this->getHidden($key, $default), function () use ($key): void {
             $this->forgetHidden($key);
         });
+    }
+
+    /**
+     * Retrieve the given key's value as a boolean.
+     *
+     * @param  (\Closure():(bool|null))|bool|null  $default
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function boolean(string $key, $default = null): bool
+    {
+        $value = $this->get($key, $default);
+
+        if (! is_bool($value)) {
+            throw new InvalidArgumentException(
+                sprintf('Context value for key [%s] must be a boolean, %s given.', $key, gettype($value))
+            );
+        }
+
+        return $value;
+    }
+
+    /**
+     * Retrieve the given key's hidden value as a boolean.
+     *
+     * @param  (\Closure():(bool|null))|bool|null  $default
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function booleanHidden(string $key, $default = null): bool
+    {
+        $value = $this->getHidden($key, $default);
+
+        if (! is_bool($value)) {
+            throw new InvalidArgumentException(
+                sprintf('Hidden context value for key [%s] must be a boolean, %s given.', $key, gettype($value))
+            );
+        }
+
+        return $value;
     }
 
     /**

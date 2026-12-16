@@ -11,6 +11,8 @@ namespace Illuminate\Support\Facades;
  * @method static array allHidden()
  * @method static mixed get(string $key, mixed $default = null)
  * @method static mixed getHidden(string $key, mixed $default = null)
+ * @method static bool boolean(string $key, \Closure|bool|null $default = null)
+ * @method static bool booleanHidden(string $key, \Closure|bool|null $default = null)
  * @method static mixed pull(string $key, mixed $default = null)
  * @method static mixed pullHidden(string $key, mixed $default = null)
  * @method static array only(array $keys)
