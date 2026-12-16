@@ -104,7 +104,10 @@ class ViewCacheCommand extends Command
         )->unique();
 
         return $paths->reject(fn ($path) => $paths->contains(function ($existing) use ($path): bool {
-            return $existing !== $path && str_starts_with(realpath($path) ?: $path, realpath($existing) ?: $existing);
+            return $existing !== $path && str_starts_with(
+                (realpath($path) ?: $path).DIRECTORY_SEPARATOR,
+                rtrim(realpath($existing) ?: $existing, DIRECTORY_SEPARATOR).DIRECTORY_SEPARATOR
+            );
         }))->values();
     }
 }
