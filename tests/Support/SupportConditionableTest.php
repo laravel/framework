@@ -181,7 +181,7 @@ class ConditionableLogger
         return $this;
     }
 
-    public function has($value)
+    public function has($value): bool
     {
         return in_array($value, $this->values);
     }
