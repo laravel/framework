@@ -533,7 +533,10 @@ class Vite implements Htmlable
             return new HtmlString($base.$this->makePrefetchRouteScript($this->prefetchRouteEntrypoints, $buildDirectory));
         }
 
-        return $this->makePrefetchScript($this->prefetchAssets($entrypoints->all(), $buildDirectory), $base);
+        return $this->makePrefetchScript((new Collection($this->prefetchAssets($entrypoints->all(), $buildDirectory)))
+            ->reject(fn ($attributes): bool => isset($this->preloadedAssets[$attributes['href']]))
+            ->values()
+            ->all(), $base);
     }
 
     /**
@@ -589,8 +592,7 @@ class Vite implements Htmlable
                     )->mapWithKeys(fn ($value, $key): array => [
                         $key = (is_int($key) ? $value : $key) => $value === true ? $key : $value,
                     ])->all();
-                })
-                ->reject(fn ($attributes): bool => isset($this->preloadedAssets[$attributes['href']])))
+                }))
             ->unique('href')
             ->values()
             ->all();
@@ -682,6 +684,10 @@ class Vite implements Htmlable
     public function handlePrefetchRequest(Request $request)
     {
         abort_unless($request->hasValidSignature(), 403);
+
+        if ($request->query('v') !== $this->manifestHash($request->query('build'))) {
+            return new JsonResponse([], 404, ['Cache-Control' => 'no-store']);
+        }
 
         return new JsonResponse($this->prefetchAssets(
             (array) $request->query('entrypoints', []),

@@ -5,6 +5,7 @@ namespace Illuminate\Tests\Foundation;
 use Illuminate\Foundation\Vite;
 use Illuminate\Foundation\ViteException;
 use Illuminate\Foundation\ViteManifestNotFoundException;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Vite as ViteFacade;
 use Illuminate\Support\Js;
 use Illuminate\Support\Str;
@@ -1475,7 +1476,7 @@ class FoundationViteTest extends TestCase
 
         $response->assertOk();
         $response->assertHeader('Cache-Control', 'immutable, max-age=31536000, public');
-        $this->assertCount(18, $response->json());
+        $this->assertCount(20, $response->json());
         $this->assertSame(
             ['rel' => 'prefetch', 'as' => 'script', 'href' => "https://example.com/{$buildDir}/assets/ConfirmPassword-CDwcgU8E.js", 'fetchpriority' => 'low'],
             $response->json(0),
@@ -1483,6 +1484,10 @@ class FoundationViteTest extends TestCase
         $this->assertSame($response->json(), ViteFacade::prefetchAssets(['resources/js/app.js'], $buildDir));
 
         $this->get(str_replace('signature=', 'signature=tampered', $url))->assertForbidden();
+
+        $this->get(URL::signedRoute('vite.prefetch', ['entrypoints' => ['resources/js/app.js'], 'build' => $buildDir, 'v' => 'stale']))
+            ->assertNotFound()
+            ->assertHeader('Cache-Control', 'no-store, private');
 
         $withPage = (string) ViteFacade::withEntryPoints(['resources/js/app.js', 'resources/js/Pages/Auth/Login.vue'])->toHtml();
         $this->assertStringContainsString("fetch('{$matches[1]}'", $withPage);
