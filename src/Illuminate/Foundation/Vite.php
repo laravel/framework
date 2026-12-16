@@ -2,6 +2,7 @@
 
 namespace Illuminate\Foundation;
 
+use Closure;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -11,6 +12,7 @@ use Illuminate\Support\HtmlString;
 use Illuminate\Support\Js;
 use Illuminate\Support\Str;
 use Illuminate\Support\Traits\Macroable;
+use InvalidArgumentException;
 
 use function array_key_exists;
 use function in_array;
@@ -157,11 +159,11 @@ class Vite implements Htmlable
     protected $prefetchRoute = null;
 
     /**
-     * The entrypoints whose assets the prefetch route serves.
+     * The callback that resolves the entrypoints whose assets the prefetch route serves.
      *
-     * @var string[]
+     * @var (\Closure(\Illuminate\Http\Request, string[]): (string|string[]))|null
      */
-    protected $prefetchRouteEntrypoints = [];
+    protected $prefetchRouteEntrypoints = null;
 
     /**
      * Get the preloaded assets.
@@ -406,11 +408,20 @@ class Vite implements Htmlable
     /**
      * Fetch the assets to prefetch for the given entrypoints from a route instead of writing them to the HTML.
      *
+     * @param  string|(\Closure(\Illuminate\Http\Request, string[]): (string|string[]))  $entrypoint
      * @return $this
+     *
+     * @throws \InvalidArgumentException
      */
-    public function usePrefetchRoute(string $entrypoint, string ...$entrypoints)
+    public function usePrefetchRoute(string|Closure $entrypoint, string ...$entrypoints)
     {
-        $this->prefetchRouteEntrypoints = [$entrypoint, ...$entrypoints];
+        if ($entrypoint instanceof Closure && $entrypoints !== []) {
+            throw new InvalidArgumentException('Additional entrypoints may not be given with an entrypoint callback.');
+        }
+
+        $this->prefetchRouteEntrypoints = $entrypoint instanceof Closure
+            ? $entrypoint
+            : fn () => [$entrypoint, ...$entrypoints];
         $this->prefetchRoute = '_vite/prefetch';
 
         return $this;
@@ -530,7 +541,10 @@ class Vite implements Htmlable
         }
 
         if ($this->prefetchRoute !== null) {
-            return new HtmlString($base.$this->makePrefetchRouteScript($this->prefetchRouteEntrypoints, $buildDirectory));
+            return new HtmlString($base.$this->makePrefetchRouteScript(
+                (array) ($this->prefetchRouteEntrypoints)(request(), $entrypoints->all()),
+                $buildDirectory,
+            ));
         }
 
         return $this->makePrefetchScript((new Collection($this->prefetchAssets($entrypoints->all(), $buildDirectory)))

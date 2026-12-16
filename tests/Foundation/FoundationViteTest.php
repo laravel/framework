@@ -5,6 +5,7 @@ namespace Illuminate\Tests\Foundation;
 use Illuminate\Foundation\Vite;
 use Illuminate\Foundation\ViteException;
 use Illuminate\Foundation\ViteManifestNotFoundException;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Vite as ViteFacade;
 use Illuminate\Support\Js;
@@ -1491,6 +1492,17 @@ class FoundationViteTest extends TestCase
 
         $withPage = (string) ViteFacade::withEntryPoints(['resources/js/app.js', 'resources/js/Pages/Auth/Login.vue'])->toHtml();
         $this->assertStringContainsString("fetch('{$matches[1]}'", $withPage);
+
+        ViteFacade::usePrefetchRoute(fn (Request $request, array $entrypoints) => array_values(array_filter(
+            $entrypoints, fn ($entrypoint) => ! str_contains($entrypoint, '/Pages/')
+        )));
+        $withPage = (string) ViteFacade::withEntryPoints(['resources/js/app.js', 'resources/js/Pages/Auth/Login.vue'])->toHtml();
+        $this->assertStringContainsString("fetch('{$matches[1]}'", $withPage);
+
+        ViteFacade::usePrefetchRoute(fn () => 'resources/js/admin.js');
+        $admin = (string) ViteFacade::withEntryPoints(['resources/js/app.js'])->toHtml();
+        $this->assertSame(1, preg_match("/fetch\('([^']+)', \{ priority: 'low' \}\)/", $admin, $adminMatches));
+        $this->assertStringContainsString('entrypoints[0]=resources/js/admin.js', urldecode(json_decode('"'.$adminMatches[1].'"')));
 
         $this->cleanViteManifest($buildDir);
     }
