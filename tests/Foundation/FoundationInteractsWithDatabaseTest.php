@@ -234,6 +234,34 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         $this->assertDatabaseCount($this->table, 3);
     }
 
+    public function testAssertDatabaseCountWhere()
+    {
+        $connection = $this->useInMemoryConnection();
+        $connection->table('products')->insert([
+            ['title' => 'Spark', 'name' => 'Laravel'],
+            ['title' => 'Forge', 'name' => 'Laravel'],
+            ['title' => 'Nova', 'name' => 'Other'],
+        ]);
+
+        $this->assertDatabaseCountWhere('products', ['name' => 'Laravel'], 2);
+        $this->assertDatabaseCountWhere(ProductStub::class, ['name' => 'Other'], 1);
+        $this->assertDatabaseCountWhere(new ProductStub, ['name' => 'Laravel', 'title' => 'Forge'], 1);
+        $this->assertDatabaseCountWhere('products', ['name' => 'Missing'], 0);
+    }
+
+    public function testAssertDatabaseCountWhereWrong()
+    {
+        $connection = $this->useInMemoryConnection();
+        $connection->table('products')->insert([
+            ['title' => 'Spark', 'name' => 'Laravel'],
+            ['title' => 'Nova', 'name' => 'Other'],
+        ]);
+
+        $this->expectExceptionObject(new ExpectationFailedException('Failed asserting that table [products] matches expected entries count of 3 with the attributes {"name":"Laravel"}. Entries found: 1.'));
+
+        $this->assertDatabaseCountWhere('products', ['name' => 'Laravel'], 3);
+    }
+
     public function testAssertSoftDeletedSupportsArrays()
     {
         $builder = Double::for(Builder::class);

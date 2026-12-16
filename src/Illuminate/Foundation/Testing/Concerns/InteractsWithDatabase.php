@@ -126,6 +126,23 @@ trait InteractsWithDatabase
     }
 
     /**
+     * Assert the count of table entries that match the given where condition.
+     *
+     * @param  \Illuminate\Database\Eloquent\Model|class-string<\Illuminate\Database\Eloquent\Model>|string  $table
+     * @param  array<string, mixed>  $data
+     * @param  string|null  $connection
+     * @return $this
+     */
+    protected function assertDatabaseCountWhere($table, array $data, int $count, $connection = null)
+    {
+        $this->assertThat(
+            $this->getTable($table), new CountInDatabase($this->getConnection($connection, $table), $count, $data)
+        );
+
+        return $this;
+    }
+
+    /**
      * Assert that the given table or tables has no entries.
      *
      * @param  iterable<\Illuminate\Database\Eloquent\Model>|\Illuminate\Database\Eloquent\Model|class-string<\Illuminate\Database\Eloquent\Model>|string  $table
