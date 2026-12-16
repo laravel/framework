@@ -408,21 +408,22 @@ class Vite implements Htmlable
     /**
      * Fetch the assets to prefetch for the given entrypoints from a route instead of writing them to the HTML.
      *
-     * @param  string|(\Closure(\Illuminate\Http\Request, string[]): (string|string[]))  $entrypoint
+     * @param  string|string[]|(\Closure(\Illuminate\Http\Request, string[]): (string|string[]))  $entrypoints
+     * @param  string  $uri
      * @return $this
      *
      * @throws \InvalidArgumentException
      */
-    public function usePrefetchRoute(string|Closure $entrypoint, string ...$entrypoints)
+    public function usePrefetchRoute(string|array|Closure $entrypoints, string $uri = '_vite/prefetch')
     {
-        if ($entrypoint instanceof Closure && $entrypoints !== []) {
-            throw new InvalidArgumentException('Additional entrypoints may not be given with an entrypoint callback.');
+        if ($entrypoints === []) {
+            throw new InvalidArgumentException('At least one entrypoint must be given to prefetch from the route.');
         }
 
-        $this->prefetchRouteEntrypoints = $entrypoint instanceof Closure
-            ? $entrypoint
-            : fn () => [$entrypoint, ...$entrypoints];
-        $this->prefetchRoute = '_vite/prefetch';
+        $this->prefetchRouteEntrypoints = $entrypoints instanceof Closure
+            ? $entrypoints
+            : fn () => $entrypoints;
+        $this->prefetchRoute = $uri;
 
         return $this;
     }
