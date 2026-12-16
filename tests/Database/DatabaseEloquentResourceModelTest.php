@@ -91,8 +91,7 @@ class DatabaseEloquentResourceModelTest extends TestCase
 
     public function testItCanTransformToResourceViaInheritedUseResourceAttribute(): void
     {
-        $model = new class extends EloquentResourceTestResourceModelWithUseResourceAttribute
-        {
+        $model = new class extends EloquentResourceTestResourceModelWithUseResourceAttribute {
         };
 
         $resource = $model->toResource();
@@ -103,8 +102,7 @@ class DatabaseEloquentResourceModelTest extends TestCase
 
     public function testItCanTransformToResourceViaUseResourceAttributeOnGrandparent(): void
     {
-        $model = new class extends EloquentResourceTestChildModel
-        {
+        $model = new class extends EloquentResourceTestChildModel {
         };
 
         $resource = $model->toResource();
@@ -115,8 +113,7 @@ class DatabaseEloquentResourceModelTest extends TestCase
 
     public function testItCanOverrideInheritedUseResourceAttribute(): void
     {
-        $model = new #[UseResource(JsonResource::class)] class extends EloquentResourceTestResourceModelWithUseResourceAttribute
-        {
+        $model = new #[UseResource(JsonResource::class)] class extends EloquentResourceTestResourceModelWithUseResourceAttribute {
         };
 
         $resource = $model->toResource();
@@ -127,14 +124,28 @@ class DatabaseEloquentResourceModelTest extends TestCase
 
     public function testExplicitResourceOverridesInheritedUseResourceAttribute(): void
     {
-        $model = new class extends EloquentResourceTestResourceModelWithUseResourceAttribute
-        {
+        $model = new class extends EloquentResourceTestResourceModelWithUseResourceAttribute {
         };
 
         $resource = $model->toResource(JsonResource::class);
 
         $this->assertSame(JsonResource::class, $resource::class);
         $this->assertSame($model, $resource->resource);
+    }
+
+    public function testItCreatesFreshResourcesForModelsWithTheSameInheritedAttribute(): void
+    {
+        $first = new EloquentResourceTestChildModel();
+        $second = new EloquentResourceTestChildModel();
+
+        $firstResource = $first->toResource();
+        $secondResource = $second->toResource();
+
+        $this->assertInstanceOf(EloquentResourceTestJsonResource::class, $firstResource);
+        $this->assertInstanceOf(EloquentResourceTestJsonResource::class, $secondResource);
+        $this->assertNotSame($firstResource, $secondResource);
+        $this->assertSame($first, $firstResource->resource);
+        $this->assertSame($second, $secondResource->resource);
     }
 }
 

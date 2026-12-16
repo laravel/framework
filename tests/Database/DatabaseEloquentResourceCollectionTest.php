@@ -111,8 +111,7 @@ class DatabaseEloquentResourceCollectionTest extends TestCase
 
     public function testItCanTransformToResourceViaInheritedUseResourceAttribute(): void
     {
-        $model = new class extends EloquentResourceTestResourceModelWithUseResourceAttribute
-        {
+        $model = new class extends EloquentResourceTestResourceModelWithUseResourceAttribute {
         };
 
         $resource = (new Collection([$model]))->toResourceCollection();
@@ -124,8 +123,7 @@ class DatabaseEloquentResourceCollectionTest extends TestCase
 
     public function testItCanOverrideInheritedUseResourceAttribute(): void
     {
-        $model = new #[UseResource(JsonResource::class)] class extends EloquentResourceTestResourceModelWithUseResourceAttribute
-        {
+        $model = new #[UseResource(JsonResource::class)] class extends EloquentResourceTestResourceModelWithUseResourceAttribute {
         };
 
         $resource = (new Collection([$model]))->toResourceCollection();
@@ -133,5 +131,4 @@ class DatabaseEloquentResourceCollectionTest extends TestCase
         $this->assertSame(JsonResource::class, $resource[0]::class);
         $this->assertSame($model, $resource[0]->resource);
     }
-
 }

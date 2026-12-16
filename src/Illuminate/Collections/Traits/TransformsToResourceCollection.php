@@ -9,12 +9,18 @@ use Illuminate\Http\Resources\Json\ResourceCollection;
 use LogicException;
 use ReflectionClass;
 
+use function array_key_exists;
 use function is_object;
 use function is_string;
 use function sprintf;
 
 trait TransformsToResourceCollection
 {
+    /**
+     * @var array<class-string, class-string<*>|null>
+     */
+    protected static array $resolvedResourceClasses = [];
+
     /**
      * Create a new resource collection instance for the given resource.
      *
@@ -106,9 +112,13 @@ trait TransformsToResourceCollection
             return null;
         }
 
+        if (array_key_exists($class, static::$resolvedResourceClasses)) {
+            return static::$resolvedResourceClasses[$class];
+        }
+
         $attributes = (new ReflectionClass($class))->getAttributes(UseResource::class);
 
-        return $attributes !== []
+        return static::$resolvedResourceClasses[$class] = $attributes !== []
             ? $attributes[0]->newInstance()->class
             : null;
     }
