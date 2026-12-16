@@ -3,6 +3,8 @@
 namespace Illuminate\Tests\Integration\Database\EloquentModelRelationAutoloadTest;
 
 use DB;
+use Illuminate\Cache\ArrayStore;
+use Illuminate\Cache\Repository;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -121,6 +123,62 @@ class EloquentModelRelationAutoloadTest extends DatabaseTestCase
         }
 
         $this->assertCount(2, DB::getQueryLog());
+
+        Model::automaticallyEagerLoadRelationships(false);
+
+        DB::disableQueryLog();
+    }
+
+    public function testRelationAutoloadForCachedCollection()
+    {
+        Model::automaticallyEagerLoadRelationships();
+
+        foreach (range(1, 3) as $ignored) {
+            Post::create()->comments()->create(['parent_id' => null]);
+        }
+
+        $cache = new Repository(new ArrayStore(serializesValues: true));
+
+        $cache->forever('posts', Post::get());
+
+        $posts = $cache->get('posts');
+
+        DB::enableQueryLog();
+
+        foreach ($posts as $post) {
+            $this->assertCount(1, $post->comments);
+        }
+
+        $this->assertCount(1, DB::getQueryLog());
+
+        Model::automaticallyEagerLoadRelationships(false);
+
+        DB::disableQueryLog();
+    }
+
+    public function testNestedRelationAutoloadForCachedCollection()
+    {
+        Model::automaticallyEagerLoadRelationships();
+
+        foreach (range(1, 3) as $ignored) {
+            Post::create()->comments()->create(['parent_id' => null])->likes()->create();
+        }
+
+        $cache = new Repository(new ArrayStore(serializesValues: true));
+
+        $cache->forever('posts', Post::with('comments')->get());
+
+        $posts = $cache->get('posts');
+
+        DB::enableQueryLog();
+
+        foreach ($posts as $post) {
+            foreach ($post->comments as $comment) {
+                $this->assertCount(1, $comment->likes);
+            }
+        }
+
+        $this->assertCount(1, DB::getQueryLog());
 
         Model::automaticallyEagerLoadRelationships(false);
 
