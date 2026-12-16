@@ -317,6 +317,24 @@ class CompiledRouteCollectionTest extends TestCase
         $this->collection()->match(Request::create('/foo'));
     }
 
+    public function testMatchingNeverAnswersMethodNotAllowedForPathsTheCompiledMatcherRefuses(): void
+    {
+        $this->routeCollection->add(
+            $this->newRoute('GET', 'files/{path}', ['uses' => 'FooController@index', 'as' => 'files'])->where('path', '.*')
+        );
+
+        $routes = $this->collection();
+
+        foreach (['/files/a%2f..%2fb.txt', '/files/a/./b.txt'] as $uri) {
+            // symfony/routing 8.2+ refuses dot segments (404); earlier versions match the route.
+            try {
+                $this->assertSame('files', $routes->match(Request::create($uri))->getName());
+            } catch (NotFoundHttpException) {
+                $this->addToAssertionCount(1);
+            }
+        }
+    }
+
     public function testMatchingRespectsHttpsOnlyRoutes(): void
     {
         $this->routeCollection->add($this->newRoute('GET', 'account', ['https', 'uses' => 'FooController@index', 'as' => 'account']));
