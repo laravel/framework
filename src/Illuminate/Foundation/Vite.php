@@ -6,6 +6,7 @@ use Closure;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\HtmlString;
@@ -724,10 +725,10 @@ class Vite implements Htmlable
             return new JsonResponse([], 404, ['Cache-Control' => 'no-store']);
         }
 
-        return new JsonResponse($this->prefetchAssets(
+        return new JsonResponse(array_map(fn ($asset) => Arr::except($asset, 'nonce'), $this->prefetchAssets(
             (array) $request->query('entrypoints', []),
             $request->query('build'),
-        ), 200, ['Cache-Control' => 'public, max-age=31536000, immutable']);
+        )), 200, ['Cache-Control' => 'public, max-age=31536000, immutable']);
     }
 
     /**
@@ -747,16 +748,24 @@ class Vite implements Htmlable
 
         $concurrency = $this->prefetchStrategy === 'waterfall' ? $this->prefetchConcurrently : 'Infinity';
 
+        $nonce = Js::from($this->cspNonce());
+
         return <<<HTML
 
             <script{$this->nonceAttribute()}>
                  window.addEventListener('{$this->prefetchEvent}', () => window.setTimeout(() => {
+                    const nonce = {$nonce}
+
                     const makeLink = (asset) => {
                         const link = document.createElement('link')
 
                         Object.keys(asset).forEach((attribute) => {
                             link.setAttribute(attribute, asset[attribute])
                         })
+
+                        if (nonce !== null) {
+                            link.setAttribute('nonce', nonce)
+                        }
 
                         return link
                     }

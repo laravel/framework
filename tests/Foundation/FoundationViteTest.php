@@ -1490,6 +1490,10 @@ class FoundationViteTest extends TestCase
             ->assertNotFound()
             ->assertHeader('Cache-Control', 'no-store, private');
 
+        ViteFacade::useCspNonce('expected-nonce');
+        $this->assertStringNotContainsString('nonce', $this->get($url)->getContent());
+        $this->assertStringContainsString("const nonce = 'expected-nonce'", (string) ViteFacade::withEntryPoints(['resources/js/app.js'])->toHtml());
+
         $withPage = (string) ViteFacade::withEntryPoints(['resources/js/app.js', 'resources/js/Pages/Auth/Login.vue'])->toHtml();
         $this->assertStringContainsString("fetch('{$matches[1]}'", $withPage);
 
