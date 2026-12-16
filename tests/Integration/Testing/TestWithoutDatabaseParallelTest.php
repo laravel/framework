@@ -19,7 +19,7 @@ class TestWithoutDatabaseParallelTest extends TestCase
      * @param  \Illuminate\Foundation\Application  $app
      * @return void
      */
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         // Given an application that does not use database connections at all
         $app['config']->set('database.default', null);

@@ -86,7 +86,7 @@ class AuthorizesResourcesTest extends TestCase
      * @param  string  $middleware
      * @return void
      */
-    protected function assertHasMiddleware($controller, $method, $middleware)
+    protected function assertHasMiddleware($controller, $method, $middleware): void
     {
         $router = new Router(new Dispatcher);
 

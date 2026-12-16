@@ -1798,7 +1798,7 @@ class RouteRegistrarTest extends TestCase
      * @param  string  $middleware
      * @return void
      */
-    protected function seeMiddleware($middleware)
+    protected function seeMiddleware($middleware): void
     {
         $this->assertEquals($middleware, $this->getRoute()->middleware()[0]);
     }
@@ -1809,7 +1809,7 @@ class RouteRegistrarTest extends TestCase
      * @param  string  $content
      * @return void
      */
-    protected function seeResponse($content, Request $request)
+    protected function seeResponse($content, Request $request): void
     {
         $route = $this->getRoute();
 

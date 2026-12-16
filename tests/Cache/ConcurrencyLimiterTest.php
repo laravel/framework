@@ -312,7 +312,7 @@ class ConcurrencyLimiterTest extends TestCase
 
 class ConcurrencyLimiterMockThatDoesntRelease extends ConcurrencyLimiter
 {
-    protected function release($lock)
+    protected function release($lock): void
     {
         //
     }
