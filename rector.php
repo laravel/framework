@@ -12,6 +12,7 @@ use Rector\DeadCode\Rector\ClassMethod\RemoveNullTagValueNodeRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnTagRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveVoidDocblockFromMagicMethodRector;
+use Rector\DeadCode\Rector\Concat\RemoveConcatAutocastRector;
 use Rector\DeadCode\Rector\Node\RemoveNonExistingVarAnnotationRector;
 use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
 use Rector\DeadCode\Rector\PropertyProperty\RemoveNullPropertyInitializationRector;
@@ -139,6 +140,7 @@ return RectorConfig::configure()
         ...$testsOnlyRules,
         AddMethodCallBasedStrictParamTypeRector::class,
         CompactToVariablesRector::class,
+        RemoveConcatAutocastRector::class,
         RemoveNonExistingVarAnnotationRector::class,
         RemoveNullPropertyInitializationRector::class,
         RemoveNullTagValueNodeRector::class,
