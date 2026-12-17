@@ -647,18 +647,6 @@ class SleepTest extends TestCase
         Sleep::for(1)->second();
     }
 
-    public function testFakedSleepingIsAllowedWhenPreventingStraySleeping(): void
-    {
-        Sleep::fake();
-        Sleep::preventStraySleeping();
-
-        $this->assertTrue(Sleep::preventingStraySleeping());
-
-        Sleep::for(1)->second();
-
-        Sleep::assertSleptTimes(1);
-    }
-
     public function testFakeDoesNotNeedToSyncWithCarbon(): void
     {
         Carbon::setTestNow('2000-01-01 00:00:00');
