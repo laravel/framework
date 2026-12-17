@@ -785,7 +785,7 @@ enum NotificationChannelManagerTestChannelEnum: string
 
 class NotificationChannelManagerTestCustomChannel
 {
-    public function send($notifiable, $notification)
+    public function send($notifiable, $notification): void
     {
         //
     }

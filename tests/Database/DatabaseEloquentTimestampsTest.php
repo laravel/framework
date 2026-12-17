@@ -30,7 +30,7 @@ class DatabaseEloquentTimestampsTest extends TestCase
      *
      * @return void
      */
-    public function createSchema()
+    public function createSchema(): void
     {
         $this->schema()->create('users', function ($table): void {
             $table->increments('id');

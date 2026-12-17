@@ -343,17 +343,17 @@ class BroadcasterTest extends TestCase
 
 class FakeBroadcaster extends Broadcaster
 {
-    public function auth($request)
+    public function auth($request): void
     {
         //
     }
 
-    public function validAuthenticationResponse($request, $result)
+    public function validAuthenticationResponse($request, $result): void
     {
         //
     }
 
-    public function broadcast(array $channels, $event, array $payload = [])
+    public function broadcast(array $channels, $event, array $payload = []): void
     {
         //
     }
@@ -413,7 +413,7 @@ class BroadcasterTestEloquentModelNotFoundStub extends Model
         return $this;
     }
 
-    public function first()
+    public function first(): void
     {
         //
     }
@@ -421,7 +421,7 @@ class BroadcasterTestEloquentModelNotFoundStub extends Model
 
 class DummyBroadcastingChannel
 {
-    public function join($user, BroadcasterTestEloquentModelStub $model, $nonModel)
+    public function join($user, BroadcasterTestEloquentModelStub $model, $nonModel): void
     {
         //
     }

@@ -154,7 +154,7 @@ class CommandEventsTestCommand extends \Illuminate\Console\Command
 {
     protected $signature = 'command-events-test-command {firstname} {lastname} {--occupation=cook}';
 
-    public function handle()
+    public function handle(): void
     {
         // ...
     }

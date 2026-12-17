@@ -2469,27 +2469,27 @@ class RouteTestAnotherControllerWithParameterStub extends Controller
         $_SERVER['__test.controller_callAction_parameters'] = $parameters;
     }
 
-    public function oneArgument($one)
+    public function oneArgument($one): void
     {
         //
     }
 
-    public function twoArguments($one, $two)
+    public function twoArguments($one, $two): void
     {
         //
     }
 
-    public function differentArgumentNames($bar, $baz)
+    public function differentArgumentNames($bar, $baz): void
     {
         //
     }
 
-    public function reversedArguments($two, $one)
+    public function reversedArguments($two, $one): void
     {
         //
     }
 
-    public function withModels(Request $request, RoutingTestUserModel $user, $defaultNull = null, ?RoutingTestTeamModel $team = null)
+    public function withModels(Request $request, RoutingTestUserModel $user, $defaultNull = null, ?RoutingTestTeamModel $team = null): void
     {
         //
     }
@@ -2632,7 +2632,7 @@ class RouteModelBindingNullStub extends Model
         return $this;
     }
 
-    public function first()
+    public function first(): void
     {
         //
     }
@@ -2756,7 +2756,7 @@ class RoutingTestExtendedUserModel extends RoutingTestUserModel
 
 class RoutingTestNonExistingUserModel extends RoutingTestUserModel
 {
-    public function first()
+    public function first(): void
     {
         //
     }

@@ -28,7 +28,7 @@ class DatabaseEloquentMorphOneOfManyTest extends TestCase
      *
      * @return void
      */
-    public function createSchema()
+    public function createSchema(): void
     {
         $this->schema()->create('products', function ($table): void {
             $table->increments('id');

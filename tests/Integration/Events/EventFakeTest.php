@@ -283,7 +283,7 @@ class PostEventSubscriber
 
 class PostAutoEventSubscriber
 {
-    public function handle($event)
+    public function handle($event): void
     {
         //
     }
@@ -299,7 +299,7 @@ class PostObserver
 
 class InvokableEventSubscriber
 {
-    public function __invoke($event)
+    public function __invoke($event): void
     {
         //
     }

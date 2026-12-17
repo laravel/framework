@@ -966,7 +966,7 @@ class RedisQueueIntegrationTestJob
     {
     }
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -979,7 +979,7 @@ class RedisQueueIntegrationTestDelayedJob
     {
     }
 
-    public function handle()
+    public function handle(): void
     {
         //
     }

@@ -40,7 +40,7 @@ class EloquentModelCustomCastingTest extends TestCase
      *
      * @return void
      */
-    public function createSchema()
+    public function createSchema(): void
     {
         $this->schema()->create('casting_table', function (Blueprint $table): void {
             $table->increments('id');

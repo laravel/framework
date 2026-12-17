@@ -247,7 +247,7 @@ class BusDispatcherBasicCommand
     {
     }
 
-    public function handle(BusInjectionStub $stub)
+    public function handle(BusInjectionStub $stub): void
     {
         //
     }

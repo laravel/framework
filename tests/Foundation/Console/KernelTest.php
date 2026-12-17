@@ -120,7 +120,7 @@ class KernelTestCommand extends Command
 {
     protected $signature = 'kernel-test-command';
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -138,7 +138,7 @@ class KernelTestLazyCommand extends Command
         static::$constructionAttempts++;
     }
 
-    public function handle()
+    public function handle(): void
     {
         //
     }

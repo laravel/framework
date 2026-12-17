@@ -1090,7 +1090,7 @@ class BrokenQueueConnection
 
 class ShouldntRetryExceptionHandler implements ExceptionHandler
 {
-    public function report(\Throwable $e)
+    public function report(\Throwable $e): void
     {
         //
     }
@@ -1100,12 +1100,12 @@ class ShouldntRetryExceptionHandler implements ExceptionHandler
         return true;
     }
 
-    public function render($request, \Throwable $e)
+    public function render($request, \Throwable $e): void
     {
         //
     }
 
-    public function renderForConsole($output, \Throwable $e)
+    public function renderForConsole($output, \Throwable $e): void
     {
         //
     }

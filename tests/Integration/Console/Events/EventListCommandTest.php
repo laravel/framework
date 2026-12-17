@@ -142,7 +142,7 @@ class ExampleEvent
 
 class ExampleBroadcastEvent implements ShouldBroadcast
 {
-    public function broadcastOn()
+    public function broadcastOn(): void
     {
         //
     }
@@ -164,7 +164,7 @@ class ExampleQueueListener implements ShouldQueue
 
 class ExampleBroadcastListener
 {
-    public function handle()
+    public function handle(): void
     {
         //
     }

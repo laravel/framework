@@ -96,7 +96,7 @@ class DynamicRelationModel extends Model
 
 class DynamicRelationModel2 extends Model
 {
-    public function getResults()
+    public function getResults(): void
     {
         //
     }

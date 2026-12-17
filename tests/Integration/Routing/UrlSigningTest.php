@@ -464,12 +464,12 @@ class RoutableInterfaceStub implements UrlRoutable
         return 'routable';
     }
 
-    public function resolveRouteBinding($routeKey, $field = null)
+    public function resolveRouteBinding($routeKey, $field = null): void
     {
         //
     }
 
-    public function resolveChildRouteBinding($childType, $routeKey, $field = null)
+    public function resolveChildRouteBinding($childType, $routeKey, $field = null): void
     {
         //
     }

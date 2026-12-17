@@ -371,12 +371,12 @@ class HasInverseRelationStub extends Relation
         return $this->query->get();
     }
 
-    public function addConstraints()
+    public function addConstraints(): void
     {
         //
     }
 
-    public function addEagerConstraints(array $models)
+    public function addEagerConstraints(array $models): void
     {
         //
     }

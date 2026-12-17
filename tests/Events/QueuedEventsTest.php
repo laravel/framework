@@ -821,7 +821,7 @@ class QueuedEventsTest extends TestCase
 
 class TestDispatcherQueuedHandler implements ShouldQueue
 {
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -835,7 +835,7 @@ class TestDispatcherConnectionQueuedHandler implements ShouldQueue
 
     public $queue = 'my_queue';
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -845,7 +845,7 @@ class TestDispatcherGetQueue implements ShouldQueue
 {
     public $queue = 'my_queue';
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -860,7 +860,7 @@ class TestDispatcherGetConnection implements ShouldQueue
 {
     public $connection = 'my_connection';
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -875,7 +875,7 @@ class TestDispatcherGetDelay implements ShouldQueue
 {
     public $delay = 10;
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -889,7 +889,7 @@ class TestDispatcherGetDelay implements ShouldQueue
 #[CountCrashesAsExceptions]
 class TestDispatcherCountCrashesAsExceptionsAttribute implements ShouldQueue
 {
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -899,7 +899,7 @@ class TestDispatcherCountCrashesAsExceptionsProperty implements ShouldQueue
 {
     public $countCrashesAsExceptions = true;
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -919,7 +919,7 @@ class TestDispatcherOptions implements ShouldQueue
         return 5;
     }
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -929,7 +929,7 @@ class TestDispatcherWithMessageGroupProperty implements ShouldQueue
 {
     public $messageGroup = 'group-property';
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -939,7 +939,7 @@ class TestDispatcherWithMessageGroupMethod implements ShouldQueue
 {
     public $messageGroup = 'group-property';
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -952,7 +952,7 @@ class TestDispatcherWithMessageGroupMethod implements ShouldQueue
 
 class TestDispatcherWithDeduplicationIdMethod implements ShouldQueue
 {
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -965,7 +965,7 @@ class TestDispatcherWithDeduplicationIdMethod implements ShouldQueue
 
 class TestDispatcherWithDeduplicatorMethod implements ShouldQueue
 {
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -988,7 +988,7 @@ class TestDispatcherMiddleware implements ShouldQueue
         return [new TestMiddleware($a, $b)];
     }
 
-    public function handle($a, $b)
+    public function handle($a, $b): void
     {
         //
     }
@@ -1010,7 +1010,7 @@ class TestMiddleware
 
 class TestDispatcherGetConnectionDynamically implements ShouldQueue
 {
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -1029,7 +1029,7 @@ class TestDispatcherGetQueueDynamically implements ShouldQueue
 {
     public $queue = 'my_queue';
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -1048,7 +1048,7 @@ class TestDispatcherGetDelayDynamically implements ShouldQueue
 {
     public $delay = 10;
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -1078,7 +1078,7 @@ class TestDispatcherViaQueueSupportsEnum implements ShouldQueue
 
 class TestDispatcherQueueRoutes implements ShouldQueue
 {
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -1088,7 +1088,7 @@ class TestDispatcherForwardedQueue implements ShouldQueue
 {
     public $queue = 'reports';
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -1100,7 +1100,7 @@ class TestDispatcherShouldBeUnique implements ShouldQueue, ShouldBeUnique
 
     public $uniqueFor = 60;
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -1126,7 +1126,7 @@ class TestDispatcherShouldBeUniqueUntilProcessing implements ShouldQueue, Should
 
 class TestDispatcherUniqueIdFromMethod implements ShouldQueue, ShouldBeUnique
 {
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -1141,7 +1141,7 @@ class TestDispatcherShouldBeUniqueWithCustomCache implements ShouldQueue, Should
 {
     public static $cache;
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -1170,7 +1170,7 @@ class TestDispatcherDebouncedHandler implements ShouldQueue
         return $event['id'];
     }
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -1186,7 +1186,7 @@ class TestDispatcherDebouncedHandlerWithDelay implements ShouldQueue
         return 20;
     }
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -1200,7 +1200,7 @@ class TestDispatcherDebouncedHandlerWithMaxWait implements ShouldQueue
         return $event['id'];
     }
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -1221,7 +1221,7 @@ class TestDispatcherDebouncedHandlerWithCustomCache implements ShouldQueue
         return static::$cache[$event['id']];
     }
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -1235,7 +1235,7 @@ class TestDispatcherDebouncedAndUniqueHandler implements ShouldQueue, ShouldBeUn
         return $event['id'];
     }
 
-    public function handle()
+    public function handle(): void
     {
         //
     }

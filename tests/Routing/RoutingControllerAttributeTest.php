@@ -56,7 +56,7 @@ abstract class BaseMiddlewareController extends Controller
 #[Middleware('log')]
 class InheritMiddlewareController extends BaseMiddlewareController
 {
-    public function index()
+    public function index(): void
     {
         //
     }
@@ -72,7 +72,7 @@ abstract class BaseMiddlewareDeclarationOrderController extends Controller
 #[Middleware('middleware3')]
 class InheritMiddlewareDeclarationOrderController extends BaseMiddlewareDeclarationOrderController
 {
-    public function index()
+    public function index(): void
     {
         //
     }
@@ -88,7 +88,7 @@ class StaticMiddlewareController implements HasMiddleware
     }
 
     #[Middleware('attribute-middleware-2')]
-    public function index()
+    public function index(): void
     {
         //
     }
@@ -103,7 +103,7 @@ class DynamicMiddlewareController extends RoutingController
     }
 
     #[Middleware('attribute-middleware-2')]
-    public function index()
+    public function index(): void
     {
         //
     }

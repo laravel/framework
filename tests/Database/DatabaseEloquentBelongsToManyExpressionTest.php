@@ -83,7 +83,7 @@ class DatabaseEloquentBelongsToManyExpressionTest extends TestCase
      *
      * @return void
      */
-    public function createSchema()
+    public function createSchema(): void
     {
         $this->schema()->create('posts', fn (Blueprint $t) => $t->id());
         $this->schema()->create('tags', fn (Blueprint $t) => $t->id());

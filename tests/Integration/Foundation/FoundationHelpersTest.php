@@ -170,7 +170,7 @@ class FakeHandler
         $this->reported[] = $exception;
     }
 
-    public function render($exception)
+    public function render($exception): void
     {
         //
     }

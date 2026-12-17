@@ -867,7 +867,7 @@ enum QueueNameEnumStub: string
 
 class JobStub
 {
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -875,7 +875,7 @@ class JobStub
 
 class JobToFakeStub
 {
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -898,7 +898,7 @@ class JobWithDelayAttributeStub
 {
     use Queueable;
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -908,7 +908,7 @@ class JobWithRuntimeDelayStub
 {
     use Queueable;
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -923,7 +923,7 @@ class JobWithChainStub
         $this->chain($chain);
     }
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -941,7 +941,7 @@ class JobWithChainAndParameterStub
         $this->chain($chain);
     }
 
-    public function handle()
+    public function handle(): void
     {
         //
     }

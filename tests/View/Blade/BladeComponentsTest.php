@@ -93,7 +93,7 @@ class BladeComponentsTestComponent extends Component
         return false;
     }
 
-    public function test()
+    public function test(): void
     {
         //
     }

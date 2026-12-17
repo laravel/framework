@@ -2293,12 +2293,12 @@ class RoutableInterfaceStub implements UrlRoutable
         return 'key';
     }
 
-    public function resolveRouteBinding($routeKey, $field = null)
+    public function resolveRouteBinding($routeKey, $field = null): void
     {
         //
     }
 
-    public function resolveChildRouteBinding($childType, $routeKey, $field = null)
+    public function resolveChildRouteBinding($childType, $routeKey, $field = null): void
     {
         //
     }

@@ -3560,12 +3560,12 @@ class EloquentModelWithoutUseEloquentBuilderAttributeStub extends Model
 
 class EloquentTestObserverStub
 {
-    public function creating()
+    public function creating(): void
     {
         //
     }
 
-    public function saved()
+    public function saved(): void
     {
         //
     }
@@ -3573,12 +3573,12 @@ class EloquentTestObserverStub
 
 class EloquentTestAnotherObserverStub
 {
-    public function creating()
+    public function creating(): void
     {
         //
     }
 
-    public function saved()
+    public function saved(): void
     {
         //
     }
@@ -3586,12 +3586,12 @@ class EloquentTestAnotherObserverStub
 
 class EloquentTestThirdObserverStub
 {
-    public function creating()
+    public function creating(): void
     {
         //
     }
 
-    public function saved()
+    public function saved(): void
     {
         //
     }
@@ -3838,37 +3838,37 @@ class EloquentModelGetMutatorsStub extends Model
         static::$mutatorCache = [];
     }
 
-    public function getFirstNameAttribute()
+    public function getFirstNameAttribute(): void
     {
         //
     }
 
-    public function getMiddleNameAttribute()
+    public function getMiddleNameAttribute(): void
     {
         //
     }
 
-    public function getLastNameAttribute()
+    public function getLastNameAttribute(): void
     {
         //
     }
 
-    public function doNotgetFirstInvalidAttribute()
+    public function doNotgetFirstInvalidAttribute(): void
     {
         //
     }
 
-    public function doNotGetSecondInvalidAttribute()
+    public function doNotGetSecondInvalidAttribute(): void
     {
         //
     }
 
-    public function doNotgetThirdInvalidAttributeEither()
+    public function doNotgetThirdInvalidAttributeEither(): void
     {
         //
     }
 
-    public function doNotGetFourthInvalidAttributeEither()
+    public function doNotGetFourthInvalidAttributeEither(): void
     {
         //
     }

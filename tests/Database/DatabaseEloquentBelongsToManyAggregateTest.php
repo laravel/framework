@@ -62,7 +62,7 @@ class DatabaseEloquentBelongsToManyAggregateTest extends TestCase
      *
      * @return void
      */
-    public function createSchema()
+    public function createSchema(): void
     {
         $this->schema()->create('orders', function ($table): void {
             $table->increments('id');

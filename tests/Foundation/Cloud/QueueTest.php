@@ -2531,7 +2531,7 @@ class QueueTest extends TestCase
 
 class MyJob
 {
-    public function fire()
+    public function fire(): void
     {
         //
     }

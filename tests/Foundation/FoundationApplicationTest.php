@@ -94,7 +94,8 @@ class FoundationApplicationTest extends TestCase
     public function testServiceProvidersAreCorrectlyRegisteredWhenRegisterMethodIsNotFilled(): void
     {
         $app = new Application;
-        $provider = new class($app) extends ServiceProvider {};
+        $provider = new class($app) extends ServiceProvider {
+        };
         $app->register($provider);
 
         $this->assertArrayHasKey($provider::class, $app->getLoadedProviders());
@@ -103,7 +104,8 @@ class FoundationApplicationTest extends TestCase
     public function testServiceProvidersCouldBeLoaded(): void
     {
         $app = new Application;
-        $provider = new class($app) extends ServiceProvider {};
+        $provider = new class($app) extends ServiceProvider {
+        };
         $app->register($provider);
 
         $this->assertTrue($app->providerIsLoaded($provider::class));
@@ -678,12 +680,12 @@ class FoundationApplicationTest extends TestCase
 
 class ApplicationBasicServiceProviderStub extends ServiceProvider
 {
-    public function boot()
+    public function boot(): void
     {
         //
     }
 
-    public function register()
+    public function register(): void
     {
         //
     }

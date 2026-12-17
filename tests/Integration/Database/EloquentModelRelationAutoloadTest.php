@@ -129,7 +129,7 @@ class EloquentModelRelationAutoloadTest extends DatabaseTestCase
         DB::disableQueryLog();
     }
 
-    public function testRelationAutoloadForCachedCollection()
+    public function testRelationAutoloadForCachedCollection(): void
     {
         Model::automaticallyEagerLoadRelationships();
 
@@ -156,7 +156,7 @@ class EloquentModelRelationAutoloadTest extends DatabaseTestCase
         DB::disableQueryLog();
     }
 
-    public function testNestedRelationAutoloadForCachedCollection()
+    public function testNestedRelationAutoloadForCachedCollection(): void
     {
         Model::automaticallyEagerLoadRelationships();
 

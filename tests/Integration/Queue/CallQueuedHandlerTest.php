@@ -245,7 +245,7 @@ class CallQueuedHandlerExceptionThrower
 {
     public $deleteWhenMissingModels = true;
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -258,7 +258,7 @@ class CallQueuedHandlerExceptionThrower
 
 class CallQueuedHandlerExceptionThrowerWithoutDelete
 {
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -272,7 +272,7 @@ class CallQueuedHandlerExceptionThrowerWithoutDelete
 #[DeleteWhenMissingModels]
 class CallQueuedHandlerAttributeExceptionThrower
 {
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -288,7 +288,7 @@ class CallQueuedHandlerBatchableExceptionThrower
 {
     use Batchable, InteractsWithQueue;
 
-    public function handle()
+    public function handle(): void
     {
         //
     }

@@ -262,12 +262,12 @@ class RouteListCommandTest extends TestCase
 
 class FooController extends Controller
 {
-    public function show(User $user)
+    public function show(User $user): void
     {
         // ..
     }
 
-    public function __invoke()
+    public function __invoke(): void
     {
         // ..
     }

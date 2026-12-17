@@ -572,7 +572,7 @@ class MailableStub extends Mailable
      *
      * @return $this
      */
-    public function build()
+    public function build(): void
     {
         $this->with('first_name', 'Taylor')
             ->withLastName('Otwell');
@@ -592,7 +592,7 @@ class QueueableMailableStub extends Mailable implements ShouldQueue
      *
      * @return $this
      */
-    public function build()
+    public function build(): void
     {
         $this->with('first_name', 'Taylor')
             ->withLastName('Otwell');

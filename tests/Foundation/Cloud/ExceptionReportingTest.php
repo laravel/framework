@@ -4468,12 +4468,12 @@ class ExceptionHandlerWithoutContextForException implements ExceptionHandler
         return true;
     }
 
-    public function render($request, Throwable $e)
+    public function render($request, Throwable $e): void
     {
         //
     }
 
-    public function renderForConsole($output, Throwable $e)
+    public function renderForConsole($output, Throwable $e): void
     {
         //
     }
@@ -4481,7 +4481,7 @@ class ExceptionHandlerWithoutContextForException implements ExceptionHandler
 
 class ExceptionHandlerWithoutReportable implements ExceptionHandler
 {
-    public function report(Throwable $e)
+    public function report(Throwable $e): void
     {
         //
     }
@@ -4491,12 +4491,12 @@ class ExceptionHandlerWithoutReportable implements ExceptionHandler
         return true;
     }
 
-    public function render($request, Throwable $e)
+    public function render($request, Throwable $e): void
     {
         //
     }
 
-    public function renderForConsole($output, Throwable $e)
+    public function renderForConsole($output, Throwable $e): void
     {
         //
     }
@@ -4616,12 +4616,12 @@ class ExceptionHandlerThatThrowsFromContextForException implements ExceptionHand
         return true;
     }
 
-    public function render($request, Throwable $e)
+    public function render($request, Throwable $e): void
     {
         //
     }
 
-    public function renderForConsole($output, Throwable $e)
+    public function renderForConsole($output, Throwable $e): void
     {
         //
     }
@@ -4678,7 +4678,7 @@ class UserThatThrowsWhenItsAuthIdentifierIsRetrieved implements \Illuminate\Cont
         return null;
     }
 
-    public function setRememberToken($value)
+    public function setRememberToken($value): void
     {
         //
     }
@@ -4725,12 +4725,12 @@ class ExceptionReportingJobThatReportsException implements ShouldQueue
 
 class ScheduledTaskCallback
 {
-    public function __invoke()
+    public function __invoke(): void
     {
         //
     }
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -4776,7 +4776,7 @@ class LazilyResolvedTestCommand extends \Illuminate\Console\Command
         static::$resolved = true;
     }
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -4796,7 +4796,7 @@ class ThrowingConstructorTestCommand extends \Illuminate\Console\Command
         throw new RuntimeException('Boom from the constructor');
     }
 
-    public function handle()
+    public function handle(): void
     {
         //
     }

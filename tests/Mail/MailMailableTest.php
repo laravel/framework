@@ -1326,7 +1326,7 @@ class WelcomeMailableStub extends Mailable
      *
      * @return $this
      */
-    public function build()
+    public function build(): void
     {
         $this->with('first_name', 'Taylor')
             ->withLastName('Otwell');
