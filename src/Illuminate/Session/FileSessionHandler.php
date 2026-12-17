@@ -2,11 +2,11 @@
 
 namespace Illuminate\Session;
 
+use FilesystemIterator;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Support\Carbon;
 use RuntimeException;
 use SessionHandlerInterface;
-use Symfony\Component\Finder\Finder;
 
 class FileSessionHandler implements SessionHandlerInterface
 {
@@ -114,17 +114,15 @@ class FileSessionHandler implements SessionHandlerInterface
      */
     public function gc($lifetime): int
     {
-        $files = Finder::create()
-            ->in($this->path)
-            ->files()
-            ->ignoreDotFiles(true)
-            ->date('<= now - '.$lifetime.' seconds');
+        $expiration = Carbon::now()->subSeconds($lifetime)->getTimestamp();
 
         $deletedSessions = 0;
 
-        foreach ($files as $file) {
-            $this->files->delete($file->getRealPath());
-            $deletedSessions++;
+        foreach (new FilesystemIterator($this->path) as $file) {
+            if (! str_starts_with($file->getFilename(), '.') && $file->getMTime() <= $expiration && $file->isFile()) {
+                $this->files->delete($file->getPathname());
+                $deletedSessions++;
+            }
         }
 
         return $deletedSessions;
