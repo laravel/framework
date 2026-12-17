@@ -69,7 +69,7 @@ class CallQueuedHandlerTest extends TestCase
 
         $job = new FakeJob;
 
-        $command = $command = new CallQueuedHandlerTestJobWithMiddleware;
+        $command = new CallQueuedHandlerTestJobWithMiddleware;
         $command->through([new TestJobMiddleware]);
 
         $instance->call($job, [
