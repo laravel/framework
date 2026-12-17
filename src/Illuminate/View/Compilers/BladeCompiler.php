@@ -16,6 +16,7 @@ use InvalidArgumentException;
 use ParseError;
 
 use function call_user_func;
+use function in_array;
 use function is_array;
 use function is_null;
 use function strlen;
@@ -252,7 +253,7 @@ class BladeCompiler extends Compiler implements CompilerInterface
         $tokens = [];
 
         foreach (token_get_all($contents) as $token) {
-            if ($token[0] === T_OPEN_TAG || $token[0] === T_OPEN_TAG_WITH_ECHO || $token[0] === T_CLOSE_TAG) {
+            if (in_array($token[0], [T_OPEN_TAG, T_OPEN_TAG_WITH_ECHO, T_CLOSE_TAG], true)) {
                 $tokens[] = $token[0];
             }
         }

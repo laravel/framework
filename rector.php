@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Rector\CodeQuality\Rector\Assign\CombinedAssignRector;
+use Rector\CodeQuality\Rector\BooleanOr\RepeatedOrEqualToInArrayRector;
 use Rector\CodeQuality\Rector\Class_\ReturnIteratorInDataProviderRector;
 use Rector\CodeQuality\Rector\Empty_\SimplifyEmptyCheckOnEmptyArrayRector;
 use Rector\CodeQuality\Rector\Equal\UseIdenticalOverEqualWithSameTypeRector;
@@ -206,6 +207,7 @@ return RectorConfig::configure()
         RemoveUselessReturnTagRector::class,
         RemoveUselessVarTagRector::class,
         RemoveVoidDocblockFromMagicMethodRector::class,
+        RepeatedOrEqualToInArrayRector::class,
         SimplifyBoolIdenticalTrueRector::class,
         SimplifyEmptyCheckOnEmptyArrayRector::class,
         SimplifyIfReturnBoolRector::class,
