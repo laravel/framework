@@ -123,8 +123,8 @@ class FilesystemServiceProvider extends ServiceProvider
     /**
      * Compare disk configurations by descending URI length, then lexicographically.
      *
-     * @param  array  $firstConfig
-     * @param  array  $secondConfig
+     * @param  array{url?: string}  $firstConfig
+     * @param  array{url?: string}  $secondConfig
      * @return int
      *
      * @throws \InvalidArgumentException When the compared disks have the same serving URI.
@@ -145,13 +145,15 @@ class FilesystemServiceProvider extends ServiceProvider
     /**
      * Get the serving URI from the disk URL path, defaulting to /storage.
      *
-     * @param  array  $config
+     * @param  array{url?: string}  $config
      * @return string
+     *
+     * @phpstan-return (array{url: string} ? string : '/storage')
      */
     protected function serveFilesUri(array $config)
     {
         return isset($config['url'])
-            ? rtrim(parse_url($config['url'])['path'], '/')
+            ? rtrim(parse_url($config['url'], PHP_URL_PATH), '/')
             : '/storage';
     }
 
