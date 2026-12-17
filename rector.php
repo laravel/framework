@@ -19,6 +19,7 @@ use Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnTagRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveVoidDocblockFromMagicMethodRector;
 use Rector\DeadCode\Rector\Concat\RemoveConcatAutocastRector;
 use Rector\DeadCode\Rector\Foreach_\RemoveUnusedForeachKeyRector;
+use Rector\DeadCode\Rector\FunctionLike\NarrowWideUnionReturnTypeRector;
 use Rector\DeadCode\Rector\If_\RemoveUnusedNonEmptyArrayBeforeForeachRector;
 use Rector\DeadCode\Rector\Node\RemoveNonExistingVarAnnotationRector;
 use Rector\DeadCode\Rector\Plus\RemoveDeadZeroAndOneOperationRector;
@@ -132,6 +133,11 @@ return RectorConfig::configure()
         RemoveUnusedVariableAssignRector::class => [
             __DIR__.'/tests/Integration/Mail/SendingMarkdownMailTest.php',
         ],
+        // the tests read the union return types
+        NarrowWideUnionReturnTypeRector::class => [
+            __DIR__.'/tests/Container/ContainerTest.php',
+            __DIR__.'/tests/Support/SupportReflectsClosuresTest.php',
+        ],
         // PHPStan type assertions and a generated cache file
         StringClassNameToClassConstantRector::class => [
             __DIR__.'/tests/Integration/Routing/Fixtures/bootstrap/cache/services.php',
@@ -152,6 +158,7 @@ return RectorConfig::configure()
         ...$testsOnlyRules,
         AddMethodCallBasedStrictParamTypeRector::class,
         CompactToVariablesRector::class,
+        NarrowWideUnionReturnTypeRector::class,
         RecastingRemovalRector::class,
         RemoveConcatAutocastRector::class,
         RemoveDeadZeroAndOneOperationRector::class,
