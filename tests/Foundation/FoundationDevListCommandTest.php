@@ -104,8 +104,6 @@ class FoundationDevListCommandTest extends TestCase
     {
         DevCommands::register('echo hello', 'app-cmd');
 
-        $commands = DevCommands::commands();
-
         $this->artisan('dev:list', ['--except-vendor' => true, '--json' => true])
             ->assertSuccessful();
     }

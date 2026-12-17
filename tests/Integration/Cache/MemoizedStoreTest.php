@@ -323,7 +323,7 @@ class MemoizedStoreTest extends TestCase
 
     public function test_it_dispatches_decorated_driver_events_only(): void
     {
-        $redis = Cache::driver('redis');
+        Cache::driver('redis');
         $events = [];
         Event::listen('*', function ($type, $event) use (&$events): void {
             if ($event[0] instanceof CacheEvent) {
@@ -500,7 +500,7 @@ class MemoizedStoreTest extends TestCase
         $this->travel(11)->seconds();
         Cache::memo('no-lock')->flexible('key', [10, 20], 'value-2');
         defer()->invoke();
-        $value = Cache::get('key');
+        Cache::get('key');
 
         $this->assertCount(1, $exceptions);
         $this->assertInstanceOf(BadMethodCallException::class, $exceptions[0]);

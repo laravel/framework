@@ -11,6 +11,7 @@ use Rector\CodeQuality\Rector\Identical\StrlenZeroToIdenticalEmptyStringRector;
 use Rector\CodingStyle\Rector\Closure\ClosureDelegatingCallToFirstClassCallableRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\Assign\RemoveDoubleSelfAssignRector;
+use Rector\DeadCode\Rector\Assign\RemoveUnusedVariableAssignRector;
 use Rector\DeadCode\Rector\Cast\RecastingRemovalRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveNullTagValueNodeRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector;
@@ -127,6 +128,10 @@ return RectorConfig::configure()
         ClosureDelegatingCallToFirstClassCallableRector::class => [
             __DIR__.'/tests/Foundation/Cloud/ExceptionReportingTest.php',
         ],
+        // the unused variable checks that the sent email has the cid line
+        RemoveUnusedVariableAssignRector::class => [
+            __DIR__.'/tests/Integration/Mail/SendingMarkdownMailTest.php',
+        ],
         // PHPStan type assertions and a generated cache file
         StringClassNameToClassConstantRector::class => [
             __DIR__.'/tests/Integration/Routing/Fixtures/bootstrap/cache/services.php',
@@ -156,6 +161,7 @@ return RectorConfig::configure()
         RemoveNullTagValueNodeRector::class,
         RemoveUnusedForeachKeyRector::class,
         RemoveUnusedNonEmptyArrayBeforeForeachRector::class,
+        RemoveUnusedVariableAssignRector::class,
         RemoveUselessParamTagRector::class,
         RemoveUselessReturnTagRector::class,
         RemoveUselessVarTagRector::class,

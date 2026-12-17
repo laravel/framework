@@ -211,7 +211,7 @@ class JsonApiResourceTest extends TestCase
 
     public function testItCanGenerateJsonApiResponseWithRelationshipsUsingSparseIncludedAndSparseFieldsets(): void
     {
-        $now = $this->freezeSecond();
+        $this->freezeSecond();
 
         $user = User::factory()->create();
 
@@ -292,11 +292,11 @@ class JsonApiResourceTest extends TestCase
 
     public function testItCanResolveRelationshipWithCustomNameAndResourceClass(): void
     {
-        $now = $this->freezeSecond();
+        $this->freezeSecond();
 
         $user = User::factory()->create();
 
-        $profile = Profile::factory()->create([
+        Profile::factory()->create([
             'user_id' => $user->getKey(),
             'date_of_birth' => '2011-06-09',
             'timezone' => 'America/Chicago',
@@ -306,7 +306,7 @@ class JsonApiResourceTest extends TestCase
             'user_id' => $user->getKey(),
         ]);
 
-        $comment = Comment::factory()->create([
+        Comment::factory()->create([
             'post_id' => $post1->getKey(),
             'user_id' => $user->getKey(),
         ]);
@@ -346,11 +346,11 @@ class JsonApiResourceTest extends TestCase
 
     public function testItCanResolveRelationshipWithNestedRelationship(): void
     {
-        $now = $this->freezeSecond();
+        $this->freezeSecond();
 
         $user = User::factory()->create();
 
-        $profile = Profile::factory()->create([
+        Profile::factory()->create([
             'user_id' => $user->getKey(),
             'date_of_birth' => '2011-06-09',
             'timezone' => 'America/Chicago',
@@ -552,7 +552,7 @@ class JsonApiResourceTest extends TestCase
 
     public function testItCanResolveRelationshipWithRecursiveNestedRelationship(): void
     {
-        $now = $this->freezeSecond();
+        $this->freezeSecond();
 
         $user = User::factory()->create();
 
@@ -614,7 +614,7 @@ class JsonApiResourceTest extends TestCase
     {
         JsonApiResource::maxRelationshipDepth(2);
 
-        $now = $this->freezeSecond();
+        $this->freezeSecond();
 
         $user = User::factory()->create();
 
@@ -669,7 +669,7 @@ class JsonApiResourceTest extends TestCase
 
     public function testItCanResolveRelationshipWithoutRedundantIncludedRelationship(): void
     {
-        $now = $this->freezeSecond();
+        $this->freezeSecond();
 
         $user = User::factory()->create();
 

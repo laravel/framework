@@ -276,7 +276,7 @@ class CacheFileStoreTest extends TestCase
         $files->expects($this->once())->method('get')->with($filePath, true)->willReturn($initialValue);
         $files->expects($this->once())->method('put')->with($filePath, $valueAfterIncrement);
 
-        $result = $store->increment('foo', 3);
+        $store->increment('foo', 3);
     }
 
     public function testIncrementCanAtomicallyJump()

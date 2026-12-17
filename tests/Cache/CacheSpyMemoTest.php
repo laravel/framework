@@ -51,7 +51,7 @@ class CacheSpyMemoTest extends TestCase
 
     public function test_cache_spy_tracks_remember_on_memoized_cache_as_described_in_issue(): void
     {
-        $cache = Cache::spy();
+        Cache::spy();
 
         $memoizedCache = Cache::memo();
         $value = $memoizedCache->remember('key', 60, fn (): string => 'bar');
@@ -63,7 +63,7 @@ class CacheSpyMemoTest extends TestCase
 
     public function test_cache_spy_tracks_remember_calls_on_memoized_cache(): void
     {
-        $cache = Cache::spy();
+        Cache::spy();
 
         $memoizedCache = Cache::memo();
         $memoizedCache->remember('key', 60, fn (): string => 'bar');
@@ -73,7 +73,7 @@ class CacheSpyMemoTest extends TestCase
 
     public function test_cache_spy_memo_returns_spied_repository(): void
     {
-        $cache = Cache::spy();
+        Cache::spy();
 
         $memoizedCache = Cache::memo();
 

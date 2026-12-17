@@ -39,7 +39,6 @@ class PrecognitionTest extends TestCase
 
     public function testItDoesntInvokeCallableControllerByDefault(): void
     {
-        $resolved = false;
         Route::get('test-route', fn (ClassThatBindsOnInstantiation $foo) => fail())
             ->middleware(HandlePrecognitiveRequests::class);
 

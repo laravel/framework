@@ -454,7 +454,7 @@ class ProcessTest extends TestCase
         $result = $factory->run('ls -la');
         $this->assertSame("ls command 2\n", $result->output());
 
-        $result = $factory->run('ls -la');
+        $factory->run('ls -la');
     }
 
     public function testStrayProcessesCanBePreventedWithStringCommand(): void
@@ -471,7 +471,7 @@ class ProcessTest extends TestCase
             'ls *' => 'ls command',
         ]);
 
-        $result = $factory->run('cat composer.json');
+        $factory->run('cat composer.json');
     }
 
     public function testStrayProcessesCanBePreventedWithArrayCommand(): void
@@ -488,7 +488,7 @@ class ProcessTest extends TestCase
             'ls *' => 'ls command',
         ]);
 
-        $result = $factory->run(['cat composer.json']);
+        $factory->run(['cat composer.json']);
     }
 
     public function testStrayProcessesActuallyRunByDefault(): void

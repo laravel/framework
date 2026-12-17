@@ -711,7 +711,7 @@ class ImageTest extends TestCase
         $image = $this->makeImage();
         $name1 = $image->hashName();
 
-        $clone = $image->blur(1);
+        $image->blur(1);
         $name2 = $image->hashName();
 
         // Same instance returns cached name

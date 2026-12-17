@@ -35,7 +35,7 @@ class MultipleInstanceManagerTest extends TestCase
 
         $manager = new MultipleInstanceManager($this->app);
 
-        $instance = $manager->instance('missing');
+        $manager->instance('missing');
     }
 
     public function test_custom_driver_closure_bound_object_is_multiple_instance_manager(): void

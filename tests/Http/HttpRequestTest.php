@@ -1772,8 +1772,6 @@ class HttpRequestTest extends TestCase
         $base = SymfonyRequest::create('/', 'POST', server: ['CONTENT_TYPE' => 'application/json'], content: '{"framework":{"name":"Laravel"}}');
         $request = Request::createFromBase($base);
 
-        $value = $request->get('framework');
-
         $this->assertSame(['name' => 'Laravel'], $request->get('framework'));
     }
 

@@ -1516,8 +1516,6 @@ class DatabaseEloquentModelTest extends TestCase
         $model->fill(['Foo' => 'bar']);
         $this->assertFalse(isset($model->Foo));
 
-        $handledMassAssignmentExceptions = 0;
-
         Model::preventSilentlyDiscardingAttributes();
 
         $this->expectException(MassAssignmentException::class);
@@ -3366,13 +3364,13 @@ class DatabaseEloquentModelTest extends TestCase
     {
         $this->expectExceptionMessageMatches('/The \[(.+)] method may not be called on model \[(.+)\] while it is being booted\./');
 
-        $model = new class extends Model
+        new class extends Model
         {
             protected static function boot(): void
             {
                 parent::boot();
 
-                $tableName = (new static())->getTable();
+                (new static())->getTable();
             }
         };
     }

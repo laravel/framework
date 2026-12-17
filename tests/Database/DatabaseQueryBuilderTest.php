@@ -6525,7 +6525,6 @@ SQL;
         $builder->orders[] = ['column' => 'foobar', 'direction' => 'asc'];
 
         $chunk1 = collect(['foo1', 'foo2']);
-        $chunk2 = collect(['foo3']);
         $builder->expects('getOffset')->returns(null);
         $builder->expects('getLimit')->returns(null);
         $builder->expects('offset')->with(0)->returns($builder);

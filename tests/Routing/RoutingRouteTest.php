@@ -2181,7 +2181,6 @@ class RoutingRouteTest extends TestCase
 
     public function testRouteFlushController(): void
     {
-        $container = new Container;
         $router = $this->getRouter();
 
         $router->get('count', ActionCountStub::class);

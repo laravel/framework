@@ -798,7 +798,7 @@ class DatabaseEloquentCollectionTest extends TestCase
      */
     protected function seedData()
     {
-        $user = EloquentTestUserModel::create(['id' => 1, 'email' => 'taylorotwell@gmail.com']);
+        EloquentTestUserModel::create(['id' => 1, 'email' => 'taylorotwell@gmail.com']);
 
         EloquentTestArticleModel::query()->insert([
             ['user_id' => 1, 'title' => 'Another title'],

@@ -4770,7 +4770,7 @@ class HttpClientTest extends TestCase
             'https://500.com' => $this->factory::response('Error', 500),
         ]);
 
-        $responses = $this->factory->batch(function (Batch $batch): array {
+        $this->factory->batch(function (Batch $batch): array {
             return [
                 $batch->as('first')->get('https://200.com'),
                 $batch->as('second')->get('https://201.com'),
