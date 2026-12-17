@@ -236,8 +236,6 @@ class AliasLoader
 
     /**
      * Clone method.
-     *
-     * @return void
      */
     private function __clone()
     {

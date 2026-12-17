@@ -1149,8 +1149,6 @@ class Repository implements ArrayAccess, CacheContract
 
     /**
      * Clone cache repository instance.
-     *
-     * @return void
      */
     public function __clone()
     {

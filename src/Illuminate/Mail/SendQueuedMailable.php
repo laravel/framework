@@ -172,8 +172,6 @@ class SendQueuedMailable
 
     /**
      * Prepare the instance for cloning.
-     *
-     * @return void
      */
     public function __clone()
     {

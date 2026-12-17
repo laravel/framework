@@ -284,8 +284,6 @@ class PendingDispatch
 
     /**
      * Handle the object's destruction.
-     *
-     * @return void
      */
     public function __destruct()
     {

@@ -2027,8 +2027,6 @@ class Connection implements ConnectionInterface
 
     /**
      * Prepare the instance for cloning.
-     *
-     * @return void
      */
     public function __clone()
     {
