@@ -3,11 +3,14 @@
 namespace Illuminate\Tests\View;
 
 use Illuminate\Contracts\Support\Htmlable;
+use Illuminate\Support\Carbon;
+use Illuminate\Support\Collection;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Stringable;
 use Illuminate\Tests\Support\Concerns\TestsInteractsWithDataContract;
 use Illuminate\View\ComponentAttributeBag;
 use PHPUnit\Framework\TestCase;
+use stdClass;
 
 class ViewComponentAttributeBagTest extends TestCase
 {
@@ -403,6 +406,39 @@ class ViewComponentAttributeBagTest extends TestCase
         $bag = (new ComponentAttributeBag)->merge(['callback' => $callback]);
 
         $this->assertSame($callback, $bag->get('callback'));
+    }
+
+    public function testMergePreservesObjectDefaults(): void
+    {
+        $date = Carbon::parse('2026-01-02');
+        $options = new Collection(['a' => 'A']);
+        $formatter = new stdClass;
+
+        $bag = (new ComponentAttributeBag)->merge(['date' => $date, 'options' => $options, 'formatter' => $formatter]);
+
+        $this->assertSame($date, $bag->get('date'));
+        $this->assertSame($options, $bag->get('options'));
+        $this->assertSame($formatter, $bag->get('formatter'));
+    }
+
+    public function testObjectDefaultsAreEscapedOnceWhenRendered(): void
+    {
+        $xssPayload = 'x" onmouseover=alert(1) data-x="';
+        $escaped = 'data-options="[&quot;x\&quot; onmouseover=alert(1) data-x=\&quot;&quot;]"';
+
+        $options = new Collection([$xssPayload]);
+        $bag = (new ComponentAttributeBag)->merge(['data-options' => $options]);
+        $this->assertSame($escaped, (string) $bag);
+        $this->assertSame($options->toJson(), (string) $options);
+
+        $bag = new ComponentAttributeBag(['data-options' => (new Collection([$xssPayload]))->escapeWhenCastingToString()]);
+        $this->assertSame($escaped, (string) $bag);
+
+        $bag = (new ComponentAttributeBag(['class' => 'foo']))->merge(['class' => new Stringable($xssPayload)]);
+        $this->assertSame('class="x&quot; onmouseover=alert(1) data-x=&quot; foo"', (string) $bag);
+
+        $bag = (new ComponentAttributeBag)->merge(['class' => new Stringable($xssPayload)])->merge(['class' => 'foo']);
+        $this->assertSame('class="foo x&quot; onmouseover=alert(1) data-x=&quot;"', (string) $bag);
     }
 
     public function testStringableAttributesInPrependsAreEscaped(): void
