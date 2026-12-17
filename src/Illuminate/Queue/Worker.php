@@ -111,7 +111,7 @@ class Worker
      *
      * @var \Illuminate\Contracts\Queue\Job|null
      */
-    public $currentJob = null;
+    public $currentJob;
 
     /**
      * Indicates if the worker should exit.

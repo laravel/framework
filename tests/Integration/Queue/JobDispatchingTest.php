@@ -278,9 +278,9 @@ class Job implements ShouldQueue
     use Dispatchable, Queueable;
 
     public static $ran = false;
-    public static $usedQueue = null;
-    public static $usedConnection = null;
-    public static $value = null;
+    public static $usedQueue;
+    public static $usedConnection;
+    public static $value;
 
     public function __construct($value)
     {

@@ -38,7 +38,7 @@ class SqsJob extends Job implements JobContract
      *
      * @var string|null
      */
-    protected $cachedRawBody = null;
+    protected $cachedRawBody;
 
     /**
      * Create a new job instance.

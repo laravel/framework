@@ -32,7 +32,7 @@ class RedisBroadcaster extends Broadcaster
      *
      * @var string|null
      */
-    protected $connection = null;
+    protected $connection;
 
     /**
      * The Redis key prefix.

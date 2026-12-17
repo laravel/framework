@@ -66,35 +66,35 @@ class Batch
      *
      * @var (\Closure($this): void)|null
      */
-    protected $beforeCallback = null;
+    protected $beforeCallback;
 
     /**
      * The callback to run after a request from the batch succeeds.
      *
      * @var (\Closure($this, int|string, \Illuminate\Http\Client\Response): void)|null
      */
-    protected $progressCallback = null;
+    protected $progressCallback;
 
     /**
      * The callback to run after a request from the batch fails.
      *
      * @var (\Closure($this, int|string, \Illuminate\Http\Client\Response|\Illuminate\Http\Client\RequestException|\Illuminate\Http\Client\ConnectionException): void)|null
      */
-    protected $catchCallback = null;
+    protected $catchCallback;
 
     /**
      * The callback to run if all the requests from the batch succeeded.
      *
      * @var (\Closure($this, array<int|string, \Illuminate\Http\Client\Response>): void)|null
      */
-    protected $thenCallback = null;
+    protected $thenCallback;
 
     /**
      * The callback to run after all the requests from the batch finish.
      *
      * @var (\Closure($this, array<int|string, \Illuminate\Http\Client\Response>): void)|null
      */
-    protected $finallyCallback = null;
+    protected $finallyCallback;
 
     /**
      * If the batch already was sent.
@@ -108,21 +108,21 @@ class Batch
      *
      * @var \Carbon\CarbonImmutable|null
      */
-    public $createdAt = null;
+    public $createdAt;
 
     /**
      * The date when the batch finished.
      *
      * @var \Carbon\CarbonImmutable|null
      */
-    public $finishedAt = null;
+    public $finishedAt;
 
     /**
      * The maximum number of concurrent requests.
      *
      * @var int|null
      */
-    protected $concurrencyLimit = null;
+    protected $concurrencyLimit;
 
     /**
      * Create a new request batch instance.

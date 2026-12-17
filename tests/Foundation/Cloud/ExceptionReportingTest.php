@@ -78,9 +78,9 @@ class ExceptionReportingTest extends TestCase
 
     protected $iniSettingsToRestore = [];
 
-    protected $errorLog = null;
+    protected $errorLog;
 
-    protected $reportedScheduledTaskStreams = null;
+    protected $reportedScheduledTaskStreams;
 
     protected $reportedScheduledTasks = 0;
 

@@ -52,7 +52,7 @@ class BroadcastingInstallCommand extends Command
      *
      * @var string|null
      */
-    protected $driver = null;
+    protected $driver;
 
     /**
      * The Composer packages required by each broadcasting driver.

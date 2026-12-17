@@ -1110,8 +1110,8 @@ class TestDispatcherShouldBeUniqueUntilProcessing implements ShouldQueue, Should
 {
     use InteractsWithQueue;
 
-    public static $lockReleasedBeforeHandling = null;
-    public static $cache = null;
+    public static $lockReleasedBeforeHandling;
+    public static $cache;
     public static $expectedLockKey = '';
 
     public function handle(): void
@@ -1139,7 +1139,7 @@ class TestDispatcherUniqueIdFromMethod implements ShouldQueue, ShouldBeUnique
 
 class TestDispatcherShouldBeUniqueWithCustomCache implements ShouldQueue, ShouldBeUnique
 {
-    public static $cache = null;
+    public static $cache;
 
     public function handle()
     {
@@ -1209,7 +1209,7 @@ class TestDispatcherDebouncedHandlerWithMaxWait implements ShouldQueue
 #[DebounceFor(30)]
 class TestDispatcherDebouncedHandlerWithCustomCache implements ShouldQueue
 {
-    public static $cache = null;
+    public static $cache;
 
     public function debounceId($event)
     {

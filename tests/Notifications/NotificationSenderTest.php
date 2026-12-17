@@ -589,7 +589,7 @@ class TestDatabaseNotificationMiddleware
 
 class DummyNotificationWithViaMutation extends Notification
 {
-    public $channelData = null;
+    public $channelData;
 
     public function via($notifiable)
     {

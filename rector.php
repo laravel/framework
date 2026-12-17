@@ -13,6 +13,7 @@ use Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnTagRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveVoidDocblockFromMagicMethodRector;
 use Rector\DeadCode\Rector\Node\RemoveNonExistingVarAnnotationRector;
 use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
+use Rector\DeadCode\Rector\PropertyProperty\RemoveNullPropertyInitializationRector;
 use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
 use Rector\Php70\Rector\FuncCall\RandomFunctionRector;
 use Rector\Php70\Rector\MethodCall\ThisCallOnStaticMethodToStaticCallRector;
@@ -138,6 +139,7 @@ return RectorConfig::configure()
         AddMethodCallBasedStrictParamTypeRector::class,
         CompactToVariablesRector::class,
         RemoveNonExistingVarAnnotationRector::class,
+        RemoveNullPropertyInitializationRector::class,
         RemoveNullTagValueNodeRector::class,
         RemoveUselessParamTagRector::class,
         RemoveUselessReturnTagRector::class,

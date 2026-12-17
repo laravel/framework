@@ -1246,7 +1246,7 @@ class AuthAccessGateTest extends TestCase
 
 class AccessGateTestClassForGuest
 {
-    public static $calledMethod = null;
+    public static $calledMethod;
 
     public function foo($user = null): bool
     {
@@ -1296,7 +1296,7 @@ class AccessGateTestInvokableClass
 
 class AccessGateTestGuestInvokableClass
 {
-    public static $calledMethod = null;
+    public static $calledMethod;
 
     public function __invoke($user = null): bool
     {
@@ -1308,7 +1308,7 @@ class AccessGateTestGuestInvokableClass
 
 class AccessGateTestGuestNullableInvokable
 {
-    public static $calledMethod = null;
+    public static $calledMethod;
 
     public function __invoke(?stdClass $user): bool
     {

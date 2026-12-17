@@ -52,14 +52,14 @@ trait HasRelationships
      *
      * @var \Closure|null
      */
-    protected $relationAutoloadCallback = null;
+    protected $relationAutoloadCallback;
 
     /**
      * The relationship autoloader callback context.
      *
      * @var mixed
      */
-    protected $relationAutoloadContext = null;
+    protected $relationAutoloadContext;
 
     /**
      * The many to many relationship methods.

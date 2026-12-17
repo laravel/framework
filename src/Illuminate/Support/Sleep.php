@@ -48,7 +48,7 @@ class Sleep
      *
      * @var int|float|null
      */
-    protected $pending = null;
+    protected $pending;
 
     /**
      * Indicates that all sleeping should be faked.

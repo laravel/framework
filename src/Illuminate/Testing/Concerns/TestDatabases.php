@@ -24,7 +24,7 @@ trait TestDatabases
      *
      * @var null|string
      */
-    protected static $originalDatabaseName = null;
+    protected static $originalDatabaseName;
 
     /**
      * Boot a test database.

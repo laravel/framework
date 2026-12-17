@@ -27,21 +27,21 @@ class Queue implements QueueContract, ClearableQueue
      *
      * @var \Illuminate\Contracts\Queue\Job|null
      */
-    protected $processingJob = null;
+    protected $processingJob;
 
     /**
      * The queue for the currently processing job.
      *
      * @var string|null
      */
-    protected $processingQueue = null;
+    protected $processingQueue;
 
     /**
      * The date the last job started processing.
      *
      * @var \Carbon\CarbonImmutable|null
      */
-    protected $processingJobStartedAt = null;
+    protected $processingJobStartedAt;
 
     /**
      * Create a new Queue instance.

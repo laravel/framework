@@ -24,7 +24,7 @@ class CacheCommandMutex implements CommandMutex
      *
      * @var string|null
      */
-    public $store = null;
+    public $store;
 
     /**
      * Create a new command mutex.

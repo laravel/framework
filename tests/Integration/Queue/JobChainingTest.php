@@ -737,9 +737,9 @@ class JobChainingTestFirstJob implements ShouldQueue
 
     public static $ran = false;
 
-    public static $usedQueue = null;
+    public static $usedQueue;
 
-    public static $usedConnection = null;
+    public static $usedConnection;
 
     public function handle(): void
     {
@@ -755,9 +755,9 @@ class JobChainingTestSecondJob implements ShouldQueue
 
     public static $ran = false;
 
-    public static $usedQueue = null;
+    public static $usedQueue;
 
-    public static $usedConnection = null;
+    public static $usedConnection;
 
     public function handle(): void
     {
@@ -773,9 +773,9 @@ class JobChainingTestThirdJob implements ShouldQueue
 
     public static $ran = false;
 
-    public static $usedQueue = null;
+    public static $usedQueue;
 
-    public static $usedConnection = null;
+    public static $usedConnection;
 
     public function handle(): void
     {
@@ -881,7 +881,7 @@ class JobChainAddingExistingJob implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable;
 
     /** @var Carbon|null */
-    public static $ranAt = null;
+    public static $ranAt;
 
     public function handle(): void
     {
@@ -894,7 +894,7 @@ class JobChainAddingAddedJob implements ShouldQueue
     use Dispatchable, InteractsWithQueue, Queueable;
 
     /** @var Carbon|null */
-    public static $ranAt = null;
+    public static $ranAt;
 
     public function handle(): void
     {

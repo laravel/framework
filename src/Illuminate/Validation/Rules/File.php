@@ -41,21 +41,21 @@ class File implements Rule, DataAwareRule, ValidatorAwareRule
      *
      * @var null|int|float
      */
-    protected $minimumFileSize = null;
+    protected $minimumFileSize;
 
     /**
      * The maximum size in kilobytes that the file can be.
      *
      * @var null|int|float
      */
-    protected $maximumFileSize = null;
+    protected $maximumFileSize;
 
     /**
      * The required file encoding.
      *
      * @var string|null
      */
-    protected $encoding = null;
+    protected $encoding;
 
     /**
      * An array of custom rules that will be merged into the validation rules.

@@ -22,7 +22,7 @@ trait ManagesAttributes
      *
      * @var int|null
      */
-    public $repeatSeconds = null;
+    public $repeatSeconds;
 
     /**
      * The timezone the date should be evaluated on.

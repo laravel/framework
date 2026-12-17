@@ -1137,7 +1137,7 @@ class WorkerFakeJob implements QueueJobContract
     public $queue = '';
     public $rawBody = '';
     public $payload = [];
-    public $resolvedJob = null;
+    public $resolvedJob;
 
     public function __construct($callback = null)
     {

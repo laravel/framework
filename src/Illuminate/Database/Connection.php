@@ -246,7 +246,7 @@ class Connection implements ConnectionInterface
      *
      * @var null|'read'|'write'|'direct'
      */
-    protected $latestPdoTypeRetrieved = null;
+    protected $latestPdoTypeRetrieved;
 
     /**
      * Create a new database connection instance.

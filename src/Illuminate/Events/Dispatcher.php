@@ -119,7 +119,7 @@ class Dispatcher implements DispatcherContract
      *
      * @var string[]|null
      */
-    protected $eventsToDefer = null;
+    protected $eventsToDefer;
 
     /**
      * Create a new event dispatcher instance.
