@@ -251,7 +251,7 @@ class File implements Rule, DataAwareRule, ValidatorAwareRule
         $value = (float) $size;
 
         return round(match (true) {
-            Str::endsWith($size, 'kb') => $value * 1,
+            Str::endsWith($size, 'kb') => $value,
             Str::endsWith($size, 'mb') => $value * 1_000,
             Str::endsWith($size, 'gb') => $value * 1_000_000,
             Str::endsWith($size, 'tb') => $value * 1_000_000_000,
