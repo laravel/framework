@@ -80,7 +80,7 @@ class CommandEventsTest extends TestCase
         );
     }
 
-    public static function foregroundCommandEventsProvider()
+    public static function foregroundCommandEventsProvider(): \Generator
     {
         yield 'Foreground with array' => [function ($testCase): void {
             $testCase->artisan(CommandEventsTestCommand::class, [

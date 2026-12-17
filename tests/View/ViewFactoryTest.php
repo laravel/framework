@@ -947,7 +947,7 @@ class ViewFactoryTest extends TestCase
 
         $data = (new class
         {
-            public function generate()
+            public function generate(): \Generator
             {
                 for ($count = 0; $count < 3; $count++) {
                     yield ['a', 'b'];

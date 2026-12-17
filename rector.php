@@ -74,6 +74,7 @@ use Rector\TypeDeclaration\Rector\ClassMethod\StringReturnTypeFromStrictScalarRe
 use Rector\TypeDeclaration\Rector\ClassMethod\StringReturnTypeFromStrictStringReturnsRector;
 use Rector\TypeDeclaration\Rector\Closure\AddClosureVoidReturnTypeWhereNoReturnRector;
 use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
+use Rector\TypeDeclaration\Rector\FunctionLike\AddReturnTypeDeclarationFromYieldsRector;
 use Rector\TypeDeclaration\Rector\Property\TypedPropertyFromAssignsRector;
 
 $skipPHPUnitSetList = [
@@ -101,6 +102,7 @@ $closureReturnTypeRules = [
 // public and protected method types, tests only, not to break code that extends the framework
 $testsOnlyRules = [
     AddParamTypeBasedOnPHPUnitDataProviderRector::class,
+    AddReturnTypeDeclarationFromYieldsRector::class,
     AddVoidReturnTypeWhereNoReturnRector::class,
     BoolReturnTypeFromBooleanConstReturnsRector::class,
     BoolReturnTypeFromBooleanStrictReturnsRector::class,

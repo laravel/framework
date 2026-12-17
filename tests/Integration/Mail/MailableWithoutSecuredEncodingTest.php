@@ -99,7 +99,7 @@ class MailableWithoutSecuredEncodingTest extends MailableTestCase
 TABLE, false);
     }
 
-    public static function markdownEncodedTemplateDataProvider()
+    public static function markdownEncodedTemplateDataProvider(): \Generator
     {
         yield ['[Laravel](https://laravel.com)', '<p><em>Hi</em> <a href="https://laravel.com">Laravel</a></p>'];
 
