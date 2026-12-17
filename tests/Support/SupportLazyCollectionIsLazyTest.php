@@ -330,7 +330,7 @@ class SupportLazyCollectionIsLazyTest extends TestCase
         });
 
         $this->assertEnumerates(5, function ($collection) {
-            foreach ($collection as $key => $value) {
+            foreach ($collection as $value) {
                 if ($value == 5) {
                     return false;
                 }
@@ -338,7 +338,7 @@ class SupportLazyCollectionIsLazyTest extends TestCase
         });
 
         $this->assertEnumeratesOnce(function ($collection): void {
-            foreach ($collection as $key => $value) {
+            foreach ($collection as $value) {
                 // Silence is golden!
             }
         });
