@@ -19,8 +19,6 @@ class LazyPromise implements PromiseInterface
 
     /**
      * The promise built by the creator.
-     *
-     * @var \GuzzleHttp\Promise\PromiseInterface
      */
     protected PromiseInterface $guzzlePromise;
 
