@@ -149,6 +149,26 @@ class SupportBinaryCodecTest extends TestCase
         $this->assertSame($ulid, BinaryCodec::decode($ulid, 'ulid'));
     }
 
+    public function testNilUuidBinaryRoundTrip(): void
+    {
+        $bytes = str_repeat("\0", 16);
+        $uuid = '00000000-0000-0000-0000-000000000000';
+
+        $this->assertSame($bytes, BinaryCodec::encode($bytes, 'uuid'));
+        $this->assertSame($uuid, BinaryCodec::decode($bytes, 'uuid'));
+        $this->assertSame($uuid, BinaryCodec::decode(BinaryCodec::encode($uuid, 'uuid'), 'uuid'));
+    }
+
+    public function testZeroUlidBinaryRoundTrip(): void
+    {
+        $bytes = str_repeat("\0", 16);
+        $ulid = str_repeat('0', 26);
+
+        $this->assertSame($bytes, BinaryCodec::encode($bytes, 'ulid'));
+        $this->assertSame($ulid, BinaryCodec::decode($bytes, 'ulid'));
+        $this->assertSame($ulid, BinaryCodec::decode(BinaryCodec::encode($ulid, 'ulid'), 'ulid'));
+    }
+
     public function testIsBinary(): void
     {
         // Non-string values
