@@ -14,6 +14,7 @@ use Rector\CodeQuality\Rector\FunctionLike\SimplifyUselessVariableRector;
 use Rector\CodeQuality\Rector\Identical\SimplifyBoolIdenticalTrueRector;
 use Rector\CodeQuality\Rector\Identical\StrlenZeroToIdenticalEmptyStringRector;
 use Rector\CodeQuality\Rector\If_\SimplifyIfReturnBoolRector;
+use Rector\CodingStyle\Rector\ClassMethod\FuncGetArgsToVariadicParamRector;
 use Rector\CodingStyle\Rector\Closure\ClosureDelegatingCallToFirstClassCallableRector;
 use Rector\Config\RectorConfig;
 use Rector\DeadCode\Rector\Assign\RemoveDoubleAssignRector;
@@ -188,6 +189,7 @@ return RectorConfig::configure()
         ClassOnObjectRector::class,
         CombinedAssignRector::class,
         CompactToVariablesRector::class,
+        FuncGetArgsToVariadicParamRector::class,
         NarrowWideUnionReturnTypeRector::class,
         RecastingRemovalRector::class,
         RemoveConcatAutocastRector::class,

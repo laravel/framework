@@ -42,7 +42,6 @@ use RuntimeException;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
-use function func_get_args;
 use function in_array;
 use function is_null;
 use function sprintf;
@@ -10580,8 +10579,8 @@ class ValidationValidatorTest extends TestCase
         $scale = $attribute = $value = null;
         $withinRange = true;
 
-        $validator->ensureExponentWithinAllowedRangeUsing(function () use (&$scale, &$attribute, &$value, &$withinRange) {
-            [$scale, $attribute, $value] = func_get_args();
+        $validator->ensureExponentWithinAllowedRangeUsing(function (...$args) use (&$scale, &$attribute, &$value, &$withinRange) {
+            [$scale, $attribute, $value] = $args;
 
             return $withinRange;
         });
