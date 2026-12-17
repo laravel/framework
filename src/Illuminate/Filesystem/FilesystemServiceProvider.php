@@ -86,7 +86,7 @@ class FilesystemServiceProvider extends ServiceProvider
         collect($this->app['config']['filesystems.disks'] ?? [])
             ->filter($this->shouldServeFiles(...))
             ->sort($this->uriComparator(...))
-            ->each(fn($config, $disk) => $this->app->booted(function ($app) use ($disk, $config) {
+            ->each(fn ($config, $disk) => $this->app->booted(function ($app) use ($disk, $config) {
                 $uri = $this->serveFilesUri($config);
 
                 $isProduction = $app->isProduction();
