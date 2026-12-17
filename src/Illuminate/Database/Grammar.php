@@ -3,6 +3,7 @@
 namespace Illuminate\Database;
 
 use Illuminate\Contracts\Database\Query\Expression;
+use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Stringable;
 use Illuminate\Support\Traits\Macroable;
@@ -10,6 +11,7 @@ use RuntimeException;
 
 use function count;
 use function is_array;
+use function is_string;
 
 abstract class Grammar
 {
@@ -143,11 +145,22 @@ abstract class Grammar
      */
     protected function wrapSegments($segments)
     {
-        return (new Collection($segments))->map(function ($segment, $key) use ($segments) {
+        $wrap = function ($segment, $key) use ($segments) {
             return $key === 0 && count($segments) > 1
                 ? $this->wrapTable($segment)
                 : $this->wrapValue($segment);
-        })->implode('.');
+        };
+
+        if (! is_array($segments)) {
+            return (new Collection($segments))->map($wrap)->implode('.');
+        }
+
+        $wrapped = Arr::map($segments, $wrap);
+
+        // Preserve the key lookup behavior of Collection::implode for custom grammar results.
+        return is_string(array_first($wrapped))
+            ? implode('.', $wrapped)
+            : (new Collection($wrapped))->implode('.');
     }
 
     /**

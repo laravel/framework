@@ -6,12 +6,41 @@ use Illuminate\Database\Connection;
 use Illuminate\Database\Query\Builder;
 use Illuminate\Database\Query\Expression;
 use Illuminate\Database\Query\Grammars\Grammar;
+use Illuminate\Support\Collection;
 use PDO;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
 class DatabaseQueryGrammarTest extends TestCase
 {
+    public function testWrapOnlyPrefixesTheTableSegment(): void
+    {
+        $grammar = new Grammar(new Connection(null, '', 'prefix_'));
+
+        $this->assertSame('"name"', $grammar->wrap('name'));
+        $this->assertSame('"prefix_users"."name"', $grammar->wrap('users.name'));
+        $this->assertSame('"prefix_users".*', $grammar->wrap('users.*'));
+        $this->assertSame('"prefix_users"."a""b"."name"', $grammar->wrap('users.a"b.name'));
+    }
+
+    public function testWrapSegmentsRespectsCustomGrammarWrapping(): void
+    {
+        $grammar = new class(new Connection(null, '', 'prefix_')) extends Grammar
+        {
+            protected function wrapValue($value)
+            {
+                // Collection::implode('.') reads the two empty segments of the dot path.
+                return (object) ['' => ['' => '['.$value.']']];
+            }
+        };
+
+        $this->assertSame('[prefix_users][name]', $grammar->wrap('users.name'));
+
+        $method = (new ReflectionClass($grammar))->getMethod('wrapSegments');
+
+        $this->assertSame('[prefix_users][name]', $method->invoke($grammar, new Collection(['users', 'name'])));
+    }
+
     public function testWhereRawReturnsStringWhenExpressionPassed(): void
     {
         $connection = new Connection(new PDO('sqlite::memory:'));
