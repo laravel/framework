@@ -54,6 +54,7 @@ use Rector\PHPUnit\CodeQuality\Rector\StmtsAwareInterface\DeclareStrictTypesTest
 use Rector\PHPUnit\Set\PHPUnitSetList;
 use Rector\Privatization\Rector\Class_\FinalizeTestCaseClassRector;
 use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
+use Rector\TypeDeclaration\Rector\Class_\TypedPropertyFromDocblockSetUpDefinedRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddMethodCallBasedStrictParamTypeRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddParamTypeBasedOnPHPUnitDataProviderRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddVoidReturnTypeWhereNoReturnRector;
@@ -117,6 +118,7 @@ $testsOnlyRules = [
     StringReturnTypeFromStrictScalarReturnsRector::class,
     StringReturnTypeFromStrictStringReturnsRector::class,
     TypedPropertyFromAssignsRector::class,
+    TypedPropertyFromDocblockSetUpDefinedRector::class,
 ];
 
 return RectorConfig::configure()
