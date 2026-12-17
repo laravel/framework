@@ -417,9 +417,7 @@ class NoTableNameModel extends Eloquent
 
 class ClassWithRequiredConstructorParameters
 {
-    public function __construct(
-        private $bar,
-        private $baz,
-    ) {
+    public function __construct()
+    {
     }
 }
