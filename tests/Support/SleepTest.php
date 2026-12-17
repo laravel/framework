@@ -14,6 +14,13 @@ use RuntimeException;
 
 class SleepTest extends TestCase
 {
+    protected function tearDown(): void
+    {
+        Sleep::fake(false);
+
+        parent::tearDown();
+    }
+
     public function testItSleepsForSeconds(): void
     {
         $start = microtime(true);
@@ -628,6 +635,28 @@ class SleepTest extends TestCase
             Sleep::for(303)->seconds(),
         ]);
         $this->assertSame($datetime, Date::now()->toDateTimeString());
+    }
+
+    public function testStraySleepingCanBePrevented(): void
+    {
+        Sleep::preventStraySleeping();
+
+        $this->expectException(RuntimeException::class);
+        $this->expectExceptionMessage('Attempted to sleep for [1000ms] without faking.');
+
+        Sleep::for(1)->second();
+    }
+
+    public function testFakedSleepingIsAllowedWhenPreventingStraySleeping(): void
+    {
+        Sleep::fake();
+        Sleep::preventStraySleeping();
+
+        $this->assertTrue(Sleep::preventingStraySleeping());
+
+        Sleep::for(1)->second();
+
+        Sleep::assertSleptTimes(1);
     }
 
     public function testFakeDoesNotNeedToSyncWithCarbon(): void
