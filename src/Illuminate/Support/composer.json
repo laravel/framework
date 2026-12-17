@@ -24,7 +24,7 @@
         "illuminate/contracts": "^13.0",
         "illuminate/macroable": "^13.0",
         "illuminate/reflection": "^13.0",
-        "nesbot/carbon": "^3.8.4",
+        "nesbot/carbon": "^3.15.2",
         "symfony/polyfill-php85": "^1.36",
         "voku/portable-ascii": "^2.0.2"
     },
