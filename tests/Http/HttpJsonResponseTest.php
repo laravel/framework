@@ -60,8 +60,7 @@ class HttpJsonResponseTest extends TestCase
 
     public function testToResponseReturnsTheSameSubclassInstance()
     {
-        $response = new class(['foo' => 'bar']) extends JsonResponse
-        {
+        $response = new class(['foo' => 'bar']) extends JsonResponse {
             //
         };
 
