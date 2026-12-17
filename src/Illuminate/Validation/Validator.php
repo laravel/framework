@@ -376,9 +376,7 @@ class Validator implements ValidatorContract
         array $messages = [],
         array $attributes = [],
     ) {
-        if (! isset(static::$placeholderHash)) {
-            static::$placeholderHash = Str::random();
-        }
+        static::$placeholderHash ??= Str::random();
 
         $this->initialRules = $rules;
         $this->translator = $translator;
