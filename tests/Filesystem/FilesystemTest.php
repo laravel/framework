@@ -24,7 +24,7 @@ class FilesystemTest extends TestCase
 {
     use VerifiesDoubles;
 
-    private static $tempDir;
+    private static ?string $tempDir = null;
 
     #[BeforeClass]
     public static function setUpTempDir()

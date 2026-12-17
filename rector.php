@@ -73,6 +73,7 @@ use Rector\TypeDeclaration\Rector\ClassMethod\StringReturnTypeFromStrictScalarRe
 use Rector\TypeDeclaration\Rector\ClassMethod\StringReturnTypeFromStrictStringReturnsRector;
 use Rector\TypeDeclaration\Rector\Closure\AddClosureVoidReturnTypeWhereNoReturnRector;
 use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
+use Rector\TypeDeclaration\Rector\Property\TypedPropertyFromAssignsRector;
 
 $skipPHPUnitSetList = [
     AddInstanceofAssertForNullableInstanceRector::class,
@@ -115,6 +116,7 @@ $testsOnlyRules = [
     StrictArrayParamDimFetchRector::class,
     StringReturnTypeFromStrictScalarReturnsRector::class,
     StringReturnTypeFromStrictStringReturnsRector::class,
+    TypedPropertyFromAssignsRector::class,
 ];
 
 return RectorConfig::configure()

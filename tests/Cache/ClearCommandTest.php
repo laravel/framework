@@ -21,10 +21,7 @@ class ClearCommandTest extends TestCase
 {
     use VerifiesDoubles;
 
-    /**
-     * @var \Illuminate\Tests\Cache\ClearCommandTestStub
-     */
-    private $command;
+    private ?ClearCommandTestStub $command = null;
 
     /**
      * @var \Illuminate\Cache\CacheManager|DoubleInterface
@@ -36,10 +33,7 @@ class ClearCommandTest extends TestCase
      */
     private $files;
 
-    /**
-     * @var Repository
-     */
-    private $cacheRepository;
+    private Repository $cacheRepository;
 
     /**
      * {@inheritdoc}

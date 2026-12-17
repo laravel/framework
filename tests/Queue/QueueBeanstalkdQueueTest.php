@@ -26,10 +26,7 @@ class QueueBeanstalkdQueueTest extends TestCase
 {
     use VerifiesDoubles;
 
-    /**
-     * @var \Illuminate\Queue\BeanstalkdQueue
-     */
-    private $queue;
+    private ?BeanstalkdQueue $queue = null;
 
     /**
      * @var \Illuminate\Container\Container|DoubleInterface

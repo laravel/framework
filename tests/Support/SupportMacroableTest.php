@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 
 class SupportMacroableTest extends TestCase
 {
-    private $macroable;
+    private ?EmptyMacroable $macroable = null;
 
     protected function setUp(): void
     {

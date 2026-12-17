@@ -192,7 +192,7 @@ class DatabaseEloquentPivotTestDateStub extends Pivot
 
 class DatabaseEloquentPivotTestMutatorStub extends Pivot
 {
-    private $mutatorCalled = false;
+    private bool $mutatorCalled = false;
 
     public function setFooAttribute($value)
     {

@@ -31,10 +31,7 @@ class RedisQueueTest extends TestCase
     use InteractsWithRedis, InteractsWithTime;
     use VerifiesDoubles;
 
-    /**
-     * @var \Illuminate\Queue\RedisQueue
-     */
-    private $queue;
+    private ?RedisQueue $queue = null;
 
     /**
      * @var DoubleInterface

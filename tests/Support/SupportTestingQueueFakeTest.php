@@ -20,15 +20,9 @@ use function sprintf;
 
 class SupportTestingQueueFakeTest extends TestCase
 {
-    /**
-     * @var \Illuminate\Support\Testing\Fakes\QueueFake
-     */
-    private $fake;
+    private QueueFake $fake;
 
-    /**
-     * @var \Illuminate\Tests\Support\JobStub
-     */
-    private $job;
+    private JobStub $job;
 
     protected function setUp(): void
     {
