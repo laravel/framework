@@ -1000,7 +1000,7 @@ class SupportHelpersTest extends TestCase
 
     public function testOptionalWithCallback(): void
     {
-        $this->assertNull(optional(null, function () {
+        $this->assertNull(optional(null, function (): void {
             throw new RuntimeException(
                 'The optional callback should not be called for null'
             );

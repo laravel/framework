@@ -404,7 +404,7 @@ class PipelineTest extends TestCase
 
                         return $next($std);
                     },
-                    function ($std) {
+                    function ($std): void {
                         throw new Exception('My Exception: '.$std->value);
                     },
                 ])->finally(function ($std): void {

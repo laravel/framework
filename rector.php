@@ -153,6 +153,8 @@ return RectorConfig::configure()
         ...array_fill_keys($closureReturnTypeRules, [
             __DIR__.'/config',
             __DIR__.'/src',
+            // the test compares the closure source
+            __DIR__.'/tests/Foundation/Cloud/ExceptionReportingTest.php',
         ]),
         ...array_fill_keys($testsOnlyRules, [
             __DIR__.'/config',

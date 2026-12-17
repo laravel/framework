@@ -87,7 +87,7 @@ class BusPendingBatchTest extends TestCase
 
         $batch->id = 'test-id';
 
-        $batch->expects('add')->resolves(function () {
+        $batch->expects('add')->resolves(function (): void {
             throw new RuntimeException('Failed to add jobs...');
         });
 

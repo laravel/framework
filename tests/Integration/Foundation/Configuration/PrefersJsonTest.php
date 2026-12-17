@@ -85,7 +85,7 @@ class PrefersJsonTest extends TestCase
 
     public function testValidationExceptionRendersAsJsonUnderWildcardAccept(): void
     {
-        Route::get('validate', function () {
+        Route::get('validate', function (): void {
             throw ValidationException::withMessages(['email' => 'The email field is required.']);
         });
 

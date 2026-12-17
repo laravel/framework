@@ -342,7 +342,7 @@ class UniqueJobTest extends QueueTestCase
         $this->assertFalse($this->app->get(Cache::class)->lock($this->getLockKey($job), 10)->get());
 
         try {
-            DB::transaction(function () {
+            DB::transaction(function (): void {
                 Queue::push(new UniqueTestAfterCommitJob);
 
                 throw new Exception('Rollback.');
@@ -365,7 +365,7 @@ class UniqueJobTest extends QueueTestCase
         $size = Queue::size();
 
         try {
-            DB::transaction(function () {
+            DB::transaction(function (): void {
                 event(new UniqueTestEvent);
 
                 throw new Exception('Rollback.');

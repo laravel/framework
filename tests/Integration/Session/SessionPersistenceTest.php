@@ -22,7 +22,7 @@ class SessionPersistenceTest extends TestCase
             return $handler;
         });
 
-        Route::get('/', function () {
+        Route::get('/', function (): void {
             throw new TokenMismatchException;
         })->middleware('web');
 

@@ -332,7 +332,7 @@ class SupportCollectionTest extends TestCase
             function (): bool {
                 return true;
             },
-            function () {
+            function (): void {
                 throw new Exception();
             },
         ]);
@@ -5942,7 +5942,7 @@ class SupportCollectionTest extends TestCase
     {
         $data = new $collection(['michael', 'tom']);
 
-        $data = $data->whenEmpty(function () {
+        $data = $data->whenEmpty(function (): void {
             throw new Exception('whenEmpty() should not trigger on a collection with items');
         });
 

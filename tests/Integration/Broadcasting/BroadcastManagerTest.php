@@ -273,7 +273,7 @@ class BroadcastManagerTest extends TestCase
         ];
 
         $app = $this->getApp($userConfig);
-        $app->singleton(LoggerInterface::class, function () {
+        $app->singleton(LoggerInterface::class, function (): void {
             throw new RuntimeException('Logger service not available');
         });
 
