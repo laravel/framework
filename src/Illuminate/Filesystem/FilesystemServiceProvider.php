@@ -122,7 +122,7 @@ class FilesystemServiceProvider extends ServiceProvider
      */
     protected function shouldServeFiles(array $config)
     {
-        return $config['driver'] === 'local' && ($config['serve'] ?? false);
+        return $config['serve'] ?? false;
     }
 
     /**
