@@ -226,7 +226,7 @@ class ThrottleRequests
         if ($user = $request->user()) {
             return $this->formatIdentifier($user->getAuthIdentifier());
         } elseif ($route = $request->route()) {
-            return $this->formatIdentifier($route->getDomain().'|'.$request->ip());
+            return $this->formatIdentifier($route->getDomain().'|'.$request->ipNetwork());
         }
 
         throw new RuntimeException('Unable to generate the request signature. Route unavailable.');

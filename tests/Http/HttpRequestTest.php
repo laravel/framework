@@ -300,6 +300,22 @@ class HttpRequestTest extends TestCase
         $this->assertTrue($request->secure());
     }
 
+    public function testIpNetworkMethod()
+    {
+        $request = Request::create('/', 'GET', [], [], [], ['REMOTE_ADDR' => '203.0.113.10']);
+        $this->assertSame('203.0.113.10', $request->ipNetwork());
+
+        $request = Request::create('/', 'GET', [], [], [], ['REMOTE_ADDR' => '2001:db8:1:2:aaaa::b']);
+        $this->assertSame('2001:db8:1:2::/64', $request->ipNetwork());
+
+        $request = Request::create('/', 'GET', [], [], [], ['REMOTE_ADDR' => '::ffff:203.0.113.10']);
+        $this->assertSame('203.0.113.10', $request->ipNetwork());
+
+        $request = Request::create('/', 'GET', [], [], [], []);
+        $request->server->remove('REMOTE_ADDR');
+        $this->assertNull($request->ipNetwork());
+    }
+
     public function testUserAgentMethod()
     {
         $request = Request::create('/', 'GET', [], [], [], [
