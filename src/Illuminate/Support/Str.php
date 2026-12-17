@@ -582,6 +582,13 @@ class Str
                 return true;
             }
 
+            // A case-sensitive literal already missed the exact match. Keep malformed
+            // and long patterns on the regex path so PCRE can report compile errors.
+            if (! $ignoreCase && strlen($pattern) <= 4096 &&
+                ! str_contains($pattern, '*') && mb_check_encoding($pattern, 'UTF-8')) {
+                continue;
+            }
+
             $pattern = preg_quote($pattern, '#');
 
             // Asterisks are translated into zero-or-more regular expression wildcards

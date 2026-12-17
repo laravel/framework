@@ -619,6 +619,15 @@ class SupportStrTest extends TestCase
         $this->assertSame('some: "json"', Str::unwrap('{some: "json"}', '{', '}'));
     }
 
+    public function testIsContinuesToCheckPatternsAfterLiteralMisses(): void
+    {
+        $this->assertTrue(Str::is(['password', 'items.*.secret'], 'items.0.secret'));
+        $this->assertTrue(Str::is(['password', 42], '42'));
+        $this->assertTrue(Str::is('name', 'NAME', true));
+        $this->assertFalse(Str::is(['name', 'items.id'], 'itemsXid'));
+        $this->assertFalse(Str::is('name', "name\n"));
+    }
+
     public function testIs(): void
     {
         $this->assertTrue(Str::is('/', '/'));
