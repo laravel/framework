@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Rector\CodeQuality\Rector\Assign\CombinedAssignRector;
+use Rector\CodeQuality\Rector\BooleanNot\SimplifyDeMorganBinaryRector;
 use Rector\CodeQuality\Rector\BooleanOr\RepeatedOrEqualToInArrayRector;
 use Rector\CodeQuality\Rector\Class_\ReturnIteratorInDataProviderRector;
 use Rector\CodeQuality\Rector\Empty_\SimplifyEmptyCheckOnEmptyArrayRector;
@@ -149,6 +150,7 @@ return RectorConfig::configure()
         ClosureToArrowFunctionRector::class,
         GetDebugTypeRector::class,
         RandomFunctionRector::class,
+        SimplifyDeMorganBinaryRector::class,
         StringableForToStringRector::class,
         ThisCallOnStaticMethodToStaticCallRector::class,
         'tests/Foundation/fixtures/bad-syntax-strategy.php',
