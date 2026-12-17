@@ -2,6 +2,7 @@
 
 declare(strict_types=1);
 
+use Rector\CodeQuality\Rector\Assign\CombinedAssignRector;
 use Rector\CodeQuality\Rector\Class_\ReturnIteratorInDataProviderRector;
 use Rector\CodeQuality\Rector\Empty_\SimplifyEmptyCheckOnEmptyArrayRector;
 use Rector\CodeQuality\Rector\Equal\UseIdenticalOverEqualWithSameTypeRector;
@@ -182,6 +183,7 @@ return RectorConfig::configure()
         ...$testsOnlyRules,
         AddMethodCallBasedStrictParamTypeRector::class,
         ClassOnObjectRector::class,
+        CombinedAssignRector::class,
         CompactToVariablesRector::class,
         NarrowWideUnionReturnTypeRector::class,
         RecastingRemovalRector::class,

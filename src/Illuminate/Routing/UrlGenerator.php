@@ -374,7 +374,7 @@ class UrlGenerator implements UrlGeneratorContract
         );
 
         if ($expiration) {
-            $parameters = $parameters + ['expires' => $this->availableAt($expiration)];
+            $parameters += ['expires' => $this->availableAt($expiration)];
         }
 
         ksort($parameters);

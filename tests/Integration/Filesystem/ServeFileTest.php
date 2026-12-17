@@ -52,7 +52,7 @@ class ServeFileTest extends TestCase
     {
         $url = Storage::temporaryUrl('serve-file-test.txt', Carbon::now()->addMinute());
 
-        $url = $url.'c';
+        $url .= 'c';
 
         $response = $this->get($url);
 

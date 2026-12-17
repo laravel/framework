@@ -70,7 +70,7 @@ class CursorPaginatorTest extends TestCase
             $options = ['path' => 'http://website.com/test', 'parameters' => ['id']]);
 
         $p->through(function ($item) {
-            $item['id'] = $item['id'] + 2;
+            $item['id'] += 2;
 
             return $item;
         });
