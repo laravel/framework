@@ -122,7 +122,7 @@ class BusDispatcherTest extends TestCase
         $queue = new QueueFake($container);
         $usedConnection = false;
 
-        $dispatcher = new Dispatcher($container, function ($connection) use ($queue, &$usedConnection) {
+        $dispatcher = new Dispatcher($container, function ($connection) use ($queue, &$usedConnection): QueueFake {
             $usedConnection = $connection;
 
             return $queue;

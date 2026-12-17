@@ -99,7 +99,7 @@ class ValidationNotPwnedVerifierTest extends TestCase
         $container = Container::getInstance();
 
         $exceptionHandler = new ExceptionHandlerFake(new Handler($container));
-        $container->bind(ExceptionHandler::class, function () use ($exceptionHandler) {
+        $container->bind(ExceptionHandler::class, function () use ($exceptionHandler): ExceptionHandlerFake {
             return $exceptionHandler;
         });
 

@@ -18,7 +18,7 @@ class SessionPersistenceTest extends TestCase
         $handler = new FakeNullSessionHandler;
         $this->assertFalse($handler->written);
 
-        Session::extend('fake-null', function () use ($handler) {
+        Session::extend('fake-null', function () use ($handler): FakeNullSessionHandler {
             return $handler;
         });
 

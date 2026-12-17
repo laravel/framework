@@ -2392,7 +2392,7 @@ class RoutingRouteTest extends TestCase
     public function testRouteDeserializationAllowedClasses(): void
     {
         $badObject = new RouteTestInsecureDeserializationStub;
-        $closureWithUse = function () use ($badObject) {
+        $closureWithUse = function () use ($badObject): RouteTestInsecureDeserializationStub {
             return $badObject;
         };
 

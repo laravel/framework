@@ -66,7 +66,7 @@ class ImageManagerTest extends TestCase
         $mockDriver = new ImageManagerTestDriverStub;
 
         $manager = new ImageManager($app);
-        $manager->extend('custom', function () use ($mockDriver) {
+        $manager->extend('custom', function () use ($mockDriver): ImageManagerTestDriverStub {
             return $mockDriver;
         });
 

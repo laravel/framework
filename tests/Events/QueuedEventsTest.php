@@ -49,7 +49,7 @@ class QueuedEventsTest extends TestCase
 
         $fakeQueue = new QueueFake(new Container);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -65,7 +65,7 @@ class QueuedEventsTest extends TestCase
 
         $fakeQueue = new QueueFake(new Container);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -81,7 +81,7 @@ class QueuedEventsTest extends TestCase
 
         $fakeQueue = new QueueFake(new Container);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -133,7 +133,7 @@ class QueuedEventsTest extends TestCase
 
         $fakeQueue = new QueueFake(new Container);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -182,7 +182,7 @@ class QueuedEventsTest extends TestCase
 
         Container::setInstance($container);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -207,7 +207,7 @@ class QueuedEventsTest extends TestCase
 
         Container::setInstance($container);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -243,7 +243,7 @@ class QueuedEventsTest extends TestCase
 
         $fakeQueue = new QueueFake(new Container);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -261,7 +261,7 @@ class QueuedEventsTest extends TestCase
 
         $fakeQueue = new QueueFake(new Container);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -282,7 +282,7 @@ class QueuedEventsTest extends TestCase
 
         $fakeQueue = new QueueFake(new Container);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -300,7 +300,7 @@ class QueuedEventsTest extends TestCase
 
         $fakeQueue = new QueueFake(new Container);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -318,7 +318,7 @@ class QueuedEventsTest extends TestCase
 
         $fakeQueue = new QueueFake(new Container);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -336,7 +336,7 @@ class QueuedEventsTest extends TestCase
 
         $fakeQueue = new QueueFake(new Container);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -356,7 +356,7 @@ class QueuedEventsTest extends TestCase
 
         $fakeQueue = new QueueFake(new Container);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -376,7 +376,7 @@ class QueuedEventsTest extends TestCase
 
         $fakeQueue = new QueueFake(new Container);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -397,7 +397,7 @@ class QueuedEventsTest extends TestCase
 
         $fakeQueue = new QueueFake(new Container);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -423,7 +423,7 @@ class QueuedEventsTest extends TestCase
         $lock->expects('get')->returns(true);
         $lock->expects('owner')->returns('unique-lock-owner');
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -452,7 +452,7 @@ class QueuedEventsTest extends TestCase
         $cache->expects('lock')->returns($lock);
         $lock->expects('get')->returns(false);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -500,7 +500,7 @@ class QueuedEventsTest extends TestCase
         $lock->expects('get')->returns(true);
         $lock->expects('owner')->returns('unique-lock-owner');
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -529,7 +529,7 @@ class QueuedEventsTest extends TestCase
         $lock->expects('get')->returns(true);
         $lock->expects('owner')->returns('unique-lock-owner');
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -572,7 +572,7 @@ class QueuedEventsTest extends TestCase
         $lock->expects('get')->returns(true);
         $lock->expects('owner')->returns('unique-lock-owner');
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -605,7 +605,7 @@ class QueuedEventsTest extends TestCase
         $lock->expects('get')->returns(true);
         $lock->expects('owner')->returns('unique-lock-owner');
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -684,7 +684,7 @@ class QueuedEventsTest extends TestCase
 
         $container->instance(Cache::class, $cache);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -776,7 +776,7 @@ class QueuedEventsTest extends TestCase
 
         TestDispatcherDebouncedHandlerWithCustomCache::$cache = ['event-123' => $debounceCache];
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -806,7 +806,7 @@ class QueuedEventsTest extends TestCase
 
         $container->instance(Cache::class, $cache);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
