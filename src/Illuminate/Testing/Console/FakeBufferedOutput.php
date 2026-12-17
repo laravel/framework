@@ -58,8 +58,6 @@ class FakeBufferedOutput extends BufferedOutput
 
     /**
      * Record the given message against the expected output.
-     *
-     * @return void
      */
     #[\Override]
     protected function doWrite(string $message, bool $newline): void

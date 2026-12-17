@@ -276,7 +276,6 @@ class AddressCast implements CastsAttributes
      * @param  string  $key
      * @param  AddressModel  $value
      * @param  array  $attributes
-     * @return array
      */
     public function set($model, $key, $value, $attributes): array
     {

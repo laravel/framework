@@ -56,8 +56,6 @@ class FakeOutputStyle extends OutputStyle
 
     /**
      * Answer the next expected question.
-     *
-     * @return mixed
      */
     #[\Override]
     public function askQuestion(Question $question): mixed

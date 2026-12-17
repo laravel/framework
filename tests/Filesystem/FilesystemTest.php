@@ -743,9 +743,6 @@ class FilesystemTest extends TestCase
         $this->assertEquals(filemtime($path), $timestamp);
     }
 
-    /**
-     * @return int
-     */
     private function getFilePermissions(string $file): int
     {
         $filePerms = fileperms($file);

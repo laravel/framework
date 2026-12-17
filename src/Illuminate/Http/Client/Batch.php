@@ -174,7 +174,6 @@ class Batch
      * Register a callback to run before the first request from the batch runs.
      *
      * @param  (\Closure($this): void)  $callback
-     * @return Batch
      */
     public function before(Closure $callback): self
     {
@@ -187,7 +186,6 @@ class Batch
      * Register a callback to run after a request from the batch succeeds.
      *
      * @param  (\Closure($this, int|string, \Illuminate\Http\Client\Response): void)  $callback
-     * @return Batch
      */
     public function progress(Closure $callback): self
     {
@@ -200,7 +198,6 @@ class Batch
      * Register a callback to run after a request from the batch fails.
      *
      * @param  (\Closure($this, int|string, \Illuminate\Http\Client\Response|\Illuminate\Http\Client\RequestException|\Illuminate\Http\Client\ConnectionException): void)  $callback
-     * @return Batch
      */
     public function catch(Closure $callback): self
     {
@@ -213,7 +210,6 @@ class Batch
      * Register a callback to run after all the requests from the batch succeed.
      *
      * @param  (\Closure($this, array<int|string, \Illuminate\Http\Client\Response>): void)  $callback
-     * @return Batch
      */
     public function then(Closure $callback): self
     {
@@ -226,7 +222,6 @@ class Batch
      * Register a callback to run after all the requests from the batch finish.
      *
      * @param  (\Closure($this, array<int|string, \Illuminate\Http\Client\Response>): void)  $callback
-     * @return Batch
      */
     public function finally(Closure $callback): self
     {
@@ -237,8 +232,6 @@ class Batch
 
     /**
      * Set the maximum number of concurrent requests.
-     *
-     * @return Batch
      */
     public function concurrency(int $limit): self
     {

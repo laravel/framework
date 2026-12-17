@@ -244,8 +244,6 @@ class Command extends SymfonyCommand
 
     /**
      * Run the console command.
-     *
-     * @return int
      */
     #[\Override]
     public function run(InputInterface $input, OutputInterface $output): int
@@ -358,8 +356,6 @@ class Command extends SymfonyCommand
 
     /**
      * {@inheritdoc}
-     *
-     * @return bool
      */
     #[\Override]
     public function isHidden(): bool

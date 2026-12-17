@@ -69,8 +69,6 @@ class AnonymousResourceCollection extends BaseAnonymousResourceCollection
 
     /**
      * Customize the outgoing response for the resource.
-     *
-     * @return void
      */
     #[\Override]
     public function withResponse(Request $request, JsonResponse $response): void
