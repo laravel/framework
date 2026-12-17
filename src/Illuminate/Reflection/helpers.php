@@ -87,9 +87,7 @@ if (! function_exists('proxy')) {
         $reflectionClass = new ReflectionClass($class);
 
         $proxy = $reflectionClass->newLazyProxy(function () use ($callback, $eager, &$proxy) {
-            $instance = $callback($proxy, $eager);
-
-            return $instance;
+            return $callback($proxy, $eager);
         }, $options);
 
         foreach ($eager as $property => $value) {
