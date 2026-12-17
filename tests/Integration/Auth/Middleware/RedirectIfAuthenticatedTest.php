@@ -17,7 +17,6 @@ class RedirectIfAuthenticatedTest extends TestCase
 
         $this->withoutExceptionHandling();
 
-        /** @var \Illuminate\Contracts\Routing\Registrar $router */
         $this->router = $this->app->make(Registrar::class);
 
         $this->router->get('/login', function () {
