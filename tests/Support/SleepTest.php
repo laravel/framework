@@ -637,7 +637,7 @@ class SleepTest extends TestCase
         $this->assertSame($datetime, Date::now()->toDateTimeString());
     }
 
-    public function testStraySleepingCanBePrevented(): void
+    public function testItCanPreventStraySleeping(): void
     {
         Sleep::preventStraySleeping();
 
@@ -645,6 +645,16 @@ class SleepTest extends TestCase
         $this->expectExceptionMessage('Attempted to sleep for [1000ms] without faking.');
 
         Sleep::for(1)->second();
+    }
+
+    public function testFakeWorksWhenPreventingStray(): void
+    {
+        Sleep::preventStraySleeping();
+        Sleep::fake();
+
+        Sleep::for(1)->second();
+
+        Sleep::assertSleptTimes(1);
     }
 
     public function testFakeDoesNotNeedToSyncWithCarbon(): void
