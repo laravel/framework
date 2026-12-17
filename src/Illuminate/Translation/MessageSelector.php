@@ -115,41 +115,6 @@ class MessageSelector
         }
 
         switch ($locale) {
-            case 'az':
-            case 'az_AZ':
-            case 'bo':
-            case 'bo_CN':
-            case 'bo_IN':
-            case 'dz':
-            case 'dz_BT':
-            case 'id':
-            case 'id_ID':
-            case 'ja':
-            case 'ja_JP':
-            case 'jv':
-            case 'ka':
-            case 'ka_GE':
-            case 'km':
-            case 'km_KH':
-            case 'kn':
-            case 'kn_IN':
-            case 'ko':
-            case 'ko_KR':
-            case 'ms':
-            case 'ms_MY':
-            case 'th':
-            case 'th_TH':
-            case 'tr':
-            case 'tr_CY':
-            case 'tr_TR':
-            case 'vi':
-            case 'vi_VN':
-            case 'zh':
-            case 'zh_CN':
-            case 'zh_HK':
-            case 'zh_SG':
-            case 'zh_TW':
-                return 0;
             case 'af':
             case 'af_ZA':
             case 'bn':
@@ -410,6 +375,40 @@ class MessageSelector
             case 'ar_TN':
             case 'ar_YE':
                 return ($number == 0) ? 0 : (($number == 1) ? 1 : (($number == 2) ? 2 : ((((int) $number % 100 >= 3) && ((int) $number % 100 <= 10)) ? 3 : ((((int) $number % 100 >= 11) && ((int) $number % 100 <= 99)) ? 4 : 5))));
+            case 'az':
+            case 'az_AZ':
+            case 'bo':
+            case 'bo_CN':
+            case 'bo_IN':
+            case 'dz':
+            case 'dz_BT':
+            case 'id':
+            case 'id_ID':
+            case 'ja':
+            case 'ja_JP':
+            case 'jv':
+            case 'ka':
+            case 'ka_GE':
+            case 'km':
+            case 'km_KH':
+            case 'kn':
+            case 'kn_IN':
+            case 'ko':
+            case 'ko_KR':
+            case 'ms':
+            case 'ms_MY':
+            case 'th':
+            case 'th_TH':
+            case 'tr':
+            case 'tr_CY':
+            case 'tr_TR':
+            case 'vi':
+            case 'vi_VN':
+            case 'zh':
+            case 'zh_CN':
+            case 'zh_HK':
+            case 'zh_SG':
+            case 'zh_TW':
             default:
                 return 0;
         }

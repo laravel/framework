@@ -28,6 +28,7 @@ use Rector\DeadCode\Rector\Node\RemoveNonExistingVarAnnotationRector;
 use Rector\DeadCode\Rector\Plus\RemoveDeadZeroAndOneOperationRector;
 use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
 use Rector\DeadCode\Rector\PropertyProperty\RemoveNullPropertyInitializationRector;
+use Rector\DeadCode\Rector\Switch_\RemoveDuplicatedCaseInSwitchRector;
 use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
 use Rector\Php70\Rector\FuncCall\RandomFunctionRector;
 use Rector\Php70\Rector\MethodCall\ThisCallOnStaticMethodToStaticCallRector;
@@ -167,6 +168,7 @@ return RectorConfig::configure()
         RemoveDeadZeroAndOneOperationRector::class,
         RemoveDoubleAssignRector::class,
         RemoveDoubleSelfAssignRector::class,
+        RemoveDuplicatedCaseInSwitchRector::class,
         RemoveNonExistingVarAnnotationRector::class,
         RemoveNullPropertyInitializationRector::class,
         RemoveNullTagValueNodeRector::class,
