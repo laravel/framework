@@ -705,6 +705,32 @@ class SupportArrTest extends TestCase
         $this->assertSame('bar', Arr::get(['' => ['' => 'bar']], '.'));
     }
 
+    public function testGetPreservesNullValuesInNestedCollections(): void
+    {
+        $array = ['product' => new Collection(['price' => null])];
+
+        $this->assertNull(Arr::get($array, 'product.price', 'default'));
+    }
+
+    public function testGetRespectsOverriddenAccessChecksForNestedKeys(): void
+    {
+        $arr = new class extends Arr
+        {
+            public static function accessible($value): bool
+            {
+                return $value !== ['hidden' => true] && parent::accessible($value);
+            }
+
+            public static function exists($array, $key): bool
+            {
+                return $key !== 'price' && parent::exists($array, $key);
+            }
+        };
+
+        $this->assertSame('default', $arr::get(['product' => ['price' => 100]], 'product.price', 'default'));
+        $this->assertSame('default', $arr::get(['product' => ['hidden' => true]], 'product.hidden', 'default'));
+    }
+
     public function testItGetsAString(): void
     {
         $test_array = ['string' => 'foo bar', 'integer' => 1234];

@@ -527,12 +527,22 @@ class Arr
             return value($default);
         }
 
+        $isBaseClass = static::class === self::class;
+
         foreach (explode('.', $key) as $segment) {
-            if (static::accessible($array) && static::exists($array, $segment)) {
-                $array = $array[$segment];
+            if (! $isBaseClass) {
+                $exists = static::accessible($array) && static::exists($array, $segment);
+            } elseif (is_array($array)) {
+                $exists = array_key_exists($segment, $array);
             } else {
+                $exists = $array instanceof ArrayAccess && static::exists($array, $segment);
+            }
+
+            if (! $exists) {
                 return value($default);
             }
+
+            $array = $array[$segment];
         }
 
         return $array;
