@@ -10,6 +10,7 @@ use Rector\CodeQuality\Rector\Identical\SimplifyBoolIdenticalTrueRector;
 use Rector\CodeQuality\Rector\Identical\StrlenZeroToIdenticalEmptyStringRector;
 use Rector\CodingStyle\Rector\Closure\ClosureDelegatingCallToFirstClassCallableRector;
 use Rector\Config\RectorConfig;
+use Rector\DeadCode\Rector\Assign\RemoveDoubleAssignRector;
 use Rector\DeadCode\Rector\Assign\RemoveDoubleSelfAssignRector;
 use Rector\DeadCode\Rector\Assign\RemoveUnusedVariableAssignRector;
 use Rector\DeadCode\Rector\Cast\RecastingRemovalRector;
@@ -162,6 +163,7 @@ return RectorConfig::configure()
         RecastingRemovalRector::class,
         RemoveConcatAutocastRector::class,
         RemoveDeadZeroAndOneOperationRector::class,
+        RemoveDoubleAssignRector::class,
         RemoveDoubleSelfAssignRector::class,
         RemoveNonExistingVarAnnotationRector::class,
         RemoveNullPropertyInitializationRector::class,
