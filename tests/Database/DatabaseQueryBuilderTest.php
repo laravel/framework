@@ -6343,6 +6343,35 @@ SQL;
         $this->assertEquals([2, 'done'], $builder->getBindings());
     }
 
+    public function testCleanBindingsRemovesExpressionsAndReindexesCastValues()
+    {
+        $bindings = $this->getBuilder()->cleanBindings([
+            'status' => IntegerStatus::draft,
+            'created_at' => new Raw('CURRENT_TIMESTAMP'),
+            5 => null,
+            8 => false,
+            'state' => NonBackedStatus::done,
+        ]);
+
+        $this->assertSame([0, null, false, 'done'], $bindings);
+    }
+
+    public function testCleanBindingsPassesOriginalKeysToCastBinding()
+    {
+        $connection = $this->getConnection();
+        $builder = new class($connection, new Grammar($connection), new Processor) extends Builder
+        {
+            public function castBinding($value, $key = null)
+            {
+                return [$key, $value];
+            }
+        };
+
+        $bindings = $builder->cleanBindings([new Raw('NOW()'), 'name' => 'Taylor', 7 => 'Laravel']);
+
+        $this->assertSame([['name', 'Taylor'], [7, 'Laravel']], $bindings);
+    }
+
     public function testMergeBuilders()
     {
         $builder = $this->getBuilder();

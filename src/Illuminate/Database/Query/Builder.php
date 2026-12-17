@@ -4838,13 +4838,9 @@ class Builder implements BuilderContract
      */
     public function cleanBindings(array $bindings)
     {
-        return (new Collection($bindings))
-            ->reject(function ($binding): bool {
-                return $binding instanceof ExpressionContract;
-            })
-            ->map($this->castBinding(...))
-            ->values()
-            ->all();
+        $filtered = array_filter($bindings, static fn ($binding): bool => ! $binding instanceof ExpressionContract);
+
+        return array_values(Arr::map($filtered, $this->castBinding(...)));
     }
 
     /**
