@@ -34,7 +34,8 @@ class HttpJsonResponseTest extends TestCase
             'stdClass data' => [(object) ['foo' => 'bar']],
         ];
     }
-    public function testGetOriginalContent(): void
+
+    public function testGetOriginalContent()
     {
         $response = new JsonResponse(new JsonResponseTestArrayableObject);
         $this->assertInstanceOf(JsonResponseTestArrayableObject::class, $response->getOriginalContent());
