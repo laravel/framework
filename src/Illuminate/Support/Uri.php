@@ -207,7 +207,7 @@ class Uri implements Htmlable, JsonSerializable, Responsable, Stringable
      */
     public function path(): string
     {
-        $path = trim((string) $this->uri->getPath(), '/');
+        $path = trim($this->uri->getPath(), '/');
 
         return $path === '' ? '/' : $path;
     }
