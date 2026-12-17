@@ -838,7 +838,7 @@ class TestEloquentCollectionModel extends Model
     protected $visible = ['visible'];
     protected $hidden = ['hidden'];
 
-    public function getTestAttribute()
+    public function getTestAttribute(): string
     {
         return 'test';
     }
@@ -899,12 +899,12 @@ class EloquentAppendingTestUserModel extends Model
     public $timestamps = false;
     protected $appends = ['appended_field'];
 
-    public function getAppendedFieldAttribute()
+    public function getAppendedFieldAttribute(): string
     {
         return 'hello';
     }
 
-    public function getOtherAppendedFieldAttribute()
+    public function getOtherAppendedFieldAttribute(): string
     {
         return 'bye';
     }

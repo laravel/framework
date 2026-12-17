@@ -145,7 +145,7 @@ class UserWithUuid extends Model
     protected $keyType = 'string';
     public $incrementing = false;
 
-    public function getKeyName()
+    public function getKeyName(): string
     {
         return 'uuid';
     }

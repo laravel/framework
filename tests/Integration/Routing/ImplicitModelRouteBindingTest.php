@@ -341,7 +341,7 @@ class ImplicitBindingTag extends Model
 
     protected $fillable = ['slug', 'post_id'];
 
-    public function getRouteKeyName()
+    public function getRouteKeyName(): string
     {
         return 'slug';
     }
@@ -355,7 +355,7 @@ class ImplicitBindingComment extends Model
 
     protected $fillable = ['slug', 'user_id'];
 
-    public function getRouteKeyName()
+    public function getRouteKeyName(): string
     {
         return 'slug';
     }

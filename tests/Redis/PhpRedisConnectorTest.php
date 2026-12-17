@@ -832,7 +832,7 @@ class FlakyStubPhpRedisConnector extends PhpRedisConnector
         //
     }
 
-    protected function createClient(array $config)
+    protected function createClient(array $config): string
     {
         if (++$this->attempts === 1) {
             throw new ErrorException($this->error);

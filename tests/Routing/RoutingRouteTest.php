@@ -2427,7 +2427,7 @@ class RouteTestControllerStub extends Controller
         $this->middleware(RouteTestControllerExceptMiddleware::class, ['except' => 'index']);
     }
 
-    public function index()
+    public function index(): string
     {
         return 'Hello World';
     }
@@ -2448,7 +2448,7 @@ class RouteTestControllerMiddlewareGroupStub extends Controller
         $this->middleware('web');
     }
 
-    public function index()
+    public function index(): string
     {
         return 'Hello World';
     }
@@ -2523,7 +2523,7 @@ class RouteTestClosureMiddlewareController extends Controller
         });
     }
 
-    public function index()
+    public function index(): string
     {
         return 'index';
     }
@@ -2602,7 +2602,7 @@ class RouteBindingStub
 
 class RouteModelBindingStub extends Model
 {
-    public function getRouteKeyName()
+    public function getRouteKeyName(): string
     {
         return 'id';
     }
@@ -2622,7 +2622,7 @@ class RouteModelBindingStub extends Model
 
 class RouteModelBindingNullStub extends Model
 {
-    public function getRouteKeyName()
+    public function getRouteKeyName(): string
     {
         return 'id';
     }
@@ -2676,7 +2676,7 @@ class RoutingTestUserModel extends Model
         return new RoutingTestTeamModel;
     }
 
-    public function getRouteKeyName()
+    public function getRouteKeyName(): string
     {
         return 'id';
     }
@@ -2701,7 +2701,7 @@ class RoutingTestUserModel extends Model
 
 class RoutingTestPostModel extends Model
 {
-    public function getRouteKeyName()
+    public function getRouteKeyName(): string
     {
         return 'id';
     }
@@ -2726,7 +2726,7 @@ class RoutingTestTeamModel extends Model
         return new RoutingTestUserModel;
     }
 
-    public function getRouteKeyName()
+    public function getRouteKeyName(): string
     {
         return 'id';
     }

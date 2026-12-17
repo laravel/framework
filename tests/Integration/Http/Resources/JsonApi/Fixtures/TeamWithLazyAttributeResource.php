@@ -8,7 +8,7 @@ use Illuminate\Support\LazyCollection;
 
 class TeamWithLazyAttributeResource extends JsonApiResource
 {
-    public function toType(Request $request)
+    public function toType(Request $request): string
     {
         return 'teams';
     }

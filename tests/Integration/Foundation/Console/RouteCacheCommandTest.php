@@ -115,7 +115,7 @@ class RouteCacheCommandTest extends TestCase
 
 class RouteCacheCommandTestController extends Controller
 {
-    public function index()
+    public function index(): string
     {
         return 'ok';
     }

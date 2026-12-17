@@ -313,7 +313,7 @@ class NotificationWithFalsyShouldSendStub extends Notification
 
 class NotificationWithShouldSendAndStringViaStub extends Notification
 {
-    public function via($notifiable)
+    public function via($notifiable): string
     {
         return 'mail';
     }
@@ -338,7 +338,7 @@ class UserStub extends User
 
 class LocalizedUserStub extends User implements HasLocalePreference
 {
-    public function preferredLocale()
+    public function preferredLocale(): string
     {
         return 'au';
     }

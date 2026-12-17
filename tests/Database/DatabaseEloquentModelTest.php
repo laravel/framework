@@ -3615,7 +3615,7 @@ class EloquentModelStub extends Model
         $this->attributes['list_items'] = json_encode($value);
     }
 
-    public function getPasswordAttribute()
+    public function getPasswordAttribute(): string
     {
         return '******';
     }
@@ -3655,7 +3655,7 @@ class EloquentModelStub extends Model
         return $this->belongsTo(EloquentModelSaveStub::class, 'foo');
     }
 
-    public function incorrectRelationStub()
+    public function incorrectRelationStub(): string
     {
         return 'foo';
     }
@@ -3665,7 +3665,7 @@ class EloquentModelStub extends Model
         return [];
     }
 
-    public function getAppendableAttribute()
+    public function getAppendableAttribute(): string
     {
         return 'appended';
     }
@@ -3803,17 +3803,17 @@ class EloquentModelAppendsStub extends Model
 {
     protected $appends = ['is_admin', 'camelCased', 'StudlyCased'];
 
-    public function getIsAdminAttribute()
+    public function getIsAdminAttribute(): string
     {
         return 'admin';
     }
 
-    public function getCamelCasedAttribute()
+    public function getCamelCasedAttribute(): string
     {
         return 'camelCased';
     }
 
-    public function getStudlyCasedAttribute()
+    public function getStudlyCasedAttribute(): string
     {
         return 'StudlyCased';
     }
@@ -3998,7 +3998,7 @@ class EloquentPrimaryUuidModelStub extends EloquentModelStub
     public $incrementing = false;
     protected $keyType = 'string';
 
-    public function getKeyName()
+    public function getKeyName(): string
     {
         return 'uuid';
     }
@@ -4008,7 +4008,7 @@ class EloquentNonPrimaryUuidModelStub extends EloquentModelStub
 {
     use HasUuids;
 
-    public function getKeyName()
+    public function getKeyName(): string
     {
         return 'id';
     }
@@ -4026,7 +4026,7 @@ class EloquentPrimaryUlidModelStub extends EloquentModelStub
     public $incrementing = false;
     protected $keyType = 'string';
 
-    public function getKeyName()
+    public function getKeyName(): string
     {
         return 'ulid';
     }
@@ -4036,7 +4036,7 @@ class EloquentNonPrimaryUlidModelStub extends EloquentModelStub
 {
     use HasUlids;
 
-    public function getKeyName()
+    public function getKeyName(): string
     {
         return 'id';
     }
@@ -4163,7 +4163,7 @@ class EloquentModelWithPrimitiveCasts extends Model
         $this->mergeCasts(self::makePrimitiveCastsArray());
     }
 
-    public function getThisIsFineAttribute($value)
+    public function getThisIsFineAttribute($value): string
     {
         return 'ok';
     }

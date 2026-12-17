@@ -6,27 +6,27 @@ use Illuminate\Routing\Controller;
 
 class ApiResourceTestController extends Controller
 {
-    public function index()
+    public function index(): string
     {
         return 'I`m index';
     }
 
-    public function store()
+    public function store(): string
     {
         return 'I`m store';
     }
 
-    public function show()
+    public function show(): string
     {
         return 'I`m show';
     }
 
-    public function update()
+    public function update(): string
     {
         return 'I`m update';
     }
 
-    public function destroy()
+    public function destroy(): string
     {
         return 'I`m destroy';
     }

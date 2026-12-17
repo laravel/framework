@@ -1002,7 +1002,7 @@ class TestAlertComponent extends Component
     ) {
     }
 
-    public function render()
+    public function render(): string
     {
         return 'alert';
     }
@@ -1014,7 +1014,7 @@ class TestProfileComponent extends Component
     {
     }
 
-    public function render()
+    public function render(): string
     {
         return 'profile';
     }
@@ -1031,7 +1031,7 @@ class TestInputComponent extends Component
         $this->value = $value;
     }
 
-    public function render()
+    public function render(): string
     {
         return 'input';
     }
@@ -1039,7 +1039,7 @@ class TestInputComponent extends Component
 
 class TestContainerComponent extends Component
 {
-    public function render()
+    public function render(): string
     {
         return 'container';
     }
@@ -1051,7 +1051,7 @@ use Illuminate\View\Component;
 
 class Card extends Component
 {
-    public function render()
+    public function render(): string
     {
         return 'card';
     }
@@ -1063,7 +1063,7 @@ use Illuminate\View\Component;
 
 class Calendar extends Component
 {
-    public function render()
+    public function render(): string
     {
         return 'calendar';
     }
@@ -1075,7 +1075,7 @@ use Illuminate\View\Component;
 
 class Accordion extends Component
 {
-    public function render()
+    public function render(): string
     {
         return 'accordion';
     }

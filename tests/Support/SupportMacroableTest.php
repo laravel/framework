@@ -208,7 +208,7 @@ class TestMacroable
 
     protected $protectedVariable = 'instance';
 
-    protected static function getProtectedStatic()
+    protected static function getProtectedStatic(): string
     {
         return 'static';
     }

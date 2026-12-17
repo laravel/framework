@@ -92,7 +92,7 @@ class NotificationDatabaseChannelCustomizeTypeTestNotification extends Notificat
         return new DatabaseMessage(['invoice_id' => 1]);
     }
 
-    public function databaseType()
+    public function databaseType(): string
     {
         return 'MONTHLY';
     }

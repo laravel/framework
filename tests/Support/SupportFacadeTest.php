@@ -119,7 +119,7 @@ class SupportFacadeTest extends TestCase
 
 class FacadeStub extends Facade
 {
-    protected static function getFacadeAccessor()
+    protected static function getFacadeAccessor(): string
     {
         return 'foo';
     }

@@ -224,7 +224,7 @@ class PivotEventsTestEquipment extends Model
 {
     public $table = 'equipments';
 
-    public function getForeignKey()
+    public function getForeignKey(): string
     {
         return 'equipment_id';
     }

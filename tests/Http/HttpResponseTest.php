@@ -348,7 +348,7 @@ class ArrayableStub implements Arrayable
 
 class ArrayableAndJsonableStub implements Arrayable, Jsonable
 {
-    public function toJson($options = 0)
+    public function toJson($options = 0): string
     {
         return '{"foo":"bar"}';
     }
@@ -361,7 +361,7 @@ class ArrayableAndJsonableStub implements Arrayable, Jsonable
 
 class JsonableStub implements Jsonable
 {
-    public function toJson($options = 0)
+    public function toJson($options = 0): string
     {
         return 'foo';
     }

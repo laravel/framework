@@ -67,6 +67,7 @@ use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictNewArrayRector
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictParamRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictTypedPropertyRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\StrictArrayParamDimFetchRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\StringReturnTypeFromStrictScalarReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\StringReturnTypeFromStrictStringReturnsRector;
 use Rector\TypeDeclaration\Rector\Closure\AddClosureVoidReturnTypeWhereNoReturnRector;
 use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
@@ -108,6 +109,7 @@ $testsOnlyRules = [
     ReturnTypeFromStrictParamRector::class,
     ReturnTypeFromStrictTypedPropertyRector::class,
     StrictArrayParamDimFetchRector::class,
+    StringReturnTypeFromStrictScalarReturnsRector::class,
     StringReturnTypeFromStrictStringReturnsRector::class,
 ];
 

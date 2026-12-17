@@ -679,7 +679,7 @@ class NotificationChannelManagerTestQueuedNotificationWithMessageGroupMethod ext
         return $this->line('test')->action('Text', 'url');
     }
 
-    public function messageGroup()
+    public function messageGroup(): string
     {
         return 'group-1';
     }
@@ -752,7 +752,7 @@ class NotificationChannelManagerTestQueuedNotificationWithDeduplicationId extend
         return $this->line('test')->action('Text', 'url');
     }
 
-    public function deduplicationId($payload, $queue)
+    public function deduplicationId($payload, $queue): string
     {
         return 'deduplication-id-1';
     }

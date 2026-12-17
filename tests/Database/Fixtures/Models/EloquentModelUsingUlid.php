@@ -21,7 +21,7 @@ class EloquentModelUsingUlid extends Model
      *
      * @return string
      */
-    public function getForeignKey()
+    public function getForeignKey(): string
     {
         return 'model_using_ulid_id';
     }

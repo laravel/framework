@@ -479,7 +479,7 @@ class TestComponentWithStaticAndIgnoredProperties extends Component
 
     public $visible = 'bar';
 
-    public function render()
+    public function render(): string
     {
         return 'Hello';
     }
@@ -491,7 +491,7 @@ class TestInlineViewComponent extends Component
     {
     }
 
-    public function render()
+    public function render(): string
     {
         return 'Hello {{ $title }}';
     }
@@ -530,7 +530,7 @@ class TestInlineViewComponentWithContainerDependencies extends Component
         $this->dependency = $dependency;
     }
 
-    public function render()
+    public function render(): string
     {
         return '';
     }
@@ -596,7 +596,7 @@ class TestRegularViewNameViewComponent extends Component
     {
     }
 
-    public function render()
+    public function render(): string
     {
         return 'alert';
     }

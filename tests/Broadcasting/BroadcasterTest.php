@@ -381,7 +381,7 @@ class FakeBroadcaster extends Broadcaster
 
 class BroadcasterTestEloquentModelStub extends Model
 {
-    public function getRouteKeyName()
+    public function getRouteKeyName(): string
     {
         return 'id';
     }
@@ -393,7 +393,7 @@ class BroadcasterTestEloquentModelStub extends Model
         return $this;
     }
 
-    public function first()
+    public function first(): string
     {
         return "model.{$this->value}.instance";
     }
@@ -401,7 +401,7 @@ class BroadcasterTestEloquentModelStub extends Model
 
 class BroadcasterTestEloquentModelNotFoundStub extends Model
 {
-    public function getRouteKeyName()
+    public function getRouteKeyName(): string
     {
         return 'id';
     }

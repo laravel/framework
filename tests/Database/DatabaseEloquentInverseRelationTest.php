@@ -315,7 +315,7 @@ class HasInverseRelationParentStub extends Model
     protected static $unguarded = true;
     protected $primaryKey = 'id';
 
-    public function getForeignKey()
+    public function getForeignKey(): string
     {
         return 'parent_stub_id';
     }
@@ -326,7 +326,7 @@ class HasInverseRelationRelatedStub extends Model
     protected static $unguarded = true;
     protected $primaryKey = 'id';
 
-    public function getForeignKey()
+    public function getForeignKey(): string
     {
         return 'child_stub_id';
     }

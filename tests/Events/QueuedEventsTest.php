@@ -850,7 +850,7 @@ class TestDispatcherGetQueue implements ShouldQueue
         //
     }
 
-    public function viaQueue()
+    public function viaQueue(): string
     {
         return 'some_other_queue';
     }
@@ -865,7 +865,7 @@ class TestDispatcherGetConnection implements ShouldQueue
         //
     }
 
-    public function viaConnection()
+    public function viaConnection(): string
     {
         return 'some_other_connection';
     }
@@ -944,7 +944,7 @@ class TestDispatcherWithMessageGroupMethod implements ShouldQueue
         //
     }
 
-    public function messageGroup($event)
+    public function messageGroup($event): string
     {
         return 'group-method';
     }
@@ -957,7 +957,7 @@ class TestDispatcherWithDeduplicationIdMethod implements ShouldQueue
         //
     }
 
-    public function deduplicationId($payload, $queue)
+    public function deduplicationId($payload, $queue): string
     {
         return 'deduplication-id-method';
     }
@@ -970,7 +970,7 @@ class TestDispatcherWithDeduplicatorMethod implements ShouldQueue
         //
     }
 
-    public function deduplicationId($payload, $queue)
+    public function deduplicationId($payload, $queue): string
     {
         return 'deduplication-id-method';
     }
@@ -1015,7 +1015,7 @@ class TestDispatcherGetConnectionDynamically implements ShouldQueue
         //
     }
 
-    public function viaConnection($event)
+    public function viaConnection($event): string
     {
         if ($event['shouldUseRedisConnection']) {
             return 'redis';
@@ -1034,7 +1034,7 @@ class TestDispatcherGetQueueDynamically implements ShouldQueue
         //
     }
 
-    public function viaQueue($event)
+    public function viaQueue($event): string
     {
         if ($event['useHighPriorityQueue']) {
             return 'p0';
@@ -1146,7 +1146,7 @@ class TestDispatcherShouldBeUniqueWithCustomCache implements ShouldQueue, Should
         //
     }
 
-    public function uniqueId()
+    public function uniqueId(): string
     {
         return 'unique-listener-id';
     }

@@ -70,7 +70,7 @@ class RoutesNotificationsTestInstance
 
     protected $email = 'taylor@laravel.com';
 
-    public function routeNotificationForFoo()
+    public function routeNotificationForFoo(): string
     {
         return 'bar';
     }

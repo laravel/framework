@@ -4509,7 +4509,7 @@ class JobThatThrowsWhenInteractedWith extends QueueJob implements JobContract
         return 1;
     }
 
-    public function getJobId()
+    public function getJobId(): string
     {
         return 'job-id';
     }
@@ -4653,7 +4653,7 @@ class GuardThatCountsUserRetrievals implements \Illuminate\Contracts\Auth\Guard
 
 class UserThatThrowsWhenItsAuthIdentifierIsRetrieved implements \Illuminate\Contracts\Auth\Authenticatable
 {
-    public function getAuthIdentifierName()
+    public function getAuthIdentifierName(): string
     {
         return 'id';
     }
@@ -4663,12 +4663,12 @@ class UserThatThrowsWhenItsAuthIdentifierIsRetrieved implements \Illuminate\Cont
         throw new RuntimeException('Boom while retrieving the auth identifier!');
     }
 
-    public function getAuthPasswordName()
+    public function getAuthPasswordName(): string
     {
         return 'password';
     }
 
-    public function getAuthPassword()
+    public function getAuthPassword(): string
     {
         return '';
     }
@@ -4683,7 +4683,7 @@ class UserThatThrowsWhenItsAuthIdentifierIsRetrieved implements \Illuminate\Cont
         //
     }
 
-    public function getRememberTokenName()
+    public function getRememberTokenName(): string
     {
         return 'remember_token';
     }

@@ -603,7 +603,7 @@ class LocalizedRecipientStub implements HasLocalePreference
 {
     public $email = 'taylor@laravel.com';
 
-    public function preferredLocale()
+    public function preferredLocale(): string
     {
         return 'au';
     }

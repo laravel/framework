@@ -72,17 +72,17 @@ class RouteGroupControllerTest extends TestCase
 
 class RouteGroupControllerTestController
 {
-    public function show()
+    public function show(): string
     {
         return 'controller show';
     }
 
-    public function view()
+    public function view(): string
     {
         return 'controller view';
     }
 
-    public function request()
+    public function request(): string
     {
         return 'controller request';
     }
@@ -90,12 +90,12 @@ class RouteGroupControllerTestController
 
 class RouteGroupControllerTestInvokableController
 {
-    public function __invoke()
+    public function __invoke(): string
     {
         return 'invokable controller';
     }
 
-    public function other()
+    public function other(): string
     {
         return 'other controller method';
     }

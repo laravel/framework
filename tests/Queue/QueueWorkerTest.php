@@ -1243,7 +1243,7 @@ class WorkerFakeJob implements QueueJobContract
         return $this->failed;
     }
 
-    public function getName()
+    public function getName(): string
     {
         return 'WorkerFakeJob';
     }
@@ -1273,7 +1273,7 @@ class WorkerFakeJob implements QueueJobContract
         return time() + 60;
     }
 
-    public function resolveQueuedJobClass()
+    public function resolveQueuedJobClass(): string
     {
         return 'WorkerFakeJob';
     }
