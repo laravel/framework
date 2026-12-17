@@ -20,8 +20,6 @@ class UndefinedValue implements JsonSerializable
 
     /**
      * Get the value for JSON serialization.
-     *
-     * @return null
      */
     #[\ReturnTypeWillChange]
     public function jsonSerialize()

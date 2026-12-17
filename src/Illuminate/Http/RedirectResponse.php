@@ -204,8 +204,6 @@ class RedirectResponse extends BaseRedirectResponse implements Responsable
 
     /**
      * Get the original response content.
-     *
-     * @return null
      */
     public function getOriginalContent()
     {

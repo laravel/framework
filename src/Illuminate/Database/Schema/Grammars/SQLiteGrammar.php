@@ -377,8 +377,6 @@ class SQLiteGrammar extends Grammar
 
     /**
      * Compile a primary key command.
-     *
-     * @return null
      */
     public function compilePrimary(Blueprint $blueprint, Fluent $command)
     {
@@ -522,8 +520,6 @@ class SQLiteGrammar extends Grammar
 
     /**
      * Compile a drop primary key command.
-     *
-     * @return null
      */
     public function compileDropPrimary(Blueprint $blueprint, Fluent $command)
     {
@@ -569,8 +565,6 @@ class SQLiteGrammar extends Grammar
 
     /**
      * Compile a drop foreign key command.
-     *
-     * @return null
      *
      * @throws \RuntimeException
      */

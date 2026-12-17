@@ -529,7 +529,6 @@ trait HasAttributes
      * Either throw a missing attribute exception or return null depending on Eloquent's configuration.
      *
      * @param  string  $key
-     * @return null
      *
      * @throws \Illuminate\Database\Eloquent\MissingAttributeException
      */
