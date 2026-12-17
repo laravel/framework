@@ -42,9 +42,8 @@ class DatabaseMigrationRefreshCommandTest extends TestCase
         $console->shouldReceive('find')->with('migrate')->andReturn($migrateCommand);
         $dispatcher->shouldReceive('dispatch')->once()->with(m::type(DatabaseRefreshed::class));
 
-        $quote = DIRECTORY_SEPARATOR === '\\' ? '"' : "'";
-        $resetCommand->shouldReceive('run')->with(new InputMatcher("--force=1 {$quote}migrate:reset{$quote}"), m::any());
-        $migrateCommand->shouldReceive('run')->with(new InputMatcher('--force=1 migrate'), m::any());
+        $resetCommand->shouldReceive('run')->with(new InputMatcher((string) new ArrayInput(['--force' => true, 'command' => 'migrate:reset'])), m::any());
+        $migrateCommand->shouldReceive('run')->with(new InputMatcher((string) new ArrayInput(['--force' => true, 'command' => 'migrate'])), m::any());
 
         $this->runCommand($command);
     }
@@ -67,9 +66,8 @@ class DatabaseMigrationRefreshCommandTest extends TestCase
         $console->shouldReceive('find')->with('migrate')->andReturn($migrateCommand);
         $dispatcher->shouldReceive('dispatch')->once()->with(m::type(DatabaseRefreshed::class));
 
-        $quote = DIRECTORY_SEPARATOR === '\\' ? '"' : "'";
-        $rollbackCommand->shouldReceive('run')->with(new InputMatcher("--step=2 --force=1 {$quote}migrate:rollback{$quote}"), m::any());
-        $migrateCommand->shouldReceive('run')->with(new InputMatcher('--force=1 migrate'), m::any());
+        $rollbackCommand->shouldReceive('run')->with(new InputMatcher((string) new ArrayInput(['--step' => 2, '--force' => true, 'command' => 'migrate:rollback'])), m::any());
+        $migrateCommand->shouldReceive('run')->with(new InputMatcher((string) new ArrayInput(['--force' => true, 'command' => 'migrate'])), m::any());
 
         $this->runCommand($command, ['--step' => 2]);
     }
