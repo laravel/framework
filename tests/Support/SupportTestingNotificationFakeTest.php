@@ -15,8 +15,6 @@ use Illuminate\Tests\Notifications\Fixtures\NotificationStub;
 use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\TestCase;
 
-use function get_class;
-
 class SupportTestingNotificationFakeTest extends TestCase
 {
     private NotificationFake $fake;
@@ -116,7 +114,7 @@ class SupportTestingNotificationFakeTest extends TestCase
             $this->fake->assertNothingSent();
             $this->fail();
         } catch (ExpectationFailedException $e) {
-            $this->assertStringContainsString("The following notifications were sent unexpectedly:\n\n- ".get_class(new NotificationStub), $e->getMessage());
+            $this->assertStringContainsString("The following notifications were sent unexpectedly:\n\n- ".(new NotificationStub)::class, $e->getMessage());
         }
     }
 

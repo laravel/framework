@@ -13,7 +13,6 @@ use ReflectionNamedType;
 use SplFileObject;
 
 use function count;
-use function get_class;
 use function Illuminate\Support\enum_value;
 use function in_array;
 use function is_string;
@@ -198,7 +197,7 @@ class ModelInspector
                 return [
                     'name' => $method->getName(),
                     'type' => Str::afterLast($relation::class, '\\'),
-                    'related' => get_class($relation->getRelated()),
+                    'related' => $relation->getRelated()::class,
                 ];
             })
             ->filter()

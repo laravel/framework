@@ -22,7 +22,6 @@ use stdClass;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 use function array_key_exists;
-use function get_class;
 use function gettype;
 use function in_array;
 use function is_array;
@@ -1001,7 +1000,7 @@ class Validator implements ValidatorContract
 
         if (! $rule->passes($attribute, $value)) {
             $ruleClass = $rule instanceof InvokableValidationRule ?
-                get_class($rule->invokable()) :
+                $rule->invokable()::class :
                 $rule::class;
 
             $this->failedRules[$originalAttribute][$ruleClass] = [];
