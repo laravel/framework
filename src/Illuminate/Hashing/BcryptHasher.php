@@ -140,11 +140,7 @@ class BcryptHasher extends AbstractHasher implements HasherContract
             return false;
         }
 
-        if ($options['cost'] > $this->rounds) {
-            return false;
-        }
-
-        return true;
+        return $options['cost'] <= $this->rounds;
     }
 
     /**
