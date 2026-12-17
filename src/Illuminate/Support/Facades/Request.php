@@ -28,6 +28,7 @@ namespace Illuminate\Support\Facades;
  * @method static bool secure()
  * @method static string|null ip()
  * @method static array ips()
+ * @method static string|null ipNetwork()
  * @method static string|null userAgent()
  * @method static array getAcceptableContentTypes()
  * @method static \Illuminate\Http\Request merge(array $input)
