@@ -146,6 +146,21 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertTrue($model->isDirty(['foo', 'bar']));
     }
 
+    public function testOriginalIsEquivalentPrefersLiteralDottedKeysBeforeNestedValues()
+    {
+        $model = new EloquentModelStub;
+        $model->setRawAttributes(['user.name' => 'Taylor'], true);
+
+        $model->setRawAttributes(['user.name' => null, 'user' => ['name' => 'Taylor']]);
+        $this->assertFalse($model->originalIsEquivalent('user.name'));
+
+        $model->setRawAttributes(['user' => ['name' => 'Taylor']]);
+        $this->assertTrue($model->originalIsEquivalent('user.name'));
+
+        $model->setRawAttributes([]);
+        $this->assertFalse($model->originalIsEquivalent('user.name'));
+    }
+
     public function testIntAndNullComparisonWhenDirty()
     {
         $model = new EloquentModelCastingStub;

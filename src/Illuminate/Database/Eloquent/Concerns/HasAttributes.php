@@ -56,6 +56,7 @@ use function Illuminate\Support\enum_value;
 use function in_array;
 use function is_array;
 use function is_callable;
+use function is_int;
 use function is_null;
 use function is_object;
 use function is_string;
@@ -2411,8 +2412,17 @@ trait HasAttributes
             return false;
         }
 
-        $attribute = Arr::get($this->attributes, $key);
-        $original = Arr::get($this->original, $key);
+        $isArrayKey = is_string($key) || is_int($key);
+
+        $attribute = $this->attributes;
+        $attribute = $isArrayKey && is_array($attribute) && array_key_exists($key, $attribute)
+            ? $attribute[$key]
+            : Arr::get($attribute, $key);
+
+        $original = $this->original;
+        $original = $isArrayKey && is_array($original) && array_key_exists($key, $original)
+            ? $original[$key]
+            : Arr::get($original, $key);
 
         if ($attribute === $original) {
             return true;
