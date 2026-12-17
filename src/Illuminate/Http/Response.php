@@ -53,7 +53,6 @@ class Response extends SymfonyResponse
     /**
      * Set the content on the response.
      *
-     * @param  mixed  $content
      * @return $this
      *
      * @throws \InvalidArgumentException

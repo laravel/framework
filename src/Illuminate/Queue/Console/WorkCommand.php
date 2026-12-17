@@ -90,8 +90,6 @@ class WorkCommand extends Command
 
     /**
      * Create a new queue work command.
-     *
-     * @param  \Illuminate\Contracts\Cache\Repository  $cache
      */
     public function __construct(Worker $worker, Cache $cache)
     {

@@ -744,7 +744,6 @@ class FilesystemTest extends TestCase
     }
 
     /**
-     * @param  string  $file
      * @return int
      */
     private function getFilePermissions(string $file): int

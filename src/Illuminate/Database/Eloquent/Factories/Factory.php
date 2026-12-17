@@ -683,7 +683,6 @@ abstract class Factory
     /**
      * Define a child relationship for the model.
      *
-     * @param  \Illuminate\Database\Eloquent\Factories\Factory  $factory
      * @param  string|null  $relationship
      * @return static
      */

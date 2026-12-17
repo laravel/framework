@@ -59,8 +59,6 @@ class FakeBufferedOutput extends BufferedOutput
     /**
      * Record the given message against the expected output.
      *
-     * @param  string  $message
-     * @param  bool  $newline
      * @return void
      */
     #[\Override]

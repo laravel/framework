@@ -247,7 +247,6 @@ class RedirectResponse extends BaseRedirectResponse implements Responsable
     /**
      * Set the session store instance.
      *
-     * @param  \Illuminate\Session\Store  $session
      * @return $this
      */
     public function setSession(SessionStore $session)

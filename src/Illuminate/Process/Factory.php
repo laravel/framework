@@ -123,7 +123,6 @@ class Factory
     /**
      * Record the given process if processes should be recorded.
      *
-     * @param  \Illuminate\Contracts\Process\ProcessResult  $result
      * @return $this
      */
     public function recordIfRecording(PendingProcess $process, ProcessResultContract $result)
@@ -138,7 +137,6 @@ class Factory
     /**
      * Record the given process.
      *
-     * @param  \Illuminate\Contracts\Process\ProcessResult  $result
      * @return $this
      */
     public function record(PendingProcess $process, ProcessResultContract $result)

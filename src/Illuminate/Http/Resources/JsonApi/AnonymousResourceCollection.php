@@ -39,7 +39,6 @@ class AnonymousResourceCollection extends BaseAnonymousResourceCollection
     /**
      * Transform the resource into a JSON array.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return array
      */
     #[\Override]
@@ -71,8 +70,6 @@ class AnonymousResourceCollection extends BaseAnonymousResourceCollection
     /**
      * Customize the outgoing response for the resource.
      *
-     * @param  \Illuminate\Http\Request  $request
-     * @param  \Illuminate\Http\JsonResponse  $response
      * @return void
      */
     #[\Override]

@@ -51,8 +51,6 @@ class Markdown
 
     /**
      * Create a new Markdown renderer instance.
-     *
-     * @param  \Illuminate\Contracts\View\Factory  $view
      */
     public function __construct(ViewFactory $view, array $options = [])
     {

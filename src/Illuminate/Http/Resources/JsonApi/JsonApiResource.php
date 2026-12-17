@@ -77,7 +77,6 @@ class JsonApiResource extends JsonResource
     /**
      * Transform the resource into an array.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Contracts\Support\Arrayable|\JsonSerializable|array
      */
     #[\Override]
@@ -162,7 +161,6 @@ class JsonApiResource extends JsonResource
     /**
      * Resolve the resource data to an array.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return array
      */
     #[\Override]

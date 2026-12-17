@@ -38,8 +38,6 @@ class MailChannel
 
     /**
      * Create a new mail channel instance.
-     *
-     * @param  \Illuminate\Contracts\Mail\Factory  $mailer
      */
     public function __construct(MailFactory $mailer, Markdown $markdown)
     {

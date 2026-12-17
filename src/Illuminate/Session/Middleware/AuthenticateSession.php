@@ -30,8 +30,6 @@ class AuthenticateSession implements AuthenticatesSessions
 
     /**
      * Create a new middleware instance.
-     *
-     * @param  \Illuminate\Contracts\Auth\Factory  $auth
      */
     public function __construct(AuthFactory $auth)
     {

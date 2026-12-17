@@ -25,7 +25,6 @@ class CacheBasedSessionHandler implements SessionHandlerInterface
     /**
      * Create a new cache driven handler instance.
      *
-     * @param  \Illuminate\Contracts\Cache\Repository  $cache
      * @param  int  $minutes
      */
     public function __construct(CacheContract $cache, $minutes)

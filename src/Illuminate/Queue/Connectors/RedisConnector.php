@@ -24,7 +24,6 @@ class RedisConnector implements ConnectorInterface
     /**
      * Create a new Redis queue connector instance.
      *
-     * @param  \Illuminate\Contracts\Redis\Factory  $redis
      * @param  string|null  $connection
      */
     public function __construct(Redis $redis, $connection = null)

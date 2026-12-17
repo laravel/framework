@@ -68,7 +68,6 @@ class StringRule implements Stringable
     /**
      * The field under validation must not end with any of the given values.
      *
-     * @param  string  ...$values
      * @return $this
      */
     public function doesntEndWith(string ...$values): static
@@ -79,7 +78,6 @@ class StringRule implements Stringable
     /**
      * The field under validation must not start with any of the given values.
      *
-     * @param  string  ...$values
      * @return $this
      */
     public function doesntStartWith(string ...$values): static
@@ -90,7 +88,6 @@ class StringRule implements Stringable
     /**
      * The field under validation must end with one of the given values.
      *
-     * @param  string  ...$values
      * @return $this
      */
     public function endsWith(string ...$values): static
@@ -141,7 +138,6 @@ class StringRule implements Stringable
     /**
      * The field under validation must start with one of the given values.
      *
-     * @param  string  ...$values
      * @return $this
      */
     public function startsWith(string ...$values): static
