@@ -384,7 +384,7 @@ class Schedule
             return;
         }
 
-        if (! empty($this->groupStack)) {
+        if ($this->groupStack !== []) {
             $group = array_last($this->groupStack);
 
             $group->mergeAttributes($event);

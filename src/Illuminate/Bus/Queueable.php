@@ -339,7 +339,7 @@ trait Queueable
      */
     public function dispatchNextJobInChain()
     {
-        if (is_array($this->chained) && ! empty($this->chained)) {
+        if (is_array($this->chained) && $this->chained !== []) {
             dispatch(tap(unserialize(array_shift($this->chained)), function ($next): void {
                 $next->chained = $this->chained;
 

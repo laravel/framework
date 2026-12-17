@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Rector\CodeQuality\Rector\Class_\ReturnIteratorInDataProviderRector;
+use Rector\CodeQuality\Rector\Empty_\SimplifyEmptyCheckOnEmptyArrayRector;
 use Rector\CodeQuality\Rector\FuncCall\CompactToVariablesRector;
 use Rector\CodeQuality\Rector\FuncCall\SortCallLikeNamedArgsRector;
 use Rector\CodeQuality\Rector\FuncCall\UnwrapSprintfOneArgumentRector;
@@ -200,6 +201,7 @@ return RectorConfig::configure()
         RemoveUselessVarTagRector::class,
         RemoveVoidDocblockFromMagicMethodRector::class,
         SimplifyBoolIdenticalTrueRector::class,
+        SimplifyEmptyCheckOnEmptyArrayRector::class,
         SimplifyUselessVariableRector::class,
         SortCallLikeNamedArgsRector::class,
         StrlenZeroToIdenticalEmptyStringRector::class,

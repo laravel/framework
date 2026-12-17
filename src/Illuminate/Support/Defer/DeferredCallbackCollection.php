@@ -52,7 +52,7 @@ class DeferredCallbackCollection implements ArrayAccess, Countable
             unset($this->callbacks[$index]);
         }
 
-        if (! empty($this->callbacks)) {
+        if ($this->callbacks !== []) {
             $this->invokeWhen($when);
         }
     }
