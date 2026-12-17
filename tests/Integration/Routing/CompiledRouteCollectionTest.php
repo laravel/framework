@@ -525,6 +525,38 @@ class CompiledRouteCollectionTest extends TestCase
         $this->assertSame(['user' => 'username', 'post' => 'slug'], $route->bindingFields());
     }
 
+    public function testMatchingReadsTheRequestHostOnce(): void
+    {
+        $this->routeCollection->add(
+            $this->newRoute('GET', 'users', ['uses' => 'UsersController@index', 'as' => 'users'])
+        );
+
+        $request = $this->partialMock(Request::class);
+        $request->initialize(server: ['REQUEST_URI' => '/users']);
+        $request->shouldReceive('getHost')->once()->andReturn('example.com');
+
+        $this->assertSame('users', $this->collection()->match($request)->getName());
+    }
+
+    public function testMatchingUsesTheMethodHostAndSchemeOfTheTrimmedRequest(): void
+    {
+        $this->routeCollection->add(
+            $this->newRoute('POST', 'users/{id}', [
+                'uses' => 'UsersController@update',
+                'as' => 'update',
+                'domain' => 'api.example.com',
+                'https',
+            ])
+        );
+
+        $request = Request::create('https://api.example.com/users/42/?page=1', 'POST');
+        $route = $this->collection()->match($request);
+
+        $this->assertSame('update', $route->getName());
+        $this->assertSame('42', $route->parameter('id'));
+        $this->assertSame('/users/42/?page=1', $request->getRequestUri());
+    }
+
     public function testMatchingSlashedRoutes(): void
     {
         $this->routeCollection->add(

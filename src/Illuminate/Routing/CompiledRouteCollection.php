@@ -129,16 +129,20 @@ class CompiledRouteCollection extends AbstractRouteCollection
      */
     public function match(Request $request)
     {
-        $matcher = new CompiledUrlMatcher(
-            $this->compiled, (new RequestContext)->fromRequest(
-                $trimmedRequest = $this->requestWithoutTrailingSlash($request)
-            )
-        );
+        $trimmedRequest = $this->requestWithoutTrailingSlash($request);
+        $context = (new RequestContext)->fromRequest($trimmedRequest);
+        $matcher = new CompiledUrlMatcher($this->compiled, $context);
 
         $route = null;
 
         try {
-            if ($result = $matcher->matchRequest($trimmedRequest)) {
+            // Only Symfony's compiled condition checker needs the full request.
+            // Matching the path directly avoids populating the context twice.
+            $result = isset($this->compiled[4])
+                ? $matcher->matchRequest($trimmedRequest)
+                : $matcher->match($context->getPathInfo());
+
+            if ($result) {
                 $route = $this->getByName($result['_route']);
             }
         } catch (ResourceNotFoundException|MethodNotAllowedException $e) {
