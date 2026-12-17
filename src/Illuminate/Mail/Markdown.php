@@ -152,7 +152,7 @@ class Markdown
             return new HtmlString(static::converter()->convert($text)->getContent());
         }
 
-        if (static::$withSecuredEncoding === true || $encoded === true) {
+        if (static::$withSecuredEncoding === true || $encoded) {
             EncodedHtmlString::encodeUsing(function ($value) {
                 $replacements = [
                     '\\' => '\\\\',
