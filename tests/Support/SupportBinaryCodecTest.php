@@ -42,14 +42,14 @@ class SupportBinaryCodecTest extends TestCase
     }
 
     #[DataProvider('nullAndEmptyProvider')]
-    public function testEncodeReturnsNullForNullAndEmpty($value): void
+    public function testEncodeReturnsNullForNullAndEmpty(?string $value): void
     {
         $this->assertNull(BinaryCodec::encode($value, 'uuid'));
         $this->assertNull(BinaryCodec::encode($value, 'ulid'));
     }
 
     #[DataProvider('nullAndEmptyProvider')]
-    public function testDecodeReturnsNullForNullAndEmpty($value): void
+    public function testDecodeReturnsNullForNullAndEmpty(?string $value): void
     {
         $this->assertNull(BinaryCodec::decode($value, 'uuid'));
         $this->assertNull(BinaryCodec::decode($value, 'ulid'));

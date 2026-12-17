@@ -21,7 +21,7 @@ class ValidationNotPwnedVerifierTest extends TestCase
     }
 
     #[DataProvider('dataProviderEmptyValues')]
-    public function testEmptyValues($password): void
+    public function testEmptyValues(string|bool|int $password): void
     {
         $http = new HttpFactory;
         $http->fake();

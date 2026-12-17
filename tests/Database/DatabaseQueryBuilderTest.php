@@ -3573,7 +3573,7 @@ class DatabaseQueryBuilderTest extends TestCase
     }
 
     #[DataProvider('operatorLikeValuesProvider')]
-    public function testShortFormWhereHelpersTreatSecondArgumentAsValue($value)
+    public function testShortFormWhereHelpersTreatSecondArgumentAsValue(string $value)
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereNot('email', $value);

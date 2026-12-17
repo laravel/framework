@@ -654,7 +654,7 @@ class AuthAccessGateTest extends TestCase
     }
 
     #[DataProvider('notCallableDataProvider')]
-    public function testDefineSecondParameterShouldBeStringOrCallable($callback): void
+    public function testDefineSecondParameterShouldBeStringOrCallable(int|\stdClass|array|float $callback): void
     {
         $this->expectException(InvalidArgumentException::class);
 
@@ -1135,7 +1135,7 @@ class AuthAccessGateTest extends TestCase
      * @param  bool  $expectedHasValue
      */
     #[DataProvider('hasAbilitiesTestDataProvider')]
-    public function testHasAbilities($abilitiesToSet, $abilitiesToCheck, $expectedHasValue): void
+    public function testHasAbilities(array $abilitiesToSet, array|string $abilitiesToCheck, bool $expectedHasValue): void
     {
         $gate = $this->getBasicGate();
 

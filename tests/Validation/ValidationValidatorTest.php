@@ -146,7 +146,7 @@ class ValidationValidatorTest extends TestCase
     }
 
     #[DataProvider('nestedSometimesMissingStringProvider')]
-    public function testSometimesValidatesNestedMissingString($data, $attribute, $failedAttribute, $rule, $failedRule)
+    public function testSometimesValidatesNestedMissingString(array $data, string $attribute, string $failedAttribute, string $rule, string $failedRule)
     {
         $v = new Validator($this->getIlluminateArrayTranslator(), $data, [$attribute => 'sometimes|'.$rule]);
 
@@ -166,7 +166,7 @@ class ValidationValidatorTest extends TestCase
     }
 
     #[DataProvider('nestedSometimesMissingStringProvider')]
-    public function testSometimesRejectsInvalidNestedDataFromValidated($data, $attribute, $failedAttribute, $rule, $failedRule)
+    public function testSometimesRejectsInvalidNestedDataFromValidated(array $data, string $attribute, string $failedAttribute, string $rule, string $failedRule)
     {
         $v = new Validator($this->getIlluminateArrayTranslator(), $data, [$attribute => 'sometimes|'.$rule]);
 
@@ -2329,7 +2329,7 @@ class ValidationValidatorTest extends TestCase
     }
 
     #[DataProvider('prohibitedRulesData')]
-    public function testProhibitedRulesAreConsistent($rules, $data, $result)
+    public function testProhibitedRulesAreConsistent(array $rules, array $data, bool $result)
     {
         $trans = $this->getIlluminateArrayTranslator();
 
@@ -4259,7 +4259,7 @@ class ValidationValidatorTest extends TestCase
      * @param  bool  $passes
      */
     #[DataProvider('multipleOfDataProvider')]
-    public function testValidateMultipleOf($input, $allowed, $passes)
+    public function testValidateMultipleOf($input, $allowed, bool $passes)
     {
         $trans = $this->getIlluminateArrayTranslator();
         $trans->addLines(['validation.multiple_of' => 'The :attribute must be a multiple of :value'], 'en');
@@ -5240,7 +5240,7 @@ class ValidationValidatorTest extends TestCase
     }
 
     #[DataProvider('validUrls')]
-    public function testValidateUrlWithValidUrls($validUrl)
+    public function testValidateUrlWithValidUrls(string $validUrl)
     {
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['x' => $validUrl], ['x' => 'Url']);
@@ -5248,7 +5248,7 @@ class ValidationValidatorTest extends TestCase
     }
 
     #[DataProvider('invalidUrls')]
-    public function testValidateUrlWithInvalidUrls($invalidUrl)
+    public function testValidateUrlWithInvalidUrls(string $invalidUrl)
     {
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['x' => $invalidUrl], ['x' => 'Url']);
@@ -5520,7 +5520,7 @@ class ValidationValidatorTest extends TestCase
     }
 
     #[DataProvider('activeUrlDataProvider')]
-    public function testValidateActiveUrl($data, $outcome)
+    public function testValidateActiveUrl(array $data, bool $outcome)
     {
         Validator::fakeDnsLookups();
 
@@ -9335,7 +9335,7 @@ class ValidationValidatorTest extends TestCase
     }
 
     #[DataProvider('validUuidList')]
-    public function testValidateWithValidUuid($uuid)
+    public function testValidateWithValidUuid(string $uuid)
     {
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['foo' => $uuid], ['foo' => 'uuid']);
@@ -9351,7 +9351,7 @@ class ValidationValidatorTest extends TestCase
     }
 
     #[DataProvider('uuidVersionList')]
-    public function testValidateWithUuidWithVersionConstraint($uuid, $rule, $passes)
+    public function testValidateWithUuidWithVersionConstraint(string $uuid, string $rule, bool $passes)
     {
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['foo' => $uuid], ['foo' => $rule]);
@@ -9679,7 +9679,7 @@ class ValidationValidatorTest extends TestCase
     }
 
     #[DataProvider('providesPassingExcludeIfData')]
-    public function testExcludeIf($rules, $data, $expectedValidatedData)
+    public function testExcludeIf(array $rules, array $data, array $expectedValidatedData)
     {
         $validator = new Validator(
             $this->getIlluminateArrayTranslator(),
@@ -9792,7 +9792,7 @@ class ValidationValidatorTest extends TestCase
     }
 
     #[DataProvider('providesFailingExcludeIfData')]
-    public function testExcludeIfWhenValidationFails($rules, $data, $expectedMessages)
+    public function testExcludeIfWhenValidationFails(array $rules, array $data, array $expectedMessages)
     {
         $validator = new Validator(
             $this->getIlluminateArrayTranslator(),
@@ -9832,7 +9832,7 @@ class ValidationValidatorTest extends TestCase
     }
 
     #[DataProvider('providesPassingExcludeData')]
-    public function testExclude($rules, $data, $expectedValidatedData)
+    public function testExclude(array $rules, array $data, array $expectedValidatedData)
     {
         $validator = new Validator(
             $this->getIlluminateArrayTranslator(),
@@ -10512,7 +10512,7 @@ class ValidationValidatorTest extends TestCase
     }
 
     #[DataProvider('outsideRangeExponents')]
-    public function testItLimitsLengthOfScientificNotationExponent($value)
+    public function testItLimitsLengthOfScientificNotationExponent(string $value)
     {
         $trans = $this->getIlluminateArrayTranslator();
         $validator = new Validator($trans, ['foo' => $value], ['foo' => 'numeric|min:3']);
@@ -10521,7 +10521,7 @@ class ValidationValidatorTest extends TestCase
     }
 
     #[DataProvider('outsideRangeExponentRules')]
-    public function testItLimitsScientificNotationExponentForMultipleOfAndFieldComparisons($data, $rule)
+    public function testItLimitsScientificNotationExponentForMultipleOfAndFieldComparisons(array $data, string $rule)
     {
         $trans = $this->getIlluminateArrayTranslator();
         $validator = new Validator($trans, $data, ['foo' => ['numeric', $rule]]);
@@ -10553,7 +10553,7 @@ class ValidationValidatorTest extends TestCase
     }
 
     #[DataProvider('withinRangeExponents')]
-    public function testItAllowsScientificNotationWithinRange($value, $rule)
+    public function testItAllowsScientificNotationWithinRange(string $value, string $rule)
     {
         $trans = $this->getIlluminateArrayTranslator();
         $validator = new Validator($trans, ['foo' => $value], ['foo' => ['numeric', $rule]]);

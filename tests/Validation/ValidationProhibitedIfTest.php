@@ -50,7 +50,7 @@ class ValidationProhibitedIfTest extends TestCase
     }
 
     #[DataProvider('dataProviderItRejectsNonCallableNonBooleanArguments')]
-    public function testItRejectsNonCallableNonBooleanArguments($condition): void
+    public function testItRejectsNonCallableNonBooleanArguments(int|float|string|\stdClass $condition): void
     {
         try {
             new ProhibitedIf($condition);

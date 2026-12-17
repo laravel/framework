@@ -31,7 +31,7 @@ class BroadcastingInstallCommandTest extends TestCase
     }
 
     #[DataProvider('frameworkFiles')]
-    public function testEchoConfigurationIsInjectedIntoTheApplicationFile($package, $file): void
+    public function testEchoConfigurationIsInjectedIntoTheApplicationFile(string $package, string $file): void
     {
         file_put_contents($this->basePath.'/package.json', json_encode(['devDependencies' => [$package => '*']]));
         file_put_contents($this->basePath.'/resources/js/'.$file, "import './bootstrap';\n");

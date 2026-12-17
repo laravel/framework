@@ -12,7 +12,7 @@ use Throwable;
 class DatabaseConnectionLostTest extends TestCase
 {
     #[DataProvider('shouldBeLostProvider')]
-    public function test_lost_connection_detector_matches_exception_message($message): void
+    public function test_lost_connection_detector_matches_exception_message(string $message): void
     {
         $detector = new LostConnectionDetector;
         $this->assertTrue($detector->causedByLostConnection(new PDOException($message)));

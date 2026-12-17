@@ -78,7 +78,7 @@ class HttpRequestTest extends TestCase
     }
 
     #[DataProvider('segmentProvider')]
-    public function testSegmentMethod($path, $segment, $expected): void
+    public function testSegmentMethod(string $path, int $segment, string $expected): void
     {
         $request = Request::create($path);
         $this->assertEquals($expected, $request->segment($segment, 'default'));
@@ -95,7 +95,7 @@ class HttpRequestTest extends TestCase
     }
 
     #[DataProvider('segmentsProvider')]
-    public function testSegmentsMethod($path, $expected): void
+    public function testSegmentsMethod(string $path, array $expected): void
     {
         $request = Request::create($path);
         $this->assertEquals($expected, $request->segments());
@@ -957,7 +957,7 @@ class HttpRequestTest extends TestCase
     }
 
     #[DataProvider('getPrefersCases')]
-    public function testPrefersMethod($accept, $prefers, $expected): void
+    public function testPrefersMethod(string $accept, array|string $prefers, ?string $expected): void
     {
         $this->assertSame(
             $expected, Request::create('/', 'GET', [], [], [], ['HTTP_ACCEPT' => $accept])->prefers($prefers)
@@ -1444,7 +1444,7 @@ class HttpRequestTest extends TestCase
     }
 
     #[DataProvider('jsonContentTypeCases')]
-    public function testIsJsonIsCaseInsensitive($contentType): void
+    public function testIsJsonIsCaseInsensitive(string $contentType): void
     {
         $request = Request::create('/', 'POST', [], [], [], ['CONTENT_TYPE' => $contentType], json_encode(['name' => 'taylor']));
 

@@ -91,7 +91,7 @@ class ValidationNotInRuleTest extends TestCase
     }
 
     #[DataProvider('numericallyEqualValuesProvider')]
-    public function testNotInRuleRejectsNumericallyEqualValues($rule, $value): void
+    public function testNotInRuleRejectsNumericallyEqualValues(string|array $rule, string|int|float|bool $value): void
     {
         $trans = new Translator(new ArrayLoader, 'en');
 
@@ -123,7 +123,7 @@ class ValidationNotInRuleTest extends TestCase
     }
 
     #[DataProvider('differentValuesProvider')]
-    public function testNotInRuleAcceptsValuesThatAreNotListed($rule, $value): void
+    public function testNotInRuleAcceptsValuesThatAreNotListed(string $rule, string $value): void
     {
         $trans = new Translator(new ArrayLoader, 'en');
 

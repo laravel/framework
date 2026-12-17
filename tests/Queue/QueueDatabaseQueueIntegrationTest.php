@@ -369,7 +369,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
     }
 
     #[DataProvider('pushJobsDataProvider')]
-    public function testPushProperlyPushesJobOntoDatabase($uuid, $job, $displayNameStartsWith, $jobStartsWith): void
+    public function testPushProperlyPushesJobOntoDatabase($uuid, $job, string $displayNameStartsWith, string $jobStartsWith): void
     {
         Str::createUuidsUsing(fn () => $uuid);
 

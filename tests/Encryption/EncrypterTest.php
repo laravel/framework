@@ -281,7 +281,7 @@ class EncrypterTest extends TestCase
     }
 
     #[DataProvider('provideTamperedData')]
-    public function testTamperedPayloadWillGetRejected($payload): void
+    public function testTamperedPayloadWillGetRejected(array $payload): void
     {
         $this->expectExceptionObject(new DecryptException('The payload is invalid.'));
 

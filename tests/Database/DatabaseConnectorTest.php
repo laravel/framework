@@ -29,7 +29,7 @@ class DatabaseConnectorTest extends TestCase
     }
 
     #[DataProvider('mySqlConnectProvider')]
-    public function testMySqlConnectCallsCreateConnectionWithProperArguments($dsn, $config)
+    public function testMySqlConnectCallsCreateConnectionWithProperArguments(string $dsn, array $config)
     {
         $connector = $this->getMockBuilder(MySqlConnector::class)->onlyMethods(['createConnection', 'getOptions'])->getMock();
         $connection = Double::for(PDO::class);
@@ -86,7 +86,7 @@ class DatabaseConnectorTest extends TestCase
      * @param  string  $expectedSql
      */
     #[DataProvider('provideSearchPaths')]
-    public function testPostgresSearchPathIsSet($searchPath, $expectedSql)
+    public function testPostgresSearchPathIsSet(string|array $searchPath, string $expectedSql)
     {
         $dsn = 'pgsql:host=foo;dbname=\'bar\';client_encoding=\'utf8\'';
         $config = ['host' => 'foo', 'database' => 'bar', 'search_path' => $searchPath, 'charset' => 'utf8'];

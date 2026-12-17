@@ -173,7 +173,7 @@ class DatabaseEloquentBuilderTest extends TestCase
     }
 
     #[DataProvider('enumIdsProvider')]
-    public function testFindOrFailWithEnumIds($id, $value, $useCollection)
+    public function testFindOrFailWithEnumIds($id, int|string $value, $useCollection)
     {
         $model = new EloquentBuilderTestStub;
         $model->setAttribute($model->getKeyName(), $value);
@@ -189,7 +189,7 @@ class DatabaseEloquentBuilderTest extends TestCase
     }
 
     #[DataProvider('enumIdsProvider')]
-    public function testFindOrFailWithMissingEnumIds($id, $value, $useCollection)
+    public function testFindOrFailWithMissingEnumIds($id, int|string $value, $useCollection)
     {
         $model = new EloquentBuilderTestStub;
         $model->setKeyType('string');

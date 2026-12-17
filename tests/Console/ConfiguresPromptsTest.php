@@ -16,7 +16,7 @@ use function Laravel\Prompts\select;
 class ConfiguresPromptsTest extends TestCase
 {
     #[DataProvider('selectDataProvider')]
-    public function testSelectFallback($prompt, $answer, $expectedReturn): void
+    public function testSelectFallback($prompt, string $answer, string|int $expectedReturn): void
     {
         $this->assertSame($expectedReturn, $this->answer($prompt, $answer));
     }
@@ -34,7 +34,7 @@ class ConfiguresPromptsTest extends TestCase
     }
 
     #[DataProvider('multiselectDataProvider')]
-    public function testMultiselectFallback($prompt, $answer, $expectedReturn): void
+    public function testMultiselectFallback($prompt, string $answer, array $expectedReturn): void
     {
         $this->assertSame($expectedReturn, $this->answer($prompt, $answer));
     }

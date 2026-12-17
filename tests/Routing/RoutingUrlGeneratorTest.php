@@ -596,7 +596,7 @@ class RoutingUrlGeneratorTest extends TestCase
     }
 
     #[DataProvider('providerRouteParameters')]
-    public function testUrlGenerationForControllersRequiresPassingOfRequiredParameters($parameters): void
+    public function testUrlGenerationForControllersRequiresPassingOfRequiredParameters(array $parameters): void
     {
         $this->expectException(UrlGenerationException::class);
 
@@ -648,7 +648,7 @@ class RoutingUrlGeneratorTest extends TestCase
     }
 
     #[DataProvider('provideParametersAndExpectedMeaningfulExceptionMessages')]
-    public function testUrlGenerationThrowsExceptionForMissingParametersWithMeaningfulMessage($parameters, $expectedMeaningfulExceptionMessage): void
+    public function testUrlGenerationThrowsExceptionForMissingParametersWithMeaningfulMessage(array $parameters, string $expectedMeaningfulExceptionMessage): void
     {
         $this->expectExceptionObject(new UrlGenerationException($expectedMeaningfulExceptionMessage));
 

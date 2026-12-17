@@ -54,6 +54,7 @@ use Rector\PHPUnit\Set\PHPUnitSetList;
 use Rector\Privatization\Rector\Class_\FinalizeTestCaseClassRector;
 use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddMethodCallBasedStrictParamTypeRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\AddParamTypeBasedOnPHPUnitDataProviderRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddVoidReturnTypeWhereNoReturnRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanStrictReturnsRector;
@@ -96,6 +97,7 @@ $closureReturnTypeRules = [
 
 // public and protected method types, tests only, not to break code that extends the framework
 $testsOnlyRules = [
+    AddParamTypeBasedOnPHPUnitDataProviderRector::class,
     AddVoidReturnTypeWhereNoReturnRector::class,
     BoolReturnTypeFromBooleanConstReturnsRector::class,
     BoolReturnTypeFromBooleanStrictReturnsRector::class,

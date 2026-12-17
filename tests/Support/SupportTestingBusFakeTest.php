@@ -898,7 +898,7 @@ class SupportTestingBusFakeTest extends TestCase
     }
 
     #[DataProvider('serializeAndRestoreCommandMethodsDataProvider')]
-    public function testCanSerializeAndRestoreCommands($commandFunctionName, $assertionFunctionName)
+    public function testCanSerializeAndRestoreCommands(string $commandFunctionName, string $assertionFunctionName)
     {
         $serializingBusFake = (clone $this->fake)->serializeAndRestore();
 

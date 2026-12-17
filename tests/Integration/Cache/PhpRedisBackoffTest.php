@@ -33,7 +33,7 @@ class PhpRedisBackoffTest extends TestCase
     }
 
     #[DataProvider('phpRedisBackoffAlgorithmsProvider')]
-    public function testPhpRedisBackoffAlgorithmParsing($friendlyAlgorithmName, $expectedAlgorithm): void
+    public function testPhpRedisBackoffAlgorithmParsing(string $friendlyAlgorithmName, $expectedAlgorithm): void
     {
         $host = Env::get('REDIS_HOST', '127.0.0.1');
         $port = Env::get('REDIS_PORT', 6379);
@@ -53,7 +53,7 @@ class PhpRedisBackoffTest extends TestCase
     }
 
     #[DataProvider('phpRedisBackoffAlgorithmsProvider')]
-    public function testPhpRedisBackoffAlgorithm($friendlyAlgorithm, $expectedAlgorithm): void
+    public function testPhpRedisBackoffAlgorithm(string $friendlyAlgorithm, $expectedAlgorithm): void
     {
         $host = Env::get('REDIS_HOST', '127.0.0.1');
         $port = Env::get('REDIS_PORT', 6379);

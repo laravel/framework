@@ -183,7 +183,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
     }
 
     #[DataProvider('guessedParentRelationsDataProvider')]
-    public function testGuessesInverseRelationBasedOnParent($guessedRelation)
+    public function testGuessesInverseRelationBasedOnParent(string $guessedRelation)
     {
         $related = Double::for(Model::class);
         $related->allows('isRelation')->resolves(fn ($relation): bool => $relation === $guessedRelation);
@@ -227,7 +227,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
     }
 
     #[DataProvider('guessedParentRelationsDataProvider')]
-    public function testSetsGuessedInverseRelationBasedOnParent($guessedRelation)
+    public function testSetsGuessedInverseRelationBasedOnParent(string $guessedRelation)
     {
         $related = Double::for(Model::class);
         $related->allows('isRelation')->resolves(fn ($relation): bool => $relation === $guessedRelation);

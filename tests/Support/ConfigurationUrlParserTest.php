@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 class ConfigurationUrlParserTest extends TestCase
 {
     #[DataProvider('databaseUrls')]
-    public function testDatabaseUrlsAreParsed($config, $expectedOutput): void
+    public function testDatabaseUrlsAreParsed(string|array $config, array $expectedOutput): void
     {
         $this->assertEquals($expectedOutput, (new ConfigurationUrlParser)->parseConfiguration($config));
     }

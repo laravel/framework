@@ -1655,7 +1655,7 @@ class SupportHelpersTest extends TestCase
     }
 
     #[DataProvider('providesPregReplaceArrayData')]
-    public function testPregReplaceArray($pattern, $replacements, $subject, $expectedOutput): void
+    public function testPregReplaceArray(string $pattern, $replacements, string $subject, string $expectedOutput): void
     {
         $this->assertSame(
             $expectedOutput,

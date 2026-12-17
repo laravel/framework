@@ -288,7 +288,7 @@ class DatabaseConnectionFactoryTest extends TestCase
     }
 
     #[DataProvider('pooledPostgresEmulatePreparesProvider')]
-    public function testPooledPostgresEmulatePreparesPrecedence($baseOption, $directOption, $expectedPooledOption, $expectedDirectOption)
+    public function testPooledPostgresEmulatePreparesPrecedence(?bool $baseOption, ?bool $directOption, bool $expectedPooledOption, bool $expectedDirectOption)
     {
         $config = [
             'driver' => 'pgsql',

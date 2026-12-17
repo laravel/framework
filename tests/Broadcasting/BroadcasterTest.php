@@ -316,7 +316,7 @@ class BroadcasterTest extends TestCase
     }
 
     #[DataProvider('channelNameMatchPatternProvider')]
-    public function testChannelNameMatchPattern($channel, $pattern, $shouldMatch)
+    public function testChannelNameMatchPattern(string $channel, string $pattern, bool $shouldMatch)
     {
         $this->assertEquals($shouldMatch, $this->broadcaster->channelNameMatchesPattern($channel, $pattern));
     }
