@@ -15,6 +15,7 @@ use Rector\DeadCode\Rector\Assign\RemoveDoubleSelfAssignRector;
 use Rector\DeadCode\Rector\Assign\RemoveUnusedVariableAssignRector;
 use Rector\DeadCode\Rector\Cast\RecastingRemovalRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveNullTagValueNodeRector;
+use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedConstructorParamRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnTagRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveVoidDocblockFromMagicMethodRector;
@@ -168,6 +169,7 @@ return RectorConfig::configure()
         RemoveNonExistingVarAnnotationRector::class,
         RemoveNullPropertyInitializationRector::class,
         RemoveNullTagValueNodeRector::class,
+        RemoveUnusedConstructorParamRector::class,
         RemoveUnusedForeachKeyRector::class,
         RemoveUnusedNonEmptyArrayBeforeForeachRector::class,
         RemoveUnusedVariableAssignRector::class,

@@ -738,7 +738,7 @@ class FooJob
 
 class FooParamJob
 {
-    public function __construct($param)
+    public function __construct()
     {
     }
 }

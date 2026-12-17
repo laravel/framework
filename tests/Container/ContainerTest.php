@@ -1115,7 +1115,7 @@ class ContainerTest extends TestCase
 
 class CircularAStub
 {
-    public function __construct(CircularBStub $b)
+    public function __construct()
     {
         //
     }
@@ -1123,7 +1123,7 @@ class CircularAStub
 
 class CircularBStub
 {
-    public function __construct(CircularCStub $c)
+    public function __construct()
     {
         //
     }
@@ -1131,7 +1131,7 @@ class CircularBStub
 
 class CircularCStub
 {
-    public function __construct(CircularAStub $a)
+    public function __construct()
     {
         //
     }
