@@ -130,7 +130,7 @@ class ValidationRuleBuilderMethodTest extends TestCase
     /**
      * Provide conditional rule methods and values requiring escaping.
      */
-    public static function conditionalRuleParametersProvider()
+    public static function conditionalRuleParametersProvider(): \Iterator
     {
         foreach (['acceptedIf', 'declinedIf', 'missingIf', 'missingUnless', 'presentIf', 'presentUnless'] as $method) {
             foreach (['foo,bar', '"quoted"', 'foo"bar,baz', 'foo|bar', 'foo,bar\\', 'foo\\",bar', '\\",admin,true', ''] as $value) {

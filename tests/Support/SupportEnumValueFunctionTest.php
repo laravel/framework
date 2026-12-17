@@ -26,7 +26,7 @@ class SupportEnumValueFunctionTest extends TestCase
         $this->assertSame('laravel', enum_value(null, fn (): string => 'laravel'));
     }
 
-    public static function scalarDataProvider()
+    public static function scalarDataProvider(): \Iterator
     {
         yield [TestEnum::A, 'A'];
         yield [TestBackedEnum::A, 1];

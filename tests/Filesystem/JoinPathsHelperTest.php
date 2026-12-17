@@ -17,7 +17,7 @@ class JoinPathsHelperTest extends TestCase
         $this->assertSame($expected, $given);
     }
 
-    public static function unixDataProvider()
+    public static function unixDataProvider(): \Iterator
     {
         yield ['very/Basic/Functionality.php', join_paths('very', 'Basic', 'Functionality.php')];
         yield ['segments/get/ltrimed/by_directory/separator.php', join_paths('segments', '/get/ltrimed', '/by_directory/separator.php')];
@@ -49,7 +49,7 @@ class JoinPathsHelperTest extends TestCase
         $this->assertSame($expected, $given);
     }
 
-    public static function windowsDataProvider()
+    public static function windowsDataProvider(): \Iterator
     {
         yield ['app\Basic\Functionality.php', join_paths('app', 'Basic', 'Functionality.php')];
         yield ['segments\get\ltrimed\by_directory\separator.php', join_paths('segments', '\get\ltrimed', '\by_directory\separator.php')];

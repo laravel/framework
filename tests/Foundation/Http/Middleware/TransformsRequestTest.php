@@ -28,7 +28,7 @@ class TransformsRequestTest extends TestCase
         $this->assertSame($original, $request->json()->all());
     }
 
-    public static function middlewareProvider()
+    public static function middlewareProvider(): \Iterator
     {
         yield [TransformsRequest::class];
         yield [TrimStrings::class];
@@ -54,7 +54,7 @@ class TransformsRequestTest extends TestCase
         }
     }
 
-    public static function amplifiedInputProvider()
+    public static function amplifiedInputProvider(): \Iterator
     {
         foreach ([TransformsRequest::class, TrimStrings::class, ConvertEmptyStringsToNull::class] as $middleware) {
             foreach ([0, ' value ', '', []] as $value) {
