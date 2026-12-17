@@ -259,7 +259,7 @@ class SupportLazyCollectionTest extends TestCase
             ->all();
 
         Sleep::assertSlept(function (Duration $duration, int $index): bool {
-            $expectation = $index == 1 ? 2_000_000 : 3_000_000;
+            $expectation = $index === 1 ? 2_000_000 : 3_000_000;
 
             $this->assertEqualsWithDelta(
                 $expectation, $duration->totalMicroseconds, 1_000

@@ -3376,7 +3376,7 @@ trait ValidatesAttributes
      */
     protected function isSameType($first, $second)
     {
-        return gettype($first) == gettype($second);
+        return gettype($first) === gettype($second);
     }
 
     /**

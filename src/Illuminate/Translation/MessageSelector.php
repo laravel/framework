@@ -321,7 +321,7 @@ class MessageSelector
             case 'sr_RS':
             case 'uk':
             case 'uk_UA':
-                return (((int) $number % 10 == 1) && ((int) $number % 100 != 11)) ? 0 : ((((int) $number % 10 >= 2) && ((int) $number % 10 <= 4) && (((int) $number % 100 < 10) || ((int) $number % 100 >= 20))) ? 1 : 2);
+                return (((int) $number % 10 === 1) && ((int) $number % 100 !== 11)) ? 0 : ((((int) $number % 10 >= 2) && ((int) $number % 10 <= 4) && (((int) $number % 100 < 10) || ((int) $number % 100 >= 20))) ? 1 : 2);
             case 'cs':
             case 'cs_CZ':
             case 'sk':
@@ -332,19 +332,19 @@ class MessageSelector
                 return ($number == 1) ? 0 : (($number == 2) ? 1 : 2);
             case 'lt':
             case 'lt_LT':
-                return (((int) $number % 10 == 1) && ((int) $number % 100 != 11)) ? 0 : ((((int) $number % 10 >= 2) && (((int) $number % 100 < 10) || ((int) $number % 100 >= 20))) ? 1 : 2);
+                return (((int) $number % 10 === 1) && ((int) $number % 100 !== 11)) ? 0 : ((((int) $number % 10 >= 2) && (((int) $number % 100 < 10) || ((int) $number % 100 >= 20))) ? 1 : 2);
             case 'sl':
             case 'sl_SI':
-                return ((int) $number % 100 == 1) ? 0 : (((int) $number % 100 == 2) ? 1 : ((((int) $number % 100 == 3) || ((int) $number % 100 == 4)) ? 2 : 3));
+                return ((int) $number % 100 === 1) ? 0 : (((int) $number % 100 === 2) ? 1 : ((((int) $number % 100 === 3) || ((int) $number % 100 === 4)) ? 2 : 3));
             case 'mk':
             case 'mk_MK':
-                return ((int) $number % 10 == 1) ? 0 : 1;
+                return ((int) $number % 10 === 1) ? 0 : 1;
             case 'mt':
             case 'mt_MT':
                 return ($number == 1) ? 0 : ((($number == 0) || (((int) $number % 100 > 1) && ((int) $number % 100 < 11))) ? 1 : ((((int) $number % 100 > 10) && ((int) $number % 100 < 20)) ? 2 : 3));
             case 'lv':
             case 'lv_LV':
-                return ($number == 0) ? 0 : ((((int) $number % 10 == 1) && ((int) $number % 100 != 11)) ? 1 : 2);
+                return ($number == 0) ? 0 : ((((int) $number % 10 === 1) && ((int) $number % 100 !== 11)) ? 1 : 2);
             case 'pl':
             case 'pl_PL':
                 return ($number == 1) ? 0 : ((((int) $number % 10 >= 2) && ((int) $number % 10 <= 4) && (((int) $number % 100 < 12) || ((int) $number % 100 > 14))) ? 1 : 2);

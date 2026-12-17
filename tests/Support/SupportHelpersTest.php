@@ -191,7 +191,7 @@ class SupportHelpersTest extends TestCase
         $this->assertNull(when(false, 'Hello'));
         $this->assertSame('There', when(1 === 1, 'There')); // strict types
         $this->assertSame('There', when(1 == '1', 'There')); // loose types
-        $this->assertNull(when(1 == 2, 'There'));
+        $this->assertNull(when(1 === 2, 'There'));
         $this->assertNull(when('1', fn (): null => null));
         $this->assertNull(when(0, fn (): null => null));
         $this->assertSame('True', when([1, 2, 3, 4], 'True')); // Array
