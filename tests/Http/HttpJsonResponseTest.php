@@ -68,7 +68,7 @@ class HttpJsonResponseTest extends TestCase
         $this->assertSame($response, $response->toResponse(Request::create('/test')));
     }
 
-    public function testGetOriginalContent()
+    public function testGetOriginalContent(): void
     {
         $response = new JsonResponse(new JsonResponseTestArrayableObject);
         $this->assertInstanceOf(JsonResponseTestArrayableObject::class, $response->getOriginalContent());
