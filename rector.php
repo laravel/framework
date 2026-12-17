@@ -57,6 +57,7 @@ use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector
 use Rector\TypeDeclaration\Rector\Class_\TypedPropertyFromDocblockSetUpDefinedRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddMethodCallBasedStrictParamTypeRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddParamTypeBasedOnPHPUnitDataProviderRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\AddReturnTypeDeclarationBasedOnParentClassMethodRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddVoidReturnTypeWhereNoReturnRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanStrictReturnsRector;
@@ -102,6 +103,7 @@ $closureReturnTypeRules = [
 // public and protected method types, tests only, not to break code that extends the framework
 $testsOnlyRules = [
     AddParamTypeBasedOnPHPUnitDataProviderRector::class,
+    AddReturnTypeDeclarationBasedOnParentClassMethodRector::class,
     AddReturnTypeDeclarationFromYieldsRector::class,
     AddVoidReturnTypeWhereNoReturnRector::class,
     BoolReturnTypeFromBooleanConstReturnsRector::class,

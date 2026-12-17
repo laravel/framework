@@ -4418,7 +4418,7 @@ class StringableCastBuilder implements NativeStringable
 {
     public $cast = 'int';
 
-    public function __toString()
+    public function __toString(): string
     {
         return $this->cast;
     }

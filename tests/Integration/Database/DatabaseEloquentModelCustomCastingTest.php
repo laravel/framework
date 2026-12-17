@@ -647,7 +647,7 @@ final class Decimal
         return $this->value;
     }
 
-    public function __toString()
+    public function __toString(): string
     {
         return substr_replace($this->value, '.', -$this->scale, 0);
     }

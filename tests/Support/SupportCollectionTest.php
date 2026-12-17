@@ -3804,7 +3804,7 @@ class SupportCollectionTest extends TestCase
             ['name' => new HtmlString('Laravel'), 'url' => '1'],
             ['name' => new class()
             {
-                public function __toString()
+                public function __toString(): string
                 {
                     return 'Framework';
                 }

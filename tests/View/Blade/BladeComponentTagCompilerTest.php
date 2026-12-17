@@ -840,7 +840,7 @@ class BladeComponentTagCompilerTest extends AbstractBladeTestCase
         $this->mockViewFactory();
         $class = new class
         {
-            public function __toString()
+            public function __toString(): string
             {
                 return '<hi>';
             }

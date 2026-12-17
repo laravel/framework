@@ -5145,7 +5145,7 @@ class ValidationValidatorTest extends TestCase
         $v = new Validator($trans, [
             'x' => new class
             {
-                public function __toString()
+                public function __toString(): string
                 {
                     return 'aslsdlks';
                 }
@@ -5156,7 +5156,7 @@ class ValidationValidatorTest extends TestCase
         $v = new Validator($trans, [
             'x' => new class
             {
-                public function __toString()
+                public function __toString(): string
                 {
                     return 'foo@gmail.com';
                 }

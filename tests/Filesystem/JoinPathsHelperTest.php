@@ -28,14 +28,14 @@ class JoinPathsHelperTest extends TestCase
         yield ['1/2/3', join_paths(1, 0, 2, 3)];
         yield ['app/objecty', join_paths('app', new class()
         {
-            public function __toString()
+            public function __toString(): string
             {
                 return 'objecty';
             }
         })];
         yield ['app/0', join_paths('app', new class()
         {
-            public function __toString()
+            public function __toString(): string
             {
                 return '0';
             }
@@ -60,14 +60,14 @@ class JoinPathsHelperTest extends TestCase
         yield ['1\2\3', join_paths(1, 2, 3)];
         yield ['app\\objecty', join_paths('app', new class()
         {
-            public function __toString()
+            public function __toString(): string
             {
                 return 'objecty';
             }
         })];
         yield ['app\\0', join_paths('app', new class()
         {
-            public function __toString()
+            public function __toString(): string
             {
                 return '0';
             }
