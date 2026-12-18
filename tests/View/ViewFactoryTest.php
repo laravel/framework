@@ -2,6 +2,7 @@
 
 namespace Illuminate\Tests\View;
 
+use ArrayIterator;
 use Closure;
 use ErrorException;
 use Illuminate\Container\Container;
@@ -1029,6 +1030,60 @@ class ViewFactoryTest extends TestCase
         $this->assertEquals(2, $factory->getLoopStack()[0]['remaining']);
         $this->assertFalse($factory->getLoopStack()[0]['odd']);
         $this->assertTrue($factory->getLoopStack()[0]['even']);
+    }
+
+    public function testNestedLoopPreservesParentAndPreviousIterations()
+    {
+        $factory = $this->getFactory();
+        $factory->addLoop(['a', 'b']);
+        $factory->incrementLoopIndices();
+        $first = $factory->getLastLoop();
+        $stack = $factory->getLoopStack();
+
+        $factory->addLoop(['only']);
+        $factory->incrementLoopIndices();
+        $child = $factory->getLastLoop();
+
+        $this->assertSame(2, $child->depth);
+        $this->assertTrue($child->first);
+        $this->assertTrue($child->last);
+        $this->assertSame(0, $child->remaining);
+        $this->assertEquals($first, $child->parent);
+
+        $factory->popLoop();
+        $this->assertEquals($first, $factory->getLastLoop());
+
+        $factory->incrementLoopIndices();
+        $second = $factory->getLastLoop();
+
+        $this->assertSame(2, $second->iteration);
+        $this->assertFalse($second->first);
+        $this->assertTrue($second->last);
+        $this->assertSame(1, $first->iteration);
+        $this->assertSame(1, $child->parent->iteration);
+        $this->assertSame(1, $stack[0]['iteration']);
+
+        $factory->popLoop();
+        $this->assertNull($factory->getLastLoop());
+    }
+
+    public function testLoopCanAdvancePastItsInitialCount()
+    {
+        $factory = $this->getFactory();
+        $items = new ArrayIterator(['a']);
+        $factory->addLoop($items);
+
+        $items->append('b');
+        $loops = [];
+
+        foreach ($items as $item) {
+            $factory->incrementLoopIndices();
+            $loops[] = $factory->getLastLoop();
+        }
+
+        $this->assertTrue($loops[0]->last);
+        $this->assertSame(-1, $loops[1]->remaining);
+        $this->assertFalse($loops[1]->last);
     }
 
     public function testReachingEndOfLoop()
