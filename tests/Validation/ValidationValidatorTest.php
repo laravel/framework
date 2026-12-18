@@ -5237,6 +5237,13 @@ class ValidationValidatorTest extends TestCase
 
         $v = new Validator($trans, ['x' => 'http://localhost'], ['x' => 'url']);
         $this->assertTrue($v->passes());
+
+        // Protocols are matched literally
+        $v = new Validator($trans, ['x' => 'git+ssh://git@github.com/laravel/framework.git'], ['x' => 'url:https,git+ssh']);
+        $this->assertTrue($v->passes());
+
+        $v = new Validator($trans, ['x' => 'gitssh://github.com/laravel/framework.git'], ['x' => 'url:https,git+ssh']);
+        $this->assertFalse($v->passes());
     }
 
     #[DataProvider('validUrls')]
