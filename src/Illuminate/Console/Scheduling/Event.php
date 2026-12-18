@@ -218,6 +218,10 @@ class Event
     {
         $env = ['__LARAVEL_CONTEXT' => json_encode($container[Repository::class]->dehydrate())];
 
+        if ($this->runInBackground) {
+            $env['__LARAVEL_SCHEDULE_STARTED_AT'] = microtime(true);
+        }
+
         if (laravel_cloud() && (int) ($_ENV['SHELL_VERBOSITY'] ?? $_SERVER['SHELL_VERBOSITY'] ?? getenv('SHELL_VERBOSITY')) < 0) {
             $env['SHELL_VERBOSITY'] = false;
         }
