@@ -9437,6 +9437,10 @@ class ValidationValidatorTest extends TestCase
             ['zf6f8cb0-c57d-11e1-9b21-0800200c9a66', 'uuid:1', false],
             ['zf6f8cb0-c57d-11e1-9b21-0800200c9a66', 'uuid:4', false],
             ['zf6f8cb0-c57d-11e1-9b21-0800200c9a66', 'uuid:42', false],
+            ['{a0a2a2d2-0b87-4a18-83f2-2529882be2de}', 'uuid', false],
+            ['{a0a2a2d2-0b87-4a18-83f2-2529882be2de}', 'uuid:4', false],
+            ['urn:uuid:a0a2a2d2-0b87-4a18-83f2-2529882be2de', 'uuid:4', false],
+            ['a0a2a2d20b874a1883f22529882be2de', 'uuid:4', false],
         ];
     }
 
