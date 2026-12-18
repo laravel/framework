@@ -1622,6 +1622,15 @@ class SupportHelpersTest extends TestCase
         ];
     }
 
+    public function testPregReplaceArrayConsumesMixedKeysAndNullsInOrder(): void
+    {
+        $replacements = [42 => 'A', 'second' => null, 7 => 'C', 3 => false, 'last' => '0'];
+        next($replacements);
+
+        $this->assertSame('A||C||0|', preg_replace_array('/%s/', $replacements, '%s|%s|%s|%s|%s|%s'));
+        $this->assertSame('second', key($replacements));
+    }
+
     #[DataProvider('providesPregReplaceArrayData')]
     public function testPregReplaceArray($pattern, $replacements, $subject, $expectedOutput): void
     {
