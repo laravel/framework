@@ -203,6 +203,44 @@ class HttpRequestTest extends TestCase
         $this->assertTrue($request->fullUrlIs('*'));
     }
 
+    public function testPathAndFullUrlMatchingAcceptIterablePatterns(): void
+    {
+        $request = Request::create('https://example.com/foo%20bar?page=1');
+
+        $this->assertTrue($request->is('other', ['missing', 'foo bar']));
+        $this->assertTrue($request->fullUrlIs('other', ['missing', 'https://example.com/foo%20bar?page=*']));
+    }
+
+    public function testPathAndFullUrlMatchingOnlyResolveValuesForPatternsChecked(): void
+    {
+        $request = new class extends Request
+        {
+            public int $paths = 0;
+
+            public int $urls = 0;
+
+            public function decodedPath()
+            {
+                return 'path/'.++$this->paths;
+            }
+
+            public function fullUrl()
+            {
+                return 'https://example.com/'.++$this->urls;
+            }
+        };
+
+        $this->assertFalse($request->is());
+        $this->assertFalse($request->fullUrlIs());
+        $this->assertSame(0, $request->paths);
+        $this->assertSame(0, $request->urls);
+
+        $this->assertTrue($request->is('missing', 'path/2', 'other'));
+        $this->assertTrue($request->fullUrlIs('missing', 'https://example.com/2', 'other'));
+        $this->assertSame(2, $request->paths);
+        $this->assertSame(2, $request->urls);
+    }
+
     public function testRouteIsMethod(): void
     {
         $request = Request::create('/foo/bar');
