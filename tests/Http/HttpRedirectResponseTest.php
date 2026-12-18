@@ -12,6 +12,7 @@ use Illuminate\Support\MessageBag;
 use Illuminate\Support\ViewErrorBag;
 use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
+use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Cookie;
 
@@ -198,6 +199,109 @@ class HttpRedirectResponseTest extends TestCase
         $response->enforceSameOrigin('fallback', validatePort: false);
 
         $this->assertSame('https://example.com:1/foo/bar', $response->getTargetUrl());
+    }
+
+    #[DataProvider('crossOriginTargetUrlProvider')]
+    public function testEnforceSameOriginFallsBackWhenBrowsersWouldResolveTargetToAnotherOrigin(string $url)
+    {
+        $response = new RedirectResponse('https://example.com');
+        $response->setTargetUrl($url);
+        $response->setRequest(Request::create('https://example.com/baz/buzz'));
+        $response->enforceSameOrigin('fallback');
+
+        $this->assertSame('fallback', $response->getTargetUrl());
+        $this->assertSame('fallback', $response->headers->get('Location'));
+    }
+
+    public static function crossOriginTargetUrlProvider(): array
+    {
+        return [
+            'backslash before userinfo delimiter' => ['https://evil.com\@example.com/foo'],
+            'backslashes after scheme' => ['https:\\\\evil.com'],
+            'leading backslashes' => ['\\\\evil.com'],
+            'slash backslash' => ['/\evil.com'],
+            'scheme-relative' => ['//evil.com'],
+            'tab in host' => ["https://example.com\t.evil.com/"],
+            'other host' => ['https://evil.com'],
+            'subdomain of another host' => ['https://example.com.evil.com'],
+            'internationalized lookalike host' => ['https://exämple.com'],
+            'unparsable' => ['http://[::1'],
+            'javascript' => ['javascript:alert(1)'],
+            'mailto' => ['mailto:user@example.com'],
+        ];
+    }
+
+    #[DataProvider('sameOriginTargetUrlProvider')]
+    public function testEnforceSameOriginReplacesTargetWithSerializedUrl(string $url, string $expected)
+    {
+        $response = new RedirectResponse('https://example.com');
+        $response->setTargetUrl($url);
+        $response->setRequest(Request::create('https://example.com/baz/buzz'));
+        $response->enforceSameOrigin('fallback');
+
+        $this->assertSame($expected, $response->getTargetUrl());
+        $this->assertSame($expected, $response->headers->get('Location'));
+    }
+
+    public static function sameOriginTargetUrlProvider(): array
+    {
+        return [
+            'no path' => ['https://example.com', 'https://example.com/'],
+            'path, query and fragment' => ['https://example.com/foo?bar=baz#qux', 'https://example.com/foo?bar=baz#qux'],
+            'absolute path' => ['/dashboard', 'https://example.com/dashboard'],
+            'relative path' => ['dashboard?foo=bar', 'https://example.com/baz/dashboard?foo=bar'],
+            'query only' => ['?foo=bar', 'https://example.com/baz/buzz?foo=bar'],
+            'fragment only' => ['#foo', 'https://example.com/baz/buzz#foo'],
+            'scheme-relative to same host' => ['//example.com/foo', 'https://example.com/foo'],
+            'same-scheme relative' => ['https:foo', 'https://example.com/baz/foo'],
+            'user information' => ['https://user@example.com/foo', 'https://example.com/foo'],
+            'user information with password' => ['https://user:secret@example.com/foo', 'https://example.com/foo'],
+            'host in userinfo' => ['https://evil.com@example.com/foo', 'https://example.com/foo'],
+            'percent-encoded backslash in userinfo' => ['https://evil.com%5C@example.com/foo', 'https://example.com/foo'],
+            'tab in userinfo' => ["https://evil.com\t@example.com/foo", 'https://example.com/foo'],
+            'leading whitespace' => [' https://example.com/foo', 'https://example.com/foo'],
+            'uppercase scheme and host' => ['HTTPS://EXAMPLE.COM/Foo', 'https://example.com/Foo'],
+            'default port' => ['https://example.com:443/foo', 'https://example.com/foo'],
+            'path starting with double slash' => ['https://example.com//evil.com', 'https://example.com//evil.com'],
+            'non-ascii path' => ['https://example.com/café', 'https://example.com/caf%C3%A9'],
+        ];
+    }
+
+    public function testEnforceSameOriginKeepsTargetSchemeWhenSchemeValidationIsDisabled()
+    {
+        $response = new RedirectResponse('http://user@example.com/foo');
+        $response->setRequest(Request::create('https://example.com/baz/buzz'));
+        $response->enforceSameOrigin('fallback', validateScheme: false);
+
+        $this->assertSame('http://example.com/foo', $response->getTargetUrl());
+    }
+
+    public function testEnforceSameOriginFallsBackForNonHttpSchemeWhenSchemeValidationIsDisabled()
+    {
+        $response = new RedirectResponse('https://example.com');
+        $response->setTargetUrl('javascript://example.com/%0Aalert(1)');
+        $response->setRequest(Request::create('https://example.com/baz/buzz'));
+        $response->enforceSameOrigin('fallback', validateScheme: false);
+
+        $this->assertSame('fallback', $response->getTargetUrl());
+    }
+
+    public function testEnforceSameOriginWithIpv6Host()
+    {
+        $response = new RedirectResponse('https://user@[::1]:8000/foo');
+        $response->setRequest(Request::create('https://[::1]:8000/baz/buzz'));
+        $response->enforceSameOrigin('fallback');
+
+        $this->assertSame('https://[::1]:8000/foo', $response->getTargetUrl());
+    }
+
+    public function testEnforceSameOriginWithInternationalizedHost()
+    {
+        $response = new RedirectResponse('https://exämple.com/foo');
+        $response->setRequest(Request::create('https://xn--exmple-cua.com/baz/buzz'));
+        $response->enforceSameOrigin('fallback');
+
+        $this->assertSame('https://xn--exmple-cua.com/foo', $response->getTargetUrl());
     }
 
     public function testSettersGettersOnRequest()
