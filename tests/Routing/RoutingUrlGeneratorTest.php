@@ -847,6 +847,58 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertTrue($url->hasValidSignature($request, ignoreQuery: fn ($parameter) => $parameter === 'tampered'));
     }
 
+    #[TestWith(['user.id'])]
+    #[TestWith(['user+id'])]
+    #[TestWith(['user%5Fid'])]
+    #[TestWith(['user_%69d'])]
+    #[TestWith(['user[id'])]
+    #[TestWith(['+user_id'])]
+    #[TestWith(['user_id%00x'])]
+    public function testSignedUrlIgnoreQueryClosureReceivesResolvedParameterNames(string $alias)
+    {
+        $url = new UrlGenerator(
+            $routes = new RouteCollection,
+            Request::create('http://www.foo.com/')
+        );
+        $url->setKeyResolver(fn () => 'secret');
+
+        $routes->add(new Route(['GET'], 'foo', ['as' => 'foo', fn () => '']));
+
+        $ignoreQuery = fn ($parameter) => ! in_array($parameter, ['user_id', 'expires'], true);
+
+        $signedUrl = $url->temporarySignedRoute('foo', Carbon::now()->addMinutes(5), ['user_id' => 1]);
+
+        $this->assertTrue($url->hasValidSignature(Request::create($signedUrl.'&utm_source=newsletter'), ignoreQuery: $ignoreQuery));
+
+        $request = Request::create($signedUrl.'&'.$alias.'=2');
+
+        $this->assertSame('2', $request->query('user_id'));
+        $this->assertFalse($url->hasValidSignature($request, ignoreQuery: $ignoreQuery));
+    }
+
+    #[TestWith(['exp%69res'])]
+    #[TestWith(['+expires'])]
+    #[TestWith(['expires%00x'])]
+    public function testSignedUrlIgnoreQueryClosureCannotExtendExpiryWithAliasedParameter(string $alias)
+    {
+        $url = new UrlGenerator(
+            $routes = new RouteCollection,
+            Request::create('http://www.foo.com/')
+        );
+        $url->setKeyResolver(fn () => 'secret');
+
+        $routes->add(new Route(['GET'], 'foo', ['as' => 'foo', fn () => '']));
+
+        $ignoreQuery = fn ($parameter) => ! in_array($parameter, ['expires'], true);
+
+        $expires = (string) Carbon::now()->addDays(5)->getTimestamp();
+
+        $request = Request::create($url->temporarySignedRoute('foo', Carbon::now()->addMinutes(5)).'&'.$alias.'='.$expires);
+
+        $this->assertSame($expires, $request->query('expires'));
+        $this->assertFalse($url->hasValidSignature($request, ignoreQuery: $ignoreQuery));
+    }
+
     public function testNumericQueryParametersAreUrlEncoded()
     {
         $url = new UrlGenerator(
