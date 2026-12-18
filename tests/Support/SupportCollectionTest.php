@@ -1730,6 +1730,24 @@ class SupportCollectionTest extends TestCase
     }
 
     #[DataProvider('collectionClassProvider')]
+    public function testDuplicatesPreserveSparseKeysAndNullValues($collection)
+    {
+        $items = $collection::make([
+            4 => 'first',
+            'again' => 'first',
+            12 => null,
+            16 => 'second',
+            'last' => null,
+            25 => 'second',
+        ]);
+
+        $expected = ['again' => 'first', 'last' => null, 25 => 'second'];
+
+        $this->assertSame($expected, $items->duplicates()->all());
+        $this->assertSame($expected, $items->duplicatesStrict()->all());
+    }
+
+    #[DataProvider('collectionClassProvider')]
     public function testDuplicatesWithKey($collection)
     {
         $items = [['framework' => 'vue'], ['framework' => 'laravel'], ['framework' => 'laravel']];
