@@ -469,6 +469,23 @@ class SessionStoreTest extends TestCase
         $this->assertFalse($session->has('bar'));
     }
 
+    public function testForgetPrefersLiteralKeysWhenRemovingMixedKeys()
+    {
+        $session = $this->getSession();
+        $session->getHandler()->expects('read')->with($this->getSessionId())->returns(serialize([
+            'user' => 'Taylor',
+            'settings.theme' => 'dark',
+            'settings' => ['theme' => 'light', 'locale' => 'en'],
+        ]));
+        $session->start();
+
+        $session->forget([SessionTestKey::User, 'settings.theme', 'settings.locale']);
+
+        $this->assertFalse($session->exists('user'));
+        $this->assertSame('light', $session->get('settings.theme'));
+        $this->assertSame(['theme' => 'light'], $session->get('settings'));
+    }
+
     public function testSetPreviousUrl()
     {
         $session = $this->getSession();
@@ -506,6 +523,36 @@ class SessionStoreTest extends TestCase
         $this->assertSame('Taylor', $session->pull('name'));
         $this->assertSame('Taylor Otwell', $session->pull('name', 'Taylor Otwell'));
         $this->assertNull($session->pull('name'));
+    }
+
+    public function testKeyChecksWithEmptyLists()
+    {
+        $session = $this->getSession();
+
+        $this->assertTrue($session->exists([]));
+        $this->assertTrue($session->has([]));
+        $this->assertFalse($session->hasAny([]));
+    }
+
+    public function testKeyChecksShortCircuitUsingGet()
+    {
+        $session = new class(...$this->getMocks()) extends Store
+        {
+            public array $lookups = [];
+
+            public function get($key, $default = null)
+            {
+                $this->lookups[] = $key;
+
+                return parent::get($key, $default);
+            }
+        };
+        $session->put(['nullable' => null, 'count' => 0]);
+
+        $this->assertFalse($session->exists('nullable', 'missing', 'count'));
+        $this->assertFalse($session->has(['nullable', 'count']));
+        $this->assertTrue($session->hasAny(['count', 'missing']));
+        $this->assertSame(['nullable', 'missing', 'nullable', 'count'], $session->lookups);
     }
 
     public function testKeyHas()

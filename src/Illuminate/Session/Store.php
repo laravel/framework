@@ -6,7 +6,6 @@ use BackedEnum;
 use Closure;
 use Illuminate\Contracts\Session\Session;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Date;
 use Illuminate\Support\MessageBag;
@@ -282,11 +281,10 @@ class Store implements Session
      */
     public function exists($key)
     {
+        $keys = is_array($key) ? $key : func_get_args();
         $placeholder = new stdClass;
 
-        return (new Collection(is_array($key) ? $key : func_get_args()))->doesntContain(function ($key) use ($placeholder): bool {
-            return $this->get($key, $placeholder) === $placeholder;
-        });
+        return array_all($keys, fn ($key): bool => $this->get($key, $placeholder) !== $placeholder);
     }
 
     /**
@@ -308,9 +306,9 @@ class Store implements Session
      */
     public function has($key)
     {
-        return (new Collection(is_array($key) ? $key : func_get_args()))->doesntContain(function ($key): bool {
-            return is_null($this->get($key));
-        });
+        $keys = is_array($key) ? $key : func_get_args();
+
+        return array_all($keys, fn ($key): bool => ! is_null($this->get($key)));
     }
 
     /**
@@ -321,9 +319,9 @@ class Store implements Session
      */
     public function hasAny($key)
     {
-        return (new Collection(is_array($key) ? $key : func_get_args()))->contains(function ($key): bool {
-            return ! is_null($this->get($key));
-        });
+        $keys = is_array($key) ? $key : func_get_args();
+
+        return array_any($keys, fn ($key): bool => ! is_null($this->get($key)));
     }
 
     /**
@@ -582,7 +580,7 @@ class Store implements Session
      */
     public function forget($keys)
     {
-        Arr::forget($this->attributes, (new Collection((array) $keys))->map(fn ($key) => enum_value($key))->all());
+        Arr::forget($this->attributes, array_map(enum_value(...), (array) $keys));
     }
 
     /**
