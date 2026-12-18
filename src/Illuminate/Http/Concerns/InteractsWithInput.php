@@ -127,6 +127,9 @@ trait InteractsWithInput
                 } elseif (is_array($inputValue) && is_array($value)) {
                     // Recursively merge nested arrays
                     $input[$key] = $this->mergeFilesWithInput($inputValue, $value);
+                } elseif (is_array($value)) {
+                    // Nested files must still be validated
+                    $input[$key] = $value;
                 }
             } else {
                 $input[$key] = $value;

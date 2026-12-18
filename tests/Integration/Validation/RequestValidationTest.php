@@ -113,4 +113,23 @@ class RequestValidationTest extends TestCase
         // But the file should still be accessible via file()
         $this->assertInstanceOf(UploadedFile::class, $request->file('field'));
     }
+
+    public function testValidateNullableNestedFileWithNonEmptyScalarInputFails(): void
+    {
+        $file = new SymfonyUploadedFile(__FILE__, 'avatar.jpg');
+
+        $request = Request::create('/', 'POST', ['user' => '1'], [], [
+            'user' => ['avatar' => $file],
+        ]);
+
+        $validationData = $request->all();
+        $this->assertInstanceOf(UploadedFile::class, $validationData['user']['avatar']);
+
+        try {
+            $request->validate(['user.avatar' => 'nullable|image']);
+            $this->fail('Expected ValidationException for file that is not an image');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('user.avatar', $e->errors());
+        }
+    }
 }

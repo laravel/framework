@@ -1099,6 +1099,34 @@ class HttpRequestTest extends TestCase
         $this->assertInstanceOf(UploadedFile::class, $result['profile']['bio']);
     }
 
+    public function testAllInputAllowsNestedFileToReplaceNonEmptyScalar(): void
+    {
+        $file = new SymfonyUploadedFile(__FILE__, 'avatar.jpg');
+        $request = Request::create('/', 'POST', ['user' => '1'], [], [
+            'user' => ['avatar' => $file],
+        ]);
+
+        $result = $request->all();
+
+        $this->assertIsArray($result['user']);
+        $this->assertInstanceOf(UploadedFile::class, $result['user']['avatar']);
+        $this->assertSame('avatar.jpg', $result['user']['avatar']->getClientOriginalName());
+    }
+
+    public function testAllInputAllowsFileListToReplaceNonEmptyScalar(): void
+    {
+        $file = new SymfonyUploadedFile(__FILE__, 'a.jpg');
+        $request = Request::create('/', 'POST', ['attachments' => '1'], [], [
+            'attachments' => [0 => $file],
+        ]);
+
+        $result = $request->all();
+
+        $this->assertIsArray($result['attachments']);
+        $this->assertInstanceOf(UploadedFile::class, $result['attachments'][0]);
+        $this->assertSame('a.jpg', $result['attachments'][0]->getClientOriginalName());
+    }
+
     public function testInputWithEmptyFilename(): void
     {
         $invalidFiles = [
