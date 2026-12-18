@@ -3,6 +3,8 @@
 namespace Illuminate\Http\Resources\JsonApi;
 
 use BadMethodCallException;
+use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Eloquent\Relations\Concerns\AsPivot;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
@@ -86,6 +88,35 @@ class JsonApiResource extends JsonResource
         }
 
         return $this->toArray($request);
+    }
+
+    /**
+     * Transform the resource into an array.
+     *
+     * Loaded relationships of a model are left out, as they belong in the resource's "relationships". Pivot
+     * relations are kept, since they are not resolved as relationships of the resource.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @return array
+     */
+    #[\Override]
+    public function toArray(Request $request)
+    {
+        if (! $this->resource instanceof Model) {
+            return parent::toArray($request);
+        }
+
+        $relations = $this->resource->getRelations();
+
+        $this->resource->setRelations(array_filter(
+            $relations, fn ($relation) => $relation instanceof Model && isset(class_uses_recursive($relation)[AsPivot::class])
+        ));
+
+        try {
+            return $this->resource->toArray();
+        } finally {
+            $this->resource->setRelations($relations);
+        }
     }
 
     /**
