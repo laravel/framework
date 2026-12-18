@@ -31,6 +31,8 @@ use Illuminate\Routing\Events\ResponsePrepared;
 use Illuminate\Routing\Events\Routing;
 use Illuminate\Routing\Exceptions\UrlGenerationException;
 use Illuminate\Routing\Middleware\SubstituteBindings;
+use Illuminate\Routing\Middleware\ThrottleRequests;
+use Illuminate\Routing\Middleware\ThrottleRequestsWithRedis;
 use Illuminate\Routing\ResourceRegistrar;
 use Illuminate\Routing\Route;
 use Illuminate\Routing\RouteCollection;
@@ -396,6 +398,30 @@ class RoutingRouteTest extends TestCase
         $this->assertTrue($_SERVER['__middleware.group']);
 
         unset($_SERVER['__middleware.group']);
+    }
+
+    public function testMiddlewareGroupsAreExpandedForBothTheStackAndExclusions(): void
+    {
+        $router = $this->getRouter();
+        $router->aliasMiddleware('two', RoutingTestMiddlewareGroupTwo::class);
+        $router->middlewareGroup('first', [RoutingTestMiddlewareGroupOne::class, 'two:abigail']);
+        $router->middlewareGroup('web', ['first', 'two:taylor']);
+        $closure = fn ($request, $next) => $next($request);
+
+        $this->assertSame([
+            RoutingTestMiddlewareGroupTwo::class.':taylor',
+            $closure,
+        ], $router->resolveMiddleware(['web', 'inline' => $closure, 'two:taylor'], ['first']));
+    }
+
+    public function testExcludingParentMiddlewarePreservesParameterizedMiddleware(): void
+    {
+        $router = $this->getRouter();
+        $router->aliasMiddleware('throttle', ThrottleRequestsWithRedis::class);
+
+        $this->assertSame([
+            ThrottleRequestsWithRedis::class.':60,1',
+        ], $router->resolveMiddleware(['throttle', 'throttle:60,1'], [ThrottleRequests::class]));
     }
 
     public function testMiddlewareGroupsCannotReferenceItself(): void
