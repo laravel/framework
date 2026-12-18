@@ -733,6 +733,14 @@ class SupportStrTest extends TestCase
         $this->assertFalse(Str::isUrl('http:///path'));
     }
 
+    public function testIsUrlWithProtocolsThatContainRegexCharacters()
+    {
+        $this->assertTrue(Str::isUrl('git+https://github.com/laravel/framework.git', ['git+https']));
+        $this->assertFalse(Str::isUrl('gitttthttps://github.com/laravel/framework.git', ['git+https']));
+        $this->assertTrue(Str::isUrl('iris.beep://example.com', ['iris.beep']));
+        $this->assertFalse(Str::isUrl('iris-beep://example.com', ['iris.beep']));
+    }
+
     #[DataProvider('validUuidList')]
     public function testIsUuidWithValidUuid($uuid): void
     {
