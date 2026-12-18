@@ -146,7 +146,8 @@ class DebounceLock
      */
     public function getMaxDebounceWait($job)
     {
-        return $this->getAttributeInstance($job, DebounceFor::class)?->maxWait ?? null;
+        return $job->debounceMaxWait
+            ?? $this->getAttributeInstance($job, DebounceFor::class)?->maxWait;
     }
 
     /**

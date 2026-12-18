@@ -291,6 +291,20 @@ class DebouncedJobTest extends QueueTestCase
         $this->assertEquals(0, $job->delay);
     }
 
+    public function testMaxDebounceWaitCanBeSetWithAProperty(): void
+    {
+        $this->markTestSkippedWhenUsingQueueDrivers(['sync', 'beanstalkd']);
+
+        dispatch(new DebouncedWithMaxWaitPropertyJob('entity-1'));
+
+        $this->travelTo(Carbon::now()->addSeconds(61));
+        $job = new DebouncedWithMaxWaitPropertyJob('entity-1');
+        $pending = dispatch($job);
+        unset($pending);
+
+        $this->assertEquals(0, $job->delay);
+    }
+
     public function testMaxDebounceWaitStartsOverAfterTheDebouncedJobRuns(): void
     {
         $this->markTestSkippedWhenUsingQueueDrivers(['beanstalkd']);
@@ -506,6 +520,28 @@ class DebouncedWithMaxWaitJob implements ShouldQueue
     public function handle(): void
     {
         static::$handleCount++;
+    }
+}
+
+class DebouncedWithMaxWaitPropertyJob implements ShouldQueue
+{
+    use InteractsWithQueue, Queueable, Dispatchable;
+
+    public $debounceFor = 30;
+
+    public $debounceMaxWait = 60;
+
+    public function __construct(public string $entityId)
+    {
+    }
+
+    public function debounceId(): string
+    {
+        return $this->entityId;
+    }
+
+    public function handle(): void
+    {
     }
 }
 
