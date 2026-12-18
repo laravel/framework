@@ -91,7 +91,7 @@ class SortedMiddleware extends Collection
      */
     protected function middlewareNames($middleware)
     {
-        $stripped = head(explode(':', $middleware));
+        $stripped = str_contains($middleware, ':') ? explode(':', $middleware, 2)[0] : $middleware;
 
         yield $stripped;
 
