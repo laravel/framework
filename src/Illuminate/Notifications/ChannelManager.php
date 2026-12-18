@@ -73,17 +73,6 @@ class ChannelManager extends Manager implements DispatcherContract, FactoryContr
     }
 
     /**
-     * Get a driver instance.
-     *
-     * @param  \UnitEnum|string|null  $driver
-     * @return mixed
-     */
-    public function driver($driver = null)
-    {
-        return parent::driver($driver);
-    }
-
-    /**
      * Create an instance of the database driver.
      *
      * @return \Illuminate\Notifications\Channels\DatabaseChannel
