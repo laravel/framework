@@ -83,15 +83,11 @@ class FilesystemServiceProvider extends ServiceProvider
             return;
         }
 
-        foreach ($this->app['config']['filesystems.disks'] ?? [] as $disk => $config) {
-            if (! $this->shouldServeFiles($config)) {
-                continue;
-            }
-
-            $this->app->booted(function ($app) use ($disk, $config) {
-                $uri = isset($config['url'])
-                    ? rtrim(parse_url($config['url'])['path'], '/')
-                    : '/storage';
+        collect($this->app['config']['filesystems.disks'] ?? [])
+            ->filter($this->shouldServeFiles(...))
+            ->sort($this->uriComparator(...))
+            ->each(fn ($config, $disk) => $this->app->booted(function ($app) use ($disk, $config) {
+                $uri = $this->serveFilesUri($config);
 
                 $isProduction = $app->isProduction();
 
@@ -110,8 +106,7 @@ class FilesystemServiceProvider extends ServiceProvider
                         $isProduction
                     ))($request, $path);
                 })->where('path', '.*')->name('storage.'.$disk.'.upload');
-            });
-        }
+            }));
     }
 
     /**
@@ -123,6 +118,43 @@ class FilesystemServiceProvider extends ServiceProvider
     protected function shouldServeFiles(array $config)
     {
         return $config['driver'] === 'local' && ($config['serve'] ?? false);
+    }
+
+    /**
+     * Compare disk configurations by descending URI length, then lexicographically.
+     *
+     * @param  array{url?: string}  $firstConfig
+     * @param  array{url?: string}  $secondConfig
+     * @return int
+     *
+     * @throws \InvalidArgumentException When the compared disks have the same serving URI.
+     */
+    protected function uriComparator(array $firstConfig, array $secondConfig)
+    {
+        $firstUri = $this->serveFilesUri($firstConfig);
+        $secondUri = $this->serveFilesUri($secondConfig);
+
+        throw_if(
+            $firstUri === $secondUri,
+            new \InvalidArgumentException('Conflict serve URI between disks')
+        );
+
+        return (mb_strlen($secondUri) - mb_strlen($firstUri)) ?: strcmp($firstUri, $secondUri);
+    }
+
+    /**
+     * Get the serving URI from the disk URL path, defaulting to /storage.
+     *
+     * @param  array{url?: string}  $config
+     * @return string
+     *
+     * @phpstan-return (array{url: string} ? string : '/storage')
+     */
+    protected function serveFilesUri(array $config)
+    {
+        return isset($config['url'])
+            ? rtrim(parse_url($config['url'], PHP_URL_PATH), '/')
+            : '/storage';
     }
 
     /**
