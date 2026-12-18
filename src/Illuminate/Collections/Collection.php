@@ -375,15 +375,16 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
     {
         $items = $this->map($this->valueRetriever($callback));
 
-        $uniqueItems = $items->unique(null, $strict);
+        $uniqueItems = array_values($items->unique(null, $strict)->all());
+        $index = 0;
 
         $compare = $this->duplicateComparator($strict);
 
         $duplicates = $this->newInstance();
 
         foreach ($items as $key => $value) {
-            if ($uniqueItems->isNotEmpty() && $compare($value, $uniqueItems->first())) {
-                $uniqueItems->shift();
+            if (array_key_exists($index, $uniqueItems) && $compare($value, $uniqueItems[$index])) {
+                $index++;
             } else {
                 $duplicates[$key] = $value;
             }
