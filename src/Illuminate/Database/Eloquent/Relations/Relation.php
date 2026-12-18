@@ -371,8 +371,6 @@ abstract class Relation implements BuilderContract
             return $key ? $value->getAttribute($key) : $value->getKey();
         })->values();
 
-        // Integer keys have unique string representations, so we can avoid
-        // scanning all previously seen keys for each strict comparison.
         if (array_all($keys->all(), fn ($key) => is_int($key))) {
             $keys = new BaseCollection(array_unique($keys->all(), SORT_STRING));
         } else {
