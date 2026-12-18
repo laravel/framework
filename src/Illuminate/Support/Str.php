@@ -692,12 +692,12 @@ class Str
      */
     public static function isUuid($value, $version = null)
     {
-        if (! is_string($value)) {
+        if (! is_string($value) || preg_match('/^[\da-fA-F]{8}-[\da-fA-F]{4}-[\da-fA-F]{4}-[\da-fA-F]{4}-[\da-fA-F]{12}$/D', $value) !== 1) {
             return false;
         }
 
         if ($version === null) {
-            return preg_match('/^[\da-fA-F]{8}-[\da-fA-F]{4}-[\da-fA-F]{4}-[\da-fA-F]{4}-[\da-fA-F]{12}$/D', $value) > 0;
+            return true;
         }
 
         $factory = new UuidFactory;
