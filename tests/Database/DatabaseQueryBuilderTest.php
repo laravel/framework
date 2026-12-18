@@ -48,6 +48,7 @@ use RuntimeException;
 use stdClass;
 
 use function count;
+use function in_array;
 
 include_once 'Fixtures/Enums/Enums.php';
 
@@ -1942,13 +1943,6 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select * from "users" where (to_tsvector(\'greek\', "body")) @@ plainto_tsquery(\'greek\', ?)', $builder->toSql());
         $this->assertEquals(['Hello World'], $builder->getBindings());
 
-        foreach (['esperanto', 'estonian', 'polish'] as $language) {
-            $builder = $this->getPostgresBuilderWithProcessor();
-            $builder->select('*')->from('users')->whereFullText('body', 'Hello World', ['language' => $language]);
-            $this->assertSame('select * from "users" where (to_tsvector(\''.$language.'\', "body")) @@ plainto_tsquery(\''.$language.'\', ?)', $builder->toSql());
-            $this->assertEquals(['Hello World'], $builder->getBindings());
-        }
-
         $builder = $this->getPostgresBuilderWithProcessor();
         $builder->select('*')->from('users')->whereFullText('body', 'Hello World', ['mode' => 'plain']);
         $this->assertSame('select * from "users" where (to_tsvector(\'english\', "body")) @@ plainto_tsquery(\'english\', ?)', $builder->toSql());
@@ -1998,6 +1992,20 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->select('*')->from('users')->whereFullText(['tsv_title', 'tsv_body'], 'Car Plane', ['vector' => true]);
         $this->assertSame('select * from "users" where ("tsv_title" || "tsv_body") @@ plainto_tsquery(\'english\', ?)', $builder->toSql());
         $this->assertEquals(['Car Plane'], $builder->getBindings());
+    }
+
+    public function testWhereFulltextPostgresOnlyUsesLanguagesShippedByTheServer(): void
+    {
+        foreach (['17.6' => [], '18.1' => ['estonian'], '19.0' => ['esperanto', 'estonian', 'polish']] as $version => $shipped) {
+            foreach (['esperanto', 'estonian', 'polish'] as $language) {
+                $builder = $this->getPostgresBuilderWithProcessor();
+                $builder->getConnection()->allows('reconnectIfMissingConnection');
+                $builder->getConnection()->allows('getServerVersion')->returns($version);
+                $builder->select('*')->from('users')->whereFullText('body', 'Hello World', ['language' => $language]);
+                $expected = in_array($language, $shipped) ? $language : 'english';
+                $this->assertSame('select * from "users" where (to_tsvector(\''.$expected.'\', "body")) @@ plainto_tsquery(\''.$expected.'\', ?)', $builder->toSql());
+            }
+        }
     }
 
     public function testWhereAll()
