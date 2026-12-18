@@ -114,7 +114,7 @@ class Validator implements ValidatorContract
     protected $implicitAttributes = [];
 
     /**
-     * The cached sets of expanded wildcard attributes indexed by type and name.
+     * The first matching wildcard for each expanded attribute, indexed by type and name.
      *
      * @var array|null
      */
@@ -831,21 +831,17 @@ class Validator implements ValidatorContract
      */
     protected function getPrimaryAttribute($attribute)
     {
-        foreach ($this->implicitAttributes as $unparsed => $parsed) {
-            if (! isset($this->implicitAttributeKeys[$unparsed])) {
-                $this->implicitAttributeKeys[$unparsed] = [];
+        if (is_null($this->implicitAttributeKeys)) {
+            $this->implicitAttributeKeys = [];
 
+            foreach ($this->implicitAttributes as $unparsed => $parsed) {
                 foreach ($parsed as $expanded) {
-                    $this->implicitAttributeKeys[$unparsed][gettype($expanded)][$expanded] = true;
+                    $this->implicitAttributeKeys[gettype($expanded)][$expanded] ??= $unparsed;
                 }
-            }
-
-            if (isset($this->implicitAttributeKeys[$unparsed][gettype($attribute)][$attribute])) {
-                return $unparsed;
             }
         }
 
-        return $attribute;
+        return $this->implicitAttributeKeys[gettype($attribute)][$attribute] ?? $attribute;
     }
 
     /**
