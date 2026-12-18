@@ -250,16 +250,18 @@ class ComponentAttributeBag implements Arrayable, ArrayAccess, IteratorAggregate
                 : $value;
         }, $attributeDefaults);
 
-        [$appendableAttributes, $nonAppendableAttributes] = (new Collection($this->attributes))
-            ->partition(function ($value, $key) use ($attributeDefaults): bool {
-                return $key === 'class' || $key === 'style' || (
-                    isset($attributeDefaults[$key]) &&
-                    $attributeDefaults[$key] instanceof AppendableAttributeValue
-                );
-            });
+        $appendableAttributes = $nonAppendableAttributes = [];
 
-        $attributes = $appendableAttributes->mapWithKeys(function ($value, $key) use ($attributeDefaults, $escape): array {
-            $defaultsValue = isset($attributeDefaults[$key]) && $attributeDefaults[$key] instanceof AppendableAttributeValue
+        foreach ($this->attributes as $key => $value) {
+            $appendable = ($attributeDefaults[$key] ?? null) instanceof AppendableAttributeValue;
+
+            if ($key !== 'class' && $key !== 'style' && ! $appendable) {
+                $nonAppendableAttributes[$key] = $value;
+
+                continue;
+            }
+
+            $defaultsValue = $appendable
                 ? $this->resolveAppendableAttributeDefault($attributeDefaults, $key, $escape)
                 : ($attributeDefaults[$key] ?? '');
 
@@ -274,8 +276,8 @@ class ComponentAttributeBag implements Arrayable, ArrayAccess, IteratorAggregate
                 }
             }
 
-            return [$key => implode(' ', array_unique(array_filter([$defaultsValue, $value])))];
-        })->merge($nonAppendableAttributes)->all();
+            $appendableAttributes[$key] = implode(' ', array_unique(array_filter([$defaultsValue, $value])));
+        }
 
         foreach ($attributeDefaults as $key => $value) {
             if ($value instanceof AppendableAttributeValue) {
@@ -283,7 +285,7 @@ class ComponentAttributeBag implements Arrayable, ArrayAccess, IteratorAggregate
             }
         }
 
-        return new static(array_merge($attributeDefaults, $attributes));
+        return new static(array_merge($attributeDefaults, $appendableAttributes, $nonAppendableAttributes));
     }
 
     /**
