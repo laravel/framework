@@ -109,7 +109,7 @@ trait InteractsWithInput
 
     /**
      * Recursively merge files into input, keeping non-empty input values
-     * while allowing empty input values or nested file arrays to win.
+     * but allowing empty input values to be replaced by files.
      *
      * @param  array  $input
      * @param  array  $files
@@ -128,7 +128,7 @@ trait InteractsWithInput
                     // Recursively merge nested arrays
                     $input[$key] = $this->mergeFilesWithInput($inputValue, $value);
                 } elseif (is_array($value)) {
-                    // Let nested files win over non-array input so validation still sees them
+                    // Nested files must still be validated
                     $input[$key] = $value;
                 }
             } else {
