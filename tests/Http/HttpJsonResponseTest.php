@@ -4,7 +4,9 @@ namespace Illuminate\Tests\Http;
 
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Contracts\Support\Jsonable;
+use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\Request;
 use InvalidArgumentException;
 use JsonSerializable;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -107,6 +109,38 @@ class HttpJsonResponseTest extends TestCase
         $response = JsonResponse::fromJsonString($json_string);
 
         $this->assertSame('bar', $response->getData()->foo);
+    }
+
+    public function testJsonResponseImplementsResponsable()
+    {
+        $this->assertInstanceOf(Responsable::class, new JsonResponse(['foo' => 'bar']));
+    }
+
+    public function testToResponseReturnsTheSameResponseWithoutChangingItsState()
+    {
+        $data = ['message' => 'Hello / world'];
+        $response = new JsonResponse($data, 202, ['X-Custom-Header' => 'value'], JSON_UNESCAPED_SLASHES);
+        $response->withCallback('handleResponse');
+        $content = $response->getContent();
+        $headers = $response->headers->all();
+
+        $result = $response->toResponse(Request::create('/test', 'HEAD'));
+
+        $this->assertSame($response, $result);
+        $this->assertSame($content, $result->getContent());
+        $this->assertSame(202, $result->getStatusCode());
+        $this->assertSame($headers, $result->headers->all());
+        $this->assertSame(JSON_UNESCAPED_SLASHES, $result->getEncodingOptions());
+        $this->assertSame($data, $result->getOriginalContent());
+    }
+
+    public function testToResponseReturnsTheSameSubclassInstance()
+    {
+        $response = new class(['foo' => 'bar']) extends JsonResponse {
+            //
+        };
+
+        $this->assertSame($response, $response->toResponse(Request::create('/test')));
     }
 }
 
