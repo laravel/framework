@@ -1261,9 +1261,13 @@ class Route
             $current = $current->getParentClass();
         }
 
-        return $attributes->merge(
-            $reflectionMethod->getAttributes(WithoutMiddleware::class, ReflectionAttribute::IS_INSTANCEOF)
-        )->map(function (ReflectionAttribute $attribute) use ($method) {
+        $methodAttributes = $reflectionMethod->getAttributes(WithoutMiddleware::class, ReflectionAttribute::IS_INSTANCEOF);
+
+        if (! $methodAttributes && $attributes->isEmpty()) {
+            return [];
+        }
+
+        return $attributes->merge($methodAttributes)->map(function (ReflectionAttribute $attribute) use ($method) {
             $instance = $attribute->newInstance();
 
             return static::methodExcludedByOptions(
