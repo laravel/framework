@@ -6,6 +6,8 @@ use BackedEnum;
 use Illuminate\Contracts\Support\DeferringDisplayableValue;
 use Illuminate\Contracts\Support\Htmlable;
 
+use function is_int;
+
 class EncodedHtmlString extends HtmlString
 {
     /**
@@ -82,6 +84,10 @@ class EncodedHtmlString extends HtmlString
 
         if (static::$encodeUsingFactory) {
             return (static::$encodeUsingFactory)($value, $doubleEncode);
+        }
+
+        if (is_int($value) && static::class === self::class) {
+            return (string) $value;
         }
 
         return static::convert($value, doubleEncode: $doubleEncode);
