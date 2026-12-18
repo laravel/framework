@@ -62,8 +62,6 @@ trait ManagesLayouts
      * @param  string  $section
      * @param  string  $content
      * @return void
-     *
-     * @deprecated Use the `startSection()` method instead.
      */
     public function inject($section, $content)
     {

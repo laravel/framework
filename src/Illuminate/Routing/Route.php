@@ -749,8 +749,6 @@ class Route
      * Determine if the route only responds to HTTPS requests.
      *
      * @return bool
-     *
-     * @deprecated Use the `secure()` method instead.
      */
     public function httpsOnly()
     {

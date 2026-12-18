@@ -490,8 +490,6 @@ class Mailer implements MailerContract, MailQueueContract
     /**
      * Queue a new mail message for sending on the given queue.
      *
-     * This method didn't match rest of framework's "onQueue" phrasing. Added "onQueue".
-     *
      * @param  string  $queue
      * @param  \Illuminate\Contracts\Mail\Mailable  $view
      * @return mixed
