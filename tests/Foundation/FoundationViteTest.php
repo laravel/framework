@@ -1845,7 +1845,7 @@ class FoundationViteTest extends TestCase
         $result = app(Vite::class)('resources/js/app.js', $buildDir)->toHtml();
 
         $this->assertStringStartsWith(
-            '<script type="importmap">{"imports":{"/'.$buildDir.'/assets/app.stable.js":"/'.$buildDir.'/assets/app.versioned.js"}}</script>',
+            '<script type="importmap">{"imports":{"/'.$buildDir.'/assets/app.stable.js":"https://example.com/'.$buildDir.'/assets/app.versioned.js"}}</script>',
             $result
         );
         // The import map must come before the module scripts it resolves.
@@ -1906,6 +1906,34 @@ class FoundationViteTest extends TestCase
         $this->assertStringContainsString("/{$buildDir}/x.versioned.js", $result);
 
         unlink(public_path("{$buildDir}/custom-importmap.json"));
+        $this->cleanViteManifest($buildDir);
+    }
+
+    public function testViteImportMapRewritesBuildUrlsWithAssetUrl()
+    {
+        app('config')->set('app.asset_url', 'https://cdn.example.com');
+        $buildDir = Str::random();
+        $this->makeViteManifest(null, $buildDir);
+        $this->makeViteImportMap([
+            'imports' => [
+                "/{$buildDir}/assets/app.stable.js" => "/{$buildDir}/assets/app.versioned.js",
+                'external' => 'https://esm.sh/x',
+                'vendor' => '/vendor/x.js',
+            ],
+        ], $buildDir);
+
+        $result = app(Vite::class)('resources/js/app.js', $buildDir)->toHtml();
+
+        $this->assertStringStartsWith(
+            '<script type="importmap">{"imports":{"/'.$buildDir.'/assets/app.stable.js":"https://cdn.example.com/'.$buildDir.'/assets/app.versioned.js","external":"https://esm.sh/x","vendor":"/vendor/x.js"}}</script>',
+            $result
+        );
+        $this->assertStringEndsWith(
+            '<script type="module" src="https://cdn.example.com/'.$buildDir.'/assets/app.versioned.js"></script>',
+            $result
+        );
+
+        $this->cleanViteImportMap($buildDir);
         $this->cleanViteManifest($buildDir);
     }
 

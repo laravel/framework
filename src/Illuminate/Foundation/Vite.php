@@ -507,7 +507,7 @@ class Vite implements Htmlable
 
         // When using import mapping, chunks import one another through stable identifiers...
         if ($scripts->isNotEmpty() && ($importMap = $this->importMap($buildDirectory)) !== null) {
-            $base = $this->makeImportMapTag($importMap).$base;
+            $base = $this->makeImportMapTag($importMap, $buildDirectory).$base;
         }
 
         if ($this->prefetchStrategy === null || $this->isRunningHot()) {
@@ -1085,10 +1085,17 @@ class Vite implements Htmlable
      * Make the import map script tag for the given import map.
      *
      * @param  array  $importMap
+     * @param  string  $buildDirectory
      * @return string
      */
-    protected function makeImportMapTag($importMap)
+    protected function makeImportMapTag($importMap, $buildDirectory)
     {
+        foreach ($importMap['imports'] ?? [] as $specifier => $url) {
+            if (str_starts_with($url, '/'.$buildDirectory.'/')) {
+                $importMap['imports'][$specifier] = $this->assetPath(ltrim($url, '/'));
+            }
+        }
+
         return '<script type="importmap"'.$this->nonceAttribute().'>'
             .json_encode($importMap, JSON_UNESCAPED_SLASHES | JSON_HEX_TAG)
             .'</script>';
