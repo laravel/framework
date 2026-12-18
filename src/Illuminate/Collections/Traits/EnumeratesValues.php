@@ -1132,6 +1132,10 @@ trait EnumeratesValues
      */
     protected function getArrayableItems($items)
     {
+        if (is_array($items)) {
+            return $items;
+        }
+
         return is_null($items) || is_scalar($items) || $items instanceof UnitEnum
             ? Arr::wrap($items)
             : Arr::from($items);
