@@ -117,6 +117,13 @@ class Container implements ArrayAccess, ContainerContract
     protected $buildStack = [];
 
     /**
+     * The reflection data needed to build each class, which never changes once a class is declared.
+     *
+     * @var array<class-string, array{\ReflectionClass, \ReflectionParameter[]|null, \ReflectionAttribute[]}>
+     */
+    protected static $buildReflectionCache = [];
+
+    /**
      * The parameter override stack.
      *
      * @var array[]
@@ -1153,11 +1160,7 @@ class Container implements ArrayAccess, ContainerContract
             }
         }
 
-        try {
-            $reflector = new ReflectionClass($concrete);
-        } catch (ReflectionException $e) {
-            throw new BindingResolutionException("Target class [$concrete] does not exist.", 0, $e);
-        }
+        [$reflector, $dependencies, $attributes] = static::$buildReflectionCache[$concrete] ?? $this->reflectBuildable($concrete);
 
         // If the type is not instantiable, the developer is attempting to resolve
         // an abstract type such as an Interface or Abstract Class and there is
@@ -1173,22 +1176,18 @@ class Container implements ArrayAccess, ContainerContract
 
         $this->buildStack[] = $concrete;
 
-        $constructor = $reflector->getConstructor();
-
         // If there are no constructors, that means there are no dependencies then
         // we can just resolve the instances of the objects right away, without
         // resolving any other types or dependencies out of these containers.
-        if (is_null($constructor)) {
+        if (is_null($dependencies)) {
             array_pop($this->buildStack);
 
             $this->fireAfterResolvingAttributeCallbacks(
-                $reflector->getAttributes(), $instance = new $concrete
+                $attributes, $instance = new $concrete
             );
 
             return $instance;
         }
-
-        $dependencies = $constructor->getParameters();
 
         // Once we have all the constructor's parameters we can create each of the
         // dependency instances and then use the reflection instances to make a
@@ -1200,10 +1199,31 @@ class Container implements ArrayAccess, ContainerContract
         }
 
         $this->fireAfterResolvingAttributeCallbacks(
-            $reflector->getAttributes(), $instance = new $concrete(...$instances)
+            $attributes, $instance = new $concrete(...$instances)
         );
 
         return $instance;
+    }
+
+    /**
+     * Reflect the given class and cache what building it needs.
+     *
+     * @param  class-string  $concrete
+     * @return array{\ReflectionClass, \ReflectionParameter[]|null, \ReflectionAttribute[]}
+     *
+     * @throws \Illuminate\Contracts\Container\BindingResolutionException
+     */
+    protected function reflectBuildable($concrete)
+    {
+        try {
+            $reflector = new ReflectionClass($concrete);
+        } catch (ReflectionException $e) {
+            throw new BindingResolutionException("Target class [$concrete] does not exist.", 0, $e);
+        }
+
+        return static::$buildReflectionCache[$concrete] = [
+            $reflector, $reflector->getConstructor()?->getParameters(), $reflector->getAttributes(),
+        ];
     }
 
     /**
