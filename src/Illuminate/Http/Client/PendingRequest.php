@@ -1250,7 +1250,7 @@ class PendingRequest
                 if ($e instanceof TransferException && method_exists($e, 'getRequest')) {
                     $request = (new Request($e->getRequest()))->setRequestAttributes($this->attributes);
 
-                    $exception = new ConnectionException($request, $e->getMessage(), 0, $e);
+                    $exception = new ConnectionException($request, $e);
 
                     $this->dispatchConnectionFailedEvent($request, $exception);
 
@@ -2073,7 +2073,7 @@ class PendingRequest
     {
         $request = (new Request($e->getRequest()))->setRequestAttributes($this->attributes);
 
-        $exception = new ConnectionException($request, $e->getMessage(), 0, $e);
+        $exception = new ConnectionException($request, $e);
 
         $this->factory?->recordRequestResponsePair(
             $request, null
@@ -2100,7 +2100,7 @@ class PendingRequest
 
         $this->factory?->recordRequestResponsePair($request, $response);
 
-        throw $response->toException() ?? new ConnectionException($request, $e->getMessage(), 0, $e);
+        throw $response->toException() ?? new ConnectionException($request, $e);
     }
 
     /**

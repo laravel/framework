@@ -17,11 +17,12 @@ class ConnectionException extends HttpClientException
      * Create a new exception instance.
      *
      * @param  \Illuminate\Http\Client\Request  $request
+     * @param  \Throwable|null  $previous
      */
-    public function __construct(Request $request, string $message = '', int $code = 0, ?Throwable $previous = null)
+    public function __construct(Request $request, ?Throwable $previous = null)
     {
         $this->request = $request;
 
-        parent::__construct($message, $code, $previous);
+        parent::__construct($previous->getMessage(), 0, $previous);
     }
 }
