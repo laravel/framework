@@ -86,9 +86,9 @@ if (! function_exists('data_get')) {
 
         $key = is_array($key) ? $key : explode('.', $key);
 
-        foreach ($key as $i => $segment) {
-            unset($key[$i]);
+        $offset = 0;
 
+        foreach ($key as $segment) {
             if (is_null($segment)) {
                 return $target;
             }
@@ -100,14 +100,17 @@ if (! function_exists('data_get')) {
                     return value($default);
                 }
 
+                $remaining = array_slice($key, $offset + 1);
                 $result = [];
 
                 foreach ($target as $item) {
-                    $result[] = data_get($item, $key);
+                    $result[] = data_get($item, $remaining);
                 }
 
-                return in_array('*', $key) ? Arr::collapse($result) : $result;
+                return in_array('*', $remaining) ? Arr::collapse($result) : $result;
             }
+
+            $offset++;
 
             $segment = match ($segment) {
                 '\*' => '*',
