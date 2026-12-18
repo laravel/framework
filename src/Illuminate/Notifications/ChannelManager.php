@@ -164,6 +164,8 @@ class ChannelManager extends Manager implements DispatcherContract, FactoryContr
      * Get the default channel driver name.
      *
      * @return string
+     *
+     * @deprecated Use the `getDefaultDriver()` method instead.
      */
     public function deliversVia()
     {

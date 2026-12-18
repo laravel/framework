@@ -114,9 +114,9 @@ class BroadcastManager implements FactoryContract
     /**
      * Register the routes for handling broadcast authentication and sockets.
      *
-     * Alias of "routes" method.
-     *
      * @return void
+     *
+     * @deprecated Use the `routes()` method instead.
      */
     public function channelRoutes(?array $attributes = null)
     {
