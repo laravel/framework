@@ -1248,12 +1248,11 @@ class PendingRequest
                 }
 
                 if ($e instanceof TransferException && method_exists($e, 'getRequest')) {
-                    $exception = new ConnectionException($e->getMessage(), 0, $e);
+                    $request = (new Request($e->getRequest()))->setRequestAttributes($this->attributes);
+                    
+                    $exception = new ConnectionException($request, $e->getMessage(), 0, $e);
 
-                    $this->dispatchConnectionFailedEvent(
-                        (new Request($e->getRequest()))->setRequestAttributes($this->attributes),
-                        $exception
-                    );
+                    $this->dispatchConnectionFailedEvent($request, $exception);
 
                     return $exception;
                 }
@@ -2072,9 +2071,9 @@ class PendingRequest
      */
     protected function marshalTransportException(TransferException $e)
     {
-        $exception = new ConnectionException($e->getMessage(), 0, $e);
-
         $request = (new Request($e->getRequest()))->setRequestAttributes($this->attributes);
+
+        $exception = new ConnectionException($request, $e->getMessage(), 0, $e);
 
         $this->factory?->recordRequestResponsePair(
             $request, null
@@ -2095,14 +2094,13 @@ class PendingRequest
      */
     protected function marshalTransportExceptionWithResponse(TransferException $e, ResponseInterface $response)
     {
+        $request = (new Request($e->getRequest()))->setRequestAttributes($this->attributes);
+        
         $response = $this->populateResponse($this->newResponse($response));
 
-        $this->factory?->recordRequestResponsePair(
-            (new Request($e->getRequest()))->setRequestAttributes($this->attributes),
-            $response
-        );
+        $this->factory?->recordRequestResponsePair($request, $response);
 
-        throw $response->toException() ?? new ConnectionException($e->getMessage(), 0, $e);
+        throw $response->toException() ?? new ConnectionException($request, $e->getMessage(), 0, $e);
     }
 
     /**
