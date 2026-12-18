@@ -19,11 +19,10 @@ if (! function_exists('Illuminate\Support\enum_value')) {
      */
     function enum_value($value, $default = null)
     {
-        return match (true) {
-            $value instanceof \BackedEnum => $value->value,
-            $value instanceof \UnitEnum => $value->name,
+        if (! $value instanceof \UnitEnum) {
+            return $value ?? ($default instanceof \Closure ? $default() : $default);
+        }
 
-            default => $value ?? value($default),
-        };
+        return $value instanceof \BackedEnum ? $value->value : $value->name;
     }
 }
