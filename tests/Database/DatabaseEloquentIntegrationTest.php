@@ -3557,20 +3557,20 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $dries = $models->firstWhere('name', 'Dries');
         $chris = $models->firstWhere('name', 'Chris');
 
-        $this->assertEquals(IntBackedRole::Admin, $taylor->role);
-        $this->assertEquals(StringBackedRole::Admin, $taylor->role_string);
+        $this->assertSame(IntBackedRole::Admin, $taylor->role);
+        $this->assertSame(StringBackedRole::Admin, $taylor->role_string);
         $this->assertSame('00000000-0000-7000-0000-000000000000', $taylor->uuid);
 
-        $this->assertEquals(IntBackedRole::Admin, $nuno->role);
-        $this->assertEquals(StringBackedRole::Admin, $nuno->role_string);
+        $this->assertSame(IntBackedRole::Admin, $nuno->role);
+        $this->assertSame(StringBackedRole::Admin, $nuno->role_string);
         $this->assertSame('11111111-0000-7000-0000-000000000000', $nuno->uuid);
 
-        $this->assertEquals(IntBackedRole::User, $dries->role);
-        $this->assertEquals(StringBackedRole::User, $dries->role_string);
+        $this->assertSame(IntBackedRole::User, $dries->role);
+        $this->assertSame(StringBackedRole::User, $dries->role_string);
         $this->assertSame('bbbb0000-0000-7000-0000-000000000000', $dries->uuid);
 
-        $this->assertEquals(IntBackedRole::User, $chris->role);
-        $this->assertEquals(StringBackedRole::User, $chris->role_string);
+        $this->assertSame(IntBackedRole::User, $chris->role);
+        $this->assertSame(StringBackedRole::User, $chris->role_string);
         $this->assertSame('22222222-0000-7000-0000-000000000000', $chris->uuid);
     }
 

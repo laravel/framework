@@ -2862,7 +2862,7 @@ class DatabaseEloquentModelTest extends TestCase
 
             // Primitive castables, enum castable
             $expectedExceptionCount = count($primitiveCasts) + 1;
-            $this->assertEquals($expectedExceptionCount, $exceptionCount);
+            $this->assertSame($expectedExceptionCount, $exceptionCount);
         } finally {
             Model::preventAccessingMissingAttributes($originalMode);
         }

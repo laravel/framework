@@ -891,7 +891,7 @@ class SupportStrTest extends TestCase
 
     public function testRandom(): void
     {
-        $this->assertEquals(16, strlen(Str::random()));
+        $this->assertSame(16, strlen(Str::random()));
         $randomInteger = random_int(1, 100);
         $this->assertEquals($randomInteger, strlen(Str::random($randomInteger)));
         $this->assertIsString(Str::random());

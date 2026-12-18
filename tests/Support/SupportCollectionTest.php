@@ -843,18 +843,18 @@ class SupportCollectionTest extends TestCase
         // indexed array
         $input = ['foo', null];
         $c = new Collection($input);
-        $this->assertEquals(isset($input[0]), isset($c[0])); // existing value
-        $this->assertEquals(isset($input[1]), isset($c[1])); // existing but null value
-        $this->assertEquals(isset($input[1000]), isset($c[1000])); // non-existing value
+        $this->assertSame(isset($input[0]), isset($c[0])); // existing value
+        $this->assertSame(isset($input[1]), isset($c[1])); // existing but null value
+        $this->assertSame(isset($input[1000]), isset($c[1000])); // non-existing value
         $this->assertEquals($input[0], $c[0]);
         $this->assertEquals($input[1], $c[1]);
 
         // associative array
         $input = ['k1' => 'foo', 'k2' => null];
         $c = new Collection($input);
-        $this->assertEquals(isset($input['k1']), isset($c['k1'])); // existing value
-        $this->assertEquals(isset($input['k2']), isset($c['k2'])); // existing but null value
-        $this->assertEquals(isset($input['k3']), isset($c['k3'])); // non-existing value
+        $this->assertSame(isset($input['k1']), isset($c['k1'])); // existing value
+        $this->assertSame(isset($input['k2']), isset($c['k2'])); // existing but null value
+        $this->assertSame(isset($input['k3']), isset($c['k3'])); // non-existing value
         $this->assertEquals($input['k1'], $c['k1']);
         $this->assertEquals($input['k2'], $c['k2']);
     }
@@ -1346,7 +1346,7 @@ class SupportCollectionTest extends TestCase
         $c = new $collection([['id' => 1, 'name' => StaffEnum::Taylor], ['id' => 2, 'name' => StaffEnum::Joe]]);
 
         $this->assertSame(StaffEnum::Taylor, $c->value('name'));
-        $this->assertEquals(StaffEnum::Joe, $c->where('id', 2)->value('name'));
+        $this->assertSame(StaffEnum::Joe, $c->where('id', 2)->value('name'));
     }
 
     #[DataProvider('collectionClassProvider')]

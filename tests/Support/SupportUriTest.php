@@ -144,7 +144,7 @@ class SupportUriTest extends TestCase
 
         $expected = 'https://taylor:password@laravel.com:80/docs/installation?version=1#hello';
 
-        $this->assertEquals($expected, (string) $uri);
+        $this->assertSame($expected, (string) $uri);
         $this->assertEquals($expected, $uri->value());
         $this->assertEquals($expected, $uri->toString());
     }
