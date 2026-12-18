@@ -220,6 +220,25 @@ class ViewComponentAttributeBagTest extends TestCase
         $this->assertSame(4.2, $bag->float('city', 4.2));
     }
 
+    public function testMergePreservesAttributeOrderAndEscapingWhenKeysAreInterleaved(): void
+    {
+        $bag = new ComponentAttributeBag([
+            'id' => 'button',
+            'style' => 'display:block',
+            'data-controller' => 'toggle',
+            'disabled' => true,
+            'class' => 'large',
+        ]);
+
+        $merged = $bag->merge([
+            'data-controller' => $bag->prepends('menu&nav'),
+            'type' => 'button',
+        ]);
+
+        $this->assertSame('data-controller="menu&amp;nav toggle" type="button" style="display:block;" class="large" id="button" disabled="disabled"', (string) $merged);
+        $this->assertSame('toggle', $bag->get('data-controller'));
+    }
+
     public function testMergeTerminatesDefaultStyleWithSemicolon(): void
     {
         $bag = new ComponentAttributeBag(['style' => 'color: blue']);
