@@ -36,7 +36,7 @@ namespace Illuminate\Support\Facades;
  * @method static void push(\UnitEnum|string $key, mixed $value)
  * @method static mixed increment(\UnitEnum|string $key, int $amount = 1)
  * @method static int decrement(\UnitEnum|string $key, int $amount = 1)
- * @method static void flash(\UnitEnum|string $key, mixed $value = true)
+ * @method static void flash(\BackedEnum|\UnitEnum|string $key, mixed $value = true)
  * @method static void now(\UnitEnum|string $key, mixed $value)
  * @method static void reflash()
  * @method static void keep(mixed $keys = null)
