@@ -77,7 +77,7 @@ class DatabaseEloquentModelCustomCastingTest extends DatabaseTestCase
 
         $model->address->lineOne = '117 Spencer St.';
 
-        $this->assertFalse(isset($model->toArray()['address']));
+        $this->assertArrayNotHasKey('address', $model->toArray());
         $this->assertSame('117 Spencer St.', $model->toArray()['address_line_one']);
         $this->assertSame('My Childhood House', $model->toArray()['address_line_two']);
 

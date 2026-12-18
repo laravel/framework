@@ -1027,9 +1027,9 @@ class SupportHelpersTest extends TestCase
 
     public function testOptionalDeterminesWhetherKeyIsSet(): void
     {
-        $this->assertTrue(isset(optional(['foo' => 'bar'])['foo']));
-        $this->assertFalse(isset(optional(['foo' => 'bar'])['bar']));
-        $this->assertFalse(isset(optional()['bar']));
+        $this->assertArrayHasKey('foo', optional(['foo' => 'bar']));
+        $this->assertArrayNotHasKey('bar', optional(['foo' => 'bar']));
+        $this->assertArrayNotHasKey('bar', optional());
     }
 
     public function testOptionalAllowsToSetKey(): void
@@ -1040,20 +1040,20 @@ class SupportHelpersTest extends TestCase
 
         $optional = optional(null);
         $optional['foo'] = 'bar';
-        $this->assertFalse(isset($optional['foo']));
+        $this->assertArrayNotHasKey('foo', $optional);
     }
 
     public function testOptionalAllowToUnsetKey(): void
     {
         $optional = optional(['foo' => 'bar']);
-        $this->assertTrue(isset($optional['foo']));
+        $this->assertArrayHasKey('foo', $optional);
         unset($optional['foo']);
-        $this->assertFalse(isset($optional['foo']));
+        $this->assertArrayNotHasKey('foo', $optional);
 
         $optional = optional((object) ['foo' => 'bar']);
-        $this->assertFalse(isset($optional['foo']));
+        $this->assertArrayNotHasKey('foo', $optional);
         $optional['foo'] = 'bar';
-        $this->assertFalse(isset($optional['foo']));
+        $this->assertArrayNotHasKey('foo', $optional);
     }
 
     public function testOptionalIsMacroable(): void

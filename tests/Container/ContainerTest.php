@@ -312,24 +312,24 @@ class ContainerTest extends TestCase
     public function testArrayAccess(): void
     {
         $container = new Container;
-        $this->assertFalse(isset($container['something']));
+        $this->assertArrayNotHasKey('something', $container);
         $container['something'] = function (): string {
             return 'foo';
         };
-        $this->assertTrue(isset($container['something']));
+        $this->assertArrayHasKey('something', $container);
         $this->assertNotEmpty($container['something']);
         $this->assertSame('foo', $container['something']);
         unset($container['something']);
-        $this->assertFalse(isset($container['something']));
+        $this->assertArrayNotHasKey('something', $container);
 
         //test offsetSet when it's not instanceof Closure
         $container = new Container;
         $container['something'] = 'text';
-        $this->assertTrue(isset($container['something']));
+        $this->assertArrayHasKey('something', $container);
         $this->assertNotEmpty($container['something']);
         $this->assertSame('text', $container['something']);
         unset($container['something']);
-        $this->assertFalse(isset($container['something']));
+        $this->assertArrayNotHasKey('something', $container);
     }
 
     public function testAliases(): void
@@ -790,9 +790,9 @@ class ContainerTest extends TestCase
     public function testContainerCanDynamicallySetService(): void
     {
         $container = new Container;
-        $this->assertFalse(isset($container['name']));
+        $this->assertArrayNotHasKey('name', $container);
         $container['name'] = 'Taylor';
-        $this->assertTrue(isset($container['name']));
+        $this->assertArrayHasKey('name', $container);
         $this->assertSame('Taylor', $container['name']);
     }
 
