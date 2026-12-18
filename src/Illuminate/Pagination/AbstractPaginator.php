@@ -625,27 +625,6 @@ abstract class AbstractPaginator implements CanBeEscapedWhenCastToString, Htmlab
      *
      * @return void
      */
-    public static function useBootstrap()
-    {
-        static::useBootstrapFour();
-    }
-
-    /**
-     * Indicate that Bootstrap 3 styling should be used for generated links.
-     *
-     * @return void
-     */
-    public static function useBootstrapThree()
-    {
-        static::defaultView('pagination::bootstrap-3');
-        static::defaultSimpleView('pagination::simple-bootstrap-3');
-    }
-
-    /**
-     * Indicate that Bootstrap 4 styling should be used for generated links.
-     *
-     * @return void
-     */
     public static function useBootstrapFour()
     {
         static::defaultView('pagination::bootstrap-4');
