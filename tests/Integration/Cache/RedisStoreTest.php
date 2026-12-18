@@ -57,7 +57,7 @@ class RedisStoreTest extends TestCase
         $putAt = microtime(true);
 
         Sleep::for(600)->milliseconds();
-        $this->assertTrue((microtime(true) - $putAt) < 1);
+        $this->assertLessThan(1, microtime(true) - $putAt);
         $this->assertSame('world', $store->get('hello'));
 
         // Although this key expires after exactly 1 second, Redis has a
