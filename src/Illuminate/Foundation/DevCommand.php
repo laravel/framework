@@ -29,7 +29,6 @@ class DevCommand
      *
      * @param  array{'file': string, 'line': int, 'class'?: string, 'function'?: string}  $source
      * @param  self::PRIORITY_DEFAULT|self::PRIORITY_VENDOR|self::PRIORITY_USERLAND  $priority
-     * @return void
      */
     public function __construct(
         protected string $command,

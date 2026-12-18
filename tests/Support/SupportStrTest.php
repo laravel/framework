@@ -475,19 +475,19 @@ class SupportStrTest extends TestCase
     }
 
     #[DataProvider('strContainsProvider')]
-    public function testStrContains($haystack, $needles, $expected, $ignoreCase = false): void
+    public function testStrContains(string $haystack, $needles, bool $expected, $ignoreCase = false): void
     {
         $this->assertEquals($expected, Str::contains($haystack, $needles, $ignoreCase));
     }
 
     #[DataProvider('strContainsAllProvider')]
-    public function testStrContainsAll($haystack, $needles, $expected, $ignoreCase = false): void
+    public function testStrContainsAll(string $haystack, array $needles, bool $expected, $ignoreCase = false): void
     {
         $this->assertEquals($expected, Str::containsAll($haystack, $needles, $ignoreCase));
     }
 
     #[DataProvider('strDoesntContainProvider')]
-    public function testStrDoesntContain($haystack, $needles, $expected, $ignoreCase = false): void
+    public function testStrDoesntContain(string $haystack, string $needles, bool $expected, $ignoreCase = false): void
     {
         $this->assertEquals($expected, Str::doesntContain($haystack, $needles, $ignoreCase));
     }
@@ -742,7 +742,7 @@ class SupportStrTest extends TestCase
     }
 
     #[DataProvider('validUuidList')]
-    public function testIsUuidWithValidUuid($uuid): void
+    public function testIsUuidWithValidUuid(string $uuid): void
     {
         $this->assertTrue(Str::isUuid($uuid));
     }
@@ -754,7 +754,7 @@ class SupportStrTest extends TestCase
     }
 
     #[DataProvider('uuidVersionList')]
-    public function testIsUuidWithVersion($uuid, $version, $passes): void
+    public function testIsUuidWithVersion(string $uuid, int|string|null $version, bool $passes): void
     {
         $this->assertSame(Str::isUuid($uuid, $version), $passes);
     }
@@ -1876,7 +1876,7 @@ class SupportStrTest extends TestCase
     public function testItCreatesUuidsNormallyAfterFailureWithinFreezeMethod(): void
     {
         try {
-            Str::freezeUuids(function () {
+            Str::freezeUuids(function (): void {
                 Str::createUuidsUsing(fn () => Str::of('1234'));
                 $this->assertSame('1234', Str::uuid()->toString());
                 throw new \Exception('Something failed.');
@@ -1978,7 +1978,7 @@ class SupportStrTest extends TestCase
     public function testItCreatesUlidsNormallyAfterFailureWithinFreezeMethod(): void
     {
         try {
-            Str::freezeUlids(function () {
+            Str::freezeUlids(function (): void {
                 Str::createUlidsUsing(fn () => Str::of('1234'));
                 $this->assertSame('1234', (string) Str::ulid());
                 throw new \Exception('Something failed');
@@ -2127,7 +2127,7 @@ class SupportStrTest extends TestCase
     }
 
     #[DataProvider('dataProviderChopStart')]
-    public function testChopStart($subject, $needle, $expected): void
+    public function testChopStart(string $subject, string|array $needle, string $expected): void
     {
         $this->assertSame($expected, Str::chopStart($subject, $needle));
     }
@@ -2159,7 +2159,7 @@ class SupportStrTest extends TestCase
     }
 
     #[DataProvider('dataProviderChopEnd')]
-    public function testChopEnd($subject, $needle, $expected): void
+    public function testChopEnd(string $subject, string|array $needle, string $expected): void
     {
         $this->assertSame($expected, Str::chopEnd($subject, $needle));
     }

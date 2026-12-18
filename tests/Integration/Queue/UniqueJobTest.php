@@ -342,7 +342,7 @@ class UniqueJobTest extends QueueTestCase
         $this->assertFalse($this->app->get(Cache::class)->lock($this->getLockKey($job), 10)->get());
 
         try {
-            DB::transaction(function () {
+            DB::transaction(function (): void {
                 Queue::push(new UniqueTestAfterCommitJob);
 
                 throw new Exception('Rollback.');
@@ -365,7 +365,7 @@ class UniqueJobTest extends QueueTestCase
         $size = Queue::size();
 
         try {
-            DB::transaction(function () {
+            DB::transaction(function (): void {
                 event(new UniqueTestEvent);
 
                 throw new Exception('Rollback.');
@@ -521,7 +521,7 @@ class UniqueTestFailJob implements ShouldQueue, ShouldBeUnique
 
     public static $handled = false;
 
-    public function handle()
+    public function handle(): void
     {
         static::$handled = true;
 
@@ -640,7 +640,7 @@ class UniqueTestAfterCommitJob implements ShouldQueue, ShouldBeUnique
         $this->afterCommit = true;
     }
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -658,7 +658,7 @@ class UniqueTestListener implements ShouldQueue, ShouldBeUnique
         return 'unique-id-1';
     }
 
-    public function handle(UniqueTestEvent $event)
+    public function handle(UniqueTestEvent $event): void
     {
         //
     }
@@ -666,7 +666,7 @@ class UniqueTestListener implements ShouldQueue, ShouldBeUnique
 
 class UniqueTestAfterCommitListener implements ShouldQueueAfterCommit, ShouldBeUnique
 {
-    public function handle(UniqueTestEvent $event)
+    public function handle(UniqueTestEvent $event): void
     {
         //
     }
@@ -676,7 +676,7 @@ class UniqueTestFailingPushListener implements ShouldQueue, ShouldBeUnique
 {
     public $connection = 'failing';
 
-    public function handle(UniqueTestEvent $event)
+    public function handle(UniqueTestEvent $event): void
     {
         //
     }

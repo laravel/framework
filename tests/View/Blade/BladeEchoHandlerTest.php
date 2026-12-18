@@ -55,7 +55,7 @@ class BladeEchoHandlerTest extends AbstractBladeTestCase
     {
         $this->expectExceptionObject(new Exception('The fluent object has been successfully handled!'));
 
-        $this->compiler->stringable(Fluent::class, function ($object) {
+        $this->compiler->stringable(Fluent::class, function ($object): void {
             throw new Exception('The fluent object has been successfully handled!');
         });
 

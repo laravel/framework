@@ -105,7 +105,6 @@ class ViewFactoryTest extends TestCase
         $factory = $this->getFactory();
         $factory->getFinder()->expects('find')->with('view')->throws(new InvalidArgumentException());
         $factory->getFinder()->expects('find')->with('bar')->throws(new InvalidArgumentException());
-        $engine = Double::for(Engine::class);
         $factory->getFinder()->expects('addExtension')->with('php');
         $factory->addExtension('php', 'php');
         $factory->first(['bar', 'view'], ['foo' => 'bar'], ['baz' => 'boom']);
@@ -948,7 +947,7 @@ class ViewFactoryTest extends TestCase
 
         $data = (new class
         {
-            public function generate()
+            public function generate(): \Generator
             {
                 for ($count = 0; $count < 3; $count++) {
                     yield ['a', 'b'];

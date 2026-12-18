@@ -39,7 +39,7 @@ class MarkdownParserTest extends TestCase
         });
     }
 
-    public static function markdownDataProvider()
+    public static function markdownDataProvider(): \Generator
     {
         yield ['[Laravel](https://laravel.com)', '<p><a href="https://laravel.com">Laravel</a></p>'];
         yield ['\[Laravel](https://laravel.com)', '<p>[Laravel](https://laravel.com)</p>'];
@@ -50,7 +50,7 @@ class MarkdownParserTest extends TestCase
         yield ['Visit <span>https://laravel.com/docs</span> to browse the documentation', '<p>Visit <span>https://laravel.com/docs</span> to browse the documentation</p>'];
     }
 
-    public static function markdownEncodedDataProvider()
+    public static function markdownEncodedDataProvider(): \Generator
     {
         yield [new EncodedHtmlString('[Laravel](https://laravel.com)'), '<p>[Laravel](https://laravel.com)</p>'];
 

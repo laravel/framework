@@ -17,7 +17,7 @@ class JoinPathsHelperTest extends TestCase
         $this->assertSame($expected, $given);
     }
 
-    public static function unixDataProvider()
+    public static function unixDataProvider(): \Iterator
     {
         yield ['very/Basic/Functionality.php', join_paths('very', 'Basic', 'Functionality.php')];
         yield ['segments/get/ltrimed/by_directory/separator.php', join_paths('segments', '/get/ltrimed', '/by_directory/separator.php')];
@@ -28,14 +28,14 @@ class JoinPathsHelperTest extends TestCase
         yield ['1/2/3', join_paths(1, 0, 2, 3)];
         yield ['app/objecty', join_paths('app', new class()
         {
-            public function __toString()
+            public function __toString(): string
             {
                 return 'objecty';
             }
         })];
         yield ['app/0', join_paths('app', new class()
         {
-            public function __toString()
+            public function __toString(): string
             {
                 return '0';
             }
@@ -49,7 +49,7 @@ class JoinPathsHelperTest extends TestCase
         $this->assertSame($expected, $given);
     }
 
-    public static function windowsDataProvider()
+    public static function windowsDataProvider(): \Iterator
     {
         yield ['app\Basic\Functionality.php', join_paths('app', 'Basic', 'Functionality.php')];
         yield ['segments\get\ltrimed\by_directory\separator.php', join_paths('segments', '\get\ltrimed', '\by_directory\separator.php')];
@@ -60,14 +60,14 @@ class JoinPathsHelperTest extends TestCase
         yield ['1\2\3', join_paths(1, 2, 3)];
         yield ['app\\objecty', join_paths('app', new class()
         {
-            public function __toString()
+            public function __toString(): string
             {
                 return 'objecty';
             }
         })];
         yield ['app\\0', join_paths('app', new class()
         {
-            public function __toString()
+            public function __toString(): string
             {
                 return '0';
             }

@@ -14,7 +14,6 @@ use ReflectionProperty;
 
 use function call_user_func;
 use function in_array;
-use function is_null;
 use function sprintf;
 
 abstract class Component
@@ -437,9 +436,7 @@ abstract class Component
      */
     protected function factory()
     {
-        if (is_null(static::$factory)) {
-            static::$factory = Container::getInstance()->make('view');
-        }
+        static::$factory ??= Container::getInstance()->make('view');
 
         return static::$factory;
     }

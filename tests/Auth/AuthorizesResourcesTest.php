@@ -110,37 +110,37 @@ class AuthorizesResourcesController extends Controller
         $this->authorizeResource('App\User', 'user');
     }
 
-    public function index()
+    public function index(): void
     {
         //
     }
 
-    public function create()
+    public function create(): void
     {
         //
     }
 
-    public function store()
+    public function store(): void
     {
         //
     }
 
-    public function show()
+    public function show(): void
     {
         //
     }
 
-    public function edit()
+    public function edit(): void
     {
         //
     }
 
-    public function update()
+    public function update(): void
     {
         //
     }
 
-    public function destroy()
+    public function destroy(): void
     {
         //
     }
@@ -155,37 +155,37 @@ class AuthorizesResourcesWithArrayController extends Controller
         $this->authorizeResource(['App\User', 'App\Post'], ['user', 'post']);
     }
 
-    public function index()
+    public function index(): void
     {
         //
     }
 
-    public function create()
+    public function create(): void
     {
         //
     }
 
-    public function store()
+    public function store(): void
     {
         //
     }
 
-    public function show()
+    public function show(): void
     {
         //
     }
 
-    public function edit()
+    public function edit(): void
     {
         //
     }
 
-    public function update()
+    public function update(): void
     {
         //
     }
 
-    public function destroy()
+    public function destroy(): void
     {
         //
     }

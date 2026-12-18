@@ -17,7 +17,6 @@ class RedirectIfAuthenticatedTest extends TestCase
 
         $this->withoutExceptionHandling();
 
-        /** @var \Illuminate\Contracts\Routing\Registrar $router */
         $this->router = $this->app->make(Registrar::class);
 
         $this->router->get('/login', function () {
@@ -26,7 +25,6 @@ class RedirectIfAuthenticatedTest extends TestCase
 
         UserFactory::new()->create();
 
-        $user = AuthenticationTestUser::first();
         $this->router->get('/login', function () {
             return response('Login Form');
         })->middleware(RedirectIfAuthenticated::class);

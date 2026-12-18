@@ -19,7 +19,7 @@ class ParallelTestingTest extends TestCase
     }
 
     #[DataProvider('callbacks')]
-    public function testCallbacks($callback): void
+    public function testCallbacks(string $callback): void
     {
         $parallelTesting = new ParallelTesting(Container::getInstance());
         $caller = 'call'.ucfirst($callback).'Callbacks';

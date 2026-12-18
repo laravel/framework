@@ -12,8 +12,6 @@ class SymfonySessionDecorator implements SessionInterface
 {
     /**
      * The underlying Laravel session store.
-     *
-     * @var \Illuminate\Contracts\Session\Session
      */
     public readonly Session $store;
 

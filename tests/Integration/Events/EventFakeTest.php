@@ -193,7 +193,7 @@ class EventFakeTest extends TestCase
         Event::fake();
 
         try {
-            DB::transaction(function () {
+            DB::transaction(function (): void {
                 Event::dispatch(new ShouldDispatchAfterCommitEvent());
 
                 throw new Exception('foo');
@@ -283,7 +283,7 @@ class PostEventSubscriber
 
 class PostAutoEventSubscriber
 {
-    public function handle($event)
+    public function handle($event): void
     {
         //
     }
@@ -299,7 +299,7 @@ class PostObserver
 
 class InvokableEventSubscriber
 {
-    public function __invoke($event)
+    public function __invoke($event): void
     {
         //
     }

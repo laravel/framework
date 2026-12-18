@@ -207,7 +207,7 @@ class ValidationInvokableRuleTest extends TestCase
 
         $rule = new class() implements ValidationRule, ValidatorAwareRule
         {
-            public $validator = null;
+            public $validator;
 
             public function setValidator($validator): void
             {

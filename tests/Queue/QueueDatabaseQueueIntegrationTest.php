@@ -79,7 +79,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
      *
      * @return void
      */
-    public function createSchema()
+    public function createSchema(): void
     {
         $this->schema()->create($this->table, function (Blueprint $table): void {
             $table->bigIncrements('id');
@@ -369,7 +369,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
     }
 
     #[DataProvider('pushJobsDataProvider')]
-    public function testPushProperlyPushesJobOntoDatabase($uuid, $job, $displayNameStartsWith, $jobStartsWith): void
+    public function testPushProperlyPushesJobOntoDatabase($uuid, $job, string $displayNameStartsWith, string $jobStartsWith): void
     {
         Str::createUuidsUsing(fn () => $uuid);
 
@@ -666,7 +666,7 @@ class QueueDatabaseQueueIntegrationTest extends TestCase
 
 class MyTestJob
 {
-    public function handle()
+    public function handle(): void
     {
         // ...
     }

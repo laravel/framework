@@ -170,7 +170,7 @@ class DatabaseEloquentHasOneThroughOfManyTest extends TestCase
     public function testItGetsCorrectResults(): void
     {
         $user = HasOneThroughOfManyTestUser::factory()->hasIntermediates(2)->create();
-        $previousLogin = $user->intermediates->last()->logins()->create();
+        $user->intermediates->last()->logins()->create();
         $latestLogin = $user->intermediates->first()->logins()->create();
 
         $result = $user->latest_login()->getResults();
@@ -191,7 +191,7 @@ class DatabaseEloquentHasOneThroughOfManyTest extends TestCase
     public function testItGetsCorrectResultsUsingShortcutMethod(): void
     {
         $user = HasOneThroughOfManyTestUser::factory()->hasIntermediates(2)->create();
-        $previousLogin = $user->intermediates->last()->logins()->create();
+        $user->intermediates->last()->logins()->create();
         $latestLogin = $user->intermediates->first()->logins()->create();
 
         $result = $user->latest_login_with_shortcut()->getResults();
@@ -495,7 +495,7 @@ class DatabaseEloquentHasOneThroughOfManyTest extends TestCase
     {
         $user = HasOneThroughOfManyTestUser::factory()->hasIntermediates(2)->create();
 
-        $previousFoo = $user->intermediates->last()->states()->create([
+        $user->intermediates->last()->states()->create([
             'type' => 'foo',
             'state' => 'bar',
             'updated_at' => '2020-01-01 00:00:00',
@@ -505,7 +505,7 @@ class DatabaseEloquentHasOneThroughOfManyTest extends TestCase
             'state' => 'active',
             'updated_at' => '2021-01-01 12:00:00',
         ]);
-        $newBar = $user->intermediates->first()->states()->create([
+        $user->intermediates->first()->states()->create([
             'type' => 'bar',
             'state' => 'active',
             'updated_at' => '2021-01-01 12:00:00',

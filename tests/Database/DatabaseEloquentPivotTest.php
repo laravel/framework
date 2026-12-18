@@ -8,7 +8,6 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Query\Grammars\Grammar;
-use Illuminate\Database\Query\Processors\Processor;
 use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
@@ -27,7 +26,6 @@ class DatabaseEloquentPivotTest extends TestCase
         $resolver->expects('connection')->times(1)->returns($connection);
         $grammar = new Grammar($connection);
         $connection->expects('getQueryGrammar')->times(1)->returns($grammar);
-        $processor = new Processor;
         $parent->setDateFormat('Y-m-d H:i:s');
         $pivot = Pivot::fromAttributes($parent, ['foo' => 'bar', 'created_at' => '2015-09-12'], 'table', true);
 
@@ -194,7 +192,7 @@ class DatabaseEloquentPivotTestDateStub extends Pivot
 
 class DatabaseEloquentPivotTestMutatorStub extends Pivot
 {
-    private $mutatorCalled = false;
+    private bool $mutatorCalled = false;
 
     public function setFooAttribute($value)
     {

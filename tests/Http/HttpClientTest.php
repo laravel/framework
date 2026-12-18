@@ -1339,7 +1339,6 @@ class HttpClientTest extends TestCase
 
         $this->assertCount(1, $response->cookies()->toArray());
 
-        /** @var \GuzzleHttp\Cookie\CookieJarInterface $responseCookies */
         $responseCookie = $response->cookies()->toArray()[0];
 
         $this->assertSame('foo', $responseCookie['Name']);
@@ -2352,7 +2351,7 @@ class HttpClientTest extends TestCase
         $this->factory->globalMiddleware($middleware);
 
         try {
-            $this->factory->withoutGlobalConfiguration(function () {
+            $this->factory->withoutGlobalConfiguration(function (): void {
                 throw new Exception('boom');
             });
         } catch (Exception) {
@@ -2976,7 +2975,7 @@ class HttpClientTest extends TestCase
 
         try {
             $this->factory
-                ->retry(2, 1000, function ($exception) use (&$whenAttempts) {
+                ->retry(2, 1000, function ($exception) use (&$whenAttempts): void {
                     throw new Exception('Foo bar');
                 }, false)
                 ->get('http://foo.com/get');
@@ -3001,7 +3000,7 @@ class HttpClientTest extends TestCase
 
         try {
             $this->factory
-                ->retry([1, 2, 3], when: function ($exception) use (&$whenAttempts) {
+                ->retry([1, 2, 3], when: function ($exception) use (&$whenAttempts): void {
                     throw new Exception('Foo bar');
                 }, throw: false)
                 ->get('http://foo.com/get');
@@ -3177,7 +3176,7 @@ class HttpClientTest extends TestCase
         ]);
 
         [$exception] = $this->factory->pool(fn ($pool): array => [
-            $pool->retry(2, 1000, function ($exception) {
+            $pool->retry(2, 1000, function ($exception): void {
                 throw new Exception('Foo bar');
             }, false)->get('http://foo.com/get'),
         ]);
@@ -3191,7 +3190,7 @@ class HttpClientTest extends TestCase
 
     public function testExceptionThrowInMiddlewareAllowsRetry(): void
     {
-        $middleware = Middleware::mapRequest(function (RequestInterface $request) {
+        $middleware = Middleware::mapRequest(function (RequestInterface $request): void {
             throw new RuntimeException;
         });
 
@@ -3387,7 +3386,7 @@ class HttpClientTest extends TestCase
 
     public function testSslCertificateErrorsConvertedToConnectionException(): void
     {
-        $this->factory->fake(function () {
+        $this->factory->fake(function (): void {
             $request = new GuzzleRequest('HEAD', 'https://ssl-error.laravel.example');
             throw new GuzzleRequestException(
                 'cURL error 60: SSL certificate problem: unable to get local issuer certificate',
@@ -3406,7 +3405,7 @@ class HttpClientTest extends TestCase
 
         $pendingRequest = new PendingRequest();
 
-        $pendingRequest->setHandler(function () {
+        $pendingRequest->setHandler(function (): void {
             throw new ConnectException(
                 'cURL error 60: SSL certificate problem: unable to get local issuer certificate',
                 new GuzzleRequest('HEAD', 'https://ssl-error.laravel.example')
@@ -3422,7 +3421,7 @@ class HttpClientTest extends TestCase
 
         $pendingRequest = new PendingRequest();
 
-        $pendingRequest->setHandler(function () {
+        $pendingRequest->setHandler(function (): void {
             throw new GuzzleRequestException(
                 'cURL error 28: Operation timed out',
                 new GuzzleRequest('GET', 'https://timeout-laravel.example')
@@ -3438,7 +3437,7 @@ class HttpClientTest extends TestCase
 
         $pendingRequest = new PendingRequest();
 
-        $pendingRequest->setHandler(function () {
+        $pendingRequest->setHandler(function (): void {
             $message = 'cURL error 28: Operation timed out';
             $request = new GuzzleRequest('GET', 'https://timeout-laravel.example');
             $response = new Psr7Response(301);
@@ -3457,7 +3456,7 @@ class HttpClientTest extends TestCase
 
         $pendingRequest = new PendingRequest();
 
-        $pendingRequest->setHandler(function () {
+        $pendingRequest->setHandler(function (): void {
             throw new TooManyRedirectsException(
                 'Maximum number of redirects (5) exceeded',
                 new GuzzleRequest('GET', 'https://redirect.laravel.example'),
@@ -3470,7 +3469,7 @@ class HttpClientTest extends TestCase
 
     public function testTooManyRedirectsExceptionConvertedToConnectionException(): void
     {
-        $this->factory->fake(function () {
+        $this->factory->fake(function (): void {
             $request = new GuzzleRequest('GET', 'https://redirect.laravel.example');
             $response = new Psr7Response(301, ['Location' => 'https://redirect2.laravel.example']);
 
@@ -4771,7 +4770,7 @@ class HttpClientTest extends TestCase
             'https://500.com' => $this->factory::response('Error', 500),
         ]);
 
-        $responses = $this->factory->batch(function (Batch $batch): array {
+        $this->factory->batch(function (Batch $batch): array {
             return [
                 $batch->as('first')->get('https://200.com'),
                 $batch->as('second')->get('https://201.com'),
@@ -5281,7 +5280,7 @@ class HttpClientTest extends TestCase
 
         $pendingRequest = new PendingRequest();
 
-        $pendingRequest->setHandler(function () {
+        $pendingRequest->setHandler(function (): void {
             throw new NetworkException(
                 'Network error',
                 new GuzzleRequest('GET', 'https://network-error.laravel.example')

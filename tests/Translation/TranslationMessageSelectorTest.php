@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 class TranslationMessageSelectorTest extends TestCase
 {
     #[DataProvider('chooseTestData')]
-    public function testChoose($expected, $id, $number): void
+    public function testChoose(string $expected, string $id, int|float $number): void
     {
         $selector = new MessageSelector;
 

@@ -204,8 +204,6 @@ class RedirectResponse extends BaseRedirectResponse implements Responsable
 
     /**
      * Get the original response content.
-     *
-     * @return null
      */
     public function getOriginalContent()
     {
@@ -247,7 +245,6 @@ class RedirectResponse extends BaseRedirectResponse implements Responsable
     /**
      * Set the session store instance.
      *
-     * @param  \Illuminate\Session\Store  $session
      * @return $this
      */
     public function setSession(SessionStore $session)

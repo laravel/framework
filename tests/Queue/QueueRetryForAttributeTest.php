@@ -180,7 +180,7 @@ class RetryForAttributeNotification extends Notification
 #[RetryFor(90)]
 class RetryForAttributeListener implements ShouldQueue
 {
-    public function handle()
+    public function handle(): void
     {
         //
     }

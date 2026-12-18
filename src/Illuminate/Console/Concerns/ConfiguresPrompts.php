@@ -20,6 +20,7 @@ use stdClass;
 use Symfony\Component\Console\Input\InputInterface;
 
 use function defined;
+use function in_array;
 use function is_array;
 use function is_callable;
 use function is_string;
@@ -151,7 +152,7 @@ trait ConfiguresPrompts
         while (true) {
             $result = $prompt();
 
-            if ($required && ($result === '' || $result === [] || $result === false)) {
+            if ($required && in_array($result, ['', [], false], true)) {
                 $this->components->error(is_string($required) ? $required : 'Required.');
 
                 if ($this->laravel->runningUnitTests()) {

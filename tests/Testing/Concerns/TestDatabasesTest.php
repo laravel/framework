@@ -46,7 +46,7 @@ class TestDatabasesTest extends TestCase
     }
 
     #[DataProvider('databaseUrls')]
-    public function testSwitchToDatabaseWithUrl($testDatabase, $url, $testUrl)
+    public function testSwitchToDatabaseWithUrl(string $testDatabase, string $url, string $testUrl)
     {
         DB::expects('purge');
 

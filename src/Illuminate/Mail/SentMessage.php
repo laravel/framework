@@ -22,8 +22,6 @@ class SentMessage
 
     /**
      * Create a new SentMessage instance.
-     *
-     * @param  \Symfony\Component\Mailer\SentMessage  $sentMessage
      */
     public function __construct(SymfonySentMessage $sentMessage)
     {

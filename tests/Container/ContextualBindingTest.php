@@ -649,7 +649,7 @@ class ContainerTestContextInjectFromConfigIndividualValues
 {
     public $username;
     public $password;
-    public $alias = null;
+    public $alias;
 
     public function __construct($username, $password, $alias = null)
     {

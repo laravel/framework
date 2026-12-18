@@ -35,7 +35,7 @@ class EloquentHasOneOfManyTest extends DatabaseTestCase
         $this->retrievedLogins = 0;
         User::getEventDispatcher()->listen('eloquent.retrieved:*', function ($event, $models): void {
             foreach ($models as $model) {
-                if ($model::class == Login::class) {
+                if ($model::class === Login::class) {
                     $this->retrievedLogins++;
                 }
             }

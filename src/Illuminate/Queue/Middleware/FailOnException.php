@@ -80,7 +80,6 @@ class FailOnException
      * Restore the middleware after serialization.
      *
      * @param  array{callback: \Laravel\SerializableClosure\SerializableClosure}  $data
-     * @return void
      */
     public function __unserialize(array $data): void
     {

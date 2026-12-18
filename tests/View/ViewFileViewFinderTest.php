@@ -151,7 +151,7 @@ class ViewFileViewFinderTest extends TestCase
     }
 
     #[DataProvider('pathsProvider')]
-    public function testNormalizedPaths($originalPath, $exceptedPath)
+    public function testNormalizedPaths(string $originalPath, string $exceptedPath)
     {
         $finder = $this->getFinder();
         $finder->prependLocation($originalPath);

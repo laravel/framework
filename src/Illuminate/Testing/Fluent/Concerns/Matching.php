@@ -260,7 +260,6 @@ trait Matching
     /**
      * Ensure that the given prop exists.
      *
-     * @param  null  $value
      * @return $this
      */
     abstract public function has(string $key, $value = null, ?Closure $scope = null);

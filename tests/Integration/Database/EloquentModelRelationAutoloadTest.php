@@ -129,7 +129,7 @@ class EloquentModelRelationAutoloadTest extends DatabaseTestCase
         DB::disableQueryLog();
     }
 
-    public function testRelationAutoloadForCachedCollection()
+    public function testRelationAutoloadForCachedCollection(): void
     {
         Model::automaticallyEagerLoadRelationships();
 
@@ -156,7 +156,7 @@ class EloquentModelRelationAutoloadTest extends DatabaseTestCase
         DB::disableQueryLog();
     }
 
-    public function testNestedRelationAutoloadForCachedCollection()
+    public function testNestedRelationAutoloadForCachedCollection(): void
     {
         Model::automaticallyEagerLoadRelationships();
 
@@ -234,7 +234,7 @@ class EloquentModelRelationAutoloadTest extends DatabaseTestCase
     {
         $post = Post::create();
         $comment1 = $post->comments()->create(['parent_id' => null]);
-        $comment2 = $post->comments()->create(['parent_id' => $comment1->id]);
+        $post->comments()->create(['parent_id' => $comment1->id]);
         $post->likes()->create();
 
         DB::enableQueryLog();
@@ -256,7 +256,7 @@ class EloquentModelRelationAutoloadTest extends DatabaseTestCase
 
         $post = Post::create();
         $comment1 = $post->comments()->create(['parent_id' => null]);
-        $comment2 = $post->comments()->create(['parent_id' => $comment1->id]);
+        $post->comments()->create(['parent_id' => $comment1->id]);
         $post->likes()->create();
 
         DB::enableQueryLog();

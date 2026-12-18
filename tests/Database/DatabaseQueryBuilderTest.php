@@ -3573,7 +3573,7 @@ class DatabaseQueryBuilderTest extends TestCase
     }
 
     #[DataProvider('operatorLikeValuesProvider')]
-    public function testShortFormWhereHelpersTreatSecondArgumentAsValue($value)
+    public function testShortFormWhereHelpersTreatSecondArgumentAsValue(string $value)
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereNot('email', $value);
@@ -4441,7 +4441,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame(123, $results);
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('select')->returns([['exists' => 0]]);
-        $results = $builder->from('users')->doesntExistOr(function () {
+        $results = $builder->from('users')->doesntExistOr(function (): void {
             throw new RuntimeException;
         });
         $this->assertTrue($results);
@@ -4457,7 +4457,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame(123, $results);
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('select')->returns([['exists' => 1]]);
-        $results = $builder->from('users')->existsOr(function () {
+        $results = $builder->from('users')->existsOr(function (): void {
             throw new RuntimeException;
         });
         $this->assertTrue($results);
@@ -6525,7 +6525,6 @@ SQL;
         $builder->orders[] = ['column' => 'foobar', 'direction' => 'asc'];
 
         $chunk1 = collect(['foo1', 'foo2']);
-        $chunk2 = collect(['foo3']);
         $builder->expects('getOffset')->returns(null);
         $builder->expects('getLimit')->returns(null);
         $builder->expects('offset')->with(0)->returns($builder);
@@ -7996,7 +7995,7 @@ SQL;
     {
         $errorReporting = error_reporting(E_ALL);
 
-        set_error_handler(function ($level, $message, $file = '', $line = 0) {
+        set_error_handler(function ($level, $message, $file = '', $line = 0): void {
             throw new ErrorException($message, 0, $level, $file, $line);
         });
 

@@ -154,7 +154,7 @@ class QueryBuilderUpdateTest extends DatabaseTestCase
         $this->assertSame(['A', 'C'], DB::table('example')->orderBy('name')->pluck('name')->all());
     }
 
-    public static function jsonValuesDataProvider()
+    public static function jsonValuesDataProvider(): \Generator
     {
         yield ['payload', ['Laravel', 'Founder'], ['Laravel', 'Founder']];
         yield ['payload', collect(['Laravel', 'Founder']), ['Laravel', 'Founder']];

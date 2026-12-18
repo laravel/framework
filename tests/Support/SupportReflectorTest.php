@@ -140,7 +140,7 @@ class A
 
 class B extends A
 {
-    public function f(parent $x)
+    public function f(parent $x): void
     {
         //
     }
@@ -148,7 +148,7 @@ class B extends A
 
 class C
 {
-    public function f(A|Model $x)
+    public function f(A|Model $x): void
     {
         //
     }
@@ -180,7 +180,7 @@ interface IB extends IA
 
 class TestClassWithInterfaceSubclassParameter
 {
-    public function f(IB $x)
+    public function f(IB $x): void
     {
         //
     }

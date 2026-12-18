@@ -65,7 +65,7 @@ class QueueTest extends TestCase
      *
      * @var array|null
      */
-    private $savedArgv = null;
+    private $savedArgv;
 
     protected function defineEnvironment($app): void
     {
@@ -2435,7 +2435,7 @@ class QueueTest extends TestCase
 
             public bool $resultUnreachable = false;
 
-            public $nextResponse = null;
+            public $nextResponse;
 
             /**
              * Exceptions GET /next throws, one per request, before serving jobs.
@@ -2531,7 +2531,7 @@ class QueueTest extends TestCase
 
 class MyJob
 {
-    public function fire()
+    public function fire(): void
     {
         //
     }

@@ -23,7 +23,6 @@ use UnitEnum;
 use function array_key_exists;
 use function count;
 use function func_get_args;
-use function get_class;
 use function Illuminate\Support\enum_value;
 use function is_array;
 use function is_callable;
@@ -683,7 +682,6 @@ abstract class Factory
     /**
      * Define a child relationship for the model.
      *
-     * @param  \Illuminate\Database\Eloquent\Factories\Factory  $factory
      * @param  string|null  $relationship
      * @return static
      */
@@ -1132,7 +1130,7 @@ abstract class Factory
 
         $relationship = Str::camel(Str::substr($method, 3));
 
-        $relatedModel = get_class($this->newModel()->{$relationship}()->getRelated());
+        $relatedModel = $this->newModel()->{$relationship}()->getRelated()::class;
 
         if (method_exists($relatedModel, 'newFactory')) {
             $factory = $relatedModel::newFactory() ?? static::factoryForModel($relatedModel);

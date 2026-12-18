@@ -15,25 +15,13 @@ use PHPUnit\Framework\TestCase;
 
 class SupportTestingMailFakeTest extends TestCase
 {
-    /**
-     * @var \Illuminate\Mail\MailManager
-     */
-    private $mailManager;
+    private ?MailManager $mailManager = null;
 
-    /**
-     * @var \Illuminate\Foundation\Application
-     */
-    private $app;
+    private Application $app;
 
-    /**
-     * @var \Illuminate\Support\Testing\Fakes\MailFake
-     */
-    private $fake;
+    private ?MailFake $fake = null;
 
-    /**
-     * @var \Illuminate\Tests\Support\MailableStub
-     */
-    private $mailable;
+    private ?MailableStub $mailable = null;
 
     protected function setUp(): void
     {
@@ -572,7 +560,7 @@ class MailableStub extends Mailable
      *
      * @return $this
      */
-    public function build()
+    public function build(): void
     {
         $this->with('first_name', 'Taylor')
             ->withLastName('Otwell');
@@ -592,7 +580,7 @@ class QueueableMailableStub extends Mailable implements ShouldQueue
      *
      * @return $this
      */
-    public function build()
+    public function build(): void
     {
         $this->with('first_name', 'Taylor')
             ->withLastName('Otwell');
@@ -603,7 +591,7 @@ class LocalizedRecipientStub implements HasLocalePreference
 {
     public $email = 'taylor@laravel.com';
 
-    public function preferredLocale()
+    public function preferredLocale(): string
     {
         return 'au';
     }

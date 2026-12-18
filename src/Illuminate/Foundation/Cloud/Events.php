@@ -16,14 +16,14 @@ class Events
      *
      * @var resource|null
      */
-    protected $socket = null;
+    protected $socket;
 
     /**
      * The cloud socket factory.
      *
      * @var callable|null
      */
-    public static $socketFactory = null;
+    public static $socketFactory;
 
     /**
      * Create a new instance.

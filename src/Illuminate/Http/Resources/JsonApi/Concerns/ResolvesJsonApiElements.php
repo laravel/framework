@@ -214,7 +214,7 @@ trait ResolvesJsonApiElements
         $this->loadedRelationshipsMap = [];
 
         $this->loadedRelationshipIdentifiers = (new LazyCollection(function () use ($request, $resourceRelationships) {
-            foreach ($resourceRelationships as $relationName => $relationResolver) {
+            foreach ($resourceRelationships as $relationResolver) {
                 $relatedModels = $relationResolver->handle($this->resource);
 
                 yield from $this->compileResourceRelationshipUsingResolver(

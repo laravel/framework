@@ -34,8 +34,6 @@ class ThrottleRequestsWithRedis extends ThrottleRequests
 
     /**
      * Create a new request throttler.
-     *
-     * @param  \Illuminate\Contracts\Redis\Factory  $redis
      */
     public function __construct(RateLimiter $limiter, Redis $redis)
     {

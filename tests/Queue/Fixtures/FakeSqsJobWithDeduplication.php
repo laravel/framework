@@ -37,7 +37,7 @@ class FakeSqsJobWithDeduplication implements ShouldQueue
      *
      * @return void
      */
-    public static function createDeduplicationIdsUsing(?callable $factory = null)
+    public static function createDeduplicationIdsUsing(?callable $factory = null): void
     {
         static::$deduplicationIdFactory = $factory;
     }
@@ -47,7 +47,7 @@ class FakeSqsJobWithDeduplication implements ShouldQueue
      *
      * @return void
      */
-    public static function createDeduplicationIdsNormally()
+    public static function createDeduplicationIdsNormally(): void
     {
         static::$deduplicationIdFactory = null;
     }

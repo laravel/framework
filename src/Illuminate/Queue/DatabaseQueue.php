@@ -57,7 +57,7 @@ class DatabaseQueue extends Queue implements QueueContract, ClearableQueue
      *
      * @var string|bool|null
      */
-    protected $lockForPopping = null;
+    protected $lockForPopping;
 
     /**
      * Create a new database queue instance.

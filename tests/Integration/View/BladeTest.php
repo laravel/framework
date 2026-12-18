@@ -374,7 +374,7 @@ class HelloComponent extends Component
         $this->name = $name;
     }
 
-    public function render()
+    public function render(): string
     {
         return 'Hello {{ $name }}';
     }
@@ -386,7 +386,7 @@ class AttributesHelloComponent extends Component
     {
     }
 
-    public function render()
+    public function render(): string
     {
         return '<div {{ $attributes }}>Hello {{ $name }}</div>';
     }

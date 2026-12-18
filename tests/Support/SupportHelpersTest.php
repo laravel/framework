@@ -191,7 +191,7 @@ class SupportHelpersTest extends TestCase
         $this->assertNull(when(false, 'Hello'));
         $this->assertSame('There', when(1 === 1, 'There')); // strict types
         $this->assertSame('There', when(1 == '1', 'There')); // loose types
-        $this->assertNull(when(1 == 2, 'There'));
+        $this->assertNull(when(1 === 2, 'There'));
         $this->assertNull(when('1', fn (): null => null));
         $this->assertNull(when(0, fn (): null => null));
         $this->assertSame('True', when([1, 2, 3, 4], 'True')); // Array
@@ -1000,7 +1000,7 @@ class SupportHelpersTest extends TestCase
 
     public function testOptionalWithCallback(): void
     {
-        $this->assertNull(optional(null, function () {
+        $this->assertNull(optional(null, function (): void {
             throw new RuntimeException(
                 'The optional callback should not be called for null'
             );
@@ -1655,7 +1655,7 @@ class SupportHelpersTest extends TestCase
     }
 
     #[DataProvider('providesPregReplaceArrayData')]
-    public function testPregReplaceArray($pattern, $replacements, $subject, $expectedOutput): void
+    public function testPregReplaceArray(string $pattern, $replacements, string $subject, string $expectedOutput): void
     {
         $this->assertSame(
             $expectedOutput,

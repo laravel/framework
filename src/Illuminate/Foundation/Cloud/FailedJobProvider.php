@@ -28,7 +28,7 @@ class FailedJobProvider implements FailedJobProviderInterface, CountableFailedJo
      *
      * @var ?\Illuminate\Foundation\Cloud\Queue
      */
-    protected $queue = null;
+    protected $queue;
 
     /**
      * The loaded failed jobs keyed by ID.

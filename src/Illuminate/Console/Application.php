@@ -213,9 +213,6 @@ class Application extends SymfonyApplication implements ApplicationContract
 
     /**
      * Alias for addCommand() since Symfony's add() method was deprecated.
-     *
-     * @param  \Symfony\Component\Console\Command\Command  $command
-     * @return \Symfony\Component\Console\Command\Command|null
      */
     public function add(SymfonyCommand $command): ?SymfonyCommand
     {
@@ -224,9 +221,6 @@ class Application extends SymfonyApplication implements ApplicationContract
 
     /**
      * Add a command to the console.
-     *
-     * @param  \Symfony\Component\Console\Command\Command|callable  $command
-     * @return \Symfony\Component\Console\Command\Command|null
      */
     public function addCommand(SymfonyCommand|callable $command): ?SymfonyCommand
     {
@@ -240,7 +234,6 @@ class Application extends SymfonyApplication implements ApplicationContract
     /**
      * Add the command to the parent instance.
      *
-     * @param  \Symfony\Component\Console\Command\Command|callable  $command
      * @return \Symfony\Component\Console\Command\Command
      */
     protected function addToParent(SymfonyCommand|callable $command)
@@ -310,8 +303,6 @@ class Application extends SymfonyApplication implements ApplicationContract
      * Get the default input definition for the application.
      *
      * This is used to add the --env option to every available command.
-     *
-     * @return \Symfony\Component\Console\Input\InputDefinition
      */
     #[\Override]
     protected function getDefaultInputDefinition(): InputDefinition

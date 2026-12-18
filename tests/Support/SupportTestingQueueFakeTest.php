@@ -20,15 +20,9 @@ use function sprintf;
 
 class SupportTestingQueueFakeTest extends TestCase
 {
-    /**
-     * @var \Illuminate\Support\Testing\Fakes\QueueFake
-     */
-    private $fake;
+    private QueueFake $fake;
 
-    /**
-     * @var \Illuminate\Tests\Support\JobStub
-     */
-    private $job;
+    private JobStub $job;
 
     protected function setUp(): void
     {
@@ -867,7 +861,7 @@ enum QueueNameEnumStub: string
 
 class JobStub
 {
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -875,7 +869,7 @@ class JobStub
 
 class JobToFakeStub
 {
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -898,7 +892,7 @@ class JobWithDelayAttributeStub
 {
     use Queueable;
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -908,7 +902,7 @@ class JobWithRuntimeDelayStub
 {
     use Queueable;
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -923,7 +917,7 @@ class JobWithChainStub
         $this->chain($chain);
     }
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -941,7 +935,7 @@ class JobWithChainAndParameterStub
         $this->chain($chain);
     }
 
-    public function handle()
+    public function handle(): void
     {
         //
     }

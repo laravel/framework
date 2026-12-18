@@ -33,7 +33,7 @@ class FakeSqsJobWithMessageGroup implements ShouldQueue
      *
      * @return void
      */
-    public static function createMessageGroupsUsing(?callable $factory = null)
+    public static function createMessageGroupsUsing(?callable $factory = null): void
     {
         static::$messageGroupFactory = $factory;
     }
@@ -43,7 +43,7 @@ class FakeSqsJobWithMessageGroup implements ShouldQueue
      *
      * @return void
      */
-    public static function createMessageGroupsNormally()
+    public static function createMessageGroupsNormally(): void
     {
         static::$messageGroupFactory = null;
     }

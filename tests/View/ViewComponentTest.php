@@ -149,7 +149,7 @@ class TestViewComponent extends Component
 {
     public $votes = 10;
 
-    public function render()
+    public function render(): string
     {
         return 'test';
     }
@@ -168,9 +168,9 @@ class TestSampleViewComponent extends Component
 
     protected $protectedCounter = 0;
 
-    private $privateCounter = 0;
+    private int $privateCounter = 0;
 
-    public function render()
+    public function render(): string
     {
         return 'test';
     }
@@ -182,7 +182,7 @@ class TestSampleViewComponent extends Component
         return $string;
     }
 
-    public function noArgs()
+    public function noArgs(): string
     {
         $this->counter++;
 
@@ -216,7 +216,7 @@ class TestExceptedViewComponent extends Component
         return $this->taylor = '';
     }
 
-    public function render()
+    public function render(): string
     {
         return 'test';
     }
@@ -224,7 +224,7 @@ class TestExceptedViewComponent extends Component
 
 class TestHelloPropertyHelloMethodComponent extends Component
 {
-    public function render()
+    public function render(): string
     {
         return 'test';
     }

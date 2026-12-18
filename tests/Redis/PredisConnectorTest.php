@@ -311,7 +311,7 @@ class PredisConnectorTest extends TestCase
     }
 
     #[DataProvider('pipelineAndTransactionMethods')]
-    public function testConnectionDoesNotRetryPipelinesOrTransactionsEvenWhenCommandRetriesAreConfigured($method): void
+    public function testConnectionDoesNotRetryPipelinesOrTransactionsEvenWhenCommandRetriesAreConfigured(string $method): void
     {
         $client = new FailingPredisClient($exception = $this->connectionException(), failures: 1);
 

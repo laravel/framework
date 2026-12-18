@@ -17,8 +17,6 @@ use Illuminate\Support\Traits\Conditionable;
 use LogicException;
 use Throwable;
 
-use function is_null;
-
 class PendingDispatch
 {
     use Conditionable, InteractsWithUniqueJobs, ReadsQueueAttributes;
@@ -253,9 +251,7 @@ class PendingDispatch
 
         $this->job->debounceOwner = $result['owner'];
 
-        if (is_null($this->job->delay)) {
-            $this->job->delay = $result['maxWaitExceeded'] ? 0 : $debounceFor;
-        }
+        $this->job->delay ??= $result['maxWaitExceeded'] ? 0 : $debounceFor;
     }
 
     /**
@@ -284,8 +280,6 @@ class PendingDispatch
 
     /**
      * Handle the object's destruction.
-     *
-     * @return void
      */
     public function __destruct()
     {

@@ -80,7 +80,7 @@ class CommandEventsTest extends TestCase
         );
     }
 
-    public static function foregroundCommandEventsProvider()
+    public static function foregroundCommandEventsProvider(): \Generator
     {
         yield 'Foreground with array' => [function ($testCase): void {
             $testCase->artisan(CommandEventsTestCommand::class, [
@@ -154,7 +154,7 @@ class CommandEventsTestCommand extends \Illuminate\Console\Command
 {
     protected $signature = 'command-events-test-command {firstname} {lastname} {--occupation=cook}';
 
-    public function handle()
+    public function handle(): void
     {
         // ...
     }

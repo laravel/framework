@@ -103,9 +103,7 @@ class DatabaseServiceProvider extends ServiceProvider
         $this->app->singleton(FakerGenerator::class, function ($app, $parameters) {
             $locale = $parameters['locale'] ?? $app['config']->get('app.faker_locale', 'en_US');
 
-            if (! isset(static::$fakers[$locale])) {
-                static::$fakers[$locale] = FakerFactory::create($locale);
-            }
+            static::$fakers[$locale] ??= FakerFactory::create($locale);
 
             static::$fakers[$locale]->unique(true);
 

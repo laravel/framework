@@ -39,7 +39,6 @@ class PrecognitionTest extends TestCase
 
     public function testItDoesntInvokeCallableControllerByDefault(): void
     {
-        $resolved = false;
         Route::get('test-route', fn (ClassThatBindsOnInstantiation $foo) => fail())
             ->middleware(HandlePrecognitiveRequests::class);
 
@@ -191,7 +190,7 @@ class PrecognitionTest extends TestCase
     public function testItAppliesHeadersWhenExceptionThrownInPrecognition(): void
     {
         Route::get('test-route', function (): void {
-            precognitive(function () {
+            precognitive(function (): void {
                 throw new ModelNotFoundException();
             });
             fail();

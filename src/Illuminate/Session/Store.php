@@ -465,7 +465,6 @@ class Store implements Session
     /**
      * Flash a key / value pair to the session.
      *
-     * @param  \UnitEnum|string  $key
      * @param  mixed  $value
      * @return void
      */

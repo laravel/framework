@@ -9,7 +9,7 @@ use Orchestra\Testbench\TestCase;
 
 class PreventRequestForgeryExceptTest extends TestCase
 {
-    private $stub;
+    private ?PreventRequestForgeryExceptStub $stub = null;
     private $request;
 
     protected function setUp(): void

@@ -11,7 +11,7 @@ class NullableManager extends Manager
      *
      * @return string|null
      */
-    public function getDefaultDriver()
+    public function getDefaultDriver(): void
     {
         //
     }

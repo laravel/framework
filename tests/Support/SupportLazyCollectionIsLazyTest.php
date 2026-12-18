@@ -330,7 +330,7 @@ class SupportLazyCollectionIsLazyTest extends TestCase
         });
 
         $this->assertEnumerates(5, function ($collection) {
-            foreach ($collection as $key => $value) {
+            foreach ($collection as $value) {
                 if ($value == 5) {
                     return false;
                 }
@@ -338,7 +338,7 @@ class SupportLazyCollectionIsLazyTest extends TestCase
         });
 
         $this->assertEnumeratesOnce(function ($collection): void {
-            foreach ($collection as $key => $value) {
+            foreach ($collection as $value) {
                 // Silence is golden!
             }
         });
@@ -932,7 +932,7 @@ class SupportLazyCollectionIsLazyTest extends TestCase
     {
         $this->assertEnumerates(1, function ($collection): void {
             $this->rescue(function () use ($collection): void {
-                $collection->reduce(function ($total, $value) {
+                $collection->reduce(function ($total, $value): void {
                     throw new Exception('Short-circuit');
                 }, 0);
             });
@@ -949,7 +949,7 @@ class SupportLazyCollectionIsLazyTest extends TestCase
     {
         $this->assertEnumerates(1, function ($collection): void {
             $this->rescue(function () use ($collection): void {
-                $collection->reduceSpread(function ($one, $two, $value) {
+                $collection->reduceSpread(function ($one, $two, $value): void {
                     throw new Exception('Short-circuit');
                 }, 0, 0);
             });

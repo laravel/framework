@@ -93,7 +93,6 @@ class DatabaseEloquentModelCustomCastingTest extends DatabaseTestCase
         $this->assertEquals(['foo' => 'bar'], $model->options);
         $this->assertEquals(['foo' => 'bar'], $model->options);
         $model->options = ['foo' => 'bar'];
-        $model->options = ['foo' => 'bar'];
         $this->assertEquals(['foo' => 'bar'], $model->options);
         $this->assertEquals(['foo' => 'bar'], $model->options);
 
@@ -633,7 +632,7 @@ class Settings
 final class Decimal
 {
     private $value;
-    private $scale;
+    private int $scale;
 
     public function __construct($value)
     {
@@ -648,7 +647,7 @@ final class Decimal
         return $this->value;
     }
 
-    public function __toString()
+    public function __toString(): string
     {
         return substr_replace($this->value, '.', -$this->scale, 0);
     }

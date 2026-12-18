@@ -65,7 +65,6 @@ class RedisStore extends TaggableStore implements CanFlushLocks, LockProvider
     /**
      * Create a new Redis store.
      *
-     * @param  \Illuminate\Contracts\Redis\Factory  $redis
      * @param  string  $prefix
      * @param  string  $connection
      * @param  array|bool|null  $serializableClasses

@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 
 class SupportMacroableTest extends TestCase
 {
-    private $macroable;
+    private ?EmptyMacroable $macroable = null;
 
     protected function setUp(): void
     {
@@ -208,7 +208,7 @@ class TestMacroable
 
     protected $protectedVariable = 'instance';
 
-    protected static function getProtectedStatic()
+    protected static function getProtectedStatic(): string
     {
         return 'static';
     }

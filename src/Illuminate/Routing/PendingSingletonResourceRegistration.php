@@ -297,8 +297,6 @@ class PendingSingletonResourceRegistration
 
     /**
      * Handle the object's destruction.
-     *
-     * @return void
      */
     public function __destruct()
     {

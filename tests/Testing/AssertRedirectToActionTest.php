@@ -58,12 +58,12 @@ class AssertRedirectToActionTest extends TestCase
 
 class TestActionController extends Controller
 {
-    public function index()
+    public function index(): string
     {
         return 'ok';
     }
 
-    public function show($id)
+    public function show($id): string
     {
         return "id: $id";
     }

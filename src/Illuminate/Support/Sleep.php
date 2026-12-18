@@ -48,7 +48,7 @@ class Sleep
      *
      * @var int|float|null
      */
-    protected $pending = null;
+    protected $pending;
 
     /**
      * Indicates that all sleeping should be faked.
@@ -291,8 +291,6 @@ class Sleep
 
     /**
      * Handle the object's destruction.
-     *
-     * @return void
      */
     public function __destruct()
     {

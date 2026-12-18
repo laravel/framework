@@ -459,17 +459,17 @@ class RoutableInterfaceStub implements UrlRoutable
         return $this->{$this->getRouteKeyName()};
     }
 
-    public function getRouteKeyName()
+    public function getRouteKeyName(): string
     {
         return 'routable';
     }
 
-    public function resolveRouteBinding($routeKey, $field = null)
+    public function resolveRouteBinding($routeKey, $field = null): void
     {
         //
     }
 
-    public function resolveChildRouteBinding($childType, $routeKey, $field = null)
+    public function resolveChildRouteBinding($childType, $routeKey, $field = null): void
     {
         //
     }

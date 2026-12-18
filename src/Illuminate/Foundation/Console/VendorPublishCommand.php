@@ -38,7 +38,7 @@ class VendorPublishCommand extends Command
      *
      * @var string|null
      */
-    protected $provider = null;
+    protected $provider;
 
     /**
      * The tags to publish.

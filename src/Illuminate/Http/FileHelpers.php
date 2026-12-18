@@ -11,7 +11,7 @@ trait FileHelpers
      *
      * @var string|null
      */
-    protected $hashName = null;
+    protected $hashName;
 
     /**
      * Get the fully-qualified path to the file.

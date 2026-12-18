@@ -19,7 +19,7 @@ class ResourceCollectionTest extends TestCase
         $this->assertSame($expected, $collection->toArray($request));
     }
 
-    public static function toArrayDataProvider()
+    public static function toArrayDataProvider(): \Generator
     {
         yield [
             new ResourceCollection([

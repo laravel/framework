@@ -596,7 +596,7 @@ class RoutingUrlGeneratorTest extends TestCase
     }
 
     #[DataProvider('providerRouteParameters')]
-    public function testUrlGenerationForControllersRequiresPassingOfRequiredParameters($parameters): void
+    public function testUrlGenerationForControllersRequiresPassingOfRequiredParameters(array $parameters): void
     {
         $this->expectException(UrlGenerationException::class);
 
@@ -648,7 +648,7 @@ class RoutingUrlGeneratorTest extends TestCase
     }
 
     #[DataProvider('provideParametersAndExpectedMeaningfulExceptionMessages')]
-    public function testUrlGenerationThrowsExceptionForMissingParametersWithMeaningfulMessage($parameters, $expectedMeaningfulExceptionMessage): void
+    public function testUrlGenerationThrowsExceptionForMissingParametersWithMeaningfulMessage(array $parameters, string $expectedMeaningfulExceptionMessage): void
     {
         $this->expectExceptionObject(new UrlGenerationException($expectedMeaningfulExceptionMessage));
 
@@ -967,7 +967,7 @@ class RoutingUrlGeneratorTest extends TestCase
         // "Array to string conversion" warning.
         $request = Request::create('http://www.foo.com/foo?signature[]=foo&signature[]=bar');
 
-        set_error_handler(static function (int $errno, string $errstr) {
+        set_error_handler(static function (int $errno, string $errstr): void {
             throw new \ErrorException($errstr, 0, $errno);
         }, E_WARNING);
 
@@ -2288,17 +2288,17 @@ class RoutableInterfaceStub implements UrlRoutable
         return $this->{$this->getRouteKeyName()};
     }
 
-    public function getRouteKeyName()
+    public function getRouteKeyName(): string
     {
         return 'key';
     }
 
-    public function resolveRouteBinding($routeKey, $field = null)
+    public function resolveRouteBinding($routeKey, $field = null): void
     {
         //
     }
 
-    public function resolveChildRouteBinding($childType, $routeKey, $field = null)
+    public function resolveChildRouteBinding($childType, $routeKey, $field = null): void
     {
         //
     }

@@ -11,7 +11,7 @@ class SupportReflectsClosuresTest extends TestCase
 {
     public function testReflectsClosures(): void
     {
-        $this->assertParameterTypes([ExampleParameter::class], function (ExampleParameter $one) {
+        $this->assertParameterTypes([ExampleParameter::class], function (ExampleParameter $one): void {
             // assert the Closure isn't actually executed
             throw new RuntimeException;
         });
@@ -89,7 +89,7 @@ class SupportReflectsClosuresTest extends TestCase
     {
         $this->expectException(RuntimeException::class);
 
-        $types = ReflectsClosuresClass::reflectFirstAll(function ($a, $b): void {
+        ReflectsClosuresClass::reflectFirstAll(function ($a, $b): void {
             //
         });
     }
@@ -98,7 +98,7 @@ class SupportReflectsClosuresTest extends TestCase
     {
         $this->expectException(RuntimeException::class);
 
-        $types = ReflectsClosuresClass::reflectFirstAll(function (): void {
+        ReflectsClosuresClass::reflectFirstAll(function (): void {
             //
         });
     }

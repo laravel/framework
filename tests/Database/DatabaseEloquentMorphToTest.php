@@ -54,7 +54,7 @@ class DatabaseEloquentMorphToTest extends TestCase
     {
         $stringish = new class
         {
-            public function __toString()
+            public function __toString(): string
             {
                 return 'foreign_key_2';
             }

@@ -74,9 +74,7 @@ class Grammar extends BaseGrammar
         // different syntax. This primarily supports limits on eager loads using
         // Eloquent. We'll also set the columns if they have not been defined.
         if (isset($query->groupLimit)) {
-            if (is_null($query->columns)) {
-                $query->columns = ['*'];
-            }
+            $query->columns ??= ['*'];
 
             return $this->compileGroupLimit($query);
         }
@@ -86,9 +84,7 @@ class Grammar extends BaseGrammar
         // can build the query and concatenate all the pieces together as one.
         $original = $query->columns;
 
-        if (is_null($query->columns)) {
-            $query->columns = ['*'];
-        }
+        $query->columns ??= ['*'];
 
         // To compile the query, we'll spin through each component of the query and
         // see if that component exists. If it does we'll just call the compiler

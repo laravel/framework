@@ -102,17 +102,17 @@ class FakeBroadcasterUsingPusherChannelsNames extends Broadcaster
 {
     use UsePusherChannelConventions;
 
-    public function auth($request)
+    public function auth($request): void
     {
         //
     }
 
-    public function validAuthenticationResponse($request, $result)
+    public function validAuthenticationResponse($request, $result): void
     {
         //
     }
 
-    public function broadcast(array $channels, $event, array $payload = [])
+    public function broadcast(array $channels, $event, array $payload = []): void
     {
         //
     }

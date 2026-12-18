@@ -80,7 +80,7 @@ class RouteRegistrarTest extends TestCase
     {
         $one = new class implements Stringable
         {
-            public function __toString()
+            public function __toString(): string
             {
                 return 'one';
             }
@@ -98,7 +98,7 @@ class RouteRegistrarTest extends TestCase
     {
         $one = new class implements Stringable
         {
-            public function __toString()
+            public function __toString(): string
             {
                 return 'one';
             }
@@ -116,7 +116,7 @@ class RouteRegistrarTest extends TestCase
     {
         $one = new class implements Stringable
         {
-            public function __toString()
+            public function __toString(): string
             {
                 return 'one';
             }
@@ -347,7 +347,7 @@ class RouteRegistrarTest extends TestCase
     {
         $one = new class implements Stringable
         {
-            public function __toString()
+            public function __toString(): string
             {
                 return 'one';
             }
@@ -1201,7 +1201,7 @@ class RouteRegistrarTest extends TestCase
     {
         $one = new class implements Stringable
         {
-            public function __toString()
+            public function __toString(): string
             {
                 return 'one';
             }

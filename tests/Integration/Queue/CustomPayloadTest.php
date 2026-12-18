@@ -57,7 +57,7 @@ class MyJob implements ShouldQueue
 {
     public $connection = 'sync';
 
-    public function handle()
+    public function handle(): void
     {
         //
     }

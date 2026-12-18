@@ -20,7 +20,7 @@ class EloquentModelUsingIntegerKeyType extends Model
      *
      * @return string
      */
-    public function getForeignKey()
+    public function getForeignKey(): string
     {
         return 'model_using_integer_key_type_id';
     }

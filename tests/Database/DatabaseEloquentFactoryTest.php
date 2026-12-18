@@ -297,7 +297,7 @@ class DatabaseEloquentFactoryTest extends TestCase
 
     public function test_without_after_making_removes_callbacks()
     {
-        $user = FactoryTestUserFactory::new()
+        FactoryTestUserFactory::new()
             ->afterMaking(function ($user): void {
                 $_SERVER['__test.user.making'] = $user;
             })
@@ -309,7 +309,7 @@ class DatabaseEloquentFactoryTest extends TestCase
 
     public function test_without_after_creating_removes_callbacks()
     {
-        $user = FactoryTestUserFactory::new()
+        FactoryTestUserFactory::new()
             ->afterCreating(function ($user): void {
                 $_SERVER['__test.user.creating'] = $user;
             })
@@ -345,7 +345,7 @@ class DatabaseEloquentFactoryTest extends TestCase
 
     public function test_has_many_relationship()
     {
-        $users = FactoryTestUserFactory::times(10)
+        FactoryTestUserFactory::times(10)
             ->has(
                 FactoryTestPostFactory::times(3)
                     ->state(function ($attributes, $user): array {
@@ -420,7 +420,7 @@ class DatabaseEloquentFactoryTest extends TestCase
 
     public function test_morph_to_relationship()
     {
-        $posts = FactoryTestCommentFactory::times(3)
+        FactoryTestCommentFactory::times(3)
             ->for(FactoryTestPostFactory::new(['title' => 'Test Title']), 'commentable')
             ->create();
 
@@ -434,7 +434,7 @@ class DatabaseEloquentFactoryTest extends TestCase
     public function test_morph_to_relationship_with_existing_model_instance()
     {
         $post = FactoryTestPostFactory::new(['title' => 'Test Title'])->create();
-        $posts = FactoryTestCommentFactory::times(3)
+        FactoryTestCommentFactory::times(3)
             ->for($post, 'commentable')
             ->create();
 
@@ -447,7 +447,7 @@ class DatabaseEloquentFactoryTest extends TestCase
 
     public function test_belongs_to_many_relationship()
     {
-        $users = FactoryTestUserFactory::times(3)
+        FactoryTestUserFactory::times(3)
             ->hasAttached(
                 FactoryTestRoleFactory::times(3)->afterCreating(function ($role, $user): void {
                     $_SERVER['__test.role.creating-role'] = $role;
@@ -641,7 +641,7 @@ class DatabaseEloquentFactoryTest extends TestCase
 
     public function test_sequence_with_has_many_relationship()
     {
-        $users = FactoryTestUserFactory::times(2)
+        FactoryTestUserFactory::times(2)
             ->sequence(
                 ['name' => 'Abigail Otwell'],
                 ['name' => 'Taylor Otwell'],
@@ -886,7 +886,7 @@ class DatabaseEloquentFactoryTest extends TestCase
         });
 
         $user = FactoryTestUserFactory::new()->create();
-        $post = FactoryTestPostFactory::new()
+        FactoryTestPostFactory::new()
             ->recycle($user)
             ->for(FactoryTestUserFactory::new())
             ->create();
@@ -901,7 +901,7 @@ class DatabaseEloquentFactoryTest extends TestCase
         });
 
         $post = FactoryTestPostFactory::new()->create();
-        $user = FactoryTestUserFactory::new()
+        FactoryTestUserFactory::new()
             ->recycle($post)
             // The recycled post already belongs to a user, so it shouldn't be recycled here.
             ->has(FactoryTestPostFactory::new(), 'posts')
@@ -918,7 +918,7 @@ class DatabaseEloquentFactoryTest extends TestCase
 
         $users = FactoryTestUserFactory::new()->count(3)->create();
 
-        $posts = FactoryTestPostFactory::new()
+        FactoryTestPostFactory::new()
             ->recycle($users)
             ->for(FactoryTestUserFactory::new())
             ->has(FactoryTestCommentFactory::new()->count(5), 'comments')
@@ -950,7 +950,7 @@ class DatabaseEloquentFactoryTest extends TestCase
         $this->assertSame(3, FactoryTestUser::count());
         $this->assertSame(3, FactoryTestPost::count());
 
-        $comments = FactoryTestCommentFactory::new()
+        FactoryTestCommentFactory::new()
             ->recycle($users)
             ->recycle($posts)
             ->recycle([$additionalUser, $additionalPost])
@@ -985,7 +985,7 @@ class DatabaseEloquentFactoryTest extends TestCase
             return $model.'Factory';
         });
 
-        $posts = FactoryTestPostFactory::new()
+        FactoryTestPostFactory::new()
             ->recycle([])
             ->count(2)
             ->create();

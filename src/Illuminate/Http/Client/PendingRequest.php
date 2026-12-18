@@ -172,7 +172,7 @@ class PendingRequest
      *
      * @var (callable(\Throwable, static, string|null): bool)|null
      */
-    protected $retryWhenCallback = null;
+    protected $retryWhenCallback;
 
     /**
      * The callbacks that should execute before the request is sent.
@@ -263,7 +263,7 @@ class PendingRequest
      *
      * @var int<1, max>|false|null
      */
-    protected $truncateExceptionsAt = null;
+    protected $truncateExceptionsAt;
 
     /**
      * Create a new HTTP Client instance.

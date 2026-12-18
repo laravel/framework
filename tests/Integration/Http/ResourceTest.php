@@ -1978,7 +1978,7 @@ class ResourceTest extends TestCase
     {
         $resource = new class([new class(['id' => 5, 'title' => 'Test', 'data' => 'some data']) extends JsonResource
         {
-            public static $wrap = null;
+            public static $wrap;
         },
         ]) extends ResourceCollection {
             public static $wrap = 'results';
@@ -2004,7 +2004,7 @@ class ResourceTest extends TestCase
     {
         $resource = new class(new LengthAwarePaginator([new class(['id' => 5, 'title' => 'Test', 'data' => 'some data']) extends JsonResource
         {
-            public static $wrap = null;
+            public static $wrap;
         },
         ], 10, 2)) extends ResourceCollection {
             public static $wrap = 'results';

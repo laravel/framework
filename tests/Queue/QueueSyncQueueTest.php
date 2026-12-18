@@ -198,12 +198,12 @@ class SyncQueueTestEntity implements QueueableEntity
         return 1;
     }
 
-    public function getQueueableConnection()
+    public function getQueueableConnection(): void
     {
         //
     }
 
-    public function getQueueableRelations()
+    public function getQueueableRelations(): void
     {
         //
     }

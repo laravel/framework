@@ -36,7 +36,6 @@ class ProviderRepository
     /**
      * Create a new service repository instance.
      *
-     * @param  \Illuminate\Contracts\Foundation\Application  $app
      * @param  string  $manifestPath
      */
     public function __construct(ApplicationContract $app, Filesystem $files, $manifestPath)

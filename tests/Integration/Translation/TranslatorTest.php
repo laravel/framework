@@ -153,7 +153,7 @@ class TranslatorTest extends TestCase
         );
     }
 
-    public static function greetingChoiceDataProvider()
+    public static function greetingChoiceDataProvider(): \Generator
     {
         yield [0, 'Hello :name'];
         yield [3, 'Hello :name, you have 3 unread messages'];

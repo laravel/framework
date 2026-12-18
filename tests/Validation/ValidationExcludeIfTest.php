@@ -50,7 +50,7 @@ class ValidationExcludeIfTest extends TestCase
     }
 
     #[DataProvider('dataProviderItRejectsNonCallableNonBooleanArguments')]
-    public function testItRejectsNonCallableNonBooleanArguments($condition): void
+    public function testItRejectsNonCallableNonBooleanArguments(int|float|string|\stdClass|null $condition): void
     {
         try {
             new ExcludeIf($condition);

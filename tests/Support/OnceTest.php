@@ -162,7 +162,7 @@ class OnceTest extends TestCase
 
             public function __invoke()
             {
-                return static::$count = static::$count + 1;
+                return static::$count += 1;
             }
         };
 

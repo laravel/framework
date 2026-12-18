@@ -116,7 +116,7 @@ class FooCommandStub extends Command
 
     protected $aliases = ['app:foobar'];
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -129,7 +129,7 @@ class ZondaCommandStub extends Command
 
     protected $aliases = ['app:zonda'];
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -139,7 +139,7 @@ class ScheduleCommandStub extends Command
 {
     protected $signature = 'foo:schedule';
 
-    public function handle(Schedule $schedule)
+    public function handle(Schedule $schedule): void
     {
         //
     }

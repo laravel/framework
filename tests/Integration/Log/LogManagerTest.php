@@ -705,7 +705,6 @@ class LogManagerTest extends TestCase
     public function testContextCanBePubliclyAccessedByOtherLoggingSystems(): void
     {
         $manager = new LogManager($this->app);
-        $context = null;
 
         $manager->shareContext([
             'invocation-id' => 'expected-id',

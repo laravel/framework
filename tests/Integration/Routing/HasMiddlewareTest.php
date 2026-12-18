@@ -30,7 +30,7 @@ class HasMiddlewareTestController implements HasMiddleware
         ];
     }
 
-    public function index()
+    public function index(): void
     {
         //
     }

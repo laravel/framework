@@ -13,7 +13,7 @@ trait TestViews
      *
      * @var string|null
      */
-    protected static $originalCompiledViewPath = null;
+    protected static $originalCompiledViewPath;
 
     /**
      * Boot test views for parallel testing.

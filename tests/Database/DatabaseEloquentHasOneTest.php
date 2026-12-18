@@ -50,7 +50,7 @@ class DatabaseEloquentHasOneTest extends TestCase
         $result3 = new EloquentHasOneModelStub;
         $result3->foreign_key = new class
         {
-            public function __toString()
+            public function __toString(): string
             {
                 return '4';
             }

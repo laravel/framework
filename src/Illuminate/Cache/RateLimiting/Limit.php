@@ -30,7 +30,7 @@ class Limit
      *
      * @var ?callable
      */
-    public $afterCallback = null;
+    public $afterCallback;
 
     /**
      * The response generator callback.

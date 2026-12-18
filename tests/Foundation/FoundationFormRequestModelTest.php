@@ -139,7 +139,7 @@ class FoundationFormRequestModelTest extends TestCase
     }
 
     #[DataProvider('emptyInputProvider')]
-    public function testEmptyInputReturnsNullWithoutResolvingAClassOrCallingTheCallback($input): void
+    public function testEmptyInputReturnsNullWithoutResolvingAClassOrCallingTheCallback(array $input): void
     {
         $request = FormRequest::create('/', 'POST', $input);
 
@@ -289,7 +289,7 @@ class FoundationFormRequestModelTest extends TestCase
     }
 
     #[DataProvider('emptyInputProvider')]
-    public function testModelOrFailThrowsForEmptyInput($input): void
+    public function testModelOrFailThrowsForEmptyInput(array $input): void
     {
         BlogPost::create(['id' => 0, 'account_id' => 1, 'slug' => 'first']);
         $request = FormRequest::create('/', 'POST', $input);
@@ -336,7 +336,7 @@ class FoundationFormRequestModelTest extends TestCase
     }
 
     #[DataProvider('collectionKeyProvider')]
-    public function testModelsCanDiscoverTheModelClass($key): void
+    public function testModelsCanDiscoverTheModelClass(string $key): void
     {
         $post = BlogPost::create(['account_id' => 1, 'slug' => 'first']);
         $request = FormRequest::create('/', 'POST', [$key => [$post->id]]);

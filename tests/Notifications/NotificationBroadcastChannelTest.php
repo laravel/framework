@@ -133,7 +133,7 @@ class CustomEventNameTestNotification extends Notification
         return ['invoice_id' => 1];
     }
 
-    public function broadcastType()
+    public function broadcastType(): string
     {
         return 'custom.type';
     }

@@ -19,7 +19,6 @@ class EncryptedStore extends Store
      * Create a new session instance.
      *
      * @param  string  $name
-     * @param  \Illuminate\Contracts\Encryption\Encrypter  $encrypter
      * @param  string|null  $id
      * @param  string  $serialization
      */

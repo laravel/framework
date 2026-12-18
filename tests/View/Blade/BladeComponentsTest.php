@@ -75,7 +75,7 @@ class BladeComponentsTest extends AbstractBladeTestCase
 
 class ComponentStub extends Component
 {
-    public function render()
+    public function render(): string
     {
         return '';
     }
@@ -83,7 +83,7 @@ class ComponentStub extends Component
 
 class BladeComponentsTestComponent extends Component
 {
-    public function render()
+    public function render(): string
     {
         return '';
     }
@@ -93,7 +93,7 @@ class BladeComponentsTestComponent extends Component
         return false;
     }
 
-    public function test()
+    public function test(): void
     {
         //
     }

@@ -234,7 +234,7 @@ class NotificationChannelManagerTest extends TestCase
         $manager->extend('test', function () {
             return new class
             {
-                private $count = 0;
+                private int $count = 0;
 
                 public function send($notifiable, Notification $notification): void
                 {
@@ -679,7 +679,7 @@ class NotificationChannelManagerTestQueuedNotificationWithMessageGroupMethod ext
         return $this->line('test')->action('Text', 'url');
     }
 
-    public function messageGroup()
+    public function messageGroup(): string
     {
         return 'group-1';
     }
@@ -752,7 +752,7 @@ class NotificationChannelManagerTestQueuedNotificationWithDeduplicationId extend
         return $this->line('test')->action('Text', 'url');
     }
 
-    public function deduplicationId($payload, $queue)
+    public function deduplicationId($payload, $queue): string
     {
         return 'deduplication-id-1';
     }
@@ -785,7 +785,7 @@ enum NotificationChannelManagerTestChannelEnum: string
 
 class NotificationChannelManagerTestCustomChannel
 {
-    public function send($notifiable, $notification)
+    public function send($notifiable, $notification): void
     {
         //
     }

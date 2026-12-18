@@ -12,10 +12,7 @@ class LengthAwarePaginatorTest extends TestCase
      */
     private $p;
 
-    /**
-     * @var array
-     */
-    private $options;
+    private array $options;
 
     protected function setUp(): void
     {

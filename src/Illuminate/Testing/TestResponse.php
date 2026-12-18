@@ -1723,7 +1723,7 @@ class TestResponse implements ArrayAccess
     {
         $keys = (array) $keys;
 
-        if (empty($keys)) {
+        if ($keys === []) {
             return $this->assertSessionHasNoErrors();
         }
 

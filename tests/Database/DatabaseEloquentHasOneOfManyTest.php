@@ -31,7 +31,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
      *
      * @return void
      */
-    public function createSchema()
+    public function createSchema(): void
     {
         $this->schema()->create('users', function ($table): void {
             $table->increments('id');
@@ -189,7 +189,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
     public function testItGetsCorrectResults(): void
     {
         $user = HasOneOfManyTestUser::create();
-        $previousLogin = $user->logins()->create();
+        $user->logins()->create();
         $latestLogin = $user->logins()->create();
 
         $result = $user->latest_login()->getResults();
@@ -210,7 +210,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
     public function testItGetsCorrectResultsUsingShortcutMethod(): void
     {
         $user = HasOneOfManyTestUser::create();
-        $previousLogin = $user->logins()->create();
+        $user->logins()->create();
         $latestLogin = $user->logins()->create();
 
         $result = $user->latest_login_with_shortcut()->getResults();
@@ -538,7 +538,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
     {
         $user = HasOneOfManyTestUser::create();
 
-        $previousFoo = $user->states()->create([
+        $user->states()->create([
             'type' => 'foo',
             'state' => 'bar',
             'updated_at' => '2020-01-01 00:00:00',
@@ -548,7 +548,7 @@ class DatabaseEloquentHasOneOfManyTest extends TestCase
             'state' => 'active',
             'updated_at' => '2021-01-01 12:00:00',
         ]);
-        $newBar = $user->states()->create([
+        $user->states()->create([
             'type' => 'bar',
             'state' => 'active',
             'updated_at' => '2021-01-01 12:00:00',

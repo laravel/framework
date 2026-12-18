@@ -246,7 +246,7 @@ class Connection implements ConnectionInterface
      *
      * @var null|'read'|'write'|'direct'
      */
-    protected $latestPdoTypeRetrieved = null;
+    protected $latestPdoTypeRetrieved;
 
     /**
      * Create a new database connection instance.
@@ -2027,8 +2027,6 @@ class Connection implements ConnectionInterface
 
     /**
      * Prepare the instance for cloning.
-     *
-     * @return void
      */
     public function __clone()
     {

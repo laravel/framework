@@ -547,57 +547,57 @@ class SupportUriTest extends TestCase
 
 class CustomUrlGeneratorResolver implements UrlGenerator
 {
-    public function current()
+    public function current(): string
     {
         return 'https://laravel.com/current';
     }
 
-    public function previous($fallback = false)
+    public function previous($fallback = false): string
     {
         return 'https://laravel.com/previous';
     }
 
-    public function to($path, $extra = [], $secure = null)
+    public function to($path, $extra = [], $secure = null): string
     {
         return 'https://laravel.com/to';
     }
 
-    public function secure($path, $parameters = [])
+    public function secure($path, $parameters = []): string
     {
         return 'https://laravel.com/secure';
     }
 
-    public function asset($path, $secure = null)
+    public function asset($path, $secure = null): string
     {
         return 'https://laravel.com/asset';
     }
 
-    public function route($name, $parameters = [], $absolute = true)
+    public function route($name, $parameters = [], $absolute = true): string
     {
         return 'https://laravel.com/route';
     }
 
-    public function signedRoute($name, $parameters = [], $expiration = null, $absolute = true)
+    public function signedRoute($name, $parameters = [], $expiration = null, $absolute = true): string
     {
         return 'https://laravel.com/signed-route';
     }
 
-    public function temporarySignedRoute($name, $expiration, $parameters = [], $absolute = true)
+    public function temporarySignedRoute($name, $expiration, $parameters = [], $absolute = true): string
     {
         return 'https://laravel.com/temporary-signed-route';
     }
 
-    public function query($path, $query = [], $extra = [], $secure = null)
+    public function query($path, $query = [], $extra = [], $secure = null): string
     {
         return 'https://laravel.com/query';
     }
 
-    public function action($action, $parameters = [], $absolute = true)
+    public function action($action, $parameters = [], $absolute = true): string
     {
         return 'https://laravel.com/action';
     }
 
-    public function getRootControllerNamespace()
+    public function getRootControllerNamespace(): string
     {
         return 'App\\Http\\Controllers';
     }

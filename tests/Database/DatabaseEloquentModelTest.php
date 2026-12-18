@@ -1516,8 +1516,6 @@ class DatabaseEloquentModelTest extends TestCase
         $model->fill(['Foo' => 'bar']);
         $this->assertFalse(isset($model->Foo));
 
-        $handledMassAssignmentExceptions = 0;
-
         Model::preventSilentlyDiscardingAttributes();
 
         $this->expectException(MassAssignmentException::class);
@@ -1622,7 +1620,7 @@ class DatabaseEloquentModelTest extends TestCase
     public function testUnguardedCallDoesNotChangeUnguardedStateOnException()
     {
         try {
-            Model::unguarded(function () {
+            Model::unguarded(function (): void {
                 throw new Exception;
             });
         } catch (Exception) {
@@ -3366,13 +3364,13 @@ class DatabaseEloquentModelTest extends TestCase
     {
         $this->expectExceptionMessageMatches('/The \[(.+)] method may not be called on model \[(.+)\] while it is being booted\./');
 
-        $model = new class extends Model
+        new class extends Model
         {
             protected static function boot(): void
             {
                 parent::boot();
 
-                $tableName = (new static())->getTable();
+                (new static())->getTable();
             }
         };
     }
@@ -3562,12 +3560,12 @@ class EloquentModelWithoutUseEloquentBuilderAttributeStub extends Model
 
 class EloquentTestObserverStub
 {
-    public function creating()
+    public function creating(): void
     {
         //
     }
 
-    public function saved()
+    public function saved(): void
     {
         //
     }
@@ -3575,12 +3573,12 @@ class EloquentTestObserverStub
 
 class EloquentTestAnotherObserverStub
 {
-    public function creating()
+    public function creating(): void
     {
         //
     }
 
-    public function saved()
+    public function saved(): void
     {
         //
     }
@@ -3588,12 +3586,12 @@ class EloquentTestAnotherObserverStub
 
 class EloquentTestThirdObserverStub
 {
-    public function creating()
+    public function creating(): void
     {
         //
     }
 
-    public function saved()
+    public function saved(): void
     {
         //
     }
@@ -3617,7 +3615,7 @@ class EloquentModelStub extends Model
         $this->attributes['list_items'] = json_encode($value);
     }
 
-    public function getPasswordAttribute()
+    public function getPasswordAttribute(): string
     {
         return '******';
     }
@@ -3657,7 +3655,7 @@ class EloquentModelStub extends Model
         return $this->belongsTo(EloquentModelSaveStub::class, 'foo');
     }
 
-    public function incorrectRelationStub()
+    public function incorrectRelationStub(): string
     {
         return 'foo';
     }
@@ -3667,7 +3665,7 @@ class EloquentModelStub extends Model
         return [];
     }
 
-    public function getAppendableAttribute()
+    public function getAppendableAttribute(): string
     {
         return 'appended';
     }
@@ -3805,17 +3803,17 @@ class EloquentModelAppendsStub extends Model
 {
     protected $appends = ['is_admin', 'camelCased', 'StudlyCased'];
 
-    public function getIsAdminAttribute()
+    public function getIsAdminAttribute(): string
     {
         return 'admin';
     }
 
-    public function getCamelCasedAttribute()
+    public function getCamelCasedAttribute(): string
     {
         return 'camelCased';
     }
 
-    public function getStudlyCasedAttribute()
+    public function getStudlyCasedAttribute(): string
     {
         return 'StudlyCased';
     }
@@ -3840,37 +3838,37 @@ class EloquentModelGetMutatorsStub extends Model
         static::$mutatorCache = [];
     }
 
-    public function getFirstNameAttribute()
+    public function getFirstNameAttribute(): void
     {
         //
     }
 
-    public function getMiddleNameAttribute()
+    public function getMiddleNameAttribute(): void
     {
         //
     }
 
-    public function getLastNameAttribute()
+    public function getLastNameAttribute(): void
     {
         //
     }
 
-    public function doNotgetFirstInvalidAttribute()
+    public function doNotgetFirstInvalidAttribute(): void
     {
         //
     }
 
-    public function doNotGetSecondInvalidAttribute()
+    public function doNotGetSecondInvalidAttribute(): void
     {
         //
     }
 
-    public function doNotgetThirdInvalidAttributeEither()
+    public function doNotgetThirdInvalidAttributeEither(): void
     {
         //
     }
 
-    public function doNotGetFourthInvalidAttributeEither()
+    public function doNotGetFourthInvalidAttributeEither(): void
     {
         //
     }
@@ -4000,7 +3998,7 @@ class EloquentPrimaryUuidModelStub extends EloquentModelStub
     public $incrementing = false;
     protected $keyType = 'string';
 
-    public function getKeyName()
+    public function getKeyName(): string
     {
         return 'uuid';
     }
@@ -4010,7 +4008,7 @@ class EloquentNonPrimaryUuidModelStub extends EloquentModelStub
 {
     use HasUuids;
 
-    public function getKeyName()
+    public function getKeyName(): string
     {
         return 'id';
     }
@@ -4028,7 +4026,7 @@ class EloquentPrimaryUlidModelStub extends EloquentModelStub
     public $incrementing = false;
     protected $keyType = 'string';
 
-    public function getKeyName()
+    public function getKeyName(): string
     {
         return 'ulid';
     }
@@ -4038,7 +4036,7 @@ class EloquentNonPrimaryUlidModelStub extends EloquentModelStub
 {
     use HasUlids;
 
-    public function getKeyName()
+    public function getKeyName(): string
     {
         return 'id';
     }
@@ -4165,7 +4163,7 @@ class EloquentModelWithPrimitiveCasts extends Model
         $this->mergeCasts(self::makePrimitiveCastsArray());
     }
 
-    public function getThisIsFineAttribute($value)
+    public function getThisIsFineAttribute($value): string
     {
         return 'ok';
     }
@@ -4420,7 +4418,7 @@ class StringableCastBuilder implements NativeStringable
 {
     public $cast = 'int';
 
-    public function __toString()
+    public function __toString(): string
     {
         return $this->cast;
     }

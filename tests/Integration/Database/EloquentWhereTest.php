@@ -107,8 +107,7 @@ class EloquentWhereTest extends DatabaseTestCase
             'address' => 'test-address2',
         ]);
 
-        /** @var \Illuminate\Tests\Integration\Database\UserWhereTest $user3 */
-        $user3 = UserWhereTest::create([
+        UserWhereTest::create([
             'name' => 'test-name2',
             'email' => 'test-email3',
             'address' => 'test-address3',
@@ -140,7 +139,7 @@ class EloquentWhereTest extends DatabaseTestCase
 
     public function testWhereInCanAcceptQueryable(): void
     {
-        $user1 = UserWhereTest::create([
+        UserWhereTest::create([
             'name' => 'test-name1',
             'email' => 'test-email1',
             'address' => 'test-address1',
@@ -292,7 +291,7 @@ class EloquentWhereTest extends DatabaseTestCase
 
     public function testSoleValue(): void
     {
-        $expected = UserWhereTest::create([
+        UserWhereTest::create([
             'name' => 'test-name',
             'email' => 'test-email',
             'address' => 'test-address',

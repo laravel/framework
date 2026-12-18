@@ -68,7 +68,7 @@ class AppRouteServiceProvider extends RouteServiceProvider
      *
      * @return void
      */
-    public function boot()
+    public function boot(): void
     {
         $this->routes(function (): void {
             Route::get('dashboard', fn (): string => 'Hello')->name('dashboard');

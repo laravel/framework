@@ -21,7 +21,7 @@ class EloquentModelUsingNonIncrementedInt extends Model
      *
      * @return string
      */
-    public function getForeignKey()
+    public function getForeignKey(): string
     {
         return 'model_using_non_incremented_int_id';
     }

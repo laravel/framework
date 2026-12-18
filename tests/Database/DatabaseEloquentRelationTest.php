@@ -140,7 +140,7 @@ class DatabaseEloquentRelationTest extends TestCase
         $this->assertFalse($relatedChild::isIgnoringTouch());
 
         try {
-            EloquentNoTouchingModelStub::withoutTouching(function () use ($related, $relatedChild) {
+            EloquentNoTouchingModelStub::withoutTouching(function () use ($related, $relatedChild): void {
                 $this->assertTrue($related::isIgnoringTouch());
                 $this->assertTrue($relatedChild::isIgnoringTouch());
 
@@ -329,27 +329,27 @@ class EloquentRelationStub extends Relation
         return parent::getKeys($models, $key);
     }
 
-    public function addConstraints()
+    public function addConstraints(): void
     {
         //
     }
 
-    public function addEagerConstraints(array $models)
+    public function addEagerConstraints(array $models): void
     {
         //
     }
 
-    public function initRelation(array $models, $relation)
+    public function initRelation(array $models, $relation): void
     {
         //
     }
 
-    public function match(array $models, Collection $results, $relation)
+    public function match(array $models, Collection $results, $relation): void
     {
         //
     }
 
-    public function getResults()
+    public function getResults(): void
     {
         //
     }

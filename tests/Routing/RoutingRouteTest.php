@@ -73,7 +73,7 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('hello', $router->dispatch(Request::create('foo/bar', 'GET'))->getContent());
 
         $router = $this->getRouter();
-        $router->get('foo/bar', function () {
+        $router->get('foo/bar', function (): void {
             throw new HttpResponseException(new Response('hello'));
         });
         $this->assertSame('hello', $router->dispatch(Request::create('foo/bar', 'GET'))->getContent());
@@ -252,7 +252,7 @@ class RoutingRouteTest extends TestCase
         $middleware = function ($request, $next): string {
             return 'caught';
         };
-        $router->get('foo/bar', ['middleware' => $middleware, function () {
+        $router->get('foo/bar', ['middleware' => $middleware, function (): void {
             throw new HttpResponseException(new Response('hello'));
         }]);
         $response = $router->dispatch(Request::create('foo/bar', 'GET'))->getContent();
@@ -268,7 +268,7 @@ class RoutingRouteTest extends TestCase
 
             return new Response($response->getContent().' caught');
         };
-        $router->get('foo/bar', ['middleware' => $middleware, function () use ($response) {
+        $router->get('foo/bar', ['middleware' => $middleware, function () use ($response): void {
             throw new HttpResponseException($response);
         }]);
 
@@ -2207,7 +2207,6 @@ class RoutingRouteTest extends TestCase
 
     public function testRouteFlushController(): void
     {
-        $container = new Container;
         $router = $this->getRouter();
 
         $router->get('count', ActionCountStub::class);
@@ -2236,7 +2235,7 @@ class RoutingRouteTest extends TestCase
         $container->instance(Request::class, $request);
         $urlGenerator = new UrlGenerator(new RouteCollection, $request);
         $container->instance(UrlGenerator::class, $urlGenerator);
-        $router->get('contact_us', function () {
+        $router->get('contact_us', function (): void {
             throw new Exception('Route should not be reachable.');
         });
         $router->redirect('contact_us', 'contact');
@@ -2255,7 +2254,7 @@ class RoutingRouteTest extends TestCase
         $container->instance(Request::class, $request);
         $urlGenerator = new UrlGenerator(new RouteCollection, $request);
         $container->instance(UrlGenerator::class, $urlGenerator);
-        $router->get('contact_us', function () {
+        $router->get('contact_us', function (): void {
             throw new Exception('Route should not be reachable.');
         });
         $router->redirect('contact_us', '/contact');
@@ -2274,7 +2273,7 @@ class RoutingRouteTest extends TestCase
         $container->instance(Request::class, $request);
         $urlGenerator = new UrlGenerator(new RouteCollection, $request);
         $container->instance(UrlGenerator::class, $urlGenerator);
-        $router->get('contact_us', function () {
+        $router->get('contact_us', function (): void {
             throw new Exception('Route should not be reachable.');
         });
         $router->redirect('contact_us', 'contact');
@@ -2295,7 +2294,7 @@ class RoutingRouteTest extends TestCase
         $container->instance(Request::class, $request);
         $urlGenerator = new UrlGenerator(new RouteCollection, $request);
         $container->instance(UrlGenerator::class, $urlGenerator);
-        $router->get('users', function () {
+        $router->get('users', function (): void {
             throw new Exception('Route should not be reachable.');
         });
         $router->redirect('users', 'users/{user}');
@@ -2312,7 +2311,7 @@ class RoutingRouteTest extends TestCase
         $container->instance(Request::class, $request);
         $urlGenerator = new UrlGenerator(new RouteCollection, $request);
         $container->instance(UrlGenerator::class, $urlGenerator);
-        $router->get('contact_us', function () {
+        $router->get('contact_us', function (): void {
             throw new Exception('Route should not be reachable.');
         });
         $router->redirect('contact_us', 'contact', 301);
@@ -2331,7 +2330,7 @@ class RoutingRouteTest extends TestCase
         $container->instance(Request::class, $request);
         $urlGenerator = new UrlGenerator(new RouteCollection, $request);
         $container->instance(UrlGenerator::class, $urlGenerator);
-        $router->get('contact_us', function () {
+        $router->get('contact_us', function (): void {
             throw new Exception('Route should not be reachable.');
         });
         $router->permanentRedirect('contact_us', 'contact');
@@ -2419,7 +2418,7 @@ class RoutingRouteTest extends TestCase
     public function testRouteDeserializationAllowedClasses(): void
     {
         $badObject = new RouteTestInsecureDeserializationStub;
-        $closureWithUse = function () use ($badObject) {
+        $closureWithUse = function () use ($badObject): RouteTestInsecureDeserializationStub {
             return $badObject;
         };
 
@@ -2454,7 +2453,7 @@ class RouteTestControllerStub extends Controller
         $this->middleware(RouteTestControllerExceptMiddleware::class, ['except' => 'index']);
     }
 
-    public function index()
+    public function index(): string
     {
         return 'Hello World';
     }
@@ -2475,7 +2474,7 @@ class RouteTestControllerMiddlewareGroupStub extends Controller
         $this->middleware('web');
     }
 
-    public function index()
+    public function index(): string
     {
         return 'Hello World';
     }
@@ -2496,27 +2495,27 @@ class RouteTestAnotherControllerWithParameterStub extends Controller
         $_SERVER['__test.controller_callAction_parameters'] = $parameters;
     }
 
-    public function oneArgument($one)
+    public function oneArgument($one): void
     {
         //
     }
 
-    public function twoArguments($one, $two)
+    public function twoArguments($one, $two): void
     {
         //
     }
 
-    public function differentArgumentNames($bar, $baz)
+    public function differentArgumentNames($bar, $baz): void
     {
         //
     }
 
-    public function reversedArguments($two, $one)
+    public function reversedArguments($two, $one): void
     {
         //
     }
 
-    public function withModels(Request $request, RoutingTestUserModel $user, $defaultNull = null, ?RoutingTestTeamModel $team = null)
+    public function withModels(Request $request, RoutingTestUserModel $user, $defaultNull = null, ?RoutingTestTeamModel $team = null): void
     {
         //
     }
@@ -2550,7 +2549,7 @@ class RouteTestClosureMiddlewareController extends Controller
         });
     }
 
-    public function index()
+    public function index(): string
     {
         return 'index';
     }
@@ -2629,7 +2628,7 @@ class RouteBindingStub
 
 class RouteModelBindingStub extends Model
 {
-    public function getRouteKeyName()
+    public function getRouteKeyName(): string
     {
         return 'id';
     }
@@ -2649,7 +2648,7 @@ class RouteModelBindingStub extends Model
 
 class RouteModelBindingNullStub extends Model
 {
-    public function getRouteKeyName()
+    public function getRouteKeyName(): string
     {
         return 'id';
     }
@@ -2659,7 +2658,7 @@ class RouteModelBindingNullStub extends Model
         return $this;
     }
 
-    public function first()
+    public function first(): void
     {
         //
     }
@@ -2703,7 +2702,7 @@ class RoutingTestUserModel extends Model
         return new RoutingTestTeamModel;
     }
 
-    public function getRouteKeyName()
+    public function getRouteKeyName(): string
     {
         return 'id';
     }
@@ -2728,7 +2727,7 @@ class RoutingTestUserModel extends Model
 
 class RoutingTestPostModel extends Model
 {
-    public function getRouteKeyName()
+    public function getRouteKeyName(): string
     {
         return 'id';
     }
@@ -2753,7 +2752,7 @@ class RoutingTestTeamModel extends Model
         return new RoutingTestUserModel;
     }
 
-    public function getRouteKeyName()
+    public function getRouteKeyName(): string
     {
         return 'id';
     }
@@ -2783,7 +2782,7 @@ class RoutingTestExtendedUserModel extends RoutingTestUserModel
 
 class RoutingTestNonExistingUserModel extends RoutingTestUserModel
 {
-    public function first()
+    public function first(): void
     {
         //
     }

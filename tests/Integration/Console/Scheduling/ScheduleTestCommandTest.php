@@ -90,7 +90,7 @@ class BarCommandStub extends Command
 
 class BarJobStub
 {
-    public function __invoke()
+    public function __invoke(): void
     {
         // ..
     }

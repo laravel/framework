@@ -68,7 +68,7 @@ class Response implements ArrayAccess, Stringable
      *
      * @var int<1, max>|false|null
      */
-    protected $truncateExceptionsAt = null;
+    protected $truncateExceptionsAt;
 
     /**
      * The flags passed to `json_decode` by default.

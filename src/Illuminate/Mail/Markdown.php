@@ -51,8 +51,6 @@ class Markdown
 
     /**
      * Create a new Markdown renderer instance.
-     *
-     * @param  \Illuminate\Contracts\View\Factory  $view
      */
     public function __construct(ViewFactory $view, array $options = [])
     {
@@ -154,7 +152,7 @@ class Markdown
             return new HtmlString(static::converter()->convert($text)->getContent());
         }
 
-        if (static::$withSecuredEncoding === true || $encoded === true) {
+        if (static::$withSecuredEncoding === true || $encoded) {
             EncodedHtmlString::encodeUsing(function ($value) {
                 $replacements = [
                     '\\' => '\\\\',

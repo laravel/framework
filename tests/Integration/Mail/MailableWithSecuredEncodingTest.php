@@ -101,7 +101,7 @@ class MailableWithSecuredEncodingTest extends MailableTestCase
 TABLE, false);
     }
 
-    public static function markdownEncodedTemplateDataProvider()
+    public static function markdownEncodedTemplateDataProvider(): \Generator
     {
         yield ['[Laravel](https://laravel.com)', '<em>Hi</em> [Laravel](https://laravel.com)'];
 
@@ -159,7 +159,7 @@ TABLE, false);
         $mailable->assertDontSeeInHtml('https://example.com"', false);
     }
 
-    public static function markdownEncodedLinkTextTemplateDataProvider()
+    public static function markdownEncodedLinkTextTemplateDataProvider(): \Generator
     {
         yield ['Taylor', '<a href="https://laravel.com">Taylor</a>'];
 
@@ -205,7 +205,7 @@ TABLE, false);
         $this->assertFalse($button->hasAttribute('onerror'));
     }
 
-    public static function attributeValues()
+    public static function attributeValues(): \Generator
     {
         yield 'double quote' => ['Taylor" onerror="alert(1)'];
         yield 'single quote' => ["Taylor' onerror='alert(1)"];

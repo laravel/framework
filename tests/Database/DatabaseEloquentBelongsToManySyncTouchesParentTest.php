@@ -30,7 +30,7 @@ class DatabaseEloquentBelongsToManySyncTouchesParentTest extends TestCase
      *
      * @return void
      */
-    public function createSchema()
+    public function createSchema(): void
     {
         $this->schema()->create('articles', function ($table): void {
             $table->string('id');

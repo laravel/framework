@@ -212,7 +212,7 @@ class Container implements ArrayAccess, ContainerContract
      *
      * @var (callable(array<int, string>|string): (bool|string))|null
      */
-    protected $environmentResolver = null;
+    protected $environmentResolver;
 
     /**
      * Define a contextual binding.

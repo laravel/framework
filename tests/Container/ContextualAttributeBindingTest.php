@@ -48,7 +48,7 @@ class ContextualAttributeBindingTest extends TestCase
         $container = new Container;
 
         $container->bind(ContainerTestContract::class, fn (): ContainerTestImplB => new ContainerTestImplB);
-        $container->whenHasAttribute(ContainerTestAttributeThatResolvesContractImpl::class, function (ContainerTestAttributeThatResolvesContractImpl $attribute) {
+        $container->whenHasAttribute(ContainerTestAttributeThatResolvesContractImpl::class, function (ContainerTestAttributeThatResolvesContractImpl $attribute): ContainerTestImplA|ContainerTestImplB {
             return match ($attribute->name) {
                 'A' => new ContainerTestImplA,
                 'B' => new ContainerTestImplB

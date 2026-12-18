@@ -417,7 +417,7 @@ class DummyQueuedNotificationWithStringVia extends Notification implements Shoul
      * @param  mixed  $notifiable
      * @return array|string
      */
-    public function via($notifiable)
+    public function via($notifiable): string
     {
         return 'mail';
     }
@@ -455,7 +455,7 @@ class DummyNotificationWithEmptyStringVia extends Notification
      * @param  mixed  $notifiable
      * @return array|string
      */
-    public function via($notifiable)
+    public function via($notifiable): string
     {
         return '';
     }
@@ -471,7 +471,7 @@ class DummyNotificationWithDatabaseVia extends Notification
      * @param  mixed  $notifiable
      * @return array|string
      */
-    public function via($notifiable)
+    public function via($notifiable): string
     {
         return 'database';
     }
@@ -527,7 +527,7 @@ class DummyNotificationWithMiddleware extends Notification implements ShouldQueu
 {
     use Queueable;
 
-    public function via($notifiable)
+    public function via($notifiable): string
     {
         return 'mail';
     }
@@ -589,9 +589,9 @@ class TestDatabaseNotificationMiddleware
 
 class DummyNotificationWithViaMutation extends Notification
 {
-    public $channelData = null;
+    public $channelData;
 
-    public function via($notifiable)
+    public function via($notifiable): string
     {
         $this->channelData = $notifiable->routeConfig ?? 'default';
 

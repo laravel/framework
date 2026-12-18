@@ -798,7 +798,7 @@ class DatabaseEloquentCollectionTest extends TestCase
      */
     protected function seedData()
     {
-        $user = EloquentTestUserModel::create(['id' => 1, 'email' => 'taylorotwell@gmail.com']);
+        EloquentTestUserModel::create(['id' => 1, 'email' => 'taylorotwell@gmail.com']);
 
         EloquentTestArticleModel::query()->insert([
             ['user_id' => 1, 'title' => 'Another title'],
@@ -838,7 +838,7 @@ class TestEloquentCollectionModel extends Model
     protected $visible = ['visible'];
     protected $hidden = ['hidden'];
 
-    public function getTestAttribute()
+    public function getTestAttribute(): string
     {
         return 'test';
     }
@@ -886,7 +886,7 @@ class EloquentTestKey
     {
     }
 
-    public function __toString()
+    public function __toString(): string
     {
         return $this->key;
     }
@@ -899,12 +899,12 @@ class EloquentAppendingTestUserModel extends Model
     public $timestamps = false;
     protected $appends = ['appended_field'];
 
-    public function getAppendedFieldAttribute()
+    public function getAppendedFieldAttribute(): string
     {
         return 'hello';
     }
 
-    public function getOtherAppendedFieldAttribute()
+    public function getOtherAppendedFieldAttribute(): string
     {
         return 'bye';
     }

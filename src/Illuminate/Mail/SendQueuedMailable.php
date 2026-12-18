@@ -83,8 +83,6 @@ class SendQueuedMailable
 
     /**
      * Create a new job instance.
-     *
-     * @param  \Illuminate\Contracts\Mail\Mailable  $mailable
      */
     public function __construct(MailableContract $mailable)
     {
@@ -110,7 +108,6 @@ class SendQueuedMailable
     /**
      * Handle the queued job.
      *
-     * @param  \Illuminate\Contracts\Mail\Factory  $factory
      * @return void
      */
     public function handle(MailFactory $factory)
@@ -175,8 +172,6 @@ class SendQueuedMailable
 
     /**
      * Prepare the instance for cloning.
-     *
-     * @return void
      */
     public function __clone()
     {

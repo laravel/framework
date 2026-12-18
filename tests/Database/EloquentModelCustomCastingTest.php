@@ -40,7 +40,7 @@ class EloquentModelCustomCastingTest extends TestCase
      *
      * @return void
      */
-    public function createSchema()
+    public function createSchema(): void
     {
         $this->schema()->create('casting_table', function (Blueprint $table): void {
             $table->increments('id');
@@ -276,7 +276,6 @@ class AddressCast implements CastsAttributes
      * @param  string  $key
      * @param  AddressModel  $value
      * @param  array  $attributes
-     * @return array
      */
     public function set($model, $key, $value, $attributes): array
     {

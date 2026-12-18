@@ -15,14 +15,14 @@ class FoundationHelpersTest extends TestCase
     {
         $this->assertSame(
             'rescued!',
-            rescue(function () {
+            rescue(function (): void {
                 throw new Exception;
             }, 'rescued!')
         );
 
         $this->assertSame(
             'rescued!',
-            rescue(function () {
+            rescue(function (): void {
                 throw new Exception;
             }, function (): string {
                 return 'rescued!';
@@ -170,7 +170,7 @@ class FakeHandler
         $this->reported[] = $exception;
     }
 
-    public function render($exception)
+    public function render($exception): void
     {
         //
     }

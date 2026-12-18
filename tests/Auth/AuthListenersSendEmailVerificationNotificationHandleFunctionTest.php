@@ -12,7 +12,7 @@ class AuthListenersSendEmailVerificationNotificationHandleFunctionTest extends T
     /**
      * @return void
      */
-    public function testWillExecuted()
+    public function testWillExecuted(): void
     {
         $user = $this->unverifiedUser();
 
@@ -26,7 +26,7 @@ class AuthListenersSendEmailVerificationNotificationHandleFunctionTest extends T
     /**
      * @return void
      */
-    public function testUserIsNotInstanceOfMustVerifyEmail()
+    public function testUserIsNotInstanceOfMustVerifyEmail(): void
     {
         // Has the verification methods but doesn't implement MustVerifyEmail.
         $user = new class
@@ -54,7 +54,7 @@ class AuthListenersSendEmailVerificationNotificationHandleFunctionTest extends T
     /**
      * @return void
      */
-    public function testHasVerifiedEmailAsTrue()
+    public function testHasVerifiedEmailAsTrue(): void
     {
         $user = $this->unverifiedUser();
         $user->verified = true;

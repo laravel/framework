@@ -15,24 +15,13 @@ use Illuminate\Tests\Notifications\Fixtures\NotificationStub;
 use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\TestCase;
 
-use function get_class;
-
 class SupportTestingNotificationFakeTest extends TestCase
 {
-    /**
-     * @var \Illuminate\Support\Testing\Fakes\NotificationFake
-     */
-    private $fake;
+    private NotificationFake $fake;
 
-    /**
-     * @var \Illuminate\Tests\Notifications\Fixtures\NotificationStub
-     */
-    private $notification;
+    private NotificationStub $notification;
 
-    /**
-     * @var \Illuminate\Tests\Support\UserStub
-     */
-    private $user;
+    private UserStub $user;
 
     protected function setUp(): void
     {
@@ -125,7 +114,7 @@ class SupportTestingNotificationFakeTest extends TestCase
             $this->fake->assertNothingSent();
             $this->fail();
         } catch (ExpectationFailedException $e) {
-            $this->assertStringContainsString("The following notifications were sent unexpectedly:\n\n- ".get_class(new NotificationStub), $e->getMessage());
+            $this->assertStringContainsString("The following notifications were sent unexpectedly:\n\n- ".(new NotificationStub)::class, $e->getMessage());
         }
     }
 
@@ -313,7 +302,7 @@ class NotificationWithFalsyShouldSendStub extends Notification
 
 class NotificationWithShouldSendAndStringViaStub extends Notification
 {
-    public function via($notifiable)
+    public function via($notifiable): string
     {
         return 'mail';
     }
@@ -338,7 +327,7 @@ class UserStub extends User
 
 class LocalizedUserStub extends User implements HasLocalePreference
 {
-    public function preferredLocale()
+    public function preferredLocale(): string
     {
         return 'au';
     }

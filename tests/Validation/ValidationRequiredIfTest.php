@@ -37,20 +37,20 @@ class ValidationRequiredIfTest extends TestCase
 
     public function testItOnlyCallableAndBooleanAreAcceptableArgumentsOfTheRule(): void
     {
-        $rule = new RequiredIf(false);
+        new RequiredIf(false);
 
-        $rule = new RequiredIf(true);
+        new RequiredIf(true);
 
         $this->expectException(InvalidArgumentException::class);
 
-        $rule = new RequiredIf('phpinfo');
+        new RequiredIf('phpinfo');
     }
 
     public function testItReturnedRuleIsNotSerializable(): void
     {
         $this->expectException(Exception::class);
 
-        $rule = serialize(new RequiredIf(function (): bool {
+        serialize(new RequiredIf(function (): bool {
             return true;
         }));
     }

@@ -2,20 +2,50 @@
 
 declare(strict_types=1);
 
+use Rector\CodeQuality\Rector\Assign\CombinedAssignRector;
+use Rector\CodeQuality\Rector\BooleanNot\SimplifyDeMorganBinaryRector;
+use Rector\CodeQuality\Rector\BooleanOr\RepeatedOrEqualToInArrayRector;
+use Rector\CodeQuality\Rector\Class_\ReturnIteratorInDataProviderRector;
+use Rector\CodeQuality\Rector\Empty_\SimplifyEmptyCheckOnEmptyArrayRector;
+use Rector\CodeQuality\Rector\Equal\UseIdenticalOverEqualWithSameTypeRector;
 use Rector\CodeQuality\Rector\FuncCall\CompactToVariablesRector;
 use Rector\CodeQuality\Rector\FuncCall\SortCallLikeNamedArgsRector;
+use Rector\CodeQuality\Rector\FuncCall\UnwrapSprintfOneArgumentRector;
+use Rector\CodeQuality\Rector\FunctionLike\SimplifyUselessVariableRector;
+use Rector\CodeQuality\Rector\Identical\SimplifyBoolIdenticalTrueRector;
 use Rector\CodeQuality\Rector\Identical\StrlenZeroToIdenticalEmptyStringRector;
+use Rector\CodeQuality\Rector\If_\SimplifyIfReturnBoolRector;
+use Rector\CodingStyle\Rector\ClassMethod\FuncGetArgsToVariadicParamRector;
 use Rector\CodingStyle\Rector\Closure\ClosureDelegatingCallToFirstClassCallableRector;
 use Rector\Config\RectorConfig;
+use Rector\DeadCode\Rector\Assign\RemoveDoubleAssignRector;
+use Rector\DeadCode\Rector\Assign\RemoveDoubleSelfAssignRector;
+use Rector\DeadCode\Rector\Assign\RemoveUnusedVariableAssignRector;
+use Rector\DeadCode\Rector\Cast\RecastingRemovalRector;
+use Rector\DeadCode\Rector\ClassMethod\RemoveNullTagValueNodeRector;
+use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedConstructorParamRector;
+use Rector\DeadCode\Rector\ClassMethod\RemoveUnusedPromotedPropertyRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessParamTagRector;
 use Rector\DeadCode\Rector\ClassMethod\RemoveUselessReturnTagRector;
+use Rector\DeadCode\Rector\ClassMethod\RemoveVoidDocblockFromMagicMethodRector;
+use Rector\DeadCode\Rector\Concat\RemoveConcatAutocastRector;
+use Rector\DeadCode\Rector\Foreach_\RemoveUnusedForeachKeyRector;
+use Rector\DeadCode\Rector\FunctionLike\NarrowWideUnionReturnTypeRector;
+use Rector\DeadCode\Rector\If_\RemoveUnusedNonEmptyArrayBeforeForeachRector;
+use Rector\DeadCode\Rector\Node\RemoveNonExistingVarAnnotationRector;
+use Rector\DeadCode\Rector\Plus\RemoveDeadZeroAndOneOperationRector;
 use Rector\DeadCode\Rector\Property\RemoveUselessVarTagRector;
+use Rector\DeadCode\Rector\PropertyProperty\RemoveNullPropertyInitializationRector;
+use Rector\DeadCode\Rector\Stmt\RemoveUnreachableStatementRector;
+use Rector\DeadCode\Rector\Switch_\RemoveDuplicatedCaseInSwitchRector;
 use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
 use Rector\Php70\Rector\FuncCall\RandomFunctionRector;
 use Rector\Php70\Rector\MethodCall\ThisCallOnStaticMethodToStaticCallRector;
 use Rector\Php71\Rector\BinaryOp\BinaryOpBetweenNumberAndStringRector;
 use Rector\Php74\Rector\Closure\ClosureToArrowFunctionRector;
+use Rector\Php80\Rector\Catch_\RemoveUnusedVariableInCatchRector;
 use Rector\Php80\Rector\Class_\StringableForToStringRector;
+use Rector\Php80\Rector\FuncCall\ClassOnObjectRector;
 use Rector\Php80\Rector\Switch_\ChangeSwitchToMatchRector;
 use Rector\Php80\Rector\Ternary\GetDebugTypeRector;
 use Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector;
@@ -33,7 +63,10 @@ use Rector\PHPUnit\CodeQuality\Rector\StmtsAwareInterface\DeclareStrictTypesTest
 use Rector\PHPUnit\Set\PHPUnitSetList;
 use Rector\Privatization\Rector\Class_\FinalizeTestCaseClassRector;
 use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
+use Rector\TypeDeclaration\Rector\Class_\TypedPropertyFromDocblockSetUpDefinedRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddMethodCallBasedStrictParamTypeRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\AddParamTypeBasedOnPHPUnitDataProviderRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\AddReturnTypeDeclarationBasedOnParentClassMethodRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\AddVoidReturnTypeWhereNoReturnRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanStrictReturnsRector;
@@ -47,9 +80,12 @@ use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictNewArrayRector
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictParamRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictTypedPropertyRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\StrictArrayParamDimFetchRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\StringReturnTypeFromStrictScalarReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\StringReturnTypeFromStrictStringReturnsRector;
 use Rector\TypeDeclaration\Rector\Closure\AddClosureVoidReturnTypeWhereNoReturnRector;
 use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
+use Rector\TypeDeclaration\Rector\FunctionLike\AddReturnTypeDeclarationFromYieldsRector;
+use Rector\TypeDeclaration\Rector\Property\TypedPropertyFromAssignsRector;
 
 $skipPHPUnitSetList = [
     AddInstanceofAssertForNullableInstanceRector::class,
@@ -75,9 +111,13 @@ $closureReturnTypeRules = [
 
 // public and protected method types, tests only, not to break code that extends the framework
 $testsOnlyRules = [
+    AddParamTypeBasedOnPHPUnitDataProviderRector::class,
+    AddReturnTypeDeclarationBasedOnParentClassMethodRector::class,
+    AddReturnTypeDeclarationFromYieldsRector::class,
     AddVoidReturnTypeWhereNoReturnRector::class,
     BoolReturnTypeFromBooleanConstReturnsRector::class,
     BoolReturnTypeFromBooleanStrictReturnsRector::class,
+    ReturnIteratorInDataProviderRector::class,
     ReturnNeverTypeRector::class,
     ReturnTypeFromReturnCastRector::class,
     ReturnTypeFromReturnDirectArrayRector::class,
@@ -88,7 +128,10 @@ $testsOnlyRules = [
     ReturnTypeFromStrictParamRector::class,
     ReturnTypeFromStrictTypedPropertyRector::class,
     StrictArrayParamDimFetchRector::class,
+    StringReturnTypeFromStrictScalarReturnsRector::class,
     StringReturnTypeFromStrictStringReturnsRector::class,
+    TypedPropertyFromAssignsRector::class,
+    TypedPropertyFromDocblockSetUpDefinedRector::class,
 ];
 
 return RectorConfig::configure()
@@ -107,12 +150,22 @@ return RectorConfig::configure()
         ClosureToArrowFunctionRector::class,
         GetDebugTypeRector::class,
         RandomFunctionRector::class,
+        SimplifyDeMorganBinaryRector::class,
         StringableForToStringRector::class,
         ThisCallOnStaticMethodToStaticCallRector::class,
         'tests/Foundation/fixtures/bad-syntax-strategy.php',
         // the closure is bound to the console kernel
         ClosureDelegatingCallToFirstClassCallableRector::class => [
             __DIR__.'/tests/Foundation/Cloud/ExceptionReportingTest.php',
+        ],
+        // the unused variable checks that the sent email has the cid line
+        RemoveUnusedVariableAssignRector::class => [
+            __DIR__.'/tests/Integration/Mail/SendingMarkdownMailTest.php',
+        ],
+        // the tests read the union return types
+        NarrowWideUnionReturnTypeRector::class => [
+            __DIR__.'/tests/Container/ContainerTest.php',
+            __DIR__.'/tests/Support/SupportReflectsClosuresTest.php',
         ],
         // PHPStan type assertions and a generated cache file
         StringClassNameToClassConstantRector::class => [
@@ -122,6 +175,8 @@ return RectorConfig::configure()
         ...array_fill_keys($closureReturnTypeRules, [
             __DIR__.'/config',
             __DIR__.'/src',
+            // the test compares the closure source
+            __DIR__.'/tests/Foundation/Cloud/ExceptionReportingTest.php',
         ]),
         ...array_fill_keys($testsOnlyRules, [
             __DIR__.'/config',
@@ -133,12 +188,40 @@ return RectorConfig::configure()
         ...$closureReturnTypeRules,
         ...$testsOnlyRules,
         AddMethodCallBasedStrictParamTypeRector::class,
+        ClassOnObjectRector::class,
+        CombinedAssignRector::class,
         CompactToVariablesRector::class,
+        FuncGetArgsToVariadicParamRector::class,
+        NarrowWideUnionReturnTypeRector::class,
+        RecastingRemovalRector::class,
+        RemoveConcatAutocastRector::class,
+        RemoveDeadZeroAndOneOperationRector::class,
+        RemoveDoubleAssignRector::class,
+        RemoveDoubleSelfAssignRector::class,
+        RemoveDuplicatedCaseInSwitchRector::class,
+        RemoveNonExistingVarAnnotationRector::class,
+        RemoveNullPropertyInitializationRector::class,
+        RemoveNullTagValueNodeRector::class,
+        RemoveUnreachableStatementRector::class,
+        RemoveUnusedConstructorParamRector::class,
+        RemoveUnusedForeachKeyRector::class,
+        RemoveUnusedNonEmptyArrayBeforeForeachRector::class,
+        RemoveUnusedPromotedPropertyRector::class,
+        RemoveUnusedVariableAssignRector::class,
+        RemoveUnusedVariableInCatchRector::class,
         RemoveUselessParamTagRector::class,
         RemoveUselessReturnTagRector::class,
         RemoveUselessVarTagRector::class,
+        RemoveVoidDocblockFromMagicMethodRector::class,
+        RepeatedOrEqualToInArrayRector::class,
+        SimplifyBoolIdenticalTrueRector::class,
+        SimplifyEmptyCheckOnEmptyArrayRector::class,
+        SimplifyIfReturnBoolRector::class,
+        SimplifyUselessVariableRector::class,
         SortCallLikeNamedArgsRector::class,
         StrlenZeroToIdenticalEmptyStringRector::class,
+        UnwrapSprintfOneArgumentRector::class,
+        UseIdenticalOverEqualWithSameTypeRector::class,
     ])
     ->withPreparedSets(
         deadCode: false,

@@ -11,7 +11,7 @@ class UserWithLazyTeamAttributeResource extends JsonApiResource
         'teams' => TeamWithLazyAttributeResource::class,
     ];
 
-    public function toType(Request $request)
+    public function toType(Request $request): string
     {
         return 'users';
     }

@@ -22,7 +22,6 @@ use PHPUnit\Framework\Assert as PHPUnit;
 
 use function call_user_func;
 use function func_get_args;
-use function get_class;
 use function Illuminate\Support\enum_value;
 use function is_object;
 use function sprintf;
@@ -292,7 +291,7 @@ class QueueFake extends QueueManager implements Fake, Queue
     {
         $matching = $this->pushed($job, $callback)->contains(function ($pushedJob) use ($expectedChain): bool {
             return (new Collection($pushedJob->chained))->map(function ($job) {
-                return get_class(unserialize($job));
+                return unserialize($job)::class;
             })->all() === $expectedChain;
         });
 

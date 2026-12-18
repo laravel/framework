@@ -87,7 +87,7 @@ class PrefersJsonResponsesTest extends TestCase
         $called = false;
         $expected = new Response('ok');
 
-        $result = (new PrefersJsonResponses)->handle($request, function ($passed) use ($request, &$called, $expected) {
+        $result = (new PrefersJsonResponses)->handle($request, function ($passed) use ($request, &$called, $expected): Response {
             $called = true;
             $this->assertSame($request, $passed);
 

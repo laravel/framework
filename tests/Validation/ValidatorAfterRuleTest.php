@@ -37,7 +37,7 @@ class InvokableAfterRule
 
 class AfterMethodRule
 {
-    public function __invoke()
+    public function __invoke(): void
     {
         //
     }

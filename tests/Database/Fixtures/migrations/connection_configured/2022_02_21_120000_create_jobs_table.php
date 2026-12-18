@@ -11,7 +11,7 @@ return new class extends Migration
      *
      * @return void
      */
-    public function up()
+    public function up(): void
     {
         Schema::connection('sqlite3')->create('jobs', function (Blueprint $table): void {
             $table->bigIncrements('id');
@@ -29,7 +29,7 @@ return new class extends Migration
      *
      * @return void
      */
-    public function down()
+    public function down(): void
     {
         Schema::connection('sqlite3')->dropIfExists('jobs');
     }

@@ -158,7 +158,7 @@ class AuthorizeMiddlewareTest extends TestCase
     {
         $post = new stdClass;
 
-        $this->router->bind('post', function () use ($post) {
+        $this->router->bind('post', function () use ($post): \stdClass {
             return $post;
         });
 
@@ -270,7 +270,7 @@ class AuthorizeMiddlewareTest extends TestCase
 
         $post = new stdClass;
 
-        $this->router->bind('post', function () use ($post) {
+        $this->router->bind('post', function () use ($post): \stdClass {
             return $post;
         });
 
@@ -294,7 +294,7 @@ class AuthorizeMiddlewareTest extends TestCase
     {
         $post = new stdClass;
 
-        $this->router->bind('post', function () use ($post) {
+        $this->router->bind('post', function () use ($post): \stdClass {
             return $post;
         });
 
@@ -318,7 +318,8 @@ class AuthorizeMiddlewareTest extends TestCase
 
     public function testModelInstanceAsParameter(): void
     {
-        $instance = new class extends Model {};
+        $instance = new class extends Model {
+        };
 
         $this->gate()->define('success', function ($user, $model) use ($instance): bool {
             $this->assertSame($model, $instance);

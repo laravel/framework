@@ -9,7 +9,7 @@ class JobRetryRequested
      *
      * @var array|null
      */
-    protected $payload = null;
+    protected $payload;
 
     /**
      * Create a new event instance.

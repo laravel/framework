@@ -7,7 +7,7 @@ use Illuminate\Http\Resources\JsonApi\JsonApiResource;
 
 class UserWithArrayRelationshipResource extends JsonApiResource
 {
-    public function toType(Request $request)
+    public function toType(Request $request): string
     {
         return 'users';
     }

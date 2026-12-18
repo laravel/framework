@@ -201,7 +201,7 @@ EOF, __DIR__.'/../../../', ['APP_RUNNING_IN_CONSOLE' => true]);
         $this->assertSame($successful, $process->isSuccessful());
     }
 
-    public static function exitCodesProvider()
+    public static function exitCodesProvider(): \Generator
     {
         yield 'Throw exception' => [[Fixtures\Providers\ThrowUncaughtExceptionServiceProvider::class], false];
         yield 'Do not throw exception' => [[Fixtures\Providers\ThrowExceptionServiceProvider::class], true];
@@ -276,7 +276,7 @@ EOF, __DIR__.'/../../../', ['APP_RUNNING_IN_CONSOLE' => true]);
             };
         });
 
-        Route::get('test-exception', function () {
+        Route::get('test-exception', function (): void {
             throw new Exception('Test exception');
         });
 

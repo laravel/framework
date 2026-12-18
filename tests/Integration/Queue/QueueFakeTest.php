@@ -63,7 +63,7 @@ class QueueFakeTestJob
 {
     use Queueable;
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -73,7 +73,7 @@ class QueueFakeOtherTestJob
 {
     use Queueable;
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
