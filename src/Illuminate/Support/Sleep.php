@@ -65,6 +65,13 @@ class Sleep
     protected static $sequence = [];
 
     /**
+     * Indicates that an exception should be thrown if any sleep is not faked.
+     *
+     * @var bool
+     */
+    protected static $preventStraySleeping = false;
+
+    /**
      * Indicates if the instance should sleep.
      *
      * @var bool
@@ -328,6 +335,12 @@ class Sleep
             return;
         }
 
+        if (static::$preventStraySleeping) {
+            $this->shouldNotSleep();
+
+            throw new RuntimeException('Attempted to sleep for ['.$this->duration->totalMilliseconds.'ms] without faking.');
+        }
+
         $remaining = $this->duration->copy();
 
         $seconds = (int) $remaining->totalSeconds;
@@ -391,6 +404,28 @@ class Sleep
         static::$sequence = [];
         static::$fakeSleepCallbacks = [];
         static::$syncWithCarbon = $syncWithCarbon;
+        static::$preventStraySleeping = false;
+    }
+
+    /**
+     * Indicate that an exception should be thrown if any sleep is not faked.
+     *
+     * @param  bool  $prevent
+     * @return void
+     */
+    public static function preventStraySleeping($prevent = true)
+    {
+        static::$preventStraySleeping = $prevent;
+    }
+
+    /**
+     * Determine if stray sleeps are being prevented.
+     *
+     * @return bool
+     */
+    public static function preventingStraySleeping()
+    {
+        return static::$preventStraySleeping;
     }
 
     /**
