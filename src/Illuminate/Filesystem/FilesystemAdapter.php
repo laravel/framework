@@ -690,7 +690,7 @@ class FilesystemAdapter implements CloudFilesystemContract
             ? $disk
             : Container::getInstance()->make(FilesystemFactory::class)->disk($disk);
 
-        if ($destination === $this && ($to ?? $from) === $from) {
+        if ($this->isSameFile($destination, $from, $to ?? $from)) {
             throw new InvalidArgumentException('Cannot copy a file to the same disk and path.');
         }
 
@@ -721,6 +721,29 @@ class FilesystemAdapter implements CloudFilesystemContract
     public function moveToDisk($disk, $from, $to = null, $options = [])
     {
         return $this->copyToDisk($disk, $from, $to, $options) && $this->delete($from);
+    }
+
+    /**
+     * Determine if the destination disk and path point to the source file.
+     *
+     * @param  \Illuminate\Contracts\Filesystem\Filesystem  $destination
+     * @param  string  $from
+     * @param  string  $to
+     * @return bool
+     */
+    protected function isSameFile($destination, $from, $to)
+    {
+        if ($destination === $this) {
+            return $to === $from;
+        }
+
+        $location = Arr::only($this->config, ['root', 'bucket', 'endpoint']);
+
+        return $destination instanceof self
+            && (isset($location['root']) || isset($location['bucket']))
+            && $this->adapter::class === $destination->adapter::class
+            && $location === Arr::only($destination->config, ['root', 'bucket', 'endpoint'])
+            && $this->path($from) === $destination->path($to);
     }
 
     /**

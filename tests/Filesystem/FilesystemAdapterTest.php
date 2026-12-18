@@ -449,6 +449,28 @@ class FilesystemAdapterTest extends TestCase
         $filesystemAdapter->copyToDisk($filesystemAdapter, 'file.txt');
     }
 
+    public function testCopyAndMoveToDiskRejectAnotherDiskPointingToTheSameFile()
+    {
+        $this->filesystem->write('file.txt', 'Hello World');
+
+        $filesystemAdapter = new FilesystemAdapter($this->filesystem, $this->adapter, ['root' => $this->tempDir]);
+        $sameRoot = new FilesystemAdapter(
+            new Filesystem($sameRootAdapter = new LocalFilesystemAdapter($this->tempDir)),
+            $sameRootAdapter,
+            ['root' => $this->tempDir]
+        );
+
+        foreach (['copyToDisk', 'moveToDisk'] as $method) {
+            try {
+                $filesystemAdapter->{$method}($sameRoot, 'file.txt');
+
+                $this->fail('Expected an InvalidArgumentException.');
+            } catch (InvalidArgumentException) {
+                $this->assertSame('Hello World', $this->filesystem->read('file.txt'));
+            }
+        }
+    }
+
     public function testCopyToDiskWithOptions()
     {
         $this->filesystem->write('file.txt', 'Hello World');
