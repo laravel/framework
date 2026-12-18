@@ -16,6 +16,30 @@ use PHPUnit\Framework\TestCase;
 
 class DatabaseEloquentRelationTest extends TestCase
 {
+    public function testGetKeysSortsUniqueIntegerKeysAndPreservesTheirFirstPositions(): void
+    {
+        $model = new EloquentRelationResetModelStub;
+        $builder = (new Builder($this->newConnection()->query()))->setModel($model);
+        $relation = new EloquentRelationStub($builder, $model);
+
+        $models = array_map(fn ($id) => $model->newFromBuilder(['id' => $id]), [
+            10 => PHP_INT_MAX, 20 => 0, 30 => PHP_INT_MAX, 40 => -1, 50 => PHP_INT_MAX - 1,
+        ]);
+
+        $this->assertSame([3 => -1, 1 => 0, 4 => PHP_INT_MAX - 1, 0 => PHP_INT_MAX], $relation->getKeys($models));
+    }
+
+    public function testGetKeysDistinguishesMixedLocalKeyTypes(): void
+    {
+        $model = new EloquentRelationResetModelStub;
+        $builder = (new Builder($this->newConnection()->query()))->setModel($model);
+        $relation = new EloquentRelationStub($builder, $model);
+
+        $models = array_map(fn ($code) => $model->newFromBuilder(['code' => $code]), [2, '2', '02', 1, null, 2, '2']);
+
+        $this->assertSame([4 => null, 3 => 1, 0 => 2, 1 => '2', 2 => '02'], $relation->getKeys($models, 'code'));
+    }
+
     public function testSetRelationFail(): void
     {
         $parent = new EloquentRelationResetModelStub;
@@ -300,6 +324,11 @@ class EloquentRelationResetModelStub extends Model
 
 class EloquentRelationStub extends Relation
 {
+    public function getKeys(array $models, $key = null)
+    {
+        return parent::getKeys($models, $key);
+    }
+
     public function addConstraints()
     {
         //
