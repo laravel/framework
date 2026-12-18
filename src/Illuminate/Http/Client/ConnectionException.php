@@ -18,7 +18,7 @@ class ConnectionException extends HttpClientException
      *
      * @param  \Illuminate\Http\Client\Request  $request
      */
-    public function __construct(Request $request, string $message = "", int $code = 0, ?Throwable $previous = null)
+    public function __construct(Request $request, string $message = '', int $code = 0, ?Throwable $previous = null)
     {
         $this->request = $request;
 

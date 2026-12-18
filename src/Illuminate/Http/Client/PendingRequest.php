@@ -1249,7 +1249,7 @@ class PendingRequest
 
                 if ($e instanceof TransferException && method_exists($e, 'getRequest')) {
                     $request = (new Request($e->getRequest()))->setRequestAttributes($this->attributes);
-                    
+
                     $exception = new ConnectionException($request, $e->getMessage(), 0, $e);
 
                     $this->dispatchConnectionFailedEvent($request, $exception);
@@ -2095,7 +2095,7 @@ class PendingRequest
     protected function marshalTransportExceptionWithResponse(TransferException $e, ResponseInterface $response)
     {
         $request = (new Request($e->getRequest()))->setRequestAttributes($this->attributes);
-        
+
         $response = $this->populateResponse($this->newResponse($response));
 
         $this->factory?->recordRequestResponsePair($request, $response);
