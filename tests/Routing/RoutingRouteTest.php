@@ -1197,6 +1197,24 @@ class RoutingRouteTest extends TestCase
         $this->assertSame('TAYLOR', $router->dispatch(Request::create('foo/taylor', 'GET'))->getContent());
     }
 
+    public function testRouteDependenciesPreserveBoundSubclassesAfterInjection(): void
+    {
+        $router = $this->getRouter();
+        $model = new RouteModelBindingStub;
+
+        $router->bind('post', fn () => $model);
+        $router->get('teams/{team}/posts/{post}', [
+            'middleware' => SubstituteBindings::class,
+            'uses' => function (stdClass $service, string $team, Model $post) use ($model): string {
+                $this->assertSame($model, $post);
+
+                return $team;
+            },
+        ]);
+
+        $this->assertSame('north', $router->dispatch(Request::create('teams/north/posts/1'))->getContent());
+    }
+
     public function testRouteDependenciesCanBeResolvedThroughAttributes(): void
     {
         $container = new Container;
