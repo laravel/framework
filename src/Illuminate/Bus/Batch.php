@@ -453,6 +453,8 @@ class Batch implements Arrayable, JsonSerializable
      * Determine if the batch has been cancelled.
      *
      * @return bool
+     *
+     * @deprecated Use the `cancelled()` method instead.
      */
     public function canceled()
     {

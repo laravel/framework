@@ -178,6 +178,8 @@ class ComponentAttributeBag implements Arrayable, ArrayAccess, IteratorAggregate
      *
      * @param  string|string[]  $needles
      * @return static
+     *
+     * @deprecated Use the `whereStartsWith()` method instead.
      */
     public function thatStartWith($needles)
     {

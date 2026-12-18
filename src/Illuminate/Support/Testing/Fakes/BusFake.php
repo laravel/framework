@@ -391,6 +391,8 @@ class BusFake implements Fake, QueueingDispatcher
      * Assert no chained jobs was dispatched.
      *
      * @return void
+     *
+     * @deprecated Use the `assertNothingDispatched()` method instead.
      */
     public function assertNothingChained()
     {

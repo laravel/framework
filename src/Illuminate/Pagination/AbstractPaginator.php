@@ -624,6 +624,8 @@ abstract class AbstractPaginator implements CanBeEscapedWhenCastToString, Htmlab
      * Indicate that Bootstrap 4 styling should be used for generated links.
      *
      * @return void
+     *
+     * @deprecated Use the `useBootstrapFour()` method instead.
      */
     public static function useBootstrap()
     {

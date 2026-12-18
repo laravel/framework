@@ -1336,6 +1336,8 @@ class Blueprint
      *
      * @param  int|null  $precision
      * @return \Illuminate\Support\Collection<int, \Illuminate\Database\Schema\ColumnDefinition>
+     *
+     * @deprecated Use the `timestamps()` method instead.
      */
     public function nullableTimestamps($precision = null)
     {
@@ -1363,6 +1365,8 @@ class Blueprint
      *
      * @param  int|null  $precision
      * @return \Illuminate\Support\Collection<int, \Illuminate\Database\Schema\ColumnDefinition>
+     *
+     * @deprecated Use the `timestampsTz()` method instead.
      */
     public function nullableTimestampsTz($precision = null)
     {

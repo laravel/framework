@@ -628,6 +628,8 @@ class MailFake implements Factory, Fake, Mailer, MailQueue
      * @param  \BackedEnum|string|null  $queue
      * @param  \Illuminate\Contracts\Mail\Mailable  $view
      * @return mixed
+     *
+     * @deprecated Use the `onQueue()` method instead.
      */
     public function queueOn($queue, $view)
     {

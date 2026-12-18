@@ -1288,6 +1288,8 @@ class Mailable implements MailableContract, Renderable
      * @param  object|array|string  $address
      * @param  string|null  $name
      * @return $this
+     *
+     * @deprecated Use the `assertTo()` method instead.
      */
     public function assertHasTo($address, $name = null)
     {

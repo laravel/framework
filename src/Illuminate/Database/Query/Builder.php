@@ -4164,6 +4164,8 @@ class Builder implements BuilderContract
      *
      * @param  \Illuminate\Contracts\Database\Query\Expression|string  $column
      * @return mixed
+     *
+     * @deprecated Use the `avg()` method instead.
      */
     public function average($column)
     {

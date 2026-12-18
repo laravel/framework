@@ -495,6 +495,8 @@ class Mailer implements MailerContract, MailQueueContract
      * @param  string  $queue
      * @param  \Illuminate\Contracts\Mail\Mailable  $view
      * @return mixed
+     *
+     * @deprecated Use the `onQueue()` method instead.
      */
     public function queueOn($queue, $view)
     {
