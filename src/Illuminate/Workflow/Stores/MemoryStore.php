@@ -206,18 +206,6 @@ class MemoryStore implements Store
     }
 
     /**
-     * Get the run currently waiting on the token, if any.
-     */
-    public function waiting(string $token): ?string
-    {
-        if (isset($this->owners[$token]) && $this->owners[$token]['number'] > 0) {
-            return $this->owners[$token]['run'];
-        }
-
-        return null;
-    }
-
-    /**
      * Replace the run's attributes.
      *
      * @param  array<string, string>  $attributes

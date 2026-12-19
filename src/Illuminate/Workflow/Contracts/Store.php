@@ -42,11 +42,6 @@ interface Store
     public function resume(string $token, string $value): array;
 
     /**
-     * Get the run currently waiting on the token, if any.
-     */
-    public function waiting(string $token): ?string;
-
-    /**
      * Replace the run's attributes.
      *
      * @param  array<string, string>  $attributes

@@ -245,19 +245,6 @@ class DatabaseStore implements Store
     }
 
     /**
-     * Get the run currently waiting on the token, if any.
-     */
-    public function waiting(string $token): ?string
-    {
-        $runId = $this->table('workflow_waits')
-            ->where('token', $token)
-            ->whereNotNull('number')
-            ->value('run_id');
-
-        return $runId !== null ? (string) $runId : null;
-    }
-
-    /**
      * Replace the run's attributes.
      *
      * @param  array<string, string>  $attributes
@@ -385,7 +372,7 @@ class DatabaseStore implements Store
         foreach ($filter->attributes as $name => $value) {
             $query->whereIn('id', function (Builder $sub) use ($name, $value) {
                 $sub->select('run_id')
-                    ->from($this->tableName('workflow_attributes'))
+                    ->from('workflow_attributes')
                     ->where('name', $name)
                     ->where('value', $value);
             });
@@ -483,7 +470,7 @@ class DatabaseStore implements Store
                 $q->where('status', Status::Waiting->value)
                     ->whereIn('id', function (Builder $sub) {
                         $sub->select('run_id')
-                            ->from($this->tableName('workflow_waits'))
+                            ->from('workflow_waits')
                             ->whereNotNull('number')
                             ->whereNotNull('resumed_at');
                     });
@@ -829,15 +816,7 @@ class DatabaseStore implements Store
      */
     protected function table(string $name): Builder
     {
-        return $this->connection->table($this->tableName($name))->useWritePdo();
-    }
-
-    /**
-     * Get the name of a workflow table.
-     */
-    protected function tableName(string $name): string
-    {
-        return $name;
+        return $this->connection->table($name)->useWritePdo();
     }
 
     /**
