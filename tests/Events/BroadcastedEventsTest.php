@@ -129,7 +129,7 @@ class BroadcastedEventsTest extends TestCase
                 return ['test-channel'];
             }
 
-            public function broadcastAs()
+            public function broadcastAs(): string
             {
                 return 'custom-event-name';
             }

@@ -214,7 +214,7 @@ class CliDumperTest extends TestCase
         $this->assertSame($expected, $output);
     }
 
-    protected function dump($value)
+    protected function dump($value): string
     {
         $output = new BufferedOutput();
         $dumper = new CliDumper(

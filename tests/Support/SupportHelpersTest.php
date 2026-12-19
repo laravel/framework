@@ -120,7 +120,7 @@ class SupportHelpersTest extends TestCase
     {
         $html = new class(-42) extends EncodedHtmlString
         {
-            public static function convert($value, bool $withQuote = true, bool $doubleEncode = true)
+            public static function convert($value, bool $withQuote = true, bool $doubleEncode = true): string
             {
                 return 'custom:'.$value;
             }

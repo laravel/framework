@@ -1325,7 +1325,7 @@ class ValidationValidatorTest extends TestCase
                 return false;
             }
 
-            public function message()
+            public function message(): string
             {
                 return 'this is my message';
             }
@@ -8839,7 +8839,7 @@ class ValidationValidatorTest extends TestCase
                         return $value === 'taylor';
                     }
 
-                    public function message()
+                    public function message(): string
                     {
                         return ':attribute must be taylor';
                     }
@@ -8862,7 +8862,7 @@ class ValidationValidatorTest extends TestCase
                             return $value === 'taylor';
                         }
 
-                        public function message()
+                        public function message(): string
                         {
                             return ':attribute must be taylor';
                         }
@@ -8917,7 +8917,7 @@ class ValidationValidatorTest extends TestCase
                         return in_array($value, ['AK', 'HI']);
                     }
 
-                    public function message()
+                    public function message(): string
                     {
                         return ':attribute must be AR or TX';
                     }
@@ -9183,7 +9183,7 @@ class ValidationValidatorTest extends TestCase
                         return $value === ['foo.bar' => 'baz'];
                     }
 
-                    public function message()
+                    public function message(): string
                     {
                         return ':attribute must be baz';
                     }
@@ -9205,7 +9205,7 @@ class ValidationValidatorTest extends TestCase
                         return false;
                     }
 
-                    public function message()
+                    public function message(): string
                     {
                         return ':attribute must be baz';
                     }
@@ -9235,7 +9235,7 @@ class ValidationValidatorTest extends TestCase
                         return true;
                     }
 
-                    public function message()
+                    public function message(): string
                     {
                         return 'message';
                     }

@@ -2914,7 +2914,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->select('*')->from('users')->having(
             new class() implements ConditionExpression
             {
-                public function getValue(\Illuminate\Database\Grammar $grammar)
+                public function getValue(\Illuminate\Database\Grammar $grammar): string
                 {
                     return '1 = 1';
                 }
@@ -7559,7 +7559,7 @@ SQL;
         $builder->select('*')->from('orders')->where(
             new class() implements ConditionExpression
             {
-                public function getValue(\Illuminate\Database\Grammar $grammar)
+                public function getValue(\Illuminate\Database\Grammar $grammar): string
                 {
                     return '1 = 1';
                 }

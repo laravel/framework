@@ -157,7 +157,7 @@ class DatabaseEloquentRelationshipsTest extends TestCase
                 return $this->through('car')->has('owner');
             }
 
-            public function getTable()
+            public function getTable(): string
             {
                 return 'stringy_mechanics';
             }
@@ -186,7 +186,7 @@ class DatabaseEloquentRelationshipsTest extends TestCase
                 return $this->through('environments')->has('deployments');
             }
 
-            public function getTable()
+            public function getTable(): string
             {
                 return 'stringy_projects';
             }
@@ -218,7 +218,7 @@ class DatabaseEloquentRelationshipsTest extends TestCase
                 return $this->throughCar()->hasOwner();
             }
 
-            public function getTable()
+            public function getTable(): string
             {
                 return 'higher_mechanics';
             }
@@ -247,7 +247,7 @@ class DatabaseEloquentRelationshipsTest extends TestCase
                 return $this->throughEnvironments()->hasDeployments();
             }
 
-            public function getTable()
+            public function getTable(): string
             {
                 return 'higher_projects';
             }

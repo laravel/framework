@@ -99,7 +99,7 @@ class InteractsWithContainerTest extends TestCase
     {
         $this->app->instance(InstanceStub::class, new class extends InstanceStub
         {
-            public function execute()
+            public function execute(): string
             {
                 return 'bar';
             }
@@ -114,7 +114,7 @@ class InteractsWithContainerTest extends TestCase
 
 class InstanceStub
 {
-    public function execute()
+    public function execute(): string
     {
         return 'foo';
     }

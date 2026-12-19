@@ -365,7 +365,7 @@ class ValidationPasswordRuleTest extends TestCase
                 return $value === 'aa';
             }
 
-            public function message()
+            public function message(): string
             {
                 return 'Custom rule object failed';
             }

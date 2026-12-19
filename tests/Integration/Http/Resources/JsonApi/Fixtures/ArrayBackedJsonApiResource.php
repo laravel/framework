@@ -12,7 +12,7 @@ class ArrayBackedJsonApiResource extends JsonApiResource
         return (string) $this->resource['id'];
     }
 
-    public function toType(Request $request)
+    public function toType(Request $request): string
     {
         return 'things';
     }

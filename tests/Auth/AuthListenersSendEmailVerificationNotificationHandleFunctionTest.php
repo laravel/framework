@@ -85,7 +85,7 @@ class AuthListenersSendEmailVerificationNotificationHandleFunctionTest extends T
                 $this->notificationSent = true;
             }
 
-            public function getEmailForVerification()
+            public function getEmailForVerification(): string
             {
                 return 'test@example.com';
             }

@@ -219,12 +219,12 @@ class HttpRequestTest extends TestCase
 
             public int $urls = 0;
 
-            public function decodedPath()
+            public function decodedPath(): string
             {
                 return 'path/'.++$this->paths;
             }
 
-            public function fullUrl()
+            public function fullUrl(): string
             {
                 return 'https://example.com/'.++$this->urls;
             }

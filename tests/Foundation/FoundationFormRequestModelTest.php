@@ -39,7 +39,7 @@ class FoundationFormRequestModelTest extends TestCase
 
         $this->app = new class extends Application
         {
-            public function getNamespace()
+            public function getNamespace(): string
             {
                 return 'Illuminate\\Tests\\Foundation\\Fixtures\\';
             }

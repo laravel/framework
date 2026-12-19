@@ -35,7 +35,7 @@ class ConsoleKernelSpy implements Kernel
         return [];
     }
 
-    public function output()
+    public function output(): string
     {
         return '';
     }

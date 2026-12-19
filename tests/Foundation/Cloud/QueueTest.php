@@ -2376,7 +2376,7 @@ class QueueTest extends TestCase
                 return $this->sqs;
             }
 
-            public function getConnectionName()
+            public function getConnectionName(): string
             {
                 return 'cloud';
             }

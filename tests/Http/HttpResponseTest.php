@@ -88,7 +88,7 @@ class HttpResponseTest extends TestCase
     {
         $renderable = new class implements Renderable
         {
-            public function render()
+            public function render(): string
             {
                 return 'foo';
             }

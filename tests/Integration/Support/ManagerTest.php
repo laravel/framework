@@ -129,7 +129,7 @@ class ManagerTest extends TestCase
                 return $this->default;
             }
 
-            protected function createMyDriverDriver()
+            protected function createMyDriverDriver(): string
             {
                 return 'created';
             }

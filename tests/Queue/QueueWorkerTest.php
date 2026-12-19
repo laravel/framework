@@ -1248,7 +1248,7 @@ class WorkerFakeJob implements QueueJobContract
         return 'WorkerFakeJob';
     }
 
-    public function resolveName()
+    public function resolveName(): string
     {
         return $this->getName();
     }

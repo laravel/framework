@@ -6635,7 +6635,7 @@ class TestSupportCollectionHigherOrderItem
     {
     }
 
-    public function uppercase()
+    public function uppercase(): string
     {
         return $this->name = strtoupper($this->name);
     }
