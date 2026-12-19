@@ -3660,7 +3660,7 @@ class EloquentModelStub extends Model
         return 'foo';
     }
 
-    public function getDates()
+    public function getDates(): array
     {
         return [];
     }

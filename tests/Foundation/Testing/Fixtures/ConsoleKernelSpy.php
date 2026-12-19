@@ -30,7 +30,7 @@ class ConsoleKernelSpy implements Kernel
         //
     }
 
-    public function all()
+    public function all(): array
     {
         return [];
     }

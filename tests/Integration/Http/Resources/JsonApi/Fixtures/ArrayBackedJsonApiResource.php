@@ -17,7 +17,7 @@ class ArrayBackedJsonApiResource extends JsonApiResource
         return 'things';
     }
 
-    public function toAttributes(Request $request)
+    public function toAttributes(Request $request): array
     {
         return ['name' => $this->resource['name']];
     }
