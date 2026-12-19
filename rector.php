@@ -127,13 +127,16 @@ return RectorConfig::configure()
     ->withSkip([
         ...$skipPHPUnitSetList,
         ArrayToFirstClassCallableRector::class,
-        ChangeSwitchToMatchRector::class,
         ClosureToArrowFunctionRector::class,
         SimplifyDeMorganBinaryRector::class,
         StringableForToStringRector::class,
         __DIR__.'/tests/Foundation/Fixtures/bad-syntax-strategy.php',
         // empty bodies stand in for the methods of the real Pusher class, which return values
         __DIR__.'/tests/Broadcasting/Fixtures/PusherStub.php',
+        // the operator can be a Stringable object, match would compare it strictly
+        ChangeSwitchToMatchRector::class => [
+            __DIR__.'/src/Illuminate/Collections/Traits/EnumeratesValues.php',
+        ],
         // the closure is bound to the console kernel
         ClosureDelegatingCallToFirstClassCallableRector::class => [
             __DIR__.'/tests/Foundation/Cloud/ExceptionReportingTest.php',
