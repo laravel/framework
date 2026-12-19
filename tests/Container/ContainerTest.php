@@ -1180,12 +1180,10 @@ class ContainerNestedDependentStub
 class ContainerDefaultValueStub
 {
     public $stub;
-    public $default;
 
-    public function __construct(ContainerConcreteStub $stub, $default = 'taylor')
+    public function __construct(ContainerConcreteStub $stub, public $default = 'taylor')
     {
         $this->stub = $stub;
-        $this->default = $default;
     }
 }
 

@@ -6674,11 +6674,9 @@ class TestSupportCollectionHigherOrderStaticClass2
 
 class TestAccessorEloquentTestStub
 {
-    protected $attributes = [];
-
-    public function __construct($attributes)
-    {
-        $this->attributes = $attributes;
+    public function __construct(
+        protected $attributes,
+    ) {
     }
 
     public function __get($attribute)
@@ -6757,12 +6755,9 @@ class TestCollectionSubclass extends Collection
 
 class TestCollectionWithExtraState extends Collection
 {
-    public string $tag;
-
-    public function __construct($items = [], string $tag = '')
+    public function __construct($items = [], public string $tag = '')
     {
         parent::__construct($items);
-        $this->tag = $tag;
     }
 
     protected function newInstance($items = []): static

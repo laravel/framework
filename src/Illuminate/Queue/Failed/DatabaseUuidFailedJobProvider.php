@@ -18,30 +18,17 @@ class DatabaseUuidFailedJobProvider implements CountableFailedJobProvider, Faile
     protected $resolver;
 
     /**
-     * The database connection name.
-     *
-     * @var string
-     */
-    protected $database;
-
-    /**
-     * The database table.
-     *
-     * @var string
-     */
-    protected $table;
-
-    /**
      * Create a new database failed job provider.
      *
-     * @param  string  $database
-     * @param  string  $table
+     * @param  string  $database  The database connection name.
+     * @param  string  $table  The database table.
      */
-    public function __construct(ConnectionResolverInterface $resolver, $database, $table)
-    {
-        $this->table = $table;
+    public function __construct(
+        ConnectionResolverInterface $resolver,
+        protected $database,
+        protected $table,
+    ) {
         $this->resolver = $resolver;
-        $this->database = $database;
     }
 
     /**

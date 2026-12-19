@@ -56,25 +56,21 @@ class RedisStore extends TaggableStore implements CanFlushLocks, LockProvider
     protected $lockConnection;
 
     /**
-     * The classes that should be allowed during unserialization.
-     *
-     * @var array|bool|null
-     */
-    protected $serializableClasses;
-
-    /**
      * Create a new Redis store.
      *
      * @param  string  $prefix
      * @param  string  $connection
-     * @param  array|bool|null  $serializableClasses
+     * @param  array|bool|null  $serializableClasses  The classes that should be allowed during unserialization.
      */
-    public function __construct(Redis $redis, $prefix = '', $connection = 'default', $serializableClasses = null)
-    {
+    public function __construct(
+        Redis $redis,
+        $prefix = '',
+        $connection = 'default',
+        protected $serializableClasses = null,
+    ) {
         $this->redis = $redis;
         $this->setPrefix($prefix);
         $this->setConnection($connection);
-        $this->serializableClasses = $serializableClasses;
     }
 
     /**

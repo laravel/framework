@@ -1049,13 +1049,10 @@ class WorkerFakeManager extends QueueManager
 
 class WorkerFakeConnection
 {
-    public $connectionName;
-    public $jobs = [];
-
-    public function __construct($connectionName, $jobs)
-    {
-        $this->connectionName = $connectionName;
-        $this->jobs = $jobs;
+    public function __construct(
+        public $connectionName,
+        public $jobs,
+    ) {
     }
 
     public function pop($queue)

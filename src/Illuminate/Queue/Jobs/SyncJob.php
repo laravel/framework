@@ -15,23 +15,19 @@ class SyncJob extends Job implements JobContract
     protected $job;
 
     /**
-     * The queue message data.
-     *
-     * @var string
-     */
-    protected $payload;
-
-    /**
      * Create a new job instance.
      *
-     * @param  string  $payload
+     * @param  string  $payload  The queue message data.
      * @param  string  $connectionName
      * @param  string  $queue
      */
-    public function __construct(Container $container, $payload, $connectionName, $queue)
-    {
+    public function __construct(
+        Container $container,
+        protected $payload,
+        $connectionName,
+        $queue,
+    ) {
         $this->queue = $queue;
-        $this->payload = $payload;
         $this->container = $container;
         $this->connectionName = $connectionName;
     }

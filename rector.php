@@ -41,6 +41,7 @@ use Rector\DeadCode\Rector\Switch_\RemoveDuplicatedCaseInSwitchRector;
 use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
 use Rector\Php74\Rector\Closure\ClosureToArrowFunctionRector;
 use Rector\Php80\Rector\Catch_\RemoveUnusedVariableInCatchRector;
+use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
 use Rector\Php80\Rector\Class_\StringableForToStringRector;
 use Rector\Php80\Rector\FuncCall\ClassOnObjectRector;
 use Rector\Php80\Rector\Switch_\ChangeSwitchToMatchRector;
@@ -141,6 +142,14 @@ return RectorConfig::configure()
         // the operator can be a Stringable object, match would compare it strictly
         ChangeSwitchToMatchRector::class => [
             __DIR__.'/src/Illuminate/Collections/Traits/EnumeratesValues.php',
+        ],
+        // the property default is used when the constructor is not called, e.g. in mocks
+        ClassPropertyAssignToConstructorPromotionRector::class => [
+            __DIR__.'/src/Illuminate/Broadcasting/Broadcasters/RedisBroadcaster.php',
+            __DIR__.'/src/Illuminate/Mail/Transport/SesTransport.php',
+            __DIR__.'/src/Illuminate/Mail/Transport/SesV2Transport.php',
+            __DIR__.'/src/Illuminate/View/AnonymousComponent.php',
+            __DIR__.'/src/Illuminate/View/Compilers/Compiler.php',
         ],
         // the closure is bound to the console kernel
         ClosureDelegatingCallToFirstClassCallableRector::class => [
