@@ -36,6 +36,13 @@ class TrimStrings extends TransformsRequest
     protected static $skipCallbacks = [];
 
     /**
+     * The merged excluded attributes for the current request.
+     *
+     * @var array|null
+     */
+    protected $exceptCache;
+
+    /**
      * Handle an incoming request.
      *
      * @param  \Illuminate\Http\Request  $request
@@ -48,6 +55,8 @@ class TrimStrings extends TransformsRequest
                 return $next($request);
             }
         }
+
+        $this->exceptCache = null;
 
         return parent::handle($request, $next);
     }
@@ -65,7 +74,7 @@ class TrimStrings extends TransformsRequest
             return $value;
         }
 
-        $except = array_merge($this->except, static::$neverTrim);
+        $except = $this->exceptCache ??= array_merge($this->except, static::$neverTrim);
 
         if ($this->shouldSkip($key, $except)) {
             return $value;
@@ -83,7 +92,23 @@ class TrimStrings extends TransformsRequest
      */
     protected function shouldSkip($key, $except)
     {
-        return Str::is($except, $key);
+        foreach ($except as $pattern) {
+            $pattern = (string) $pattern;
+
+            if (! str_contains($pattern, '*')) {
+                if ($pattern === $key) {
+                    return true;
+                }
+
+                continue;
+            }
+
+            if (Str::is($pattern, $key)) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**
