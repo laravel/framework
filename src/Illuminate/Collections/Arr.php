@@ -359,7 +359,7 @@ class Arr
             return value($default);
         }
 
-        if ($array instanceof Traversable) {
+        if ($array instanceof Traversable && ! static::accessible($array)) {
             $last = $placeholder = new stdClass;
 
             foreach ($array as $key => $value) {

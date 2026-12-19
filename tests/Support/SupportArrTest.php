@@ -570,6 +570,21 @@ class SupportArrTest extends TestCase
         $this->assertSame('none', Arr::last($gen(), fn ($value): bool => $value > 10, 'none'));
     }
 
+    public function testLastShortCircuitingArrayAccessibleIterables(): void
+    {
+        $items = new ArrayIterator([1, 2, 3]);
+        $calls = 0;
+
+        $result = Arr::last($items, function ($value) use (&$calls): bool {
+            $calls++;
+
+            return $value === 3;
+        });
+
+        $this->assertSame(3, $result);
+        $this->assertSame(1, $calls);
+    }
+
     public function testFlatten(): void
     {
         // Flat arrays are unaffected
