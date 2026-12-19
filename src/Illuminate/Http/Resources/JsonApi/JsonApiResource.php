@@ -250,5 +250,6 @@ class JsonApiResource extends JsonResource
 
         static::$jsonApiInformation = [];
         static::$maxRelationshipDepth = 5;
+        static::$cachedManyToManyRelationships = [];
     }
 }

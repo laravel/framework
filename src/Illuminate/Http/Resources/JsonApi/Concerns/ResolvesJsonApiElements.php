@@ -26,6 +26,7 @@ use JsonSerializable;
 use WeakMap;
 
 use function count;
+use function in_array;
 use function is_int;
 use function is_null;
 use function is_object;
@@ -66,6 +67,13 @@ trait ResolvesJsonApiElements
      * The maximum relationship depth.
      */
     public static int $maxRelationshipDepth = 5;
+
+    /**
+     * Cached many-to-many checks of the relationships, keyed by the model class.
+     *
+     * @var array<class-string, array<string, bool>>
+     */
+    protected static array $cachedManyToManyRelationships = [];
 
     /**
      * Specify the maximum relationship depth.
@@ -161,13 +169,19 @@ trait ResolvesJsonApiElements
 
         $sparseFieldset = $usesSparseFieldset ? $request->sparseFields($resourceType) : [];
 
-        $data = (new Collection($this->filter($data)))
-            ->mapWithKeys(fn ($value, $key): array => is_int($key) ? [$value => $this->resource->{$value}] : [$key => $value])
-            ->when($usesSparseFieldset, fn ($attributes) => $attributes->only($sparseFieldset))
-            ->transform(fn ($value) => value($value, $request))
-            ->all();
+        $attributes = [];
 
-        return $this->filter($data);
+        foreach ($this->filter($data) as $key => $value) {
+            if (is_int($key)) {
+                [$key, $value] = [$value, $this->resource->{$value}];
+            }
+
+            if (! $usesSparseFieldset || in_array($key, $sparseFieldset, true)) {
+                $attributes[$key] = value($value, $request);
+            }
+        }
+
+        return $this->filter($attributes);
     }
 
     /**
@@ -201,6 +215,12 @@ trait ResolvesJsonApiElements
         }
 
         $sparseIncluded = $this->requestedResourceRelationships($request);
+
+        if (empty($sparseIncluded)) {
+            $this->loadedRelationshipsMap = [];
+
+            return;
+        }
 
         $resourceRelationships = (new Collection($this->toRelationships($request)))
             ->transform(fn ($value, $key): RelationResolver => is_int($key) ? new RelationResolver($value) : new RelationResolver($key, $value))
@@ -254,12 +274,10 @@ trait ResolvesJsonApiElements
                 $this->loadMissingRequestedRelationships($request, $relatedModels, $resourceClass, $requestedRelationships);
             }
 
-            $relationship = $resource->{$relationName}();
-
-            $isUnique = ! $relationship instanceof BelongsToMany;
+            $isUnique = ! (static::$cachedManyToManyRelationships[$resource::class][$relationName] ??= $resource->{$relationName}() instanceof BelongsToMany);
 
             yield $relationName => ['data' => $relatedModels->map(function ($relatedModel) use ($request, $resourceClass, $isUnique, $requestedRelationships) {
-                $relatedResource = rescue(fn () => $relatedModel->toResource($resourceClass), new JsonApiResource($relatedModel));
+                $relatedResource = rescue(fn () => $relatedModel->toResource($resourceClass), fn () => new JsonApiResource($relatedModel));
 
                 $relatedResource->requestedRelationships = $requestedRelationships;
 
@@ -393,11 +411,15 @@ trait ResolvesJsonApiElements
     {
         $missingRelations = $models->map(
             fn ($model) => array_values(array_filter($relations, fn ($relation) => ! $model->relationLoaded($relation)))
-        );
+        )->filter();
+
+        if ($missingRelations->isEmpty()) {
+            return;
+        }
 
         $models->loadMissing($relations);
 
-        $models->each(fn ($model, $key) => $model->makeHidden($missingRelations[$key]));
+        $missingRelations->each(fn ($relations, $key) => $models[$key]->makeHidden($relations));
     }
 
     /**

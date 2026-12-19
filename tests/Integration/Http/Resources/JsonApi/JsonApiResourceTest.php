@@ -68,6 +68,75 @@ class JsonApiResourceTest extends TestCase
             ->assertJsonMissing(['jsonapi', 'included']);
     }
 
+    public function testItOnlyResolvesClosureAttributesWhenTheyAreRequested(): void
+    {
+        $post = Post::factory()->create();
+
+        Route::get('posts/{postId}/with-closure-attributes', function ($postId) {
+            return new class(Post::find($postId)) extends JsonApiResource
+            {
+                public function toType(Request $request): string
+                {
+                    return 'posts';
+                }
+
+                public function toAttributes(Request $request): array
+                {
+                    return [
+                        'title',
+                        'locale' => fn (Request $request) => $request->input('locale'),
+                        'summary' => fn () => abort(500, 'The attribute has not been requested.'),
+                    ];
+                }
+            };
+        });
+
+        $this->getJson("/posts/{$post->getKey()}/with-closure-attributes?".http_build_query(['fields' => ['posts' => 'locale,title'], 'locale' => 'en']))
+            ->assertOk()
+            ->assertJsonPath('data.attributes', ['title' => $post->title, 'locale' => 'en']);
+    }
+
+    public function testItOnlyResolvesRelationshipsWhenTheyAreRequested(): void
+    {
+        $post = Post::factory()->create();
+
+        Route::get('posts/{postId}/with-counted-relationships', function ($postId) {
+            return new class(Post::find($postId)) extends JsonApiResource
+            {
+                public static int $relationshipsResolutionCount = 0;
+
+                protected array $attributes = ['title'];
+
+                public function toType(Request $request): string
+                {
+                    return 'posts';
+                }
+
+                public function toRelationships(Request $request): array
+                {
+                    static::$relationshipsResolutionCount++;
+
+                    return ['author'];
+                }
+
+                public function toMeta(Request $request): array
+                {
+                    return ['resolved' => static::$relationshipsResolutionCount];
+                }
+            };
+        });
+
+        $this->getJson("/posts/{$post->getKey()}/with-counted-relationships")
+            ->assertJsonPath('data.meta.resolved', 0)
+            ->assertJsonMissingPath('data.relationships')
+            ->assertJsonMissingPath('included');
+
+        $this->getJson("/posts/{$post->getKey()}/with-counted-relationships?".http_build_query(['include' => 'author']))
+            ->assertJsonPath('data.meta.resolved', 1)
+            ->assertJsonPath('data.relationships.author.data.type', 'users')
+            ->assertJsonCount(1, 'included');
+    }
+
     public function testItCanGenerateJsonApiResponseWithEmptyRelationshipsUsingSparseIncluded(): void
     {
         $user = User::factory()->create();
