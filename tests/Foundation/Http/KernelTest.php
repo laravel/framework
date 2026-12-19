@@ -198,6 +198,30 @@ class KernelTest extends TestCase
         ], $called);
     }
 
+    public function testItOnlyInstantiatesMiddlewareThatCanTerminate(): void
+    {
+        KernelTestTerminableMiddleware::$instances = KernelTestPlainMiddleware::$instances = KernelTestBoundMiddleware::$instances = 0;
+        KernelTestTerminableMiddleware::$terminated = KernelTestBoundMiddleware::$terminated = 0;
+
+        $app = $this->getApplication();
+        $app->instance('events', new Dispatcher($app));
+        $app->bind(KernelTestBoundMiddleware::class, fn () => new KernelTestBoundMiddleware);
+        $kernel = new Kernel($app, $this->getRouter());
+        $kernel->setGlobalMiddleware([
+            KernelTestPlainMiddleware::class,
+            KernelTestTerminableMiddleware::class.':foo',
+            KernelTestBoundMiddleware::class,
+        ]);
+
+        $kernel->terminate(new Request, new Response);
+
+        $this->assertSame(0, KernelTestPlainMiddleware::$instances);
+        $this->assertSame(1, KernelTestTerminableMiddleware::$instances);
+        $this->assertSame(1, KernelTestTerminableMiddleware::$terminated);
+        $this->assertSame(1, KernelTestBoundMiddleware::$instances);
+        $this->assertSame(1, KernelTestBoundMiddleware::$terminated);
+    }
+
     /**
      * @return \Illuminate\Contracts\Foundation\Application
      */
@@ -212,5 +236,49 @@ class KernelTest extends TestCase
     protected function getRouter()
     {
         return new Router(new Dispatcher);
+    }
+}
+
+class KernelTestPlainMiddleware
+{
+    public static int $instances = 0;
+
+    public function __construct()
+    {
+        static::$instances++;
+    }
+}
+
+class KernelTestTerminableMiddleware
+{
+    public static int $instances = 0;
+
+    public static int $terminated = 0;
+
+    public function __construct()
+    {
+        static::$instances++;
+    }
+
+    public function terminate($request, $response): void
+    {
+        static::$terminated++;
+    }
+}
+
+class KernelTestBoundMiddleware
+{
+    public static int $instances = 0;
+
+    public static int $terminated = 0;
+
+    public function __construct()
+    {
+        static::$instances++;
+    }
+
+    public function terminate($request, $response): void
+    {
+        static::$terminated++;
     }
 }

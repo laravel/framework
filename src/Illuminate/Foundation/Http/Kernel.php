@@ -256,6 +256,11 @@ class Kernel implements KernelContract
 
             [$name] = $this->parseMiddleware($middleware);
 
+            // Avoid building a fresh middleware instance only to discover that it has no terminate method.
+            if (! $this->app->bound($name) && class_exists($name) && ! method_exists($name, 'terminate')) {
+                continue;
+            }
+
             $instance = $this->app->make($name);
 
             if (method_exists($instance, 'terminate')) {
