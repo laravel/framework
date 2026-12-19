@@ -303,13 +303,14 @@ abstract class Component
 
             static::$methodCache[$class] = (new Collection($reflection->getMethods(ReflectionMethod::IS_PUBLIC)))
                 ->reject(fn (ReflectionMethod $method) => $this->shouldIgnore($method->getName()))
-                ->map(fn (ReflectionMethod $method) => $method->getName());
+                ->mapWithKeys(fn (ReflectionMethod $method) => [$method->getName() => $method])
+                ->all();
         }
 
         $values = [];
 
         foreach (static::$methodCache[$class] as $method) {
-            $values[$method] = $this->createVariableFromMethod(new ReflectionMethod($this, $method));
+            $values[$method->getName()] = $this->createVariableFromMethod($method);
         }
 
         return $values;
