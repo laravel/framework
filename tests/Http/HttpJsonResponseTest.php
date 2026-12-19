@@ -111,12 +111,12 @@ class HttpJsonResponseTest extends TestCase
         $this->assertSame('bar', $response->getData()->foo);
     }
 
-    public function testJsonResponseImplementsResponsable()
+    public function testJsonResponseImplementsResponsable(): void
     {
         $this->assertInstanceOf(Responsable::class, new JsonResponse(['foo' => 'bar']));
     }
 
-    public function testToResponseReturnsTheSameResponseWithoutChangingItsState()
+    public function testToResponseReturnsTheSameResponseWithoutChangingItsState(): void
     {
         $data = ['message' => 'Hello / world'];
         $response = new JsonResponse($data, 202, ['X-Custom-Header' => 'value'], JSON_UNESCAPED_SLASHES);
@@ -134,7 +134,7 @@ class HttpJsonResponseTest extends TestCase
         $this->assertSame($data, $result->getOriginalContent());
     }
 
-    public function testToResponseReturnsTheSameSubclassInstance()
+    public function testToResponseReturnsTheSameSubclassInstance(): void
     {
         $response = new class(['foo' => 'bar']) extends JsonResponse {
             //

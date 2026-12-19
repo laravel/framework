@@ -8,7 +8,7 @@ class ConsoleKernelSpy implements Kernel
 {
     public array $calls = [];
 
-    public function bootstrap()
+    public function bootstrap(): void
     {
         //
     }
@@ -25,7 +25,7 @@ class ConsoleKernelSpy implements Kernel
         return 0;
     }
 
-    public function queue($command, array $parameters = [])
+    public function queue($command, array $parameters = []): void
     {
         //
     }
@@ -40,12 +40,12 @@ class ConsoleKernelSpy implements Kernel
         return '';
     }
 
-    public function terminate($input, $status)
+    public function terminate($input, $status): void
     {
         //
     }
 
-    public function setArtisan($artisan)
+    public function setArtisan($artisan): void
     {
         //
     }

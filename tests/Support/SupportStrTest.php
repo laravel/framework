@@ -733,7 +733,7 @@ class SupportStrTest extends TestCase
         $this->assertFalse(Str::isUrl('http:///path'));
     }
 
-    public function testIsUrlWithProtocolsThatContainRegexCharacters()
+    public function testIsUrlWithProtocolsThatContainRegexCharacters(): void
     {
         $this->assertTrue(Str::isUrl('git+https://github.com/laravel/framework.git', ['git+https']));
         $this->assertFalse(Str::isUrl('gitttthttps://github.com/laravel/framework.git', ['git+https']));
