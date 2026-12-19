@@ -283,7 +283,7 @@ class ApplicationBuilder
      */
     public function withCommands(array $commands = [])
     {
-        if (empty($commands)) {
+        if ($commands === []) {
             $commands = [$this->app->path('Console/Commands')];
         }
 

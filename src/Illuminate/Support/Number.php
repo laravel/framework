@@ -240,7 +240,7 @@ class Number
             return static::format($number, $precision, $maxPrecision);
         }
 
-        if (empty($units)) {
+        if ($units === []) {
             $units = [
                 3 => 'K',
                 6 => 'M',

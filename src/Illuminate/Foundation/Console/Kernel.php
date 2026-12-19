@@ -383,7 +383,7 @@ class Kernel implements KernelContract
             return is_dir($path);
         });
 
-        if (empty($paths)) {
+        if ($paths === []) {
             return;
         }
 

@@ -536,7 +536,7 @@ class RedisStore extends TaggableStore implements CanFlushLocks, LockProvider
 
                 $tagsChunk = array_unique($tagsChunk);
 
-                if (empty($tagsChunk)) {
+                if ($tagsChunk === []) {
                     continue;
                 }
 

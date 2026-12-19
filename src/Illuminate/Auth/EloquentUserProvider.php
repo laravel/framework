@@ -117,7 +117,7 @@ class EloquentUserProvider implements UserProvider
             ARRAY_FILTER_USE_KEY
         );
 
-        if (empty($credentials)) {
+        if ($credentials === []) {
             return;
         }
 

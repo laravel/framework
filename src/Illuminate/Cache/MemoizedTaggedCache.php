@@ -94,7 +94,7 @@ class MemoizedTaggedCache extends TaggedCache
             }
         }
 
-        if (! empty($missing)) {
+        if ($missing !== []) {
             $retrieved = $this->taggedCache->many($missing);
 
             foreach ($retrieved as $key => $value) {

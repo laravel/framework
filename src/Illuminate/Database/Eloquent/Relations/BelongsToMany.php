@@ -1721,7 +1721,7 @@ class BelongsToMany extends Relation
             $updatedAt !== false ? $this->updatedAt() : null,
         ]);
 
-        $this->withTimestamps = ! empty($pivots);
+        $this->withTimestamps = $pivots !== [];
 
         return $this->withTimestamps ? $this->withPivot($pivots) : $this;
     }

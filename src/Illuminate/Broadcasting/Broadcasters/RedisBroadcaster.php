@@ -116,7 +116,7 @@ class RedisBroadcaster extends Broadcaster
      */
     public function broadcast(array $channels, $event, array $payload = [])
     {
-        if (empty($channels)) {
+        if ($channels === []) {
             return;
         }
 

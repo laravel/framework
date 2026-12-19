@@ -353,7 +353,7 @@ class NotificationFake implements Fake, NotificationDispatcher, NotificationFact
                 );
             }
 
-            if (empty($notifiableChannels)) {
+            if ($notifiableChannels === []) {
                 continue;
             }
 

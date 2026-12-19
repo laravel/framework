@@ -44,7 +44,7 @@ class ScheduleTestCommand extends Command
             $commandNames[] = $command->command ?? $command->getSummaryForDisplay();
         }
 
-        if (empty($commandNames)) {
+        if ($commandNames === []) {
             return $this->components->info('No scheduled commands have been defined.');
         }
 

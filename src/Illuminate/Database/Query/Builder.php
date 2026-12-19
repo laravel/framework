@@ -3199,7 +3199,7 @@ class Builder implements BuilderContract
 
         $values = array_map(enum_value(...), array_values($values));
 
-        if (empty($values)) {
+        if ($values === []) {
             return $this;
         }
 
@@ -4249,7 +4249,7 @@ class Builder implements BuilderContract
         // Since every insert gets treated like a batch insert, we will make sure the
         // bindings are structured in a way that is convenient when building these
         // inserts statements by verifying these elements are actually an array.
-        if (empty($values)) {
+        if ($values === []) {
             return true;
         }
 
@@ -4286,7 +4286,7 @@ class Builder implements BuilderContract
      */
     public function insertOrIgnore(array $values)
     {
-        if (empty($values)) {
+        if ($values === []) {
             return 0;
         }
 
@@ -4317,7 +4317,7 @@ class Builder implements BuilderContract
      */
     public function insertOrIgnoreReturning(array $values, array $returning = ['*'], array|string|null $uniqueBy = null)
     {
-        if (empty($values)) {
+        if ($values === []) {
             return new Collection;
         }
 
@@ -4496,7 +4496,7 @@ class Builder implements BuilderContract
             throw new InvalidArgumentException('The unique columns must not be empty.');
         }
 
-        if (empty($values)) {
+        if ($values === []) {
             return 0;
         } elseif ($update === []) {
             return (int) $this->insert($values);
