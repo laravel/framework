@@ -12,8 +12,10 @@ use Illuminate\Queue\Jobs\FakeJob;
 use Illuminate\Queue\Middleware\ThrottlesExceptions;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Exceptions;
+use InvalidArgumentException;
 use Orchestra\Testbench\TestCase;
 use RuntimeException;
+use Throwable;
 
 class ThrottlesExceptionsTest extends TestCase
 {
@@ -326,6 +328,64 @@ class ThrottlesExceptionsTest extends TestCase
         $this->assertSame($job, $result);
         $this->assertSame($expectedException, $receivedException);
         $this->assertSame(300, $job->releasedAfter);
+    }
+
+    public function testCallbacksSurviveSerialization(): void
+    {
+        Exceptions::fake();
+
+        $job = new class
+        {
+            public $releasedAfter;
+
+            public function release($delay): self
+            {
+                $this->releasedAfter = $delay;
+
+                return $this;
+            }
+        };
+
+        $middleware = unserialize(serialize(
+            (new ThrottlesExceptions)
+                ->when(fn (Throwable $e): bool => $e instanceof RuntimeException)
+                ->report()
+                ->backoff(fn (): int => 5)
+        ));
+
+        $middleware->handle($job, function (): never {
+            throw new RuntimeException('Whoops!');
+        });
+
+        Exceptions::assertReported(RuntimeException::class);
+        $this->assertSame(300, $job->releasedAfter);
+    }
+
+    public function testExceptionClassConditionsSurviveSerialization(): void
+    {
+        $job = new class
+        {
+            public $failedWith;
+
+            public function fail($e): self
+            {
+                $this->failedWith = $e;
+
+                return $this;
+            }
+        };
+
+        $middleware = unserialize(serialize(
+            (new ThrottlesExceptions)
+                ->deleteWhen(InvalidArgumentException::class)
+                ->failWhen(RuntimeException::class)
+        ));
+
+        $middleware->handle($job, function (): never {
+            throw new RuntimeException('Whoops!');
+        });
+
+        $this->assertInstanceOf(RuntimeException::class, $job->failedWith);
     }
 
     public function testReportingExceptions(): void

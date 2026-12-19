@@ -5,6 +5,7 @@ namespace Illuminate\Queue\Middleware;
 use Closure;
 use Illuminate\Cache\RateLimiter;
 use Illuminate\Container\Container;
+use Laravel\SerializableClosure\SerializableClosure;
 use Throwable;
 
 use function call_user_func;
@@ -138,7 +139,7 @@ class ThrottlesExceptions
      */
     public function when(callable $callback)
     {
-        $this->whenCallback = $callback;
+        $this->whenCallback = $this->serializableCallback($callback);
 
         return $this;
     }
@@ -150,9 +151,11 @@ class ThrottlesExceptions
      */
     public function deleteWhen(callable|string $callback)
     {
-        $this->deleteWhenCallbacks[] = is_string($callback)
-            ? fn (Throwable $e): bool => $e instanceof $callback
-            : $callback;
+        $this->deleteWhenCallbacks[] = $this->serializableCallback(is_string($callback)
+            ? static function (Throwable $e) use ($callback): bool {
+                return $e instanceof $callback;
+            }
+            : $callback);
 
         return $this;
     }
@@ -164,9 +167,11 @@ class ThrottlesExceptions
      */
     public function failWhen(callable|string $callback)
     {
-        $this->failWhenCallbacks[] = is_string($callback)
-            ? fn (Throwable $e): bool => $e instanceof $callback
-            : $callback;
+        $this->failWhenCallbacks[] = $this->serializableCallback(is_string($callback)
+            ? static function (Throwable $e) use ($callback): bool {
+                return $e instanceof $callback;
+            }
+            : $callback);
 
         return $this;
     }
@@ -207,7 +212,7 @@ class ThrottlesExceptions
      */
     public function backoff($backoff)
     {
-        $this->retryAfterMinutes = $backoff;
+        $this->retryAfterMinutes = $this->serializableCallback($backoff);
 
         return $this;
     }
@@ -219,7 +224,7 @@ class ThrottlesExceptions
      */
     protected function getTimeUntilNextRetryAfterException(Throwable $throwable)
     {
-        $backoff = $this->retryAfterMinutes instanceof Closure
+        $backoff = $this->retryAfterMinutes instanceof Closure || $this->retryAfterMinutes instanceof SerializableClosure
             ? call_user_func($this->retryAfterMinutes, $throwable)
             : $this->retryAfterMinutes;
 
@@ -279,7 +284,7 @@ class ThrottlesExceptions
      */
     public function report(?callable $callback = null)
     {
-        $this->reportCallback = $callback ?? fn (): bool => true;
+        $this->reportCallback = $this->serializableCallback($callback ?? fn (): bool => true);
 
         return $this;
     }
@@ -293,5 +298,16 @@ class ThrottlesExceptions
     protected function getTimeUntilNextRetry($key)
     {
         return $this->limiter->availableIn($key) + 3;
+    }
+
+    /**
+     * Wrap the given callback so the middleware can be serialized.
+     *
+     * @param  mixed  $callback
+     * @return mixed
+     */
+    protected function serializableCallback($callback)
+    {
+        return $callback instanceof Closure ? new SerializableClosure($callback) : $callback;
     }
 }
