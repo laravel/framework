@@ -1347,7 +1347,7 @@ class Builder implements BuilderContract
     {
         $type = 'Binary';
 
-        $this->wheres[] = compact('type', 'column', 'value', 'boolean', 'not');
+        $this->wheres[] = ['type' => $type, 'column' => $column, 'value' => $value, 'boolean' => $boolean, 'not' => $not];
 
         $this->addBinding($value);
 
