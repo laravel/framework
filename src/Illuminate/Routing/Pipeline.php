@@ -6,6 +6,7 @@ use Illuminate\Contracts\Debug\ExceptionHandler;
 use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Http\Request;
 use Illuminate\Pipeline\Pipeline as BasePipeline;
+use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 use Throwable;
 
 use function is_object;
@@ -25,7 +26,7 @@ class Pipeline extends BasePipeline
      */
     protected function handleCarry($carry)
     {
-        return $carry instanceof Responsable
+        return $carry instanceof Responsable && ! $carry instanceof SymfonyResponse
             ? $carry->toResponse($this->getContainer()->make(Request::class))
             : $carry;
     }
