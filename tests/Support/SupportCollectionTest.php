@@ -1977,6 +1977,21 @@ class SupportCollectionTest extends TestCase
         })->all());
     }
 
+    public function testUniqueStrictPreservesFirstKeysForIntegers()
+    {
+        $items = ['min' => PHP_INT_MIN, 7 => 0, 3 => PHP_INT_MAX, 'negative' => -1];
+        $collection = new Collection($items + [8 => 0, 9 => PHP_INT_MIN, 10 => -1]);
+
+        $this->assertSame($items, $collection->uniqueStrict()->all());
+    }
+
+    public function testUniqueStrictPreservesTypesAfterAnIntegerPrefix()
+    {
+        $collection = new Collection([1, 1, 0, '1', true, 1.0, false, 0, '1']);
+
+        $this->assertSame([0 => 1, 2 => 0, 3 => '1', 4 => true, 5 => 1.0, 6 => false], $collection->uniqueStrict()->all());
+    }
+
     #[DataProvider('collectionClassProvider')]
     public function testUniqueStrict($collection)
     {
