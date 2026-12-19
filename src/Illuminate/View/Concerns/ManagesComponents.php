@@ -115,16 +115,27 @@ trait ManagesComponents
      */
     protected function componentData()
     {
+        $index = count($this->componentStack);
+
         $defaultSlot = new ComponentSlot(trim(ob_get_clean()));
+
+        $slots = $this->slots[$index];
+
+        if ($slots === []) {
+            return array_merge($this->componentData[$index], [
+                'slot' => $defaultSlot,
+                '__laravel_slots' => ['__default' => $defaultSlot],
+            ]);
+        }
 
         $slots = array_merge([
             '__default' => $defaultSlot,
-        ], $this->slots[count($this->componentStack)]);
+        ], $slots);
 
         return array_merge(
-            $this->componentData[count($this->componentStack)],
+            $this->componentData[$index],
             ['slot' => $defaultSlot],
-            $this->slots[count($this->componentStack)],
+            $this->slots[$index],
             ['__laravel_slots' => $slots]
         );
     }
