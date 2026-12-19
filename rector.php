@@ -138,7 +138,7 @@ return RectorConfig::configure()
         RandomFunctionRector::class,
         SimplifyDeMorganBinaryRector::class,
         StringableForToStringRector::class,
-        'tests/Foundation/fixtures/bad-syntax-strategy.php',
+        __DIR__.'/tests/Foundation/Fixtures/bad-syntax-strategy.php',
         // empty bodies stand in for the methods of the real Pusher class, which return values
         __DIR__.'/tests/Broadcasting/Fixtures/PusherStub.php',
         // the closure is bound to the console kernel
