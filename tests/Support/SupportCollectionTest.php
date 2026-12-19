@@ -6472,6 +6472,12 @@ class SupportCollectionTest extends TestCase
     {
         $collection = new TestCollectionWithExtraState([1, 2, 3, 4, 5], 'my-tag');
 
+        // sliding
+        $sliding = $collection->sliding(2);
+        $this->assertInstanceOf(TestCollectionWithExtraState::class, $sliding);
+        $this->assertSame('my-tag', $sliding->tag);
+        $this->assertSame('my-tag', $sliding->first()->tag);
+
         // filter
         $filtered = $collection->filter(fn ($v): bool => $v > 3);
         $this->assertInstanceOf(TestCollectionWithExtraState::class, $filtered);
