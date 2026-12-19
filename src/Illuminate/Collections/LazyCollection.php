@@ -8,6 +8,7 @@ use DateInterval;
 use DateTimeImmutable;
 use DateTimeInterface;
 use Generator;
+use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Contracts\Support\CanBeEscapedWhenCastToString;
 use Illuminate\Support\Traits\EnumeratesValues;
 use Illuminate\Support\Traits\Macroable;
@@ -1889,7 +1890,7 @@ class LazyCollection implements CanBeEscapedWhenCastToString, Enumerable
      * @template TIteratorKey of array-key
      * @template TIteratorValue
      *
-     * @param  \IteratorAggregate<TIteratorKey, TIteratorValue>|array<TIteratorKey, TIteratorValue>|(callable(): \Generator<TIteratorKey, TIteratorValue>)  $source
+     * @param  \Illuminate\Contracts\Support\Arrayable<TIteratorKey, TIteratorValue>|\IteratorAggregate<TIteratorKey, TIteratorValue>|array<TIteratorKey, TIteratorValue>|(callable(): \Generator<TIteratorKey, TIteratorValue>)  $source
      * @return \Traversable<TIteratorKey, TIteratorValue>
      */
     protected function makeIterator($source)
@@ -1910,7 +1911,7 @@ class LazyCollection implements CanBeEscapedWhenCastToString, Enumerable
                 : new ArrayIterator(Arr::wrap($maybeTraversable));
         }
 
-        return new ArrayIterator((array) $source);
+        return new ArrayIterator($source instanceof Arrayable ? $source->toArray() : (array) $source);
     }
 
     /**

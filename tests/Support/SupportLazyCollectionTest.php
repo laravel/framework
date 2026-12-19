@@ -3,6 +3,7 @@
 namespace Illuminate\Tests\Support;
 
 use Carbon\CarbonInterval as Duration;
+use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Foundation\Testing\Wormhole;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Collection;
@@ -368,6 +369,19 @@ class SupportLazyCollectionTest extends TestCase
         $collapsed = $collection->collapseWithKeys();
 
         $this->assertEquals(['a' => 1, 'b' => 2], $collapsed->all());
+    }
+
+    public function testZipWithArrayable(): void
+    {
+        $items = new class implements Arrayable
+        {
+            public function toArray(): array
+            {
+                return [3, 4];
+            }
+        };
+
+        $this->assertSame([[1, 3], [2, 4]], LazyCollection::make([1, 2])->zip($items)->toArray());
     }
 
     public function testContainsOneItem(): void
