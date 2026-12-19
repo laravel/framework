@@ -16,6 +16,13 @@ class Number
     use Macroable;
 
     /**
+     * The cached number formatters.
+     *
+     * @var array<string, \NumberFormatter>
+     */
+    protected static $formatters = [];
+
+    /**
      * The current default locale.
      *
      * @var string
@@ -38,13 +45,12 @@ class Number
     {
         static::ensureIntlExtensionIsInstalled();
 
-        $formatter = new NumberFormatter($locale ?? static::$locale, NumberFormatter::DECIMAL);
-
-        if (! is_null($maxPrecision)) {
-            $formatter->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, $maxPrecision);
-        } elseif (! is_null($precision)) {
-            $formatter->setAttribute(NumberFormatter::FRACTION_DIGITS, $precision);
-        }
+        $formatter = static::formatter(
+            $locale ?? static::$locale,
+            NumberFormatter::DECIMAL,
+            is_null($maxPrecision) ? $precision : null,
+            $maxPrecision
+        );
 
         return $formatter->format(static::withoutNegativeZero($number, $formatter->format(...)));
     }
@@ -56,7 +62,7 @@ class Number
     {
         static::ensureIntlExtensionIsInstalled();
 
-        $formatter = new NumberFormatter($locale ?? static::$locale, NumberFormatter::DECIMAL);
+        $formatter = static::formatter($locale ?? static::$locale, NumberFormatter::DECIMAL);
 
         return $formatter->parse($string, $type);
     }
@@ -94,7 +100,7 @@ class Number
             return static::format($number, locale: $locale);
         }
 
-        $formatter = new NumberFormatter($locale ?? static::$locale, NumberFormatter::SPELLOUT);
+        $formatter = static::formatter($locale ?? static::$locale, NumberFormatter::SPELLOUT);
 
         return $formatter->format($number);
     }
@@ -108,7 +114,7 @@ class Number
     {
         static::ensureIntlExtensionIsInstalled();
 
-        $formatter = new NumberFormatter($locale ?? static::$locale, NumberFormatter::ORDINAL);
+        $formatter = static::formatter($locale ?? static::$locale, NumberFormatter::ORDINAL);
 
         return $formatter->format($number);
     }
@@ -122,9 +128,11 @@ class Number
     {
         static::ensureIntlExtensionIsInstalled();
 
-        $formatter = new NumberFormatter($locale ?? static::$locale, NumberFormatter::SPELLOUT);
-
-        $formatter->setTextAttribute(NumberFormatter::DEFAULT_RULESET, '%spellout-ordinal');
+        $formatter = static::formatter(
+            $locale ?? static::$locale,
+            NumberFormatter::SPELLOUT,
+            ordinal: true
+        );
 
         return $formatter->format($number);
     }
@@ -138,13 +146,12 @@ class Number
     {
         static::ensureIntlExtensionIsInstalled();
 
-        $formatter = new NumberFormatter($locale ?? static::$locale, NumberFormatter::PERCENT);
-
-        if (! is_null($maxPrecision)) {
-            $formatter->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, $maxPrecision);
-        } else {
-            $formatter->setAttribute(NumberFormatter::FRACTION_DIGITS, $precision);
-        }
+        $formatter = static::formatter(
+            $locale ?? static::$locale,
+            NumberFormatter::PERCENT,
+            is_null($maxPrecision) ? $precision : null,
+            $maxPrecision
+        );
 
         return $formatter->format(static::withoutNegativeZero($number / 100, $formatter->format(...)));
     }
@@ -415,6 +422,48 @@ class Number
     public static function defaultCurrency()
     {
         return static::$currency;
+    }
+
+    /**
+     * Get a cached number formatter for the given configuration.
+     */
+    protected static function formatter(
+        string $locale,
+        int $style,
+        ?int $precision = null,
+        ?int $maxPrecision = null,
+        bool $ordinal = false
+    ): NumberFormatter {
+        $key = $locale.'|'.$style.'|'.($precision ?? '-').'|'.($maxPrecision ?? '-').'|'.(int) $ordinal;
+
+        return static::$formatters[$key] ??= static::newFormatter(
+            $locale, $style, $precision, $maxPrecision, $ordinal
+        );
+    }
+
+    /**
+     * Create a new number formatter for the given configuration.
+     */
+    protected static function newFormatter(
+        string $locale,
+        int $style,
+        ?int $precision = null,
+        ?int $maxPrecision = null,
+        bool $ordinal = false
+    ): NumberFormatter {
+        $formatter = new NumberFormatter($locale, $style);
+
+        if (! is_null($maxPrecision)) {
+            $formatter->setAttribute(NumberFormatter::MAX_FRACTION_DIGITS, $maxPrecision);
+        } elseif (! is_null($precision)) {
+            $formatter->setAttribute(NumberFormatter::FRACTION_DIGITS, $precision);
+        }
+
+        if ($ordinal) {
+            $formatter->setTextAttribute(NumberFormatter::DEFAULT_RULESET, '%spellout-ordinal');
+        }
+
+        return $formatter;
     }
 
     /**
