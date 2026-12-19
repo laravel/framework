@@ -6,6 +6,7 @@ use Illuminate\Console\Scheduling\Event;
 use Illuminate\Console\Scheduling\EventMutex;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Process;
 use Mockery as m;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
@@ -36,10 +37,12 @@ class CloudOutputTest extends TestCase
             $_SERVER['LARAVEL_CLOUD'],
             $_SERVER['LARAVEL_CLOUD_LOG_SOCKET'],
             $_SERVER['__LARAVEL_CLOUD_LOG_OUTPUT'],
+            $_ENV['__LARAVEL_CLOUD_LOG_OUTPUT'],
             $_SERVER['SHELL_VERBOSITY'],
             $_ENV['SHELL_VERBOSITY'],
         );
 
+        putenv('__LARAVEL_CLOUD_LOG_OUTPUT');
         putenv('SHELL_VERBOSITY');
 
         fclose($this->server);
@@ -81,6 +84,20 @@ class CloudOutputTest extends TestCase
 
         $this->assertSame("from the command\n", $this->readSocket());
         $this->assertSame('', $output->fetch());
+    }
+
+    public function test_child_processes_of_commands_marked_for_cloud_logging_do_not_inherit_the_marker(): void
+    {
+        putenv('__LARAVEL_CLOUD_LOG_OUTPUT=1');
+        $_SERVER['__LARAVEL_CLOUD_LOG_OUTPUT'] = '1';
+
+        Artisan::command('cloud:output-test', function (): void {
+            $this->line(Process::run([PHP_BINARY, '-r', 'echo getenv("__LARAVEL_CLOUD_LOG_OUTPUT") ? "inherited" : "not inherited";'])->output());
+        });
+
+        $this->app[Kernel::class]->handle(new ArrayInput(['command' => 'cloud:output-test']), new BufferedOutput);
+
+        $this->assertSame("not inherited\n", $this->readSocket());
     }
 
     protected function readSocket()
