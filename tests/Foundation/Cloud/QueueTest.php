@@ -8,6 +8,7 @@ use Aws\Exception\AwsException;
 use Aws\MockHandler;
 use Aws\Result;
 use Aws\Sqs\SqsClient;
+use Exception;
 use Illuminate\Contracts\Encryption\DecryptException;
 use Illuminate\Database\LostConnectionDetector;
 use Illuminate\Foundation\Cloud\AgentAwareLostConnectionDetector;
@@ -23,6 +24,9 @@ use Illuminate\Foundation\CloudBootstrapper;
 use Illuminate\Foundation\Exceptions\Renderer\Mappers\BladeMapper;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Client\ConnectionException;
+use Illuminate\Http\Client\HttpClientException;
+use Illuminate\Http\Client\PendingRequest;
+use Illuminate\Http\Client\Request;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Queue\Connectors\ConnectorInterface;
 use Illuminate\Queue\Connectors\SqsConnector;
@@ -1261,7 +1265,10 @@ class QueueTest extends TestCase
         [$queue] = $this->fakeQueue();
 
         // An unreachable socket must escalate as an unrecoverable fault, not idle.
-        Http::fake(fn (): never => throw new ConnectionException('Connection refused'));
+        Http::fake(fn ($request) => throw new ConnectionException(
+            $request,
+            new HttpClientException('Connection refused'))
+        );
 
         $this->expectException(AgentUnreachableException::class);
 
@@ -2486,7 +2493,7 @@ class QueueTest extends TestCase
 
             if (str_ends_with($request->url(), '/result')) {
                 if ($agent->resultUnreachable) {
-                    throw new ConnectionException('Connection refused');
+                    throw new ConnectionException($request, new HttpClientException('Connection refused'));
                 }
 
                 return Http::response('', $agent->resultStatus);
