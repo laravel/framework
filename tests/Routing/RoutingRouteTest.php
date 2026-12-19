@@ -2401,7 +2401,7 @@ class RoutingRouteTest extends TestCase
         $this->assertSame($response, $prepared[1]->response);
     }
 
-    protected function getRouter($container = null)
+    protected function getRouter($container = null): Router
     {
         $container ??= new Container;
 
@@ -2692,12 +2692,12 @@ class RoutingTestMiddlewareGroupTwo
 
 class RoutingTestUserModel extends Model
 {
-    public function posts()
+    public function posts(): RoutingTestPostModel
     {
         return new RoutingTestPostModel;
     }
 
-    public function testTeams()
+    public function testTeams(): RoutingTestTeamModel
     {
         return new RoutingTestTeamModel;
     }

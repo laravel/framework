@@ -1764,7 +1764,7 @@ class SupportLazyCollectionIsLazyTest extends TestCase
         $this->assertEnumerations(1, $secondEnumerations);
     }
 
-    protected function make($source)
+    protected function make($source): LazyCollection
     {
         return new LazyCollection($source);
     }

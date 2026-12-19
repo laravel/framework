@@ -855,7 +855,7 @@ class MailMailableTest extends TestCase
         $this->stubMailer();
         $mailable = new class extends Mailable
         {
-            public function envelope()
+            public function envelope(): Envelope
             {
                 return new Envelope();
             }

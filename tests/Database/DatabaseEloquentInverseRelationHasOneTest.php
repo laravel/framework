@@ -190,7 +190,7 @@ class HasOneInverseParentModel extends Model
 
     protected $fillable = ['id'];
 
-    protected static function newFactory()
+    protected static function newFactory(): HasOneInverseParentModelFactory
     {
         return new HasOneInverseParentModelFactory();
     }
@@ -218,7 +218,7 @@ class HasOneInverseChildModel extends Model
     protected $table = 'test_child';
     protected $fillable = ['id', 'parent_id'];
 
-    protected static function newFactory()
+    protected static function newFactory(): HasOneInverseChildModelFactory
     {
         return new HasOneInverseChildModelFactory();
     }

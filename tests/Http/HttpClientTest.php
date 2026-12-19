@@ -5361,7 +5361,7 @@ class CustomFactory extends Factory
     {
         return new class extends PendingRequest
         {
-            protected function newResponse($response)
+            protected function newResponse($response): TestResponse
             {
                 return new TestResponse($response);
             }

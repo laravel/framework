@@ -12,7 +12,7 @@ class ValidationAddFailureTest extends TestCase
      *
      * @return \Illuminate\Validation\Validator
      */
-    public function makeValidator()
+    public function makeValidator(): Validator
     {
         $mainTest = new ValidationValidatorTest('foo');
         $trans = $mainTest->getIlluminateArrayTranslator();

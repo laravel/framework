@@ -82,7 +82,7 @@ class ComponentTest extends TestCase
 
         $component = new class extends Component
         {
-            public function render()
+            public function render(): RawTemplate
             {
                 return new RawTemplate('alert');
             }

@@ -164,14 +164,14 @@ class ValidationExceptionTest extends TestCase
         $this->assertEquals(ValidationException::class, $exception);
     }
 
-    protected function getException($data = [], $rules = [], $translator = null)
+    protected function getException($data = [], $rules = [], $translator = null): ValidationException
     {
         $validator = $this->getValidator($data, $rules, $translator);
 
         return new ValidationException($validator);
     }
 
-    protected function getValidator($data = [], $rules = [], $translator = null)
+    protected function getValidator($data = [], $rules = [], $translator = null): Validator
     {
         $translator ??= $this->getTranslator();
 

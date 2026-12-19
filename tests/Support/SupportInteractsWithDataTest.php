@@ -175,7 +175,7 @@ class SupportInteractsWithDataTest extends TestCase
         $this->assertDataNestedNullValuesContract();
     }
 
-    protected static function arrayToDataFactory(array $data)
+    protected static function arrayToDataFactory(array $data): object
     {
         return new class($data)
         {

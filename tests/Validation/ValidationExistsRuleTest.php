@@ -379,7 +379,7 @@ class ValidationExistsRuleTest extends TestCase
         $this->schema('default')->drop('users');
     }
 
-    public function getIlluminateArrayTranslator()
+    public function getIlluminateArrayTranslator(): Translator
     {
         return new Translator(
             new ArrayLoader, 'en'

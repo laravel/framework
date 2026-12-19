@@ -86,7 +86,7 @@ class DatabaseConsoleDirectConnectionTest extends TestCase
         $this->assertSame('6434', $writeConnection['port']);
     }
 
-    protected function dbCommand(array $input = [], bool $pooled = false)
+    protected function dbCommand(array $input = [], bool $pooled = false): DbCommand
     {
         $command = new DbCommand;
         $command->setLaravel($this->application($pooled));
@@ -95,7 +95,7 @@ class DatabaseConsoleDirectConnectionTest extends TestCase
         return $command;
     }
 
-    protected function application(bool $pooled = false)
+    protected function application(bool $pooled = false): Application
     {
         $app = new Application;
         $app->instance('config', new Config([

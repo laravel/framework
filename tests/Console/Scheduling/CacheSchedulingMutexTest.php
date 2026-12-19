@@ -42,7 +42,7 @@ class CacheSchedulingMutexTest extends TestCase
         $this->time = Carbon::now();
     }
 
-    protected function storageRepository()
+    protected function storageRepository(): Repository
     {
         return new Repository(new StorageStore(new ArrayFilesystem, 'cache'));
     }

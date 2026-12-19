@@ -90,7 +90,7 @@ class DatabaseEloquentHasOneTest extends TestCase
         return $table ? $builder->from($table) : $builder;
     }
 
-    protected function getRelationWithRealQuery()
+    protected function getRelationWithRealQuery(): HasOne
     {
         $parent = new EloquentHasOneModelStub;
         $parent->id = 1;

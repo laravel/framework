@@ -65,7 +65,7 @@ class InteractsWithTestCaseLifecycleTest extends TestCase
         try {
             $testCase = new class('foo') extends FoundationTestCase
             {
-                public function createApplication()
+                public function createApplication(): Application
                 {
                     return new Application;
                 }

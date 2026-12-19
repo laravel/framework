@@ -238,7 +238,7 @@ class ValidatedInputTest extends TestCase
         $this->assertDataNestedNullValuesContract();
     }
 
-    protected static function arrayToDataFactory(array $data)
+    protected static function arrayToDataFactory(array $data): ValidatedInput
     {
         return new ValidatedInput($data);
     }

@@ -284,7 +284,7 @@ class FoundationHelpersTest extends TestCase
             {
                 public $request;
 
-                public function toResponse($request)
+                public function toResponse($request): SymfonyResponse
                 {
                     $this->request = $request;
 

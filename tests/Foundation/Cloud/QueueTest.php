@@ -2125,7 +2125,7 @@ class QueueTest extends TestCase
             {
             }
 
-            public function connect($config)
+            public function connect($config): SqsQueue
             {
                 return new SqsQueue(
                     $this->client,
@@ -2266,7 +2266,7 @@ class QueueTest extends TestCase
                 //
             }
 
-            public function connect($config)
+            public function connect($config): SqsQueue
             {
                 return new SqsQueue(
                     $this->client,

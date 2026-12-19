@@ -39,13 +39,13 @@ class EloquentModelScopeTest extends DatabaseTestCase
 
 class TestScopeModel1 extends Model
 {
-    public function scopeExists(Builder $builder)
+    public function scopeExists(Builder $builder): Builder
     {
         return $builder;
     }
 
     #[Scope]
-    protected function existsAsWell(Builder $builder)
+    protected function existsAsWell(Builder $builder): Builder
     {
         return $builder;
     }

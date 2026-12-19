@@ -778,7 +778,7 @@ class TrustProxiesTest extends TestCase
      * @param  null|array|string  $trustedProxies
      * @return \Illuminate\Http\Middleware\TrustProxies
      */
-    protected function createTrustedProxy($trustedHeaders, $trustedProxies)
+    protected function createTrustedProxy($trustedHeaders, $trustedProxies): TrustProxies
     {
         return new class($trustedHeaders, $trustedProxies) extends TrustProxies
         {

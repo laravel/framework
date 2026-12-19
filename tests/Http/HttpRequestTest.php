@@ -1818,7 +1818,7 @@ class HttpRequestTest extends TestCase
         $this->assertDataClampContract();
     }
 
-    protected static function arrayToDataFactory(array $data)
+    protected static function arrayToDataFactory(array $data): Request
     {
         return new Request($data);
     }

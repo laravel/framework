@@ -325,7 +325,7 @@ class CookieTest extends TestCase
         $this->assertEmpty($cookieJar->getQueuedCookies());
     }
 
-    public function getCreator()
+    public function getCreator(): CookieJar
     {
         return new CookieJar;
     }

@@ -1032,7 +1032,7 @@ class AuthAccessGateTest extends TestCase
         }, 'foo', 'bar');
     }
 
-    protected function getBasicGate($isAdmin = false)
+    protected function getBasicGate($isAdmin = false): Gate
     {
         return new Gate(new Container, function () use ($isAdmin): object {
             return (object) ['id' => 1, 'isAdmin' => $isAdmin];

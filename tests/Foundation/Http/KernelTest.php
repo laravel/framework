@@ -201,7 +201,7 @@ class KernelTest extends TestCase
     /**
      * @return \Illuminate\Contracts\Foundation\Application
      */
-    protected function getApplication()
+    protected function getApplication(): Application
     {
         return new Application;
     }
@@ -209,7 +209,7 @@ class KernelTest extends TestCase
     /**
      * @return \Illuminate\Routing\Router
      */
-    protected function getRouter()
+    protected function getRouter(): Router
     {
         return new Router(new Dispatcher);
     }

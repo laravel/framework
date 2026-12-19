@@ -82,7 +82,7 @@ class DatabaseEloquentHasManyTest extends TestCase
         $this->assertNull($models[2]->foo);
     }
 
-    protected function getRelationWithRealQuery(?Model $parent = null)
+    protected function getRelationWithRealQuery(?Model $parent = null): HasMany
     {
         $connection = new Connection(new PDO('sqlite::memory:'));
         $query = new QueryBuilder($connection, new Grammar($connection), new Processor);

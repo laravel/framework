@@ -172,7 +172,7 @@ class CommandInputTest extends TestCase
         $this->assertDataNestedNullValuesContract();
     }
 
-    protected static function arrayToDataFactory(array $data)
+    protected static function arrayToDataFactory(array $data): CommandInput
     {
         return new CommandInput($data);
     }

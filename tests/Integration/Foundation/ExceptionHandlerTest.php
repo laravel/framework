@@ -253,7 +253,7 @@ EOF, __DIR__.'/../../../', ['APP_RUNNING_IN_CONSOLE' => true]);
         $this->app->singleton(ResponseFactoryContract::class, function ($app) {
             return new class($app['view'], $app['redirect']) extends ResponseFactory
             {
-                public function json($data = [], $status = 200, array $headers = [], $options = 0)
+                public function json($data = [], $status = 200, array $headers = [], $options = 0): JsonResponse
                 {
                     $msg = $data['message'] ?? $data['msg'] ?? null;
                     if ($msg) {

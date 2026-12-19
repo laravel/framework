@@ -27,14 +27,14 @@ abstract class MailableTestCase extends TestCase
                 //
             }
 
-            public function envelope()
+            public function envelope(): Envelope
             {
                 return new Envelope(
                     subject: 'My basic title',
                 );
             }
 
-            public function content()
+            public function content(): Content
             {
                 return new Content(
                     markdown: 'message',

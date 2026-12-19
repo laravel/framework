@@ -57,7 +57,7 @@ class AuthListenersSendEmailVerificationNotificationHandleFunctionTest extends T
         $this->assertFalse($user->notificationSent);
     }
 
-    protected function unverifiedUser()
+    protected function unverifiedUser(): MustVerifyEmail
     {
         return new class implements MustVerifyEmail
         {
