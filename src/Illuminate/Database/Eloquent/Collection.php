@@ -461,6 +461,22 @@ class Collection extends BaseCollection implements QueueableCollection
     }
 
     /**
+     * Create chunks representing a "sliding window" view of the items in the collection.
+     *
+     * @param  positive-int  $size
+     * @param  positive-int  $step
+     * @return \Illuminate\Support\Collection<int, static>|static<int, static>
+     *
+     * @throws \InvalidArgumentException
+     */
+    public function sliding($size = 2, $step = 1)
+    {
+        $result = parent::sliding($size, $step);
+
+        return $result->contains(fn ($item): bool => ! $item instanceof Model) ? $result->toBase() : $result;
+    }
+
+    /**
      * Reload a fresh model instance from the database for all the entities.
      *
      * @param  array<array-key, string>|string  $with
