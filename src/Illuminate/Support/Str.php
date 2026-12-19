@@ -844,25 +844,7 @@ class Str
     {
         $string = (string) $string;
 
-        $cacheKey = static::markdownCacheKey('gfm', $options, $extensions);
-
-        if ($cacheKey === null || ! isset(static::$markdownConverters[$cacheKey])) {
-            $converter = new GithubFlavoredMarkdownConverter($options);
-
-            $environment = $converter->getEnvironment();
-
-            foreach ($extensions as $extension) {
-                $environment->addExtension($extension);
-            }
-
-            if ($cacheKey !== null) {
-                static::$markdownConverters[$cacheKey] = $converter;
-            }
-        } else {
-            $converter = static::$markdownConverters[$cacheKey];
-        }
-
-        return (string) $converter->convert($string);
+        return (string) static::markdownConverter('gfm', $options, $extensions)->convert($string);
     }
 
     /**
@@ -876,28 +858,62 @@ class Str
     {
         $string = (string) $string;
 
-        $cacheKey = static::markdownCacheKey('inline', $options, $extensions);
+        return (string) static::markdownConverter('inline', $options, $extensions)->convert($string);
+    }
 
-        if ($cacheKey === null || ! isset(static::$markdownConverters[$cacheKey])) {
-            $environment = new Environment($options);
+    /**
+     * Get a cached markdown converter for the given configuration.
+     */
+    protected static function markdownConverter(string $type, array $options, array $extensions): MarkdownConverter
+    {
+        $cacheKey = static::markdownCacheKey($type, $options, $extensions);
 
-            $environment->addExtension(new GithubFlavoredMarkdownExtension());
-            $environment->addExtension(new InlinesOnlyExtension());
-
-            foreach ($extensions as $extension) {
-                $environment->addExtension($extension);
-            }
-
-            $converter = new MarkdownConverter($environment);
-
-            if ($cacheKey !== null) {
-                static::$markdownConverters[$cacheKey] = $converter;
-            }
-        } else {
-            $converter = static::$markdownConverters[$cacheKey];
+        if ($cacheKey !== null && isset(static::$markdownConverters[$cacheKey])) {
+            return static::$markdownConverters[$cacheKey];
         }
 
-        return (string) $converter->convert($string);
+        $converter = $type === 'inline'
+            ? static::createInlineMarkdownConverter($options, $extensions)
+            : static::createMarkdownConverter($options, $extensions);
+
+        if ($cacheKey !== null) {
+            static::$markdownConverters[$cacheKey] = $converter;
+        }
+
+        return $converter;
+    }
+
+    /**
+     * Create a GitHub flavored markdown converter.
+     */
+    protected static function createMarkdownConverter(array $options, array $extensions): MarkdownConverter
+    {
+        $converter = new GithubFlavoredMarkdownConverter($options);
+
+        $environment = $converter->getEnvironment();
+
+        foreach ($extensions as $extension) {
+            $environment->addExtension($extension);
+        }
+
+        return $converter;
+    }
+
+    /**
+     * Create an inline markdown converter.
+     */
+    protected static function createInlineMarkdownConverter(array $options, array $extensions): MarkdownConverter
+    {
+        $environment = new Environment($options);
+
+        $environment->addExtension(new GithubFlavoredMarkdownExtension());
+        $environment->addExtension(new InlinesOnlyExtension());
+
+        foreach ($extensions as $extension) {
+            $environment->addExtension($extension);
+        }
+
+        return new MarkdownConverter($environment);
     }
 
     /**
