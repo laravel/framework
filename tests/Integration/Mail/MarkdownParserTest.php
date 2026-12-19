@@ -92,6 +92,24 @@ class MarkdownParserTest extends TestCase
         ];
     }
 
+    public function testParserReusesConvertersWithoutLeakingConfiguration(): void
+    {
+        $this->assertSame("<p><b>raw</b></p>\n", (string) Markdown::parse('<b>raw</b>'));
+        $this->assertSame("<p>[Laravel](https://laravel.com)</p>\n", (string) Markdown::parse(new EncodedHtmlString('[Laravel](https://laravel.com)'), encoded: true));
+        $this->assertSame("<p><a href=\"https://laravel.com\">Laravel</a></p>\n", (string) Markdown::parse('[Laravel](https://laravel.com)'));
+        $this->assertSame("<p>[Laravel](https://laravel.com)</p>\n", (string) Markdown::parse(new EncodedHtmlString('[Laravel](https://laravel.com)'), encoded: true));
+
+        $this->configureMarkdownExtensions([
+            \League\CommonMark\Extension\Strikethrough\StrikethroughExtension::class,
+        ]);
+
+        $this->assertSame("<p><del>strike</del></p>\n", (string) Markdown::parse('~~strike~~'));
+
+        $this->configureMarkdownExtensions([]);
+
+        $this->assertSame("<p>~~strike~~</p>\n", (string) Markdown::parse('~~strike~~'));
+    }
+
     public function testItCanParseMarkdownWithCustomExtensionsViaConfig(): void
     {
         $this->configureMarkdownExtensions([
