@@ -139,7 +139,7 @@ class EncryptCookiesTest extends TestCase
 
 class EncryptCookiesTestController extends Controller
 {
-    public function setCookies()
+    public function setCookies(): Response
     {
         $response = new Response;
         $response->headers->setCookie(new Cookie('encrypted_cookie', 'value'));
@@ -151,7 +151,7 @@ class EncryptCookiesTestController extends Controller
         return $response;
     }
 
-    public function queueCookies()
+    public function queueCookies(): Response
     {
         return new Response;
     }

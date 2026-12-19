@@ -1305,7 +1305,7 @@ class MailMailableTest extends TestCase
 
 class MailableHeadersStub extends Mailable
 {
-    public function headers()
+    public function headers(): Headers
     {
         return new Headers('custom-message-id@example.com', [
             'previous-message@example.com',

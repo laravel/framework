@@ -487,13 +487,13 @@ class DatabaseEloquentModelTest extends TestCase
         $model = new EloquentModelStub(['attributes' => 1, 'connection' => 2, 'table' => 3]);
         unset($model['table']);
 
-        $this->assertTrue(isset($model['attributes']));
+        $this->assertArrayHasKey('attributes', $model);
         $this->assertEquals(1, $model['attributes']);
-        $this->assertTrue(isset($model['connection']));
+        $this->assertArrayHasKey('connection', $model);
         $this->assertEquals(2, $model['connection']);
-        $this->assertFalse(isset($model['table']));
+        $this->assertArrayNotHasKey('table', $model);
         $this->assertEquals(null, $model['table']);
-        $this->assertFalse(isset($model['with']));
+        $this->assertArrayNotHasKey('with', $model);
     }
 
     public function testOnly()
@@ -1072,7 +1072,7 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertSame('abby', $array['partner']['name']);
         $this->assertNull($array['group']);
         $this->assertSame([], $array['multi']);
-        $this->assertFalse(isset($array['password']));
+        $this->assertArrayNotHasKey('password', $array);
 
         $model->setAppends(['appendable']);
         $array = $model->toArray();
@@ -1620,7 +1620,7 @@ class DatabaseEloquentModelTest extends TestCase
     public function testUnguardedCallDoesNotChangeUnguardedStateOnException()
     {
         try {
-            Model::unguarded(function (): void {
+            Model::unguarded(function (): never {
                 throw new Exception;
             });
         } catch (Exception) {
@@ -2862,7 +2862,7 @@ class DatabaseEloquentModelTest extends TestCase
 
             // Primitive castables, enum castable
             $expectedExceptionCount = count($primitiveCasts) + 1;
-            $this->assertEquals($expectedExceptionCount, $exceptionCount);
+            $this->assertSame($expectedExceptionCount, $exceptionCount);
         } finally {
             Model::preventAccessingMissingAttributes($originalMode);
         }

@@ -172,7 +172,7 @@ class ConcurrencyLimiterTest extends TestCase
         $lock = new ConcurrencyLimiter($this->repository->getStore(), 'key', 1, 5);
 
         try {
-            $lock->block(1, function (): void {
+            $lock->block(1, function (): never {
                 throw new Error;
             });
         } catch (Error) {
@@ -312,7 +312,7 @@ class ConcurrencyLimiterTest extends TestCase
 
 class ConcurrencyLimiterMockThatDoesntRelease extends ConcurrencyLimiter
 {
-    protected function release($lock)
+    protected function release($lock): void
     {
         //
     }

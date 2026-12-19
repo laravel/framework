@@ -4449,7 +4449,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame(123, $results);
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('select')->returns([['exists' => 0]]);
-        $results = $builder->from('users')->doesntExistOr(function (): void {
+        $results = $builder->from('users')->doesntExistOr(function (): never {
             throw new RuntimeException;
         });
         $this->assertTrue($results);
@@ -4465,7 +4465,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame(123, $results);
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('select')->returns([['exists' => 1]]);
-        $results = $builder->from('users')->existsOr(function (): void {
+        $results = $builder->from('users')->existsOr(function (): never {
             throw new RuntimeException;
         });
         $this->assertTrue($results);
@@ -8003,7 +8003,7 @@ SQL;
     {
         $errorReporting = error_reporting(E_ALL);
 
-        set_error_handler(function ($level, $message, $file = '', $line = 0): void {
+        set_error_handler(function ($level, $message, $file = '', $line = 0): never {
             throw new ErrorException($message, 0, $level, $file, $line);
         });
 

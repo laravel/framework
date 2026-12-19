@@ -259,7 +259,7 @@ class ExceptionsFacadeTest extends TestCase
 
         $this->get('/302')->assertStatus(302);
 
-        Route::get('/404', function (): void {
+        Route::get('/404', function (): never {
             throw new ModelNotFoundException();
         });
 
@@ -373,7 +373,7 @@ class ExceptionsFacadeTest extends TestCase
 
     public function testAppReportablesAreNotCalledIfExceptionIsNotFaked(): void
     {
-        app(ExceptionHandler::class)->reportable(function (Throwable $e): void {
+        app(ExceptionHandler::class)->reportable(function (Throwable $e): never {
             throw new InvalidArgumentException($e->getMessage());
         });
 
@@ -386,7 +386,7 @@ class ExceptionsFacadeTest extends TestCase
 
     public function testThrowOnReportLeaveAppReportablesUntouched(): void
     {
-        app(ExceptionHandler::class)->reportable(function (Throwable $e): void {
+        app(ExceptionHandler::class)->reportable(function (Throwable $e): never {
             throw new InvalidArgumentException($e->getMessage());
         });
 
@@ -445,7 +445,7 @@ class ExceptionsFacadeTest extends TestCase
 
         $this->get('/302')->assertStatus(302);
 
-        Route::get('/404', function (): void {
+        Route::get('/404', function (): never {
             throw new ModelNotFoundException();
         });
 

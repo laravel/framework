@@ -27,8 +27,6 @@ class DatabaseEloquentTimestampsTest extends TestCase
 
     /**
      * Setup the database schema.
-     *
-     * @return void
      */
     public function createSchema(): void
     {
@@ -153,7 +151,7 @@ class DatabaseEloquentTimestampsTest extends TestCase
         $user->timestamps = true;
 
         try {
-            $user->withoutTimestamps(function () use ($user): void {
+            $user->withoutTimestamps(function () use ($user): never {
                 $this->assertFalse($user->usesTimestamps());
                 throw new RuntimeException();
             });

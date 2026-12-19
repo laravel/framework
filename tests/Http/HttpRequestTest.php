@@ -580,20 +580,20 @@ class HttpRequestTest extends TestCase
             return $route;
         });
 
-        $this->assertFalse(isset($request['non-existent']));
+        $this->assertArrayNotHasKey('non-existent', $request);
         $this->assertNull($request['non-existent']);
 
-        $this->assertTrue(isset($request['name']));
+        $this->assertArrayHasKey('name', $request);
         $this->assertNull($request['name']);
 
         $this->assertNotSame('Taylor', $request['name']);
 
-        $this->assertTrue(isset($request['foo.bar']));
+        $this->assertArrayHasKey('foo.bar', $request);
         $this->assertNull($request['foo.bar']);
-        $this->assertTrue(isset($request['foo.baz']));
+        $this->assertArrayHasKey('foo.baz', $request);
         $this->assertSame('', $request['foo.baz']);
 
-        $this->assertTrue(isset($request['id']));
+        $this->assertArrayHasKey('id', $request);
         $this->assertSame('foo', $request['id']);
     }
 
@@ -601,10 +601,10 @@ class HttpRequestTest extends TestCase
     {
         $request = Request::create('/', 'GET', ['name' => 'Taylor']);
 
-        $this->assertFalse(isset($request['non-existent']));
+        $this->assertArrayNotHasKey('non-existent', $request);
         $this->assertNull($request['non-existent']);
 
-        $this->assertTrue(isset($request['name']));
+        $this->assertArrayHasKey('name', $request);
         $this->assertSame('Taylor', $request['name']);
     }
 

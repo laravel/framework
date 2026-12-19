@@ -11,7 +11,7 @@ class SupportReflectsClosuresTest extends TestCase
 {
     public function testReflectsClosures(): void
     {
-        $this->assertParameterTypes([ExampleParameter::class], function (ExampleParameter $one): void {
+        $this->assertParameterTypes([ExampleParameter::class], function (ExampleParameter $one): never {
             // assert the Closure isn't actually executed
             throw new RuntimeException;
         });
@@ -175,7 +175,7 @@ class ReflectsClosuresClass
 {
     use ReflectsClosures;
 
-    public static function reflect($closure)
+    public static function reflect($closure): array
     {
         return array_values((new static)->closureParameterTypes($closure));
     }

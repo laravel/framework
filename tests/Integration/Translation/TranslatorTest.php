@@ -15,9 +15,8 @@ class TranslatorTest extends TestCase
      * Define environment setup.
      *
      * @param  \Illuminate\Foundation\Application  $app
-     * @return void
      */
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['translator']->addNamespace('tests', __DIR__.'/Fixtures/lang');
         $app['translator']->addJsonPath(__DIR__.'/Fixtures/lang');

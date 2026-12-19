@@ -141,7 +141,7 @@ class ConcurrentLimiterTest extends TestCase
         $lock = new ConcurrencyLimiter($this->redis(), 'key', 1, 5);
 
         try {
-            $lock->block(1, function (): void {
+            $lock->block(1, function (): never {
                 throw new Error;
             });
         } catch (Error) {
@@ -163,7 +163,7 @@ class ConcurrentLimiterTest extends TestCase
 
 class ConcurrencyLimiterMockThatDoesntRelease extends ConcurrencyLimiter
 {
-    protected function release($key, $id)
+    protected function release($key, $id): void
     {
         //
     }

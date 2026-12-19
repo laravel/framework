@@ -53,7 +53,7 @@ class ThrottleRequestsTest extends TestCase
             $this->withoutExceptionHandling()->get('/');
         } catch (Throwable $e) {
             $this->assertInstanceOf(ThrottleRequestsException::class, $e);
-            $this->assertEquals(429, $e->getStatusCode());
+            $this->assertSame(429, $e->getStatusCode());
             $this->assertEquals(2, $e->getHeaders()['X-RateLimit-Limit']);
             $this->assertEquals(0, $e->getHeaders()['X-RateLimit-Remaining']);
             $this->assertEquals(2, $e->getHeaders()['Retry-After']);
@@ -91,7 +91,7 @@ class ThrottleRequestsTest extends TestCase
             $this->withoutExceptionHandling()->get('/');
         } catch (Throwable $e) {
             $this->assertInstanceOf(ThrottleRequestsException::class, $e);
-            $this->assertEquals(429, $e->getStatusCode());
+            $this->assertSame(429, $e->getStatusCode());
             $this->assertEquals(2, $e->getHeaders()['X-RateLimit-Limit']);
             $this->assertEquals(0, $e->getHeaders()['X-RateLimit-Remaining']);
             $this->assertEquals(2, $e->getHeaders()['Retry-After']);
@@ -375,7 +375,7 @@ class ThrottleRequestsTest extends TestCase
             $this->withoutExceptionHandling()->actingAs($user)->get('/');
         } catch (Throwable $e) {
             $this->assertInstanceOf(ThrottleRequestsException::class, $e);
-            $this->assertEquals(429, $e->getStatusCode());
+            $this->assertSame(429, $e->getStatusCode());
             $this->assertEquals(1, $e->getHeaders()['X-RateLimit-Limit']);
             $this->assertEquals(0, $e->getHeaders()['X-RateLimit-Remaining']);
             $this->assertEquals(2, $e->getHeaders()['Retry-After']);
@@ -404,7 +404,7 @@ class ThrottleRequestsTest extends TestCase
             $this->withoutExceptionHandling()->actingAs($user)->get('/');
         } catch (Throwable $e) {
             $this->assertInstanceOf(ThrottleRequestsException::class, $e);
-            $this->assertEquals(429, $e->getStatusCode());
+            $this->assertSame(429, $e->getStatusCode());
             $this->assertEquals(1, $e->getHeaders()['X-RateLimit-Limit']);
             $this->assertEquals(0, $e->getHeaders()['X-RateLimit-Remaining']);
             $this->assertEquals(2, $e->getHeaders()['Retry-After']);

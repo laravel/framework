@@ -84,9 +84,8 @@ class AuthorizesResourcesTest extends TestCase
      * @param  \Illuminate\Routing\Controller  $controller
      * @param  string  $method
      * @param  string  $middleware
-     * @return void
      */
-    protected function assertHasMiddleware($controller, $method, $middleware)
+    protected function assertHasMiddleware($controller, $method, $middleware): void
     {
         $router = new Router(new Dispatcher);
 

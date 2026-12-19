@@ -1347,17 +1347,17 @@ class AccessGateTestPolicy
         return $user->isAdmin ? $this->allow() : $this->deny('You are not an admin.');
     }
 
-    public function updateAny($user, AccessGateTestDummy $dummy)
+    public function updateAny($user, AccessGateTestDummy $dummy): bool
     {
         return ! $user->isAdmin;
     }
 
-    public function update($user, AccessGateTestDummy $dummy)
+    public function update($user, AccessGateTestDummy $dummy): bool
     {
         return ! $user->isAdmin;
     }
 
-    public function updateDash($user, AccessGateTestDummy $dummy)
+    public function updateDash($user, AccessGateTestDummy $dummy): bool
     {
         return $user instanceof stdClass;
     }

@@ -103,9 +103,8 @@ class ValidationEmailRuleTest extends TestCase
      * @param  string|array  $values
      * @param  array  $expectedMessages
      * @param  string|null  $customValidationMessage
-     * @return void
      */
-    protected function fails($rule, $values, $expectedMessages, $customValidationMessage = null)
+    protected function fails($rule, $values, $expectedMessages, $customValidationMessage = null): void
     {
         $this->assertValidationRules($rule, $values, false, $expectedMessages, $customValidationMessage);
     }
@@ -116,9 +115,8 @@ class ValidationEmailRuleTest extends TestCase
      * @param  bool  $expectToPass
      * @param  array  $expectedMessages
      * @param  string|null  $customValidationMessage
-     * @return void
      */
-    protected function assertValidationRules($rule, $values, $expectToPass, $expectedMessages = [], $customValidationMessage = null)
+    protected function assertValidationRules($rule, $values, $expectToPass, $expectedMessages = [], $customValidationMessage = null): void
     {
         $values = Arr::wrap($values);
 
@@ -145,9 +143,8 @@ class ValidationEmailRuleTest extends TestCase
     /**
      * @param  mixed  $rule
      * @param  string|array  $values
-     * @return void
      */
-    protected function passes($rule, $values)
+    protected function passes($rule, $values): void
     {
         $this->assertValidationRules($rule, $values, true);
     }

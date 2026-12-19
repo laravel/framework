@@ -190,7 +190,7 @@ class PrecognitionTest extends TestCase
     public function testItAppliesHeadersWhenExceptionThrownInPrecognition(): void
     {
         Route::get('test-route', function (): void {
-            precognitive(function (): void {
+            precognitive(function (): never {
                 throw new ModelNotFoundException();
             });
             fail();

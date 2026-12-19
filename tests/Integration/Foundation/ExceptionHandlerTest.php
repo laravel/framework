@@ -31,9 +31,8 @@ class ExceptionHandlerTest extends TestCase
      * Resolve application HTTP exception handler.
      *
      * @param  \Illuminate\Foundation\Application  $app
-     * @return void
      */
-    protected function resolveApplicationExceptionHandler($app)
+    protected function resolveApplicationExceptionHandler($app): void
     {
         $app->singleton(ExceptionHandler::class, Handler::class);
     }
@@ -276,7 +275,7 @@ EOF, __DIR__.'/../../../', ['APP_RUNNING_IN_CONSOLE' => true]);
             };
         });
 
-        Route::get('test-exception', function (): void {
+        Route::get('test-exception', function (): never {
             throw new Exception('Test exception');
         });
 

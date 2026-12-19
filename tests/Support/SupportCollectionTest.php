@@ -332,7 +332,7 @@ class SupportCollectionTest extends TestCase
             function (): bool {
                 return true;
             },
-            function (): void {
+            function (): never {
                 throw new Exception();
             },
         ]);
@@ -823,9 +823,9 @@ class SupportCollectionTest extends TestCase
         $this->assertSame('taylor', $c['name']);
         $c['name'] = 'dayle';
         $this->assertSame('dayle', $c['name']);
-        $this->assertTrue(isset($c['name']));
+        $this->assertArrayHasKey('name', $c);
         unset($c['name']);
-        $this->assertFalse(isset($c['name']));
+        $this->assertArrayNotHasKey('name', $c);
         $c[] = 'jason';
         $this->assertSame('jason', $c[0]);
     }
@@ -843,18 +843,18 @@ class SupportCollectionTest extends TestCase
         // indexed array
         $input = ['foo', null];
         $c = new Collection($input);
-        $this->assertEquals(isset($input[0]), isset($c[0])); // existing value
-        $this->assertEquals(isset($input[1]), isset($c[1])); // existing but null value
-        $this->assertEquals(isset($input[1000]), isset($c[1000])); // non-existing value
+        $this->assertSame(isset($input[0]), isset($c[0])); // existing value
+        $this->assertSame(isset($input[1]), isset($c[1])); // existing but null value
+        $this->assertSame(isset($input[1000]), isset($c[1000])); // non-existing value
         $this->assertEquals($input[0], $c[0]);
         $this->assertEquals($input[1], $c[1]);
 
         // associative array
         $input = ['k1' => 'foo', 'k2' => null];
         $c = new Collection($input);
-        $this->assertEquals(isset($input['k1']), isset($c['k1'])); // existing value
-        $this->assertEquals(isset($input['k2']), isset($c['k2'])); // existing but null value
-        $this->assertEquals(isset($input['k3']), isset($c['k3'])); // non-existing value
+        $this->assertSame(isset($input['k1']), isset($c['k1'])); // existing value
+        $this->assertSame(isset($input['k2']), isset($c['k2'])); // existing but null value
+        $this->assertSame(isset($input['k3']), isset($c['k3'])); // non-existing value
         $this->assertEquals($input['k1'], $c['k1']);
         $this->assertEquals($input['k2'], $c['k2']);
     }
@@ -889,44 +889,44 @@ class SupportCollectionTest extends TestCase
     {
         $c = new Collection(['foo', 'bar']);
         $c = $c->forget(0)->all();
-        $this->assertFalse(isset($c['foo']));
-        $this->assertFalse(isset($c[0]));
-        $this->assertTrue(isset($c[1]));
+        $this->assertArrayNotHasKey('foo', $c);
+        $this->assertArrayNotHasKey(0, $c);
+        $this->assertArrayHasKey(1, $c);
 
         $c = new Collection(['foo' => 'bar', 'baz' => 'qux']);
         $c = $c->forget('foo')->all();
-        $this->assertFalse(isset($c['foo']));
-        $this->assertTrue(isset($c['baz']));
+        $this->assertArrayNotHasKey('foo', $c);
+        $this->assertArrayHasKey('baz', $c);
     }
 
     public function testForgetArrayOfKeys()
     {
         $c = new Collection(['foo', 'bar', 'baz']);
         $c = $c->forget([0, 2])->all();
-        $this->assertFalse(isset($c[0]));
-        $this->assertFalse(isset($c[2]));
-        $this->assertTrue(isset($c[1]));
+        $this->assertArrayNotHasKey(0, $c);
+        $this->assertArrayNotHasKey(2, $c);
+        $this->assertArrayHasKey(1, $c);
 
         $c = new Collection(['name' => 'taylor', 'foo' => 'bar', 'baz' => 'qux']);
         $c = $c->forget(['foo', 'baz'])->all();
-        $this->assertFalse(isset($c['foo']));
-        $this->assertFalse(isset($c['baz']));
-        $this->assertTrue(isset($c['name']));
+        $this->assertArrayNotHasKey('foo', $c);
+        $this->assertArrayNotHasKey('baz', $c);
+        $this->assertArrayHasKey('name', $c);
     }
 
     public function testForgetCollectionOfKeys()
     {
         $c = new Collection(['foo', 'bar', 'baz']);
         $c = $c->forget(collect([0, 2]))->all();
-        $this->assertFalse(isset($c[0]));
-        $this->assertFalse(isset($c[2]));
-        $this->assertTrue(isset($c[1]));
+        $this->assertArrayNotHasKey(0, $c);
+        $this->assertArrayNotHasKey(2, $c);
+        $this->assertArrayHasKey(1, $c);
 
         $c = new Collection(['name' => 'taylor', 'foo' => 'bar', 'baz' => 'qux']);
         $c = $c->forget(collect(['foo', 'baz']))->all();
-        $this->assertFalse(isset($c['foo']));
-        $this->assertFalse(isset($c['baz']));
-        $this->assertTrue(isset($c['name']));
+        $this->assertArrayNotHasKey('foo', $c);
+        $this->assertArrayNotHasKey('baz', $c);
+        $this->assertArrayHasKey('name', $c);
     }
 
     #[DataProvider('collectionClassProvider')]
@@ -1346,7 +1346,7 @@ class SupportCollectionTest extends TestCase
         $c = new $collection([['id' => 1, 'name' => StaffEnum::Taylor], ['id' => 2, 'name' => StaffEnum::Joe]]);
 
         $this->assertSame(StaffEnum::Taylor, $c->value('name'));
-        $this->assertEquals(StaffEnum::Joe, $c->where('id', 2)->value('name'));
+        $this->assertSame(StaffEnum::Joe, $c->where('id', 2)->value('name'));
     }
 
     #[DataProvider('collectionClassProvider')]
@@ -5942,7 +5942,7 @@ class SupportCollectionTest extends TestCase
     {
         $data = new $collection(['michael', 'tom']);
 
-        $data = $data->whenEmpty(function (): void {
+        $data = $data->whenEmpty(function (): never {
             throw new Exception('whenEmpty() should not trigger on a collection with items');
         });
 

@@ -77,7 +77,7 @@ class DatabaseEloquentModelCustomCastingTest extends DatabaseTestCase
 
         $model->address->lineOne = '117 Spencer St.';
 
-        $this->assertFalse(isset($model->toArray()['address']));
+        $this->assertArrayNotHasKey('address', $model->toArray());
         $this->assertSame('117 Spencer St.', $model->toArray()['address_line_one']);
         $this->assertSame('My Childhood House', $model->toArray()['address_line_two']);
 
@@ -504,7 +504,7 @@ class JsonSettingsCaster implements CastsAttributes
 
 class DecimalCaster implements CastsAttributes, DeviatesCastableAttributes, SerializesCastableAttributes
 {
-    public function get($model, $key, $value, $attributes)
+    public function get($model, $key, $value, $attributes): Decimal
     {
         return new Decimal($value);
     }
@@ -514,12 +514,12 @@ class DecimalCaster implements CastsAttributes, DeviatesCastableAttributes, Seri
         return (string) $value;
     }
 
-    public function increment($model, $key, $value, $attributes)
+    public function increment($model, $key, $value, $attributes): Decimal
     {
         return new Decimal($attributes[$key] + ($value instanceof Decimal ? (string) $value : $value));
     }
 
-    public function decrement($model, $key, $value, $attributes)
+    public function decrement($model, $key, $value, $attributes): Decimal
     {
         return new Decimal($attributes[$key] - ($value instanceof Decimal ? (string) $value : $value));
     }
@@ -592,7 +592,7 @@ class ValueObject implements Castable
 
 class ValueObjectWithCasterInstance extends ValueObject
 {
-    public static function castUsing(array $arguments)
+    public static function castUsing(array $arguments): ValueObjectCaster
     {
         return new ValueObjectCaster;
     }
@@ -632,7 +632,7 @@ class Settings
 final class Decimal
 {
     private $value;
-    private int $scale;
+    private readonly int $scale;
 
     public function __construct($value)
     {

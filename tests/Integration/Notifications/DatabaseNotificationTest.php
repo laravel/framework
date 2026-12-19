@@ -58,7 +58,7 @@ class UuidUserStub extends \Illuminate\Foundation\Auth\User
     protected $table = 'users';
 
     #[\Override]
-    public function casts()
+    public function casts(): array
     {
         return array_merge(parent::casts(), ['id' => AsStringable::class]);
     }

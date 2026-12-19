@@ -44,7 +44,7 @@ class DatabaseEloquentMorphToTest extends TestCase
         $enumKey = TestEnum::test;
         if (isset($enumKey->value)) {
             $value = $dictionary['morph_type_2'][$enumKey->value][0]->foreign_key;
-            $this->assertEquals(TestEnum::test, $value);
+            $this->assertSame(TestEnum::test, $value);
         } else {
             $this->fail('An enum should contain value property');
         }

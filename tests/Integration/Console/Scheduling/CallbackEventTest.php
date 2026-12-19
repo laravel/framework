@@ -57,7 +57,7 @@ class CallbackEventTest extends TestCase
     {
         $success = null;
 
-        $event = (new CallbackEvent($this->mutex, function (): void {
+        $event = (new CallbackEvent($this->mutex, function (): never {
             throw new Exception;
         }))->onSuccess(function () use (&$success): void {
             $success = true;
@@ -75,7 +75,7 @@ class CallbackEventTest extends TestCase
 
     public function testExceptionBubbles(): void
     {
-        $event = new CallbackEvent($this->mutex, function (): void {
+        $event = new CallbackEvent($this->mutex, function (): never {
             throw new Exception;
         });
 
