@@ -815,6 +815,12 @@ class Router implements BindingRegistrar, RegistrarContract
 
         $middleware = $shouldSkipMiddleware ? [] : $this->gatherRouteMiddleware($route);
 
+        if ($middleware === []) {
+            return $this->prepareResponse(
+                $request, $route->run()
+            );
+        }
+
         return (new Pipeline($this->container))
             ->send($request)
             ->through($middleware)
@@ -830,7 +836,13 @@ class Router implements BindingRegistrar, RegistrarContract
      */
     public function gatherRouteMiddleware(Route $route)
     {
-        return $this->resolveMiddleware($route->gatherMiddleware(), $route->excludedMiddleware());
+        $middleware = $route->gatherMiddleware();
+
+        if ($middleware === []) {
+            return [];
+        }
+
+        return $this->resolveMiddleware($middleware, $route->excludedMiddleware());
     }
 
     /**
@@ -840,6 +852,10 @@ class Router implements BindingRegistrar, RegistrarContract
      */
     public function resolveMiddleware(array $middleware, array $excluded = [])
     {
+        if ($middleware === []) {
+            return [];
+        }
+
         $excluded = $this->resolveMiddlewareNames($excluded);
         $middleware = new Collection($this->resolveMiddlewareNames($middleware));
 
