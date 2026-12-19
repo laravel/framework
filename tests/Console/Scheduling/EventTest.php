@@ -275,7 +275,7 @@ class EventTest extends TestCase
         {
             public $executed = false;
 
-            protected function execute($container)
+            protected function execute($container): int
             {
                 $this->executed = true;
 
@@ -303,7 +303,7 @@ class EventTest extends TestCase
         {
             public $executions = 0;
 
-            protected function execute($container)
+            protected function execute($container): int
             {
                 $this->executions++;
 

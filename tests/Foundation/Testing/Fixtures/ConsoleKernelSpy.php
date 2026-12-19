@@ -13,7 +13,7 @@ class ConsoleKernelSpy implements Kernel
         //
     }
 
-    public function handle($input, $output = null)
+    public function handle($input, $output = null): int
     {
         return 0;
     }

@@ -130,7 +130,7 @@ class UnverifiedUser extends Authenticatable implements MustVerifyEmail
         return 'test@example.com';
     }
 
-    public function getAuthIdentifier()
+    public function getAuthIdentifier(): int
     {
         return 1;
     }

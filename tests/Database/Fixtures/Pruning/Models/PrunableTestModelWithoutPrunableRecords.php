@@ -11,7 +11,7 @@ class PrunableTestModelWithoutPrunableRecords extends Model
 {
     use Prunable;
 
-    public function pruneAll()
+    public function pruneAll(): int
     {
         return 0;
     }

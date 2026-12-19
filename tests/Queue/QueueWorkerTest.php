@@ -205,7 +205,7 @@ class QueueWorkerTest extends TestCase
     {
         $worker = new class(...$this->workerDependencies()) extends Worker
         {
-            protected function currentMemoryUsage()
+            protected function currentMemoryUsage(): int
             {
                 return 512;
             }
