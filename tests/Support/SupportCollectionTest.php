@@ -6506,6 +6506,13 @@ class SupportCollectionTest extends TestCase
         $this->assertInstanceOf(TestCollectionWithExtraState::class, $unique);
         $this->assertSame('u-tag', $unique->tag);
 
+        // unique with strict comparison
+        $duped = new TestCollectionWithExtraState(['laravel', 'laravel', 'php'], 'u-tag');
+        $unique = $duped->unique(null, true);
+        $this->assertInstanceOf(TestCollectionWithExtraState::class, $unique);
+        $this->assertSame('u-tag', $unique->tag);
+        $this->assertSame([0 => 'laravel', 2 => 'php'], $unique->all());
+
         // keys
         $keys = $collection->keys();
         $this->assertInstanceOf(TestCollectionWithExtraState::class, $keys);
