@@ -15,7 +15,6 @@ use function Illuminate\Filesystem\join_paths;
 class BladeCachedViewsTest extends TestCase
 {
     /** {@inheritDoc} */
-    #[\Override]
     protected function tearDown(): void
     {
         EncodedHtmlString::flushState();

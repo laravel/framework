@@ -48,7 +48,6 @@ use Rector\Php80\Rector\FuncCall\ClassOnObjectRector;
 use Rector\Php80\Rector\Switch_\ChangeSwitchToMatchRector;
 use Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\YieldDataProviderRector;
-use Rector\PHPUnit\CodeQuality\Rector\ClassMethod\NoSetupWithParentCallOverrideRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertEqualsOrAssertSameFloatParameterToSpecificMethodsTypeRector;
 use Rector\PHPUnit\CodeQuality\Rector\StmtsAwareInterface\DeclareStrictTypesTestsRector;
 use Rector\PHPUnit\Set\PHPUnitSetList;
@@ -84,7 +83,6 @@ $skipPHPUnitSetList = [
     AssertEqualsOrAssertSameFloatParameterToSpecificMethodsTypeRector::class,
     DeclareStrictTypesTestsRector::class,
     FinalizeTestCaseClassRector::class,
-    NoSetupWithParentCallOverrideRector::class,
     YieldDataProviderRector::class,
 ];
 

@@ -21,7 +21,6 @@ class TrustProxiesTest extends TestCase
     protected $headerAll = Request::HEADER_X_FORWARDED_FOR | Request::HEADER_X_FORWARDED_HOST | Request::HEADER_X_FORWARDED_PORT | Request::HEADER_X_FORWARDED_PROTO | Request::HEADER_X_FORWARDED_PREFIX | Request::HEADER_X_FORWARDED_AWS_ELB;
 
     /** {@inheritdoc} */
-    #[\Override]
     protected function setUp(): void
     {
         unset($_ENV['LARAVEL_CLOUD'], $_SERVER['LARAVEL_CLOUD'], $_ENV['VAPOR_SSM_PATH']);
@@ -30,7 +29,6 @@ class TrustProxiesTest extends TestCase
     }
 
     /** {@inheritdoc} */
-    #[\Override]
     protected function tearDown(): void
     {
         unset($_ENV['LARAVEL_CLOUD'], $_SERVER['LARAVEL_CLOUD'], $_ENV['VAPOR_SSM_PATH']);
