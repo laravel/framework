@@ -1228,7 +1228,7 @@ class RoutingRouteTest extends TestCase
         $router = $this->getRouter();
         $model = new RouteModelBindingStub;
 
-        $router->bind('post', fn () => $model);
+        $router->bind('post', fn (): RouteModelBindingStub => $model);
         $router->get('teams/{team}/posts/{post}', [
             'middleware' => SubstituteBindings::class,
             'uses' => function (stdClass $service, string $team, Model $post) use ($model): string {

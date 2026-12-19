@@ -377,7 +377,7 @@ class HandleExceptionsTest extends TestCase
     {
         $instance = $this->handleExceptions();
 
-        $appResolver = fn () => (new ReflectionClass($instance))->getProperty('app')->getValue($instance);
+        $appResolver = fn (): mixed => (new ReflectionClass($instance))->getProperty('app')->getValue($instance);
 
         $this->assertNotNull($appResolver());
 
@@ -390,7 +390,7 @@ class HandleExceptionsTest extends TestCase
     {
         $instance = $this->handleExceptions();
 
-        $appResolver = fn () => (new ReflectionClass($instance))->getProperty('app')->getValue($instance);
+        $appResolver = fn (): mixed => (new ReflectionClass($instance))->getProperty('app')->getValue($instance);
 
         $this->assertSame($this->app, $appResolver());
 

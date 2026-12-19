@@ -144,7 +144,7 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
         $model = new EloquentModelEnumCastingTestModel;
         $model->setRawAttributes(['string_status_array' => '{']);
 
-        Json::decodeUsing(fn ($json, $associative) => json_decode($json, $associative, flags: JSON_THROW_ON_ERROR));
+        Json::decodeUsing(fn ($json, $associative): mixed => json_decode($json, $associative, flags: JSON_THROW_ON_ERROR));
 
         try {
             $model->string_status_array = new ArrayObject(['a' => StringStatus::draft]);

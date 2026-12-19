@@ -30,7 +30,7 @@ class PhpRedisConnectorTest extends TestCase
         $healthyClient = $this->createMock(\Redis::class);
         $healthyClient->expects($this->once())->method('set')->with('foo', 'bar')->willReturn(true);
 
-        $connection = new PhpRedisConnection($failedClient, function () use (&$closed, $healthyClient) {
+        $connection = new PhpRedisConnection($failedClient, function () use (&$closed, $healthyClient): \Redis {
             $this->assertTrue($closed);
 
             return $healthyClient;

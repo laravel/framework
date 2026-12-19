@@ -125,7 +125,7 @@ class RoutingServiceProviderTest extends TestCase
 
     public function testItHandlesGzippedBodyPayloadsWhenCreatingServerRequestInterfaceInstances(): void
     {
-        Route::post('test-route', function (ServerRequestInterface $request) {
+        Route::post('test-route', function (ServerRequestInterface $request): string|false {
             return gzdecode((string) $request->getBody());
         });
 
