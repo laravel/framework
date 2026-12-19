@@ -48,6 +48,9 @@ class AuthenticateMiddlewareTest extends TestCase
 
         $signature = Authenticate::using('foo', 'bar', 'baz');
         $this->assertSame('Illuminate\Auth\Middleware\Authenticate:foo,bar,baz', $signature);
+
+        $signature = Authenticate::using(GuardName::Default, 'bar', GuardName::Secondary);
+        $this->assertSame('Illuminate\Auth\Middleware\Authenticate:default,bar,secondary', $signature);
     }
 
     public function testItCanGenerateDefinitionViaStaticMethodForBasic()
@@ -60,6 +63,9 @@ class AuthenticateMiddlewareTest extends TestCase
 
         $signature = AuthenticateWithBasicAuth::using(field: 'field');
         $this->assertSame('Illuminate\Auth\Middleware\AuthenticateWithBasicAuth:,field', $signature);
+
+        $signature = AuthenticateWithBasicAuth::using(GuardName::Default, 'field');
+        $this->assertSame('Illuminate\Auth\Middleware\AuthenticateWithBasicAuth:default,field', $signature);
     }
 
     public function testDefaultUnauthenticatedThrows()

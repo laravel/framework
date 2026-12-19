@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Route;
 use Symfony\Component\HttpFoundation\Response;
 
 use function call_user_func;
+use function Illuminate\Support\enum_value;
 
 class RedirectIfAuthenticated
 {
@@ -22,13 +23,13 @@ class RedirectIfAuthenticated
     /**
      * Specify the guards for the middleware.
      *
-     * @param  string  $guard
-     * @param  string  $others
+     * @param  \UnitEnum|string  $guard
+     * @param  \UnitEnum|string  ...$others
      * @return string
      */
     public static function using($guard, ...$others)
     {
-        return static::class.':'.implode(',', [$guard, ...$others]);
+        return static::class.':'.implode(',', array_map(enum_value(...), [$guard, ...$others]));
     }
 
     /**

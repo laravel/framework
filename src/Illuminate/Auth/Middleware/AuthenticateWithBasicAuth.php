@@ -6,6 +6,7 @@ use Closure;
 use Illuminate\Contracts\Auth\Factory as AuthFactory;
 
 use function func_get_args;
+use function Illuminate\Support\enum_value;
 
 class AuthenticateWithBasicAuth
 {
@@ -27,7 +28,7 @@ class AuthenticateWithBasicAuth
     /**
      * Specify the guard and field for the middleware.
      *
-     * @param  string|null  $guard
+     * @param  \UnitEnum|string|null  $guard
      * @param  string|null  $field
      * @return string
      *
@@ -35,7 +36,7 @@ class AuthenticateWithBasicAuth
      */
     public static function using($guard = null, $field = null)
     {
-        return static::class.':'.implode(',', func_get_args());
+        return static::class.':'.implode(',', array_map(enum_value(...), func_get_args()));
     }
 
     /**

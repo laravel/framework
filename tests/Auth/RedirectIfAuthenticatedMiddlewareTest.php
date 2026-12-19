@@ -17,5 +17,14 @@ class RedirectIfAuthenticatedMiddlewareTest extends TestCase
 
         $signature = RedirectIfAuthenticated::using('foo', 'bar', 'baz');
         $this->assertSame('Illuminate\Auth\Middleware\RedirectIfAuthenticated:foo,bar,baz', $signature);
+
+        $signature = RedirectIfAuthenticated::using(RedirectIfAuthenticatedGuard::Foo, 'bar', RedirectIfAuthenticatedGuard::Baz);
+        $this->assertSame('Illuminate\Auth\Middleware\RedirectIfAuthenticated:foo,bar,baz', $signature);
     }
+}
+
+enum RedirectIfAuthenticatedGuard: string
+{
+    case Foo = 'foo';
+    case Baz = 'baz';
 }
