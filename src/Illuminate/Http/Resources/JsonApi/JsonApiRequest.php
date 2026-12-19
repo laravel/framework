@@ -2,9 +2,13 @@
 
 namespace Illuminate\Http\Resources\JsonApi;
 
+use Closure;
+use Illuminate\Database\Eloquent\Model;
 use Illuminate\Http\Request;
+use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
+use WeakMap;
 
 use function array_key_exists;
 use function is_null;
@@ -21,6 +25,13 @@ class JsonApiRequest extends Request
      * Cached sparse included.
      */
     protected ?array $cachedSparseIncluded = null;
+
+    /**
+     * Cached resources of the related models.
+     *
+     * @var \WeakMap<\Illuminate\Database\Eloquent\Model, array<string, \Illuminate\Http\Resources\Json\JsonResource>>|null
+     */
+    protected ?WeakMap $cachedRelatedResources = null;
 
     /**
      * Get the request's included fields.
@@ -85,5 +96,19 @@ class JsonApiRequest extends Request
                     return ! empty($item) ? $item : null;
                 })->filter()->all();
         }) ?? [];
+    }
+
+    /**
+     * Get the resource of the related model, creating it the first time the model is related to.
+     *
+     * @internal
+     */
+    public function relatedResource(Model $model, string $key, Closure $callback): JsonResource
+    {
+        $this->cachedRelatedResources ??= new WeakMap;
+
+        $this->cachedRelatedResources[$model] ??= [];
+
+        return $this->cachedRelatedResources[$model][$key] ??= $callback();
     }
 }

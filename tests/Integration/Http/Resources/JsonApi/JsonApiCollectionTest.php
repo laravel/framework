@@ -4,6 +4,7 @@ namespace Illuminate\Tests\Integration\Http\Resources\JsonApi;
 
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
+use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\AuthorResource;
 use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\ObjectBackedJsonApiResource;
 use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\Post;
 use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\Profile;
@@ -279,6 +280,34 @@ class JsonApiCollectionTest extends TestCase
 
         // One query for the count, one for the posts, one for the authors and one for their profiles...
         $this->assertCount(4, DB::getQueryLog());
+    }
+
+    public function testItResolvesModelsRelatedToManyResourcesOnce(): void
+    {
+        $user = User::factory()->create();
+
+        $profile = Profile::factory()->create(['user_id' => $user->getKey()]);
+
+        Post::factory()->times(3)->create(['user_id' => $user->getKey()]);
+
+        AuthorResource::$attributesResolutionCount = 0;
+
+        $response = $this->getJson('/posts?'.http_build_query(['include' => 'author.profile']))
+            ->assertOk()
+            ->assertJsonCount(3, 'data')
+            ->assertJsonCount(2, 'included')
+            ->assertJsonPath('included.0.id', (string) $user->getKey())
+            ->assertJsonPath('included.0.type', 'authors')
+            ->assertJsonPath('included.0.attributes', ['name' => $user->name, 'email' => $user->email])
+            ->assertJsonPath('included.0.relationships.profile.data', ['id' => (string) $profile->getKey(), 'type' => 'profiles'])
+            ->assertJsonPath('included.1.id', (string) $profile->getKey())
+            ->assertJsonPath('included.1.type', 'profiles');
+
+        foreach ($response->json('data') as $post) {
+            $this->assertSame(['id' => (string) $user->getKey(), 'type' => 'authors'], $post['relationships']['author']['data']);
+        }
+
+        $this->assertSame(1, AuthorResource::$attributesResolutionCount);
     }
 
     public function testItCanGenerateJsonApiResponseForObjectBackedResources(): void

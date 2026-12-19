@@ -134,8 +134,8 @@ class JsonApiResource extends JsonResource
     {
         return array_filter([
             'included' => $this->resolveIncludedResourceObjects($request)
-                ->uniqueStrict('_uniqueKey')
-                ->map(fn ($included) => Arr::except($included, ['_uniqueKey']))
+                ->groupBy('_uniqueKey')
+                ->map(fn ($included) => Arr::except($included->first(), ['_uniqueKey']))
                 ->values()
                 ->all(),
             ...($implementation = static::$jsonApiInformation)

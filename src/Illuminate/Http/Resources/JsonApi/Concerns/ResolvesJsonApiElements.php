@@ -63,6 +63,11 @@ trait ResolvesJsonApiElements
     protected array $loadedRelationshipIdentifiers = [];
 
     /**
+     * Cached data of the resource for the "included" member.
+     */
+    protected ?array $resolvedIncludedData = null;
+
+    /**
      * The maximum relationship depth.
      */
     public static int $maxRelationshipDepth = 5;
@@ -297,13 +302,20 @@ trait ResolvesJsonApiElements
             return;
         }
 
-        $relatedResource = rescue(fn () => $relatedModel->toResource($resourceClass), new JsonApiResource($relatedModel));
+        $key = $resourceClass.':'.implode(',', $requestedRelationships);
 
-        $relatedResource->requestedRelationships = $requestedRelationships;
+        // Many resources may relate to the same model, so its resource is shared between them...
+        $relatedResource = $request->relatedResource($relatedModel, $key, function () use ($request, $relatedModel, $resourceClass, $requestedRelationships) {
+            $relatedResource = rescue(fn () => $relatedModel->toResource($resourceClass), new JsonApiResource($relatedModel));
 
-        if (! empty($requestedRelationships)) {
-            $relatedResource->includePreviouslyLoadedRelationships()->compileResourceRelationships($request);
-        }
+            $relatedResource->requestedRelationships = $requestedRelationships;
+
+            if (! empty($requestedRelationships)) {
+                $relatedResource->includePreviouslyLoadedRelationships()->compileResourceRelationships($request);
+            }
+
+            return $relatedResource;
+        });
 
         yield $relationName => ['data' => transform(
             [$relatedResource->resolveResourceType($request), $relatedResource->resolveResourceIdentifier($request)],
@@ -475,7 +487,7 @@ trait ResolvesJsonApiElements
                 $resourceInstance = new JsonApiResource($resourceInstance->resource);
             }
 
-            $relationsData = $resourceInstance
+            $relationsData = $resourceInstance->resolvedIncludedData ??= $resourceInstance
                 ->includePreviouslyLoadedRelationships()
                 ->resolve($request);
 

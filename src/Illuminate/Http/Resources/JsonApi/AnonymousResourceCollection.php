@@ -26,8 +26,8 @@ class AnonymousResourceCollection extends BaseAnonymousResourceCollection
             'included' => $this->collection
                 ->map(fn ($resource) => $resource->resolveIncludedResourceObjects($request))
                 ->flatten(depth: 1)
-                ->uniqueStrict('_uniqueKey')
-                ->map(fn ($included) => Arr::except($included, ['_uniqueKey']))
+                ->groupBy('_uniqueKey')
+                ->map(fn ($included) => Arr::except($included->first(), ['_uniqueKey']))
                 ->values()
                 ->all(),
             ...($implementation = JsonApiResource::$jsonApiInformation)

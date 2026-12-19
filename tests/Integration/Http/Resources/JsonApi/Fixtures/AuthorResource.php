@@ -7,6 +7,11 @@ use Illuminate\Http\Resources\JsonApi\JsonApiResource;
 
 class AuthorResource extends JsonApiResource
 {
+    /**
+     * The number of times the attributes have been resolved.
+     */
+    public static int $attributesResolutionCount = 0;
+
     protected array $relationships = [
         'comments',
         'profile',
@@ -16,6 +21,8 @@ class AuthorResource extends JsonApiResource
     #[\Override]
     public function toAttributes(Request $request): array
     {
+        static::$attributesResolutionCount++;
+
         return [
             'name' => $this->name,
             'email' => $this->email,

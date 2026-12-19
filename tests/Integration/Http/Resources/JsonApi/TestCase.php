@@ -64,7 +64,7 @@ abstract class TestCase extends \Orchestra\Testbench\TestCase
 
         $router->get('users/{userId}/with-duplicate-instances', function ($userId): UserWithArrayRelationshipResource {
             $instance1 = User::find($userId);
-            $instance2 = User::find($userId);
+            $instance2 = User::find($userId)->forceFill(['name' => 'Duplicate']);
 
             $resource = new UserWithArrayRelationshipResource(User::find($userId));
             $resource->loadedRelationshipsMap = [

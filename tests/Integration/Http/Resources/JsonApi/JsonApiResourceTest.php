@@ -7,12 +7,14 @@ use Illuminate\Http\Resources\JsonApi\JsonApiResource;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\ArrayBackedJsonApiResource;
+use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\AuthorResource;
 use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\Comment;
 use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\Post;
 use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\PostResource;
 use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\Profile;
 use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\Team;
 use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\User;
+use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\UserResource;
 
 class JsonApiResourceTest extends TestCase
 {
@@ -886,6 +888,50 @@ class JsonApiResourceTest extends TestCase
         $this->assertCount(1, $included);
         $this->assertSame('users', $included[0]['type']);
         $this->assertSame((string) $user->getKey(), $included[0]['id']);
+        $this->assertSame($user->name, $included[0]['attributes']['name']);
+    }
+
+    public function testSameModelCanBeRelatedInDifferentWays(): void
+    {
+        $user = User::factory()->create();
+
+        $profile = Profile::factory()->create(['user_id' => $user->getKey()]);
+
+        $post = Post::factory()->create(['user_id' => $user->getKey()]);
+
+        Route::get('posts/{postId}/with-reviewers', function ($postId) {
+            $post = Post::find($postId);
+
+            $post->setRelation('editor', $post->author)->setRelation('reviewer', $post->author);
+
+            return new class($post) extends JsonApiResource
+            {
+                protected array $attributes = ['title'];
+
+                protected array $relationships = [
+                    'author' => AuthorResource::class,
+                    'editor' => UserResource::class,
+                    'reviewer' => AuthorResource::class,
+                ];
+
+                public function toType(Request $request): string
+                {
+                    return 'posts';
+                }
+            };
+        });
+
+        // The author, the editor and the reviewer are the same model instance, but the editor uses another
+        // resource and only the reviewer has a nested relationship, so each of them must be respected.
+        $this->getJson("/posts/{$post->getKey()}/with-reviewers?".http_build_query(['include' => 'author,editor,reviewer.profile']))
+            ->assertOk()
+            ->assertJsonPath('data.relationships', [
+                'author' => ['data' => ['id' => (string) $user->getKey(), 'type' => 'authors']],
+                'editor' => ['data' => ['id' => (string) $user->getKey(), 'type' => 'users']],
+                'reviewer' => ['data' => ['id' => (string) $user->getKey(), 'type' => 'authors']],
+            ])
+            ->assertJsonPath('included.*.type', ['authors', 'users', 'profiles'])
+            ->assertJsonPath('included.0.relationships.profile.data.id', (string) $profile->getKey());
     }
 
     public function testSameModelOnDifferentResourcesIsNotDeduplicated(): void
