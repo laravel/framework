@@ -489,6 +489,32 @@ class ProcessTest extends TestCase
         $result = $factory->run(['cat composer.json']);
     }
 
+    public function testStrayProcessesCanBePreventedWithoutFaking()
+    {
+        $this->expectExceptionObject(new RuntimeException('Attempted process ['));
+        $this->expectExceptionMessage('cat composer.json');
+        $this->expectExceptionMessage('] without a matching fake.');
+
+        $factory = new Factory;
+
+        $factory->preventStrayProcesses();
+
+        $factory->run('cat composer.json');
+    }
+
+    public function testStrayProcessesCanBePreventedWithoutFakingWhenStartingProcesses()
+    {
+        $this->expectExceptionObject(new RuntimeException('Attempted process ['));
+        $this->expectExceptionMessage('cat composer.json');
+        $this->expectExceptionMessage('] without a matching fake.');
+
+        $factory = new Factory;
+
+        $factory->preventStrayProcesses();
+
+        $factory->start('cat composer.json');
+    }
+
     public function testStrayProcessesActuallyRunByDefault()
     {
         $factory = new Factory;

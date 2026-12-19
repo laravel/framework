@@ -254,7 +254,7 @@ class PendingProcess
                 return tap($this->resolveSynchronousFake($command, $fake), function ($result) {
                     $this->factory->recordIfRecording($this, $result);
                 });
-            } elseif ($this->factory->isRecording() && $this->factory->preventingStrayProcesses()) {
+            } elseif ($this->factory->preventingStrayProcesses()) {
                 throw new RuntimeException('Attempted process ['.$command.'] without a matching fake.');
             }
 
@@ -283,7 +283,7 @@ class PendingProcess
             return tap($this->resolveAsynchronousFake($command, $output, $fake), function (FakeInvokedProcess $process) {
                 $this->factory->recordIfRecording($this, $process->predictProcessResult());
             });
-        } elseif ($this->factory->isRecording() && $this->factory->preventingStrayProcesses()) {
+        } elseif ($this->factory->preventingStrayProcesses()) {
             throw new RuntimeException('Attempted process ['.$command.'] without a matching fake.');
         }
 
