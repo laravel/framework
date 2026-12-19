@@ -1897,7 +1897,7 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
             }
 
             if ($canUseFastPath) {
-                return new static(array_unique($this->items, SORT_STRING));
+                return $this->newInstance(array_unique($this->items, SORT_STRING));
             }
         }
 
