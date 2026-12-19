@@ -201,7 +201,7 @@ class DatabaseEloquentPivotTestMutatorStub extends Pivot
         return $value;
     }
 
-    public function getMutatorCalled()
+    public function getMutatorCalled(): bool
     {
         return $this->mutatorCalled;
     }

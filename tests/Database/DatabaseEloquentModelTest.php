@@ -3605,7 +3605,7 @@ class EloquentModelStub extends Model
     protected $guarded = [];
     protected $casts = ['castedFloat' => 'float'];
 
-    public function getListItemsAttribute($value)
+    public function getListItemsAttribute($value): mixed
     {
         return json_decode($value, true);
     }

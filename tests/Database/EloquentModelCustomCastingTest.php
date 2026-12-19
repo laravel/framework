@@ -467,7 +467,7 @@ class Person extends Model
 
 class StructuredDocumentCaster implements CastsAttributes, ComparesCastableAttributes
 {
-    public function get($model, $key, $value, $attributes)
+    public function get($model, $key, $value, $attributes): mixed
     {
         return json_decode($value);
     }

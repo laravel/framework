@@ -231,7 +231,7 @@ class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
             {
             }
 
-            public function connection($name = null)
+            public function connection($name = null): Broadcaster
             {
                 $this->requested[] = $name;
 
