@@ -1785,6 +1785,24 @@ class SupportStrTest extends TestCase
         $this->assertSame('', Str::inlineMarkdown(null));
     }
 
+    public function testMarkdownCachesConvertersPerConfiguration(): void
+    {
+        $this->assertSame("<p>&lt;b&gt;raw&lt;/b&gt;</p>\n", Str::markdown('<b>raw</b>', ['html_input' => 'escape']));
+        $this->assertSame("<p><b>raw</b></p>\n", Str::markdown('<b>raw</b>'));
+        $this->assertSame("<p>&lt;b&gt;raw&lt;/b&gt;</p>\n", Str::markdown('<b>raw</b>', ['html_input' => 'escape']));
+        $this->assertSame("<p><b>raw</b></p>\n", Str::markdown('<b>raw</b>'));
+
+        $quoted = '"quotes" -- dash';
+        $this->assertSame("<p>&quot;quotes&quot; -- dash</p>\n", Str::markdown($quoted));
+        $this->assertSame("<p>“quotes” – dash</p>\n", Str::markdown($quoted, [], [new \League\CommonMark\Extension\SmartPunct\SmartPunctExtension()]));
+        $this->assertSame("<p>&quot;quotes&quot; -- dash</p>\n", Str::markdown($quoted));
+
+        $this->assertSame("&lt;b&gt;raw&lt;/b&gt;\n", Str::inlineMarkdown('<b>raw</b>', ['html_input' => 'escape']));
+        $this->assertSame("<b>raw</b>\n", Str::inlineMarkdown('<b>raw</b>'));
+        $this->assertSame("&lt;b&gt;raw&lt;/b&gt;\n", Str::inlineMarkdown('<b>raw</b>', ['html_input' => 'escape']));
+        $this->assertSame("<b>raw</b>\n", Str::inlineMarkdown('<b>raw</b>'));
+    }
+
     public function testRepeat(): void
     {
         $this->assertSame('', Str::repeat('Hello', 0));

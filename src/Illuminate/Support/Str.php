@@ -27,6 +27,7 @@ use function count;
 use function in_array;
 use function is_array;
 use function is_null;
+use function is_scalar;
 use function is_string;
 use function strlen;
 
@@ -61,6 +62,13 @@ class Str
      * @var array<string, string>
      */
     protected static $studlyCache = [];
+
+    /**
+     * The cached markdown converters.
+     *
+     * @var array<string, \League\CommonMark\MarkdownConverter>
+     */
+    protected static $markdownConverters = [];
 
     /**
      * The callback that should be used to generate UUIDs.
@@ -836,15 +844,7 @@ class Str
     {
         $string = (string) $string;
 
-        $converter = new GithubFlavoredMarkdownConverter($options);
-
-        $environment = $converter->getEnvironment();
-
-        foreach ($extensions as $extension) {
-            $environment->addExtension($extension);
-        }
-
-        return (string) $converter->convert($string);
+        return (string) static::markdownConverter('gfm', $options, $extensions)->convert($string);
     }
 
     /**
@@ -858,6 +858,52 @@ class Str
     {
         $string = (string) $string;
 
+        return (string) static::markdownConverter('inline', $options, $extensions)->convert($string);
+    }
+
+    /**
+     * Get a cached markdown converter for the given configuration.
+     */
+    protected static function markdownConverter(string $type, array $options, array $extensions): MarkdownConverter
+    {
+        $cacheKey = static::markdownCacheKey($type, $options, $extensions);
+
+        if ($cacheKey !== null && isset(static::$markdownConverters[$cacheKey])) {
+            return static::$markdownConverters[$cacheKey];
+        }
+
+        $converter = $type === 'inline'
+            ? static::createInlineMarkdownConverter($options, $extensions)
+            : static::createMarkdownConverter($options, $extensions);
+
+        if ($cacheKey !== null) {
+            static::$markdownConverters[$cacheKey] = $converter;
+        }
+
+        return $converter;
+    }
+
+    /**
+     * Create a GitHub flavored markdown converter.
+     */
+    protected static function createMarkdownConverter(array $options, array $extensions): MarkdownConverter
+    {
+        $converter = new GithubFlavoredMarkdownConverter($options);
+
+        $environment = $converter->getEnvironment();
+
+        foreach ($extensions as $extension) {
+            $environment->addExtension($extension);
+        }
+
+        return $converter;
+    }
+
+    /**
+     * Create an inline markdown converter.
+     */
+    protected static function createInlineMarkdownConverter(array $options, array $extensions): MarkdownConverter
+    {
         $environment = new Environment($options);
 
         $environment->addExtension(new GithubFlavoredMarkdownExtension());
@@ -867,9 +913,40 @@ class Str
             $environment->addExtension($extension);
         }
 
-        $converter = new MarkdownConverter($environment);
+        return new MarkdownConverter($environment);
+    }
 
-        return (string) $converter->convert($string);
+    /**
+     * Get a cache key for the given markdown converter configuration.
+     *
+     * Converters with custom extensions or non-scalar options are intentionally
+     * left uncached, since those configurations cannot be represented by a stable key.
+     */
+    protected static function markdownCacheKey(string $type, array $options, array $extensions): ?string
+    {
+        if ($extensions !== [] || ! static::markdownOptionsAreCacheable($options)) {
+            return null;
+        }
+
+        return $type.':'.serialize($options);
+    }
+
+    /**
+     * Determine if the given markdown options contain only scalar values.
+     */
+    protected static function markdownOptionsAreCacheable(array $options): bool
+    {
+        foreach ($options as $option) {
+            if (is_array($option)) {
+                if (! static::markdownOptionsAreCacheable($option)) {
+                    return false;
+                }
+            } elseif (! is_scalar($option) && ! is_null($option)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**

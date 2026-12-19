@@ -12,6 +12,10 @@ use League\CommonMark\Extension\Table\TableExtension;
 use League\CommonMark\MarkdownConverter;
 use TijsVerkoyen\CssToInlineStyles\CssToInlineStyles;
 
+use function is_array;
+use function is_null;
+use function is_scalar;
+
 class Markdown
 {
     /**
@@ -48,6 +52,13 @@ class Markdown
      * @var array<int, class-string<\League\CommonMark\Extension\ExtensionInterface>>
      */
     protected static $extensions = [];
+
+    /**
+     * The cached markdown converters.
+     *
+     * @var array<string, \League\CommonMark\MarkdownConverter>
+     */
+    protected static $converters = [];
 
     /**
      * Create a new Markdown renderer instance.
@@ -189,6 +200,12 @@ class Markdown
      */
     public static function converter(array $config = [])
     {
+        $cacheKey = static::converterCacheKey($config);
+
+        if ($cacheKey !== null && isset(static::$converters[$cacheKey])) {
+            return static::$converters[$cacheKey];
+        }
+
         $environment = new Environment(array_merge([
             'allow_unsafe_links' => false,
         ], $config));
@@ -200,7 +217,45 @@ class Markdown
             $environment->addExtension(new $extensionClass);
         }
 
-        return new MarkdownConverter($environment);
+        $converter = new MarkdownConverter($environment);
+
+        if ($cacheKey !== null) {
+            static::$converters[$cacheKey] = $converter;
+        }
+
+        return $converter;
+    }
+
+    /**
+     * Get a cache key for the given converter configuration.
+     *
+     * Configs containing non-scalar values are intentionally left uncached.
+     */
+    protected static function converterCacheKey(array $config): ?string
+    {
+        if (! static::configIsCacheable($config)) {
+            return null;
+        }
+
+        return serialize([$config, static::$extensions]);
+    }
+
+    /**
+     * Determine if the given converter config contains only scalar values.
+     */
+    protected static function configIsCacheable(array $config): bool
+    {
+        foreach ($config as $value) {
+            if (is_array($value)) {
+                if (! static::configIsCacheable($value)) {
+                    return false;
+                }
+            } elseif (! is_scalar($value) && ! is_null($value)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
@@ -301,5 +356,6 @@ class Markdown
     {
         static::$withSecuredEncoding = false;
         static::$extensions = [];
+        static::$converters = [];
     }
 }
