@@ -292,7 +292,7 @@ class FoundationServiceProvider extends AggregateServiceProvider
     {
         $this->app->singleton(MaintenanceModeManager::class);
 
-        $this->app->bind(
+        $this->app->singleton(
             MaintenanceModeContract::class,
             fn () => $this->app->make(MaintenanceModeManager::class)->driver()
         );
