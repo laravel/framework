@@ -25,7 +25,6 @@ use Illuminate\Foundation\Exceptions\Renderer\Mappers\BladeMapper;
 use Illuminate\Foundation\Testing\DatabaseMigrations;
 use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Http\Client\HttpClientException;
-use Illuminate\Http\Client\PendingRequest;
 use Illuminate\Http\Client\Request;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Queue\Connectors\ConnectorInterface;
@@ -2513,7 +2512,8 @@ class QueueTest extends TestCase
     private function pollTimeoutException(): ConnectionException
     {
         return new ConnectionException(
-            'cURL error 28: Operation timed out after 76900 milliseconds with 0 bytes received (see https://curl.se/libcurl/c/libcurl-errors.html) for http://localhost/next'
+            new Request(new \GuzzleHttp\Psr7\Request('GET', 'http://localhost/next')),
+            new HttpClientException('cURL error 28: Operation timed out after 76900 milliseconds with 0 bytes received (see https://curl.se/libcurl/c/libcurl-errors.html) for http://localhost/next')
         );
     }
 
