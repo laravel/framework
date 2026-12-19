@@ -46,8 +46,11 @@ use Rector\Php80\Rector\FuncCall\ClassOnObjectRector;
 use Rector\Php80\Rector\Switch_\ChangeSwitchToMatchRector;
 use Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\YieldDataProviderRector;
+use Rector\PHPUnit\CodeQuality\Rector\ClassMethod\AddKeysExistsAssertForKeyUseRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertEqualsOrAssertSameFloatParameterToSpecificMethodsTypeRector;
+use Rector\PHPUnit\CodeQuality\Rector\MethodCall\StringCastAssertStringContainsStringRector;
 use Rector\PHPUnit\CodeQuality\Rector\StmtsAwareInterface\DeclareStrictTypesTestsRector;
+use Rector\PHPUnit\PHPUnit120\Rector\ClassMethod\ExpressionCreateMockToCreateStubRector;
 use Rector\PHPUnit\Set\PHPUnitSetList;
 use Rector\Privatization\Rector\Class_\FinalizeTestCaseClassRector;
 use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
@@ -78,9 +81,11 @@ use Rector\TypeDeclaration\Rector\FunctionLike\AddReturnTypeDeclarationFromYield
 use Rector\TypeDeclaration\Rector\Property\TypedPropertyFromAssignsRector;
 
 $skipPHPUnitSetList = [
+    AddKeysExistsAssertForKeyUseRector::class,
     AssertEqualsOrAssertSameFloatParameterToSpecificMethodsTypeRector::class,
     DeclareStrictTypesTestsRector::class,
     FinalizeTestCaseClassRector::class,
+    StringCastAssertStringContainsStringRector::class,
     YieldDataProviderRector::class,
 ];
 
@@ -140,6 +145,10 @@ return RectorConfig::configure()
         // the closure is bound to the console kernel
         ClosureDelegatingCallToFirstClassCallableRector::class => [
             __DIR__.'/tests/Foundation/Cloud/ExceptionReportingTest.php',
+        ],
+        // the mock gets its expectations in a helper method
+        ExpressionCreateMockToCreateStubRector::class => [
+            __DIR__.'/tests/Cache/CacheRedisTaggedCacheReadTest.php',
         ],
         // the unused variable checks that the sent email has the cid line
         RemoveUnusedVariableAssignRector::class => [
