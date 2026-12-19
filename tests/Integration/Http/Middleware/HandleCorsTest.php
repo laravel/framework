@@ -45,6 +45,32 @@ class HandleCorsTest extends TestCase
         $this->assertEquals(204, $crawler->getStatusCode());
     }
 
+    public function testCorsPathPatternsWithMultipleWildcardsAndSuffixes(): void
+    {
+        $this->app['config']->set('cors.paths', ['api/*/ping', '*/up']);
+
+        $crawler = $this->call('OPTIONS', 'api/v1/ping', [], [], [], [
+            'HTTP_ORIGIN' => 'http://localhost',
+            'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'POST',
+        ]);
+
+        $this->assertSame('http://localhost', $crawler->headers->get('Access-Control-Allow-Origin'));
+
+        $crawler = $this->call('OPTIONS', 'other/up', [], [], [], [
+            'HTTP_ORIGIN' => 'http://localhost',
+            'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'POST',
+        ]);
+
+        $this->assertSame('http://localhost', $crawler->headers->get('Access-Control-Allow-Origin'));
+
+        $crawler = $this->call('OPTIONS', 'api/ping', [], [], [], [
+            'HTTP_ORIGIN' => 'http://localhost',
+            'HTTP_ACCESS_CONTROL_REQUEST_METHOD' => 'POST',
+        ]);
+
+        $this->assertNull($crawler->headers->get('Access-Control-Allow-Origin'));
+    }
+
     public function testOptionsAllowOriginAllowed(): void
     {
         $crawler = $this->call('OPTIONS', 'api/ping', [], [], [], [

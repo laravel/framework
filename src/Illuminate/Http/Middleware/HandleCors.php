@@ -6,6 +6,7 @@ use Closure;
 use Fruitcake\Cors\CorsService;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 use function is_string;
 
@@ -85,17 +86,48 @@ class HandleCors
     {
         $paths = $this->getPathsByHost($request->getHost());
 
-        foreach ($paths as $path) {
-            if ($path !== '/') {
-                $path = trim($path, '/');
+        if ($paths === []) {
+            return false;
+        }
+
+        $path = $request->decodedPath();
+
+        foreach ($paths as $pattern) {
+            if ($pattern !== '/') {
+                $pattern = trim($pattern, '/');
             }
 
-            if ($request->fullUrlIs($path) || $request->is($path)) {
+            if ($this->matchesPath($pattern, $request, $path)) {
                 return true;
             }
         }
 
         return false;
+    }
+
+    /**
+     * Determine if the request URL or path matches the given CORS path pattern.
+     */
+    protected function matchesPath(string $pattern, Request $request, string $path): bool
+    {
+        if ($pattern === '*' || $pattern === $path) {
+            return true;
+        }
+
+        if (! str_contains($pattern, '\\')) {
+            if (! str_contains($pattern, '*')) {
+                return str_contains($pattern, '://') && $pattern === $request->fullUrl();
+            }
+
+            if (substr_count($pattern, '*') === 1 && str_ends_with($pattern, '*')) {
+                $prefix = substr($pattern, 0, -1);
+
+                return str_starts_with($path, $prefix)
+                    || (str_contains($prefix, '://') && str_starts_with($request->fullUrl(), $prefix));
+            }
+        }
+
+        return Str::is($pattern, $path) || Str::is($pattern, $request->fullUrl());
     }
 
     /**
@@ -107,9 +139,19 @@ class HandleCors
     {
         $paths = $this->container['config']->get('cors.paths', []);
 
-        return $paths[$host] ?? array_filter($paths, function ($path): bool {
-            return is_string($path);
-        });
+        if (isset($paths[$host])) {
+            return $paths[$host];
+        }
+
+        $filtered = [];
+
+        foreach ($paths as $path) {
+            if (is_string($path)) {
+                $filtered[] = $path;
+            }
+        }
+
+        return $filtered;
     }
 
     /**
