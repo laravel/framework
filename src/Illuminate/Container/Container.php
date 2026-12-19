@@ -20,6 +20,7 @@ use ReflectionAttribute;
 use ReflectionClass;
 use ReflectionException;
 use ReflectionFunction;
+use ReflectionMethod;
 use ReflectionParameter;
 use TypeError;
 
@@ -33,6 +34,7 @@ use function is_array;
 use function is_callable;
 use function is_int;
 use function is_null;
+use function is_object;
 use function is_string;
 
 class Container implements ArrayAccess, ContainerContract
@@ -815,6 +817,22 @@ class Container implements ArrayAccess, ContainerContract
         }
 
         try {
+            if ($defaultMethod === null) {
+                if ($callback instanceof Closure) {
+                    if ((new ReflectionFunction($callback))->getNumberOfParameters() === 0) {
+                        return $callback(...array_values($parameters));
+                    }
+                } elseif (is_array($callback)
+                    && isset($callback[0], $callback[1])
+                    && is_object($callback[0])
+                    && is_string($callback[1])
+                    && is_callable($callback)
+                    && ! $this->hasMethodBinding($callback[0]::class.'@'.$callback[1])
+                    && (new ReflectionMethod($callback[0], $callback[1]))->getNumberOfParameters() === 0) {
+                    return $callback(...array_values($parameters));
+                }
+            }
+
             return BoundMethod::call($this, $callback, $parameters, $defaultMethod);
         } finally {
             if ($pushedToBuildStack) {
