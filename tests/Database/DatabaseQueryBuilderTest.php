@@ -6351,6 +6351,34 @@ SQL;
         $this->assertEquals([2, 'done'], $builder->getBindings());
     }
 
+    public function testCleanBindingsFiltersExpressionsAndReindexesCastValues()
+    {
+        $bindings = [
+            'status' => IntegerStatus::done,
+            4 => new Raw('NOW()'),
+            7 => null,
+            'label' => NonBackedStatus::done,
+            9 => false,
+        ];
+
+        $this->assertSame([2, null, 'done', false], $this->getBuilder()->cleanBindings($bindings));
+    }
+
+    public function testCleanBindingsPreservesKeysPassedToCustomCasts()
+    {
+        $builder = new class($this->getConnection()) extends Builder
+        {
+            public function castBinding($value, $key = null)
+            {
+                return [$key, $value];
+            }
+        };
+
+        $this->assertSame([['name', 'Taylor'], [9, 1]], $builder->cleanBindings([
+            'name' => 'Taylor', 4 => new Raw('NOW()'), 9 => 1,
+        ]));
+    }
+
     public function testMergeBuilders()
     {
         $builder = $this->getBuilder();
