@@ -1109,6 +1109,7 @@ class SupportStrTest extends TestCase
         $this->assertSame('foo bar', Str::trim('foo bar   '));
         $this->assertSame('foo bar', Str::trim('   foo bar'));
         $this->assertSame('foo bar', Str::trim('foo bar'));
+        $this->assertSame('foo bar', Str::trim("\x0C\x0Cfoo bar\x0C\x0C"));
         $this->assertSame(' foo bar ', Str::trim(' foo bar ', ''));
         $this->assertSame('foo bar', Str::trim(' foo bar ', ' '));
         $this->assertSame('foo  bar', Str::trim('-foo  bar_', '-_'));

@@ -1722,6 +1722,10 @@ class Str
     public static function trim($value, $charlist = null)
     {
         if ($charlist === null) {
+            if (! preg_match('/[\x80-\xFF]/', $value)) {
+                return trim($value, " \n\r\t\v\f\0");
+            }
+
             $trimDefaultCharacters = " \n\r\t\v\0";
 
             $whitespace = '[\s'.self::INVISIBLE_CHARACTERS.$trimDefaultCharacters.']';
