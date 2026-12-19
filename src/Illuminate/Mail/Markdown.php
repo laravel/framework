@@ -228,6 +228,8 @@ class Markdown
 
     /**
      * Get a cache key for the given converter configuration.
+     *
+     * Configs containing non-scalar values are intentionally left uncached.
      */
     protected static function converterCacheKey(array $config): ?string
     {

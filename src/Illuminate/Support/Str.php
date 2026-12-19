@@ -902,6 +902,9 @@ class Str
 
     /**
      * Get a cache key for the given markdown converter configuration.
+     *
+     * Converters with custom extensions or non-scalar options are intentionally
+     * left uncached, since those configurations cannot be represented by a stable key.
      */
     protected static function markdownCacheKey(string $type, array $options, array $extensions): ?string
     {
