@@ -6,7 +6,9 @@ use BackedEnum;
 use Illuminate\Contracts\Support\DeferringDisplayableValue;
 use Illuminate\Contracts\Support\Htmlable;
 
+use function htmlspecialchars;
 use function is_int;
+use function is_string;
 
 class EncodedHtmlString extends HtmlString
 {
@@ -70,6 +72,18 @@ class EncodedHtmlString extends HtmlString
      */
     public static function encode($value, bool $doubleEncode = true)
     {
+        if (is_string($value)) {
+            if (static::$encodeUsingFactory) {
+                return (static::$encodeUsingFactory)($value, $doubleEncode);
+            }
+
+            if (static::class === self::class) {
+                return htmlspecialchars($value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8', $doubleEncode);
+            }
+
+            return static::convert($value, doubleEncode: $doubleEncode);
+        }
+
         if ($value instanceof DeferringDisplayableValue) {
             $value = $value->resolveDisplayableValue();
         }

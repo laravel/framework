@@ -122,6 +122,10 @@ if (! function_exists('e')) {
      */
     function e($value, $doubleEncode = true): string
     {
+        if (is_string($value)) {
+            return EncodedHtmlString::encode($value, $doubleEncode);
+        }
+
         if ($value instanceof DeferringDisplayableValue) {
             $value = $value->resolveDisplayableValue();
         }
