@@ -1484,7 +1484,7 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
 
         $items = $this->unless($filter == null)->filter($filter);
 
-        return Arr::sole($items);
+        return Arr::sole($items->all());
     }
 
     /**
