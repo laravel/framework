@@ -520,6 +520,18 @@ class SupportHelpersTest extends TestCase
         $this->assertSame('caret', data_get($array, 'symbols.{last}.description'));
     }
 
+    public function testDataGetWildcardsWithNonSequentialPathKeys(): void
+    {
+        $data = ['groups' => [
+            ['users' => [['id' => 1], ['id' => 2]]],
+            ['users' => [['id' => 3]]],
+        ]];
+
+        $path = [5 => 'groups', 'group' => '*', 8 => 'users', 2 => '*', 10 => 'id'];
+
+        $this->assertSame([1, 2, 3], data_get($data, $path));
+    }
+
     public function testDataGetStar(): void
     {
         $data = ['foo' => 'bar'];
