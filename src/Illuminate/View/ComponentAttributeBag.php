@@ -9,7 +9,6 @@ use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Contracts\Support\CanBeEscapedWhenCastToString;
 use Illuminate\Contracts\Support\Htmlable;
 use Illuminate\Support\Arr;
-use Illuminate\Support\Collection;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
 use Illuminate\Support\Traits\Conditionable;
@@ -144,7 +143,7 @@ class ComponentAttributeBag implements Arrayable, ArrayAccess, IteratorAggregate
      */
     public function filter($callback)
     {
-        return new static((new Collection($this->attributes))->filter($callback)->all());
+        return new static(array_filter($this->attributes, $callback, ARRAY_FILTER_USE_BOTH));
     }
 
     /**
@@ -155,9 +154,21 @@ class ComponentAttributeBag implements Arrayable, ArrayAccess, IteratorAggregate
      */
     public function whereStartsWith($needles)
     {
-        return $this->filter(function ($value, $key) use ($needles) {
-            return Str::startsWith($key, $needles);
-        });
+        $needles = is_iterable($needles) ? $needles : [$needles];
+
+        $matches = [];
+
+        foreach ($this->attributes as $key => $value) {
+            foreach ($needles as $needle) {
+                if ((string) $needle !== '' && str_starts_with((string) $key, (string) $needle)) {
+                    $matches[$key] = $value;
+
+                    continue 2;
+                }
+            }
+        }
+
+        return new static($matches);
     }
 
     /**
@@ -168,9 +179,21 @@ class ComponentAttributeBag implements Arrayable, ArrayAccess, IteratorAggregate
      */
     public function whereDoesntStartWith($needles)
     {
-        return $this->filter(function ($value, $key) use ($needles): bool {
-            return ! Str::startsWith($key, $needles);
-        });
+        $needles = is_iterable($needles) ? $needles : [$needles];
+
+        $matches = [];
+
+        foreach ($this->attributes as $key => $value) {
+            foreach ($needles as $needle) {
+                if ((string) $needle !== '' && str_starts_with((string) $key, (string) $needle)) {
+                    continue 2;
+                }
+            }
+
+            $matches[$key] = $value;
+        }
+
+        return new static($matches);
     }
 
     /**

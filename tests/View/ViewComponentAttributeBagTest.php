@@ -112,6 +112,34 @@ class ViewComponentAttributeBagTest extends TestCase
         ]));
     }
 
+    public function testFilterReceivesValueAndKey(): void
+    {
+        $bag = new ComponentAttributeBag(['class' => 'bold', 'name' => 'test', 'data-id' => '1']);
+
+        $filtered = $bag->filter(fn ($value, $key) => $key === 'class' || $value === '1');
+
+        $this->assertInstanceOf(ComponentAttributeBag::class, $filtered);
+        $this->assertSame(['class' => 'bold', 'data-id' => '1'], $filtered->all());
+    }
+
+    public function testFilteringAttributesByPrefix(): void
+    {
+        $bag = new ComponentAttributeBag([
+            'class' => 'bold',
+            'name' => 'test',
+            'data-id' => '1',
+            'data-role' => 'button',
+            'wire:model' => 'value',
+        ]);
+
+        $this->assertSame('class="bold" data-id="1" data-role="button"', (string) $bag->whereStartsWith(['class', 'data-']));
+        $this->assertSame('wire:model="value"', (string) $bag->whereStartsWith('wire:'));
+        $this->assertSame('', (string) $bag->whereStartsWith(''));
+        $this->assertSame('name="test"', (string) $bag->whereDoesntStartWith(['class', 'data-', 'wire:']));
+        $this->assertSame('class="bold" name="test" data-id="1" data-role="button" wire:model="value"', (string) $bag->whereDoesntStartWith(''));
+        $this->assertSame('node="value"', (string) (new ComponentAttributeBag([0 => 'ignored', 'node' => 'value']))->whereStartsWith('node'));
+    }
+
     public function testOnly(): void
     {
         $bag = new ComponentAttributeBag(['class' => 'font-bold', 'name' => 'test', 'id' => 'my-id']);
