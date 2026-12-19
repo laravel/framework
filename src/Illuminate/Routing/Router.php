@@ -776,7 +776,9 @@ class Router implements BindingRegistrar, RegistrarContract
      */
     protected function findRoute($request)
     {
-        $this->events->dispatch(new Routing($request));
+        if ($this->events->hasListeners(Routing::class)) {
+            $this->events->dispatch(new Routing($request));
+        }
 
         $this->current = $route = $this->routes->match($request);
 
@@ -796,7 +798,9 @@ class Router implements BindingRegistrar, RegistrarContract
     {
         $request->setRouteResolver(fn () => $route);
 
-        $this->events->dispatch(new RouteMatched($route, $request));
+        if ($this->events->hasListeners(RouteMatched::class)) {
+            $this->events->dispatch(new RouteMatched($route, $request));
+        }
 
         return $this->prepareResponse($request,
             $this->runRouteWithinStack($route, $request)
@@ -919,11 +923,17 @@ class Router implements BindingRegistrar, RegistrarContract
      */
     public function prepareResponse($request, $response)
     {
-        $this->events->dispatch(new PreparingResponse($request, $response));
+        if ($this->events->hasListeners(PreparingResponse::class)) {
+            $this->events->dispatch(new PreparingResponse($request, $response));
+        }
 
-        return tap(static::toResponse($request, $response), function ($response) use ($request): void {
+        $response = static::toResponse($request, $response);
+
+        if ($this->events->hasListeners(ResponsePrepared::class)) {
             $this->events->dispatch(new ResponsePrepared($request, $response));
-        });
+        }
+
+        return $response;
     }
 
     /**

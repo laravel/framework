@@ -150,9 +150,11 @@ class Kernel implements KernelContract
             $response = $this->renderException($request, $e);
         }
 
-        $this->app['events']->dispatch(
-            new RequestHandled($request, $response)
-        );
+        if ($this->app['events']->hasListeners(RequestHandled::class)) {
+            $this->app['events']->dispatch(
+                new RequestHandled($request, $response)
+            );
+        }
 
         return $response;
     }
@@ -212,7 +214,9 @@ class Kernel implements KernelContract
      */
     public function terminate($request, $response)
     {
-        $this->app['events']->dispatch(new Terminating);
+        if ($this->app['events']->hasListeners(Terminating::class)) {
+            $this->app['events']->dispatch(new Terminating);
+        }
 
         $this->terminateMiddleware($request, $response);
 
