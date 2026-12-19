@@ -27,6 +27,7 @@ use function count;
 use function in_array;
 use function is_array;
 use function is_null;
+use function is_scalar;
 use function is_string;
 use function strlen;
 
@@ -61,6 +62,13 @@ class Str
      * @var array<string, string>
      */
     protected static $studlyCache = [];
+
+    /**
+     * The cached markdown converters.
+     *
+     * @var array<string, \League\CommonMark\MarkdownConverter>
+     */
+    protected static $markdownConverters = [];
 
     /**
      * The callback that should be used to generate UUIDs.
@@ -836,12 +844,22 @@ class Str
     {
         $string = (string) $string;
 
-        $converter = new GithubFlavoredMarkdownConverter($options);
+        $cacheKey = static::markdownCacheKey('gfm', $options, $extensions);
 
-        $environment = $converter->getEnvironment();
+        if ($cacheKey === null || ! isset(static::$markdownConverters[$cacheKey])) {
+            $converter = new GithubFlavoredMarkdownConverter($options);
 
-        foreach ($extensions as $extension) {
-            $environment->addExtension($extension);
+            $environment = $converter->getEnvironment();
+
+            foreach ($extensions as $extension) {
+                $environment->addExtension($extension);
+            }
+
+            if ($cacheKey !== null) {
+                static::$markdownConverters[$cacheKey] = $converter;
+            }
+        } else {
+            $converter = static::$markdownConverters[$cacheKey];
         }
 
         return (string) $converter->convert($string);
@@ -858,18 +876,58 @@ class Str
     {
         $string = (string) $string;
 
-        $environment = new Environment($options);
+        $cacheKey = static::markdownCacheKey('inline', $options, $extensions);
 
-        $environment->addExtension(new GithubFlavoredMarkdownExtension());
-        $environment->addExtension(new InlinesOnlyExtension());
+        if ($cacheKey === null || ! isset(static::$markdownConverters[$cacheKey])) {
+            $environment = new Environment($options);
 
-        foreach ($extensions as $extension) {
-            $environment->addExtension($extension);
+            $environment->addExtension(new GithubFlavoredMarkdownExtension());
+            $environment->addExtension(new InlinesOnlyExtension());
+
+            foreach ($extensions as $extension) {
+                $environment->addExtension($extension);
+            }
+
+            $converter = new MarkdownConverter($environment);
+
+            if ($cacheKey !== null) {
+                static::$markdownConverters[$cacheKey] = $converter;
+            }
+        } else {
+            $converter = static::$markdownConverters[$cacheKey];
         }
 
-        $converter = new MarkdownConverter($environment);
-
         return (string) $converter->convert($string);
+    }
+
+    /**
+     * Get a cache key for the given markdown converter configuration.
+     */
+    protected static function markdownCacheKey(string $type, array $options, array $extensions): ?string
+    {
+        if ($extensions !== [] || ! static::markdownOptionsAreCacheable($options)) {
+            return null;
+        }
+
+        return $type.':'.serialize($options);
+    }
+
+    /**
+     * Determine if the given markdown options contain only scalar values.
+     */
+    protected static function markdownOptionsAreCacheable(array $options): bool
+    {
+        foreach ($options as $option) {
+            if (is_array($option)) {
+                if (! static::markdownOptionsAreCacheable($option)) {
+                    return false;
+                }
+            } elseif (! is_scalar($option) && ! is_null($option)) {
+                return false;
+            }
+        }
+
+        return true;
     }
 
     /**
