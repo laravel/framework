@@ -272,20 +272,63 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
      */
     protected function incrementOrDecrement($key, $value, Closure $callback)
     {
+        // A missing item is added after the transaction has ended. Inserting it while
+        // the lock is held deadlocks concurrent calls on MySQL, and a failed insert
+        // aborts the transaction on PostgreSQL. If another process adds the item
+        // first, the second attempt increments or decrements the stored value.
+        for ($attempt = 1; $attempt <= 2; $attempt++) {
+            $new = $this->incrementOrDecrementExisting($key, $value, $callback);
+
+            if (! is_null($new)) {
+                return $new;
+            }
+
+            $new = $callback(0, $value);
+
+            if ($this->add($key, $new, 315360000)) {
+                return $new;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Increment or decrement an item that exists in the cache.
+     *
+     * @param  string  $key
+     * @param  int|float  $value
+     * @param  \Closure  $callback
+     * @return int|false|null
+     */
+    protected function incrementOrDecrementExisting($key, $value, Closure $callback)
+    {
         return $this->connection->transaction(function () use ($key, $value, $callback) {
             $prefixed = $this->prefix.$key;
 
             $cache = $this->table()->where('key', $prefixed)
                 ->lockForUpdate()->first();
 
-            // If there is no value in the cache, we will return false here. Otherwise the
+            // If there is no value in the cache, we will return null here. Otherwise the
             // value will be decrypted and we will proceed with this function to either
             // increment or decrement this value based on the given action callbacks.
             if (is_null($cache)) {
-                return false;
+                return null;
             }
 
             $cache = is_array($cache) ? (object) $cache : $cache;
+
+            // An expired item has its value reset to 0 (as if the item was missing)
+            if ($cache->expiration <= $this->getTime()) {
+                $new = $callback(0, $value);
+
+                $this->table()->where('key', $prefixed)->update([
+                    'value' => $this->serialize($new),
+                    'expiration' => $this->getTime() + 315360000,
+                ]);
+
+                return $new;
+            }
 
             $current = $this->unserialize($cache->value);
 
