@@ -3394,14 +3394,18 @@ class HttpClientTest extends TestCase
             );
         });
 
-        $this->expectExceptionObject(new ConnectionException('cURL error 60: SSL certificate problem: unable to get local issuer certificate'));
+        $this->expectException(ConnectionException::class);
+        $this->expectExceptionMessage('cURL error 60: SSL certificate problem: unable to get local issuer certificate');
+        $this->expectExceptionCode(0);
 
         $this->factory->head('https://ssl-error.laravel.example');
     }
 
     public function testConnectExceptionIsConvertedToConnectionExceptionEvenWhenWithoutFactory(): void
     {
-        $this->expectExceptionObject(new ConnectionException('cURL error 60: SSL certificate problem'));
+        $this->expectException(ConnectionException::class);
+        $this->expectExceptionMessage('cURL error 60: SSL certificate problem');
+        $this->expectExceptionCode(0);
 
         $pendingRequest = new PendingRequest();
 
@@ -3417,7 +3421,9 @@ class HttpClientTest extends TestCase
 
     public function testRequestExceptionWithoutResponseIsConvertedToConnectionExceptionEvenWhenWithoutFactory(): void
     {
-        $this->expectExceptionObject(new ConnectionException('cURL error 28: Operation timed out'));
+        $this->expectException(ConnectionException::class);
+        $this->expectExceptionMessage('cURL error 28: Operation timed out');
+        $this->expectExceptionCode(0);
 
         $pendingRequest = new PendingRequest();
 
@@ -3433,7 +3439,9 @@ class HttpClientTest extends TestCase
 
     public function testRequestExceptionWithResponseIsConvertedToConnectionExceptionEvenWhenWithoutFactory(): void
     {
-        $this->expectExceptionObject(new ConnectionException('cURL error 28: Operation timed out'));
+        $this->expectException(ConnectionException::class);
+        $this->expectExceptionMessage('cURL error 28: Operation timed out');
+        $this->expectExceptionCode(0);
 
         $pendingRequest = new PendingRequest();
 
@@ -3452,7 +3460,9 @@ class HttpClientTest extends TestCase
 
     public function testTooManyRedirectsExceptionIsConvertedToConnectionExceptionEvenWhenWithoutFactory(): void
     {
-        $this->expectExceptionObject(new ConnectionException('Maximum number of redirects (5) exceeded'));
+        $this->expectException(ConnectionException::class);
+        $this->expectExceptionMessage('Maximum number of redirects (5) exceeded');
+        $this->expectExceptionCode(0);
 
         $pendingRequest = new PendingRequest();
 
@@ -3480,7 +3490,9 @@ class HttpClientTest extends TestCase
             );
         });
 
-        $this->expectExceptionObject(new ConnectionException('Maximum number of redirects (5) exceeded'));
+        $this->expectException(ConnectionException::class);
+        $this->expectExceptionMessage('Maximum number of redirects (5) exceeded');
+        $this->expectExceptionCode(0);
 
         $this->factory->maxRedirects(5)->get('https://redirect.laravel.example');
     }
