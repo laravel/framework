@@ -1115,8 +1115,12 @@ class Arr
     /**
      * Get the first item in the array, but only if exactly one item exists. Otherwise, throw an exception.
      *
-     * @param  array  $array
-     * @param  (callable(mixed, array-key): array)|null  $callback
+     * @template TKey of array-key
+     * @template TValue
+     *
+     * @param  array<TKey, TValue>  $array
+     * @param  (callable(TValue, TKey): bool)|null  $callback
+     * @return TValue
      *
      * @throws \Illuminate\Support\ItemNotFoundException
      * @throws \Illuminate\Support\MultipleItemsFoundException
