@@ -2630,6 +2630,24 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertArrayHasKey('foo', $model->getCasts());
     }
 
+    public function testGetCastsFollowsPrimaryKeyChanges()
+    {
+        $model = new EloquentModelCastingStub;
+        $this->assertSame('int', $model->getCasts()['id']);
+
+        $model->setKeyType('string');
+        $this->assertSame('string', $model->getCasts()['id']);
+
+        $model->setKeyName('uuid');
+        $this->assertArrayNotHasKey('id', $model->getCasts());
+        $this->assertSame('string', $model->getCasts()['uuid']);
+
+        $model->setIncrementing(false);
+        $this->assertArrayNotHasKey('uuid', $model->getCasts());
+
+        $this->assertEquals($model, unserialize(serialize($model)));
+    }
+
     public function testMergeCastsMergesCastsUsingArrays()
     {
         $model = new EloquentModelCastingStub;
