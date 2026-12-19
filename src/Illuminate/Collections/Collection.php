@@ -24,6 +24,7 @@ use function is_array;
 use function is_bool;
 use function is_callable;
 use function is_float;
+use function is_int;
 use function is_null;
 use function is_object;
 use function is_string;
@@ -1899,6 +1900,14 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
             if ($canUseFastPath) {
                 return new static(array_unique($this->items, SORT_STRING));
             }
+
+            if (static::class === self::class && is_int($this->items[array_key_first($this->items)] ?? null)) {
+                $unique = $this->uniqueIntegers();
+
+                if ($unique !== null) {
+                    return $this->newInstance($unique);
+                }
+            }
         }
 
         $callback = $this->valueRetriever($key);
@@ -1912,6 +1921,28 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
 
             $exists[] = $id;
         });
+    }
+
+    /**
+     * Return unique integers with their original keys, or null for mixed input.
+     */
+    private function uniqueIntegers(): ?array
+    {
+        $seen = [];
+        $unique = [];
+
+        foreach ($this->items as $index => $item) {
+            if (! is_int($item)) {
+                return null;
+            }
+
+            if (! isset($seen[$item])) {
+                $seen[$item] = true;
+                $unique[$index] = $item;
+            }
+        }
+
+        return $unique;
     }
 
     /**
