@@ -12,6 +12,7 @@ use ReflectionClass;
 use ReflectionMethod;
 use ReflectionProperty;
 
+use function array_key_exists;
 use function call_user_func;
 use function in_array;
 use function sprintf;
@@ -116,13 +117,17 @@ abstract class Component
 
         $parameters = static::extractConstructorParameters();
 
-        $dataKeys = array_keys($data);
+        $arguments = [];
 
-        if (empty(array_diff($parameters, $dataKeys))) {
-            return new static(...array_intersect_key($data, array_flip($parameters)));
+        foreach ($parameters as $parameter) {
+            if (! array_key_exists($parameter, $data)) {
+                return Container::getInstance()->make(static::class, $data);
+            }
+
+            $arguments[] = $data[$parameter];
         }
 
-        return Container::getInstance()->make(static::class, $data);
+        return new static(...$arguments);
     }
 
     /**
