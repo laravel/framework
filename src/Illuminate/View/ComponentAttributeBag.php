@@ -263,15 +263,19 @@ class ComponentAttributeBag implements Arrayable, ArrayAccess, IteratorAggregate
      */
     public function merge(array $attributeDefaults = [], $escape = true)
     {
-        $attributeDefaults = array_map(function ($value) use ($escape) {
+        $hasAppendableDefault = false;
+
+        foreach ($attributeDefaults as $key => $value) {
             if (is_object($value)) {
-                return $value;
+                $hasAppendableDefault = $hasAppendableDefault || $value instanceof AppendableAttributeValue;
+
+                continue;
             }
 
-            return $this->shouldEscapeAttributeValue($escape, $value)
+            $attributeDefaults[$key] = $this->shouldEscapeAttributeValue($escape, $value)
                 ? e($value)
                 : $value;
-        }, $attributeDefaults);
+        }
 
         $appendableAttributes = $nonAppendableAttributes = [];
 
@@ -302,9 +306,11 @@ class ComponentAttributeBag implements Arrayable, ArrayAccess, IteratorAggregate
             $appendableAttributes[$key] = implode(' ', array_unique(array_filter([$defaultsValue, $value])));
         }
 
-        foreach ($attributeDefaults as $key => $value) {
-            if ($value instanceof AppendableAttributeValue) {
-                $attributeDefaults[$key] = $this->resolveAppendableAttributeDefault($attributeDefaults, $key, $escape);
+        if ($hasAppendableDefault) {
+            foreach ($attributeDefaults as $key => $value) {
+                if ($value instanceof AppendableAttributeValue) {
+                    $attributeDefaults[$key] = $this->resolveAppendableAttributeDefault($attributeDefaults, $key, $escape);
+                }
             }
         }
 
@@ -555,7 +561,9 @@ class ComponentAttributeBag implements Arrayable, ArrayAccess, IteratorAggregate
                 $value = $key === 'x-data' || str_starts_with($key, 'wire:') ? '' : $key;
             }
 
-            $value = $this->escapeObjectAttributeValue($value);
+            if (is_object($value)) {
+                $value = $this->escapeObjectAttributeValue($value);
+            }
 
             $string .= ' '.$key.'="'.str_replace('"', '\\"', trim($value)).'"';
         }
