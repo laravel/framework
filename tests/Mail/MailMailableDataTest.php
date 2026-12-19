@@ -34,8 +34,6 @@ class MailableStub extends Mailable
 {
     /**
      * Build the message.
-     *
-     * @return $this
      */
     public function build($builder): void
     {

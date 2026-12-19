@@ -9,8 +9,6 @@ class ValidationAddFailureTest extends TestCase
 {
     /**
      * Making Validator using ValidationValidatorTest.
-     *
-     * @return \Illuminate\Validation\Validator
      */
     public function makeValidator(): Validator
     {

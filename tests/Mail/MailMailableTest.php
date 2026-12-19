@@ -1323,8 +1323,6 @@ class WelcomeMailableStub extends Mailable
 
     /**
      * Build the message.
-     *
-     * @return $this
      */
     public function build(): void
     {

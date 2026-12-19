@@ -206,9 +206,6 @@ class KernelTest extends TestCase
         return new Application;
     }
 
-    /**
-     * @return \Illuminate\Routing\Router
-     */
     protected function getRouter(): Router
     {
         return new Router(new Dispatcher);

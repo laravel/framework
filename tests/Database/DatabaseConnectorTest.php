@@ -83,7 +83,6 @@ class DatabaseConnectorTest extends TestCase
 
     /**
      * @param  string  $searchPath
-     * @param  string  $expectedSql
      */
     #[DataProvider('provideSearchPaths')]
     public function testPostgresSearchPathIsSet(string|array $searchPath, string $expectedSql)

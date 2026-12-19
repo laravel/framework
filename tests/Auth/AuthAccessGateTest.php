@@ -1129,11 +1129,6 @@ class AuthAccessGateTest extends TestCase
         $this->assertTrue($gate->check(['edit', AbilitiesEnum::UPDATE], new AccessGateTestDummy));
     }
 
-    /**
-     * @param  array  $abilitiesToSet
-     * @param  array|string  $abilitiesToCheck
-     * @param  bool  $expectedHasValue
-     */
     #[DataProvider('hasAbilitiesTestDataProvider')]
     public function testHasAbilities(array $abilitiesToSet, array|string $abilitiesToCheck, bool $expectedHasValue): void
     {

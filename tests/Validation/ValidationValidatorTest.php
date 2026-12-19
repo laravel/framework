@@ -4255,7 +4255,6 @@ class ValidationValidatorTest extends TestCase
     /**
      * @param  mixed  $input
      * @param  mixed  $allowed
-     * @param  bool  $passes
      */
     #[DataProvider('multipleOfDataProvider')]
     public function testValidateMultipleOf($input, $allowed, bool $passes)

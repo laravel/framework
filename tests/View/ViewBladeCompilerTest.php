@@ -196,10 +196,6 @@ class ViewBladeCompilerTest extends TestCase
         }}'));
     }
 
-    /**
-     * @param  string  $content
-     * @param  string  $compiled
-     */
     #[DataProvider('appendViewPathDataProvider')]
     public function testIncludePathToTemplate(string $content, string $compiled)
     {

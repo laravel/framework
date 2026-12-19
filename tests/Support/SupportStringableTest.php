@@ -23,7 +23,6 @@ class SupportStringableTest extends TestCase
 
     /**
      * @param  string  $string
-     * @return \Illuminate\Support\Stringable
      */
     protected function stringable($string = ''): Stringable
     {
