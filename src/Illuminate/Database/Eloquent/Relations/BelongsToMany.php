@@ -1473,11 +1473,9 @@ class BelongsToMany extends Relation
     /**
      * Save a new model and attach it to the parent model.
      *
-     * @template TModel of TRelatedModel
-     *
-     * @param  TModel  $model
+     * @param  TRelatedModel  $model
      * @param  bool  $touch
-     * @return TModel
+     * @return TRelatedModel
      */
     public function save(Model $model, array $pivotAttributes = [], $touch = true)
     {
@@ -1491,11 +1489,9 @@ class BelongsToMany extends Relation
     /**
      * Save a new model without raising any events and attach it to the parent model.
      *
-     * @template TModel of TRelatedModel
-     *
-     * @param  TModel  $model
+     * @param  TRelatedModel  $model
      * @param  bool  $touch
-     * @return TModel
+     * @return TRelatedModel
      */
     public function saveQuietly(Model $model, array $pivotAttributes = [], $touch = true)
     {

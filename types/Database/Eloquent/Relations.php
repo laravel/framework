@@ -71,9 +71,6 @@ function test(User $user, Post $post, Comment $comment, ChildUser $child): void
     assertType('Illuminate\Types\Relations\Role&object{pivot: Illuminate\Database\Eloquent\Relations\Pivot}', $user->roles()->updateOrCreate([]));
     assertType('Illuminate\Types\Relations\Role', $user->roles()->save(new Role()));
     assertType('Illuminate\Types\Relations\Role', $user->roles()->saveQuietly(new Role()));
-    $loadedRole = $user->roles()->firstOrFail();
-    assertType('Illuminate\Types\Relations\Role&object{pivot: Illuminate\Database\Eloquent\Relations\Pivot}', $user->roles()->save($loadedRole));
-    assertType('Illuminate\Types\Relations\Role&object{pivot: Illuminate\Database\Eloquent\Relations\Pivot}', $user->roles()->saveQuietly($loadedRole));
     $roles = $user->roles()->getResults();
     assertType('Illuminate\Database\Eloquent\Collection<int, Illuminate\Types\Relations\Role&object{pivot: Illuminate\Database\Eloquent\Relations\Pivot}>', $user->roles()->saveMany($roles));
     assertType('array<int, Illuminate\Types\Relations\Role&object{pivot: Illuminate\Database\Eloquent\Relations\Pivot}>', $user->roles()->saveMany($roles->all()));
@@ -154,8 +151,6 @@ function customPivotAccessors(User $user, Post $post, string $accessor, bool $co
     assertType('Illuminate\Types\Relations\Role&object{tenant: Illuminate\Types\Relations\Tenant}', $roles->firstOrCreate());
     assertType('Illuminate\Types\Relations\Role', $roles->create());
     assertType('Illuminate\Types\Relations\Role', $roles->save(new Role()));
-    $loadedRole = $roles->firstOrFail();
-    assertType('Illuminate\Types\Relations\Role&object{tenant: Illuminate\Types\Relations\Tenant}', $roles->save($loadedRole));
     assertType('Illuminate\Database\Eloquent\Collection<int, Illuminate\Types\Relations\Role&object{tenant: Illuminate\Types\Relations\Tenant}>', $roles->get());
     assertType('Illuminate\Database\Eloquent\Collection<int, Illuminate\Types\Relations\Role&object{tenant: Illuminate\Types\Relations\Tenant}>', $roles->getResults());
     assertType('Illuminate\Database\Eloquent\Collection<int, Illuminate\Types\Relations\Role&object{tenant: Illuminate\Types\Relations\Tenant}>', $roles->findMany([1, 2]));
