@@ -6,6 +6,7 @@ use Illuminate\Support\Traits\Macroable;
 use NumberFormatter;
 use RuntimeException;
 
+use function array_key_exists;
 use function count;
 use function extension_loaded;
 use function is_null;
@@ -21,6 +22,13 @@ class Number
      * @var array<string, \NumberFormatter>
      */
     protected static $formatters = [];
+
+    /**
+     * The cached currency formatters.
+     *
+     * @var array<string, \NumberFormatter|false>
+     */
+    protected static $currencyFormatters = [];
 
     /**
      * The current default locale.
@@ -165,18 +173,30 @@ class Number
     {
         static::ensureIntlExtensionIsInstalled();
 
-        $formatter = new NumberFormatter($locale ?? static::$locale, NumberFormatter::CURRENCY);
+        $locale ??= static::$locale;
+        $currency = ! empty($in) ? $in : static::$currency;
+        $key = $locale.'|'.($precision ?? '-').'|'.$currency;
 
-        if (! is_null($precision)) {
-            $formatter->setAttribute(NumberFormatter::FRACTION_DIGITS, $precision);
+        if (! array_key_exists($key, static::$currencyFormatters)) {
+            $formatter = static::newFormatter($locale, NumberFormatter::CURRENCY, $precision);
+
+            static::$currencyFormatters[$key] = $formatter->setTextAttribute(
+                NumberFormatter::CURRENCY_CODE, $currency
+            ) ? $formatter : false;
         }
 
-        $currency = ! empty($in) ? $in : static::$currency;
+        $formatter = static::$currencyFormatters[$key];
 
-        return $formatter->formatCurrency(
-            static::withoutNegativeZero($number, fn ($number) => $formatter->formatCurrency($number, $currency)),
-            $currency,
-        );
+        if ($formatter === false) {
+            $formatter = static::newFormatter($locale, NumberFormatter::CURRENCY, $precision);
+
+            return $formatter->formatCurrency(
+                static::withoutNegativeZero($number, fn ($number) => $formatter->formatCurrency($number, $currency)),
+                $currency,
+            );
+        }
+
+        return $formatter->format(static::withoutNegativeZero($number, $formatter->format(...)));
     }
 
     /**
