@@ -819,12 +819,6 @@ class Router implements BindingRegistrar, RegistrarContract
 
         $middleware = $shouldSkipMiddleware ? [] : $this->gatherRouteMiddleware($route);
 
-        if ($middleware === []) {
-            return $this->prepareResponse(
-                $request, $route->run()
-            );
-        }
-
         return (new Pipeline($this->container))
             ->send($request)
             ->through($middleware)
