@@ -39,8 +39,6 @@ use Rector\DeadCode\Rector\PropertyProperty\RemoveNullPropertyInitializationRect
 use Rector\DeadCode\Rector\Stmt\RemoveUnreachableStatementRector;
 use Rector\DeadCode\Rector\Switch_\RemoveDuplicatedCaseInSwitchRector;
 use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
-use Rector\Php70\Rector\FuncCall\RandomFunctionRector;
-use Rector\Php71\Rector\BinaryOp\BinaryOpBetweenNumberAndStringRector;
 use Rector\Php74\Rector\Closure\ClosureToArrowFunctionRector;
 use Rector\Php80\Rector\Catch_\RemoveUnusedVariableInCatchRector;
 use Rector\Php80\Rector\Class_\StringableForToStringRector;
@@ -89,7 +87,6 @@ $skipPHPUnitSetList = [
 // closure and arrow function types, tests and types only for now
 $closureReturnTypeRules = [
     AddArrowFunctionReturnTypeRector::class,
-    AddClosureVoidReturnTypeWhereNoReturnRector::class,
     ClosureReturnTypeRector::class,
 ];
 
@@ -130,10 +127,8 @@ return RectorConfig::configure()
     ->withSkip([
         ...$skipPHPUnitSetList,
         ArrayToFirstClassCallableRector::class,
-        BinaryOpBetweenNumberAndStringRector::class,
         ChangeSwitchToMatchRector::class,
         ClosureToArrowFunctionRector::class,
-        RandomFunctionRector::class,
         SimplifyDeMorganBinaryRector::class,
         StringableForToStringRector::class,
         __DIR__.'/tests/Foundation/Fixtures/bad-syntax-strategy.php',
@@ -157,6 +152,10 @@ return RectorConfig::configure()
             __DIR__.'/tests/Integration/Routing/Fixtures/bootstrap/cache/services.php',
             __DIR__.'/types',
         ],
+        // the test compares the closure source
+        AddClosureVoidReturnTypeWhereNoReturnRector::class => [
+            __DIR__.'/tests/Foundation/Cloud/ExceptionReportingTest.php',
+        ],
         ...array_fill_keys($closureReturnTypeRules, [
             __DIR__.'/config',
             __DIR__.'/src',
@@ -173,6 +172,7 @@ return RectorConfig::configure()
         ...$closureReturnTypeRules,
         ...$testsOnlyRules,
         AddClosureNeverReturnTypeRector::class,
+        AddClosureVoidReturnTypeWhereNoReturnRector::class,
         AddMethodCallBasedStrictParamTypeRector::class,
         ClassOnObjectRector::class,
         CombinedAssignRector::class,
