@@ -12,6 +12,7 @@ use InvalidArgumentException;
 use JsonSerializable;
 use Random\Randomizer;
 use SortDirection;
+use stdClass;
 use Traversable;
 use WeakMap;
 
@@ -356,6 +357,18 @@ class Arr
     {
         if ($array === null) {
             return value($default);
+        }
+
+        if ($array instanceof Traversable) {
+            $last = $placeholder = new stdClass;
+
+            foreach ($array as $key => $value) {
+                if (is_null($callback) || $callback($value, $key)) {
+                    $last = $value;
+                }
+            }
+
+            return $last === $placeholder ? value($default) : $last;
         }
 
         $array = static::from($array);

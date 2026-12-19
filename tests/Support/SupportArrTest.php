@@ -558,6 +558,18 @@ class SupportArrTest extends TestCase
         $this->assertSame('default', Arr::last(new ArrayIterator, default: 'default'));
     }
 
+    public function testLastWorksWithYieldFrom(): void
+    {
+        $gen = static function () {
+            yield from [1, 2, 3];
+            yield from [4];
+        };
+
+        $this->assertSame(4, Arr::last($gen()));
+        $this->assertSame(1, Arr::last($gen(), fn ($value): bool => $value === 1));
+        $this->assertSame('none', Arr::last($gen(), fn ($value): bool => $value > 10, 'none'));
+    }
+
     public function testFlatten(): void
     {
         // Flat arrays are unaffected
