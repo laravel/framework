@@ -79,6 +79,13 @@ class Route
     public $controller;
 
     /**
+     * The parsed controller callback.
+     *
+     * @var array|null
+     */
+    protected $parsedControllerCallback;
+
+    /**
      * The default values for the route.
      *
      * @var array
@@ -334,7 +341,7 @@ class Route
      */
     protected function parseControllerCallback()
     {
-        return Str::parseCallback($this->action['uses']);
+        return $this->parsedControllerCallback ??= Str::parseCallback($this->action['uses']);
     }
 
     /**
@@ -346,6 +353,7 @@ class Route
     {
         $this->computedMiddleware = null;
         $this->controller = null;
+        $this->parsedControllerCallback = null;
     }
 
     /**
@@ -941,6 +949,8 @@ class Route
         }
 
         $action = is_string($action) ? $this->addGroupNamespaceToStringUses($action) : $action;
+
+        $this->parsedControllerCallback = null;
 
         return $this->setAction(array_merge($this->action, $this->parseAction([
             'uses' => $action,
