@@ -4249,7 +4249,7 @@ class EloquentModelWithRecursiveRelationshipsStub extends Model
         }
     }
 
-    public function save(array $options = [])
+    public function save(array $options = []): bool
     {
         return true;
     }

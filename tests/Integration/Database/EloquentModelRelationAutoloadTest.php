@@ -412,7 +412,7 @@ class Post extends Model
 {
     public $timestamps = false;
 
-    public function shouldApplyStatus()
+    public function shouldApplyStatus(): bool
     {
         return false;
     }

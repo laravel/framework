@@ -189,12 +189,12 @@ class ScheduleRunCommandTest extends TestCase
 
         $this->app->instance(EventMutex::class, new class implements EventMutex
         {
-            public function create(\Illuminate\Console\Scheduling\Event $event)
+            public function create(\Illuminate\Console\Scheduling\Event $event): bool
             {
                 return false;
             }
 
-            public function exists(\Illuminate\Console\Scheduling\Event $event)
+            public function exists(\Illuminate\Console\Scheduling\Event $event): bool
             {
                 return false;
             }

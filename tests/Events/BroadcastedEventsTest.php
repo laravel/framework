@@ -209,7 +209,7 @@ class BroadcastEvent implements ShouldBroadcast
         return ['test-channel'];
     }
 
-    public function broadcastWhen()
+    public function broadcastWhen(): bool
     {
         return true;
     }

@@ -1056,7 +1056,7 @@ class ReportableException extends Exception
 
 class UnReportableException extends Exception
 {
-    public function report()
+    public function report(): bool
     {
         return false;
     }

@@ -1320,7 +1320,7 @@ class ValidationValidatorTest extends TestCase
     {
         $rule = new class implements Rule
         {
-            public function passes($attribute, $value)
+            public function passes($attribute, $value): bool
             {
                 return false;
             }
@@ -9200,7 +9200,7 @@ class ValidationValidatorTest extends TestCase
             [
                 'foo.foo\.bar' => new class implements Rule
                 {
-                    public function passes($attribute, $value)
+                    public function passes($attribute, $value): bool
                     {
                         return false;
                     }
@@ -9228,7 +9228,7 @@ class ValidationValidatorTest extends TestCase
                 {
                     public $called = false;
 
-                    public function passes($attribute, $value)
+                    public function passes($attribute, $value): bool
                     {
                         $this->called = true;
 

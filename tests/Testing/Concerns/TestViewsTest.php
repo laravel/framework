@@ -159,7 +159,7 @@ class TestViewsTest extends TestCase
 
         $this->bootTestViewsUsingFilesystem($compiled, '9', new class extends Filesystem
         {
-            public function isDirectory($directory)
+            public function isDirectory($directory): bool
             {
                 return false;
             }
@@ -184,7 +184,7 @@ class TestViewsTest extends TestCase
         // Another parallel run with the same worker token removed the directory after this run checked for it...
         $this->bootTestViewsUsingFilesystem($compiled, '9', new class extends Filesystem
         {
-            public function isDirectory($directory)
+            public function isDirectory($directory): bool
             {
                 return true;
             }

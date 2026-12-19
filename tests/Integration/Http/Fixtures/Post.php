@@ -18,7 +18,7 @@ class Post extends Model
      *
      * @return bool
      */
-    public function getIsPublishedAttribute()
+    public function getIsPublishedAttribute(): bool
     {
         return true;
     }

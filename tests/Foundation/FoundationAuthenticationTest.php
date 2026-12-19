@@ -83,7 +83,7 @@ class FoundationAuthenticationTest extends TestCase
                 return $this->user?->getAuthIdentifier();
             }
 
-            public function validate(array $credentials = [])
+            public function validate(array $credentials = []): bool
             {
                 return false;
             }
