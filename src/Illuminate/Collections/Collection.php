@@ -1357,7 +1357,13 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
 
         $chunks = floor(($this->count() - $size) / $step) + 1;
 
-        return static::times($chunks, fn ($number) => $this->slice(($number - 1) * $step, $size));
+        $results = [];
+
+        for ($number = 1; $number <= $chunks; $number++) {
+            $results[] = $this->slice(($number - 1) * $step, $size);
+        }
+
+        return $this->newInstance($results);
     }
 
     /**

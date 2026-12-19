@@ -393,6 +393,24 @@ class DatabaseEloquentCollectionTest extends TestCase
         $this->assertInstanceOf(BaseCollection::class, $c);
     }
 
+    public function testSlidingToCollectionsReturnsABaseCollection()
+    {
+        $one = new TestEloquentCollectionModel;
+        $two = new TestEloquentCollectionModel;
+        $three = new TestEloquentCollectionModel;
+
+        $c = new Collection([$one, $two, $three]);
+
+        $sliding = $c->sliding(2);
+
+        $this->assertInstanceOf(BaseCollection::class, $sliding);
+        $this->assertNotInstanceOf(Collection::class, $sliding);
+        $this->assertCount(2, $sliding);
+
+        $this->assertInstanceOf(Collection::class, $sliding->first());
+        $this->assertEquals([$one, $two], $sliding->first()->all());
+    }
+
     public function testCollectionDiffsWithGivenCollection()
     {
         $one = (new TestEloquentCollectionModel)->forceFill(['id' => 1]);
