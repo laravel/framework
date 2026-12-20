@@ -22,7 +22,6 @@ use function array_slice;
 use function count;
 use function func_get_args;
 use function func_num_args;
-use function in_array;
 use function is_array;
 use function is_callable;
 use function is_int;
@@ -1746,13 +1745,11 @@ class LazyCollection implements CanBeEscapedWhenCastToString, Enumerable
         $callback = $this->valueRetriever($key);
 
         return new static(function () use ($callback, $strict) {
-            $exists = [];
+            $seenBefore = $this->seenBefore($strict);
 
             foreach ($this as $key => $item) {
-                if (! in_array($id = $callback($item, $key), $exists, $strict)) {
+                if (! $seenBefore($callback($item, $key))) {
                     yield $key => $item;
-
-                    $exists[] = $id;
                 }
             }
         });

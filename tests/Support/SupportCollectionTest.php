@@ -6,6 +6,7 @@ use ArrayAccess;
 use ArrayIterator;
 use ArrayObject;
 use CachingIterator;
+use ErrorException;
 use Exception;
 use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Database\Eloquent\Model;
@@ -2005,6 +2006,53 @@ class SupportCollectionTest extends TestCase
                 'name' => 'double zero',
             ],
         ], $c->uniqueStrict('id')->all());
+    }
+
+    #[DataProvider('collectionClassProvider')]
+    public function testUniqueComparesValuesLikeInArray($collection)
+    {
+        $unique = fn (array $values, bool $strict = false) => (new $collection($values))->unique(fn ($value) => $value, $strict)->all();
+
+        $values = [1, '1', 2, '2', 3];
+        $this->assertSame([0 => 1, 2 => 2, 4 => 3], $unique($values));
+        $this->assertSame($values, $unique($values, true));
+
+        $values = ['1', '1.0', '01', ' 1', '1e0', 1.0, true, '2'];
+        $this->assertSame([0 => '1', 7 => '2'], $unique($values));
+        $this->assertSame($values, $unique($values, true));
+
+        $values = [null, '', 0, '0', false, 'a', '00'];
+        $this->assertSame([0 => null, 3 => '0', 5 => 'a'], $unique($values));
+        $this->assertSame($values, $unique($values, true));
+
+        $values = [null, 'x', null, 0, 'y', 'x'];
+        $this->assertSame([0 => null, 1 => 'x', 4 => 'y'], $unique($values));
+        $this->assertSame([0 => null, 1 => 'x', 3 => 0, 4 => 'y'], $unique($values, true));
+
+        $values = ['abc', 'ABC', 'abc', '', 'abc '];
+        $this->assertSame([0 => 'abc', 1 => 'ABC', 3 => '', 4 => 'abc '], $unique($values));
+        $this->assertSame([0 => 'abc', 1 => 'ABC', 3 => '', 4 => 'abc '], $unique($values, true));
+
+        $values = [[1], ['1'], [1], [2]];
+        $this->assertSame([0 => [1], 3 => [2]], $unique($values));
+        $this->assertSame([0 => [1], 1 => ['1'], 3 => [2]], $unique($values, true));
+    }
+
+    #[DataProvider('collectionClassProvider')]
+    public function testUniqueComparesObjectsInOrderWhenLoose($collection)
+    {
+        $object = new stdClass;
+
+        // Comparing the object to 1.0 would warn, but 1.0 equals "1", which comes first...
+        set_error_handler(fn ($level, $message) => throw new ErrorException($message, 0, $level));
+
+        try {
+            $unique = (new $collection(['abc', '1', $object, 1.0, $object]))->unique(fn ($value) => $value)->all();
+        } finally {
+            restore_error_handler();
+        }
+
+        $this->assertSame([0 => 'abc', 1 => '1', 2 => $object], $unique);
     }
 
     #[DataProvider('collectionClassProvider')]

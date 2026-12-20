@@ -1903,15 +1903,9 @@ class Collection implements ArrayAccess, CanBeEscapedWhenCastToString, Enumerabl
 
         $callback = $this->valueRetriever($key);
 
-        $exists = [];
+        $seenBefore = $this->seenBefore($strict);
 
-        return $this->reject(function ($item, $key) use ($callback, $strict, &$exists) {
-            if (in_array($id = $callback($item, $key), $exists, $strict)) {
-                return true;
-            }
-
-            $exists[] = $id;
-        });
+        return $this->reject(fn ($item, $key): bool => $seenBefore($callback($item, $key)));
     }
 
     /**

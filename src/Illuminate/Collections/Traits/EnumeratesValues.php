@@ -25,7 +25,9 @@ use function Illuminate\Support\enum_value;
 use function in_array;
 use function is_array;
 use function is_callable;
+use function is_int;
 use function is_null;
+use function is_object;
 use function is_scalar;
 use function is_string;
 use function sprintf;
@@ -980,15 +982,9 @@ trait EnumeratesValues
     {
         $callback = $this->valueRetriever($key);
 
-        $exists = [];
+        $seenBefore = $this->seenBefore($strict);
 
-        return $this->reject(function ($item, $key) use ($callback, $strict, &$exists) {
-            if (in_array($id = $callback($item, $key), $exists, $strict)) {
-                return true;
-            }
-
-            $exists[] = $id;
-        });
+        return $this->reject(fn ($item, $key): bool => $seenBefore($callback($item, $key)));
     }
 
     /**
@@ -1255,5 +1251,86 @@ trait EnumeratesValues
     protected function identity()
     {
         return fn ($value) => $value;
+    }
+
+    /**
+     * Make a function that determines if a value was seen before, remembering each value it has not seen.
+     *
+     * Values are compared like in_array() compares them, but integers and strings are looked up by key, as two of them
+     * are equal exactly when their keys match. When loose, numeric strings that aren't plain integers are not keyed, and
+     * once an array or object is involved, values are compared in order, as such comparisons may warn or throw.
+     *
+     * @param  bool  $strict
+     * @return \Closure(mixed): bool
+     */
+    protected function seenBefore($strict)
+    {
+        $integers = [];
+        $strings = [];
+        $others = [];
+
+        if ($strict) {
+            return function ($value) use (&$integers, &$strings, &$others): bool {
+                if (is_int($value)) {
+                    if (isset($integers[$value])) {
+                        return true;
+                    }
+
+                    $integers[$value] = true;
+                } elseif (is_string($value)) {
+                    if (isset($strings[$value])) {
+                        return true;
+                    }
+
+                    $strings[$value] = true;
+                } elseif (in_array($value, $others, true)) {
+                    return true;
+                } else {
+                    $others[] = $value;
+                }
+
+                return false;
+            };
+        }
+
+        $keyed = [];
+        $count = 0;
+        $all = null;
+
+        return function ($value) use (&$integers, &$strings, &$others, &$keyed, &$count, &$all): bool {
+            if ($all === null && (is_array($value) || is_object($value))) {
+                $all = $keyed + $others;
+
+                ksort($all);
+            }
+
+            if ($all !== null) {
+                if (in_array($value, $all)) {
+                    return true;
+                }
+
+                $all[] = $value;
+            } elseif (is_int($value) || (is_string($value) && is_numeric($value) && (string) (int) $value === $value)) {
+                if (isset($integers[(int) $value]) || ($others !== [] && in_array($value, $others))) {
+                    return true;
+                }
+
+                $integers[(int) $value] = true;
+                $keyed[$count++] = $value;
+            } elseif (is_string($value) && ! is_numeric($value)) {
+                if (isset($strings[$value]) || ($others !== [] && in_array($value, $others))) {
+                    return true;
+                }
+
+                $strings[$value] = true;
+                $keyed[$count++] = $value;
+            } elseif (in_array($value, $others) || in_array($value, $keyed)) {
+                return true;
+            } else {
+                $others[$count++] = $value;
+            }
+
+            return false;
+        };
     }
 }
