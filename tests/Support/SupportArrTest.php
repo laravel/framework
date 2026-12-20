@@ -568,6 +568,7 @@ class SupportArrTest extends TestCase
         $this->assertSame(4, Arr::last($gen()));
         $this->assertSame(1, Arr::last($gen(), fn ($value): bool => $value === 1));
         $this->assertSame('none', Arr::last($gen(), fn ($value): bool => $value > 10, 'none'));
+        $this->assertSame(4, Arr::last($gen(), fn ($value, $key): bool => $key < 2));
     }
 
     public function testLastShortCircuitingArrayAccessibleIterables(): void
