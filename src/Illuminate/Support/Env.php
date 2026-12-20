@@ -139,13 +139,19 @@ class Env
             throw new RuntimeException("The file [{$pathToFile}] does not exist.");
         }
 
-        $lines = explode(PHP_EOL, $filesystem->get($pathToFile));
+        $envContent = $filesystem->get($pathToFile);
+
+        $lineEnding = str_contains($envContent, "\r\n")
+            ? "\r\n"
+            : (str_contains($envContent, "\n") ? "\n" : PHP_EOL);
+
+        $lines = preg_split('/\r\n|\n|\r/', $envContent) ?: [];
 
         foreach ($variables as $key => $value) {
             $lines = self::addVariableToEnvContents($key, $value, $lines, $overwrite);
         }
 
-        $filesystem->put($pathToFile, implode(PHP_EOL, $lines));
+        $filesystem->put($pathToFile, implode($lineEnding, $lines));
     }
 
     /**
@@ -156,18 +162,7 @@ class Env
      */
     public static function writeVariable(string $key, mixed $value, string $pathToFile, bool $overwrite = false): void
     {
-        $filesystem = new Filesystem;
-
-        if ($filesystem->missing($pathToFile)) {
-            throw new RuntimeException("The file [{$pathToFile}] does not exist.");
-        }
-
-        $envContent = $filesystem->get($pathToFile);
-
-        $lines = explode(PHP_EOL, $envContent);
-        $lines = self::addVariableToEnvContents($key, $value, $lines, $overwrite);
-
-        $filesystem->put($pathToFile, implode(PHP_EOL, $lines));
+        static::writeVariables([$key => $value], $pathToFile, $overwrite);
     }
 
     /**

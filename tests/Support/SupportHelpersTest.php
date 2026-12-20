@@ -1592,6 +1592,69 @@ class SupportHelpersTest extends TestCase
         $this->assertStringContainsString('APP_BACKTICK="foo`bar"', $contents);
     }
 
+    public function testWriteVariablesPreservesLfLineEndings(): void
+    {
+        $filesystem = new Filesystem;
+        $path = __DIR__.'/tmp/env-test-file';
+        $filesystem->put($path, implode("\n", [
+            'APP_NAME=Laravel',
+            'APP_ENV=local',
+            '',
+            'DB_CONNECTION=mysql',
+            'DB_HOST=',
+        ]));
+
+        Env::writeVariable('APP_NAME', 'MyApp', $path, true);
+        Env::writeVariables([
+            'APP_VIBE' => 'chill',
+            'DB_HOST' => '127.0.0.1',
+            'DB_CONNECTION' => 'sqlite',
+        ], $path, true);
+
+        $this->assertSame(
+            implode("\n", [
+                'APP_NAME=MyApp',
+                'APP_ENV=local',
+                'APP_VIBE=chill',
+                '',
+                'DB_CONNECTION=sqlite',
+                'DB_HOST="127.0.0.1"',
+            ]),
+            $filesystem->get($path)
+        );
+    }
+
+    public function testWriteVariablesPreservesCrlfLineEndings(): void
+    {
+        $filesystem = new Filesystem;
+        $path = __DIR__.'/tmp/env-test-file';
+        $filesystem->put($path, implode("\r\n", [
+            'APP_NAME=Laravel',
+            'APP_ENV=local',
+            '',
+            'DB_CONNECTION=mysql',
+            'DB_HOST=',
+        ]));
+
+        Env::writeVariable('APP_NAME', 'MyApp', $path, true);
+        Env::writeVariables([
+            'APP_VIBE' => 'chill',
+            'DB_HOST' => '127.0.0.1',
+        ], $path);
+
+        $this->assertSame(
+            implode("\r\n", [
+                'APP_NAME=MyApp',
+                'APP_ENV=local',
+                'APP_VIBE=chill',
+                '',
+                'DB_CONNECTION=mysql',
+                'DB_HOST="127.0.0.1"',
+            ]),
+            $filesystem->get($path)
+        );
+    }
+
     public function testWillThrowAnExceptionIfFileIsMissingWhenTryingToWriteVariables(): void
     {
         $this->expectExceptionObject(new RuntimeException('The file [missing-file] does not exist.'));
