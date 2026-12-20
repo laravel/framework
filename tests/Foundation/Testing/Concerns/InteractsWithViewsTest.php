@@ -18,6 +18,15 @@ class InteractsWithViewsTest extends TestCase
         $this->assertSame('test ', $string);
     }
 
+    public function testBladeRemovesItsTemporaryFiles(): void
+    {
+        $files = glob(sys_get_temp_dir().'/laravel-blade*');
+
+        $this->blade('test');
+
+        $this->assertSame($files, glob(sys_get_temp_dir().'/laravel-blade*'));
+    }
+
     public function testComponentCanAccessPublicProperties(): void
     {
         $exampleComponent = new class extends Component
