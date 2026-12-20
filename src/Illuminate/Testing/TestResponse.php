@@ -30,6 +30,7 @@ use Symfony\Component\HttpFoundation\StreamedJsonResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 use function count;
+use function Illuminate\Support\enum_value;
 use function is_array;
 use function is_bool;
 use function is_int;
@@ -1573,7 +1574,7 @@ class TestResponse implements ArrayAccess
     /**
      * Assert that the session has a given value.
      *
-     * @param  string|array  $key
+     * @param  \UnitEnum|string|array  $key
      * @param  mixed  $value
      * @return $this
      */
@@ -1582,6 +1583,8 @@ class TestResponse implements ArrayAccess
         if (is_array($key)) {
             return $this->assertSessionHasAll($key);
         }
+
+        $key = enum_value($key);
 
         if (is_null($value)) {
             PHPUnit::withResponse($this)->assertTrue(
@@ -1796,7 +1799,7 @@ class TestResponse implements ArrayAccess
     /**
      * Assert that the session does not have a given key.
      *
-     * @param  string|array  $key
+     * @param  \UnitEnum|string|array  $key
      * @param  mixed  $value
      * @return $this
      */
@@ -1809,6 +1812,8 @@ class TestResponse implements ArrayAccess
 
             return $this;
         }
+
+        $key = enum_value($key);
 
         if (is_null($value)) {
             PHPUnit::withResponse($this)->assertFalse(

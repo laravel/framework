@@ -3030,6 +3030,25 @@ EOT
         $response->assertSessionHas(['foo', 'bar']);
     }
 
+    public function testAssertSessionHasWithEnum(): void
+    {
+        app()->instance('session.store', $store = new Store('test-session', new ArraySessionHandler(1)));
+
+        $store->put(TestSessionKey::Foo, 'value');
+
+        $response = TestResponse::fromBaseResponse(new Response());
+
+        $response->assertSessionHas(TestSessionKey::Foo);
+        $response->assertSessionHas(TestSessionKey::Foo, 'value');
+        $response->assertSessionHas(TestSessionKey::Foo, fn ($value): bool => $value === 'value');
+        $response->assertSessionHas([TestSessionKey::Foo]);
+
+        $this->expectException(AssertionFailedError::class);
+        $this->expectExceptionMessage('Session is missing expected key [bar].');
+
+        $response->assertSessionHas(TestSessionKey::Bar);
+    }
+
     public function testAssertSessionHasAllWithValues(): void
     {
         app()->instance('session.store', $store = new Store('test-session', new ArraySessionHandler(1)));
@@ -3112,6 +3131,24 @@ EOT
 
         $response = TestResponse::fromBaseResponse(new Response());
         $response->assertSessionMissing('foo');
+    }
+
+    public function testAssertSessionMissingWithEnum(): void
+    {
+        app()->instance('session.store', $store = new Store('test-session', new ArraySessionHandler(1)));
+
+        $store->put(TestSessionKey::Foo, 'value');
+
+        $response = TestResponse::fromBaseResponse(new Response());
+
+        $response->assertSessionMissing(TestSessionKey::Bar);
+        $response->assertSessionMissing([TestSessionKey::Bar]);
+        $response->assertSessionMissing(TestSessionKey::Foo, 'other');
+
+        $this->expectException(AssertionFailedError::class);
+        $this->expectExceptionMessage('Session has unexpected key [foo].');
+
+        $response->assertSessionMissing(TestSessionKey::Foo);
     }
 
     #[TestWith(['foo', 'goodvalue'])]
@@ -3449,4 +3486,10 @@ class AnotherTestModel extends Model
 enum TestStatus: string
 {
     case Booked = 'booked';
+}
+
+enum TestSessionKey: string
+{
+    case Foo = 'foo';
+    case Bar = 'bar';
 }
