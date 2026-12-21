@@ -43,7 +43,7 @@ trait HasEvents
      */
     public static function bootHasEvents()
     {
-        static::whenBooted(function () {
+        static::whenBooted(function (): void {
             if ($observers = static::resolveObserveAttributes()) {
                 static::observe($observers);
             }
