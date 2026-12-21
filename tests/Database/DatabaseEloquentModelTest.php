@@ -2240,6 +2240,19 @@ class DatabaseEloquentModelTest extends TestCase
         $this->assertTrue($model->fooBarIsInitialized);
     }
 
+    public function testModelsTraitsAreBootedAndInitializedAgainAfterClearingBootedModels()
+    {
+        Model::clearBootedModels();
+        EloquentModelStubWithBootingTrait::$bootCount = 0;
+
+        new EloquentModelStubWithBootingTrait;
+        Model::clearBootedModels();
+        $model = new EloquentModelStubWithBootingTrait;
+
+        $this->assertSame(2, EloquentModelStubWithBootingTrait::$bootCount);
+        $this->assertTrue($model->fooBarIsInitialized);
+    }
+
     public function testAppendingOfAttributes()
     {
         $model = new EloquentModelAppendsStub;
@@ -3714,6 +3727,21 @@ trait FooBarTrait
 class EloquentModelStubWithTrait extends EloquentModelStub
 {
     use FooBarTrait;
+}
+
+trait BootCountingTrait
+{
+    public static $bootCount = 0;
+
+    public static function bootBootCountingTrait(): void
+    {
+        static::$bootCount++;
+    }
+}
+
+class EloquentModelStubWithBootingTrait extends EloquentModelStub
+{
+    use BootCountingTrait, FooBarTrait;
 }
 
 class EloquentModelCamelStub extends EloquentModelStub

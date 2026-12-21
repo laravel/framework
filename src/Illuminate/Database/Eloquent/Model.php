@@ -202,6 +202,15 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
     protected static $traitInitializers = [];
 
     /**
+     * The resolved boot and initialize methods for each model.
+     *
+     * A class's methods cannot change at runtime, so these survive clearing the booted models.
+     *
+     * @var array<class-string<self>, array{boot: list<\ReflectionMethod>, initialize: list<string>}>
+     */
+    protected static $traitMethods = [];
+
+    /**
      * The array of global scopes on the model.
      *
      * @var array
@@ -409,32 +418,47 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
     {
         $class = static::class;
 
-        $booted = [];
+        $methods = static::$traitMethods[$class] ??= static::resolveTraitMethods();
 
-        static::$traitInitializers[$class] = [];
+        static::$traitInitializers[$class] = $methods['initialize'];
 
-        $uses = class_uses_recursive($class);
+        foreach ($methods['boot'] as $method) {
+            $method->invoke(null);
+        }
+    }
 
-        $conventionalBootMethods = array_map(static fn ($trait): string => 'boot'.class_basename($trait), $uses);
-        $conventionalInitMethods = array_map(static fn ($trait): string => 'initialize'.class_basename($trait), $uses);
+    /**
+     * Resolve the boot and initialize methods of the model's traits.
+     *
+     * @return array{boot: list<\ReflectionMethod>, initialize: list<string>}
+     */
+    protected static function resolveTraitMethods()
+    {
+        $uses = class_uses_recursive(static::class);
 
-        foreach ((new ReflectionClass($class))->getMethods() as $method) {
-            if (! in_array($method->getName(), $booted) &&
+        $conventionalBootMethods = array_flip(array_map(static fn ($trait): string => 'boot'.class_basename($trait), $uses));
+        $conventionalInitMethods = array_flip(array_map(static fn ($trait): string => 'initialize'.class_basename($trait), $uses));
+
+        $boot = [];
+        $initialize = [];
+
+        foreach ((new ReflectionClass(static::class))->getMethods() as $method) {
+            $name = $method->getName();
+
+            if (! isset($boot[$name]) &&
                 $method->isStatic() &&
-                (in_array($method->getName(), $conventionalBootMethods) ||
+                (isset($conventionalBootMethods[$name]) ||
                 $method->getAttributes(Boot::class) !== [])) {
-                $method->invoke(null);
-
-                $booted[] = $method->getName();
+                $boot[$name] = $method;
             }
 
-            if (in_array($method->getName(), $conventionalInitMethods) ||
+            if (isset($conventionalInitMethods[$name]) ||
                 $method->getAttributes(Initialize::class) !== []) {
-                static::$traitInitializers[$class][] = $method->getName();
+                $initialize[$name] = $name;
             }
         }
 
-        static::$traitInitializers[$class] = array_unique(static::$traitInitializers[$class]);
+        return ['boot' => array_values($boot), 'initialize' => array_values($initialize)];
     }
 
     /**
