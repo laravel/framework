@@ -515,6 +515,59 @@ class ResolvingCallbackTest extends TestCase
         $container->make(ResolvingImplementationStub::class);
         $this->assertEquals(1, $callCounter);
     }
+
+    public function testBeforeResolvingCallbacksRegisteredAfterResolvingAreCalled(): void
+    {
+        $container = new Container;
+        $calls = [];
+
+        $container->beforeResolving(ResolvingContractStub::class, function ($abstract) use (&$calls): void {
+            $calls[] = 'contract';
+        });
+
+        $container->make(ResolvingImplementationStub::class);
+        $this->assertSame(['contract'], $calls);
+
+        $container->beforeResolving(ResolvingImplementationStub::class, function ($abstract) use (&$calls): void {
+            $calls[] = 'implementation';
+        });
+        $container->beforeResolving(ResolvingContractStub::class, function ($abstract) use (&$calls): void {
+            $calls[] = 'contract again';
+        });
+
+        $calls = [];
+        $container->make(ResolvingImplementationStub::class);
+        $this->assertSame(['contract', 'contract again', 'implementation'], $calls);
+
+        $calls = [];
+        $container->make(ResolvingImplementationStubTwo::class);
+        $this->assertSame(['contract', 'contract again'], $calls);
+    }
+
+    public function testBeforeResolvingCallbacksForTypesDoNotAutoloadTheSameAbstractTwice(): void
+    {
+        $container = new Container;
+        $container->singleton('config', fn () => new stdClass);
+        $container->beforeResolving(ResolvingContractStub::class, function (): void {
+            $this->fail('The callback should not be called for an unrelated abstract.');
+        });
+
+        $autoloaded = [];
+        $autoloader = function ($class) use (&$autoloaded): void {
+            $autoloaded[] = $class;
+        };
+
+        spl_autoload_register($autoloader);
+
+        try {
+            $container->make('config');
+            $container->make('config');
+        } finally {
+            spl_autoload_unregister($autoloader);
+        }
+
+        $this->assertSame(['config'], $autoloaded);
+    }
 }
 
 interface ResolvingContractStub

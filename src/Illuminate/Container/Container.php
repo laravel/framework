@@ -194,6 +194,13 @@ class Container implements ArrayAccess, ContainerContract
     protected $beforeResolvingCallbacks = [];
 
     /**
+     * The before resolving callback types that apply to each abstract.
+     *
+     * @var array<string, list<string>>
+     */
+    protected $beforeResolvingTypes = [];
+
+    /**
      * All of the resolving callbacks by class type.
      *
      * @var array[]
@@ -1500,6 +1507,8 @@ class Container implements ArrayAccess, ContainerContract
             $this->globalBeforeResolvingCallbacks[] = $abstract;
         } else {
             $this->beforeResolvingCallbacks[$abstract][] = $callback;
+
+            $this->beforeResolvingTypes = [];
         }
     }
 
@@ -1562,11 +1571,34 @@ class Container implements ArrayAccess, ContainerContract
     {
         $this->fireBeforeCallbackArray($abstract, $parameters, $this->globalBeforeResolvingCallbacks);
 
+        if ($this->beforeResolvingCallbacks === []) {
+            return;
+        }
+
+        $callbacksPerType = $this->beforeResolvingCallbacks;
+
+        foreach ($this->beforeResolvingTypes[$abstract] ??= $this->getBeforeResolvingTypes($abstract) as $type) {
+            $this->fireBeforeCallbackArray($abstract, $parameters, $callbacksPerType[$type]);
+        }
+    }
+
+    /**
+     * Get the before resolving callback types that apply to the given abstract.
+     *
+     * @param  string  $abstract
+     * @return list<string>
+     */
+    protected function getBeforeResolvingTypes($abstract)
+    {
+        $types = [];
+
         foreach ($this->beforeResolvingCallbacks as $type => $callbacks) {
             if ($type === $abstract || is_subclass_of($abstract, $type)) {
-                $this->fireBeforeCallbackArray($abstract, $parameters, $callbacks);
+                $types[] = $type;
             }
         }
+
+        return $types;
     }
 
     /**
@@ -1834,6 +1866,7 @@ class Container implements ArrayAccess, ContainerContract
         $this->scopedInstances = [];
         $this->checkedForAttributeBindings = [];
         $this->checkedForSingletonOrScopedAttributes = [];
+        $this->beforeResolvingTypes = [];
     }
 
     /**
