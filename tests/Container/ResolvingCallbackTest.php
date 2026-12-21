@@ -604,7 +604,7 @@ class ResolvingCallbackTest extends TestCase
     public function testBeforeResolvingCallbacksForTypesDoNotAutoloadTheSameAbstractTwice(): void
     {
         $container = new Container;
-        $container->singleton('config', fn () => new stdClass);
+        $container->singleton('config', fn (): stdClass => new stdClass);
         $container->beforeResolving(ResolvingContractStub::class, function (): void {
             $this->fail('The callback should not be called for an unrelated abstract.');
         });

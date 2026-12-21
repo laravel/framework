@@ -36,7 +36,7 @@ assertType('User', Arr::sole($array, function ($user, $key): bool {
 
     return true;
 }));
-assertType('User', Arr::sole($array, fn ($user) => $user->getKey() === 1));
+assertType('User', Arr::sole($array, fn ($user): bool => $user->getKey() === 1));
 
 assertType('User|null', Arr::first($iterable));
 assertType('User|null', Arr::first($iterable, function ($user): bool {
