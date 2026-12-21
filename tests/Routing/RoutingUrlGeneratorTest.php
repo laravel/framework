@@ -49,6 +49,16 @@ class RoutingUrlGeneratorTest extends TestCase
         $this->assertSame('https://www.foo.com/foo/bar', $url->to('foo/bar'));
     }
 
+    public function testCurrentUrlWithLeadingSlashesInPath(): void
+    {
+        $url = new UrlGenerator(
+            new RouteCollection,
+            Request::create('http://www.foo.com//bar.com/baz')
+        );
+
+        $this->assertSame('http://www.foo.com/bar.com/baz', $url->current());
+    }
+
     public function testQueryGeneration(): void
     {
         $url = new UrlGenerator(
