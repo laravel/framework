@@ -271,6 +271,21 @@ class AuthGuardTest extends TestCase
         $this->assertFalse($session->has('password_hash_default'));
     }
 
+    public function testUserFromRememberCookieStoresPasswordHashInSession()
+    {
+        [, $provider] = $this->getMocks();
+        $session = new Store('test', new ArraySessionHandler(10));
+        $guard = new SessionGuard('default', $provider, $session);
+        $hash = $guard->hashPasswordForCookie('bar');
+        $guard->setRequest(Request::create('/', 'GET', [], [$guard->getRecallerName() => 'foo|recaller|'.$hash]));
+        $provider->shouldReceive('retrieveByToken')->with('foo', 'recaller')->andReturn(new GenericUser(['id' => 'foo', 'password' => 'bar']));
+
+        $guard->user();
+
+        $this->assertTrue($guard->viaRemember());
+        $this->assertSame($hash, $session->get('password_hash_default'));
+    }
+
     public function testSessionGuardIsMacroable()
     {
         $guard = $this->getGuard();
@@ -651,8 +666,10 @@ class AuthGuardTest extends TestCase
         $user = m::mock(Authenticatable::class);
         $guard->getProvider()->shouldReceive('retrieveByToken')->once()->with('id', 'recaller')->andReturn($user);
         $user->shouldReceive('getAuthIdentifier')->once()->andReturn('bar');
-        $user->shouldReceive('getAuthPassword')->once()->andReturn('baz');
+        $user->shouldReceive('getAuthPassword')->andReturn('baz');
         $guard->getSession()->shouldReceive('put')->with($guard->getName(), 'bar')->once();
+        $guard->getSession()->shouldReceive('has')->with('password_hash_default')->andReturn(false);
+        $guard->getSession()->shouldReceive('put')->with('password_hash_default', $guard->hashPasswordForCookie('baz'))->once();
         $session->shouldReceive('regenerate')->once();
         $this->assertSame($user, $guard->user());
         $this->assertTrue($guard->viaRemember());
