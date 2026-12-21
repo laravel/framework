@@ -190,7 +190,7 @@ class MorphTo extends BelongsTo
     {
         return $keyType !== 'string'
             ? array_keys($this->dictionary[$type])
-            : array_map(function ($modelId): string {
+            : array_map(function (int|string $modelId): string {
                 return (string) $modelId;
             }, array_filter(array_keys($this->dictionary[$type])));
     }
