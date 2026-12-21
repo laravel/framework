@@ -65,7 +65,7 @@ final class RedisQueueTest extends TestCase
         $this->queue->setContainer($this->container->instance());
     }
 
-    private function getQueueRedisKey($queue = null)
+    private function getQueueRedisKey($queue = null): mixed
     {
         return (new \ReflectionMethod($this->queue, 'getQueueRedisKey'))->invoke($this->queue, $queue);
     }

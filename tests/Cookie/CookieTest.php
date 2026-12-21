@@ -330,7 +330,7 @@ final class CookieTest extends TestCase
         return new CookieJar;
     }
 
-    private function getQueuedPropertyValue(CookieJar $cookieJar)
+    private function getQueuedPropertyValue(CookieJar $cookieJar): mixed
     {
         $property = (new ReflectionObject($cookieJar))->getProperty('queued');
 
