@@ -56,6 +56,28 @@ class SupportNumberTest extends TestCase
     }
 
     #[RequiresPhpExtension('intl')]
+    public function testFormattersAreReusedWithoutLeakingConfiguration(): void
+    {
+        $this->assertSame('$1,234.57', Number::currency(1234.567, 'USD', precision: 2));
+        $this->assertSame('¥1,235', Number::currency(1234.567, 'JPY'));
+        $this->assertSame('$1,234.57', Number::currency(1234.567, 'USD', precision: 2));
+        $this->assertSame('1,234.57', Number::format(1234.567, precision: 2));
+        $this->assertSame('1,234.567', Number::format(1234.567));
+        $this->assertSame('1,234.57', Number::format(1234.567, precision: 2));
+        $this->assertSame('12.3%', Number::percentage(12.345, precision: 1));
+        $this->assertSame('12%', Number::percentage(12.345));
+        $this->assertSame('12.3%', Number::percentage(12.345, precision: 1));
+        $this->assertSame('123.456.789', Number::format(123456789, locale: 'de'));
+        $this->assertSame('123,456,789', Number::format(123456789, locale: 'en'));
+        $this->assertSame('123.456.789', Number::format(123456789, locale: 'de'));
+        $this->assertSame('10,000', Number::spell(10000, until: 10000));
+        $this->assertSame('ten thousand', Number::spell(10000));
+        $this->assertSame('first', Number::spellOrdinal(1));
+        $this->assertSame('1st', Number::ordinal(1));
+        $this->assertSame('one', Number::spell(1));
+    }
+
+    #[RequiresPhpExtension('intl')]
     public function testFormatWithDifferentLocale(): void
     {
         $this->assertSame('123,456,789', Number::format(123456789, locale: 'en'));
