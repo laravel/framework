@@ -658,7 +658,7 @@ final class QueueSqsQueueTest extends TestCase
     public function testPushProperlyPushesJobObjectOntoSqsFifoQueueWithDeduplicationId()
     {
         $calls = [];
-        FakeSqsJobWithDeduplication::createDeduplicationIdsUsing(function ($payload, $queue) use (&$calls) {
+        FakeSqsJobWithDeduplication::createDeduplicationIdsUsing(function ($payload, $queue) use (&$calls): ?string {
             $calls[] = [$payload, $queue];
 
             return $this->mockedDeduplicationId;
@@ -808,7 +808,7 @@ final class QueueSqsQueueTest extends TestCase
         // Can't reference test case property in serialized closure.
         $deduplicationId = $this->mockedDeduplicationId;
 
-        $pendingDispatch = FakeSqsJobWithDeduplication::dispatch()->onGroup($this->mockedMessageGroupId)->withDeduplicator(function ($payload, $queue) use ($deduplicationId) {
+        $pendingDispatch = FakeSqsJobWithDeduplication::dispatch()->onGroup($this->mockedMessageGroupId)->withDeduplicator(function ($payload, $queue) use ($deduplicationId): ?string {
             return $deduplicationId;
         });
 

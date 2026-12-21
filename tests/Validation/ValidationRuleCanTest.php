@@ -26,7 +26,7 @@ final class ValidationRuleCanTest extends TestCase
         Container::setInstance($this->container = new Container);
 
         $this->container->singleton(GateContract::class, function (): Gate {
-            return new Gate($this->container, function () {
+            return new Gate($this->container, function (): \stdClass {
                 return $this->user;
             });
         });
