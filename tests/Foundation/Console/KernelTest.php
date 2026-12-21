@@ -3,17 +3,28 @@
 namespace Illuminate\Tests\Foundation\Console;
 
 use Illuminate\Console\Command;
+use Illuminate\Container\Container;
 use Illuminate\Events\Dispatcher;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Console\Kernel;
 use Illuminate\Foundation\Events\Terminating;
+use Illuminate\Tests\Foundation\Console\Fixtures\CachedCommands\App\Console\Commands\DiscoveredCommand;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
+use ReflectionMethod;
+use ReflectionProperty;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\StringInput;
 
 class KernelTest extends TestCase
 {
+    protected function tearDown(): void
+    {
+        Container::setInstance(null);
+
+        parent::tearDown();
+    }
+
     public function testItDispatchesTerminatingEvent(): void
     {
         $called = [];
@@ -99,6 +110,71 @@ class KernelTest extends TestCase
         $this->assertFalse($this->getArtisan($this->makeKernel())->has('kernel-test-closure-command'));
     }
 
+    public function testDiscoverCommandsRemembersTheCommandsFoundInTheCommandPaths(): void
+    {
+        $kernel = $this->makeDiscoveringKernel();
+
+        $this->assertNull($kernel->discoveredCommands());
+
+        $this->discoverCommands($kernel);
+
+        $this->assertSame([DiscoveredCommand::class], $kernel->discoveredCommands());
+        $this->assertTrue($this->getArtisan($kernel)->has('discovered-command'));
+        $this->assertTrue($this->getArtisan($kernel)->has('route-closure-command'));
+    }
+
+    public function testDiscoverCommandsUsesTheGivenDiscoveredCommandsWithoutScanningTheCommandPaths(): void
+    {
+        $calls = 0;
+
+        Kernel::alwaysUseDiscoveredCommands(function () use (&$calls): array {
+            $calls++;
+
+            return [KernelTestCommand::class];
+        });
+
+        try {
+            $kernel = $this->makeDiscoveringKernel();
+
+            $this->discoverCommands($kernel);
+        } finally {
+            Kernel::alwaysUseDiscoveredCommands(null);
+        }
+
+        $artisan = $this->getArtisan($kernel);
+
+        $this->assertSame(1, $calls);
+        $this->assertSame([KernelTestCommand::class], $kernel->discoveredCommands());
+        $this->assertTrue($artisan->has('kernel-test-command'));
+        $this->assertFalse($artisan->has('discovered-command'));
+        $this->assertTrue($artisan->has('route-closure-command'));
+        $this->assertSame(
+            [realpath(__DIR__.'/Fixtures/CachedCommands').'/App/Console/Commands'],
+            (new ReflectionProperty($kernel, 'loadedPaths'))->getValue($kernel),
+        );
+    }
+
+    public function testRouteClosureCommandsAreRegisteredOnEveryKernelWhenUsingTheDiscoveredCommands(): void
+    {
+        $first = $this->makeDiscoveringKernel();
+        $this->discoverCommands($first);
+
+        Kernel::alwaysUseDiscoveredCommands(fn (): array => $first->discoveredCommands());
+
+        try {
+            $second = $this->makeDiscoveringKernel();
+            $this->discoverCommands($second);
+        } finally {
+            Kernel::alwaysUseDiscoveredCommands(null);
+        }
+
+        $firstClosure = $this->getArtisan($first)->get('route-closure-command');
+        $secondClosure = $this->getArtisan($second)->get('route-closure-command');
+
+        $this->assertTrue($this->getArtisan($second)->has('discovered-command'));
+        $this->assertNotSame($firstClosure, $secondClosure);
+    }
+
     protected function makeKernel(): Kernel
     {
         $app = new Application;
@@ -106,6 +182,27 @@ class KernelTest extends TestCase
         $app->instance('events', $events);
 
         return new Kernel($app, $events);
+    }
+
+    protected function makeDiscoveringKernel(): Kernel
+    {
+        $basePath = realpath(__DIR__.'/Fixtures/CachedCommands');
+
+        $app = new Application($basePath);
+        $app->useAppPath($basePath.'/App');
+        $events = new Dispatcher($app);
+        $app->instance('events', $events);
+
+        Container::setInstance($app);
+
+        return (new Kernel($app, $events))
+            ->addCommandPaths([$basePath.'/App/Console/Commands'])
+            ->addCommandRoutePaths([$basePath.'/routes/console.php']);
+    }
+
+    protected function discoverCommands(Kernel $kernel): void
+    {
+        (new ReflectionMethod($kernel, 'discoverCommands'))->invoke($kernel);
     }
 
     protected function getArtisan(Kernel $kernel)
