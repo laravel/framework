@@ -309,8 +309,8 @@ abstract class Component
 
         $values = [];
 
-        foreach (static::$methodCache[$class] as $method) {
-            $values[$method->getName()] = $this->createVariableFromMethod($method);
+        foreach (static::$methodCache[$class] as $name => $method) {
+            $values[$name] = $this->createVariableFromMethod($method);
         }
 
         return $values;
