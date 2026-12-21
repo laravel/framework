@@ -139,7 +139,7 @@ final class FoundationAuthenticationTest extends TestCase
         $this->assertAuthenticatedAs($user);
     }
 
-    protected function setupProvider(array $credentials)
+    protected function setupProvider(array $credentials): void
     {
         $user = new GenericUser([]);
 

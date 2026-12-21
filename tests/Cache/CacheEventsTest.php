@@ -309,7 +309,7 @@ final class CacheEventsTest extends TestCase
 
     private $dispatchedEvents = [];
 
-    protected function assertEventDispatched($eventClass, $properties = [])
+    protected function assertEventDispatched($eventClass, $properties = []): void
     {
         $event = array_shift($this->dispatchedEvents);
 

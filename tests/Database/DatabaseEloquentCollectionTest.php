@@ -38,7 +38,7 @@ final class DatabaseEloquentCollectionTest extends TestCase
         $this->createSchema();
     }
 
-    protected function createSchema()
+    protected function createSchema(): void
     {
         $this->schema()->create('users', function ($table): void {
             $table->increments('id');
@@ -796,7 +796,7 @@ final class DatabaseEloquentCollectionTest extends TestCase
     /**
      * Helpers...
      */
-    protected function seedData()
+    protected function seedData(): void
     {
         EloquentTestUserModel::create(['id' => 1, 'email' => 'taylorotwell@gmail.com']);
 

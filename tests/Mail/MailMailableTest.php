@@ -1291,7 +1291,7 @@ final class MailMailableTest extends TestCase
         });
     }
 
-    protected function stubMailer()
+    protected function stubMailer(): void
     {
         Container::getInstance()->instance('mailer', new class
         {

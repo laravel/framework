@@ -34,7 +34,7 @@ final class ConfigPublishCommandTest extends TestCase
     }
 
     #[\Override]
-    protected function resolveApplicationConfiguration($app)
+    protected function resolveApplicationConfiguration($app): void
     {
         $app->instance(LoadConfiguration::class, new LoadConfiguration());
 

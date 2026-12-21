@@ -32,7 +32,7 @@ final class EloquentModelEncryptedCastingTest extends DatabaseTestCase
         Model::$encrypter = null;
     }
 
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         Schema::create('encrypted_casts', function (Blueprint $table): void {
             $table->increments('id');

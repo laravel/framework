@@ -224,7 +224,7 @@ final class RateLimitedTest extends TestCase
         $this->assertJobWasReleasedAfter(RateLimitedSerializedPropertyTestJob::class, 60);
     }
 
-    protected function assertJobRanSuccessfully($class)
+    protected function assertJobRanSuccessfully($class): void
     {
         $class::$handled = false;
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);
@@ -240,7 +240,7 @@ final class RateLimitedTest extends TestCase
         $this->assertTrue($class::$handled);
     }
 
-    protected function assertJobWasReleased($class)
+    protected function assertJobWasReleased($class): void
     {
         $class::$handled = false;
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);
@@ -256,7 +256,7 @@ final class RateLimitedTest extends TestCase
         $this->assertFalse($class::$handled);
     }
 
-    protected function assertJobWasReleasedAfter($class, $releaseAfter)
+    protected function assertJobWasReleasedAfter($class, $releaseAfter): void
     {
         $class::$handled = false;
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);
@@ -273,7 +273,7 @@ final class RateLimitedTest extends TestCase
         $this->assertFalse($class::$handled);
     }
 
-    protected function assertJobWasSkipped($class)
+    protected function assertJobWasSkipped($class): void
     {
         $class::$handled = false;
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);

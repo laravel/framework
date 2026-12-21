@@ -37,7 +37,7 @@ final class DatabaseTransactionsTest extends TestCase
         $this->createSchema();
     }
 
-    protected function createSchema()
+    protected function createSchema(): void
     {
         foreach (['default', 'second_connection'] as $connection) {
             $this->schema($connection)->create('users', function ($table): void {

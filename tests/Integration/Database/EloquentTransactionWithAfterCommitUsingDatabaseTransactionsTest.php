@@ -32,7 +32,7 @@ final class EloquentTransactionWithAfterCommitUsingDatabaseTransactionsTest exte
         }
     }
 
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $connection = $app->make('config')->get('database.default');
 

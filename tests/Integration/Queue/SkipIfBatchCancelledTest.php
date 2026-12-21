@@ -28,17 +28,17 @@ final class SkipIfBatchCancelledTest extends TestCase
         $this->assertJobWasSkipped($afterCancelled);
     }
 
-    protected function assertJobRanSuccessfully($class)
+    protected function assertJobRanSuccessfully($class): void
     {
         $this->assertJobHandled($class, true);
     }
 
-    protected function assertJobWasSkipped($class)
+    protected function assertJobWasSkipped($class): void
     {
         $this->assertJobHandled($class, false);
     }
 
-    protected function assertJobHandled($class, $expectedHandledValue)
+    protected function assertJobHandled($class, $expectedHandledValue): void
     {
         $class::$handled = false;
         $instance = new CallQueuedHandler(new Dispatcher($this->app), $this->app);

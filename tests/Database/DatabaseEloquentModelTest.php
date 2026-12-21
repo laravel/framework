@@ -3003,7 +3003,7 @@ final class DatabaseEloquentModelTest extends TestCase
         }
     }
 
-    protected function addMockConnection($model)
+    protected function addMockConnection($model): void
     {
         $resolver = Double::for(ConnectionResolverInterface::class);
         $model->setConnectionResolver($resolver);

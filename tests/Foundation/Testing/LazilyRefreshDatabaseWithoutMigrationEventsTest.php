@@ -38,7 +38,7 @@ final class LazilyRefreshDatabaseWithoutMigrationEventsTest extends TestCase
         RefreshDatabaseState::$migrated = false;
     }
 
-    protected function refreshApplication()
+    protected function refreshApplication(): void
     {
         $this->app = Testbench::create(
             basePath: package_path('vendor/orchestra/testbench-core/laravel'),

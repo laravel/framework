@@ -39,7 +39,7 @@ final class RefreshDatabaseTest extends TestCase
         RefreshDatabaseState::$inMemoryConnections = [];
     }
 
-    protected function refreshApplication()
+    protected function refreshApplication(): void
     {
         $this->app = Testbench::create(
             basePath: package_path('vendor/orchestra/testbench-core/laravel'),

@@ -257,7 +257,7 @@ final class AuthenticateMiddlewareTest extends TestCase
      *
      * @throws \Illuminate\Auth\AuthenticationException
      */
-    protected function authenticate(...$guards)
+    protected function authenticate(...$guards): void
     {
         $request = Request::create('/');
 
