@@ -11,7 +11,7 @@ use Illuminate\Support\Sleep;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-class SupportLazyCollectionIsLazyTest extends TestCase
+final class SupportLazyCollectionIsLazyTest extends TestCase
 {
     use Concerns\CountsEnumerations;
 

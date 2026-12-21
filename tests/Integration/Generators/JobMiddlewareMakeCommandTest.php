@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Generators;
 
-class JobMiddlewareMakeCommandTest extends TestCase
+final class JobMiddlewareMakeCommandTest extends TestCase
 {
     protected $files = [
         'app/Jobs/Middleware/Foo.php',

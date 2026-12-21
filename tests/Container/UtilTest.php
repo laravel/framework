@@ -7,7 +7,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionParameter;
 use stdClass;
 
-class UtilTest extends TestCase
+final class UtilTest extends TestCase
 {
     public function testUnwrapIfClosure(): void
     {

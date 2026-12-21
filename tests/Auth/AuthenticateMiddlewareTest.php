@@ -16,7 +16,7 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-class AuthenticateMiddlewareTest extends TestCase
+final class AuthenticateMiddlewareTest extends TestCase
 {
     use VerifiesDoubles;
 

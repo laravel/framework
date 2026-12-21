@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Artisan;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\TestWith;
 
-class CallCommandsTest extends TestCase
+final class CallCommandsTest extends TestCase
 {
     protected function setUp(): void
     {

@@ -8,7 +8,7 @@ use stdClass;
 
 use function count;
 
-class OnceTest extends TestCase
+final class OnceTest extends TestCase
 {
     protected function tearDown(): void
     {

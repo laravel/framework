@@ -11,7 +11,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class SessionManagerTest extends TestCase
+final class SessionManagerTest extends TestCase
 {
     use VerifiesDoubles;
 

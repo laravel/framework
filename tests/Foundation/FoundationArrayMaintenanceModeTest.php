@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Foundation;
 use Illuminate\Foundation\ArrayMaintenanceMode;
 use PHPUnit\Framework\TestCase;
 
-class FoundationArrayMaintenanceModeTest extends TestCase
+final class FoundationArrayMaintenanceModeTest extends TestCase
 {
     public function test_it_determines_whether_maintenance_mode_is_active(): void
     {

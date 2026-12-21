@@ -8,7 +8,7 @@ use Illuminate\Tests\Console\Concerns\CreatesAnsweredOutputStyles;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Output\BufferedOutput;
 
-class ComponentsTest extends TestCase
+final class ComponentsTest extends TestCase
 {
     use CreatesAnsweredOutputStyles;
 

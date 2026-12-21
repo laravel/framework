@@ -70,7 +70,7 @@ use function strlen;
 
 #[WithMigration]
 #[WithMigration('laravel', 'queue')]
-class ExceptionReportingTest extends TestCase
+final class ExceptionReportingTest extends TestCase
 {
     use LazilyRefreshDatabase, WithConsoleEvents;
 

@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 use function is_null;
 
-class CommandSchedulingTest extends TestCase
+final class CommandSchedulingTest extends TestCase
 {
     /**
      * Each run of this test is assigned a random ID to ensure that separate runs

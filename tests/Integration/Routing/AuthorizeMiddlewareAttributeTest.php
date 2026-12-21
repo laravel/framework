@@ -6,7 +6,7 @@ use Illuminate\Routing\Attributes\Controllers\Authorize;
 use Illuminate\Support\Facades\Route;
 use Orchestra\Testbench\TestCase;
 
-class AuthorizeMiddlewareAttributeTest extends TestCase
+final class AuthorizeMiddlewareAttributeTest extends TestCase
 {
     public function test_attribute_is_respected(): void
     {

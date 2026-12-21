@@ -19,7 +19,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use Orchestra\Testbench\TestCase;
 
-class RateLimitedTest extends TestCase
+final class RateLimitedTest extends TestCase
 {
     use VerifiesDoubles;
 

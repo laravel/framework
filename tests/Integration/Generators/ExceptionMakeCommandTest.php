@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Generators;
 
-class ExceptionMakeCommandTest extends TestCase
+final class ExceptionMakeCommandTest extends TestCase
 {
     protected $files = [
         'app/Exceptions/FooException.php',

@@ -6,7 +6,7 @@ use Illuminate\Foundation\Console\AboutCommand;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class AboutCommandTest extends TestCase
+final class AboutCommandTest extends TestCase
 {
     /**
      * @param  \Closure(bool):mixed  $format

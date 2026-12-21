@@ -14,7 +14,7 @@ use Illuminate\Tests\Console\Fixtures\FakeEventMutex;
 use Orchestra\Testbench\TestCase;
 use Throwable;
 
-class EventPingTest extends TestCase
+final class EventPingTest extends TestCase
 {
     public function testPingRescuesTransferExceptions(): void
     {

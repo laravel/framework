@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Orchestra\Testbench\TestCase;
 
-class LoggingIntegrationTest extends TestCase
+final class LoggingIntegrationTest extends TestCase
 {
     public function testLoggingCanBeRunWithoutEncounteringExceptions(): void
     {

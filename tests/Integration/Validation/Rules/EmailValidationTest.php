@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 
 use function sprintf;
 
-class EmailValidationTest extends TestCase
+final class EmailValidationTest extends TestCase
 {
     #[TestWith(['0'])]
     #[TestWith(['.'])]

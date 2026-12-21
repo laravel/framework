@@ -12,7 +12,7 @@ use function Illuminate\Support\enum_value;
 
 include_once 'Fixtures/Enums.php';
 
-class SupportEnumValueFunctionTest extends TestCase
+final class SupportEnumValueFunctionTest extends TestCase
 {
     #[DataProvider('scalarDataProvider')]
     public function test_it_can_handle_enum_value($given, $expected): void

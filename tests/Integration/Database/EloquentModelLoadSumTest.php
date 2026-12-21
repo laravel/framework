@@ -10,7 +10,7 @@ use Illuminate\Tests\Database\Fixtures\Models\LoadAggregate\Related1;
 use Illuminate\Tests\Database\Fixtures\Models\LoadAggregate\Related2;
 use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
-class EloquentModelLoadSumTest extends DatabaseTestCase
+final class EloquentModelLoadSumTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

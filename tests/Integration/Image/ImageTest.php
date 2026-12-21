@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use function strlen;
 
 #[RequiresPhpExtension('gd')]
-class ImageTest extends TestCase
+final class ImageTest extends TestCase
 {
     public function test_cover_and_to_bytes(): void
     {

@@ -10,7 +10,7 @@ require_once __DIR__.'/Fixtures/EloquentPivotWithoutTimestamp/Models.php';
 
 #[WithConfig('auth.providers.users.model', App\User::class)]
 #[WithMigration]
-class EloquentPivotWithoutTimestampTest extends DatabaseTestCase
+final class EloquentPivotWithoutTimestampTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

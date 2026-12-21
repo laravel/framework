@@ -51,7 +51,7 @@ use Illuminate\Tests\Integration\Http\Fixtures\Subscription;
 use LogicException;
 use Orchestra\Testbench\TestCase;
 
-class ResourceTest extends TestCase
+final class ResourceTest extends TestCase
 {
     public function testResourceMayBeConvetedToArray(): void
     {

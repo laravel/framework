@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 
 #[RequiresPhpExtension('memcached')]
-class CacheMemcachedStoreTest extends TestCase
+final class CacheMemcachedStoreTest extends TestCase
 {
     use VerifiesDoubles;
 

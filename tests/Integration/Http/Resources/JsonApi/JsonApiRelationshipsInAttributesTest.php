@@ -8,7 +8,7 @@ use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\GuestPostResour
 use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\Post;
 use Illuminate\Tests\Integration\Http\Resources\JsonApi\Fixtures\User;
 
-class JsonApiRelationshipsInAttributesTest extends TestCase
+final class JsonApiRelationshipsInAttributesTest extends TestCase
 {
     /** {@inheritdoc} */
     #[\Override]

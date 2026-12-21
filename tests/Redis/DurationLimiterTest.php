@@ -8,7 +8,7 @@ use Illuminate\Redis\Limiters\DurationLimiter;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
-class DurationLimiterTest extends TestCase
+final class DurationLimiterTest extends TestCase
 {
     use InteractsWithRedis;
 

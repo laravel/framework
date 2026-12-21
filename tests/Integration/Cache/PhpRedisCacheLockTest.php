@@ -12,7 +12,7 @@ use Redis;
 
 use function defined;
 
-class PhpRedisCacheLockTest extends TestCase
+final class PhpRedisCacheLockTest extends TestCase
 {
     use InteractsWithRedis;
 

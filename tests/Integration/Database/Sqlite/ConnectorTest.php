@@ -8,7 +8,7 @@ use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 use Orchestra\Testbench\Attributes\RequiresDatabase;
 
 #[RequiresDatabase('sqlite')]
-class ConnectorTest extends DatabaseTestCase
+final class ConnectorTest extends DatabaseTestCase
 {
     private string $databasePath;
 

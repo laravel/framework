@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\NullOutput;
 
-class ClearCommandTest extends TestCase
+final class ClearCommandTest extends TestCase
 {
     use VerifiesDoubles;
 

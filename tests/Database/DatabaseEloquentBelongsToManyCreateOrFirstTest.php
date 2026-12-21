@@ -12,7 +12,7 @@ use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentBelongsToManyCreateOrFirstTest extends TestCase
+final class DatabaseEloquentBelongsToManyCreateOrFirstTest extends TestCase
 {
     protected function setUp(): void
     {

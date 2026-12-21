@@ -11,7 +11,7 @@ use PDOException;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
-class DatabaseTransactionsTest extends TestCase
+final class DatabaseTransactionsTest extends TestCase
 {
     use VerifiesDoubles;
 

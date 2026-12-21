@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Cache;
 use Orchestra\Testbench\Attributes\WithConfig;
 
 #[WithConfig('cache.default', 'file')]
-class FileCacheFunnelTest extends CacheFunnelTestCase
+final class FileCacheFunnelTest extends CacheFunnelTestCase
 {
     protected function cache(): Repository
     {

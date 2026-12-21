@@ -10,7 +10,7 @@ use Illuminate\Support\Carbon;
 use PDO;
 use PHPUnit\Framework\TestCase;
 
-class QueryDurationThresholdTest extends TestCase
+final class QueryDurationThresholdTest extends TestCase
 {
     /**
      * @var \Illuminate\Support\Carbon

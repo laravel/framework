@@ -6,7 +6,7 @@ use Illuminate\Database\ConnectionResolverInterface;
 use Illuminate\Database\DatabaseManager;
 use Orchestra\Testbench\TestCase;
 
-class CoreContainerAliasesTest extends TestCase
+final class CoreContainerAliasesTest extends TestCase
 {
     public function testItCanResolveCoreContainerAliases(): void
     {

@@ -6,7 +6,7 @@ use Illuminate\Config\Repository;
 use Illuminate\Container\Container;
 use PHPUnit\Framework\TestCase;
 
-class ContextualBindingTest extends TestCase
+final class ContextualBindingTest extends TestCase
 {
     public function testContainerCanInjectDifferentImplementationsDependingOnContext(): void
     {

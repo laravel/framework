@@ -13,7 +13,7 @@ use Illuminate\Support\Testing\Fakes\MailFake;
 use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\TestCase;
 
-class SupportTestingMailFakeTest extends TestCase
+final class SupportTestingMailFakeTest extends TestCase
 {
     private ?MailManager $mailManager = null;
 

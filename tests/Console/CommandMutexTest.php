@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\NullOutput;
 
-class CommandMutexTest extends TestCase
+final class CommandMutexTest extends TestCase
 {
     /**
      * @var Command

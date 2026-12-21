@@ -14,7 +14,7 @@ use JMac\Testing\Matching\Argument;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-class NotificationBroadcastChannelTest extends TestCase
+final class NotificationBroadcastChannelTest extends TestCase
 {
     use VerifiesDoubles;
 

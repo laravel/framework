@@ -12,7 +12,7 @@ use Symfony\Component\Console\Output\ConsoleOutput;
 
 use function func_get_args;
 
-class CommandDurationThresholdTest extends TestCase
+final class CommandDurationThresholdTest extends TestCase
 {
     public function testItCanHandleExceedingCommandDuration(): void
     {

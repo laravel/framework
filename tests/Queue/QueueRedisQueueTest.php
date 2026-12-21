@@ -14,7 +14,7 @@ use JMac\Testing\Matching\Argument;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 
-class QueueRedisQueueTest extends TestCase
+final class QueueRedisQueueTest extends TestCase
 {
     use VerifiesDoubles;
 

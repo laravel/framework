@@ -21,7 +21,7 @@ use RuntimeException;
 
 use function sprintf;
 
-class HandleExceptionsTest extends TestCase
+final class HandleExceptionsTest extends TestCase
 {
     use VerifiesDoubles;
 

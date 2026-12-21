@@ -18,7 +18,7 @@ use Illuminate\Testing\Assert;
 use Illuminate\Tests\Mail\Fixtures\GreetingMailable;
 use Orchestra\Testbench\TestCase;
 
-class SendingNotificationsWithLocaleTest extends TestCase
+final class SendingNotificationsWithLocaleTest extends TestCase
 {
     protected function defineEnvironment($app): void
     {

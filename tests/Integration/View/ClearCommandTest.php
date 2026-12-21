@@ -6,7 +6,7 @@ use Illuminate\Foundation\Console\ViewClearCommand;
 use Illuminate\Support\Facades\File;
 use Orchestra\Testbench\TestCase;
 
-class ClearCommandTest extends TestCase
+final class ClearCommandTest extends TestCase
 {
     public function test_clear_view_command_should_remove_parallel_test_directories(): void
     {

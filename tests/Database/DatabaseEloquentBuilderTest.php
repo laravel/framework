@@ -34,7 +34,7 @@ use stdClass;
 use function array_key_exists;
 use function count;
 
-class DatabaseEloquentBuilderTest extends TestCase
+final class DatabaseEloquentBuilderTest extends TestCase
 {
     use RestoresConnectionResolver;
     use VerifiesDoubles;

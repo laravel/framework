@@ -12,7 +12,7 @@ use Jose\Component\Encryption\JWEDecrypter;
 use Jose\Component\Encryption\Serializer\CompactSerializer;
 use PHPUnit\Framework\TestCase;
 
-class MercureChannelEncrypterTest extends TestCase
+final class MercureChannelEncrypterTest extends TestCase
 {
     protected function key(): string
     {

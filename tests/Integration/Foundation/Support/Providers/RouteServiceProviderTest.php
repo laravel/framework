@@ -12,7 +12,7 @@ use Orchestra\Testbench\Attributes\WithConfig;
 use Orchestra\Testbench\TestCase;
 
 #[WithConfig('filesystems.disks.local.serve', false)]
-class RouteServiceProviderTest extends TestCase
+final class RouteServiceProviderTest extends TestCase
 {
     /**
      * Resolve application implementation.

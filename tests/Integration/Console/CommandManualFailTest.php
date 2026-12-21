@@ -7,7 +7,7 @@ use Illuminate\Console\Command;
 use Illuminate\Console\ManuallyFailedException;
 use Orchestra\Testbench\TestCase;
 
-class CommandManualFailTest extends TestCase
+final class CommandManualFailTest extends TestCase
 {
     protected function setUp(): void
     {

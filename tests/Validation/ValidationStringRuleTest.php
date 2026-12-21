@@ -9,7 +9,7 @@ use Illuminate\Validation\Rules\StringRule;
 use Illuminate\Validation\Validator;
 use PHPUnit\Framework\TestCase;
 
-class ValidationStringRuleTest extends TestCase
+final class ValidationStringRuleTest extends TestCase
 {
     public function testDefaultStringRule(): void
     {

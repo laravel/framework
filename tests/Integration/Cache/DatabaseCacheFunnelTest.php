@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Cache;
 use Orchestra\Testbench\Attributes\WithMigration;
 
 #[WithMigration('cache')]
-class DatabaseCacheFunnelTest extends CacheFunnelTestCase
+final class DatabaseCacheFunnelTest extends CacheFunnelTestCase
 {
     use LazilyRefreshDatabase;
 

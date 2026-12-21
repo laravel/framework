@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model as Eloquent;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentWithCastsTest extends TestCase
+final class DatabaseEloquentWithCastsTest extends TestCase
 {
     protected function setUp(): void
     {

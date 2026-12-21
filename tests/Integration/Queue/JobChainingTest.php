@@ -17,7 +17,7 @@ use Orchestra\Testbench\Attributes\WithMigration;
 
 #[WithMigration]
 #[WithMigration('queue')]
-class JobChainingTest extends QueueTestCase
+final class JobChainingTest extends QueueTestCase
 {
     use DatabaseMigrations;
 

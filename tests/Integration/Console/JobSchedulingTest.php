@@ -9,7 +9,7 @@ use Illuminate\Queue\InteractsWithQueue;
 use Illuminate\Support\Facades\Queue;
 use Orchestra\Testbench\TestCase;
 
-class JobSchedulingTest extends TestCase
+final class JobSchedulingTest extends TestCase
 {
     public function testJobQueuingRespectsJobQueue(): void
     {

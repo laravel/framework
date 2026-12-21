@@ -11,7 +11,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class ConsoleScheduledEventTest extends TestCase
+final class ConsoleScheduledEventTest extends TestCase
 {
     use VerifiesDoubles;
 

@@ -11,7 +11,7 @@ use Illuminate\Support\Testing\Fakes\PendingMailFake;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-class SupportReflectorTest extends TestCase
+final class SupportReflectorTest extends TestCase
 {
     public function testGetClassName(): void
     {

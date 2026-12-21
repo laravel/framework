@@ -23,7 +23,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentRelationshipsTest extends TestCase
+final class DatabaseEloquentRelationshipsTest extends TestCase
 {
     use RestoresConnectionResolver;
     use VerifiesDoubles;

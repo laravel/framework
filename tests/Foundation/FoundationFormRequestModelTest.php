@@ -17,7 +17,7 @@ use Illuminate\Tests\Foundation\Fixtures\Models\BlogPost;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class FoundationFormRequestModelTest extends TestCase
+final class FoundationFormRequestModelTest extends TestCase
 {
     protected $db;
 

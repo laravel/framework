@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\NullOutput;
 
-class DatabaseMigrationRollbackCommandTest extends TestCase
+final class DatabaseMigrationRollbackCommandTest extends TestCase
 {
     use VerifiesDoubles;
 

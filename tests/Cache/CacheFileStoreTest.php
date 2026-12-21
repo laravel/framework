@@ -19,7 +19,7 @@ use RuntimeException;
 use function dirname;
 use function strlen;
 
-class CacheFileStoreTest extends TestCase
+final class CacheFileStoreTest extends TestCase
 {
     use VerifiesDoubles;
 

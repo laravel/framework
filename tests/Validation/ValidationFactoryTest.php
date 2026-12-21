@@ -11,7 +11,7 @@ use Illuminate\Validation\Validator;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
-class ValidationFactoryTest extends TestCase
+final class ValidationFactoryTest extends TestCase
 {
     protected function tearDown(): void
     {

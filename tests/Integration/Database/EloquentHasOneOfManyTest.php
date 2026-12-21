@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
-class EloquentHasOneOfManyTest extends DatabaseTestCase
+final class EloquentHasOneOfManyTest extends DatabaseTestCase
 {
     public $retrievedLogins;
 

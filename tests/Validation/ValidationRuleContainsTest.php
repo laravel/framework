@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 include_once 'Fixtures/Enums.php';
 
-class ValidationRuleContainsTest extends TestCase
+final class ValidationRuleContainsTest extends TestCase
 {
     public function testItCorrectlyFormatsAStringVersionOfTheRule(): void
     {

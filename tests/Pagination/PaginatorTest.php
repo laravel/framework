@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Pagination;
 use Illuminate\Pagination\Paginator;
 use PHPUnit\Framework\TestCase;
 
-class PaginatorTest extends TestCase
+final class PaginatorTest extends TestCase
 {
     public function testSimplePaginatorReturnsRelevantContextInformation(): void
     {

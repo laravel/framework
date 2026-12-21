@@ -14,7 +14,7 @@ use Illuminate\Support\Carbon;
 use PDO;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentRelationTest extends TestCase
+final class DatabaseEloquentRelationTest extends TestCase
 {
     public function testGetKeysSortsUniqueIntegerKeysAndPreservesTheirFirstPositions(): void
     {

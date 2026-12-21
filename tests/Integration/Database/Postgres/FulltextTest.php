@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 
 #[RequiresOperatingSystem('Linux|Darwin')]
 #[RequiresPhpExtension('pdo_pgsql')]
-class FulltextTest extends PostgresTestCase
+final class FulltextTest extends PostgresTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

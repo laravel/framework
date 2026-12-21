@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Auth;
 use Illuminate\Auth\Middleware\EnsureEmailIsVerified;
 use PHPUnit\Framework\TestCase;
 
-class EnsureEmailIsVerifiedTest extends TestCase
+final class EnsureEmailIsVerifiedTest extends TestCase
 {
     public function testItCanGenerateDefinitionViaStaticMethod(): void
     {

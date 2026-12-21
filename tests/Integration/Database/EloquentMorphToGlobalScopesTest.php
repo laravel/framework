@@ -12,7 +12,7 @@ use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use WeakReference;
 
-class EloquentMorphToGlobalScopesTest extends DatabaseTestCase
+final class EloquentMorphToGlobalScopesTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

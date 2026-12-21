@@ -25,7 +25,7 @@ use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mailer\Transport\TransportInterface;
 
-class MailableQueuedTest extends TestCase
+final class MailableQueuedTest extends TestCase
 {
     use VerifiesDoubles;
 

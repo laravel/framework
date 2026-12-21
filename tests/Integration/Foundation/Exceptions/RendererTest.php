@@ -11,7 +11,7 @@ use Orchestra\Testbench\Attributes\WithConfig;
 use Orchestra\Testbench\TestCase;
 use RuntimeException;
 
-class RendererTest extends TestCase
+final class RendererTest extends TestCase
 {
     protected function defineRoutes($router): void
     {

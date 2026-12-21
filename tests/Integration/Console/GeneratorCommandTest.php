@@ -6,7 +6,7 @@ use Orchestra\Testbench\Concerns\InteractsWithPublishedFiles;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class GeneratorCommandTest extends TestCase
+final class GeneratorCommandTest extends TestCase
 {
     use InteractsWithPublishedFiles;
 

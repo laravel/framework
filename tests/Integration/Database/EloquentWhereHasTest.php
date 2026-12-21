@@ -12,7 +12,7 @@ use Illuminate\Tests\Database\Fixtures\Models\Comment;
 use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class EloquentWhereHasTest extends DatabaseTestCase
+final class EloquentWhereHasTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

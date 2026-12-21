@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Generators;
 
-class ClassMakeCommandTest extends TestCase
+final class ClassMakeCommandTest extends TestCase
 {
     protected array $files = [
         'app/Reverb.php',

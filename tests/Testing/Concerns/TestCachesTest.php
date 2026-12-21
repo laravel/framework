@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionProperty;
 
-class TestCachesTest extends TestCase
+final class TestCachesTest extends TestCase
 {
     protected function setUp(): void
     {

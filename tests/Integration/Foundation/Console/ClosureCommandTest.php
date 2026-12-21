@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Integration\Foundation\Console;
 use Illuminate\Support\Facades\Artisan;
 use Orchestra\Testbench\TestCase;
 
-class ClosureCommandTest extends TestCase
+final class ClosureCommandTest extends TestCase
 {
     /** {@inheritDoc} */
     #[\Override]

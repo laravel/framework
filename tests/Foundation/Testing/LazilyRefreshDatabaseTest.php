@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 
 use function Orchestra\Testbench\package_path;
 
-class LazilyRefreshDatabaseTest extends TestCase
+final class LazilyRefreshDatabaseTest extends TestCase
 {
     use ApplicationTestingHooks;
     use InteractsWithConsole;

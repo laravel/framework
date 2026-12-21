@@ -9,7 +9,7 @@ use Illuminate\Foundation\Bootstrap\LoadConfiguration;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-class LoadConfigurationTest extends TestCase
+final class LoadConfigurationTest extends TestCase
 {
     public function testLoadsBaseConfiguration(): void
     {

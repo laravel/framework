@@ -12,7 +12,7 @@ use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
 require_once __DIR__.'/Fixtures/PusherStub.php';
 
-class PusherBroadcasterTest extends TestCase
+final class PusherBroadcasterTest extends TestCase
 {
     use VerifiesDoubles;
 

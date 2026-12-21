@@ -10,7 +10,7 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use JMac\Testing\Matching\Argument;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentCollectionQueueableTest extends TestCase
+final class DatabaseEloquentCollectionQueueableTest extends TestCase
 {
     use VerifiesDoubles;
 

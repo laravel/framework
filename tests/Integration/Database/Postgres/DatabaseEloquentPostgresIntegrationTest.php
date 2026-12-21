@@ -7,7 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-class DatabaseEloquentPostgresIntegrationTest extends PostgresTestCase
+final class DatabaseEloquentPostgresIntegrationTest extends PostgresTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

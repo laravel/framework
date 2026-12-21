@@ -43,7 +43,7 @@ use function is_array;
 use function is_callable;
 use function is_string;
 
-class QueueSqsQueueTest extends TestCase
+final class QueueSqsQueueTest extends TestCase
 {
     use VerifiesDoubles;
 

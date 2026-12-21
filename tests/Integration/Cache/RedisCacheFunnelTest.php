@@ -6,7 +6,7 @@ use Illuminate\Contracts\Cache\Repository;
 use Illuminate\Foundation\Testing\Concerns\InteractsWithRedis;
 use Illuminate\Support\Facades\Cache;
 
-class RedisCacheFunnelTest extends CacheFunnelTestCase
+final class RedisCacheFunnelTest extends CacheFunnelTestCase
 {
     use InteractsWithRedis;
 

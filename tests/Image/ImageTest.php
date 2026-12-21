@@ -28,7 +28,7 @@ use PHPUnit\Framework\TestCase;
 
 use function in_array;
 
-class ImageTest extends TestCase
+final class ImageTest extends TestCase
 {
     public function test_cover_returns_new_instance(): void
     {

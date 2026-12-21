@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
-class EloquentModelCustomEventsTest extends DatabaseTestCase
+final class EloquentModelCustomEventsTest extends DatabaseTestCase
 {
     protected function setUp(): void
     {

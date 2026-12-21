@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Mail;
 use Illuminate\Support\Facades\Queue;
 use Orchestra\Testbench\TestCase;
 
-class SendingQueuedMailTest extends TestCase
+final class SendingQueuedMailTest extends TestCase
 {
     protected function defineEnvironment($app): void
     {

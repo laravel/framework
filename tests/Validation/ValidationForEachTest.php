@@ -8,7 +8,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\Validator;
 use PHPUnit\Framework\TestCase;
 
-class ValidationForEachTest extends TestCase
+final class ValidationForEachTest extends TestCase
 {
     public function testForEachCallbacksCanProperlySegmentRules(): void
     {

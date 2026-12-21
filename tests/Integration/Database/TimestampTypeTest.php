@@ -6,7 +6,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Orchestra\Testbench\Attributes\RequiresDatabase;
 
-class TimestampTypeTest extends DatabaseTestCase
+final class TimestampTypeTest extends DatabaseTestCase
 {
     public function testChangeDatetimeColumnToTimestampColumn(): void
     {

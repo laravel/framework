@@ -18,7 +18,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\TestCase;
 
-class SupportTestingBusFakeTest extends TestCase
+final class SupportTestingBusFakeTest extends TestCase
 {
     use VerifiesDoubles;
 

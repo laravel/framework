@@ -12,7 +12,7 @@ use Illuminate\Http\Response;
 use Illuminate\Session\Middleware\StartSession;
 use Orchestra\Testbench\TestCase;
 
-class RequirePasswordTest extends TestCase
+final class RequirePasswordTest extends TestCase
 {
     public function testItCanGenerateDefinitionViaStaticMethod(): void
     {

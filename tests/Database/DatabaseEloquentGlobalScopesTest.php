@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Scope;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentGlobalScopesTest extends TestCase
+final class DatabaseEloquentGlobalScopesTest extends TestCase
 {
     protected function setUp(): void
     {

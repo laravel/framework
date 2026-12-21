@@ -13,7 +13,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class QueueSqsJobTest extends TestCase
+final class QueueSqsJobTest extends TestCase
 {
     use VerifiesDoubles;
 

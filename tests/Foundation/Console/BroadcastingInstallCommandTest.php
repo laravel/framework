@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 
-class BroadcastingInstallCommandTest extends TestCase
+final class BroadcastingInstallCommandTest extends TestCase
 {
     protected $basePath;
 

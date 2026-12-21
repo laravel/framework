@@ -8,7 +8,7 @@ use Illuminate\Cache\Repository;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\TestCase;
 
-class CacheRateLimiterTest extends TestCase
+final class CacheRateLimiterTest extends TestCase
 {
     protected Repository $cache;
 

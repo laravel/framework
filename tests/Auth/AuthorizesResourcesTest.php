@@ -10,7 +10,7 @@ use Illuminate\Routing\Controller;
 use Illuminate\Routing\Router;
 use PHPUnit\Framework\TestCase;
 
-class AuthorizesResourcesTest extends TestCase
+final class AuthorizesResourcesTest extends TestCase
 {
     public function testCreateMethod(): void
     {

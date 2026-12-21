@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 
 #[RequiresPhpExtension('memcached')]
-class CacheMemcachedLockTest extends TestCase
+final class CacheMemcachedLockTest extends TestCase
 {
     public function testIsLockedReturnsFalseWhenNotFound(): void
     {

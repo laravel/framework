@@ -7,7 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Tests\Database\Fixtures\Models\Guarded\Post;
 
-class EloquentPaginateTest extends DatabaseTestCase
+final class EloquentPaginateTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

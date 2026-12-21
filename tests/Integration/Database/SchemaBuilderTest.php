@@ -13,7 +13,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use function in_array;
 use function is_null;
 
-class SchemaBuilderTest extends DatabaseTestCase
+final class SchemaBuilderTest extends DatabaseTestCase
 {
     protected function destroyDatabaseMigrations(): void
     {

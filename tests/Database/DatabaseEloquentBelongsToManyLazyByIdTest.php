@@ -6,7 +6,7 @@ use Illuminate\Database\Capsule\Manager as DB;
 use Illuminate\Database\Eloquent\Model as Eloquent;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentBelongsToManyLazyByIdTest extends TestCase
+final class DatabaseEloquentBelongsToManyLazyByIdTest extends TestCase
 {
     protected function setUp(): void
     {

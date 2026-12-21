@@ -16,7 +16,7 @@ use PHPUnit\Framework\TestCase;
 
 use function Orchestra\Testbench\phpunit_version_compare;
 
-class DatabaseEloquentCollectionTest extends TestCase
+final class DatabaseEloquentCollectionTest extends TestCase
 {
     use VerifiesDoubles;
 

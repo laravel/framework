@@ -6,7 +6,7 @@ use Illuminate\Console\Events\ScheduleResumed;
 use Illuminate\Support\Facades\Event;
 use Orchestra\Testbench\TestCase;
 
-class ScheduleResumeCommandTest extends TestCase
+final class ScheduleResumeCommandTest extends TestCase
 {
     public function testDispatchesEvent(): void
     {

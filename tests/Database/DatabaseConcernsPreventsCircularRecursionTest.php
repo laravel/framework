@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Database;
 use Illuminate\Database\Eloquent\Concerns\PreventsCircularRecursion;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseConcernsPreventsCircularRecursionTest extends TestCase
+final class DatabaseConcernsPreventsCircularRecursionTest extends TestCase
 {
     protected function setUp(): void
     {

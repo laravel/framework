@@ -10,7 +10,7 @@ use Orchestra\Testbench\Attributes\WithMigration;
 use Orchestra\Testbench\Factories\UserFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class MailableWithoutSecuredEncodingTest extends MailableTestCase
+final class MailableWithoutSecuredEncodingTest extends MailableTestCase
 {
     use LazilyRefreshDatabase;
 

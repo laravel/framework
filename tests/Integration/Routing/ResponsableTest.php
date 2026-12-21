@@ -6,7 +6,7 @@ use Illuminate\Contracts\Support\Responsable;
 use Illuminate\Support\Facades\Route;
 use Orchestra\Testbench\TestCase;
 
-class ResponsableTest extends TestCase
+final class ResponsableTest extends TestCase
 {
     public function testResponsableObjectsAreRendered(): void
     {

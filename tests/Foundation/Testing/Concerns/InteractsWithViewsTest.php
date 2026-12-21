@@ -7,7 +7,7 @@ use Illuminate\Testing\TestComponent;
 use Illuminate\View\Component;
 use Orchestra\Testbench\TestCase;
 
-class InteractsWithViewsTest extends TestCase
+final class InteractsWithViewsTest extends TestCase
 {
     use InteractsWithViews;
 

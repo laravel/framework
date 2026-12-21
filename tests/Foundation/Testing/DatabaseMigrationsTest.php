@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
 
 use function Orchestra\Testbench\package_path;
 
-class DatabaseMigrationsTest extends TestCase
+final class DatabaseMigrationsTest extends TestCase
 {
     use ApplicationTestingHooks;
     use DatabaseMigrations;

@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 
 use function Illuminate\Filesystem\join_paths;
 
-class JoinPathsHelperTest extends TestCase
+final class JoinPathsHelperTest extends TestCase
 {
     #[RequiresOperatingSystem('Linux|Darwin')]
     #[DataProvider('unixDataProvider')]

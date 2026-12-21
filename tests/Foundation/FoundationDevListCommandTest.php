@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Artisan;
 use Orchestra\Testbench\TestCase;
 use ReflectionClass;
 
-class FoundationDevListCommandTest extends TestCase
+final class FoundationDevListCommandTest extends TestCase
 {
     protected function setUp(): void
     {

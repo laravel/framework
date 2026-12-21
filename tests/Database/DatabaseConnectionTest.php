@@ -32,7 +32,7 @@ use ReflectionClass;
 
 use function count;
 
-class DatabaseConnectionTest extends TestCase
+final class DatabaseConnectionTest extends TestCase
 {
     use VerifiesDoubles;
 

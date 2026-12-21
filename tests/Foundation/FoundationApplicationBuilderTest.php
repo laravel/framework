@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 
 use function dirname;
 
-class FoundationApplicationBuilderTest extends TestCase
+final class FoundationApplicationBuilderTest extends TestCase
 {
     protected function tearDown(): void
     {

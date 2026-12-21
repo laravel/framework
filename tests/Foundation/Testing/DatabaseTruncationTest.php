@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 
 use function in_array;
 
-class DatabaseTruncationTest extends TestCase
+final class DatabaseTruncationTest extends TestCase
 {
     use DatabaseTruncation;
     use VerifiesDoubles;

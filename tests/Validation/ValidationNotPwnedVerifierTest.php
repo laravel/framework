@@ -13,7 +13,7 @@ use Illuminate\Validation\NotPwnedVerifier;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class ValidationNotPwnedVerifierTest extends TestCase
+final class ValidationNotPwnedVerifierTest extends TestCase
 {
     protected function tearDown(): void
     {

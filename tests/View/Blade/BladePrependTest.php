@@ -4,7 +4,7 @@ namespace Illuminate\Tests\View\Blade;
 
 use Illuminate\Support\Str;
 
-class BladePrependTest extends AbstractBladeTestCase
+final class BladePrependTest extends AbstractBladeTestCase
 {
     public function testPrependIsCompiled(): void
     {

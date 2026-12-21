@@ -9,7 +9,7 @@ use DateTimeInterface;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\TestCase;
 
-class SupportCarbonTest extends TestCase
+final class SupportCarbonTest extends TestCase
 {
     /**
      * @var \Illuminate\Support\Carbon

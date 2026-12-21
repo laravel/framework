@@ -7,7 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 
-class DatabaseEloquentMariaDbIntegrationTest extends MariaDbTestCase
+final class DatabaseEloquentMariaDbIntegrationTest extends MariaDbTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

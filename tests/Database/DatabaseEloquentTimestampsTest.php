@@ -8,7 +8,7 @@ use Illuminate\Support\Carbon;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-class DatabaseEloquentTimestampsTest extends TestCase
+final class DatabaseEloquentTimestampsTest extends TestCase
 {
     protected function setUp(): void
     {

@@ -8,7 +8,7 @@ use Illuminate\Tests\Routing\Fixtures\NestedSingletonTestController;
 use Illuminate\Tests\Routing\Fixtures\SingletonTestController;
 use Orchestra\Testbench\TestCase;
 
-class RouteSingletonTest extends TestCase
+final class RouteSingletonTest extends TestCase
 {
     public function testSingletonDefaults(): void
     {

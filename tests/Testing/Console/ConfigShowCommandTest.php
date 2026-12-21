@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Testing\Console;
 use Illuminate\Foundation\Console\ConfigShowCommand;
 use Orchestra\Testbench\TestCase;
 
-class ConfigShowCommandTest extends TestCase
+final class ConfigShowCommandTest extends TestCase
 {
     protected function setUp(): void
     {

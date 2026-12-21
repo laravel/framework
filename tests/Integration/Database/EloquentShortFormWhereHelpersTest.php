@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class EloquentShortFormWhereHelpersTest extends DatabaseTestCase
+final class EloquentShortFormWhereHelpersTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

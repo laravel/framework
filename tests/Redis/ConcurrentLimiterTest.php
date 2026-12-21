@@ -9,7 +9,7 @@ use Illuminate\Redis\Limiters\ConcurrencyLimiter;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
-class ConcurrentLimiterTest extends TestCase
+final class ConcurrentLimiterTest extends TestCase
 {
     use InteractsWithRedis;
 

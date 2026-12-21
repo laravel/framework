@@ -53,7 +53,7 @@ use function strlen;
 
 include_once __DIR__.'/Fixtures/Enums.php';
 
-class RoutingRouteTest extends TestCase
+final class RoutingRouteTest extends TestCase
 {
     protected function tearDown(): void
     {

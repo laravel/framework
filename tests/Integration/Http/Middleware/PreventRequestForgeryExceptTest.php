@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use Illuminate\Tests\Integration\Http\Fixtures\PreventRequestForgeryExceptStub;
 use Orchestra\Testbench\TestCase;
 
-class PreventRequestForgeryExceptTest extends TestCase
+final class PreventRequestForgeryExceptTest extends TestCase
 {
     private ?PreventRequestForgeryExceptStub $stub = null;
     private $request;

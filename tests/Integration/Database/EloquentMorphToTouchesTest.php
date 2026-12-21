@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Tests\Database\Fixtures\Models\MorphToTarget\Post;
 use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
-class EloquentMorphToTouchesTest extends DatabaseTestCase
+final class EloquentMorphToTouchesTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

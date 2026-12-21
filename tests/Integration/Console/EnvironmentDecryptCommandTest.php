@@ -9,7 +9,7 @@ use Orchestra\Testbench\TestCase;
 
 use function strlen;
 
-class EnvironmentDecryptCommandTest extends TestCase
+final class EnvironmentDecryptCommandTest extends TestCase
 {
     protected $filesystem;
 

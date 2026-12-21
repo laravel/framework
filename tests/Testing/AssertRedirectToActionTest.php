@@ -9,7 +9,7 @@ use Illuminate\Routing\UrlGenerator;
 use Illuminate\Support\Facades\Facade;
 use Orchestra\Testbench\TestCase;
 
-class AssertRedirectToActionTest extends TestCase
+final class AssertRedirectToActionTest extends TestCase
 {
     /**
      * @var \Illuminate\Routing\UrlGenerator

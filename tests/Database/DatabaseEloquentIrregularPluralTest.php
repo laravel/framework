@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentIrregularPluralTest extends TestCase
+final class DatabaseEloquentIrregularPluralTest extends TestCase
 {
     protected function setUp(): void
     {

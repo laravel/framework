@@ -7,7 +7,7 @@ use Mockery;
 use Orchestra\Testbench\TestCase;
 use RuntimeException;
 
-class DispatcherTest extends TestCase
+final class DispatcherTest extends TestCase
 {
     /** {@inheritdoc} */
     protected function defineRoutes($router): void

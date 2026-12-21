@@ -12,7 +12,7 @@ use Illuminate\Validation\Rules\Unique;
 use Illuminate\Validation\Validator;
 use PHPUnit\Framework\TestCase;
 
-class ValidationUniqueRuleTest extends TestCase
+final class ValidationUniqueRuleTest extends TestCase
 {
     protected function setUp(): void
     {

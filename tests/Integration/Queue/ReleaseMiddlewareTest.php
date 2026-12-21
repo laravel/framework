@@ -11,7 +11,7 @@ use Illuminate\Queue\Middleware\Release;
 use Laravel\SerializableClosure\SerializableClosure;
 use Orchestra\Testbench\TestCase;
 
-class ReleaseMiddlewareTest extends TestCase
+final class ReleaseMiddlewareTest extends TestCase
 {
     public function testJobIsReleasedWhenConditionIsTrue(): void
     {

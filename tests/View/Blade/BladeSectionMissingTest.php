@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\View\Blade;
 
-class BladeSectionMissingTest extends AbstractBladeTestCase
+final class BladeSectionMissingTest extends AbstractBladeTestCase
 {
     public function testSectionMissingStatementsAreCompiled(): void
     {

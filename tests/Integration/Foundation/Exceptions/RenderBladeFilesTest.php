@@ -10,7 +10,7 @@ use function Orchestra\Testbench\after_resolving;
 use function Orchestra\Testbench\package_path;
 
 #[WithConfig('app.debug', true)]
-class RenderBladeFilesTest extends TestCase
+final class RenderBladeFilesTest extends TestCase
 {
     protected function defineEnvironment($app): void
     {

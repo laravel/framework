@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use TypeError;
 
-class AssertTest extends TestCase
+final class AssertTest extends TestCase
 {
     public function testAssertHas(): void
     {

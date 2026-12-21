@@ -35,7 +35,7 @@ use TypeError;
 
 use function in_array;
 
-class ContainerTest extends TestCase
+final class ContainerTest extends TestCase
 {
     protected function setUp(): void
     {

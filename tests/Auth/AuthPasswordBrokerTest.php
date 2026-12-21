@@ -15,7 +15,7 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 use UnexpectedValueException;
 
-class AuthPasswordBrokerTest extends TestCase
+final class AuthPasswordBrokerTest extends TestCase
 {
     use VerifiesDoubles;
 

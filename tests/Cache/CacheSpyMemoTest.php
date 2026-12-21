@@ -12,7 +12,7 @@ use Mockery;
 use Mockery\LegacyMockInterface;
 use PHPUnit\Framework\TestCase;
 
-class CacheSpyMemoTest extends TestCase
+final class CacheSpyMemoTest extends TestCase
 {
     protected function setUp(): void
     {

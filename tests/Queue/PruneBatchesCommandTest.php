@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\NullOutput;
 
-class PruneBatchesCommandTest extends TestCase
+final class PruneBatchesCommandTest extends TestCase
 {
     use VerifiesDoubles;
 

@@ -9,7 +9,7 @@ use Illuminate\Validation\Rules\Numeric;
 use Illuminate\Validation\Validator;
 use PHPUnit\Framework\TestCase;
 
-class ValidationNumericRuleTest extends TestCase
+final class ValidationNumericRuleTest extends TestCase
 {
     public function testDefaultNumericRule(): void
     {

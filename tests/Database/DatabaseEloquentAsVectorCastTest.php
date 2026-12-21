@@ -15,7 +15,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentAsVectorCastTest extends TestCase
+final class DatabaseEloquentAsVectorCastTest extends TestCase
 {
     use VerifiesDoubles;
 

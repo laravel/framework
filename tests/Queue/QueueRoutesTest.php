@@ -7,7 +7,7 @@ use Illuminate\Queue\Attributes\Queue as QueueAttribute;
 use Illuminate\Queue\QueueRoutes;
 use PHPUnit\Framework\TestCase;
 
-class QueueRoutesTest extends TestCase
+final class QueueRoutesTest extends TestCase
 {
     public function testSet(): void
     {

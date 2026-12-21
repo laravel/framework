@@ -14,7 +14,7 @@ use PDO;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentComparesRelatedModelsTest extends TestCase
+final class DatabaseEloquentComparesRelatedModelsTest extends TestCase
 {
     #[DataProvider('relationTypes')]
     public function testIsNotNull(string $type): void

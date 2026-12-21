@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\View\Blade;
 
-class BladeOverwriteSectionTest extends AbstractBladeTestCase
+final class BladeOverwriteSectionTest extends AbstractBladeTestCase
 {
     public function testOverwriteSectionsAreCompiled(): void
     {

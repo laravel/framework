@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Integration\Mail;
 use Illuminate\Mail\Mailable;
 use Orchestra\Testbench\TestCase;
 
-class RenderingMailWithLocaleTest extends TestCase
+final class RenderingMailWithLocaleTest extends TestCase
 {
     protected function defineEnvironment($app): void
     {

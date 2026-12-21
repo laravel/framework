@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
-class EloquentMultiDimensionalArrayEagerLoadingTest extends DatabaseTestCase
+final class EloquentMultiDimensionalArrayEagerLoadingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 use function strlen;
 
-class ListenerTest extends TestCase
+final class ListenerTest extends TestCase
 {
     use VerifiesDoubles;
 

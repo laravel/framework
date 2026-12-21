@@ -8,7 +8,7 @@ use Mockery\MockInterface;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-class SupportFacadeTest extends TestCase
+final class SupportFacadeTest extends TestCase
 {
     protected function setUp(): void
     {

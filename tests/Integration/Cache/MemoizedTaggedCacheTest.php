@@ -14,7 +14,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Redis;
 use Orchestra\Testbench\TestCase;
 
-class MemoizedTaggedCacheTest extends TestCase
+final class MemoizedTaggedCacheTest extends TestCase
 {
     use InteractsWithRedis;
 

@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Queue;
 use Illuminate\Support\Testing\Fakes\QueueFake;
 use Orchestra\Testbench\TestCase;
 
-class QueueFakeTest extends TestCase
+final class QueueFakeTest extends TestCase
 {
     protected function defineEnvironment($app): void
     {

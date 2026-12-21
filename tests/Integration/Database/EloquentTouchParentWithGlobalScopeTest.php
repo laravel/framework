@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
-class EloquentTouchParentWithGlobalScopeTest extends DatabaseTestCase
+final class EloquentTouchParentWithGlobalScopeTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

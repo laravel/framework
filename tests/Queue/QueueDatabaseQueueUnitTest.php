@@ -13,7 +13,7 @@ use stdClass;
 
 use function array_slice;
 
-class QueueDatabaseQueueUnitTest extends TestCase
+final class QueueDatabaseQueueUnitTest extends TestCase
 {
     use VerifiesDoubles;
 

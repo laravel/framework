@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use RuntimeException;
 
-class EloquentStrictLoadingTest extends DatabaseTestCase
+final class EloquentStrictLoadingTest extends DatabaseTestCase
 {
     protected function setUp(): void
     {

@@ -6,7 +6,7 @@ use Illuminate\Queue\Attributes\Connection;
 use Illuminate\Queue\Attributes\Queue;
 use PHPUnit\Framework\TestCase;
 
-class QueueAttributesTest extends TestCase
+final class QueueAttributesTest extends TestCase
 {
     public function test_queue_attribute_normalizes_backed_enum_to_string(): void
     {

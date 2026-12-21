@@ -10,7 +10,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class DatabasePostgresSchemaBuilderTest extends TestCase
+final class DatabasePostgresSchemaBuilderTest extends TestCase
 {
     use VerifiesDoubles;
 

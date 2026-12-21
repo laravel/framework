@@ -7,7 +7,7 @@ use Illuminate\Queue\MaxAttemptsExceededException;
 use Illuminate\Queue\TimeoutExceededException;
 use PHPUnit\Framework\TestCase;
 
-class QueueExceptionTest extends TestCase
+final class QueueExceptionTest extends TestCase
 {
     public function test_it_can_create_timeout_exception_for_job(): void
     {

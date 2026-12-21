@@ -6,7 +6,7 @@ use Illuminate\Pagination\Cursor;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\TestCase;
 
-class CursorTest extends TestCase
+final class CursorTest extends TestCase
 {
     public function testCanEncodeAndDecodeSuccessfully(): void
     {

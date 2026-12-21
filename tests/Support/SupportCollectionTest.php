@@ -50,7 +50,7 @@ use function strlen;
 include_once 'Fixtures/Common.php';
 include_once 'Fixtures/Enums.php';
 
-class SupportCollectionTest extends TestCase
+final class SupportCollectionTest extends TestCase
 {
     use VerifiesDoubles;
 

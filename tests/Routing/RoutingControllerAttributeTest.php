@@ -10,7 +10,7 @@ use Illuminate\Routing\Route;
 use Override;
 use PHPUnit\Framework\TestCase;
 
-class RoutingControllerAttributeTest extends TestCase
+final class RoutingControllerAttributeTest extends TestCase
 {
     public function testControllerMiddlewareAttributesAreInherited(): void
     {

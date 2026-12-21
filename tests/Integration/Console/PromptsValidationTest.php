@@ -8,7 +8,7 @@ use Orchestra\Testbench\TestCase;
 
 use function Laravel\Prompts\text;
 
-class PromptsValidationTest extends TestCase
+final class PromptsValidationTest extends TestCase
 {
     protected function defineEnvironment($app): void
     {

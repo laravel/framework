@@ -6,7 +6,7 @@ use Illuminate\Foundation\Testing\Traits\CanConfigureMigrationCommands;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-class CanConfigureMigrationCommandsTest extends TestCase
+final class CanConfigureMigrationCommandsTest extends TestCase
 {
     protected $traitObject;
 

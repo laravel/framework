@@ -12,7 +12,7 @@ use Symfony\Component\Process\Process;
 use function Illuminate\Support\artisan_binary;
 use function Illuminate\Support\php_binary;
 
-class QueueListenerTest extends TestCase
+final class QueueListenerTest extends TestCase
 {
     use VerifiesDoubles;
 

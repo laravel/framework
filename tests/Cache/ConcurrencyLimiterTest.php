@@ -15,7 +15,7 @@ use Illuminate\Support\Sleep;
 use PHPUnit\Framework\TestCase;
 use Throwable;
 
-class ConcurrencyLimiterTest extends TestCase
+final class ConcurrencyLimiterTest extends TestCase
 {
     protected Repository $repository;
 

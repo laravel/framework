@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 use function is_bool;
 
-class ValidationRuleBuilderMethodTest extends TestCase
+final class ValidationRuleBuilderMethodTest extends TestCase
 {
     /**
      * Test the simple rule factory methods.

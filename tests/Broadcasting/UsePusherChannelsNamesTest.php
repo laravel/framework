@@ -7,7 +7,7 @@ use Illuminate\Broadcasting\Broadcasters\UsePusherChannelConventions;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class UsePusherChannelsNamesTest extends TestCase
+final class UsePusherChannelsNamesTest extends TestCase
 {
     #[DataProvider('channelsProvider')]
     public function testChannelNameNormalization($requestChannelName, $normalizedName, $guarded): void

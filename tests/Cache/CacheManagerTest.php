@@ -18,7 +18,7 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-class CacheManagerTest extends TestCase
+final class CacheManagerTest extends TestCase
 {
     use VerifiesDoubles;
 

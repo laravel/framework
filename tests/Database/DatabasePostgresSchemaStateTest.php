@@ -8,7 +8,7 @@ use PDO;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-class DatabasePostgresSchemaStateTest extends TestCase
+final class DatabasePostgresSchemaStateTest extends TestCase
 {
     public function testBaseVariablesUseConfiguredConnectionByDefault(): void
     {

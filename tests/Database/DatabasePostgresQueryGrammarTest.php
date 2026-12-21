@@ -11,7 +11,7 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PDO;
 use PHPUnit\Framework\TestCase;
 
-class DatabasePostgresQueryGrammarTest extends TestCase
+final class DatabasePostgresQueryGrammarTest extends TestCase
 {
     use VerifiesDoubles;
 

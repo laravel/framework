@@ -17,7 +17,7 @@ use Symfony\Component\VarDumper\VarDumper;
 
 use function chr;
 
-class SupportStringableTest extends TestCase
+final class SupportStringableTest extends TestCase
 {
     protected Container $container;
 

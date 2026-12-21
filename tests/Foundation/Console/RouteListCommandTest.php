@@ -8,7 +8,7 @@ use Illuminate\Foundation\Http\Kernel;
 use Illuminate\Routing\Router;
 use PHPUnit\Framework\TestCase;
 
-class RouteListCommandTest extends TestCase
+final class RouteListCommandTest extends TestCase
 {
     protected Application $app;
 

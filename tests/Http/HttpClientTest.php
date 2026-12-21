@@ -64,7 +64,7 @@ use function array_key_exists;
 use function count;
 use function sprintf;
 
-class HttpClientTest extends TestCase
+final class HttpClientTest extends TestCase
 {
     /**
      * @var \Illuminate\Http\Client\Factory

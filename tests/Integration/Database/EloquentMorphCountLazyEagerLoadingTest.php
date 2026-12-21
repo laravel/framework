@@ -9,7 +9,7 @@ use Illuminate\Tests\Database\Fixtures\Models\PostLikes\Like;
 use Illuminate\Tests\Database\Fixtures\Models\PostLikes\Post;
 use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
-class EloquentMorphCountLazyEagerLoadingTest extends DatabaseTestCase
+final class EloquentMorphCountLazyEagerLoadingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

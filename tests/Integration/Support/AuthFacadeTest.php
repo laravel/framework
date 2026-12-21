@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Auth;
 use Orchestra\Testbench\TestCase;
 use RuntimeException;
 
-class AuthFacadeTest extends TestCase
+final class AuthFacadeTest extends TestCase
 {
     public function testItFailsIfTheUiPackageIsMissing(): void
     {

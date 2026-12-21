@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Database;
 use Illuminate\Database\Query\Processors\MariaDbProcessor;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseMariaDbProcessorTest extends TestCase
+final class DatabaseMariaDbProcessorTest extends TestCase
 {
     public function testProcessColumns(): void
     {

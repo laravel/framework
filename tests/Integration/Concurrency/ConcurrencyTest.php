@@ -18,7 +18,7 @@ use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
 #[RequiresOperatingSystem('Linux|Darwin')]
 #[UsesVendor]
 #[WithEnv('APP_KEY', 'AckfSECXIvnK5r28GVIWUAxmbBSjTsmF')]
-class ConcurrencyTest extends TestCase
+final class ConcurrencyTest extends TestCase
 {
     public function testWorkCanBeDistributed(): void
     {

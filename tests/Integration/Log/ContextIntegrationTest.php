@@ -13,7 +13,7 @@ use Orchestra\Testbench\TestCase;
 use RuntimeException;
 
 #[WithMigration]
-class ContextIntegrationTest extends TestCase
+final class ContextIntegrationTest extends TestCase
 {
     use LazilyRefreshDatabase;
 

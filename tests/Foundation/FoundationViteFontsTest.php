@@ -15,7 +15,7 @@ use ReflectionMethod;
 use function count;
 use function dirname;
 
-class FoundationViteFontsTest extends TestCase
+final class FoundationViteFontsTest extends TestCase
 {
     protected function setUp(): void
     {

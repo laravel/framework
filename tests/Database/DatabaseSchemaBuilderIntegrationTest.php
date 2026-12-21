@@ -9,7 +9,7 @@ use Illuminate\Database\Schema\Builder;
 use Illuminate\Support\Facades\Facade;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseSchemaBuilderIntegrationTest extends TestCase
+final class DatabaseSchemaBuilderIntegrationTest extends TestCase
 {
     protected $db;
 

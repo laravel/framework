@@ -6,7 +6,7 @@ use Illuminate\Database\Capsule\Manager as DB;
 use Illuminate\Database\Eloquent\Model;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentLocalScopesTest extends TestCase
+final class DatabaseEloquentLocalScopesTest extends TestCase
 {
     protected function setUp(): void
     {

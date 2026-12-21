@@ -22,7 +22,7 @@ use RuntimeException;
 
 use function count;
 
-class BusDispatcherTest extends TestCase
+final class BusDispatcherTest extends TestCase
 {
     use VerifiesDoubles;
 

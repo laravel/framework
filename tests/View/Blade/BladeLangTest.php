@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\View\Blade;
 
-class BladeLangTest extends AbstractBladeTestCase
+final class BladeLangTest extends AbstractBladeTestCase
 {
     public function testStatementThatContainsNonConsecutiveParenthesisAreCompiled(): void
     {

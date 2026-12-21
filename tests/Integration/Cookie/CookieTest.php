@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
 use Orchestra\Testbench\TestCase;
 
-class CookieTest extends TestCase
+final class CookieTest extends TestCase
 {
     public function test_cookie_is_sent_back_with_proper_expire_time_when_should_expire_on_close(): void
     {

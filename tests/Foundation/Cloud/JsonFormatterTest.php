@@ -9,7 +9,7 @@ use Monolog\Level;
 use Monolog\LogRecord;
 use PHPUnit\Framework\TestCase;
 
-class JsonFormatterTest extends TestCase
+final class JsonFormatterTest extends TestCase
 {
     protected function setUp(): void
     {

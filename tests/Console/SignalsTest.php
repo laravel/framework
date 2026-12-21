@@ -6,7 +6,7 @@ use Illuminate\Console\Signals;
 use Illuminate\Tests\Console\Fixtures\FakeSignalsRegistry;
 use PHPUnit\Framework\TestCase;
 
-class SignalsTest extends TestCase
+final class SignalsTest extends TestCase
 {
     protected $registry;
 

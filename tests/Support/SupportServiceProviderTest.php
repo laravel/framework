@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 use function is_null;
 
-class SupportServiceProviderTest extends TestCase
+final class SupportServiceProviderTest extends TestCase
 {
     use VerifiesDoubles;
 

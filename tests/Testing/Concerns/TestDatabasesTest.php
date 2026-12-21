@@ -14,7 +14,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 
-class TestDatabasesTest extends TestCase
+final class TestDatabasesTest extends TestCase
 {
     use VerifiesDoubles;
 

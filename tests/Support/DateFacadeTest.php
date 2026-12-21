@@ -12,7 +12,7 @@ use Illuminate\Tests\Support\Fixtures\CustomDateClass;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
-class DateFacadeTest extends TestCase
+final class DateFacadeTest extends TestCase
 {
     protected function tearDown(): void
     {

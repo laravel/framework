@@ -14,7 +14,7 @@ use Illuminate\Validation\Validator;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-class ValidationRuleCanTest extends TestCase
+final class ValidationRuleCanTest extends TestCase
 {
     protected $container;
     protected $user;

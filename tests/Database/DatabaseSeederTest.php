@@ -26,7 +26,7 @@ class TestDepsSeeder extends Seeder
     }
 }
 
-class DatabaseSeederTest extends TestCase
+final class DatabaseSeederTest extends TestCase
 {
     use VerifiesDoubles;
 

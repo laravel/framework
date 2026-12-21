@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Session;
 use Illuminate\Support\Str;
 use Orchestra\Testbench\TestCase;
 
-class SessionPersistenceTest extends TestCase
+final class SessionPersistenceTest extends TestCase
 {
     public function testSessionIsPersistedEvenIfExceptionIsThrownFromRoute(): void
     {

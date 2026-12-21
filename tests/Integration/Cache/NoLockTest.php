@@ -8,7 +8,7 @@ use Orchestra\Testbench\TestCase;
 
 #[WithConfig('cache.default', 'null')]
 #[WithConfig('cache.stores.null', ['driver' => 'null'])]
-class NoLockTest extends TestCase
+final class NoLockTest extends TestCase
 {
     public function testLocksCanAlwaysBeAcquiredAndReleased(): void
     {

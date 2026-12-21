@@ -14,7 +14,7 @@ use Illuminate\Session\TokenMismatchException;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class PreventRequestForgeryTest extends TestCase
+final class PreventRequestForgeryTest extends TestCase
 {
     use VerifiesDoubles;
 

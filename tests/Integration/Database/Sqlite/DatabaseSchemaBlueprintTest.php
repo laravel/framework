@@ -11,7 +11,7 @@ use Orchestra\Testbench\TestCase;
 use RuntimeException;
 
 #[RequiresDatabase('sqlite')]
-class DatabaseSchemaBlueprintTest extends TestCase
+final class DatabaseSchemaBlueprintTest extends TestCase
 {
     protected function defineEnvironment($app): void
     {

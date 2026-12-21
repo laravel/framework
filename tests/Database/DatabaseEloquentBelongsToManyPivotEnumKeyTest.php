@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model as Eloquent;
 use Illuminate\Tests\Database\Fixtures\Enums\Bar;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentBelongsToManyPivotEnumKeyTest extends TestCase
+final class DatabaseEloquentBelongsToManyPivotEnumKeyTest extends TestCase
 {
     protected function setUp(): void
     {

@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\View\Blade;
 
-class BladeStackTest extends AbstractBladeTestCase
+final class BladeStackTest extends AbstractBladeTestCase
 {
     public function testStackIsCompiled(): void
     {

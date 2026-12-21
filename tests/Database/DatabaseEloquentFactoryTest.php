@@ -25,7 +25,7 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-class DatabaseEloquentFactoryTest extends TestCase
+final class DatabaseEloquentFactoryTest extends TestCase
 {
     use VerifiesDoubles;
 

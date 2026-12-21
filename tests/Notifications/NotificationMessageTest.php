@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Notifications;
 use Illuminate\Notifications\Messages\SimpleMessage as Message;
 use PHPUnit\Framework\TestCase;
 
-class NotificationMessageTest extends TestCase
+final class NotificationMessageTest extends TestCase
 {
     public function testLevelCanBeRetrieved(): void
     {

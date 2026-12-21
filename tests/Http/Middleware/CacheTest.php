@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\BinaryFileResponse;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
-class CacheTest extends TestCase
+final class CacheTest extends TestCase
 {
     public function testItCanGenerateDefinitionViaStaticMethod(): void
     {

@@ -12,7 +12,7 @@ use Illuminate\Cache\Repository;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\TestCase;
 
-class CacheMemoizedStoreTest extends TestCase
+final class CacheMemoizedStoreTest extends TestCase
 {
     public function testTouchExtendsTtl(): void
     {

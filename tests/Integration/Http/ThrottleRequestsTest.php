@@ -25,7 +25,7 @@ use Throwable;
 
 #[WithConfig('hashing.driver', 'bcrypt')]
 #[WithMigration]
-class ThrottleRequestsTest extends TestCase
+final class ThrottleRequestsTest extends TestCase
 {
     use RefreshDatabase;
 

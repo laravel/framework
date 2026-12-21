@@ -23,7 +23,7 @@ function fail(): never
     throw new Exception('This code should not be reached.');
 }
 
-class PrecognitionTest extends TestCase
+final class PrecognitionTest extends TestCase
 {
     public function testItDoesntInvokeControllerMethodByDefault(): void
     {

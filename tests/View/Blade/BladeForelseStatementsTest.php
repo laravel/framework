@@ -5,7 +5,7 @@ namespace Illuminate\Tests\View\Blade;
 use Illuminate\Contracts\View\ViewCompilationException;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class BladeForelseStatementsTest extends AbstractBladeTestCase
+final class BladeForelseStatementsTest extends AbstractBladeTestCase
 {
     public function testForelseStatementsAreCompiled(): void
     {

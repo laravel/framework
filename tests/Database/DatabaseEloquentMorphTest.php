@@ -14,7 +14,7 @@ use Illuminate\Database\Query\Processors\Processor;
 use PDO;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentMorphTest extends TestCase
+final class DatabaseEloquentMorphTest extends TestCase
 {
     protected function tearDown(): void
     {

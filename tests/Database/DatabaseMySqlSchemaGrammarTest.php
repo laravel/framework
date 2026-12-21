@@ -14,7 +14,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseMySqlSchemaGrammarTest extends TestCase
+final class DatabaseMySqlSchemaGrammarTest extends TestCase
 {
     use VerifiesDoubles;
 

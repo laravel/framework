@@ -15,7 +15,7 @@ use Orchestra\Testbench\TestCase;
 use Throwable;
 
 #[WithConfig('hashing.driver', 'bcrypt')]
-class ThrottleRequestsWithRedisTest extends TestCase
+final class ThrottleRequestsWithRedisTest extends TestCase
 {
     use InteractsWithRedis;
 

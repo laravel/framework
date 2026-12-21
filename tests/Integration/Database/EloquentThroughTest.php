@@ -8,7 +8,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
-class EloquentThroughTest extends DatabaseTestCase
+final class EloquentThroughTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

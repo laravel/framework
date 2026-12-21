@@ -9,7 +9,7 @@ use function Illuminate\Support\hours;
 use function Illuminate\Support\minutes;
 use function Illuminate\Support\seconds;
 
-class SupportDurationFunctionsTest extends TestCase
+final class SupportDurationFunctionsTest extends TestCase
 {
     public function testDurationFunctionsAcceptIntegers(): void
     {

@@ -6,7 +6,7 @@ use Illuminate\Console\Scheduling\Schedule;
 use Illuminate\Support\Carbon;
 use Orchestra\Testbench\TestCase;
 
-class ScheduleInterruptCommandTest extends TestCase
+final class ScheduleInterruptCommandTest extends TestCase
 {
     protected function tearDown(): void
     {

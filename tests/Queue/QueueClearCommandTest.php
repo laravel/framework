@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 
-class QueueClearCommandTest extends TestCase
+final class QueueClearCommandTest extends TestCase
 {
     use VerifiesDoubles;
 

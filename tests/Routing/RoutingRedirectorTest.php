@@ -14,7 +14,7 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\HeaderBag;
 
-class RoutingRedirectorTest extends TestCase
+final class RoutingRedirectorTest extends TestCase
 {
     use VerifiesDoubles;
 

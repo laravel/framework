@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 
 use function count;
 
-class UrlWindowTest extends TestCase
+final class UrlWindowTest extends TestCase
 {
     public function testPresenterCanDetermineIfThereAreAnyPagesToShow(): void
     {

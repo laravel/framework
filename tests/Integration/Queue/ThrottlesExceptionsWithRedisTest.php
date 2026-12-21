@@ -17,7 +17,7 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use RuntimeException;
 
 #[RequiresPhpExtension('redis')]
-class ThrottlesExceptionsWithRedisTest extends TestCase
+final class ThrottlesExceptionsWithRedisTest extends TestCase
 {
     use InteractsWithRedis;
 

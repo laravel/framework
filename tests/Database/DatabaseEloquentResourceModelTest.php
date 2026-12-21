@@ -14,7 +14,7 @@ use LogicException;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentResourceModelTest extends TestCase
+final class DatabaseEloquentResourceModelTest extends TestCase
 {
     public function testItCanTransformToExplicitResource(): void
     {

@@ -26,7 +26,7 @@ use function func_get_args;
 
 #[WithConfig('cache.default', 'redis')]
 #[WithConfig('cache.prefix', 'laravel-cache-')]
-class MemoizedStoreTest extends TestCase
+final class MemoizedStoreTest extends TestCase
 {
     use InteractsWithRedis;
 

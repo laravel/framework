@@ -5,7 +5,7 @@ namespace Illuminate\Tests\JsonSchema;
 use Illuminate\JsonSchema\JsonSchema;
 use PHPUnit\Framework\TestCase;
 
-class AnyOfTypeTest extends TestCase
+final class AnyOfTypeTest extends TestCase
 {
     public function test_it_may_describe_any_of_multiple_schemas(): void
     {

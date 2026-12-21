@@ -16,7 +16,7 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use JMac\Testing\Matching\Argument;
 use Orchestra\Testbench\Concerns\InteractsWithPublishedFiles;
 
-class RouteCacheCommandTest extends TestCase
+final class RouteCacheCommandTest extends TestCase
 {
     use InteractsWithPublishedFiles;
     use VerifiesDoubles;

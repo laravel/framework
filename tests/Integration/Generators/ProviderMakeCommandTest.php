@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Generators;
 
-class ProviderMakeCommandTest extends TestCase
+final class ProviderMakeCommandTest extends TestCase
 {
     protected $files = [
         'app/Providers/FooServiceProvider.php',

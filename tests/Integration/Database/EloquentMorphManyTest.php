@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
-class EloquentMorphManyTest extends DatabaseTestCase
+final class EloquentMorphManyTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

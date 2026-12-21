@@ -5,7 +5,7 @@ namespace Illuminate\Tests\JsonSchema;
 use Illuminate\JsonSchema\JsonSchema;
 use PHPUnit\Framework\TestCase;
 
-class BooleanTypeTest extends TestCase
+final class BooleanTypeTest extends TestCase
 {
     public function test_serializes_as_boolean_with_metadata(): void
     {

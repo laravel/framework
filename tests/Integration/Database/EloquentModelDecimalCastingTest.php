@@ -9,7 +9,7 @@ use Illuminate\Support\Exceptions\MathException;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
-class EloquentModelDecimalCastingTest extends DatabaseTestCase
+final class EloquentModelDecimalCastingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

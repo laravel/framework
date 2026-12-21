@@ -9,7 +9,7 @@ use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 use Orchestra\Testbench\Attributes\RequiresDatabase;
 
 #[RequiresDatabase('sqlite')]
-class DatabaseSqliteSchemaBuilderTest extends DatabaseTestCase
+final class DatabaseSqliteSchemaBuilderTest extends DatabaseTestCase
 {
     protected function defineEnvironment($app): void
     {

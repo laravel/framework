@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Integration\Migration;
 use Illuminate\Support\Facades\Schema;
 use Orchestra\Testbench\TestCase;
 
-class StatusCommandTest extends TestCase
+final class StatusCommandTest extends TestCase
 {
     protected function setUp(): void
     {

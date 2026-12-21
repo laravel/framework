@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 
-class RetryBatchCommandTest extends TestCase
+final class RetryBatchCommandTest extends TestCase
 {
     use VerifiesDoubles;
 

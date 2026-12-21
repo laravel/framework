@@ -8,7 +8,7 @@ use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationRuleParser;
 use PHPUnit\Framework\TestCase;
 
-class ValidationRuleParserTest extends TestCase
+final class ValidationRuleParserTest extends TestCase
 {
     /**
      * Test that parameterized rules are prepared without being stringified.

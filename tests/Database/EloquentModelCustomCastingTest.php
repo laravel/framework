@@ -18,7 +18,7 @@ use PHPUnit\Framework\Attributes\Group;
 use PHPUnit\Framework\TestCase;
 
 #[Group('integration')]
-class EloquentModelCustomCastingTest extends TestCase
+final class EloquentModelCustomCastingTest extends TestCase
 {
     protected function setUp(): void
     {

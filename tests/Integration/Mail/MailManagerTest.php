@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use Symfony\Component\Mailer\Transport\Smtp\EsmtpTransport;
 
-class MailManagerTest extends TestCase
+final class MailManagerTest extends TestCase
 {
     #[DataProvider('emptyTransportConfigDataProvider')]
     public function testEmptyTransportConfig($transport): void

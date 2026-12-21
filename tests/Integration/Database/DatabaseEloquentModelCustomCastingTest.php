@@ -18,7 +18,7 @@ use function is_array;
 use function is_null;
 use function strlen;
 
-class DatabaseEloquentModelCustomCastingTest extends DatabaseTestCase
+final class DatabaseEloquentModelCustomCastingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

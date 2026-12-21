@@ -14,7 +14,7 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PDO;
 use PHPUnit\Framework\TestCase;
 
-class AuthDatabaseUserProviderTest extends TestCase
+final class AuthDatabaseUserProviderTest extends TestCase
 {
     use VerifiesDoubles;
 

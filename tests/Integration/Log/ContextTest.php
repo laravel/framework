@@ -19,7 +19,7 @@ use Monolog\LogRecord;
 use Orchestra\Testbench\TestCase;
 use RuntimeException;
 
-class ContextTest extends TestCase
+final class ContextTest extends TestCase
 {
     use LazilyRefreshDatabase;
 

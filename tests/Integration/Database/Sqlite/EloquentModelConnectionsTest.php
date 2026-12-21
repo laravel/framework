@@ -10,7 +10,7 @@ use Orchestra\Testbench\Attributes\RequiresDatabase;
 use Orchestra\Testbench\TestCase;
 
 #[RequiresDatabase('sqlite')]
-class EloquentModelConnectionsTest extends TestCase
+final class EloquentModelConnectionsTest extends TestCase
 {
     protected function defineEnvironment($app): void
     {

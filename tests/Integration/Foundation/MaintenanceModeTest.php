@@ -22,7 +22,7 @@ use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 use Symfony\Component\HttpFoundation\Cookie;
 
-class MaintenanceModeTest extends TestCase
+final class MaintenanceModeTest extends TestCase
 {
     use VerifiesDoubles;
 

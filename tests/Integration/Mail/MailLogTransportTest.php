@@ -12,7 +12,7 @@ use Psr\Log\LoggerInterface;
 use Psr\Log\NullLogger;
 use Symfony\Component\Mime\Email;
 
-class MailLogTransportTest extends TestCase
+final class MailLogTransportTest extends TestCase
 {
     public function testGetLogTransportWithConfiguredChannel(): void
     {

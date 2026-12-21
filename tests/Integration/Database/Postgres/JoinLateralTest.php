@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 
 #[RequiresPhpExtension('pdo_pgsql')]
 #[RequiresOperatingSystem('Linux|Darwin')]
-class JoinLateralTest extends PostgresTestCase
+final class JoinLateralTest extends PostgresTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

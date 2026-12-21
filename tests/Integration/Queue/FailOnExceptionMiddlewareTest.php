@@ -18,7 +18,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use Throwable;
 
-class FailOnExceptionMiddlewareTest extends TestCase
+final class FailOnExceptionMiddlewareTest extends TestCase
 {
     protected function setUp(): void
     {

@@ -11,7 +11,7 @@ use Illuminate\Tests\Database\Fixtures\Models\MorphEagerLoading\User;
 use Illuminate\Tests\Database\Fixtures\Models\MorphEagerLoading\Video;
 use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
-class EloquentMorphToLazyEagerLoadingTest extends DatabaseTestCase
+final class EloquentMorphToLazyEagerLoadingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

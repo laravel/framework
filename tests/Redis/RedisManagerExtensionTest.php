@@ -10,7 +10,7 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use JMac\Testing\Matching\Argument;
 use PHPUnit\Framework\TestCase;
 
-class RedisManagerExtensionTest extends TestCase
+final class RedisManagerExtensionTest extends TestCase
 {
     use VerifiesDoubles;
 

@@ -11,7 +11,7 @@ use Predis\Client;
 use Predis\Command\Argument\Search\SearchArguments;
 
 #[WithConfig('database.redis.client', 'predis')]
-class PredisConnectionTest extends TestCase
+final class PredisConnectionTest extends TestCase
 {
     public function testPredisCanEmitEventWithArrayableArgumentObject()
     {

@@ -23,7 +23,7 @@ use function ini_get;
 use function Orchestra\Testbench\artisan;
 use function Orchestra\Testbench\phpunit_version_compare;
 
-class BladeTest extends TestCase
+final class BladeTest extends TestCase
 {
     protected function tearDown(): void
     {

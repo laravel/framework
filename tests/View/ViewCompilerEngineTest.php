@@ -14,7 +14,7 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpKernel\Exception\HttpException;
 
-class ViewCompilerEngineTest extends TestCase
+final class ViewCompilerEngineTest extends TestCase
 {
     use VerifiesDoubles;
 

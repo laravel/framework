@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 
 use function func_get_args;
 
-class AttachableTest extends TestCase
+final class AttachableTest extends TestCase
 {
     public function testItCanHaveMacroConstructors(): void
     {

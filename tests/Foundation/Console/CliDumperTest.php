@@ -10,7 +10,7 @@ use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\VarDumper\Caster\ReflectionCaster;
 use Symfony\Component\VarDumper\Cloner\VarCloner;
 
-class CliDumperTest extends TestCase
+final class CliDumperTest extends TestCase
 {
     protected function setUp(): void
     {

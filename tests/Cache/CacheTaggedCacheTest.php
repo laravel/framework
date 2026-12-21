@@ -7,7 +7,7 @@ use DateTime;
 use Illuminate\Cache\ArrayStore;
 use PHPUnit\Framework\TestCase;
 
-class CacheTaggedCacheTest extends TestCase
+final class CacheTaggedCacheTest extends TestCase
 {
     public function testCacheCanBeSavedWithMultipleTags(): void
     {

@@ -9,7 +9,7 @@ use LogicException;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
-class PaginatorResourceTest extends TestCase
+final class PaginatorResourceTest extends TestCase
 {
     public function testItCanTransformToExplicitResource(): void
     {

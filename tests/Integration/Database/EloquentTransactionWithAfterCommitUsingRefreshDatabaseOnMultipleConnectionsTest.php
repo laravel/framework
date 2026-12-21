@@ -8,7 +8,7 @@ use Orchestra\Testbench\Attributes\WithConfig;
 use function Orchestra\Testbench\artisan;
 
 #[WithConfig('database.connections.second', ['driver' => 'sqlite', 'database' => ':memory:', 'foreign_key_constraints' => false])]
-class EloquentTransactionWithAfterCommitUsingRefreshDatabaseOnMultipleConnectionsTest extends EloquentTransactionWithAfterCommitUsingRefreshDatabaseTest
+final class EloquentTransactionWithAfterCommitUsingRefreshDatabaseOnMultipleConnectionsTest extends EloquentTransactionWithAfterCommitUsingRefreshDatabaseTest
 {
     /** {@inheritDoc} */
     protected function connectionsToTransact(): array

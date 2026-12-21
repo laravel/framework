@@ -12,7 +12,7 @@ use RuntimeException;
 use Symfony\Component\Process\Exception\ProcessFailedException;
 
 #[WithConfig('cache.default', 'array')]
-class FoundationDocsCommandTest extends TestCase
+final class FoundationDocsCommandTest extends TestCase
 {
     /**
      * The URL opened by the command.

@@ -10,7 +10,7 @@ use Illuminate\Foundation\Testing\CachedState;
 use Illuminate\Foundation\Testing\WithCachedEvents;
 use PHPUnit\Framework\TestCase;
 
-class WithCachedEventsTest extends TestCase
+final class WithCachedEventsTest extends TestCase
 {
     protected function tearDown(): void
     {

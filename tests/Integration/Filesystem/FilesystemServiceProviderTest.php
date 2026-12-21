@@ -6,7 +6,7 @@ use Illuminate\Filesystem\FilesystemServiceProvider;
 use InvalidArgumentException;
 use Orchestra\Testbench\TestCase;
 
-class FilesystemServiceProviderTest extends TestCase
+final class FilesystemServiceProviderTest extends TestCase
 {
     public function test_it_throws_when_served_disks_have_conflicting_uris(): void
     {

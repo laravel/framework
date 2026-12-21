@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 use function func_get_args;
 use function is_array;
 
-class SupportInteractsWithDataTest extends TestCase
+final class SupportInteractsWithDataTest extends TestCase
 {
     use TestsInteractsWithDataContract;
 

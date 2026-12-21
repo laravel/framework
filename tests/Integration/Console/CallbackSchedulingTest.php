@@ -16,7 +16,7 @@ use Illuminate\Contracts\Events\Dispatcher;
 use Orchestra\Testbench\TestCase;
 use RuntimeException;
 
-class CallbackSchedulingTest extends TestCase
+final class CallbackSchedulingTest extends TestCase
 {
     protected $log = [];
 

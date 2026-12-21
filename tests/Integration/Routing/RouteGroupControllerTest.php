@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Route;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class RouteGroupControllerTest extends TestCase
+final class RouteGroupControllerTest extends TestCase
 {
     public function testGroupControllerMethodIsUsed(): void
     {

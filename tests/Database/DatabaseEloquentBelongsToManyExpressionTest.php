@@ -10,7 +10,7 @@ use Illuminate\Database\Query\Expression;
 use Illuminate\Database\Schema\Blueprint;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentBelongsToManyExpressionTest extends TestCase
+final class DatabaseEloquentBelongsToManyExpressionTest extends TestCase
 {
     protected function setUp(): void
     {

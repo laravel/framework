@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Generators;
 
-class SeederMakeCommandTest extends TestCase
+final class SeederMakeCommandTest extends TestCase
 {
     protected $files = [
         'database/seeders/FooSeeder.php',

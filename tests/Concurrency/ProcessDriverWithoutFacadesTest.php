@@ -10,7 +10,7 @@ use Illuminate\Process\Factory as ProcessFactory;
 use Illuminate\Support\Facades\Facade;
 use PHPUnit\Framework\TestCase;
 
-class ProcessDriverWithoutFacadesTest extends TestCase
+final class ProcessDriverWithoutFacadesTest extends TestCase
 {
     protected function setUp(): void
     {

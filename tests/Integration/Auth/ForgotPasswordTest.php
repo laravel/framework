@@ -19,7 +19,7 @@ use Orchestra\Testbench\TestCase;
 use function is_null;
 
 #[WithMigration]
-class ForgotPasswordTest extends TestCase
+final class ForgotPasswordTest extends TestCase
 {
     use RefreshDatabase;
 

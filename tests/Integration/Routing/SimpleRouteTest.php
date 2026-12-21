@@ -8,7 +8,7 @@ use Orchestra\Testbench\TestCase;
 
 use function route;
 
-class SimpleRouteTest extends TestCase
+final class SimpleRouteTest extends TestCase
 {
     public function testSimpleRouteThroughTheFramework(): void
     {

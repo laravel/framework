@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Generators;
 
-class TestMakeCommandTest extends TestCase
+final class TestMakeCommandTest extends TestCase
 {
     protected $files = [
         'tests/Feature/FooTest.php',

@@ -12,7 +12,7 @@ use function dirname;
 use function Illuminate\Filesystem\join_paths;
 
 #[WithCachedViews]
-class BladeCachedViewsTest extends TestCase
+final class BladeCachedViewsTest extends TestCase
 {
     /** {@inheritDoc} */
     protected function tearDown(): void

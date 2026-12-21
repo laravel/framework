@@ -7,7 +7,7 @@ use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Support\Facades\Queue;
 use Orchestra\Testbench\TestCase;
 
-class QueueSizeTest extends TestCase
+final class QueueSizeTest extends TestCase
 {
     public function test_queue_size(): void
     {

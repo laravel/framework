@@ -20,7 +20,7 @@ use LogicException;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentResourceCollectionTest extends TestCase
+final class DatabaseEloquentResourceCollectionTest extends TestCase
 {
     public function testItCanTransformToExplicitResource(): void
     {

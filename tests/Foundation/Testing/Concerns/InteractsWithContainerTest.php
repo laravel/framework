@@ -8,7 +8,7 @@ use Illuminate\Support\Defer\DeferredCallbackCollection;
 use Orchestra\Testbench\TestCase;
 use stdClass;
 
-class InteractsWithContainerTest extends TestCase
+final class InteractsWithContainerTest extends TestCase
 {
     public function testWithoutViteBindsEmptyHandlerAndReturnsInstance(): void
     {

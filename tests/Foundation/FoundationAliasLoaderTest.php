@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Foundation;
 use Illuminate\Foundation\AliasLoader;
 use PHPUnit\Framework\TestCase;
 
-class FoundationAliasLoaderTest extends TestCase
+final class FoundationAliasLoaderTest extends TestCase
 {
     public function setUp(): void
     {

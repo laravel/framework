@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\View\Blade;
 
-class BladeStyleTest extends AbstractBladeTestCase
+final class BladeStyleTest extends AbstractBladeTestCase
 {
     public function testStylesAreConditionallyCompiledFromArray(): void
     {

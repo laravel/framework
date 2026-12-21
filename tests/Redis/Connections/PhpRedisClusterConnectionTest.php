@@ -7,7 +7,7 @@ use Illuminate\Tests\Redis\Fixtures\FakeRedisCluster;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
-class PhpRedisClusterConnectionTest extends TestCase
+final class PhpRedisClusterConnectionTest extends TestCase
 {
     public function testItScansStartingFromTheFirstMaster(): void
     {

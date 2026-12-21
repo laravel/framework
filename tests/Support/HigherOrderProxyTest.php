@@ -7,7 +7,7 @@ use Illuminate\Support\HigherOrderCollectionProxy;
 use Illuminate\Support\HigherOrderTapProxy;
 use PHPUnit\Framework\TestCase;
 
-class HigherOrderProxyTest extends TestCase
+final class HigherOrderProxyTest extends TestCase
 {
     public function test_get_proxies_property_access_to_items(): void
     {

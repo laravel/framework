@@ -82,7 +82,7 @@ use function is_string;
 
 include_once 'Fixtures/Enums/Enums.php';
 
-class DatabaseEloquentModelTest extends TestCase
+final class DatabaseEloquentModelTest extends TestCase
 {
     use RestoresConnectionResolver;
     use VerifiesDoubles;

@@ -19,7 +19,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 use function sprintf;
 
-class FoundationApplicationTest extends TestCase
+final class FoundationApplicationTest extends TestCase
 {
     public function testSetLocaleSetsLocaleAndFiresLocaleChangedEvent(): void
     {

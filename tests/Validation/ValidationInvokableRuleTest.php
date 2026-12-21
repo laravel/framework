@@ -11,7 +11,7 @@ use Illuminate\Validation\InvokableValidationRule;
 use Illuminate\Validation\Validator;
 use PHPUnit\Framework\TestCase;
 
-class ValidationInvokableRuleTest extends TestCase
+final class ValidationInvokableRuleTest extends TestCase
 {
     public function testItCanPass(): void
     {

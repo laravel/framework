@@ -6,7 +6,7 @@ use Illuminate\Routing\Attributes\Controllers\Middleware;
 use Illuminate\Support\Facades\Route;
 use Orchestra\Testbench\TestCase;
 
-class MiddlewareAttributeTest extends TestCase
+final class MiddlewareAttributeTest extends TestCase
 {
     public function test_attribute_middleware_is_respected(): void
     {

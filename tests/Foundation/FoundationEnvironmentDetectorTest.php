@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Foundation;
 use Illuminate\Foundation\EnvironmentDetector;
 use PHPUnit\Framework\TestCase;
 
-class FoundationEnvironmentDetectorTest extends TestCase
+final class FoundationEnvironmentDetectorTest extends TestCase
 {
     public function testClosureCanBeUsedForCustomEnvironmentDetection(): void
     {

@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Generators;
 
-class EnumMakeCommandTest extends TestCase
+final class EnumMakeCommandTest extends TestCase
 {
     protected $files = [
         'app/IntEnum.php',

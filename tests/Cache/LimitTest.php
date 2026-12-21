@@ -6,7 +6,7 @@ use Illuminate\Cache\RateLimiting\GlobalLimit;
 use Illuminate\Cache\RateLimiting\Limit;
 use PHPUnit\Framework\TestCase;
 
-class LimitTest extends TestCase
+final class LimitTest extends TestCase
 {
     public function testConstructors(): void
     {

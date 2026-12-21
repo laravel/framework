@@ -13,7 +13,7 @@ use Orchestra\Testbench\Attributes\WithMigration;
 
 #[WithMigration]
 #[WithMigration('queue')]
-class DeleteModelWhenMissingTest extends QueueTestCase
+final class DeleteModelWhenMissingTest extends QueueTestCase
 {
     protected function defineEnvironment($app): void
     {

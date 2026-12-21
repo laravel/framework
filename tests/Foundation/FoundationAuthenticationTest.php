@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 
 use function is_null;
 
-class FoundationAuthenticationTest extends TestCase
+final class FoundationAuthenticationTest extends TestCase
 {
     use InteractsWithAuthentication;
     use VerifiesDoubles;

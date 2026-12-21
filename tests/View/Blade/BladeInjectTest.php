@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\View\Blade;
 
-class BladeInjectTest extends AbstractBladeTestCase
+final class BladeInjectTest extends AbstractBladeTestCase
 {
     public function testDependenciesInjectedAsStringsAreCompiled(): void
     {

@@ -8,7 +8,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class CacheApcStoreTest extends TestCase
+final class CacheApcStoreTest extends TestCase
 {
     use VerifiesDoubles;
 

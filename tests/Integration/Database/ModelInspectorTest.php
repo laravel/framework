@@ -17,7 +17,7 @@ use Illuminate\Support\Facades\Artisan;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Tests\Integration\Http\Fixtures\ModelInspectorTestModelResource;
 
-class ModelInspectorTest extends DatabaseTestCase
+final class ModelInspectorTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

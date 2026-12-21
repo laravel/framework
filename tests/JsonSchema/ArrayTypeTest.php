@@ -5,7 +5,7 @@ namespace Illuminate\Tests\JsonSchema;
 use Illuminate\JsonSchema\JsonSchema;
 use PHPUnit\Framework\TestCase;
 
-class ArrayTypeTest extends TestCase
+final class ArrayTypeTest extends TestCase
 {
     public function test_it_may_set_min_items(): void
     {

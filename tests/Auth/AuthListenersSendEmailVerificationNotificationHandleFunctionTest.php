@@ -7,7 +7,7 @@ use Illuminate\Auth\Listeners\SendEmailVerificationNotification;
 use Illuminate\Contracts\Auth\MustVerifyEmail;
 use PHPUnit\Framework\TestCase;
 
-class AuthListenersSendEmailVerificationNotificationHandleFunctionTest extends TestCase
+final class AuthListenersSendEmailVerificationNotificationHandleFunctionTest extends TestCase
 {
     public function testWillExecuted(): void
     {

@@ -8,7 +8,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
-class EloquentModelTest extends DatabaseTestCase
+final class EloquentModelTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

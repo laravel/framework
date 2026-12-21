@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class EloquentAggregateTest extends DatabaseTestCase
+final class EloquentAggregateTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

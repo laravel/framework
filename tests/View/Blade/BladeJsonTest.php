@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\View\Blade;
 
-class BladeJsonTest extends AbstractBladeTestCase
+final class BladeJsonTest extends AbstractBladeTestCase
 {
     public function testStatementIsCompiledWithSafeDefaultEncodingOptions(): void
     {

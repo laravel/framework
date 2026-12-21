@@ -6,7 +6,7 @@ use Illuminate\Console\Parser;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
-class ConsoleParserTest extends TestCase
+final class ConsoleParserTest extends TestCase
 {
     public function testBasicParameterParsing(): void
     {

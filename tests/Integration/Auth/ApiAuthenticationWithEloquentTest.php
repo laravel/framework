@@ -9,7 +9,7 @@ use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 
 #[RequiresPhpExtension('pdo_mysql')]
-class ApiAuthenticationWithEloquentTest extends TestCase
+final class ApiAuthenticationWithEloquentTest extends TestCase
 {
     protected function defineEnvironment($app): void
     {

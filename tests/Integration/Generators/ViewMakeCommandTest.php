@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Generators;
 
-class ViewMakeCommandTest extends TestCase
+final class ViewMakeCommandTest extends TestCase
 {
     protected $files = [
         'resources/views/foo.blade.php',

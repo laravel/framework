@@ -15,7 +15,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 use function in_array;
 
-class MigratorTest extends TestCase
+final class MigratorTest extends TestCase
 {
     private BufferedOutput $output;
 

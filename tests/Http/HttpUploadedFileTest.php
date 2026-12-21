@@ -6,7 +6,7 @@ use Illuminate\Http\UploadedFile;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\File\UploadedFile as SymfonyUploadedFile;
 
-class HttpUploadedFileTest extends TestCase
+final class HttpUploadedFileTest extends TestCase
 {
     public function testUploadedFileCanRetrieveContentsFromTextFile(): void
     {

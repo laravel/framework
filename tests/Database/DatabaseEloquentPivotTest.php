@@ -12,7 +12,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentPivotTest extends TestCase
+final class DatabaseEloquentPivotTest extends TestCase
 {
     use VerifiesDoubles;
 

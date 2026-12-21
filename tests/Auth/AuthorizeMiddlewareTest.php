@@ -21,7 +21,7 @@ use stdClass;
 
 include_once 'Fixtures/Enums.php';
 
-class AuthorizeMiddlewareTest extends TestCase
+final class AuthorizeMiddlewareTest extends TestCase
 {
     protected $container;
     protected $user;

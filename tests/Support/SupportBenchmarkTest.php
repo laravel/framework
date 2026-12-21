@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Support;
 use Illuminate\Support\Benchmark;
 use PHPUnit\Framework\TestCase;
 
-class SupportBenchmarkTest extends TestCase
+final class SupportBenchmarkTest extends TestCase
 {
     public function testMeasure(): void
     {

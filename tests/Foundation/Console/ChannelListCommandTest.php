@@ -12,7 +12,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class ChannelListCommandTest extends TestCase
+final class ChannelListCommandTest extends TestCase
 {
     use VerifiesDoubles;
 

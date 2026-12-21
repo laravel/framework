@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Config;
 use Illuminate\Support\Facades\Schema;
 use RuntimeException;
 
-class EloquentModelHashedCastingTest extends DatabaseTestCase
+final class EloquentModelHashedCastingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

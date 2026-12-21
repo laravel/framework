@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
 use Redis;
 
 #[RequiresPhpExtension('redis')]
-class PhpRedisBackoffTest extends TestCase
+final class PhpRedisBackoffTest extends TestCase
 {
     use InteractsWithRedis;
 

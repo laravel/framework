@@ -6,7 +6,7 @@ use Illuminate\Support\Number;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 
-class SupportNumberTest extends TestCase
+final class SupportNumberTest extends TestCase
 {
     public function testDefaultLocale(): void
     {

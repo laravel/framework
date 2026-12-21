@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\View\Blade;
 
-class BladeComponentFirstTest extends AbstractBladeTestCase
+final class BladeComponentFirstTest extends AbstractBladeTestCase
 {
     public function testComponentFirstsAreCompiled(): void
     {

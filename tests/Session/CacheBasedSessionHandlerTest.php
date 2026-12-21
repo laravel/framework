@@ -8,7 +8,7 @@ use Illuminate\Session\CacheBasedSessionHandler;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\TestCase;
 
-class CacheBasedSessionHandlerTest extends TestCase
+final class CacheBasedSessionHandlerTest extends TestCase
 {
     protected $cache;
 

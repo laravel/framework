@@ -14,7 +14,7 @@ use Illuminate\Support\Carbon;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentHasManyThroughCreateOrFirstTest extends TestCase
+final class DatabaseEloquentHasManyThroughCreateOrFirstTest extends TestCase
 {
     protected function setUp(): void
     {

@@ -18,7 +18,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionMethod;
 use ReflectionProperty;
 
-class TestViewsTest extends TestCase
+final class TestViewsTest extends TestCase
 {
     use VerifiesDoubles;
 

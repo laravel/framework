@@ -14,7 +14,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseSchemaBlueprintTest extends TestCase
+final class DatabaseSchemaBlueprintTest extends TestCase
 {
     use VerifiesDoubles;
 

@@ -8,7 +8,7 @@ use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 use Orchestra\Testbench\Attributes\WithMigration;
 
 #[WithMigration('session')]
-class DatabaseSessionHandlerTest extends DatabaseTestCase
+final class DatabaseSessionHandlerTest extends DatabaseTestCase
 {
     public function test_basic_read_write_functionality(): void
     {

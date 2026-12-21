@@ -8,7 +8,7 @@ use Illuminate\Support\Carbon;
 use Illuminate\Support\Str;
 use PHPUnit\Framework\TestCase;
 
-class FileFailedJobProviderTest extends TestCase
+final class FileFailedJobProviderTest extends TestCase
 {
     protected $path;
 

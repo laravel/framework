@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Tests\Database\Fixtures\Models\Comment;
 use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
-class EloquentMorphToEagerLoadTest extends DatabaseTestCase
+final class EloquentMorphToEagerLoadTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

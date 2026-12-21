@@ -18,7 +18,7 @@ use ValueError;
 use function chr;
 use function strlen;
 
-class SupportStrTest extends TestCase
+final class SupportStrTest extends TestCase
 {
     public function testStringCanBeLimitedByWords(): void
     {

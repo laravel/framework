@@ -26,7 +26,7 @@ use Psr\Log\LoggerTrait;
 use ReflectionProperty;
 use RuntimeException;
 
-class LogManagerTest extends TestCase
+final class LogManagerTest extends TestCase
 {
     public function testLogManagerCachesLoggerInstances(): void
     {

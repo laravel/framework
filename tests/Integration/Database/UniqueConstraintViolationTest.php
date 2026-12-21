@@ -8,7 +8,7 @@ use Illuminate\Database\UniqueConstraintViolationException;
 use Illuminate\Support\Facades\Schema;
 use Orchestra\Testbench\Attributes\RequiresDatabase;
 
-class UniqueConstraintViolationTest extends DatabaseTestCase
+final class UniqueConstraintViolationTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

@@ -10,7 +10,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Queue\SerializesModels;
 use Illuminate\Support\Facades\Schema;
 
-class EloquentPivotSerializationTest extends DatabaseTestCase
+final class EloquentPivotSerializationTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

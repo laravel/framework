@@ -7,7 +7,7 @@ use Illuminate\Support\Fluent;
 use Illuminate\Support\Stringable;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class BladeEchoHandlerTest extends AbstractBladeTestCase
+final class BladeEchoHandlerTest extends AbstractBladeTestCase
 {
     protected function setUp(): void
     {

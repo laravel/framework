@@ -10,7 +10,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class AuthPasswordBrokerManagerTest extends TestCase
+final class AuthPasswordBrokerManagerTest extends TestCase
 {
     use VerifiesDoubles;
 

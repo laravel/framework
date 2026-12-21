@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Generators;
 
-class NotificationMakeCommandTest extends TestCase
+final class NotificationMakeCommandTest extends TestCase
 {
     protected $files = [
         'app/Notifications/FooNotification.php',

@@ -10,7 +10,7 @@ use Illuminate\Tests\Database\Fixtures\Models\Comment;
 use Illuminate\Tests\Database\Fixtures\Models\MorphEagerLoading\User;
 use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
-class EloquentMorphLazyEagerLoadingTest extends DatabaseTestCase
+final class EloquentMorphLazyEagerLoadingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

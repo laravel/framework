@@ -11,7 +11,7 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
-class RedisBroadcasterTest extends TestCase
+final class RedisBroadcasterTest extends TestCase
 {
     use VerifiesDoubles;
 

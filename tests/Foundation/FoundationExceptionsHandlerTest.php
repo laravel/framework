@@ -48,7 +48,7 @@ use Symfony\Component\HttpKernel\Exception\HttpException;
 use function func_get_args;
 use function in_array;
 
-class FoundationExceptionsHandlerTest extends TestCase
+final class FoundationExceptionsHandlerTest extends TestCase
 {
     use InteractsWithExceptionHandling;
     use VerifiesDoubles;

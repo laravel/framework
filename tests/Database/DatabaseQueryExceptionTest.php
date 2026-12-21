@@ -12,7 +12,7 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PDOException;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseQueryExceptionTest extends TestCase
+final class DatabaseQueryExceptionTest extends TestCase
 {
     use VerifiesDoubles;
 

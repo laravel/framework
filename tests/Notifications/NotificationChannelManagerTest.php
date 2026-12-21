@@ -32,7 +32,7 @@ use stdClass;
 
 use function call_user_func;
 
-class NotificationChannelManagerTest extends TestCase
+final class NotificationChannelManagerTest extends TestCase
 {
     use VerifiesDoubles;
 

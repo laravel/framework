@@ -8,7 +8,7 @@ use RuntimeException;
 
 #[RequiresOperatingSystem('Linux|Darwin')]
 #[RequiresPhpExtension('pdo_mysql')]
-class EscapeTest extends MariaDbTestCase
+final class EscapeTest extends MariaDbTestCase
 {
     public function testEscapeInt(): void
     {

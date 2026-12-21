@@ -11,7 +11,7 @@ use RuntimeException;
 use function is_resource;
 
 #[RequiresOperatingSystem('Linux')]
-class SocketHandlerTest extends TestCase
+final class SocketHandlerTest extends TestCase
 {
     protected string $path;
 

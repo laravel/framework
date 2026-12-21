@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
 
 use function sprintf;
 
-class DatabaseEloquentBuilderCreateOrFirstTest extends TestCase
+final class DatabaseEloquentBuilderCreateOrFirstTest extends TestCase
 {
     protected function setUp(): void
     {

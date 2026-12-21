@@ -8,7 +8,7 @@ use Illuminate\Redis\RedisManager;
 use PHPUnit\Framework\TestCase;
 use Redis;
 
-class RedisConnectorTest extends TestCase
+final class RedisConnectorTest extends TestCase
 {
     use InteractsWithRedis;
 

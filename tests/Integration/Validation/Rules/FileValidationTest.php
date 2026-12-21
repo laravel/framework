@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 
 use function sprintf;
 
-class FileValidationTest extends TestCase
+final class FileValidationTest extends TestCase
 {
     #[TestWith(['0'])]
     #[TestWith(['.'])]

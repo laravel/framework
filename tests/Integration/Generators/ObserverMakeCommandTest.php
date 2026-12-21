@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Generators;
 
-class ObserverMakeCommandTest extends TestCase
+final class ObserverMakeCommandTest extends TestCase
 {
     protected $files = [
         'app/Observers/FooObserver.php',

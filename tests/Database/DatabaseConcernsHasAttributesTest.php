@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseConcernsHasAttributesTest extends TestCase
+final class DatabaseConcernsHasAttributesTest extends TestCase
 {
     public function testWithoutConstructor(): void
     {

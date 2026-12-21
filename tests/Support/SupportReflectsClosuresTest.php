@@ -7,7 +7,7 @@ use Illuminate\Support\Traits\ReflectsClosures;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-class SupportReflectsClosuresTest extends TestCase
+final class SupportReflectsClosuresTest extends TestCase
 {
     public function testReflectsClosures(): void
     {

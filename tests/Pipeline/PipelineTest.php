@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 use RuntimeException;
 use stdClass;
 
-class PipelineTest extends TestCase
+final class PipelineTest extends TestCase
 {
     public function testPipelineBasicUsage(): void
     {

@@ -8,7 +8,7 @@ use Illuminate\Events\CallQueuedListener;
 use Orchestra\Testbench\TestCase;
 use Queue;
 
-class QueuedListenersTest extends TestCase
+final class QueuedListenersTest extends TestCase
 {
     public function testListenersCanBeQueuedOptionally(): void
     {

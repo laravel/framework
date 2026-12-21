@@ -18,7 +18,7 @@ use Orchestra\Testbench\Concerns\CreatesApplication;
 use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\TestCase;
 
-class FoundationInteractsWithDatabaseTest extends TestCase
+final class FoundationInteractsWithDatabaseTest extends TestCase
 {
     use InteractsWithDatabase;
     use VerifiesDoubles;

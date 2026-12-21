@@ -10,7 +10,7 @@ use JMac\Testing\Matching\Argument;
 use LogicException;
 use Orchestra\Testbench\Concerns\InteractsWithPublishedFiles;
 
-class ConfigCacheCommandTest extends TestCase
+final class ConfigCacheCommandTest extends TestCase
 {
     use InteractsWithPublishedFiles;
     use VerifiesDoubles;

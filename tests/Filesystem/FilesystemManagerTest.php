@@ -27,7 +27,7 @@ use stdClass;
 
 use function strlen;
 
-class FilesystemManagerTest extends TestCase
+final class FilesystemManagerTest extends TestCase
 {
     protected array $temporaryDirectories = [];
 

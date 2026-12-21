@@ -10,7 +10,7 @@ use Illuminate\Support\ServiceProvider;
 use Orchestra\Testbench\Concerns\CreatesApplication;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class CustomPayloadTest extends TestCase
+final class CustomPayloadTest extends TestCase
 {
     use CreatesApplication;
 

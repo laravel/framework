@@ -6,7 +6,7 @@ use Illuminate\Container\Container;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-class ResolvingCallbackTest extends TestCase
+final class ResolvingCallbackTest extends TestCase
 {
     public function testResolvingCallbacksAreCalledForSpecificAbstracts(): void
     {

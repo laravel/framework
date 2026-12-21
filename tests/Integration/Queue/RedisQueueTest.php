@@ -26,7 +26,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 
 #[RequiresPhpExtension('redis')]
-class RedisQueueTest extends TestCase
+final class RedisQueueTest extends TestCase
 {
     use InteractsWithRedis, InteractsWithTime;
     use VerifiesDoubles;

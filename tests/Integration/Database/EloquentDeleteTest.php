@@ -12,7 +12,7 @@ use Illuminate\Tests\Integration\Database\Fixtures\PostStringyKey;
 
 use function in_array;
 
-class EloquentDeleteTest extends DatabaseTestCase
+final class EloquentDeleteTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

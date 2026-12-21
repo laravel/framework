@@ -16,7 +16,7 @@ use Orchestra\Testbench\Attributes\WithMigration;
 
 #[WithMigration]
 #[WithMigration('queue')]
-class DeleteMailableWhenMissingModelTest extends QueueTestCase
+final class DeleteMailableWhenMissingModelTest extends QueueTestCase
 {
     protected function defineEnvironment($app): void
     {

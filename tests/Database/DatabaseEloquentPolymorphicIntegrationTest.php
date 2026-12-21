@@ -6,7 +6,7 @@ use Illuminate\Database\Capsule\Manager as DB;
 use Illuminate\Database\Eloquent\Model as Eloquent;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentPolymorphicIntegrationTest extends TestCase
+final class DatabaseEloquentPolymorphicIntegrationTest extends TestCase
 {
     protected function setUp(): void
     {

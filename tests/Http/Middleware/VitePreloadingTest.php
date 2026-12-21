@@ -11,7 +11,7 @@ use Illuminate\Support\Facades\Facade;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Response as SymfonyResponse;
 
-class VitePreloadingTest extends TestCase
+final class VitePreloadingTest extends TestCase
 {
     protected function tearDown(): void
     {

@@ -7,7 +7,7 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Facades\Schema;
 
-class AfterQueryTest extends DatabaseTestCase
+final class AfterQueryTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

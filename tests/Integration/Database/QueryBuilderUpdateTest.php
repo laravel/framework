@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 require_once __DIR__.'/../../Database/Fixtures/Enums/Enums.php';
 
-class QueryBuilderUpdateTest extends DatabaseTestCase
+final class QueryBuilderUpdateTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

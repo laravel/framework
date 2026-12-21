@@ -39,7 +39,7 @@ use function count;
 use function is_callable;
 use function is_string;
 
-class QueuedEventsTest extends TestCase
+final class QueuedEventsTest extends TestCase
 {
     use VerifiesDoubles;
 

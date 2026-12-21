@@ -6,7 +6,7 @@ use Illuminate\Testing\ParallelConsoleOutput;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Output\BufferedOutput;
 
-class ParallelConsoleOutputTest extends TestCase
+final class ParallelConsoleOutputTest extends TestCase
 {
     public function testWrite(): void
     {

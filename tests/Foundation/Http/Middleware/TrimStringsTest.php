@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 
-class TrimStringsTest extends TestCase
+final class TrimStringsTest extends TestCase
 {
     public function testNonStringValuesDoNotCheckExclusions(): void
     {

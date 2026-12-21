@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Event;
 use Orchestra\Testbench\TestCase;
 
-class ShouldDispatchAfterCommitEventTest extends TestCase
+final class ShouldDispatchAfterCommitEventTest extends TestCase
 {
     protected function tearDown(): void
     {

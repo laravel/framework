@@ -10,7 +10,7 @@ use Orchestra\Testbench\TestCase;
 
 use function Orchestra\Testbench\package_path;
 
-class ConfigPublishCommandTest extends TestCase
+final class ConfigPublishCommandTest extends TestCase
 {
     use InteractsWithPublishedFiles;
 

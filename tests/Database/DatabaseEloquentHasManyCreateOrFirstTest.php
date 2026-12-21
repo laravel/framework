@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 
 use function sprintf;
 
-class DatabaseEloquentHasManyCreateOrFirstTest extends TestCase
+final class DatabaseEloquentHasManyCreateOrFirstTest extends TestCase
 {
     protected function setUp(): void
     {

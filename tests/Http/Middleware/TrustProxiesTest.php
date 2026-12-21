@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\Ticket;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\IpUtils;
 
-class TrustProxiesTest extends TestCase
+final class TrustProxiesTest extends TestCase
 {
     /**
      * A list of all proxy headers.

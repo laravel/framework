@@ -10,7 +10,7 @@ use Illuminate\Support\Str;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-class DatabaseUuidFailedJobProviderTest extends TestCase
+final class DatabaseUuidFailedJobProviderTest extends TestCase
 {
     public function testGettingIdsOfAllFailedJobs(): void
     {

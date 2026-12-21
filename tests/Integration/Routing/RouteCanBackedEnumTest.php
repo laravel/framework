@@ -8,7 +8,7 @@ use Illuminate\Tests\Routing\Fixtures\AbilityBackedEnum;
 use Orchestra\Testbench\TestCase;
 use User;
 
-class RouteCanBackedEnumTest extends TestCase
+final class RouteCanBackedEnumTest extends TestCase
 {
     public function testSimpleRouteWithStringBackedEnumCanAbilityGuestForbiddenThroughTheFramework(): void
     {

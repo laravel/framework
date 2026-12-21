@@ -6,7 +6,7 @@ use Illuminate\Bus\Queueable;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class QueueableTest extends TestCase
+final class QueueableTest extends TestCase
 {
     public static function connectionDataProvider(): array
     {

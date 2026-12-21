@@ -21,7 +21,7 @@ use Stringable;
 
 include_once 'Fixtures/Enums.php';
 
-class RouteRegistrarTest extends TestCase
+final class RouteRegistrarTest extends TestCase
 {
     /**
      * @var \Illuminate\Routing\Router

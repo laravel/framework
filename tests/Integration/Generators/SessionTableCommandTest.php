@@ -4,7 +4,7 @@ namespace Illuminate\Tests\Integration\Generators;
 
 use Illuminate\Session\Console\SessionTableCommand;
 
-class SessionTableCommandTest extends TestCase
+final class SessionTableCommandTest extends TestCase
 {
     public function testCreateMakesMigration(): void
     {

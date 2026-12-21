@@ -8,7 +8,7 @@ use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-class AssertTest extends TestCase
+final class AssertTest extends TestCase
 {
     public function testArraySubset(): void
     {

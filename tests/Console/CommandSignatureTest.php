@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 use ReflectionMethod;
 
-class CommandSignatureTest extends TestCase
+final class CommandSignatureTest extends TestCase
 {
     #[DataProvider('commands')]
     public function testCommandSignatureMatchesFixture(string $class, array $expected): void

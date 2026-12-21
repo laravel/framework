@@ -8,7 +8,7 @@ use InvalidArgumentException;
 use Orchestra\Testbench\TestCase;
 use stdClass;
 
-class ManagerTest extends TestCase
+final class ManagerTest extends TestCase
 {
     public function testDefaultDriverCannotBeNull(): void
     {

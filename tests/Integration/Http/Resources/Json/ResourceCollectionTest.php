@@ -9,7 +9,7 @@ use Illuminate\Support\Fluent;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class ResourceCollectionTest extends TestCase
+final class ResourceCollectionTest extends TestCase
 {
     #[DataProvider('toArrayDataProvider')]
     public function testItCanReturnToArray(ResourceCollection $collection, mixed $expected): void

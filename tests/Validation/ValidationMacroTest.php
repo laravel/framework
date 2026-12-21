@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Validation;
 use Illuminate\Validation\Rule;
 use PHPUnit\Framework\TestCase;
 
-class ValidationMacroTest extends TestCase
+final class ValidationMacroTest extends TestCase
 {
     public function testMacroable(): void
     {

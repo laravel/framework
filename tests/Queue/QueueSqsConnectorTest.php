@@ -13,7 +13,7 @@ use Illuminate\Queue\Connectors\SqsConnector;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-class QueueSqsConnectorTest extends TestCase
+final class QueueSqsConnectorTest extends TestCase
 {
     public function testCredentialsAreWrappedWithASharedCacheProviderWhenCachingIsEnabled(): void
     {

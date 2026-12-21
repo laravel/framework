@@ -20,7 +20,7 @@ use RuntimeException;
 use function count;
 use function in_array;
 
-class QueuePauseResumeTest extends TestCase
+final class QueuePauseResumeTest extends TestCase
 {
     use VerifiesDoubles;
 

@@ -11,7 +11,7 @@ use Illuminate\Foundation\Application;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Console\Input\ArrayInput;
 
-class DatabaseConsoleDirectConnectionTest extends TestCase
+final class DatabaseConsoleDirectConnectionTest extends TestCase
 {
     public function testInteractsWithPooledConnectionsUsesDirectVariantWhenConfigured(): void
     {

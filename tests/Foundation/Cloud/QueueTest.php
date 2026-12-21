@@ -55,7 +55,7 @@ use function strlen;
 
 #[WithMigration]
 #[WithMigration('laravel', 'queue')]
-class QueueTest extends TestCase
+final class QueueTest extends TestCase
 {
     use DatabaseMigrations;
 

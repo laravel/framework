@@ -8,7 +8,7 @@ use Orchestra\Testbench\TestCase;
 
 use function Orchestra\Testbench\remote;
 
-class AboutCommandTest extends TestCase
+final class AboutCommandTest extends TestCase
 {
     #[WithEnv('APP_URL', 'http://localhost')]
     public function testItCanDisplayAboutCommandAsJson(): void

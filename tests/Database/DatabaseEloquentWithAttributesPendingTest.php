@@ -8,7 +8,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Builder;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentWithAttributesPendingTest extends TestCase
+final class DatabaseEloquentWithAttributesPendingTest extends TestCase
 {
     protected function setUp(): void
     {

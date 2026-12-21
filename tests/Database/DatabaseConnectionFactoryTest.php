@@ -21,7 +21,7 @@ use ReflectionProperty;
 
 use function is_null;
 
-class DatabaseConnectionFactoryTest extends TestCase
+final class DatabaseConnectionFactoryTest extends TestCase
 {
     use VerifiesDoubles;
 

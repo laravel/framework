@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Schema\Blueprint;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentBelongsToManyWherePivotClosureTest extends TestCase
+final class DatabaseEloquentBelongsToManyWherePivotClosureTest extends TestCase
 {
     protected function setUp(): void
     {

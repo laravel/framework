@@ -10,7 +10,7 @@ use Illuminate\Validation\Rules\Date;
 use Illuminate\Validation\Validator;
 use PHPUnit\Framework\TestCase;
 
-class ValidationDateRuleTest extends TestCase
+final class ValidationDateRuleTest extends TestCase
 {
     public function testDefaultDateRule(): void
     {

@@ -13,7 +13,7 @@ use Illuminate\Tests\Database\Fixtures\Models\Comment;
 use Illuminate\Tests\Database\Fixtures\Models\MorphEagerLoading\Video;
 use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
-class EloquentMorphEagerLoadingTest extends DatabaseTestCase
+final class EloquentMorphEagerLoadingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

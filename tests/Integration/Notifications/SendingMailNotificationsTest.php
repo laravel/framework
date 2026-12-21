@@ -25,7 +25,7 @@ use Orchestra\Testbench\TestCase;
 use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 
-class SendingMailNotificationsTest extends TestCase
+final class SendingMailNotificationsTest extends TestCase
 {
     use VerifiesDoubles;
 

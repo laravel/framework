@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Generators;
 
-class MigrateMakeCommandTest extends TestCase
+final class MigrateMakeCommandTest extends TestCase
 {
     public function testItCanGenerateMigrationFile(): void
     {

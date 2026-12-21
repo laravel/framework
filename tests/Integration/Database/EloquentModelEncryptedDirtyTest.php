@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Casts\AsEncryptedArrayObject;
 use Illuminate\Database\Eloquent\Model;
 use Orchestra\Testbench\TestCase;
 
-class EloquentModelEncryptedDirtyTest extends TestCase
+final class EloquentModelEncryptedDirtyTest extends TestCase
 {
     public function testDirtyAttributeBehaviorWithNoPreviousKeys(): void
     {

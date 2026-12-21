@@ -9,7 +9,7 @@ use Memcached;
 use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 
-class CacheMemcachedConnectorTest extends TestCase
+final class CacheMemcachedConnectorTest extends TestCase
 {
     use VerifiesDoubles;
 

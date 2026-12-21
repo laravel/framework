@@ -7,7 +7,7 @@ use Illuminate\Console\Signals;
 use Illuminate\Tests\Console\Fixtures\FakeSignalsRegistry;
 use PHPUnit\Framework\TestCase;
 
-class CommandTrapTest extends TestCase
+final class CommandTrapTest extends TestCase
 {
     protected $registry;
 

@@ -12,7 +12,7 @@ use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-class SleepTest extends TestCase
+final class SleepTest extends TestCase
 {
     protected function tearDown(): void
     {

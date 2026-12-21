@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 use PHPUnit\Framework\TestCase;
 
 #[RequiresPhpExtension('redis')]
-class RedisCacheIntegrationTest extends TestCase
+final class RedisCacheIntegrationTest extends TestCase
 {
     use InteractsWithRedis;
 

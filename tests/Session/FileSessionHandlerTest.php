@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
 
 use function Illuminate\Filesystem\join_paths;
 
-class FileSessionHandlerTest extends TestCase
+final class FileSessionHandlerTest extends TestCase
 {
     use VerifiesDoubles;
 

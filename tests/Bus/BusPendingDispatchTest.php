@@ -16,7 +16,7 @@ class PendingDispatchWithoutDestructor extends PendingDispatch
     }
 }
 
-class BusPendingDispatchTest extends TestCase
+final class BusPendingDispatchTest extends TestCase
 {
     protected $job;
 

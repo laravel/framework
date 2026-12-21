@@ -9,7 +9,7 @@ use InvalidArgumentException;
 use JsonSerializable;
 use Orchestra\Testbench\TestCase;
 
-class JsonResponseTest extends TestCase
+final class JsonResponseTest extends TestCase
 {
     public function testResponseWithInvalidJsonThrowsException(): void
     {

@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Validation;
 use Illuminate\Validation\Validator;
 use PHPUnit\Framework\TestCase;
 
-class ValidationAddFailureTest extends TestCase
+final class ValidationAddFailureTest extends TestCase
 {
     /**
      * Making Validator using ValidationValidatorTest.

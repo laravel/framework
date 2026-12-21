@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Schema;
 use Orchestra\Testbench\Attributes\RequiresDatabase;
 
 #[RequiresDatabase('mariadb', '>=11.7.0')]
-class EloquentVectorTest extends MariaDbTestCase
+final class EloquentVectorTest extends MariaDbTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

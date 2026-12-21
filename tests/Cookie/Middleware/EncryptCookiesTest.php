@@ -17,7 +17,7 @@ use Illuminate\Routing\Router;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Cookie;
 
-class EncryptCookiesTest extends TestCase
+final class EncryptCookiesTest extends TestCase
 {
     /**
      * @var \Illuminate\Container\Container

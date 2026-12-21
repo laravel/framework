@@ -10,7 +10,7 @@ use Illuminate\Support\Facades\Event as EventFacade;
 use Orchestra\Testbench\TestCase;
 use ReflectionClass;
 
-class SendingBroadcastsViaAnonymousEventTest extends TestCase
+final class SendingBroadcastsViaAnonymousEventTest extends TestCase
 {
     public function testBroadcastIsSent(): void
     {

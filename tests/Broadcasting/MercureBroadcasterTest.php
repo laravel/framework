@@ -32,7 +32,7 @@ use function array_key_exists;
 use function is_null;
 use function strlen;
 
-class MercureBroadcasterTest extends TestCase
+final class MercureBroadcasterTest extends TestCase
 {
     use VerifiesDoubles;
 

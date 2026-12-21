@@ -10,7 +10,7 @@ use Illuminate\Validation\Rules\Dimensions;
 use Illuminate\Validation\Validator;
 use PHPUnit\Framework\TestCase;
 
-class ValidationDimensionsRuleTest extends TestCase
+final class ValidationDimensionsRuleTest extends TestCase
 {
     public function testItCorrectlyFormatsAStringVersionOfTheRule(): void
     {

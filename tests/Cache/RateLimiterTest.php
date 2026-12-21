@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use ReflectionProperty;
 
-class RateLimiterTest extends TestCase
+final class RateLimiterTest extends TestCase
 {
     public static function registerNamedRateLimiterDataProvider(): array
     {

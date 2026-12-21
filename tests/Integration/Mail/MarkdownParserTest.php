@@ -8,7 +8,7 @@ use Illuminate\Support\HtmlString;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class MarkdownParserTest extends TestCase
+final class MarkdownParserTest extends TestCase
 {
     protected function tearDown(): void
     {

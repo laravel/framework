@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Route;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class RouteRedirectTest extends TestCase
+final class RouteRedirectTest extends TestCase
 {
     #[DataProvider('routeRedirectDataSets')]
     public function testRouteRedirect($redirectFrom, $redirectTo, $requestUri, $redirectUri): void

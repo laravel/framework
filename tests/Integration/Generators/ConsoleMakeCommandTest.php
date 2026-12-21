@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Generators;
 
-class ConsoleMakeCommandTest extends TestCase
+final class ConsoleMakeCommandTest extends TestCase
 {
     protected $files = [
         'app/Console/Commands/FooCommand.php',

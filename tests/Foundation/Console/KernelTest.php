@@ -16,7 +16,7 @@ use ReflectionProperty;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Input\StringInput;
 
-class KernelTest extends TestCase
+final class KernelTest extends TestCase
 {
     protected function tearDown(): void
     {

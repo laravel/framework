@@ -7,7 +7,7 @@ use Illuminate\Support\Collection;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
-class RepositoryTest extends TestCase
+final class RepositoryTest extends TestCase
 {
     /**
      * @var \Illuminate\Config\Repository

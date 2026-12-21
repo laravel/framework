@@ -13,7 +13,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseSqlServerSchemaGrammarTest extends TestCase
+final class DatabaseSqlServerSchemaGrammarTest extends TestCase
 {
     use VerifiesDoubles;
 

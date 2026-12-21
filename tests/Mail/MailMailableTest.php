@@ -19,7 +19,7 @@ use WeakReference;
 
 use function is_string;
 
-class MailMailableTest extends TestCase
+final class MailMailableTest extends TestCase
 {
     use VerifiesDoubles;
 

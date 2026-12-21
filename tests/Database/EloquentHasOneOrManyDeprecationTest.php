@@ -14,7 +14,7 @@ use Illuminate\Database\Query\Processors\Processor;
 use PDO;
 use PHPUnit\Framework\TestCase;
 
-class EloquentHasOneOrManyDeprecationTest extends TestCase
+final class EloquentHasOneOrManyDeprecationTest extends TestCase
 {
     public function testHasManyMatchWithNullLocalKey(): void
     {

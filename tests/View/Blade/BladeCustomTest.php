@@ -4,7 +4,7 @@ namespace Illuminate\Tests\View\Blade;
 
 use InvalidArgumentException;
 
-class BladeCustomTest extends AbstractBladeTestCase
+final class BladeCustomTest extends AbstractBladeTestCase
 {
     public function testCustomPhpCodeIsCorrectlyHandled(): void
     {

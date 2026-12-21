@@ -7,7 +7,7 @@ use Error;
 use Illuminate\Support\Traits\ForwardsCalls;
 use PHPUnit\Framework\TestCase;
 
-class ForwardsCallsTest extends TestCase
+final class ForwardsCallsTest extends TestCase
 {
     public function testForwardsCalls(): void
     {

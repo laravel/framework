@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Schema;
 use Illuminate\Support\Str;
 
-class JoinLateralTest extends SqlServerTestCase
+final class JoinLateralTest extends SqlServerTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

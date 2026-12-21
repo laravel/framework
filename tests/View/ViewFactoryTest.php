@@ -28,7 +28,7 @@ use JMac\Testing\Matching\Argument;
 use PHPUnit\Framework\TestCase;
 use ReflectionFunction;
 
-class ViewFactoryTest extends TestCase
+final class ViewFactoryTest extends TestCase
 {
     use VerifiesDoubles;
 

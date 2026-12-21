@@ -12,7 +12,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Database\Eloquent\Relations\HasOne;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentInverseRelationHasManyTest extends TestCase
+final class DatabaseEloquentInverseRelationHasManyTest extends TestCase
 {
     /**
      * Setup the database schema.

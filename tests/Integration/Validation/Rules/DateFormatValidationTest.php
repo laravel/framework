@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\Validator;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\TestWith;
 
-class DateFormatValidationTest extends TestCase
+final class DateFormatValidationTest extends TestCase
 {
     #[TestWith(['UTC'])]
     #[TestWith(['Europe/Amsterdam'])]

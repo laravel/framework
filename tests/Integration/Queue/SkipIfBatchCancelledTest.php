@@ -13,7 +13,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use Orchestra\Testbench\TestCase;
 
-class SkipIfBatchCancelledTest extends TestCase
+final class SkipIfBatchCancelledTest extends TestCase
 {
     use VerifiesDoubles;
 

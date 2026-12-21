@@ -9,7 +9,7 @@ use Illuminate\Mail\Mailables\Envelope;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
-class MailableAlternativeSyntaxTest extends TestCase
+final class MailableAlternativeSyntaxTest extends TestCase
 {
     public function testBasicMailableInspection(): void
     {

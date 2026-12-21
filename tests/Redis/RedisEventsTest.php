@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 use Redis;
 
 #[RequiresPhpExtension('redis')]
-class RedisEventsTest extends TestCase
+final class RedisEventsTest extends TestCase
 {
     use VerifiesDoubles;
 

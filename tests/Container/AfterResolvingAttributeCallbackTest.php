@@ -6,7 +6,7 @@ use Attribute;
 use Illuminate\Container\Container;
 use PHPUnit\Framework\TestCase;
 
-class AfterResolvingAttributeCallbackTest extends TestCase
+final class AfterResolvingAttributeCallbackTest extends TestCase
 {
     public function testCallbackIsCalledAfterDependencyResolutionWithAttribute(): void
     {

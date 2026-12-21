@@ -9,7 +9,7 @@ use LogicException;
 use PHPUnit\Framework\Attributes\RunInSeparateProcess;
 use PHPUnit\Framework\TestCase;
 
-class CursorResourceTest extends TestCase
+final class CursorResourceTest extends TestCase
 {
     public function testItCanTransformToExplicitResource(): void
     {

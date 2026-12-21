@@ -6,7 +6,7 @@ use Orchestra\Testbench\TestCase;
 
 use function dirname;
 
-class RouteCachingTest extends TestCase
+final class RouteCachingTest extends TestCase
 {
     public function testWildcardCatchAllRoutes(): void
     {

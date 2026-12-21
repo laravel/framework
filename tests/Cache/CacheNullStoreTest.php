@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Cache;
 use Illuminate\Cache\NullStore;
 use PHPUnit\Framework\TestCase;
 
-class CacheNullStoreTest extends TestCase
+final class CacheNullStoreTest extends TestCase
 {
     public function testItemsCanNotBeCached(): void
     {

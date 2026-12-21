@@ -43,7 +43,7 @@ use RuntimeException;
 use function is_float;
 use function is_null;
 
-class QueueWorkerTest extends TestCase
+final class QueueWorkerTest extends TestCase
 {
     use VerifiesDoubles;
 

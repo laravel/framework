@@ -11,7 +11,7 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use JMac\Testing\Matching\Argument;
 use PHPUnit\Framework\TestCase;
 
-class InteractsWithQueueTest extends TestCase
+final class InteractsWithQueueTest extends TestCase
 {
     use VerifiesDoubles;
 

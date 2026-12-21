@@ -12,7 +12,7 @@ use Monolog\Logger as Monolog;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-class LogLoggerTest extends TestCase
+final class LogLoggerTest extends TestCase
 {
     public function testMethodsPassErrorAdditionsToMonolog(): void
     {

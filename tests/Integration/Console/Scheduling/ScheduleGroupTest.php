@@ -12,7 +12,7 @@ use Illuminate\Tests\Queue\Fixtures\JobToTestWithSchedule;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
-class ScheduleGroupTest extends TestCase
+final class ScheduleGroupTest extends TestCase
 {
     public function testGroupCanSetScheduleCronExpression(): void
     {

@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Support;
 use Illuminate\Support\HtmlString;
 use PHPUnit\Framework\TestCase;
 
-class SupportHtmlStringTest extends TestCase
+final class SupportHtmlStringTest extends TestCase
 {
     public function testToHtml(): void
     {

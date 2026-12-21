@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Schema;
 use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 use stdClass;
 
-class EloquentModelJsonCastingTest extends DatabaseTestCase
+final class EloquentModelJsonCastingTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

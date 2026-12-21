@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Support\Carbon;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseSoftDeletingTest extends TestCase
+final class DatabaseSoftDeletingTest extends TestCase
 {
     public function testDeletedAtIsAddedToCastsAsDefaultType(): void
     {

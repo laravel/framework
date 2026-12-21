@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Integration\Database;
 use Illuminate\Foundation\Testing\DatabaseTransactions;
 use Orchestra\Testbench\TestCase;
 
-class EloquentTransactionWithAfterCommitUsingDatabaseTransactionsTest extends TestCase
+final class EloquentTransactionWithAfterCommitUsingDatabaseTransactionsTest extends TestCase
 {
     use EloquentTransactionWithAfterCommitTests;
     use DatabaseTransactions;

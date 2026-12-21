@@ -15,7 +15,7 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
-class DatabaseSQLiteSchemaGrammarTest extends TestCase
+final class DatabaseSQLiteSchemaGrammarTest extends TestCase
 {
     use VerifiesDoubles;
 

@@ -6,7 +6,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Event;
 use Orchestra\Testbench\TestCase;
 
-class DeferEventsTest extends TestCase
+final class DeferEventsTest extends TestCase
 {
     public function testDeferEvents(): void
     {

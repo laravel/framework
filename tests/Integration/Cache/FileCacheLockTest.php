@@ -11,7 +11,7 @@ use Orchestra\Testbench\TestCase;
 use Throwable;
 
 #[WithConfig('cache.default', 'file')]
-class FileCacheLockTest extends TestCase
+final class FileCacheLockTest extends TestCase
 {
     protected function setUp(): void
     {

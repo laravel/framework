@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 
 #[RequiresOperatingSystem('Linux|Darwin')]
 #[RequiresPhpExtension('pdo_pgsql')]
-class PostgresSchemaBuilderTest extends PostgresTestCase
+final class PostgresSchemaBuilderTest extends PostgresTestCase
 {
     protected function defineEnvironment($app): void
     {

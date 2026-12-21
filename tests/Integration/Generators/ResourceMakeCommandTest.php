@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Generators;
 
-class ResourceMakeCommandTest extends TestCase
+final class ResourceMakeCommandTest extends TestCase
 {
     protected $files = [
         'app/Http/Resources/FooResource.php',

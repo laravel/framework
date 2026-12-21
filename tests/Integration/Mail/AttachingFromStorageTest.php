@@ -8,7 +8,7 @@ use Illuminate\Notifications\Messages\MailMessage;
 use Illuminate\Support\Facades\Storage;
 use Orchestra\Testbench\TestCase;
 
-class AttachingFromStorageTest extends TestCase
+final class AttachingFromStorageTest extends TestCase
 {
     public function testItCanAttachFromStorage(): void
     {

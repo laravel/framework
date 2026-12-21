@@ -8,7 +8,7 @@ use PHPUnit\Framework\Attributes\RequiresPhpExtension;
 
 #[RequiresOperatingSystem('Linux|Darwin')]
 #[RequiresPhpExtension('pdo_mysql')]
-class DatabaseEmulatePreparesMariaDbConnectionTest extends DatabaseMariaDbConnectionTest
+final class DatabaseEmulatePreparesMariaDbConnectionTest extends DatabaseMariaDbConnectionTest
 {
     protected function defineEnvironment($app): void
     {

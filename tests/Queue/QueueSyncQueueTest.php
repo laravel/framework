@@ -23,7 +23,7 @@ use PHPUnit\Framework\TestCase;
 
 use function func_get_args;
 
-class QueueSyncQueueTest extends TestCase
+final class QueueSyncQueueTest extends TestCase
 {
     use VerifiesDoubles;
 

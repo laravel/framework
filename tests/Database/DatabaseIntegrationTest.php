@@ -7,7 +7,7 @@ use Illuminate\Database\Events\QueryExecuted;
 use Illuminate\Events\Dispatcher;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseIntegrationTest extends TestCase
+final class DatabaseIntegrationTest extends TestCase
 {
     protected function setUp(): void
     {

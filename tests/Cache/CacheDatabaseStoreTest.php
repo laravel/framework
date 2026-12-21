@@ -15,7 +15,7 @@ use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-class CacheDatabaseStoreTest extends TestCase
+final class CacheDatabaseStoreTest extends TestCase
 {
     use VerifiesDoubles;
 

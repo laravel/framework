@@ -16,7 +16,7 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PDO;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentBelongsToTest extends TestCase
+final class DatabaseEloquentBelongsToTest extends TestCase
 {
     use VerifiesDoubles;
 

@@ -7,7 +7,7 @@ use Illuminate\Http\Request;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 
-class ConvertEmptyStringsToNullTest extends TestCase
+final class ConvertEmptyStringsToNullTest extends TestCase
 {
     protected function tearDown(): void
     {

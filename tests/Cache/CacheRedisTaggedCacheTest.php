@@ -10,7 +10,7 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class CacheRedisTaggedCacheTest extends TestCase
+final class CacheRedisTaggedCacheTest extends TestCase
 {
     use VerifiesDoubles;
 

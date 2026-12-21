@@ -10,7 +10,7 @@ use Illuminate\Routing\Route;
 use Illuminate\Routing\RouteBinding;
 use PHPUnit\Framework\TestCase;
 
-class RouteBindingTest extends TestCase
+final class RouteBindingTest extends TestCase
 {
     public function test_it_can_resolve_the_explicit_model_for_the_given_route(): void
     {

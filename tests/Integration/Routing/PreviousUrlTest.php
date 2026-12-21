@@ -7,7 +7,7 @@ use Illuminate\Session\SessionServiceProvider;
 use Illuminate\Support\Facades\Route;
 use Orchestra\Testbench\TestCase;
 
-class PreviousUrlTest extends TestCase
+final class PreviousUrlTest extends TestCase
 {
     public function testPreviousUrlWithoutSession(): void
     {

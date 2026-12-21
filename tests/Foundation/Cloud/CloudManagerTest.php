@@ -11,7 +11,7 @@ use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\TestWith;
 use RuntimeException;
 
-class CloudManagerTest extends TestCase
+final class CloudManagerTest extends TestCase
 {
     use VerifiesDoubles;
 

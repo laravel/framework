@@ -9,7 +9,7 @@ use Illuminate\Tests\Support\Concerns\TestsInteractsWithDataContract;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class SupportUriTest extends TestCase
+final class SupportUriTest extends TestCase
 {
     use TestsInteractsWithDataContract;
 

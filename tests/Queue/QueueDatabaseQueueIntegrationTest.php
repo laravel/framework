@@ -31,7 +31,7 @@ use Illuminate\Support\Str;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class QueueDatabaseQueueIntegrationTest extends TestCase
+final class QueueDatabaseQueueIntegrationTest extends TestCase
 {
     /**
      * @var \Illuminate\Queue\DatabaseQueue

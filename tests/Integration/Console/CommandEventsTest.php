@@ -16,7 +16,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 use function sprintf;
 
-class CommandEventsTest extends TestCase
+final class CommandEventsTest extends TestCase
 {
     use WithConsoleEvents;
 

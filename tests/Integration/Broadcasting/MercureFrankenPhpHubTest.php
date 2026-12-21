@@ -17,7 +17,7 @@ use Symfony\Component\Mercure\ProtocolVersion;
 // presence changes how a "url"-less Mercure connection resolves.
 #[RunTestsInSeparateProcesses]
 #[PreserveGlobalState(false)]
-class MercureFrankenPhpHubTest extends TestCase
+final class MercureFrankenPhpHubTest extends TestCase
 {
     protected function setUp(): void
     {

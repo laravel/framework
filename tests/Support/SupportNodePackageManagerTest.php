@@ -10,7 +10,7 @@ use Illuminate\Support\NodePackageManagers\Pnpm;
 use Illuminate\Support\NodePackageManagers\Yarn;
 use PHPUnit\Framework\TestCase;
 
-class SupportNodePackageManagerTest extends TestCase
+final class SupportNodePackageManagerTest extends TestCase
 {
     public function testNpmRunCommand(): void
     {

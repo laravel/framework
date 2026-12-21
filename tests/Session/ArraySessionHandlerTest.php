@@ -7,7 +7,7 @@ use Illuminate\Support\Carbon;
 use PHPUnit\Framework\TestCase;
 use SessionHandlerInterface;
 
-class ArraySessionHandlerTest extends TestCase
+final class ArraySessionHandlerTest extends TestCase
 {
     public function test_it_implements_the_session_handler_interface(): void
     {

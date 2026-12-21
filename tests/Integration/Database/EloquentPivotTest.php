@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Relations\Pivot;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\Schema;
 
-class EloquentPivotTest extends DatabaseTestCase
+final class EloquentPivotTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {

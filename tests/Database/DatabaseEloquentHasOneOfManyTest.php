@@ -9,7 +9,7 @@ use Illuminate\Support\Carbon;
 use InvalidArgumentException;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentHasOneOfManyTest extends TestCase
+final class DatabaseEloquentHasOneOfManyTest extends TestCase
 {
     protected function setUp(): void
     {

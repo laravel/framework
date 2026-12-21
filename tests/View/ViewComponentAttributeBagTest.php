@@ -12,7 +12,7 @@ use Illuminate\View\ComponentAttributeBag;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-class ViewComponentAttributeBagTest extends TestCase
+final class ViewComponentAttributeBagTest extends TestCase
 {
     use TestsInteractsWithDataContract;
 

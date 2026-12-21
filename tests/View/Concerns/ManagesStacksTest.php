@@ -5,7 +5,7 @@ namespace Illuminate\Tests\View\Concerns;
 use Illuminate\View\Concerns\ManagesStacks;
 use PHPUnit\Framework\TestCase;
 
-class ManagesStacksTest extends TestCase
+final class ManagesStacksTest extends TestCase
 {
     public function testStackIsEmpty(): void
     {

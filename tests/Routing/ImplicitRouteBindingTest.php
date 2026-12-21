@@ -13,7 +13,7 @@ use PHPUnit\Framework\TestCase;
 
 include_once 'Fixtures/Enums.php';
 
-class ImplicitRouteBindingTest extends TestCase
+final class ImplicitRouteBindingTest extends TestCase
 {
     public function test_it_can_resolve_the_implicit_backed_enum_route_bindings_for_the_given_route(): void
     {

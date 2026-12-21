@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Route;
 use Orchestra\Testbench\TestCase;
 use Psr\Http\Message\ServerRequestInterface;
 
-class RoutingServiceProviderTest extends TestCase
+final class RoutingServiceProviderTest extends TestCase
 {
     public function testItIncludesMergedDataInServerRequestInterfaceInstancesUsingGetRequests(): void
     {

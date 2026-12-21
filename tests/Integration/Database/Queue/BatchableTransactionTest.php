@@ -17,7 +17,7 @@ use function Orchestra\Testbench\remote;
 #[RequiresPhpExtension('pcntl')]
 #[WithMigration('laravel', 'queue')]
 #[WithConfig('queue.default', 'database')]
-class BatchableTransactionTest extends DatabaseTestCase
+final class BatchableTransactionTest extends DatabaseTestCase
 {
     use DatabaseMigrations;
 

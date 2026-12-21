@@ -15,7 +15,7 @@ use JMac\Testing\Matching\Argument;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-class BroadcastedEventsTest extends TestCase
+final class BroadcastedEventsTest extends TestCase
 {
     use VerifiesDoubles;
 

@@ -14,7 +14,7 @@ use Predis\Retry\Strategy\EqualBackoff;
 use Predis\Retry\Strategy\ExponentialBackoff;
 use Predis\Retry\Strategy\NoBackoff;
 
-class PredisConnectorTest extends TestCase
+final class PredisConnectorTest extends TestCase
 {
     public function testFormatHostLeavesConfigUnchangedWhenHostIsMissing(): void
     {

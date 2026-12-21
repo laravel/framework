@@ -7,7 +7,7 @@ use Illuminate\Database\Schema\Grammars\Grammar;
 use PDO;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseAbstractSchemaGrammarTest extends TestCase
+final class DatabaseAbstractSchemaGrammarTest extends TestCase
 {
     public function testCreateDatabase(): void
     {

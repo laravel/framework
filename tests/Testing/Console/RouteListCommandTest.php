@@ -13,7 +13,7 @@ use Orchestra\Testbench\Attributes\WithConfig;
 use Orchestra\Testbench\TestCase;
 
 #[WithConfig('filesystems.disks.local.serve', false)]
-class RouteListCommandTest extends TestCase
+final class RouteListCommandTest extends TestCase
 {
     use InteractsWithDeprecationHandling;
 

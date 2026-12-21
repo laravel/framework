@@ -26,7 +26,7 @@ use Psr\Log\LoggerInterface;
 use RuntimeException;
 use stdClass;
 
-class BroadcastManagerTest extends TestCase
+final class BroadcastManagerTest extends TestCase
 {
     public function testEventCanBeBroadcastNow(): void
     {

@@ -16,7 +16,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use stdClass;
 
-class EloquentModelEncryptedCastingTest extends DatabaseTestCase
+final class EloquentModelEncryptedCastingTest extends DatabaseTestCase
 {
     use VerifiesDoubles;
 

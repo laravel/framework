@@ -18,7 +18,7 @@ use PDO;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseEloquentInverseRelationTest extends TestCase
+final class DatabaseEloquentInverseRelationTest extends TestCase
 {
     use VerifiesDoubles;
 

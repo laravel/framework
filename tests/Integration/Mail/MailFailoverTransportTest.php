@@ -7,7 +7,7 @@ use ReflectionProperty;
 use Symfony\Component\Mailer\Transport\FailoverTransport;
 use Symfony\Component\Mailer\Transport\RoundRobinTransport;
 
-class MailFailoverTransportTest extends TestCase
+final class MailFailoverTransportTest extends TestCase
 {
     public function testGetFailoverTransportWithConfiguredTransports(): void
     {

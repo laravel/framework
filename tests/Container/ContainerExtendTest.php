@@ -6,7 +6,7 @@ use Illuminate\Container\Container;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
-class ContainerExtendTest extends TestCase
+final class ContainerExtendTest extends TestCase
 {
     public function testExtendedBindings(): void
     {

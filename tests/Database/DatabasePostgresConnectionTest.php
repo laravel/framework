@@ -6,7 +6,7 @@ use Illuminate\Database\PostgresConnection;
 use PDO;
 use PHPUnit\Framework\TestCase;
 
-class DatabasePostgresConnectionTest extends TestCase
+final class DatabasePostgresConnectionTest extends TestCase
 {
     public function testBooleanBindingsAreStringifiedWhenUsingEmulatedPrepares(): void
     {

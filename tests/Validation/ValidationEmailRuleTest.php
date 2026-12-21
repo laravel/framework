@@ -17,7 +17,7 @@ use PHPUnit\Framework\TestCase;
 
 use function is_object;
 
-class ValidationEmailRuleTest extends TestCase
+final class ValidationEmailRuleTest extends TestCase
 {
     private const string ATTRIBUTE = 'my_email';
     private const string ATTRIBUTE_REPLACED = 'my email';

@@ -8,7 +8,7 @@ use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Route;
 use Orchestra\Testbench\TestCase;
 
-class EventStreamResponseTest extends TestCase
+final class EventStreamResponseTest extends TestCase
 {
     public function testEventStreamResponse(): void
     {

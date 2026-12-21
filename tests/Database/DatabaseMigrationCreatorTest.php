@@ -11,7 +11,7 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseMigrationCreatorTest extends TestCase
+final class DatabaseMigrationCreatorTest extends TestCase
 {
     use VerifiesDoubles;
 

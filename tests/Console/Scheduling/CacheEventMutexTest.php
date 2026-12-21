@@ -15,7 +15,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class CacheEventMutexTest extends TestCase
+final class CacheEventMutexTest extends TestCase
 {
     use VerifiesDoubles;
 

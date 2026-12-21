@@ -6,7 +6,7 @@ use Illuminate\Http\Testing\MimeType;
 use PHPUnit\Framework\TestCase;
 use Symfony\Component\Mime\MimeTypesInterface;
 
-class HttpMimeTypeTest extends TestCase
+final class HttpMimeTypeTest extends TestCase
 {
     public function testMimeTypeFromFileNameExistsTrue(): void
     {

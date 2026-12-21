@@ -7,7 +7,7 @@ use Illuminate\Support\Testing\Fakes\EventFake;
 use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\TestCase;
 
-class SupportTestingEventFakeTest extends TestCase
+final class SupportTestingEventFakeTest extends TestCase
 {
     protected $fake;
 

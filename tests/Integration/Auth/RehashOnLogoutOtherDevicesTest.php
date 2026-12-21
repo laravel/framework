@@ -12,7 +12,7 @@ use Orchestra\Testbench\TestCase;
 #[WithMigration]
 #[WithEnv('BCRYPT_ROUNDS', 12)]
 #[WithConfig('app.key', 'base64:IUHRqAQ99pZ0A1MPjbuv1D6ff3jxv0GIvS2qIW4JNU4=')]
-class RehashOnLogoutOtherDevicesTest extends TestCase
+final class RehashOnLogoutOtherDevicesTest extends TestCase
 {
     use RefreshDatabase;
 

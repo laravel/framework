@@ -5,7 +5,7 @@ namespace Illuminate\Tests\Integration\Routing;
 use Illuminate\Support\Facades\Route;
 use Orchestra\Testbench\TestCase;
 
-class FluentRoutingTest extends TestCase
+final class FluentRoutingTest extends TestCase
 {
     public static $value = '';
 

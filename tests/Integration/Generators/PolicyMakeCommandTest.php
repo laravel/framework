@@ -2,7 +2,7 @@
 
 namespace Illuminate\Tests\Integration\Generators;
 
-class PolicyMakeCommandTest extends TestCase
+final class PolicyMakeCommandTest extends TestCase
 {
     protected $files = [
         'app/Policies/FooPolicy.php',

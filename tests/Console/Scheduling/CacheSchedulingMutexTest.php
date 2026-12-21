@@ -13,7 +13,7 @@ use Illuminate\Tests\Cache\Fixtures\ArrayFilesystem;
 use Illuminate\Tests\Console\Fixtures\FakeCacheFactory;
 use PHPUnit\Framework\TestCase;
 
-class CacheSchedulingMutexTest extends TestCase
+final class CacheSchedulingMutexTest extends TestCase
 {
     /**
      * @var \Illuminate\Console\Scheduling\CacheSchedulingMutex

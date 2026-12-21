@@ -13,7 +13,7 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PDO;
 use PHPUnit\Framework\TestCase;
 
-class InteractsWithDatabaseTest extends TestCase
+final class InteractsWithDatabaseTest extends TestCase
 {
     use VerifiesDoubles;
 

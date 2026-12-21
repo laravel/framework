@@ -8,7 +8,7 @@ use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 
-class DatabaseSqlServerQueryGrammarTest extends TestCase
+final class DatabaseSqlServerQueryGrammarTest extends TestCase
 {
     use VerifiesDoubles;
 

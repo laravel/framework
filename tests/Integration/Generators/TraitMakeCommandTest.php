@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 namespace Illuminate\Tests\Integration\Generators;
 
-class TraitMakeCommandTest extends TestCase
+final class TraitMakeCommandTest extends TestCase
 {
     public function testItCanGenerateTraitFile(): void
     {

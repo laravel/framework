@@ -8,7 +8,7 @@ use Illuminate\Tests\Database\Fixtures\Models\Comment;
 use Illuminate\Tests\Database\Fixtures\Models\MorphToTarget\Post;
 use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
-class EloquentMorphToSelectTest extends DatabaseTestCase
+final class EloquentMorphToSelectTest extends DatabaseTestCase
 {
     protected function afterRefreshingDatabase(): void
     {
