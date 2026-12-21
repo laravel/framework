@@ -109,8 +109,6 @@ class FakeRedisConnector implements Connector
 {
     /**
      * Create a new clustered Predis connection.
-     *
-     * @return string
      */
     public function connect(array $config, array $options): string
     {
@@ -119,8 +117,6 @@ class FakeRedisConnector implements Connector
 
     /**
      * Create a new clustered Predis connection.
-     *
-     * @return string
      */
     public function connectToCluster(array $config, array $clusterOptions, array $options): string
     {

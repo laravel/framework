@@ -253,7 +253,6 @@ final class AuthenticateMiddlewareTest extends TestCase
      * Call the authenticate middleware with the given guards.
      *
      * @param  string  ...$guards
-     * @return void
      *
      * @throws \Illuminate\Auth\AuthenticationException
      */

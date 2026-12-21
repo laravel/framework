@@ -698,8 +698,6 @@ class TestEvent implements ShouldBroadcast
 {
     /**
      * Get the channels the event should broadcast on.
-     *
-     * @return \Illuminate\Broadcasting\Channel|\Illuminate\Broadcasting\Channel[]
      */
     public function broadcastOn(): void
     {
@@ -713,8 +711,6 @@ class TestForwardedEvent implements ShouldBroadcast
 
     /**
      * Get the channels the event should broadcast on.
-     *
-     * @return \Illuminate\Broadcasting\Channel|\Illuminate\Broadcasting\Channel[]
      */
     public function broadcastOn(): void
     {
@@ -734,8 +730,6 @@ class TestEventNow implements ShouldBroadcastNow
 {
     /**
      * Get the channels the event should broadcast on.
-     *
-     * @return \Illuminate\Broadcasting\Channel|\Illuminate\Broadcasting\Channel[]
      */
     public function broadcastOn(): void
     {
@@ -747,8 +741,6 @@ class TestEventUnique implements ShouldBroadcast, ShouldBeUnique
 {
     /**
      * Get the channels the event should broadcast on.
-     *
-     * @return \Illuminate\Broadcasting\Channel|\Illuminate\Broadcasting\Channel[]
      */
     public function broadcastOn(): void
     {
@@ -779,8 +771,6 @@ class TestEventRescue implements ShouldBroadcast, ShouldRescue
 {
     /**
      * Get the channels the event should broadcast on.
-     *
-     * @return \Illuminate\Broadcasting\Channel|\Illuminate\Broadcasting\Channel[]
      */
     public function broadcastOn(): void
     {
@@ -792,8 +782,6 @@ class TestEventNowRescue implements ShouldBroadcastNow, ShouldRescue
 {
     /**
      * Get the channels the event should broadcast on.
-     *
-     * @return \Illuminate\Broadcasting\Channel|\Illuminate\Broadcasting\Channel[]
      */
     public function broadcastOn(): void
     {

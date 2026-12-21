@@ -415,7 +415,6 @@ class DummyQueuedNotificationWithStringVia extends Notification implements Shoul
      * Get the notification channels.
      *
      * @param  mixed  $notifiable
-     * @return array|string
      */
     public function via($notifiable): string
     {
@@ -453,7 +452,6 @@ class DummyNotificationWithEmptyStringVia extends Notification
      * Get the notification channels.
      *
      * @param  mixed  $notifiable
-     * @return array|string
      */
     public function via($notifiable): string
     {
@@ -469,7 +467,6 @@ class DummyNotificationWithDatabaseVia extends Notification
      * Get the notification channels.
      *
      * @param  mixed  $notifiable
-     * @return array|string
      */
     public function via($notifiable): string
     {

@@ -10,7 +10,6 @@ final class AboutCommandTest extends TestCase
 {
     /**
      * @param  \Closure(bool):mixed  $format
-     * @param  mixed  $expected
      */
     #[DataProvider('cliDataProvider')]
     public function testItCanFormatForCliInterface($format, string $expected): void
@@ -26,7 +25,6 @@ final class AboutCommandTest extends TestCase
 
     /**
      * @param  \Closure(bool):mixed  $format
-     * @param  mixed  $expected
      */
     #[DataProvider('jsonDataProvider')]
     public function testItCanFormatForJsonInterface($format, string $expected): void
