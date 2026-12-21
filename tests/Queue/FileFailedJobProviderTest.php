@@ -10,14 +10,12 @@ use PHPUnit\Framework\TestCase;
 
 final class FileFailedJobProviderTest extends TestCase
 {
-    private $path;
-
     private $provider;
 
     protected function setUp(): void
     {
-        $this->path = @tempnam('tmp', 'file_failed_job_provider_test');
-        $this->provider = new FileFailedJobProvider($this->path);
+        $path = @tempnam('tmp', 'file_failed_job_provider_test');
+        $this->provider = new FileFailedJobProvider($path);
     }
 
     public function testCanLogFailedJobs(): void

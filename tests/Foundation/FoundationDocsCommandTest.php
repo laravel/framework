@@ -21,13 +21,6 @@ final class FoundationDocsCommandTest extends TestCase
      */
     private $openedUrl;
 
-    /**
-     * The command registered to the container.
-     *
-     * @var \Illuminate\Foundation\Console\DocsCommand
-     */
-    private $command;
-
     protected function setUp(): void
     {
         parent::setUp();

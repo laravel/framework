@@ -18,7 +18,6 @@ final class ValidationRuleCanTest extends TestCase
 {
     private $container;
     private $user;
-    private $router;
 
     protected function setUp(): void
     {
