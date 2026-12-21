@@ -6679,7 +6679,7 @@ class TestAccessorEloquentTestStub
     ) {
     }
 
-    public function __get($attribute)
+    public function __get(string $attribute): mixed
     {
         $accessor = 'get'.lcfirst($attribute).'Attribute';
         if (method_exists($this, $accessor)) {
@@ -6689,7 +6689,7 @@ class TestAccessorEloquentTestStub
         return $this->$attribute;
     }
 
-    public function __isset($attribute): bool
+    public function __isset(string $attribute): bool
     {
         $accessor = 'get'.lcfirst($attribute).'Attribute';
 

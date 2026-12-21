@@ -156,7 +156,7 @@ class C
 
 class TestClassWithCall
 {
-    public function __call($method, $parameters): void
+    public function __call(string $method, array $parameters): void
     {
         //
     }
@@ -164,7 +164,7 @@ class TestClassWithCall
 
 class TestClassWithCallStatic
 {
-    public static function __callStatic($method, $parameters): void
+    public static function __callStatic(string $method, array $parameters): void
     {
         //
     }

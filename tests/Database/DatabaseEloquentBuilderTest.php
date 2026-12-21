@@ -3055,7 +3055,7 @@ class EloquentBuilderTestPluckStub
     {
     }
 
-    public function __get($key): string
+    public function __get(string $key): string
     {
         return 'foo_'.$this->attributes[$key];
     }

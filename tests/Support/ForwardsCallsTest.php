@@ -57,7 +57,7 @@ class ForwardsCallsOne
 {
     use ForwardsCalls;
 
-    public function __call($method, $parameters)
+    public function __call(string $method, array $parameters)
     {
         return $this->forwardCallTo(new ForwardsCallsTwo, $method, $parameters);
     }
@@ -72,7 +72,7 @@ class ForwardsCallsTwo
 {
     use ForwardsCalls;
 
-    public function __call($method, $parameters)
+    public function __call(string $method, array $parameters)
     {
         return $this->forwardCallTo(new ForwardsCallsBase, $method, $parameters);
     }

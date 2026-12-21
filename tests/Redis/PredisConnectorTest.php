@@ -380,7 +380,7 @@ class FailingPredisClient
     ) {
     }
 
-    public function __call($method, $parameters)
+    public function __call(string $method, array $parameters)
     {
         $this->calls[] = [$method, $parameters];
 

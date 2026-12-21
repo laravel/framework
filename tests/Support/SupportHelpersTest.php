@@ -231,7 +231,7 @@ final class SupportHelpersTest extends TestCase
     {
         $callable = new class
         {
-            public function __call($method, $arguments)
+            public function __call(string $method, array $arguments)
             {
                 return $arguments;
             }
