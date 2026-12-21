@@ -2,9 +2,12 @@
 
 namespace Illuminate\Tests\Integration\Mail;
 
+use DOMDocument;
+use DOMXPath;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Content;
 use Illuminate\Mail\Mailables\Envelope;
+use Illuminate\Notifications\Messages\MailMessage;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
@@ -68,5 +71,42 @@ abstract class MailableTestCase extends TestCase
             'Visit <span>https://laravel.com/docs</span> to browse the documentation',
             'My message is: Visit &lt;span&gt;https://laravel.com/docs&lt;/span&gt; to browse the documentation',
         ];
+    }
+
+    #[DataProvider('htmlActionTextDataProvider')]
+    public function testNotificationActionTextIsEscapedInSubcopy($actionText)
+    {
+        $html = (string) (new MailMessage)
+            ->line('You have been invited to a team.')
+            ->action($actionText, 'https://laravel.com/accept')
+            ->render();
+
+        $xpath = $this->xpathFor($html);
+
+        $this->assertSame(0, $xpath->query('//*[@onerror]')->length);
+        $this->assertSame(0, $xpath->query('//img[contains(@src, "evil.example")]')->length);
+        $this->assertSame(0, $xpath->query('//a[contains(@href, "evil.example")]')->length);
+
+        $this->assertStringContainsString(
+            'If you\'re having trouble clicking the "'.$actionText.'" button',
+            $xpath->query('//table[contains(@class, "subcopy")]')->item(0)->textContent
+        );
+    }
+
+    public static function htmlActionTextDataProvider()
+    {
+        yield 'event handler' => ['<img src=x onerror=alert(1)>'];
+        yield 'html image' => ['<img src="https://evil.example/t.gif">'];
+        yield 'html link' => ['<a href="https://evil.example">Sign in</a>'];
+        yield 'html block' => ['<table><tr><td>Payment received. <a href="https://evil.example/login">Update billing</a></td></tr></table>'];
+        yield 'ampersand' => ['Tom & Jerry'];
+    }
+
+    protected function xpathFor(string $html): DOMXPath
+    {
+        $document = new DOMDocument;
+        $document->loadHTML($html, LIBXML_NOERROR);
+
+        return new DOMXPath($document);
     }
 }
