@@ -1335,7 +1335,7 @@ final class QueueSqsQueueTest extends TestCase
 
         $queue->bulk(range(1, 15), 'data', $this->fifoQueueName);
 
-        $this->assertSame([10, 5], array_map(fn ($args): int => count($args['Entries']), $captured));
+        $this->assertSame([10, 5], array_map(fn (array $args): int => count($args['Entries']), $captured));
         $this->assertSame($this->fifoQueueUrl, $captured[0]['QueueUrl']);
         $this->assertSame($this->fifoQueueName, $captured[0]['Entries'][0]['MessageGroupId']);
         $this->assertNotEmpty($captured[0]['Entries'][0]['MessageDeduplicationId']);

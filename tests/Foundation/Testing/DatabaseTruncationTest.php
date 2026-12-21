@@ -197,7 +197,7 @@ final class DatabaseTruncationTest extends TestCase
         $schema = Double::for($builder ?? Builder::class);
         $schema->expects('getTables')->with($schemas)->returns(empty($schemas)
                 ? $allTables
-                : array_filter($allTables, fn ($table): bool => in_array($table['schema'], $schemas)));
+                : array_filter($allTables, fn (array $table): bool => in_array($table['schema'], $schemas)));
         $schema->expects('getCurrentSchemaListing')->returns($schemas);
 
         $connection = Double::for(Connection::class);

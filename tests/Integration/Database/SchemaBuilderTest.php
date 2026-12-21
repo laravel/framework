@@ -310,7 +310,7 @@ final class SchemaBuilderTest extends DatabaseTestCase
         $this->assertEmpty(array_diff(['foo', 'bar', 'baz'], array_column($tables, 'name')));
 
         if (in_array($this->driver, ['mysql', 'mariadb', 'pgsql'])) {
-            $this->assertNotEmpty(array_filter($tables, function ($table): bool {
+            $this->assertNotEmpty(array_filter($tables, function (array $table): bool {
                 return $table['name'] === 'foo' && $table['comment'] === 'This is a comment';
             }));
         }

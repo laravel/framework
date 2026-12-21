@@ -117,7 +117,7 @@ final class JsonApiRelationshipsInAttributesTest extends TestCase
      */
     protected function assertIncludedCommentsDoNotExposeCommenter(array $included): void
     {
-        $comments = array_values(array_filter($included, fn ($resource): bool => $resource['type'] === 'comments'));
+        $comments = array_values(array_filter($included, fn (array $resource): bool => $resource['type'] === 'comments'));
 
         $this->assertNotEmpty($comments);
 
