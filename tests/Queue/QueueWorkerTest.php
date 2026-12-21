@@ -1265,7 +1265,7 @@ class WorkerFakeJob implements QueueJobContract
         return $this->rawBody;
     }
 
-    public function timeout()
+    public function timeout(): int
     {
         return time() + 60;
     }
