@@ -12,6 +12,10 @@ class EloquentRefreshesReturningTest extends PostgresTestCase
 {
     protected function afterRefreshingDatabase(): void
     {
+        if (version_compare(DB::getServerVersion(), '12', '<')) {
+            $this->markTestSkipped('Generated columns require PostgreSQL 12 or later.');
+        }
+
         Schema::create('refreshes_returning_users', function (Blueprint $table): void {
             $table->id();
             $table->string('first_name');
@@ -23,7 +27,7 @@ class EloquentRefreshesReturningTest extends PostgresTestCase
 
     protected function destroyDatabaseMigrations(): void
     {
-        Schema::drop('refreshes_returning_users');
+        Schema::dropIfExists('refreshes_returning_users');
     }
 
     public function testRefreshedAttributesAreReturnedFromInsert(): void
