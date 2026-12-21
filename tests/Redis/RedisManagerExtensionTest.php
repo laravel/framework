@@ -14,10 +14,7 @@ final class RedisManagerExtensionTest extends TestCase
 {
     use VerifiesDoubles;
 
-    /**
-     * @var \Illuminate\Redis\RedisManager
-     */
-    private $redis;
+    private RedisManager $redis;
 
     protected function setUp(): void
     {

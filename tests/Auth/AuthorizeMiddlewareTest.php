@@ -23,9 +23,9 @@ include_once 'Fixtures/Enums.php';
 
 final class AuthorizeMiddlewareTest extends TestCase
 {
-    private $container;
-    private $user;
-    private $router;
+    private ?Container $container = null;
+    private \stdClass $user;
+    private ?Router $router = null;
 
     protected function setUp(): void
     {

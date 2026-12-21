@@ -23,10 +23,7 @@ include_once 'Fixtures/Enums.php';
 
 final class RouteRegistrarTest extends TestCase
 {
-    /**
-     * @var \Illuminate\Routing\Router
-     */
-    private $router;
+    private ?Router $router = null;
 
     protected function setUp(): void
     {

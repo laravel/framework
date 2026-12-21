@@ -9,11 +9,11 @@ use PHPUnit\Framework\TestCase;
 
 final class CommandTrapTest extends TestCase
 {
-    private $registry;
+    private ?FakeSignalsRegistry $registry = null;
 
-    private $signals;
+    private ?Signals $signals = null;
 
-    private $state;
+    private ?string $state = null;
 
     protected function setUp(): void
     {

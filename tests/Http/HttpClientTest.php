@@ -66,10 +66,7 @@ use function sprintf;
 
 final class HttpClientTest extends TestCase
 {
-    /**
-     * @var \Illuminate\Http\Client\Factory
-     */
-    private $factory;
+    private Factory $factory;
 
     protected function setUp(): void
     {

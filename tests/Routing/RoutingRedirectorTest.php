@@ -18,11 +18,11 @@ final class RoutingRedirectorTest extends TestCase
 {
     use VerifiesDoubles;
 
-    private $headers;
+    private HeaderBag $headers;
     private $request;
     private $url;
-    private $session;
-    private $redirect;
+    private ?Store $session = null;
+    private ?Redirector $redirect = null;
 
     protected function setUp(): void
     {

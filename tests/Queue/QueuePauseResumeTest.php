@@ -25,7 +25,7 @@ final class QueuePauseResumeTest extends TestCase
     use VerifiesDoubles;
 
     private $manager;
-    private $cache;
+    private Repository $cache;
 
     protected function setUp(): void
     {

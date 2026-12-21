@@ -25,7 +25,7 @@ final class DatabaseConnectionFactoryTest extends TestCase
 {
     use VerifiesDoubles;
 
-    private $db;
+    private DB $db;
 
     protected function setUp(): void
     {

@@ -17,7 +17,7 @@ final class FileSessionHandlerTest extends TestCase
 
     private $files;
 
-    private $sessionHandler;
+    private ?FileSessionHandler $sessionHandler = null;
 
     protected function setUp(): void
     {

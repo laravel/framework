@@ -8,7 +8,7 @@ use ReflectionMethod;
 
 final class CanConfigureMigrationCommandsTest extends TestCase
 {
-    private $traitObject;
+    private CanConfigureMigrationCommandsTestMockClass $traitObject;
 
     protected function setUp(): void
     {

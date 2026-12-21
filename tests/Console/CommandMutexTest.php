@@ -17,15 +17,12 @@ use Symfony\Component\Console\Output\NullOutput;
 
 final class CommandMutexTest extends TestCase
 {
-    /**
-     * @var Command
-     */
-    private $command;
+    private ?Command $command = null;
 
     /**
      * @var CommandMutex
      */
-    private $commandMutex;
+    private ?CacheCommandMutex $commandMutex = null;
 
     protected function setUp(): void
     {

@@ -19,9 +19,9 @@ use PHPUnit\Framework\TestCase;
 
 final class FoundationFormRequestModelTest extends TestCase
 {
-    private $db;
+    private DB $db;
 
-    private $app;
+    private ?Application $app = null;
 
     protected function setUp(): void
     {

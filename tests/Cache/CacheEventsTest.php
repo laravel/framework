@@ -307,7 +307,7 @@ final class CacheEventsTest extends TestCase
         $this->assertSame([], $this->dispatchedEvents);
     }
 
-    private $dispatchedEvents = [];
+    private array $dispatchedEvents = [];
 
     protected function assertEventDispatched($eventClass, $properties = []): void
     {

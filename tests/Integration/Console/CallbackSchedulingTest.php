@@ -18,7 +18,7 @@ use RuntimeException;
 
 final class CallbackSchedulingTest extends TestCase
 {
-    private $log = [];
+    private array $log = [];
 
     protected function setUp(): void
     {

@@ -22,8 +22,7 @@ final class SupportTestingBusFakeTest extends TestCase
 {
     use VerifiesDoubles;
 
-    /** @var \Illuminate\Support\Testing\Fakes\BusFake */
-    private $fake;
+    private BusFake $fake;
 
     protected function setUp(): void
     {

@@ -16,15 +16,9 @@ final class CacheCommandMutexTest extends TestCase
 {
     use VerifiesDoubles;
 
-    /**
-     * @var \Illuminate\Console\CacheCommandMutex
-     */
-    private $mutex;
+    private ?CacheCommandMutex $mutex = null;
 
-    /**
-     * @var \Illuminate\Console\Command
-     */
-    private $command;
+    private ?Command $command = null;
 
     /**
      * @var \Illuminate\Contracts\Cache\Factory

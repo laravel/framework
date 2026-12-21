@@ -17,24 +17,24 @@ final class QueueSqsJobTest extends TestCase
 {
     use VerifiesDoubles;
 
-    private $key;
-    private $secret;
-    private $service;
-    private $region;
-    private $account;
-    private $queueName;
-    private $baseUrl;
-    private $releaseDelay;
-    private $queueUrl;
-    private $mockedSqsClient;
-    private $handler;
+    private string $key;
+    private string $secret;
+    private string $service;
+    private string $region;
+    private string $account;
+    private string $queueName;
+    private string $baseUrl;
+    private int $releaseDelay;
+    private ?string $queueUrl = null;
+    private ?SqsClient $mockedSqsClient = null;
+    private ?MockHandler $handler = null;
     private $mockedContainer;
-    private $mockedJob;
-    private $mockedData;
-    private $mockedPayload;
-    private $mockedMessageId;
-    private $mockedReceiptHandle;
-    private $mockedJobData;
+    private ?string $mockedJob = null;
+    private ?array $mockedData = null;
+    private string|bool|null $mockedPayload = null;
+    private ?string $mockedMessageId = null;
+    private ?string $mockedReceiptHandle = null;
+    private ?array $mockedJobData = null;
 
     protected function setUp(): void
     {

@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 final class SupportTestingEventFakeTest extends TestCase
 {
-    private $fake;
+    private EventFake $fake;
 
     protected function setUp(): void
     {

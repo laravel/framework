@@ -23,9 +23,9 @@ final class FoundationInteractsWithDatabaseTest extends TestCase
     use InteractsWithDatabase;
     use VerifiesDoubles;
 
-    private $table = 'products';
+    private string $table = 'products';
 
-    private $data = [
+    private array $data = [
         'title' => 'Spark',
         'name' => 'Laravel',
     ];

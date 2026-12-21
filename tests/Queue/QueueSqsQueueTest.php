@@ -47,28 +47,28 @@ final class QueueSqsQueueTest extends TestCase
 {
     use VerifiesDoubles;
 
-    private $sqs;
-    private $account;
-    private $queueName;
-    private $fifoQueueName;
-    private $baseUrl;
-    private $prefix;
-    private $queueUrl;
-    private $fifoQueueUrl;
-    private $mockedJob;
-    private $mockedData;
-    private $mockedPayload;
-    private $mockedDelay;
-    private $mockedMessageGroupId;
-    private $mockedDeduplicationId;
-    private $mockedMessageId;
-    private $mockedReceiptHandle;
-    private $handler;
+    private ?SqsClient $sqs = null;
+    private ?string $account = null;
+    private ?string $queueName = null;
+    private ?string $fifoQueueName = null;
+    private ?string $baseUrl = null;
+    private ?string $prefix = null;
+    private ?string $queueUrl = null;
+    private ?string $fifoQueueUrl = null;
+    private ?string $mockedJob = null;
+    private ?array $mockedData = null;
+    private string|bool|null $mockedPayload = null;
+    private ?int $mockedDelay = null;
+    private ?string $mockedMessageGroupId = null;
+    private ?string $mockedDeduplicationId = null;
+    private ?string $mockedMessageId = null;
+    private ?string $mockedReceiptHandle = null;
+    private MockHandler $handler;
 
-    private $mockedSendMessageResponseModel;
-    private $mockedReceiveMessageResponseModel;
-    private $mockedReceiveEmptyMessageResponseModel;
-    private $mockedQueueAttributesResponseModel;
+    private ?Result $mockedSendMessageResponseModel = null;
+    private ?Result $mockedReceiveMessageResponseModel = null;
+    private ?Result $mockedReceiveEmptyMessageResponseModel = null;
+    private ?Result $mockedQueueAttributesResponseModel = null;
 
     protected function setUp(): void
     {

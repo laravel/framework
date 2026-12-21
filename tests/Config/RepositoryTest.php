@@ -9,15 +9,9 @@ use PHPUnit\Framework\TestCase;
 
 final class RepositoryTest extends TestCase
 {
-    /**
-     * @var \Illuminate\Config\Repository
-     */
-    private $repository;
+    private ?Repository $repository = null;
 
-    /**
-     * @var array
-     */
-    private $config;
+    private ?array $config = null;
 
     protected function setUp(): void
     {

@@ -19,20 +19,11 @@ final class CacheEventMutexTest extends TestCase
 {
     use VerifiesDoubles;
 
-    /**
-     * @var \Illuminate\Console\Scheduling\CacheEventMutex
-     */
-    private $cacheMutex;
+    private ?CacheEventMutex $cacheMutex = null;
 
-    /**
-     * @var \Illuminate\Console\Scheduling\Event
-     */
-    private $event;
+    private ?Event $event = null;
 
-    /**
-     * @var \Illuminate\Tests\Console\Fixtures\FakeCacheFactory
-     */
-    private $cacheFactory;
+    private ?FakeCacheFactory $cacheFactory = null;
 
     protected function setUp(): void
     {

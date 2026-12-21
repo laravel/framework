@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 
 final class FileFailedJobProviderTest extends TestCase
 {
-    private $provider;
+    private ?FileFailedJobProvider $provider = null;
 
     protected function setUp(): void
     {

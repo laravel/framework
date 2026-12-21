@@ -8,11 +8,11 @@ use PHPUnit\Framework\TestCase;
 
 final class SignalsTest extends TestCase
 {
-    private $registry;
+    private FakeSignalsRegistry $registry;
 
-    private $signals;
+    private ?Signals $signals = null;
 
-    private $state;
+    private ?string $state = null;
 
     protected function setUp(): void
     {

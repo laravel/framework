@@ -11,7 +11,7 @@ use function strlen;
 
 final class EnvironmentEncryptCommandTest extends TestCase
 {
-    private $filesystem;
+    private ArrayFilesystem $filesystem;
 
     protected function setUp(): void
     {

@@ -33,20 +33,14 @@ use PHPUnit\Framework\TestCase;
 
 final class QueueDatabaseQueueIntegrationTest extends TestCase
 {
-    /**
-     * @var \Illuminate\Queue\DatabaseQueue
-     */
-    private $queue;
+    private ?DatabaseQueue $queue = null;
 
     /**
      * @var string The jobs table name.
      */
-    private $table;
+    private ?string $table = null;
 
-    /**
-     * @var \Illuminate\Container\Container
-     */
-    private $container;
+    private ?Container $container = null;
 
     protected function setUp(): void
     {

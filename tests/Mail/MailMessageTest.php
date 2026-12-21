@@ -12,10 +12,7 @@ use Symfony\Component\Mime\Email;
 
 final class MailMessageTest extends TestCase
 {
-    /**
-     * @var \Illuminate\Mail\Message
-     */
-    private $message;
+    private Message $message;
 
     protected function setUp(): void
     {

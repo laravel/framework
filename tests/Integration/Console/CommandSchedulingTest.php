@@ -37,10 +37,8 @@ final class CommandSchedulingTest extends TestCase
 
     /**
      * The Filesystem instance for writing stubs and logs.
-     *
-     * @var \Illuminate\Filesystem\Filesystem
      */
-    private $fs;
+    private Filesystem $fs;
 
     protected function setUp(): void
     {

@@ -22,9 +22,9 @@ final class DatabaseFailedJobProviderTest extends TestCase
 {
     use VerifiesDoubles;
 
-    private $db;
+    private ?DB $db = null;
 
-    private $provider;
+    private ?DatabaseFailedJobProvider $provider = null;
 
     protected function setUp(): void
     {

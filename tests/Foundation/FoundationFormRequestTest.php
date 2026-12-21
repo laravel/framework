@@ -33,7 +33,7 @@ final class FoundationFormRequestTest extends TestCase
 {
     use VerifiesDoubles;
 
-    private $mocks = [];
+    private array $mocks = [];
 
     protected function tearDown(): void
     {

@@ -15,25 +15,16 @@ use PHPUnit\Framework\TestCase;
 
 final class CacheSchedulingMutexTest extends TestCase
 {
-    /**
-     * @var \Illuminate\Console\Scheduling\CacheSchedulingMutex
-     */
-    private $cacheMutex;
+    private ?CacheSchedulingMutex $cacheMutex = null;
 
-    /**
-     * @var \Illuminate\Console\Scheduling\Event
-     */
-    private $event;
+    private ?Event $event = null;
 
     /**
      * @var \Illuminate\Support\Carbon
      */
     private $time;
 
-    /**
-     * @var \Illuminate\Tests\Console\Fixtures\FakeCacheFactory
-     */
-    private $cacheFactory;
+    private ?FakeCacheFactory $cacheFactory = null;
 
     protected function setUp(): void
     {

@@ -19,18 +19,12 @@ use Symfony\Component\HttpFoundation\Cookie;
 
 final class EncryptCookiesTest extends TestCase
 {
-    /**
-     * @var \Illuminate\Container\Container
-     */
-    private $container;
+    private Container $container;
 
-    /**
-     * @var \Illuminate\Routing\Router
-     */
-    private $router;
+    private ?Router $router = null;
 
-    private $setCookiePath = 'cookie/set';
-    private $queueCookiePath = 'cookie/queue';
+    private string $setCookiePath = 'cookie/set';
+    private string $queueCookiePath = 'cookie/queue';
 
     protected function setUp(): void
     {

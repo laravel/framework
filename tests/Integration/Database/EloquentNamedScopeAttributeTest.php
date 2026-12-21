@@ -9,7 +9,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 #[WithMigration]
 final class EloquentNamedScopeAttributeTest extends TestCase
 {
-    private $query = 'select * from "named_scope_users" where "email_verified_at" is not null';
+    private string $query = 'select * from "named_scope_users" where "email_verified_at" is not null';
 
     protected function setUp(): void
     {

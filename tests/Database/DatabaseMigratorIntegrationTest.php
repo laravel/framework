@@ -19,7 +19,7 @@ final class DatabaseMigratorIntegrationTest extends TestCase
     use VerifiesDoubles;
 
     private $db;
-    private $migrator;
+    private ?Migrator $migrator = null;
 
     /**
      * Bootstrap Eloquent.

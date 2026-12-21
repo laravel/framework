@@ -59,7 +59,7 @@ final class FoundationExceptionsHandlerTest extends TestCase
 
     private $container;
 
-    private $handler;
+    private ?Handler $handler = null;
 
     private $request;
 
