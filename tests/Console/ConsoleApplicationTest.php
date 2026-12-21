@@ -299,7 +299,7 @@ final class ConsoleApplicationTest extends TestCase
         }
     }
 
-    protected $laravel;
+    private $laravel;
 
     protected function getMockConsole(array $methods)
     {

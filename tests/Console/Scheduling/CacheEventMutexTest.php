@@ -22,17 +22,17 @@ final class CacheEventMutexTest extends TestCase
     /**
      * @var \Illuminate\Console\Scheduling\CacheEventMutex
      */
-    protected $cacheMutex;
+    private $cacheMutex;
 
     /**
      * @var \Illuminate\Console\Scheduling\Event
      */
-    protected $event;
+    private $event;
 
     /**
      * @var \Illuminate\Tests\Console\Fixtures\FakeCacheFactory
      */
-    protected $cacheFactory;
+    private $cacheFactory;
 
     protected function setUp(): void
     {

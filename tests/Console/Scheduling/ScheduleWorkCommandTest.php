@@ -25,7 +25,7 @@ final class ScheduleWorkCommandTest extends TestCase
      *
      * @var (callable(): bool)|null
      */
-    protected $originalAvailabilityResolver;
+    private $originalAvailabilityResolver;
 
     protected function setUp(): void
     {

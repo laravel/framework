@@ -15,7 +15,7 @@ final class MailMessageTest extends TestCase
     /**
      * @var \Illuminate\Mail\Message
      */
-    protected $message;
+    private $message;
 
     protected function setUp(): void
     {

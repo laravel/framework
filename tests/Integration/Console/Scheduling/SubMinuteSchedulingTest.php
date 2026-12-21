@@ -12,7 +12,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 
 final class SubMinuteSchedulingTest extends TestCase
 {
-    protected Schedule $schedule;
+    private Schedule $schedule;
 
     protected function setUp(): void
     {

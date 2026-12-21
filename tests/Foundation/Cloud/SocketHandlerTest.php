@@ -13,7 +13,7 @@ use function is_resource;
 #[RequiresOperatingSystem('Linux')]
 final class SocketHandlerTest extends TestCase
 {
-    protected string $path;
+    private string $path;
 
     protected function setUp(): void
     {

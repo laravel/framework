@@ -15,9 +15,9 @@ final class FileSessionHandlerTest extends TestCase
 {
     use VerifiesDoubles;
 
-    protected $files;
+    private $files;
 
-    protected $sessionHandler;
+    private $sessionHandler;
 
     protected function setUp(): void
     {

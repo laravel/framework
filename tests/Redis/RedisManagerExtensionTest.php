@@ -17,7 +17,7 @@ final class RedisManagerExtensionTest extends TestCase
     /**
      * @var \Illuminate\Redis\RedisManager
      */
-    protected $redis;
+    private $redis;
 
     protected function setUp(): void
     {

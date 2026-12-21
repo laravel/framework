@@ -14,7 +14,7 @@ final class SupportCarbonTest extends TestCase
     /**
      * @var \Illuminate\Support\Carbon
      */
-    protected $now;
+    private $now;
 
     protected function setUp(): void
     {

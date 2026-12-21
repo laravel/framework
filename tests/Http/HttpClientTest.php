@@ -69,7 +69,7 @@ final class HttpClientTest extends TestCase
     /**
      * @var \Illuminate\Http\Client\Factory
      */
-    protected $factory;
+    private $factory;
 
     protected function setUp(): void
     {

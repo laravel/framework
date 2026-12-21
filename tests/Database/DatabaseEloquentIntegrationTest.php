@@ -42,7 +42,7 @@ final class DatabaseEloquentIntegrationTest extends TestCase
      *
      * @return void
      */
-    protected DB $db;
+    private DB $db;
 
     protected function setUp(): void
     {

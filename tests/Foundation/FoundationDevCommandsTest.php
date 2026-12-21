@@ -20,7 +20,7 @@ require_once __DIR__.'/Fixtures/PailServiceProviderStub.php';
 
 final class FoundationDevCommandsTest extends TestCase
 {
-    protected $temporaryBasePath;
+    private $temporaryBasePath;
 
     protected function setUp(): void
     {

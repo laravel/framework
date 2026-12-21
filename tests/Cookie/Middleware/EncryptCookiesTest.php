@@ -22,15 +22,15 @@ final class EncryptCookiesTest extends TestCase
     /**
      * @var \Illuminate\Container\Container
      */
-    protected $container;
+    private $container;
 
     /**
      * @var \Illuminate\Routing\Router
      */
-    protected $router;
+    private $router;
 
-    protected $setCookiePath = 'cookie/set';
-    protected $queueCookiePath = 'cookie/queue';
+    private $setCookiePath = 'cookie/set';
+    private $queueCookiePath = 'cookie/queue';
 
     protected function setUp(): void
     {

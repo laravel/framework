@@ -30,7 +30,7 @@ final class FoundationAuthenticationTest extends TestCase
     /**
      * @var array
      */
-    protected $credentials = [
+    private $credentials = [
         'email' => 'someone@laravel.com',
         'password' => 'secret_password',
     ];

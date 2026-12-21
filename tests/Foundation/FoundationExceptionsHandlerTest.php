@@ -53,17 +53,17 @@ final class FoundationExceptionsHandlerTest extends TestCase
     use InteractsWithExceptionHandling;
     use VerifiesDoubles;
 
-    protected $config;
+    private $config;
 
-    protected $viewFactory;
+    private $viewFactory;
 
-    protected $container;
+    private $container;
 
-    protected $handler;
+    private $handler;
 
-    protected $request;
+    private $request;
 
-    protected $requestDouble;
+    private $requestDouble;
 
     protected function setUp(): void
     {

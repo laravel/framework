@@ -14,7 +14,7 @@ use PHPUnit\Framework\TestCase;
 
 final class NotificationMailMessageTest extends TestCase
 {
-    protected ?string $filesystemRoot = null;
+    private ?string $filesystemRoot = null;
 
     protected function tearDown(): void
     {

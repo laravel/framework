@@ -36,17 +36,17 @@ final class QueueDatabaseQueueIntegrationTest extends TestCase
     /**
      * @var \Illuminate\Queue\DatabaseQueue
      */
-    protected $queue;
+    private $queue;
 
     /**
      * @var string The jobs table name.
      */
-    protected $table;
+    private $table;
 
     /**
      * @var \Illuminate\Container\Container
      */
-    protected $container;
+    private $container;
 
     protected function setUp(): void
     {

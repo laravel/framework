@@ -15,9 +15,9 @@ use Symfony\Component\Console\Output\BufferedOutput;
 #[RequiresOperatingSystem('Linux')]
 final class CloudOutputTest extends TestCase
 {
-    protected $socketPath;
+    private $socketPath;
 
-    protected $server;
+    private $server;
 
     protected function setUp(): void
     {

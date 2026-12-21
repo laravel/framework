@@ -17,7 +17,7 @@ use Symfony\Component\HttpKernel\Exception\NotFoundHttpException;
 
 final class RouteCollectionTest extends TestCase
 {
-    protected RouteCollection $routeCollection;
+    private RouteCollection $routeCollection;
 
     protected function setUp(): void
     {

@@ -14,7 +14,7 @@ use function strlen;
 #[RequiresOperatingSystem('Linux|Darwin')]
 final class FilesystemTest extends TestCase
 {
-    protected $stubFile;
+    private $stubFile;
 
     protected function setUp(): void
     {

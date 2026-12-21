@@ -94,7 +94,7 @@ final class DatabaseEloquentModelTest extends TestCase
 
     use InteractsWithTime;
 
-    protected $encrypter;
+    private $encrypter;
 
     protected function tearDown(): void
     {

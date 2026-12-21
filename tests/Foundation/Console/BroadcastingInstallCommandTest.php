@@ -14,7 +14,7 @@ use Symfony\Component\Console\Output\BufferedOutput;
 
 final class BroadcastingInstallCommandTest extends TestCase
 {
-    protected $basePath;
+    private $basePath;
 
     protected function setUp(): void
     {

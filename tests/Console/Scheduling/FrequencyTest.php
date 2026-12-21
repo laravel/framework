@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 final class FrequencyTest extends TestCase
 {
     /** @var \Illuminate\Console\Scheduling\Event */
-    protected $event;
+    private $event;
 
     protected function setUp(): void
     {

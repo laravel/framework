@@ -18,12 +18,12 @@ class PendingDispatchWithoutDestructor extends PendingDispatch
 
 final class BusPendingDispatchTest extends TestCase
 {
-    protected $job;
+    private $job;
 
     /**
      * @var PendingDispatchWithoutDestructor
      */
-    protected $pendingDispatch;
+    private $pendingDispatch;
 
     protected function setUp(): void
     {

@@ -74,15 +74,15 @@ final class ExceptionReportingTest extends TestCase
 {
     use LazilyRefreshDatabase, WithConsoleEvents;
 
-    protected $serverSettingsToRestore = [];
+    private $serverSettingsToRestore = [];
 
-    protected $iniSettingsToRestore = [];
+    private $iniSettingsToRestore = [];
 
-    protected $errorLog;
+    private $errorLog;
 
-    protected $reportedScheduledTaskStreams;
+    private $reportedScheduledTaskStreams;
 
-    protected $reportedScheduledTasks = 0;
+    private $reportedScheduledTasks = 0;
 
     protected function setUp(): void
     {

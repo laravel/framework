@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
 
 final class ValidationExcludeUnlessRuleTest extends TestCase
 {
-    protected Translator $translator;
+    private Translator $translator;
 
     protected function setUp(): void
     {

@@ -20,12 +20,12 @@ final class CommandMutexTest extends TestCase
     /**
      * @var Command
      */
-    protected $command;
+    private $command;
 
     /**
      * @var CommandMutex
      */
-    protected $commandMutex;
+    private $commandMutex;
 
     protected function setUp(): void
     {

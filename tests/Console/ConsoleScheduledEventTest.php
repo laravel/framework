@@ -20,7 +20,7 @@ final class ConsoleScheduledEventTest extends TestCase
      *
      * @var string
      */
-    protected $defaultTimezone;
+    private $defaultTimezone;
 
     protected function setUp(): void
     {

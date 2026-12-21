@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
 
 final class DatabaseSchemaBuilderIntegrationTest extends TestCase
 {
-    protected $db;
+    private $db;
 
     /**
      * Bootstrap database.

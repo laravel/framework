@@ -20,7 +20,7 @@ final class EloquentModelEncryptedCastingTest extends DatabaseTestCase
 {
     use VerifiesDoubles;
 
-    protected $encrypter;
+    private $encrypter;
 
     protected function setUp(): void
     {

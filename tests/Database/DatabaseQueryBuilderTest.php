@@ -56,7 +56,7 @@ final class DatabaseQueryBuilderTest extends TestCase
 {
     use VerifiesDoubles;
 
-    protected $called;
+    private $called;
 
     public function testBasicSelect()
     {

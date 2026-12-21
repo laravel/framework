@@ -29,7 +29,7 @@ use function strlen;
 
 final class FilesystemManagerTest extends TestCase
 {
-    protected array $temporaryDirectories = [];
+    private array $temporaryDirectories = [];
 
     protected function tearDown(): void
     {

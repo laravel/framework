@@ -16,9 +16,9 @@ use stdClass;
 
 final class ValidationRuleCanTest extends TestCase
 {
-    protected $container;
-    protected $user;
-    protected $router;
+    private $container;
+    private $user;
+    private $router;
 
     protected function setUp(): void
     {

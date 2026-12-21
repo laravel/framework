@@ -10,9 +10,9 @@ use PHPUnit\Framework\TestCase;
 
 final class FileFailedJobProviderTest extends TestCase
 {
-    protected $path;
+    private $path;
 
-    protected $provider;
+    private $provider;
 
     protected function setUp(): void
     {

@@ -19,28 +19,28 @@ final class CommandSchedulingTest extends TestCase
      *
      * @var string
      */
-    protected $id;
+    private $id;
 
     /**
      * The path to the file that execution logs will be written to.
      *
      * @var string
      */
-    protected $logfile;
+    private $logfile;
 
     /**
      * Just in case Testbench starts to ship an `artisan` script, we'll check and save a backup.
      *
      * @var string|null
      */
-    protected $originalArtisan;
+    private $originalArtisan;
 
     /**
      * The Filesystem instance for writing stubs and logs.
      *
      * @var \Illuminate\Filesystem\Filesystem
      */
-    protected $fs;
+    private $fs;
 
     protected function setUp(): void
     {

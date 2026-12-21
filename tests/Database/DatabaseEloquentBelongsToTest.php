@@ -20,9 +20,9 @@ final class DatabaseEloquentBelongsToTest extends TestCase
 {
     use VerifiesDoubles;
 
-    protected $builder;
+    private $builder;
 
-    protected $related;
+    private $related;
 
     public function testBelongsToWithDefault()
     {

@@ -26,7 +26,7 @@ final class RouteRegistrarTest extends TestCase
     /**
      * @var \Illuminate\Routing\Router
      */
-    protected $router;
+    private $router;
 
     protected function setUp(): void
     {

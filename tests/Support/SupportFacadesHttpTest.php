@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 
 final class SupportFacadesHttpTest extends TestCase
 {
-    protected $app;
+    private $app;
 
     protected function setUp(): void
     {

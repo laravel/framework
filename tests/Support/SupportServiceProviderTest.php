@@ -16,8 +16,8 @@ final class SupportServiceProviderTest extends TestCase
 {
     use VerifiesDoubles;
 
-    protected $app;
-    protected string $tempFile;
+    private $app;
+    private string $tempFile;
 
     protected function setUp(): void
     {

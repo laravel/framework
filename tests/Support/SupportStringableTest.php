@@ -19,7 +19,7 @@ use function chr;
 
 final class SupportStringableTest extends TestCase
 {
-    protected Container $container;
+    private Container $container;
 
     /**
      * @param  string  $string

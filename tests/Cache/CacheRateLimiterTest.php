@@ -10,9 +10,9 @@ use PHPUnit\Framework\TestCase;
 
 final class CacheRateLimiterTest extends TestCase
 {
-    protected Repository $cache;
+    private Repository $cache;
 
-    protected RateLimiter $rateLimiter;
+    private RateLimiter $rateLimiter;
 
     protected function setUp(): void
     {

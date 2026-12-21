@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 
 final class RouteListCommandTest extends TestCase
 {
-    protected Application $app;
+    private Application $app;
 
     protected function setUp(): void
     {

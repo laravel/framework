@@ -19,14 +19,14 @@ final class FoundationDocsCommandTest extends TestCase
      *
      * @var string|null
      */
-    protected $openedUrl;
+    private $openedUrl;
 
     /**
      * The command registered to the container.
      *
      * @var \Illuminate\Foundation\Console\DocsCommand
      */
-    protected $command;
+    private $command;
 
     protected function setUp(): void
     {

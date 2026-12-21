@@ -17,7 +17,7 @@ use Throwable;
 
 final class ConcurrencyLimiterTest extends TestCase
 {
-    protected Repository $repository;
+    private Repository $repository;
 
     protected function setUp(): void
     {

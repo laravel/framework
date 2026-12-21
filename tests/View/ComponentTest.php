@@ -23,9 +23,9 @@ final class ComponentTest extends TestCase
 {
     use VerifiesDoubles;
 
-    protected $viewFactory;
+    private $viewFactory;
 
-    protected $config;
+    private $config;
 
     protected function setUp(): void
     {

@@ -47,28 +47,28 @@ final class QueueSqsQueueTest extends TestCase
 {
     use VerifiesDoubles;
 
-    protected $sqs;
-    protected $account;
-    protected $queueName;
-    protected $fifoQueueName;
-    protected $baseUrl;
-    protected $prefix;
-    protected $queueUrl;
-    protected $fifoQueueUrl;
-    protected $mockedJob;
-    protected $mockedData;
-    protected $mockedPayload;
-    protected $mockedDelay;
-    protected $mockedMessageGroupId;
-    protected $mockedDeduplicationId;
-    protected $mockedMessageId;
-    protected $mockedReceiptHandle;
-    protected $handler;
+    private $sqs;
+    private $account;
+    private $queueName;
+    private $fifoQueueName;
+    private $baseUrl;
+    private $prefix;
+    private $queueUrl;
+    private $fifoQueueUrl;
+    private $mockedJob;
+    private $mockedData;
+    private $mockedPayload;
+    private $mockedDelay;
+    private $mockedMessageGroupId;
+    private $mockedDeduplicationId;
+    private $mockedMessageId;
+    private $mockedReceiptHandle;
+    private $handler;
 
-    protected $mockedSendMessageResponseModel;
-    protected $mockedReceiveMessageResponseModel;
-    protected $mockedReceiveEmptyMessageResponseModel;
-    protected $mockedQueueAttributesResponseModel;
+    private $mockedSendMessageResponseModel;
+    private $mockedReceiveMessageResponseModel;
+    private $mockedReceiveEmptyMessageResponseModel;
+    private $mockedQueueAttributesResponseModel;
 
     protected function setUp(): void
     {

@@ -11,7 +11,7 @@ final class InteractsWithDeprecationHandlingTest extends TestCase
 {
     use InteractsWithDeprecationHandling;
 
-    protected $deprecationsFound = false;
+    private $deprecationsFound = false;
 
     protected function setUp(): void
     {

@@ -15,7 +15,7 @@ final class EloquentTransactionWithAfterCommitUsingDatabaseTransactionsTest exte
      *
      * @var string
      */
-    protected $driver;
+    private $driver;
 
     protected function setUp(): void
     {

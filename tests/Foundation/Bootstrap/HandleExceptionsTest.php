@@ -25,8 +25,8 @@ final class HandleExceptionsTest extends TestCase
 {
     use VerifiesDoubles;
 
-    protected $app;
-    protected $config;
+    private $app;
+    private $config;
 
     protected function setUp(): void
     {

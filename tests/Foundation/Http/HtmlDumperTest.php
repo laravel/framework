@@ -13,7 +13,7 @@ use Symfony\Component\VarDumper\Cloner\VarCloner;
 
 final class HtmlDumperTest extends TestCase
 {
-    protected $app;
+    private $app;
 
     protected function setUp(): void
     {

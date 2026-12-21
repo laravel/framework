@@ -20,7 +20,7 @@ final class AuthenticateMiddlewareTest extends TestCase
 {
     use VerifiesDoubles;
 
-    protected $auth;
+    private $auth;
 
     protected function setUp(): void
     {

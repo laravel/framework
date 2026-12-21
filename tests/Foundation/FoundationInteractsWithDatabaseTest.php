@@ -23,14 +23,14 @@ final class FoundationInteractsWithDatabaseTest extends TestCase
     use InteractsWithDatabase;
     use VerifiesDoubles;
 
-    protected $table = 'products';
+    private $table = 'products';
 
-    protected $data = [
+    private $data = [
         'title' => 'Spark',
         'name' => 'Laravel',
     ];
 
-    protected $connection;
+    private $connection;
 
     protected function setUp(): void
     {

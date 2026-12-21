@@ -15,7 +15,7 @@ final class QueryDurationThresholdTest extends TestCase
     /**
      * @var \Illuminate\Support\Carbon
      */
-    protected $now;
+    private $now;
 
     public function testItCanHandleReachingADurationThresholdInTheDb(): void
     {

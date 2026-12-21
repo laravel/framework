@@ -19,22 +19,22 @@ final class CacheCommandMutexTest extends TestCase
     /**
      * @var \Illuminate\Console\CacheCommandMutex
      */
-    protected $mutex;
+    private $mutex;
 
     /**
      * @var \Illuminate\Console\Command
      */
-    protected $command;
+    private $command;
 
     /**
      * @var \Illuminate\Contracts\Cache\Factory
      */
-    protected $cacheFactory;
+    private $cacheFactory;
 
     /**
      * @var \Illuminate\Contracts\Cache\Repository
      */
-    protected $cacheRepository;
+    private $cacheRepository;
 
     protected function setUp(): void
     {

@@ -29,9 +29,9 @@ final class DatabaseEloquentMorphToTest extends TestCase
         $this->useInMemoryConnection();
     }
 
-    protected $builder;
+    private $builder;
 
-    protected $related;
+    private $related;
 
     public function testLookupDictionaryIsProperlyConstructedForEnums()
     {

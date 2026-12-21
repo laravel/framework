@@ -11,7 +11,7 @@ use Symfony\Component\Process\Process;
 #[RequiresOperatingSystem('Linux|Darwin')]
 final class StorageTest extends TestCase
 {
-    protected $stubFile;
+    private $stubFile;
 
     protected function setUp(): void
     {

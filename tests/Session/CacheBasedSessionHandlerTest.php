@@ -10,9 +10,9 @@ use PHPUnit\Framework\TestCase;
 
 final class CacheBasedSessionHandlerTest extends TestCase
 {
-    protected $cache;
+    private $cache;
 
-    protected $sessionHandler;
+    private $sessionHandler;
 
     protected function setUp(): void
     {

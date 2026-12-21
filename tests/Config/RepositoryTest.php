@@ -12,12 +12,12 @@ final class RepositoryTest extends TestCase
     /**
      * @var \Illuminate\Config\Repository
      */
-    protected $repository;
+    private $repository;
 
     /**
      * @var array
      */
-    protected $config;
+    private $config;
 
     protected function setUp(): void
     {
