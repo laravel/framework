@@ -3,6 +3,7 @@
 namespace Illuminate\Tests\Integration\Foundation\Http\Middleware;
 
 use Illuminate\Foundation\Http\Middleware\PreventStaleDatabaseReads;
+use Illuminate\Routing\Middleware\SubstituteBindings;
 use Illuminate\Session\Middleware\StartSession;
 use Illuminate\Support\Facades\DB;
 use Orchestra\Testbench\TestCase;
@@ -30,6 +31,12 @@ class PreventStaleDatabaseReadsTest extends TestCase
 
         $router->middleware([StartSession::class, PreventStaleDatabaseReads::for(10)])->group(function ($router): void {
             $router->get('read-later', fn () => DB::select('select 1'));
+        });
+
+        $router->bind('post', fn ($id) => DB::selectOne('select ? as id', [$id]));
+
+        $router->middleware([StartSession::class, SubstituteBindings::class, PreventStaleDatabaseReads::class])->group(function ($router): void {
+            $router->get('posts/{post}', fn ($post) => $post->id);
         });
     }
 
@@ -59,6 +66,18 @@ class PreventStaleDatabaseReadsTest extends TestCase
         $this->travel(2)->seconds();
 
         $this->get('read')->assertOk();
+
+        $this->assertSame('write', DB::getQueryLog()[0]['readWriteType']);
+    }
+
+    public function testRouteBindingsUseTheWriteConnectionAfterAWrite(): void
+    {
+        $this->post('write')->assertOk();
+
+        DB::forgetRecordModificationState();
+        DB::enableQueryLog();
+
+        $this->get('posts/1')->assertOk();
 
         $this->assertSame('write', DB::getQueryLog()[0]['readWriteType']);
     }
