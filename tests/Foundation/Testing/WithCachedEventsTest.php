@@ -129,7 +129,7 @@ class WithCachedEventsTestProvider extends EventServiceProvider
         return $this->app;
     }
 
-    public function shouldDiscoverEvents()
+    public function shouldDiscoverEvents(): bool
     {
         return true;
     }
