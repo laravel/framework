@@ -97,11 +97,17 @@ final class PreventRequestForgeryExceptTest extends TestCase
         $this->assertNonMatchingExcept(['*?webhook=*']);
     }
 
+    /**
+     * @param  string[]  $except
+     */
     private function assertMatchingExcept(array $except, bool $bool = true): void
     {
         $this->assertSame($bool, $this->stub->setExcept($except)->checkInExceptArray($this->request));
     }
 
+    /**
+     * @param  string[]  $except
+     */
     private function assertNonMatchingExcept(array $except): void
     {
         $this->assertMatchingExcept($except, false);

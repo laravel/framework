@@ -743,6 +743,9 @@ final class QueueRetryCommandTest extends TestCase
         $this->runRetryCommand(['id' => ['batch-1', 'batch-2']], $failer, ['database' => $queue]);
     }
 
+    /**
+     * @param  array<string, int>  $payload
+     */
     private function failedJob(
         string $id,
         string $connection,

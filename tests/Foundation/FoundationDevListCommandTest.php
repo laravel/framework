@@ -194,6 +194,9 @@ final class FoundationDevListCommandTest extends TestCase
         $this->assertSame('server', $output[0]['name']);
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function getJsonOutput(array $options = []): array
     {
         $options['--json'] = true;

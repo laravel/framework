@@ -529,6 +529,9 @@ class DummyNotificationWithMiddleware extends Notification implements ShouldQueu
         return 'mail';
     }
 
+    /**
+     * @return TestNotificationMiddleware[]
+     */
     public function middleware(): array
     {
         return [

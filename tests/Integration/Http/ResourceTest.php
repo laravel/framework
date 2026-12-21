@@ -2068,6 +2068,9 @@ final class ResourceTest extends TestCase
         ], $content);
     }
 
+    /**
+     * @param  array<int|string, MissingValue|int|string>  $data
+     */
     private function assertJsonResourceResponse(array $data, array $expectedJson): void
     {
         Route::get('/', function () use ($data): JsonResource {

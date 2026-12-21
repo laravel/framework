@@ -192,6 +192,9 @@ class OverlappingTestJob
         static::$handled = true;
     }
 
+    /**
+     * @return WithoutOverlapping[]
+     */
     public function middleware(): array
     {
         return [new WithoutOverlapping];

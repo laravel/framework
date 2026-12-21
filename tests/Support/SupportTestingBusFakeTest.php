@@ -1130,6 +1130,9 @@ class BusFakeJobWithSerialization
         return ['value' => $this->value.'-serialized'];
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public function __unserialize(array $data): void
     {
         $this->value = $data['value'].'-unserialized';

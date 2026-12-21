@@ -954,6 +954,9 @@ final class QueueWorkerTest extends TestCase
         ];
     }
 
+    /**
+     * @param  array<string, int>  $overrides
+     */
     private function workerOptions(array $overrides = []): WorkerOptions
     {
         $options = new WorkerOptions;

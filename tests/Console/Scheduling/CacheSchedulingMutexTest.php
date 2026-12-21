@@ -19,10 +19,7 @@ final class CacheSchedulingMutexTest extends TestCase
 
     private ?Event $event = null;
 
-    /**
-     * @var \Illuminate\Support\Carbon
-     */
-    private $time;
+    private Carbon $time;
 
     private ?FakeCacheFactory $cacheFactory = null;
 

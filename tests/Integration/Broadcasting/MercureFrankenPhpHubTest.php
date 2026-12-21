@@ -193,6 +193,9 @@ final class MercureFrankenPhpHubTest extends TestCase
         ], json_decode($GLOBALS['mercure_published'][0]['data'], true));
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function decodeJwtClaims(string $jwt): array
     {
         $payload = explode('.', $jwt)[1];

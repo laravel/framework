@@ -673,6 +673,9 @@ final class DatabaseEloquentCollectionTest extends TestCase
         $c = new Collection([
             new class
             {
+                /**
+                 * @return array<int, string>
+                 */
                 public function getQueueableRelations(): array
                 {
                     return ['user'];
@@ -680,6 +683,9 @@ final class DatabaseEloquentCollectionTest extends TestCase
             },
             new class
             {
+                /**
+                 * @return array<int, string>
+                 */
                 public function getQueueableRelations(): array
                 {
                     return ['user', 'comments'];

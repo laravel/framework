@@ -113,6 +113,8 @@ final class QueueListFailedCommandTest extends TestCase
 
     /**
      * Build a row with a raw (possibly malformed) payload string.
+     *
+     * @return array<string, int|string>
      */
     private function rawFailedJob(string $rawPayload): array
     {

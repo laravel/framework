@@ -575,6 +575,9 @@ class NotificationChannelManagerTestNotifiable
 
 class NotificationChannelManagerTestNotification extends Notification
 {
+    /**
+     * @return array<int, string>
+     */
     public function via(): array
     {
         return ['test'];
@@ -588,6 +591,9 @@ class NotificationChannelManagerTestNotification extends Notification
 
 class NotificationChannelManagerTestNotificationWithTwoChannels extends Notification
 {
+    /**
+     * @return array<int, string>
+     */
     public function via(): array
     {
         return ['test', 'test2'];
@@ -601,6 +607,9 @@ class NotificationChannelManagerTestNotificationWithTwoChannels extends Notifica
 
 class NotificationChannelManagerTestCancelledNotification extends Notification
 {
+    /**
+     * @return array<int, string>
+     */
     public function via(): array
     {
         return ['test'];
@@ -619,6 +628,9 @@ class NotificationChannelManagerTestCancelledNotification extends Notification
 
 class NotificationChannelManagerTestNotCancelledNotification extends Notification
 {
+    /**
+     * @return array<int, string>
+     */
     public function via(): array
     {
         return ['test'];
@@ -764,6 +776,9 @@ class NotificationChannelManagerWithAfterSendingMethodNotification extends Notif
     public static $afterSendingChannel;
     public static $afterSendingResponse;
 
+    /**
+     * @return array<int, string>
+     */
     public function via(): array
     {
         return ['test'];

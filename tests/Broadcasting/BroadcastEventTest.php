@@ -155,6 +155,9 @@ final class BroadcastEventTest extends TestCase
     {
         $event = new class
         {
+            /**
+             * @return array<int, string>
+             */
             public function middleware(): array
             {
                 return ['foo', 'bar'];
@@ -239,6 +242,9 @@ class TestBroadcastEvent
         $this->collection = collect(['foo' => 'bar']);
     }
 
+    /**
+     * @return array<int, string>
+     */
     public function broadcastOn(): array
     {
         return ['test-channel'];
@@ -268,6 +274,9 @@ enum TestBroadcastEventName: string
 
 class TestBroadcastEventWithManualData extends TestBroadcastEvent
 {
+    /**
+     * @return array<string, string>
+     */
     public function broadcastWith(): array
     {
         return ['name' => 'Taylor'];
@@ -286,6 +295,9 @@ class TestBroadcastEventWithSpecificBroadcaster extends TestBroadcastEvent
 
 class TestBroadcastEventWithChannelsPerConnection extends TestBroadcastEvent
 {
+    /**
+     * @return array<int, string>
+     */
     public function broadcastConnections(): array
     {
         return [
@@ -294,6 +306,9 @@ class TestBroadcastEventWithChannelsPerConnection extends TestBroadcastEvent
         ];
     }
 
+    /**
+     * @return array<string, array<string, array<string, string>|string>|array<string, string>>
+     */
     public function broadcastWith(): array
     {
         return [

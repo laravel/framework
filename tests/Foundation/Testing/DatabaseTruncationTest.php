@@ -188,6 +188,10 @@ final class DatabaseTruncationTest extends TestCase
         $connection->received('query')->times(2);
     }
 
+    /**
+     * @param  string[]  $emptiedTables
+     * @param  mixed[][]  $allTables
+     */
     private function arrangeConnection(
         ?array &$actual, array $allTables, string $prefix = '', ?string $builder = null, ?array $schemas = [], ?array $tablesWithRows = null, array $emptiedTables = []
     ): Connection {

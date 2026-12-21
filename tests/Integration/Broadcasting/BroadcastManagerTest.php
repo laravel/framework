@@ -663,6 +663,9 @@ final class BroadcastManagerTest extends TestCase
         ];
     }
 
+    /**
+     * @return array<string, mixed>
+     */
     protected function decodeJwtClaims(string $jwt): array
     {
         $payload = explode('.', $jwt)[1];

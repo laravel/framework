@@ -163,6 +163,9 @@ final class SupportReflectsClosuresTest extends TestCase
         );
     }
 
+    /**
+     * @param  array<string|null>  $expected
+     */
     private function assertParameterTypes(array $expected, $closure): void
     {
         $types = ReflectsClosuresClass::reflect($closure);

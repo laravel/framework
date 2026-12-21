@@ -247,6 +247,9 @@ final class QueuePauseResumeTest extends TestCase
         {
             use ParsesQueue;
 
+            /**
+             * @var array<string, array<string, string>>
+             */
             private array $laravel = [
                 'config' => ['queue.default' => 'redis'],
             ];

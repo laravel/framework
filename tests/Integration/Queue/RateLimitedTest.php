@@ -389,6 +389,9 @@ class RateLimitedTestJob
         static::$handled = true;
     }
 
+    /**
+     * @return RateLimited[]
+     */
     public function middleware(): array
     {
         return [new RateLimited('test')];
@@ -470,6 +473,9 @@ class RateLimitedTestJobUsingBackedEnum
         static::$handled = true;
     }
 
+    /**
+     * @return RateLimited[]
+     */
     public function middleware(): array
     {
         return [new RateLimited(BackedEnumNamedRateLimited::FOO)];
@@ -487,6 +493,9 @@ class RateLimitedTestJobUsingUnitEnum
         static::$handled = true;
     }
 
+    /**
+     * @return RateLimited[]
+     */
     public function middleware(): array
     {
         return [new RateLimited(UnitEnumNamedRateLimited::LARAVEL)];

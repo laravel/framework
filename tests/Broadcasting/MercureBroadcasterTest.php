@@ -749,7 +749,7 @@ final class MercureBroadcasterTest extends TestCase
 
     /**
      * @param  string  $jwt
-     * @return array
+     * @return array<string, mixed>
      */
     protected function decodeJwtClaims($jwt)
     {

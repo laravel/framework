@@ -25,6 +25,9 @@ final class FoundationInteractsWithDatabaseTest extends TestCase
 
     private string $table = 'products';
 
+    /**
+     * @var array<string, string>
+     */
     private array $data = [
         'title' => 'Spark',
         'name' => 'Laravel',

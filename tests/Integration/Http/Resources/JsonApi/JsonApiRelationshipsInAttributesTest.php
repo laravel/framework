@@ -114,6 +114,8 @@ final class JsonApiRelationshipsInAttributesTest extends TestCase
 
     /**
      * Assert that the included comments do not expose their commenter in their attributes.
+     *
+     * @param  mixed[][]  $included
      */
     protected function assertIncludedCommentsDoNotExposeCommenter(array $included): void
     {

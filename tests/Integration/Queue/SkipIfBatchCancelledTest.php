@@ -70,6 +70,9 @@ class SkipCancelledBatchableTestJob
         static::$handled = true;
     }
 
+    /**
+     * @return SkipIfBatchCancelled[]
+     */
     public function middleware(): array
     {
         return [new SkipIfBatchCancelled];

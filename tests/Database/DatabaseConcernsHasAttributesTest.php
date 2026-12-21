@@ -82,11 +82,17 @@ class HasAttributesWithArrayCast
 {
     use HasAttributes;
 
+    /**
+     * @return array<string, string>
+     */
     public function getArrayableAttributes(): array
     {
         return ['foo' => ''];
     }
 
+    /**
+     * @return array<string, string>
+     */
     public function getCasts(): array
     {
         return ['foo' => 'array'];

@@ -594,6 +594,9 @@ class DebouncedWithReleasingMiddlewareJob implements ShouldQueue
         return $this->entityId;
     }
 
+    /**
+     * @return ReleaseDebouncedJobMiddleware[]
+     */
     public function middleware(): array
     {
         return [new ReleaseDebouncedJobMiddleware];

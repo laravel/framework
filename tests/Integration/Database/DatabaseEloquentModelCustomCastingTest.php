@@ -618,6 +618,9 @@ class Settings
     ) {
     }
 
+    /**
+     * @param  array<string, mixed>  $data
+     */
     public static function from(array $data): Settings
     {
         return new self(
