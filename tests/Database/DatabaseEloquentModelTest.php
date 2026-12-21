@@ -2063,6 +2063,16 @@ class DatabaseEloquentModelTest extends TestCase
         EloquentModelWithObserveAttributeGrandchildStub::flushEventListeners();
     }
 
+    public function testBootingModelWithoutObserveAttributeCreatesNoOtherInstance()
+    {
+        EloquentModelCountingInstancesStub::$instances = 0;
+        Model::clearBootedModels();
+
+        new EloquentModelCountingInstancesStub;
+
+        $this->assertSame(1, EloquentModelCountingInstancesStub::$instances);
+    }
+
     public function testThrowExceptionOnAttachingNotExistsModelObserverWithString()
     {
         $this->expectException(InvalidArgumentException::class);
@@ -4051,6 +4061,18 @@ class EloquentNonPrimaryUlidModelStub extends EloquentModelStub
 class EloquentModelWithObserveAttributeStub extends EloquentModelStub
 {
     //
+}
+
+class EloquentModelCountingInstancesStub extends Model
+{
+    public static $instances = 0;
+
+    public function __construct(array $attributes = [])
+    {
+        static::$instances++;
+
+        parent::__construct($attributes);
+    }
 }
 
 #[ObservedBy([EloquentTestObserverStub::class])]
