@@ -156,7 +156,7 @@ class UrlGenerator implements UrlGeneratorContract
      */
     public function current()
     {
-        return $this->to($this->request->getPathInfo());
+        return $this->to('/'.ltrim($this->request->getPathInfo(), '/'));
     }
 
     /**
