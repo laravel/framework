@@ -315,7 +315,7 @@ class ContainerCallFailingStub
     }
 }
 
-function containerTestInject(ContainerCallConcreteStub $stub, $default = 'taylor')
+function containerTestInject(ContainerCallConcreteStub $stub, $default = 'taylor'): array
 {
     return func_get_args();
 }
