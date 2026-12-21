@@ -2095,6 +2095,46 @@ class DatabaseEloquentModelTest extends TestCase
         EloquentModelStub::flushEventListeners();
     }
 
+    public function testModelObserversAreAttachedForObservableEventsAddedWhenTheModelIsCreatedAfterClearingBootedModels()
+    {
+        Model::clearBootedModels();
+        EloquentModelWithCustomObservablesStub::setEventDispatcher(new EventDispatcher);
+        new EloquentModelWithCustomObservablesStub;
+
+        Model::clearBootedModels();
+        EloquentModelWithCustomObservablesStub::setEventDispatcher($events = new EventDispatcher);
+        EloquentModelWithCustomObservablesStub::$constructed = 0;
+        new EloquentModelWithCustomObservablesStub;
+        EloquentModelWithCustomObservablesStub::observe(EloquentTestAnotherCustomEventsObserverStub::class);
+
+        $this->assertSame(1, EloquentModelWithCustomObservablesStub::$constructed);
+
+        foreach (['creating', 'activated', 'archived'] as $event) {
+            $this->assertCount(2, $events->getListeners('eloquent.'.$event.': '.EloquentModelWithCustomObservablesStub::class));
+        }
+
+        $this->assertFalse($events->hasListeners('eloquent.saved: '.EloquentModelWithCustomObservablesStub::class));
+    }
+
+    public function testObservingAModelBootsItBeforeAttachingTheObserver()
+    {
+        Model::clearBootedModels();
+        EloquentModelWithCustomObservablesStub::setEventDispatcher(new EventDispatcher);
+        new EloquentModelWithCustomObservablesStub;
+
+        Model::clearBootedModels();
+        EloquentModelWithCustomObservablesStub::setEventDispatcher($events = new EventDispatcher);
+        EloquentModelWithCustomObservablesStub::observe(EloquentTestAnotherCustomEventsObserverStub::class);
+
+        EloquentTestCustomEventsObserverStub::$called = [];
+        $events->dispatch('eloquent.archived: '.EloquentModelWithCustomObservablesStub::class);
+
+        $this->assertSame([
+            EloquentTestCustomEventsObserverStub::class,
+            EloquentTestAnotherCustomEventsObserverStub::class,
+        ], EloquentTestCustomEventsObserverStub::$called);
+    }
+
     public function testWithoutEventDispatcher()
     {
         // Boot the model before the dispatcher is set so booting events aren't dispatched.
@@ -3594,6 +3634,56 @@ class EloquentTestThirdObserverStub
     public function saved(): void
     {
         //
+    }
+}
+
+class EloquentTestCustomEventsObserverStub
+{
+    public static $called = [];
+
+    public function creating(): void
+    {
+        //
+    }
+
+    public function activated(): void
+    {
+        //
+    }
+
+    public function archived(): void
+    {
+        static::$called[] = static::class;
+    }
+}
+
+class EloquentTestAnotherCustomEventsObserverStub extends EloquentTestCustomEventsObserverStub
+{
+    //
+}
+
+trait ArchivableEventsTrait
+{
+    public function initializeArchivableEventsTrait(): void
+    {
+        $this->addObservableEvents('archived');
+    }
+}
+
+#[ObservedBy(EloquentTestCustomEventsObserverStub::class)]
+class EloquentModelWithCustomObservablesStub extends Model
+{
+    use ArchivableEventsTrait;
+
+    public static $constructed = 0;
+
+    public function __construct(array $attributes = [])
+    {
+        parent::__construct($attributes);
+
+        static::$constructed++;
+
+        $this->addObservableEvents('activated');
     }
 }
 

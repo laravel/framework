@@ -37,6 +37,15 @@ trait HasEvents
     protected $observables = [];
 
     /**
+     * The observable event names of a new instance of each model.
+     *
+     * These survive clearing the booted models so observers of a booted model can be registered without creating one.
+     *
+     * @var array<class-string, string[]>
+     */
+    protected static $resolvedObservableEvents = [];
+
+    /**
      * Boot the has event trait for a model.
      *
      * @return void
@@ -78,10 +87,12 @@ trait HasEvents
      */
     public static function observe($classes)
     {
-        $instance = new static;
+        $events = isset(static::$booted[static::class], static::$resolvedObservableEvents[static::class])
+            ? static::$resolvedObservableEvents[static::class]
+            : static::$resolvedObservableEvents[static::class] = (new static)->getObservableEvents();
 
         foreach (Arr::wrap($classes) as $class) {
-            $instance->registerObserver($class);
+            static::registerObserverForEvents($class, $events);
         }
     }
 
@@ -95,12 +106,26 @@ trait HasEvents
      */
     protected function registerObserver($class)
     {
-        $className = $this->resolveObserverClassName($class);
+        static::registerObserverForEvents($class, $this->getObservableEvents());
+    }
+
+    /**
+     * Register a single observer with the model for the given events.
+     *
+     * @param  object|string  $class
+     * @param  string[]  $events
+     * @return void
+     *
+     * @throws \InvalidArgumentException
+     */
+    protected static function registerObserverForEvents($class, array $events)
+    {
+        $className = static::resolveObserverClassName($class);
 
         // When registering a model observer, we will spin through the possible events
         // and determine if this observer has that method. If it does, we will hook
         // it into the model's event system, making it convenient to watch these.
-        foreach ($this->getObservableEvents() as $event) {
+        foreach ($events as $event) {
             if (method_exists($class, $event)) {
                 static::registerModelEvent($event, $className.'@'.$event);
             }
@@ -115,7 +140,7 @@ trait HasEvents
      *
      * @throws \InvalidArgumentException
      */
-    private function resolveObserverClassName($class)
+    private static function resolveObserverClassName($class)
     {
         if (is_object($class)) {
             return $class::class;
