@@ -329,7 +329,11 @@ class PredisConnectorTest extends TestCase
 
     public static function pipelineAndTransactionMethods(): array
     {
-        return [['pipeline'], ['transaction'], ['Pipeline']];
+        return [
+            ['pipeline'],
+            ['transaction'],
+            ['Pipeline'],
+        ];
     }
 
     public function testConnectPassesCommandRetriesToTheConnection(): void
