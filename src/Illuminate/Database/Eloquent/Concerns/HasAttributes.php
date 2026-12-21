@@ -1765,10 +1765,7 @@ trait HasAttributes
 
         $cached = (static::$mergedCastsCache ??= new WeakMap)[$this] ?? null;
 
-        if ($cached !== null
-            && $cached[0] === $this->casts
-            && $cached[1] === $keyName
-            && $cached[2] === $keyType) {
+        if ($cached !== null && $cached[0] === $this->casts && $cached[1] === $keyName && $cached[2] === $keyType) {
             return $cached[3];
         }
 
