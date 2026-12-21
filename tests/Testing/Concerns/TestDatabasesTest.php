@@ -2,8 +2,10 @@
 
 namespace Illuminate\Tests\Testing\Concerns;
 
+use Exception;
 use Illuminate\Config\Repository as Config;
 use Illuminate\Container\Container;
+use Illuminate\Database\QueryException;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Testing\Concerns\TestDatabases;
 use JMac\Testing\Double;
@@ -58,6 +60,24 @@ class TestDatabasesTest extends TestCase
         $this->switchToDatabase($testDatabase);
     }
 
+    public function testEnsureTestDatabaseExistsChecksTheDatabaseOnce()
+    {
+        $instance = new TestDatabasesTestDatabases('existing_database_test_1');
+
+        $this->assertSame(['existing_database_test_1', false], $instance->ensureTestDatabaseExists('existing_database'));
+        $this->assertSame(['existing_database_test_1', false], $instance->ensureTestDatabaseExists('existing_database'));
+        $this->assertSame(['existing_database_test_1'], $instance->usedDatabases);
+    }
+
+    public function testEnsureTestDatabaseExistsChecksTheDatabaseOnceAfterCreatingIt()
+    {
+        $instance = new TestDatabasesTestDatabases('missing_database_test_1', exists: false);
+
+        $this->assertSame(['missing_database_test_1', true], $instance->ensureTestDatabaseExists('missing_database'));
+        $this->assertSame(['missing_database_test_1', false], $instance->ensureTestDatabaseExists('missing_database'));
+        $this->assertSame(['missing_database_test_1', 'missing_database'], $instance->usedDatabases);
+    }
+
     public function switchToDatabase($database)
     {
         $instance = new class
@@ -97,5 +117,32 @@ class TestDatabasesTest extends TestCase
         DB::setFacadeApplication(null);
 
         unset($_SERVER['LARAVEL_PARALLEL_TESTING']);
+    }
+}
+
+class TestDatabasesTestDatabases
+{
+    use TestDatabases {
+        ensureTestDatabaseExists as public;
+    }
+
+    public array $usedDatabases = [];
+
+    public function __construct(protected string $testDatabaseName, protected bool $exists = true)
+    {
+    }
+
+    protected function testDatabase($database)
+    {
+        return $this->testDatabaseName;
+    }
+
+    protected function usingDatabase($database, $callable)
+    {
+        $this->usedDatabases[] = $database;
+
+        if ($database === $this->testDatabaseName && ! $this->exists) {
+            throw new QueryException('testing', 'select 1', [], new Exception);
+        }
     }
 }
