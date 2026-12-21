@@ -28,11 +28,13 @@ use function array_slice;
 use function call_user_func;
 use function count;
 use function func_get_args;
+use function get_debug_type;
 use function in_array;
 use function is_array;
 use function is_callable;
 use function is_int;
 use function is_null;
+use function is_object;
 use function is_string;
 
 class Container implements ArrayAccess, ContainerContract
@@ -206,6 +208,13 @@ class Container implements ArrayAccess, ContainerContract
      * @var array[]
      */
     protected $afterResolvingCallbacks = [];
+
+    /**
+     * The resolving callbacks that apply to each abstract and class, by when they fire.
+     *
+     * @var array<string, array<string, array<string, array<int, \Closure>>>>
+     */
+    protected $callbacksForTypeCache = [];
 
     /**
      * All of the after resolving attribute callbacks by class type.
@@ -1519,6 +1528,8 @@ class Container implements ArrayAccess, ContainerContract
             $this->globalResolvingCallbacks[] = $abstract;
         } else {
             $this->resolvingCallbacks[$abstract][] = $callback;
+
+            $this->callbacksForTypeCache = [];
         }
     }
 
@@ -1538,6 +1549,8 @@ class Container implements ArrayAccess, ContainerContract
             $this->globalAfterResolvingCallbacks[] = $abstract;
         } else {
             $this->afterResolvingCallbacks[$abstract][] = $callback;
+
+            $this->callbacksForTypeCache = [];
         }
     }
 
@@ -1570,6 +1583,26 @@ class Container implements ArrayAccess, ContainerContract
     }
 
     /**
+     * Get all callbacks for a given type, remembering them for the abstract and the object's class.
+     *
+     * Every build would otherwise check the object against each type that has a callback.
+     *
+     * @param  string  $kind
+     * @param  string  $abstract
+     * @param  mixed  $object
+     * @return array
+     */
+    protected function getCachedCallbacksForType($kind, $abstract, $object, array $callbacksPerType)
+    {
+        if ($callbacksPerType === []) {
+            return [];
+        }
+
+        return $this->callbacksForTypeCache[$kind][$abstract][is_object($object) ? $object::class : get_debug_type($object)]
+            ??= $this->getCallbacksForType($abstract, $object, $callbacksPerType);
+    }
+
+    /**
      * Fire an array of callbacks with an object.
      *
      * @param  string  $abstract
@@ -1595,7 +1628,7 @@ class Container implements ArrayAccess, ContainerContract
         $this->fireCallbackArray($object, $this->globalResolvingCallbacks);
 
         $this->fireCallbackArray(
-            $object, $this->getCallbacksForType($abstract, $object, $this->resolvingCallbacks)
+            $object, $this->getCachedCallbacksForType('resolving', $abstract, $object, $this->resolvingCallbacks)
         );
 
         $this->fireAfterResolvingCallbacks($abstract, $object);
@@ -1613,7 +1646,7 @@ class Container implements ArrayAccess, ContainerContract
         $this->fireCallbackArray($object, $this->globalAfterResolvingCallbacks);
 
         $this->fireCallbackArray(
-            $object, $this->getCallbacksForType($abstract, $object, $this->afterResolvingCallbacks)
+            $object, $this->getCachedCallbacksForType('afterResolving', $abstract, $object, $this->afterResolvingCallbacks)
         );
     }
 
