@@ -60,7 +60,7 @@ class UserRole extends Pivot
     }
 }
 
-function migrate()
+function migrate(): void
 {
     Schema::create('roles', function (Blueprint $table): void {
         $table->id();
