@@ -120,7 +120,7 @@ final class MercureBroadcasterTest extends TestCase
     {
         $this->expectException(AccessDeniedHttpException::class);
 
-        $this->broadcaster->auth($this->requestFor(array_map(fn ($i): string => 'news.'.$i, range(1, 101)), 1));
+        $this->broadcaster->auth($this->requestFor(array_map(fn (int $i): string => 'news.'.$i, range(1, 101)), 1));
     }
 
     public function testAuthDeduplicatesRequestedChannels()

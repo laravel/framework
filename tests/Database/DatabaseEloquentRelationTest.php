@@ -35,7 +35,7 @@ final class DatabaseEloquentRelationTest extends TestCase
         $builder = (new Builder($this->newConnection()->query()))->setModel($model);
         $relation = new EloquentRelationStub($builder, $model);
 
-        $models = array_map(fn ($code) => $model->newFromBuilder(['code' => $code]), [2, '2', '02', 1, null, 2, '2']);
+        $models = array_map(fn (int|string|null $code) => $model->newFromBuilder(['code' => $code]), [2, '2', '02', 1, null, 2, '2']);
 
         $this->assertSame([4 => null, 3 => 1, 0 => 2, 1 => '2', 2 => '02'], $relation->getKeys($models, 'code'));
     }

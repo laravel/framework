@@ -1060,7 +1060,7 @@ final class ExceptionReportingTest extends TestCase
             [
                 $reportedInView,
                 $thrownInView,
-            ] = array_map(fn ($payload): mixed => json_decode($payload, associative: true, flags: JSON_THROW_ON_ERROR), $writes);
+            ] = array_map(fn (string $payload): mixed => json_decode($payload, associative: true, flags: JSON_THROW_ON_ERROR), $writes);
 
             $this->assertSame([
                 'file' => $compiledComponent,
@@ -1110,7 +1110,7 @@ final class ExceptionReportingTest extends TestCase
                 $reportedInSecondView,
                 $thrownInSecondView,
             ] = array_map(
-                fn ($payload): mixed => json_decode($payload, associative: true, flags: JSON_THROW_ON_ERROR),
+                fn (string $payload): mixed => json_decode($payload, associative: true, flags: JSON_THROW_ON_ERROR),
                 explode("\n", trim($stream)),
             );
 
@@ -1179,7 +1179,7 @@ final class ExceptionReportingTest extends TestCase
         $this->assertCount(1, $streams);
         $streams[0]->assertWritten(function (string $stream): bool {
             $writes = array_map(
-                fn ($line): mixed => json_decode($line, associative: true, flags: JSON_THROW_ON_ERROR),
+                fn (string $line): mixed => json_decode($line, associative: true, flags: JSON_THROW_ON_ERROR),
                 explode("\n", trim($stream))
             );
 
@@ -1949,7 +1949,7 @@ final class ExceptionReportingTest extends TestCase
             [
                 $first,
                 $second,
-            ] = array_map(fn ($payload): mixed => json_decode($payload, associative: true, flags: JSON_THROW_ON_ERROR), $writes);
+            ] = array_map(fn (string $payload): mixed => json_decode($payload, associative: true, flags: JSON_THROW_ON_ERROR), $writes);
 
             $this->assertSame($first['trace_id'], $second['trace_id']);
 
@@ -2626,7 +2626,7 @@ final class ExceptionReportingTest extends TestCase
                 $firstWrite,
                 $secondWrite,
                 $thirdWrite,
-            ] = array_map(fn ($payload): mixed => json_decode($payload, associative: true, flags: JSON_THROW_ON_ERROR), $writes);
+            ] = array_map(fn (string $payload): mixed => json_decode($payload, associative: true, flags: JSON_THROW_ON_ERROR), $writes);
 
             // First job
 
@@ -3594,7 +3594,7 @@ final class ExceptionReportingTest extends TestCase
         $this->assertCount(1, $streams);
         $streams[0]->assertWritten(function (string $stream): bool {
             [$failure, $next] = array_map(
-                fn ($write): mixed => json_decode($write, associative: true, flags: JSON_THROW_ON_ERROR),
+                fn (string $write): mixed => json_decode($write, associative: true, flags: JSON_THROW_ON_ERROR),
                 array_slice(explode("\n", $stream), 0, 2),
             );
 

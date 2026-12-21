@@ -179,7 +179,7 @@ final class DatabaseTruncationTest extends TestCase
     public function testTruncateTablesInChunks()
     {
         $connection = $this->arrangeConnection($truncatedTables, array_map(
-            fn ($i): array => ['schema' => null, 'name' => "foo_{$i}", 'schema_qualified_name' => "foo_{$i}"], range(1, 101)
+            fn (int $i): array => ['schema' => null, 'name' => "foo_{$i}", 'schema_qualified_name' => "foo_{$i}"], range(1, 101)
         ), tablesWithRows: ['foo_1', 'foo_100', 'foo_101'], emptiedTables: ['foo_100']);
 
         $this->truncateTablesForConnection($connection, 'test');

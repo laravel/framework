@@ -112,7 +112,7 @@ class ArrayFilesystem implements Filesystem
     {
         $directory = trim((string) $directory, '/');
 
-        return array_values(array_filter(array_keys($this->files), function ($path) use ($directory): bool {
+        return array_values(array_filter(array_keys($this->files), function (int|string $path) use ($directory): bool {
             return $directory === '' || str_starts_with($path, $directory.'/');
         }));
     }
