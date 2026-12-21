@@ -2,6 +2,9 @@
 
 namespace Illuminate\Foundation\Testing;
 
+use PDO;
+use RuntimeException;
+
 trait DatabaseTransactions
 {
     /**
@@ -28,14 +31,28 @@ trait DatabaseTransactions
         }
 
         $this->beforeApplicationDestroyed(function () use ($database) {
+            $endedConnections = [];
+
             foreach ($this->connectionsToTransact() as $name) {
                 $connection = $database->connection($name);
+
+                if ($connection->transactionLevel() === 0 && $connection->getRawPdo() instanceof PDO) {
+                    $endedConnections[] = $connection->getName();
+                }
+
                 $dispatcher = $connection->getEventDispatcher();
 
                 $connection->unsetEventDispatcher();
                 $connection->rollBack();
                 $connection->setEventDispatcher($dispatcher);
                 $connection->disconnect();
+            }
+
+            if (! empty($endedConnections)) {
+                throw new RuntimeException(sprintf(
+                    'The test transaction on the [%s] database connection was ended before it could be rolled back, so the data written by the test was committed. This is usually caused by committing the transaction or by rolling back a transaction that was never started.',
+                    implode(', ', $endedConnections),
+                ));
             }
         });
     }
