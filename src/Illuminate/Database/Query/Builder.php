@@ -4160,10 +4160,12 @@ class Builder implements BuilderContract
     }
 
     /**
-     * Alias for the "avg" method.
+     * Retrieve the average of the values of a given column.
      *
      * @param  \Illuminate\Contracts\Database\Query\Expression|string  $column
      * @return mixed
+     *
+     * @deprecated Use the `avg()` method instead.
      */
     public function average($column)
     {

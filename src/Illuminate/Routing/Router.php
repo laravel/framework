@@ -1281,6 +1281,8 @@ class Router implements BindingRegistrar, RegistrarContract
      * Get the currently dispatched route instance.
      *
      * @return \Illuminate\Routing\Route|null
+     *
+     * @deprecated Use the `current()` method instead.
      */
     public function getCurrentRoute()
     {

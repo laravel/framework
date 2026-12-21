@@ -214,9 +214,11 @@ class BelongsTo extends Relation
     }
 
     /**
-     * Alias of "dissociate" method.
+     * Dissociate previously associated model from the given parent.
      *
      * @return TDeclaringModel
+     *
+     * @deprecated Use the `dissociate()` method instead.
      */
     public function disassociate()
     {

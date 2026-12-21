@@ -66,6 +66,8 @@ class FilesystemManager implements FactoryContract
      *
      * @param  \UnitEnum|string|null  $name
      * @return \Illuminate\Contracts\Filesystem\Filesystem
+     *
+     * @deprecated Use the `disk()` method instead.
      */
     public function drive($name = null)
     {
