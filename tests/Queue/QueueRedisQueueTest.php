@@ -177,7 +177,7 @@ final class QueueRedisQueueTest extends TestCase
         $connection = Double::for(PhpRedisClusterConnection::class);
         $client = new class
         {
-            public function getOption($option)
+            public function getOption($option): ?int
             {
                 return $option === \Redis::OPT_SCAN ? \Redis::SCAN_PREFIX : null;
             }
