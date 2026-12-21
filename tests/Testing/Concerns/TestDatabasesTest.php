@@ -132,7 +132,7 @@ class TestDatabasesTestDatabases
     {
     }
 
-    protected function testDatabase($database)
+    protected function testDatabase($database): string
     {
         return $this->testDatabaseName;
     }
