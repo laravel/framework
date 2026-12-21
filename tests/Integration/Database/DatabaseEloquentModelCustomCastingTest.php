@@ -553,6 +553,9 @@ class ValueObjectCaster implements CastsAttributes
 
 class ValueObject implements Castable
 {
+    /**
+     * @var string
+     */
     public $name;
 
     public function __construct(string $name)

@@ -26,6 +26,9 @@ final class CallbackSchedulingTest extends TestCase
 
         $cache = new class implements Factory
         {
+            /**
+             * @var Repository
+             */
             public $store;
 
             public function __construct()

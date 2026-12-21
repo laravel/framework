@@ -1159,6 +1159,9 @@ class ContainerImplementationStubTwo implements IContainerContractStub
 
 class ContainerDependentStub
 {
+    /**
+     * @var \Illuminate\Tests\Container\IContainerContractStub
+     */
     public $impl;
 
     public function __construct(IContainerContractStub $impl)
@@ -1169,6 +1172,9 @@ class ContainerDependentStub
 
 class ContainerNestedDependentStub
 {
+    /**
+     * @var ContainerDependentStub
+     */
     public $inner;
 
     public function __construct(ContainerDependentStub $inner)
@@ -1179,6 +1185,9 @@ class ContainerNestedDependentStub
 
 class ContainerDefaultValueStub
 {
+    /**
+     * @var ContainerConcreteStub
+     */
     public $stub;
 
     public function __construct(ContainerConcreteStub $stub, public $default = 'taylor')
@@ -1200,6 +1209,9 @@ class ContainerMixedPrimitiveStub
 {
     public $first;
     public $last;
+    /**
+     * @var ContainerConcreteStub
+     */
     public $stub;
 
     public function __construct($first, ContainerConcreteStub $stub, $last)
@@ -1250,6 +1262,9 @@ class ContainerCurrentResolvingAttribute implements ContextualAttribute
 
 class ContainerCurrentResolvingConcrete
 {
+    /**
+     * @var string
+     */
     public $currentlyResolving;
 
     public function __construct(

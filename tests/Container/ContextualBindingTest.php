@@ -563,6 +563,9 @@ class ContainerTestContextInjectInstantiations implements IContainerContextContr
 
 class ContainerTestContextInjectOne
 {
+    /**
+     * @var \Illuminate\Tests\Container\IContainerContextContractStub
+     */
     public $impl;
 
     public function __construct(IContainerContextContractStub $impl)
@@ -573,6 +576,9 @@ class ContainerTestContextInjectOne
 
 class ContainerTestContextInjectTwo
 {
+    /**
+     * @var \Illuminate\Tests\Container\IContainerContextContractStub
+     */
     public $impl;
 
     public function __construct(IContainerContextContractStub $impl)
@@ -583,6 +589,9 @@ class ContainerTestContextInjectTwo
 
 class ContainerTestContextInjectThree
 {
+    /**
+     * @var \Illuminate\Tests\Container\IContainerContextContractStub
+     */
     public $impl;
 
     public function __construct(IContainerContextContractStub $impl)
@@ -593,7 +602,13 @@ class ContainerTestContextInjectThree
 
 class ContainerTestContextInjectTwoInstances
 {
+    /**
+     * @var ContainerTestContextWithOptionalInnerDependency
+     */
     public $implOne;
+    /**
+     * @var ContainerTestContextInjectTwo
+     */
     public $implTwo;
 
     public function __construct(ContainerTestContextWithOptionalInnerDependency $implOne, ContainerTestContextInjectTwo $implTwo)
@@ -605,6 +620,9 @@ class ContainerTestContextInjectTwoInstances
 
 class ContainerTestContextWithOptionalInnerDependency
 {
+    /**
+     * @var ContainerTestContextInjectOne|null
+     */
     public $inner;
 
     public function __construct(?ContainerTestContextInjectOne $inner = null)
@@ -615,6 +633,9 @@ class ContainerTestContextWithOptionalInnerDependency
 
 class ContainerTestContextInjectArray
 {
+    /**
+     * @var array
+     */
     public $stubs;
 
     public function __construct(array $stubs)
@@ -625,6 +646,9 @@ class ContainerTestContextInjectArray
 
 class ContainerTestContextInjectVariadic
 {
+    /**
+     * @var array
+     */
     public $stubs;
 
     public function __construct(IContainerContextContractStub ...$stubs)
@@ -635,7 +659,13 @@ class ContainerTestContextInjectVariadic
 
 class ContainerTestContextInjectVariadicAfterNonVariadic
 {
+    /**
+     * @var ContainerContextNonContractStub
+     */
     public $other;
+    /**
+     * @var array
+     */
     public $stubs;
 
     public function __construct(ContainerContextNonContractStub $other, IContainerContextContractStub ...$stubs)

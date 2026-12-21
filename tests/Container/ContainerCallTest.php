@@ -338,6 +338,9 @@ class ContainerCallCallableStub
 
 class ContainerCallCallableClassStringStub
 {
+    /**
+     * @var ContainerCallConcreteStub
+     */
     public $stub;
 
     public function __construct(ContainerCallConcreteStub $stub, public $default = 'jeffrey')

@@ -523,6 +523,9 @@ class TestViewNameOrRawTemplateComponent extends Component
 
 class TestInlineViewComponentWithContainerDependencies extends Component
 {
+    /**
+     * @var FactoryContract
+     */
     public $dependency;
 
     public function __construct(FactoryContract $dependency)
@@ -540,6 +543,9 @@ class TestInlineViewComponentWithContainerDependenciesAndProps extends Component
 {
     public $content;
 
+    /**
+     * @var FactoryContract
+     */
     public $dependency;
 
     public function __construct(FactoryContract $dependency, $content)
