@@ -43,7 +43,7 @@ class SocketHandlerTest extends TestCase
                 $exception = $e;
             }
 
-            $this->assertNotNull($exception, 'The write should time out while nothing reads the socket.');
+            $this->assertInstanceOf(RuntimeException::class, $exception, 'The write should time out while nothing reads the socket.');
             $this->assertSame('Write timed-out', $exception->getMessage());
 
             $first = stream_socket_accept($server, 1);

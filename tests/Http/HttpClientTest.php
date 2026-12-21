@@ -2594,7 +2594,6 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
         $this->assertInstanceOf(RequestException::class, $exception);
 
         $this->factory->assertSentCount(2);
@@ -2616,7 +2615,6 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
         $this->assertInstanceOf(RequestException::class, $exception);
 
         $this->factory->assertSentCount(2);
@@ -2643,7 +2641,6 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
         $this->assertInstanceOf(RequestException::class, $exception);
 
         $this->assertSame(1, $whenAttempts);
@@ -2672,7 +2669,6 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
         $this->assertInstanceOf(RequestException::class, $exception);
 
         $this->assertSame(1, $whenAttempts);
@@ -2983,7 +2979,6 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
         $this->assertInstanceOf(Exception::class, $exception);
         $this->assertSame('Foo bar', $exception->getMessage());
 
@@ -3008,7 +3003,6 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
         $this->assertInstanceOf(Exception::class, $exception);
         $this->assertSame('Foo bar', $exception->getMessage());
 
@@ -3269,7 +3263,7 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
+        $this->assertInstanceOf(Throwable::class, $exception);
         $this->assertInstanceOf(ConnectionException::class, $exception);
         $this->assertSame('Fake', $exception->getMessage());
 
@@ -3291,7 +3285,7 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
+        $this->assertInstanceOf(Throwable::class, $exception);
         $this->assertInstanceOf(ConnectionException::class, $exception);
         $this->assertSame('Fake', $exception->getMessage());
 
@@ -3310,7 +3304,7 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
+        $this->assertInstanceOf(Throwable::class, $exception);
         $this->assertInstanceOf(ConnectionException::class, $exception);
         $this->assertSame('Fake', $exception->getMessage());
 
@@ -3527,7 +3521,6 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
@@ -3547,7 +3540,6 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
@@ -3593,7 +3585,6 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
         $this->assertInstanceOf(RequestException::class, $exception);
         $this->assertTrue($hitThrowCallback);
     }
@@ -3642,7 +3633,6 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
@@ -3686,7 +3676,6 @@ class HttpClientTest extends TestCase
 
         $this->assertTrue($flag);
 
-        $this->assertNotNull($exception);
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
@@ -3704,7 +3693,6 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
@@ -3728,7 +3716,6 @@ class HttpClientTest extends TestCase
 
         $this->assertTrue($flag);
 
-        $this->assertNotNull($exception);
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
@@ -3901,7 +3888,6 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
@@ -3930,7 +3916,6 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
@@ -3970,7 +3955,6 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
         $this->assertInstanceOf(RequestException::class, $exception);
         $this->assertTrue($hitThrowCallback);
     }
@@ -4013,7 +3997,6 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
@@ -4046,7 +4029,6 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
@@ -4064,7 +4046,6 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
@@ -4101,7 +4082,6 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
         $this->assertInstanceOf(RequestException::class, $exception);
 
         $exception = null;
@@ -4120,7 +4100,6 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
         $this->assertInstanceOf(RequestException::class, $exception);
 
         $exception = null;
@@ -4131,7 +4110,6 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
         $this->assertInstanceOf(RequestException::class, $exception);
 
         $exception = null;
@@ -4172,7 +4150,6 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
         $this->assertInstanceOf(RequestException::class, $exception);
 
         $exception = null;
@@ -4183,7 +4160,6 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
         $this->assertInstanceOf(RequestException::class, $exception);
 
         $exception = null;
@@ -4221,7 +4197,6 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
         $this->assertInstanceOf(RequestException::class, $exception);
 
         $exception = null;
@@ -4232,7 +4207,6 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
@@ -4250,7 +4224,6 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
         $this->assertInstanceOf(RequestException::class, $exception);
 
         $exception = null;
@@ -4271,7 +4244,6 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
@@ -4312,7 +4284,6 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
         $this->assertInstanceOf(RequestException::class, $exception);
 
         $exception = null;
@@ -4323,7 +4294,6 @@ class HttpClientTest extends TestCase
             $exception = $e;
         }
 
-        $this->assertNotNull($exception);
         $this->assertInstanceOf(RequestException::class, $exception);
     }
 
