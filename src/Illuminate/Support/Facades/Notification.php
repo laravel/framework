@@ -11,7 +11,6 @@ use Illuminate\Support\Testing\Fakes\NotificationFake;
  * @method static void sendNow(\Illuminate\Support\Collection|mixed $notifiables, mixed $notification, array|null $channels = null)
  * @method static mixed channel(\UnitEnum|string|null $name = null)
  * @method static string getDefaultDriver()
- * @method static string deliversVia()
  * @method static void deliverVia(string $channel)
  * @method static \Illuminate\Notifications\ChannelManager locale(string $locale)
  * @method static mixed driver(\UnitEnum|string|null $driver = null)
