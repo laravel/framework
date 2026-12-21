@@ -236,7 +236,7 @@ class HasManyInverseUserModel extends Model
     protected $table = 'test_users';
     protected $fillable = ['id'];
 
-    protected static function newFactory()
+    protected static function newFactory(): HasManyInverseUserModelFactory
     {
         return new HasManyInverseUserModelFactory();
     }
@@ -281,7 +281,7 @@ class HasManyInversePostModel extends Model
     protected $table = 'test_posts';
     protected $fillable = ['id', 'user_id'];
 
-    protected static function newFactory()
+    protected static function newFactory(): HasManyInversePostModelFactory
     {
         return new HasManyInversePostModelFactory();
     }

@@ -28,7 +28,7 @@ class SupportBinaryCodecTest extends TestCase
 
     public function testRegisterAddsCustomFormat(): void
     {
-        BinaryCodec::register('hex', fn ($v): string => bin2hex($v ?? ''), fn ($v) => hex2bin($v ?? ''));
+        BinaryCodec::register('hex', fn ($v): string => bin2hex($v ?? ''), fn ($v): string|false => hex2bin($v ?? ''));
 
         $this->assertContains('hex', BinaryCodec::formats());
     }

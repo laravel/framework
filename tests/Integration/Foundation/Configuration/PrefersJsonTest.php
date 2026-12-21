@@ -85,7 +85,7 @@ class PrefersJsonTest extends TestCase
 
     public function testValidationExceptionRendersAsJsonUnderWildcardAccept(): void
     {
-        Route::get('validate', function (): void {
+        Route::get('validate', function (): never {
             throw ValidationException::withMessages(['email' => 'The email field is required.']);
         });
 
@@ -130,7 +130,7 @@ class UnverifiedUser extends Authenticatable implements MustVerifyEmail
         return 'test@example.com';
     }
 
-    public function getAuthIdentifier()
+    public function getAuthIdentifier(): int
     {
         return 1;
     }

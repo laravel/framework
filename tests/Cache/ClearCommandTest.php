@@ -201,7 +201,7 @@ class ClearCommandTest extends TestCase
 
 class ClearCommandTestStub extends ClearCommand
 {
-    public function call($command, array $arguments = [])
+    public function call($command, array $arguments = []): int
     {
         return 0;
     }

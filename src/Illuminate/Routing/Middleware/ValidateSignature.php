@@ -79,7 +79,7 @@ class ValidateSignature
      */
     protected function parseArguments(array $args)
     {
-        $relative = ! empty($args) && $args[0] === 'relative';
+        $relative = $args !== [] && $args[0] === 'relative';
 
         if ($relative) {
             array_shift($args);

@@ -406,7 +406,7 @@ class MailableQueueableStubWithDeduplication extends Mailable implements ShouldQ
         return $this;
     }
 
-    public function deduplicationId($payload, $queue)
+    public function deduplicationId($payload, $queue): string
     {
         return hash('sha256', $payload);
     }

@@ -1337,7 +1337,7 @@ class Builder implements BuilderContract
      */
     public function upsert(array $values, $uniqueBy, $update = null)
     {
-        if (empty($values)) {
+        if ($values === []) {
             return 0;
         }
 

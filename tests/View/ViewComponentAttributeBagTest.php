@@ -390,7 +390,7 @@ class ViewComponentAttributeBagTest extends TestCase
         $this->assertDataExistsContract();
     }
 
-    protected static function arrayToDataFactory(array $data)
+    protected static function arrayToDataFactory(array $data): ComponentAttributeBag
     {
         return new ComponentAttributeBag($data);
     }

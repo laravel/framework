@@ -136,7 +136,7 @@ class CacheEventMutexTest extends TestCase
         {
             public $acquisitions = 0;
 
-            public function lock($name, $seconds = 0, $owner = null)
+            public function lock($name, $seconds = 0, $owner = null): ArrayLock
             {
                 return new class($this, $name, $seconds, $owner) extends ArrayLock
                 {

@@ -27,17 +27,17 @@ class ViewComponentTest extends TestCase
         {
             protected $except = ['goodbye'];
 
-            public function render()
+            public function render(): string
             {
                 return 'test';
             }
 
-            public function hello()
+            public function hello(): string
             {
                 return 'hello world';
             }
 
-            public function goodbye()
+            public function goodbye(): string
             {
                 return 'goodbye';
             }
@@ -211,7 +211,7 @@ class TestExceptedViewComponent extends Component
         return $string;
     }
 
-    public function hello2()
+    public function hello2(): string
     {
         return $this->taylor = '';
     }

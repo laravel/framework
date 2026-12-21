@@ -94,7 +94,7 @@ class RenderBladeFilesTest extends TestCase
 
         $path = package_path('src/Illuminate/Foundation/resources/exceptions/renderer/components/request-url.blade.php');
 
-        $html = (string) $this->app['view']->file($path, compact('exception', 'request'))->render();
+        $html = (string) $this->app['view']->file($path, ['exception' => $exception, 'request' => $request])->render();
 
         $this->assertStringContainsString(
             "await window.copyToClipboard('{$encodedUrl}');",

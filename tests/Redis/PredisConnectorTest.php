@@ -339,7 +339,7 @@ class PredisConnectorTest extends TestCase
         $this->assertSame(2, (fn () => $this->config['command_retries'])->call($connection));
     }
 
-    protected function connectionException()
+    protected function connectionException(): ConnectionException
     {
         return new ConnectionException($this->createStub(NodeConnectionInterface::class), 'Stream is already at the end');
     }

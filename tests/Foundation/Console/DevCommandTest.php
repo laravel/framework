@@ -189,7 +189,7 @@ class DevCommandTest extends TestCase
         );
     }
 
-    protected function command(array $options = [])
+    protected function command(array $options = []): DevCommand
     {
         $command = new class extends DevCommand
         {

@@ -679,7 +679,7 @@ class ModelSerializationTestCustomUser extends Model
     public $guarded = [];
     public $timestamps = false;
 
-    public function newCollection(array $models = [])
+    public function newCollection(array $models = []): ModelSerializationTestCustomUserCollection
     {
         return new ModelSerializationTestCustomUserCollection($models);
     }

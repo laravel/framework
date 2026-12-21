@@ -855,7 +855,7 @@ class MailMailableTest extends TestCase
         $this->stubMailer();
         $mailable = new class extends Mailable
         {
-            public function envelope()
+            public function envelope(): Envelope
             {
                 return new Envelope();
             }
@@ -1305,7 +1305,7 @@ class MailMailableTest extends TestCase
 
 class MailableHeadersStub extends Mailable
 {
-    public function headers()
+    public function headers(): Headers
     {
         return new Headers('custom-message-id@example.com', [
             'previous-message@example.com',
@@ -1323,8 +1323,6 @@ class WelcomeMailableStub extends Mailable
 
     /**
      * Build the message.
-     *
-     * @return $this
      */
     public function build(): void
     {

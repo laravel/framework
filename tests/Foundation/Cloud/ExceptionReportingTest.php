@@ -965,7 +965,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        Route::get('/unhandled', function (): void {
+        Route::get('/unhandled', function (): never {
             throw new RuntimeException('Whoops!');
         });
         Route::get('/handled', function (): void {
@@ -1458,7 +1458,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        Route::get('/test', function (): void {
+        Route::get('/test', function (): never {
             $this->setRunningInConsole(false);
 
             Auth::logout();
@@ -1487,7 +1487,7 @@ class ExceptionReportingTest extends TestCase
 
             return 'ok';
         });
-        Route::get('/test', function (): void {
+        Route::get('/test', function (): never {
             Auth::check();
 
             throw new RuntimeException('Whoops!');
@@ -1625,7 +1625,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        Route::get('/test', function (): void {
+        Route::get('/test', function (): never {
             Auth::login(new GenericUser(['id' => 'abc123', 'password' => 'secret', 'remember_token' => '']));
 
             throw new RuntimeException('Whoops!');
@@ -1874,7 +1874,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        Route::get('/test', function (): void {
+        Route::get('/test', function (): never {
             $this->setRunningInConsole(false);
             throw new RuntimeException('Whoops!');
         });
@@ -1891,7 +1891,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        Route::get('/test', function (): void {
+        Route::get('/test', function (): never {
             $this->setRunningInConsole(false);
             throw new RuntimeException('Whoops!');
         });
@@ -2050,7 +2050,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        Route::get('/users/{user}', function (): void {
+        Route::get('/users/{user}', function (): never {
             $this->setRunningInConsole(false);
 
             throw new RuntimeException('Whoops!');
@@ -2077,7 +2077,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        Route::get('/users/{user}', function (): void {
+        Route::get('/users/{user}', function (): never {
             $this->setRunningInConsole(false);
 
             throw new RuntimeException('Whoops!');
@@ -2106,7 +2106,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        Route::get('/', function (): void {
+        Route::get('/', function (): never {
             $this->setRunningInConsole(false);
 
             throw new RuntimeException('Whoops!');
@@ -2165,7 +2165,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        Route::domain('{product}.laravel.com')->get('/users/{user}', function (): void {
+        Route::domain('{product}.laravel.com')->get('/users/{user}', function (): never {
             $this->setRunningInConsole(false);
             throw new RuntimeException('Whoops!');
         })->name('users.show');
@@ -2204,7 +2204,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        Route::get('/test', function (): void {
+        Route::get('/test', function (): never {
             $this->setRunningInConsole(false);
 
             throw new RuntimeException('Whoops!');
@@ -2241,7 +2241,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['redact_headers' => ['Custom']]);
         $streams = $this->fakeEventsStreams();
 
-        Route::get('/test', function (): void {
+        Route::get('/test', function (): never {
             $this->setRunningInConsole(false);
 
             throw new RuntimeException('Whoops!');
@@ -2267,7 +2267,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['redact_headers' => []]);
         $streams = $this->fakeEventsStreams();
 
-        Route::get('/test', function (): void {
+        Route::get('/test', function (): never {
             $this->setRunningInConsole(false);
 
             throw new RuntimeException('Whoops!');
@@ -2295,7 +2295,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        Route::get('/test', function (): void {
+        Route::get('/test', function (): never {
             $this->setRunningInConsole(false);
 
             throw new RuntimeException('Whoops!');
@@ -2324,7 +2324,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['redact_headers' => ['Custom']]);
         $streams = $this->fakeEventsStreams();
 
-        Route::get('/test', function (): void {
+        Route::get('/test', function (): never {
             $this->setRunningInConsole(false);
 
             throw new RuntimeException('Whoops!');
@@ -2374,7 +2374,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        Route::get('/test', function (): void {
+        Route::get('/test', function (): never {
             $this->setRunningInConsole(false);
 
             request()->headers = new HeaderBagThatThrows;
@@ -2397,7 +2397,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        Route::get('/test', function (): void {
+        Route::get('/test', function (): never {
             $this->setRunningInConsole(false);
 
             request()->setRouteResolver(fn (): RouteThatThrows => new RouteThatThrows('GET', '/test', []));
@@ -2425,7 +2425,7 @@ class ExceptionReportingTest extends TestCase
         ]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function (): void {
+        Route::post('/test', function (): never {
             $this->setRunningInConsole(false);
 
             throw new RuntimeException('Whoops!');
@@ -2446,7 +2446,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting(['capture_request_payload' => true]);
         $streams = $this->fakeEventsStreams();
 
-        Route::post('/test', function (): void {
+        Route::post('/test', function (): never {
             $this->setRunningInConsole(false);
 
             request()->files = new FileBagThatThrows;
@@ -2535,7 +2535,7 @@ class ExceptionReportingTest extends TestCase
         $streams = $this->fakeEventsStreams();
         Config::set('queue.default', 'database');
 
-        dispatch(function ($foo = null) {
+        dispatch(function ($foo = null): never {
             throw new RuntimeException('Whoops from a queued closure!');
         });
 
@@ -2558,7 +2558,7 @@ class ExceptionReportingTest extends TestCase
             // rather than a normal-looking file path.
 
             $this->assertSame([
-                'file' => "laravel-serializable-closure://function (\$foo = null) {\n            throw new \\RuntimeException('Whoops from a queued closure!');\n        }",
+                'file' => "laravel-serializable-closure://function (\$foo = null): never {\n            throw new \\RuntimeException('Whoops from a queued closure!');\n        }",
                 'line' => 3,
             ], $json['trace'][0]);
 
@@ -2568,7 +2568,7 @@ class ExceptionReportingTest extends TestCase
                 // PHP only names the file and line of a closure from 8.4.
                 'function' => PHP_VERSION_ID < 80400
                     ? '{closure}'
-                    : "{closure:laravel-serializable-closure://function (\$foo = null) {\n            throw new \\RuntimeException('Whoops from a queued closure!');\n        }:2}",
+                    : "{closure:laravel-serializable-closure://function (\$foo = null): never {\n            throw new \\RuntimeException('Whoops from a queued closure!');\n        }:2}",
                 'class' => self::class,
                 'type' => '::',
                 'args' => ['types' => ['null', CallQueuedClosure::class]],
@@ -3805,7 +3805,7 @@ class ExceptionReportingTest extends TestCase
 
         try {
             (function () use ($closedResource): void {
-                (function ($one, $two, ...$rest): void {
+                (function ($one, $two, ...$rest): never {
                     throw new RuntimeException('Whoops!');
                 })(null, false, ...[
                     'nullArg' => null,
@@ -4091,7 +4091,7 @@ class ExceptionReportingTest extends TestCase
         $this->setupExceptionReporting();
         $streams = $this->fakeEventsStreams();
 
-        $this->app->make(\Illuminate\Contracts\Http\Kernel::class)->pushMiddleware(function ($request, $next): void {
+        $this->app->make(\Illuminate\Contracts\Http\Kernel::class)->pushMiddleware(function ($request, $next): never {
             $this->setRunningInConsole(false);
             throw new RuntimeException('Whoops!', 54);
         });
@@ -4504,7 +4504,7 @@ class ExceptionHandlerWithoutReportable implements ExceptionHandler
 
 class JobThatThrowsWhenInteractedWith extends QueueJob implements JobContract
 {
-    public function attempts()
+    public function attempts(): int
     {
         return 1;
     }

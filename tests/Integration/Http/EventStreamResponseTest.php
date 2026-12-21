@@ -115,7 +115,7 @@ class EventStreamResponseTest extends TestCase
     public function testEventStreamExceptionIsReportedToExceptionHandler(): void
     {
         Route::get('/stream', function () {
-            return response()->eventStream(function (): void {
+            return response()->eventStream(function (): never {
                 throw new Exception('Test exception reporting');
             });
         });

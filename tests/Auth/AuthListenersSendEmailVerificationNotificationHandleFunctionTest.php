@@ -9,9 +9,6 @@ use PHPUnit\Framework\TestCase;
 
 class AuthListenersSendEmailVerificationNotificationHandleFunctionTest extends TestCase
 {
-    /**
-     * @return void
-     */
     public function testWillExecuted(): void
     {
         $user = $this->unverifiedUser();
@@ -23,9 +20,6 @@ class AuthListenersSendEmailVerificationNotificationHandleFunctionTest extends T
         $this->assertTrue($user->notificationSent);
     }
 
-    /**
-     * @return void
-     */
     public function testUserIsNotInstanceOfMustVerifyEmail(): void
     {
         // Has the verification methods but doesn't implement MustVerifyEmail.
@@ -51,9 +45,6 @@ class AuthListenersSendEmailVerificationNotificationHandleFunctionTest extends T
         $this->assertFalse($user->notificationSent);
     }
 
-    /**
-     * @return void
-     */
     public function testHasVerifiedEmailAsTrue(): void
     {
         $user = $this->unverifiedUser();
@@ -66,7 +57,7 @@ class AuthListenersSendEmailVerificationNotificationHandleFunctionTest extends T
         $this->assertFalse($user->notificationSent);
     }
 
-    protected function unverifiedUser()
+    protected function unverifiedUser(): MustVerifyEmail
     {
         return new class implements MustVerifyEmail
         {
@@ -94,7 +85,7 @@ class AuthListenersSendEmailVerificationNotificationHandleFunctionTest extends T
                 $this->notificationSent = true;
             }
 
-            public function getEmailForVerification()
+            public function getEmailForVerification(): string
             {
                 return 'test@example.com';
             }

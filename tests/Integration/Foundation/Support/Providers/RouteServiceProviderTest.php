@@ -65,8 +65,6 @@ class AppRouteServiceProvider extends RouteServiceProvider
 {
     /**
      * Bootstrap any application services.
-     *
-     * @return void
      */
     public function boot(): void
     {

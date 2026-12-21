@@ -613,7 +613,7 @@ class Middleware
      */
     public function preventRequestForgery(array $except = [], bool $originOnly = false, bool $allowSameSite = false)
     {
-        if (! empty($except)) {
+        if ($except !== []) {
             PreventRequestForgery::except($except);
         }
 

@@ -54,13 +54,13 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
 
         $model = EloquentModelEnumCastingTestModel::first();
 
-        $this->assertEquals(StringStatus::pending, $model->string_status);
+        $this->assertSame(StringStatus::pending, $model->string_status);
         $this->assertEquals([StringStatus::pending, StringStatus::done], $model->string_status_collection->all());
         $this->assertEquals([StringStatus::pending, StringStatus::done], $model->string_status_array->toArray());
-        $this->assertEquals(IntegerStatus::pending, $model->integer_status);
+        $this->assertSame(IntegerStatus::pending, $model->integer_status);
         $this->assertEquals([IntegerStatus::pending, IntegerStatus::done], $model->integer_status_collection->all());
         $this->assertEquals([IntegerStatus::pending, IntegerStatus::done], $model->integer_status_array->toArray());
-        $this->assertEquals(ArrayableStatus::pending, $model->arrayable_status);
+        $this->assertSame(ArrayableStatus::pending, $model->arrayable_status);
     }
 
     public function testReadingEnumArrayObjectsPreservesTheirKeysWhenSavingAnotherAttribute(): void
@@ -144,7 +144,7 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
         $model = new EloquentModelEnumCastingTestModel;
         $model->setRawAttributes(['string_status_array' => '{']);
 
-        Json::decodeUsing(fn ($json, $associative) => json_decode($json, $associative, flags: JSON_THROW_ON_ERROR));
+        Json::decodeUsing(fn ($json, $associative): mixed => json_decode($json, $associative, flags: JSON_THROW_ON_ERROR));
 
         try {
             $model->string_status_array = new ArrayObject(['a' => StringStatus::draft]);
@@ -322,9 +322,9 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
 
         $model = EloquentModelEnumCastingTestModel::first();
 
-        $this->assertEquals(StringStatus::pending, $model->string_status);
-        $this->assertEquals(IntegerStatus::pending, $model->integer_status);
-        $this->assertEquals(ArrayableStatus::pending, $model->arrayable_status);
+        $this->assertSame(StringStatus::pending, $model->string_status);
+        $this->assertSame(IntegerStatus::pending, $model->integer_status);
+        $this->assertSame(ArrayableStatus::pending, $model->arrayable_status);
     }
 
     public function testFirstOrNew(): void
@@ -348,7 +348,7 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
 
         $model2->save();
 
-        $this->assertEquals(StringStatus::done, $model2->string_status);
+        $this->assertSame(StringStatus::done, $model2->string_status);
     }
 
     public function testFirstOrCreate(): void
@@ -366,8 +366,8 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
             'string_status' => StringStatus::done,
         ]);
 
-        $this->assertEquals(StringStatus::pending, $model->string_status);
-        $this->assertEquals(StringStatus::done, $model2->string_status);
+        $this->assertSame(StringStatus::pending, $model->string_status);
+        $this->assertSame(StringStatus::done, $model2->string_status);
     }
 
     public function testAttributeCastToAnEnumCanNotBeSetToAnotherEnum(): void
@@ -400,7 +400,7 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
 
         $model->non_enum_status = StringStatus::pending;
 
-        $this->assertEquals(StringStatus::pending, $model->non_enum_status);
+        $this->assertSame(StringStatus::pending, $model->non_enum_status);
     }
 
     public function testCreateOrFirst(): void
@@ -417,10 +417,10 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
             'string_status' => StringStatus::done,
         ]);
 
-        $this->assertEquals(StringStatus::pending, $model1->string_status);
-        $this->assertEquals(StringStatus::pending, $model2->string_status);
+        $this->assertSame(StringStatus::pending, $model1->string_status);
+        $this->assertSame(StringStatus::pending, $model2->string_status);
         $this->assertTrue($model1->is($model2));
-        $this->assertEquals(StringStatus::done, $model3->string_status);
+        $this->assertSame(StringStatus::done, $model3->string_status);
     }
 }
 

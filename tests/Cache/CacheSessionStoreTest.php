@@ -230,7 +230,7 @@ class CacheSessionStoreTest extends TestCase
         ], $store->all());
     }
 
-    protected static function getSession()
+    protected static function getSession(): Store
     {
         return new Store(
             name: 'name',

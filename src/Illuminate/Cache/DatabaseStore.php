@@ -40,73 +40,25 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
     protected $lockConnection;
 
     /**
-     * The name of the cache table.
-     *
-     * @var string
-     */
-    protected $table;
-
-    /**
-     * A string that should be prepended to keys.
-     *
-     * @var string
-     */
-    protected $prefix;
-
-    /**
-     * The name of the cache locks table.
-     *
-     * @var string
-     */
-    protected $lockTable;
-
-    /**
-     * An array representation of the lock lottery odds.
-     *
-     * @var array
-     */
-    protected $lockLottery;
-
-    /**
-     * The default number of seconds that a lock should be held.
-     *
-     * @var int
-     */
-    protected $defaultLockTimeoutInSeconds;
-
-    /**
-     * The classes that should be allowed during unserialization.
-     *
-     * @var array|bool|null
-     */
-    protected $serializableClasses;
-
-    /**
      * Create a new database store.
      *
-     * @param  string  $table
-     * @param  string  $prefix
-     * @param  string  $lockTable
-     * @param  array  $lockLottery
-     * @param  int  $defaultLockTimeoutInSeconds
-     * @param  array|bool|null  $serializableClasses
+     * @param  string  $table  The name of the cache table.
+     * @param  string  $prefix  A string that should be prepended to keys.
+     * @param  string  $lockTable  The name of the cache locks table.
+     * @param  array  $lockLottery  An array representation of the lock lottery odds.
+     * @param  int  $defaultLockTimeoutInSeconds  The default number of seconds that a lock should be held.
+     * @param  array|bool|null  $serializableClasses  The classes that should be allowed during unserialization.
      */
     public function __construct(
         ConnectionInterface $connection,
-        $table,
-        $prefix = '',
-        $lockTable = 'cache_locks',
-        $lockLottery = [2, 100],
-        $defaultLockTimeoutInSeconds = 86400,
-        $serializableClasses = null,
+        protected $table,
+        protected $prefix = '',
+        protected $lockTable = 'cache_locks',
+        protected $lockLottery = [2, 100],
+        protected $defaultLockTimeoutInSeconds = 86400,
+        protected $serializableClasses = null,
     ) {
-        $this->table = $table;
-        $this->prefix = $prefix;
         $this->connection = $connection;
-        $this->lockTable = $lockTable;
-        $this->lockLottery = $lockLottery;
-        $this->defaultLockTimeoutInSeconds = $defaultLockTimeoutInSeconds;
-        $this->serializableClasses = $serializableClasses;
     }
 
     /**

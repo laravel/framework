@@ -7,23 +7,17 @@ use RuntimeException;
 class MultipleRecordsFoundException extends RuntimeException
 {
     /**
-     * The number of records found.
-     *
-     * @var int
-     */
-    public $count;
-
-    /**
      * Create a new exception instance.
      *
-     * @param  int  $count
+     * @param  int  $count  The number of records found.
      * @param  int  $code
      * @param  \Throwable|null  $previous
      */
-    public function __construct($count, $code = 0, $previous = null)
-    {
-        $this->count = $count;
-
+    public function __construct(
+        public $count,
+        $code = 0,
+        $previous = null,
+    ) {
         parent::__construct("$count records were found.", $code, $previous);
     }
 

@@ -156,12 +156,12 @@ class ValidationFactoryTest extends TestCase
 
 class FakePresenceVerifier implements PresenceVerifierInterface
 {
-    public function getCount($collection, $column, $value, $excludeId = null, $idColumn = null, array $extra = [])
+    public function getCount($collection, $column, $value, $excludeId = null, $idColumn = null, array $extra = []): int
     {
         return 0;
     }
 
-    public function getMultiCount($collection, $column, array $values, array $extra = [])
+    public function getMultiCount($collection, $column, array $values, array $extra = []): int
     {
         return 0;
     }

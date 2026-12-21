@@ -278,7 +278,7 @@ class Collection extends BaseCollection implements QueueableCollection
                 ! $model->relationLoaded($relation);
         })->load($relation);
 
-        if (empty($tuples)) {
+        if ($tuples === []) {
             return;
         }
 
@@ -309,7 +309,7 @@ class Collection extends BaseCollection implements QueueableCollection
 
         $models->filter(fn ($model): bool => ! is_null($model) && ! $model->relationLoaded($name))->load($relation);
 
-        if (empty($path)) {
+        if ($path === []) {
             return;
         }
 

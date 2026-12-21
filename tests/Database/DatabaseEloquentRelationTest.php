@@ -140,7 +140,7 @@ class DatabaseEloquentRelationTest extends TestCase
         $this->assertFalse($relatedChild::isIgnoringTouch());
 
         try {
-            EloquentNoTouchingModelStub::withoutTouching(function () use ($related, $relatedChild): void {
+            EloquentNoTouchingModelStub::withoutTouching(function () use ($related, $relatedChild): never {
                 $this->assertTrue($related::isIgnoringTouch());
                 $this->assertTrue($relatedChild::isIgnoringTouch());
 

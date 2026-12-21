@@ -25,7 +25,7 @@ class AuthenticatableTest extends TestCase
     {
         $user = new class extends User
         {
-            public function getRememberTokenName()
+            public function getRememberTokenName(): string
             {
                 return '';
             }

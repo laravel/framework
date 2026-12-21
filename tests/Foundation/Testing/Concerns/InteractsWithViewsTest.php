@@ -33,12 +33,12 @@ class InteractsWithViewsTest extends TestCase
         {
             public $foo = 'bar';
 
-            public function speak()
+            public function speak(): string
             {
                 return 'hello';
             }
 
-            public function render()
+            public function render(): string
             {
                 return 'rendered content';
             }
@@ -57,7 +57,7 @@ class InteractsWithViewsTest extends TestCase
 
         $exampleComponent = new class extends Component
         {
-            public function render()
+            public function render(): string
             {
                 return 'rendered content';
             }

@@ -932,7 +932,7 @@ class SupportLazyCollectionIsLazyTest extends TestCase
     {
         $this->assertEnumerates(1, function ($collection): void {
             $this->rescue(function () use ($collection): void {
-                $collection->reduce(function ($total, $value): void {
+                $collection->reduce(function ($total, $value): never {
                     throw new Exception('Short-circuit');
                 }, 0);
             });
@@ -949,7 +949,7 @@ class SupportLazyCollectionIsLazyTest extends TestCase
     {
         $this->assertEnumerates(1, function ($collection): void {
             $this->rescue(function () use ($collection): void {
-                $collection->reduceSpread(function ($one, $two, $value): void {
+                $collection->reduceSpread(function ($one, $two, $value): never {
                     throw new Exception('Short-circuit');
                 }, 0, 0);
             });
@@ -1764,7 +1764,7 @@ class SupportLazyCollectionIsLazyTest extends TestCase
         $this->assertEnumerations(1, $secondEnumerations);
     }
 
-    protected function make($source)
+    protected function make($source): LazyCollection
     {
         return new LazyCollection($source);
     }

@@ -23,9 +23,8 @@ class SupportStringableTest extends TestCase
 
     /**
      * @param  string  $string
-     * @return \Illuminate\Support\Stringable
      */
-    protected function stringable($string = '')
+    protected function stringable($string = ''): Stringable
     {
         return new Stringable($string);
     }
@@ -1677,8 +1676,8 @@ class SupportStringableTest extends TestCase
         $str = $this->stringable('my string');
         $this->assertSame('m', $str[0]);
         $this->assertSame('t', $str[4]);
-        $this->assertTrue(isset($str[2]));
-        $this->assertFalse(isset($str[10]));
+        $this->assertArrayHasKey(2, $str);
+        $this->assertArrayNotHasKey(10, $str);
     }
 
     public function testToBase64(): void

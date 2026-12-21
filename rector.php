@@ -39,27 +39,19 @@ use Rector\DeadCode\Rector\PropertyProperty\RemoveNullPropertyInitializationRect
 use Rector\DeadCode\Rector\Stmt\RemoveUnreachableStatementRector;
 use Rector\DeadCode\Rector\Switch_\RemoveDuplicatedCaseInSwitchRector;
 use Rector\Php55\Rector\String_\StringClassNameToClassConstantRector;
-use Rector\Php70\Rector\FuncCall\RandomFunctionRector;
-use Rector\Php70\Rector\MethodCall\ThisCallOnStaticMethodToStaticCallRector;
-use Rector\Php71\Rector\BinaryOp\BinaryOpBetweenNumberAndStringRector;
 use Rector\Php74\Rector\Closure\ClosureToArrowFunctionRector;
 use Rector\Php80\Rector\Catch_\RemoveUnusedVariableInCatchRector;
+use Rector\Php80\Rector\Class_\ClassPropertyAssignToConstructorPromotionRector;
 use Rector\Php80\Rector\Class_\StringableForToStringRector;
 use Rector\Php80\Rector\FuncCall\ClassOnObjectRector;
 use Rector\Php80\Rector\Switch_\ChangeSwitchToMatchRector;
-use Rector\Php80\Rector\Ternary\GetDebugTypeRector;
 use Rector\Php81\Rector\Array_\ArrayToFirstClassCallableRector;
-use Rector\PHPUnit\CodeQuality\Rector\Class_\NarrowUnusedSetUpDefinedPropertyRector;
 use Rector\PHPUnit\CodeQuality\Rector\Class_\YieldDataProviderRector;
-use Rector\PHPUnit\CodeQuality\Rector\ClassMethod\AddInstanceofAssertForNullableInstanceRector;
-use Rector\PHPUnit\CodeQuality\Rector\ClassMethod\NoSetupWithParentCallOverrideRector;
-use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertComparisonToSpecificMethodRector;
-use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertEmptyNullableObjectToAssertInstanceofRector;
+use Rector\PHPUnit\CodeQuality\Rector\ClassMethod\AddKeysExistsAssertForKeyUseRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertEqualsOrAssertSameFloatParameterToSpecificMethodsTypeRector;
-use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertEqualsToSameRector;
-use Rector\PHPUnit\CodeQuality\Rector\MethodCall\AssertIssetToSpecificMethodRector;
 use Rector\PHPUnit\CodeQuality\Rector\MethodCall\StringCastAssertStringContainsStringRector;
 use Rector\PHPUnit\CodeQuality\Rector\StmtsAwareInterface\DeclareStrictTypesTestsRector;
+use Rector\PHPUnit\PHPUnit120\Rector\ClassMethod\ExpressionCreateMockToCreateStubRector;
 use Rector\PHPUnit\Set\PHPUnitSetList;
 use Rector\Privatization\Rector\Class_\FinalizeTestCaseClassRector;
 use Rector\TypeDeclaration\Rector\ArrowFunction\AddArrowFunctionReturnTypeRector;
@@ -70,6 +62,7 @@ use Rector\TypeDeclaration\Rector\ClassMethod\AddReturnTypeDeclarationBasedOnPar
 use Rector\TypeDeclaration\Rector\ClassMethod\AddVoidReturnTypeWhereNoReturnRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanConstReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\BoolReturnTypeFromBooleanStrictReturnsRector;
+use Rector\TypeDeclaration\Rector\ClassMethod\NumericReturnTypeFromStrictScalarReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnNeverTypeRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnCastRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromReturnDirectArrayRector;
@@ -82,22 +75,17 @@ use Rector\TypeDeclaration\Rector\ClassMethod\ReturnTypeFromStrictTypedPropertyR
 use Rector\TypeDeclaration\Rector\ClassMethod\StrictArrayParamDimFetchRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\StringReturnTypeFromStrictScalarReturnsRector;
 use Rector\TypeDeclaration\Rector\ClassMethod\StringReturnTypeFromStrictStringReturnsRector;
+use Rector\TypeDeclaration\Rector\Closure\AddClosureNeverReturnTypeRector;
 use Rector\TypeDeclaration\Rector\Closure\AddClosureVoidReturnTypeWhereNoReturnRector;
 use Rector\TypeDeclaration\Rector\Closure\ClosureReturnTypeRector;
 use Rector\TypeDeclaration\Rector\FunctionLike\AddReturnTypeDeclarationFromYieldsRector;
 use Rector\TypeDeclaration\Rector\Property\TypedPropertyFromAssignsRector;
 
 $skipPHPUnitSetList = [
-    AddInstanceofAssertForNullableInstanceRector::class,
-    AssertComparisonToSpecificMethodRector::class,
-    AssertEmptyNullableObjectToAssertInstanceofRector::class,
+    AddKeysExistsAssertForKeyUseRector::class,
     AssertEqualsOrAssertSameFloatParameterToSpecificMethodsTypeRector::class,
-    AssertEqualsToSameRector::class,
-    AssertIssetToSpecificMethodRector::class,
     DeclareStrictTypesTestsRector::class,
     FinalizeTestCaseClassRector::class,
-    NarrowUnusedSetUpDefinedPropertyRector::class,
-    NoSetupWithParentCallOverrideRector::class,
     StringCastAssertStringContainsStringRector::class,
     YieldDataProviderRector::class,
 ];
@@ -105,7 +93,6 @@ $skipPHPUnitSetList = [
 // closure and arrow function types, tests and types only for now
 $closureReturnTypeRules = [
     AddArrowFunctionReturnTypeRector::class,
-    AddClosureVoidReturnTypeWhereNoReturnRector::class,
     ClosureReturnTypeRector::class,
 ];
 
@@ -117,6 +104,7 @@ $testsOnlyRules = [
     AddVoidReturnTypeWhereNoReturnRector::class,
     BoolReturnTypeFromBooleanConstReturnsRector::class,
     BoolReturnTypeFromBooleanStrictReturnsRector::class,
+    NumericReturnTypeFromStrictScalarReturnsRector::class,
     ReturnIteratorInDataProviderRector::class,
     ReturnNeverTypeRector::class,
     ReturnTypeFromReturnCastRector::class,
@@ -145,18 +133,31 @@ return RectorConfig::configure()
     ->withSkip([
         ...$skipPHPUnitSetList,
         ArrayToFirstClassCallableRector::class,
-        BinaryOpBetweenNumberAndStringRector::class,
-        ChangeSwitchToMatchRector::class,
         ClosureToArrowFunctionRector::class,
-        GetDebugTypeRector::class,
-        RandomFunctionRector::class,
         SimplifyDeMorganBinaryRector::class,
         StringableForToStringRector::class,
-        ThisCallOnStaticMethodToStaticCallRector::class,
-        'tests/Foundation/fixtures/bad-syntax-strategy.php',
+        __DIR__.'/tests/Foundation/Fixtures/bad-syntax-strategy.php',
+        // empty bodies stand in for the methods of the real Pusher class, which return values
+        __DIR__.'/tests/Broadcasting/Fixtures/PusherStub.php',
+        // the operator can be a Stringable object, match would compare it strictly
+        ChangeSwitchToMatchRector::class => [
+            __DIR__.'/src/Illuminate/Collections/Traits/EnumeratesValues.php',
+        ],
+        // the property default is used when the constructor is not called, e.g. in mocks
+        ClassPropertyAssignToConstructorPromotionRector::class => [
+            __DIR__.'/src/Illuminate/Broadcasting/Broadcasters/RedisBroadcaster.php',
+            __DIR__.'/src/Illuminate/Mail/Transport/SesTransport.php',
+            __DIR__.'/src/Illuminate/Mail/Transport/SesV2Transport.php',
+            __DIR__.'/src/Illuminate/View/AnonymousComponent.php',
+            __DIR__.'/src/Illuminate/View/Compilers/Compiler.php',
+        ],
         // the closure is bound to the console kernel
         ClosureDelegatingCallToFirstClassCallableRector::class => [
             __DIR__.'/tests/Foundation/Cloud/ExceptionReportingTest.php',
+        ],
+        // the mock gets its expectations in a helper method
+        ExpressionCreateMockToCreateStubRector::class => [
+            __DIR__.'/tests/Cache/CacheRedisTaggedCacheReadTest.php',
         ],
         // the unused variable checks that the sent email has the cid line
         RemoveUnusedVariableAssignRector::class => [
@@ -171,6 +172,10 @@ return RectorConfig::configure()
         StringClassNameToClassConstantRector::class => [
             __DIR__.'/tests/Integration/Routing/Fixtures/bootstrap/cache/services.php',
             __DIR__.'/types',
+        ],
+        // the test compares the closure source
+        AddClosureVoidReturnTypeWhereNoReturnRector::class => [
+            __DIR__.'/tests/Foundation/Cloud/ExceptionReportingTest.php',
         ],
         ...array_fill_keys($closureReturnTypeRules, [
             __DIR__.'/config',
@@ -187,6 +192,8 @@ return RectorConfig::configure()
     ->withRules([
         ...$closureReturnTypeRules,
         ...$testsOnlyRules,
+        AddClosureNeverReturnTypeRector::class,
+        AddClosureVoidReturnTypeWhereNoReturnRector::class,
         AddMethodCallBasedStrictParamTypeRector::class,
         ClassOnObjectRector::class,
         CombinedAssignRector::class,

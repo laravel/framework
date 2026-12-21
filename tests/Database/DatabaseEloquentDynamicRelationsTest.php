@@ -88,7 +88,7 @@ class DatabaseEloquentDynamicRelationsTest extends TestCase
 
 class DynamicRelationModel extends Model
 {
-    public function hardCodedRelation()
+    public function hardCodedRelation(): FakeHasManyRel
     {
         return new FakeHasManyRel();
     }
@@ -101,7 +101,7 @@ class DynamicRelationModel2 extends Model
         //
     }
 
-    public function newQuery()
+    public function newQuery(): Builder
     {
         $query = new class extends Query
         {

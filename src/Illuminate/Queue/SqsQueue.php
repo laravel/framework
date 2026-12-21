@@ -359,7 +359,7 @@ class SqsQueue extends Queue implements QueueContract, ClearableQueue
 
         $jobs = array_values((array) $jobs);
 
-        if (empty($jobs)) {
+        if ($jobs === []) {
             return;
         }
 

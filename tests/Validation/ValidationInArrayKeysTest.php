@@ -73,7 +73,7 @@ class ValidationInArrayKeysTest extends TestCase
         );
     }
 
-    protected function getIlluminateArrayTranslator()
+    protected function getIlluminateArrayTranslator(): Translator
     {
         return new Translator(new ArrayLoader, 'en');
     }

@@ -647,15 +647,11 @@ class ContainerTestContextInjectVariadicAfterNonVariadic
 
 class ContainerTestContextInjectFromConfigIndividualValues
 {
-    public $username;
-    public $password;
-    public $alias;
-
-    public function __construct($username, $password, $alias = null)
-    {
-        $this->username = $username;
-        $this->password = $password;
-        $this->alias = $alias;
+    public function __construct(
+        public $username,
+        public $password,
+        public $alias = null,
+    ) {
     }
 }
 

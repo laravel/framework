@@ -174,19 +174,19 @@ class ConditionableLogger
 
     public $toggle = false;
 
-    public function log(...$values)
+    public function log(...$values): static
     {
         array_push($this->values, ...$values);
 
         return $this;
     }
 
-    public function has($value)
+    public function has($value): bool
     {
         return in_array($value, $this->values);
     }
 
-    public function toggle()
+    public function toggle(): static
     {
         $this->toggle = ! $this->toggle;
 

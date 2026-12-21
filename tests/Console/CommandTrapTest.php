@@ -109,7 +109,7 @@ class CommandTrapTest extends TestCase
         $this->assertSame('', $this->state);
     }
 
-    protected function createCommand()
+    protected function createCommand(): Command
     {
         $command = new Command;
         $registry = $this->registry;

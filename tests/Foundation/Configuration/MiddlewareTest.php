@@ -208,12 +208,12 @@ class MiddlewareTest extends TestCase
         $configuration = new Middleware();
         $middleware = new class($app) extends TrustHosts
         {
-            protected function allSubdomainsOfApplicationUrl()
+            protected function allSubdomainsOfApplicationUrl(): string
             {
                 return '^(.+\.)?laravel\.test$';
             }
 
-            protected function applicationUrlWithoutSubdomains()
+            protected function applicationUrlWithoutSubdomains(): string
             {
                 return '^laravel\.test$';
             }

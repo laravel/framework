@@ -134,7 +134,7 @@ class SupportJsTest extends TestCase
     {
         $data = new class implements Htmlable
         {
-            public function toHtml()
+            public function toHtml(): string
             {
                 return '<p>Hello, World!</p>';
             }
@@ -144,7 +144,7 @@ class SupportJsTest extends TestCase
 
         $data = new class implements Htmlable, Arrayable
         {
-            public function toHtml()
+            public function toHtml(): string
             {
                 return '<p>Hello, World!</p>';
             }
@@ -162,7 +162,7 @@ class SupportJsTest extends TestCase
 
         $data = new class implements Htmlable, Jsonable
         {
-            public function toHtml()
+            public function toHtml(): string
             {
                 return '<p>Hello, World!</p>';
             }
@@ -180,7 +180,7 @@ class SupportJsTest extends TestCase
 
         $data = new class implements Htmlable, JsonSerializable
         {
-            public function toHtml()
+            public function toHtml(): string
             {
                 return '<p>Hello, World!</p>';
             }

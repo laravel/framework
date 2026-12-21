@@ -927,11 +927,8 @@ class JobWithChainAndParameterStub
 {
     use Queueable;
 
-    public $parameter;
-
-    public function __construct($parameter, $chain)
+    public function __construct(public $parameter, $chain)
     {
-        $this->parameter = $parameter;
         $this->chain($chain);
     }
 

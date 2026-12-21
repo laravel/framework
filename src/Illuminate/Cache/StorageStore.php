@@ -29,32 +29,20 @@ class StorageStore implements Store
     protected $directory;
 
     /**
-     * A string that should be prepended to keys.
-     *
-     * @var string
-     */
-    protected $prefix;
-
-    /**
-     * The classes that should be allowed during unserialization.
-     *
-     * @var array|bool|null
-     */
-    protected $serializableClasses;
-
-    /**
      * Create a new storage cache store instance.
      *
      * @param  string  $directory
-     * @param  string  $prefix
-     * @param  array|bool|null  $serializableClasses
+     * @param  string  $prefix  A string that should be prepended to keys.
+     * @param  array|bool|null  $serializableClasses  The classes that should be allowed during unserialization.
      */
-    public function __construct(Filesystem $disk, $directory = '', $prefix = '', $serializableClasses = null)
-    {
+    public function __construct(
+        Filesystem $disk,
+        $directory = '',
+        protected $prefix = '',
+        protected $serializableClasses = null,
+    ) {
         $this->disk = $disk;
         $this->directory = trim($directory, '/');
-        $this->prefix = $prefix;
-        $this->serializableClasses = $serializableClasses;
     }
 
     /**

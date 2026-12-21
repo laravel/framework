@@ -162,7 +162,7 @@ class TestCachesTest extends TestCase
         $method->invoke($instance, $prefix);
     }
 
-    protected function makeTestCachesInstance()
+    protected function makeTestCachesInstance(): object
     {
         return new class
         {

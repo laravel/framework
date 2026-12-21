@@ -27,32 +27,19 @@ abstract class HasOneOrMany extends Relation
     use InteractsWithDictionary, SupportsInverseRelations;
 
     /**
-     * The foreign key of the parent model.
-     *
-     * @var string
-     */
-    protected $foreignKey;
-
-    /**
-     * The local key of the parent model.
-     *
-     * @var string
-     */
-    protected $localKey;
-
-    /**
      * Create a new has one or many relationship instance.
      *
      * @param  \Illuminate\Database\Eloquent\Builder<TRelatedModel>  $query
      * @param  TDeclaringModel  $parent
-     * @param  string  $foreignKey
-     * @param  string  $localKey
+     * @param  string  $foreignKey  The foreign key of the parent model.
+     * @param  string  $localKey  The local key of the parent model.
      */
-    public function __construct(Builder $query, Model $parent, $foreignKey, $localKey)
-    {
-        $this->localKey = $localKey;
-        $this->foreignKey = $foreignKey;
-
+    public function __construct(
+        Builder $query,
+        Model $parent,
+        protected $foreignKey,
+        protected $localKey,
+    ) {
         parent::__construct($query, $parent);
     }
 
@@ -359,7 +346,7 @@ abstract class HasOneOrMany extends Relation
      */
     public function upsert(array $values, $uniqueBy, $update = null)
     {
-        if (! empty($values) && ! is_array(array_first($values))) {
+        if ($values !== [] && ! is_array(array_first($values))) {
             $values = [$values];
         }
 

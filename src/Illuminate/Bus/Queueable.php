@@ -384,8 +384,9 @@ trait Queueable
             $chain = (new Collection($this->chained))->map(fn ($job) => unserialize($job)::class)->all();
         }
 
-        PHPUnit::assertTrue(
-            $expectedChain === ($chain ?? $this->chained),
+        PHPUnit::assertSame(
+            $expectedChain,
+            $chain ?? $this->chained,
             'The job does not have the expected chain.'
         );
     }

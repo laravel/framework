@@ -254,7 +254,7 @@ class TranslationTranslatorTest extends TestCase
         $t->determineLocalesUsing(function (array $locales): array {
             return array_merge($locales, ['fr']);
         });
-        $t->method('hasForLocale')->willReturnMap([
+        $t->expects($this->atLeast(2))->method('hasForLocale')->willReturnMap([
             ['foo', 'fr_CA', false],
             ['foo', 'fr', true],
         ]);

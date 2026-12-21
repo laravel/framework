@@ -128,7 +128,7 @@ class DatabaseMigrationCreatorTest extends TestCase
         $path = sys_get_temp_dir().'/laravel-migration-creator-'.uniqid();
         $creator = new class($files, $path.'/stubs') extends MigrationCreator
         {
-            protected function getDatePrefix()
+            protected function getDatePrefix(): string
             {
                 return 'custom_prefix';
             }

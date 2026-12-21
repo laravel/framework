@@ -37,7 +37,7 @@ class MySqlBuilder extends Builder
     {
         $views = array_column($this->getViews($this->getCurrentSchemaListing()), 'schema_qualified_name');
 
-        if (empty($views)) {
+        if ($views === []) {
             return;
         }
 

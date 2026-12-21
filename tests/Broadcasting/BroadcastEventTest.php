@@ -239,7 +239,7 @@ class TestBroadcastEvent
         $this->collection = collect(['foo' => 'bar']);
     }
 
-    public function broadcastOn()
+    public function broadcastOn(): array
     {
         return ['test-channel'];
     }

@@ -28,7 +28,7 @@ class PredisConnectionTest extends TestCase
         {
             public array $received = [];
 
-            public function ftSearch(...$arguments)
+            public function ftSearch(...$arguments): bool
             {
                 $this->received = $arguments;
 

@@ -37,8 +37,6 @@ class EloquentModelCustomCastingTest extends TestCase
 
     /**
      * Setup the database schema.
-     *
-     * @return void
      */
     public function createSchema(): void
     {
@@ -261,7 +259,7 @@ class AddressCast implements CastsAttributes
      * @param  array  $attributes
      * @return \Illuminate\Tests\Integration\Database\AddressModel
      */
-    public function get($model, $key, $value, $attributes)
+    public function get($model, $key, $value, $attributes): AddressModel
     {
         return new AddressModel(
             $attributes['address_line_one'],
@@ -408,7 +406,7 @@ class Euro implements Castable
     {
     }
 
-    public static function castUsing(array $arguments)
+    public static function castUsing(array $arguments): string
     {
         return EuroCaster::class;
     }
@@ -416,7 +414,7 @@ class Euro implements Castable
 
 class EuroCaster implements CastsAttributes
 {
-    public function get($model, $key, $value, $attributes)
+    public function get($model, $key, $value, $attributes): Euro
     {
         return new Euro($value);
     }
@@ -469,7 +467,7 @@ class Person extends Model
 
 class StructuredDocumentCaster implements CastsAttributes, ComparesCastableAttributes
 {
-    public function get($model, $key, $value, $attributes)
+    public function get($model, $key, $value, $attributes): mixed
     {
         return json_decode($value);
     }
@@ -495,7 +493,7 @@ class AddressDto
 
 class AsAddress implements CastsAttributes
 {
-    public function get($model, $key, $value, $attributes)
+    public function get($model, $key, $value, $attributes): AddressDto
     {
         return new AddressDto($attributes['address_line_one'], $attributes['address_line_two']);
     }

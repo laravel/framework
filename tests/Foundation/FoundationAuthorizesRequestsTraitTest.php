@@ -121,7 +121,7 @@ class FoundationAuthorizesRequestsTraitTest extends TestCase
         $this->assertTrue($_SERVER['_test.authorizes.trait.policy']);
     }
 
-    public function getBasicGate()
+    public function getBasicGate(): Gate
     {
         $container = Container::setInstance(new Container);
 

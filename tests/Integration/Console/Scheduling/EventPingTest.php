@@ -27,7 +27,7 @@ class EventPingTest extends TestCase
                 $this->reported[] = $e;
             }
 
-            public function shouldReport(Throwable $e)
+            public function shouldReport(Throwable $e): bool
             {
                 return true;
             }

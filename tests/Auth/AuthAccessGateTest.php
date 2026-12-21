@@ -1032,7 +1032,7 @@ class AuthAccessGateTest extends TestCase
         }, 'foo', 'bar');
     }
 
-    protected function getBasicGate($isAdmin = false)
+    protected function getBasicGate($isAdmin = false): Gate
     {
         return new Gate(new Container, function () use ($isAdmin): object {
             return (object) ['id' => 1, 'isAdmin' => $isAdmin];
@@ -1129,11 +1129,6 @@ class AuthAccessGateTest extends TestCase
         $this->assertTrue($gate->check(['edit', AbilitiesEnum::UPDATE], new AccessGateTestDummy));
     }
 
-    /**
-     * @param  array  $abilitiesToSet
-     * @param  array|string  $abilitiesToCheck
-     * @param  bool  $expectedHasValue
-     */
     #[DataProvider('hasAbilitiesTestDataProvider')]
     public function testHasAbilities(array $abilitiesToSet, array|string $abilitiesToCheck, bool $expectedHasValue): void
     {
@@ -1347,17 +1342,17 @@ class AccessGateTestPolicy
         return $user->isAdmin ? $this->allow() : $this->deny('You are not an admin.');
     }
 
-    public function updateAny($user, AccessGateTestDummy $dummy)
+    public function updateAny($user, AccessGateTestDummy $dummy): bool
     {
         return ! $user->isAdmin;
     }
 
-    public function update($user, AccessGateTestDummy $dummy)
+    public function update($user, AccessGateTestDummy $dummy): bool
     {
         return ! $user->isAdmin;
     }
 
-    public function updateDash($user, AccessGateTestDummy $dummy)
+    public function updateDash($user, AccessGateTestDummy $dummy): bool
     {
         return $user instanceof stdClass;
     }

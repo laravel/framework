@@ -65,7 +65,7 @@ class ExplicitRouteBindingSoftDeletableUser extends Model
         return null;
     }
 
-    public function resolveSoftDeletableRouteBinding($value, $field = null)
+    public function resolveSoftDeletableRouteBinding($value, $field = null): self
     {
         return new self();
     }

@@ -18,30 +18,17 @@ class FileSessionHandler implements SessionHandlerInterface
     protected $files;
 
     /**
-     * The path where sessions should be stored.
-     *
-     * @var string
-     */
-    protected $path;
-
-    /**
-     * The number of minutes the session should be valid.
-     *
-     * @var int
-     */
-    protected $minutes;
-
-    /**
      * Create a new file driven handler instance.
      *
-     * @param  string  $path
-     * @param  int  $minutes
+     * @param  string  $path  The path where sessions should be stored.
+     * @param  int  $minutes  The number of minutes the session should be valid.
      */
-    public function __construct(Filesystem $files, $path, $minutes)
-    {
-        $this->path = $path;
+    public function __construct(
+        Filesystem $files,
+        protected $path,
+        protected $minutes,
+    ) {
         $this->files = $files;
-        $this->minutes = $minutes;
     }
 
     /**

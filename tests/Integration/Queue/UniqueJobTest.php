@@ -342,7 +342,7 @@ class UniqueJobTest extends QueueTestCase
         $this->assertFalse($this->app->get(Cache::class)->lock($this->getLockKey($job), 10)->get());
 
         try {
-            DB::transaction(function (): void {
+            DB::transaction(function (): never {
                 Queue::push(new UniqueTestAfterCommitJob);
 
                 throw new Exception('Rollback.');
@@ -365,7 +365,7 @@ class UniqueJobTest extends QueueTestCase
         $size = Queue::size();
 
         try {
-            DB::transaction(function (): void {
+            DB::transaction(function (): never {
                 event(new UniqueTestEvent);
 
                 throw new Exception('Rollback.');
@@ -383,7 +383,7 @@ class UniqueJobTest extends QueueTestCase
     {
         Queue::extend('failing', fn (): object => new class implements ConnectorInterface
         {
-            public function connect(array $config)
+            public function connect(array $config): NullQueue
             {
                 return new class extends NullQueue
                 {
@@ -410,7 +410,7 @@ class UniqueJobTest extends QueueTestCase
     {
         Queue::extend('failing', fn (): object => new class implements ConnectorInterface
         {
-            public function connect(array $config)
+            public function connect(array $config): NullQueue
             {
                 return new class extends NullQueue
                 {

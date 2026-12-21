@@ -609,7 +609,7 @@ class LazyCollection implements CanBeEscapedWhenCastToString, Enumerable
         foreach ($this as $key => $value) {
             unset($keys[$key]);
 
-            if (empty($keys)) {
+            if ($keys === []) {
                 return true;
             }
         }
@@ -975,7 +975,7 @@ class LazyCollection implements CanBeEscapedWhenCastToString, Enumerable
 
                         unset($keys[$key]);
 
-                        if (empty($keys)) {
+                        if ($keys === []) {
                             break;
                         }
                     }

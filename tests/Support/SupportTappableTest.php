@@ -56,7 +56,7 @@ class TappableClass
 
     private $name;
 
-    public static function make()
+    public static function make(): static
     {
         return new static;
     }

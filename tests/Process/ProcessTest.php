@@ -1548,7 +1548,7 @@ class ProcessTest extends TestCase
         }
     }
 
-    protected function ls()
+    protected function ls(): string
     {
         return windows_os() ? 'dir' : 'ls';
     }

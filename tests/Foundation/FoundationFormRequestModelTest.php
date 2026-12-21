@@ -39,7 +39,7 @@ class FoundationFormRequestModelTest extends TestCase
 
         $this->app = new class extends Application
         {
-            public function getNamespace()
+            public function getNamespace(): string
             {
                 return 'Illuminate\\Tests\\Foundation\\Fixtures\\';
             }
@@ -523,7 +523,7 @@ class CollectedBlogPost extends BlogPost
 {
     protected $table = 'blog_posts';
 
-    public function newCollection(array $models = [])
+    public function newCollection(array $models = []): BlogPostCollection
     {
         return new BlogPostCollection($models);
     }

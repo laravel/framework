@@ -292,7 +292,7 @@ class MorphManyInversePostModel extends Model
     protected $table = 'test_posts';
     protected $fillable = ['id'];
 
-    protected static function newFactory()
+    protected static function newFactory(): MorphManyInversePostModelFactory
     {
         return new MorphManyInversePostModelFactory();
     }
@@ -347,7 +347,7 @@ class MorphManyInverseCommentModel extends Model
     protected $table = 'test_comments';
     protected $fillable = ['id', 'commentable_type', 'commentable_id'];
 
-    protected static function newFactory()
+    protected static function newFactory(): MorphManyInverseCommentModelFactory
     {
         return new MorphManyInverseCommentModelFactory();
     }

@@ -1320,12 +1320,12 @@ class ValidationValidatorTest extends TestCase
     {
         $rule = new class implements Rule
         {
-            public function passes($attribute, $value)
+            public function passes($attribute, $value): bool
             {
                 return false;
             }
 
-            public function message()
+            public function message(): string
             {
                 return 'this is my message';
             }
@@ -4255,7 +4255,6 @@ class ValidationValidatorTest extends TestCase
     /**
      * @param  mixed  $input
      * @param  mixed  $allowed
-     * @param  bool  $passes
      */
     #[DataProvider('multipleOfDataProvider')]
     public function testValidateMultipleOf($input, $allowed, bool $passes)
@@ -8839,7 +8838,7 @@ class ValidationValidatorTest extends TestCase
                         return $value === 'taylor';
                     }
 
-                    public function message()
+                    public function message(): string
                     {
                         return ':attribute must be taylor';
                     }
@@ -8862,7 +8861,7 @@ class ValidationValidatorTest extends TestCase
                             return $value === 'taylor';
                         }
 
-                        public function message()
+                        public function message(): string
                         {
                             return ':attribute must be taylor';
                         }
@@ -8917,7 +8916,7 @@ class ValidationValidatorTest extends TestCase
                         return in_array($value, ['AK', 'HI']);
                     }
 
-                    public function message()
+                    public function message(): string
                     {
                         return ':attribute must be AR or TX';
                     }
@@ -9183,7 +9182,7 @@ class ValidationValidatorTest extends TestCase
                         return $value === ['foo.bar' => 'baz'];
                     }
 
-                    public function message()
+                    public function message(): string
                     {
                         return ':attribute must be baz';
                     }
@@ -9200,12 +9199,12 @@ class ValidationValidatorTest extends TestCase
             [
                 'foo.foo\.bar' => new class implements Rule
                 {
-                    public function passes($attribute, $value)
+                    public function passes($attribute, $value): bool
                     {
                         return false;
                     }
 
-                    public function message()
+                    public function message(): string
                     {
                         return ':attribute must be baz';
                     }
@@ -9228,14 +9227,14 @@ class ValidationValidatorTest extends TestCase
                 {
                     public $called = false;
 
-                    public function passes($attribute, $value)
+                    public function passes($attribute, $value): bool
                     {
                         $this->called = true;
 
                         return true;
                     }
 
-                    public function message()
+                    public function message(): string
                     {
                         return 'message';
                     }

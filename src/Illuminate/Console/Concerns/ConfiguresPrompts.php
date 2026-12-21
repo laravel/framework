@@ -221,8 +221,8 @@ trait ConfiguresPrompts
         return $this->laravel['validator']->make(
             [$field => $value],
             [$field => $rules],
-            empty($messages) ? $this->validationMessages() : $messages,
-            empty($attributes) ? $this->validationAttributes() : $attributes,
+            $messages === [] ? $this->validationMessages() : $messages,
+            $attributes === [] ? $this->validationAttributes() : $attributes,
         );
     }
 

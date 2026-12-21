@@ -94,7 +94,7 @@ class InteractsWithQueueTest extends TestCase
                 return $this->backoff;
             }
 
-            public function attempts()
+            public function attempts(): int
             {
                 return $this->attemptCount;
             }

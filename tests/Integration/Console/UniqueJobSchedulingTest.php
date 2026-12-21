@@ -62,7 +62,7 @@ class UniqueJobSchedulingTest extends TestCase
     {
         Queue::extend('failing', fn (): object => new class implements ConnectorInterface
         {
-            public function connect(array $config)
+            public function connect(array $config): NullQueue
             {
                 return new class extends NullQueue
                 {

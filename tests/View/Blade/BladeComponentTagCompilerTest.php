@@ -986,7 +986,7 @@ class BladeComponentTagCompilerTest extends AbstractBladeTestCase
         Container::setInstance($container);
     }
 
-    protected function compiler(array $aliases = [], array $namespaces = [], ?BladeCompiler $blade = null)
+    protected function compiler(array $aliases = [], array $namespaces = [], ?BladeCompiler $blade = null): ComponentTagCompiler
     {
         return new ComponentTagCompiler(
             $aliases, $namespaces, $blade

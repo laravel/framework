@@ -557,8 +557,6 @@ class MailableStub extends Mailable
 
     /**
      * Build the message.
-     *
-     * @return $this
      */
     public function build(): void
     {
@@ -577,8 +575,6 @@ class QueueableMailableStub extends Mailable implements ShouldQueue
 
     /**
      * Build the message.
-     *
-     * @return $this
      */
     public function build(): void
     {

@@ -3220,7 +3220,7 @@ class EloquentBuilderTestWhereKeyOverrideStub extends Model
 {
     protected $table = 'table';
 
-    public function newEloquentBuilder($query)
+    public function newEloquentBuilder($query): EloquentBuilderTestWhereKeyOverrideBuilder
     {
         return new EloquentBuilderTestWhereKeyOverrideBuilder($query);
     }

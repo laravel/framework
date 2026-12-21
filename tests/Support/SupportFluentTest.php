@@ -399,7 +399,7 @@ class SupportFluentTest extends TestCase
         $this->assertDataNestedNullValuesContract();
     }
 
-    protected static function arrayToDataFactory(array $data)
+    protected static function arrayToDataFactory(array $data): Fluent
     {
         return new Fluent($data);
     }

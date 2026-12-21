@@ -733,7 +733,7 @@ class SupportStrTest extends TestCase
         $this->assertFalse(Str::isUrl('http:///path'));
     }
 
-    public function testIsUrlWithProtocolsThatContainRegexCharacters()
+    public function testIsUrlWithProtocolsThatContainRegexCharacters(): void
     {
         $this->assertTrue(Str::isUrl('git+https://github.com/laravel/framework.git', ['git+https']));
         $this->assertFalse(Str::isUrl('gitttthttps://github.com/laravel/framework.git', ['git+https']));
@@ -891,7 +891,7 @@ class SupportStrTest extends TestCase
 
     public function testRandom(): void
     {
-        $this->assertEquals(16, strlen(Str::random()));
+        $this->assertSame(16, strlen(Str::random()));
         $randomInteger = random_int(1, 100);
         $this->assertEquals($randomInteger, strlen(Str::random($randomInteger)));
         $this->assertIsString(Str::random());
@@ -1876,7 +1876,7 @@ class SupportStrTest extends TestCase
     public function testItCreatesUuidsNormallyAfterFailureWithinFreezeMethod(): void
     {
         try {
-            Str::freezeUuids(function (): void {
+            Str::freezeUuids(function (): never {
                 Str::createUuidsUsing(fn () => Str::of('1234'));
                 $this->assertSame('1234', Str::uuid()->toString());
                 throw new \Exception('Something failed.');
@@ -1978,7 +1978,7 @@ class SupportStrTest extends TestCase
     public function testItCreatesUlidsNormallyAfterFailureWithinFreezeMethod(): void
     {
         try {
-            Str::freezeUlids(function (): void {
+            Str::freezeUlids(function (): never {
                 Str::createUlidsUsing(fn () => Str::of('1234'));
                 $this->assertSame('1234', (string) Str::ulid());
                 throw new \Exception('Something failed');

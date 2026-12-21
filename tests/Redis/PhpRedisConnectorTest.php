@@ -30,7 +30,7 @@ class PhpRedisConnectorTest extends TestCase
         $healthyClient = $this->createMock(\Redis::class);
         $healthyClient->expects($this->once())->method('set')->with('foo', 'bar')->willReturn(true);
 
-        $connection = new PhpRedisConnection($failedClient, function () use (&$closed, $healthyClient) {
+        $connection = new PhpRedisConnection($failedClient, function () use (&$closed, $healthyClient): \Redis {
             $this->assertTrue($closed);
 
             return $healthyClient;
@@ -809,7 +809,7 @@ class ClusterStubPhpRedisConnector extends PhpRedisConnector
 {
     public int $created = 0;
 
-    protected function createRedisClusterInstance(array $servers, array $options)
+    protected function createRedisClusterInstance(array $servers, array $options): object
     {
         $this->created++;
 

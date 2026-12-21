@@ -364,7 +364,7 @@ class ValidationForEachTest extends TestCase
         ], $v->getMessageBag()->toArray());
     }
 
-    public function getIlluminateArrayTranslator()
+    public function getIlluminateArrayTranslator(): Translator
     {
         return new Translator(
             new ArrayLoader, 'en'

@@ -112,7 +112,7 @@ class AuthDatabaseTokenRepositoryTest extends TestCase
         $this->assertSame(['recent@example.com'], $rows);
     }
 
-    protected function getRepo()
+    protected function getRepo(): DatabaseTokenRepository
     {
         $connection = new SQLiteConnection(new PDO('sqlite::memory:'));
 
@@ -134,7 +134,7 @@ class AuthDatabaseTokenRepositoryTest extends TestCase
         ]);
     }
 
-    protected function getUser($email)
+    protected function getUser($email): CanResetPassword
     {
         return new class($email) implements CanResetPassword
         {

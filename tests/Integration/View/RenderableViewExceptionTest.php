@@ -29,7 +29,7 @@ class RenderableViewExceptionTest extends TestCase
 
 class RenderableException extends Exception
 {
-    public function render($request)
+    public function render($request): Response
     {
         return new Response('This is a renderable exception.');
     }

@@ -129,7 +129,7 @@ class BroadcastedEventsTest extends TestCase
                 return ['test-channel'];
             }
 
-            public function broadcastAs()
+            public function broadcastAs(): string
             {
                 return 'custom-event-name';
             }
@@ -209,7 +209,7 @@ class BroadcastEvent implements ShouldBroadcast
         return ['test-channel'];
     }
 
-    public function broadcastWhen()
+    public function broadcastWhen(): bool
     {
         return true;
     }

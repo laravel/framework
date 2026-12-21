@@ -34,8 +34,6 @@ class FakeSqsJobWithDeduplication implements ShouldQueue
 
     /**
      * Set the callable that will be used to generate deduplication IDs.
-     *
-     * @return void
      */
     public static function createDeduplicationIdsUsing(?callable $factory = null): void
     {
@@ -44,8 +42,6 @@ class FakeSqsJobWithDeduplication implements ShouldQueue
 
     /**
      * Indicate that deduplication IDs should be created normally and not using a custom factory.
-     *
-     * @return void
      */
     public static function createDeduplicationIdsNormally(): void
     {

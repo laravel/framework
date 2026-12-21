@@ -214,7 +214,7 @@ class MorphOneInversePostModel extends Model
     protected $table = 'test_posts';
     protected $fillable = ['id'];
 
-    protected static function newFactory()
+    protected static function newFactory(): MorphOneInversePostModelFactory
     {
         return new MorphOneInversePostModelFactory();
     }
@@ -247,7 +247,7 @@ class MorphOneInverseImageModel extends Model
     protected $table = 'test_images';
     protected $fillable = ['id', 'imageable_type', 'imageable_id'];
 
-    protected static function newFactory()
+    protected static function newFactory(): MorphOneInverseImageModelFactory
     {
         return new MorphOneInverseImageModelFactory();
     }

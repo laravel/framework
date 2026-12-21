@@ -178,7 +178,7 @@ class DatabaseUuidFailedJobProviderTest extends TestCase
         $this->assertSame(2, $provider->count('connection-2', 'queue-1'));
     }
 
-    protected function getFailedJobProvider(string $database = 'default', string $table = 'failed_jobs')
+    protected function getFailedJobProvider(string $database = 'default', string $table = 'failed_jobs'): DatabaseUuidFailedJobProvider
     {
         $db = new DB;
         $db->addConnection([

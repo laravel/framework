@@ -238,7 +238,7 @@ class RedisRateLimitedTestJob
         static::$handled = true;
     }
 
-    public function middleware()
+    public function middleware(): array
     {
         return [new RateLimitedWithRedis($this->key)];
     }

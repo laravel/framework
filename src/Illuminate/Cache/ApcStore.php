@@ -16,21 +16,15 @@ class ApcStore extends TaggableStore
     protected $apc;
 
     /**
-     * A string that should be prepended to keys.
-     *
-     * @var string
-     */
-    protected $prefix;
-
-    /**
      * Create a new APC store.
      *
-     * @param  string  $prefix
+     * @param  string  $prefix  A string that should be prepended to keys.
      */
-    public function __construct(ApcWrapper $apc, $prefix = '')
-    {
+    public function __construct(
+        ApcWrapper $apc,
+        protected $prefix = '',
+    ) {
         $this->apc = $apc;
-        $this->prefix = $prefix;
     }
 
     /**

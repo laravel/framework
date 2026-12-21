@@ -733,7 +733,7 @@ class ResourceRegistrar
      */
     public static function verbs(array $verbs = [])
     {
-        if (empty($verbs)) {
+        if ($verbs === []) {
             return static::$verbs;
         }
 
