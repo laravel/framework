@@ -285,6 +285,31 @@ class ExceptionReportingTest extends TestCase
         $this->assertCount(1, $writes);
     }
 
+    public function testItReportsThroughEveryHandlerResolvedAfterRegistration(): void
+    {
+        $streams = $this->fakeEventsStreams();
+
+        unset($this->app[ExceptionHandler::class]);
+        $this->app->singleton(ExceptionHandler::class, Handler::class);
+
+        $this->setupExceptionReporting(['stop' => false]);
+
+        // Mirror Octane, which resolves the handler in a fresh clone of the application for each request.
+        foreach (['First', 'Second'] as $message) {
+            $this->app->forgetInstance(ExceptionHandler::class);
+
+            $this->app->make(ExceptionHandler::class)->report(new RuntimeException($message));
+        }
+
+        $messages = $streams
+            ->flatMap(fn ($stream) => array_filter(explode("\n", $stream->stream)))
+            ->map(fn ($line) => json_decode($line, true)['message'])
+            ->values()
+            ->all();
+
+        $this->assertSame(['First', 'Second'], $messages);
+    }
+
     public function testItIgnoresExceptionHandlersThatCannotRegisterReportables(): void
     {
         unset($this->app[ExceptionHandler::class]);
