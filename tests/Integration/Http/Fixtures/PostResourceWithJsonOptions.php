@@ -15,7 +15,7 @@ class PostResourceWithJsonOptions extends JsonResource
         ];
     }
 
-    public function jsonOptions()
+    public function jsonOptions(): int
     {
         return JSON_PRESERVE_ZERO_FRACTION;
     }

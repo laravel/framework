@@ -207,7 +207,7 @@ final class CommandTest extends TestCase
     {
         $command = new class extends Command
         {
-            public function parentIsHidden()
+            public function parentIsHidden(): bool
             {
                 return parent::isHidden();
             }
@@ -228,7 +228,7 @@ final class CommandTest extends TestCase
         {
             protected $hidden = true;
 
-            public function parentIsHidden()
+            public function parentIsHidden(): bool
             {
                 return parent::isHidden();
             }

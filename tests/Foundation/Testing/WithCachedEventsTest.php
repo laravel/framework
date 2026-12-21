@@ -134,7 +134,7 @@ class WithCachedEventsTestProvider extends EventServiceProvider
         return true;
     }
 
-    public function discoverEvents()
+    public function discoverEvents(): array
     {
         $this->discoveries++;
 

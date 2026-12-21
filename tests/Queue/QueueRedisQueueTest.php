@@ -8,6 +8,7 @@ use Illuminate\Queue\RedisQueue;
 use Illuminate\Redis\Connections\PhpRedisClusterConnection;
 use Illuminate\Redis\Connections\PhpRedisConnection;
 use Illuminate\Redis\Connections\PredisClusterConnection;
+use Illuminate\Support\Collection;
 use JMac\Testing\Double;
 use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use JMac\Testing\Matching\Argument;
@@ -205,7 +206,7 @@ class TestableRedisQueue extends RedisQueue
         return $this->isClusterConnection();
     }
 
-    public function testAllQueueNames()
+    public function testAllQueueNames(): Collection
     {
         return $this->allQueueNames();
     }
