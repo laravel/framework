@@ -50,7 +50,7 @@ trait DatabaseTransactions
 
             if (! empty($endedConnections)) {
                 throw new RuntimeException(sprintf(
-                    'The test transaction on the [%s] database connection was ended before it could be rolled back, so the data written by the test was committed. This is usually caused by committing the transaction or by rolling back a transaction that was never started.',
+                    'The test transaction on the [%s] database connection was ended before the test finished, so anything the test wrote after that was not rolled back. This is usually caused by committing the transaction or by rolling back a transaction that was never started.',
                     implode(', ', $endedConnections),
                 ));
             }
