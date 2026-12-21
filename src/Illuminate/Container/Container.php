@@ -1590,7 +1590,8 @@ class Container implements ArrayAccess, ContainerContract
      * @param  string  $kind
      * @param  string  $abstract
      * @param  mixed  $object
-     * @return array
+     * @param  array<string, array<int, \Closure>>  $callbacksPerType
+     * @return array<int, \Closure>
      */
     protected function getCachedCallbacksForType($kind, $abstract, $object, array $callbacksPerType)
     {
