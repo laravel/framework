@@ -2303,7 +2303,7 @@ final class HttpClientTest extends TestCase
             ) {
             }
 
-            public function sendGetRequest()
+            public function sendGetRequest(): ResponseInterface
             {
                 return $this->client->sendRequest(new GuzzleRequest('GET', '200.com'));
             }

@@ -5,6 +5,7 @@ namespace Illuminate\Tests\Support;
 use Illuminate\Contracts\Routing\UrlGenerator;
 use Illuminate\Support\Stringable;
 use Illuminate\Support\Uri;
+use Illuminate\Support\UriQueryString;
 use Illuminate\Tests\Support\Concerns\TestsInteractsWithDataContract;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -539,7 +540,7 @@ final class SupportUriTest extends TestCase
         $this->assertSame('foo://evil.com%5C@laravel.com', $uri->value());
     }
 
-    protected static function arrayToDataFactory(array $data)
+    protected static function arrayToDataFactory(array $data): UriQueryString
     {
         return Uri::of('https://laravel.com')->withQuery($data)->query();
     }

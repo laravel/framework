@@ -117,7 +117,7 @@ class ArrayFilesystem implements Filesystem
         }));
     }
 
-    public function allFiles($directory = null)
+    public function allFiles($directory = null): array
     {
         return $this->files($directory, true);
     }

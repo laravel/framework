@@ -143,7 +143,7 @@ final class TestCachesTest extends TestCase
         $this->assertSame($driver, $container['cache']->driver());
     }
 
-    protected function getParallelSafeCachePrefix()
+    protected function getParallelSafeCachePrefix(): mixed
     {
         $instance = $this->makeTestCachesInstance();
 

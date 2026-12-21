@@ -205,7 +205,7 @@ final class KernelTest extends TestCase
         (new ReflectionMethod($kernel, 'discoverCommands'))->invoke($kernel);
     }
 
-    protected function getArtisan(Kernel $kernel)
+    protected function getArtisan(Kernel $kernel): mixed
     {
         $method = (new ReflectionClass($kernel))->getMethod('getArtisan');
 
