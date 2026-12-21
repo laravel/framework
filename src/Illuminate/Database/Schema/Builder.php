@@ -288,7 +288,7 @@ class Builder
     {
         $tableColumns = array_map(strtolower(...), $this->getColumnListing($table));
 
-        return array_all($columns, fn ($column) => in_array(strtolower($column), $tableColumns));
+        return array_all($columns, fn (string $column) => in_array(strtolower($column), $tableColumns));
     }
 
     /**

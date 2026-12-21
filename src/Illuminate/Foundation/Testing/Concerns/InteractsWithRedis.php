@@ -53,7 +53,7 @@ trait InteractsWithRedis
                     ],
                     'clusters' => [
                         'default' => array_map(
-                            static fn ($hostAndPort): array => [
+                            static fn (string $hostAndPort): array => [
                                 'host' => explode(':', $hostAndPort)[0],
                                 'port' => explode(':', $hostAndPort)[1],
                             ],

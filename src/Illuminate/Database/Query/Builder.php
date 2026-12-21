@@ -3885,7 +3885,7 @@ class Builder implements BuilderContract
      */
     protected function withoutSelectAliases(array $columns)
     {
-        return array_map(function ($column) {
+        return array_map(function (string|ExpressionContract $column) {
             return is_string($column) && ($aliasPosition = stripos($column, ' as ')) !== false
                 ? substr($column, 0, $aliasPosition)
                 : $column;

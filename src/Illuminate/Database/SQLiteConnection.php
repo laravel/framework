@@ -76,7 +76,7 @@ class SQLiteConnection extends Connection
 
         if (isset($matches[1])) {
             $columns = array_map(
-                static fn ($col) => last(explode('.', trim($col))),
+                static fn (string $col) => last(explode('.', trim($col))),
                 explode(',', $matches[1])
             );
         }
