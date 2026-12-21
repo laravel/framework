@@ -256,6 +256,10 @@ class Kernel implements KernelContract
 
             [$name] = $this->parseMiddleware($middleware);
 
+            if (class_exists($name) && ! method_exists($name, 'terminate') && ! $this->app->bound($name)) {
+                continue;
+            }
+
             $instance = $this->app->make($name);
 
             if (method_exists($instance, 'terminate')) {

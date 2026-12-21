@@ -198,6 +198,43 @@ class KernelTest extends TestCase
         ], $called);
     }
 
+    public function testItDoesNotResolveMiddlewareWithoutTerminateMethodWhenTerminating(): void
+    {
+        $app = $this->getApplication();
+        $kernel = new Kernel($app, $this->getRouter());
+        $resolved = 0;
+        $app->afterResolving(KernelTestMiddlewareWithoutTerminate::class, function () use (&$resolved): void {
+            $resolved++;
+        });
+        $kernel->setGlobalMiddleware([
+            KernelTestMiddlewareWithoutTerminate::class,
+            KernelTestTerminableMiddleware::class,
+        ]);
+
+        KernelTestTerminableMiddleware::$terminated = 0;
+
+        $kernel->terminate(new Request(), new Response());
+
+        $this->assertSame(0, $resolved);
+        $this->assertSame(1, KernelTestTerminableMiddleware::$terminated);
+    }
+
+    public function testItTerminatesMiddlewareBoundToTerminableImplementation(): void
+    {
+        $app = $this->getApplication();
+        $kernel = new Kernel($app, $this->getRouter());
+        $app->bind(KernelTestMiddlewareWithoutTerminate::class, KernelTestTerminableMiddleware::class);
+        $kernel->setGlobalMiddleware([
+            KernelTestMiddlewareWithoutTerminate::class,
+        ]);
+
+        KernelTestTerminableMiddleware::$terminated = 0;
+
+        $kernel->terminate(new Request(), new Response());
+
+        $this->assertSame(1, KernelTestTerminableMiddleware::$terminated);
+    }
+
     /**
      * @return \Illuminate\Contracts\Foundation\Application
      */
@@ -212,5 +249,28 @@ class KernelTest extends TestCase
     protected function getRouter()
     {
         return new Router(new Dispatcher);
+    }
+}
+
+class KernelTestMiddlewareWithoutTerminate
+{
+    public function handle($request, $next)
+    {
+        return $next($request);
+    }
+}
+
+class KernelTestTerminableMiddleware
+{
+    public static $terminated = 0;
+
+    public function handle($request, $next)
+    {
+        return $next($request);
+    }
+
+    public function terminate($request, $response): void
+    {
+        static::$terminated++;
     }
 }
