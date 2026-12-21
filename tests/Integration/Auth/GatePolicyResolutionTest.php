@@ -37,7 +37,7 @@ final class GatePolicyResolutionTest extends TestCase
         );
 
         $this->assertNull(
-            Gate::getPolicyFor(static::class)
+            Gate::getPolicyFor(self::class)
         );
     }
 

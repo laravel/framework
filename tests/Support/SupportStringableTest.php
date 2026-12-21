@@ -32,8 +32,8 @@ final class SupportStringableTest extends TestCase
     public function testClassBasename(): void
     {
         $this->assertEquals(
-            class_basename(static::class),
-            $this->stringable(static::class)->classBasename()
+            class_basename(self::class),
+            $this->stringable(self::class)->classBasename()
         );
     }
 
