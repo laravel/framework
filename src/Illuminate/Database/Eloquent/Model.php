@@ -309,6 +309,8 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
     /**
      * Cache of resolved class attributes.
      *
+     * A class's attributes cannot change at runtime, so these survive clearing the booted models.
+     *
      * @var array<class-string<self>, array<class-string, mixed>>
      */
     protected static array $classAttributes = [];
@@ -542,7 +544,6 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
     {
         static::$booted = [];
         static::$bootedCallbacks = [];
-        static::$classAttributes = [];
         static::$globalScopes = [];
     }
 
