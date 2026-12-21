@@ -514,7 +514,7 @@ final class QueueSqsQueueTest extends TestCase
 
     public function testPushProperlyPushesJobStringOntoSqsFifoQueue()
     {
-        Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
+        Str::createUuidsUsing(fn (): ?string => $this->mockedDeduplicationId);
 
         $queue = new SqsQueue($this->sqs, $this->fifoQueueName, $this->prefix);
         $container = Double::for(Container::class, override: true);
@@ -534,7 +534,7 @@ final class QueueSqsQueueTest extends TestCase
 
     public function testPushProperlyPushesJobObjectOntoSqsFifoQueue()
     {
-        Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
+        Str::createUuidsUsing(fn (): ?string => $this->mockedDeduplicationId);
 
         $job = (new FakeSqsJob())->onGroup($this->mockedMessageGroupId);
 
@@ -556,7 +556,7 @@ final class QueueSqsQueueTest extends TestCase
 
     public function testPushProperlyPushesJobObjectWithoutMessageGroupOntoSqsFifoQueue()
     {
-        Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
+        Str::createUuidsUsing(fn (): ?string => $this->mockedDeduplicationId);
 
         $job = new FakeSqsJob;
 
@@ -578,7 +578,7 @@ final class QueueSqsQueueTest extends TestCase
 
     public function testPushProperlyPushesJobObjectWithEmptyMessageGroupOntoSqsFifoQueue()
     {
-        Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
+        Str::createUuidsUsing(fn (): ?string => $this->mockedDeduplicationId);
 
         $calls = 0;
         FakeSqsJobWithMessageGroup::createMessageGroupsUsing(function () use (&$calls): string {
@@ -608,7 +608,7 @@ final class QueueSqsQueueTest extends TestCase
 
     public function testPushProperlyPushesJobObjectOntoSqsFifoQueueWithMessageGroupMethod()
     {
-        Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
+        Str::createUuidsUsing(fn (): ?string => $this->mockedDeduplicationId);
 
         $job = new FakeSqsJobWithMessageGroup;
 
@@ -630,7 +630,7 @@ final class QueueSqsQueueTest extends TestCase
 
     public function testPushProperlyPushesJobObjectOntoSqsFifoQueueWithMessageGroupPropertyOverridingMethod()
     {
-        Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
+        Str::createUuidsUsing(fn (): ?string => $this->mockedDeduplicationId);
 
         // Ensure the messageGroup method is not called when a messageGroup property is provided.
         FakeSqsJobWithMessageGroup::createMessageGroupsUsing(function (): void {
@@ -714,7 +714,7 @@ final class QueueSqsQueueTest extends TestCase
 
     public function testPendingDispatchProperlyPushesJobObjectOntoSqsFifoQueue()
     {
-        Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
+        Str::createUuidsUsing(fn (): ?string => $this->mockedDeduplicationId);
 
         $pendingDispatch = FakeSqsJob::dispatch()->onGroup($this->mockedMessageGroupId);
 
@@ -741,7 +741,7 @@ final class QueueSqsQueueTest extends TestCase
 
     public function testPendingDispatchProperlyPushesJobObjectOntoSqsFifoQueueWithDeduplicationId()
     {
-        FakeSqsJobWithDeduplication::createDeduplicationIdsUsing(fn ($payload, $queue) => $this->mockedDeduplicationId);
+        FakeSqsJobWithDeduplication::createDeduplicationIdsUsing(fn ($payload, $queue): ?string => $this->mockedDeduplicationId);
 
         $pendingDispatch = FakeSqsJobWithDeduplication::dispatch()->onGroup($this->mockedMessageGroupId);
 
@@ -841,7 +841,7 @@ final class QueueSqsQueueTest extends TestCase
 
     public function testDelayedPushProperlyPushesJobStringOntoSqsFifoQueueWithoutDelay()
     {
-        Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
+        Str::createUuidsUsing(fn (): ?string => $this->mockedDeduplicationId);
 
         $queue = new SqsQueue($this->sqs, $this->fifoQueueName, $this->prefix);
         $container = Double::for(Container::class, override: true);
@@ -861,7 +861,7 @@ final class QueueSqsQueueTest extends TestCase
 
     public function testDelayedPushProperlyPushesJobObjectOntoSqsFifoQueueWithoutDelay()
     {
-        Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
+        Str::createUuidsUsing(fn (): ?string => $this->mockedDeduplicationId);
 
         $job = (new FakeSqsJob())->onGroup($this->mockedMessageGroupId);
 
@@ -883,7 +883,7 @@ final class QueueSqsQueueTest extends TestCase
 
     public function testDelayedPendingDispatchProperlyPushesJobObjectOntoSqsFifoQueueWithoutDelay()
     {
-        Str::createUuidsUsing(fn () => $this->mockedDeduplicationId);
+        Str::createUuidsUsing(fn (): ?string => $this->mockedDeduplicationId);
 
         $pendingDispatch = FakeSqsJob::dispatch()->onGroup($this->mockedMessageGroupId)->delay($this->mockedDelay);
 
