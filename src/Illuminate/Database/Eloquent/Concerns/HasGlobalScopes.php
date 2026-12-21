@@ -18,13 +18,24 @@ use function is_string;
 trait HasGlobalScopes
 {
     /**
+     * The global scope class names resolved from the attributes of each model.
+     *
+     * A class's attributes cannot change at runtime, so these survive clearing the booted models.
+     *
+     * @var array<class-string<self>, array>
+     */
+    protected static $resolvedGlobalScopeAttributes = [];
+
+    /**
      * Boot the has global scopes trait for a model.
      *
      * @return void
      */
     public static function bootHasGlobalScopes()
     {
-        static::addGlobalScopes(static::resolveGlobalScopeAttributes());
+        static::addGlobalScopes(
+            static::$resolvedGlobalScopeAttributes[static::class] ??= static::resolveGlobalScopeAttributes()
+        );
     }
 
     /**

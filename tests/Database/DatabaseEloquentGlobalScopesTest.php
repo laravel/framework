@@ -57,6 +57,18 @@ class DatabaseEloquentGlobalScopesTest extends TestCase
         $this->assertEquals([1], $query->getBindings());
     }
 
+    public function testGlobalScopeInAttributeIsResolvedOnceAndAppliedAfterRebooting(): void
+    {
+        EloquentGlobalScopeInAttributeCountingTestModel::$resolved = 0;
+
+        new EloquentGlobalScopeInAttributeCountingTestModel;
+        Model::clearBootedModels();
+        $query = (new EloquentGlobalScopeInAttributeCountingTestModel)->newQuery();
+
+        $this->assertSame('select * from "table" where "active" = ?', $query->toSql());
+        $this->assertSame(1, EloquentGlobalScopeInAttributeCountingTestModel::$resolved);
+    }
+
     public function testGlobalScopeInInheritedAttributeIsApplied(): void
     {
         $model = new EloquentGlobalScopeInInheritedAttributeTestModel;
@@ -308,6 +320,21 @@ class EloquentGlobalScopesArrayTestModel extends Model
 class EloquentGlobalScopeInAttributeTestModel extends Model
 {
     protected $table = 'table';
+}
+
+#[ScopedBy(ActiveScope::class)]
+class EloquentGlobalScopeInAttributeCountingTestModel extends Model
+{
+    public static $resolved = 0;
+
+    protected $table = 'table';
+
+    public static function resolveGlobalScopeAttributes()
+    {
+        static::$resolved++;
+
+        return parent::resolveGlobalScopeAttributes();
+    }
 }
 
 class ActiveScope implements Scope

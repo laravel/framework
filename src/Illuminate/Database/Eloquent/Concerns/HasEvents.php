@@ -37,6 +37,15 @@ trait HasEvents
     protected $observables = [];
 
     /**
+     * The observer class names resolved from the attributes of each model.
+     *
+     * A class's attributes cannot change at runtime, so these survive clearing the booted models.
+     *
+     * @var array<class-string, array>
+     */
+    protected static $resolvedObserveAttributes = [];
+
+    /**
      * Boot the has event trait for a model.
      *
      * @return void
@@ -44,7 +53,7 @@ trait HasEvents
     public static function bootHasEvents()
     {
         static::whenBooted(function () {
-            if ($observers = static::resolveObserveAttributes()) {
+            if ($observers = static::$resolvedObserveAttributes[static::class] ??= static::resolveObserveAttributes()) {
                 static::observe($observers);
             }
         });
