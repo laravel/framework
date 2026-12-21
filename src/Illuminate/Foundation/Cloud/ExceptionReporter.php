@@ -58,6 +58,15 @@ class ExceptionReporter
     protected WeakMap $exceptionIds;
 
     /**
+     * The exceptions that have been emitted.
+     *
+     * Wrapped handlers may register the reporter more than once on the same underlying handler.
+     *
+     * @var \WeakMap<\Throwable, true>
+     */
+    protected WeakMap $emittedExceptions;
+
+    /**
      * The time the Octane request was received.
      */
     protected ?float $octaneRequestReceivedAt = null;
@@ -152,6 +161,7 @@ class ExceptionReporter
         protected array $config,
     ) {
         $this->exceptionIds = new WeakMap;
+        $this->emittedExceptions = new WeakMap;
 
         $this->reservedMemory = str_repeat('x', 32768);
     }
@@ -174,11 +184,17 @@ class ExceptionReporter
 
             $e = $this->unwrapViewException($e);
 
+            if (isset($this->emittedExceptions[$e])) {
+                return ! $this->config['stop'];
+            }
+
             $emitted = $this->events->emit($this->payload($e));
 
             if ($emitted === false) {
                 return null;
             }
+
+            $this->emittedExceptions[$e] = true;
 
             return ! $this->config['stop'];
         } catch (Throwable) {
