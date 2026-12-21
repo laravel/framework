@@ -29,6 +29,15 @@ assertType("'string'|User", Arr::first($array, null, function (): string {
     return 'string';
 }));
 
+assertType('User', Arr::sole($array));
+assertType('User', Arr::sole($array, function ($user, $key): bool {
+    assertType('User', $user);
+    assertType('0', $key);
+
+    return true;
+}));
+assertType('User', Arr::sole($array, fn ($user) => $user->getKey() === 1));
+
 assertType('User|null', Arr::first($iterable));
 assertType('User|null', Arr::first($iterable, function ($user): bool {
     assertType('User', $user);
