@@ -283,6 +283,26 @@ class SQLiteGrammar extends Grammar
     }
 
     /**
+     * Compile an insert statement with a returning clause into SQL.
+     *
+     * @return string
+     */
+    public function compileInsertReturning(Builder $query, array $values, array $returning)
+    {
+        return $this->compileInsert($query, $values).' returning '.$this->columnize($returning);
+    }
+
+    /**
+     * Determine if the grammar supports insert statements with a returning clause.
+     *
+     * @return bool
+     */
+    public function supportsInsertReturning()
+    {
+        return true;
+    }
+
+    /**
      * Compile an insert or ignore statement with a returning clause into SQL.
      *
      * @return string

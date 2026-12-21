@@ -305,6 +305,30 @@ class DatabaseEloquentIntegrationTest extends TestCase
         $this->assertTrue($user->wasChanged('name'));
     }
 
+    public function testConfiguredAttributesAreReturnedFromInsert(): void
+    {
+        $connection = EloquentTestGeneratedUser::resolveConnection();
+        $connection->enableQueryLog();
+
+        $user = EloquentTestGeneratedUser::create([
+            'first_name' => 'Taylor',
+            'last_name' => 'Otwell',
+        ]);
+
+        $this->assertCount(1, $connection->getQueryLog());
+        $this->assertSame('insert into "generated_users" ("first_name", "last_name") values (?, ?) returning "id", "name"', $connection->getQueryLog()[0]['query']);
+        $this->assertSame([
+            'first_name' => 'Taylor',
+            'last_name' => 'Otwell',
+            'id' => 1,
+            'name' => 'Taylor Otwell',
+        ], $user->getAttributes());
+        $this->assertSame('Taylor Otwell', EloquentTestGeneratedUser::$createdName);
+        $this->assertTrue($user->exists);
+        $this->assertTrue($user->wasRecentlyCreated);
+        $this->assertSame([], $user->getDirty());
+    }
+
     public function testConfiguredAttributesAreRefreshedAfterIncrementAndDecrement(): void
     {
         $user = EloquentTestGeneratedUser::create([

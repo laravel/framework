@@ -143,6 +143,7 @@ class Builder implements BuilderContract
         'insertgetid',
         'insertorignore',
         'insertorignorereturning',
+        'insertreturning',
         'insertusing',
         'insertorignoreusing',
         'max',
