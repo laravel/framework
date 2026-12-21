@@ -140,6 +140,63 @@ class ResolvingCallbackTest extends TestCase
         $this->assertEquals(1, $callCounter);
     }
 
+    public function testResolvingCallbacksAddedAfterTheirTypeWasResolvedAreCalled(): void
+    {
+        $container = new Container;
+        $container->bind(ResolvingContractStub::class, ResolvingImplementationStub::class);
+
+        $calls = [];
+        $container->resolving(ResolvingContractStub::class, function () use (&$calls): void {
+            $calls[] = 'one';
+        });
+        $container->make(ResolvingContractStub::class);
+
+        $container->resolving(ResolvingImplementationStub::class, function () use (&$calls): void {
+            $calls[] = 'two';
+        });
+        $calls = [];
+        $container->make(ResolvingContractStub::class);
+
+        $this->assertSame(['one', 'two'], $calls);
+    }
+
+    public function testAfterResolvingCallbacksAddedAfterTheirTypeWasResolvedAreCalled(): void
+    {
+        $container = new Container;
+        $container->bind(ResolvingContractStub::class, ResolvingImplementationStub::class);
+
+        $calls = [];
+        $container->afterResolving(ResolvingContractStub::class, function () use (&$calls): void {
+            $calls[] = 'one';
+        });
+        $container->make(ResolvingContractStub::class);
+
+        $container->afterResolving(ResolvingImplementationStub::class, function () use (&$calls): void {
+            $calls[] = 'two';
+        });
+        $calls = [];
+        $container->make(ResolvingContractStub::class);
+
+        $this->assertSame(['one', 'two'], $calls);
+    }
+
+    public function testCallbacksAreMatchedAgainstEachResolvedClass(): void
+    {
+        $container = new Container;
+
+        $resolved = [];
+        $container->afterResolving(ResolvingImplementationStubTwo::class, function ($object) use (&$resolved): void {
+            $resolved[] = $object::class;
+        });
+
+        $container->bind('stub', ResolvingImplementationStub::class);
+        $container->make('stub');
+        $container->bind('stub', ResolvingImplementationStubTwo::class);
+        $container->make('stub');
+
+        $this->assertSame([ResolvingImplementationStubTwo::class], $resolved);
+    }
+
     public function testResolvingCallbacksAreCanceledWhenInterfaceGetsBoundToSomeOtherConcrete(): void
     {
         $container = new Container;
