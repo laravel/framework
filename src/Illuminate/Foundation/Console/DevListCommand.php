@@ -135,7 +135,7 @@ class DevListCommand extends Command
         if ($this->option('filter')) {
             $commands = array_filter(
                 $commands,
-                fn ($command): bool => str_contains($command['name'], $this->option('filter')) || str_contains($command['command'], $this->option('filter')),
+                fn (array $command): bool => str_contains($command['name'], $this->option('filter')) || str_contains($command['command'], $this->option('filter')),
             );
         }
 

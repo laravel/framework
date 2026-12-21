@@ -1124,7 +1124,7 @@ class Vite implements Htmlable
 
             $fonts->ensureValidFamilies($aliases, $manifest);
 
-            $preloads = array_filter($preloads, fn ($preload) => in_array($preload['alias'] ?? null, $aliases, true));
+            $preloads = array_filter($preloads, fn (array $preload) => in_array($preload['alias'] ?? null, $aliases, true));
         }
 
         $fonts->ensureValidPreloads($preloads, $isHot);
