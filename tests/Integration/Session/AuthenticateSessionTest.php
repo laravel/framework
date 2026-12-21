@@ -9,6 +9,7 @@ use Illuminate\Foundation\Auth\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Session\Middleware\AuthenticateSession;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Hash;
 use Orchestra\Testbench\Attributes\WithConfig;
 use Orchestra\Testbench\Attributes\WithMigration;
 use Orchestra\Testbench\Factories\UserFactory;
@@ -56,6 +57,7 @@ final class AuthenticateSessionTest extends TestCase
     {
         $router->get('login', fn (): string => 'login')->name('login');
         $router->get('without-session', fn (): string => 'ok')->middleware(AuthenticateSession::class);
+        $router->get('unprotected', fn (): string => 'ok')->middleware('web');
         $router->get('protected', fn (): string => 'ok')->middleware(['web', AuthenticateSession::class]);
     }
 
@@ -163,6 +165,20 @@ final class AuthenticateSessionTest extends TestCase
             ->assertSessionHas('a', '1')
             ->assertSessionMissing('password_hash_web');
 
+        $this->assertGuest();
+    }
+
+    public function testItLogsOutARememberedSessionAfterThePasswordChanges(): void
+    {
+        $user = UserFactory::new()->create();
+
+        $this->withRecaller($user, $this->hashFor($user))->get('unprotected')->assertOk();
+        $this->assertAuthenticatedAs($user);
+
+        Auth::forgetGuards();
+        $user->forceFill(['password' => Hash::make('new-password')])->save();
+
+        $this->get('protected')->assertRedirect(route('login'));
         $this->assertGuest();
     }
 
