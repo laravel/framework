@@ -23,6 +23,8 @@ use Illuminate\Contracts\Console\Kernel as ConsoleKernelContract;
  * @method static \Illuminate\Foundation\Console\Kernel addCommands(array $commands)
  * @method static \Illuminate\Foundation\Console\Kernel addCommandPaths(array $paths)
  * @method static \Illuminate\Foundation\Console\Kernel addCommandRoutePaths(array $paths)
+ * @method static array|null discoveredCommands()
+ * @method static void alwaysUseDiscoveredCommands(\Closure|null $callback)
  *
  * @see \Illuminate\Foundation\Console\Kernel
  */
