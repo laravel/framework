@@ -161,53 +161,181 @@ class CacheDatabaseStoreTest extends TestCase
         $this->assertTrue($result);
     }
 
-    public function testIncrementReturnsCorrectValues()
+    public function testIncrementUnsetValue()
     {
-        $store = $this->getStore();
+        $store = $this->getMockBuilder(DatabaseStore::class)->onlyMethods(['add'])->setConstructorArgs($this->getMocks())->getMock();
         $table = Double::for(Builder::class);
-        $cache = new stdClass;
 
-        $store->getConnection()->expects('transaction')->with(Argument::type(Closure::class))->times(3)->resolves(function ($closure) {
+        $store->getConnection()->expects('transaction')->with(Argument::type(Closure::class))->resolves(function ($closure) {
             return $closure();
         });
-        $store->getConnection()->expects('table')->with('table')->times(4)->returns($table);
-        $table->expects('where')->with('key', 'prefixfoo')->times(4)->returns($table);
-        $table->expects('lockForUpdate')->times(3)->returns($table);
-        $table->expects('first')->times(3)->returns(null, $cache, $cache);
-        $table->expects('update')->with(['value' => serialize(3)]);
+        $store->getConnection()->expects('table')->with('table')->returns($table);
+        $table->expects('where')->with('key', 'prefixfoo')->returns($table);
+        $table->expects('lockForUpdate')->returns($table);
+        $table->expects('first')->returns(null);
+        $store->expects($this->once())->method('add')->with('foo', 1, 315360000)->willReturn(true);
 
-        $this->assertFalse($store->increment('foo'));
-
-        $cache->value = serialize('bar');
-        $this->assertFalse($store->increment('foo'));
-
-        $cache->value = serialize(2);
-        $this->assertEquals(3, $store->increment('foo'));
+        $this->assertSame(1, $store->increment('foo'));
     }
 
-    public function testDecrementReturnsCorrectValues()
+    public function testIncrementUnsetValueWithSimulatedRaceCondition()
+    {
+        $store = $this->getMockBuilder(DatabaseStore::class)->onlyMethods(['add'])->setConstructorArgs($this->getMocks())->getMock();
+        $table = Double::for(Builder::class);
+        $cache = new stdClass;
+
+        $cache->value = serialize(1);
+        $cache->expiration = time() + 60;
+
+        $store->getConnection()->expects('transaction')->with(Argument::type(Closure::class))->times(2)->resolves(function ($closure) {
+            return $closure();
+        });
+        $store->getConnection()->expects('table')->with('table')->times(3)->returns($table);
+        $table->expects('where')->with('key', 'prefixfoo')->times(3)->returns($table);
+        $table->expects('lockForUpdate')->times(2)->returns($table);
+        $table->expects('first')->times(2)->returns(null, $cache);
+        $store->expects($this->once())->method('add')->with('foo', 1, 315360000)->willReturn(false);
+        $table->expects('update')->with(['value' => serialize(2)])->returns(1);
+
+        $this->assertSame(2, $store->increment('foo'));
+    }
+
+    public function testIncrementUnsetValueThatCannotBeAdded()
+    {
+        $store = $this->getMockBuilder(DatabaseStore::class)->onlyMethods(['add'])->setConstructorArgs($this->getMocks())->getMock();
+        $table = Double::for(Builder::class);
+
+        $store->getConnection()->expects('transaction')->with(Argument::type(Closure::class))->times(2)->resolves(function ($closure) {
+            return $closure();
+        });
+        $store->getConnection()->expects('table')->with('table')->times(2)->returns($table);
+        $table->expects('where')->with('key', 'prefixfoo')->times(2)->returns($table);
+        $table->expects('lockForUpdate')->times(2)->returns($table);
+        $table->expects('first')->times(2)->returns(null);
+        $store->expects($this->exactly(2))->method('add')->with('foo', 1, 315360000)->willReturn(false);
+
+        $this->assertFalse($store->increment('foo'));
+    }
+
+    public function testIncrementWithNonNumericValue()
     {
         $store = $this->getStore();
         $table = Double::for(Builder::class);
         $cache = new stdClass;
 
-        $store->getConnection()->expects('transaction')->with(Argument::type(Closure::class))->times(3)->resolves(function ($closure) {
+        $cache->value = serialize('bar');
+        $cache->expiration = time() + 60;
+
+        $store->getConnection()->expects('transaction')->with(Argument::type(Closure::class))->resolves(function ($closure) {
             return $closure();
         });
-        $store->getConnection()->expects('table')->with('table')->times(4)->returns($table);
-        $table->expects('where')->with('key', 'prefixfoo')->times(2)->returns($table);
-        $table->expects('where')->with('key', 'prefixbar')->times(2)->returns($table);
-        $table->expects('lockForUpdate')->times(3)->returns($table);
-        $table->expects('first')->times(3)->returns(null, $cache, $cache);
-        $table->expects('update')->with(['value' => serialize(2)]);
+        $store->getConnection()->expects('table')->with('table')->returns($table);
+        $table->expects('where')->with('key', 'prefixfoo')->returns($table);
+        $table->expects('lockForUpdate')->returns($table);
+        $table->expects('first')->returns($cache);
 
-        $this->assertFalse($store->decrement('foo'));
+        $this->assertFalse($store->increment('foo'));
+    }
+
+    public function testIncrementExistingValue()
+    {
+        $store = $this->getStore();
+        $table = Double::for(Builder::class);
+        $cache = new stdClass;
+
+        $cache->value = serialize(2);
+        $cache->expiration = time() + 60;
+
+        $store->getConnection()->expects('transaction')->with(Argument::type(Closure::class))->resolves(function ($closure) {
+            return $closure();
+        });
+        $store->getConnection()->expects('table')->with('table')->times(2)->returns($table);
+        $table->expects('where')->with('key', 'prefixfoo')->times(2)->returns($table);
+        $table->expects('lockForUpdate')->returns($table);
+        $table->expects('first')->returns($cache);
+        $table->expects('update')->with(['value' => serialize(3)])->returns(1);
+
+        $this->assertSame(3, $store->increment('foo'));
+    }
+
+    public function testIncrementExpiredValue()
+    {
+        $store = $this->getMockBuilder(DatabaseStore::class)->onlyMethods(['getTime'])->setConstructorArgs($this->getMocks())->getMock();
+        $table = Double::for(Builder::class);
+        $cache = new stdClass;
+
+        $cache->value = serialize(5);
+        $cache->expiration = 100;
+
+        $store->getConnection()->expects('transaction')->with(Argument::type(Closure::class))->resolves(function ($closure) {
+            return $closure();
+        });
+        $store->getConnection()->expects('table')->with('table')->times(2)->returns($table);
+        $store->expects($this->exactly(2))->method('getTime')->willReturn(100);
+        $table->expects('where')->with('key', 'prefixfoo')->times(2)->returns($table);
+        $table->expects('lockForUpdate')->returns($table);
+        $table->expects('first')->returns($cache);
+        $table->expects('update')->with(['value' => serialize(1), 'expiration' => 100 + 315360000])->returns(1);
+
+        $this->assertSame(1, $store->increment('foo'));
+    }
+
+    public function testDecrementUnsetValue()
+    {
+        $store = $this->getMockBuilder(DatabaseStore::class)->onlyMethods(['add'])->setConstructorArgs($this->getMocks())->getMock();
+        $table = Double::for(Builder::class);
+
+        $store->getConnection()->expects('transaction')->with(Argument::type(Closure::class))->resolves(function ($closure) {
+            return $closure();
+        });
+        $store->getConnection()->expects('table')->with('table')->returns($table);
+        $table->expects('where')->with('key', 'prefixfoo')->returns($table);
+        $table->expects('lockForUpdate')->returns($table);
+        $table->expects('first')->returns(null);
+        $store->expects($this->once())->method('add')->with('foo', -1, 315360000)->willReturn(true);
+
+        $this->assertSame(-1, $store->decrement('foo'));
+    }
+
+    public function testDecrementWithNonNumericValue()
+    {
+        $store = $this->getStore();
+        $table = Double::for(Builder::class);
+        $cache = new stdClass;
 
         $cache->value = serialize('bar');
+        $cache->expiration = time() + 60;
+
+        $store->getConnection()->expects('transaction')->with(Argument::type(Closure::class))->resolves(function ($closure) {
+            return $closure();
+        });
+        $store->getConnection()->expects('table')->with('table')->returns($table);
+        $table->expects('where')->with('key', 'prefixfoo')->returns($table);
+        $table->expects('lockForUpdate')->returns($table);
+        $table->expects('first')->returns($cache);
+
         $this->assertFalse($store->decrement('foo'));
+    }
+
+    public function testDecrementExistingValue()
+    {
+        $store = $this->getStore();
+        $table = Double::for(Builder::class);
+        $cache = new stdClass;
 
         $cache->value = serialize(3);
-        $this->assertEquals(2, $store->decrement('bar'));
+        $cache->expiration = time() + 60;
+
+        $store->getConnection()->expects('transaction')->with(Argument::type(Closure::class))->resolves(function ($closure) {
+            return $closure();
+        });
+        $store->getConnection()->expects('table')->with('table')->times(2)->returns($table);
+        $table->expects('where')->with('key', 'prefixbar')->times(2)->returns($table);
+        $table->expects('lockForUpdate')->returns($table);
+        $table->expects('first')->returns($cache);
+        $table->expects('update')->with(['value' => serialize(2)])->returns(1);
+
+        $this->assertSame(2, $store->decrement('bar'));
     }
 
     public function testTouchExtendsTtl()
