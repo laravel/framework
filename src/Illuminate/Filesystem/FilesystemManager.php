@@ -266,6 +266,14 @@ class FilesystemManager implements FactoryContract
     }
 
     /**
+     * Determine if a disk configuration retains file visibility when copying.
+     */
+    protected function retainsVisibility(array $config): bool
+    {
+        return (bool) ($config['retain_visibility'] ?? ! str_contains($config['endpoint'] ?? '', 'r2.cloudflarestorage.com'));
+    }
+
+    /**
      * Create a read-through filesystem driver.
      *
      * @return \Illuminate\Contracts\Filesystem\Filesystem
@@ -290,11 +298,15 @@ class FilesystemManager implements FactoryContract
             ? $this->build($config['fallback'])
             : $this->disk($config['fallback']);
 
+        $config['retain_visibility'] ??= $this->retainsVisibility($primary->getConfig())
+            && $this->retainsVisibility($fallback->getConfig());
+
         $adapter = new ReadThroughFilesystemAdapter(
             $primary->getDriver(),
             $fallback->getDriver(),
             $config['throw_on_promotion_failure'] ?? false,
             $config['copy'] ?? true,
+            $config['retain_visibility'],
         );
 
         return new ReadThroughFilesystem(

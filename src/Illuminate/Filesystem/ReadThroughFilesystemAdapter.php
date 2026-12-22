@@ -23,6 +23,7 @@ class ReadThroughFilesystemAdapter implements FilesystemAdapter
         protected FilesystemOperator $fallback,
         protected bool $throwOnPromotionFailure = false,
         protected bool $copy = true,
+        protected bool $retainVisibility = true,
     ) {
     }
 
@@ -274,7 +275,7 @@ class ReadThroughFilesystemAdapter implements FilesystemAdapter
         $options = $config->toArray();
 
         if ($config->get(Config::OPTION_RETAIN_VISIBILITY, true) && ! isset($options[Config::OPTION_VISIBILITY])) {
-            $options = array_replace($options, $this->fallbackVisibilityOptions($source));
+            $options[Config::OPTION_VISIBILITY] = $this->fallback->visibility($source);
         }
 
         $stream = $this->fallback->readStream($source);
@@ -289,12 +290,16 @@ class ReadThroughFilesystemAdapter implements FilesystemAdapter
     }
 
     /**
-     * Get the write options that preserve the visibility of a file on the fallback filesystem.
+     * Get the write options that preserve the visibility of a file being promoted from the fallback filesystem.
      *
      * @return array{visibility?: string}
      */
     protected function fallbackVisibilityOptions(string $path): array
     {
+        if (! $this->retainVisibility) {
+            return [];
+        }
+
         try {
             return [Config::OPTION_VISIBILITY => $this->fallback->visibility($path)];
         } catch (FilesystemException) {

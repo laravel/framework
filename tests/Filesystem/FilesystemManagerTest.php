@@ -9,10 +9,17 @@ use GuzzleHttp\Psr7\Response;
 use Illuminate\Contracts\Filesystem\Filesystem as FilesystemContract;
 use Illuminate\Filesystem\Filesystem;
 use Illuminate\Filesystem\FilesystemManager;
+use Illuminate\Filesystem\ReadThroughFilesystemAdapter;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Carbon;
 use InvalidArgumentException;
+use League\Flysystem\FileAttributes;
+use League\Flysystem\Filesystem as Flysystem;
+use League\Flysystem\Local\LocalFilesystemAdapter;
+use League\Flysystem\UnableToCopyFile;
+use League\Flysystem\UnableToMoveFile;
 use League\Flysystem\UnableToReadFile;
+use League\Flysystem\UnableToRetrieveMetadata;
 use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
 use PHPUnit\Framework\Attributes\TestWith;
 use PHPUnit\Framework\TestCase;
@@ -781,6 +788,79 @@ class FilesystemManagerTest extends TestCase
 
         $driver->copy('source.txt', 'not-retained.txt', ['retain_visibility' => false]);
         $this->assertSame('public', $primary->getVisibility('not-retained.txt'));
+    }
+
+    #[RequiresOperatingSystem('Linux|Darwin')]
+    public function testReadThroughDisksDoNotRetainFallbackVisibilityWhenDisabled(): void
+    {
+        $filesystem = $this->readThroughFilesystemManager(['retain_visibility' => false], ['visibility' => 'public']);
+        $primary = $filesystem->disk('primary');
+        $fallback = $filesystem->disk('fallback');
+        $readThrough = $filesystem->disk('read-through');
+
+        $fallback->put('promoted.txt', 'contents', 'private');
+        $fallback->put('copy.txt', 'contents', 'private');
+
+        $this->assertSame('contents', $readThrough->get('promoted.txt'));
+        $this->assertSame('public', $primary->getVisibility('promoted.txt'));
+
+        $this->assertTrue($readThrough->copy('copy.txt', 'copied.txt'));
+        $this->assertSame('public', $primary->getVisibility('copied.txt'));
+    }
+
+    #[TestWith(['primary'])]
+    #[TestWith(['fallback'])]
+    #[RequiresOperatingSystem('Linux|Darwin')]
+    public function testReadThroughDisksInheritDisabledVisibilityRetentionFromTheirDisks(string $disk): void
+    {
+        $filesystem = $this->readThroughFilesystemManager(
+            [],
+            ['visibility' => 'public', ...($disk === 'primary' ? ['retain_visibility' => false] : [])],
+            $disk === 'fallback' ? ['retain_visibility' => false] : [],
+        );
+        $primary = $filesystem->disk('primary');
+        $fallback = $filesystem->disk('fallback');
+        $readThrough = $filesystem->disk('read-through');
+
+        $fallback->put('promoted.txt', 'contents', 'private');
+
+        $this->assertSame('contents', $readThrough->get('promoted.txt'));
+        $this->assertSame('public', $primary->getVisibility('promoted.txt'));
+    }
+
+    #[RequiresOperatingSystem('Linux|Darwin')]
+    public function testReadThroughDisksFailToCopyOrMoveFallbackFilesWhenVisibilityCannotBeRetrieved(): void
+    {
+        $primary = new Flysystem(new LocalFilesystemAdapter($this->temporaryDirectory('primary')));
+        $fallbackRoot = $this->temporaryDirectory('fallback');
+        $fallback = new Flysystem(new class($fallbackRoot) extends LocalFilesystemAdapter
+        {
+            public function visibility(string $path): FileAttributes
+            {
+                throw UnableToRetrieveMetadata::visibility($path);
+            }
+        });
+        $readThrough = new Flysystem(new ReadThroughFilesystemAdapter($primary, $fallback));
+
+        $fallback->write('source.txt', 'contents');
+
+        try {
+            $readThrough->copy('source.txt', 'copied.txt');
+            $this->fail('Expected the copy to fail.');
+        } catch (UnableToCopyFile) {
+            $this->assertFalse($primary->fileExists('copied.txt'));
+        }
+
+        try {
+            $readThrough->move('source.txt', 'moved.txt');
+            $this->fail('Expected the move to fail.');
+        } catch (UnableToMoveFile) {
+            $this->assertFalse($primary->fileExists('moved.txt'));
+            $this->assertTrue($fallback->fileExists('source.txt'));
+        }
+
+        $this->assertSame('contents', $readThrough->read('source.txt'));
+        $this->assertTrue($primary->fileExists('source.txt'));
     }
 
     public function testReadThroughDisksDelegateUrlsToTheDiskContainingTheFile(): void
