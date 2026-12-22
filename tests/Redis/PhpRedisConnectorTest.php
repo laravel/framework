@@ -530,6 +530,20 @@ class PhpRedisConnectorTest extends TestCase
     }
 
     #[RequiresPhpExtension('redis')]
+    public function testConnectionAutomaticallyRetriesSetexAfterRebuildingItsClient(): void
+    {
+        $failedClient = $this->createMock(\Redis::class);
+        $failedClient->expects($this->once())->method('setex')->with('foo', 60, 'bar')->willThrowException(new RedisException('read error on connection'));
+
+        $healthyClient = $this->createMock(\Redis::class);
+        $healthyClient->expects($this->once())->method('setex')->with('foo', 60, 'bar')->willReturn(true);
+
+        $connection = new PhpRedisConnection($failedClient, fn () => $healthyClient);
+
+        $this->assertTrue($connection->command('setex', ['foo', 60, 'bar']));
+    }
+
+    #[RequiresPhpExtension('redis')]
     public function testConnectionDoesNotAutomaticallyRetryNonIdempotentWrite(): void
     {
         $failedClient = $this->createMock(\Redis::class);
