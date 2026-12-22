@@ -194,9 +194,15 @@ class UrlGenerator implements UrlGeneratorContract
             return '/';
         }
 
-        $basePath = parse_url($this->to('/'), PHP_URL_PATH) ?: '';
+        $basePath = rtrim(parse_url($this->to('/'), PHP_URL_PATH) ?: '', '/');
 
-        $previousPath = $basePath !== '/' ? preg_replace('#^'.preg_quote($basePath, '#').'#', '', $previousPath) : $previousPath;
+        if ($basePath !== '') {
+            if ($previousPath === $basePath) {
+                $previousPath = '/';
+            } elseif (str_starts_with($previousPath, $basePath.'/')) {
+                $previousPath = substr($previousPath, strlen($basePath));
+            }
+        }
 
         return rtrim($previousPath, '/') ?: '/';
     }

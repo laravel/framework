@@ -802,6 +802,14 @@ class RoutingUrlGeneratorTest extends TestCase
 
         $url->getRequest()->headers->set('referer', 'http://www.foo.com/subdir');
         $this->assertSame('/', $url->previousPath());
+
+        // A path that merely starts with the base path as a string prefix is
+        // not inside the base path and must not have the prefix stripped...
+        $url->getRequest()->headers->set('referer', 'http://www.foo.com/subdirectory/dashboard');
+        $this->assertSame('/subdirectory/dashboard', $url->previousPath());
+
+        $url->getRequest()->headers->set('referer', 'http://www.foo.com/subdir2/dashboard');
+        $this->assertSame('/subdir2/dashboard', $url->previousPath());
     }
 
     public function testRouteNotDefinedException(): void
