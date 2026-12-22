@@ -29,6 +29,13 @@ class BelongsToRelationship
     protected $resolved;
 
     /**
+     * The cached, resolved parent instance.
+     *
+     * @var \Illuminate\Database\Eloquent\Model|null
+     */
+    protected $resolvedInstance;
+
+    /**
      * Create a new "belongs to" relationship definition.
      *
      * @param  \Illuminate\Database\Eloquent\Factories\Factory|\Illuminate\Database\Eloquent\Model  $factory
@@ -72,11 +79,62 @@ class BelongsToRelationship
                     ? ($this->factory->getRandomRecycledModel($this->factory->modelName()) ?? $this->factory->create())
                     : $this->factory;
 
+                $this->resolvedInstance = $instance;
+
                 return $this->resolved = $key ? $instance->{$key} : $instance->getKey();
             }
 
             return $this->resolved;
         };
+    }
+
+    /**
+     * Set the resolved parent as the relationship on the given child model.
+     *
+     * @param  \Illuminate\Database\Eloquent\Model  $model
+     * @return void
+     */
+    public function associate(Model $model)
+    {
+        if ($this->resolvedInstance && $this->belongsToResolvedInstance($model)) {
+            $model->setRelation($this->relationship, $this->resolvedInstance);
+        }
+    }
+
+    /**
+     * Unset the resolved parent from the given child model if the child no longer belongs to it.
+     *
+     * @param  \Illuminate\Database\Eloquent\Model  $model
+     * @return void
+     */
+    public function dissociateIfChanged(Model $model)
+    {
+        if ($this->resolvedInstance &&
+            $model->relationLoaded($this->relationship) &&
+            $model->getRelation($this->relationship) === $this->resolvedInstance &&
+            ! $this->belongsToResolvedInstance($model)) {
+            $model->unsetRelation($this->relationship);
+        }
+    }
+
+    /**
+     * Determine if the given child model's keys point to the resolved parent.
+     *
+     * @param  \Illuminate\Database\Eloquent\Model  $model
+     * @return bool
+     */
+    protected function belongsToResolvedInstance(Model $model)
+    {
+        $relationship = $model->{$this->relationship}();
+
+        if ($relationship instanceof MorphTo &&
+            $model->getAttribute($relationship->getMorphType()) !== $this->resolvedInstance->getMorphClass()) {
+            return false;
+        }
+
+        $key = $relationship->getOwnerKeyName() ?? $this->resolvedInstance->getKeyName();
+
+        return $model->getAttribute($relationship->getForeignKeyName()) == $this->resolvedInstance->{$key};
     }
 
     /**

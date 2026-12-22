@@ -447,6 +447,161 @@ class DatabaseEloquentFactoryTest extends TestCase
         $this->assertCount(3, FactoryTestComment::all());
     }
 
+    public function test_belongs_to_relationship_with_existing_model_instance_sets_the_relation()
+    {
+        $user = FactoryTestUserFactory::new()->create();
+        $posts = FactoryTestPostFactory::times(2)->for($user, 'user')->create();
+
+        DB::connection()->enableQueryLog();
+
+        foreach ($posts as $post) {
+            $this->assertTrue($post->relationLoaded('user'));
+            $this->assertSame($user, $post->user);
+        }
+
+        $this->assertEmpty(DB::connection()->getQueryLog());
+    }
+
+    public function test_belongs_to_relationship_with_factory_sets_the_created_parent_as_the_relation()
+    {
+        $posts = FactoryTestPostFactory::times(2)->for(FactoryTestUserFactory::new(), 'user')->make();
+
+        $this->assertTrue($posts[0]->relationLoaded('user'));
+        $this->assertTrue($posts[0]->user->is(FactoryTestUser::sole()));
+        $this->assertSame($posts[0]->user, $posts[1]->user);
+    }
+
+    public function test_morph_to_relationship_with_existing_model_instance_sets_the_relation()
+    {
+        $post = FactoryTestPostFactory::new()->create();
+        $comment = FactoryTestCommentFactory::new()->for($post, 'commentable')->create();
+
+        $this->assertTrue($comment->relationLoaded('commentable'));
+        $this->assertSame($post, $comment->commentable);
+    }
+
+    public function test_belongs_to_relationship_sets_the_recycled_model_as_the_relation()
+    {
+        $user = FactoryTestUserFactory::new()->create();
+        $post = FactoryTestPostFactory::new()->for(FactoryTestUserFactory::new(), 'user')->recycle($user)->create();
+
+        $this->assertSame($user, $post->user);
+        $this->assertSame(1, FactoryTestUser::count());
+    }
+
+    public function test_belongs_to_relationship_is_not_set_when_a_state_changes_the_foreign_key()
+    {
+        [$user, $other] = FactoryTestUserFactory::times(2)->create();
+        $post = FactoryTestPostFactory::new()->for($user, 'user')->state(['user_id' => $other->id])->create();
+
+        $this->assertFalse($post->relationLoaded('user'));
+        $this->assertTrue($post->user->is($other));
+    }
+
+    public function test_belongs_to_relationship_is_not_set_when_an_after_making_callback_changes_the_foreign_key()
+    {
+        [$user, $other] = FactoryTestUserFactory::times(2)->create();
+        $post = FactoryTestPostFactory::new()
+            ->for($user, 'user')
+            ->afterMaking(fn ($post) => $post->user_id = $other->id)
+            ->create();
+
+        $this->assertFalse($post->relationLoaded('user'));
+        $this->assertTrue($post->user->is($other));
+    }
+
+    public function test_belongs_to_relationship_is_set_before_configured_after_making_callbacks()
+    {
+        $factory = new class extends FactoryTestPostFactory
+        {
+            public function configure()
+            {
+                return $this->afterMaking(fn ($post) => $post->title = $post->user->name);
+            }
+        };
+
+        $user = FactoryTestUserFactory::new()->create();
+
+        DB::connection()->enableQueryLog();
+
+        $posts = $factory::new()->count(2)->for($user, 'user')->make();
+
+        $this->assertEmpty(DB::connection()->getQueryLog());
+
+        foreach ($posts as $post) {
+            $this->assertSame($user, $post->user);
+            $this->assertSame($user->name, $post->title);
+        }
+    }
+
+    public function test_belongs_to_relationship_keeps_the_parent_associated_by_an_after_making_callback()
+    {
+        [$user, $other] = FactoryTestUserFactory::times(2)->create();
+        $post = FactoryTestPostFactory::new()
+            ->for($user, 'user')
+            ->afterMaking(fn ($post) => $post->user()->associate($other))
+            ->create();
+
+        $this->assertTrue($post->relationLoaded('user'));
+        $this->assertSame($other, $post->user);
+        $this->assertEquals($other->id, $post->user_id);
+    }
+
+    public function test_belongs_to_relationship_sets_an_unsaved_parent_saved_by_an_after_making_callback()
+    {
+        $user = FactoryTestUserFactory::new()->make();
+        $post = FactoryTestPostFactory::new()
+            ->for($user, 'user')
+            ->afterMaking(function ($post) {
+                $post->user->save();
+                $post->user()->associate($post->user);
+            })
+            ->create();
+
+        $this->assertTrue($post->relationLoaded('user'));
+        $this->assertSame($user, $post->user);
+    }
+
+    public function test_multiple_belongs_to_relationships_are_checked_independently_after_making()
+    {
+        [$user, $other] = FactoryTestUserFactory::times(2)->create();
+        $post = FactoryTestPostFactory::new()->for($user, 'user')->create();
+
+        $comment = FactoryTestCommentFactory::new()
+            ->for($post, 'commentable')
+            ->for($user, 'user')
+            ->afterMaking(fn ($comment) => $comment->user_id = $other->id)
+            ->create();
+
+        $this->assertSame($post, $comment->commentable);
+        $this->assertFalse($comment->relationLoaded('user'));
+        $this->assertTrue($comment->user->is($other));
+    }
+
+    public function test_morph_to_relationship_is_not_set_when_an_after_making_callback_changes_the_morph_type()
+    {
+        $user = FactoryTestUserFactory::new()->create();
+        $post = FactoryTestPostFactory::new()->for($user, 'user')->create();
+        $this->assertEquals($user->id, $post->id);
+
+        $comment = FactoryTestCommentFactory::new()
+            ->for($post, 'commentable')
+            ->afterMaking(fn ($comment) => $comment->commentable_type = $user->getMorphClass())
+            ->create();
+
+        $this->assertFalse($comment->relationLoaded('commentable'));
+        $this->assertTrue($comment->commentable->is($user));
+    }
+
+    public function test_belongs_to_relationship_does_not_affect_raw_attributes()
+    {
+        $user = FactoryTestUserFactory::new()->create();
+        $attributes = FactoryTestPostFactory::new()->for($user, 'user')->raw();
+
+        $this->assertSame($user->id, $attributes['user_id']);
+        $this->assertArrayNotHasKey('user', $attributes);
+    }
+
     public function test_belongs_to_many_relationship()
     {
         $users = FactoryTestUserFactory::times(3)
@@ -1333,6 +1488,11 @@ class FactoryTestComment extends Eloquent
     public function commentable()
     {
         return $this->morphTo();
+    }
+
+    public function user()
+    {
+        return $this->belongsTo(FactoryTestUser::class, 'user_id');
     }
 }
 
