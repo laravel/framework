@@ -37,6 +37,53 @@ class BladeTest extends TestCase
         $this->assertSame('Hello Taylor', Blade::render('Hello {{ $name }}', ['name' => 'Taylor']));
     }
 
+    public function test_class_directive_escapes_attribute_value(): void
+    {
+        $html = Blade::render('<div @class(["bg-$theme-500" => true, "font-bold"])></div>', [
+            'theme' => '"><script>alert(1)</script>',
+        ]);
+
+        $this->assertSame('<div class="bg-&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;-500 font-bold"></div>', $html);
+    }
+
+    public function test_class_directive_does_not_double_encode_escaped_values(): void
+    {
+        $html = Blade::render('<div @class([e($theme)])></div>', ['theme' => 'a&b']);
+
+        $this->assertSame('<div class="a&amp;b"></div>', $html);
+    }
+
+    public function test_style_directive_escapes_attribute_value(): void
+    {
+        $html = Blade::render('<div @style(["background-color: $color"])></div>', [
+            'color' => '"><script>alert(1)</script>',
+        ]);
+
+        $this->assertSame('<div style="background-color: &quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;;"></div>', $html);
+    }
+
+    public function test_style_directive_keeps_quoted_values_inside_attribute(): void
+    {
+        $html = Blade::render(<<<'BLADE'
+<div @style(['font-family: "Fira Code", monospace'])></div>
+BLADE);
+
+        $this->assertSame('<div style="font-family: &quot;Fira Code&quot;, monospace;"></div>', $html);
+    }
+
+    public function test_method_directive_escapes_attribute_value(): void
+    {
+        $this->assertSame(
+            '<input type="hidden" name="_method" value="PUT">',
+            Blade::render('@method("PUT")')
+        );
+
+        $this->assertSame(
+            '<input type="hidden" name="_method" value="&quot;&gt;&lt;script&gt;alert(1)&lt;/script&gt;">',
+            Blade::render('@method($method)', ['method' => '"><script>alert(1)</script>'])
+        );
+    }
+
     public function test_rendering_blade_long_maxpathlen_string(): void
     {
         $longString = str_repeat('a', PHP_MAXPATHLEN);
