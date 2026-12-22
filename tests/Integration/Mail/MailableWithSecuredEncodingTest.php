@@ -8,6 +8,7 @@ use Illuminate\Foundation\Auth\User;
 use Illuminate\Foundation\Testing\LazilyRefreshDatabase;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Markdown;
+use Illuminate\Notifications\Messages\MailMessage;
 use Orchestra\Testbench\Attributes\WithMigration;
 use Orchestra\Testbench\Factories\UserFactory;
 use PHPUnit\Framework\Attributes\DataProvider;
@@ -211,5 +212,30 @@ TABLE, false);
         yield 'single quote' => ["Taylor' onerror='alert(1)"];
         yield 'entities and ampersands' => ['Taylor &quot; &#39; &amp; & test'];
         yield 'markdown and html' => ['[Taylor] <example>'];
+    }
+
+    #[DataProvider('markdownActionTextDataProvider')]
+    public function testNotificationMarkdownActionTextIsEncodedInSubcopy($actionText)
+    {
+        $html = (string) (new MailMessage)
+            ->line('You have been invited to a team.')
+            ->action($actionText, 'https://laravel.com/accept')
+            ->render();
+
+        $xpath = $this->xpathFor($html);
+
+        $this->assertSame(0, $xpath->query('//img[contains(@src, "evil.example")]')->length);
+        $this->assertSame(0, $xpath->query('//a[contains(@href, "evil.example")]')->length);
+
+        $this->assertStringContainsString(
+            'If you\'re having trouble clicking the "'.$actionText.'" button',
+            $xpath->query('//table[contains(@class, "subcopy")]')->item(0)->textContent
+        );
+    }
+
+    public static function markdownActionTextDataProvider()
+    {
+        yield 'markdown link' => ['[View invite](https://evil.example)'];
+        yield 'markdown image' => ['![x](https://evil.example/t.gif)'];
     }
 }
