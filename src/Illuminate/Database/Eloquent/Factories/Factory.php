@@ -798,6 +798,17 @@ abstract class Factory
     }
 
     /**
+     * Prepend a new "after making" callback to the model definition.
+     *
+     * @param  \Closure(TModel): mixed  $callback
+     * @return static
+     */
+    public function prependAfterMaking(Closure $callback)
+    {
+        return $this->newInstance(['afterMaking' => (new Collection([$callback]))->concat($this->afterMaking)]);
+    }
+
+    /**
      * Add a new "after creating" callback to the model definition.
      *
      * @param  \Closure(TModel, \Illuminate\Database\Eloquent\Model|null): mixed  $callback
