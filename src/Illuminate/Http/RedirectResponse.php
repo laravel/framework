@@ -9,10 +9,10 @@ use Illuminate\Support\MessageBag;
 use Illuminate\Support\Str;
 use Illuminate\Support\Traits\ForwardsCalls;
 use Illuminate\Support\Traits\Macroable;
-use Illuminate\Support\Uri;
 use Illuminate\Support\ViewErrorBag;
 use Symfony\Component\HttpFoundation\File\UploadedFile as SymfonyUploadedFile;
 use Symfony\Component\HttpFoundation\RedirectResponse as BaseRedirectResponse;
+use Uri\WhatWg\Url;
 
 class RedirectResponse extends BaseRedirectResponse implements Responsable
 {
@@ -171,22 +171,32 @@ class RedirectResponse extends BaseRedirectResponse implements Responsable
 
     /**
      * Enforce that the redirect target must have the same host as the current request.
+     *
+     * The target is parsed with the WHATWG URL Standard, as browsers parse the "Location"
+     * header, and resolved against the current request URL. When the target is accepted,
+     * it is replaced by its serialized form without any user information.
      */
     public function enforceSameOrigin(
         string $fallback,
         bool $validateScheme = true,
         bool $validatePort = true,
     ): static {
-        $target = Uri::of($this->targetUrl);
-        $current = Uri::of($this->request->getSchemeAndHttpHost());
+        $current = Url::parse($this->request->getUri());
 
-        if ($target->host() !== $current->host() ||
-            ($validateScheme && $target->scheme() !== $current->scheme()) ||
-            ($validatePort && $target->port() !== $current->port())) {
-            $this->setTargetUrl($fallback);
+        $target = $current ? Url::parse($this->targetUrl, $current) : null;
+
+        if (is_null($target) ||
+            ! in_array($target->getScheme(), ['http', 'https'], true) ||
+            $target->getAsciiHost() !== $current->getAsciiHost() ||
+            ($validateScheme && $target->getScheme() !== $current->getScheme()) ||
+            ($validatePort && $target->getPort() !== $current->getPort())) {
+            return $this->setTargetUrl($fallback);
         }
 
-        return $this;
+        // User information must not be sent in an "http" or "https" Location (RFC 9110 §4.2.4).
+        return $this->setTargetUrl(
+            $target->withUsername(null)->withPassword(null)->toAsciiString()
+        );
     }
 
     /**
