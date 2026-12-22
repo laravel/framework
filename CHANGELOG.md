@@ -1,6 +1,22 @@
 # Release Notes for 12.x
 
-## [Unreleased](https://github.com/laravel/framework/compare/v12.77.0...12.x)
+## [Unreleased](https://github.com/laravel/framework/compare/v12.78.0...12.x)
+
+## [v12.78.0](https://github.com/laravel/framework/compare/v12.77.0...v12.78.0) - 2026-12-22
+
+* [12.x] Ignore the laravel/pint security advisory in Composer audit by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62940
+* [12.x] Only match the query string in except and CORS path patterns when the pattern has one by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62939
+* [12.x] Compare dates against wildcard fields as field values by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62929
+* [12.x] Speed up Rule::forEach wildcard expansion on large arrays by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62907
+* [12.x] Read signed URL `expires` from each raw query parameter by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62811
+* [12.x] Group cached values in in_array validation by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62933
+* [12.x] Backport DatabaseMigrationRefreshCommandTest by [@jackbayliss](https://github.com/jackbayliss) in https://github.com/laravel/framework/pull/62995
+* [12.x] Sorting file serve URIs by [@finagin](https://github.com/finagin) in https://github.com/laravel/framework/pull/63000
+* [12.x] Collapse leading slashes in URL::current() by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/63069
+* [12.x] Escape `@class`, `@style` and `@method` attribute values by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/63092
+* [12.x] Escape action text in notification mail subcopy by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/63090
+* [12.x] Report Cloud exceptions through every resolved exception handler by [@sbourouis](https://github.com/sbourouis) in https://github.com/laravel/framework/pull/63081
+* [12.x] Fix file validation bypass with non-empty input field collisions by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62713
 
 ## [v12.77.0](https://github.com/laravel/framework/compare/v12.76.0...v12.77.0) - 2026-12-10
 
