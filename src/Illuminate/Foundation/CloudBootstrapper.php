@@ -253,18 +253,10 @@ class CloudBootstrapper
                 $config,
             ));
 
-            // Defer registration of the reporter until exception handler is resolved...
-            $reportableRegistered = false;
-
-            $registerReporter = function ($handler) use ($exceptionReporter, &$reportableRegistered) {
-                if ($reportableRegistered) {
-                    return;
-                }
-
+            // Register the reporter with every resolved handler, as Octane resolves a new handler per request...
+            $registerReporter = function ($handler) use ($exceptionReporter) {
                 try {
                     $handler->reportable($exceptionReporter);
-
-                    $reportableRegistered = true;
                 } catch (Throwable) {
                     //
                 }
