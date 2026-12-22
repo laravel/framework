@@ -26,6 +26,12 @@ trait ValidatesRequests
             $validator = $this->getValidationFactory()->make($request->all(), $validator);
         }
 
+        $validator->after(function ($validator) use ($request) {
+            foreach ($request->inputFileCollisions() as $key) {
+                $validator->addFailure($key, 'uploaded');
+            }
+        });
+
         if ($request->isPrecognitive()) {
             $validator->after(Precognition::afterValidationHook($request))
                 ->setRules(
@@ -53,6 +59,12 @@ trait ValidatesRequests
         $validator = $this->getValidationFactory()->make(
             $request->all(), $rules, $messages, $attributes
         );
+
+        $validator->after(function ($validator) use ($request) {
+            foreach ($request->inputFileCollisions() as $key) {
+                $validator->addFailure($key, 'uploaded');
+            }
+        });
 
         if ($request->isPrecognitive()) {
             $validator->after(Precognition::afterValidationHook($request))
