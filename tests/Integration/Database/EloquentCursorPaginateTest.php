@@ -178,6 +178,51 @@ class EloquentCursorPaginateTest extends DatabaseTestCase
         );
     }
 
+    public function testPaginationWithOrWhereClause(): void
+    {
+        TestPost::fillAndInsert([
+            ['title' => 'Laravel', 'user_id' => 1],
+            ['title' => 'Other', 'user_id' => 2],
+            ['title' => 'Laravel', 'user_id' => 1],
+            ['title' => 'Other', 'user_id' => 2],
+            ['title' => 'Laravel', 'user_id' => 1],
+            ['title' => 'Other', 'user_id' => 3],
+        ]);
+
+        $query = TestPost::query()->where('title', 'Laravel')->orWhere('user_id', 2)->orderBy('id');
+
+        $first = $query->clone()->cursorPaginate(2);
+        $second = $query->clone()->cursorPaginate(2, cursor: $first->nextCursor());
+        $third = $query->clone()->cursorPaginate(2, cursor: $second->nextCursor());
+        $previous = $query->clone()->cursorPaginate(2, cursor: $third->previousCursor());
+
+        $this->assertSame([1, 2], $first->pluck('id')->all());
+        $this->assertSame([3, 4], $second->pluck('id')->all());
+        $this->assertSame([5], $third->pluck('id')->all());
+        $this->assertFalse($third->hasMorePages());
+        $this->assertSame([3, 4], $previous->pluck('id')->all());
+    }
+
+    public function testPaginationWithOrWhereClausesInUnion(): void
+    {
+        TestPost::fillAndInsert([
+            ['title' => 'Laravel', 'user_id' => 1],
+            ['title' => 'Other', 'user_id' => 2],
+            ['title' => 'Laravel', 'user_id' => 3],
+            ['title' => 'Other', 'user_id' => 4],
+        ]);
+
+        $query = fn () => TestPost::query()->where('user_id', 1)->orWhere('user_id', 2)->unionAll(
+            TestPost::query()->where('user_id', 3)->orWhere('user_id', 4)
+        )->orderBy('id');
+
+        $first = $query()->cursorPaginate(3);
+        $second = $query()->cursorPaginate(3, cursor: $first->nextCursor());
+
+        $this->assertSame([1, 2, 3], $first->pluck('id')->all());
+        $this->assertSame([4], $second->pluck('id')->all());
+    }
+
     public function testPaginationWithMultipleUnionAndMultipleWhereClauses(): void
     {
         TestPost::fillAndInsert([
