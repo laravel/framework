@@ -808,15 +808,21 @@ class FilesystemManagerTest extends TestCase
         $this->assertSame('public', $primary->getVisibility('copied.txt'));
     }
 
-    #[TestWith(['primary'])]
-    #[TestWith(['fallback'])]
+    #[TestWith([[], ['retain_visibility' => false], [], 'public'])]
+    #[TestWith([[], [], ['retain_visibility' => false], 'public'])]
+    #[TestWith([[], [], ['endpoint' => 'https://account.r2.cloudflarestorage.com'], 'public'])]
+    #[TestWith([['retain_visibility' => true], [], ['retain_visibility' => false], 'private'])]
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testReadThroughDisksInheritDisabledVisibilityRetentionFromTheirDisks(string $disk): void
-    {
+    public function testReadThroughDisksInheritDisabledVisibilityRetentionFromTheirDisks(
+        array $readThroughConfig,
+        array $primaryConfig,
+        array $fallbackConfig,
+        string $expectedVisibility,
+    ): void {
         $filesystem = $this->readThroughFilesystemManager(
-            [],
-            ['visibility' => 'public', ...($disk === 'primary' ? ['retain_visibility' => false] : [])],
-            $disk === 'fallback' ? ['retain_visibility' => false] : [],
+            $readThroughConfig,
+            ['visibility' => 'public', ...$primaryConfig],
+            $fallbackConfig,
         );
         $primary = $filesystem->disk('primary');
         $fallback = $filesystem->disk('fallback');
@@ -825,7 +831,7 @@ class FilesystemManagerTest extends TestCase
         $fallback->put('promoted.txt', 'contents', 'private');
 
         $this->assertSame('contents', $readThrough->get('promoted.txt'));
-        $this->assertSame('public', $primary->getVisibility('promoted.txt'));
+        $this->assertSame($expectedVisibility, $primary->getVisibility('promoted.txt'));
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]

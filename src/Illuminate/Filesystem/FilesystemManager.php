@@ -267,6 +267,8 @@ class FilesystemManager implements FactoryContract
 
     /**
      * Determine if a disk configuration retains file visibility when copying.
+     *
+     * Cloudflare R2 does not support object ACLs, so its disks never retain visibility.
      */
     protected function retainsVisibility(array $config): bool
     {
@@ -298,15 +300,17 @@ class FilesystemManager implements FactoryContract
             ? $this->build($config['fallback'])
             : $this->disk($config['fallback']);
 
-        $config['retain_visibility'] ??= $this->retainsVisibility($primary->getConfig())
-            && $this->retainsVisibility($fallback->getConfig());
+        if (! isset($config['retain_visibility']) &&
+            (! $this->retainsVisibility($primary->getConfig()) || ! $this->retainsVisibility($fallback->getConfig()))) {
+            $config['retain_visibility'] = false;
+        }
 
         $adapter = new ReadThroughFilesystemAdapter(
             $primary->getDriver(),
             $fallback->getDriver(),
             $config['throw_on_promotion_failure'] ?? false,
             $config['copy'] ?? true,
-            $config['retain_visibility'],
+            $this->retainsVisibility($config),
         );
 
         return new ReadThroughFilesystem(
@@ -413,7 +417,7 @@ class FilesystemManager implements FactoryContract
             $adapter = new PathPrefixedAdapter($adapter, $config['prefix']);
         }
 
-        if (str_contains($config['endpoint'] ?? '', 'r2.cloudflarestorage.com')) {
+        if (! $this->retainsVisibility($config)) {
             $config['retain_visibility'] = false;
         }
 
