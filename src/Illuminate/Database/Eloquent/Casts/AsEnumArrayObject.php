@@ -6,8 +6,13 @@ use BackedEnum;
 use Illuminate\Contracts\Database\Eloquent\Castable;
 use Illuminate\Contracts\Database\Eloquent\CastsAttributes;
 use Illuminate\Support\Collection;
+use JsonException;
 
+use function constant;
 use function Illuminate\Support\enum_value;
+use function is_array;
+use function is_int;
+use function is_string;
 
 class AsEnumArrayObject implements Castable
 {
@@ -55,6 +60,18 @@ class AsEnumArrayObject implements Castable
             {
                 if ($value === null) {
                     return [$key => null];
+                }
+
+                if ($value instanceof ArrayObject && isset($attributes[$key]) && ! array_is_list($value->getArrayCopy())) {
+                    try {
+                        $current = Json::decode($attributes[$key]);
+                    } catch (JsonException) {
+                        $current = null;
+                    }
+
+                    if ($current === $this->serialize($model, $key, $value, $attributes)) {
+                        return [$key => $attributes[$key]];
+                    }
                 }
 
                 $storable = [];

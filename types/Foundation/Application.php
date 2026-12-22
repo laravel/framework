@@ -22,9 +22,9 @@ assertType('mixed', $app->makeWith('foo'));
 assertType('Illuminate\Config\Repository', $app->makeWith(Repository::class));
 
 assertType('Illuminate\Config\Repository', $app->build(Repository::class));
-assertType('Illuminate\Config\Repository', $app->build(function (Application $app, array $parameters) {
+assertType('Illuminate\Config\Repository', $app->build(function (Application $app, array $parameters): Repository {
     return new Repository($parameters);
 }));
-assertType('stdClass', $app->build(function () {
+assertType('stdClass', $app->build(function (): stdClass {
     return new stdClass();
 }));

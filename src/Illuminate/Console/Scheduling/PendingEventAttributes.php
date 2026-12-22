@@ -2,6 +2,8 @@
 
 namespace Illuminate\Console\Scheduling;
 
+use function in_array;
+
 /**
  * @mixin \Illuminate\Console\Scheduling\Schedule
  */

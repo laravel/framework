@@ -14,7 +14,7 @@ use Orchestra\Testbench\TestCase;
 
 class RequirePasswordTest extends TestCase
 {
-    public function testItCanGenerateDefinitionViaStaticMethod()
+    public function testItCanGenerateDefinitionViaStaticMethod(): void
     {
         $signature = (string) RequirePassword::using('route.name');
         $this->assertSame('Illuminate\Auth\Middleware\RequirePassword:route.name', $signature);
@@ -26,7 +26,7 @@ class RequirePasswordTest extends TestCase
         $this->assertSame('Illuminate\Auth\Middleware\RequirePassword:,100', $signature);
     }
 
-    public function testUserSeesTheWantedPageIfThePasswordWasRecentlyConfirmed()
+    public function testUserSeesTheWantedPageIfThePasswordWasRecentlyConfirmed(): void
     {
         $this->withoutExceptionHandling();
 
@@ -43,7 +43,7 @@ class RequirePasswordTest extends TestCase
         $response->assertSeeText('foobar');
     }
 
-    public function testUserIsRedirectedToThePasswordConfirmRouteIfThePasswordWasNotRecentlyConfirmed()
+    public function testUserIsRedirectedToThePasswordConfirmRouteIfThePasswordWasNotRecentlyConfirmed(): void
     {
         $this->withoutExceptionHandling();
 
@@ -64,7 +64,7 @@ class RequirePasswordTest extends TestCase
         $response->assertRedirect($this->app->make(UrlGenerator::class)->route('password.confirm'));
     }
 
-    public function testUserIsRedirectedToACustomRouteIfThePasswordWasNotRecentlyConfirmedAndTheCustomRouteIsSpecified()
+    public function testUserIsRedirectedToACustomRouteIfThePasswordWasNotRecentlyConfirmedAndTheCustomRouteIsSpecified(): void
     {
         $this->withoutExceptionHandling();
 
@@ -85,7 +85,7 @@ class RequirePasswordTest extends TestCase
         $response->assertRedirect($this->app->make(UrlGenerator::class)->route('my-password.confirm'));
     }
 
-    public function testPrefersJsonReturnsJsonResponseForWildcardAcceptInsteadOfRedirecting()
+    public function testPrefersJsonReturnsJsonResponseForWildcardAcceptInsteadOfRedirecting(): void
     {
         $this->withoutExceptionHandling();
 
@@ -105,7 +105,7 @@ class RequirePasswordTest extends TestCase
         $response->assertJson(['message' => 'Password confirmation required.']);
     }
 
-    public function testPrefersJsonStillRedirectsWhenAcceptIsExplicitHtml()
+    public function testPrefersJsonStillRedirectsWhenAcceptIsExplicitHtml(): void
     {
         $this->withoutExceptionHandling();
 
@@ -128,7 +128,7 @@ class RequirePasswordTest extends TestCase
         $response->assertRedirect($this->app->make(UrlGenerator::class)->route('password.confirm'));
     }
 
-    public function testAuthPasswordTimeoutIsConfigurable()
+    public function testAuthPasswordTimeoutIsConfigurable(): void
     {
         $this->withoutExceptionHandling();
 

@@ -22,7 +22,6 @@ trait RoutesNotifications
      * Send the given notification immediately.
      *
      * @param  mixed  $instance
-     * @param  array|null  $channels
      * @return void
      */
     public function notifyNow($instance, ?array $channels = null)

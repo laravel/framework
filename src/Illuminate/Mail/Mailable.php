@@ -33,6 +33,15 @@ use Symfony\Component\Mailer\Header\MetadataHeader;
 use Symfony\Component\Mailer\Header\TagHeader;
 use Symfony\Component\Mime\Address;
 
+use function call_user_func;
+use function count;
+use function in_array;
+use function is_array;
+use function is_int;
+use function is_null;
+use function is_object;
+use function is_string;
+
 class Mailable implements MailableContract, Renderable
 {
     use Conditionable, ForwardsCalls, Localizable, ReadsClassAttributes, Tappable, Macroable {
@@ -208,7 +217,7 @@ class Mailable implements MailableContract, Renderable
                 ? $mailer->mailer($this->mailer)
                 : $mailer;
 
-            return $mailer->send($this->buildView(), $this->buildViewData(), function ($message) {
+            return $mailer->send($this->buildView(), $this->buildViewData(), function ($message): void {
                 $this->buildFrom($message)
                     ->buildRecipients($message)
                     ->buildSubject($message)
@@ -223,7 +232,6 @@ class Mailable implements MailableContract, Renderable
     /**
      * Queue the message for sending.
      *
-     * @param  \Illuminate\Contracts\Queue\Factory  $queue
      * @return mixed
      */
     public function queue(Queue $queue)
@@ -255,7 +263,6 @@ class Mailable implements MailableContract, Renderable
      * Deliver the queued message after (n) seconds.
      *
      * @param  \DateTimeInterface|\DateInterval|int  $delay
-     * @param  \Illuminate\Contracts\Queue\Factory  $queue
      * @return mixed
      */
     public function later($delay, Queue $queue)
@@ -397,7 +404,7 @@ class Mailable implements MailableContract, Renderable
     protected function additionalMessageData(): array
     {
         return [
-            '__laravel_mailable' => get_class($this),
+            '__laravel_mailable' => static::class,
         ];
     }
 
@@ -444,7 +451,7 @@ class Mailable implements MailableContract, Renderable
      */
     protected function markdownRenderer()
     {
-        return tap(Container::getInstance()->make(Markdown::class), function ($markdown) {
+        return tap(Container::getInstance()->make(Markdown::class), function ($markdown): void {
             $markdown->theme($this->theme ?: Container::getInstance()->get(ConfigRepository::class)->get(
                 'mail.markdown.theme', 'default')
             );
@@ -616,7 +623,7 @@ class Mailable implements MailableContract, Renderable
      */
     public function priority($level = 3)
     {
-        $this->callbacks[] = static function ($message) use ($level) {
+        $this->callbacks[] = static function ($message) use ($level): void {
             $message->priority($level);
         };
 
@@ -808,7 +815,7 @@ class Mailable implements MailableContract, Renderable
     {
         if (is_array($recipient)) {
             if (array_values($recipient) === $recipient) {
-                return (object) array_map(function ($email) {
+                return (object) array_map(function ($email): array {
                     return ['email' => $email];
                 }, $recipient);
             }
@@ -852,7 +859,7 @@ class Mailable implements MailableContract, Renderable
             return true;
         }
 
-        return (new Collection($this->{$property}))->contains(function ($actual) use ($expected) {
+        return (new Collection($this->{$property}))->contains(function ($actual) use ($expected): bool {
             if (! isset($expected['name'])) {
                 return $actual['address'] == $expected['address'];
             }
@@ -867,9 +874,8 @@ class Mailable implements MailableContract, Renderable
      * @param  string  $address
      * @param  string|null  $name
      * @param  string  $property
-     * @return bool
      */
-    private function hasEnvelopeRecipient($address, $name, $property)
+    private function hasEnvelopeRecipient($address, $name, $property): bool
     {
         return method_exists($this, 'envelope') && match ($property) {
             'from' => $this->envelope()->isFrom($address, $name),
@@ -909,7 +915,6 @@ class Mailable implements MailableContract, Renderable
      * Set the Markdown template for the message.
      *
      * @param  string  $view
-     * @param  array  $data
      * @return $this
      */
     public function markdown($view, array $data = [])
@@ -924,7 +929,6 @@ class Mailable implements MailableContract, Renderable
      * Set the view and view data for the message.
      *
      * @param  string  $view
-     * @param  array  $data
      * @return $this
      */
     public function view($view, array $data = [])
@@ -952,7 +956,6 @@ class Mailable implements MailableContract, Renderable
      * Set the plain text view for the message.
      *
      * @param  string  $textView
-     * @param  array  $data
      * @return $this
      */
     public function text($textView, array $data = [])
@@ -985,7 +988,6 @@ class Mailable implements MailableContract, Renderable
      * Attach a file to the message.
      *
      * @param  string|\Illuminate\Contracts\Mail\Attachable|\Illuminate\Mail\Attachment  $file
-     * @param  array  $options
      * @return $this
      */
     public function attach($file, array $options = [])
@@ -1029,7 +1031,6 @@ class Mailable implements MailableContract, Renderable
      * Determine if the mailable has the given attachment.
      *
      * @param  string|\Illuminate\Contracts\Mail\Attachable|\Illuminate\Mail\Attachment  $file
-     * @param  array  $options
      * @return bool
      */
     public function hasAttachment($file, array $options = [])
@@ -1044,7 +1045,7 @@ class Mailable implements MailableContract, Renderable
 
         if ($file instanceof Attachment) {
             $parts = $file->attachWith(
-                fn ($path) => [$path, [
+                fn ($path): array => [$path, [
                     'as' => $options['as'] ?? $file->as,
                     'mime' => $options['mime'] ?? $file->mime,
                 ]],
@@ -1061,7 +1062,7 @@ class Mailable implements MailableContract, Renderable
         }
 
         return (new Collection($this->attachments))->contains(
-            fn ($attachment) => $attachment['file'] === $file && array_filter($attachment['options']) === array_filter($options)
+            fn ($attachment): bool => $attachment['file'] === $file && array_filter($attachment['options']) === array_filter($options)
         );
     }
 
@@ -1070,9 +1071,8 @@ class Mailable implements MailableContract, Renderable
      *
      * @param  \Illuminate\Mail\Attachment  $attachment
      * @param  array  $options
-     * @return bool
      */
-    private function hasEnvelopeAttachment($attachment, $options = [])
+    private function hasEnvelopeAttachment($attachment, $options = []): bool
     {
         if (! method_exists($this, 'envelope')) {
             return false;
@@ -1090,7 +1090,6 @@ class Mailable implements MailableContract, Renderable
      *
      * @param  string  $path
      * @param  string|null  $name
-     * @param  array  $options
      * @return $this
      */
     public function attachFromStorage($path, $name = null, array $options = [])
@@ -1104,7 +1103,6 @@ class Mailable implements MailableContract, Renderable
      * @param  string|null  $disk
      * @param  string  $path
      * @param  string|null  $name
-     * @param  array  $options
      * @return $this
      */
     public function attachFromStorageDisk($disk, $path, $name = null, array $options = [])
@@ -1115,7 +1113,7 @@ class Mailable implements MailableContract, Renderable
             'name' => $name ?? basename($path),
             'options' => $options,
         ])
-            ->unique(fn ($file) => $file['name'].$file['disk'].$file['path'])
+            ->unique(fn ($file): string => $file['name'].$file['disk'].$file['path'])
             ->all();
 
         return $this;
@@ -1126,7 +1124,6 @@ class Mailable implements MailableContract, Renderable
      *
      * @param  string  $path
      * @param  string|null  $name
-     * @param  array  $options
      * @return bool
      */
     public function hasAttachmentFromStorage($path, $name = null, array $options = [])
@@ -1140,13 +1137,12 @@ class Mailable implements MailableContract, Renderable
      * @param  string|null  $disk
      * @param  string  $path
      * @param  string|null  $name
-     * @param  array  $options
      * @return bool
      */
     public function hasAttachmentFromStorageDisk($disk, $path, $name = null, array $options = [])
     {
         return (new Collection($this->diskAttachments))->contains(
-            fn ($attachment) => $attachment['disk'] === $disk
+            fn ($attachment): bool => $attachment['disk'] === $disk
                 && $attachment['path'] === $path
                 && $attachment['name'] === ($name ?? basename($path))
                 && $attachment['options'] === $options
@@ -1158,14 +1154,13 @@ class Mailable implements MailableContract, Renderable
      *
      * @param  string  $data
      * @param  string  $name
-     * @param  array  $options
      * @return $this
      */
     public function attachData($data, $name, array $options = [])
     {
         $this->rawAttachments = (new Collection($this->rawAttachments))
             ->push(['data' => $data, 'name' => $name, 'options' => $options])
-            ->unique(fn ($file) => $file['name'].$file['data'])
+            ->unique(fn ($file): string => $file['name'].$file['data'])
             ->all();
 
         return $this;
@@ -1176,13 +1171,12 @@ class Mailable implements MailableContract, Renderable
      *
      * @param  string  $data
      * @param  string  $name
-     * @param  array  $options
      * @return bool
      */
     public function hasAttachedData($data, $name, array $options = [])
     {
         return (new Collection($this->rawAttachments))->contains(
-            fn ($attachment) => $attachment['data'] === $data
+            fn ($attachment): bool => $attachment['data'] === $data
                 && $attachment['name'] === $name
                 && array_filter($attachment['options']) === array_filter($options)
         );
@@ -1390,9 +1384,8 @@ class Mailable implements MailableContract, Renderable
      * Format actual recipients for display in assertion messages.
      *
      * @param  array  $recipients
-     * @return string
      */
-    private function formatActualRecipients($recipients)
+    private function formatActualRecipients($recipients): string
     {
         if (empty($recipients)) {
             return 'none';
@@ -1589,7 +1582,6 @@ class Mailable implements MailableContract, Renderable
      *
      * @param  string  $data
      * @param  string  $name
-     * @param  array  $options
      * @return $this
      */
     public function assertHasAttachedData($data, $name, array $options = [])
@@ -1609,7 +1601,6 @@ class Mailable implements MailableContract, Renderable
      *
      * @param  string  $path
      * @param  string|null  $name
-     * @param  array  $options
      * @return $this
      */
     public function assertHasAttachmentFromStorage($path, $name = null, array $options = [])
@@ -1630,7 +1621,6 @@ class Mailable implements MailableContract, Renderable
      * @param  string  $disk
      * @param  string  $path
      * @param  string|null  $name
-     * @param  array  $options
      * @return $this
      */
     public function assertHasAttachmentFromStorageDisk($disk, $path, $name = null, array $options = [])
@@ -1702,7 +1692,7 @@ class Mailable implements MailableContract, Renderable
             return $this->assertionableRenderStrings;
         }
 
-        return $this->assertionableRenderStrings = $this->withLocale($this->locale, function () {
+        return $this->assertionableRenderStrings = $this->withLocale($this->locale, function (): array {
             $this->prepareMailableForDelivery();
 
             $html = Container::getInstance()->make('mailer')->render(
@@ -1744,10 +1734,8 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Ensure the mailable's headers are hydrated from the "headers" method.
-     *
-     * @return void
      */
-    private function ensureHeadersAreHydrated()
+    private function ensureHeadersAreHydrated(): void
     {
         if (! method_exists($this, 'headers')) {
             return;
@@ -1755,7 +1743,7 @@ class Mailable implements MailableContract, Renderable
 
         $headers = $this->headers();
 
-        $this->withSymfonyMessage(static function ($message) use ($headers) {
+        $this->withSymfonyMessage(static function ($message) use ($headers): void {
             if ($headers->messageId) {
                 $message->getHeaders()->addIdHeader('Message-Id', $headers->messageId);
             }
@@ -1772,10 +1760,8 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Ensure the mailable's "envelope" data is hydrated from the "envelope" method.
-     *
-     * @return void
      */
-    private function ensureEnvelopeIsHydrated()
+    private function ensureEnvelopeIsHydrated(): void
     {
         if (! method_exists($this, 'envelope')) {
             return;
@@ -1812,10 +1798,8 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Ensure the mailable's content is hydrated from the "content" method.
-     *
-     * @return void
      */
-    private function ensureContentIsHydrated()
+    private function ensureContentIsHydrated(): void
     {
         if (! method_exists($this, 'content')) {
             return;
@@ -1850,10 +1834,8 @@ class Mailable implements MailableContract, Renderable
 
     /**
      * Ensure the mailable's attachments are hydrated from the "attachments" method.
-     *
-     * @return void
      */
-    private function ensureAttachmentsAreHydrated()
+    private function ensureAttachmentsAreHydrated(): void
     {
         if (! method_exists($this, 'attachments')) {
             return;
@@ -1862,7 +1844,7 @@ class Mailable implements MailableContract, Renderable
         $attachments = $this->attachments();
 
         (new Collection(is_object($attachments) ? [$attachments] : $attachments))
-            ->each(function ($attachment) {
+            ->each(function ($attachment): void {
                 $this->attach($attachment);
             });
     }
@@ -1907,7 +1889,6 @@ class Mailable implements MailableContract, Renderable
     /**
      * Register a callback to be called while building the view data.
      *
-     * @param  callable  $callback
      * @return void
      */
     public static function buildViewDataUsing(callable $callback)

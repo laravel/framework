@@ -25,7 +25,7 @@ class MailSesV2TransportTest extends TestCase
     {
         $container = new Container;
 
-        $container->singleton('config', function () {
+        $container->singleton('config', function (): Repository {
             return new Repository([
                 'services.ses' => [
                     'key' => 'foo',
@@ -136,7 +136,7 @@ class MailSesV2TransportTest extends TestCase
     {
         $container = new Container;
 
-        $container->singleton('config', function () {
+        $container->singleton('config', function (): Repository {
             return new Repository([
                 'mail' => [
                     'mailers' => [
@@ -162,7 +162,7 @@ class MailSesV2TransportTest extends TestCase
 
         $container->instance('view', $this->createMock(Factory::class));
 
-        $container->bind('events', function () {
+        $container->bind('events', function (): null {
             return null;
         });
 

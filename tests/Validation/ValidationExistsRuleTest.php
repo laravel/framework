@@ -17,8 +17,6 @@ class ValidationExistsRuleTest extends TestCase
 {
     /**
      * Setup the database schema.
-     *
-     * @return void
      */
     protected function setUp(): void
     {
@@ -35,7 +33,7 @@ class ValidationExistsRuleTest extends TestCase
         $this->createSchema();
     }
 
-    public function testItCorrectlyFormatsAStringVersionOfTheRule()
+    public function testItCorrectlyFormatsAStringVersionOfTheRule(): void
     {
         $rule = new Exists('table');
         $rule->where('foo', 'bar');
@@ -61,7 +59,7 @@ class ValidationExistsRuleTest extends TestCase
         $rule->where('foo', 'bar');
         $this->assertSame('exists:mysql.users,column,foo,"bar"', (string) $rule);
 
-        $rule = new Exists('Illuminate\Tests\Validation\User', 'column');
+        $rule = new Exists(User::class, 'column');
         $rule->where('foo', 'bar');
         $this->assertSame('exists:users,column,foo,"bar"', (string) $rule);
 
@@ -74,7 +72,7 @@ class ValidationExistsRuleTest extends TestCase
         $this->assertSame('exists:'.ClassWithRequiredConstructorParameters::class.',column,foo,"bar"', (string) $rule);
     }
 
-    public function testItChoosesValidRecordsUsingWhereInRule()
+    public function testItChoosesValidRecordsUsingWhereInRule(): void
     {
         $rule = new Exists('users', 'id');
         $rule->whereIn('type', ['foo', 'bar']);
@@ -104,7 +102,7 @@ class ValidationExistsRuleTest extends TestCase
         $this->assertFalse($v->passes());
     }
 
-    public function testItChoosesValidRecordsUsingWhereNotInRule()
+    public function testItChoosesValidRecordsUsingWhereNotInRule(): void
     {
         $rule = new Exists('users', 'id');
         $rule->whereNotIn('type', ['foo', 'bar']);
@@ -134,13 +132,13 @@ class ValidationExistsRuleTest extends TestCase
         $this->assertTrue($v->passes());
     }
 
-    public function testItChoosesValidRecordsUsingConditionalModifiers()
+    public function testItChoosesValidRecordsUsingConditionalModifiers(): void
     {
         $rule = new Exists('users', 'id');
-        $rule->when(true, function ($rule) {
+        $rule->when(true, function ($rule): void {
             $rule->whereNotIn('type', ['foo', 'bar']);
         });
-        $rule->unless(true, function ($rule) {
+        $rule->unless(true, function ($rule): void {
             $rule->whereNotIn('type', ['baz', 'other']);
         });
 
@@ -169,7 +167,7 @@ class ValidationExistsRuleTest extends TestCase
         $this->assertTrue($v->passes());
     }
 
-    public function testItChoosesValidRecordsUsingWhereNotInAndWhereNotInRulesTogether()
+    public function testItChoosesValidRecordsUsingWhereNotInAndWhereNotInRulesTogether(): void
     {
         $rule = new Exists('users', 'id');
         $rule->whereIn('type', ['foo', 'bar', 'baz'])->whereNotIn('type', ['foo', 'bar']);
@@ -202,7 +200,7 @@ class ValidationExistsRuleTest extends TestCase
         $this->assertTrue($v->passes());
     }
 
-    public function testItChoosesValidRecordsUsingWhereNotRule()
+    public function testItChoosesValidRecordsUsingWhereNotRule(): void
     {
         $rule = new Exists('users', 'id');
 
@@ -225,7 +223,7 @@ class ValidationExistsRuleTest extends TestCase
         $this->assertTrue($v->passes());
     }
 
-    public function testItAppliesEveryWhereNotOnTheSameColumn()
+    public function testItAppliesEveryWhereNotOnTheSameColumn(): void
     {
         $rule = new Exists('users', 'id');
 
@@ -249,7 +247,7 @@ class ValidationExistsRuleTest extends TestCase
         $this->assertTrue($v->passes());
     }
 
-    public function testStringRuleAppliesEveryConditionOnTheSameColumn()
+    public function testStringRuleAppliesEveryConditionOnTheSameColumn(): void
     {
         User::create(['id' => '1', 'type' => 'foo']);
         User::create(['id' => '2', 'type' => 'bar']);
@@ -270,7 +268,7 @@ class ValidationExistsRuleTest extends TestCase
     }
 
     #[DataProvider('literalWhereValuesProvider')]
-    public function testWhereComparesValuesLiterally(Exists $rule, int $id, bool $passes)
+    public function testWhereComparesValuesLiterally(Exists $rule, int $id, bool $passes): void
     {
         User::create(['id' => '1', 'type' => 'foo']);
         User::create(['id' => '2', 'type' => 'NOT_NULL']);
@@ -281,7 +279,7 @@ class ValidationExistsRuleTest extends TestCase
         $this->assertSame($passes, $v->passes());
     }
 
-    public static function literalWhereValuesProvider()
+    public static function literalWhereValuesProvider(): array
     {
         $breakout = 'x\\",id,NOT_NULL,type,"';
 
@@ -295,7 +293,7 @@ class ValidationExistsRuleTest extends TestCase
         ];
     }
 
-    public function testItIgnoresSoftDeletes()
+    public function testItIgnoresSoftDeletes(): void
     {
         $rule = new Exists('table');
         $rule->withoutTrashed();
@@ -306,7 +304,7 @@ class ValidationExistsRuleTest extends TestCase
         $this->assertSame('exists:table,NULL,softdeleted_at,"NULL"', (string) $rule);
     }
 
-    public function testItOnlyTrashedSoftDeletes()
+    public function testItOnlyTrashedSoftDeletes(): void
     {
         $rule = new Exists('table');
         $rule->onlyTrashed();
@@ -317,7 +315,7 @@ class ValidationExistsRuleTest extends TestCase
         $this->assertSame('exists:table,NULL,softdeleted_at,"NOT_NULL"', (string) $rule);
     }
 
-    public function testItIsAPartOfListRules()
+    public function testItIsAPartOfListRules(): void
     {
         $rule = new Exists('users', 'id');
 
@@ -335,9 +333,9 @@ class ValidationExistsRuleTest extends TestCase
         $this->assertTrue($v->passes());
     }
 
-    protected function createSchema()
+    protected function createSchema(): void
     {
-        $this->schema('default')->create('users', function ($table) {
+        $this->schema('default')->create('users', function ($table): void {
             $table->unsignedInteger('id');
             $table->string('type');
         });
@@ -375,15 +373,13 @@ class ValidationExistsRuleTest extends TestCase
 
     /**
      * Tear down the database schema.
-     *
-     * @return void
      */
     protected function tearDown(): void
     {
         $this->schema('default')->drop('users');
     }
 
-    public function getIlluminateArrayTranslator()
+    public function getIlluminateArrayTranslator(): Translator
     {
         return new Translator(
             new ArrayLoader, 'en'
@@ -421,12 +417,7 @@ class NoTableNameModel extends Eloquent
 
 class ClassWithRequiredConstructorParameters
 {
-    private $bar;
-    private $baz;
-
-    public function __construct($bar, $baz)
+    public function __construct()
     {
-        $this->bar = $bar;
-        $this->baz = $baz;
     }
 }

@@ -14,18 +14,22 @@ use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Schema;
 
+use function is_array;
+use function is_null;
+use function strlen;
+
 class DatabaseEloquentModelCustomCastingTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('test_eloquent_model_with_custom_casts', function (Blueprint $table) {
+        Schema::create('test_eloquent_model_with_custom_casts', function (Blueprint $table): void {
             $table->increments('id');
             $table->timestamps();
             $table->decimal('price');
         });
     }
 
-    public function testBasicCustomCasting()
+    public function testBasicCustomCasting(): void
     {
         $model = new TestEloquentModelWithCustomCast;
         $model->uppercase = 'taylor';
@@ -73,7 +77,7 @@ class DatabaseEloquentModelCustomCastingTest extends DatabaseTestCase
 
         $model->address->lineOne = '117 Spencer St.';
 
-        $this->assertFalse(isset($model->toArray()['address']));
+        $this->assertArrayNotHasKey('address', $model->toArray());
         $this->assertSame('117 Spencer St.', $model->toArray()['address_line_one']);
         $this->assertSame('My Childhood House', $model->toArray()['address_line_two']);
 
@@ -88,7 +92,6 @@ class DatabaseEloquentModelCustomCastingTest extends DatabaseTestCase
         $model->options = ['foo' => 'bar'];
         $this->assertEquals(['foo' => 'bar'], $model->options);
         $this->assertEquals(['foo' => 'bar'], $model->options);
-        $model->options = ['foo' => 'bar'];
         $model->options = ['foo' => 'bar'];
         $this->assertEquals(['foo' => 'bar'], $model->options);
         $this->assertEquals(['foo' => 'bar'], $model->options);
@@ -114,7 +117,7 @@ class DatabaseEloquentModelCustomCastingTest extends DatabaseTestCase
         $this->assertNotSame('UTC', $model->anniversary_on_without_object_caching->format('e'));
     }
 
-    public function testGetOriginalWithCastValueObjects()
+    public function testGetOriginalWithCastValueObjects(): void
     {
         $model = new TestEloquentModelWithCustomCast([
             'address' => new Address('110 Kingsbrook St.', 'My Childhood House'),
@@ -154,7 +157,7 @@ class DatabaseEloquentModelCustomCastingTest extends DatabaseTestCase
         $this->assertNull($model->address);
     }
 
-    public function testDeviableCasts()
+    public function testDeviableCasts(): void
     {
         $model = new TestEloquentModelWithCustomCast;
         $model->price = '123.456';
@@ -177,7 +180,7 @@ class DatabaseEloquentModelCustomCastingTest extends DatabaseTestCase
         $this->assertSame((new Decimal('220.987'))->getValue(), $model->price->getValue());
     }
 
-    public function testSerializableCasts()
+    public function testSerializableCasts(): void
     {
         $model = new TestEloquentModelWithCustomCast;
         $model->price = '123.456';
@@ -195,7 +198,7 @@ class DatabaseEloquentModelCustomCastingTest extends DatabaseTestCase
         $this->assertSame('123.456', $unserializedModel->toArray()['price']);
     }
 
-    public function testOneWayCasting()
+    public function testOneWayCasting(): void
     {
         // CastsInboundAttributes is used for casting that is unidirectional... only use case I can think of is one-way hashing...
         $model = new TestEloquentModelWithCustomCast;
@@ -215,7 +218,7 @@ class DatabaseEloquentModelCustomCastingTest extends DatabaseTestCase
         $this->assertEquals(hash('sha256', 'secret2'), $model->password);
     }
 
-    public function testSettingRawAttributesClearsTheCastCache()
+    public function testSettingRawAttributesClearsTheCastCache(): void
     {
         $model = new TestEloquentModelWithCustomCast;
 
@@ -234,7 +237,7 @@ class DatabaseEloquentModelCustomCastingTest extends DatabaseTestCase
         $this->assertSame('117 Spencer St.', $model->address->lineOne);
     }
 
-    public function testSettingAttributesUsingArrowClearsTheCastCache()
+    public function testSettingAttributesUsingArrowClearsTheCastCache(): void
     {
         $model = new TestEloquentModelWithCustomCast;
         $model->typed_settings = ['foo' => true];
@@ -246,7 +249,7 @@ class DatabaseEloquentModelCustomCastingTest extends DatabaseTestCase
         $this->assertFalse($model->typed_settings->foo);
     }
 
-    public function testWithCastableInterface()
+    public function testWithCastableInterface(): void
     {
         $model = new TestEloquentModelWithCustomCast;
 
@@ -270,7 +273,7 @@ class DatabaseEloquentModelCustomCastingTest extends DatabaseTestCase
         $this->assertInstanceOf(ValueObject::class, $model->value_object_caster_with_caster_instance);
     }
 
-    public function testGetFromUndefinedCast()
+    public function testGetFromUndefinedCast(): void
     {
         $this->expectException(InvalidCastException::class);
 
@@ -278,7 +281,7 @@ class DatabaseEloquentModelCustomCastingTest extends DatabaseTestCase
         $model->undefined_cast_column;
     }
 
-    public function testSetToUndefinedCast()
+    public function testSetToUndefinedCast(): void
     {
         $this->expectException(InvalidCastException::class);
 
@@ -288,7 +291,7 @@ class DatabaseEloquentModelCustomCastingTest extends DatabaseTestCase
         $model->undefined_cast_column = 'Glāžšķūņu rūķīši';
     }
 
-    public function testMutatorCanDependOnAnotherCastedAttribute()
+    public function testMutatorCanDependOnAnotherCastedAttribute(): void
     {
         $model = new TestEloquentModelWithCustomCast([
             'address_line_one' => '110 Kingsbrook St.',
@@ -298,7 +301,7 @@ class DatabaseEloquentModelCustomCastingTest extends DatabaseTestCase
         $this->assertSame('Changed St. (My Childhood House)', $model->address_string);
     }
 
-    public function testMutatorCanDependOnAnotherCastedCarbonAttribute()
+    public function testMutatorCanDependOnAnotherCastedCarbonAttribute(): void
     {
         $model = new TestEloquentModelWithCustomCast([
             'dob' => '2000-11-11',
@@ -363,7 +366,7 @@ class TestEloquentModelWithCustomCast extends Model
      */
     protected function addressString(): \Illuminate\Database\Eloquent\Casts\Attribute
     {
-        return \Illuminate\Database\Eloquent\Casts\Attribute::get(function () {
+        return \Illuminate\Database\Eloquent\Casts\Attribute::get(function (): string {
             $address = $this->address;
 
             // If mergeAttributesFromClassCasts() hasn't prepared casts properly,
@@ -388,7 +391,7 @@ class DOBCaster implements CastsAttributes
         return Carbon::parse($value);
     }
 
-    public function set($model, $key, $value, $attributes)
+    public function set($model, $key, $value, $attributes): array
     {
         if ($value instanceof Carbon) {
             return [$key => $value->toDateString()];
@@ -404,14 +407,11 @@ class DOBCaster implements CastsAttributes
 
 class HashCaster implements CastsInboundAttributes
 {
-    protected $algorithm;
-
-    public function __construct($algorithm = 'sha256')
+    public function __construct(protected $algorithm = 'sha256')
     {
-        $this->algorithm = $algorithm;
     }
 
-    public function set($model, $key, $value, $attributes)
+    public function set($model, $key, $value, $attributes): array
     {
         return [$key => hash($this->algorithm, $value)];
     }
@@ -419,12 +419,12 @@ class HashCaster implements CastsInboundAttributes
 
 class UppercaseCaster implements CastsAttributes
 {
-    public function get($model, $key, $value, $attributes)
+    public function get($model, $key, $value, $attributes): string
     {
         return strtoupper($value);
     }
 
-    public function set($model, $key, $value, $attributes)
+    public function set($model, $key, $value, $attributes): array
     {
         return [$key => strtoupper($value)];
     }
@@ -441,7 +441,7 @@ class AddressCaster implements CastsAttributes
         return new Address($attributes['address_line_one'], $attributes['address_line_two']);
     }
 
-    public function set($model, $key, $value, $attributes)
+    public function set($model, $key, $value, $attributes): array
     {
         if (is_null($value)) {
             return [
@@ -456,12 +456,12 @@ class AddressCaster implements CastsAttributes
 
 class JsonCaster implements CastsAttributes
 {
-    public function get($model, $key, $value, $attributes)
+    public function get($model, $key, $value, $attributes): mixed
     {
         return json_decode($value, true);
     }
 
-    public function set($model, $key, $value, $attributes)
+    public function set($model, $key, $value, $attributes): string|false
     {
         return json_encode($value);
     }
@@ -504,27 +504,27 @@ class JsonSettingsCaster implements CastsAttributes
 
 class DecimalCaster implements CastsAttributes, DeviatesCastableAttributes, SerializesCastableAttributes
 {
-    public function get($model, $key, $value, $attributes)
+    public function get($model, $key, $value, $attributes): Decimal
     {
         return new Decimal($value);
     }
 
-    public function set($model, $key, $value, $attributes)
+    public function set($model, $key, $value, $attributes): string
     {
         return (string) $value;
     }
 
-    public function increment($model, $key, $value, $attributes)
+    public function increment($model, $key, $value, $attributes): Decimal
     {
         return new Decimal($attributes[$key] + ($value instanceof Decimal ? (string) $value : $value));
     }
 
-    public function decrement($model, $key, $value, $attributes)
+    public function decrement($model, $key, $value, $attributes): Decimal
     {
         return new Decimal($attributes[$key] - ($value instanceof Decimal ? (string) $value : $value));
     }
 
-    public function serialize($model, $key, $value, $attributes)
+    public function serialize($model, $key, $value, $attributes): string
     {
         return (string) $value;
     }
@@ -532,11 +532,8 @@ class DecimalCaster implements CastsAttributes, DeviatesCastableAttributes, Seri
 
 class ValueObjectCaster implements CastsAttributes
 {
-    private $argument;
-
-    public function __construct($argument = null)
+    public function __construct(private $argument = null)
     {
-        $this->argument = $argument;
     }
 
     public function get($model, $key, $value, $attributes)
@@ -548,7 +545,7 @@ class ValueObjectCaster implements CastsAttributes
         return unserialize($value);
     }
 
-    public function set($model, $key, $value, $attributes)
+    public function set($model, $key, $value, $attributes): string
     {
         return serialize($value);
     }
@@ -567,11 +564,8 @@ class ValueObject implements Castable
     {
         return new class(...$arguments) implements CastsAttributes, SerializesCastableAttributes
         {
-            private $argument;
-
-            public function __construct($argument = null)
+            public function __construct(private $argument = null)
             {
-                $this->argument = $argument;
             }
 
             public function get($model, $key, $value, $attributes)
@@ -583,12 +577,12 @@ class ValueObject implements Castable
                 return unserialize($value);
             }
 
-            public function set($model, $key, $value, $attributes)
+            public function set($model, $key, $value, $attributes): string
             {
                 return serialize($value);
             }
 
-            public function serialize($model, $key, $value, $attributes)
+            public function serialize($model, $key, $value, $attributes): string
             {
                 return serialize($value);
             }
@@ -598,7 +592,7 @@ class ValueObject implements Castable
 
 class ValueObjectWithCasterInstance extends ValueObject
 {
-    public static function castUsing(array $arguments)
+    public static function castUsing(array $arguments): ValueObjectCaster
     {
         return new ValueObjectCaster;
     }
@@ -606,25 +600,19 @@ class ValueObjectWithCasterInstance extends ValueObject
 
 class Address
 {
-    public $lineOne;
-    public $lineTwo;
-
-    public function __construct($lineOne, $lineTwo)
-    {
-        $this->lineOne = $lineOne;
-        $this->lineTwo = $lineTwo;
+    public function __construct(
+        public $lineOne,
+        public $lineTwo,
+    ) {
     }
 }
 
 class Settings
 {
-    public ?bool $foo;
-    public ?bool $bar;
-
-    public function __construct(?bool $foo, ?bool $bar)
-    {
-        $this->foo = $foo;
-        $this->bar = $bar;
+    public function __construct(
+        public ?bool $foo,
+        public ?bool $bar,
+    ) {
     }
 
     public static function from(array $data): Settings
@@ -644,7 +632,7 @@ class Settings
 final class Decimal
 {
     private $value;
-    private $scale;
+    private readonly int $scale;
 
     public function __construct($value)
     {
@@ -659,7 +647,7 @@ final class Decimal
         return $this->value;
     }
 
-    public function __toString()
+    public function __toString(): string
     {
         return substr_replace($this->value, '.', -$this->scale, 0);
     }
@@ -667,11 +655,8 @@ final class Decimal
 
 class DateObjectCaster implements CastsAttributes
 {
-    private $argument;
-
-    public function __construct($argument = null)
+    public function __construct(private $argument = null)
     {
-        $this->argument = $argument;
     }
 
     public function get($model, $key, $value, $attributes)
@@ -687,7 +672,7 @@ class DateObjectCaster implements CastsAttributes
 
 class DateTimezoneCasterWithObjectCaching implements CastsAttributes
 {
-    public function __construct(private string $timezone = 'UTC')
+    public function __construct(private readonly string $timezone = 'UTC')
     {
     }
 

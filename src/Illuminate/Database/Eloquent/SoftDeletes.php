@@ -5,6 +5,11 @@ namespace Illuminate\Database\Eloquent;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Support\Collection as BaseCollection;
 
+use function defined;
+use function func_get_args;
+use function is_array;
+use function is_null;
+
 /**
  * @method static \Illuminate\Database\Eloquent\Builder<static> withTrashed(bool $withTrashed = true)
  * @method static \Illuminate\Database\Eloquent\Builder<static> onlyTrashed()
@@ -38,9 +43,7 @@ trait SoftDeletes
      */
     public function initializeSoftDeletes()
     {
-        if (! isset($this->casts[$this->getDeletedAtColumn()])) {
-            $this->casts[$this->getDeletedAtColumn()] = 'datetime';
-        }
+        $this->casts[$this->getDeletedAtColumn()] ??= 'datetime';
     }
 
     /**
@@ -56,7 +59,7 @@ trait SoftDeletes
 
         $this->forceDeleting = true;
 
-        return tap($this->delete(), function ($deleted) {
+        return tap($this->delete(), function ($deleted): void {
             $this->forceDeleting = false;
 
             if ($deleted) {
@@ -121,7 +124,7 @@ trait SoftDeletes
     protected function performDeleteOnModel()
     {
         if ($this->forceDeleting) {
-            return tap($this->setKeysForSaveQuery($this->newModelQuery())->forceDelete(), function () {
+            return tap($this->setKeysForSaveQuery($this->newModelQuery())->forceDelete(), function (): void {
                 $this->exists = false;
             });
         }

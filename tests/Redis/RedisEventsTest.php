@@ -38,7 +38,7 @@ class RedisEventsTest extends TestCase
         }
 
         $events->assertDispatchedOnce(CommandFailed::class);
-        $events->assertDispatched(CommandFailed::class, function ($event) use ($exception) {
+        $events->assertDispatched(CommandFailed::class, function ($event) use ($exception): bool {
             return $event->command === 'get'
                 && $event->parameters === ['key']
                 && $event->exception === $exception;
@@ -86,7 +86,7 @@ class RedisEventsTest extends TestCase
             // Expected exception
         }
 
-        $events->assertDispatched(CommandFailed::class, function ($event) {
+        $events->assertDispatched(CommandFailed::class, function ($event): bool {
             return $event->connectionName === 'test-connection';
         });
     }
@@ -100,7 +100,7 @@ class RedisEventsTest extends TestCase
         $connection = new PhpRedisConnection($client);
         $connection->setEventDispatcher($events);
 
-        $connection->listenForFailures(function () {
+        $connection->listenForFailures(function (): void {
             // callback
         });
 

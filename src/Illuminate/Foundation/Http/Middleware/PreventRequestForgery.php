@@ -16,6 +16,9 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\InteractsWithTime;
 use Symfony\Component\HttpFoundation\Cookie;
 
+use function in_array;
+use function is_string;
+
 class PreventRequestForgery
 {
     use ExcludesPaths,
@@ -72,9 +75,6 @@ class PreventRequestForgery
 
     /**
      * Create a new middleware instance.
-     *
-     * @param  \Illuminate\Contracts\Foundation\Application  $app
-     * @param  \Illuminate\Contracts\Encryption\Encrypter  $encrypter
      */
     public function __construct(Application $app, Encrypter $encrypter)
     {
@@ -86,7 +86,6 @@ class PreventRequestForgery
      * Handle an incoming request.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  \Closure  $next
      * @return mixed
      *
      * @throws \Illuminate\Session\TokenMismatchException
@@ -101,7 +100,7 @@ class PreventRequestForgery
             $this->hasValidOrigin($request) ||
             $this->tokensMatch($request)
         ) {
-            return tap($next($request), function ($response) use ($request) {
+            return tap($next($request), function ($response) use ($request): void {
                 if ($this->shouldAddXsrfTokenCookie()) {
                     $this->addCookieToResponse($request, $response);
                 }

@@ -5,6 +5,11 @@ namespace Illuminate\Support;
 use Carbon\Factory;
 use InvalidArgumentException;
 
+use function call_user_func;
+use function is_callable;
+use function is_object;
+use function is_string;
+
 /**
  * @see https://carbon.nesbot.com/docs/
  * @see https://github.com/briannesbitt/Carbon/blob/master/src/Carbon/Factory.php
@@ -119,7 +124,7 @@ class DateFactory
     /**
      * This callable may be used to intercept date creation.
      *
-     * @var callable
+     * @var callable|null
      */
     protected static $callable;
 
@@ -166,7 +171,6 @@ class DateFactory
     /**
      * Execute the given callable on each date creation.
      *
-     * @param  callable  $callable
      * @return void
      */
     public static function useCallable(callable $callable)

@@ -23,30 +23,30 @@ class DatabaseEloquentIrregularPluralTest extends TestCase
         $this->createSchema();
     }
 
-    public function createSchema()
+    public function createSchema(): void
     {
-        $this->schema()->create('irregular_plural_humans', function ($table) {
+        $this->schema()->create('irregular_plural_humans', function ($table): void {
             $table->increments('id');
             $table->string('email')->unique();
             $table->timestamps();
         });
 
-        $this->schema()->create('irregular_plural_tokens', function ($table) {
+        $this->schema()->create('irregular_plural_tokens', function ($table): void {
             $table->increments('id');
             $table->string('title');
         });
 
-        $this->schema()->create('irregular_plural_human_irregular_plural_token', function ($table) {
+        $this->schema()->create('irregular_plural_human_irregular_plural_token', function ($table): void {
             $table->integer('irregular_plural_human_id')->unsigned();
             $table->integer('irregular_plural_token_id')->unsigned();
         });
 
-        $this->schema()->create('irregular_plural_mottoes', function ($table) {
+        $this->schema()->create('irregular_plural_mottoes', function ($table): void {
             $table->increments('id');
             $table->string('name');
         });
 
-        $this->schema()->create('cool_mottoes', function ($table) {
+        $this->schema()->create('cool_mottoes', function ($table): void {
             $table->integer('irregular_plural_motto_id');
             $table->integer('cool_motto_id');
             $table->string('cool_motto_type');
@@ -67,14 +67,14 @@ class DatabaseEloquentIrregularPluralTest extends TestCase
         return $connection->getSchemaBuilder();
     }
 
-    public function testItPluralizesTheTableName()
+    public function testItPluralizesTheTableName(): void
     {
         $model = new IrregularPluralHuman;
 
         $this->assertSame('irregular_plural_humans', $model->getTable());
     }
 
-    public function testItTouchesTheParentWithAnIrregularPlural()
+    public function testItTouchesTheParentWithAnIrregularPlural(): void
     {
         Carbon::setTestNow('2018-05-01 12:13:14');
 
@@ -98,7 +98,7 @@ class DatabaseEloquentIrregularPluralTest extends TestCase
         $this->assertSame('2018-05-01 15:16:17', (string) $human->updated_at);
     }
 
-    public function testItPluralizesMorphToManyRelationships()
+    public function testItPluralizesMorphToManyRelationships(): void
     {
         $human = IrregularPluralHuman::create(['email' => 'bobby@example.com']);
 

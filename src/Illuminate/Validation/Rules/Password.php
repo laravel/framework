@@ -16,6 +16,11 @@ use InvalidArgumentException;
 use IteratorAggregate;
 use Traversable;
 
+use function call_user_func;
+use function is_callable;
+use function is_null;
+use function is_string;
+
 class Password implements DataAwareRule, ImplicitRule, IteratorAggregate, Rule, ValidatorAwareRule
 {
     use Conditionable;
@@ -350,7 +355,7 @@ class Password implements DataAwareRule, ImplicitRule, IteratorAggregate, Rule, 
             [$attribute => [...$this]],
             $this->validator->customMessages,
             $this->validator->customAttributes
-        )->after(function ($validator) use ($attribute, $value) {
+        )->after(function ($validator) use ($attribute, $value): void {
             if (! is_string($value)) {
                 return;
             }

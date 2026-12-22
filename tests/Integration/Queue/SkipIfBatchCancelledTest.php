@@ -65,12 +65,12 @@ class SkipCancelledBatchableTestJob
 
     public static $handled = false;
 
-    public function handle()
+    public function handle(): void
     {
         static::$handled = true;
     }
 
-    public function middleware()
+    public function middleware(): array
     {
         return [new SkipIfBatchCancelled];
     }

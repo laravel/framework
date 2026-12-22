@@ -12,7 +12,10 @@ use ReflectionMethod;
 use ReflectionNamedType;
 use SplFileObject;
 
+use function count;
 use function Illuminate\Support\enum_value;
+use function in_array;
+use function is_string;
 
 class ModelInspector
 {
@@ -94,7 +97,7 @@ class ModelInspector
         $indexes = $schema->getIndexes($table);
 
         return (new BaseCollection($columns))
-            ->map(fn ($column) => [
+            ->map(fn ($column): array => [
                 'name' => $column['name'],
                 'type' => $column['type'],
                 'increments' => $column['auto_increment'],
@@ -122,11 +125,11 @@ class ModelInspector
 
         return (new BaseCollection($class->getMethods()))
             ->reject(
-                fn (ReflectionMethod $method) => $method->isStatic()
+                fn (ReflectionMethod $method): bool => $method->isStatic()
                     || $method->isAbstract()
                     || $method->getDeclaringClass()->getName() === Model::class
             )
-            ->mapWithKeys(function (ReflectionMethod $method) use ($model) {
+            ->mapWithKeys(function (ReflectionMethod $method) use ($model): array {
                 if (preg_match('/^get(.+)Attribute$/', $method->getName(), $matches) === 1) {
                     return [Str::snake($matches[1]) => 'accessor'];
                 } elseif ($model->hasAttributeMutator($method->getName())) {
@@ -136,7 +139,7 @@ class ModelInspector
                 }
             })
             ->reject(fn ($cast, $name) => (new BaseCollection($columns))->contains('name', $name))
-            ->map(fn ($cast, $name) => [
+            ->map(fn ($cast, $name): array => [
                 'name' => $name,
                 'type' => null,
                 'increments' => false,
@@ -160,9 +163,9 @@ class ModelInspector
     protected function getRelations($model)
     {
         return (new BaseCollection(get_class_methods($model)))
-            ->map(fn ($method) => new ReflectionMethod($model, $method))
+            ->map(fn ($method): ReflectionMethod => new ReflectionMethod($model, $method))
             ->reject(
-                fn (ReflectionMethod $method) => $method->isStatic()
+                fn (ReflectionMethod $method): bool => $method->isStatic()
                     || $method->isAbstract()
                     || $method->getDeclaringClass()->getName() === Model::class
                     || $method->getNumberOfParameters() > 0
@@ -193,8 +196,8 @@ class ModelInspector
 
                 return [
                     'name' => $method->getName(),
-                    'type' => Str::afterLast(get_class($relation), '\\'),
-                    'related' => get_class($relation->getRelated()),
+                    'type' => Str::afterLast($relation::class, '\\'),
+                    'related' => $relation->getRelated()::class,
                 ];
             })
             ->filter()
@@ -223,7 +226,7 @@ class ModelInspector
     protected function getEvents($model)
     {
         return (new BaseCollection($model->dispatchesEvents()))
-            ->map(fn (string $class, string $event) => [
+            ->map(fn (string $class, string $event): array => [
                 'event' => $event,
                 'class' => $class,
             ])->values();
@@ -242,7 +245,7 @@ class ModelInspector
         $listeners = $this->app->make('events')->getRawListeners();
 
         // Get the Eloquent observers for this model...
-        $listeners = array_filter($listeners, function ($v, $key) use ($model) {
+        $listeners = array_filter($listeners, function ($v, $key) use ($model): bool {
             return Str::startsWith($key, 'eloquent.') && Str::endsWith($key, $model::class);
         }, ARRAY_FILTER_USE_BOTH);
 
@@ -303,7 +306,6 @@ class ModelInspector
     /**
      * Qualify the given model class base name.
      *
-     * @param  string  $model
      * @return class-string<\Illuminate\Database\Eloquent\Model>
      *
      * @see \Illuminate\Console\GeneratorCommand
@@ -360,7 +362,7 @@ class ModelInspector
         return (new BaseCollection($model->getDates()))
             ->filter()
             ->flip()
-            ->map(fn () => 'datetime')
+            ->map(fn (): string => 'datetime')
             ->merge($model->getCasts());
     }
 
@@ -408,7 +410,7 @@ class ModelInspector
     protected function columnIsUnique($column, $indexes)
     {
         return (new BaseCollection($indexes))->contains(
-            fn ($index) => count($index['columns']) === 1 && $index['columns'][0] === $column && $index['unique']
+            fn ($index): bool => count($index['columns']) === 1 && $index['columns'][0] === $column && $index['unique']
         );
     }
 }

@@ -44,10 +44,10 @@ class ConsoleScheduledEventTest extends TestCase
         $event = new Event(new FakeEventMutex, 'php foo');
         $this->assertSame('* * * * *', $event->getExpression());
         $this->assertTrue($event->isDue($app));
-        $this->assertTrue($event->skip(function () {
+        $this->assertTrue($event->skip(function (): bool {
             return true;
         })->isDue($app));
-        $this->assertFalse($event->skip(function () {
+        $this->assertFalse($event->skip(function (): bool {
             return true;
         })->filtersPass($app));
 
@@ -57,7 +57,7 @@ class ConsoleScheduledEventTest extends TestCase
 
         $event = new Event(new FakeEventMutex, 'php foo');
         $this->assertSame('* * * * *', $event->getExpression());
-        $this->assertFalse($event->when(function () {
+        $this->assertFalse($event->when(function (): bool {
             return false;
         })->filtersPass($app));
 

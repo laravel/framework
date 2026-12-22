@@ -10,6 +10,9 @@ use Symfony\Component\VarDumper\Cloner\VarCloner;
 use Symfony\Component\VarDumper\Dumper\CliDumper as BaseCliDumper;
 use Symfony\Component\VarDumper\VarDumper;
 
+use function is_null;
+use function sprintf;
+
 class CliDumper extends BaseCliDumper
 {
     use ResolvesDumpSource;
@@ -79,7 +82,6 @@ class CliDumper extends BaseCliDumper
     /**
      * Dump a variable with its source file / line.
      *
-     * @param  \Symfony\Component\VarDumper\Cloner\Data  $data
      * @return void
      */
     public function dumpWithSource(Data $data)

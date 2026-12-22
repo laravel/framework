@@ -15,7 +15,7 @@ class ComposerServiceProvider extends ServiceProvider implements DeferrableProvi
      */
     public function register()
     {
-        $this->app->singleton('composer', function ($app) {
+        $this->app->singleton('composer', function ($app): Composer {
             return new Composer($app['files'], $app->basePath());
         });
     }

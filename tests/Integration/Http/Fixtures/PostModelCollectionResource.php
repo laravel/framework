@@ -8,7 +8,7 @@ class PostModelCollectionResource extends ResourceCollection
 {
     public $collects = Post::class;
 
-    public function toArray($request)
+    public function toArray($request): array
     {
         return ['data' => $this->collection];
     }

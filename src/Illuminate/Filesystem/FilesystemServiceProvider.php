@@ -38,7 +38,7 @@ class FilesystemServiceProvider extends ServiceProvider
      */
     protected function registerNativeFilesystem()
     {
-        $this->app->singleton('files', function () {
+        $this->app->singleton('files', function (): Filesystem {
             return new Filesystem;
         });
     }
@@ -68,7 +68,7 @@ class FilesystemServiceProvider extends ServiceProvider
      */
     protected function registerManager()
     {
-        $this->app->singleton('filesystem', function ($app) {
+        $this->app->singleton('filesystem', function ($app): FilesystemManager {
             return new FilesystemManager($app);
         });
     }
@@ -86,25 +86,27 @@ class FilesystemServiceProvider extends ServiceProvider
             return;
         }
 
+        $disks = collect($this->app['config']['filesystems.disks'] ?? [])
+            ->filter($this->shouldServeFiles(...));
+
         $served = [];
 
-        foreach ($this->app['config']['filesystems.disks'] ?? [] as $disk => $config) {
-            if (! $this->shouldServeFiles($config)) {
-                continue;
+        foreach ($disks as $disk => $config) {
+            $uri = $this->serveFilesUri($config);
+
+            if (isset($served[$uri])) {
+                throw new InvalidArgumentException(
+                    "The [{$disk}] disk conflicts with the [{$served[$uri]}] disk at [{$uri}]. Each served disk must have a unique URL."
+                );
             }
 
-            $this->app->booted(function ($app) use ($disk, $config, &$served) {
-                $uri = isset($config['url'])
-                    ? rtrim(parse_url($config['url'])['path'], '/')
-                    : '/storage';
+            $served[$uri] = $disk;
+        }
 
-                if (isset($served[$uri])) {
-                    throw new InvalidArgumentException(
-                        "The [{$disk}] disk conflicts with the [{$served[$uri]}] disk at [{$uri}]. Each served disk must have a unique URL."
-                    );
-                }
-
-                $served[$uri] = $disk;
+        $disks
+            ->sort($this->uriComparator(...))
+            ->each(fn ($config, $disk) => $this->app->booted(function ($app) use ($disk, $config): void {
+                $uri = $this->serveFilesUri($config);
 
                 $isProduction = $app->isProduction();
 
@@ -123,19 +125,54 @@ class FilesystemServiceProvider extends ServiceProvider
                         $isProduction
                     ))($request, $path);
                 })->where('path', '.*')->name('storage.'.$disk.'.upload');
-            });
-        }
+            }));
     }
 
     /**
      * Determine if the disk is serveable.
      *
-     * @param  array  $config
      * @return bool
      */
     protected function shouldServeFiles(array $config)
     {
         return $config['driver'] === 'local' && ($config['serve'] ?? false);
+    }
+
+    /**
+     * Compare disk configurations by descending URI length, then lexicographically.
+     *
+     * @param  array{url?: string}  $firstConfig
+     * @param  array{url?: string}  $secondConfig
+     * @return int
+     *
+     * @throws \InvalidArgumentException When the compared disks have the same serving URI.
+     */
+    protected function uriComparator(array $firstConfig, array $secondConfig)
+    {
+        $firstUri = $this->serveFilesUri($firstConfig);
+        $secondUri = $this->serveFilesUri($secondConfig);
+
+        throw_if(
+            $firstUri === $secondUri,
+            new \InvalidArgumentException('Conflict serve URI between disks')
+        );
+
+        return (mb_strlen($secondUri) - mb_strlen($firstUri)) ?: strcmp($firstUri, $secondUri);
+    }
+
+    /**
+     * Get the serving URI from the disk URL path, defaulting to /storage.
+     *
+     * @param  array{url?: string}  $config
+     * @return string
+     *
+     * @phpstan-return (array{url: string} ? string : '/storage')
+     */
+    protected function serveFilesUri(array $config)
+    {
+        return isset($config['url'])
+            ? rtrim(parse_url($config['url'], PHP_URL_PATH), '/')
+            : '/storage';
     }
 
     /**

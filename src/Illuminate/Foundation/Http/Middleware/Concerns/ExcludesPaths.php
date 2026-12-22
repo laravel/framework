@@ -2,6 +2,8 @@
 
 namespace Illuminate\Foundation\Http\Middleware\Concerns;
 
+use Illuminate\Support\Str;
+
 trait ExcludesPaths
 {
     /**
@@ -17,7 +19,37 @@ trait ExcludesPaths
                 $except = trim($except, '/');
             }
 
-            if ($request->fullUrlIs($except) || $request->is($except)) {
+            if ($this->urlMatchesPattern($request, $except) || $request->is($except)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Determine if the request URL matches the given pattern.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  string  $pattern
+     * @return bool
+     */
+    protected function urlMatchesPattern($request, $pattern)
+    {
+        if (! str_contains($pattern, '?')) {
+            return Str::is($pattern, $request->url());
+        }
+
+        [$url, $query] = array_pad(explode('?', $request->fullUrl(), 2), 2, null);
+
+        if (is_null($query)) {
+            return Str::is($pattern, $url);
+        }
+
+        $parameters = explode('&', $query);
+
+        foreach (array_keys($parameters) as $offset) {
+            if (Str::is($pattern, $url.'?'.implode('&', array_slice($parameters, $offset)))) {
                 return true;
             }
         }

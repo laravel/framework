@@ -16,11 +16,14 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Schema;
 use PHPUnit\Framework\ExpectationFailedException;
 
+use function count;
+use function is_null;
+
 class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('test_eloquent_broadcasting_users', function (Blueprint $table) {
+        Schema::create('test_eloquent_broadcasting_users', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name');
             $table->softDeletes();
@@ -28,7 +31,7 @@ class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
         });
     }
 
-    public function testBasicBroadcasting()
+    public function testBasicBroadcasting(): void
     {
         Event::fake([BroadcastableModelEventOccurred::class]);
 
@@ -36,7 +39,7 @@ class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
         $model->name = 'Taylor';
         $model->save();
 
-        Event::assertDispatched(function (BroadcastableModelEventOccurred $event) {
+        Event::assertDispatched(function (BroadcastableModelEventOccurred $event): bool {
             return $event->model instanceof TestEloquentBroadcastUser
                     && count($event->broadcastOn()) === 1
                     && $event->model->name === 'Taylor'
@@ -44,14 +47,14 @@ class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
         });
     }
 
-    public function testChannelRouteFormatting()
+    public function testChannelRouteFormatting(): void
     {
         $model = new TestEloquentBroadcastUser;
 
         $this->assertSame('Illuminate.Tests.Integration.Database.TestEloquentBroadcastUser.{testEloquentBroadcastUser}', $model->broadcastChannelRoute());
     }
 
-    public function testBroadcastingOnModelTrashing()
+    public function testBroadcastingOnModelTrashing(): void
     {
         Event::fake([BroadcastableModelEventOccurred::class]);
 
@@ -61,7 +64,7 @@ class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
 
         $model->delete();
 
-        Event::assertDispatched(function (BroadcastableModelEventOccurred $event) {
+        Event::assertDispatched(function (BroadcastableModelEventOccurred $event): bool {
             return $event->model instanceof SoftDeletableTestEloquentBroadcastUser
                 && $event->event() === 'trashed'
                 && count($event->broadcastOn()) === 1
@@ -70,7 +73,7 @@ class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
         });
     }
 
-    public function testBroadcastingForSpecificEventsOnly()
+    public function testBroadcastingForSpecificEventsOnly(): void
     {
         Event::fake([BroadcastableModelEventOccurred::class]);
 
@@ -78,7 +81,7 @@ class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
         $model->name = 'James';
         $model->save();
 
-        Event::assertDispatched(function (BroadcastableModelEventOccurred $event) {
+        Event::assertDispatched(function (BroadcastableModelEventOccurred $event): bool {
             return $event->model instanceof TestEloquentBroadcastUserOnSpecificEventsOnly
                 && $event->event() === 'created'
                 && count($event->broadcastOn()) === 1
@@ -89,14 +92,14 @@ class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
         $model->name = 'Graham';
         $model->save();
 
-        Event::assertNotDispatched(function (BroadcastableModelEventOccurred $event) {
+        Event::assertNotDispatched(function (BroadcastableModelEventOccurred $event): bool {
             return $event->model instanceof TestEloquentBroadcastUserOnSpecificEventsOnly
                 && $event->model->name === 'Graham'
                 && $event->event() === 'updated';
         });
     }
 
-    public function testBroadcastNameDefault()
+    public function testBroadcastNameDefault(): void
     {
         Event::fake([BroadcastableModelEventOccurred::class]);
 
@@ -104,17 +107,17 @@ class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
         $model->name = 'Mohamed';
         $model->save();
 
-        Event::assertDispatched(function (BroadcastableModelEventOccurred $event) {
+        Event::assertDispatched(function (BroadcastableModelEventOccurred $event): bool {
             return $event->model instanceof TestEloquentBroadcastUser
                 && $event->model->name === 'Mohamed'
                 && $event->broadcastAs() === 'TestEloquentBroadcastUserCreated'
-                && $this->assertHandldedBroadcastableEvent($event, function (array $channels, string $eventName, array $payload) {
+                && $this->assertHandldedBroadcastableEvent($event, function (array $channels, string $eventName, array $payload): bool {
                     return $eventName === 'TestEloquentBroadcastUserCreated';
                 });
         });
     }
 
-    public function testBroadcastNameCanBeDefined()
+    public function testBroadcastNameCanBeDefined(): void
     {
         Event::fake([BroadcastableModelEventOccurred::class]);
 
@@ -122,11 +125,11 @@ class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
         $model->name = 'Nuno';
         $model->save();
 
-        Event::assertDispatched(function (BroadcastableModelEventOccurred $event) {
+        Event::assertDispatched(function (BroadcastableModelEventOccurred $event): bool {
             return $event->model instanceof TestEloquentBroadcastUserWithSpecificBroadcastName
                 && $event->model->name === 'Nuno'
                 && $event->broadcastAs() === 'foo'
-                && $this->assertHandldedBroadcastableEvent($event, function (array $channels, string $eventName, array $payload) {
+                && $this->assertHandldedBroadcastableEvent($event, function (array $channels, string $eventName, array $payload): bool {
                     return $eventName === 'foo';
                 });
         });
@@ -134,17 +137,17 @@ class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
         $model->name = 'Dries';
         $model->save();
 
-        Event::assertDispatched(function (BroadcastableModelEventOccurred $event) {
+        Event::assertDispatched(function (BroadcastableModelEventOccurred $event): bool {
             return $event->model instanceof TestEloquentBroadcastUserWithSpecificBroadcastName
                 && $event->model->name === 'Dries'
                 && $event->broadcastAs() === 'TestEloquentBroadcastUserWithSpecificBroadcastNameUpdated'
-                && $this->assertHandldedBroadcastableEvent($event, function (array $channels, string $eventName, array $payload) {
+                && $this->assertHandldedBroadcastableEvent($event, function (array $channels, string $eventName, array $payload): bool {
                     return $eventName === 'TestEloquentBroadcastUserWithSpecificBroadcastNameUpdated';
                 });
         });
     }
 
-    public function testBroadcastPayloadDefault()
+    public function testBroadcastPayloadDefault(): void
     {
         Event::fake([BroadcastableModelEventOccurred::class]);
 
@@ -152,7 +155,7 @@ class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
         $model->name = 'Nuno';
         $model->save();
 
-        Event::assertDispatched(function (BroadcastableModelEventOccurred $event) {
+        Event::assertDispatched(function (BroadcastableModelEventOccurred $event): bool {
             return $event->model instanceof TestEloquentBroadcastUser
                 && $event->model->name === 'Nuno'
                 && is_null($event->broadcastWith())
@@ -162,7 +165,7 @@ class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
         });
     }
 
-    public function testBroadcastPayloadCanBeDefined()
+    public function testBroadcastPayloadCanBeDefined(): void
     {
         Event::fake([BroadcastableModelEventOccurred::class]);
 
@@ -170,7 +173,7 @@ class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
         $model->name = 'Dries';
         $model->save();
 
-        Event::assertDispatched(function (BroadcastableModelEventOccurred $event) {
+        Event::assertDispatched(function (BroadcastableModelEventOccurred $event): bool {
             return $event->model instanceof TestEloquentBroadcastUserWithSpecificBroadcastPayload
                 && $event->model->name === 'Dries'
                 && $event->broadcastWith() === ['foo' => 'bar']
@@ -182,7 +185,7 @@ class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
         $model->name = 'Graham';
         $model->save();
 
-        Event::assertDispatched(function (BroadcastableModelEventOccurred $event) {
+        Event::assertDispatched(function (BroadcastableModelEventOccurred $event): bool {
             return $event->model instanceof TestEloquentBroadcastUserWithSpecificBroadcastPayload
                 && $event->model->name === 'Graham'
                 && is_null($event->broadcastWith())
@@ -192,7 +195,7 @@ class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
         });
     }
 
-    private function assertHandldedBroadcastableEvent(BroadcastableModelEventOccurred $event, Closure $closure)
+    private function assertHandldedBroadcastableEvent(BroadcastableModelEventOccurred $event, Closure $closure): bool
     {
         $broadcaster = new class($closure) implements Broadcaster
         {
@@ -202,15 +205,15 @@ class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
             {
             }
 
-            public function auth($request)
+            public function auth($request): void
             {
             }
 
-            public function validAuthenticationResponse($request, $result)
+            public function validAuthenticationResponse($request, $result): void
             {
             }
 
-            public function broadcast(array $channels, $event, array $payload = [])
+            public function broadcast(array $channels, $event, array $payload = []): void
             {
                 $this->broadcasts++;
 
@@ -228,7 +231,7 @@ class DatabaseEloquentBroadcastingTest extends DatabaseTestCase
             {
             }
 
-            public function connection($name = null)
+            public function connection($name = null): Broadcaster
             {
                 $this->requested[] = $name;
 

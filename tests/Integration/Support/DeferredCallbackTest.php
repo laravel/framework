@@ -11,12 +11,12 @@ use Orchestra\Testbench\TestCase;
 class DeferredCallbackTest extends TestCase
 {
     #[WithConfig('queue.default', 'sync')]
-    public function test_deferred_callback_is_not_discarded_by_sync_job()
+    public function test_deferred_callback_is_not_discarded_by_sync_job(): void
     {
         $executed = false;
 
-        Route::get('/test', function () use (&$executed) {
-            defer(function () use (&$executed) {
+        Route::get('/test', function () use (&$executed): void {
+            defer(function () use (&$executed): void {
                 $executed = true;
             });
 
@@ -28,15 +28,15 @@ class DeferredCallbackTest extends TestCase
         $this->assertTrue($executed);
     }
 
-    public function test_callbacks_deferred_within_a_deferred_callback_are_invoked()
+    public function test_callbacks_deferred_within_a_deferred_callback_are_invoked(): void
     {
         $result = [];
 
-        Route::get('/test', function () use (&$result) {
-            defer(function () use (&$result) {
+        Route::get('/test', function () use (&$result): void {
+            defer(function () use (&$result): void {
                 $result[] = 'first';
 
-                defer(function () use (&$result) {
+                defer(function () use (&$result): void {
                     $result[] = 'second';
                 });
             });

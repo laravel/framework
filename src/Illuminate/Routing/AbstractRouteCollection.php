@@ -15,12 +15,15 @@ use Symfony\Component\Routing\Matcher\Dumper\CompiledUrlMatcherDumper;
 use Symfony\Component\Routing\RouteCollection as SymfonyRouteCollection;
 use Traversable;
 
+use function count;
+use function is_null;
+use function sprintf;
+
 abstract class AbstractRouteCollection implements Countable, IteratorAggregate, RouteCollectionInterface
 {
     /**
      * Handle the matched route.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @param  \Illuminate\Routing\Route|null  $route
      * @return \Illuminate\Routing\Route
      *
@@ -62,7 +65,7 @@ abstract class AbstractRouteCollection implements Countable, IteratorAggregate, 
         // proper error response with the correct headers on the response string.
         return array_values(array_filter(
             $methods,
-            function ($method) use ($request) {
+            function ($method) use ($request): bool {
                 return ! is_null($this->matchAgainstRoutes($this->get($method), $request, false));
             }
         ));
@@ -107,7 +110,7 @@ abstract class AbstractRouteCollection implements Countable, IteratorAggregate, 
     protected function getRouteForMethods($request, array $methods)
     {
         if ($request->isMethod('OPTIONS')) {
-            return (new Route('OPTIONS', $request->path(), function () use ($methods) {
+            return (new Route('OPTIONS', $request->path(), function () use ($methods): Response {
                 return new Response('', 200, ['Allow' => implode(',', $methods)]);
             }))->bind($request);
         }
@@ -119,7 +122,6 @@ abstract class AbstractRouteCollection implements Countable, IteratorAggregate, 
      * Throw a method not allowed HTTP exception.
      *
      * @param  \Illuminate\Http\Request  $request
-     * @param  array  $others
      * @param  string  $method
      * @return never
      *
@@ -141,7 +143,6 @@ abstract class AbstractRouteCollection implements Countable, IteratorAggregate, 
     /**
      * Throw a method not allowed HTTP exception.
      *
-     * @param  array  $others
      * @param  string  $method
      * @return void
      *
@@ -231,8 +232,6 @@ abstract class AbstractRouteCollection implements Countable, IteratorAggregate, 
     /**
      * Add a route to the SymfonyRouteCollection instance.
      *
-     * @param  \Symfony\Component\Routing\RouteCollection  $symfonyRoutes
-     * @param  \Illuminate\Routing\Route  $route
      * @return \Symfony\Component\Routing\RouteCollection
      *
      * @throws \LogicException
@@ -284,8 +283,6 @@ abstract class AbstractRouteCollection implements Countable, IteratorAggregate, 
 
     /**
      * Count the number of items in the collection.
-     *
-     * @return int
      */
     public function count(): int
     {

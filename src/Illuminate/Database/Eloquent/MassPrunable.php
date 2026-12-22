@@ -10,13 +10,12 @@ trait MassPrunable
     /**
      * Prune all prunable models in the database.
      *
-     * @param  int  $chunkSize
      * @return int
      */
     public function pruneAll(int $chunkSize = 1000)
     {
-        $query = tap($this->prunable(), function ($query) use ($chunkSize) {
-            $query->when(! $query->getQuery()->limit, function ($query) use ($chunkSize) {
+        $query = tap($this->prunable(), function ($query) use ($chunkSize): void {
+            $query->when(! $query->getQuery()->limit, function ($query) use ($chunkSize): void {
                 $query->limit($chunkSize);
             });
         });

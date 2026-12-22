@@ -8,6 +8,8 @@ use Illuminate\Http\Request;
 use Illuminate\Http\Resources\Json\JsonResource;
 use Illuminate\Support\Arr;
 
+use function sprintf;
+
 class JsonApiResource extends JsonResource
 {
     use Concerns\ResolvesJsonApiElements,
@@ -75,7 +77,6 @@ class JsonApiResource extends JsonResource
     /**
      * Transform the resource into an array.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Contracts\Support\Arrayable|\JsonSerializable|array
      */
     #[\Override]
@@ -91,7 +92,6 @@ class JsonApiResource extends JsonResource
     /**
      * Get the resource's relationships.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return \Illuminate\Contracts\Support\Arrayable|array
      */
     public function toRelationships(Request $request)
@@ -161,7 +161,6 @@ class JsonApiResource extends JsonResource
     /**
      * Resolve the resource data to an array.
      *
-     * @param  \Illuminate\Http\Request  $request
      * @return array
      */
     #[\Override]

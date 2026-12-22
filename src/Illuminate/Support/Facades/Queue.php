@@ -123,7 +123,7 @@ class Queue extends Facade
             ? tap(static::getFacadeRoot(), fn ($fake) => $fake->releaseUniqueJobLocks())->queue
             : static::getFacadeRoot();
 
-        return tap(new QueueFake(static::getFacadeApplication(), $jobsToFake, $actualQueueManager), function ($fake) {
+        return tap(new QueueFake(static::getFacadeApplication(), $jobsToFake, $actualQueueManager), function ($fake): void {
             static::swap($fake);
         });
     }
@@ -142,8 +142,6 @@ class Queue extends Facade
     /**
      * Replace the bound instance with a fake during the given callable's execution.
      *
-     * @param  callable  $callable
-     * @param  array  $jobsToFake
      * @return mixed
      */
     public static function fakeFor(callable $callable, array $jobsToFake = [])
@@ -164,8 +162,6 @@ class Queue extends Facade
     /**
      * Replace the bound instance with a fake during the given callable's execution.
      *
-     * @param  callable  $callable
-     * @param  array  $jobsToAllow
      * @return mixed
      */
     public static function fakeExceptFor(callable $callable, array $jobsToAllow = [])

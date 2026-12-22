@@ -4,14 +4,11 @@ namespace Illuminate\Tests\Support\Fixtures;
 
 class StringableObjectStub
 {
-    private $value;
-
-    public function __construct($value)
+    public function __construct(private $value)
     {
-        $this->value = $value;
     }
 
-    public function __toString()
+    public function __toString(): string
     {
         return $this->value;
     }

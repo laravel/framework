@@ -9,6 +9,10 @@ use Illuminate\Support\Collection;
 use Symfony\Component\Console\Attribute\AsCommand;
 use Symfony\Component\Console\Terminal;
 
+use function call_user_func;
+use function is_null;
+use function sprintf;
+
 #[AsCommand(name: 'channel:list')]
 class ChannelListCommand extends Command
 {
@@ -36,7 +40,6 @@ class ChannelListCommand extends Command
     /**
      * Execute the console command.
      *
-     * @param  \Illuminate\Contracts\Broadcasting\Broadcaster  $broadcaster
      * @return void
      */
     public function handle(Broadcaster $broadcaster)

@@ -11,7 +11,7 @@ trait CreatesAnsweredOutputStyles
     /**
      * Build a real OutputStyle whose interactive input is pre-fed the given typed answer.
      */
-    protected function outputStyleWithAnswer($answer)
+    protected function outputStyleWithAnswer($answer): OutputStyle
     {
         $input = new ArrayInput([]);
 

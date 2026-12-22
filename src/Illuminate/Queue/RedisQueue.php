@@ -14,7 +14,11 @@ use Illuminate\Redis\Connections\PredisClusterConnection;
 use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 
+use function defined;
 use function Illuminate\Support\enum_value;
+use function is_array;
+use function is_null;
+use function is_object;
 
 class RedisQueue extends Queue implements QueueContract, ClearableQueue
 {
@@ -51,7 +55,7 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
      *
      * @var int|null
      */
-    protected $blockFor = null;
+    protected $blockFor;
 
     /**
      * The batch size to use when migrating delayed / expired jobs onto the primary queue.
@@ -76,12 +80,11 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
      *
      * @var bool|null
      */
-    protected $isCluster = null;
+    protected $isCluster;
 
     /**
      * Create a new Redis queue instance.
      *
-     * @param  \Illuminate\Contracts\Redis\Factory  $redis
      * @param  string  $default
      * @param  string|null  $connection
      * @param  int  $retryAfter
@@ -351,7 +354,7 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
     {
         $connection = $this->getConnection();
 
-        $bulk = function () use ($jobs, $data, $queue) {
+        $bulk = function () use ($jobs, $data, $queue): void {
             foreach ((array) $jobs as $job) {
                 $delay = is_object($job) ? $this->getAttributeValue($job, Delay::class, 'delay') : null;
 
@@ -448,7 +451,6 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
      *
      * @param  string  $payload
      * @param  \UnitEnum|string|null  $queue
-     * @param  array  $options
      * @return mixed
      */
     public function pushRaw($payload, $queue = null, array $options = [])

@@ -48,7 +48,7 @@ class ContextualAttributeBindingTest extends TestCase
         $container = new Container;
 
         $container->bind(ContainerTestContract::class, fn (): ContainerTestImplB => new ContainerTestImplB);
-        $container->whenHasAttribute(ContainerTestAttributeThatResolvesContractImpl::class, function (ContainerTestAttributeThatResolvesContractImpl $attribute) {
+        $container->whenHasAttribute(ContainerTestAttributeThatResolvesContractImpl::class, function (ContainerTestAttributeThatResolvesContractImpl $attribute): ContainerTestImplA|ContainerTestImplB {
             return match ($attribute->name) {
                 'A' => new ContainerTestImplA,
                 'B' => new ContainerTestImplB
@@ -92,7 +92,7 @@ class ContextualAttributeBindingTest extends TestCase
     public function testScalarDependencyCanBeResolvedFromAttributeBinding()
     {
         $container = new Container;
-        $container->singleton('config', fn () => new Repository([
+        $container->singleton('config', fn (): Repository => new Repository([
             'app' => [
                 'timezone' => 'Europe/Paris',
             ],
@@ -111,7 +111,7 @@ class ContextualAttributeBindingTest extends TestCase
     public function testScalarDependencyCanBeResolvedFromAttributeResolveMethod()
     {
         $container = new Container;
-        $container->singleton('config', fn () => new Repository([
+        $container->singleton('config', fn (): Repository => new Repository([
             'app' => [
                 'env' => 'production',
             ],
@@ -190,7 +190,7 @@ class ContextualAttributeBindingTest extends TestCase
     public function testConfigAttribute()
     {
         $container = new Container;
-        $container->singleton('config', fn () => new Repository(['foo' => 'foo', 'bar' => 'bar']));
+        $container->singleton('config', fn (): Repository => new Repository(['foo' => 'foo', 'bar' => 'bar']));
 
         $resolved = $container->make(ConfigTest::class);
 
@@ -274,7 +274,7 @@ class ContextualAttributeBindingTest extends TestCase
     {
         $container = new Container;
 
-        $container->singleton(ContextRepository::class, function () {
+        $container->singleton(ContextRepository::class, function (): ContextRepository {
             $context = new ContextRepository(new \Illuminate\Events\Dispatcher);
             $context->add('foo', 'foo');
 
@@ -331,20 +331,20 @@ class ContextualAttributeBindingTest extends TestCase
     public function testAttributeOnAppCall()
     {
         $container = new Container;
-        $container->singleton('config', fn () => new Repository([
+        $container->singleton('config', fn (): Repository => new Repository([
             'app' => [
                 'timezone' => 'Europe/Paris',
                 'locale' => null,
             ],
         ]));
 
-        $value = $container->call(function (#[Config('app.timezone')] string $value) {
+        $value = $container->call(function (#[Config('app.timezone')] string $value): string {
             return $value;
         });
 
         $this->assertSame('Europe/Paris', $value);
 
-        $value = $container->call(function (#[Config('app.locale')] ?string $value) {
+        $value = $container->call(function (#[Config('app.locale')] ?string $value): ?string {
             return $value;
         });
 
@@ -354,20 +354,20 @@ class ContextualAttributeBindingTest extends TestCase
     public function testNestedAttributeOnAppCall()
     {
         $container = new Container;
-        $container->singleton('config', fn () => new Repository([
+        $container->singleton('config', fn (): Repository => new Repository([
             'app' => [
                 'timezone' => 'Europe/Paris',
                 'locale' => null,
             ],
         ]));
 
-        $value = $container->call(function (TimezoneObject $object) {
+        $value = $container->call(function (TimezoneObject $object): TimezoneObject {
             return $object;
         });
 
         $this->assertSame('Europe/Paris', $value->timezone);
 
-        $value = $container->call(function (LocaleObject $object) {
+        $value = $container->call(function (LocaleObject $object): LocaleObject {
             return $object;
         });
 
@@ -381,7 +381,7 @@ class ContextualAttributeBindingTest extends TestCase
         $container->bind('two', fn (): int => 2);
         $container->tag(['one', 'two'], 'numbers');
 
-        $value = $container->call(function (#[Tag('numbers')] RewindableGenerator $integers) {
+        $value = $container->call(function (#[Tag('numbers')] RewindableGenerator $integers): RewindableGenerator {
             return $integers;
         });
 
@@ -403,7 +403,7 @@ class ContextualAttributeBindingTest extends TestCase
 
         $value = $container->call(function (
             #[ContainerTestParameterAwareAttribute] ?string $name
-        ) {
+        ): ?string {
             return $name;
         });
 

@@ -50,9 +50,7 @@ trait RefreshDatabase
      */
     protected function usingInMemoryDatabase(?string $name = null)
     {
-        if (is_null($name)) {
-            $name = config('database.default');
-        }
+        $name ??= config('database.default');
 
         return config("database.connections.{$name}.database") === ':memory:';
     }
@@ -180,7 +178,7 @@ trait RefreshDatabase
             $connection->setEventDispatcher($dispatcher);
         }
 
-        $this->beforeApplicationDestroyed(function () use ($database) {
+        $this->beforeApplicationDestroyed(function () use ($database): void {
             foreach ($this->connectionsToTransact() as $name) {
                 $connection = $database->connection($name);
                 $dispatcher = $connection->getEventDispatcher();

@@ -30,6 +30,8 @@ use PHPUnit\Framework\Attributes\AllowMockObjectsWithoutExpectations;
 use PHPUnit\Framework\TestCase;
 use ReflectionClass;
 
+use function count;
+
 class DatabaseConnectionTest extends TestCase
 {
     use VerifiesDoubles;
@@ -117,7 +119,7 @@ class DatabaseConnectionTest extends TestCase
         $statement->expects($this->once())->method('bindValue')->with(1, 'foo', 2);
         $statement->expects($this->once())->method('execute');
         $statement->expects($this->atLeastOnce())->method('fetchAll')->willReturn(['boom']);
-        $statement->expects($this->atLeastOnce())->method('nextRowset')->willReturnCallback(function () {
+        $statement->expects($this->atLeastOnce())->method('nextRowset')->willReturnCallback(function (): bool {
             static $i = 1;
 
             return ++$i <= 2;
@@ -222,7 +224,7 @@ class DatabaseConnectionTest extends TestCase
     public function testBeginTransactionMethodReconnectsMissingConnection()
     {
         $connection = $this->getMockConnection();
-        $connection->setReconnector(function ($connection) {
+        $connection->setReconnector(function ($connection): void {
             $pdo = $this->createMock(DatabaseConnectionTestMockPDO::class);
             $connection->setPdo($pdo);
         });
@@ -266,7 +268,7 @@ class DatabaseConnectionTest extends TestCase
     {
         $pdo = $this->createMock(DatabaseConnectionTestMockPDO::class);
         $pdo->expects($this->once())->method('beginTransaction');
-        $pdo->expects($this->exactly(2))->method('exec')->willReturnCallback(function ($sql) {
+        $pdo->expects($this->exactly(2))->method('exec')->willReturnCallback(function ($sql): int {
             static $calls = [];
             $calls[] = $sql;
             $this->assertSame(['SAVEPOINT trans2', 'ROLLBACK TO SAVEPOINT trans2'][count($calls) - 1], $sql);
@@ -279,7 +281,7 @@ class DatabaseConnectionTest extends TestCase
         $connection->beginTransaction();
 
         try {
-            $connection->transaction(function () {
+            $connection->transaction(function (): never {
                 throw new QueryException('conn', '', [], new Exception('Lock wait timeout exceeded; try restarting transaction'));
             });
 
@@ -412,14 +414,14 @@ class DatabaseConnectionTest extends TestCase
         $connection->setQueryGrammar(new Grammar($connection));
         $connection->setEventDispatcher(new Dispatcher);
         $called = 0;
-        $connection->whenTransactionRunsLongerThan(10, function () use (&$called) {
+        $connection->whenTransactionRunsLongerThan(10, function () use (&$called): void {
             $called++;
         });
 
-        $connection->transaction(fn () => null);
+        $connection->transaction(fn (): null => null);
         $this->assertSame(0, $called);
 
-        $connection->transaction(function ($connection) {
+        $connection->transaction(function ($connection): void {
             $connection->transaction(fn () => usleep(20000));
         });
         $this->assertSame(1, $called);
@@ -452,7 +454,7 @@ class DatabaseConnectionTest extends TestCase
         $pdo->method('inTransaction')->willReturn(true);
         $pdo->expects($this->once())->method('rollBack');
 
-        $result = $mock->transaction(function () {
+        $result = $mock->transaction(function (): string {
             return 'success';
         }, 2);
 
@@ -471,7 +473,7 @@ class DatabaseConnectionTest extends TestCase
         $pdo->expects($this->exactly(3))->method('beginTransaction');
         $pdo->method('inTransaction')->willReturn(true);
         $pdo->expects($this->exactly(2))->method('rollBack');
-        $mock->transaction(function () {
+        $mock->transaction(function (): void {
         }, 3);
     }
 
@@ -487,7 +489,7 @@ class DatabaseConnectionTest extends TestCase
         $pdo->expects($this->exactly(3))->method('beginTransaction');
         $pdo->expects($this->exactly(3))->method('rollBack');
         $pdo->expects($this->never())->method('commit');
-        $mock->transaction(function () {
+        $mock->transaction(function (): never {
             throw new QueryException('conn', '', [], new Exception('Deadlock found when trying to get lock'));
         }, 3);
     }
@@ -503,7 +505,7 @@ class DatabaseConnectionTest extends TestCase
         $pdo->expects($this->once())->method('rollBack');
         $pdo->expects($this->never())->method('commit');
         try {
-            $mock->transaction(function () {
+            $mock->transaction(function (): never {
                 throw new Exception('foo');
             });
         } catch (Exception $e) {
@@ -527,7 +529,7 @@ class DatabaseConnectionTest extends TestCase
         $connection->setReconnector(fn ($connection) => $connection->setPdo($freshPdo));
 
         try {
-            $connection->transaction(fn () => 'first');
+            $connection->transaction(fn (): string => 'first');
 
             $this->fail('The lost connection exception was not rethrown.');
         } catch (PDOException $e) {
@@ -537,7 +539,7 @@ class DatabaseConnectionTest extends TestCase
         $this->assertSame(0, $connection->transactionLevel());
         $this->assertNull($connection->getRawPdo());
 
-        $this->assertSame('second', $connection->transaction(fn () => 'second'));
+        $this->assertSame('second', $connection->transaction(fn (): string => 'second'));
     }
 
     public function testOnLostConnectionPDOIsNotSwappedWithinATransaction()
@@ -604,7 +606,7 @@ class DatabaseConnectionTest extends TestCase
 
         $statement = Double::for(PDOStatement::class);
         $executions = 0;
-        $statement->expects('execute')->times(2)->resolves(function () use (&$executions) {
+        $statement->expects('execute')->times(2)->resolves(function () use (&$executions): bool {
             if ($executions++ === 0) {
                 throw new PDOException('server has gone away');
             }
@@ -618,7 +620,7 @@ class DatabaseConnectionTest extends TestCase
 
         $called = false;
 
-        $connection->setReconnector(function ($connection) use (&$called) {
+        $connection->setReconnector(function ($connection) use (&$called): void {
             $called = true;
         });
 
@@ -641,7 +643,7 @@ class DatabaseConnectionTest extends TestCase
 
         $reconnects = 0;
 
-        $connection->setReconnector(function ($connection) use (&$reconnects) {
+        $connection->setReconnector(function ($connection) use (&$reconnects): void {
             if (++$reconnects > 1) {
                 $this->fail('The connection reconnected while it was already reconnecting.');
             }
@@ -653,7 +655,7 @@ class DatabaseConnectionTest extends TestCase
             $connection->statement('foo');
 
             $this->fail('A QueryException was not thrown.');
-        } catch (QueryException $e) {
+        } catch (QueryException) {
             $this->assertSame(1, $reconnects);
         }
     }
@@ -666,7 +668,7 @@ class DatabaseConnectionTest extends TestCase
         $mock = $this->getMockConnection(['tryAgainIfCausedByLostConnection'], $pdo);
         $mock->expects($this->once())->method('tryAgainIfCausedByLostConnection');
 
-        $method->invokeArgs($mock, ['', [], function () {
+        $method->invokeArgs($mock, ['', [], function (): never {
             throw new QueryException('', '', [], new Exception);
         }]);
     }
@@ -684,7 +686,7 @@ class DatabaseConnectionTest extends TestCase
         $mock->expects($this->never())->method('tryAgainIfCausedByLostConnection');
         $mock->beginTransaction();
 
-        $method->invokeArgs($mock, ['', [], function () {
+        $method->invokeArgs($mock, ['', [], function (): never {
             throw new QueryException('conn', '', [], new Exception);
         }]);
     }
@@ -720,7 +722,7 @@ class DatabaseConnectionTest extends TestCase
         $this->expectExceptionObject(new Exception('The callback was fired'));
 
         $connection = $this->getMockConnection();
-        $connection->beforeExecuting(function () {
+        $connection->beforeExecuting(function (): never {
             throw new Exception('The callback was fired');
         });
         $connection->select('foo bar', ['baz']);
@@ -732,7 +734,7 @@ class DatabaseConnectionTest extends TestCase
         $this->expectExceptionObject(new Exception('The callback was fired'));
 
         $connection = $this->getMockConnection();
-        $connection->beforeStartingTransaction(function () {
+        $connection->beforeStartingTransaction(function (): never {
             throw new Exception('The callback was fired');
         });
         $connection->beginTransaction();
@@ -742,7 +744,7 @@ class DatabaseConnectionTest extends TestCase
     public function testPretendOnlyLogsQueries()
     {
         $connection = $this->getMockConnection();
-        $queries = $connection->pretend(function ($connection) {
+        $queries = $connection->pretend(function ($connection): void {
             $connection->select('foo bar', ['baz']);
         });
         $this->assertSame('foo bar', $queries[0]['query']);
@@ -754,7 +756,7 @@ class DatabaseConnectionTest extends TestCase
         $pdo = $this->getMockBuilder(DatabaseConnectionTestMockPDO::class)->onlyMethods(['getAttribute'])->getMock();
         $pdo->expects($this->once())->method('getAttribute')->with(PDO::ATTR_SERVER_VERSION)->willReturn('8.0.34-PlanetScale');
 
-        $queries = (new MySqlConnection($pdo))->pretend(function ($connection) {
+        $queries = (new MySqlConnection($pdo))->pretend(function ($connection): void {
             $connection->olap(fn ($connection) => $connection->select('foo bar'));
         });
 
@@ -776,7 +778,7 @@ class DatabaseConnectionTest extends TestCase
 
         $connection = (new MySqlConnection($writePdo))->setReadPdo($readPdo);
 
-        $this->assertSame('foo', $connection->olap(fn () => 'foo'));
+        $this->assertSame('foo', $connection->olap(fn (): string => 'foo'));
     }
 
     public function testUsingWritePdoUsesWritePdoForReadsWithinCallback()
@@ -788,7 +790,7 @@ class DatabaseConnectionTest extends TestCase
 
         $this->assertSame($readPdo, $connection->getReadPdo());
 
-        $this->assertSame('foo', $connection->usingWritePdo(function ($connection) use ($writePdo) {
+        $this->assertSame('foo', $connection->usingWritePdo(function ($connection) use ($writePdo): string {
             $this->assertSame($writePdo, $connection->getReadPdo());
 
             return 'foo';
@@ -805,7 +807,7 @@ class DatabaseConnectionTest extends TestCase
         $connection = (new MySqlConnection($writePdo))->setReadPdo($readPdo);
 
         try {
-            $connection->usingWritePdo(function () {
+            $connection->usingWritePdo(function (): never {
                 throw new Exception('Whoops!');
             });
 
@@ -825,7 +827,7 @@ class DatabaseConnectionTest extends TestCase
         $connection = (new MySqlConnection($writePdo))->setReadPdo($readPdo);
         $connection->useWriteConnectionWhenReading();
 
-        $connection->usingWritePdo(fn () => null);
+        $connection->usingWritePdo(fn (): null => null);
 
         $this->assertSame($writePdo, $connection->getReadPdo());
     }
@@ -837,6 +839,18 @@ class DatabaseConnectionTest extends TestCase
         $connection->withoutAffectingStickiness(fn ($connection) => $connection->recordsHaveBeenModified());
 
         $this->assertFalse($connection->hasModifiedRecords());
+    }
+
+    public function testUsingReadPdoUsesReadPdoWhenSticky()
+    {
+        $writePdo = new DatabaseConnectionTestMockPDO;
+        $readPdo = new DatabaseConnectionTestMockPDO;
+
+        $connection = (new MySqlConnection($writePdo, config: ['sticky' => true]))->setReadPdo($readPdo);
+        $connection->recordsHaveBeenModified();
+
+        $this->assertSame($readPdo, $connection->usingReadPdo(fn ($connection) => $connection->getReadPdo()));
+        $this->assertSame($writePdo, $connection->getReadPdo());
     }
 
     #[AllowMockObjectsWithoutExpectations]
@@ -959,7 +973,7 @@ class DatabaseConnectionTest extends TestCase
         ];
 
         // Simulate lazy PDO that fails during connection (e.g., SET NAMES fails)
-        $connection->setReadPdo(function () {
+        $connection->setReadPdo(function (): never {
             throw new PDOException('SQLSTATE[HY000] SET NAMES failed');
         });
         $connection->setReadPdoConfig($readConfig);
@@ -1044,7 +1058,7 @@ class DatabaseConnectionTest extends TestCase
         ];
 
         // Simulate lazy write PDO that fails during connection (e.g., SET NAMES fails)
-        $connection = new Connection(function () {
+        $connection = new Connection(function (): never {
             throw new PDOException('SQLSTATE[HY000] SET NAMES failed');
         }, 'write_db', '', $writeConfig);
         $connection->useDefaultQueryGrammar();
@@ -1202,7 +1216,7 @@ class DatabaseConnectionTest extends TestCase
     {
         $statement = Double::for(PDOStatement::class);
         $executions = 0;
-        $statement->expects('execute')->times(2)->resolves(function () use (&$executions) {
+        $statement->expects('execute')->times(2)->resolves(function () use (&$executions): bool {
             if ($executions++ === 0) {
                 throw new PDOException('server has gone away');
             }
@@ -1216,7 +1230,7 @@ class DatabaseConnectionTest extends TestCase
         $connection = new Connection(fn () => $pdo);
         $connection->setReadPdo(new DatabaseConnectionTestPdoThatWarnsWhenReleased);
 
-        $connection->setReconnector(function ($connection) use ($pdo) {
+        $connection->setReconnector(function ($connection) use ($pdo): void {
             $connection->disconnect();
             $connection->setPdo(fn () => $pdo);
         });
@@ -1229,7 +1243,7 @@ class DatabaseConnectionTest extends TestCase
     {
         $errorReporting = error_reporting(E_ALL);
 
-        set_error_handler(function ($level, $message, $file = '', $line = 0) {
+        set_error_handler(function ($level, $message, $file = '', $line = 0): void {
             if (error_reporting() & $level) {
                 throw new ErrorException($message, 0, $level, $file, $line);
             }

@@ -8,6 +8,8 @@ use Illuminate\Tests\Integration\Console\Fixtures\ArrayFilesystem;
 use Orchestra\Testbench\TestCase;
 use PHPUnit\Framework\Attributes\DataProvider;
 
+use function strlen;
+
 class EnvironmentEncryptIncrementalCommandTest extends TestCase
 {
     protected string $key = 'ANvVbPbE0tWMHpUySh6liY4WaCmAYKXP';

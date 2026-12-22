@@ -52,7 +52,7 @@ class BroadcastedEventsTest extends TestCase
         $broadcast->expects('queue');
         $container->expects('make')->with(BroadcastFactory::class)->returns($broadcast);
 
-        $d->listen(AlwaysBroadcastEvent::class, function ($payload) {
+        $d->listen(AlwaysBroadcastEvent::class, function ($payload): void {
             $_SERVER['__event.test'] = $payload;
         });
 
@@ -84,7 +84,7 @@ class BroadcastedEventsTest extends TestCase
 
         $event = new class implements ShouldBroadcast
         {
-            public function broadcastOn()
+            public function broadcastOn(): array
             {
                 return ['channel-1', 'channel-2'];
             }
@@ -105,7 +105,7 @@ class BroadcastedEventsTest extends TestCase
         {
             public $connection = 'custom-connection';
 
-            public function broadcastOn()
+            public function broadcastOn(): array
             {
                 return ['test-channel'];
             }
@@ -124,12 +124,12 @@ class BroadcastedEventsTest extends TestCase
 
         $event = new class implements ShouldBroadcast
         {
-            public function broadcastOn()
+            public function broadcastOn(): array
             {
                 return ['test-channel'];
             }
 
-            public function broadcastAs()
+            public function broadcastAs(): string
             {
                 return 'custom-event-name';
             }
@@ -150,12 +150,12 @@ class BroadcastedEventsTest extends TestCase
         {
             public $customData = 'test-data';
 
-            public function broadcastOn()
+            public function broadcastOn(): array
             {
                 return ['test-channel'];
             }
 
-            public function broadcastWith()
+            public function broadcastWith(): array
             {
                 return ['custom' => $this->customData];
             }
@@ -176,7 +176,7 @@ class BroadcastedEventsTest extends TestCase
         try {
             $pendingBroadcast = new PendingBroadcastWithoutDestructor(new Dispatcher, new stdClass);
 
-            $broadcast->expects('event')->with(Argument::satisfies(function ($event) {
+            $broadcast->expects('event')->with(Argument::satisfies(function ($event): bool {
                 $this->assertInstanceOf(BroadcastableNamedArgumentsEvent::class, $event);
                 $this->assertSame('first-value', $event->first);
                 $this->assertSame('second-value', $event->second);
@@ -204,12 +204,12 @@ class PendingBroadcastWithoutDestructor extends PendingBroadcast
 
 class BroadcastEvent implements ShouldBroadcast
 {
-    public function broadcastOn()
+    public function broadcastOn(): array
     {
         return ['test-channel'];
     }
 
-    public function broadcastWhen()
+    public function broadcastWhen(): bool
     {
         return true;
     }
@@ -217,7 +217,7 @@ class BroadcastEvent implements ShouldBroadcast
 
 class AlwaysBroadcastEvent implements ShouldBroadcast
 {
-    public function broadcastOn()
+    public function broadcastOn(): array
     {
         return ['test-channel'];
     }
@@ -225,7 +225,7 @@ class AlwaysBroadcastEvent implements ShouldBroadcast
 
 class BroadcastFalseCondition extends BroadcastEvent
 {
-    public function broadcastWhen()
+    public function broadcastWhen(): bool
     {
         return false;
     }

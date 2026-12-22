@@ -8,6 +8,10 @@ use Illuminate\Support\Composer;
 use Illuminate\Support\Str;
 use Symfony\Component\Console\Attribute\AsCommand;
 
+use function is_null;
+use function is_string;
+use function sprintf;
+
 #[AsCommand(name: 'make:migration')]
 class MigrateMakeCommand extends BaseCommand implements PromptsForMissingInput
 {
@@ -48,9 +52,6 @@ class MigrateMakeCommand extends BaseCommand implements PromptsForMissingInput
 
     /**
      * Create a new migration install command instance.
-     *
-     * @param  \Illuminate\Database\Migrations\MigrationCreator  $creator
-     * @param  \Illuminate\Support\Composer  $composer
      */
     public function __construct(MigrationCreator $creator, Composer $composer)
     {
@@ -92,9 +93,6 @@ class MigrateMakeCommand extends BaseCommand implements PromptsForMissingInput
             [$table, $create] = TableGuesser::guess($name);
         }
 
-        // Now we are ready to write the migration out to disk. Once we've written
-        // the migration out, we will dump-autoload for the entire framework to
-        // make sure that the migrations are registered by the class loaders.
         $this->writeMigration($name, $table, $create);
     }
 

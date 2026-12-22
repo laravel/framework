@@ -8,6 +8,8 @@ use Illuminate\Database\Eloquent\Attributes\WithoutTimestamps;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Date;
 
+use function is_null;
+
 trait HasTimestamps
 {
     /**
@@ -248,8 +250,12 @@ trait HasTimestamps
      */
     public static function isIgnoringTimestamps($class = null)
     {
+        if (static::$ignoreTimestampsOn === []) {
+            return false;
+        }
+
         $class ??= static::class;
 
-        return array_any(static::$ignoreTimestampsOn, fn ($ignoredClass) => $class === $ignoredClass || is_subclass_of($class, $ignoredClass));
+        return array_any(static::$ignoreTimestampsOn, fn ($ignoredClass): bool => $class === $ignoredClass || is_subclass_of($class, $ignoredClass));
     }
 }

@@ -16,6 +16,9 @@ use PHPUnit\Framework\TestCase;
 use Predis\Client;
 use Redis;
 
+use function defined;
+use function is_array;
+
 class RedisConnectionTest extends TestCase
 {
     use InteractsWithRedis;
@@ -507,7 +510,7 @@ class RedisConnectionTest extends TestCase
     public function testItRunsPipes()
     {
         foreach ($this->connections() as $redis) {
-            $result = $redis->pipeline(function ($pipe) {
+            $result = $redis->pipeline(function ($pipe): void {
                 $pipe->set('test:pipeline:1', 1);
                 $pipe->get('test:pipeline:1');
                 $pipe->set('test:pipeline:2', 2);
@@ -525,7 +528,7 @@ class RedisConnectionTest extends TestCase
     public function testItRunsTransactions()
     {
         foreach ($this->connections() as $redis) {
-            $result = $redis->transaction(function ($pipe) {
+            $result = $redis->transaction(function ($pipe): void {
                 $pipe->set('test:transaction:1', 1);
                 $pipe->get('test:transaction:1');
                 $pipe->set('test:transaction:2', 2);
@@ -559,7 +562,7 @@ class RedisConnectionTest extends TestCase
             $events = Double::for(Dispatcher::class);
             $redis->setEventDispatcher($events);
 
-            $events->expects('dispatch')->with(Argument::satisfies(function ($event) {
+            $events->expects('dispatch')->with(Argument::satisfies(function ($event): bool {
                 $this->assertSame('get', $event->command);
                 $this->assertEquals(['foobar'], $event->parameters);
                 $this->assertSame('default', $event->connectionName);
@@ -784,7 +787,7 @@ class RedisConnectionTest extends TestCase
 
     public function testMacroable()
     {
-        Connection::macro('foo', function () {
+        Connection::macro('foo', function (): string {
             return 'foo';
         });
 
@@ -802,7 +805,7 @@ class RedisConnectionTest extends TestCase
             $redis->set('name', 'taylor');
 
             try {
-                $redis->transaction(function ($transaction) {
+                $redis->transaction(function ($transaction): never {
                     $transaction->set('name', 'mohamed');
 
                     throw new Exception('Something went wrong.');
@@ -823,7 +826,7 @@ class RedisConnectionTest extends TestCase
             $redis->set('name', 'taylor');
 
             try {
-                $redis->pipeline(function ($pipeline) {
+                $redis->pipeline(function ($pipeline): never {
                     $pipeline->set('name', 'mohamed');
 
                     throw new Exception('Something went wrong.');

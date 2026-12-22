@@ -6,6 +6,8 @@ use Illuminate\Database\QueryException;
 use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\File;
 
+use function is_null;
+
 class SQLiteBuilder extends Builder
 {
     /**

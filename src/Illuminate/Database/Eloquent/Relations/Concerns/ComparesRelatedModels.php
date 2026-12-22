@@ -5,6 +5,9 @@ namespace Illuminate\Database\Eloquent\Relations\Concerns;
 use Illuminate\Contracts\Database\Eloquent\SupportsPartialRelations;
 use Illuminate\Database\Eloquent\Model;
 
+use function is_int;
+use function is_null;
+
 trait ComparesRelatedModels
 {
     /**
@@ -50,7 +53,6 @@ trait ComparesRelatedModels
     /**
      * Get the value of the model's related key.
      *
-     * @param  \Illuminate\Database\Eloquent\Model  $model
      * @return mixed
      */
     abstract protected function getRelatedKeyFrom(Model $model);

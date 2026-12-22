@@ -15,13 +15,13 @@ use ReflectionProperty;
 class PhpRedisConnectorTest extends TestCase
 {
     #[RequiresPhpExtension('redis')]
-    public function testConnectionClosesItsClientBeforeRebuildingAfterReadOnlyFailure()
+    public function testConnectionClosesItsClientBeforeRebuildingAfterReadOnlyFailure(): void
     {
         $closed = false;
         $failedClient = $this->createMock(\Redis::class);
         $failedClient->expects($this->once())->method('set')->with('foo', 'bar')
             ->willThrowException(new RedisException("READONLY You can't write against a read only replica."));
-        $failedClient->expects($this->once())->method('close')->willReturnCallback(function () use (&$closed) {
+        $failedClient->expects($this->once())->method('close')->willReturnCallback(function () use (&$closed): bool {
             $closed = true;
 
             return true;
@@ -30,7 +30,7 @@ class PhpRedisConnectorTest extends TestCase
         $healthyClient = $this->createMock(\Redis::class);
         $healthyClient->expects($this->once())->method('set')->with('foo', 'bar')->willReturn(true);
 
-        $connection = new PhpRedisConnection($failedClient, function () use (&$closed, $healthyClient) {
+        $connection = new PhpRedisConnection($failedClient, function () use (&$closed, $healthyClient): \Redis {
             $this->assertTrue($closed);
 
             return $healthyClient;
@@ -41,7 +41,7 @@ class PhpRedisConnectorTest extends TestCase
     }
 
     #[RequiresPhpExtension('redis')]
-    public function testConnectionRebuildsItsClientWhenClosingFails()
+    public function testConnectionRebuildsItsClientWhenClosingFails(): void
     {
         $failedClient = $this->createMock(\Redis::class);
         $failedClient->expects($this->once())->method('get')->with('foo')->willThrowException(new RedisException('Connection lost'));
@@ -57,7 +57,7 @@ class PhpRedisConnectorTest extends TestCase
     }
 
     #[RequiresPhpExtension('redis')]
-    public function testConnectionDoesNotCloseItsClientWithoutAConnector()
+    public function testConnectionDoesNotCloseItsClientWithoutAConnector(): void
     {
         $client = $this->createMock(\Redis::class);
         $client->expects($this->once())->method('incr')->with('foo')->willThrowException(new RedisException('Connection lost'));
@@ -71,7 +71,7 @@ class PhpRedisConnectorTest extends TestCase
     }
 
     #[RequiresPhpExtension('redis')]
-    public function testClusterConnectionDoesNotCloseItsClientBeforeRebuilding()
+    public function testClusterConnectionDoesNotCloseItsClientBeforeRebuilding(): void
     {
         $failedClient = $this->createMock(\RedisCluster::class);
         $failedClient->expects($this->once())->method('get')->with('foo')->willThrowException(new \RedisClusterException('Connection lost'));
@@ -86,7 +86,7 @@ class PhpRedisConnectorTest extends TestCase
         $this->assertSame($healthyClient, $connection->client());
     }
 
-    public function testNormalizeContextWrapsFlatArrayInStream()
+    public function testNormalizeContextWrapsFlatArrayInStream(): void
     {
         $connector = new TestablePhpRedisConnector;
 
@@ -103,7 +103,7 @@ class PhpRedisConnectorTest extends TestCase
         ], $result);
     }
 
-    public function testNormalizeContextConvertsSslKeyToStream()
+    public function testNormalizeContextConvertsSslKeyToStream(): void
     {
         $connector = new TestablePhpRedisConnector;
 
@@ -122,7 +122,7 @@ class PhpRedisConnectorTest extends TestCase
         ], $result);
     }
 
-    public function testNormalizeContextPassesThroughStreamKey()
+    public function testNormalizeContextPassesThroughStreamKey(): void
     {
         $connector = new TestablePhpRedisConnector;
 
@@ -137,7 +137,7 @@ class PhpRedisConnectorTest extends TestCase
         $this->assertSame($context, $result);
     }
 
-    public function testNormalizeContextSslKeyTakesPrecedenceOverFlatKeys()
+    public function testNormalizeContextSslKeyTakesPrecedenceOverFlatKeys(): void
     {
         $connector = new TestablePhpRedisConnector;
 
@@ -155,7 +155,7 @@ class PhpRedisConnectorTest extends TestCase
         ], $result);
     }
 
-    public function testNormalizeClusterContextUnwrapsSslKey()
+    public function testNormalizeClusterContextUnwrapsSslKey(): void
     {
         $connector = new TestablePhpRedisConnector;
 
@@ -172,7 +172,7 @@ class PhpRedisConnectorTest extends TestCase
         ], $result);
     }
 
-    public function testNormalizeClusterContextUnwrapsStreamKey()
+    public function testNormalizeClusterContextUnwrapsStreamKey(): void
     {
         $connector = new TestablePhpRedisConnector;
 
@@ -187,7 +187,7 @@ class PhpRedisConnectorTest extends TestCase
         ], $result);
     }
 
-    public function testNormalizeClusterContextPassesThroughFlatArray()
+    public function testNormalizeClusterContextPassesThroughFlatArray(): void
     {
         $connector = new TestablePhpRedisConnector;
 
@@ -201,7 +201,7 @@ class PhpRedisConnectorTest extends TestCase
         $this->assertSame($context, $result);
     }
 
-    public function testNormalizeClusterContextSslKeyTakesPrecedenceOverFlatKeys()
+    public function testNormalizeClusterContextSslKeyTakesPrecedenceOverFlatKeys(): void
     {
         $connector = new TestablePhpRedisConnector;
 
@@ -217,7 +217,7 @@ class PhpRedisConnectorTest extends TestCase
         ], $result);
     }
 
-    public function testFormatClusterPasswordReturnsArrayWhenUsernameAndPasswordProvided()
+    public function testFormatClusterPasswordReturnsArrayWhenUsernameAndPasswordProvided(): void
     {
         $connector = new TestablePhpRedisConnector;
 
@@ -229,7 +229,7 @@ class PhpRedisConnectorTest extends TestCase
         $this->assertSame(['myuser', 'mypass'], $result);
     }
 
-    public function testFormatClusterPasswordReturnsPlainPasswordWithoutUsername()
+    public function testFormatClusterPasswordReturnsPlainPasswordWithoutUsername(): void
     {
         $connector = new TestablePhpRedisConnector;
 
@@ -240,7 +240,7 @@ class PhpRedisConnectorTest extends TestCase
         $this->assertSame('mypass', $result);
     }
 
-    public function testFormatClusterPasswordReturnsNullWhenNoPasswordProvided()
+    public function testFormatClusterPasswordReturnsNullWhenNoPasswordProvided(): void
     {
         $connector = new TestablePhpRedisConnector;
 
@@ -249,7 +249,7 @@ class PhpRedisConnectorTest extends TestCase
         $this->assertNull($result);
     }
 
-    public function testFormatClusterPasswordReturnsPlainPasswordWhenUsernameIsEmpty()
+    public function testFormatClusterPasswordReturnsPlainPasswordWhenUsernameIsEmpty(): void
     {
         $connector = new TestablePhpRedisConnector;
 
@@ -261,7 +261,7 @@ class PhpRedisConnectorTest extends TestCase
         $this->assertSame('mypass', $result);
     }
 
-    public function testFormatClusterPasswordReturnsPlainPasswordWhenPasswordIsNotString()
+    public function testFormatClusterPasswordReturnsPlainPasswordWhenPasswordIsNotString(): void
     {
         $connector = new TestablePhpRedisConnector;
 
@@ -273,7 +273,7 @@ class PhpRedisConnectorTest extends TestCase
         $this->assertSame(['mypass'], $result);
     }
 
-    public function testParseBackoffAlgorithmReturnsIntegerAsIs()
+    public function testParseBackoffAlgorithmReturnsIntegerAsIs(): void
     {
         $connector = new TestablePhpRedisConnector;
 
@@ -293,7 +293,7 @@ class PhpRedisConnectorTest extends TestCase
         $this->assertSame(\Redis::BACKOFF_ALGORITHM_CONSTANT, $connector->testParseBackoffAlgorithm('constant'));
     }
 
-    public function testParseBackoffAlgorithmThrowsForInvalidName()
+    public function testParseBackoffAlgorithmThrowsForInvalidName(): void
     {
         $connector = new TestablePhpRedisConnector;
 
@@ -302,7 +302,7 @@ class PhpRedisConnectorTest extends TestCase
         $connector->testParseBackoffAlgorithm('bogus');
     }
 
-    public function testFormatHostPrefixesConfiguredSchemeWhenHostHasNoScheme()
+    public function testFormatHostPrefixesConfiguredSchemeWhenHostHasNoScheme(): void
     {
         $connector = new TestablePhpRedisConnector;
 
@@ -312,7 +312,7 @@ class PhpRedisConnectorTest extends TestCase
         ]));
     }
 
-    public function testFormatHostDoesNotDuplicateMatchingScheme()
+    public function testFormatHostDoesNotDuplicateMatchingScheme(): void
     {
         $connector = new TestablePhpRedisConnector;
 
@@ -322,7 +322,7 @@ class PhpRedisConnectorTest extends TestCase
         ]));
     }
 
-    public function testFormatHostThrowsOnConflictingScheme()
+    public function testFormatHostThrowsOnConflictingScheme(): void
     {
         $connector = new TestablePhpRedisConnector;
 
@@ -334,7 +334,7 @@ class PhpRedisConnectorTest extends TestCase
         ]);
     }
 
-    public function testFormatHostAllowsCaseInsensitiveMatchingScheme()
+    public function testFormatHostAllowsCaseInsensitiveMatchingScheme(): void
     {
         $connector = new TestablePhpRedisConnector;
 
@@ -344,7 +344,7 @@ class PhpRedisConnectorTest extends TestCase
         ]));
     }
 
-    public function testFormatHostThrowsWhenHostIsMissing()
+    public function testFormatHostThrowsWhenHostIsMissing(): void
     {
         $connector = new TestablePhpRedisConnector;
 
@@ -355,7 +355,7 @@ class PhpRedisConnectorTest extends TestCase
         ]);
     }
 
-    public function testFormatHostThrowsWhenHostIsNull()
+    public function testFormatHostThrowsWhenHostIsNull(): void
     {
         $connector = new TestablePhpRedisConnector;
 
@@ -367,7 +367,7 @@ class PhpRedisConnectorTest extends TestCase
         ]);
     }
 
-    public function testConnectToClusterPassesAConnectorToTheConnection()
+    public function testConnectToClusterPassesAConnectorToTheConnection(): void
     {
         $connector = new ClusterStubPhpRedisConnector;
 
@@ -378,7 +378,7 @@ class PhpRedisConnectorTest extends TestCase
         $this->assertIsCallable($property->getValue($connection));
     }
 
-    public function testConnectToClusterPropagatesCommandRetriesFromOptionsToTheConnection()
+    public function testConnectToClusterPropagatesCommandRetriesFromOptionsToTheConnection(): void
     {
         $connector = new ClusterStubPhpRedisConnector;
 
@@ -391,7 +391,7 @@ class PhpRedisConnectorTest extends TestCase
         $this->assertSame(3, $property->getValue($connection)['command_retries']);
     }
 
-    public function testConnectToClusterPropagatesCommandRetriesFromClusterOptionsToTheConnection()
+    public function testConnectToClusterPropagatesCommandRetriesFromClusterOptionsToTheConnection(): void
     {
         $connector = new ClusterStubPhpRedisConnector;
 
@@ -405,7 +405,7 @@ class PhpRedisConnectorTest extends TestCase
     }
 
     #[RequiresPhpExtension('redis')]
-    public function testConnectToClusterAllowsTheConnectionToRebuildItsClient()
+    public function testConnectToClusterAllowsTheConnectionToRebuildItsClient(): void
     {
         $connector = new ClusterStubPhpRedisConnector;
 
@@ -424,7 +424,7 @@ class PhpRedisConnectorTest extends TestCase
     }
 
     #[RequiresPhpExtension('redis')]
-    public function testConnectionAutomaticallyRetriesAfterAConnectionResetWarning()
+    public function testConnectionAutomaticallyRetriesAfterAConnectionResetWarning(): void
     {
         $failedClient = $this->createMock(\Redis::class);
         $failedClient->expects($this->once())->method('get')->with('foo')->willThrowException(new ErrorException('Redis::get(): SSL: Connection reset by peer'));
@@ -439,7 +439,7 @@ class PhpRedisConnectorTest extends TestCase
     }
 
     #[RequiresPhpExtension('redis')]
-    public function testConnectionDoesNotRetryUnrelatedWarnings()
+    public function testConnectionDoesNotRetryUnrelatedWarnings(): void
     {
         $failedClient = $this->createMock(\Redis::class);
         $failedClient->expects($this->once())->method('get')->with('foo')->willThrowException(new ErrorException('Redis::get(): Undefined variable'));
@@ -455,7 +455,7 @@ class PhpRedisConnectorTest extends TestCase
     }
 
     #[RequiresPhpExtension('redis')]
-    public function testConnectionAutomaticallyRetriesAfterABrokenPipeWarning()
+    public function testConnectionAutomaticallyRetriesAfterABrokenPipeWarning(): void
     {
         $failedClient = $this->createMock(\Redis::class);
         $failedClient->expects($this->once())->method('llen')->with('foo')->willThrowException(new ErrorException('Redis::lLen(): SSL: Broken pipe'));
@@ -470,7 +470,7 @@ class PhpRedisConnectorTest extends TestCase
     }
 
     #[RequiresPhpExtension('redis')]
-    public function testConnectionDoesNotAutomaticallyRetryNonIdempotentWriteAfterABrokenPipeWarning()
+    public function testConnectionDoesNotAutomaticallyRetryNonIdempotentWriteAfterABrokenPipeWarning(): void
     {
         $failedClient = $this->createMock(\Redis::class);
         $failedClient->expects($this->once())->method('rpush')->with('foo', 'bar')->willThrowException(new ErrorException('Redis::rPush(): SSL: Broken pipe'));
@@ -487,7 +487,7 @@ class PhpRedisConnectorTest extends TestCase
     }
 
     #[RequiresPhpExtension('redis')]
-    public function testConnectionAutomaticallyRetriesReadOnlyCommandAfterRebuildingItsClient()
+    public function testConnectionAutomaticallyRetriesReadOnlyCommandAfterRebuildingItsClient(): void
     {
         $failedClient = $this->createMock(\Redis::class);
         $failedClient->expects($this->once())->method('get')->with('foo')->willThrowException(new RedisException('Connection lost'));
@@ -502,7 +502,7 @@ class PhpRedisConnectorTest extends TestCase
     }
 
     #[RequiresPhpExtension('redis')]
-    public function testConnectionAutomaticallyRetriesIdempotentWriteAfterRebuildingItsClient()
+    public function testConnectionAutomaticallyRetriesIdempotentWriteAfterRebuildingItsClient(): void
     {
         $failedClient = $this->createMock(\Redis::class);
         $failedClient->expects($this->once())->method('set')->with('foo', 'bar')->willThrowException(new RedisException('Connection lost'));
@@ -516,7 +516,7 @@ class PhpRedisConnectorTest extends TestCase
     }
 
     #[RequiresPhpExtension('redis')]
-    public function testConnectionAutomaticallyRetriesDeleteAfterRebuildingItsClient()
+    public function testConnectionAutomaticallyRetriesDeleteAfterRebuildingItsClient(): void
     {
         $failedClient = $this->createMock(\Redis::class);
         $failedClient->expects($this->once())->method('del')->with('foo')->willThrowException(new RedisException('read error on connection'));
@@ -530,7 +530,7 @@ class PhpRedisConnectorTest extends TestCase
     }
 
     #[RequiresPhpExtension('redis')]
-    public function testConnectionDoesNotAutomaticallyRetryNonIdempotentWrite()
+    public function testConnectionDoesNotAutomaticallyRetryNonIdempotentWrite(): void
     {
         $failedClient = $this->createMock(\Redis::class);
         $failedClient->expects($this->once())->method('incr')->with('foo')->willThrowException(new RedisException('Connection lost'));
@@ -547,7 +547,7 @@ class PhpRedisConnectorTest extends TestCase
     }
 
     #[RequiresPhpExtension('redis')]
-    public function testConnectionDoesNotAutomaticallyRetrySetWithOptions()
+    public function testConnectionDoesNotAutomaticallyRetrySetWithOptions(): void
     {
         $failedClient = $this->createMock(\Redis::class);
         $failedClient->expects($this->once())->method('set')->with('foo', 'bar', ['ex' => 60])->willThrowException(new RedisException('Connection lost'));
@@ -564,7 +564,7 @@ class PhpRedisConnectorTest extends TestCase
 
     #[AllowMockObjectsWithoutExpectations]
     #[RequiresPhpExtension('redis')]
-    public function testConnectionStopsRetryingAfterConfiguredAttempts()
+    public function testConnectionStopsRetryingAfterConfiguredAttempts(): void
     {
         $clients = [];
 
@@ -592,7 +592,7 @@ class PhpRedisConnectorTest extends TestCase
     }
 
     #[RequiresPhpExtension('redis')]
-    public function testConnectionRebuildsItsClientAfterAClusterResponseError()
+    public function testConnectionRebuildsItsClientAfterAClusterResponseError(): void
     {
         $failedClient = $this->createMock(\Redis::class);
         $failedClient->expects($this->once())->method('get')->with('foo')->willThrowException(new \RedisClusterException('Error processing response from Redis node!'));
@@ -607,7 +607,7 @@ class PhpRedisConnectorTest extends TestCase
     }
 
     #[RequiresPhpExtension('redis')]
-    public function testConnectionRebuildsItsClientWhenNoClusterNodeIsReachable()
+    public function testConnectionRebuildsItsClientWhenNoClusterNodeIsReachable(): void
     {
         $failedClient = $this->createMock(\Redis::class);
         $failedClient->expects($this->once())->method('get')->with('foo')->willThrowException(new \RedisClusterException("Can't communicate with any node in the cluster"));
@@ -622,7 +622,7 @@ class PhpRedisConnectorTest extends TestCase
     }
 
     #[RequiresPhpExtension('redis')]
-    public function testPipelineIsReopenedOnARebuiltClientWhenTheConnectionWasLost()
+    public function testPipelineIsReopenedOnARebuiltClientWhenTheConnectionWasLost(): void
     {
         $failedClient = $this->createMock(\Redis::class);
         $failedClient->expects($this->once())->method('pipeline')->willThrowException(new RedisException('Redis server went away'));
@@ -635,7 +635,7 @@ class PhpRedisConnectorTest extends TestCase
 
         $connection = new PhpRedisConnection($failedClient, fn () => $healthyClient);
 
-        $result = $connection->pipeline(function ($pipe) {
+        $result = $connection->pipeline(function ($pipe): void {
             $pipe->set('foo', 'bar');
         });
 
@@ -644,7 +644,7 @@ class PhpRedisConnectorTest extends TestCase
     }
 
     #[RequiresPhpExtension('redis')]
-    public function testPipelineRebuildsItsClientWhenTheRetryAlsoLosesTheConnection()
+    public function testPipelineRebuildsItsClientWhenTheRetryAlsoLosesTheConnection(): void
     {
         $firstFailedClient = $this->createMock(\Redis::class);
         $firstFailedClient->expects($this->once())->method('pipeline')->willThrowException(new RedisException('Redis server went away'));
@@ -675,7 +675,7 @@ class PhpRedisConnectorTest extends TestCase
     }
 
     #[RequiresPhpExtension('redis')]
-    public function testTransactionIsReopenedOnARebuiltClientWhenTheConnectionWasLost()
+    public function testTransactionIsReopenedOnARebuiltClientWhenTheConnectionWasLost(): void
     {
         $failedClient = $this->createMock(\Redis::class);
         $failedClient->expects($this->once())->method('multi')->willThrowException(new RedisException('Connection lost'));
@@ -688,7 +688,7 @@ class PhpRedisConnectorTest extends TestCase
 
         $connection = new PhpRedisConnection($failedClient, fn () => $healthyClient);
 
-        $result = $connection->transaction(function ($transaction) {
+        $result = $connection->transaction(function ($transaction): void {
             $transaction->incr('foo');
         });
 
@@ -697,7 +697,7 @@ class PhpRedisConnectorTest extends TestCase
     }
 
     #[RequiresPhpExtension('redis')]
-    public function testPipelineRebuildsItsClientWithoutRetryingWhenExecutionLosesTheConnection()
+    public function testPipelineRebuildsItsClientWithoutRetryingWhenExecutionLosesTheConnection(): void
     {
         $failedClient = $this->createMock(\Redis::class);
         $failedClient->expects($this->once())->method('pipeline')->willReturnSelf();
@@ -710,7 +710,7 @@ class PhpRedisConnectorTest extends TestCase
         $connection = new PhpRedisConnection($failedClient, fn () => $healthyClient);
 
         try {
-            $connection->pipeline(function ($pipe) {
+            $connection->pipeline(function ($pipe): void {
                 $pipe->incr('foo');
             });
 
@@ -723,7 +723,7 @@ class PhpRedisConnectorTest extends TestCase
     }
 
     #[RequiresPhpExtension('redis')]
-    public function testTransactionRebuildsItsClientWithoutRetryingWhenExecutionLosesTheConnection()
+    public function testTransactionRebuildsItsClientWithoutRetryingWhenExecutionLosesTheConnection(): void
     {
         $failedClient = $this->createMock(\Redis::class);
         $failedClient->expects($this->once())->method('multi')->willReturnSelf();
@@ -736,7 +736,7 @@ class PhpRedisConnectorTest extends TestCase
         $connection = new PhpRedisConnection($failedClient, fn () => $healthyClient);
 
         try {
-            $connection->transaction(function ($transaction) {
+            $connection->transaction(function ($transaction): void {
                 $transaction->incr('foo');
             });
 
@@ -749,25 +749,25 @@ class PhpRedisConnectorTest extends TestCase
     }
 
     #[RequiresPhpExtension('redis')]
-    public function testPipelineKeepsItsClientWhenExecutionFailsForAnotherReason()
+    public function testPipelineKeepsItsClientWhenExecutionFailsForAnotherReason(): void
     {
         $failedClient = $this->createMock(\Redis::class);
         $failedClient->expects($this->once())->method('pipeline')->willReturnSelf();
         $failedClient->expects($this->once())->method('exec')->willThrowException(new RedisException('ERR wrong number of arguments'));
 
-        $connection = new PhpRedisConnection($failedClient, function () {
+        $connection = new PhpRedisConnection($failedClient, function (): void {
             $this->fail('The client should not have been rebuilt.');
         });
 
         $this->expectExceptionObject(new RedisException('ERR wrong number of arguments'));
 
-        $connection->pipeline(function ($pipe) {
+        $connection->pipeline(function ($pipe): void {
             $pipe->incr('foo');
         });
     }
 
     #[RequiresPhpExtension('redis')]
-    public function testPipelineWithoutCallbackIsReopenedOnARebuiltClientWhenTheConnectionWasLost()
+    public function testPipelineWithoutCallbackIsReopenedOnARebuiltClientWhenTheConnectionWasLost(): void
     {
         $failedClient = $this->createMock(\Redis::class);
         $failedClient->expects($this->once())->method('pipeline')->willThrowException(new RedisException('Redis server went away'));
@@ -780,23 +780,65 @@ class PhpRedisConnectorTest extends TestCase
         $this->assertSame($healthyClient, $connection->pipeline());
         $this->assertSame($healthyClient, $connection->client());
     }
+
+    public function testConnectRetriesWhenTheConnectionIsLost(): void
+    {
+        $connector = new FlakyStubPhpRedisConnector('Redis::pconnect(): SSL: Connection reset by peer');
+
+        $connection = $connector->connect(['host' => '127.0.0.1', 'port' => 6379], []);
+
+        $this->assertSame(2, $connector->attempts);
+        $this->assertSame('client', $connection->client());
+    }
+
+    public function testConnectDoesNotRetryWhenTheConnectionIsRefused(): void
+    {
+        $connector = new FlakyStubPhpRedisConnector('Redis::connect(): Connection refused');
+
+        try {
+            $connector->connect(['host' => '127.0.0.1', 'port' => 6379], []);
+
+            $this->fail('Expected ErrorException was not thrown.');
+        } catch (ErrorException) {
+            $this->assertSame(1, $connector->attempts);
+        }
+    }
 }
 
 class ClusterStubPhpRedisConnector extends PhpRedisConnector
 {
     public int $created = 0;
 
-    protected function createRedisClusterInstance(array $servers, array $options)
+    protected function createRedisClusterInstance(array $servers, array $options): object
     {
         $this->created++;
 
         return new class
         {
-            public function get($key)
+            public function get($key): never
             {
                 throw new RedisException('Connection lost');
             }
         };
+    }
+}
+
+class FlakyStubPhpRedisConnector extends PhpRedisConnector
+{
+    public int $attempts = 0;
+
+    public function __construct(public string $error)
+    {
+        //
+    }
+
+    protected function createClient(array $config): string
+    {
+        if (++$this->attempts === 1) {
+            throw new ErrorException($this->error);
+        }
+
+        return 'client';
     }
 }
 

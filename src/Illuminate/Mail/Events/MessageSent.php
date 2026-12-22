@@ -42,7 +42,6 @@ class MessageSent
     /**
      * Marshal the object from its serialized data.
      *
-     * @param  array  $data
      * @return void
      */
     public function __unserialize(array $data)
@@ -68,6 +67,6 @@ class MessageSent
             return $this->sent->getOriginalMessage();
         }
 
-        throw new Exception('Unable to access undefined property on '.__CLASS__.': '.$key);
+        throw new Exception('Unable to access undefined property on '.self::class.': '.$key);
     }
 }

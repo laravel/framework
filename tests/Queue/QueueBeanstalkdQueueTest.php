@@ -26,10 +26,7 @@ class QueueBeanstalkdQueueTest extends TestCase
 {
     use VerifiesDoubles;
 
-    /**
-     * @var \Illuminate\Queue\BeanstalkdQueue
-     */
-    private $queue;
+    private ?BeanstalkdQueue $queue = null;
 
     /**
      * @var \Illuminate\Container\Container|DoubleInterface
@@ -143,12 +140,7 @@ class QueueBeanstalkdQueueTest extends TestCase
         $this->queue->deleteMessage('default', 1);
     }
 
-    /**
-     * @param  string  $default
-     * @param  int  $timeToRun
-     * @param  int  $blockFor
-     */
-    private function setQueue($default, $timeToRun, $blockFor = 0)
+    private function setQueue(string $default, int $timeToRun, int $blockFor = 0): void
     {
         $this->queue = new BeanstalkdQueue(
             Double::for(PheanstalkManagerInterface::class, PheanstalkPublisherInterface::class, PheanstalkSubscriberInterface::class),

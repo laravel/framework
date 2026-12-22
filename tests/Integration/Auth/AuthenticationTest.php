@@ -37,7 +37,7 @@ class AuthenticationTest extends TestCase
         Sleep::fake();
     }
 
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set([
             'auth.providers.users.model' => AuthenticationTestUser::class,
@@ -45,7 +45,7 @@ class AuthenticationTest extends TestCase
         ]);
     }
 
-    protected function defineRoutes($router)
+    protected function defineRoutes($router): void
     {
         $router->get('basic', function () {
             return $this->app['auth']->guard()->basic()
@@ -58,13 +58,13 @@ class AuthenticationTest extends TestCase
         });
     }
 
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->renameColumn('name', 'username');
         });
 
-        Schema::table('users', function (Blueprint $table) {
+        Schema::table('users', function (Blueprint $table): void {
             $table->tinyInteger('is_active')->default(0);
         });
 
@@ -76,12 +76,12 @@ class AuthenticationTest extends TestCase
         ]);
     }
 
-    public function testBasicAuthProtectsRoute()
+    public function testBasicAuthProtectsRoute(): void
     {
         $this->get('basic')->assertStatus(401);
     }
 
-    public function testBasicAuthPassesOnCorrectCredentials()
+    public function testBasicAuthPassesOnCorrectCredentials(): void
     {
         $response = $this->get('basic', [
             'Authorization' => 'Basic '.base64_encode('email:password'),
@@ -91,7 +91,7 @@ class AuthenticationTest extends TestCase
         $this->assertSame('email', $response->json()['email']);
     }
 
-    public function testBasicAuthRespectsAdditionalConditions()
+    public function testBasicAuthRespectsAdditionalConditions(): void
     {
         AuthenticationTestUser::create([
             'username' => 'username2',
@@ -109,14 +109,14 @@ class AuthenticationTest extends TestCase
         ])->assertStatus(200);
     }
 
-    public function testBasicAuthFailsOnWrongCredentials()
+    public function testBasicAuthFailsOnWrongCredentials(): void
     {
         $this->get('basic', [
             'Authorization' => 'Basic '.base64_encode('email:wrong_password'),
         ])->assertStatus(401);
     }
 
-    public function testLoggingInFailsViaAttempt()
+    public function testLoggingInFailsViaAttempt(): void
     {
         Event::fake();
 
@@ -127,7 +127,7 @@ class AuthenticationTest extends TestCase
         $this->assertFalse($this->app['auth']->check());
         $this->assertNull($this->app['auth']->user());
 
-        Event::assertDispatched(Attempting::class, function ($event) {
+        Event::assertDispatched(Attempting::class, function ($event): bool {
             $this->assertSame('web', $event->guard);
             $this->assertEquals(['email' => 'wrong', 'password' => 'password'], $event->credentials);
 
@@ -135,7 +135,7 @@ class AuthenticationTest extends TestCase
         });
         Event::assertNotDispatched(Validated::class);
 
-        Event::assertDispatched(Failed::class, function ($event) {
+        Event::assertDispatched(Failed::class, function ($event): bool {
             $this->assertSame('web', $event->guard);
             $this->assertEquals(['email' => 'wrong', 'password' => 'password'], $event->credentials);
             $this->assertNull($event->user);
@@ -144,7 +144,7 @@ class AuthenticationTest extends TestCase
         });
     }
 
-    public function testLoggingInSucceedsViaAttempt()
+    public function testLoggingInSucceedsViaAttempt(): void
     {
         Event::fake();
 
@@ -158,25 +158,25 @@ class AuthenticationTest extends TestCase
             $this->app['session']->get('password_hash_web')
         );
 
-        Event::assertDispatched(Attempting::class, function ($event) {
+        Event::assertDispatched(Attempting::class, function ($event): bool {
             $this->assertSame('web', $event->guard);
             $this->assertEquals(['email' => 'email', 'password' => 'password'], $event->credentials);
 
             return true;
         });
-        Event::assertDispatched(Validated::class, function ($event) {
+        Event::assertDispatched(Validated::class, function ($event): bool {
             $this->assertSame('web', $event->guard);
             $this->assertEquals(1, $event->user->id);
 
             return true;
         });
-        Event::assertDispatched(Login::class, function ($event) {
+        Event::assertDispatched(Login::class, function ($event): bool {
             $this->assertSame('web', $event->guard);
             $this->assertEquals(1, $event->user->id);
 
             return true;
         });
-        Event::assertDispatched(Authenticated::class, function ($event) {
+        Event::assertDispatched(Authenticated::class, function ($event): bool {
             $this->assertSame('web', $event->guard);
             $this->assertEquals(1, $event->user->id);
 
@@ -184,7 +184,7 @@ class AuthenticationTest extends TestCase
         });
     }
 
-    public function testLoggingInUsingId()
+    public function testLoggingInUsingId(): void
     {
         $this->app['auth']->loginUsingId(1);
         $this->assertEquals(1, $this->app['auth']->user()->id);
@@ -192,7 +192,7 @@ class AuthenticationTest extends TestCase
         $this->assertFalse($this->app['auth']->loginUsingId(1000));
     }
 
-    public function testLoggingOut()
+    public function testLoggingOut(): void
     {
         Event::fake();
 
@@ -201,7 +201,7 @@ class AuthenticationTest extends TestCase
 
         $this->app['auth']->logout();
         $this->assertNull($this->app['auth']->user());
-        Event::assertDispatched(Logout::class, function ($event) {
+        Event::assertDispatched(Logout::class, function ($event): bool {
             $this->assertSame('web', $event->guard);
             $this->assertEquals(1, $event->user->id);
 
@@ -209,7 +209,7 @@ class AuthenticationTest extends TestCase
         });
     }
 
-    public function testLoggingOutOtherDevices()
+    public function testLoggingOutOtherDevices(): void
     {
         Event::fake();
 
@@ -222,7 +222,7 @@ class AuthenticationTest extends TestCase
         $this->app['auth']->logoutOtherDevices('password');
         $this->assertEquals(1, $user->id);
 
-        Event::assertDispatched(OtherDeviceLogout::class, function ($event) {
+        Event::assertDispatched(OtherDeviceLogout::class, function ($event): bool {
             $this->assertSame('web', $event->guard);
             $this->assertEquals(1, $event->user->id);
 
@@ -230,7 +230,7 @@ class AuthenticationTest extends TestCase
         });
     }
 
-    public function testPasswordMustBeValidToLogOutOtherDevices()
+    public function testPasswordMustBeValidToLogOutOtherDevices(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('current password'));
 
@@ -243,7 +243,7 @@ class AuthenticationTest extends TestCase
         $this->app['auth']->logoutOtherDevices('adifferentpassword');
     }
 
-    public function testLoggingInOutViaAttemptRemembering()
+    public function testLoggingInOutViaAttemptRemembering(): void
     {
         $this->assertTrue(
             $this->app['auth']->attempt(['email' => 'email', 'password' => 'password'], true)
@@ -261,7 +261,7 @@ class AuthenticationTest extends TestCase
         $this->assertNotEquals($oldToken, $user->getRememberToken());
     }
 
-    public function testLoggingInOutCurrentDeviceViaRemembering()
+    public function testLoggingInOutCurrentDeviceViaRemembering(): void
     {
         $this->assertTrue(
             $this->app['auth']->attempt(['email' => 'email', 'password' => 'password'], true)
@@ -279,7 +279,7 @@ class AuthenticationTest extends TestCase
         $this->assertEquals($oldToken, $user->getRememberToken());
     }
 
-    public function testAuthViaAttemptRemembering()
+    public function testAuthViaAttemptRemembering(): void
     {
         $provider = new EloquentUserProvider(app('hash'), AuthenticationTestUser::class);
 
@@ -300,7 +300,7 @@ class AuthenticationTest extends TestCase
         $this->assertNull($provider->retrieveByToken($user->id, $token));
     }
 
-    public function testDispatcherChangesIfThereIsOneOnTheAuthGuard()
+    public function testDispatcherChangesIfThereIsOneOnTheAuthGuard(): void
     {
         $this->assertInstanceOf(SessionGuard::class, $this->app['auth']->guard());
         $this->assertInstanceOf(Dispatcher::class, $this->app['auth']->guard()->getDispatcher());
@@ -311,14 +311,14 @@ class AuthenticationTest extends TestCase
         $this->assertInstanceOf(EventFake::class, $this->app['auth']->guard()->getDispatcher());
     }
 
-    public function testDispatcherChangesIfThereIsOneOnTheCustomAuthGuard()
+    public function testDispatcherChangesIfThereIsOneOnTheCustomAuthGuard(): void
     {
         $this->app['config']['auth.guards.myGuard'] = [
             'driver' => 'myCustomDriver',
             'provider' => 'user',
         ];
 
-        Auth::extend('myCustomDriver', function () {
+        Auth::extend('myCustomDriver', function (): MyCustomGuardStub {
             return new MyCustomGuardStub;
         });
 
@@ -331,14 +331,14 @@ class AuthenticationTest extends TestCase
         $this->assertInstanceOf(EventFake::class, $this->app['auth']->guard()->getDispatcher());
     }
 
-    public function testHasNoProblemIfThereIsNoDispatchingTheAuthCustomGuard()
+    public function testHasNoProblemIfThereIsNoDispatchingTheAuthCustomGuard(): void
     {
         $this->app['config']['auth.guards.myGuard'] = [
             'driver' => 'myCustomDriver',
             'provider' => 'user',
         ];
 
-        Auth::extend('myCustomDriver', function () {
+        Auth::extend('myCustomDriver', function (): MyDispatcherLessCustomGuardStub {
             return new MyDispatcherLessCustomGuardStub;
         });
 
@@ -359,7 +359,7 @@ class MyCustomGuardStub
         $this->setDispatcher(new Dispatcher);
     }
 
-    public function setDispatcher(Dispatcher $events)
+    public function setDispatcher(Dispatcher $events): void
     {
         $this->events = $events;
     }

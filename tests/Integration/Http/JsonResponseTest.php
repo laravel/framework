@@ -11,11 +11,11 @@ use Orchestra\Testbench\TestCase;
 
 class JsonResponseTest extends TestCase
 {
-    public function testResponseWithInvalidJsonThrowsException()
+    public function testResponseWithInvalidJsonThrowsException(): void
     {
         $this->expectExceptionObject(new InvalidArgumentException('Malformed UTF-8 characters, possibly incorrectly encoded'));
 
-        Route::get('/response', function () {
+        Route::get('/response', function (): JsonResponse {
             return new JsonResponse(new class implements JsonSerializable
             {
                 public function jsonSerialize(): string
@@ -30,7 +30,7 @@ class JsonResponseTest extends TestCase
         $this->get('/response');
     }
 
-    public function testResponseSetDataPassesWithPriorJsonErrors()
+    public function testResponseSetDataPassesWithPriorJsonErrors(): void
     {
         $response = new JsonResponse();
 

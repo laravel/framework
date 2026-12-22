@@ -6,6 +6,9 @@ use Illuminate\Contracts\Auth\Access\Gate;
 use Illuminate\Support\Str;
 
 use function Illuminate\Support\enum_value;
+use function in_array;
+use function is_array;
+use function is_string;
 
 trait AuthorizesRequests
 {
@@ -80,7 +83,6 @@ trait AuthorizesRequests
      *
      * @param  string|array  $model
      * @param  string|array|null  $parameter
-     * @param  array  $options
      * @param  \Illuminate\Http\Request|null  $request
      * @return void
      */

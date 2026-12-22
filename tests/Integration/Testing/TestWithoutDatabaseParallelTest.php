@@ -8,7 +8,7 @@ use Orchestra\Testbench\TestCase;
 
 class TestWithoutDatabaseParallelTest extends TestCase
 {
-    protected function getPackageProviders($app)
+    protected function getPackageProviders($app): array
     {
         return [ParallelTestingServiceProvider::class];
     }
@@ -17,9 +17,8 @@ class TestWithoutDatabaseParallelTest extends TestCase
      * Define the test environment.
      *
      * @param  \Illuminate\Foundation\Application  $app
-     * @return void
      */
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         // Given an application that does not use database connections at all
         $app['config']->set('database.default', null);
@@ -29,7 +28,7 @@ class TestWithoutDatabaseParallelTest extends TestCase
         $_SERVER['LARAVEL_PARALLEL_TESTING_WITHOUT_DATABASES'] = 1;
         $_SERVER['TEST_TOKEN'] = '1';
 
-        $this->beforeApplicationDestroyed(function () {
+        $this->beforeApplicationDestroyed(function (): void {
             unset(
                 $_SERVER['LARAVEL_PARALLEL_TESTING'],
                 $_SERVER['LARAVEL_PARALLEL_TESTING_WITHOUT_DATABASES'],
@@ -38,7 +37,7 @@ class TestWithoutDatabaseParallelTest extends TestCase
         });
     }
 
-    public function testRunningParallelTestWithoutDatabaseShouldNotCrashOnDefaultConnection()
+    public function testRunningParallelTestWithoutDatabaseShouldNotCrashOnDefaultConnection(): void
     {
         // We should not create a database connection to check if it's SQLite or not.
         ParallelTesting::callSetUpProcessCallbacks();

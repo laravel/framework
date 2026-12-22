@@ -35,7 +35,7 @@ class EventsSubscriberTest extends TestCase
 
 class ExampleSubscriber
 {
-    public function subscribe($e)
+    public function subscribe($e): string
     {
         // There would be no error if a non-array is returned.
         return '(O_o)';
@@ -46,7 +46,7 @@ class DeclarativeSubscriber
 {
     public static $string = '';
 
-    public function subscribe()
+    public function subscribe(): array
     {
         return [
             'myEvent1' => [
@@ -59,17 +59,17 @@ class DeclarativeSubscriber
         ];
     }
 
-    public function listener1()
+    public function listener1(): void
     {
         self::$string .= 'L1_';
     }
 
-    public function listener2()
+    public function listener2(): void
     {
         self::$string .= 'L2_';
     }
 
-    public function listener3()
+    public function listener3(): void
     {
         self::$string .= 'L3';
     }

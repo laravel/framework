@@ -5,7 +5,11 @@ namespace Illuminate\Foundation\Exceptions\Renderer;
 use Illuminate\Foundation\Concerns\ResolvesDumpSource;
 use Symfony\Component\ErrorHandler\Exception\FlattenException;
 
+use function array_slice;
+use function count;
 use function Illuminate\Filesystem\join_paths;
+use function is_array;
+use function is_string;
 
 class Frame
 {
@@ -56,11 +60,8 @@ class Frame
     /**
      * Create a new frame instance.
      *
-     * @param  \Symfony\Component\ErrorHandler\Exception\FlattenException  $exception
      * @param  array<string, string>  $classMap
      * @param  array{file: string, line: int, class?: string, type?: string, function?: string, args?: array}  $frame
-     * @param  string  $basePath
-     * @param  \Illuminate\Foundation\Exceptions\Renderer\Frame|null  $previous
      */
     public function __construct(FlattenException $exception, array $classMap, array $frame, string $basePath, ?Frame $previous = null)
     {

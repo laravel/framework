@@ -16,8 +16,12 @@ use League\Flysystem\UnixVisibility\PortableVisibilityConverter;
 use League\Flysystem\Visibility;
 use Symfony\Component\Console\Attribute\AsCommand;
 
+use function count;
+use function dirname;
+use function is_null;
 use function Laravel\Prompts\search;
 use function Laravel\Prompts\select;
+use function sprintf;
 
 #[AsCommand(name: 'vendor:publish')]
 class VendorPublishCommand extends Command
@@ -34,7 +38,7 @@ class VendorPublishCommand extends Command
      *
      * @var string|null
      */
-    protected $provider = null;
+    protected $provider;
 
     /**
      * The tags to publish.
@@ -78,8 +82,6 @@ class VendorPublishCommand extends Command
 
     /**
      * Create a new command instance.
-     *
-     * @param  \Illuminate\Filesystem\Filesystem  $files
      */
     public function __construct(Filesystem $files)
     {

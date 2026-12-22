@@ -17,6 +17,9 @@ use JMac\Testing\Integrations\PHPUnit\VerifiesDoubles;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
 
+use function count;
+use function in_array;
+
 class QueuePauseResumeTest extends TestCase
 {
     use VerifiesDoubles;
@@ -121,7 +124,7 @@ class QueuePauseResumeTest extends TestCase
 
         $dispatcher = $this->manager->getApplication()['events'];
 
-        $dispatcher->listen(QueuePaused::class, function ($event) use (&$dispatchedEvent) {
+        $dispatcher->listen(QueuePaused::class, function ($event) use (&$dispatchedEvent): void {
             $dispatchedEvent = $event;
         });
 
@@ -139,7 +142,7 @@ class QueuePauseResumeTest extends TestCase
 
         $dispatcher = $this->manager->getApplication()['events'];
 
-        $dispatcher->listen(QueuePaused::class, function ($event) use (&$dispatchedEvent) {
+        $dispatcher->listen(QueuePaused::class, function ($event) use (&$dispatchedEvent): void {
             $dispatchedEvent = $event;
         });
 
@@ -157,7 +160,7 @@ class QueuePauseResumeTest extends TestCase
 
         $dispatcher = $this->manager->getApplication()['events'];
 
-        $dispatcher->listen(QueueResumed::class, function ($event) use (&$dispatchedEvent) {
+        $dispatcher->listen(QueueResumed::class, function ($event) use (&$dispatchedEvent): void {
             $dispatchedEvent = $event;
         });
 
@@ -229,7 +232,7 @@ class QueuePauseResumeTest extends TestCase
 
         $dispatcher = $this->manager->getApplication()['events'];
 
-        $dispatcher->listen(QueuesPaused::class, function ($event) use (&$dispatchedEvent) {
+        $dispatcher->listen(QueuesPaused::class, function ($event) use (&$dispatchedEvent): void {
             $dispatchedEvent = $event;
         });
 

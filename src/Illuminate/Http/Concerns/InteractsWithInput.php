@@ -11,6 +11,10 @@ use Illuminate\Support\Traits\InteractsWithData;
 use SplFileInfo;
 use Symfony\Component\HttpFoundation\InputBag;
 
+use function func_get_args;
+use function is_array;
+use function is_null;
+
 trait InteractsWithInput
 {
     use Dumpable, InteractsWithData;
@@ -123,6 +127,9 @@ trait InteractsWithInput
                 } elseif (is_array($inputValue) && is_array($value)) {
                     // Recursively merge nested arrays
                     $input[$key] = $this->mergeFilesWithInput($inputValue, $value);
+                } elseif (is_array($value)) {
+                    // Nested files must still be validated
+                    $input[$key] = $value;
                 }
             } else {
                 $input[$key] = $value;
@@ -133,10 +140,10 @@ trait InteractsWithInput
     }
 
     /**
-     * Get the keys of non-empty input values that shadow uploaded files.
+     * Get the keys of non-empty input values that collide with uploaded files.
      *
-     * Because input takes precedence over files with the same key, the data
-     * being validated would not contain the files returned by "file()".
+     * Because only one of the colliding values is validated, the values that
+     * are returned by "input()" or "file()" may not have been validated.
      *
      * @return list<string>
      */
@@ -146,7 +153,7 @@ trait InteractsWithInput
     }
 
     /**
-     * Recursively find non-empty input values that shadow uploaded files.
+     * Recursively find non-empty input values that collide with uploaded files.
      *
      * @param  array  $input
      * @param  array  $files
@@ -188,7 +195,6 @@ trait InteractsWithInput
      * Retrieve input from the request as a Fluent object instance.
      *
      * @param  array|string|null  $key
-     * @param  array  $default
      * @return \Illuminate\Support\Fluent
      */
     public function fluent($key = null, array $default = [])

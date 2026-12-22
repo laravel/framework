@@ -21,20 +21,20 @@ class EventListCommandTest extends TestCase
         EventListCommand::resolveEventsUsing(fn () => $this->dispatcher);
     }
 
-    public function testDisplayEmptyList()
+    public function testDisplayEmptyList(): void
     {
         $this->artisan(EventListCommand::class)
             ->assertSuccessful()
             ->expectsOutputToContain("Your application doesn't have any events matching the given criteria.");
     }
 
-    public function testDisplayEvents()
+    public function testDisplayEvents(): void
     {
         $this->dispatcher->subscribe(ExampleSubscriber::class);
         $this->dispatcher->listen(ExampleEvent::class, ExampleListener::class);
         $this->dispatcher->listen(ExampleEvent::class, ExampleQueueListener::class);
         $this->dispatcher->listen(ExampleBroadcastEvent::class, ExampleBroadcastListener::class);
-        $this->dispatcher->listen(ExampleEvent::class, fn () => '');
+        $this->dispatcher->listen(ExampleEvent::class, fn (): string => '');
         $closureLineNumber = __LINE__ - 1;
         $unixFilePath = str_replace('\\', '/', __FILE__);
 
@@ -44,11 +44,11 @@ class EventListCommandTest extends TestCase
             ->expectsOutputToContain('⇂ Illuminate\Tests\Integration\Console\Events\ExampleSubscriber@a')
             ->expectsOutputToContain('Illuminate\Tests\Integration\Console\Events\ExampleBroadcastEvent (ShouldBroadcast)')
             ->expectsOutputToContain('⇂ Illuminate\Tests\Integration\Console\Events\ExampleBroadcastListener')
-            ->expectsOutputToContain('Illuminate\Tests\Integration\Console\Events\ExampleEvent')
+            ->expectsOutputToContain(ExampleEvent::class)
             ->expectsOutputToContain('⇂ Closure at: '.$unixFilePath.':'.$closureLineNumber);
     }
 
-    public function testDisplayFilteredEvent()
+    public function testDisplayFilteredEvent(): void
     {
         $this->dispatcher->subscribe(ExampleSubscriber::class);
         $this->dispatcher->listen(ExampleEvent::class, ExampleListener::class);
@@ -59,7 +59,7 @@ class EventListCommandTest extends TestCase
             ->expectsOutputToContain('ExampleEvent');
     }
 
-    public function testDisplayEmptyListAsJson()
+    public function testDisplayEmptyListAsJson(): void
     {
         $this->withoutMockingConsoleOutput()->artisan(EventListCommand::class, ['--json' => true]);
         $output = Artisan::output();
@@ -68,13 +68,13 @@ class EventListCommandTest extends TestCase
         $this->assertJsonStringEqualsJsonString('[]', $output);
     }
 
-    public function testDisplayEventsAsJson()
+    public function testDisplayEventsAsJson(): void
     {
         $this->dispatcher->subscribe(ExampleSubscriber::class);
         $this->dispatcher->listen(ExampleEvent::class, ExampleListener::class);
         $this->dispatcher->listen(ExampleEvent::class, ExampleQueueListener::class);
         $this->dispatcher->listen(ExampleBroadcastEvent::class, ExampleBroadcastListener::class);
-        $this->dispatcher->listen(ExampleEvent::class, fn () => '');
+        $this->dispatcher->listen(ExampleEvent::class, fn (): string => '');
         $closureLineNumber = __LINE__ - 1;
         $unixFilePath = str_replace('\\', '/', __FILE__);
 
@@ -85,12 +85,12 @@ class EventListCommandTest extends TestCase
         $this->assertStringContainsString('ExampleSubscriberEventName', $output);
         $this->assertStringContainsString(json_encode('Illuminate\Tests\Integration\Console\Events\ExampleSubscriber@a'), $output);
         $this->assertStringContainsString(json_encode('Illuminate\Tests\Integration\Console\Events\ExampleBroadcastEvent (ShouldBroadcast)'), $output);
-        $this->assertStringContainsString(json_encode('Illuminate\Tests\Integration\Console\Events\ExampleBroadcastListener'), $output);
-        $this->assertStringContainsString(json_encode('Illuminate\Tests\Integration\Console\Events\ExampleEvent'), $output);
+        $this->assertStringContainsString(json_encode(ExampleBroadcastListener::class), $output);
+        $this->assertStringContainsString(json_encode(ExampleEvent::class), $output);
         $this->assertStringContainsString(json_encode('Closure at: '.$unixFilePath.':'.$closureLineNumber), $output);
     }
 
-    public function testDisplayFilteredEventAsJson()
+    public function testDisplayFilteredEventAsJson(): void
     {
         $this->dispatcher->subscribe(ExampleSubscriber::class);
         $this->dispatcher->listen(ExampleEvent::class, ExampleListener::class);
@@ -117,7 +117,7 @@ class EventListCommandTest extends TestCase
 
 class ExampleSubscriber
 {
-    public function subscribe()
+    public function subscribe(): array
     {
         return [
             'ExampleSubscriberEventName' => [
@@ -142,7 +142,7 @@ class ExampleEvent
 
 class ExampleBroadcastEvent implements ShouldBroadcast
 {
-    public function broadcastOn()
+    public function broadcastOn(): void
     {
         //
     }
@@ -164,7 +164,7 @@ class ExampleQueueListener implements ShouldQueue
 
 class ExampleBroadcastListener
 {
-    public function handle()
+    public function handle(): void
     {
         //
     }

@@ -8,30 +8,30 @@ use PHPUnit\Framework\TestCase;
 
 class AfterResolvingAttributeCallbackTest extends TestCase
 {
-    public function testCallbackIsCalledAfterDependencyResolutionWithAttribute()
+    public function testCallbackIsCalledAfterDependencyResolutionWithAttribute(): void
     {
         $container = new Container();
 
-        $container->afterResolvingAttribute(ContainerTestOnTenant::class, function (ContainerTestOnTenant $attribute, HasTenantImpl $hasTenantImpl, Container $container) {
+        $container->afterResolvingAttribute(ContainerTestOnTenant::class, function (ContainerTestOnTenant $attribute, HasTenantImpl $hasTenantImpl, Container $container): void {
             $hasTenantImpl->onTenant($attribute->tenant);
         });
 
         $hasTenantA = $container->make(ContainerTestHasTenantImplPropertyWithTenantA::class);
         $this->assertInstanceOf(HasTenantImpl::class, $hasTenantA->property);
-        $this->assertEquals(Tenant::TenantA, $hasTenantA->property->tenant);
+        $this->assertSame(Tenant::TenantA, $hasTenantA->property->tenant);
 
         $hasTenantB = $container->make(ContainerTestHasTenantImplPropertyWithTenantB::class);
         $this->assertInstanceOf(HasTenantImpl::class, $hasTenantB->property);
-        $this->assertEquals(Tenant::TenantB, $hasTenantB->property->tenant);
+        $this->assertSame(Tenant::TenantB, $hasTenantB->property->tenant);
     }
 
-    public function testCallbackIsCalledAfterClassWithAttributeIsResolved()
+    public function testCallbackIsCalledAfterClassWithAttributeIsResolved(): void
     {
         $container = new Container();
 
         $container->afterResolvingAttribute(
             ContainerTestBootable::class,
-            fn ($_, $instance, Container $container) => method_exists($instance, 'booting') && $container->call([$instance, 'booting'])
+            fn ($_, $instance, Container $container): bool => method_exists($instance, 'booting') && $container->call([$instance, 'booting'])
         );
 
         $instance = $container->make(ContainerTestHasBootable::class);
@@ -40,11 +40,11 @@ class AfterResolvingAttributeCallbackTest extends TestCase
         $this->assertTrue($instance->hasBooted);
     }
 
-    public function testCallbackIsCalledAfterClassWithConstructorAndAttributeIsResolved()
+    public function testCallbackIsCalledAfterClassWithConstructorAndAttributeIsResolved(): void
     {
         $container = new Container();
 
-        $container->afterResolvingAttribute(ContainerTestConfiguresClass::class, function (ContainerTestConfiguresClass $attribute, $class) {
+        $container->afterResolvingAttribute(ContainerTestConfiguresClass::class, function (ContainerTestConfiguresClass $attribute, $class): void {
             $class->value = $attribute->value;
         });
 
@@ -58,19 +58,19 @@ class AfterResolvingAttributeCallbackTest extends TestCase
         $this->assertSame('the-right-value', $instance->value);
     }
 
-    public function testCallbackIsCalledOnAppCall()
+    public function testCallbackIsCalledOnAppCall(): void
     {
         $container = new Container();
 
-        $container->afterResolvingAttribute(ContainerTestOnTenant::class, function (ContainerTestOnTenant $attribute, HasTenantImpl $hasTenantImpl, Container $container) {
+        $container->afterResolvingAttribute(ContainerTestOnTenant::class, function (ContainerTestOnTenant $attribute, HasTenantImpl $hasTenantImpl, Container $container): void {
             $hasTenantImpl->onTenant($attribute->tenant);
         });
 
-        $tenant = $container->call(function (#[ContainerTestOnTenant(Tenant::TenantA)] HasTenantImpl $property) {
+        $tenant = $container->call(function (#[ContainerTestOnTenant(Tenant::TenantA)] HasTenantImpl $property): ?Tenant {
             return $property->tenant;
         });
 
-        $this->assertEquals(Tenant::TenantA, $tenant);
+        $this->assertSame(Tenant::TenantA, $tenant);
     }
 }
 

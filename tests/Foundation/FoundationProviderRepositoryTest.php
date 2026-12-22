@@ -132,7 +132,7 @@ class RepositoryTestDeferredProviderStub extends ServiceProvider implements Defe
     {
     }
 
-    public function provides()
+    public function provides(): array
     {
         return ['foo.provides1', 'foo.provides2'];
     }

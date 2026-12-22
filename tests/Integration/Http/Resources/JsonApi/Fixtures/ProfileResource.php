@@ -12,7 +12,7 @@ class ProfileResource extends JsonApiResource
     ];
 
     #[\Override]
-    public function toAttributes(Request $request)
+    public function toAttributes(Request $request): array
     {
         return [
             'timezone' => $this->timezone,

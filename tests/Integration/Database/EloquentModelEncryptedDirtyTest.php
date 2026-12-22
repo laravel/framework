@@ -8,7 +8,7 @@ use Orchestra\Testbench\TestCase;
 
 class EloquentModelEncryptedDirtyTest extends TestCase
 {
-    public function testDirtyAttributeBehaviorWithNoPreviousKeys()
+    public function testDirtyAttributeBehaviorWithNoPreviousKeys(): void
     {
         config(['app.key' => str_repeat('a', 32)]);
         Model::$encrypter = null;
@@ -38,7 +38,7 @@ class EloquentModelEncryptedDirtyTest extends TestCase
         $this->assertTrue($model->isDirty('secret_array_object'));
     }
 
-    public function testEncryptedObjectAndCollectionAttributesAreNotDirtyWhenSetToTheSameValue()
+    public function testEncryptedObjectAndCollectionAttributesAreNotDirtyWhenSetToTheSameValue(): void
     {
         config(['app.key' => str_repeat('a', 32)]);
         Model::$encrypter = null;
@@ -76,7 +76,7 @@ class EloquentModelEncryptedDirtyTest extends TestCase
         $this->assertTrue($model->isDirty('secret_collection'));
     }
 
-    public function testDirtyAttributeBehaviorWithPreviousKeys()
+    public function testDirtyAttributeBehaviorWithPreviousKeys(): void
     {
         config(['app.key' => str_repeat('a', 32)]);
         config(['app.previous_keys' => [str_repeat('b', 32)]]);

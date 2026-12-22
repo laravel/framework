@@ -15,9 +15,11 @@ use Illuminate\Validation\ValidationServiceProvider;
 use Illuminate\Validation\Validator;
 use PHPUnit\Framework\TestCase;
 
+use function is_object;
+
 class ValidationImageFileRuleTest extends TestCase
 {
-    public function testDimensions()
+    public function testDimensions(): void
     {
         $this->fails(
             File::image()->dimensions(Rule::dimensions()->width(100)->height(100)),
@@ -31,7 +33,7 @@ class ValidationImageFileRuleTest extends TestCase
         );
     }
 
-    public function testDimensionsWithCustomImageSizeMethod()
+    public function testDimensionsWithCustomImageSizeMethod(): void
     {
         $stream = tmpfile(); // To prevent PHP from deleting the temp file early.
         $path = stream_get_meta_data($stream)['uri'];
@@ -48,7 +50,7 @@ class ValidationImageFileRuleTest extends TestCase
         );
     }
 
-    public function testDimensionWithTheRatioMethod()
+    public function testDimensionWithTheRatioMethod(): void
     {
         $this->fails(
             File::image()->dimensions(Rule::dimensions()->ratio(1)),
@@ -62,7 +64,7 @@ class ValidationImageFileRuleTest extends TestCase
         );
     }
 
-    public function testDimensionWithTheMinRatioMethod()
+    public function testDimensionWithTheMinRatioMethod(): void
     {
         $this->passes(
             File::image()->dimensions(Rule::dimensions()->minRatio(1 / 2)),
@@ -81,12 +83,11 @@ class ValidationImageFileRuleTest extends TestCase
         );
     }
 
-    public function testDimensionWithTheMaxRatioMethod()
+    public function testDimensionWithTheMaxRatioMethod(): void
     {
         $this->passes(
             File::image()->dimensions(Rule::dimensions()->maxRatio(1 / 2)),
             UploadedFile::fake()->image('foo.png', 100, 300),
-            ['validation.dimensions'],
         );
 
         $this->passes(
@@ -101,7 +102,7 @@ class ValidationImageFileRuleTest extends TestCase
         );
     }
 
-    public function testDimensionWithTheRatioBetweenMethod()
+    public function testDimensionWithTheRatioBetweenMethod(): void
     {
         $this->fails(
             File::image()->dimensions(Rule::dimensions()->ratioBetween(1 / 3, 1 / 2)),
@@ -115,7 +116,7 @@ class ValidationImageFileRuleTest extends TestCase
         );
     }
 
-    public function testDefaultReturnsImageFileInstance()
+    public function testDefaultReturnsImageFileInstance(): void
     {
         $this->assertInstanceOf(ImageFile::class, ImageFile::default());
 
@@ -131,12 +132,39 @@ class ValidationImageFileRuleTest extends TestCase
         );
     }
 
-    protected function fails($rule, $values, $messages)
+    public function testDimensionsWithSvg(): void
+    {
+        $svg = new UploadedFile(__DIR__.'/Fixtures/image.svg', 'image.svg', 'image/svg+xml', null, true);
+
+        $this->fails(
+            File::image()->dimensions(Rule::dimensions()->maxWidth(1)->maxHeight(1)),
+            $svg,
+            ['validation.image', 'validation.dimensions'],
+        );
+
+        $this->passes(
+            File::image(true)->dimensions(Rule::dimensions()->maxWidth(1)->maxHeight(1)),
+            $svg,
+        );
+
+        $this->passes(
+            File::types(['svg'])->rules(Rule::dimensions()->maxWidth(1)->maxHeight(1)),
+            $svg,
+        );
+
+        $this->fails(
+            File::types(['png'])->rules(Rule::dimensions()->maxWidth(1)->maxHeight(1)),
+            $svg,
+            ['validation.mimes', 'validation.dimensions'],
+        );
+    }
+
+    protected function fails($rule, $values, $messages): void
     {
         $this->assertValidationRules($rule, $values, false, $messages);
     }
 
-    protected function assertValidationRules($rule, $values, $result, $messages)
+    protected function assertValidationRules($rule, $values, $result, $messages): void
     {
         $values = Arr::wrap($values);
 
@@ -156,7 +184,7 @@ class ValidationImageFileRuleTest extends TestCase
         }
     }
 
-    protected function passes($rule, $values)
+    protected function passes($rule, $values): void
     {
         $this->assertValidationRules($rule, $values, true, []);
     }
@@ -165,7 +193,7 @@ class ValidationImageFileRuleTest extends TestCase
     {
         $container = Container::getInstance();
 
-        $container->bind('translator', function () {
+        $container->bind('translator', function (): Translator {
             return new Translator(
                 new ArrayLoader, 'en'
             );
@@ -198,7 +226,7 @@ class UploadedFileWithCustomImageSizeMethod extends UploadedFile
         return 'png';
     }
 
-    public function dimensions()
+    public function dimensions(): array
     {
         return [200, 200];
     }

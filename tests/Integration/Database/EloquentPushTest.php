@@ -8,27 +8,27 @@ use Illuminate\Support\Facades\Schema;
 
 class EloquentPushTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name');
         });
 
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('title');
             $table->unsignedInteger('user_id');
         });
 
-        Schema::create('comments', function (Blueprint $table) {
+        Schema::create('comments', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('comment');
             $table->unsignedInteger('post_id');
         });
     }
 
-    public function testPushMethodSavesTheRelationshipsRecursively()
+    public function testPushMethodSavesTheRelationshipsRecursively(): void
     {
         $user = new UserX;
         $user->name = 'Test';

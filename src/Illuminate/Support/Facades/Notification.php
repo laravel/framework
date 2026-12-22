@@ -10,11 +10,10 @@ use Illuminate\Support\Testing\Fakes\NotificationFake;
  * @method static void send(\Illuminate\Support\Collection|mixed $notifiables, mixed $notification)
  * @method static void sendNow(\Illuminate\Support\Collection|mixed $notifiables, mixed $notification, array|null $channels = null)
  * @method static mixed channel(\UnitEnum|string|null $name = null)
- * @method static mixed driver(\UnitEnum|string|null $driver = null)
  * @method static string getDefaultDriver()
- * @method static string deliversVia()
  * @method static void deliverVia(string $channel)
  * @method static \Illuminate\Notifications\ChannelManager locale(string $locale)
+ * @method static mixed driver(\UnitEnum|string|null $driver = null)
  * @method static \Illuminate\Notifications\ChannelManager extend(string $driver, \Closure $callback)
  * @method static array getDrivers()
  * @method static \Illuminate\Contracts\Container\Container getContainer()
@@ -56,7 +55,7 @@ class Notification extends Facade
      */
     public static function fake()
     {
-        return tap(new NotificationFake, function ($fake) {
+        return tap(new NotificationFake, function ($fake): void {
             static::swap($fake);
         });
     }
@@ -64,7 +63,6 @@ class Notification extends Facade
     /**
      * Begin sending a notification to an anonymous notifiable on the given channels.
      *
-     * @param  array  $channels
      * @return \Illuminate\Notifications\AnonymousNotifiable
      */
     public static function routes(array $channels)

@@ -4,6 +4,8 @@ namespace Illuminate\Hashing;
 
 use RuntimeException;
 
+use function is_null;
+
 class Argon2IdHasher extends ArgonHasher
 {
     /**
@@ -11,7 +13,6 @@ class Argon2IdHasher extends ArgonHasher
      *
      * @param  string  $value
      * @param  string|null  $hashedValue
-     * @param  array  $options
      * @return bool
      *
      * @throws \RuntimeException

@@ -4,6 +4,9 @@ namespace Illuminate\Translation;
 
 use Illuminate\Support\Collection;
 
+use function count;
+use function is_null;
+
 class MessageSelector
 {
     /**
@@ -54,9 +57,8 @@ class MessageSelector
      *
      * @param  string  $part
      * @param  int  $number
-     * @return mixed
      */
-    private function extractFromString($part, $number)
+    private function extractFromString($part, $number): ?string
     {
         preg_match('/^\s*[\{\[]\s*([-?\d|*,\.*]*)\s*[\}\]](.*)/s', $part, $matches);
 
@@ -87,9 +89,8 @@ class MessageSelector
      * Strip the inline conditions from each segment, just leaving the text.
      *
      * @param  array  $segments
-     * @return array
      */
-    private function stripConditions($segments)
+    private function stripConditions($segments): array
     {
         return (new Collection($segments))
             ->map(fn ($part) => preg_replace('/^\s*[\{\[]\s*[-?\d|*,\.*]*\s*[\}\]]/', '', $part))
@@ -114,41 +115,6 @@ class MessageSelector
         }
 
         switch ($locale) {
-            case 'az':
-            case 'az_AZ':
-            case 'bo':
-            case 'bo_CN':
-            case 'bo_IN':
-            case 'dz':
-            case 'dz_BT':
-            case 'id':
-            case 'id_ID':
-            case 'ja':
-            case 'ja_JP':
-            case 'jv':
-            case 'ka':
-            case 'ka_GE':
-            case 'km':
-            case 'km_KH':
-            case 'kn':
-            case 'kn_IN':
-            case 'ko':
-            case 'ko_KR':
-            case 'ms':
-            case 'ms_MY':
-            case 'th':
-            case 'th_TH':
-            case 'tr':
-            case 'tr_CY':
-            case 'tr_TR':
-            case 'vi':
-            case 'vi_VN':
-            case 'zh':
-            case 'zh_CN':
-            case 'zh_HK':
-            case 'zh_SG':
-            case 'zh_TW':
-                return 0;
             case 'af':
             case 'af_ZA':
             case 'bn':
@@ -355,7 +321,7 @@ class MessageSelector
             case 'sr_RS':
             case 'uk':
             case 'uk_UA':
-                return (((int) $number % 10 == 1) && ((int) $number % 100 != 11)) ? 0 : ((((int) $number % 10 >= 2) && ((int) $number % 10 <= 4) && (((int) $number % 100 < 10) || ((int) $number % 100 >= 20))) ? 1 : 2);
+                return (((int) $number % 10 === 1) && ((int) $number % 100 !== 11)) ? 0 : ((((int) $number % 10 >= 2) && ((int) $number % 10 <= 4) && (((int) $number % 100 < 10) || ((int) $number % 100 >= 20))) ? 1 : 2);
             case 'cs':
             case 'cs_CZ':
             case 'sk':
@@ -366,19 +332,19 @@ class MessageSelector
                 return ($number == 1) ? 0 : (($number == 2) ? 1 : 2);
             case 'lt':
             case 'lt_LT':
-                return (((int) $number % 10 == 1) && ((int) $number % 100 != 11)) ? 0 : ((((int) $number % 10 >= 2) && (((int) $number % 100 < 10) || ((int) $number % 100 >= 20))) ? 1 : 2);
+                return (((int) $number % 10 === 1) && ((int) $number % 100 !== 11)) ? 0 : ((((int) $number % 10 >= 2) && (((int) $number % 100 < 10) || ((int) $number % 100 >= 20))) ? 1 : 2);
             case 'sl':
             case 'sl_SI':
-                return ((int) $number % 100 == 1) ? 0 : (((int) $number % 100 == 2) ? 1 : ((((int) $number % 100 == 3) || ((int) $number % 100 == 4)) ? 2 : 3));
+                return ((int) $number % 100 === 1) ? 0 : (((int) $number % 100 === 2) ? 1 : ((((int) $number % 100 === 3) || ((int) $number % 100 === 4)) ? 2 : 3));
             case 'mk':
             case 'mk_MK':
-                return ((int) $number % 10 == 1) ? 0 : 1;
+                return ((int) $number % 10 === 1) ? 0 : 1;
             case 'mt':
             case 'mt_MT':
                 return ($number == 1) ? 0 : ((($number == 0) || (((int) $number % 100 > 1) && ((int) $number % 100 < 11))) ? 1 : ((((int) $number % 100 > 10) && ((int) $number % 100 < 20)) ? 2 : 3));
             case 'lv':
             case 'lv_LV':
-                return ($number == 0) ? 0 : ((((int) $number % 10 == 1) && ((int) $number % 100 != 11)) ? 1 : 2);
+                return ($number == 0) ? 0 : ((((int) $number % 10 === 1) && ((int) $number % 100 !== 11)) ? 1 : 2);
             case 'pl':
             case 'pl_PL':
                 return ($number == 1) ? 0 : ((((int) $number % 10 >= 2) && ((int) $number % 10 <= 4) && (((int) $number % 100 < 12) || ((int) $number % 100 > 14))) ? 1 : 2);
@@ -409,6 +375,40 @@ class MessageSelector
             case 'ar_TN':
             case 'ar_YE':
                 return ($number == 0) ? 0 : (($number == 1) ? 1 : (($number == 2) ? 2 : ((((int) $number % 100 >= 3) && ((int) $number % 100 <= 10)) ? 3 : ((((int) $number % 100 >= 11) && ((int) $number % 100 <= 99)) ? 4 : 5))));
+            case 'az':
+            case 'az_AZ':
+            case 'bo':
+            case 'bo_CN':
+            case 'bo_IN':
+            case 'dz':
+            case 'dz_BT':
+            case 'id':
+            case 'id_ID':
+            case 'ja':
+            case 'ja_JP':
+            case 'jv':
+            case 'ka':
+            case 'ka_GE':
+            case 'km':
+            case 'km_KH':
+            case 'kn':
+            case 'kn_IN':
+            case 'ko':
+            case 'ko_KR':
+            case 'ms':
+            case 'ms_MY':
+            case 'th':
+            case 'th_TH':
+            case 'tr':
+            case 'tr_CY':
+            case 'tr_TR':
+            case 'vi':
+            case 'vi_VN':
+            case 'zh':
+            case 'zh_CN':
+            case 'zh_HK':
+            case 'zh_SG':
+            case 'zh_TW':
             default:
                 return 0;
         }

@@ -4,9 +4,13 @@ namespace Illuminate\Testing;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Support\Arr;
+use Illuminate\Support\Str;
 use Illuminate\Support\ViewErrorBag;
 use PHPUnit\Framework\ExpectationFailedException;
 use ReflectionProperty;
+
+use function is_null;
+use function is_string;
 
 /**
  * @internal
@@ -93,7 +97,7 @@ class TestResponseAssert
             }
         }
 
-        if ($this->response->baseResponse->headers->get('Content-Type') === 'application/json') {
+        if (strtolower(trim(Str::before((string) $this->response->baseResponse->headers->get('Content-Type'), ';'))) === 'application/json') {
             $testJson = new AssertableJsonString($this->response->getContent());
 
             if (isset($testJson['errors'])) {

@@ -16,23 +16,23 @@ use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
 class EloquentBelongsToManyTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('uuid');
             $table->string('name');
             $table->timestamps();
         });
 
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('uuid');
             $table->string('title');
             $table->timestamps();
         });
 
-        Schema::create('tags', function (Blueprint $table) {
+        Schema::create('tags', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name');
             $table->string('type')->nullable();
@@ -40,14 +40,14 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
             $table->timestamps();
         });
 
-        Schema::create('unique_tags', function (Blueprint $table) {
+        Schema::create('unique_tags', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name')->unique();
             $table->string('type')->nullable();
             $table->timestamps();
         });
 
-        Schema::create('users_posts', function (Blueprint $table) {
+        Schema::create('users_posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('user_uuid');
             $table->string('post_uuid');
@@ -55,7 +55,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
             $table->timestamps();
         });
 
-        Schema::create('posts_tags', function (Blueprint $table) {
+        Schema::create('posts_tags', function (Blueprint $table): void {
             $table->integer('post_id');
             $table->integer('tag_id')->default(0);
             $table->string('tag_name')->default('')->nullable();
@@ -64,7 +64,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
             $table->timestamps();
         });
 
-        Schema::create('posts_unique_tags', function (Blueprint $table) {
+        Schema::create('posts_unique_tags', function (Blueprint $table): void {
             $table->integer('post_id');
             $table->integer('tag_id')->default(0);
             $table->string('tag_name')->default('')->nullable();
@@ -73,7 +73,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         });
     }
 
-    public function testBasicCreateAndRetrieve()
+    public function testBasicCreateAndRetrieve(): void
     {
         Carbon::setTestNow('2017-10-10 10:10:10');
 
@@ -110,7 +110,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         );
     }
 
-    public function testRefreshOnOtherModelWorks()
+    public function testRefreshOnOtherModelWorks(): void
     {
         $post = Post::create(['title' => Str::random()]);
         $tag = Tag::create(['name' => $tagName = Str::random()]);
@@ -138,7 +138,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertSame('newName', $post->tags[0]->name);
     }
 
-    public function testCustomPivotClass()
+    public function testCustomPivotClass(): void
     {
         Carbon::setTestNow('2017-10-10 10:10:10');
 
@@ -168,7 +168,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertEquals(2, PostTagPivot::first()->tag_id);
     }
 
-    public function testCustomPivotClassUsingSync()
+    public function testCustomPivotClassUsingSync(): void
     {
         Carbon::setTestNow('2017-10-10 10:10:10');
 
@@ -193,7 +193,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertNotEmpty($results['detached']);
     }
 
-    public function testCustomPivotClassUsingUpdateExistingPivot()
+    public function testCustomPivotClassUsingUpdateExistingPivot(): void
     {
         Carbon::setTestNow('2017-10-10 10:10:10');
 
@@ -220,7 +220,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         );
     }
 
-    public function testCustomPivotClassUpdatesTimestamps()
+    public function testCustomPivotClassUpdatesTimestamps(): void
     {
         Carbon::setTestNow('2017-10-10 10:10:10');
 
@@ -254,7 +254,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         }
     }
 
-    public function testAttachMethod()
+    public function testAttachMethod(): void
     {
         $post = Post::create(['title' => Str::random()]);
 
@@ -294,7 +294,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertEquals($tag8->name, $post->tags[7]->name);
     }
 
-    public function testCloneKeepsTheRelationQuery()
+    public function testCloneKeepsTheRelationQuery(): void
     {
         $user = User::create(['name' => Str::random()]);
         $other = User::create(['name' => Str::random()]);
@@ -307,7 +307,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertEquals([$post->id], $user->posts()->clone()->get()->modelKeys());
     }
 
-    public function testDetachMethod()
+    public function testDetachMethod(): void
     {
         $post = Post::create(['title' => Str::random()]);
 
@@ -350,7 +350,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertCount(0, $post->tags);
     }
 
-    public function testDetachMethodWithCustomPivot()
+    public function testDetachMethodWithCustomPivot(): void
     {
         $post = Post::create(['title' => Str::random()]);
 
@@ -393,7 +393,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertCount(0, $post->tagsWithCustomPivot);
     }
 
-    public function testFirstMethod()
+    public function testFirstMethod(): void
     {
         $post = Post::create(['title' => Str::random()]);
 
@@ -404,7 +404,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertEquals($tag->name, $post->tags()->first()->name);
     }
 
-    public function testFirstOrFailMethod()
+    public function testFirstOrFailMethod(): void
     {
         $this->expectException(ModelNotFoundException::class);
 
@@ -413,7 +413,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $post->tags()->firstOrFail(['id']);
     }
 
-    public function testFindMethod()
+    public function testFindMethod(): void
     {
         $post = Post::create(['title' => Str::random()]);
 
@@ -429,19 +429,19 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertCount(2, $post->tags()->findMany(new Collection([$tag->id, $tag2->id])));
     }
 
-    public function testFindMethodStringyKey()
+    public function testFindMethodStringyKey(): void
     {
-        Schema::create('post_string_key', function (Blueprint $table) {
+        Schema::create('post_string_key', function (Blueprint $table): void {
             $table->string('id', 1)->primary();
             $table->string('title', 10);
         });
 
-        Schema::create('tag_string_key', function (Blueprint $table) {
+        Schema::create('tag_string_key', function (Blueprint $table): void {
             $table->string('id', 1)->primary();
             $table->string('title', 10);
         });
 
-        Schema::create('post_tag_string_key', function (Blueprint $table) {
+        Schema::create('post_tag_string_key', function (Blueprint $table): void {
             $table->id();
             $table->string('post_id', 1);
             $table->string('tag_id', 1);
@@ -471,7 +471,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertCount(2, $post->tags()->findMany(new Collection([$tag->id, $tag2->id])));
     }
 
-    public function testFindSoleMethod()
+    public function testFindSoleMethod(): void
     {
         $post = Post::create(['title' => Str::random()]);
 
@@ -494,7 +494,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         }
     }
 
-    public function testFindOrFailMethod()
+    public function testFindOrFailMethod(): void
     {
         $this->expectExceptionObject(new ModelNotFoundException('No query results for model [Illuminate\Tests\Integration\Database\EloquentBelongsToManyTest\Tag] 10'));
 
@@ -507,7 +507,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $post->tags()->findOrFail(10);
     }
 
-    public function testFindOrFailMethodWithMany()
+    public function testFindOrFailMethodWithMany(): void
     {
         $this->expectExceptionObject(new ModelNotFoundException('No query results for model [Illuminate\Tests\Integration\Database\EloquentBelongsToManyTest\Tag] 10, 11'));
 
@@ -520,7 +520,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $post->tags()->findOrFail([10, 11]);
     }
 
-    public function testFindOrFailMethodWithManyUsingCollection()
+    public function testFindOrFailMethodWithManyUsingCollection(): void
     {
         $this->expectExceptionObject(new ModelNotFoundException('No query results for model [Illuminate\Tests\Integration\Database\EloquentBelongsToManyTest\Tag] 10, 11'));
 
@@ -533,7 +533,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $post->tags()->findOrFail(new Collection([10, 11]));
     }
 
-    public function testFindOrNewMethod()
+    public function testFindOrNewMethod(): void
     {
         $post = Post::create(['title' => Str::random()]);
 
@@ -547,26 +547,26 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertInstanceOf(Tag::class, $post->tags()->findOrNew(666));
     }
 
-    public function testFindOrMethod()
+    public function testFindOrMethod(): void
     {
         $post = Post::create(['title' => Str::random()]);
         $post->tags()->create(['name' => Str::random()]);
 
-        $result = $post->tags()->findOr(1, fn () => 'callback result');
+        $result = $post->tags()->findOr(1, fn (): string => 'callback result');
         $this->assertInstanceOf(Tag::class, $result);
         $this->assertSame(1, $result->id);
         $this->assertNotNull($result->name);
 
-        $result = $post->tags()->findOr(1, ['id'], fn () => 'callback result');
+        $result = $post->tags()->findOr(1, ['id'], fn (): string => 'callback result');
         $this->assertInstanceOf(Tag::class, $result);
         $this->assertSame(1, $result->id);
         $this->assertNull($result->name);
 
-        $result = $post->tags()->findOr(2, fn () => 'callback result');
+        $result = $post->tags()->findOr(2, fn (): string => 'callback result');
         $this->assertSame('callback result', $result);
     }
 
-    public function testFindOrMethodWithMany()
+    public function testFindOrMethodWithMany(): void
     {
         $post = Post::create(['title' => Str::random()]);
         $post->tags()->createMany([
@@ -574,25 +574,25 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
             ['name' => Str::random()],
         ]);
 
-        $result = $post->tags()->findOr([1, 2], fn () => 'callback result');
+        $result = $post->tags()->findOr([1, 2], fn (): string => 'callback result');
         $this->assertInstanceOf(Collection::class, $result);
         $this->assertSame(1, $result[0]->id);
         $this->assertSame(2, $result[1]->id);
         $this->assertNotNull($result[0]->name);
         $this->assertNotNull($result[1]->name);
 
-        $result = $post->tags()->findOr([1, 2], ['id'], fn () => 'callback result');
+        $result = $post->tags()->findOr([1, 2], ['id'], fn (): string => 'callback result');
         $this->assertInstanceOf(Collection::class, $result);
         $this->assertSame(1, $result[0]->id);
         $this->assertSame(2, $result[1]->id);
         $this->assertNull($result[0]->name);
         $this->assertNull($result[1]->name);
 
-        $result = $post->tags()->findOr([1, 2, 3], fn () => 'callback result');
+        $result = $post->tags()->findOr([1, 2, 3], fn (): string => 'callback result');
         $this->assertSame('callback result', $result);
     }
 
-    public function testFindOrMethodWithManyUsingCollection()
+    public function testFindOrMethodWithManyUsingCollection(): void
     {
         $post = Post::create(['title' => Str::random()]);
         $post->tags()->createMany([
@@ -600,25 +600,25 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
             ['name' => Str::random()],
         ]);
 
-        $result = $post->tags()->findOr(new Collection([1, 2]), fn () => 'callback result');
+        $result = $post->tags()->findOr(new Collection([1, 2]), fn (): string => 'callback result');
         $this->assertInstanceOf(Collection::class, $result);
         $this->assertSame(1, $result[0]->id);
         $this->assertSame(2, $result[1]->id);
         $this->assertNotNull($result[0]->name);
         $this->assertNotNull($result[1]->name);
 
-        $result = $post->tags()->findOr(new Collection([1, 2]), ['id'], fn () => 'callback result');
+        $result = $post->tags()->findOr(new Collection([1, 2]), ['id'], fn (): string => 'callback result');
         $this->assertInstanceOf(Collection::class, $result);
         $this->assertSame(1, $result[0]->id);
         $this->assertSame(2, $result[1]->id);
         $this->assertNull($result[0]->name);
         $this->assertNull($result[1]->name);
 
-        $result = $post->tags()->findOr(new Collection([1, 2, 3]), fn () => 'callback result');
+        $result = $post->tags()->findOr(new Collection([1, 2, 3]), fn (): string => 'callback result');
         $this->assertSame('callback result', $result);
     }
 
-    public function testFirstOrNewMethod()
+    public function testFirstOrNewMethod(): void
     {
         $post = Post::create(['title' => Str::random()]);
 
@@ -645,7 +645,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
     //     $this->assertTrue($tag->is($post->tags()->first()));
     // }
 
-    public function testForceCreateMethod()
+    public function testForceCreateMethod(): void
     {
         $post = Post::create(['title' => Str::random()]);
 
@@ -658,11 +658,11 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertSame('taylor', $post->tags()->first()->pivot->flag);
     }
 
-    public function testForceCreateQuietlyMethod()
+    public function testForceCreateQuietlyMethod(): void
     {
         $post = Post::create(['title' => Str::random()]);
 
-        GuardedTag::creating(fn () => false);
+        GuardedTag::creating(fn (): bool => false);
 
         $tag = $post->belongsToMany(GuardedTag::class, 'posts_tags', 'post_id', 'tag_id')
             ->forceCreateQuietly(['name' => 'wavez', 'type' => 'featured']);
@@ -671,7 +671,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertTrue($tag->is($post->tags()->first()));
     }
 
-    public function testFirstOrCreateMethod()
+    public function testFirstOrCreateMethod(): void
     {
         $post = Post::create(['title' => Str::random()]);
 
@@ -686,7 +686,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertNotNull($new->id);
     }
 
-    public function testFirstOrCreateUnrelatedExisting()
+    public function testFirstOrCreateUnrelatedExisting(): void
     {
         $post = Post::create(['title' => Str::random()]);
 
@@ -699,7 +699,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertTrue($tag->is($post->tags()->first()));
     }
 
-    public function testCreateOrFirst()
+    public function testCreateOrFirst(): void
     {
         $post = Post::create(['title' => Str::random()]);
 
@@ -714,7 +714,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertNotNull($new->id);
     }
 
-    public function testCreateOrFirstUnrelatedExisting()
+    public function testCreateOrFirstUnrelatedExisting(): void
     {
         $post = Post::create(['title' => Str::random()]);
 
@@ -727,7 +727,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertTrue($tag->is($post->tagsUnique()->first()));
     }
 
-    public function testCreateOrFirstWithinTransaction()
+    public function testCreateOrFirstWithinTransaction(): void
     {
         $post = Post::create(['title' => Str::random()]);
 
@@ -735,12 +735,12 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
 
         $post->tagsUnique()->attach(UniqueTag::all());
 
-        DB::transaction(function () use ($tag, $post) {
+        DB::transaction(function () use ($tag, $post): void {
             $this->assertEquals($tag->id, $post->tagsUnique()->createOrFirst(['name' => $tag->name])->id);
         });
     }
 
-    public function testFirstOrNewMethodWithValues()
+    public function testFirstOrNewMethodWithValues(): void
     {
         $post = Post::create(['title' => Str::random()]);
         $tag = Tag::create(['name' => Str::random()]);
@@ -770,7 +770,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertSame('bar', $new->name);
     }
 
-    public function testFirstOrCreateMethodWithValues()
+    public function testFirstOrCreateMethodWithValues(): void
     {
         $post = Post::create(['title' => Str::random()]);
         $tag = Tag::create(['name' => Str::random()]);
@@ -802,7 +802,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertNotNull($new->id);
     }
 
-    public function testUpdateOrCreateMethod()
+    public function testUpdateOrCreateMethod(): void
     {
         $post = Post::create(['title' => Str::random()]);
 
@@ -817,7 +817,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertNotNull($post->tags()->whereName('dives')->first());
     }
 
-    public function testUpdateOrCreateUnrelatedExisting()
+    public function testUpdateOrCreateUnrelatedExisting(): void
     {
         $post = Post::create(['title' => Str::random()]);
 
@@ -831,7 +831,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertTrue($tag->is($post->tags()->first()));
     }
 
-    public function testIncrementOrCreateMethod()
+    public function testIncrementOrCreateMethod(): void
     {
         $post = Post::create(['title' => Str::random()]);
 
@@ -846,7 +846,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertCount(1, $post->tags()->get());
     }
 
-    public function testIncrementOrCreateMethodWithExtra()
+    public function testIncrementOrCreateMethodWithExtra(): void
     {
         $post = Post::create(['title' => Str::random()]);
 
@@ -861,7 +861,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertEquals(2, $tag2->fresh()->count);
     }
 
-    public function testUpdateOrCreateMethodCreate()
+    public function testUpdateOrCreateMethodCreate(): void
     {
         $post = Post::create(['title' => Str::random()]);
 
@@ -873,7 +873,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertSame('wavez', $tag->name);
     }
 
-    public function testSyncMethod()
+    public function testSyncMethod(): void
     {
         $post = Post::create(['title' => Str::random()]);
 
@@ -916,7 +916,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertSame('mohamed', $post->tags[1]->pivot->flag);
     }
 
-    public function testSyncMethodWithModels()
+    public function testSyncMethodWithModels(): void
     {
         $post = Post::create(['title' => Str::random()]);
 
@@ -954,7 +954,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         );
     }
 
-    public function testSyncWithoutDetachingMethod()
+    public function testSyncWithoutDetachingMethod(): void
     {
         $post = Post::create(['title' => Str::random()]);
 
@@ -976,7 +976,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         );
     }
 
-    public function testSyncMethodWithEmptyValueDoesNotQueryWhenDetachingDisabled()
+    public function testSyncMethodWithEmptyValueDoesNotQueryWhenDetachingDisabled(): void
     {
         $post = Post::create(['title' => Str::random()]);
 
@@ -997,7 +997,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         DB::disableQueryLog();
     }
 
-    public function testToggleMethod()
+    public function testToggleMethod(): void
     {
         $post = Post::create(['title' => Str::random()]);
 
@@ -1027,7 +1027,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertSame('taylor', $post->tags[0]->pivot->flag);
     }
 
-    public function testTouchingParent()
+    public function testTouchingParent(): void
     {
         $post = Post::create(['title' => Str::random()]);
 
@@ -1046,7 +1046,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertSame('2017-10-10 10:10:10', $post->fresh()->updated_at->toDateTimeString());
     }
 
-    public function testTouchingRelatedModelsOnSync()
+    public function testTouchingRelatedModelsOnSync(): void
     {
         $tag = TouchingTag::create(['name' => Str::random()]);
 
@@ -1063,7 +1063,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertSame('2017-10-10 10:10:10', $tag->fresh()->updated_at->toDateTimeString());
     }
 
-    public function testNoTouchingHappensIfNotConfigured()
+    public function testNoTouchingHappensIfNotConfigured(): void
     {
         $tag = Tag::create(['name' => Str::random()]);
 
@@ -1080,7 +1080,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertNotSame('2017-10-10 10:10:10', $tag->fresh()->updated_at->toDateTimeString());
     }
 
-    public function testCanRetrieveRelatedIds()
+    public function testCanRetrieveRelatedIds(): void
     {
         $post = Post::create(['title' => Str::random()]);
 
@@ -1098,7 +1098,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertEquals([1, 3], $post->tags()->allRelatedIds()->toArray());
     }
 
-    public function testCanTouchRelatedModels()
+    public function testCanTouchRelatedModels(): void
     {
         $post = Post::create(['title' => Str::random()]);
 
@@ -1124,7 +1124,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertNotSame('2017-10-10 10:10:10', Tag::find(2)->updated_at?->toDateTimeString());
     }
 
-    public function testWherePivotOnString()
+    public function testWherePivotOnString(): void
     {
         $tag = Tag::create(['name' => Str::random()])->fresh();
         $post = Post::create(['title' => Str::random()]);
@@ -1140,7 +1140,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertEquals($relationTag->getAttributes(), $tag->getAttributes());
     }
 
-    public function testWherePivotWithClosure()
+    public function testWherePivotWithClosure(): void
     {
         $tag1 = Tag::create(['name' => Str::random()])->fresh();
         $tag2 = Tag::create(['name' => Str::random()])->fresh();
@@ -1151,7 +1151,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
             ['post_id' => $post->id, 'tag_id' => $tag2->id, 'flag' => 'bar'],
         ]);
 
-        $tags = $post->tagsWithCustomExtraPivot()->wherePivot(function ($query) {
+        $tags = $post->tagsWithCustomExtraPivot()->wherePivot(function ($query): void {
             $query->active();
         })->get();
 
@@ -1159,7 +1159,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertEquals($tag1->id, $tags->first()->id);
     }
 
-    public function testWherePivotWithClosureQualifiesColumns()
+    public function testWherePivotWithClosureQualifiesColumns(): void
     {
         Carbon::setTestNow('2017-10-10 10:10:10');
 
@@ -1171,14 +1171,14 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
 
         $post->tags()->attach(Tag::create(['name' => Str::random()]), ['flag' => 'foo']);
 
-        $tags = $post->tags()->wherePivot(function ($query) {
+        $tags = $post->tags()->wherePivot(function ($query): void {
             $query->where('created_at', '<', '2017-10-15 00:00:00');
         })->get();
 
         $this->assertCount(1, $tags);
         $this->assertEquals($tag->id, $tags->first()->id);
 
-        $post = Post::with(['tags' => function ($query) {
+        $post = Post::with(['tags' => function ($query): void {
             $query->wherePivot(fn ($query) => $query->where('created_at', '<', '2017-10-15 00:00:00'));
         }])->first();
 
@@ -1186,7 +1186,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertEquals($tag->id, $post->tags->first()->id);
     }
 
-    public function testOrWherePivotWithClosure()
+    public function testOrWherePivotWithClosure(): void
     {
         $tag1 = Tag::create(['name' => Str::random()])->fresh();
         $tag2 = Tag::create(['name' => Str::random()])->fresh();
@@ -1199,7 +1199,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
             ['post_id' => $post->id, 'tag_id' => $tag3->id, 'flag' => 'baz'],
         ]);
 
-        $tags = $post->tagsWithCustomExtraPivot()->wherePivot('flag', 'bar')->orWherePivot(function ($query) {
+        $tags = $post->tagsWithCustomExtraPivot()->wherePivot('flag', 'bar')->orWherePivot(function ($query): void {
             $query->active();
         })->get();
 
@@ -1208,7 +1208,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertTrue($tags->contains('id', $tag2->id));
     }
 
-    public function testFirstWhere()
+    public function testFirstWhere(): void
     {
         $tag = Tag::create(['name' => 'foo'])->fresh();
         $post = Post::create(['title' => Str::random()]);
@@ -1224,7 +1224,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertEquals($relationTag->getAttributes(), $tag->getAttributes());
     }
 
-    public function testWherePivotOnBoolean()
+    public function testWherePivotOnBoolean(): void
     {
         $tag = Tag::create(['name' => Str::random()])->fresh();
         $post = Post::create(['title' => Str::random()]);
@@ -1240,7 +1240,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertEquals($relationTag->getAttributes(), $tag->getAttributes());
     }
 
-    public function testOrWherePivotOnBoolean()
+    public function testOrWherePivotOnBoolean(): void
     {
         $tag = Tag::create(['name' => Str::random()])->fresh();
         $post = Post::create(['title' => Str::random()]);
@@ -1253,7 +1253,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertEquals($relationTag->getAttributes(), $tag->getAttributes());
     }
 
-    public function testWherePivotNotBetween()
+    public function testWherePivotNotBetween(): void
     {
         $tag = Tag::create(['name' => Str::random()])->fresh();
         $post = Post::create(['title' => Str::random()]);
@@ -1270,7 +1270,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertEquals($relationTag->getAttributes(), $tag->getAttributes());
     }
 
-    public function testWherePivotBetweenIsAppliedToPivotTableOperations()
+    public function testWherePivotBetweenIsAppliedToPivotTableOperations(): void
     {
         $post = Post::create(['title' => Str::random()]);
         $tag1 = Tag::create(['name' => Str::random()]);
@@ -1303,7 +1303,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertSame('2024', $post->tagsWithExtraPivot()->find($tag1->id)->pivot->flag);
     }
 
-    public function testWherePivotInMethod()
+    public function testWherePivotInMethod(): void
     {
         $tag = Tag::create(['name' => Str::random()])->fresh();
         $post = Post::create(['title' => Str::random()]);
@@ -1316,7 +1316,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertEquals($relationTag->getAttributes(), $tag->getAttributes());
     }
 
-    public function testOrWherePivotInMethod()
+    public function testOrWherePivotInMethod(): void
     {
         $tag1 = Tag::create(['name' => Str::random()]);
         $tag2 = Tag::create(['name' => Str::random()]);
@@ -1337,7 +1337,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertEquals($relationTags->pluck('id')->toArray(), [$tag1->id, $tag3->id]);
     }
 
-    public function testWherePivotNotInMethod()
+    public function testWherePivotNotInMethod(): void
     {
         $tag1 = Tag::create(['name' => Str::random()]);
         $tag2 = Tag::create(['name' => Str::random()])->fresh();
@@ -1354,7 +1354,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertEquals($relationTag->getAttributes(), $tag2->getAttributes());
     }
 
-    public function testOrWherePivotNotInMethod()
+    public function testOrWherePivotNotInMethod(): void
     {
         $tag1 = Tag::create(['name' => Str::random()]);
         $tag2 = Tag::create(['name' => Str::random()]);
@@ -1375,7 +1375,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertEquals($relationTags->pluck('id')->toArray(), [$tag1->id, $tag2->id]);
     }
 
-    public function testWherePivotNullMethod()
+    public function testWherePivotNullMethod(): void
     {
         $tag1 = Tag::create(['name' => Str::random()]);
         $tag2 = Tag::create(['name' => Str::random()])->fresh();
@@ -1392,7 +1392,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertEquals($relationTag->getAttributes(), $tag2->getAttributes());
     }
 
-    public function testWherePivotNotNullMethod()
+    public function testWherePivotNotNullMethod(): void
     {
         $tag1 = Tag::create(['name' => Str::random()])->fresh();
         $tag2 = Tag::create(['name' => Str::random()]);
@@ -1409,7 +1409,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertEquals($relationTag->getAttributes(), $tag1->getAttributes());
     }
 
-    public function testCanUpdateExistingPivot()
+    public function testCanUpdateExistingPivot(): void
     {
         $tag = Tag::create(['name' => Str::random()]);
         $post = Post::create(['title' => Str::random()]);
@@ -1425,7 +1425,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         }
     }
 
-    public function testCanUpdateExistingPivotUsingArrayableOfIds()
+    public function testCanUpdateExistingPivotUsingArrayableOfIds(): void
     {
         $tags = new Collection([
             $tag1 = Tag::create(['name' => Str::random()]),
@@ -1445,7 +1445,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         }
     }
 
-    public function testCanUpdateExistingPivotUsingModel()
+    public function testCanUpdateExistingPivotUsingModel(): void
     {
         $tag = Tag::create(['name' => Str::random()]);
         $post = Post::create(['title' => Str::random()]);
@@ -1461,7 +1461,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         }
     }
 
-    public function testCustomRelatedKey()
+    public function testCustomRelatedKey(): void
     {
         $post = Post::create(['title' => Str::random()]);
 
@@ -1482,7 +1482,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertSame('exclude', $post->tagsWithCustomRelatedKey()->first()->pivot->flag);
     }
 
-    public function testGlobalScopeColumns()
+    public function testGlobalScopeColumns(): void
     {
         $tag = Tag::create(['name' => Str::random()]);
         $post = Post::create(['title' => Str::random()]);
@@ -1496,7 +1496,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertEquals(['id' => 1], $tags[0]->getAttributes());
     }
 
-    public function testPivotDoesntHavePrimaryKey()
+    public function testPivotDoesntHavePrimaryKey(): void
     {
         $user = User::create(['name' => Str::random()]);
         $post1 = Post::create(['title' => Str::random()]);
@@ -1516,7 +1516,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertEquals(0, $user->postsWithCustomPivot()->first()->pivot->is_draft);
     }
 
-    public function testOrderByPivotMethod()
+    public function testOrderByPivotMethod(): void
     {
         $tag1 = Tag::create(['name' => Str::random()]);
         $tag2 = Tag::create(['name' => Str::random()])->fresh();
@@ -1538,7 +1538,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertEquals($relationTag2->getAttributes(), $tag3->getAttributes());
     }
 
-    public function testFirstOrMethod()
+    public function testFirstOrMethod(): void
     {
         $user1 = User::create(['name' => Str::random()]);
         $user2 = User::create(['name' => Str::random()]);
@@ -1565,7 +1565,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         );
     }
 
-    public function testUpdateOrCreateQueryBuilderIsolation()
+    public function testUpdateOrCreateQueryBuilderIsolation(): void
     {
         $user = User::create(['name' => Str::random()]);
         $post = Post::create(['title' => Str::random()]);
@@ -1583,7 +1583,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         );
     }
 
-    public function testFirstOrCreateQueryBuilderIsolation()
+    public function testFirstOrCreateQueryBuilderIsolation(): void
     {
         $user = User::create(['name' => Str::random()]);
         $post = Post::create(['title' => Str::random()]);
@@ -1601,7 +1601,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         );
     }
 
-    public function testChaperoneSetsDeclaringAndRelatedOnPivot()
+    public function testChaperoneSetsDeclaringAndRelatedOnPivot(): void
     {
         $post = Post::create(['title' => Str::random()]);
         $tag = Tag::create(['name' => Str::random()]);
@@ -1620,7 +1620,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertTrue($tag->is($pivot->tag));
     }
 
-    public function testChaperoneWithExplicitRelationNames()
+    public function testChaperoneWithExplicitRelationNames(): void
     {
         $post = Post::create(['title' => Str::random()]);
         $tag = Tag::create(['name' => Str::random()]);
@@ -1637,7 +1637,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertTrue($tag->is($pivot->tag));
     }
 
-    public function testChaperoneGuessesOnlyExistingRelations()
+    public function testChaperoneGuessesOnlyExistingRelations(): void
     {
         $post = Post::create(['title' => Str::random()]);
         $tag = Tag::create(['name' => Str::random()]);
@@ -1654,7 +1654,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertTrue($post->is($pivot->post));
     }
 
-    public function testChaperoneWithEagerLoading()
+    public function testChaperoneWithEagerLoading(): void
     {
         $post1 = Post::create(['title' => Str::random()]);
         $post2 = Post::create(['title' => Str::random()]);
@@ -1675,7 +1675,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         }
     }
 
-    public function testChaperoneWithoutCustomPivotIsNoop()
+    public function testChaperoneWithoutCustomPivotIsNoop(): void
     {
         $post = Post::create(['title' => Str::random()]);
         $tag = Tag::create(['name' => Str::random()]);
@@ -1688,7 +1688,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertInstanceOf(\Illuminate\Database\Eloquent\Relations\BelongsToMany::class, $relation);
     }
 
-    public function testWithoutChaperoneClearsInverseRelations()
+    public function testWithoutChaperoneClearsInverseRelations(): void
     {
         $post = Post::create(['title' => Str::random()]);
         $tag = Tag::create(['name' => Str::random()]);
@@ -1703,7 +1703,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertFalse($pivot->relationLoaded('tag'));
     }
 
-    public function testChaperoneThrowsForExplicitInvalidRelation()
+    public function testChaperoneThrowsForExplicitInvalidRelation(): void
     {
         $this->expectException(\Illuminate\Database\Eloquent\RelationNotFoundException::class);
 
@@ -1711,7 +1711,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $post->tagsWithChaperoneCustomPivot()->chaperone('nonexistent');
     }
 
-    public function testChaperoneFromRelatedSide()
+    public function testChaperoneFromRelatedSide(): void
     {
         $post = Post::create(['title' => Str::random()]);
         $tag = Tag::create(['name' => Str::random()]);
@@ -1730,7 +1730,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         $this->assertTrue($post->is($pivot->post));
     }
 
-    public function testChaperoneFromRelatedSideWithEagerLoading()
+    public function testChaperoneFromRelatedSideWithEagerLoading(): void
     {
         $post = Post::create(['title' => Str::random()]);
         $tag1 = Tag::create(['name' => Str::random()]);
@@ -1751,7 +1751,7 @@ class EloquentBelongsToManyTest extends DatabaseTestCase
         }
     }
 
-    public function testChaperoneWithoutCustomPivotStillReturnsResults()
+    public function testChaperoneWithoutCustomPivotStillReturnsResults(): void
     {
         $post = Post::create(['title' => Str::random()]);
         $tag = Tag::create(['name' => Str::random()]);
@@ -1773,11 +1773,11 @@ class User extends Model
     public $timestamps = true;
     protected $guarded = [];
 
-    protected static function boot()
+    protected static function boot(): void
     {
         parent::boot();
 
-        static::creating(function ($model) {
+        static::creating(function ($model): void {
             $model->setAttribute('uuid', Str::random());
         });
     }
@@ -1841,11 +1841,11 @@ class Post extends Model
     protected $guarded = [];
     protected $touches = ['touchingTags'];
 
-    protected static function boot()
+    protected static function boot(): void
     {
         parent::boot();
 
-        static::creating(function ($model) {
+        static::creating(function ($model): void {
             $model->setAttribute('uuid', Str::random());
         });
     }
@@ -2034,11 +2034,11 @@ class TagWithGlobalScope extends Model
     public $timestamps = true;
     protected $guarded = [];
 
-    public static function boot()
+    public static function boot(): void
     {
         parent::boot();
 
-        static::addGlobalScope(function ($query) {
+        static::addGlobalScope(function ($query): void {
             $query->select('tags.id');
         });
     }

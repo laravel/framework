@@ -9,6 +9,11 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Collection;
 use InvalidArgumentException;
 
+use function array_key_exists;
+use function in_array;
+use function is_null;
+use function is_string;
+
 trait CanBeOneOfMany
 {
     /**
@@ -59,7 +64,6 @@ trait CanBeOneOfMany
     /**
      * Add join query constraints for one of many relationships.
      *
-     * @param  \Illuminate\Database\Query\JoinClause  $join
      * @return void
      */
     abstract public function addOneOfManyJoinSubQueryConstraints(JoinClause $join);
@@ -158,7 +162,7 @@ trait CanBeOneOfMany
      */
     public function latestOfMany($column = 'id', $relation = null)
     {
-        return $this->ofMany(Collection::wrap($column)->mapWithKeys(function ($column) {
+        return $this->ofMany(Collection::wrap($column)->mapWithKeys(function ($column): array {
             return [$column => 'MAX'];
         })->all(), 'MAX', $relation);
     }
@@ -172,7 +176,7 @@ trait CanBeOneOfMany
      */
     public function oldestOfMany($column = 'id', $relation = null)
     {
-        return $this->ofMany(Collection::wrap($column)->mapWithKeys(function ($column) {
+        return $this->ofMany(Collection::wrap($column)->mapWithKeys(function ($column): array {
             return [$column => 'MIN'];
         })->all(), 'MIN', $relation);
     }
@@ -237,10 +241,10 @@ trait CanBeOneOfMany
      */
     protected function addOneOfManyJoinSubQuery(Builder $parent, Builder $subQuery, $on)
     {
-        $parent->beforeQuery(function ($query) use ($parent, $subQuery, $on) {
+        $parent->beforeQuery(function ($query) use ($parent, $subQuery, $on): void {
             $subQuery->applyBeforeQueryCallbacks();
 
-            $query->joinSub($subQuery, $this->relationName, function ($join) use ($parent, $on) {
+            $query->joinSub($subQuery, $this->relationName, function ($join) use ($parent, $on): void {
                 $this->oneOfManyJoinModel = $parent->getModel();
 
                 foreach ($on as $onColumn) {

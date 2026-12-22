@@ -12,12 +12,12 @@ require_once __DIR__.'/Fixtures/EloquentPivotWithoutTimestamp/Models.php';
 #[WithMigration]
 class EloquentPivotWithoutTimestampTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         App\migrate();
     }
 
-    public function testAttachingModelWithoutTimestamps()
+    public function testAttachingModelWithoutTimestamps(): void
     {
         $now = $this->freezeSecond();
 

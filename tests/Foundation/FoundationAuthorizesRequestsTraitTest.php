@@ -17,13 +17,13 @@ class FoundationAuthorizesRequestsTraitTest extends TestCase
         Container::setInstance(null);
     }
 
-    public function testBasicGateCheck()
+    public function testBasicGateCheck(): void
     {
         unset($_SERVER['_test.authorizes.trait']);
 
         $gate = $this->getBasicGate();
 
-        $gate->define('baz', function () {
+        $gate->define('baz', function (): bool {
             $_SERVER['_test.authorizes.trait'] = true;
 
             return true;
@@ -35,13 +35,13 @@ class FoundationAuthorizesRequestsTraitTest extends TestCase
         $this->assertTrue($_SERVER['_test.authorizes.trait']);
     }
 
-    public function testAcceptsBackedEnumAsAbility()
+    public function testAcceptsBackedEnumAsAbility(): void
     {
         unset($_SERVER['_test.authorizes.trait.enum']);
 
         $gate = $this->getBasicGate();
 
-        $gate->define('baz', function () {
+        $gate->define('baz', function (): bool {
             $_SERVER['_test.authorizes.trait.enum'] = true;
 
             return true;
@@ -53,20 +53,20 @@ class FoundationAuthorizesRequestsTraitTest extends TestCase
         $this->assertTrue($_SERVER['_test.authorizes.trait.enum']);
     }
 
-    public function testExceptionIsThrownIfGateCheckFails()
+    public function testExceptionIsThrownIfGateCheckFails(): void
     {
         $this->expectExceptionObject(new AuthorizationException('This action is unauthorized.'));
 
         $gate = $this->getBasicGate();
 
-        $gate->define('baz', function () {
+        $gate->define('baz', function (): bool {
             return false;
         });
 
         (new FoundationTestAuthorizeTraitClass)->authorize('baz');
     }
 
-    public function testPoliciesMayBeCalled()
+    public function testPoliciesMayBeCalled(): void
     {
         unset($_SERVER['_test.authorizes.trait.policy']);
 
@@ -80,7 +80,7 @@ class FoundationAuthorizesRequestsTraitTest extends TestCase
         $this->assertTrue($_SERVER['_test.authorizes.trait.policy']);
     }
 
-    public function testPolicyMethodMayBeGuessedPassingModelInstance()
+    public function testPolicyMethodMayBeGuessedPassingModelInstance(): void
     {
         unset($_SERVER['_test.authorizes.trait.policy']);
 
@@ -94,7 +94,7 @@ class FoundationAuthorizesRequestsTraitTest extends TestCase
         $this->assertTrue($_SERVER['_test.authorizes.trait.policy']);
     }
 
-    public function testPolicyMethodMayBeGuessedPassingClassName()
+    public function testPolicyMethodMayBeGuessedPassingClassName(): void
     {
         unset($_SERVER['_test.authorizes.trait.policy']);
 
@@ -108,7 +108,7 @@ class FoundationAuthorizesRequestsTraitTest extends TestCase
         $this->assertTrue($_SERVER['_test.authorizes.trait.policy']);
     }
 
-    public function testPolicyMethodMayBeGuessedAndNormalized()
+    public function testPolicyMethodMayBeGuessedAndNormalized(): void
     {
         unset($_SERVER['_test.authorizes.trait.policy']);
 
@@ -121,11 +121,11 @@ class FoundationAuthorizesRequestsTraitTest extends TestCase
         $this->assertTrue($_SERVER['_test.authorizes.trait.policy']);
     }
 
-    public function getBasicGate()
+    public function getBasicGate(): Gate
     {
         $container = Container::setInstance(new Container);
 
-        $gate = new Gate($container, function () {
+        $gate = new Gate($container, function (): object {
             return (object) ['id' => 1];
         });
 
@@ -142,28 +142,28 @@ class FoundationAuthorizesRequestTestClass
 
 class FoundationAuthorizesRequestTestPolicy
 {
-    public function create()
+    public function create(): bool
     {
         $_SERVER['_test.authorizes.trait.policy'] = true;
 
         return true;
     }
 
-    public function update()
+    public function update(): bool
     {
         $_SERVER['_test.authorizes.trait.policy'] = true;
 
         return true;
     }
 
-    public function testPolicyMethodMayBeGuessedPassingModelInstance()
+    public function testPolicyMethodMayBeGuessedPassingModelInstance(): bool
     {
         $_SERVER['_test.authorizes.trait.policy'] = true;
 
         return true;
     }
 
-    public function testPolicyMethodMayBeGuessedPassingClassName()
+    public function testPolicyMethodMayBeGuessedPassingClassName(): bool
     {
         $_SERVER['_test.authorizes.trait.policy'] = true;
 
@@ -175,7 +175,7 @@ class FoundationTestAuthorizeTraitClass
 {
     use AuthorizesRequests;
 
-    public function store($object)
+    public function store($object): void
     {
         $this->authorize($object);
     }

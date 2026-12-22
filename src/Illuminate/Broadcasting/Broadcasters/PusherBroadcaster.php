@@ -9,6 +9,9 @@ use Pusher\ApiErrorException;
 use Pusher\Pusher;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
+use function is_string;
+use function sprintf;
+
 class PusherBroadcaster extends Broadcaster
 {
     use UsePusherChannelConventions;
@@ -29,8 +32,6 @@ class PusherBroadcaster extends Broadcaster
 
     /**
      * Create a new broadcaster instance.
-     *
-     * @param  \Pusher\Pusher  $pusher
      */
     public function __construct(Pusher $pusher, bool $allowJsonp = false)
     {
@@ -152,9 +153,7 @@ class PusherBroadcaster extends Broadcaster
     /**
      * Broadcast the given event.
      *
-     * @param  array  $channels
      * @param  string  $event
-     * @param  array  $payload
      * @return void
      *
      * @throws \Illuminate\Broadcasting\BroadcastException
@@ -169,11 +168,11 @@ class PusherBroadcaster extends Broadcaster
             ->partition(fn ($channel) => str_starts_with($channel, 'private-encrypted-'));
 
         try {
-            $channels->chunk(100)->each(function ($channels) use ($event, $payload, $parameters) {
+            $channels->chunk(100)->each(function ($channels) use ($event, $payload, $parameters): void {
                 $this->pusher->trigger($channels->values()->all(), $event, $payload, $parameters);
             });
 
-            $encryptedChannels->each(function ($channel) use ($event, $payload, $parameters) {
+            $encryptedChannels->each(function ($channel) use ($event, $payload, $parameters): void {
                 $this->pusher->trigger([$channel], $event, $payload, $parameters);
             });
         } catch (ApiErrorException $e) {

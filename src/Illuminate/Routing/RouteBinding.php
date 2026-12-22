@@ -6,6 +6,9 @@ use Closure;
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 use Illuminate\Support\Str;
 
+use function is_null;
+use function is_string;
+
 class RouteBinding
 {
     /**

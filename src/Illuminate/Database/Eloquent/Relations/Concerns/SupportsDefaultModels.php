@@ -4,6 +4,10 @@ namespace Illuminate\Database\Eloquent\Relations\Concerns;
 
 use Illuminate\Database\Eloquent\Model;
 
+use function call_user_func;
+use function is_array;
+use function is_callable;
+
 trait SupportsDefaultModels
 {
     /**
@@ -18,7 +22,6 @@ trait SupportsDefaultModels
     /**
      * Make a new related instance for the given model.
      *
-     * @param  \Illuminate\Database\Eloquent\Model  $parent
      * @return \Illuminate\Database\Eloquent\Model
      */
     abstract protected function newRelatedInstanceFor(Model $parent);
@@ -39,7 +42,6 @@ trait SupportsDefaultModels
     /**
      * Get the default value for this relation.
      *
-     * @param  \Illuminate\Database\Eloquent\Model  $parent
      * @return \Illuminate\Database\Eloquent\Model|null
      */
     protected function getDefaultFor(Model $parent)

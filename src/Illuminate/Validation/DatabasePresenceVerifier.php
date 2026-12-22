@@ -7,6 +7,10 @@ use Illuminate\Database\ConnectionResolverInterface;
 use Illuminate\Database\Query\Expression;
 use Illuminate\Database\Query\Grammars\SQLiteGrammar;
 
+use function is_bool;
+use function is_int;
+use function is_null;
+
 class DatabasePresenceVerifier implements DatabasePresenceVerifierInterface
 {
     /**
@@ -25,8 +29,6 @@ class DatabasePresenceVerifier implements DatabasePresenceVerifierInterface
 
     /**
      * Create a new database presence verifier.
-     *
-     * @param  \Illuminate\Database\ConnectionResolverInterface  $db
      */
     public function __construct(ConnectionResolverInterface $db)
     {
@@ -41,7 +43,6 @@ class DatabasePresenceVerifier implements DatabasePresenceVerifierInterface
      * @param  string  $value
      * @param  int|string|null  $excludeId
      * @param  string|null  $idColumn
-     * @param  array  $extra
      * @return int
      */
     public function getCount($collection, $column, $value, $excludeId = null, $idColumn = null, array $extra = [])
@@ -62,8 +63,6 @@ class DatabasePresenceVerifier implements DatabasePresenceVerifierInterface
      *
      * @param  string  $collection
      * @param  string  $column
-     * @param  array  $values
-     * @param  array  $extra
      * @return int
      */
     public function getMultiCount($collection, $column, array $values, array $extra = [])
@@ -122,7 +121,7 @@ class DatabasePresenceVerifier implements DatabasePresenceVerifierInterface
     {
         foreach ($conditions as $key => $value) {
             if ($value instanceof Closure) {
-                $query->where(function ($query) use ($value) {
+                $query->where(function ($query) use ($value): void {
                     $value($query);
                 });
             } else {

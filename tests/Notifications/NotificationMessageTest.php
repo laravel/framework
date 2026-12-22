@@ -7,7 +7,7 @@ use PHPUnit\Framework\TestCase;
 
 class NotificationMessageTest extends TestCase
 {
-    public function testLevelCanBeRetrieved()
+    public function testLevelCanBeRetrieved(): void
     {
         $message = new Message;
         $this->assertSame('info', $message->level);
@@ -17,7 +17,7 @@ class NotificationMessageTest extends TestCase
         $this->assertSame('error', $message->level);
     }
 
-    public function testMessageFormatsMultiLineText()
+    public function testMessageFormatsMultiLineText(): void
     {
         $message = new Message;
         $message->with('

@@ -10,6 +10,7 @@ use Illuminate\Contracts\Debug\ShouldntReport;
 use Illuminate\Contracts\Http\Kernel as HttpKernel;
 use Illuminate\Contracts\Routing\ResponseFactory as ResponseFactoryContract;
 use Illuminate\Contracts\Support\Responsable;
+use Illuminate\Foundation\Exceptions\Handler;
 use Illuminate\Http\Client\RequestException;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Middleware\PrefersJsonResponses;
@@ -30,14 +31,13 @@ class ExceptionHandlerTest extends TestCase
      * Resolve application HTTP exception handler.
      *
      * @param  \Illuminate\Foundation\Application  $app
-     * @return void
      */
-    protected function resolveApplicationExceptionHandler($app)
+    protected function resolveApplicationExceptionHandler($app): void
     {
-        $app->singleton('Illuminate\Contracts\Debug\ExceptionHandler', 'Illuminate\Foundation\Exceptions\Handler');
+        $app->singleton(ExceptionHandler::class, Handler::class);
     }
 
-    public function testItRendersAuthorizationExceptions()
+    public function testItRendersAuthorizationExceptions(): void
     {
         Route::get('test-route', fn () => Response::deny('expected message', 321)->authorize());
 
@@ -54,11 +54,11 @@ class ExceptionHandlerTest extends TestCase
             ]);
     }
 
-    public function testItDoesntReportExceptionsWithShouldntReportInterface()
+    public function testItDoesntReportExceptionsWithShouldntReportInterface(): void
     {
         Config::set('app.debug', true);
         $reported = [];
-        $this->app[ExceptionHandler::class]->reportable(function (Throwable $e) use (&$reported) {
+        $this->app[ExceptionHandler::class]->reportable(function (Throwable $e) use (&$reported): void {
             $reported[] = $e;
         });
 
@@ -70,7 +70,7 @@ class ExceptionHandlerTest extends TestCase
             }
         };
 
-        Route::get('test-route', fn () => throw $exception);
+        Route::get('test-route', fn (): never => throw $exception);
 
         $this->getJson('test-route')
             ->assertStatus(500)
@@ -79,7 +79,7 @@ class ExceptionHandlerTest extends TestCase
         $this->assertSame([], $reported);
     }
 
-    public function testItRendersAuthorizationExceptionsWithCustomStatusCode()
+    public function testItRendersAuthorizationExceptionsWithCustomStatusCode(): void
     {
         Route::get('test-route', fn () => Response::deny('expected message', 321)->withStatus(404)->authorize());
 
@@ -96,7 +96,7 @@ class ExceptionHandlerTest extends TestCase
             ]);
     }
 
-    public function testItRendersAuthorizationExceptionsWithStatusCodeTextWhenNoMessageIsSet()
+    public function testItRendersAuthorizationExceptionsWithStatusCodeTextWhenNoMessageIsSet(): void
     {
         Route::get('test-route', fn () => Response::denyWithStatus(404)->authorize());
 
@@ -127,9 +127,9 @@ class ExceptionHandlerTest extends TestCase
             ]);
     }
 
-    public function testItRendersAuthorizationExceptionsWithStatusButWithoutResponse()
+    public function testItRendersAuthorizationExceptionsWithStatusButWithoutResponse(): void
     {
-        Route::get('test-route', fn () => throw (new AuthorizationException())->withStatus(418));
+        Route::get('test-route', fn (): never => throw (new AuthorizationException())->withStatus(418));
 
         // HTTP request...
         $this->get('test-route')
@@ -144,9 +144,9 @@ class ExceptionHandlerTest extends TestCase
             ]);
     }
 
-    public function testItHasFallbackErrorMessageForUnknownStatusCodes()
+    public function testItHasFallbackErrorMessageForUnknownStatusCodes(): void
     {
-        Route::get('test-route', fn () => throw (new AuthorizationException())->withStatus(399));
+        Route::get('test-route', fn (): never => throw (new AuthorizationException())->withStatus(399));
 
         // HTTP request...
         $this->get('test-route')
@@ -161,7 +161,7 @@ class ExceptionHandlerTest extends TestCase
             ]);
     }
 
-    public function testItReturns400CodeOnMalformedRequests()
+    public function testItReturns400CodeOnMalformedRequests(): void
     {
         // HTTP request...
         $this->post('test-route', ['_method' => '__construct'])
@@ -177,7 +177,7 @@ class ExceptionHandlerTest extends TestCase
     }
 
     #[DataProvider('exitCodesProvider')]
-    public function testItReturnsNonZeroExitCodesForUncaughtExceptions($providers, $successful)
+    public function testItReturnsNonZeroExitCodesForUncaughtExceptions($providers, $successful): void
     {
         $basePath = static::applicationBasePath();
         $providers = json_encode($providers, true);
@@ -200,18 +200,18 @@ EOF, __DIR__.'/../../../', ['APP_RUNNING_IN_CONSOLE' => true]);
         $this->assertSame($successful, $process->isSuccessful());
     }
 
-    public static function exitCodesProvider()
+    public static function exitCodesProvider(): \Generator
     {
         yield 'Throw exception' => [[Fixtures\Providers\ThrowUncaughtExceptionServiceProvider::class], false];
         yield 'Do not throw exception' => [[Fixtures\Providers\ThrowExceptionServiceProvider::class], true];
     }
 
-    public function test_it_handles_malformed_error_views_in_production()
+    public function test_it_handles_malformed_error_views_in_production(): void
     {
         Config::set('view.paths', [__DIR__.'/Fixtures/MalformedErrorViews']);
         Config::set('app.debug', false);
         $reported = [];
-        $this->app[ExceptionHandler::class]->reportable(function (Throwable $e) use (&$reported) {
+        $this->app[ExceptionHandler::class]->reportable(function (Throwable $e) use (&$reported): void {
             $reported[] = $e;
         });
 
@@ -227,12 +227,12 @@ EOF, __DIR__.'/../../../', ['APP_RUNNING_IN_CONSOLE' => true]);
         $response->assertStatus(404);
     }
 
-    public function test_it_handles_malformed_error_views_in_development()
+    public function test_it_handles_malformed_error_views_in_development(): void
     {
         Config::set('view.paths', [__DIR__.'/Fixtures/MalformedErrorViews']);
         Config::set('app.debug', true);
         $reported = [];
-        $this->app[ExceptionHandler::class]->reportable(function (Throwable $e) use (&$reported) {
+        $this->app[ExceptionHandler::class]->reportable(function (Throwable $e) use (&$reported): void {
             $reported[] = $e;
         });
 
@@ -248,12 +248,12 @@ EOF, __DIR__.'/../../../', ['APP_RUNNING_IN_CONSOLE' => true]);
         $response->assertStatus(500);
     }
 
-    public function test_it_use_custom_json_response_factory_in_exception_handler()
+    public function test_it_use_custom_json_response_factory_in_exception_handler(): void
     {
         $this->app->singleton(ResponseFactoryContract::class, function ($app) {
             return new class($app['view'], $app['redirect']) extends ResponseFactory
             {
-                public function json($data = [], $status = 200, array $headers = [], $options = 0)
+                public function json($data = [], $status = 200, array $headers = [], $options = 0): JsonResponse
                 {
                     $msg = $data['message'] ?? $data['msg'] ?? null;
                     if ($msg) {
@@ -275,7 +275,7 @@ EOF, __DIR__.'/../../../', ['APP_RUNNING_IN_CONSOLE' => true]);
             };
         });
 
-        Route::get('test-exception', function () {
+        Route::get('test-exception', function (): never {
             throw new Exception('Test exception');
         });
 
@@ -288,7 +288,7 @@ EOF, __DIR__.'/../../../', ['APP_RUNNING_IN_CONSOLE' => true]);
         ]);
     }
 
-    public function testItRendersAuthorizationExceptionsAsJsonUnderPrefersJsonForBroadAccept()
+    public function testItRendersAuthorizationExceptionsAsJsonUnderPrefersJsonForBroadAccept(): void
     {
         $this->app->make(HttpKernel::class)->prependMiddleware(PrefersJsonResponses::class);
 
@@ -301,7 +301,7 @@ EOF, __DIR__.'/../../../', ['APP_RUNNING_IN_CONSOLE' => true]);
             ]);
     }
 
-    public function testItStillRendersAuthorizationExceptionsAsHtmlForExplicitHtmlAcceptUnderPrefersJson()
+    public function testItStillRendersAuthorizationExceptionsAsHtmlForExplicitHtmlAcceptUnderPrefersJson(): void
     {
         $this->app->make(HttpKernel::class)->prependMiddleware(PrefersJsonResponses::class);
 
@@ -313,7 +313,7 @@ EOF, __DIR__.'/../../../', ['APP_RUNNING_IN_CONSOLE' => true]);
             ->assertHeader('Content-Type', 'text/html; charset=UTF-8');
     }
 
-    public function test_it_reports_request_exceptions()
+    public function test_it_reports_request_exceptions(): void
     {
         config(['logging.default' => 'test_log']);
         config(['logging.channels.test_log' => [

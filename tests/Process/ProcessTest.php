@@ -9,15 +9,17 @@ use Illuminate\Process\Exceptions\ProcessIdleTimedOutException;
 use Illuminate\Process\Exceptions\ProcessTimedOutException;
 use Illuminate\Process\Factory;
 use Illuminate\Process\PendingProcess;
+use LogicException;
 use OutOfBoundsException;
 use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\Attributes\RequiresOperatingSystem;
 use PHPUnit\Framework\TestCase;
 use RuntimeException;
+use Symfony\Component\Process\Process as SymfonyProcess;
 
 class ProcessTest extends TestCase
 {
-    public function testSuccessfulProcess()
+    public function testSuccessfulProcess(): void
     {
         $factory = new Factory;
         $result = $factory->path(__DIR__)->run($this->ls());
@@ -33,11 +35,11 @@ class ProcessTest extends TestCase
         $result->throwIf(true);
     }
 
-    public function testProcessPool()
+    public function testProcessPool(): void
     {
         $factory = new Factory;
 
-        $pool = $factory->pool(function ($pool) {
+        $pool = $factory->pool(function ($pool): array {
             return [
                 $pool->path(__DIR__)->command($this->ls()),
                 $pool->path(__DIR__)->command($this->ls()),
@@ -55,7 +57,7 @@ class ProcessTest extends TestCase
         $this->assertTrue($results->successful());
     }
 
-    public function testProcessPoolFailed()
+    public function testProcessPoolFailed(): void
     {
         $factory = new Factory;
 
@@ -63,7 +65,7 @@ class ProcessTest extends TestCase
             'cat *' => $factory->result(exitCode: 1),
         ]);
 
-        $pool = $factory->pool(function ($pool) {
+        $pool = $factory->pool(function ($pool): array {
             return [
                 $pool->path(__DIR__)->command($this->ls()),
                 $pool->path(__DIR__)->command('cat test'),
@@ -78,11 +80,11 @@ class ProcessTest extends TestCase
         $this->assertTrue($results->failed());
     }
 
-    public function testInvokedProcessPoolCount()
+    public function testInvokedProcessPoolCount(): void
     {
         $factory = new Factory;
 
-        $pool = $factory->pool(function ($pool) {
+        $pool = $factory->pool(function ($pool): array {
             return [
                 $pool->path(__DIR__)->command($this->ls()),
                 $pool->path(__DIR__)->command($this->ls()),
@@ -92,36 +94,36 @@ class ProcessTest extends TestCase
         $this->assertCount(2, $pool);
     }
 
-    public function testProcessPoolCanReceiveOutputForEachProcessViaStartMethod()
+    public function testProcessPoolCanReceiveOutputForEachProcessViaStartMethod(): void
     {
         $factory = new Factory;
 
         $output = [];
 
-        $pool = $factory->pool(function ($pool) {
+        $pool = $factory->pool(function ($pool): array {
             return [
                 $pool->path(__DIR__)->command($this->ls()),
                 $pool->path(__DIR__)->command($this->ls()),
             ];
-        })->start(function ($type, $buffer, $key) use (&$output) {
+        })->start(function ($type, $buffer, $key) use (&$output): void {
             $output[$key][$type][] = $buffer;
         });
 
         $poolResults = $pool->wait();
 
-        $this->assertNotSame($output[0]['out'], []);
-        $this->assertNotSame($output[1]['out'], []);
+        $this->assertNotSame([], $output[0]['out']);
+        $this->assertNotSame([], $output[1]['out']);
         $this->assertInstanceOf(ProcessResult::class, $poolResults[0]);
         $this->assertInstanceOf(ProcessResult::class, $poolResults[1]);
         $this->assertStringContainsString('ProcessTest.php', $poolResults[0]->output());
         $this->assertStringContainsString('ProcessTest.php', $poolResults[1]->output());
     }
 
-    public function testInvokedProcessPoolCanBeIterated()
+    public function testInvokedProcessPoolCanBeIterated(): void
     {
         $factory = new Factory;
 
-        $pool = $factory->pool(function ($pool) {
+        $pool = $factory->pool(function ($pool): array {
             return [
                 $pool->as('first')->path(__DIR__)->command($this->ls()),
                 $pool->as('second')->path(__DIR__)->command($this->ls()),
@@ -139,11 +141,11 @@ class ProcessTest extends TestCase
         $this->assertSame(['first', 'second'], $keys);
     }
 
-    public function testProcessPoolResultsCanBeIterated()
+    public function testProcessPoolResultsCanBeIterated(): void
     {
         $factory = new Factory;
 
-        $results = $factory->pool(function ($pool) {
+        $results = $factory->pool(function ($pool): array {
             return [
                 $pool->as('first')->path(__DIR__)->command($this->ls()),
                 $pool->as('second')->path(__DIR__)->command($this->ls()),
@@ -159,11 +161,11 @@ class ProcessTest extends TestCase
         $this->assertSame(['first' => true, 'second' => true], $iterated);
     }
 
-    public function testProcessPoolResultsCanBeEvaluatedByName()
+    public function testProcessPoolResultsCanBeEvaluatedByName(): void
     {
         $factory = new Factory;
 
-        $pool = $factory->pool(function ($pool) {
+        $pool = $factory->pool(function ($pool): array {
             return [
                 $pool->as('first')->path(__DIR__)->command($this->ls()),
                 $pool->as('second')->path(__DIR__)->command($this->ls()),
@@ -177,13 +179,13 @@ class ProcessTest extends TestCase
         $this->assertStringContainsString('ProcessTest.php', $pool['second']->output());
     }
 
-    public function testOutputCanBeRetrievedViaStartCallback()
+    public function testOutputCanBeRetrievedViaStartCallback(): void
     {
         $factory = new Factory;
 
         $output = [];
 
-        $process = $factory->path(__DIR__)->start($this->ls(), function ($type, $buffer) use (&$output) {
+        $process = $factory->path(__DIR__)->start($this->ls(), function ($type, $buffer) use (&$output): void {
             $output[] = $buffer;
         });
 
@@ -192,7 +194,7 @@ class ProcessTest extends TestCase
         $this->assertStringContainsString('ProcessTest.php', implode('', $output));
     }
 
-    public function testOutputCanBeRetrievedViaWaitCallback()
+    public function testOutputCanBeRetrievedViaWaitCallback(): void
     {
         $factory = new Factory;
 
@@ -200,14 +202,14 @@ class ProcessTest extends TestCase
 
         $process = $factory->path(__DIR__)->start($this->ls());
 
-        $process->wait(function ($type, $buffer) use (&$output) {
+        $process->wait(function ($type, $buffer) use (&$output): void {
             $output[] = $buffer;
         });
 
         $this->assertStringContainsString('ProcessTest.php', implode('', $output));
     }
 
-    public function testBasicProcessFake()
+    public function testBasicProcessFake(): void
     {
         $factory = new Factory;
         $factory->fake();
@@ -220,7 +222,7 @@ class ProcessTest extends TestCase
         $this->assertTrue($result->successful());
     }
 
-    public function testBasicProcessFakeWithMultiLineCommand()
+    public function testBasicProcessFakeWithMultiLineCommand(): void
     {
         $factory = new Factory;
 
@@ -241,7 +243,7 @@ class ProcessTest extends TestCase
         $this->assertSame("$expectedOutput\n", $result->output());
     }
 
-    public function testProcessFakeWithMultiLineCommand()
+    public function testProcessFakeWithMultiLineCommand(): void
     {
         $factory = new Factory;
 
@@ -263,7 +265,7 @@ class ProcessTest extends TestCase
         $this->assertSame("$expectedOutput\n", $result->output());
     }
 
-    public function testProcessFakeExitCodes()
+    public function testProcessFakeExitCodes(): void
     {
         $factory = new Factory;
         $factory->fake(fn () => $factory->result('test output', exitCode: 1));
@@ -272,7 +274,7 @@ class ProcessTest extends TestCase
         $this->assertFalse($result->successful());
     }
 
-    public function testProcessFakeExitCodeShorthand()
+    public function testProcessFakeExitCodeShorthand(): void
     {
         $factory = new Factory;
         $factory->fake(['ls -la' => 1]);
@@ -282,7 +284,7 @@ class ProcessTest extends TestCase
         $this->assertFalse($result->successful());
     }
 
-    public function testProcessFakeExitCodeShorthandWhenStartingProcesses()
+    public function testProcessFakeExitCodeShorthandWhenStartingProcesses(): void
     {
         $factory = new Factory;
         $factory->fake(['ls -la' => 1]);
@@ -292,7 +294,7 @@ class ProcessTest extends TestCase
         $this->assertFalse($result->successful());
     }
 
-    public function testBasicProcessFakeWithCustomOutput()
+    public function testBasicProcessFakeWithCustomOutput(): void
     {
         $factory = new Factory;
         $factory->fake(fn () => $factory->result('test output'));
@@ -316,21 +318,21 @@ class ProcessTest extends TestCase
 
         // Plain string...
         $factory = new Factory;
-        $factory->fake(fn () => 'test output');
+        $factory->fake(fn (): string => 'test output');
 
         $result = $factory->run('ls -la');
         $this->assertSame("test output\n", $result->output());
 
         // Plain array...
         $factory = new Factory;
-        $factory->fake(fn () => ['line 1', 'line 2']);
+        $factory->fake(fn (): array => ['line 1', 'line 2']);
 
         $result = $factory->run('ls -la');
         $this->assertSame("line 1\nline 2\n", $result->output());
 
         // Plain array with empty line...
         $factory = new Factory;
-        $factory->fake(fn () => ['line 1', '', 'line 2']);
+        $factory->fake(fn (): array => ['line 1', '', 'line 2']);
 
         $result = $factory->run('ls -la');
         $this->assertSame("line 1\n\nline 2\n", $result->output());
@@ -350,7 +352,7 @@ class ProcessTest extends TestCase
         $this->assertSame("line 1\n\nline 2\n", $result->output());
     }
 
-    public function testProcessFakeWithErrorOutput()
+    public function testProcessFakeWithErrorOutput(): void
     {
         $factory = new Factory;
         $factory->fake(fn () => $factory->result('standard output', 'error output'));
@@ -376,7 +378,7 @@ class ProcessTest extends TestCase
         $this->assertSame("error output\n", $result->errorOutput());
     }
 
-    public function testCustomizedFakesPerCommand()
+    public function testCustomizedFakesPerCommand(): void
     {
         $factory = new Factory;
 
@@ -392,7 +394,7 @@ class ProcessTest extends TestCase
         $this->assertSame("cat command\n", $result->output());
     }
 
-    public function testProcessFakeSequences()
+    public function testProcessFakeSequences(): void
     {
         $factory = new Factory;
 
@@ -413,7 +415,7 @@ class ProcessTest extends TestCase
         $this->assertSame("cat command\n", $result->output());
     }
 
-    public function testProcessFakeSequencesCanReturnEmptyResultsWhenSequenceIsEmpty()
+    public function testProcessFakeSequencesCanReturnEmptyResultsWhenSequenceIsEmpty(): void
     {
         $factory = new Factory;
 
@@ -434,7 +436,7 @@ class ProcessTest extends TestCase
         $this->assertSame('', $result->output());
     }
 
-    public function testProcessFakeSequencesCanThrowWhenSequenceIsEmpty()
+    public function testProcessFakeSequencesCanThrowWhenSequenceIsEmpty(): void
     {
         $this->expectException(OutOfBoundsException::class);
 
@@ -452,10 +454,10 @@ class ProcessTest extends TestCase
         $result = $factory->run('ls -la');
         $this->assertSame("ls command 2\n", $result->output());
 
-        $result = $factory->run('ls -la');
+        $factory->run('ls -la');
     }
 
-    public function testStrayProcessesCanBePreventedWithStringCommand()
+    public function testStrayProcessesCanBePreventedWithStringCommand(): void
     {
         $this->expectExceptionObject(new RuntimeException('Attempted process ['));
         $this->expectExceptionMessage('cat composer.json');
@@ -469,10 +471,10 @@ class ProcessTest extends TestCase
             'ls *' => 'ls command',
         ]);
 
-        $result = $factory->run('cat composer.json');
+        $factory->run('cat composer.json');
     }
 
-    public function testStrayProcessesCanBePreventedWithArrayCommand()
+    public function testStrayProcessesCanBePreventedWithArrayCommand(): void
     {
         $this->expectExceptionObject(new RuntimeException('Attempted process ['));
         $this->expectExceptionMessage('cat composer.json');
@@ -486,10 +488,10 @@ class ProcessTest extends TestCase
             'ls *' => 'ls command',
         ]);
 
-        $result = $factory->run(['cat composer.json']);
+        $factory->run(['cat composer.json']);
     }
 
-    public function testStrayProcessesActuallyRunByDefault()
+    public function testStrayProcessesActuallyRunByDefault(): void
     {
         $factory = new Factory;
 
@@ -501,7 +503,7 @@ class ProcessTest extends TestCase
         $this->assertStringContainsString('ProcessTest.php', $result->output());
     }
 
-    public function testProcessFakeThrowShorthand()
+    public function testProcessFakeThrowShorthand(): void
     {
         $this->expectExceptionObject(new RuntimeException('fake exception message'));
 
@@ -512,7 +514,7 @@ class ProcessTest extends TestCase
         $factory->run('cat me');
     }
 
-    public function testProcessFakeThrowShorthandWhenStartingProcesses()
+    public function testProcessFakeThrowShorthandWhenStartingProcesses(): void
     {
         $this->expectExceptionObject(new RuntimeException('fake exception message'));
 
@@ -523,7 +525,7 @@ class ProcessTest extends TestCase
         $factory->start('cat me');
     }
 
-    public function testFakeProcessesCanThrow()
+    public function testFakeProcessesCanThrow(): void
     {
         $this->expectException(ProcessFailedException::class);
 
@@ -535,7 +537,7 @@ class ProcessTest extends TestCase
         $result->throw();
     }
 
-    public function testFakeProcessesThrowIfTrue()
+    public function testFakeProcessesThrowIfTrue(): void
     {
         $this->expectException(ProcessFailedException::class);
 
@@ -547,7 +549,7 @@ class ProcessTest extends TestCase
         $result->throwIf(true);
     }
 
-    public function testFakeProcessesDontThrowIfFalse()
+    public function testFakeProcessesDontThrowIfFalse(): void
     {
         $factory = new Factory;
 
@@ -560,7 +562,7 @@ class ProcessTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testRealProcessesCanHaveErrorOutput()
+    public function testRealProcessesCanHaveErrorOutput(): void
     {
         $factory = new Factory;
         $result = $factory->path(__DIR__)->run('echo "Hello World" >&2; exit 1;');
@@ -571,7 +573,7 @@ class ProcessTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testQuietProcessesReturnEmptyOutput()
+    public function testQuietProcessesReturnEmptyOutput(): void
     {
         $factory = new Factory;
         $result = $factory->quietly()->path(__DIR__)->run('echo "Hello World"; echo "Hello World" >&2; exit 1;');
@@ -585,7 +587,7 @@ class ProcessTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testQuietProcessesCanThrow()
+    public function testQuietProcessesCanThrow(): void
     {
         $factory = new Factory;
         $result = $factory->quietly()->path(__DIR__)->run('echo "Hello World" >&2; exit 1;');
@@ -608,13 +610,13 @@ class ProcessTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testQuietProcessesInPoolsCanThrow()
+    public function testQuietProcessesInPoolsCanThrow(): void
     {
         $this->expectException(ProcessFailedException::class);
 
         $factory = new Factory;
 
-        $results = $factory->concurrently(fn ($pool) => [
+        $results = $factory->concurrently(fn ($pool): array => [
             $pool->quietly()->path(__DIR__)->command('exit 1;'),
         ]);
 
@@ -623,7 +625,7 @@ class ProcessTest extends TestCase
         $results[0]->throw();
     }
 
-    public function testFakeProcessesCanThrowWithoutOutput()
+    public function testFakeProcessesCanThrowWithoutOutput(): void
     {
         $this->expectException(ProcessFailedException::class);
         $this->expectExceptionMessage(<<<'EOT'
@@ -641,7 +643,7 @@ class ProcessTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testRealProcessesCanThrowWithoutOutput()
+    public function testRealProcessesCanThrowWithoutOutput(): void
     {
         $this->expectException(ProcessFailedException::class);
         $this->expectExceptionMessage(<<<'EOT'
@@ -657,7 +659,7 @@ class ProcessTest extends TestCase
         $result->throw();
     }
 
-    public function testFakeProcessesCanThrowWithErrorOutput()
+    public function testFakeProcessesCanThrowWithErrorOutput(): void
     {
         $this->expectException(ProcessFailedException::class);
         $this->expectExceptionMessage(<<<'EOT'
@@ -679,7 +681,7 @@ class ProcessTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testRealProcessesCanThrowWithErrorOutput()
+    public function testRealProcessesCanThrowWithErrorOutput(): void
     {
         $this->expectException(ProcessFailedException::class);
         $this->expectExceptionMessage(<<<'EOT'
@@ -699,7 +701,7 @@ class ProcessTest extends TestCase
         $result->throw();
     }
 
-    public function testFakeProcessesCanThrowWithOutput()
+    public function testFakeProcessesCanThrowWithOutput(): void
     {
         $this->expectException(ProcessFailedException::class);
         $this->expectExceptionMessage(<<<'EOT'
@@ -721,7 +723,7 @@ class ProcessTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testRealProcessesCanThrowWithOutput()
+    public function testRealProcessesCanThrowWithOutput(): void
     {
         $this->expectException(ProcessFailedException::class);
         $this->expectExceptionMessage(<<<'EOT'
@@ -742,7 +744,7 @@ class ProcessTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testRealProcessesCanTimeout()
+    public function testRealProcessesCanTimeout(): void
     {
         $this->expectException(ProcessTimedOutException::class);
         $this->expectExceptionMessage(
@@ -756,7 +758,7 @@ class ProcessTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testATimeoutCanBeSetWithACarbonInterval()
+    public function testATimeoutCanBeSetWithACarbonInterval(): void
     {
         $this->expectException(ProcessTimedOutException::class);
         $this->expectExceptionMessage(
@@ -771,7 +773,7 @@ class ProcessTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testASubSecondTimeoutCanBeSetWithACarbonInterval()
+    public function testASubSecondTimeoutCanBeSetWithACarbonInterval(): void
     {
         $factory = new Factory;
 
@@ -785,7 +787,7 @@ class ProcessTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testASubSecondIdleTimeoutCanBeSetWithACarbonInterval()
+    public function testASubSecondIdleTimeoutCanBeSetWithACarbonInterval(): void
     {
         $factory = new Factory;
 
@@ -799,7 +801,7 @@ class ProcessTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testGeneralTimeoutsThrowTheBaseException()
+    public function testGeneralTimeoutsThrowTheBaseException(): void
     {
         $factory = new Factory;
 
@@ -814,7 +816,7 @@ class ProcessTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testIdleTimeoutsThrowTheIdleException()
+    public function testIdleTimeoutsThrowTheIdleException(): void
     {
         $factory = new Factory;
 
@@ -828,7 +830,7 @@ class ProcessTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testIdleTimeoutsAreStillCaughtByTheBaseException()
+    public function testIdleTimeoutsAreStillCaughtByTheBaseException(): void
     {
         $this->expectException(ProcessTimedOutException::class);
 
@@ -837,7 +839,7 @@ class ProcessTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testTimedOutProcessesStillExposeTheirResult()
+    public function testTimedOutProcessesStillExposeTheirResult(): void
     {
         $factory = new Factory;
 
@@ -851,7 +853,7 @@ class ProcessTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testRealProcessesCanThrowIfTrue()
+    public function testRealProcessesCanThrowIfTrue(): void
     {
         $this->expectException(ProcessFailedException::class);
 
@@ -862,7 +864,7 @@ class ProcessTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testRealProcessesDoesntThrowIfFalse()
+    public function testRealProcessesDoesntThrowIfFalse(): void
     {
         $factory = new Factory;
         $result = $factory->path(__DIR__)->run('echo "Hello World" >&2; exit 1;');
@@ -873,7 +875,7 @@ class ProcessTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testRealProcessesCanUseStandardInput()
+    public function testRealProcessesCanUseStandardInput(): void
     {
         $factory = new Factory();
         $result = $factory->input('foobar')->run('cat');
@@ -882,14 +884,63 @@ class ProcessTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testProcessPipe()
+    public function testRealProcessesCanInheritStandardStreams(): void
+    {
+        if (! method_exists(SymfonyProcess::class, 'inheritStdio')) {
+            $this->markTestSkipped('Requires symfony/process 8.2 or later.');
+        }
+
+        $factory = new Factory;
+        $result = $factory->inheritStdio()->run('exit 3');
+
+        $this->assertSame(3, $result->exitCode());
+        $this->assertSame('', $result->output());
+        $this->assertSame('', $result->errorOutput());
+    }
+
+    public function testRealProcessesCannotInheritStandardStreamsBeforeSymfony82(): void
+    {
+        if (method_exists(SymfonyProcess::class, 'inheritStdio')) {
+            $this->markTestSkipped('Requires symfony/process older than 8.2.');
+        }
+
+        $this->expectException(LogicException::class);
+        $this->expectExceptionMessage('Inheriting the standard streams requires symfony/process 8.2 or later.');
+
+        (new Factory)->inheritStdio()->run('ls');
+    }
+
+    public function testProcessesInheritingStandardStreamsCanBeFaked(): void
+    {
+        $factory = new Factory;
+        $factory->fake(['ls *' => 'ls command']);
+
+        $result = $factory->inheritStdio()->run('ls -la');
+
+        $this->assertSame("ls command\n", $result->output());
+        $factory->assertRan(fn (PendingProcess $process) => $process->inheritStdio);
+    }
+
+    public function testAsynchronousProcessesInheritingStandardStreamsCanBeFaked(): void
+    {
+        $factory = new Factory;
+        $factory->fake(['ls *' => 'ls command']);
+
+        $result = $factory->inheritStdio()->start('ls -la')->wait();
+
+        $this->assertSame("ls command\n", $result->output());
+        $factory->assertRan(fn (PendingProcess $process) => $process->inheritStdio);
+    }
+
+    #[RequiresOperatingSystem('Linux|Darwin')]
+    public function testProcessPipe(): void
     {
         $factory = new Factory;
         $factory->fake([
             'cat *' => "Hello, world\nfoo\nbar",
         ]);
 
-        $pipe = $factory->pipe(function ($pipe) {
+        $pipe = $factory->pipe(function ($pipe): void {
             $pipe->command('cat test');
             $pipe->command('grep -i "foo"');
         });
@@ -898,14 +949,14 @@ class ProcessTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testProcessPipeFailed()
+    public function testProcessPipeFailed(): void
     {
         $factory = new Factory;
         $factory->fake([
             'cat *' => $factory->result(exitCode: 1),
         ]);
 
-        $pipe = $factory->pipe(function ($pipe) {
+        $pipe = $factory->pipe(function ($pipe): void {
             $pipe->command('cat test');
             $pipe->command('grep -i "foo"');
         });
@@ -914,7 +965,7 @@ class ProcessTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testProcessSimplePipe()
+    public function testProcessSimplePipe(): void
     {
         $factory = new Factory;
         $factory->fake([
@@ -930,7 +981,7 @@ class ProcessTest extends TestCase
     }
 
     #[RequiresOperatingSystem('Linux|Darwin')]
-    public function testProcessSimplePipeFailed()
+    public function testProcessSimplePipeFailed(): void
     {
         $factory = new Factory;
         $factory->fake([
@@ -945,7 +996,7 @@ class ProcessTest extends TestCase
         $this->assertTrue($pipe->failed());
     }
 
-    public function testFakeInvokedProcessOutputWithLatestOutput()
+    public function testFakeInvokedProcessOutputWithLatestOutput(): void
     {
         $factory = new Factory;
 
@@ -977,7 +1028,7 @@ class ProcessTest extends TestCase
         $this->assertSame("ONE\nTWO\nTHREE\n", $output[2]);
     }
 
-    public function testFakeInvokedProcessWaitUntil()
+    public function testFakeInvokedProcessWaitUntil(): void
     {
         $factory = new Factory;
 
@@ -993,7 +1044,7 @@ class ProcessTest extends TestCase
 
         $callbackInvoked = [];
 
-        $result = $process->waitUntil(function ($type, $buffer) use (&$callbackInvoked) {
+        $result = $process->waitUntil(function ($type, $buffer) use (&$callbackInvoked): bool {
             $callbackInvoked[] = $buffer;
 
             return str_contains($buffer, 'READY');
@@ -1005,7 +1056,7 @@ class ProcessTest extends TestCase
         $this->assertContains("READY\n", $callbackInvoked);
     }
 
-    public function testFakeInvokedProcessWaitUntilWithNoCallback()
+    public function testFakeInvokedProcessWaitUntilWithNoCallback(): void
     {
         $factory = new Factory;
 
@@ -1023,7 +1074,7 @@ class ProcessTest extends TestCase
         $this->assertSame("OUTPUT\n", $result->output());
     }
 
-    public function testFakeInvokedProcessWaitUntilWithErrorOutput()
+    public function testFakeInvokedProcessWaitUntilWithErrorOutput(): void
     {
         $factory = new Factory;
 
@@ -1040,7 +1091,7 @@ class ProcessTest extends TestCase
 
         $callbackInvoked = [];
 
-        $result = $process->waitUntil(function ($type, $buffer) use (&$callbackInvoked) {
+        $result = $process->waitUntil(function ($type, $buffer) use (&$callbackInvoked): bool {
             $callbackInvoked[] = [$type, $buffer];
 
             return str_contains($buffer, 'TARGET_ERROR');
@@ -1053,7 +1104,7 @@ class ProcessTest extends TestCase
         $this->assertContains(['err', "TARGET_ERROR\n"], $callbackInvoked);
     }
 
-    public function testFakeInvokedProcessWaitUntilCalledTwice()
+    public function testFakeInvokedProcessWaitUntilCalledTwice(): void
     {
         $factory = new Factory;
 
@@ -1071,7 +1122,7 @@ class ProcessTest extends TestCase
         $firstCallbackInvoked = [];
         $secondCallbackInvoked = [];
 
-        $firstResult = $process->waitUntil(function ($type, $buffer) use (&$firstCallbackInvoked) {
+        $firstResult = $process->waitUntil(function ($type, $buffer) use (&$firstCallbackInvoked): bool {
             $firstCallbackInvoked[] = $buffer;
 
             return str_contains($buffer, 'SECOND');
@@ -1083,7 +1134,7 @@ class ProcessTest extends TestCase
         $this->assertContains("SECOND\n", $firstCallbackInvoked);
         $this->assertCount(2, $firstCallbackInvoked);
 
-        $secondResult = $process->waitUntil(function ($type, $buffer) use (&$secondCallbackInvoked) {
+        $secondResult = $process->waitUntil(function ($type, $buffer) use (&$secondCallbackInvoked): bool {
             $secondCallbackInvoked[] = $buffer;
 
             return str_contains($buffer, 'FOURTH');
@@ -1096,7 +1147,7 @@ class ProcessTest extends TestCase
         $this->assertCount(2, $secondCallbackInvoked);
     }
 
-    public function testFakeInvokedProcessWaitUntilThatNeverMatches()
+    public function testFakeInvokedProcessWaitUntilThatNeverMatches(): void
     {
         $factory = new Factory;
 
@@ -1112,7 +1163,7 @@ class ProcessTest extends TestCase
 
         $callbackInvoked = [];
 
-        $result = $process->waitUntil(function ($type, $buffer) use (&$callbackInvoked) {
+        $result = $process->waitUntil(function ($type, $buffer) use (&$callbackInvoked): bool {
             $callbackInvoked[] = $buffer;
 
             return str_contains($buffer, 'NEVER_MATCHES');
@@ -1126,7 +1177,7 @@ class ProcessTest extends TestCase
         $this->assertContains("LINE3\n", $callbackInvoked);
     }
 
-    public function testFakeInvokedProcessWaitUntilFollowedByWait()
+    public function testFakeInvokedProcessWaitUntilFollowedByWait(): void
     {
         $factory = new Factory;
 
@@ -1143,13 +1194,13 @@ class ProcessTest extends TestCase
         $waitUntilCallbacks = [];
         $waitCallbacks = [];
 
-        $process->waitUntil(function ($type, $buffer) use (&$waitUntilCallbacks) {
+        $process->waitUntil(function ($type, $buffer) use (&$waitUntilCallbacks): bool {
             $waitUntilCallbacks[] = $buffer;
 
             return str_contains($buffer, 'FIRST');
         });
 
-        $result = $process->wait(function ($type, $buffer) use (&$waitCallbacks) {
+        $result = $process->wait(function ($type, $buffer) use (&$waitCallbacks): void {
             $waitCallbacks[] = $buffer;
         });
 
@@ -1162,7 +1213,7 @@ class ProcessTest extends TestCase
         $this->assertContains("THIRD\n", $waitCallbacks);
     }
 
-    public function testFakeInvokedProcessWaitCalledTwice()
+    public function testFakeInvokedProcessWaitCalledTwice(): void
     {
         $factory = new Factory;
 
@@ -1179,7 +1230,7 @@ class ProcessTest extends TestCase
         $firstCallbackInvoked = [];
         $secondCallbackInvoked = [];
 
-        $firstResult = $process->wait(function ($type, $buffer) use (&$firstCallbackInvoked) {
+        $firstResult = $process->wait(function ($type, $buffer) use (&$firstCallbackInvoked): void {
             $firstCallbackInvoked[] = $buffer;
         });
 
@@ -1190,7 +1241,7 @@ class ProcessTest extends TestCase
         $this->assertContains("SECOND\n", $firstCallbackInvoked);
         $this->assertContains("THIRD\n", $firstCallbackInvoked);
 
-        $secondResult = $process->wait(function ($type, $buffer) use (&$secondCallbackInvoked) {
+        $secondResult = $process->wait(function ($type, $buffer) use (&$secondCallbackInvoked): void {
             $secondCallbackInvoked[] = $buffer;
         });
 
@@ -1199,7 +1250,7 @@ class ProcessTest extends TestCase
         $this->assertEmpty($secondCallbackInvoked);
     }
 
-    public function testFakeInvokedProcessWaitFollowedByWaitUntil()
+    public function testFakeInvokedProcessWaitFollowedByWaitUntil(): void
     {
         $factory = new Factory;
 
@@ -1216,11 +1267,11 @@ class ProcessTest extends TestCase
         $waitCallbacks = [];
         $waitUntilCallbacks = [];
 
-        $process->wait(function ($type, $buffer) use (&$waitCallbacks) {
+        $process->wait(function ($type, $buffer) use (&$waitCallbacks): void {
             $waitCallbacks[] = $buffer;
         });
 
-        $result = $process->waitUntil(function ($type, $buffer) use (&$waitUntilCallbacks) {
+        $result = $process->waitUntil(function ($type, $buffer) use (&$waitUntilCallbacks): bool {
             $waitUntilCallbacks[] = $buffer;
 
             return str_contains($buffer, 'THIRD');
@@ -1232,7 +1283,7 @@ class ProcessTest extends TestCase
         $this->assertEmpty($waitUntilCallbacks);
     }
 
-    public function testFakeInvokedProcessCanBeStopped()
+    public function testFakeInvokedProcessCanBeStopped(): void
     {
         $factory = new Factory;
 
@@ -1250,7 +1301,7 @@ class ProcessTest extends TestCase
         $this->assertFalse($process->running());
     }
 
-    public function testFakeInvokedProcessStopsInvokingOutputHandlerOnceStopped()
+    public function testFakeInvokedProcessStopsInvokingOutputHandlerOnceStopped(): void
     {
         $factory = new Factory;
 
@@ -1264,7 +1315,7 @@ class ProcessTest extends TestCase
 
         $output = [];
 
-        $process = $factory->start('sleep 100', function ($type, $buffer) use (&$output) {
+        $process = $factory->start('sleep 100', function ($type, $buffer) use (&$output): void {
             $output[] = $buffer;
         });
 
@@ -1275,7 +1326,7 @@ class ProcessTest extends TestCase
         $this->assertSame(["FIRST\n"], $output);
     }
 
-    public function testFakeInvokedProcessStopsInvokingOutputHandlerWhenStoppedFromWithinIt()
+    public function testFakeInvokedProcessStopsInvokingOutputHandlerWhenStoppedFromWithinIt(): void
     {
         $factory = new Factory;
 
@@ -1291,7 +1342,7 @@ class ProcessTest extends TestCase
 
         $process = $factory->start('sleep 100');
 
-        $process->waitUntil(function ($type, $buffer) use (&$output, &$process) {
+        $process->waitUntil(function ($type, $buffer) use (&$output, &$process): bool {
             $output[] = $buffer;
 
             $process->stop();
@@ -1302,7 +1353,7 @@ class ProcessTest extends TestCase
         $this->assertSame(["FIRST\n"], $output);
     }
 
-    public function testFakeInvokedProcessPoolCanBeStopped()
+    public function testFakeInvokedProcessPoolCanBeStopped(): void
     {
         $factory = new Factory;
 
@@ -1310,7 +1361,7 @@ class ProcessTest extends TestCase
             return $factory->describe()->runsFor(iterations: 10);
         });
 
-        $pool = $factory->pool(function ($pool) {
+        $pool = $factory->pool(function ($pool): array {
             return [
                 $pool->command('sleep 100'),
                 $pool->command('sleep 100'),
@@ -1324,7 +1375,7 @@ class ProcessTest extends TestCase
         $this->assertCount(0, $pool->running());
     }
 
-    public function testFakeInvokedProcessNeverTimesOut()
+    public function testFakeInvokedProcessNeverTimesOut(): void
     {
         $factory = new Factory;
 
@@ -1337,7 +1388,7 @@ class ProcessTest extends TestCase
         $this->assertNull($process->ensureNotTimedOut());
     }
 
-    public function testBasicFakeAssertions()
+    public function testBasicFakeAssertions(): void
     {
         $factory = new Factory;
 
@@ -1345,15 +1396,15 @@ class ProcessTest extends TestCase
 
         $result = $factory->run('ls -la');
 
-        $factory->assertRan(function ($process, $result) {
+        $factory->assertRan(function ($process, $result): bool {
             return $process->command === 'ls -la';
         });
 
-        $factory->assertRanTimes(function ($process, $result) {
+        $factory->assertRanTimes(function ($process, $result): bool {
             return $process->command === 'ls -la';
         }, 1);
 
-        $factory->assertNotRan(function ($process, $result) {
+        $factory->assertNotRan(function ($process, $result): bool {
             return $process->command === 'cat foo';
         });
     }
@@ -1382,7 +1433,7 @@ class ProcessTest extends TestCase
         $factory->assertRan('0');
     }
 
-    public function testAssertingProcessesRanInOrder()
+    public function testAssertingProcessesRanInOrder(): void
     {
         $factory = new Factory;
         $factory->fake();
@@ -1394,11 +1445,11 @@ class ProcessTest extends TestCase
         $factory->assertRanInOrder([
             'git fetch',
             'git reset --hard origin/main',
-            fn ($process) => str_starts_with($process->command, 'composer install'),
+            fn ($process): bool => str_starts_with($process->command, 'composer install'),
         ]);
     }
 
-    public function testAssertingProcessesRanInOrderFailsWhenOutOfOrder()
+    public function testAssertingProcessesRanInOrderFailsWhenOutOfOrder(): void
     {
         $this->expectException(AssertionFailedError::class);
 
@@ -1411,7 +1462,7 @@ class ProcessTest extends TestCase
         $factory->assertRanInOrder(['git fetch', 'composer install']);
     }
 
-    public function testAssertingProcessesRanInOrderFailsWhenCountDiffers()
+    public function testAssertingProcessesRanInOrderFailsWhenCountDiffers(): void
     {
         $this->expectException(AssertionFailedError::class);
 
@@ -1423,7 +1474,7 @@ class ProcessTest extends TestCase
         $factory->assertRanInOrder(['git fetch', 'composer install']);
     }
 
-    public function testFakeAssertionsWithArrayCommands()
+    public function testFakeAssertionsWithArrayCommands(): void
     {
         $factory = new Factory;
         $factory->fake();
@@ -1437,7 +1488,7 @@ class ProcessTest extends TestCase
         $factory->assertRanInOrder([['php', 'artisan', 'migrate']]);
     }
 
-    public function testAssertingThatNothingRan()
+    public function testAssertingThatNothingRan(): void
     {
         $factory = new Factory;
 
@@ -1446,7 +1497,7 @@ class ProcessTest extends TestCase
         $factory->assertNothingRan();
     }
 
-    public function testProcessWithMultipleEnvironmentVariablesAndSequences()
+    public function testProcessWithMultipleEnvironmentVariablesAndSequences(): void
     {
         $factory = new Factory;
 
@@ -1472,12 +1523,12 @@ class ProcessTest extends TestCase
         $this->assertTrue($result->successful());
         $this->assertSame("new_test_value\nnew_other_value\n", $result->output());
 
-        $factory->assertRanTimes(function ($process) {
+        $factory->assertRanTimes(function ($process): bool {
             return str_contains($process->command, 'printenv TEST_VAR OTHER_VAR');
         }, 2);
     }
 
-    public function testPendingProcessIsMacroable()
+    public function testPendingProcessIsMacroable(): void
     {
         PendingProcess::macro('withTestEnvironment', function () {
             return $this->env(['TEST_VAR' => 'test_value']);
@@ -1489,7 +1540,7 @@ class ProcessTest extends TestCase
 
             $factory->timeout(10)->withTestEnvironment()->run('printenv TEST_VAR');
 
-            $factory->assertRan(function ($process) {
+            $factory->assertRan(function ($process): bool {
                 return $process->environment === ['TEST_VAR' => 'test_value'] && $process->timeout === 10;
             });
         } finally {
@@ -1497,7 +1548,7 @@ class ProcessTest extends TestCase
         }
     }
 
-    protected function ls()
+    protected function ls(): string
     {
         return windows_os() ? 'dir' : 'ls';
     }

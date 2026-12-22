@@ -16,6 +16,8 @@ use Orchestra\Testbench\Attributes\WithMigration;
 use Orchestra\Testbench\Factories\UserFactory;
 use Orchestra\Testbench\TestCase;
 
+use function is_null;
+
 #[WithMigration]
 class ForgotPasswordTest extends TestCase
 {
@@ -36,24 +38,24 @@ class ForgotPasswordTest extends TestCase
         parent::tearDown();
     }
 
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set('app.key', Str::random(32));
         $app['config']->set('auth.providers.users.model', AuthenticationTestUser::class);
     }
 
-    protected function defineRoutes($router)
+    protected function defineRoutes($router): void
     {
-        $router->get('password/reset/{token}', function ($token) {
+        $router->get('password/reset/{token}', function ($token): string {
             return 'Reset password!';
         })->name('password.reset');
 
-        $router->get('custom/password/reset/{token}', function ($token) {
+        $router->get('custom/password/reset/{token}', function ($token): string {
             return 'Custom reset password!';
         })->name('custom.password.reset');
     }
 
-    public function testItCanSendForgotPasswordEmail()
+    public function testItCanSendForgotPasswordEmail(): void
     {
         Notification::fake();
 
@@ -67,7 +69,7 @@ class ForgotPasswordTest extends TestCase
 
         Notification::assertSentTo(
             $user,
-            function (ResetPassword $notification, $channels) use ($user) {
+            function (ResetPassword $notification, $channels) use ($user): bool {
                 $message = $notification->toMail($user);
 
                 return ! is_null($notification->token)
@@ -76,7 +78,7 @@ class ForgotPasswordTest extends TestCase
         );
     }
 
-    public function testItCanTriggerPasswordResetSentEvent()
+    public function testItCanTriggerPasswordResetSentEvent(): void
     {
         Event::fake([PasswordResetLinkSent::class]);
 
@@ -88,14 +90,14 @@ class ForgotPasswordTest extends TestCase
             'email' => $user->email,
         ]);
 
-        Event::assertDispatched(PasswordResetLinkSent::class, function ($event) {
+        Event::assertDispatched(PasswordResetLinkSent::class, function ($event): bool {
             $this->assertEquals(1, $event->user->id);
 
             return true;
         });
     }
 
-    public function testItCanSendForgotPasswordEmailViaCreateUrlUsing()
+    public function testItCanSendForgotPasswordEmailViaCreateUrlUsing(): void
     {
         Notification::fake();
 
@@ -113,7 +115,7 @@ class ForgotPasswordTest extends TestCase
 
         Notification::assertSentTo(
             $user,
-            function (ResetPassword $notification, $channels) use ($user) {
+            function (ResetPassword $notification, $channels) use ($user): bool {
                 $message = $notification->toMail($user);
 
                 return ! is_null($notification->token)
@@ -122,7 +124,7 @@ class ForgotPasswordTest extends TestCase
         );
     }
 
-    public function testItCanSendForgotPasswordEmailViaToMailUsing()
+    public function testItCanSendForgotPasswordEmailViaToMailUsing(): void
     {
         Notification::fake();
 
@@ -144,7 +146,7 @@ class ForgotPasswordTest extends TestCase
 
         Notification::assertSentTo(
             $user,
-            function (ResetPassword $notification, $channels) use ($user) {
+            function (ResetPassword $notification, $channels) use ($user): bool {
                 $message = $notification->toMail($user);
 
                 return ! is_null($notification->token)

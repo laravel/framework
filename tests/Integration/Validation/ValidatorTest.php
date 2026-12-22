@@ -12,13 +12,15 @@ use Illuminate\Translation\Translator;
 use Illuminate\Validation\DatabasePresenceVerifier;
 use Illuminate\Validation\Validator;
 
+use function sprintf;
+
 class ValidatorTest extends DatabaseTestCase
 {
     protected function setUp(): void
     {
         parent::setUp();
 
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('uuid');
             $table->string('first_name');
@@ -48,7 +50,7 @@ class ValidatorTest extends DatabaseTestCase
 
     public function testExistsAndUniqueCompareJsonPathValuesAsStrings(): void
     {
-        Schema::create('profiles', function (Blueprint $table) {
+        Schema::create('profiles', function (Blueprint $table): void {
             $table->increments('id');
             $table->json('meta');
         });
@@ -108,7 +110,7 @@ class ValidatorTest extends DatabaseTestCase
         $translator->addLines(['validation.string' => ':attribute must be a string!'], 'en');
         $validator = new Validator($translator, [['name' => 1]], ['*.name' => 'string']);
 
-        $validator->setImplicitAttributesFormatter(function ($attribute) {
+        $validator->setImplicitAttributesFormatter(function ($attribute): string {
             [$line, $attribute] = explode('.', $attribute);
 
             return sprintf('%s at line %d', $attribute, $line + 1);
@@ -143,7 +145,7 @@ class UserWithUuid extends Model
     protected $keyType = 'string';
     public $incrementing = false;
 
-    public function getKeyName()
+    public function getKeyName(): string
     {
         return 'uuid';
     }

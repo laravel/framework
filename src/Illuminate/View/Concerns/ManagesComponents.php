@@ -7,6 +7,10 @@ use Illuminate\Contracts\View\View;
 use Illuminate\Support\Arr;
 use Illuminate\View\ComponentSlot;
 
+use function array_key_exists;
+use function count;
+use function func_num_args;
+
 trait ManagesComponents
 {
     /**
@@ -48,7 +52,6 @@ trait ManagesComponents
      * Start a component rendering process.
      *
      * @param  \Illuminate\Contracts\View\View|\Illuminate\Contracts\Support\Htmlable|\Closure|string  $view
-     * @param  array  $data
      * @return void
      */
     public function startComponent($view, array $data = [])
@@ -65,8 +68,6 @@ trait ManagesComponents
     /**
      * Get the first view that actually exists from the given list, and start a component.
      *
-     * @param  array  $names
-     * @param  array  $data
      * @return void
      */
     public function startComponentFirst(array $names, array $data = [])

@@ -51,7 +51,7 @@ class ServiceProviderWithOptimize extends ServiceProvider
     public function boot(): void
     {
         $this->commands([
-            new ClosureCommand('my_package:cache', fn () => 0),
+            new ClosureCommand('my_package:cache', fn (): int => 0),
         ]);
 
         $this->optimizes(

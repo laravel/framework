@@ -7,6 +7,9 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Stringable;
 use Symfony\Component\Console\Attribute\AsCommand;
 
+use function count;
+use function in_array;
+
 #[AsCommand(name: 'migrate:status')]
 class StatusCommand extends BaseCommand
 {
@@ -37,8 +40,6 @@ class StatusCommand extends BaseCommand
 
     /**
      * Create a new migration rollback command instance.
-     *
-     * @param  \Illuminate\Database\Migrations\Migrator  $migrator
      */
     public function __construct(Migrator $migrator)
     {
@@ -105,8 +106,6 @@ class StatusCommand extends BaseCommand
     /**
      * Get the status for the given run migrations.
      *
-     * @param  array  $ran
-     * @param  array  $batches
      * @return \Illuminate\Support\Collection
      */
     protected function getStatusFor(array $ran, array $batches)
@@ -114,7 +113,7 @@ class StatusCommand extends BaseCommand
         $hasPending = false;
 
         return (new Collection($this->getAllMigrationFiles()))
-            ->map(function ($migration) use ($ran, $batches, &$hasPending) {
+            ->map(function ($migration) use ($ran, $batches, &$hasPending): array {
                 $migrationName = $this->migrator->getMigrationName($migration);
 
                 if (in_array($migrationName, $ran)) {

@@ -8,33 +8,27 @@ class MultipleInstanceManager extends BaseMultipleInstanceManager
 {
     protected $defaultInstance = 'foo';
 
-    protected function createFooDriver(array $config)
+    protected function createFooDriver(array $config): object
     {
         return new class($config)
         {
-            public $config;
-
-            public function __construct($config)
+            public function __construct(public $config)
             {
-                $this->config = $config;
             }
         };
     }
 
-    protected function createBarDriver(array $config)
+    protected function createBarDriver(array $config): object
     {
         return new class($config)
         {
-            public $config;
-
-            public function __construct($config)
+            public function __construct(public $config)
             {
-                $this->config = $config;
             }
         };
     }
 
-    protected function createMysqlDatabaseConnectionDriver(array $config)
+    protected function createMysqlDatabaseConnectionDriver(array $config): object
     {
         return new class($config)
         {
@@ -58,9 +52,8 @@ class MultipleInstanceManager extends BaseMultipleInstanceManager
      * Set the default instance name.
      *
      * @param  string  $name
-     * @return void
      */
-    public function setDefaultInstance($name)
+    public function setDefaultInstance($name): void
     {
         $this->defaultInstance = $name;
     }

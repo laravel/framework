@@ -54,7 +54,6 @@ class ChannelManager extends Manager implements DispatcherContract, FactoryContr
      *
      * @param  \Illuminate\Support\Collection|mixed  $notifiables
      * @param  mixed  $notification
-     * @param  array|null  $channels
      * @return void
      */
     public function sendNow($notifiables, $notification, ?array $channels = null)
@@ -71,17 +70,6 @@ class ChannelManager extends Manager implements DispatcherContract, FactoryContr
     public function channel($name = null)
     {
         return $this->driver($name);
-    }
-
-    /**
-     * Get a driver instance.
-     *
-     * @param  \UnitEnum|string|null  $driver
-     * @return mixed
-     */
-    public function driver($driver = null)
-    {
-        return parent::driver($driver);
     }
 
     /**
@@ -146,7 +134,7 @@ class ChannelManager extends Manager implements DispatcherContract, FactoryContr
             $this, $this->container->make(Bus::class), $this->container->make(Dispatcher::class)
         );
 
-        return tap($this->notificationSender->locale($this->locale), function () {
+        return tap($this->notificationSender->locale($this->locale), function (): void {
             $this->locale = null;
         });
     }
@@ -165,6 +153,8 @@ class ChannelManager extends Manager implements DispatcherContract, FactoryContr
      * Get the default channel driver name.
      *
      * @return string
+     *
+     * @deprecated Use the `getDefaultDriver()` method instead.
      */
     public function deliversVia()
     {

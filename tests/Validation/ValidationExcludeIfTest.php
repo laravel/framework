@@ -13,17 +13,19 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
+use function gettype;
+
 class ValidationExcludeIfTest extends TestCase
 {
-    public function testItReturnsStringVersionOfRuleWhenCast()
+    public function testItReturnsStringVersionOfRuleWhenCast(): void
     {
-        $rule = new ExcludeIf(function () {
+        $rule = new ExcludeIf(function (): bool {
             return true;
         });
 
         $this->assertSame('exclude', (string) $rule);
 
-        $rule = new ExcludeIf(function () {
+        $rule = new ExcludeIf(function (): bool {
             return false;
         });
 
@@ -42,13 +44,13 @@ class ValidationExcludeIfTest extends TestCase
     {
         new ExcludeIf(false);
         new ExcludeIf(true);
-        new ExcludeIf(fn () => true);
+        new ExcludeIf(fn (): bool => true);
 
         $this->addToAssertionCount(1);
     }
 
     #[DataProvider('dataProviderItRejectsNonCallableNonBooleanArguments')]
-    public function testItRejectsNonCallableNonBooleanArguments($condition): void
+    public function testItRejectsNonCallableNonBooleanArguments(int|float|string|\stdClass|null $condition): void
     {
         try {
             new ExcludeIf($condition);
@@ -67,16 +69,16 @@ class ValidationExcludeIfTest extends TestCase
         yield 'null' => [null];
     }
 
-    public function testItThrowsExceptionIfRuleIsNotSerializable()
+    public function testItThrowsExceptionIfRuleIsNotSerializable(): void
     {
         $this->expectException(Exception::class);
 
-        serialize(new ExcludeIf(function () {
+        serialize(new ExcludeIf(function (): bool {
             return true;
         }));
     }
 
-    public function testExcludeIfRuleValidation()
+    public function testExcludeIfRuleValidation(): void
     {
         $ruleTrue = new ExcludeIf(true);
 

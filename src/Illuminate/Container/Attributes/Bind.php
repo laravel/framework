@@ -7,6 +7,7 @@ use InvalidArgumentException;
 use UnitEnum;
 
 use function Illuminate\Support\enum_value;
+use function is_array;
 
 #[Attribute(Attribute::TARGET_CLASS | Attribute::IS_REPEATABLE)]
 class Bind

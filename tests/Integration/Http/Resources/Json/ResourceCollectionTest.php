@@ -12,14 +12,14 @@ use PHPUnit\Framework\Attributes\DataProvider;
 class ResourceCollectionTest extends TestCase
 {
     #[DataProvider('toArrayDataProvider')]
-    public function testItCanReturnToArray(ResourceCollection $collection, mixed $expected)
+    public function testItCanReturnToArray(ResourceCollection $collection, mixed $expected): void
     {
         $request = Request::create('GET', '/');
 
         $this->assertSame($expected, $collection->toArray($request));
     }
 
-    public static function toArrayDataProvider()
+    public static function toArrayDataProvider(): \Generator
     {
         yield [
             new ResourceCollection([

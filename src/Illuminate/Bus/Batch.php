@@ -17,6 +17,11 @@ use Illuminate\Support\Collection;
 use JsonSerializable;
 use Throwable;
 
+use function count;
+use function function_exists;
+use function is_array;
+use function is_null;
+
 class Batch implements Arrayable, JsonSerializable
 {
     /**
@@ -182,7 +187,7 @@ class Batch implements Arrayable, JsonSerializable
             return $job;
         });
 
-        $this->repository->transaction(function () use ($jobs, $count) {
+        $this->repository->transaction(function () use ($jobs, $count): void {
             $this->repository->incrementTotalJobs($this->id, $count);
 
             $this->queue->connection($this->options['connection'] ?? null)->bulk(
@@ -394,8 +399,6 @@ class Batch implements Arrayable, JsonSerializable
 
     /**
      * Determine if this is the first job processed in the batch.
-     *
-     * @return bool
      */
     protected function isFirstJobProcessed(UpdatedBatchJobCounts $counts): bool
     {
@@ -433,7 +436,6 @@ class Batch implements Arrayable, JsonSerializable
     /**
      * Cancel the batch.
      *
-     * @param  \Throwable|null  $exception
      * @return void
      */
     public function cancel(?Throwable $exception = null)

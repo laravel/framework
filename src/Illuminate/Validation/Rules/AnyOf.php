@@ -8,12 +8,12 @@ use Illuminate\Support\Arr;
 use Illuminate\Support\Facades\Validator;
 use InvalidArgumentException;
 
+use function is_array;
+
 class AnyOf implements Rule, ValidatorAwareRule
 {
     /**
      * The rules to match against.
-     *
-     * @var array
      */
     protected array $rules = [];
 

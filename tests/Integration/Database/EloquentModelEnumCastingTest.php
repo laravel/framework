@@ -2,8 +2,10 @@
 
 namespace Illuminate\Tests\Integration\Database;
 
+use Illuminate\Database\Eloquent\Casts\ArrayObject;
 use Illuminate\Database\Eloquent\Casts\AsEnumArrayObject;
 use Illuminate\Database\Eloquent\Casts\AsEnumCollection;
+use Illuminate\Database\Eloquent\Casts\Json;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Schema\Blueprint;
 use Illuminate\Support\Facades\DB;
@@ -13,13 +15,15 @@ use Illuminate\Tests\Database\Fixtures\Enums\IntegerStatus;
 use Illuminate\Tests\Database\Fixtures\Enums\StringStatus;
 use ValueError;
 
+use function sprintf;
+
 include_once __DIR__.'/../../Database/Fixtures/Enums/Enums.php';
 
 class EloquentModelEnumCastingTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('enum_casts', function (Blueprint $table) {
+        Schema::create('enum_casts', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('string_status', 100)->nullable();
             $table->json('string_status_collection')->nullable();
@@ -30,13 +34,13 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
             $table->string('arrayable_status')->nullable();
         });
 
-        Schema::create('unique_enum_casts', function (Blueprint $table) {
+        Schema::create('unique_enum_casts', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('string_status', 100)->unique();
         });
     }
 
-    public function testEnumsAreCastable()
+    public function testEnumsAreCastable(): void
     {
         DB::table('enum_casts')->insert([
             'string_status' => 'pending',
@@ -50,16 +54,108 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
 
         $model = EloquentModelEnumCastingTestModel::first();
 
-        $this->assertEquals(StringStatus::pending, $model->string_status);
+        $this->assertSame(StringStatus::pending, $model->string_status);
         $this->assertEquals([StringStatus::pending, StringStatus::done], $model->string_status_collection->all());
         $this->assertEquals([StringStatus::pending, StringStatus::done], $model->string_status_array->toArray());
-        $this->assertEquals(IntegerStatus::pending, $model->integer_status);
+        $this->assertSame(IntegerStatus::pending, $model->integer_status);
         $this->assertEquals([IntegerStatus::pending, IntegerStatus::done], $model->integer_status_collection->all());
         $this->assertEquals([IntegerStatus::pending, IntegerStatus::done], $model->integer_status_array->toArray());
-        $this->assertEquals(ArrayableStatus::pending, $model->arrayable_status);
+        $this->assertSame(ArrayableStatus::pending, $model->arrayable_status);
     }
 
-    public function testEnumsReturnNullWhenNull()
+    public function testReadingEnumArrayObjectsPreservesTheirKeysWhenSavingAnotherAttribute(): void
+    {
+        DB::table('enum_casts')->insert([
+            'string_status_array' => '{"a":"pending","b":"done"}',
+            'integer_status_array' => '{"2":0,"5":2}',
+        ]);
+
+        $model = EloquentModelEnumCastingTestModel::first();
+
+        $this->assertSame(['a' => StringStatus::pending, 'b' => StringStatus::done], $model->string_status_array->toArray());
+        $this->assertSame([2 => IntegerStatus::draft, 5 => IntegerStatus::done], $model->integer_status_array->toArray());
+        $this->assertFalse($model->isDirty());
+
+        $model->string_status = StringStatus::draft;
+        $model->save();
+
+        $fresh = $model->fresh();
+
+        $this->assertSame(StringStatus::draft, $fresh->string_status);
+        $this->assertSame(['a' => 'pending', 'b' => 'done'], json_decode($fresh->getRawOriginal('string_status_array'), true));
+        $this->assertSame([2 => 0, 5 => 2], json_decode($fresh->getRawOriginal('integer_status_array'), true));
+        $this->assertSame(['a' => 'pending', 'b' => 'done'], $fresh->toArray()['string_status_array']);
+        $this->assertSame([2 => 0, 5 => 2], $fresh->toArray()['integer_status_array']);
+    }
+
+    public function testReassigningAnEquivalentEnumArrayObjectPreservesItsKeys(): void
+    {
+        $model = new EloquentModelEnumCastingTestModel;
+        $model->setRawAttributes(['string_status_array' => '{"a":"pending"}'], true);
+
+        $model->string_status_array = new ArrayObject(['a' => StringStatus::pending]);
+
+        $this->assertFalse($model->isDirty());
+    }
+
+    public function testUpdatingAJsonPathAfterReadingAnEnumArrayObjectPreservesOtherKeys(): void
+    {
+        $model = new EloquentModelEnumCastingTestModel;
+        $model->setRawAttributes(['string_status_array' => '{"a":"pending","b":"done"}'], true);
+
+        $this->assertSame(StringStatus::pending, $model->string_status_array['a']);
+
+        $model->setAttribute('string_status_array->a', 'draft');
+
+        $this->assertSame(['a' => 'draft', 'b' => 'done'], $model->toArray()['string_status_array']);
+    }
+
+    public function testModifiedEnumArrayObjectsAreStoredAsLists(): void
+    {
+        DB::table('enum_casts')->insert([
+            'string_status_array' => '{"a":"pending","b":"done"}',
+            'integer_status_array' => '[0,1,2]',
+        ]);
+
+        $model = EloquentModelEnumCastingTestModel::first();
+        $model->string_status_array['a'] = StringStatus::draft;
+        unset($model->integer_status_array[1]);
+        $model->save();
+
+        $fresh = $model->fresh();
+
+        $this->assertSame(['draft', 'done'], json_decode($fresh->getRawOriginal('string_status_array')));
+        $this->assertSame([0, 2], json_decode($fresh->getRawOriginal('integer_status_array')));
+    }
+
+    public function testAssigningAnArrayOfEnumsStoresAList(): void
+    {
+        $model = new EloquentModelEnumCastingTestModel([
+            'string_status_array' => ['a' => StringStatus::draft],
+            'integer_status_array' => [],
+        ]);
+
+        $this->assertSame(['draft'], $model->toArray()['string_status_array']);
+        $this->assertSame([], $model->toArray()['integer_status_array']);
+    }
+
+    public function testEnumArrayObjectCanReplaceInvalidJsonWithAStrictDecoder(): void
+    {
+        $model = new EloquentModelEnumCastingTestModel;
+        $model->setRawAttributes(['string_status_array' => '{']);
+
+        Json::decodeUsing(fn ($json, $associative): mixed => json_decode($json, $associative, flags: JSON_THROW_ON_ERROR));
+
+        try {
+            $model->string_status_array = new ArrayObject(['a' => StringStatus::draft]);
+
+            $this->assertSame('["draft"]', $model->getAttributes()['string_status_array']);
+        } finally {
+            Json::decodeUsing(null);
+        }
+    }
+
+    public function testEnumsReturnNullWhenNull(): void
     {
         DB::table('enum_casts')->insert([
             'string_status' => null,
@@ -82,7 +178,7 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
         $this->assertEquals(null, $model->arrayable_status);
     }
 
-    public function testEnumsAreCastableToArray()
+    public function testEnumsAreCastableToArray(): void
     {
         $model = new EloquentModelEnumCastingTestModel([
             'string_status' => StringStatus::pending,
@@ -109,7 +205,7 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
         ], $model->toArray());
     }
 
-    public function testEnumsAreCastableToArrayWhenNull()
+    public function testEnumsAreCastableToArrayWhenNull(): void
     {
         $model = new EloquentModelEnumCastingTestModel([
             'string_status' => null,
@@ -132,7 +228,7 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
         ], $model->toArray());
     }
 
-    public function testEnumsAreConvertedOnSave()
+    public function testEnumsAreConvertedOnSave(): void
     {
         $model = new EloquentModelEnumCastingTestModel([
             'string_status' => StringStatus::pending,
@@ -155,12 +251,12 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
             'integer_status_collection' => json_encode([1, 2]),
             'integer_status_array' => json_encode([1, 2]),
             'arrayable_status' => 'pending',
-        ], collect(DB::table('enum_casts')->where('id', $model->id)->first())->map(function ($value) {
+        ], collect(DB::table('enum_casts')->where('id', $model->id)->first())->map(function ($value): array|string {
             return str_replace(', ', ',', $value);
         })->all());
     }
 
-    public function testEnumsAreNotConvertedOnSaveWhenAlreadyCorrect()
+    public function testEnumsAreNotConvertedOnSaveWhenAlreadyCorrect(): void
     {
         $model = new EloquentModelEnumCastingTestModel([
             'string_status' => 'pending',
@@ -183,12 +279,12 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
             'integer_status_collection' => json_encode([1, 2]),
             'integer_status_array' => json_encode([1, 2]),
             'arrayable_status' => 'pending',
-        ], collect(DB::table('enum_casts')->where('id', $model->id)->first())->map(function ($value) {
+        ], collect(DB::table('enum_casts')->where('id', $model->id)->first())->map(function ($value): array|string {
             return str_replace(', ', ',', $value);
         })->all());
     }
 
-    public function testEnumsAcceptNullOnSave()
+    public function testEnumsAcceptNullOnSave(): void
     {
         $model = new EloquentModelEnumCastingTestModel([
             'string_status' => null,
@@ -214,7 +310,7 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
         ], DB::table('enum_casts')->where('id', $model->id)->first());
     }
 
-    public function testEnumsAcceptBackedValueOnSave()
+    public function testEnumsAcceptBackedValueOnSave(): void
     {
         $model = new EloquentModelEnumCastingTestModel([
             'string_status' => 'pending',
@@ -226,12 +322,12 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
 
         $model = EloquentModelEnumCastingTestModel::first();
 
-        $this->assertEquals(StringStatus::pending, $model->string_status);
-        $this->assertEquals(IntegerStatus::pending, $model->integer_status);
-        $this->assertEquals(ArrayableStatus::pending, $model->arrayable_status);
+        $this->assertSame(StringStatus::pending, $model->string_status);
+        $this->assertSame(IntegerStatus::pending, $model->integer_status);
+        $this->assertSame(ArrayableStatus::pending, $model->arrayable_status);
     }
 
-    public function testFirstOrNew()
+    public function testFirstOrNew(): void
     {
         DB::table('enum_casts')->insert([
             'string_status' => 'pending',
@@ -252,10 +348,10 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
 
         $model2->save();
 
-        $this->assertEquals(StringStatus::done, $model2->string_status);
+        $this->assertSame(StringStatus::done, $model2->string_status);
     }
 
-    public function testFirstOrCreate()
+    public function testFirstOrCreate(): void
     {
         DB::table('enum_casts')->insert([
             'string_status' => 'pending',
@@ -270,8 +366,8 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
             'string_status' => StringStatus::done,
         ]);
 
-        $this->assertEquals(StringStatus::pending, $model->string_status);
-        $this->assertEquals(StringStatus::done, $model2->string_status);
+        $this->assertSame(StringStatus::pending, $model->string_status);
+        $this->assertSame(StringStatus::done, $model2->string_status);
     }
 
     public function testAttributeCastToAnEnumCanNotBeSetToAnotherEnum(): void
@@ -304,10 +400,10 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
 
         $model->non_enum_status = StringStatus::pending;
 
-        $this->assertEquals(StringStatus::pending, $model->non_enum_status);
+        $this->assertSame(StringStatus::pending, $model->non_enum_status);
     }
 
-    public function testCreateOrFirst()
+    public function testCreateOrFirst(): void
     {
         $model1 = EloquentModelEnumCastingUniqueTestModel::createOrFirst([
             'string_status' => StringStatus::pending,
@@ -321,10 +417,10 @@ class EloquentModelEnumCastingTest extends DatabaseTestCase
             'string_status' => StringStatus::done,
         ]);
 
-        $this->assertEquals(StringStatus::pending, $model1->string_status);
-        $this->assertEquals(StringStatus::pending, $model2->string_status);
+        $this->assertSame(StringStatus::pending, $model1->string_status);
+        $this->assertSame(StringStatus::pending, $model2->string_status);
         $this->assertTrue($model1->is($model2));
-        $this->assertEquals(StringStatus::done, $model3->string_status);
+        $this->assertSame(StringStatus::done, $model3->string_status);
     }
 }
 

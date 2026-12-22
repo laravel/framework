@@ -12,17 +12,17 @@ class ConnectorTest extends DatabaseTestCase
 {
     private string $databasePath;
 
-    protected function defineDatabaseMigrations()
+    protected function defineDatabaseMigrations(): void
     {
         Schema::createDatabase($this->databasePath = database_path('secondary.sqlite'));
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         Schema::dropDatabaseIfExists($this->databasePath);
     }
 
-    public function testConnectionConfigurations()
+    public function testConnectionConfigurations(): void
     {
         $schema = DB::build([
             'driver' => 'sqlite',

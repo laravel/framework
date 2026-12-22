@@ -7,17 +7,17 @@ use Illuminate\Tests\Integration\Foundation\Fixtures\EventDiscovery\Events\Event
 
 class Listener
 {
-    public function handle(EventOne $event)
+    public function handle(EventOne $event): void
     {
         //
     }
 
-    public function handleEventOne(EventOne $event)
+    public function handleEventOne(EventOne $event): void
     {
         //
     }
 
-    public function handleEventTwo(EventTwo $event)
+    public function handleEventTwo(EventTwo $event): void
     {
         //
     }

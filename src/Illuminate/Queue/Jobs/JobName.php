@@ -4,6 +4,8 @@ namespace Illuminate\Queue\Jobs;
 
 use Illuminate\Support\Str;
 
+use function is_string;
+
 class JobName
 {
     /**

@@ -10,6 +10,8 @@ use Illuminate\Database\Eloquent\Relations\Concerns\InteractsWithDictionary;
 use Illuminate\Database\Eloquent\Relations\Concerns\SupportsDefaultModels;
 
 use function Illuminate\Support\enum_value;
+use function in_array;
+use function is_null;
 
 /**
  * @template TRelatedModel of \Illuminate\Database\Eloquent\Model
@@ -31,41 +33,21 @@ class BelongsTo extends Relation
     protected $child;
 
     /**
-     * The foreign key of the parent model.
-     *
-     * @var string
-     */
-    protected $foreignKey;
-
-    /**
-     * The associated key on the parent model.
-     *
-     * @var string
-     */
-    protected $ownerKey;
-
-    /**
-     * The name of the relationship.
-     *
-     * @var string
-     */
-    protected $relationName;
-
-    /**
      * Create a new belongs to relationship instance.
      *
      * @param  \Illuminate\Database\Eloquent\Builder<TRelatedModel>  $query
      * @param  TDeclaringModel  $child
-     * @param  string  $foreignKey
-     * @param  string  $ownerKey
-     * @param  string  $relationName
+     * @param  string  $foreignKey  The foreign key of the parent model.
+     * @param  string  $ownerKey  The associated key on the parent model.
+     * @param  string  $relationName  The name of the relationship.
      */
-    public function __construct(Builder $query, Model $child, $foreignKey, $ownerKey, $relationName)
-    {
-        $this->ownerKey = $ownerKey;
-        $this->relationName = $relationName;
-        $this->foreignKey = $foreignKey;
-
+    public function __construct(
+        Builder $query,
+        Model $child,
+        protected $foreignKey,
+        protected $ownerKey,
+        protected $relationName,
+    ) {
         // In the underlying base relationship class, this variable is referred to as
         // the "parent" since most relationships are not inversed. But, since this
         // one is we will create a "child" variable for much better readability.
@@ -212,9 +194,11 @@ class BelongsTo extends Relation
     }
 
     /**
-     * Alias of "dissociate" method.
+     * Dissociate previously associated model from the given parent.
      *
      * @return TDeclaringModel
+     *
+     * @deprecated Use the `dissociate()` method instead.
      */
     public function disassociate()
     {

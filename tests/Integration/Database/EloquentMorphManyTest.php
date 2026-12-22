@@ -12,15 +12,15 @@ use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
 class EloquentMorphManyTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('title');
             $table->timestamps();
         });
 
-        Schema::create('comments', function (Blueprint $table) {
+        Schema::create('comments', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name');
             $table->integer('commentable_id');
@@ -29,7 +29,7 @@ class EloquentMorphManyTest extends DatabaseTestCase
         });
     }
 
-    public function testUpdateModelWithDefaultWithCount()
+    public function testUpdateModelWithDefaultWithCount(): void
     {
         $post = Post::create(['title' => Str::random()]);
 
@@ -38,7 +38,7 @@ class EloquentMorphManyTest extends DatabaseTestCase
         $this->assertSame('new name', $post->title);
     }
 
-    public function test_self_referencing_existence_query()
+    public function test_self_referencing_existence_query(): void
     {
         $post = Post::create(['title' => 'foo']);
 
@@ -51,7 +51,7 @@ class EloquentMorphManyTest extends DatabaseTestCase
         $this->assertEquals([1], $comments->pluck('id')->all());
     }
 
-    public function testCanMorphOne()
+    public function testCanMorphOne(): void
     {
         $post = Post::create(['title' => 'Your favorite book by C.S. Lewis']);
 

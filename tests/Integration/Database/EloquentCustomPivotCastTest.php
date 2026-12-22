@@ -9,26 +9,26 @@ use Illuminate\Support\Facades\Schema;
 
 class EloquentCustomPivotCastTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('email');
         });
 
-        Schema::create('projects', function (Blueprint $table) {
+        Schema::create('projects', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name');
         });
 
-        Schema::create('project_users', function (Blueprint $table) {
+        Schema::create('project_users', function (Blueprint $table): void {
             $table->integer('user_id');
             $table->integer('project_id');
             $table->text('permissions');
         });
     }
 
-    public function testCastsAreRespectedOnAttach()
+    public function testCastsAreRespectedOnAttach(): void
     {
         $user = CustomPivotCastTestUser::forceCreate([
             'email' => 'taylor@laravel.com',
@@ -44,7 +44,7 @@ class EloquentCustomPivotCastTest extends DatabaseTestCase
         $this->assertEquals(['foo' => 'bar'], $project->collaborators[0]->pivot->permissions);
     }
 
-    public function testCastsAreRespectedOnAttachArray()
+    public function testCastsAreRespectedOnAttachArray(): void
     {
         $user = CustomPivotCastTestUser::forceCreate([
             'email' => 'taylor@laravel.com',
@@ -68,7 +68,7 @@ class EloquentCustomPivotCastTest extends DatabaseTestCase
         $this->assertEquals(['baz' => 'bar'], $project->collaborators[1]->pivot->permissions);
     }
 
-    public function testCastsAreRespectedOnSync()
+    public function testCastsAreRespectedOnSync(): void
     {
         $user = CustomPivotCastTestUser::forceCreate([
             'email' => 'taylor@laravel.com',
@@ -84,7 +84,7 @@ class EloquentCustomPivotCastTest extends DatabaseTestCase
         $this->assertEquals(['foo' => 'bar'], $project->collaborators[0]->pivot->permissions);
     }
 
-    public function testCastsAreRespectedOnSyncArray()
+    public function testCastsAreRespectedOnSyncArray(): void
     {
         $user = CustomPivotCastTestUser::forceCreate([
             'email' => 'taylor@laravel.com',
@@ -108,7 +108,7 @@ class EloquentCustomPivotCastTest extends DatabaseTestCase
         $this->assertEquals(['baz' => 'bar'], $project->collaborators[1]->pivot->permissions);
     }
 
-    public function testCastsAreRespectedOnSyncArrayWhileUpdatingExisting()
+    public function testCastsAreRespectedOnSyncArrayWhileUpdatingExisting(): void
     {
         $user = CustomPivotCastTestUser::forceCreate([
             'email' => 'taylor@laravel.com',
@@ -138,7 +138,7 @@ class EloquentCustomPivotCastTest extends DatabaseTestCase
         $this->assertEquals(['baz2' => 'bar2'], $project->collaborators[1]->pivot->permissions);
     }
 
-    public function testDefaultAttributesAreRespectedAndCastsAreRespected()
+    public function testDefaultAttributesAreRespectedAndCastsAreRespected(): void
     {
         $project = CustomPivotCastTestProject::forceCreate([
             'name' => 'Test Project',

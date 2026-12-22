@@ -8,12 +8,14 @@ use Illuminate\Mail\Attachment;
 use Illuminate\Mail\Mailable;
 use PHPUnit\Framework\TestCase;
 
+use function func_get_args;
+
 class AttachableTest extends TestCase
 {
     public function testItCanHaveMacroConstructors(): void
     {
         Attachment::macro('fromInvoice', function ($name) {
-            return Attachment::fromData(fn () => 'pdf content', $name);
+            return Attachment::fromData(fn (): string => 'pdf content', $name);
         });
         $mailable = new Mailable;
 
@@ -38,14 +40,14 @@ class AttachableTest extends TestCase
 
     public function testItCanUtiliseExistingApisOnNonMailBasedResourcesWithPath(): void
     {
-        Attachment::macro('size', function () {
+        Attachment::macro('size', function (): int {
             return 99;
         });
         $notification = new class()
         {
             public $pathArgs;
 
-            public function withPathAttachment()
+            public function withPathAttachment(): void
             {
                 $this->pathArgs = func_get_args();
             }
@@ -62,7 +64,7 @@ class AttachableTest extends TestCase
 
         $attachable->toMailAttachment()->attachWith(
             fn ($path, $attachment) => $notification->withPathAttachment($path, $attachment->as, $attachment->mime, $attachment->size()),
-            fn () => null
+            fn (): null => null
         );
 
         $this->assertSame([
@@ -75,7 +77,7 @@ class AttachableTest extends TestCase
 
     public function testItCanUtiliseExistingApisOnNonMailBasedResourcesWithArgs(): void
     {
-        Attachment::macro('size', function () {
+        Attachment::macro('size', function (): int {
             return 99;
         });
         $notification = new class()
@@ -84,7 +86,7 @@ class AttachableTest extends TestCase
 
             public $dataArgs;
 
-            public function withDataAttachment()
+            public function withDataAttachment(): void
             {
                 $this->dataArgs = func_get_args();
             }
@@ -93,13 +95,13 @@ class AttachableTest extends TestCase
         {
             public function toMailAttachment()
             {
-                return Attachment::fromData(fn () => 'expected attachment body', 'bar')
+                return Attachment::fromData(fn (): string => 'expected attachment body', 'bar')
                     ->withMime('text/css');
             }
         };
 
         $attachable->toMailAttachment()->attachWith(
-            fn () => null,
+            fn (): null => null,
             fn ($data, $attachment) => $notification->withDataAttachment($data(), $attachment->as, $attachment->mime, $attachment->size()),
         );
 
@@ -115,7 +117,7 @@ class AttachableTest extends TestCase
     {
         $mailable = new class extends Mailable
         {
-            public function build()
+            public function build(): void
             {
                 $this->attach(new class implements Attachable
                 {
@@ -144,7 +146,7 @@ class AttachableTest extends TestCase
     {
         $mailable = new class extends Mailable
         {
-            public function build()
+            public function build(): void
             {
                 $this->attach(new class implements Attachable
                 {

@@ -62,13 +62,13 @@ class UserRole extends Pivot
 
 function migrate()
 {
-    Schema::create('roles', function (Blueprint $table) {
+    Schema::create('roles', function (Blueprint $table): void {
         $table->id();
         $table->string('name');
         $table->timestamps();
     });
 
-    Schema::create('role_user', function (Blueprint $table) {
+    Schema::create('role_user', function (Blueprint $table): void {
         $table->foreignId('user_id');
         $table->foreignId('role_id');
         $table->text('notes');

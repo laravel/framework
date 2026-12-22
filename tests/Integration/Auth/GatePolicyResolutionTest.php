@@ -15,7 +15,7 @@ use Orchestra\Testbench\TestCase;
 
 class GatePolicyResolutionTest extends TestCase
 {
-    public function testGateEvaluationEventIsFired()
+    public function testGateEvaluationEventIsFired(): void
     {
         Event::fake();
 
@@ -24,7 +24,7 @@ class GatePolicyResolutionTest extends TestCase
         Event::assertDispatched(GateEvaluated::class);
     }
 
-    public function testPolicyCanBeGuessedUsingClassConventions()
+    public function testPolicyCanBeGuessedUsingClassConventions(): void
     {
         $this->assertInstanceOf(
             AuthenticationTestUserPolicy::class,
@@ -41,7 +41,7 @@ class GatePolicyResolutionTest extends TestCase
         );
     }
 
-    public function testPolicyCanBeGuessedForParallelClassHierarchies()
+    public function testPolicyCanBeGuessedForParallelClassHierarchies(): void
     {
         $this->assertInstanceOf(
             TopTestUserPolicy::class,
@@ -54,7 +54,7 @@ class GatePolicyResolutionTest extends TestCase
         );
     }
 
-    public function testPolicyCanBeGuessedUsingCallback()
+    public function testPolicyCanBeGuessedUsingCallback(): void
     {
         Gate::guessPolicyNamesUsing(function () {
             return AuthenticationTestUserPolicy::class;
@@ -66,9 +66,9 @@ class GatePolicyResolutionTest extends TestCase
         );
     }
 
-    public function testPolicyCanBeGuessedMultipleTimes()
+    public function testPolicyCanBeGuessedMultipleTimes(): void
     {
-        Gate::guessPolicyNamesUsing(function () {
+        Gate::guessPolicyNamesUsing(function (): array {
             return [
                 'App\\Policies\\TestUserPolicy',
                 AuthenticationTestUserPolicy::class,
@@ -83,7 +83,7 @@ class GatePolicyResolutionTest extends TestCase
 
     public function testPolicyCanBeGivenByAttribute(): void
     {
-        Gate::guessPolicyNamesUsing(fn () => [AuthenticationTestUserPolicy::class]);
+        Gate::guessPolicyNamesUsing(fn (): array => [AuthenticationTestUserPolicy::class]);
 
         $this->assertInstanceOf(PostPolicy::class, Gate::getPolicyFor(Post::class));
     }
@@ -108,7 +108,7 @@ class GatePolicyResolutionTest extends TestCase
 
     public function testGuessedPolicyTakesPrecedenceOverInheritedAttribute(): void
     {
-        Gate::guessPolicyNamesUsing(fn () => [AuthenticationTestUserPolicy::class]);
+        Gate::guessPolicyNamesUsing(fn (): array => [AuthenticationTestUserPolicy::class]);
 
         $this->assertInstanceOf(AuthenticationTestUserPolicy::class, Gate::getPolicyFor(ChildPost::class));
     }

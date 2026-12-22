@@ -11,7 +11,7 @@ use PHPUnit\Framework\Attributes\DataProvider;
 class RouteRedirectTest extends TestCase
 {
     #[DataProvider('routeRedirectDataSets')]
-    public function testRouteRedirect($redirectFrom, $redirectTo, $requestUri, $redirectUri)
+    public function testRouteRedirect($redirectFrom, $redirectTo, $requestUri, $redirectUri): void
     {
         $this->withoutExceptionHandling();
         Route::redirect($redirectFrom, $redirectTo, 301);
@@ -21,7 +21,7 @@ class RouteRedirectTest extends TestCase
         $response->assertStatus(301);
     }
 
-    public static function routeRedirectDataSets()
+    public static function routeRedirectDataSets(): array
     {
         return [
             'route redirect with no parameters' => ['from', 'to', '/from', '/to'],
@@ -36,10 +36,10 @@ class RouteRedirectTest extends TestCase
         ];
     }
 
-    public function testRouteRedirectWithExplicitRouteModelBinding()
+    public function testRouteRedirectWithExplicitRouteModelBinding(): void
     {
         $this->withoutExceptionHandling();
-        Route::middleware([SubstituteBindings::class])->group(function () {
+        Route::middleware([SubstituteBindings::class])->group(function (): void {
             Route::redirect('users/{user}', 'users/{user}/overview');
         });
         Route::bind('user', fn ($id) => (new User())->setAttribute('id', '999'));
@@ -49,7 +49,7 @@ class RouteRedirectTest extends TestCase
         $response->assertRedirect('users/999/overview');
     }
 
-    public function testToActionHelper()
+    public function testToActionHelper(): void
     {
         Route::get('to', [ApiResourceTestController::class, 'index']);
 
@@ -72,9 +72,9 @@ class RouteRedirectTest extends TestCase
             ->assertSee('Redirecting to');
     }
 
-    public function testToRouteHelper()
+    public function testToRouteHelper(): void
     {
-        Route::get('to', function () {
+        Route::get('to', function (): void {
             // ..
         })->name('to');
 

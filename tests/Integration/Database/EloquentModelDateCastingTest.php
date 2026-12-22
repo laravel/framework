@@ -12,9 +12,9 @@ use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 class EloquentModelDateCastingTest extends DatabaseTestCase
 {
     /** {@inheritdoc} */
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('test_model1', function (Blueprint $table) {
+        Schema::create('test_model1', function (Blueprint $table): void {
             $table->increments('id');
             $table->date('date_field')->nullable();
             $table->datetime('datetime_field')->nullable();
@@ -22,7 +22,7 @@ class EloquentModelDateCastingTest extends DatabaseTestCase
             $table->datetime('immutable_datetime_field')->nullable();
         });
 
-        Schema::create('test_model2', function (Blueprint $table) {
+        Schema::create('test_model2', function (Blueprint $table): void {
             $table->increments('id');
             $table->date('date_field')->nullable();
             $table->datetime('datetime_field')->nullable();
@@ -32,7 +32,7 @@ class EloquentModelDateCastingTest extends DatabaseTestCase
         });
     }
 
-    public function testDatesAreCustomCastable()
+    public function testDatesAreCustomCastable(): void
     {
         $user = TestModel1::create([
             'date_field' => '2019-10-01',
@@ -45,11 +45,11 @@ class EloquentModelDateCastingTest extends DatabaseTestCase
         $this->assertInstanceOf(Carbon::class, $user->datetime_field);
     }
 
-    public function testDatesFormattedAttributeBindings()
+    public function testDatesFormattedAttributeBindings(): void
     {
         $bindings = [];
 
-        $this->app->make('db')->listen(static function ($query) use (&$bindings) {
+        $this->app->make('db')->listen(static function ($query) use (&$bindings): void {
             $bindings = $query->bindings;
         });
 
@@ -63,7 +63,7 @@ class EloquentModelDateCastingTest extends DatabaseTestCase
         $this->assertSame(['2019-10-01', '2019-10-01 10:15:20', '2019-10-01', '2019-10-01 10:15'], $bindings);
     }
 
-    public function testDatesFormattedArrayAndJson()
+    public function testDatesFormattedArrayAndJson(): void
     {
         $user = TestModel1::create([
             'date_field' => '2019-10-01',
@@ -84,7 +84,7 @@ class EloquentModelDateCastingTest extends DatabaseTestCase
         $this->assertSame(json_encode($expected), $user->toJson());
     }
 
-    public function testCustomDateCastsAreComparedAsDatesForCarbonInstances()
+    public function testCustomDateCastsAreComparedAsDatesForCarbonInstances(): void
     {
         $user = TestModel1::create([
             'date_field' => '2019-10-01',
@@ -104,7 +104,7 @@ class EloquentModelDateCastingTest extends DatabaseTestCase
         $this->assertArrayNotHasKey('immutable_datetime_field', $user->getDirty());
     }
 
-    public function testCustomDateCastsAreComparedAsDatesForStringValues()
+    public function testCustomDateCastsAreComparedAsDatesForStringValues(): void
     {
         $user = TestModel1::create([
             'date_field' => '2019-10-01',
@@ -124,9 +124,9 @@ class EloquentModelDateCastingTest extends DatabaseTestCase
         $this->assertArrayNotHasKey('immutable_datetime_field', $user->getDirty());
     }
 
-    public function testDatesCanBeSerializedToArray()
+    public function testDatesCanBeSerializedToArray(): void
     {
-        $this->freezeSecond(function ($now) {
+        $this->freezeSecond(function ($now): void {
             $user = TestModel2::create([
                 'date_field' => '2019-10-01',
                 'datetime_field' => '2019-10-01 10:15:20',

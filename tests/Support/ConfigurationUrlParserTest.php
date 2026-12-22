@@ -9,12 +9,12 @@ use PHPUnit\Framework\TestCase;
 class ConfigurationUrlParserTest extends TestCase
 {
     #[DataProvider('databaseUrls')]
-    public function testDatabaseUrlsAreParsed($config, $expectedOutput)
+    public function testDatabaseUrlsAreParsed(string|array $config, array $expectedOutput): void
     {
         $this->assertEquals($expectedOutput, (new ConfigurationUrlParser)->parseConfiguration($config));
     }
 
-    public function testDriversAliases()
+    public function testDriversAliases(): void
     {
         $this->assertEquals([
             'mssql' => 'sqlsrv',
@@ -48,7 +48,7 @@ class ConfigurationUrlParserTest extends TestCase
         ], (new ConfigurationUrlParser)->parseConfiguration('some-particular-alias://null'));
     }
 
-    public static function databaseUrls()
+    public static function databaseUrls(): array
     {
         return [
             'simple URL' => [

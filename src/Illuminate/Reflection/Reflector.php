@@ -9,6 +9,12 @@ use ReflectionMethod;
 use ReflectionNamedType;
 use ReflectionUnionType;
 
+use function is_array;
+use function is_callable;
+use function is_null;
+use function is_object;
+use function is_string;
+
 class Reflector
 {
     /**
@@ -34,7 +40,7 @@ class Reflector
             return true;
         }
 
-        $class = is_object($var[0]) ? get_class($var[0]) : $var[0];
+        $class = is_object($var[0]) ? $var[0]::class : $var[0];
 
         $method = $var[1];
 

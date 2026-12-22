@@ -8,13 +8,21 @@ use Illuminate\Support\Str;
 use LogicException;
 use ReflectionClass;
 
+use function array_key_exists;
+use function is_string;
+use function sprintf;
+
 trait TransformsToResource
 {
+    /**
+     * @var array<class-string, class-string<*>|null>
+     */
+    protected static array $resolvedResourceClasses = [];
+
     /**
      * Create a new resource object for the given resource.
      *
      * @param  class-string<\Illuminate\Http\Resources\Json\JsonResource>|null  $resourceClass
-     * @return \Illuminate\Http\Resources\Json\JsonResource
      */
     public function toResource(?string $resourceClass = null): JsonResource
     {
@@ -27,8 +35,6 @@ trait TransformsToResource
 
     /**
      * Guess the resource class for the model.
-     *
-     * @return \Illuminate\Http\Resources\Json\JsonResource
      *
      * @throws \LogicException
      */
@@ -46,7 +52,15 @@ trait TransformsToResource
             }
         }
 
-        throw new LogicException(sprintf('Failed to find resource class for model [%s].', get_class($this)));
+        foreach (class_parents(static::class) as $parentClass) {
+            $resourceClass = $this->resolveResourceFromAttribute($parentClass);
+
+            if ($resourceClass !== null && class_exists($resourceClass)) {
+                return $resourceClass::make($this);
+            }
+        }
+
+        throw new LogicException(sprintf('Failed to find resource class for model [%s].', $this::class));
     }
 
     /**
@@ -90,9 +104,13 @@ trait TransformsToResource
             return null;
         }
 
+        if (array_key_exists($class, static::$resolvedResourceClasses)) {
+            return static::$resolvedResourceClasses[$class];
+        }
+
         $attributes = (new ReflectionClass($class))->getAttributes(UseResource::class);
 
-        return $attributes !== []
+        return static::$resolvedResourceClasses[$class] = $attributes !== []
             ? $attributes[0]->newInstance()->class
             : null;
     }

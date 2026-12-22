@@ -22,14 +22,14 @@ class NamedScopeUser extends User
     protected function verified(Builder $builder, bool $email = true)
     {
         return $builder->when(
-            $email === true,
+            $email,
             fn ($query) => $query->whereNotNull('email_verified_at'),
             fn ($query) => $query->whereNull('email_verified_at'),
         );
     }
 
     #[Scope]
-    protected function verifiedWithoutReturn(Builder $builder, bool $email = true)
+    protected function verifiedWithoutReturn(Builder $builder, bool $email = true): void
     {
         $this->verified($builder, $email);
     }
@@ -37,7 +37,7 @@ class NamedScopeUser extends User
     public function scopeVerifiedUser(Builder $builder, bool $email = true)
     {
         return $builder->when(
-            $email === true,
+            $email,
             fn ($query) => $query->whereNotNull('email_verified_at'),
             fn ($query) => $query->whereNull('email_verified_at'),
         );

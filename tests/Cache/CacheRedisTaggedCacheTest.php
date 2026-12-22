@@ -31,7 +31,7 @@ class CacheRedisTaggedCacheTest extends TestCase
 
         $tags->expects('addEntry')
             ->with($itemKey, ...$tagArguments)
-            ->resolves(function () use (&$calls) {
+            ->resolves(function () use (&$calls): void {
                 $calls[] = 'tags';
             });
 

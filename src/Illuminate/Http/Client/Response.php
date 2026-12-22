@@ -11,6 +11,9 @@ use Illuminate\Support\Traits\Tappable;
 use LogicException;
 use Stringable;
 
+use function is_callable;
+use function is_null;
+
 /**
  * @mixin \Psr\Http\Message\ResponseInterface
  */
@@ -36,8 +39,6 @@ class Response implements ArrayAccess, Stringable
 
     /**
      * Indicates if the JSON response has been decoded.
-     *
-     * @var bool
      */
     protected bool $decodedJson = false;
 
@@ -67,7 +68,7 @@ class Response implements ArrayAccess, Stringable
      *
      * @var int<1, max>|false|null
      */
-    protected $truncateExceptionsAt = null;
+    protected $truncateExceptionsAt;
 
     /**
      * The flags passed to `json_decode` by default.
@@ -174,7 +175,6 @@ class Response implements ArrayAccess, Stringable
     /**
      * Get a header from the response.
      *
-     * @param  string  $header
      * @return string
      */
     public function header(string $header)
@@ -352,7 +352,7 @@ class Response implements ArrayAccess, Stringable
     public function throw($callback = null)
     {
         if ($this->failed()) {
-            throw tap($this->toException(), function ($exception) use ($callback) {
+            throw tap($this->toException(), function ($exception) use ($callback): void {
                 if ($callback && is_callable($callback)) {
                     $callback($this, $exception);
                 }
@@ -539,7 +539,6 @@ class Response implements ArrayAccess, Stringable
      * Determine if the given offset exists.
      *
      * @param  string  $offset
-     * @return bool
      */
     public function offsetExists($offset): bool
     {
@@ -550,7 +549,6 @@ class Response implements ArrayAccess, Stringable
      * Get the value for a given offset.
      *
      * @param  string  $offset
-     * @return mixed
      */
     public function offsetGet($offset): mixed
     {
@@ -562,7 +560,6 @@ class Response implements ArrayAccess, Stringable
      *
      * @param  string  $offset
      * @param  mixed  $value
-     * @return void
      *
      * @throws \LogicException
      */
@@ -575,7 +572,6 @@ class Response implements ArrayAccess, Stringable
      * Unset the value at the given offset.
      *
      * @param  string  $offset
-     * @return void
      *
      * @throws \LogicException
      */

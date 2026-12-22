@@ -1,6 +1,167 @@
 # Release Notes for 13.x
 
-## [Unreleased](https://github.com/laravel/framework/compare/v13.43.0...13.x)
+## [Unreleased](https://github.com/laravel/framework/compare/v13.48.0...13.x)
+
+## [v13.48.0](https://github.com/laravel/framework/compare/v13.47.0...v13.48.0) - 2026-12-16
+
+* [13.x] Adjust DatabaseMigrationRefreshCommandTest by [@jackbayliss](https://github.com/jackbayliss) in https://github.com/laravel/framework/pull/62977
+* [13.x] Preserve placeholder case in missing_unless and present_unless messages by [@ozhantr](https://github.com/ozhantr) in https://github.com/laravel/framework/pull/62971
+* [13.x] Restore automatic eager loading for unserialized collections by [@jackbayliss](https://github.com/jackbayliss) in https://github.com/laravel/framework/pull/62970
+* [13.x] Prevent PHPUnit fail() from being swallowed in FailOnExceptionMiddlewareTest by [@cosmastech](https://github.com/cosmastech) in https://github.com/laravel/framework/pull/62968
+* [13.x] Restore the `buildRouteCacheFile()` parameter type for commands extending `route:cache` by [@imsvidskiy](https://github.com/imsvidskiy) in https://github.com/laravel/framework/pull/62967
+* [13.x] Add native types to private methods, closures and tests by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62874
+* [13.x] Return 404 instead of a HEAD-only 405 when the compiled route matcher finds no route by [@reidcardwell](https://github.com/reidcardwell) in https://github.com/laravel/framework/pull/62980
+
+## [v13.47.0](https://github.com/laravel/framework/compare/v13.46.0...v13.47.0) - 2026-12-15
+
+* [13.x] Use PHP 8.x syntax in small spots by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62846
+* Only parse the connection name when creating the connection by [@barryvdh](https://github.com/barryvdh) in https://github.com/laravel/framework/pull/62862
+* [13.x] Make MailFake conditionable by [@HasanurRahmanKabir](https://github.com/HasanurRahmanKabir) in https://github.com/laravel/framework/pull/62861
+* [12.x] Fix exclude rules for array keys containing dots or asterisks by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62859
+* [13.x] Fix exclude rules for array keys containing dots or asterisks by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62858
+* [13.x] Fix route:cache type hint for CompiledRouteCollection by [@pavloskafritsas](https://github.com/pavloskafritsas) in https://github.com/laravel/framework/pull/62857
+* [13.x] Add native types, promote properties and use ::class constants by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62852
+* Optimize Collection unique() strict mode for string-only collections by [@jmarble](https://github.com/jmarble) in https://github.com/laravel/framework/pull/57501
+* [13.x] Add native types to private methods and properties by [@pawell67](https://github.com/pawell67) in https://github.com/laravel/framework/pull/62879
+* [13.x] Fix upsert skipping updated_at for keyed update values by [@jordinbrouwer](https://github.com/jordinbrouwer) in https://github.com/laravel/framework/pull/62876
+* [13.x] Declare pipeline() and transaction() on the Redis connection for facade docblocks by [@mjmconvento](https://github.com/mjmconvento) in https://github.com/laravel/framework/pull/62875
+* [13.x] Add return types to closures and arrow functions by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62866
+* [13.x] Fix slow MariaDB column introspection by [@MohannadElemary](https://github.com/MohannadElemary) in https://github.com/laravel/framework/pull/62870
+* [13.x] Dispatch UniqueJobSkipped for queued listeners by [@jackbayliss](https://github.com/jackbayliss) in https://github.com/laravel/framework/pull/62864
+* [13.x] Return JSON objects and arrays from MariaDB JSON selectors by [@Rhaima96](https://github.com/Rhaima96) in https://github.com/laravel/framework/pull/62871
+* [12.x] Backport short-form where operator fix  by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62883
+* [13.x] Retry phpredis connection if its lost while connecting by [@jackbayliss](https://github.com/jackbayliss) in https://github.com/laravel/framework/pull/62904
+* [13.x] Prefer the group controller's method over a global class of the same name by [@carlformigoni](https://github.com/carlformigoni) in https://github.com/laravel/framework/pull/62900
+* [13.x] Avoid allocating an EncodedHtmlString and a closure in e() by [@pawell67](https://github.com/pawell67) in https://github.com/laravel/framework/pull/62894
+* [13.x] Allow null in the resource registrar return docblocks by [@pawell67](https://github.com/pawell67) in https://github.com/laravel/framework/pull/62893
+* [13.x] Bump `symfony/error-handler` minimum version by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62896
+* [13.x] Wrap mail links at spaces instead of mid-word by [@cwray-tech](https://github.com/cwray-tech) in https://github.com/laravel/framework/pull/62889
+* [13.x] Allow null in property docblocks that are reset to null by [@pawell67](https://github.com/pawell67) in https://github.com/laravel/framework/pull/62891
+* [13.x] Refresh the retry until timestamp of queued listeners when retrying failed jobs by [@pawell67](https://github.com/pawell67) in https://github.com/laravel/framework/pull/62898
+* docs: clarify Enumerable filter callback signature by [@GeovaneNogueira](https://github.com/GeovaneNogueira) in https://github.com/laravel/framework/pull/62888
+* [13.x] Include the exception in the model violation callback property docblocks by [@pawell67](https://github.com/pawell67) in https://github.com/laravel/framework/pull/62892
+* [13.x] Add return types to test methods by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62865
+* [13.x] Report long running scheduled tasks once when they fail with a non-zero exit code by [@pawell67](https://github.com/pawell67) in https://github.com/laravel/framework/pull/62897
+* [13.x] Fix the primary key and index types in the blueprint state docblocks by [@pawell67](https://github.com/pawell67) in https://github.com/laravel/framework/pull/62884
+* [13.x] Skip class and enum cast checks for primitive casts in toArray() by [@pawell67](https://github.com/pawell67) in https://github.com/laravel/framework/pull/62885
+* [13.x] Ignore Content-Type parameters when adding JSON errors to assertion failures by [@paulorccamargo](https://github.com/paulorccamargo) in https://github.com/laravel/framework/pull/62886
+* Bump stefanzweifel/git-auto-commit-action from 7.2.1 to 7.3.1 in the github-actions group by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/framework/pull/62942
+* [13.x] Keep relationships loaded for JSON:API includes out of resource attributes by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62937
+* [13.x] Fix multiline string test on CRLF checkouts by [@farazkhan2000](https://github.com/farazkhan2000) in https://github.com/laravel/framework/pull/62934
+* [13.x] Group cached values in in_array validation by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62932
+* [13.x] Compare dates against wildcard fields as field values by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62928
+* [13.x] Type filesystem listings as `list<string>` by [@spawnia](https://github.com/spawnia) in https://github.com/laravel/framework/pull/62948
+* [13.x] Import compiler-optimised native functions by [@weshooper](https://github.com/weshooper) in https://github.com/laravel/framework/pull/62914
+* [13.x] Use PHP 8.x features: first-class callables, self::class, readonly properties by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62912
+* Apply fixes from StyleCI by [@taylorotwell](https://github.com/taylorotwell) in https://github.com/laravel/framework/pull/62951
+* [13.x] Speed up Rule::forEach wildcard expansion on large arrays by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62908
+* [13.x] Add `Bus::assertBatchedJob()` by [@jackbayliss](https://github.com/jackbayliss) in https://github.com/laravel/framework/pull/62950
+* [13.x] Remove stale `dump-autoload` comment from `make:migration` by [@weshooper](https://github.com/weshooper) in https://github.com/laravel/framework/pull/62906
+* [13.x] Fix eachSpread() and mapSpread() on LazyCollection chunks by [@haminh7036](https://github.com/haminh7036) in https://github.com/laravel/framework/pull/62955
+* [13.x] Fix CI type check by [@jackbayliss](https://github.com/jackbayliss) in https://github.com/laravel/framework/pull/62954
+* Merge branch '12.x' into 13.x by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62960
+* [13.x] Bump StyleCI version to 8.3 by [@jackbayliss](https://github.com/jackbayliss) in https://github.com/laravel/framework/pull/62958
+* [13.x] Use display width when sizing the alert box by [@eafshary](https://github.com/eafshary) in https://github.com/laravel/framework/pull/62963
+* Apply fixes from StyleCI by [@taylorotwell](https://github.com/taylorotwell) in https://github.com/laravel/framework/pull/62966
+* [13.x] Flatten input keys in linear time when rejecting unknown fields by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62953
+* [13.x] Allow FailOnException middleware to be used with queued notifications by [@coleshirley](https://github.com/coleshirley) in https://github.com/laravel/framework/pull/62957
+
+## [v13.46.0](https://github.com/laravel/framework/compare/v13.45.0...v13.46.0) - 2026-12-08
+
+* [12.x] Require SVG to be explicitly allowed for the dimensions rule by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62715
+* [12.x] Parse backslashes in the URI authority like browsers by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62717
+* [13.x] add Worker::reportUsing by [@jackbayliss](https://github.com/jackbayliss) in https://github.com/laravel/framework/pull/62712
+* [13.x] add usingReadPdo by [@jackbayliss](https://github.com/jackbayliss) in https://github.com/laravel/framework/pull/62685
+* Artisan route:list parameters by [@TullariS](https://github.com/TullariS) in https://github.com/laravel/framework/pull/62734
+* [13.x] Create the config directory in `config:publish` by [@imsvidskiy](https://github.com/imsvidskiy) in https://github.com/laravel/framework/pull/62733
+* [13.x] Fix LazyCollection::sole() with duplicate keys by [@malekkadri](https://github.com/malekkadri) in https://github.com/laravel/framework/pull/62731
+* [13.x] Preserve keys in LazyCollection::select() by [@marcokoepfli](https://github.com/marcokoepfli) in https://github.com/laravel/framework/pull/62730
+* [13.x] Fix the Mercure token audiences by [@dunglas](https://github.com/dunglas) in https://github.com/laravel/framework/pull/62729
+* [13.x] Remove shadow tables from SQLite schema dumps made by newer sqlite3 shells by [@MElkmeshi](https://github.com/MElkmeshi) in https://github.com/laravel/framework/pull/62727
+* [13.x] Report JSON columns as json in MariaDB schema introspection by [@Rhaima96](https://github.com/Rhaima96) in https://github.com/laravel/framework/pull/62724
+* [13.x] Revert `Fix withoutMiddleware() not excluding middleware with parameters` by [@ghabriel25](https://github.com/ghabriel25) in https://github.com/laravel/framework/pull/62765
+* Bump the github-actions group with 2 updates by [@dependabot](https://github.com/dependabot)[bot] in https://github.com/laravel/framework/pull/62803
+* [12.x] Rebuild redirect target from parsed components in `enforceSameOrigin()` by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62802
+* [13.x] Keep the value when `where()` is called with a null operator by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62807
+* [tests] Remove [@param](https://github.com/param) tags that duplicate native types by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62798
+* [tests] Put expected value first in assertions by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62797
+* [dead-code] Remove [@var](https://github.com/var) tags that duplicate native property types by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62796
+* [12.x] Ignore invalid X-Forwarded-Prefix values from trusted proxies by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62810
+* [tests] Remove [@return](https://github.com/return) tags that duplicate native return types by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62799
+* [13.x] Treat the second argument of short-form where helpers as the value by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62805
+* [13.x] Give running migrations their own lines when verbose by [@MizouziE](https://github.com/MizouziE) in https://github.com/laravel/framework/pull/62808
+* [13.x] Count `PendingCommand` expectations as assertions by [@jasonmccreary](https://github.com/jasonmccreary) in https://github.com/laravel/framework/pull/62795
+* [13.x] Allow an array or collection of callables in PendingRequest::stub() docblock by [@SanderMuller](https://github.com/SanderMuller) in https://github.com/laravel/framework/pull/62793
+* Fix Translator::choice() ignoring the locale list set by determineLocalesUsing() by [@mohamed-haroun](https://github.com/mohamed-haroun) in https://github.com/laravel/framework/pull/62790
+* [13.x] Ignore Content-Type parameters when detecting JSON in assertValid / assertInvalid by [@Tomoya185-miyawaki](https://github.com/Tomoya185-miyawaki) in https://github.com/laravel/framework/pull/62789
+* [13.x] Add PendingProcess::inheritStdio() by [@riesjart](https://github.com/riesjart) in https://github.com/laravel/framework/pull/62779
+* [dead-code] Remove [@return](https://github.com/return) tags that duplicate native return types next to {[@inheritdoc](https://github.com/inheritdoc)} by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62812
+* [dead-code] Remove [@return](https://github.com/return) tags that duplicate native return types in Cache and Redis by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62813
+* [dead-code] Remove [@return](https://github.com/return) tags that duplicate native return types in Foundation, Testing, Database and others by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62814
+* [dead-code] Remove [@return](https://github.com/return) tags that duplicate native return types in Support, Http, Queue and others by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62815
+* [13.x] Use display width when aligning task output by [@Tomoya185-miyawaki](https://github.com/Tomoya185-miyawaki) in https://github.com/laravel/framework/pull/62788
+* [dead-code] Remove [@param](https://github.com/param) tags that duplicate native types in Database by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62816
+* [13.x] Replace validation message placeholders in a single pass by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62762
+* [dead-code] Remove [@param](https://github.com/param) tags that duplicate native types in Foundation by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62817
+* [12.x] Replace validation message placeholders in a single pass by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62763
+* [13.x] Fake Vite fonts in `withoutVite()` by [@bakerkretzmar](https://github.com/bakerkretzmar) in https://github.com/laravel/framework/pull/62760
+* [13.x] Do not call global functions passed as a string to Collection::random() by [@romulano](https://github.com/romulano) in https://github.com/laravel/framework/pull/62819
+* [13.x] Preserve closure defaults when merging component attributes by [@MohannadElemary](https://github.com/MohannadElemary) in https://github.com/laravel/framework/pull/62761
+* [13.x] use write connection for hasTable by [@jackbayliss](https://github.com/jackbayliss) in https://github.com/laravel/framework/pull/62754
+* [12.x] adjust update-changelog.yml version by [@jackbayliss](https://github.com/jackbayliss) in https://github.com/laravel/framework/pull/62739
+* [13.x] Allow usage of `Uri` class in some places by [@jnoordsij](https://github.com/jnoordsij) in https://github.com/laravel/framework/pull/62744
+* [dead-code] Remove [@param](https://github.com/param) tags that duplicate native types in Routing, Http, Session, Cookie and View by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62823
+* [dead-code] Remove [@param](https://github.com/param) tags that duplicate native types in Queue, Bus, Console and Process by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62824
+* [dead-code] Remove [@param](https://github.com/param) tags that duplicate native types in Mail, Validation, Auth, Testing and others by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62825
+* [13.x] Support PHP_CLI_SERVER_WORKERS with env reloading in artisan serve by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62747
+* [13.x] Adjust test health-retries by [@jackbayliss](https://github.com/jackbayliss) in https://github.com/laravel/framework/pull/62738
+* [13.x] Support insertOrIgnoreReturning() on MariaDB by [@Rhaima96](https://github.com/Rhaima96) in https://github.com/laravel/framework/pull/62748
+* [dead-code] Remove [@param](https://github.com/param) tags that duplicate native types in Support, Cache and other core components by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62822
+* [dead-code] Remove [@param](https://github.com/param) tags that duplicate native types in Contracts by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62826
+* Merge branch '12.x' into 13.x by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62834
+* [13.x] Use null coalescing operator instead of null-check ternaries by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62840
+* [13.x] Use ::class on objects instead of get_class() by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62839
+* [13.x] Add bool, string and int return types to test doubles by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62836
+* [13.x] Enable rules that remove `@param`, `@return` and `@var` tags duplicating native types by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62827
+* [13.x] Use null coalescing assignment operator by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62844
+* [13.x] Promote constructor-assigned properties by [@TomasVotruba](https://github.com/TomasVotruba) in https://github.com/laravel/framework/pull/62838
+
+## [v13.45.0](https://github.com/laravel/framework/compare/v13.43.0...v13.45.0) - 2026-12-01
+
+* [12.x] Skip mocked database manager when disconnecting connections on teardown by [@randyclassen](https://github.com/randyclassen) in https://github.com/laravel/framework/pull/62624
+* [12.x] Send scheduled task output to the Laravel Cloud log socket by [@jradtilbrook](https://github.com/jradtilbrook) in https://github.com/laravel/framework/pull/62612
+* [13.x] fix: notification tests returning strings from `via()` method by [@Roardom](https://github.com/Roardom) in https://github.com/laravel/framework/pull/62646
+* [13.x] Resolve the context repository from the container in the process concurrency driver by [@pawell67](https://github.com/pawell67) in https://github.com/laravel/framework/pull/62645
+* [13.x] Speed up initialization in `DatabaseTruncation` by [@KentarouTakeda](https://github.com/KentarouTakeda) in https://github.com/laravel/framework/pull/62647
+* [13.x] Ignore nested array input in FormRequest models() by [@bsulyan](https://github.com/bsulyan) in https://github.com/laravel/framework/pull/62631
+* [12.x] Fix TypeError in date comparison rules on non-date values by [@GrahamCampbell](https://github.com/GrahamCampbell) in https://github.com/laravel/framework/pull/62630
+* [12.x] Fix TypeError in validation rules on non-string values by [@GrahamCampbell](https://github.com/GrahamCampbell) in https://github.com/laravel/framework/pull/62629
+* [12.x] Validate MAC across all decryption keys by [@GrahamCampbell](https://github.com/GrahamCampbell) in https://github.com/laravel/framework/pull/62628
+* [13.x] Avoid unserializing closure twice  by [@rodrigopedra](https://github.com/rodrigopedra) in https://github.com/laravel/framework/pull/62627
+* [13.x] add duration to MigrationEnded by [@jackbayliss](https://github.com/jackbayliss) in https://github.com/laravel/framework/pull/62605
+* [13.x] Batch database cache writes and deletes by [@riasvdv](https://github.com/riasvdv) in https://github.com/laravel/framework/pull/62626
+* [13.x] add peak memory usage to JobAttempted by [@jackbayliss](https://github.com/jackbayliss) in https://github.com/laravel/framework/pull/62678
+* [13.x] Respect subdomains option in trustHosts() when no hosts are given by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62677
+* [12.x] Use the line log formatter during the Cloud build and deploy phase by [@avosalmon](https://github.com/avosalmon) in https://github.com/laravel/framework/pull/62673
+* [12.x] Improve consistency and performance of distinct validation rule by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62667
+* [12.x] Speed up wildcard attribute lookups during validation by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62668
+* [13.x] Improve consistency and performance of distinct validation rule by [@pushpak1300](https://github.com/pushpak1300) in https://github.com/laravel/framework/pull/62666
+* [13.x] Recognize prerender requests in Request::prefetch() by [@emaia](https://github.com/emaia) in https://github.com/laravel/framework/pull/62665
+* [13.x] Fix response compatibility with Symfony 8.2 by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62654
+* [13.x] Adjust ClearResetsCommand info output by [@jackbayliss](https://github.com/jackbayliss) in https://github.com/laravel/framework/pull/62657
+* [13.x] Compare scalar values strictly in JSON Schema MatchesEnum rule by [@bsulyan](https://github.com/bsulyan) in https://github.com/laravel/framework/pull/62656
+* [13.x] Remove Mockery from `PendingCommand` by [@jasonmccreary](https://github.com/jasonmccreary) in https://github.com/laravel/framework/pull/62669
+* [13.x] Don't capture the base application in ApplicationBuilder console / schedule callbacks by [@terrylinooo](https://github.com/terrylinooo) in https://github.com/laravel/framework/pull/62684
+* [12.x] Fix `not_in` rule accepting numerically equal values and arrays by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62703
+* [13.x] Fix `doesnt_contain` rule accepting typed values by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62704
+* [13.x] Revert wildcard TrustProxies trusting all addresses by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62702
+* [13.x] Make Request::isJson() case-insensitive by [@natsuki-engr](https://github.com/natsuki-engr) in https://github.com/laravel/framework/pull/62701
+* Merge branch '12.x' into 13.x by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62719
+* [13.x] Require SVG to be explicitly allowed for the dimensions rule by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62716
+* [13.x] Parse backslashes in the URI authority like browsers by [@crynobone](https://github.com/crynobone) in https://github.com/laravel/framework/pull/62718
+* [13.x] Add false to PhpRedisConnection::transaction() return type by [@MimssoWin](https://github.com/MimssoWin) in https://github.com/laravel/framework/pull/62711
+* [13.x] Fix incorrect read replica details in query exceptions by [@omaresmael](https://github.com/omaresmael) in https://github.com/laravel/framework/pull/62710
+* [13.x] Use display width when aligning route:list output by [@Tomoya185-miyawaki](https://github.com/Tomoya185-miyawaki) in https://github.com/laravel/framework/pull/62709
 
 ## [v13.43.0](https://github.com/laravel/framework/compare/v13.42.0...v13.43.0) - 2026-11-17
 

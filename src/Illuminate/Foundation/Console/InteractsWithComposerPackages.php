@@ -11,9 +11,6 @@ trait InteractsWithComposerPackages
     /**
      * Installs the given Composer Packages into the application.
      *
-     * @param  string  $composer
-     * @param  array  $packages
-     * @param  bool  $pretend
      * @return bool
      */
     protected function requireComposerPackages(string $composer, array $packages, bool $pretend = false)
@@ -34,7 +31,7 @@ trait InteractsWithComposerPackages
 
         return ! (new Process($command, $this->laravel->basePath(), ['COMPOSER_MEMORY_LIMIT' => '-1']))
             ->setTimeout(null)
-            ->run(function ($type, $output) {
+            ->run(function ($type, $output): void {
                 $this->output->write($output);
             });
     }

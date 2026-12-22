@@ -14,22 +14,22 @@ use Orchestra\Testbench\Attributes\WithMigration;
 #[WithMigration('queue')]
 class DeleteNotificationWhenMissingModelTest extends QueueTestCase
 {
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         parent::defineEnvironment($app);
         $app['config']->set('queue.default', 'database');
         $this->driver = 'database';
     }
 
-    protected function defineDatabaseMigrationsAfterDatabaseRefreshed()
+    protected function defineDatabaseMigrationsAfterDatabaseRefreshed(): void
     {
-        Schema::create('delete_notification_test_models', function (Blueprint $table) {
+        Schema::create('delete_notification_test_models', function (Blueprint $table): void {
             $table->id();
             $table->string('name');
         });
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         Schema::dropIfExists('delete_notification_test_models');
     }

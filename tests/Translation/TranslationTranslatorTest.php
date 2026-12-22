@@ -236,12 +236,34 @@ class TranslationTranslatorTest extends TestCase
         $t = $this->getMockBuilder(Translator::class)->onlyMethods(['get', 'hasForLocale'])->setConstructorArgs([$this->getLoader(), 'cs'])->getMock();
         $t->setFallback('en');
         $t->expects($this->once())->method('get')->with('foo', [], 'en')->willReturn('line');
-        $t->expects($this->once())->method('hasForLocale')->with('foo', 'cs')->willReturn(false);
+        $t->expects($this->exactly(2))->method('hasForLocale')->willReturnMap([
+            ['foo', 'cs', false],
+            ['foo', 'en', false],
+        ]);
         $selector = Double::for(MessageSelector::class);
         $selector->expects('choose')->with('line', 10, 'en')->returns('choiced');
         $t->setSelector($selector);
 
         $t->choice('foo', 10, ['replace']);
+    }
+
+    public function testChoiceMethodUsesLocalesFromDetermineLocalesUsing()
+    {
+        $t = $this->getMockBuilder(Translator::class)->onlyMethods(['get', 'hasForLocale'])->setConstructorArgs([$this->getLoader(), 'fr_CA'])->getMock();
+        $t->setFallback('en');
+        $t->determineLocalesUsing(function (array $locales): array {
+            return array_merge($locales, ['fr']);
+        });
+        $t->expects($this->atLeast(2))->method('hasForLocale')->willReturnMap([
+            ['foo', 'fr_CA', false],
+            ['foo', 'fr', true],
+        ]);
+        $t->expects($this->once())->method('get')->with('foo', [], 'fr')->willReturn('line');
+        $selector = Double::for(MessageSelector::class);
+        $selector->expects('choose')->with('line', 3, 'fr')->returns('choiced');
+        $t->setSelector($selector);
+
+        $this->assertSame('choiced', $t->choice('foo', 3));
     }
 
     public function testChoiceMethodProperlyUsesCustomCountReplacement()
@@ -389,7 +411,7 @@ class TranslationTranslatorTest extends TestCase
             $t->get(
                 'We have some nice <docs-link>documentation</docs-link>',
                 [
-                    'docs-link' => fn ($children) => "<a href=\"https://laravel.com/docs\">$children</a>",
+                    'docs-link' => fn ($children): string => "<a href=\"https://laravel.com/docs\">$children</a>",
                 ]
             )
         );
@@ -407,7 +429,7 @@ class TranslationTranslatorTest extends TestCase
             $t->get(
                 '<bold-this>bold</bold-this> something else <bold-this>also bold</bold-this>',
                 [
-                    'bold-this' => fn ($children) => "<b>$children</b>",
+                    'bold-this' => fn ($children): string => "<b>$children</b>",
                 ]
             )
         );
@@ -416,7 +438,7 @@ class TranslationTranslatorTest extends TestCase
     public function testDetermineLocalesUsingMethod()
     {
         $t = new Translator($this->getLoader(), 'en');
-        $t->determineLocalesUsing(function ($locales) {
+        $t->determineLocalesUsing(function ($locales): array {
             $this->assertSame(['en'], $locales);
 
             return ['en', 'lz'];

@@ -11,21 +11,21 @@ use Orchestra\Testbench\Attributes\RequiresDatabase;
 #[RequiresDatabase('mariadb', '>=11.7.0')]
 class EloquentVectorTest extends MariaDbTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('documents', function (Blueprint $table) {
+        Schema::create('documents', function (Blueprint $table): void {
             $table->increments('id');
             $table->vector('embedding', 3);
             $table->vectorIndex('embedding');
         });
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         Schema::dropIfExists('documents');
     }
 
-    public function testVectorsCanBeStoredAndRetrieved()
+    public function testVectorsCanBeStoredAndRetrieved(): void
     {
         $document = VectorDocument::create(['embedding' => [0.5, -1.25, 3]]);
 
@@ -33,7 +33,7 @@ class EloquentVectorTest extends MariaDbTestCase
         $this->assertSame([0.5, -1.25, 3.0], $document->fresh()->embedding);
     }
 
-    public function testVectorsCanBeUpdated()
+    public function testVectorsCanBeUpdated(): void
     {
         $document = VectorDocument::create(['embedding' => [0.5, -1.25, 3]]);
 
@@ -42,7 +42,7 @@ class EloquentVectorTest extends MariaDbTestCase
         $this->assertSame([1.0, 2.0, 3.0], $document->fresh()->embedding);
     }
 
-    public function testVectorsCanBeQueriedByDistance()
+    public function testVectorsCanBeQueriedByDistance(): void
     {
         $exact = VectorDocument::create(['embedding' => [1, 0, 0]]);
         $close = VectorDocument::create(['embedding' => [0.9, 0.1, 0]]);

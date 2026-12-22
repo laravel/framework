@@ -16,24 +16,19 @@ class DatabaseJob extends Job implements JobContract
     protected $database;
 
     /**
-     * The database job payload.
-     *
-     * @var \Illuminate\Queue\Jobs\DatabaseJobRecord
-     */
-    protected $job;
-
-    /**
      * Create a new job instance.
      *
-     * @param  \Illuminate\Container\Container  $container
-     * @param  \Illuminate\Queue\DatabaseQueue  $database
-     * @param  \Illuminate\Queue\Jobs\DatabaseJobRecord  $job
+     * @param  \Illuminate\Queue\Jobs\DatabaseJobRecord  $job  The database job payload.
      * @param  string  $connectionName
      * @param  string  $queue
      */
-    public function __construct(Container $container, DatabaseQueue $database, $job, $connectionName, $queue)
-    {
-        $this->job = $job;
+    public function __construct(
+        Container $container,
+        DatabaseQueue $database,
+        protected $job,
+        $connectionName,
+        $queue,
+    ) {
         $this->queue = $queue;
         $this->database = $database;
         $this->container = $container;

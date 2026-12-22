@@ -12,15 +12,15 @@ use PHPUnit\Framework\TestCase;
 
 class ValidationRequiredIfTest extends TestCase
 {
-    public function testItClosureReturnsFormatsAStringVersionOfTheRule()
+    public function testItClosureReturnsFormatsAStringVersionOfTheRule(): void
     {
-        $rule = new RequiredIf(function () {
+        $rule = new RequiredIf(function (): bool {
             return true;
         });
 
         $this->assertSame('required', (string) $rule);
 
-        $rule = new RequiredIf(function () {
+        $rule = new RequiredIf(function (): bool {
             return false;
         });
 
@@ -35,27 +35,27 @@ class ValidationRequiredIfTest extends TestCase
         $this->assertSame('', (string) $rule);
     }
 
-    public function testItOnlyCallableAndBooleanAreAcceptableArgumentsOfTheRule()
+    public function testItOnlyCallableAndBooleanAreAcceptableArgumentsOfTheRule(): void
     {
-        $rule = new RequiredIf(false);
+        new RequiredIf(false);
 
-        $rule = new RequiredIf(true);
+        new RequiredIf(true);
 
         $this->expectException(InvalidArgumentException::class);
 
-        $rule = new RequiredIf('phpinfo');
+        new RequiredIf('phpinfo');
     }
 
-    public function testItReturnedRuleIsNotSerializable()
+    public function testItReturnedRuleIsNotSerializable(): void
     {
         $this->expectException(Exception::class);
 
-        $rule = serialize(new RequiredIf(function () {
+        serialize(new RequiredIf(function (): bool {
             return true;
         }));
     }
 
-    public function testRequiredIfRuleValidation()
+    public function testRequiredIfRuleValidation(): void
     {
         $trans = new Translator(new ArrayLoader, 'en');
 

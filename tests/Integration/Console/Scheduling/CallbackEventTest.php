@@ -20,14 +20,14 @@ class CallbackEventTest extends TestCase
         $this->mutex = new FakeEventMutex;
     }
 
-    public function testDefaultResultIsSuccess()
+    public function testDefaultResultIsSuccess(): void
     {
         $success = null;
 
-        $event = (new CallbackEvent($this->mutex, function () {
-        }))->onSuccess(function () use (&$success) {
+        $event = (new CallbackEvent($this->mutex, function (): void {
+        }))->onSuccess(function () use (&$success): void {
             $success = true;
-        })->onFailure(function () use (&$success) {
+        })->onFailure(function () use (&$success): void {
             $success = false;
         });
 
@@ -36,15 +36,15 @@ class CallbackEventTest extends TestCase
         $this->assertTrue($success);
     }
 
-    public function testFalseResponseIsFailure()
+    public function testFalseResponseIsFailure(): void
     {
         $success = null;
 
-        $event = (new CallbackEvent($this->mutex, function () {
+        $event = (new CallbackEvent($this->mutex, function (): bool {
             return false;
-        }))->onSuccess(function () use (&$success) {
+        }))->onSuccess(function () use (&$success): void {
             $success = true;
-        })->onFailure(function () use (&$success) {
+        })->onFailure(function () use (&$success): void {
             $success = false;
         });
 
@@ -53,15 +53,15 @@ class CallbackEventTest extends TestCase
         $this->assertFalse($success);
     }
 
-    public function testExceptionIsFailure()
+    public function testExceptionIsFailure(): void
     {
         $success = null;
 
-        $event = (new CallbackEvent($this->mutex, function () {
+        $event = (new CallbackEvent($this->mutex, function (): never {
             throw new Exception;
-        }))->onSuccess(function () use (&$success) {
+        }))->onSuccess(function () use (&$success): void {
             $success = true;
-        })->onFailure(function () use (&$success) {
+        })->onFailure(function () use (&$success): void {
             $success = false;
         });
 
@@ -73,9 +73,9 @@ class CallbackEventTest extends TestCase
         $this->assertFalse($success);
     }
 
-    public function testExceptionBubbles()
+    public function testExceptionBubbles(): void
     {
-        $event = new CallbackEvent($this->mutex, function () {
+        $event = new CallbackEvent($this->mutex, function (): never {
             throw new Exception;
         });
 
@@ -84,18 +84,18 @@ class CallbackEventTest extends TestCase
         $event->run($this->app);
     }
 
-    public function testExceptionIsNotRethrownOnSubsequentRuns()
+    public function testExceptionIsNotRethrownOnSubsequentRuns(): void
     {
         $runs = 0;
         $success = null;
 
-        $event = (new CallbackEvent($this->mutex, function () use (&$runs) {
+        $event = (new CallbackEvent($this->mutex, function () use (&$runs): void {
             if (++$runs === 1) {
                 throw new Exception('First run failed.');
             }
-        }))->onSuccess(function () use (&$success) {
+        }))->onSuccess(function () use (&$success): void {
             $success = true;
-        })->onFailure(function () use (&$success) {
+        })->onFailure(function () use (&$success): void {
             $success = false;
         });
 
@@ -112,12 +112,12 @@ class CallbackEventTest extends TestCase
         $this->assertTrue($success);
     }
 
-    public function testOnSuccessCallbackCanReceiveEvent()
+    public function testOnSuccessCallbackCanReceiveEvent(): void
     {
         $callbackEvent = null;
 
-        $event = (new CallbackEvent($this->mutex, function () {
-        }))->onSuccess(function (CallbackEvent $event) use (&$callbackEvent) {
+        $event = (new CallbackEvent($this->mutex, function (): void {
+        }))->onSuccess(function (CallbackEvent $event) use (&$callbackEvent): void {
             $callbackEvent = $event;
         });
 
@@ -126,13 +126,13 @@ class CallbackEventTest extends TestCase
         $this->assertSame($event, $callbackEvent);
     }
 
-    public function testOnFailureCallbackCanReceiveEvent()
+    public function testOnFailureCallbackCanReceiveEvent(): void
     {
         $callbackEvent = null;
 
-        $event = (new CallbackEvent($this->mutex, function () {
+        $event = (new CallbackEvent($this->mutex, function (): bool {
             return false;
-        }))->onFailure(function (CallbackEvent $event) use (&$callbackEvent) {
+        }))->onFailure(function (CallbackEvent $event) use (&$callbackEvent): void {
             $callbackEvent = $event;
         });
 
@@ -141,13 +141,13 @@ class CallbackEventTest extends TestCase
         $this->assertSame($event, $callbackEvent);
     }
 
-    public function testOutputCallbackCanReceiveEvent()
+    public function testOutputCallbackCanReceiveEvent(): void
     {
         $callbackEvent = null;
         $outputValue = null;
 
-        $event = (new CallbackEvent($this->mutex, function () {
-        }))->onSuccess(function (Stringable $output, CallbackEvent $event) use (&$callbackEvent, &$outputValue) {
+        $event = (new CallbackEvent($this->mutex, function (): void {
+        }))->onSuccess(function (Stringable $output, CallbackEvent $event) use (&$callbackEvent, &$outputValue): void {
             $callbackEvent = $event;
             $outputValue = (string) $output;
         });

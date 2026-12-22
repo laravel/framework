@@ -17,28 +17,20 @@ class Relationship
     protected $factory;
 
     /**
-     * The relationship name.
-     *
-     * @var string
-     */
-    protected $relationship;
-
-    /**
      * Create a new child relationship instance.
      *
-     * @param  \Illuminate\Database\Eloquent\Factories\Factory  $factory
-     * @param  string  $relationship
+     * @param  string  $relationship  The relationship name.
      */
-    public function __construct(Factory $factory, $relationship)
-    {
+    public function __construct(
+        Factory $factory,
+        protected $relationship,
+    ) {
         $this->factory = $factory;
-        $this->relationship = $relationship;
     }
 
     /**
      * Create the child relationship for the given parent model.
      *
-     * @param  \Illuminate\Database\Eloquent\Model  $parent
      * @return void
      */
     public function createFor(Model $parent)
@@ -46,12 +38,12 @@ class Relationship
         $relationship = $parent->{$this->relationship}();
 
         if ($relationship instanceof MorphOneOrMany) {
-            $this->factory->state([
+            $this->factoryFor($relationship, $parent)->state([
                 $relationship->getMorphType() => $relationship->getMorphClass(),
                 $relationship->getForeignKeyName() => $relationship->getParentKey(),
             ])->prependState($relationship->getQuery()->pendingAttributes)->create([], $parent);
         } elseif ($relationship instanceof HasOneOrMany) {
-            $this->factory->state([
+            $this->factoryFor($relationship, $parent)->state([
                 $relationship->getForeignKeyName() => $relationship->getParentKey(),
             ])->prependState($relationship->getQuery()->pendingAttributes)->create([], $parent);
         } elseif ($relationship instanceof BelongsToMany) {
@@ -59,6 +51,29 @@ class Relationship
                 $this->factory->prependState($relationship->getQuery()->pendingAttributes)->create([], $parent)
             );
         }
+    }
+
+    /**
+     * Get the related factory, linking each model back to the parent when the relationship defines an inverse.
+     *
+     * @return \Illuminate\Database\Eloquent\Factories\Factory
+     */
+    protected function factoryFor(HasOneOrMany $relationship, Model $parent)
+    {
+        if (! $inverse = $relationship->getInverseRelationship()) {
+            return $this->factory;
+        }
+
+        return $this->factory
+            ->prependAfterMaking(fn (Model $model) => $model->setRelation($inverse, $parent))
+            ->afterMaking(function (Model $model) use ($relationship, $parent, $inverse): void {
+                $belongsToParent = $model->getAttribute($relationship->getForeignKeyName()) == $relationship->getParentKey()
+                    && (! $relationship instanceof MorphOneOrMany || $model->getAttribute($relationship->getMorphType()) === $relationship->getMorphClass());
+
+                if (! $belongsToParent && $model->relationLoaded($inverse) && $model->getRelation($inverse) === $parent) {
+                    $model->unsetRelation($inverse);
+                }
+            });
     }
 
     /**

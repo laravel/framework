@@ -15,22 +15,22 @@ use Orchestra\Testbench\Attributes\WithMigration;
 #[WithMigration('queue')]
 class DeleteModelWhenMissingTest extends QueueTestCase
 {
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         parent::defineEnvironment($app);
         $app['config']->set('queue.default', 'database');
         $this->driver = 'database';
     }
 
-    protected function defineDatabaseMigrationsAfterDatabaseRefreshed()
+    protected function defineDatabaseMigrationsAfterDatabaseRefreshed(): void
     {
-        Schema::create('delete_model_test_models', function (Blueprint $table) {
+        Schema::create('delete_model_test_models', function (Blueprint $table): void {
             $table->id();
             $table->string('name');
         });
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         Schema::dropIfExists('delete_model_test_models');
     }
@@ -76,7 +76,7 @@ class DeleteMissingModelJob implements ShouldQueue
         return 'sorry-ma-forgot-to-take-out-the-trash';
     }
 
-    public function handle()
+    public function handle(): void
     {
         self::$handled = true;
     }

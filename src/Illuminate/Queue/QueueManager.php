@@ -12,7 +12,9 @@ use Illuminate\Support\Queue\Concerns\ResolvesQueueRoutes;
 use InvalidArgumentException;
 use UnitEnum;
 
+use function call_user_func;
 use function Illuminate\Support\enum_value;
+use function is_null;
 
 /**
  * @mixin \Illuminate\Contracts\Queue\Queue
@@ -20,13 +22,6 @@ use function Illuminate\Support\enum_value;
 class QueueManager implements FactoryContract, MonitorContract
 {
     use InteractsWithTime, ResolvesQueueRoutes;
-
-    /**
-     * The application instance.
-     *
-     * @var \Illuminate\Contracts\Foundation\Application
-     */
-    protected $app;
 
     /**
      * The array of resolved queue connections.
@@ -45,11 +40,10 @@ class QueueManager implements FactoryContract, MonitorContract
     /**
      * Create a new queue manager instance.
      *
-     * @param  \Illuminate\Contracts\Foundation\Application  $app
+     * @param  \Illuminate\Contracts\Foundation\Application  $app  The application instance.
      */
-    public function __construct($app)
+    public function __construct(protected $app)
     {
-        $this->app = $app;
     }
 
     /**
@@ -146,7 +140,7 @@ class QueueManager implements FactoryContract, MonitorContract
             ? $threshold->totalMilliseconds
             : $threshold;
 
-        $this->app['events']->listen(Events\JobAttempted::class, function ($event) use ($threshold, $handler) {
+        $this->app['events']->listen(Events\JobAttempted::class, function ($event) use ($threshold, $handler): void {
             if (! is_null($event->duration) && $event->duration > $threshold) {
                 $handler($event->job, $event->duration);
             }
@@ -388,7 +382,7 @@ class QueueManager implements FactoryContract, MonitorContract
         }
 
         $states = $cache->many(
-            array_map(fn ($queue) => "illuminate:queue:paused:{$connection}:{$queue}", $queues)
+            array_map(fn ($queue): string => "illuminate:queue:paused:{$connection}:{$queue}", $queues)
         );
 
         return array_values(array_filter(
@@ -413,7 +407,6 @@ class QueueManager implements FactoryContract, MonitorContract
      * Add a queue connection resolver.
      *
      * @param  string  $driver
-     * @param  \Closure  $resolver
      * @return void
      */
     public function extend($driver, Closure $resolver)
@@ -425,7 +418,6 @@ class QueueManager implements FactoryContract, MonitorContract
      * Add a queue connection resolver.
      *
      * @param  string  $driver
-     * @param  \Closure  $resolver
      * @return void
      */
     public function addConnector($driver, Closure $resolver)

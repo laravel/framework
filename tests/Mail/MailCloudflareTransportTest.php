@@ -19,7 +19,7 @@ class MailCloudflareTransportTest extends TestCase
     {
         $container = new Container;
 
-        $container->singleton('config', function () {
+        $container->singleton('config', function (): Repository {
             return new Repository([
                 'services' => [
                     'cloudflare' => [
@@ -44,7 +44,7 @@ class MailCloudflareTransportTest extends TestCase
         $requestUrl = null;
         $requestHeaders = null;
 
-        $client = new MockHttpClient(function ($method, $url, $options) use (&$requestBody, &$requestUrl, &$requestHeaders) {
+        $client = new MockHttpClient(function ($method, $url, $options) use (&$requestBody, &$requestUrl, &$requestHeaders): MockResponse {
             $requestUrl = $url;
             $requestBody = json_decode($options['body'], true);
             $requestHeaders = $options['normalized_headers'];
@@ -95,7 +95,7 @@ class MailCloudflareTransportTest extends TestCase
     {
         $requestBody = null;
 
-        $client = new MockHttpClient(function ($method, $url, $options) use (&$requestBody) {
+        $client = new MockHttpClient(function ($method, $url, $options) use (&$requestBody): MockResponse {
             $requestBody = json_decode($options['body'], true);
 
             return new MockResponse(json_encode([
@@ -135,7 +135,7 @@ class MailCloudflareTransportTest extends TestCase
     {
         $requestBody = null;
 
-        $client = new MockHttpClient(function ($method, $url, $options) use (&$requestBody) {
+        $client = new MockHttpClient(function ($method, $url, $options) use (&$requestBody): MockResponse {
             $requestBody = json_decode($options['body'], true);
 
             return new MockResponse(json_encode([
@@ -168,7 +168,7 @@ class MailCloudflareTransportTest extends TestCase
     {
         $requestBody = null;
 
-        $client = new MockHttpClient(function ($method, $url, $options) use (&$requestBody) {
+        $client = new MockHttpClient(function ($method, $url, $options) use (&$requestBody): MockResponse {
             $requestBody = json_decode($options['body'], true);
 
             return new MockResponse(json_encode([
@@ -200,7 +200,7 @@ class MailCloudflareTransportTest extends TestCase
 
     public function testSendThrowsOnApiFailure(): void
     {
-        $client = new MockHttpClient(function () {
+        $client = new MockHttpClient(function (): MockResponse {
             return new MockResponse(json_encode([
                 'success' => false,
                 'errors' => [

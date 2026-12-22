@@ -46,7 +46,6 @@ class CommandFailed
      *
      * @param  string  $command
      * @param  array  $parameters
-     * @param  \Throwable  $exception
      * @param  \Illuminate\Redis\Connections\Connection  $connection
      */
     public function __construct($command, $parameters, Throwable $exception, $connection)

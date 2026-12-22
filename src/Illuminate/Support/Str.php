@@ -21,6 +21,15 @@ use Throwable;
 use Traversable;
 use voku\helper\ASCII;
 
+use function array_key_exists;
+use function call_user_func;
+use function count;
+use function in_array;
+use function is_array;
+use function is_null;
+use function is_string;
+use function strlen;
+
 class Str
 {
     use Macroable;
@@ -370,9 +379,7 @@ class Str
     /**
      * Convert the case of a string.
      *
-     * @param  string  $string
      * @param  MB_CASE_UPPER|MB_CASE_LOWER|MB_CASE_TITLE|MB_CASE_FOLD|MB_CASE_UPPER_SIMPLE|MB_CASE_LOWER_SIMPLE|MB_CASE_TITLE_SIMPLE|MB_CASE_FOLD_SIMPLE  $mode
-     * @param  string|null  $encoding
      * @return ($string is '' ? '' : string)
      */
     public static function convertCase(string $string, int $mode = MB_CASE_FOLD, ?string $encoding = 'UTF-8')
@@ -395,7 +402,6 @@ class Str
     /**
      * Replace consecutive instances of a given character with a single character in the given string.
      *
-     * @param  string  $string
      * @param  array<string>|string  $characters
      * @return ($string is '' ? '' : string)
      */
@@ -634,9 +640,9 @@ class Str
             return false;
         }
 
-        $protocolList = empty($protocols)
+        $protocolList = $protocols === []
             ? 'aaa|aaas|about|acap|acct|acd|acr|adiumxtra|adt|afp|afs|aim|amss|android|appdata|apt|ark|attachment|aw|barion|beshare|bitcoin|bitcoincash|blob|bolo|browserext|calculator|callto|cap|cast|casts|chrome|chrome-extension|cid|coap|coap\+tcp|coap\+ws|coaps|coaps\+tcp|coaps\+ws|com-eventbrite-attendee|content|conti|crid|cvs|dab|data|dav|diaspora|dict|did|dis|dlna-playcontainer|dlna-playsingle|dns|dntp|dpp|drm|drop|dtn|dvb|ed2k|elsi|example|facetime|fax|feed|feedready|file|filesystem|finger|first-run-pen-experience|fish|fm|ftp|fuchsia-pkg|geo|gg|git|gizmoproject|go|gopher|graph|gtalk|h323|ham|hcap|hcp|http|https|hxxp|hxxps|hydrazone|iax|icap|icon|im|imap|info|iotdisco|ipn|ipp|ipps|irc|irc6|ircs|iris|iris\.beep|iris\.lwz|iris\.xpc|iris\.xpcs|isostore|itms|jabber|jar|jms|keyparc|lastfm|ldap|ldaps|leaptofrogans|lorawan|lvlt|magnet|mailserver|mailto|maps|market|message|mid|mms|modem|mongodb|moz|ms-access|ms-browser-extension|ms-calculator|ms-drive-to|ms-enrollment|ms-excel|ms-eyecontrolspeech|ms-gamebarservices|ms-gamingoverlay|ms-getoffice|ms-help|ms-infopath|ms-inputapp|ms-lockscreencomponent-config|ms-media-stream-id|ms-mixedrealitycapture|ms-mobileplans|ms-officeapp|ms-people|ms-project|ms-powerpoint|ms-publisher|ms-restoretabcompanion|ms-screenclip|ms-screensketch|ms-search|ms-search-repair|ms-secondary-screen-controller|ms-secondary-screen-setup|ms-settings|ms-settings-airplanemode|ms-settings-bluetooth|ms-settings-camera|ms-settings-cellular|ms-settings-cloudstorage|ms-settings-connectabledevices|ms-settings-displays-topology|ms-settings-emailandaccounts|ms-settings-language|ms-settings-location|ms-settings-lock|ms-settings-nfctransactions|ms-settings-notifications|ms-settings-power|ms-settings-privacy|ms-settings-proximity|ms-settings-screenrotation|ms-settings-wifi|ms-settings-workplace|ms-spd|ms-sttoverlay|ms-transit-to|ms-useractivityset|ms-virtualtouchpad|ms-visio|ms-walk-to|ms-whiteboard|ms-whiteboard-cmd|ms-word|msnim|msrp|msrps|mss|mtqp|mumble|mupdate|mvn|news|nfs|ni|nih|nntp|notes|ocf|oid|onenote|onenote-cmd|opaquelocktoken|openpgp4fpr|pack|palm|paparazzi|payto|pkcs11|platform|pop|pres|prospero|proxy|pwid|psyc|pttp|qb|query|redis|rediss|reload|res|resource|rmi|rsync|rtmfp|rtmp|rtsp|rtsps|rtspu|s3|secondlife|service|session|sftp|sgn|shttp|sieve|simpleledger|sip|sips|skype|smb|sms|smtp|snews|snmp|soap\.beep|soap\.beeps|soldat|spiffe|spotify|ssh|steam|stun|stuns|submit|svn|tag|teamspeak|tel|teliaeid|telnet|tftp|tg|things|thismessage|tip|tn3270|tool|ts3server|turn|turns|tv|udp|unreal|urn|ut2004|v-event|vemmi|ventrilo|videotex|vnc|view-source|wais|webcal|wpid|ws|wss|wtai|wyciwyg|xcon|xcon-userid|xfire|xmlrpc\.beep|xmlrpc\.beeps|xmpp|xri|ymsgr|z39\.50|z39\.50r|z39\.50s'
-            : implode('|', $protocols);
+            : implode('|', array_map(fn ($protocol) => preg_quote($protocol, '~'), $protocols));
 
         /*
          * This pattern is derived from Symfony\Component\Validator\Constraints\UrlValidator (5.0.7).
@@ -686,12 +692,12 @@ class Str
      */
     public static function isUuid($value, $version = null)
     {
-        if (! is_string($value)) {
+        if (! is_string($value) || preg_match('/^[\da-fA-F]{8}-[\da-fA-F]{4}-[\da-fA-F]{4}-[\da-fA-F]{4}-[\da-fA-F]{12}$/D', $value) !== 1) {
             return false;
         }
 
         if ($version === null) {
-            return preg_match('/^[\da-fA-F]{8}-[\da-fA-F]{4}-[\da-fA-F]{4}-[\da-fA-F]{4}-[\da-fA-F]{12}$/D', $value) > 0;
+            return true;
         }
 
         $factory = new UuidFactory;
@@ -823,7 +829,6 @@ class Str
      * Converts GitHub flavored Markdown into HTML.
      *
      * @param  string  $string
-     * @param  array  $options
      * @param  \League\CommonMark\Extension\ExtensionInterface[]  $extensions
      * @return ($string is '' ? '' : string)
      */
@@ -846,7 +851,6 @@ class Str
      * Converts inline Markdown into HTML.
      *
      * @param  string  $string
-     * @param  array  $options
      * @param  \League\CommonMark\Extension\ExtensionInterface[]  $extensions
      * @return ($string is '' ? '' : string)
      */
@@ -1232,8 +1236,6 @@ class Str
     /**
      * Repeat the given string.
      *
-     * @param  string  $string
-     * @param  int  $times
      * @return string
      */
     public static function repeat(string $string, int $times)
@@ -1497,7 +1499,6 @@ class Str
     /**
      * Reverse the given string.
      *
-     * @param  string  $value
      * @return string
      */
     public static function reverse(string $value)
@@ -1836,7 +1837,7 @@ class Str
         if ($normalize) {
             $value = preg_replace_callback(
                 '/(^|[-_ \s])([A-Z]+)(?=[-_ \s]|$)/u',
-                fn ($m) => $m[1].static::lower($m[2]),
+                fn ($m): string => $m[1].static::lower($m[2]),
                 $value
             );
         }
@@ -1849,7 +1850,7 @@ class Str
 
         $words = preg_split('/\s+/u', static::replace(['-', '_'], ' ', $value), -1, PREG_SPLIT_NO_EMPTY);
 
-        $studlyWords = array_map(fn ($word) => static::ucfirst($word), $words);
+        $studlyWords = array_map(static::ucfirst(...), $words);
 
         return static::$studlyCache[$key] = implode('', $studlyWords);
     }
@@ -1909,10 +1910,8 @@ class Str
             return substr_replace($string, $replace, $offset, $length);
         }
 
-        $replaceSubstring = function ($string, $replace, $offset, $length) {
-            if ($length === null) {
-                $length = static::length($string);
-            }
+        $replaceSubstring = function ($string, $replace, $offset, $length): string {
+            $length ??= static::length($string);
 
             return mb_substr($string, 0, $offset)
                 .$replace
@@ -1965,8 +1964,6 @@ class Str
      * Take the first or last {$limit} characters of a string.
      *
      * @param  string  $string
-     * @param  int  $limit
-     * @return string
      */
     public static function take($string, int $limit): string
     {
@@ -2033,7 +2030,7 @@ class Str
     {
         $pattern = '/(^|['.preg_quote($separators, '/').'])(\p{Ll})/u';
 
-        return preg_replace_callback($pattern, function ($matches) {
+        return preg_replace_callback($pattern, function ($matches): string {
             return $matches[1].mb_strtoupper($matches[2]);
         }, $string);
     }
@@ -2082,7 +2079,7 @@ class Str
 
         $replaced = [];
 
-        $skeleton = preg_replace_callback('/[\x80-\xFF][\x80-\xBF]*|\x1A/', function ($match) use (&$replaced) {
+        $skeleton = preg_replace_callback('/[\x80-\xFF][\x80-\xBF]*|\x1A/', function ($match) use (&$replaced): string {
             $replaced[] = $match[0];
 
             return "\x1A";

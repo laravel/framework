@@ -38,6 +38,19 @@ use Symfony\Component\HttpFoundation\HeaderBag;
 use Throwable;
 use WeakMap;
 
+use function defined;
+use function gettype;
+use function in_array;
+use function is_array;
+use function is_bool;
+use function is_int;
+use function is_null;
+use function is_object;
+use function is_scalar;
+use function is_string;
+use function sprintf;
+use function strlen;
+
 class ExceptionReporter
 {
     /**
@@ -411,7 +424,7 @@ class ExceptionReporter
     protected function redactCookieHeaderValue(string $value): string
     {
         try {
-            return implode('; ', array_map(function ($cookie) {
+            return implode('; ', array_map(function ($cookie): string {
                 if (! str_contains($cookie, '=')) {
                     throw new RuntimeException('Invalid cookie format.');
                 }

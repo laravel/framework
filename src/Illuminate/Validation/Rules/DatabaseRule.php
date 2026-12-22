@@ -7,7 +7,10 @@ use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Collection;
 
+use function array_key_exists;
 use function Illuminate\Support\enum_value;
+use function is_array;
+use function is_null;
 
 trait DatabaseRule
 {
@@ -170,7 +173,7 @@ trait DatabaseRule
      */
     public function whereIn($column, $values)
     {
-        return $this->where(function ($query) use ($column, $values) {
+        return $this->where(function ($query) use ($column, $values): void {
             $query->whereIn($column, $values);
         });
     }
@@ -184,7 +187,7 @@ trait DatabaseRule
      */
     public function whereNotIn($column, $values)
     {
-        return $this->where(function ($query) use ($column, $values) {
+        return $this->where(function ($query) use ($column, $values): void {
             $query->whereNotIn($column, $values);
         });
     }
@@ -218,7 +221,6 @@ trait DatabaseRule
     /**
      * Register a custom query callback.
      *
-     * @param  \Closure  $callback
      * @return $this
      */
     public function using(Closure $callback)
@@ -288,7 +290,7 @@ trait DatabaseRule
     protected function formatWheres()
     {
         return (new Collection($this->wheres))
-            ->map(fn ($where) => $where['column'].','.'"'.str_replace('"', '""', $this->formatWhereValue($where['operator'], $where['value'])).'"')
+            ->map(fn ($where): string => $where['column'].','.'"'.str_replace('"', '""', $this->formatWhereValue($where['operator'], $where['value'])).'"')
             ->implode(',');
     }
 }

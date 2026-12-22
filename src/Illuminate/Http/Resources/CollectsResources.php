@@ -12,6 +12,9 @@ use LogicException;
 use ReflectionClass;
 use Traversable;
 
+use function array_key_exists;
+use function is_array;
+
 trait CollectsResources
 {
     /**
@@ -72,8 +75,8 @@ trait CollectsResources
         } elseif ($this->collects) {
             $collects = $this->collects;
         } elseif (str_ends_with(class_basename($this), 'Collection') &&
-            (class_exists($class = Str::replaceLast('Collection', '', get_class($this))) ||
-             class_exists($class = Str::replaceLast('Collection', 'Resource', get_class($this))))) {
+            (class_exists($class = Str::replaceLast('Collection', '', $this::class)) ||
+             class_exists($class = Str::replaceLast('Collection', 'Resource', $this::class)))) {
             $collects = $class;
         }
 

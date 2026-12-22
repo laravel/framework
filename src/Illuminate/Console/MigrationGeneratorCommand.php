@@ -4,6 +4,7 @@ namespace Illuminate\Console;
 
 use Illuminate\Filesystem\Filesystem;
 
+use function count;
 use function Illuminate\Filesystem\join_paths;
 
 abstract class MigrationGeneratorCommand extends Command
@@ -17,8 +18,6 @@ abstract class MigrationGeneratorCommand extends Command
 
     /**
      * Create a new migration generator command instance.
-     *
-     * @param  \Illuminate\Filesystem\Filesystem  $files
      */
     public function __construct(Filesystem $files)
     {

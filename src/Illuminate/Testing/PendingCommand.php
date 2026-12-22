@@ -23,6 +23,9 @@ use Symfony\Component\Console\Input\ArrayInput;
 use Symfony\Component\Console\Output\BufferedOutput;
 use Symfony\Component\Console\Output\ConsoleOutput;
 
+use function count;
+use function is_null;
+
 class PendingCommand
 {
     use Conditionable, Macroable, Tappable;
@@ -84,10 +87,15 @@ class PendingCommand
     protected $consoleOutput;
 
     /**
+     * The number of output and question expectations for the command.
+     *
+     * @var int
+     */
+    protected $expectationCount = 0;
+
+    /**
      * Create a new pending console command run.
      *
-     * @param  \PHPUnit\Framework\TestCase  $test
-     * @param  \Illuminate\Contracts\Container\Container  $app
      * @param  string  $command
      * @param  array  $parameters
      */
@@ -230,7 +238,6 @@ class PendingCommand
      * @param  array  $headers
      * @param  \Illuminate\Contracts\Support\Arrayable|array  $rows
      * @param  string  $tableStyle
-     * @param  array  $columnStyles
      * @return $this
      */
     public function expectsTable($headers, $rows, $tableStyle = 'default', array $columnStyles = [])
@@ -523,6 +530,8 @@ class PendingCommand
         if ($failure = $this->consoleOutput->getOutput()->failure()) {
             $this->test->fail($failure);
         }
+
+        $this->test->addToAssertionCount($this->expectationCount);
     }
 
     /**
@@ -532,6 +541,13 @@ class PendingCommand
      */
     protected function mockConsoleOutput()
     {
+        $this->expectationCount = count($this->test->expectedOutput)
+            + count($this->test->expectedOutputSubstrings)
+            + count($this->test->unexpectedOutput)
+            + count($this->test->unexpectedOutputSubstrings)
+            + count($this->test->expectedQuestions)
+            + (int) ! is_null($this->test->expectsOutput);
+
         $output = new FakeOutputStyle(
             new ArrayInput($this->parameters),
             new FakeBufferedOutput(
@@ -571,8 +587,6 @@ class PendingCommand
 
     /**
      * Handle the object's destruction.
-     *
-     * @return void
      */
     public function __destruct()
     {

@@ -15,28 +15,28 @@ class JsonApiResourceTest extends TestCase
         JsonApiResource::flushState();
     }
 
-    public function testResponseWrapperIsHardCodedToData()
+    public function testResponseWrapperIsHardCodedToData(): void
     {
         JsonResource::wrap('laravel');
 
         $this->assertSame('data', JsonApiResource::$wrap);
     }
 
-    public function testUnableToSetWrapper()
+    public function testUnableToSetWrapper(): void
     {
         $this->expectExceptionObject(new BadMethodCallException('Using Illuminate\Http\Resources\JsonApi\JsonApiResource::wrap() method is not allowed.'));
 
         JsonApiResource::wrap('laravel');
     }
 
-    public function testUnableToUnsetWrapper()
+    public function testUnableToUnsetWrapper(): void
     {
         $this->expectExceptionObject(new BadMethodCallException('Using Illuminate\Http\Resources\JsonApi\JsonApiResource::withoutWrapping() method is not allowed.'));
 
         JsonApiResource::withoutWrapping();
     }
 
-    public function testFlushStateResetsMaxRelationshipDepthToDefault()
+    public function testFlushStateResetsMaxRelationshipDepthToDefault(): void
     {
         $this->assertSame(5, JsonApiResource::$maxRelationshipDepth);
 

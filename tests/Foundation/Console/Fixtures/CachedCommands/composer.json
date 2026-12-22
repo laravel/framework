@@ -1,0 +1,7 @@
+{
+    "autoload": {
+        "psr-4": {
+            "Illuminate\\Tests\\Foundation\\Console\\Fixtures\\CachedCommands\\App\\": "App/"
+        }
+    }
+}

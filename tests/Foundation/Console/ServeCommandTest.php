@@ -10,7 +10,7 @@ use Symfony\Component\Console\Input\ArrayInput;
 class ServeCommandTest extends TestCase
 {
     #[DataProvider('hostAndPortProvider')]
-    public function testHostAndPortParsing($host, $expectedHost, $expectedPort)
+    public function testHostAndPortParsing(string $host, string $expectedHost, ?string $expectedPort): void
     {
         $command = new class extends ServeCommand
         {
@@ -25,7 +25,7 @@ class ServeCommandTest extends TestCase
         $this->assertSame([$expectedHost, $expectedPort], $command->getHostAndPortForTesting());
     }
 
-    public static function hostAndPortProvider()
+    public static function hostAndPortProvider(): array
     {
         return [
             'hostname with port' => ['localhost:8888', 'localhost', '8888'],

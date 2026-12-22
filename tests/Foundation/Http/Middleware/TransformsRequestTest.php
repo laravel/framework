@@ -14,21 +14,21 @@ use Symfony\Component\HttpFoundation\Request as SymfonyRequest;
 class TransformsRequestTest extends TestCase
 {
     #[DataProvider('middlewareProvider')]
-    public function testUnchangedNestedArraysAreNotCopied($middlewareClass)
+    public function testUnchangedNestedArraysAreNotCopied($middlewareClass): void
     {
         $request = Request::create('/', 'POST', [], [], [], ['CONTENT_TYPE' => 'application/json'], '['.str_repeat('[0],', 19999).'[0]]');
         $original = $request->json()->all();
         $middleware = new $middlewareClass;
         $before = memory_get_usage();
 
-        $middleware->handle($request, fn () => null);
+        $middleware->handle($request, fn (): null => null);
 
         // Copying the 20,000 unchanged inner arrays would require several MiB.
         $this->assertLessThan(1024 * 1024, memory_get_usage() - $before);
         $this->assertSame($original, $request->json()->all());
     }
 
-    public static function middlewareProvider()
+    public static function middlewareProvider(): \Iterator
     {
         yield [TransformsRequest::class];
         yield [TrimStrings::class];
@@ -36,7 +36,7 @@ class TransformsRequestTest extends TestCase
     }
 
     #[DataProvider('amplifiedInputProvider')]
-    public function testRejectsAmplifiedJsonKeys($middlewareClass, $value)
+    public function testRejectsAmplifiedJsonKeys($middlewareClass, $value): void
     {
         $key = str_repeat('è', 197499);
         $request = Request::create('/', 'POST', [], [], [], ['CONTENT_TYPE' => 'application/json'], json_encode([
@@ -44,7 +44,7 @@ class TransformsRequestTest extends TestCase
         ], JSON_UNESCAPED_UNICODE));
 
         try {
-            (new $middlewareClass)->handle($request, function () {
+            (new $middlewareClass)->handle($request, function (): void {
                 $this->fail('An amplified request should not reach the next middleware.');
             });
 
@@ -54,7 +54,7 @@ class TransformsRequestTest extends TestCase
         }
     }
 
-    public static function amplifiedInputProvider()
+    public static function amplifiedInputProvider(): \Iterator
     {
         foreach ([TransformsRequest::class, TrimStrings::class, ConvertEmptyStringsToNull::class] as $middleware) {
             foreach ([0, ' value ', '', []] as $value) {
@@ -63,7 +63,7 @@ class TransformsRequestTest extends TestCase
         }
     }
 
-    public function testKeyBudgetIncludesNestedPathsAndPreservesDottedKeys()
+    public function testKeyBudgetIncludesNestedPathsAndPreservesDottedKeys(): void
     {
         $middleware = new class extends TransformsRequest
         {
@@ -76,16 +76,16 @@ class TransformsRequestTest extends TestCase
         };
 
         // The processed keys are "foo" (3 bytes) and "foo.bar" (7 bytes).
-        $middleware->handle(new Request(['foo' => ['bar' => 'value']]), function ($request) {
+        $middleware->handle(new Request(['foo' => ['bar' => 'value']]), function ($request): void {
             $this->assertSame('foo.bar', $request->input('foo.bar'));
         });
 
         $this->expectException(PostTooLargeException::class);
 
-        $middleware->handle(new Request(['foo' => ['bars' => 'value']]), fn () => null);
+        $middleware->handle(new Request(['foo' => ['bars' => 'value']]), fn (): null => null);
     }
 
-    public function testKeyBudgetIsSharedAcrossParameterBags()
+    public function testKeyBudgetIsSharedAcrossParameterBags(): void
     {
         $middleware = new class extends TransformsRequest
         {
@@ -97,10 +97,10 @@ class TransformsRequestTest extends TestCase
 
         $this->expectException(PostTooLargeException::class);
 
-        $middleware->handle($request, fn () => null);
+        $middleware->handle($request, fn (): null => null);
     }
 
-    public function testKeyBudgetIsSharedAcrossQueryAndFormParameters()
+    public function testKeyBudgetIsSharedAcrossQueryAndFormParameters(): void
     {
         $middleware = new class extends TransformsRequest
         {
@@ -111,10 +111,10 @@ class TransformsRequestTest extends TestCase
 
         $this->expectException(PostTooLargeException::class);
 
-        $middleware->handle($request, fn () => null);
+        $middleware->handle($request, fn (): null => null);
     }
 
-    public function testKeyBudgetResetsWhenMiddlewareIsReused()
+    public function testKeyBudgetResetsWhenMiddlewareIsReused(): void
     {
         $middleware = new class extends TransformsRequest
         {
@@ -122,25 +122,25 @@ class TransformsRequestTest extends TestCase
         };
 
         for ($i = 0; $i < 2; $i++) {
-            $middleware->handle(new Request(['1234567890' => 'value']), function ($request) {
+            $middleware->handle(new Request(['1234567890' => 'value']), function ($request): void {
                 $this->assertSame('value', $request->input('1234567890'));
             });
         }
 
         try {
-            $middleware->handle(new Request(['12345678901' => 'value']), fn () => null);
+            $middleware->handle(new Request(['12345678901' => 'value']), fn (): null => null);
 
             $this->fail('The key budget should be exceeded.');
         } catch (PostTooLargeException $e) {
             $this->assertSame(413, $e->getStatusCode());
         }
 
-        $middleware->handle(new Request(['1234567890' => 'value']), function ($request) {
+        $middleware->handle(new Request(['1234567890' => 'value']), function ($request): void {
             $this->assertSame('value', $request->input('1234567890'));
         });
     }
 
-    public function testTransformOncePerKeyWhenMethodIsGet()
+    public function testTransformOncePerKeyWhenMethodIsGet(): void
     {
         $middleware = new TruncateInput;
         $symfonyRequest = new SymfonyRequest([
@@ -150,13 +150,13 @@ class TransformsRequestTest extends TestCase
         $symfonyRequest->server->set('REQUEST_METHOD', 'GET');
         $request = Request::createFromBase($symfonyRequest);
 
-        $middleware->handle($request, function (Request $request) {
+        $middleware->handle($request, function (Request $request): void {
             $this->assertSame('12', $request->get('bar'));
             $this->assertSame('ab', $request->get('baz'));
         });
     }
 
-    public function testTransformOncePerKeyWhenMethodIsPost()
+    public function testTransformOncePerKeyWhenMethodIsPost(): void
     {
         $middleware = new ManipulateInput;
         $symfonyRequest = new SymfonyRequest(
@@ -169,14 +169,14 @@ class TransformsRequestTest extends TestCase
         $symfonyRequest->server->set('REQUEST_METHOD', 'POST');
         $request = Request::createFromBase($symfonyRequest);
 
-        $middleware->handle($request, function (Request $request) {
+        $middleware->handle($request, function (Request $request): void {
             $this->assertSame('Damian', $request->get('name'));
             $this->assertEquals(27, $request->get('age'));
             $this->assertEquals(5, $request->get('beers'));
         });
     }
 
-    public function testTransformOncePerArrayKeysWhenMethodIsPost()
+    public function testTransformOncePerArrayKeysWhenMethodIsPost(): void
     {
         $middleware = new ManipulateArrayInput;
         $symfonyRequest = new SymfonyRequest(
@@ -191,14 +191,14 @@ class TransformsRequestTest extends TestCase
         $symfonyRequest->server->set('REQUEST_METHOD', 'POST');
         $request = Request::createFromBase($symfonyRequest);
 
-        $middleware->handle($request, function (Request $request) {
+        $middleware->handle($request, function (Request $request): void {
             $this->assertSame('Damian', $request->get('name'));
             $this->assertEquals([27, 55, 83], $request->get('age'));
             $this->assertEquals([5, 9, 13], $request->get('beers'));
         });
     }
 
-    public function testTransformOncePerKeyWhenContentTypeIsJson()
+    public function testTransformOncePerKeyWhenContentTypeIsJson(): void
     {
         $middleware = new ManipulateInput;
         $symfonyRequest = new SymfonyRequest(
@@ -216,7 +216,7 @@ class TransformsRequestTest extends TestCase
         $symfonyRequest->server->set('REQUEST_METHOD', 'GET');
         $request = Request::createFromBase($symfonyRequest);
 
-        $middleware->handle($request, function (Request $request) {
+        $middleware->handle($request, function (Request $request): void {
             $this->assertSame('Damian', $request->input('name'));
             $this->assertEquals(27, $request->input('age'));
             $this->assertEquals(5, $request->input('beers'));
@@ -258,7 +258,7 @@ class ManipulateArrayInput extends TransformsRequest
 
 class TruncateInput extends TransformsRequest
 {
-    protected function transform($key, $value)
+    protected function transform($key, $value): string
     {
         return substr($value, 0, -1);
     }

@@ -12,19 +12,19 @@ use PHPUnit\Framework\TestCase;
 
 class DatabaseEloquentDynamicRelationsTest extends TestCase
 {
-    public function testBasicDynamicRelations()
+    public function testBasicDynamicRelations(): void
     {
-        DynamicRelationModel::resolveRelationUsing('dynamicRel_2', fn () => new FakeHasManyRel);
+        DynamicRelationModel::resolveRelationUsing('dynamicRel_2', fn (): FakeHasManyRel => new FakeHasManyRel);
         $model = new DynamicRelationModel;
         $this->assertEquals(['many' => 'related'], $model->dynamicRel_2);
         $this->assertEquals(['many' => 'related'], $model->getRelationValue('dynamicRel_2'));
     }
 
-    public function testBasicDynamicRelationsOverride()
+    public function testBasicDynamicRelationsOverride(): void
     {
         // Dynamic Relations can override each other.
         DynamicRelationModel::resolveRelationUsing('dynamicRelConflict', fn ($m) => $m->hasOne(Related::class));
-        DynamicRelationModel::resolveRelationUsing('dynamicRelConflict', fn (DynamicRelationModel $m) => new FakeHasManyRel);
+        DynamicRelationModel::resolveRelationUsing('dynamicRelConflict', fn (DynamicRelationModel $m): FakeHasManyRel => new FakeHasManyRel);
 
         $model = new DynamicRelationModel;
         $this->assertInstanceOf(HasMany::class, $model->dynamicRelConflict());
@@ -33,9 +33,9 @@ class DatabaseEloquentDynamicRelationsTest extends TestCase
         $this->assertTrue($model->isRelation('dynamicRelConflict'));
     }
 
-    public function testInharitedDynamicRelations()
+    public function testInharitedDynamicRelations(): void
     {
-        DynamicRelationModel::resolveRelationUsing('inheritedDynamicRel', fn () => new FakeHasManyRel);
+        DynamicRelationModel::resolveRelationUsing('inheritedDynamicRel', fn (): FakeHasManyRel => new FakeHasManyRel);
         $model = new DynamicRelationModel;
         $model2 = new DynamicRelationModel2;
         $model4 = new DynamicRelationModel4;
@@ -46,7 +46,7 @@ class DatabaseEloquentDynamicRelationsTest extends TestCase
         $this->assertEquals($model->inheritedDynamicRel, $model4->inheritedDynamicRel);
     }
 
-    public function testInheritedDynamicRelationsOverride()
+    public function testInheritedDynamicRelationsOverride(): void
     {
         // Inherited Dynamic Relations can be overridden
         DynamicRelationModel::resolveRelationUsing('dynamicRelConflict', fn ($m) => $m->hasOne(Related::class));
@@ -59,7 +59,7 @@ class DatabaseEloquentDynamicRelationsTest extends TestCase
         $this->assertInstanceOf(HasMany::class, $model4->dynamicRelConflict());
     }
 
-    public function testDynamicRelationsCanNotHaveTheSameNameAsNormalRelations()
+    public function testDynamicRelationsCanNotHaveTheSameNameAsNormalRelations(): void
     {
         $model = new DynamicRelationModel;
 
@@ -71,7 +71,7 @@ class DatabaseEloquentDynamicRelationsTest extends TestCase
         $this->assertTrue($model->isRelation('hardCodedRelation'));
     }
 
-    public function testRelationResolvers()
+    public function testRelationResolvers(): void
     {
         $model1 = new DynamicRelationModel;
         $model3 = new DynamicRelationModel3;
@@ -88,7 +88,7 @@ class DatabaseEloquentDynamicRelationsTest extends TestCase
 
 class DynamicRelationModel extends Model
 {
-    public function hardCodedRelation()
+    public function hardCodedRelation(): FakeHasManyRel
     {
         return new FakeHasManyRel();
     }
@@ -96,12 +96,12 @@ class DynamicRelationModel extends Model
 
 class DynamicRelationModel2 extends Model
 {
-    public function getResults()
+    public function getResults(): void
     {
         //
     }
 
-    public function newQuery()
+    public function newQuery(): Builder
     {
         $query = new class extends Query
         {
@@ -132,7 +132,7 @@ class FakeHasManyRel extends HasMany
         //
     }
 
-    public function getResults()
+    public function getResults(): array
     {
         return ['many' => 'related'];
     }

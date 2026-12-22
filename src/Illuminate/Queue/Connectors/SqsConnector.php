@@ -10,12 +10,15 @@ use Illuminate\Queue\SqsQueue;
 use Illuminate\Support\Arr;
 use InvalidArgumentException;
 
+use function array_key_exists;
+use function is_array;
+use function is_string;
+
 class SqsConnector implements ConnectorInterface
 {
     /**
      * Establish a queue connection.
      *
-     * @param  array  $config
      * @return \Illuminate\Contracts\Queue\Queue
      */
     public function connect(array $config)
@@ -39,7 +42,6 @@ class SqsConnector implements ConnectorInterface
     /**
      * Get the default configuration for SQS.
      *
-     * @param  array  $config
      * @return array
      */
     protected function getDefaultConfiguration(array $config)
@@ -56,7 +58,6 @@ class SqsConnector implements ConnectorInterface
     /**
      * Configure the credentials for the given connection config.
      *
-     * @param  array  $config
      * @return array
      */
     protected function withCredentials(array $config)
@@ -81,7 +82,6 @@ class SqsConnector implements ConnectorInterface
     /**
      * Resolve a credential provider from the given config.
      *
-     * @param  array  $config
      * @return callable|null
      *
      * @throws \InvalidArgumentException
@@ -116,8 +116,6 @@ class SqsConnector implements ConnectorInterface
     /**
      * Wrap the given credential provider so the credentials it resolves are shared across processes via the cache.
      *
-     * @param  callable  $provider
-     * @param  array  $config
      * @return callable
      */
     protected function cachedCredentialProvider(callable $provider, array $config)
@@ -138,7 +136,6 @@ class SqsConnector implements ConnectorInterface
     /**
      * Get the cache key for the connection's shared credentials.
      *
-     * @param  array  $config
      * @return string
      */
     public static function credentialsCacheKey(array $config)
@@ -160,7 +157,6 @@ class SqsConnector implements ConnectorInterface
     /**
      * Determine if resolved credentials should be shared across processes via the cache.
      *
-     * @param  array  $config
      * @return bool
      */
     protected function credentialCachingEnabled(array $config)

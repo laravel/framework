@@ -153,7 +153,7 @@ class RateLimitedTest extends TestCase
     {
         $rateLimiter = $this->app->make(RateLimiter::class);
 
-        $rateLimiter->for('test', function () {
+        $rateLimiter->for('test', function (): array {
             return [
                 Limit::perHour(10)->by('global'),
                 Limit::perHour(1)->by('tenant'),
@@ -172,7 +172,7 @@ class RateLimitedTest extends TestCase
     {
         $rateLimiter = $this->app->make(RateLimiter::class);
 
-        $rateLimiter->for('test', function () {
+        $rateLimiter->for('test', function (): array {
             return [
                 Limit::perHour(10)->by('global'),
                 Limit::perHour(1)->by('tenant'),
@@ -293,11 +293,11 @@ class RateLimitedTest extends TestCase
     {
         Container::getInstance()->instance(RateLimiter::class, $limiter = new RateLimiter(new Repository(new ArrayStore)));
         $limiter->for('test', fn () => Limit::perMinute(3));
-        $jobFactory = fn () => new class
+        $jobFactory = fn (): object => new class
         {
             public $released = false;
 
-            public function release()
+            public function release(): void
             {
                 $this->released = true;
             }
@@ -337,11 +337,11 @@ class RateLimitedTest extends TestCase
     {
         Container::getInstance()->instance(RateLimiter::class, $limiter = new RateLimiter(new Repository(new ArrayStore)));
         $limiter->for('test', fn () => Limit::perSecond(3));
-        $jobFactory = fn () => new class
+        $jobFactory = fn (): object => new class
         {
             public $released = false;
 
-            public function release()
+            public function release(): void
             {
                 $this->released = true;
             }
@@ -384,12 +384,12 @@ class RateLimitedTestJob
 
     public static $handled = false;
 
-    public function handle()
+    public function handle(): void
     {
         static::$handled = true;
     }
 
-    public function middleware()
+    public function middleware(): array
     {
         return [new RateLimited('test')];
     }
@@ -397,7 +397,7 @@ class RateLimitedTestJob
 
 class AdminTestJob extends RateLimitedTestJob
 {
-    public function isAdmin()
+    public function isAdmin(): bool
     {
         return true;
     }
@@ -405,7 +405,7 @@ class AdminTestJob extends RateLimitedTestJob
 
 class NonAdminTestJob extends RateLimitedTestJob
 {
-    public function isAdmin()
+    public function isAdmin(): bool
     {
         return false;
     }
@@ -413,7 +413,7 @@ class NonAdminTestJob extends RateLimitedTestJob
 
 class RateLimitedDontReleaseTestJob extends RateLimitedTestJob
 {
-    public function middleware()
+    public function middleware(): array
     {
         return [(new RateLimited('test'))->dontRelease()];
     }
@@ -421,7 +421,7 @@ class RateLimitedDontReleaseTestJob extends RateLimitedTestJob
 
 class RateLimitedReleaseAfterTestJob extends RateLimitedTestJob
 {
-    public function middleware()
+    public function middleware(): array
     {
         return [(new RateLimited('test'))->releaseAfter(60)];
     }
@@ -438,12 +438,12 @@ class RateLimitedSerializedPropertyTestJob
         $this->through([(new RateLimited('test'))->releaseAfter(60)]);
     }
 
-    public function handle()
+    public function handle(): void
     {
         static::$handled = true;
     }
 
-    public function middleware()
+    public function middleware(): array
     {
         return [];
     }
@@ -465,12 +465,12 @@ class RateLimitedTestJobUsingBackedEnum
 
     public static $handled = false;
 
-    public function handle()
+    public function handle(): void
     {
         static::$handled = true;
     }
 
-    public function middleware()
+    public function middleware(): array
     {
         return [new RateLimited(BackedEnumNamedRateLimited::FOO)];
     }
@@ -482,12 +482,12 @@ class RateLimitedTestJobUsingUnitEnum
 
     public static $handled = false;
 
-    public function handle()
+    public function handle(): void
     {
         static::$handled = true;
     }
 
-    public function middleware()
+    public function middleware(): array
     {
         return [new RateLimited(UnitEnumNamedRateLimited::LARAVEL)];
     }

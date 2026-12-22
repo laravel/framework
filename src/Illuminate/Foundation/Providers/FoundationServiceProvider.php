@@ -36,6 +36,8 @@ use Symfony\Component\ErrorHandler\ErrorRenderer\HtmlErrorRenderer;
 use Symfony\Component\VarDumper\Caster\StubCaster;
 use Symfony\Component\VarDumper\Cloner\AbstractCloner;
 
+use function in_array;
+
 class FoundationServiceProvider extends AggregateServiceProvider
 {
     /**
@@ -148,8 +150,8 @@ class FoundationServiceProvider extends AggregateServiceProvider
     public function registerRequestValidation()
     {
         Request::macro('validate', function (array $rules, ...$params) {
-            return tap(validator($this->all(), $rules, ...$params), function ($validator) {
-                $validator->after(function ($validator) {
+            return tap(validator($this->all(), $rules, ...$params), function ($validator): void {
+                $validator->after(function ($validator): void {
                     foreach ($this->inputFileCollisions() as $key) {
                         $validator->addFailure($key, 'uploaded');
                     }
@@ -218,16 +220,16 @@ class FoundationServiceProvider extends AggregateServiceProvider
     {
         $this->app->scoped(DeferredCallbackCollection::class);
 
-        $this->app['events']->listen(function (CommandFinished $event) {
-            app(DeferredCallbackCollection::class)->invokeWhen(fn ($callback) => app()->runningInConsole() && ($event->exitCode === 0 || $callback->always));
+        $this->app['events']->listen(function (CommandFinished $event): void {
+            app(DeferredCallbackCollection::class)->invokeWhen(fn ($callback): bool => app()->runningInConsole() && ($event->exitCode === 0 || $callback->always));
         });
 
-        $this->app['events']->listen(function (JobAttempted $event) {
+        $this->app['events']->listen(function (JobAttempted $event): void {
             if (in_array($event->connectionName, ['sync', 'deferred'])) {
                 return;
             }
 
-            app(DeferredCallbackCollection::class)->invokeWhen(fn ($callback) => ($event->successful() || $callback->always));
+            app(DeferredCallbackCollection::class)->invokeWhen(fn ($callback): bool => ($event->successful() || $callback->always));
         });
     }
 
@@ -247,7 +249,7 @@ class FoundationServiceProvider extends AggregateServiceProvider
             new LoggedExceptionCollection
         );
 
-        $this->app->make('events')->listen(MessageLogged::class, function ($event) {
+        $this->app->make('events')->listen(MessageLogged::class, function ($event): void {
             if (isset($event->context['exception'])) {
                 $this->app->make(LoggedExceptionCollection::class)
                     ->push($event->context['exception']);
@@ -270,7 +272,7 @@ class FoundationServiceProvider extends AggregateServiceProvider
 
         $this->loadViewsFrom(__DIR__.'/../resources/exceptions/renderer', 'laravel-exceptions-renderer');
 
-        $this->app->singleton(Renderer::class, function (Application $app) {
+        $this->app->singleton(Renderer::class, function (Application $app): Renderer {
             $errorRenderer = new HtmlErrorRenderer(
                 $app['config']->get('app.debug'),
             );

@@ -9,9 +9,9 @@ use Orchestra\Testbench\TestCase;
 
 class PreviousUrlTest extends TestCase
 {
-    public function testPreviousUrlWithoutSession()
+    public function testPreviousUrlWithoutSession(): void
     {
-        Route::post('/previous-url', function (DummyFormRequest $request) {
+        Route::post('/previous-url', function (DummyFormRequest $request): string {
             return 'OK';
         });
 
@@ -20,11 +20,11 @@ class PreviousUrlTest extends TestCase
         $this->assertEquals(422, $response->status());
     }
 
-    protected function getApplicationProviders($app)
+    protected function getApplicationProviders($app): array
     {
         $providers = parent::getApplicationProviders($app);
 
-        return array_filter($providers, function ($provider) {
+        return array_filter($providers, function ($provider): bool {
             return $provider !== SessionServiceProvider::class;
         });
     }
@@ -32,7 +32,7 @@ class PreviousUrlTest extends TestCase
 
 class DummyFormRequest extends FormRequest
 {
-    public function rules()
+    public function rules(): array
     {
         return [
             'foo' => [

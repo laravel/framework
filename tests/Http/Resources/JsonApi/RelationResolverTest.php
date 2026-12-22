@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 
 class RelationResolverTest extends TestCase
 {
-    public function testResolvesClosureReturningResourceCollection()
+    public function testResolvesClosureReturningResourceCollection(): void
     {
         $first = new RelationResolverTestModel(['id' => 1]);
         $second = new RelationResolverTestModel(['id' => 2]);
@@ -24,11 +24,11 @@ class RelationResolverTest extends TestCase
         $this->assertSame(RelationResolverTestResource::class, $resolver->resourceClass());
     }
 
-    public function testResolvesClosureReturningSingleResource()
+    public function testResolvesClosureReturningSingleResource(): void
     {
         $model = new RelationResolverTestModel(['id' => 1]);
 
-        $resolver = new RelationResolver('author', fn () => new RelationResolverTestResource($model));
+        $resolver = new RelationResolver('author', fn (): RelationResolverTestResource => new RelationResolverTestResource($model));
 
         $resolved = $resolver->handle(new RelationResolverTestModel);
 
@@ -36,11 +36,11 @@ class RelationResolverTest extends TestCase
         $this->assertSame(RelationResolverTestResource::class, $resolver->resourceClass());
     }
 
-    public function testResolvesClosureReturningRawModels()
+    public function testResolvesClosureReturningRawModels(): void
     {
         $model = new RelationResolverTestModel(['id' => 1]);
 
-        $resolver = new RelationResolver('comments', fn () => new EloquentCollection([$model]));
+        $resolver = new RelationResolver('comments', fn (): EloquentCollection => new EloquentCollection([$model]));
 
         $resolved = $resolver->handle(new RelationResolverTestModel);
 
@@ -49,9 +49,9 @@ class RelationResolverTest extends TestCase
         $this->assertNull($resolver->resourceClass());
     }
 
-    public function testResolvesClosureReturningNull()
+    public function testResolvesClosureReturningNull(): void
     {
-        $resolver = new RelationResolver('author', fn () => null);
+        $resolver = new RelationResolver('author', fn (): null => null);
 
         $this->assertNull($resolver->handle(new RelationResolverTestModel));
         $this->assertNull($resolver->resourceClass());

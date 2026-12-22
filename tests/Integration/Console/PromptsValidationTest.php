@@ -10,7 +10,7 @@ use function Laravel\Prompts\text;
 
 class PromptsValidationTest extends TestCase
 {
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app[Kernel::class]->registerCommand(new DummyPromptsValidationCommand());
         $app[Kernel::class]->registerCommand(new DummyPromptsWithLaravelRulesCommand());
@@ -55,9 +55,9 @@ class DummyPromptsValidationCommand extends Command
 {
     protected $signature = 'prompts-validation-test';
 
-    public function handle()
+    public function handle(): void
     {
-        text('What is your name?', validate: fn ($value) => $value == '' ? 'Required!' : null);
+        text('What is your name?', validate: fn ($value): ?string => $value == '' ? 'Required!' : null);
     }
 }
 
@@ -65,7 +65,7 @@ class DummyPromptsWithLaravelRulesCommand extends Command
 {
     protected $signature = 'prompts-laravel-rules-test';
 
-    public function handle()
+    public function handle(): void
     {
         text('What is your name?', validate: 'required');
     }
@@ -75,7 +75,7 @@ class DummyPromptsWithLaravelRulesCommandWithInlineMessagesAndAttributesCommand 
 {
     protected $signature = 'prompts-laravel-rules-inline-test';
 
-    public function handle()
+    public function handle(): void
     {
         text('What is your name?', validate: literal(
             rules: ['name' => 'required'],
@@ -89,17 +89,17 @@ class DummyPromptsWithLaravelRulesMessagesAndAttributesCommand extends Command
 {
     protected $signature = 'prompts-laravel-rules-messages-attributes-test';
 
-    public function handle()
+    public function handle(): void
     {
         text('What is your name?', validate: ['name' => 'required']);
     }
 
-    protected function validationMessages()
+    protected function validationMessages(): array
     {
         return ['name.required' => 'Your :attribute is mandatory.'];
     }
 
-    protected function validationAttributes()
+    protected function validationAttributes(): array
     {
         return ['name' => 'full name'];
     }

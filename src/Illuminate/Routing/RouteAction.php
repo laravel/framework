@@ -8,6 +8,10 @@ use Illuminate\Support\Str;
 use LogicException;
 use UnexpectedValueException;
 
+use function is_array;
+use function is_null;
+use function is_string;
+
 class RouteAction
 {
     /**
@@ -60,7 +64,7 @@ class RouteAction
      */
     protected static function missingAction($uri)
     {
-        return ['uses' => function () use ($uri) {
+        return ['uses' => function () use ($uri): never {
             throw new LogicException("Route for [{$uri}] has no action.");
         }];
     }
@@ -68,12 +72,11 @@ class RouteAction
     /**
      * Find the callable in an action array.
      *
-     * @param  array  $action
      * @return callable
      */
     protected static function findCallable(array $action)
     {
-        return Arr::first($action, function ($value, $key) {
+        return Arr::first($action, function ($value, $key): bool {
             return Reflector::isCallable($value) && is_numeric($key);
         });
     }
@@ -98,7 +101,6 @@ class RouteAction
     /**
      * Determine if the given array actions contain a serialized Closure.
      *
-     * @param  array  $action
      * @return bool
      */
     public static function containsSerializedClosure(array $action)

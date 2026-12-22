@@ -19,12 +19,12 @@ use Illuminate\Tests\Integration\Http\Fixtures\ModelInspectorTestModelResource;
 
 class ModelInspectorTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('parent_test_models', function (Blueprint $table) {
+        Schema::create('parent_test_models', function (Blueprint $table): void {
             $table->id();
         });
-        Schema::create('model_info_extractor_test_model', function (Blueprint $table) {
+        Schema::create('model_info_extractor_test_model', function (Blueprint $table): void {
             $table->increments('id');
             $table->uuid();
             $table->string('name');
@@ -35,7 +35,7 @@ class ModelInspectorTest extends DatabaseTestCase
         });
     }
 
-    public function test_extracts_model_data()
+    public function test_extracts_model_data(): void
     {
         $extractor = new ModelInspector($this->app);
         $modelInfo = $extractor->inspect(ModelInspectorTestModel::class);
@@ -45,7 +45,7 @@ class ModelInspectorTest extends DatabaseTestCase
         $this->assertSame(ModelInspectorTestModelResource::class, $modelInfo['resource']);
     }
 
-    public function test_command_returns_json()
+    public function test_command_returns_json(): void
     {
         $this->withoutMockingConsoleOutput()->artisan('model:show', ['model' => ModelInspectorTestModel::class, '--json' => true]);
         $o = Artisan::output();
@@ -54,7 +54,7 @@ class ModelInspectorTest extends DatabaseTestCase
         $this->assertModelInfo($modelInfo);
     }
 
-    private function assertModelInfo(ModelInfo|array $modelInfo)
+    private function assertModelInfo(ModelInfo|array $modelInfo): void
     {
         $this->assertEquals(ModelInspectorTestModel::class, $modelInfo['class']);
         $this->assertEquals(Schema::getConnection()->getConfig()['name'], $modelInfo['database']);
@@ -174,7 +174,7 @@ class ModelInspectorTest extends DatabaseTestCase
         $this->assertEquals(ModelInspectorTestModelBuilder::class, $modelInfo['builder']);
     }
 
-    private function assertAttributes($expectedAttributes, $actualAttributes)
+    private function assertAttributes(array $expectedAttributes, array $actualAttributes): void
     {
         foreach (['name', 'increments', 'nullable', 'unique', 'fillable', 'hidden', 'appended', 'cast'] as $key) {
             $this->assertEquals($expectedAttributes[$key], $actualAttributes[$key]);

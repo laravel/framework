@@ -15,7 +15,7 @@ use PHPUnit\Framework\TestCase;
 
 class DatabaseEloquentHasOneTest extends TestCase
 {
-    public function testRelationIsProperlyInitialized()
+    public function testRelationIsProperlyInitialized(): void
     {
         $relation = $this->getRelationWithRealQuery();
         $model = new EloquentHasOneModelStub;
@@ -26,7 +26,7 @@ class DatabaseEloquentHasOneTest extends TestCase
         $this->assertNull($model->getRelation('foo'));
     }
 
-    public function testEagerConstraintsAreProperlyAdded()
+    public function testEagerConstraintsAreProperlyAdded(): void
     {
         $relation = $this->getRelationWithRealQuery();
         $model1 = new EloquentHasOneModelStub;
@@ -39,7 +39,7 @@ class DatabaseEloquentHasOneTest extends TestCase
         $this->assertSame([1], $relation->getBindings());
     }
 
-    public function testModelsAreProperlyMatchedToParents()
+    public function testModelsAreProperlyMatchedToParents(): void
     {
         $relation = $this->getRelationWithRealQuery();
 
@@ -50,7 +50,7 @@ class DatabaseEloquentHasOneTest extends TestCase
         $result3 = new EloquentHasOneModelStub;
         $result3->foreign_key = new class
         {
-            public function __toString()
+            public function __toString(): string
             {
                 return '4';
             }
@@ -73,7 +73,7 @@ class DatabaseEloquentHasOneTest extends TestCase
         $this->assertSame('4', (string) $models[3]->foo->foreign_key);
     }
 
-    public function testRelationCountQueryCanBeBuilt()
+    public function testRelationCountQueryCanBeBuilt(): void
     {
         $relation = $this->getRelationWithRealQuery();
 
@@ -90,7 +90,7 @@ class DatabaseEloquentHasOneTest extends TestCase
         return $table ? $builder->from($table) : $builder;
     }
 
-    protected function getRelationWithRealQuery()
+    protected function getRelationWithRealQuery(): HasOne
     {
         $parent = new EloquentHasOneModelStub;
         $parent->id = 1;

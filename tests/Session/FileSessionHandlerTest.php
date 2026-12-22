@@ -143,11 +143,52 @@ class FileSessionHandlerTest extends TestCase
         // act:
         $count = $session->gc(5);
 
-        $this->assertEquals(2, $count);
+        $this->assertSame(2, $count);
 
         unlink(__DIR__.'/tmp/a1');
         unlink(__DIR__.'/tmp/a2');
         unlink(__DIR__.'/tmp/a3');
+
+        rmdir(__DIR__.'/tmp');
+    }
+
+    public function test_gc_skips_dot_files_and_directories()
+    {
+        $session = new FileSessionHandler($this->files, join_paths(__DIR__, 'tmp'), 30);
+        $this->files->expects('delete')->with(join_paths(__DIR__, 'tmp', 'a1'))->returns(true);
+
+        mkdir(__DIR__.'/tmp');
+        mkdir(__DIR__.'/tmp/dir');
+        touch(__DIR__.'/tmp/a1', time() - 10);
+        touch(__DIR__.'/tmp/.gitignore', time() - 10);
+        touch(__DIR__.'/tmp/dir', time() - 10);
+
+        $count = $session->gc(5);
+
+        $this->assertSame(1, $count);
+
+        unlink(__DIR__.'/tmp/a1');
+        unlink(__DIR__.'/tmp/.gitignore');
+        rmdir(__DIR__.'/tmp/dir');
+        rmdir(__DIR__.'/tmp');
+    }
+
+    public function test_gc_skips_files_deleted_by_another_process()
+    {
+        $session = new FileSessionHandler($this->files, join_paths(__DIR__, 'tmp'), 30);
+        $this->files->expects('delete')->resolves(function () {
+            array_map(unlink(...), glob(__DIR__.'/tmp/*'));
+
+            return true;
+        });
+
+        mkdir(__DIR__.'/tmp');
+        touch(__DIR__.'/tmp/a1', time() - 10);
+        touch(__DIR__.'/tmp/a2', time() - 10);
+
+        $count = $session->gc(5);
+
+        $this->assertSame(1, $count);
 
         rmdir(__DIR__.'/tmp');
     }

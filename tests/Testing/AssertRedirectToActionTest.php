@@ -25,11 +25,11 @@ class AssertRedirectToActionTest extends TestCase
         $router->get('controller/index', [TestActionController::class, 'index']);
         $router->get('controller/show/{id}', [TestActionController::class, 'show']);
 
-        $router->get('redirect-to-index', function () {
+        $router->get('redirect-to-index', function (): RedirectResponse {
             return new RedirectResponse($this->urlGenerator->action([TestActionController::class, 'index']));
         });
 
-        $router->get('redirect-to-show', function () {
+        $router->get('redirect-to-show', function (): RedirectResponse {
             return new RedirectResponse($this->urlGenerator->action([TestActionController::class, 'show'], ['id' => 123]));
         });
 
@@ -58,12 +58,12 @@ class AssertRedirectToActionTest extends TestCase
 
 class TestActionController extends Controller
 {
-    public function index()
+    public function index(): string
     {
         return 'ok';
     }
 
-    public function show($id)
+    public function show($id): string
     {
         return "id: $id";
     }

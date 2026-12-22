@@ -5,6 +5,8 @@ namespace Illuminate\Container;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Contracts\Container\ContextualBindingBuilder as ContextualBindingBuilderContract;
 
+use function is_array;
+
 class ContextualBindingBuilder implements ContextualBindingBuilderContract
 {
     /**
@@ -31,7 +33,6 @@ class ContextualBindingBuilder implements ContextualBindingBuilderContract
     /**
      * Create a new contextual binding builder.
      *
-     * @param  \Illuminate\Contracts\Container\Container  $container
      * @param  string|array  $concrete
      */
     public function __construct(Container $container, $concrete)

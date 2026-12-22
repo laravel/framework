@@ -6,7 +6,7 @@ use Illuminate\Support\Facades\DB;
 
 class DatabaseTransactionsTest extends DatabaseTestCase
 {
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         parent::defineEnvironment($app);
 
@@ -18,7 +18,7 @@ class DatabaseTransactionsTest extends DatabaseTestCase
         ]);
     }
 
-    public function testTransactionCallbacks()
+    public function testTransactionCallbacks(): void
     {
         [$firstObject, $secondObject, $thirdObject] = [
             new TestObjectForTransactions(),
@@ -26,10 +26,10 @@ class DatabaseTransactionsTest extends DatabaseTestCase
             new TestObjectForTransactions(),
         ];
 
-        DB::transaction(function () use ($secondObject, $firstObject) {
+        DB::transaction(function () use ($secondObject, $firstObject): void {
             DB::afterCommit(fn () => $firstObject->handle());
 
-            DB::transaction(function () use ($secondObject) {
+            DB::transaction(function () use ($secondObject): void {
                 DB::afterCommit(fn () => $secondObject->handle());
             });
         });
@@ -41,7 +41,7 @@ class DatabaseTransactionsTest extends DatabaseTestCase
         $this->assertFalse($thirdObject->ran);
     }
 
-    public function testTransactionCallbacksDoNotInterfereWithOneAnother()
+    public function testTransactionCallbacksDoNotInterfereWithOneAnother(): void
     {
         [$firstObject, $secondObject, $thirdObject] = [
             new TestObjectForTransactions(),
@@ -52,15 +52,15 @@ class DatabaseTransactionsTest extends DatabaseTestCase
         // The problem here is that we're initiating a base transaction, and then two nested transactions.
         // Although these two nested transactions are not the same, they share the same level (2).
         // Since they are not the same, the latter one failing should not affect the first one.
-        DB::transaction(function () use ($thirdObject, $secondObject, $firstObject) { // Adds a transaction @ level 1
-            DB::transaction(function () use ($firstObject) { // Adds a transaction @ level 2
+        DB::transaction(function () use ($thirdObject, $secondObject, $firstObject): void { // Adds a transaction @ level 1
+            DB::transaction(function () use ($firstObject): void { // Adds a transaction @ level 2
                 DB::afterCommit(fn () => $firstObject->handle()); // Adds a callback to be executed after transaction level 2 is committed
             });
 
             DB::afterCommit(fn () => $secondObject->handle()); // Adds a callback to be executed after transaction 1 @ lvl 1
 
             try {
-                DB::transaction(function () use ($thirdObject) { // Adds a transaction 3 @ level 2
+                DB::transaction(function () use ($thirdObject): never { // Adds a transaction 3 @ level 2
                     DB::afterCommit(fn () => $thirdObject->handle());
                     throw new \Exception(); // This should only affect callback 3, not 1, even though both share the same transaction level.
                 });
@@ -75,7 +75,7 @@ class DatabaseTransactionsTest extends DatabaseTestCase
         $this->assertFalse($thirdObject->ran);
     }
 
-    public function testTransactionsDoNotAffectDifferentConnections()
+    public function testTransactionsDoNotAffectDifferentConnections(): void
     {
         [$firstObject, $secondObject, $thirdObject] = [
             new TestObjectForTransactions(),
@@ -83,15 +83,15 @@ class DatabaseTransactionsTest extends DatabaseTestCase
             new TestObjectForTransactions(),
         ];
 
-        DB::transaction(function () use ($secondObject, $firstObject, $thirdObject) {
-            DB::transaction(function () use ($secondObject) {
+        DB::transaction(function () use ($secondObject, $firstObject, $thirdObject): void {
+            DB::transaction(function () use ($secondObject): void {
                 DB::afterCommit(fn () => $secondObject->handle());
             });
 
             DB::afterCommit(fn () => $firstObject->handle());
 
             try {
-                DB::connection('second_connection')->transaction(function () use ($thirdObject) {
+                DB::connection('second_connection')->transaction(function () use ($thirdObject): never {
                     DB::afterCommit(fn () => $thirdObject->handle());
 
                     throw new \Exception;
@@ -106,18 +106,18 @@ class DatabaseTransactionsTest extends DatabaseTestCase
         $this->assertFalse($thirdObject->ran);
     }
 
-    public function testAfterRollbackCallbacksAreExecuted()
+    public function testAfterRollbackCallbacksAreExecuted(): void
     {
         $afterCommitRan = false;
         $afterRollbackRan = false;
 
         try {
-            DB::transaction(function () use (&$afterCommitRan, &$afterRollbackRan) {
-                DB::afterCommit(function () use (&$afterCommitRan) {
+            DB::transaction(function () use (&$afterCommitRan, &$afterRollbackRan): never {
+                DB::afterCommit(function () use (&$afterCommitRan): void {
                     $afterCommitRan = true;
                 });
 
-                DB::afterRollBack(function () use (&$afterRollbackRan) {
+                DB::afterRollBack(function () use (&$afterRollbackRan): void {
                     $afterRollbackRan = true;
                 });
 
@@ -138,7 +138,7 @@ class TestObjectForTransactions
 
     public $runs = 0;
 
-    public function handle()
+    public function handle(): void
     {
         $this->ran = true;
         $this->runs++;

@@ -40,7 +40,6 @@ if (! function_exists('data_has')) {
      *
      * @param  mixed  $target
      * @param  string|array|int|null  $key
-     * @return bool
      */
     function data_has($target, $key): bool
     {
@@ -51,7 +50,13 @@ if (! function_exists('data_has')) {
         $key = is_array($key) ? $key : explode('.', $key);
 
         foreach ($key as $segment) {
-            if (Arr::accessible($target) && Arr::exists($target, $segment)) {
+            if (is_array($target)) {
+                if (! array_key_exists(is_float($segment) || is_null($segment) ? (string) $segment : $segment, $target)) {
+                    return false;
+                }
+
+                $target = $target[$segment];
+            } elseif ($target instanceof ArrayAccess && Arr::exists($target, $segment)) {
                 $target = $target[$segment];
             } elseif (is_object($target) && property_exists($target, $segment)) {
                 $target = $target->{$segment};
@@ -113,7 +118,13 @@ if (! function_exists('data_get')) {
                 default => $segment,
             };
 
-            if (Arr::accessible($target) && Arr::exists($target, $segment)) {
+            if (is_array($target)) {
+                if (! array_key_exists(is_float($segment) || is_null($segment) ? (string) $segment : $segment, $target)) {
+                    return value($default);
+                }
+
+                $target = $target[$segment];
+            } elseif ($target instanceof ArrayAccess && Arr::exists($target, $segment)) {
                 $target = $target[$segment];
             } elseif (is_object($target) && isset($target->{$segment})) {
                 $target = $target->{$segment};
@@ -166,9 +177,7 @@ if (! function_exists('data_set')) {
             }
         } elseif (is_object($target)) {
             if ($segments) {
-                if (! isset($target->{$segment})) {
-                    $target->{$segment} = [];
-                }
+                $target->{$segment} ??= [];
 
                 data_set($target->{$segment}, $segments, $value, $overwrite);
             } elseif ($overwrite || ! isset($target->{$segment})) {

@@ -6,6 +6,9 @@ use Illuminate\Contracts\Support\Htmlable;
 use InvalidArgumentException;
 use Stringable;
 
+use function function_exists;
+use function is_string;
+
 class ComponentSlot implements Htmlable, Stringable
 {
     /**
@@ -16,29 +19,21 @@ class ComponentSlot implements Htmlable, Stringable
     public $attributes;
 
     /**
-     * The slot contents.
-     *
-     * @var string
-     */
-    protected $contents;
-
-    /**
      * Create a new slot instance.
      *
-     * @param  string  $contents
+     * @param  string  $contents  The slot contents.
      * @param  array  $attributes
      */
-    public function __construct($contents = '', $attributes = [])
-    {
-        $this->contents = $contents;
-
+    public function __construct(
+        protected $contents = '',
+        $attributes = [],
+    ) {
         $this->withAttributes($attributes);
     }
 
     /**
      * Set the extra attributes that the slot should make available.
      *
-     * @param  array  $attributes
      * @return $this
      */
     public function withAttributes(array $attributes)
@@ -81,7 +76,6 @@ class ComponentSlot implements Htmlable, Stringable
     /**
      * Determine if the slot has non-comment content.
      *
-     * @param  callable|string|null  $callable
      * @return bool
      *
      * @throws \InvalidArgumentException

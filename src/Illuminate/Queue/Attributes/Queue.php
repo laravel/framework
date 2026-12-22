@@ -12,8 +12,6 @@ class Queue
 {
     /**
      * Create a new attribute instance.
-     *
-     * @param  UnitEnum|string  $queue
      */
     public function __construct(public UnitEnum|string $queue)
     {

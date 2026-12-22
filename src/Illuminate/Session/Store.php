@@ -19,7 +19,13 @@ use SessionHandlerInterface;
 use stdClass;
 use UnitEnum;
 
+use function count;
+use function func_get_args;
 use function Illuminate\Support\enum_value;
+use function is_array;
+use function is_null;
+use function is_string;
+use function strlen;
 
 class Store implements Session
 {
@@ -78,7 +84,6 @@ class Store implements Session
      * Create a new session instance.
      *
      * @param  string  $name
-     * @param  \SessionHandlerInterface  $handler
      * @param  string|null  $id
      * @param  string  $serialization
      */
@@ -252,7 +257,6 @@ class Store implements Session
     /**
      * Get a subset of the session data.
      *
-     * @param  array  $keys
      * @return array
      */
     public function only(array $keys)
@@ -263,7 +267,6 @@ class Store implements Session
     /**
      * Get all the session data except for a specified array of items.
      *
-     * @param  array  $keys
      * @return array
      */
     public function except(array $keys)
@@ -281,7 +284,7 @@ class Store implements Session
     {
         $placeholder = new stdClass;
 
-        return (new Collection(is_array($key) ? $key : func_get_args()))->doesntContain(function ($key) use ($placeholder) {
+        return (new Collection(is_array($key) ? $key : func_get_args()))->doesntContain(function ($key) use ($placeholder): bool {
             return $this->get($key, $placeholder) === $placeholder;
         });
     }
@@ -305,7 +308,7 @@ class Store implements Session
      */
     public function has($key)
     {
-        return (new Collection(is_array($key) ? $key : func_get_args()))->doesntContain(function ($key) {
+        return (new Collection(is_array($key) ? $key : func_get_args()))->doesntContain(function ($key): bool {
             return is_null($this->get($key));
         });
     }
@@ -318,7 +321,7 @@ class Store implements Session
      */
     public function hasAny($key)
     {
-        return (new Collection(is_array($key) ? $key : func_get_args()))->contains(function ($key) {
+        return (new Collection(is_array($key) ? $key : func_get_args()))->contains(function ($key): bool {
             return ! is_null($this->get($key));
         });
     }
@@ -375,7 +378,6 @@ class Store implements Session
     /**
      * Replace the given session attributes entirely.
      *
-     * @param  array  $attributes
      * @return void
      */
     public function replace(array $attributes)
@@ -405,7 +407,6 @@ class Store implements Session
      * Get an item from the session, or store the default value.
      *
      * @param  \UnitEnum|string  $key
-     * @param  \Closure  $callback
      * @return mixed
      */
     public function remember($key, Closure $callback)
@@ -414,7 +415,7 @@ class Store implements Session
             return $value;
         }
 
-        return tap($callback(), function ($value) use ($key) {
+        return tap($callback(), function ($value) use ($key): void {
             $this->put($key, $value);
         });
     }
@@ -464,7 +465,6 @@ class Store implements Session
     /**
      * Flash a key / value pair to the session.
      *
-     * @param  \UnitEnum|string  $key
      * @param  mixed  $value
      * @return void
      */
@@ -523,7 +523,6 @@ class Store implements Session
     /**
      * Merge new flash keys into the new flash array.
      *
-     * @param  array  $keys
      * @return void
      */
     protected function mergeNewFlashes(array $keys)
@@ -536,7 +535,6 @@ class Store implements Session
     /**
      * Remove the given keys from the old flash data.
      *
-     * @param  array  $keys
      * @return void
      */
     protected function removeFromOldFlashData(array $keys)
@@ -547,7 +545,6 @@ class Store implements Session
     /**
      * Flash an input array to the session.
      *
-     * @param  array  $value
      * @return void
      */
     public function flashInput(array $value)
@@ -617,7 +614,7 @@ class Store implements Session
      */
     public function regenerate($destroy = false)
     {
-        return tap($this->migrate($destroy), function () {
+        return tap($this->migrate($destroy), function (): void {
             $this->regenerateToken();
         });
     }
@@ -848,7 +845,6 @@ class Store implements Session
     /**
      * Set the underlying session handler implementation.
      *
-     * @param  \SessionHandlerInterface  $handler
      * @return \SessionHandlerInterface
      */
     public function setHandler(SessionHandlerInterface $handler)

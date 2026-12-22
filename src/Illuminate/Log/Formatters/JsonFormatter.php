@@ -7,6 +7,8 @@ use Illuminate\Contracts\Debug\ExceptionHandler;
 use Monolog\Formatter\JsonFormatter as MonologJsonFormatter;
 use Throwable;
 
+use function is_array;
+
 class JsonFormatter extends MonologJsonFormatter
 {
     #[\Override]

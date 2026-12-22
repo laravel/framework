@@ -44,7 +44,7 @@ class DatabaseEloquentMorphToTest extends TestCase
         $enumKey = TestEnum::test;
         if (isset($enumKey->value)) {
             $value = $dictionary['morph_type_2'][$enumKey->value][0]->foreign_key;
-            $this->assertEquals(TestEnum::test, $value);
+            $this->assertSame(TestEnum::test, $value);
         } else {
             $this->fail('An enum should contain value property');
         }
@@ -54,7 +54,7 @@ class DatabaseEloquentMorphToTest extends TestCase
     {
         $stringish = new class
         {
-            public function __toString()
+            public function __toString(): string
             {
                 return 'foreign_key_2';
             }
@@ -99,7 +99,7 @@ class DatabaseEloquentMorphToTest extends TestCase
 
     public function testMorphToWithDynamicDefault()
     {
-        $relation = $this->getRelation()->withDefault(function ($newModel) {
+        $relation = $this->getRelation()->withDefault(function ($newModel): void {
             $newModel->username = 'taylor';
         });
 
@@ -221,7 +221,7 @@ class DatabaseEloquentMorphToTest extends TestCase
         $parent->morph_type = 'type_1';
         $parent->foreign_key = 'uuid-value';
 
-        $relation = Relation::noConstraints(function () use ($builder, $parent) {
+        $relation = Relation::noConstraints(function () use ($builder, $parent): EloquentMorphToAccessibleStub {
             return new EloquentMorphToAccessibleStub($builder, $parent, 'foreign_key', null, 'morph_type', 'relation');
         });
 
@@ -265,7 +265,7 @@ class DatabaseEloquentMorphToTest extends TestCase
         $this->related = Double::for(Model::class);
         $this->related->allows('getKeyName')->returns('id');
         $this->related->allows('getTable')->returns('relation');
-        $this->related->allows('qualifyColumn')->resolves(fn (string $column) => "relation.{$column}");
+        $this->related->allows('qualifyColumn')->resolves(fn (string $column): string => "relation.{$column}");
         $this->builder->allows('getModel')->returns($this->related);
         $parent = $parent ?: new EloquentMorphToModelStub;
 

@@ -9,8 +9,6 @@ class Description
 {
     /**
      * Create a new attribute instance.
-     *
-     * @param  string  $description
      */
     public function __construct(public string $description)
     {

@@ -7,12 +7,13 @@ use Illuminate\Support\Str;
 use ReflectionFunction;
 use ReflectionMethod;
 
+use function is_string;
+
 class RouteSignatureParameters
 {
     /**
      * Extract the route action's signature parameters.
      *
-     * @param  array  $action
      * @param  array  $conditions
      * @return array
      */
@@ -34,7 +35,7 @@ class RouteSignatureParameters
 
         return match (true) {
             ! empty($conditions['subClass']) => array_filter($parameters, fn ($p) => Reflector::isParameterSubclassOf($p, $conditions['subClass'])),
-            ! empty($conditions['backedEnum']) => array_filter($parameters, fn ($p) => Reflector::isParameterBackedEnumWithStringBackingType($p)),
+            ! empty($conditions['backedEnum']) => array_filter($parameters, Reflector::isParameterBackedEnumWithStringBackingType(...)),
             default => $parameters,
         };
     }

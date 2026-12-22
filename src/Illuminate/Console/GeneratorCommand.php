@@ -14,6 +14,10 @@ use Symfony\Component\Console\Completion\Suggestion;
 use Symfony\Component\Console\Input\InputArgument;
 use Symfony\Component\Finder\Finder;
 
+use function array_slice;
+use function dirname;
+use function sprintf;
+
 abstract class GeneratorCommand extends Command implements PromptsForMissingInput
 {
     use FindsAvailableModels;
@@ -460,7 +464,7 @@ abstract class GeneratorCommand extends Command implements PromptsForMissingInpu
         $name = strtolower($name);
 
         return (new Collection($this->reservedNames))
-            ->contains(fn ($reservedName) => strtolower($reservedName) === $name);
+            ->contains(fn ($reservedName): bool => strtolower($reservedName) === $name);
     }
 
     /**

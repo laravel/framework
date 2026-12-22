@@ -7,20 +7,12 @@ use Stringable;
 class AppendableAttributeValue implements Stringable
 {
     /**
-     * The attribute value.
-     *
-     * @var mixed
-     */
-    public $value;
-
-    /**
      * Create a new appendable attribute value.
      *
-     * @param  mixed  $value
+     * @param  mixed  $value  The attribute value.
      */
-    public function __construct($value)
+    public function __construct(public $value)
     {
-        $this->value = $value;
     }
 
     /**

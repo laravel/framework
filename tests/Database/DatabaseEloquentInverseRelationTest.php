@@ -75,7 +75,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
 
         $builder = Double::for(Builder::class);
         $builder->expects('getModel')->times(2)->returns(new HasInverseRelationRelatedStub());
-        $builder->expects('afterQuery')->with(Argument::satisfies(function (\Closure $callback) use ($parent) {
+        $builder->expects('afterQuery')->with(Argument::satisfies(function (\Closure $callback) use ($parent): bool {
             $relation = (new \ReflectionFunction($callback))->getClosureThis();
 
             return $relation instanceof HasInverseRelationStub && $relation->getParent() === $parent;
@@ -91,7 +91,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
 
         // Capture the callback so that we can manually call it.
         $afterQuery = null;
-        $builder->expects('afterQuery')->with(Argument::satisfies(function (\Closure $callback) use (&$afterQuery) {
+        $builder->expects('afterQuery')->with(Argument::satisfies(function (\Closure $callback) use (&$afterQuery): bool {
             return (bool) $afterQuery = $callback;
         }))->returns($builder);
 
@@ -121,7 +121,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
 
         // Capture the callback so that we can manually call it.
         $afterQuery = null;
-        $builder->expects('afterQuery')->with(Argument::satisfies(function (\Closure $callback) use (&$afterQuery) {
+        $builder->expects('afterQuery')->with(Argument::satisfies(function (\Closure $callback) use (&$afterQuery): bool {
             return (bool) $afterQuery = $callback;
         }))->returns($builder);
 
@@ -183,10 +183,10 @@ class DatabaseEloquentInverseRelationTest extends TestCase
     }
 
     #[DataProvider('guessedParentRelationsDataProvider')]
-    public function testGuessesInverseRelationBasedOnParent($guessedRelation)
+    public function testGuessesInverseRelationBasedOnParent(string $guessedRelation)
     {
         $related = Double::for(Model::class);
-        $related->allows('isRelation')->resolves(fn ($relation) => $relation === $guessedRelation);
+        $related->allows('isRelation')->resolves(fn ($relation): bool => $relation === $guessedRelation);
 
         $builder = Double::for(Builder::class);
         $builder->allows('getModel')->returns($related);
@@ -199,7 +199,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
     public function testGuessesPossibleInverseRelationBasedOnForeignKey()
     {
         $related = Double::for(Model::class);
-        $related->expects('isRelation')->resolves(fn ($relation) => $relation === 'test');
+        $related->expects('isRelation')->resolves(fn ($relation): bool => $relation === 'test');
 
         $builder = Double::for(Builder::class);
         $builder->expects('getModel')->times(3)->returns($related);
@@ -212,7 +212,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
     public function testGuessesRecursiveInverseRelationsIfRelatedIsSameClassAsParent()
     {
         $related = Double::for(Model::class);
-        $related->expects('isRelation')->times(4)->resolves(fn ($relation) => $relation === 'parent');
+        $related->expects('isRelation')->times(4)->resolves(fn ($relation): bool => $relation === 'parent');
 
         $parent = clone $related;
         $parent->expects('getForeignKey')->returns('recursive_parent_id');
@@ -227,10 +227,10 @@ class DatabaseEloquentInverseRelationTest extends TestCase
     }
 
     #[DataProvider('guessedParentRelationsDataProvider')]
-    public function testSetsGuessedInverseRelationBasedOnParent($guessedRelation)
+    public function testSetsGuessedInverseRelationBasedOnParent(string $guessedRelation)
     {
         $related = Double::for(Model::class);
-        $related->allows('isRelation')->resolves(fn ($relation) => $relation === $guessedRelation);
+        $related->allows('isRelation')->resolves(fn ($relation): bool => $relation === $guessedRelation);
 
         $builder = Double::for(Builder::class);
         $builder->allows('getModel')->returns($related);
@@ -244,7 +244,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
     public function testSetsRecursiveInverseRelationsIfRelatedIsSameClassAsParent()
     {
         $related = Double::for(Model::class);
-        $related->expects('isRelation')->times(5)->resolves(fn ($relation) => $relation === 'parent');
+        $related->expects('isRelation')->times(5)->resolves(fn ($relation): bool => $relation === 'parent');
 
         $parent = clone $related;
         $parent->expects('getForeignKey')->returns('recursive_parent_id');
@@ -262,7 +262,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
     public function testSetsGuessedInverseRelationBasedOnForeignKey()
     {
         $related = Double::for(Model::class);
-        $related->expects('isRelation')->times(2)->resolves(fn ($relation) => $relation === 'test');
+        $related->expects('isRelation')->times(2)->resolves(fn ($relation): bool => $relation === 'test');
 
         $builder = Double::for(Builder::class);
         $builder->expects('getModel')->times(4)->returns($related);
@@ -279,7 +279,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
         $parent = new HasInverseRelationParentStub();
         $relation = (new HasInverseRelationStub($builder, $parent))->inverse('test');
 
-        $models = array_map(fn () => new HasInverseRelationRelatedStub(), range(1, 6));
+        $models = array_map(fn (): HasInverseRelationRelatedStub => new HasInverseRelationRelatedStub(), range(1, 6));
         $relation->exposeApplyInverseRelationToCollection([
             $models[0],
             12345,
@@ -315,7 +315,7 @@ class HasInverseRelationParentStub extends Model
     protected static $unguarded = true;
     protected $primaryKey = 'id';
 
-    public function getForeignKey()
+    public function getForeignKey(): string
     {
         return 'parent_stub_id';
     }
@@ -326,7 +326,7 @@ class HasInverseRelationRelatedStub extends Model
     protected static $unguarded = true;
     protected $primaryKey = 'id';
 
-    public function getForeignKey()
+    public function getForeignKey(): string
     {
         return 'child_stub_id';
     }
@@ -350,18 +350,18 @@ class HasInverseRelationStub extends Relation
         $this->foreignKey ??= (new Stringable(class_basename($parent)))->snake()->finish('_id')->toString();
     }
 
-    public function getForeignKeyName()
+    public function getForeignKeyName(): ?string
     {
         return $this->foreignKey;
     }
 
     // None of these methods will actually be called - they're just needed to fill out `Relation`
-    public function match(array $models, Collection $results, $relation)
+    public function match(array $models, Collection $results, $relation): array
     {
         return $models;
     }
 
-    public function initRelation(array $models, $relation)
+    public function initRelation(array $models, $relation): array
     {
         return $models;
     }
@@ -371,12 +371,12 @@ class HasInverseRelationStub extends Relation
         return $this->query->get();
     }
 
-    public function addConstraints()
+    public function addConstraints(): void
     {
         //
     }
 
-    public function addEagerConstraints(array $models)
+    public function addEagerConstraints(array $models): void
     {
         //
     }

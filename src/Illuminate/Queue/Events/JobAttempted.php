@@ -2,6 +2,8 @@
 
 namespace Illuminate\Queue\Events;
 
+use function is_null;
+
 class JobAttempted
 {
     /**
@@ -24,8 +26,6 @@ class JobAttempted
 
     /**
      * Determine if the job completed with failing or an unhandled exception occurring.
-     *
-     * @return bool
      */
     public function successful(): bool
     {

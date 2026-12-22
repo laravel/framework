@@ -15,29 +15,29 @@ use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
 class EloquentMorphEagerLoadingTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('users', function (Blueprint $table) {
+        Schema::create('users', function (Blueprint $table): void {
             $table->increments('id');
             $table->softDeletes();
         });
 
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('post_id');
             $table->unsignedInteger('user_id');
         });
 
-        Schema::create('videos', function (Blueprint $table) {
+        Schema::create('videos', function (Blueprint $table): void {
             $table->increments('video_id');
         });
 
-        Schema::create('actions', function (Blueprint $table) {
+        Schema::create('actions', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('target_type');
             $table->integer('target_id');
         });
 
-        Schema::create('comments', function (Blueprint $table) {
+        Schema::create('comments', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('commentable_type');
             $table->integer('commentable_id');
@@ -57,10 +57,10 @@ class EloquentMorphEagerLoadingTest extends DatabaseTestCase
         (new Action)->target()->associate($user2)->save();
     }
 
-    public function testWithMorphLoading()
+    public function testWithMorphLoading(): void
     {
         $comments = Comment::query()
-            ->with(['commentable' => function (MorphTo $morphTo) {
+            ->with(['commentable' => function (MorphTo $morphTo): void {
                 $morphTo->morphWith([Post::class => ['user']]);
             }])
             ->get();
@@ -74,7 +74,7 @@ class EloquentMorphEagerLoadingTest extends DatabaseTestCase
         $this->assertInstanceOf(Video::class, $comments[1]->getRelation('commentable'));
     }
 
-    public function testWithMorphLoadingWithMorphMap()
+    public function testWithMorphLoadingWithMorphMap(): void
     {
         Relation::morphMap(['post' => Post::class]);
 
@@ -82,7 +82,7 @@ class EloquentMorphEagerLoadingTest extends DatabaseTestCase
 
         try {
             $comments = Comment::query()
-                ->with(['commentable' => function (MorphTo $morphTo) {
+                ->with(['commentable' => function (MorphTo $morphTo): void {
                     $morphTo->morphWith(['post' => ['user']]);
                 }])
                 ->orderBy('id')
@@ -95,10 +95,10 @@ class EloquentMorphEagerLoadingTest extends DatabaseTestCase
         }
     }
 
-    public function testWithMorphLoadingWithSingleRelation()
+    public function testWithMorphLoadingWithSingleRelation(): void
     {
         $comments = Comment::query()
-            ->with(['commentable' => function (MorphTo $morphTo) {
+            ->with(['commentable' => function (MorphTo $morphTo): void {
                 $morphTo->morphWith([Post::class => 'user']);
             }])
             ->get();
@@ -107,7 +107,7 @@ class EloquentMorphEagerLoadingTest extends DatabaseTestCase
         $this->assertTrue($comments[0]->commentable->relationLoaded('user'));
     }
 
-    public function testMorphLoadingMixedWithTrashedRelations()
+    public function testMorphLoadingMixedWithTrashedRelations(): void
     {
         $action = Action::query()
             ->with('target')
@@ -121,7 +121,7 @@ class EloquentMorphEagerLoadingTest extends DatabaseTestCase
         $this->assertInstanceOf(User::class, $action[1]->getRelation('target'));
     }
 
-    public function testMorphWithTrashedRelationLazyLoading()
+    public function testMorphWithTrashedRelationLazyLoading(): void
     {
         $deletedUser = User::forceCreate(['deleted_at' => Carbon::now()]);
 

@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Collection as EloquentCollection;
 use Illuminate\Database\Eloquent\Relations\Concerns\InteractsWithDictionary;
 
+use function is_null;
+
 /**
  * @template TRelatedModel of \Illuminate\Database\Eloquent\Model
  * @template TIntermediateModel of \Illuminate\Database\Eloquent\Model
@@ -24,7 +26,7 @@ class HasManyThrough extends HasOneOrManyThrough
      */
     public function one()
     {
-        return HasOneThrough::noConstraints(fn () => new HasOneThrough(
+        return HasOneThrough::noConstraints(fn (): HasOneThrough => new HasOneThrough(
             tap($this->getQuery(), fn (Builder $query) => $query->getQuery()->joins = []),
             $this->farParent,
             $this->throughParent,

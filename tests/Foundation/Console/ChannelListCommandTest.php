@@ -30,7 +30,7 @@ class ChannelListCommandTest extends TestCase
     public function testItListsRegisteredChannels(): void
     {
         $app = $this->makeApplication([
-            'orders.{order}' => fn () => true,
+            'orders.{order}' => fn (): bool => true,
         ]);
 
         $app->call('channel:list');

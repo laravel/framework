@@ -9,6 +9,8 @@ use Illuminate\Support\Traits\Dumpable;
 use Ramsey\Uuid\Uuid;
 use Symfony\Component\Uid\Ulid;
 
+use function is_string;
+
 class Carbon extends BaseCarbon
 {
     use Conditionable, Dumpable;

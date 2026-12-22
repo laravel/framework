@@ -21,7 +21,7 @@ class DatabaseEloquentMorphTest extends TestCase
         Relation::morphMap([], false);
     }
 
-    public function testMorphOneSetsProperConstraints()
+    public function testMorphOneSetsProperConstraints(): void
     {
         $relation = $this->getRelationWithRealQuery(MorphOne::class);
 
@@ -29,7 +29,7 @@ class DatabaseEloquentMorphTest extends TestCase
         $this->assertSame([EloquentMorphResetModelStub::class, 1], $relation->getBindings());
     }
 
-    public function testMorphOneEagerConstraintsAreProperlyAdded()
+    public function testMorphOneEagerConstraintsAreProperlyAdded(): void
     {
         $parent = new EloquentMorphResetModelStub;
         $parent->setKeyType('string');
@@ -49,7 +49,7 @@ class DatabaseEloquentMorphTest extends TestCase
      * Note that the tests are the exact same for morph many because the classes share this code...
      * Will still test to be safe.
      */
-    public function testMorphManySetsProperConstraints()
+    public function testMorphManySetsProperConstraints(): void
     {
         $relation = $this->getRelationWithRealQuery(MorphMany::class);
 
@@ -57,7 +57,7 @@ class DatabaseEloquentMorphTest extends TestCase
         $this->assertSame([EloquentMorphResetModelStub::class, 1], $relation->getBindings());
     }
 
-    public function testMorphManyEagerConstraintsAreProperlyAdded()
+    public function testMorphManyEagerConstraintsAreProperlyAdded(): void
     {
         $relation = $this->getRelationWithRealQuery(MorphMany::class);
 

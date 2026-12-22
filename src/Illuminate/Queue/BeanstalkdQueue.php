@@ -13,57 +13,26 @@ use Pheanstalk\Values\JobId;
 use Pheanstalk\Values\TubeName;
 
 use function Illuminate\Support\enum_value;
+use function is_object;
 
 class BeanstalkdQueue extends Queue implements QueueContract
 {
     /**
-     * The Pheanstalk instance.
-     *
-     * @var \Pheanstalk\Contract\PheanstalkManagerInterface&\Pheanstalk\Contract\PheanstalkPublisherInterface&\Pheanstalk\Contract\PheanstalkSubscriberInterface
-     */
-    protected $pheanstalk;
-
-    /**
-     * The name of the default tube.
-     *
-     * @var string
-     */
-    protected $default;
-
-    /**
-     * The "time to run" for all pushed jobs.
-     *
-     * @var int
-     */
-    protected $timeToRun;
-
-    /**
-     * The maximum number of seconds to block for a job.
-     *
-     * @var int
-     */
-    protected $blockFor;
-
-    /**
      * Create a new Beanstalkd queue instance.
      *
-     * @param  \Pheanstalk\Contract\PheanstalkManagerInterface&\Pheanstalk\Contract\PheanstalkPublisherInterface&\Pheanstalk\Contract\PheanstalkSubscriberInterface  $pheanstalk
-     * @param  string  $default
-     * @param  int  $timeToRun
-     * @param  int  $blockFor
+     * @param  \Pheanstalk\Contract\PheanstalkManagerInterface&\Pheanstalk\Contract\PheanstalkPublisherInterface&\Pheanstalk\Contract\PheanstalkSubscriberInterface  $pheanstalk  The Pheanstalk instance.
+     * @param  string  $default  The name of the default tube.
+     * @param  int  $timeToRun  The "time to run" for all pushed jobs.
+     * @param  int  $blockFor  The maximum number of seconds to block for a job.
      * @param  bool  $dispatchAfterCommit
      */
     public function __construct(
-        $pheanstalk,
-        $default,
-        $timeToRun,
-        $blockFor = 0,
+        protected $pheanstalk,
+        protected $default,
+        protected $timeToRun,
+        protected $blockFor = 0,
         $dispatchAfterCommit = false,
     ) {
-        $this->default = $default;
-        $this->blockFor = $blockFor;
-        $this->timeToRun = $timeToRun;
-        $this->pheanstalk = $pheanstalk;
         $this->dispatchAfterCommit = $dispatchAfterCommit;
     }
 
@@ -159,7 +128,6 @@ class BeanstalkdQueue extends Queue implements QueueContract
      * Get the pending jobs for the given queue.
      *
      * @param  \UnitEnum|string|null  $queue
-     * @return \Illuminate\Support\Collection
      */
     public function pendingJobs($queue = null): Collection
     {
@@ -170,7 +138,6 @@ class BeanstalkdQueue extends Queue implements QueueContract
      * Get the delayed jobs for the given queue.
      *
      * @param  \UnitEnum|string|null  $queue
-     * @return \Illuminate\Support\Collection
      */
     public function delayedJobs($queue = null): Collection
     {
@@ -181,7 +148,6 @@ class BeanstalkdQueue extends Queue implements QueueContract
      * Get the reserved jobs for the given queue.
      *
      * @param  \UnitEnum|string|null  $queue
-     * @return \Illuminate\Support\Collection
      */
     public function reservedJobs($queue = null): Collection
     {
@@ -190,8 +156,6 @@ class BeanstalkdQueue extends Queue implements QueueContract
 
     /**
      * Get all pending jobs across every queue.
-     *
-     * @return \Illuminate\Support\Collection
      */
     public function allPendingJobs(): Collection
     {
@@ -200,8 +164,6 @@ class BeanstalkdQueue extends Queue implements QueueContract
 
     /**
      * Get all delayed jobs across every queue.
-     *
-     * @return \Illuminate\Support\Collection
      */
     public function allDelayedJobs(): Collection
     {
@@ -210,8 +172,6 @@ class BeanstalkdQueue extends Queue implements QueueContract
 
     /**
      * Get all reserved jobs across every queue.
-     *
-     * @return \Illuminate\Support\Collection
      */
     public function allReservedJobs(): Collection
     {
@@ -256,7 +216,6 @@ class BeanstalkdQueue extends Queue implements QueueContract
      *
      * @param  string  $payload
      * @param  \UnitEnum|string|null  $queue
-     * @param  array  $options
      * @return mixed
      */
     public function pushRaw($payload, $queue = null, array $options = [])

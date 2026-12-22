@@ -24,7 +24,6 @@ class MySqlProcessor extends Processor
     /**
      * Process an  "insert get ID" query.
      *
-     * @param  \Illuminate\Database\Query\Builder  $query
      * @param  string  $sql
      * @param  array  $values
      * @param  string|null  $sequence
@@ -42,7 +41,7 @@ class MySqlProcessor extends Processor
     /** @inheritDoc */
     public function processColumns($results)
     {
-        return array_map(function ($result) {
+        return array_map(function ($result): array {
             $result = (object) $result;
 
             return [
@@ -69,7 +68,7 @@ class MySqlProcessor extends Processor
     /** @inheritDoc */
     public function processIndexes($results)
     {
-        return array_map(function ($result) {
+        return array_map(function ($result): array {
             $result = (object) $result;
 
             return [
@@ -85,7 +84,7 @@ class MySqlProcessor extends Processor
     /** @inheritDoc */
     public function processForeignKeys($results)
     {
-        return array_map(function ($result) {
+        return array_map(function ($result): array {
             $result = (object) $result;
 
             return [

@@ -6,7 +6,7 @@
 if (! function_exists('mercure_publish')) {
     function mercure_publish(string|array $topics, string $data = '', bool $private = false, ?string $id = null, ?string $type = null, ?int $retry = null): string
     {
-        $GLOBALS['mercure_published'][] = compact('topics', 'data', 'private', 'id', 'type', 'retry');
+        $GLOBALS['mercure_published'][] = ['topics' => $topics, 'data' => $data, 'private' => $private, 'id' => $id, 'type' => $type, 'retry' => $retry];
 
         return 'urn:uuid:00000000-0000-0000-0000-000000000000';
     }

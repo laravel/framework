@@ -9,12 +9,17 @@ use Illuminate\Support\Collection;
 use Illuminate\Support\Str;
 use InvalidArgumentException;
 
+use function in_array;
+use function is_array;
+use function is_callable;
+use function is_null;
+use function is_string;
+
 class AsCollection implements Castable
 {
     /**
      * Get the caster class to use when casting from / to this cast target.
      *
-     * @param  array  $arguments
      * @return \Illuminate\Contracts\Database\Eloquent\CastsAttributes<\Illuminate\Support\Collection<array-key, mixed>, iterable>
      *
      * @throws \InvalidArgumentException

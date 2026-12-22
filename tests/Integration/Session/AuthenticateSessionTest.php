@@ -14,6 +14,8 @@ use Orchestra\Testbench\Attributes\WithMigration;
 use Orchestra\Testbench\Factories\UserFactory;
 use Orchestra\Testbench\TestCase;
 
+use function is_null;
+
 #[WithMigration]
 #[WithConfig('app.key', 'base64:IUHRqAQ99pZ0A1MPjbuv1D6ff3jxv0GIvS2qIW4JNU4=')]
 class AuthenticateSessionTest extends TestCase
@@ -22,17 +24,17 @@ class AuthenticateSessionTest extends TestCase
 
     protected function tearDown(): void
     {
-        AuthenticateSession::redirectUsing(fn () => null);
+        AuthenticateSession::redirectUsing(fn (): null => null);
 
         parent::tearDown();
     }
 
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         $app['config']->set('auth.guards.legacy', ['driver' => 'legacy-session', 'provider' => 'users']);
         $app['config']->set('auth.providers.users.model', User::class);
 
-        Auth::extend('legacy-session', fn ($app, $name, $config) => new LegacySessionGuard(
+        Auth::extend('legacy-session', fn ($app, $name, $config): LegacySessionGuard => new LegacySessionGuard(
             $name, Auth::createUserProvider($config['provider']), $app['session.store']
         ));
 
@@ -50,33 +52,33 @@ class AuthenticateSessionTest extends TestCase
         });
     }
 
-    protected function defineRoutes($router)
+    protected function defineRoutes($router): void
     {
-        $router->get('login', fn () => 'login')->name('login');
-        $router->get('without-session', fn () => 'ok')->middleware(AuthenticateSession::class);
-        $router->get('protected', fn () => 'ok')->middleware(['web', AuthenticateSession::class]);
+        $router->get('login', fn (): string => 'login')->name('login');
+        $router->get('without-session', fn (): string => 'ok')->middleware(AuthenticateSession::class);
+        $router->get('protected', fn (): string => 'ok')->middleware(['web', AuthenticateSession::class]);
     }
 
-    public function testItPassesThroughWithoutASession()
+    public function testItPassesThroughWithoutASession(): void
     {
         $this->actingAs(UserFactory::new()->create());
 
         $this->get('without-session')->assertOk();
     }
 
-    public function testItPassesThroughForGuests()
+    public function testItPassesThroughForGuests(): void
     {
         $this->get('protected')->assertOk()->assertSessionMissing('password_hash_web');
     }
 
-    public function testItPassesThroughForUsersWithoutAPassword()
+    public function testItPassesThroughForUsersWithoutAPassword(): void
     {
         $this->actingAs(UserFactory::new()->make(['password' => null]));
 
         $this->get('protected')->assertOk()->assertSessionMissing('password_hash_web');
     }
 
-    public function testItStoresThePasswordHashInTheSession()
+    public function testItStoresThePasswordHashInTheSession(): void
     {
         $user = UserFactory::new()->create();
 
@@ -85,7 +87,7 @@ class AuthenticateSessionTest extends TestCase
             ->assertSessionHas('password_hash_web', $this->hashFor($user));
     }
 
-    public function testItKeepsTheSessionWhenThePasswordHashMatches()
+    public function testItKeepsTheSessionWhenThePasswordHashMatches(): void
     {
         $user = UserFactory::new()->create();
 
@@ -96,7 +98,7 @@ class AuthenticateSessionTest extends TestCase
             ->assertSessionHas(['password_hash_web' => $this->hashFor($user), 'a' => '1']);
     }
 
-    public function testItLogsOutWhenThePasswordHashDoesNotMatch()
+    public function testItLogsOutWhenThePasswordHashDoesNotMatch(): void
     {
         $user = UserFactory::new()->create();
 
@@ -110,12 +112,12 @@ class AuthenticateSessionTest extends TestCase
         $this->assertGuest();
     }
 
-    public function testItRedirectsUsingTheConfiguredCallback()
+    public function testItRedirectsUsingTheConfiguredCallback(): void
     {
         // The default redirect is registered once the HTTP kernel is resolved...
         $this->app->make(Kernel::class);
 
-        AuthenticateSession::redirectUsing(fn () => '/i-wanna-go-home');
+        AuthenticateSession::redirectUsing(fn (): string => '/i-wanna-go-home');
 
         $user = UserFactory::new()->create();
 
@@ -125,7 +127,7 @@ class AuthenticateSessionTest extends TestCase
             ->assertRedirect('/i-wanna-go-home');
     }
 
-    public function testItAcceptsAValidRememberCookie()
+    public function testItAcceptsAValidRememberCookie(): void
     {
         $user = UserFactory::new()->create();
 
@@ -138,7 +140,7 @@ class AuthenticateSessionTest extends TestCase
         $this->assertTrue(Auth::guard()->viaRemember());
     }
 
-    public function testItLogsOutWhenTheRememberedSessionHashDoesNotMatch()
+    public function testItLogsOutWhenTheRememberedSessionHashDoesNotMatch(): void
     {
         $user = UserFactory::new()->create();
 
@@ -150,7 +152,7 @@ class AuthenticateSessionTest extends TestCase
             ->assertSessionMissing('a');
     }
 
-    public function testItIgnoresARememberCookieWithAStaleHash()
+    public function testItIgnoresARememberCookieWithAStaleHash(): void
     {
         $user = UserFactory::new()->create();
 
@@ -164,7 +166,7 @@ class AuthenticateSessionTest extends TestCase
         $this->assertGuest();
     }
 
-    public function testItLogsOutWhenACustomGuardRemembersTheUserWithoutCheckingTheCookieHash()
+    public function testItLogsOutWhenACustomGuardRemembersTheUserWithoutCheckingTheCookieHash(): void
     {
         $user = UserFactory::new()->create();
 
@@ -180,7 +182,7 @@ class AuthenticateSessionTest extends TestCase
             ->assertSessionMissing('a');
     }
 
-    public function testItUpgradesTheOldFormatPasswordHash()
+    public function testItUpgradesTheOldFormatPasswordHash(): void
     {
         $user = UserFactory::new()->create();
 
@@ -192,7 +194,7 @@ class AuthenticateSessionTest extends TestCase
             ->assertSessionHas(['password_hash_web' => $this->hashFor($user), 'a' => '1']);
     }
 
-    public function testItSupportsGuardsWithoutPasswordHashing()
+    public function testItSupportsGuardsWithoutPasswordHashing(): void
     {
         $user = UserFactory::new()->create();
 
@@ -220,7 +222,7 @@ class AuthenticateSessionTest extends TestCase
 
 class LegacySessionGuard extends SessionGuard
 {
-    public function hashPasswordForCookie($passwordHash)
+    public function hashPasswordForCookie($passwordHash): never
     {
         throw new BadMethodCallException;
     }

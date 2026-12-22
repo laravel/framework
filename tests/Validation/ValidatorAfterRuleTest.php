@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 class ValidatorAfterRuleTest extends TestCase
 {
-    public function testAfterAcceptsArrayOfRules()
+    public function testAfterAcceptsArrayOfRules(): void
     {
         $validator = new Validator(new Translator(new ArrayLoader, 'en'), [], []);
 
@@ -29,7 +29,7 @@ class ValidatorAfterRuleTest extends TestCase
 
 class InvokableAfterRule
 {
-    public function __invoke($validator)
+    public function __invoke($validator): void
     {
         $validator->errors()->add('invokableAfterRule', 'true');
     }
@@ -37,12 +37,12 @@ class InvokableAfterRule
 
 class AfterMethodRule
 {
-    public function __invoke()
+    public function __invoke(): void
     {
         //
     }
 
-    public function after($validator)
+    public function after($validator): void
     {
         $validator->errors()->add('afterMethodRule', 'true');
     }

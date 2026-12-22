@@ -4,6 +4,8 @@ namespace Illuminate\Database\Eloquent\Concerns;
 
 use Illuminate\Database\Eloquent\ModelNotFoundException;
 
+use function in_array;
+
 trait HasUniqueStringIds
 {
     /**
@@ -17,7 +19,6 @@ trait HasUniqueStringIds
      * Determine if given key is valid.
      *
      * @param  mixed  $value
-     * @return bool
      */
     abstract protected function isValidUniqueId($value): bool;
 
@@ -103,6 +104,6 @@ trait HasUniqueStringIds
      */
     protected function handleInvalidUniqueId($value, $field)
     {
-        throw (new ModelNotFoundException)->setModel(get_class($this), $value);
+        throw (new ModelNotFoundException)->setModel($this::class, $value);
     }
 }

@@ -9,10 +9,10 @@ use Illuminate\Support\Facades\Schema;
 
 class DatabaseEloquentPostgresIntegrationTest extends PostgresTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
         if (! Schema::hasTable('database_eloquent_postgres_integration_users')) {
-            Schema::create('database_eloquent_postgres_integration_users', function (Blueprint $table) {
+            Schema::create('database_eloquent_postgres_integration_users', function (Blueprint $table): void {
                 $table->id();
                 $table->string('name')->nullable();
                 $table->string('email')->unique();
@@ -21,12 +21,12 @@ class DatabaseEloquentPostgresIntegrationTest extends PostgresTestCase
         }
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         Schema::drop('database_eloquent_postgres_integration_users');
     }
 
-    public function testCreateOrFirst()
+    public function testCreateOrFirst(): void
     {
         $user1 = DatabaseEloquentPostgresIntegrationUser::createOrFirst(['email' => 'taylorotwell@gmail.com']);
 
@@ -59,11 +59,11 @@ class DatabaseEloquentPostgresIntegrationTest extends PostgresTestCase
         $this->assertSame('Nuno Maduro', $user4->name);
     }
 
-    public function testCreateOrFirstWithinTransaction()
+    public function testCreateOrFirstWithinTransaction(): void
     {
         $user1 = DatabaseEloquentPostgresIntegrationUser::create(['email' => 'taylor@laravel.com']);
 
-        DB::transaction(function () use ($user1) {
+        DB::transaction(function () use ($user1): void {
             $user2 = DatabaseEloquentPostgresIntegrationUser::createOrFirst(
                 ['email' => 'taylor@laravel.com'],
                 ['name' => 'Taylor Otwell']

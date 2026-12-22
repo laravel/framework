@@ -38,9 +38,7 @@ class ConnectionResolver implements ConnectionResolverInterface
      */
     public function connection($name = null)
     {
-        if (is_null($name)) {
-            $name = $this->getDefaultConnection();
-        }
+        $name ??= $this->getDefaultConnection();
 
         return $this->connections[$name];
     }
@@ -49,7 +47,6 @@ class ConnectionResolver implements ConnectionResolverInterface
      * Add a connection to the resolver.
      *
      * @param  string  $name
-     * @param  \Illuminate\Database\ConnectionInterface  $connection
      * @return void
      */
     public function addConnection($name, ConnectionInterface $connection)

@@ -13,16 +13,16 @@ class EloquentCastTest extends MySqlTestCase
 {
     protected $driver = 'mysql';
 
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('users', function ($table) {
+        Schema::create('users', function ($table): void {
             $table->increments('id');
             $table->string('email')->unique();
             $table->integer('created_at');
             $table->integer('updated_at');
         });
 
-        Schema::create('users_nullable_timestamps', function ($table) {
+        Schema::create('users_nullable_timestamps', function ($table): void {
             $table->increments('id');
             $table->string('email')->unique();
             $table->timestamp('created_at')->nullable();
@@ -30,12 +30,12 @@ class EloquentCastTest extends MySqlTestCase
         });
     }
 
-    protected function destroyDatabaseMigrations()
+    protected function destroyDatabaseMigrations(): void
     {
         Schema::drop('users');
     }
 
-    public function testItCastTimestampsCreatedByTheBuilderWhenTimeHasNotPassed()
+    public function testItCastTimestampsCreatedByTheBuilderWhenTimeHasNotPassed(): void
     {
         Carbon::setTestNow($now = Carbon::now());
         $createdAt = $now->getTimestamp();
@@ -78,7 +78,7 @@ class EloquentCastTest extends MySqlTestCase
         $this->assertSame($createdAt, $mutatorUser->fresh()->updated_at->getTimestamp());
     }
 
-    public function testItCastTimestampsCreatedByTheBuilderWhenTimeHasPassed()
+    public function testItCastTimestampsCreatedByTheBuilderWhenTimeHasPassed(): void
     {
         Carbon::setTestNow($now = Carbon::now());
         $createdAt = $now->getTimestamp();
@@ -124,7 +124,7 @@ class EloquentCastTest extends MySqlTestCase
         $this->assertSame($updatedAt, $mutatorUser->fresh()->updated_at->getTimestamp());
     }
 
-    public function testItCastTimestampsUpdatedByAMutator()
+    public function testItCastTimestampsUpdatedByAMutator(): void
     {
         Carbon::setTestNow($now = Carbon::now());
 

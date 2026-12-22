@@ -122,14 +122,14 @@ class RequestValidationTest extends TestCase
 
         $request = Request::create('/', 'POST', ['files' => 'x'], [], ['files' => [$file]]);
 
-        // Input still takes precedence over files with the same key...
-        $this->assertSame('x', $request->all()['files']);
+        // Nested files take precedence over scalar input with the same key...
+        $this->assertInstanceOf(UploadedFile::class, $request->all()['files'][0]);
 
         try {
             $request->validate(['files.*' => 'required|file|mimes:jpg,png']);
             $this->fail('Expected ValidationException for input shadowing uploaded files.');
         } catch (ValidationException $e) {
-            $this->assertSame(['files' => ['The files failed to upload.']], $e->errors());
+            $this->assertSame(['The files failed to upload.'], $e->errors()['files']);
         }
     }
 
@@ -202,7 +202,7 @@ class RequestValidationTest extends TestCase
             $request->validateResolved();
             $this->fail('Expected ValidationException for input shadowing uploaded files.');
         } catch (ValidationException $e) {
-            $this->assertSame(['files' => ['The files failed to upload.']], $e->errors());
+            $this->assertSame(['The files failed to upload.'], $e->errors()['files']);
         }
     }
 
@@ -225,8 +225,27 @@ class RequestValidationTest extends TestCase
                 $callback();
                 $this->fail('Expected ValidationException for input shadowing uploaded files.');
             } catch (ValidationException $e) {
-                $this->assertSame(['files' => ['The files failed to upload.']], $e->errors());
+                $this->assertSame(['The files failed to upload.'], $e->errors()['files']);
             }
+        }
+    }
+
+    public function testValidateNullableNestedFileWithNonEmptyScalarInputFails(): void
+    {
+        $file = new SymfonyUploadedFile(__FILE__, 'avatar.jpg');
+
+        $request = Request::create('/', 'POST', ['user' => '1'], [], [
+            'user' => ['avatar' => $file],
+        ]);
+
+        $validationData = $request->all();
+        $this->assertInstanceOf(UploadedFile::class, $validationData['user']['avatar']);
+
+        try {
+            $request->validate(['user.avatar' => 'nullable|image']);
+            $this->fail('Expected ValidationException for file that is not an image');
+        } catch (ValidationException $e) {
+            $this->assertArrayHasKey('user.avatar', $e->errors());
         }
     }
 }

@@ -3,6 +3,8 @@
 namespace Illuminate\Tests\Integration\Database\EloquentModelRelationAutoloadTest;
 
 use DB;
+use Illuminate\Cache\ArrayStore;
+use Illuminate\Cache\Repository;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
@@ -13,36 +15,36 @@ use Illuminate\Tests\Integration\Database\DatabaseTestCase;
 
 class EloquentModelRelationAutoloadTest extends DatabaseTestCase
 {
-    protected function afterRefreshingDatabase()
+    protected function afterRefreshingDatabase(): void
     {
-        Schema::create('tags', function (Blueprint $table) {
+        Schema::create('tags', function (Blueprint $table): void {
             $table->increments('id');
             $table->string('name')->nullable();
             $table->string('status')->nullable();
             $table->unsignedInteger('post_id')->nullable();
         });
 
-        Schema::create('posts', function (Blueprint $table) {
+        Schema::create('posts', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('videos', function (Blueprint $table) {
+        Schema::create('videos', function (Blueprint $table): void {
             $table->increments('id');
         });
 
-        Schema::create('comments', function (Blueprint $table) {
+        Schema::create('comments', function (Blueprint $table): void {
             $table->increments('id');
             $table->unsignedInteger('parent_id')->nullable();
             $table->morphs('commentable');
         });
 
-        Schema::create('likes', function (Blueprint $table) {
+        Schema::create('likes', function (Blueprint $table): void {
             $table->increments('id');
             $table->morphs('likeable');
         });
     }
 
-    public function testRelationAutoloadForCollection()
+    public function testRelationAutoloadForCollection(): void
     {
         $post1 = Post::create();
         $comment1 = $post1->comments()->create(['parent_id' => null]);
@@ -75,7 +77,7 @@ class EloquentModelRelationAutoloadTest extends DatabaseTestCase
         DB::disableQueryLog();
     }
 
-    public function testRelationAutoloadForSingleModel()
+    public function testRelationAutoloadForSingleModel(): void
     {
         $post = Post::create();
         $comment1 = $post->comments()->create(['parent_id' => null]);
@@ -100,7 +102,7 @@ class EloquentModelRelationAutoloadTest extends DatabaseTestCase
         DB::disableQueryLog();
     }
 
-    public function testRelationAutoloadWithSerialization()
+    public function testRelationAutoloadWithSerialization(): void
     {
         Model::automaticallyEagerLoadRelationships();
 
@@ -127,7 +129,63 @@ class EloquentModelRelationAutoloadTest extends DatabaseTestCase
         DB::disableQueryLog();
     }
 
-    public function testRelationAutoloadChainLoadsModelsOfTheGivenClass()
+    public function testRelationAutoloadForCachedCollection(): void
+    {
+        Model::automaticallyEagerLoadRelationships();
+
+        foreach (range(1, 3) as $ignored) {
+            Post::create()->comments()->create(['parent_id' => null]);
+        }
+
+        $cache = new Repository(new ArrayStore(serializesValues: true));
+
+        $cache->forever('posts', Post::get());
+
+        $posts = $cache->get('posts');
+
+        DB::enableQueryLog();
+
+        foreach ($posts as $post) {
+            $this->assertCount(1, $post->comments);
+        }
+
+        $this->assertCount(1, DB::getQueryLog());
+
+        Model::automaticallyEagerLoadRelationships(false);
+
+        DB::disableQueryLog();
+    }
+
+    public function testNestedRelationAutoloadForCachedCollection(): void
+    {
+        Model::automaticallyEagerLoadRelationships();
+
+        foreach (range(1, 3) as $ignored) {
+            Post::create()->comments()->create(['parent_id' => null])->likes()->create();
+        }
+
+        $cache = new Repository(new ArrayStore(serializesValues: true));
+
+        $cache->forever('posts', Post::with('comments')->get());
+
+        $posts = $cache->get('posts');
+
+        DB::enableQueryLog();
+
+        foreach ($posts as $post) {
+            foreach ($post->comments as $comment) {
+                $this->assertCount(1, $comment->likes);
+            }
+        }
+
+        $this->assertCount(1, DB::getQueryLog());
+
+        Model::automaticallyEagerLoadRelationships(false);
+
+        DB::disableQueryLog();
+    }
+
+    public function testRelationAutoloadChainLoadsModelsOfTheGivenClass(): void
     {
         $post = Post::create();
         $comment = $post->comments()->create(['parent_id' => null]);
@@ -146,7 +204,7 @@ class EloquentModelRelationAutoloadTest extends DatabaseTestCase
         $this->assertCount(2, $posts[0]->comments[0]->likes);
     }
 
-    public function testRelationAutoloadChainSkipsNonModelRelationValues()
+    public function testRelationAutoloadChainSkipsNonModelRelationValues(): void
     {
         $post = Post::create();
         $comment = $post->comments()->create(['parent_id' => null]);
@@ -172,11 +230,11 @@ class EloquentModelRelationAutoloadTest extends DatabaseTestCase
         $this->assertFalse($paginator->items()[0]->relationLoaded('likes'));
     }
 
-    public function testRelationAutoloadWithCircularRelations()
+    public function testRelationAutoloadWithCircularRelations(): void
     {
         $post = Post::create();
         $comment1 = $post->comments()->create(['parent_id' => null]);
-        $comment2 = $post->comments()->create(['parent_id' => $comment1->id]);
+        $post->comments()->create(['parent_id' => $comment1->id]);
         $post->likes()->create();
 
         DB::enableQueryLog();
@@ -192,13 +250,13 @@ class EloquentModelRelationAutoloadTest extends DatabaseTestCase
         DB::disableQueryLog();
     }
 
-    public function testRelationAutoloadWithChaperoneRelations()
+    public function testRelationAutoloadWithChaperoneRelations(): void
     {
         Model::automaticallyEagerLoadRelationships();
 
         $post = Post::create();
         $comment1 = $post->comments()->create(['parent_id' => null]);
-        $comment2 = $post->comments()->create(['parent_id' => $comment1->id]);
+        $post->comments()->create(['parent_id' => $comment1->id]);
         $post->likes()->create();
 
         DB::enableQueryLog();
@@ -214,32 +272,32 @@ class EloquentModelRelationAutoloadTest extends DatabaseTestCase
         DB::disableQueryLog();
     }
 
-    public function testRelationAutoloadVariousNestedMorphRelations()
+    public function testRelationAutoloadVariousNestedMorphRelations(): void
     {
-        tap(Post::create(), function ($post) {
+        tap(Post::create(), function ($post): void {
             $post->likes()->create();
             $post->comments()->create();
-            tap($post->comments()->create(), function ($comment) {
+            tap($post->comments()->create(), function ($comment): void {
                 $comment->likes()->create();
                 $comment->likes()->create();
             });
         });
 
-        tap(Post::create(), function ($post) {
+        tap(Post::create(), function ($post): void {
             $post->likes()->create();
-            tap($post->comments()->create(), function ($comment) {
+            tap($post->comments()->create(), function ($comment): void {
                 $comment->likes()->create();
             });
         });
 
-        tap(Video::create(), function ($video) {
-            tap($video->comments()->create(), function ($comment) {
+        tap(Video::create(), function ($video): void {
+            tap($video->comments()->create(), function ($comment): void {
                 $comment->likes()->create();
             });
         });
 
-        tap(Video::create(), function ($video) {
-            tap($video->comments()->create(), function ($comment) {
+        tap(Video::create(), function ($video): void {
+            tap($video->comments()->create(), function ($comment): void {
                 $comment->likes()->create();
             });
         });
@@ -270,7 +328,7 @@ class EloquentModelRelationAutoloadTest extends DatabaseTestCase
         DB::disableQueryLog();
     }
 
-    public function testRelationAutoloadWorksOnFactoryMake()
+    public function testRelationAutoloadWorksOnFactoryMake(): void
     {
         Model::automaticallyEagerLoadRelationships();
 
@@ -294,7 +352,7 @@ class TagFactory extends Factory
 {
     protected $model = Tag::class;
 
-    public function definition()
+    public function definition(): array
     {
         return [];
     }
@@ -308,9 +366,9 @@ class Tag extends Model
 
     protected $guarded = [];
 
-    protected static function booted()
+    protected static function booted(): void
     {
-        static::creating(function ($model) {
+        static::creating(function ($model): void {
             if ($model->post->shouldApplyStatus()) {
                 $model->status = 'Todo';
             }
@@ -354,7 +412,7 @@ class Post extends Model
 {
     public $timestamps = false;
 
-    public function shouldApplyStatus()
+    public function shouldApplyStatus(): bool
     {
         return false;
     }

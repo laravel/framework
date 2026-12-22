@@ -27,6 +27,9 @@ use RuntimeException;
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpKernel\Exception\UnauthorizedHttpException;
 
+use function is_null;
+use function is_string;
+
 class SessionGuard implements StatefulGuard, SupportsBasicAuth
 {
     use GuardHelpers, Macroable;
@@ -35,8 +38,6 @@ class SessionGuard implements StatefulGuard, SupportsBasicAuth
      * The name of the guard. Typically "web".
      *
      * Corresponds to guard name in authentication configuration.
-     *
-     * @var string
      */
     public readonly string $name;
 
@@ -135,13 +136,6 @@ class SessionGuard implements StatefulGuard, SupportsBasicAuth
      * Create a new authentication guard.
      *
      * @param  string  $name
-     * @param  \Illuminate\Contracts\Auth\UserProvider  $provider
-     * @param  \Illuminate\Contracts\Session\Session  $session
-     * @param  \Symfony\Component\HttpFoundation\Request|null  $request
-     * @param  \Illuminate\Support\Timebox|null  $timebox
-     * @param  bool  $rehashOnLogin
-     * @param  int  $timeboxDuration
-     * @param  string|null  $hashKey
      */
     public function __construct(
         $name,
@@ -279,7 +273,6 @@ class SessionGuard implements StatefulGuard, SupportsBasicAuth
     /**
      * Log a user into the application without sessions or cookies.
      *
-     * @param  array  $credentials
      * @return bool
      */
     public function once(#[\SensitiveParameter] array $credentials = [])
@@ -319,7 +312,6 @@ class SessionGuard implements StatefulGuard, SupportsBasicAuth
     /**
      * Validate a user's credentials.
      *
-     * @param  array  $credentials
      * @return bool
      */
     public function validate(#[\SensitiveParameter] array $credentials = [])
@@ -383,7 +375,6 @@ class SessionGuard implements StatefulGuard, SupportsBasicAuth
     /**
      * Attempt to authenticate using basic authentication.
      *
-     * @param  \Symfony\Component\HttpFoundation\Request  $request
      * @param  string  $field
      * @param  array  $extraConditions
      * @return bool
@@ -402,7 +393,6 @@ class SessionGuard implements StatefulGuard, SupportsBasicAuth
     /**
      * Get the credential array for an HTTP Basic request.
      *
-     * @param  \Symfony\Component\HttpFoundation\Request  $request
      * @param  string  $field
      * @return array
      */
@@ -426,13 +416,12 @@ class SessionGuard implements StatefulGuard, SupportsBasicAuth
     /**
      * Attempt to authenticate a user using the given credentials.
      *
-     * @param  array  $credentials
      * @param  bool  $remember
      * @return bool
      */
     public function attempt(#[\SensitiveParameter] array $credentials = [], $remember = false)
     {
-        return $this->timebox->call(function ($timebox) use ($credentials, $remember) {
+        return $this->timebox->call(function ($timebox) use ($credentials, $remember): bool {
             $this->fireAttemptEvent($credentials, $remember);
 
             $this->lastAttempted = $user = $this->provider->retrieveByCredentials($credentials);
@@ -462,14 +451,13 @@ class SessionGuard implements StatefulGuard, SupportsBasicAuth
     /**
      * Attempt to authenticate a user with credentials and additional callbacks.
      *
-     * @param  array  $credentials
      * @param  array|callable|null  $callbacks
      * @param  bool  $remember
      * @return bool
      */
     public function attemptWhen(#[\SensitiveParameter] array $credentials = [], $callbacks = null, $remember = false)
     {
-        return $this->timebox->call(function ($timebox) use ($credentials, $callbacks, $remember) {
+        return $this->timebox->call(function ($timebox) use ($credentials, $callbacks, $remember): bool {
             $this->fireAttemptEvent($credentials, $remember);
 
             $this->lastAttempted = $user = $this->provider->retrieveByCredentials($credentials);
@@ -515,7 +503,6 @@ class SessionGuard implements StatefulGuard, SupportsBasicAuth
      * Determine if the user should login by executing the given callbacks.
      *
      * @param  array|callable|null  $callbacks
-     * @param  \Illuminate\Contracts\Auth\Authenticatable  $user
      * @return bool
      */
     protected function shouldLogin($callbacks, AuthenticatableContract $user)
@@ -532,8 +519,6 @@ class SessionGuard implements StatefulGuard, SupportsBasicAuth
     /**
      * Rehash the user's password if enabled and required.
      *
-     * @param  \Illuminate\Contracts\Auth\Authenticatable  $user
-     * @param  array  $credentials
      * @return void
      */
     protected function rehashPasswordIfRequired(AuthenticatableContract $user, #[\SensitiveParameter] array $credentials)
@@ -564,7 +549,6 @@ class SessionGuard implements StatefulGuard, SupportsBasicAuth
     /**
      * Log a user into the application.
      *
-     * @param  \Illuminate\Contracts\Auth\Authenticatable  $user
      * @param  bool  $remember
      * @return void
      */
@@ -613,7 +597,6 @@ class SessionGuard implements StatefulGuard, SupportsBasicAuth
     /**
      * Create a new "remember me" token for the user if one doesn't already exist.
      *
-     * @param  \Illuminate\Contracts\Auth\Authenticatable  $user
      * @return void
      */
     protected function ensureRememberTokenIsSet(AuthenticatableContract $user)
@@ -626,7 +609,6 @@ class SessionGuard implements StatefulGuard, SupportsBasicAuth
     /**
      * Queue the recaller cookie into the cookie jar.
      *
-     * @param  \Illuminate\Contracts\Auth\Authenticatable  $user
      * @return void
      */
     protected function queueRecallerCookie(AuthenticatableContract $user)
@@ -739,7 +721,6 @@ class SessionGuard implements StatefulGuard, SupportsBasicAuth
     /**
      * Refresh the "remember me" token for the user.
      *
-     * @param  \Illuminate\Contracts\Auth\Authenticatable  $user
      * @return void
      */
     protected function cycleRememberToken(AuthenticatableContract $user)
@@ -810,7 +791,6 @@ class SessionGuard implements StatefulGuard, SupportsBasicAuth
     /**
      * Fire the attempt event with the arguments.
      *
-     * @param  array  $credentials
      * @param  bool  $remember
      * @return void
      */
@@ -868,7 +848,6 @@ class SessionGuard implements StatefulGuard, SupportsBasicAuth
      * Fire the failed authentication attempt event with the given arguments.
      *
      * @param  \Illuminate\Contracts\Auth\Authenticatable|null  $user
-     * @param  array  $credentials
      * @return void
      */
     protected function fireFailedEvent($user, #[\SensitiveParameter] array $credentials)
@@ -958,7 +937,6 @@ class SessionGuard implements StatefulGuard, SupportsBasicAuth
     /**
      * Set the cookie creator instance used by the guard.
      *
-     * @param  \Illuminate\Contracts\Cookie\QueueingFactory  $cookie
      * @return void
      */
     public function setCookieJar(CookieJar $cookie)
@@ -979,7 +957,6 @@ class SessionGuard implements StatefulGuard, SupportsBasicAuth
     /**
      * Set the event dispatcher instance.
      *
-     * @param  \Illuminate\Contracts\Events\Dispatcher  $events
      * @return void
      */
     public function setDispatcher(Dispatcher $events)
@@ -1010,7 +987,6 @@ class SessionGuard implements StatefulGuard, SupportsBasicAuth
     /**
      * Set the current user.
      *
-     * @param  \Illuminate\Contracts\Auth\Authenticatable  $user
      * @return $this
      */
     public function setUser(AuthenticatableContract $user)
@@ -1037,7 +1013,6 @@ class SessionGuard implements StatefulGuard, SupportsBasicAuth
     /**
      * Set the current request instance.
      *
-     * @param  \Symfony\Component\HttpFoundation\Request  $request
      * @return $this
      */
     public function setRequest(Request $request)

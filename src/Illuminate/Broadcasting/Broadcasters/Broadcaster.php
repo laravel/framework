@@ -16,6 +16,11 @@ use ReflectionClass;
 use ReflectionFunction;
 use Symfony\Component\HttpKernel\Exception\AccessDeniedHttpException;
 
+use function call_user_func;
+use function is_callable;
+use function is_null;
+use function is_string;
+
 abstract class Broadcaster implements BroadcasterContract
 {
     /**
@@ -23,7 +28,7 @@ abstract class Broadcaster implements BroadcasterContract
      *
      * @var \Closure|null
      */
-    protected $authenticatedUserCallback = null;
+    protected $authenticatedUserCallback;
 
     /**
      * The registered channel authenticators.
@@ -66,7 +71,6 @@ abstract class Broadcaster implements BroadcasterContract
      *
      * See: https://pusher.com/docs/channels/library_auth_reference/auth-signatures/#user-authentication.
      *
-     * @param  \Closure  $callback
      * @return void
      */
     public function resolveAuthenticatedUserUsing(Closure $callback)
@@ -280,12 +284,11 @@ abstract class Broadcaster implements BroadcasterContract
     /**
      * Format the channel array into an array of strings.
      *
-     * @param  array  $channels
      * @return array
      */
     protected function formatChannels(array $channels)
     {
-        return array_map(function ($channel) {
+        return array_map(function ($channel): string {
             return (string) $channel;
         }, $channels);
     }

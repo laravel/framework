@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 
 class SeeInHtmlTest extends TestCase
 {
-    public function testCollapsesUnicodeWhitespaceFromHtmlEntities()
+    public function testCollapsesUnicodeWhitespaceFromHtmlEntities(): void
     {
         $constraint = new SeeInHtml('Hello World');
 
@@ -18,7 +18,7 @@ class SeeInHtmlTest extends TestCase
     }
 
     #[DataProvider('unicodeWhitespaceCharacters')]
-    public function testCollapsesRawUnicodeWhitespace(string $whitespace)
+    public function testCollapsesRawUnicodeWhitespace(string $whitespace): void
     {
         $constraint = new SeeInHtml('Hello World');
 
@@ -36,7 +36,7 @@ class SeeInHtmlTest extends TestCase
         ];
     }
 
-    public function testCollapsesMultipleAsciiWhitespace()
+    public function testCollapsesMultipleAsciiWhitespace(): void
     {
         $constraint = new SeeInHtml('Hello World');
 
@@ -46,14 +46,14 @@ class SeeInHtmlTest extends TestCase
         $this->assertTrue($constraint->matches(["<p>Hello \t\n World</p>"]));
     }
 
-    public function testFailsWhenValueIsAbsent()
+    public function testFailsWhenValueIsAbsent(): void
     {
         $constraint = new SeeInHtml('Hello World');
 
         $this->assertFalse($constraint->matches(['<p>Goodbye World</p>']));
     }
 
-    public function testNegateInvertsTheAssertion()
+    public function testNegateInvertsTheAssertion(): void
     {
         $constraint = new SeeInHtml('Hello World', ordered: false, negate: true);
 
@@ -61,7 +61,7 @@ class SeeInHtmlTest extends TestCase
         $this->assertFalse($constraint->matches(['<p>Hello&nbsp;World</p>']));
     }
 
-    public function testOrderedRespectsSequenceAcrossUnicodeWhitespace()
+    public function testOrderedRespectsSequenceAcrossUnicodeWhitespace(): void
     {
         $constraint = new SeeInHtml('Hello&nbsp;beautiful&#8195;World', ordered: true);
 

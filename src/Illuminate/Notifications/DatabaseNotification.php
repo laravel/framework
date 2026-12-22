@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\HasCollection;
 use Illuminate\Database\Eloquent\Model;
 
+use function is_null;
+
 class DatabaseNotification extends Model
 {
     /** @use HasCollection<DatabaseNotificationCollection> */

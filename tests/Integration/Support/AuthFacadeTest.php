@@ -8,7 +8,7 @@ use RuntimeException;
 
 class AuthFacadeTest extends TestCase
 {
-    public function testItFailsIfTheUiPackageIsMissing()
+    public function testItFailsIfTheUiPackageIsMissing(): void
     {
         $this->expectExceptionObject(new RuntimeException(
             'In order to use the Auth::routes() method, please install the laravel/ui package.'

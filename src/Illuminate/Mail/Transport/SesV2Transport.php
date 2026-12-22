@@ -12,6 +12,10 @@ use Symfony\Component\Mailer\SentMessage;
 use Symfony\Component\Mailer\Transport\AbstractTransport;
 use Symfony\Component\Mime\Message;
 
+use function in_array;
+use function is_int;
+use function sprintf;
+
 class SesV2Transport extends AbstractTransport implements Stringable
 {
     /**
@@ -31,7 +35,6 @@ class SesV2Transport extends AbstractTransport implements Stringable
     /**
      * Create a new SES V2 transport instance.
      *
-     * @param  \Aws\SesV2\SesV2Client  $ses
      * @param  array  $options
      */
     public function __construct(SesV2Client $ses, $options = [])
@@ -106,7 +109,6 @@ class SesV2Transport extends AbstractTransport implements Stringable
     /**
      * Extract the SES list management options, if applicable.
      *
-     * @param  \Symfony\Component\Mailer\SentMessage  $message
      * @return array|null
      */
     protected function listManagementOptions(SentMessage $message)
@@ -121,7 +123,6 @@ class SesV2Transport extends AbstractTransport implements Stringable
     /**
      * Extract the SES tenant name, if applicable.
      *
-     * @param  \Symfony\Component\Mailer\SentMessage  $message
      * @return string|null
      */
     protected function tenantName(SentMessage $message)
@@ -156,7 +157,6 @@ class SesV2Transport extends AbstractTransport implements Stringable
     /**
      * Set the transmission options being used by the transport.
      *
-     * @param  array  $options
      * @return array
      */
     public function setOptions(array $options)
@@ -166,8 +166,6 @@ class SesV2Transport extends AbstractTransport implements Stringable
 
     /**
      * Get the string representation of the transport.
-     *
-     * @return string
      */
     public function __toString(): string
     {

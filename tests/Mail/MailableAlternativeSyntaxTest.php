@@ -69,7 +69,7 @@ class MailableAlternativeSyntaxTest extends TestCase
 
 class MailableWithAlternativeSyntax extends Mailable
 {
-    public function envelope()
+    public function envelope(): Envelope
     {
         return new Envelope(
             to: [new Address('taylor@laravel.com', 'Taylor Otwell')],
@@ -81,7 +81,7 @@ class MailableWithAlternativeSyntax extends Mailable
         );
     }
 
-    public function content()
+    public function content(): Content
     {
         return new Content(
             view: 'test-view',

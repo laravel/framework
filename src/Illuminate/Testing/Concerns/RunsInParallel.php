@@ -54,7 +54,6 @@ trait RunsInParallel
      * Creates a new test runner instance.
      *
      * @param  \ParaTest\Runners\PHPUnit\Options|\ParaTest\Options  $options
-     * @param  \Symfony\Component\Console\Output\OutputInterface  $output
      */
     public function __construct($options, OutputInterface $output)
     {
@@ -99,8 +98,6 @@ trait RunsInParallel
 
     /**
      * Runs the test suite.
-     *
-     * @return int
      */
     public function execute(): int
     {
@@ -110,14 +107,14 @@ trait RunsInParallel
 
         (new PhpHandler(EventFacade::emitter()))->handle($configuration->php());
 
-        $this->forEachProcess(function () {
+        $this->forEachProcess(function (): void {
             ParallelTesting::callSetUpProcessCallbacks();
         });
 
         try {
             $potentialExitCode = $this->runner->run();
         } finally {
-            $this->forEachProcess(function () {
+            $this->forEachProcess(function (): void {
                 ParallelTesting::callTearDownProcessCallbacks();
             });
         }
@@ -127,8 +124,6 @@ trait RunsInParallel
 
     /**
      * Returns the highest exit code encountered throughout the course of test execution.
-     *
-     * @return int
      */
     public function getExitCode(): int
     {
@@ -147,8 +142,8 @@ trait RunsInParallel
             ? $this->options->processes
             : $this->options->processes();
 
-        Collection::range(1, $processes)->each(function ($token) use ($callback) {
-            tap($this->createApplication(), function ($app) use ($callback, $token) {
+        Collection::range(1, $processes)->each(function ($token) use ($callback): void {
+            tap($this->createApplication(), function ($app) use ($callback, $token): void {
                 ParallelTesting::resolveTokenUsing(fn () => $token);
 
                 $callback($app);

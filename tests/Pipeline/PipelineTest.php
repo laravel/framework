@@ -11,7 +11,7 @@ use stdClass;
 
 class PipelineTest extends TestCase
 {
-    public function testPipelineBasicUsage()
+    public function testPipelineBasicUsage(): void
     {
         $pipeTwo = function ($piped, $next) {
             $_SERVER['__test.pipe.two'] = $piped;
@@ -33,7 +33,7 @@ class PipelineTest extends TestCase
         unset($_SERVER['__test.pipe.one'], $_SERVER['__test.pipe.two']);
     }
 
-    public function testPipelineUsageWithObjects()
+    public function testPipelineUsageWithObjects(): void
     {
         $result = (new Pipeline(new Container))
             ->send('foo')
@@ -48,7 +48,7 @@ class PipelineTest extends TestCase
         unset($_SERVER['__test.pipe.one']);
     }
 
-    public function testPipelineUsageWithInvokableObjects()
+    public function testPipelineUsageWithInvokableObjects(): void
     {
         $result = (new Pipeline(new Container))
             ->send('foo')
@@ -65,7 +65,7 @@ class PipelineTest extends TestCase
         unset($_SERVER['__test.pipe.one']);
     }
 
-    public function testPipelineUsageWithCallable()
+    public function testPipelineUsageWithCallable(): void
     {
         $function = function ($piped, $next) {
             $_SERVER['__test.pipe.one'] = 'foo';
@@ -98,7 +98,7 @@ class PipelineTest extends TestCase
         unset($_SERVER['__test.pipe.one']);
     }
 
-    public function testPipelineUsageWithPipe()
+    public function testPipelineUsageWithPipe(): void
     {
         $object = new stdClass();
 
@@ -124,7 +124,7 @@ class PipelineTest extends TestCase
         $this->assertEquals(2, $object->value);
     }
 
-    public function testPipelineThroughMethodOverwritesPreviouslySetAndAppendedPipes()
+    public function testPipelineThroughMethodOverwritesPreviouslySetAndAppendedPipes(): void
     {
         $object = new stdClass();
 
@@ -147,7 +147,7 @@ class PipelineTest extends TestCase
         $this->assertEquals(1, $object->value);
     }
 
-    public function testPipelineUsageWithInvokableClass()
+    public function testPipelineUsageWithInvokableClass(): void
     {
         $result = (new Pipeline(new Container))
             ->send('foo')
@@ -164,7 +164,7 @@ class PipelineTest extends TestCase
         unset($_SERVER['__test.pipe.one']);
     }
 
-    public function testThenMethodIsNotCalledIfThePipeReturns()
+    public function testThenMethodIsNotCalledIfThePipeReturns(): void
     {
         $_SERVER['__test.pipe.then'] = '(*_*)';
         $_SERVER['__test.pipe.second'] = '(*_*)';
@@ -172,8 +172,8 @@ class PipelineTest extends TestCase
         $result = (new Pipeline(new Container))
             ->send('foo')
             ->through([
-                fn ($value, $next) => 'm(-_-)m',
-                fn ($value, $next) => $_SERVER['__test.pipe.second'] = 'm(-_-)m',
+                fn ($value, $next): string => 'm(-_-)m',
+                fn ($value, $next): string => $_SERVER['__test.pipe.second'] = 'm(-_-)m',
             ])
             ->then(function ($piped) {
                 $_SERVER['__test.pipe.then'] = '(0_0)';
@@ -190,18 +190,18 @@ class PipelineTest extends TestCase
         unset($_SERVER['__test.pipe.then']);
     }
 
-    public function testThenMethodInputValue()
+    public function testThenMethodInputValue(): void
     {
         $result = (new Pipeline(new Container))
             ->send('foo')
-            ->through([function ($value, $next) {
+            ->through([function ($value, $next): string {
                 $value = $next('::not_foo::');
 
                 $_SERVER['__test.pipe.return'] = $value;
 
                 return 'pipe::'.$value;
             }])
-            ->then(function ($piped) {
+            ->then(function ($piped): string {
                 $_SERVER['__test.then.arg'] = $piped;
 
                 return 'then'.$piped;
@@ -213,7 +213,7 @@ class PipelineTest extends TestCase
         unset($_SERVER['__test.then.arg'], $_SERVER['__test.pipe.return']);
     }
 
-    public function testPipelineUsageWithParameters()
+    public function testPipelineUsageWithParameters(): void
     {
         $parameters = ['one', 'two'];
 
@@ -230,7 +230,7 @@ class PipelineTest extends TestCase
         unset($_SERVER['__test.pipe.parameters']);
     }
 
-    public function testPipelineViaChangesTheMethodBeingCalledOnThePipes()
+    public function testPipelineViaChangesTheMethodBeingCalledOnThePipes(): void
     {
         $pipelineInstance = new Pipeline(new Container);
         $result = $pipelineInstance->send('data')
@@ -242,7 +242,7 @@ class PipelineTest extends TestCase
         $this->assertSame('data', $result);
     }
 
-    public function testPipelineThrowsExceptionOnResolveWithoutContainer()
+    public function testPipelineThrowsExceptionOnResolveWithoutContainer(): void
     {
         $this->expectExceptionObject(new RuntimeException('A container instance has not been passed to the Pipeline.'));
 
@@ -253,7 +253,7 @@ class PipelineTest extends TestCase
             });
     }
 
-    public function testPipelineThrowsExceptionWhenUsingTransactionsWithoutContainer()
+    public function testPipelineThrowsExceptionWhenUsingTransactionsWithoutContainer(): void
     {
         $this->expectExceptionObject(new RuntimeException('A container instance has not been passed to the Pipeline.'));
 
@@ -265,7 +265,7 @@ class PipelineTest extends TestCase
             });
     }
 
-    public function testPipelineThenReturnMethodRunsPipelineThenReturnsPassable()
+    public function testPipelineThenReturnMethodRunsPipelineThenReturnsPassable(): void
     {
         $result = (new Pipeline(new Container))
             ->send('foo')
@@ -278,11 +278,11 @@ class PipelineTest extends TestCase
         unset($_SERVER['__test.pipe.one']);
     }
 
-    public function testPipelineConditionable()
+    public function testPipelineConditionable(): void
     {
         $result = (new Pipeline(new Container))
             ->send('foo')
-            ->when(true, function (Pipeline $pipeline) {
+            ->when(true, function (Pipeline $pipeline): void {
                 $pipeline->pipe([PipelineTestPipeOne::class]);
             })
             ->then(function ($piped) {
@@ -296,7 +296,7 @@ class PipelineTest extends TestCase
         $_SERVER['__test.pipe.one'] = null;
         $result = (new Pipeline(new Container))
             ->send('foo')
-            ->when(false, function (Pipeline $pipeline) {
+            ->when(false, function (Pipeline $pipeline): void {
                 $pipeline->pipe([PipelineTestPipeOne::class]);
             })
             ->then(function ($piped) {
@@ -308,9 +308,9 @@ class PipelineTest extends TestCase
         unset($_SERVER['__test.pipe.one']);
     }
 
-    public function testPipelineFinally()
+    public function testPipelineFinally(): void
     {
-        $pipeTwo = function ($piped, $next) {
+        $pipeTwo = function ($piped, $next): void {
             $_SERVER['__test.pipe.two'] = $piped;
 
             $next($piped);
@@ -319,7 +319,7 @@ class PipelineTest extends TestCase
         $result = (new Pipeline(new Container))
             ->send('foo')
             ->through([PipelineTestPipeOne::class, $pipeTwo])
-            ->finally(function ($piped) {
+            ->finally(function ($piped): void {
                 $_SERVER['__test.pipe.finally'] = $piped;
             })
             ->then(function ($piped) {
@@ -334,16 +334,16 @@ class PipelineTest extends TestCase
         unset($_SERVER['__test.pipe.one'], $_SERVER['__test.pipe.two'], $_SERVER['__test.pipe.finally']);
     }
 
-    public function testPipelineFinallyMethodWhenChainIsStopped()
+    public function testPipelineFinallyMethodWhenChainIsStopped(): void
     {
-        $pipeTwo = function ($piped) {
+        $pipeTwo = function ($piped): void {
             $_SERVER['__test.pipe.two'] = $piped;
         };
 
         $result = (new Pipeline(new Container))
             ->send('foo')
             ->through([PipelineTestPipeOne::class, $pipeTwo])
-            ->finally(function ($piped) {
+            ->finally(function ($piped): void {
                 $_SERVER['__test.pipe.finally'] = $piped;
             })
             ->then(function ($piped) {
@@ -358,7 +358,7 @@ class PipelineTest extends TestCase
         unset($_SERVER['__test.pipe.one'], $_SERVER['__test.pipe.two'], $_SERVER['__test.pipe.finally']);
     }
 
-    public function testPipelineFinallyOrder()
+    public function testPipelineFinallyOrder(): void
     {
         $std = new stdClass();
 
@@ -375,7 +375,7 @@ class PipelineTest extends TestCase
 
                     return $next($std);
                 },
-            ])->finally(function ($std) {
+            ])->finally(function ($std): void {
                 $this->assertSame(3, $std->value);
 
                 $std->value++;
@@ -389,7 +389,7 @@ class PipelineTest extends TestCase
         $this->assertSame(4, $result->value);
     }
 
-    public function testPipelineFinallyWhenExceptionOccurs()
+    public function testPipelineFinallyWhenExceptionOccurs(): void
     {
         $std = new stdClass();
 
@@ -404,10 +404,10 @@ class PipelineTest extends TestCase
 
                         return $next($std);
                     },
-                    function ($std) {
+                    function ($std): never {
                         throw new Exception('My Exception: '.$std->value);
                     },
-                ])->finally(function ($std) {
+                ])->finally(function ($std): void {
                     $this->assertSame(1, $std->value);
 
                     $std->value++;

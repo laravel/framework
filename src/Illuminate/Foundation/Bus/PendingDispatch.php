@@ -22,13 +22,6 @@ class PendingDispatch
     use Conditionable, InteractsWithUniqueJobs, ReadsQueueAttributes;
 
     /**
-     * The job.
-     *
-     * @var mixed
-     */
-    protected $job;
-
-    /**
      * Indicates if the job should be dispatched immediately after sending the response.
      *
      * @var bool
@@ -38,11 +31,10 @@ class PendingDispatch
     /**
      * Create a new pending job dispatch.
      *
-     * @param  mixed  $job
+     * @param  mixed  $job  The job.
      */
-    public function __construct($job)
+    public function __construct(protected $job)
     {
-        $this->job = $job;
     }
 
     /**
@@ -259,9 +251,7 @@ class PendingDispatch
 
         $this->job->debounceOwner = $result['owner'];
 
-        if (is_null($this->job->delay)) {
-            $this->job->delay = $result['maxWaitExceeded'] ? 0 : $debounceFor;
-        }
+        $this->job->delay ??= $result['maxWaitExceeded'] ? 0 : $debounceFor;
     }
 
     /**
@@ -290,8 +280,6 @@ class PendingDispatch
 
     /**
      * Handle the object's destruction.
-     *
-     * @return void
      */
     public function __destruct()
     {

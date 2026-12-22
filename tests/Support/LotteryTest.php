@@ -8,27 +8,27 @@ use RuntimeException;
 
 class LotteryTest extends TestCase
 {
-    public function testItCanWin()
+    public function testItCanWin(): void
     {
         $wins = false;
 
         Lottery::odds(1, 1)
-            ->winner(function () use (&$wins) {
+            ->winner(function () use (&$wins): void {
                 $wins = true;
             })->choose();
 
         $this->assertTrue($wins);
     }
 
-    public function testItCanLose()
+    public function testItCanLose(): void
     {
         $wins = false;
         $loses = false;
 
         Lottery::odds(0, 1)
-            ->winner(function () use (&$wins) {
+            ->winner(function () use (&$wins): void {
                 $wins = true;
-            })->loser(function () use (&$loses) {
+            })->loser(function () use (&$loses): void {
                 $loses = true;
             })->choose();
 
@@ -36,25 +36,25 @@ class LotteryTest extends TestCase
         $this->assertTrue($loses);
     }
 
-    public function testItCanReturnValues()
+    public function testItCanReturnValues(): void
     {
-        $win = Lottery::odds(1, 1)->winner(fn () => 'win')->choose();
+        $win = Lottery::odds(1, 1)->winner(fn (): string => 'win')->choose();
         $this->assertSame('win', $win);
 
-        $lose = Lottery::odds(0, 1)->loser(fn () => 'lose')->choose();
+        $lose = Lottery::odds(0, 1)->loser(fn (): string => 'lose')->choose();
         $this->assertSame('lose', $lose);
     }
 
-    public function testItCanChooseSeveralTimes()
+    public function testItCanChooseSeveralTimes(): void
     {
-        $results = Lottery::odds(1, 1)->winner(fn () => 'win')->choose(2);
+        $results = Lottery::odds(1, 1)->winner(fn (): string => 'win')->choose(2);
         $this->assertSame(['win', 'win'], $results);
 
-        $results = Lottery::odds(0, 1)->loser(fn () => 'lose')->choose(2);
+        $results = Lottery::odds(0, 1)->loser(fn (): string => 'lose')->choose(2);
         $this->assertSame(['lose', 'lose'], $results);
     }
 
-    public function testItCanBePassedAsCallable()
+    public function testItCanBePassedAsCallable(): void
     {
         // Example...
         // DB::whenQueryingForLongerThan(Interval::seconds(5), Lottery::odds(1, 5)->winner(function ($connection) {
@@ -62,12 +62,12 @@ class LotteryTest extends TestCase
         // }));
         $result = (function (callable $callable) {
             return $callable('winner-chicken', '-dinner');
-        })(Lottery::odds(1, 1)->winner(fn ($first, $second) => 'winner-'.$first.$second));
+        })(Lottery::odds(1, 1)->winner(fn ($first, $second): string => 'winner-'.$first.$second));
 
         $this->assertSame('winner-winner-chicken-dinner', $result);
     }
 
-    public function testWithoutSpecifiedClosuresBooleansAreReturned()
+    public function testWithoutSpecifiedClosuresBooleansAreReturned(): void
     {
         $win = Lottery::odds(1, 1)->choose();
         $this->assertTrue($win);
@@ -76,11 +76,11 @@ class LotteryTest extends TestCase
         $this->assertFalse($lose);
     }
 
-    public function testItCanForceWinningResultInTests()
+    public function testItCanForceWinningResultInTests(): void
     {
         $result = null;
-        Lottery::alwaysWin(function () use (&$result) {
-            $result = Lottery::odds(1, 2)->winner(fn () => 'winner')->choose(10);
+        Lottery::alwaysWin(function () use (&$result): void {
+            $result = Lottery::odds(1, 2)->winner(fn (): string => 'winner')->choose(10);
         });
 
         $this->assertSame([
@@ -89,11 +89,11 @@ class LotteryTest extends TestCase
         ], $result);
     }
 
-    public function testItCanForceLosingResultInTests()
+    public function testItCanForceLosingResultInTests(): void
     {
         $result = null;
-        Lottery::alwaysLose(function () use (&$result) {
-            $result = Lottery::odds(1, 2)->loser(fn () => 'loser')->choose(10);
+        Lottery::alwaysLose(function () use (&$result): void {
+            $result = Lottery::odds(1, 2)->loser(fn (): string => 'loser')->choose(10);
         });
 
         $this->assertSame([
@@ -102,7 +102,7 @@ class LotteryTest extends TestCase
         ], $result);
     }
 
-    public function testItCanForceTheResultViaSequence()
+    public function testItCanForceTheResultViaSequence(): void
     {
         $result = null;
         Lottery::forceResultWithSequence([
@@ -110,7 +110,7 @@ class LotteryTest extends TestCase
             false, true, false, true, false,
         ]);
 
-        $result = Lottery::odds(1, 100)->winner(fn () => 'winner')->loser(fn () => 'loser')->choose(10);
+        $result = Lottery::odds(1, 100)->winner(fn (): string => 'winner')->loser(fn (): string => 'loser')->choose(10);
 
         $this->assertSame([
             'winner', 'loser', 'winner', 'loser', 'winner',
@@ -118,7 +118,7 @@ class LotteryTest extends TestCase
         ], $result);
     }
 
-    public function testItCanHandleMissingSequenceItems()
+    public function testItCanHandleMissingSequenceItems(): void
     {
         $result = null;
         Lottery::forceResultWithSequence([
@@ -126,53 +126,53 @@ class LotteryTest extends TestCase
             1 => true,
             // 2 => ...
             3 => true,
-        ], fn () => throw new RuntimeException('Missing key in sequence.'));
+        ], fn (): never => throw new RuntimeException('Missing key in sequence.'));
 
-        $result = Lottery::odds(1, 10000)->winner(fn () => 'winner')->loser(fn () => 'loser')->choose();
+        $result = Lottery::odds(1, 10000)->winner(fn (): string => 'winner')->loser(fn (): string => 'loser')->choose();
         $this->assertSame('winner', $result);
 
-        $result = Lottery::odds(1, 10000)->winner(fn () => 'winner')->loser(fn () => 'loser')->choose();
+        $result = Lottery::odds(1, 10000)->winner(fn (): string => 'winner')->loser(fn (): string => 'loser')->choose();
         $this->assertSame('winner', $result);
 
         $this->expectExceptionObject(new RuntimeException('Missing key in sequence.'));
-        Lottery::odds(1, 10000)->winner(fn () => 'winner')->loser(fn () => 'loser')->choose();
+        Lottery::odds(1, 10000)->winner(fn (): string => 'winner')->loser(fn (): string => 'loser')->choose();
     }
 
-    public function testItThrowsForFloatsOverOne()
+    public function testItThrowsForFloatsOverOne(): void
     {
         $this->expectExceptionObject(new RuntimeException('Float must not be greater than 1.'));
 
         new Lottery(1.1);
     }
 
-    public function testItThrowsForOutOfLessThanOne()
+    public function testItThrowsForOutOfLessThanOne(): void
     {
         $this->expectException(RuntimeException::class);
 
         new Lottery(1, 0);
     }
 
-    public function testItCanWinWithFloat()
+    public function testItCanWinWithFloat(): void
     {
         $wins = false;
 
         Lottery::odds(1.0)
-            ->winner(function () use (&$wins) {
+            ->winner(function () use (&$wins): void {
                 $wins = true;
             })->choose();
 
         $this->assertTrue($wins);
     }
 
-    public function testItCanLoseWithFloat()
+    public function testItCanLoseWithFloat(): void
     {
         $wins = false;
         $loses = false;
 
         Lottery::odds(0.0)
-            ->winner(function () use (&$wins) {
+            ->winner(function () use (&$wins): void {
                 $wins = true;
-            })->loser(function () use (&$loses) {
+            })->loser(function () use (&$loses): void {
                 $loses = true;
             })->choose();
 

@@ -8,7 +8,7 @@ use User;
 
 use function PHPStan\Testing\assertType;
 
-$variable = new InvokableComponentVariable(fn () => true);
+$variable = new InvokableComponentVariable(fn (): bool => true);
 
 assertType('Illuminate\View\InvokableComponentVariable<true>', $variable);
 assertType('true', $variable());
@@ -17,7 +17,6 @@ assertType('true', $variable());
  * @param  InvokableComponentVariable<bool>  $flag
  * @param  InvokableComponentVariable<array{string, int}>  $pair
  * @param  InvokableComponentVariable<string|null>  $nullable
- * @param  InvokableComponentVariable  $untyped
  * @param  InvokableComponentVariable<User>  $user
  * @param  InvokableComponentVariable<Collection<int, User>>  $users
  */

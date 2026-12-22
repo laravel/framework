@@ -13,6 +13,10 @@ use Symfony\Component\Mime\Address;
 use Symfony\Component\Mime\Email;
 use Symfony\Component\Mime\MessageConverter;
 
+use function in_array;
+use function is_int;
+use function sprintf;
+
 /*
 MIT License
 
@@ -138,7 +142,7 @@ class ResendTransport extends AbstractTransport
      */
     protected function getRecipients(Email $email, Envelope $envelope): array
     {
-        return array_filter($envelope->getRecipients(), function (Address $address) use ($email) {
+        return array_filter($envelope->getRecipients(), function (Address $address) use ($email): bool {
             return in_array($address, array_merge($email->getCc(), $email->getBcc()), true) === false;
         });
     }

@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
 
 class AuthorizesResourcesTest extends TestCase
 {
-    public function testCreateMethod()
+    public function testCreateMethod(): void
     {
         $controller = new AuthorizesResourcesController;
 
@@ -23,7 +23,7 @@ class AuthorizesResourcesTest extends TestCase
         $this->assertHasMiddleware($controller, 'create', 'can:create,App\User,App\Post');
     }
 
-    public function testStoreMethod()
+    public function testStoreMethod(): void
     {
         $controller = new AuthorizesResourcesController;
 
@@ -34,7 +34,7 @@ class AuthorizesResourcesTest extends TestCase
         $this->assertHasMiddleware($controller, 'store', 'can:create,App\User,App\Post');
     }
 
-    public function testShowMethod()
+    public function testShowMethod(): void
     {
         $controller = new AuthorizesResourcesController;
 
@@ -45,7 +45,7 @@ class AuthorizesResourcesTest extends TestCase
         $this->assertHasMiddleware($controller, 'show', 'can:view,user,post');
     }
 
-    public function testEditMethod()
+    public function testEditMethod(): void
     {
         $controller = new AuthorizesResourcesController;
 
@@ -56,7 +56,7 @@ class AuthorizesResourcesTest extends TestCase
         $this->assertHasMiddleware($controller, 'edit', 'can:update,user,post');
     }
 
-    public function testUpdateMethod()
+    public function testUpdateMethod(): void
     {
         $controller = new AuthorizesResourcesController;
 
@@ -67,7 +67,7 @@ class AuthorizesResourcesTest extends TestCase
         $this->assertHasMiddleware($controller, 'update', 'can:update,user,post');
     }
 
-    public function testDestroyMethod()
+    public function testDestroyMethod(): void
     {
         $controller = new AuthorizesResourcesController;
 
@@ -84,14 +84,13 @@ class AuthorizesResourcesTest extends TestCase
      * @param  \Illuminate\Routing\Controller  $controller
      * @param  string  $method
      * @param  string  $middleware
-     * @return void
      */
-    protected function assertHasMiddleware($controller, $method, $middleware)
+    protected function assertHasMiddleware($controller, $method, $middleware): void
     {
         $router = new Router(new Dispatcher);
 
         $router->aliasMiddleware('can', AuthorizesResourcesMiddleware::class);
-        $router->get($method)->uses(get_class($controller).'@'.$method);
+        $router->get($method)->uses($controller::class.'@'.$method);
 
         $this->assertSame(
             'caught '.$middleware,
@@ -110,37 +109,37 @@ class AuthorizesResourcesController extends Controller
         $this->authorizeResource('App\User', 'user');
     }
 
-    public function index()
+    public function index(): void
     {
         //
     }
 
-    public function create()
+    public function create(): void
     {
         //
     }
 
-    public function store()
+    public function store(): void
     {
         //
     }
 
-    public function show()
+    public function show(): void
     {
         //
     }
 
-    public function edit()
+    public function edit(): void
     {
         //
     }
 
-    public function update()
+    public function update(): void
     {
         //
     }
 
-    public function destroy()
+    public function destroy(): void
     {
         //
     }
@@ -155,37 +154,37 @@ class AuthorizesResourcesWithArrayController extends Controller
         $this->authorizeResource(['App\User', 'App\Post'], ['user', 'post']);
     }
 
-    public function index()
+    public function index(): void
     {
         //
     }
 
-    public function create()
+    public function create(): void
     {
         //
     }
 
-    public function store()
+    public function store(): void
     {
         //
     }
 
-    public function show()
+    public function show(): void
     {
         //
     }
 
-    public function edit()
+    public function edit(): void
     {
         //
     }
 
-    public function update()
+    public function update(): void
     {
         //
     }
 
-    public function destroy()
+    public function destroy(): void
     {
         //
     }
@@ -193,7 +192,7 @@ class AuthorizesResourcesWithArrayController extends Controller
 
 class AuthorizesResourcesMiddleware
 {
-    public function handle($request, Closure $next, $method, $parameter, ...$models)
+    public function handle($request, Closure $next, $method, $parameter, ...$models): string
     {
         $params = array_merge([$parameter], $models);
 

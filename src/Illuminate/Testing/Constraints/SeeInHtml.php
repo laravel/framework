@@ -5,29 +5,10 @@ namespace Illuminate\Testing\Constraints;
 use PHPUnit\Framework\Constraint\Constraint;
 use ReflectionClass;
 
+use function sprintf;
+
 class SeeInHtml extends Constraint
 {
-    /**
-     * The string under validation.
-     *
-     * @var string
-     */
-    protected $content;
-
-    /**
-     * Indicates the values must appear in order.
-     *
-     * @var bool
-     */
-    protected $ordered;
-
-    /**
-     * Indicates whether to negate the assertion.
-     *
-     * @var bool
-     */
-    protected $negate;
-
     /**
      * The last value that failed to pass validation.
      *
@@ -38,13 +19,15 @@ class SeeInHtml extends Constraint
     /**
      * Create a new constraint instance.
      *
-     * @param  string  $content
+     * @param  string  $content  The string under validation.
+     * @param  bool  $ordered  Indicates the values must appear in order.
+     * @param  bool  $negate  Indicates whether to negate the assertion.
      */
-    public function __construct($content, $ordered = false, $negate = false)
-    {
-        $this->content = $content;
-        $this->ordered = $ordered;
-        $this->negate = $negate;
+    public function __construct(
+        protected $content,
+        protected $ordered = false,
+        protected $negate = false,
+    ) {
     }
 
     /**
@@ -122,9 +105,8 @@ class SeeInHtml extends Constraint
         $value = strip_tags($value);
         $value = html_entity_decode($value, ENT_QUOTES, 'UTF-8');
         $value = trim($value);
-        $value = preg_replace('/\s+/u', ' ', $value);
 
-        return $value;
+        return preg_replace('/\s+/u', ' ', $value);
     }
 
     /**

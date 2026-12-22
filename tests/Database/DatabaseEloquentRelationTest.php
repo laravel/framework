@@ -16,7 +16,31 @@ use PHPUnit\Framework\TestCase;
 
 class DatabaseEloquentRelationTest extends TestCase
 {
-    public function testSetRelationFail()
+    public function testGetKeysSortsUniqueIntegerKeysAndPreservesTheirFirstPositions(): void
+    {
+        $model = new EloquentRelationResetModelStub;
+        $builder = (new Builder($this->newConnection()->query()))->setModel($model);
+        $relation = new EloquentRelationStub($builder, $model);
+
+        $models = array_map(fn ($id) => $model->newFromBuilder(['id' => $id]), [
+            10 => PHP_INT_MAX, 20 => 0, 30 => PHP_INT_MAX, 40 => -1, 50 => PHP_INT_MAX - 1,
+        ]);
+
+        $this->assertSame([3 => -1, 1 => 0, 4 => PHP_INT_MAX - 1, 0 => PHP_INT_MAX], $relation->getKeys($models));
+    }
+
+    public function testGetKeysDistinguishesMixedLocalKeyTypes(): void
+    {
+        $model = new EloquentRelationResetModelStub;
+        $builder = (new Builder($this->newConnection()->query()))->setModel($model);
+        $relation = new EloquentRelationStub($builder, $model);
+
+        $models = array_map(fn ($code) => $model->newFromBuilder(['code' => $code]), [2, '2', '02', 1, null, 2, '2']);
+
+        $this->assertSame([4 => null, 3 => 1, 0 => 2, 1 => '2', 2 => '02'], $relation->getKeys($models, 'code'));
+    }
+
+    public function testSetRelationFail(): void
     {
         $parent = new EloquentRelationResetModelStub;
         $relation = new EloquentRelationResetModelStub;
@@ -25,7 +49,7 @@ class DatabaseEloquentRelationTest extends TestCase
         $this->assertArrayNotHasKey('foo', $parent->toArray());
     }
 
-    public function testUnsetExistingRelation()
+    public function testUnsetExistingRelation(): void
     {
         $parent = new EloquentRelationResetModelStub;
         $relation = new EloquentRelationResetModelStub;
@@ -34,7 +58,7 @@ class DatabaseEloquentRelationTest extends TestCase
         $this->assertFalse($parent->relationLoaded('foo'));
     }
 
-    public function testTouchMethodUpdatesRelatedTimestamps()
+    public function testTouchMethodUpdatesRelatedTimestamps(): void
     {
         $connection = $this->newConnection();
         $relation = $this->newHasOne($connection, new EloquentNoTouchingModelStub, new EloquentNoTouchingModelStub);
@@ -44,14 +68,14 @@ class DatabaseEloquentRelationTest extends TestCase
         $this->assertSame('2023-01-01 00:00:00', $this->updatedAt($connection, 'table'));
     }
 
-    public function testCanDisableParentTouchingForAllModels()
+    public function testCanDisableParentTouchingForAllModels(): void
     {
         $connection = $this->newConnection();
         $related = new EloquentNoTouchingModelStub;
 
         $this->assertFalse($related::isIgnoringTouch());
 
-        Model::withoutTouching(function () use ($connection, $related) {
+        Model::withoutTouching(function () use ($connection, $related): void {
             $this->assertTrue($related::isIgnoringTouch());
 
             $this->newHasOne($connection, $related, new EloquentNoTouchingModelStub)->touch();
@@ -61,7 +85,7 @@ class DatabaseEloquentRelationTest extends TestCase
         $this->assertFalse($related::isIgnoringTouch());
     }
 
-    public function testCanDisableTouchingForSpecificModel()
+    public function testCanDisableTouchingForSpecificModel(): void
     {
         $connection = $this->newConnection();
         $related = new EloquentNoTouchingModelStub;
@@ -70,7 +94,7 @@ class DatabaseEloquentRelationTest extends TestCase
         $this->assertFalse($related::isIgnoringTouch());
         $this->assertFalse($anotherRelated::isIgnoringTouch());
 
-        EloquentNoTouchingModelStub::withoutTouching(function () use ($connection, $related, $anotherRelated) {
+        EloquentNoTouchingModelStub::withoutTouching(function () use ($connection, $related, $anotherRelated): void {
             $this->assertTrue($related::isIgnoringTouch());
             $this->assertFalse($anotherRelated::isIgnoringTouch());
 
@@ -84,7 +108,7 @@ class DatabaseEloquentRelationTest extends TestCase
         $this->assertFalse($anotherRelated::isIgnoringTouch());
     }
 
-    public function testParentModelIsNotTouchedWhenChildModelIsIgnored()
+    public function testParentModelIsNotTouchedWhenChildModelIsIgnored(): void
     {
         $connection = $this->newConnection();
         $related = new EloquentNoTouchingModelStub;
@@ -93,7 +117,7 @@ class DatabaseEloquentRelationTest extends TestCase
         $this->assertFalse($related::isIgnoringTouch());
         $this->assertFalse($relatedChild::isIgnoringTouch());
 
-        EloquentNoTouchingModelStub::withoutTouching(function () use ($connection, $related, $relatedChild) {
+        EloquentNoTouchingModelStub::withoutTouching(function () use ($connection, $related, $relatedChild): void {
             $this->assertTrue($related::isIgnoringTouch());
             $this->assertTrue($relatedChild::isIgnoringTouch());
 
@@ -106,7 +130,7 @@ class DatabaseEloquentRelationTest extends TestCase
         $this->assertFalse($relatedChild::isIgnoringTouch());
     }
 
-    public function testIgnoredModelsStateIsResetWhenThereAreExceptions()
+    public function testIgnoredModelsStateIsResetWhenThereAreExceptions(): void
     {
         $related = new EloquentNoTouchingModelStub;
 
@@ -116,7 +140,7 @@ class DatabaseEloquentRelationTest extends TestCase
         $this->assertFalse($relatedChild::isIgnoringTouch());
 
         try {
-            EloquentNoTouchingModelStub::withoutTouching(function () use ($related, $relatedChild) {
+            EloquentNoTouchingModelStub::withoutTouching(function () use ($related, $relatedChild): never {
                 $this->assertTrue($related::isIgnoringTouch());
                 $this->assertTrue($relatedChild::isIgnoringTouch());
 
@@ -132,7 +156,7 @@ class DatabaseEloquentRelationTest extends TestCase
         $this->assertFalse($relatedChild::isIgnoringTouch());
     }
 
-    public function testSettingMorphMapWithNumericArrayUsesTheTableNames()
+    public function testSettingMorphMapWithNumericArrayUsesTheTableNames(): void
     {
         Relation::morphMap([EloquentRelationResetModelStub::class]);
 
@@ -143,7 +167,7 @@ class DatabaseEloquentRelationTest extends TestCase
         Relation::morphMap([], false);
     }
 
-    public function testSettingMorphMapWithNumericKeys()
+    public function testSettingMorphMapWithNumericKeys(): void
     {
         Relation::morphMap([1 => 'App\User']);
 
@@ -154,7 +178,7 @@ class DatabaseEloquentRelationTest extends TestCase
         Relation::morphMap([], false);
     }
 
-    public function testGetMorphedModel()
+    public function testGetMorphedModel(): void
     {
         Relation::morphMap(['user' => 'App\User', 1 => 'App\Team']);
 
@@ -166,7 +190,7 @@ class DatabaseEloquentRelationTest extends TestCase
         Relation::morphMap([], false);
     }
 
-    public function testGetMorphAlias()
+    public function testGetMorphAlias(): void
     {
         Relation::morphMap(['user' => 'App\User']);
 
@@ -174,7 +198,7 @@ class DatabaseEloquentRelationTest extends TestCase
         $this->assertSame('Does\Not\Exist', Relation::getMorphAlias('Does\Not\Exist'));
     }
 
-    public function testWithoutRelations()
+    public function testWithoutRelations(): void
     {
         $original = new EloquentNoTouchingModelStub;
 
@@ -195,7 +219,7 @@ class DatabaseEloquentRelationTest extends TestCase
         $this->assertFalse($model->relationLoaded('foo'));
     }
 
-    public function testWithoutRelation()
+    public function testWithoutRelation(): void
     {
         $original = new EloquentNoTouchingModelStub;
 
@@ -212,7 +236,7 @@ class DatabaseEloquentRelationTest extends TestCase
         $this->assertTrue($model->relationLoaded('bar'));
     }
 
-    public function testWithoutRelationWithArray()
+    public function testWithoutRelationWithArray(): void
     {
         $original = new EloquentNoTouchingModelStub;
 
@@ -230,9 +254,9 @@ class DatabaseEloquentRelationTest extends TestCase
         $this->assertTrue($model->relationLoaded('bam'));
     }
 
-    public function testMacroable()
+    public function testMacroable(): void
     {
-        Relation::macro('foo', function () {
+        Relation::macro('foo', function (): string {
             return 'foo';
         });
 
@@ -244,7 +268,7 @@ class DatabaseEloquentRelationTest extends TestCase
         $this->assertSame('foo', $result);
     }
 
-    public function testIsRelationIgnoresAttribute()
+    public function testIsRelationIgnoresAttribute(): void
     {
         $model = new EloquentRelationAndAttributeModelStub;
 
@@ -300,27 +324,32 @@ class EloquentRelationResetModelStub extends Model
 
 class EloquentRelationStub extends Relation
 {
-    public function addConstraints()
+    public function getKeys(array $models, $key = null)
+    {
+        return parent::getKeys($models, $key);
+    }
+
+    public function addConstraints(): void
     {
         //
     }
 
-    public function addEagerConstraints(array $models)
+    public function addEagerConstraints(array $models): void
     {
         //
     }
 
-    public function initRelation(array $models, $relation)
+    public function initRelation(array $models, $relation): void
     {
         //
     }
 
-    public function match(array $models, Collection $results, $relation)
+    public function match(array $models, Collection $results, $relation): void
     {
         //
     }
 
-    public function getResults()
+    public function getResults(): void
     {
         //
     }

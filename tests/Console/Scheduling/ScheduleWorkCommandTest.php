@@ -56,7 +56,7 @@ class ScheduleWorkCommandTest extends TestCase
         }
 
         try {
-            Signals::resolveAvailabilityUsing(fn () => true);
+            Signals::resolveAvailabilityUsing(fn (): bool => true);
 
             $registry = new FakeSignalsRegistry;
 
@@ -64,7 +64,7 @@ class ScheduleWorkCommandTest extends TestCase
 
             // Wire the command up to a fake signal registry so we can simulate a
             // signal being delivered without sending a real one to the process.
-            (fn () => $this->signals = new Signals($registry))->call($command);
+            (fn (): Signals => $this->signals = new Signals($registry))->call($command);
 
             $command->callListenForSignals();
 
@@ -95,7 +95,7 @@ class ScheduleWorkCommandTest extends TestCase
 
         // Simulate the stop signal arriving while a "schedule:run" execution is
         // still in progress (after the worker's very first loop tick).
-        $command->onTick = function (ScheduleWorkCommandTestStub $command) {
+        $command->onTick = function (ScheduleWorkCommandTestStub $command): void {
             if ($command->ticks === 1) {
                 $command->markShouldQuit();
             }
@@ -170,7 +170,7 @@ class ScheduleWorkCommandTestStub extends ScheduleWorkCommand
         return $this->executions;
     }
 
-    protected function sleep()
+    protected function sleep(): void
     {
         $this->ticks++;
 

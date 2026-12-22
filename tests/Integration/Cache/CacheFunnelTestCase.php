@@ -21,38 +21,38 @@ abstract class CacheFunnelTestCase extends TestCase
         }
     }
 
-    public function testFunnelBasicHappyPath()
+    public function testFunnelBasicHappyPath(): void
     {
         $result = $this->cache()->funnel('test')
             ->limit(2)
             ->releaseAfter(60)
             ->block(0)
-            ->then(fn () => 'hello');
+            ->then(fn (): string => 'hello');
 
         $this->assertSame('hello', $result);
     }
 
-    public function testFunnelReleasesLockAfterCallback()
+    public function testFunnelReleasesLockAfterCallback(): void
     {
         for ($i = 0; $i < 5; $i++) {
             $result = $this->cache()->funnel('test')
                 ->limit(1)
                 ->releaseAfter(60)
                 ->block(0)
-                ->then(fn () => 'ok');
+                ->then(fn (): string => 'ok');
 
             $this->assertSame('ok', $result);
         }
     }
 
-    public function testFunnelLockReleasedOnException()
+    public function testFunnelLockReleasedOnException(): void
     {
         try {
             $this->cache()->funnel('test')
                 ->limit(1)
                 ->releaseAfter(60)
                 ->block(0)
-                ->then(function () {
+                ->then(function (): never {
                     throw new \Exception('fail');
                 });
         } catch (\Exception) {
@@ -62,12 +62,12 @@ abstract class CacheFunnelTestCase extends TestCase
             ->limit(1)
             ->releaseAfter(60)
             ->block(0)
-            ->then(fn () => 'recovered');
+            ->then(fn (): string => 'recovered');
 
         $this->assertSame('recovered', $result);
     }
 
-    public function testFunnelTimeoutExceptionWithoutFailureCallback()
+    public function testFunnelTimeoutExceptionWithoutFailureCallback(): void
     {
         $this->cache()->lock('test1', 60)->get();
         $this->cache()->lock('test2', 60)->get();
@@ -78,10 +78,10 @@ abstract class CacheFunnelTestCase extends TestCase
             ->limit(2)
             ->releaseAfter(60)
             ->block(0)
-            ->then(fn () => 'should not run');
+            ->then(fn (): string => 'should not run');
     }
 
-    public function testFunnelFailureCallbackReceivesException()
+    public function testFunnelFailureCallbackReceivesException(): void
     {
         $this->cache()->lock('test1', 60)->get();
         $this->cache()->lock('test2', 60)->get();
@@ -91,8 +91,8 @@ abstract class CacheFunnelTestCase extends TestCase
             ->releaseAfter(60)
             ->block(0)
             ->then(
-                fn () => 'should not run',
-                function ($e) {
+                fn (): string => 'should not run',
+                function ($e): string {
                     $this->assertInstanceOf(LimiterTimeoutException::class, $e);
 
                     return 'failed';
@@ -102,7 +102,7 @@ abstract class CacheFunnelTestCase extends TestCase
         $this->assertSame('failed', $result);
     }
 
-    public function testFunnelIndependentKeys()
+    public function testFunnelIndependentKeys(): void
     {
         $this->cache()->lock('key-a1', 60)->get();
 
@@ -110,7 +110,7 @@ abstract class CacheFunnelTestCase extends TestCase
             ->limit(1)
             ->releaseAfter(60)
             ->block(0)
-            ->then(fn () => 'key-b-ok');
+            ->then(fn (): string => 'key-b-ok');
 
         $this->assertSame('key-b-ok', $result);
     }

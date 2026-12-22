@@ -35,7 +35,7 @@ class EncryptCookiesTest extends TestCase
     protected function setUp(): void
     {
         $this->container = new Container;
-        $this->container->singleton(EncrypterContract::class, function () {
+        $this->container->singleton(EncrypterContract::class, function (): Encrypter {
             return new Encrypter(str_repeat('a', 16));
         });
 
@@ -44,7 +44,7 @@ class EncryptCookiesTest extends TestCase
         EncryptCookiesTestMiddleware::except(['globally_unencrypted_cookie']);
     }
 
-    public function testSetCookieEncryption()
+    public function testSetCookieEncryption(): void
     {
         $this->router->get($this->setCookiePath, [
             'middleware' => EncryptCookiesTestMiddleware::class,
@@ -66,7 +66,7 @@ class EncryptCookiesTest extends TestCase
         $this->assertSame('value', $cookies[4]->getValue());
     }
 
-    public function testQueuedCookieEncryption()
+    public function testQueuedCookieEncryption(): void
     {
         $this->router->get($this->queueCookiePath, [
             'middleware' => [EncryptCookiesTestMiddleware::class, AddQueuedCookiesToResponseTestMiddleware::class],
@@ -99,7 +99,7 @@ class EncryptCookiesTest extends TestCase
         );
     }
 
-    public function testCookieDecryption()
+    public function testCookieDecryption(): void
     {
         $cookies = [
             'encrypted_cookie' => $this->getEncryptedCookieValue('encrypted_cookie', 'value'),
@@ -115,7 +115,7 @@ class EncryptCookiesTest extends TestCase
 
         $this->container->make(EncryptCookiesTestMiddleware::class)->handle(
             Request::create('/cookie/read', 'GET', [], $cookies),
-            function ($request) {
+            function ($request): Response {
                 $cookies = $request->cookies->all();
                 $this->assertCount(4, $cookies);
                 $this->assertArrayHasKey('encrypted_cookie', $cookies);
@@ -139,7 +139,7 @@ class EncryptCookiesTest extends TestCase
 
 class EncryptCookiesTestController extends Controller
 {
-    public function setCookies()
+    public function setCookies(): Response
     {
         $response = new Response;
         $response->headers->setCookie(new Cookie('encrypted_cookie', 'value'));
@@ -151,7 +151,7 @@ class EncryptCookiesTestController extends Controller
         return $response;
     }
 
-    public function queueCookies()
+    public function queueCookies(): Response
     {
         return new Response;
     }

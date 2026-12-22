@@ -13,17 +13,19 @@ use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
 use stdClass;
 
+use function gettype;
+
 class ValidationProhibitedIfTest extends TestCase
 {
-    public function testItReturnsStringVersionOfRuleWhenCast()
+    public function testItReturnsStringVersionOfRuleWhenCast(): void
     {
-        $rule = new ProhibitedIf(function () {
+        $rule = new ProhibitedIf(function (): bool {
             return true;
         });
 
         $this->assertSame('prohibited', (string) $rule);
 
-        $rule = new ProhibitedIf(function () {
+        $rule = new ProhibitedIf(function (): bool {
             return false;
         });
 
@@ -42,13 +44,13 @@ class ValidationProhibitedIfTest extends TestCase
     {
         new ProhibitedIf(false);
         new ProhibitedIf(true);
-        new ProhibitedIf(fn () => true);
+        new ProhibitedIf(fn (): bool => true);
 
         $this->addToAssertionCount(1);
     }
 
     #[DataProvider('dataProviderItRejectsNonCallableNonBooleanArguments')]
-    public function testItRejectsNonCallableNonBooleanArguments($condition): void
+    public function testItRejectsNonCallableNonBooleanArguments(int|float|string|\stdClass $condition): void
     {
         try {
             new ProhibitedIf($condition);
@@ -66,16 +68,16 @@ class ValidationProhibitedIfTest extends TestCase
         yield 'object' => [new stdClass];
     }
 
-    public function testItThrowsExceptionIfRuleIsNotSerializable()
+    public function testItThrowsExceptionIfRuleIsNotSerializable(): void
     {
         $this->expectException(Exception::class);
 
-        serialize(new ProhibitedIf(function () {
+        serialize(new ProhibitedIf(function (): bool {
             return true;
         }));
     }
 
-    public function testProhibitedIfRuleValidation()
+    public function testProhibitedIfRuleValidation(): void
     {
         $trans = new Translator(new ArrayLoader, 'en');
 

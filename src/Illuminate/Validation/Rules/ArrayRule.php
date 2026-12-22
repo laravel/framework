@@ -6,7 +6,9 @@ use Illuminate\Contracts\Support\Arrayable;
 use Illuminate\Support\Arr;
 use Stringable;
 
+use function func_get_args;
 use function Illuminate\Support\enum_value;
+use function is_array;
 
 class ArrayRule implements Stringable
 {
@@ -51,7 +53,6 @@ class ArrayRule implements Stringable
     /**
      * The field under validation must have exactly the given number of items.
      *
-     * @param  int  $value
      * @return $this
      */
     public function exactly(int $value): static
@@ -73,7 +74,6 @@ class ArrayRule implements Stringable
     /**
      * The field under validation must have at least the given number of items.
      *
-     * @param  int  $value
      * @return $this
      */
     public function min(int $value): static
