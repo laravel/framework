@@ -83,7 +83,16 @@ class TrimStrings extends TransformsRequest
      */
     protected function shouldSkip($key, $except)
     {
-        return Str::is($except, $key);
+        foreach ($except as $pattern) {
+            $pattern = (string) $pattern;
+
+            // Only patterns containing a wildcard need to be matched using a regular expression...
+            if ($pattern === $key || (str_contains($pattern, '*') && Str::is($pattern, $key))) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

@@ -46,6 +46,38 @@ class TrimStringsTest extends TestCase
         });
     }
 
+    public function testTrimStringsIgnoringLiteralAndWildcardExceptAttributes(): void
+    {
+        $middleware = new class extends TrimStrings
+        {
+            protected $except = ['password', 'users.*.secret', 'a.c', 5];
+        };
+
+        $request = new Request([
+            'password' => ' x ',
+            'password_hint' => ' x ',
+            'Password' => ' x ',
+            'users' => [['secret' => ' x ', 'name' => ' x ']],
+            'a' => ['c' => ' x ', 'd' => ' x '],
+            'abc' => ' x ',
+            5 => ' x ',
+            55 => ' x ',
+        ]);
+
+        $middleware->handle($request, function (Request $request): void {
+            $this->assertSame([
+                'password' => ' x ',
+                'password_hint' => 'x',
+                'Password' => 'x',
+                'users' => [['secret' => ' x ', 'name' => 'x']],
+                'a' => ['c' => ' x ', 'd' => 'x'],
+                'abc' => 'x',
+                5 => ' x ',
+                55 => 'x',
+            ], $request->query->all());
+        });
+    }
+
     public function testTrimStringsNBSP(): void
     {
         $middleware = new TrimStrings;
