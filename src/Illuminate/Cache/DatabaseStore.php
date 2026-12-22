@@ -272,10 +272,6 @@ class DatabaseStore implements CanFlushLocks, LockProvider, Store
      */
     protected function incrementOrDecrement($key, $value, Closure $callback)
     {
-        // A missing item is added after the transaction has ended. Inserting it while
-        // the lock is held deadlocks concurrent calls on MySQL, and a failed insert
-        // aborts the transaction on PostgreSQL. If another process adds the item
-        // first, the second attempt increments or decrements the stored value.
         for ($attempt = 1; $attempt <= 2; $attempt++) {
             $new = $this->incrementOrDecrementExisting($key, $value, $callback);
 
