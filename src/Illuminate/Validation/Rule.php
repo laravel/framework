@@ -944,8 +944,11 @@ class Rule
         $wrapped = Arr::wrap($data);
 
         if ($wrapped !== $lastData) {
-            [$lastData, $lastUndotted] = [$wrapped, Arr::undot($wrapped)];
+            $lastUndotted = Arr::undot($wrapped);
         }
+
+        // Keep the current array instance so comparing it again for the next element is instant...
+        $lastData = $wrapped;
 
         $parser = new ValidationRuleParser($lastUndotted);
 

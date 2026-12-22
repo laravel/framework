@@ -364,6 +364,23 @@ class ValidationForEachTest extends TestCase
         ], $v->getMessageBag()->toArray());
     }
 
+    public function testForEachRulesUseTheirOwnDataWhenCompiledOneAfterAnother(): void
+    {
+        $validate = fn (array $items) => (new Validator($this->getIlluminateArrayTranslator(), ['items' => $items], [
+            'items.*.min' => Rule::forEach(fn (): array => ['integer']),
+            'items.*.max' => Rule::forEach(fn ($value, $attribute, $data): array => [
+                'integer', 'gte:'.$data[str_replace('.max', '.min', $attribute)],
+            ]),
+        ]))->errors()->toArray();
+
+        $this->assertSame([], $validate([['min' => 1, 'max' => 2], ['min' => 3, 'max' => 4]]));
+        $this->assertSame([], $validate([['min' => 1, 'max' => 2], ['min' => 3, 'max' => 4]]));
+        $this->assertSame(
+            ['items.1.max' => ['validation.gte.numeric']],
+            $validate([['min' => 1, 'max' => 2], ['min' => 5, 'max' => 4]])
+        );
+    }
+
     public function getIlluminateArrayTranslator(): Translator
     {
         return new Translator(
