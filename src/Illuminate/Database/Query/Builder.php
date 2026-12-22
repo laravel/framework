@@ -4453,7 +4453,50 @@ class Builder implements BuilderContract
     {
         $this->applyBeforeQueryCallbacks();
 
-        $values = (new Collection($values))->map(function ($value): array {
+        $values = $this->prepareValuesForUpdate($values);
+
+        $sql = $this->grammar->compileUpdate($this, $values->map(fn ($value) => $value['value'])->all());
+
+        return $this->connection->update($sql, $this->cleanBindings(
+            $this->grammar->prepareBindingsForUpdate($this->bindings, $values->map(fn ($value) => $value['bindings'])->all())
+        ));
+    }
+
+    /**
+     * Update records in the database and return the specified columns of the updated records.
+     *
+     * @param  non-empty-array<non-empty-string>  $returning
+     * @return \Illuminate\Support\Collection
+     */
+    public function updateReturning(array $values, array $returning = ['*'])
+    {
+        if ($returning === []) {
+            throw new InvalidArgumentException('The returning columns must not be empty.');
+        }
+
+        $this->applyBeforeQueryCallbacks();
+
+        $values = $this->prepareValuesForUpdate($values);
+
+        $sql = $this->grammar->compileUpdateReturning($this, $values->map(fn ($value) => $value['value'])->all(), $returning);
+
+        $result = new Collection($this->connection->selectFromWriteConnection($sql, $this->cleanBindings(
+            $this->grammar->prepareBindingsForUpdate($this->bindings, $values->map(fn ($value) => $value['bindings'])->all())
+        )));
+
+        $this->connection->recordsHaveBeenModified($result->isNotEmpty());
+
+        return $result;
+    }
+
+    /**
+     * Prepare the values and bindings for an update statement.
+     *
+     * @return \Illuminate\Support\Collection<string, array{value: mixed, bindings: mixed}>
+     */
+    protected function prepareValuesForUpdate(array $values)
+    {
+        return (new Collection($values))->map(function ($value): array {
             if ($value instanceof Collection) {
                 $value = $value->all();
             }
@@ -4469,12 +4512,6 @@ class Builder implements BuilderContract
 
             return ['value' => new Expression("({$query})"), 'bindings' => fn () => $bindings];
         });
-
-        $sql = $this->grammar->compileUpdate($this, $values->map(fn ($value) => $value['value'])->all());
-
-        return $this->connection->update($sql, $this->cleanBindings(
-            $this->grammar->prepareBindingsForUpdate($this->bindings, $values->map(fn ($value) => $value['bindings'])->all())
-        ));
     }
 
     /**

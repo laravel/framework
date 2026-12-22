@@ -1582,9 +1582,9 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
         $dirty = $this->getDirtyForUpdate();
 
         if (count($dirty) > 0) {
-            $this->setKeysForSaveQuery($query)->update($dirty);
-
-            $this->refreshSavedAttributes();
+            if (! $this->updateAndRefresh($this->setKeysForSaveQuery($query), $dirty)) {
+                $this->refreshSavedAttributes();
+            }
 
             $this->syncChanges();
 
@@ -1777,6 +1777,34 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
         $this->setAttribute($keyName, is_numeric($id) ? (int) $id : $id);
 
         $this->setRawAttributes(array_replace($this->getAttributes(), Arr::except($result, $keyName)));
+
+        return true;
+    }
+
+    /**
+     * Update the given attributes in the database.
+     *
+     * Returns true when the refreshed attributes were also set from the update.
+     *
+     * @param  \Illuminate\Database\Eloquent\Builder<static>  $query
+     * @param  array<string, mixed>  $attributes
+     * @return bool
+     */
+    protected function updateAndRefresh(Builder $query, array $attributes)
+    {
+        if ($this->refreshes === [] || ! $query->getQuery()->getGrammar()->supportsUpdateReturning()) {
+            $query->update($attributes);
+
+            return false;
+        }
+
+        $result = $query->updateReturning($attributes, $this->refreshes)->first();
+
+        if ($result === null) {
+            return false;
+        }
+
+        $this->setRawAttributes(array_replace($this->getAttributes(), (array) $result));
 
         return true;
     }

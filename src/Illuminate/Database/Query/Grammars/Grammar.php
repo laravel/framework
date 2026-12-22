@@ -1353,6 +1353,18 @@ class Grammar extends BaseGrammar
     }
 
     /**
+     * Compile an update statement with a returning clause into SQL.
+     *
+     * @return string
+     *
+     * @throws \RuntimeException
+     */
+    public function compileUpdateReturning(Builder $query, array $values, array $returning)
+    {
+        throw new RuntimeException('This database engine does not support update with returning.');
+    }
+
+    /**
      * Compile the columns for an update statement.
      *
      * @return string
@@ -1527,6 +1539,16 @@ class Grammar extends BaseGrammar
      * @return bool
      */
     public function supportsInsertReturning()
+    {
+        return false;
+    }
+
+    /**
+     * Determine if the grammar supports update statements with a returning clause.
+     *
+     * @return bool
+     */
+    public function supportsUpdateReturning()
     {
         return false;
     }
