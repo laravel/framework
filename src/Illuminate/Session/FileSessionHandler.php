@@ -106,7 +106,7 @@ class FileSessionHandler implements SessionHandlerInterface
         $deletedSessions = 0;
 
         foreach (new FilesystemIterator($this->path) as $file) {
-            if (! str_starts_with($file->getFilename(), '.') && $file->getMTime() <= $expiration && $file->isFile()) {
+            if (! str_starts_with($file->getFilename(), '.') && $file->isFile() && $file->getMTime() <= $expiration) {
                 $this->files->delete($file->getPathname());
                 $deletedSessions++;
             }
