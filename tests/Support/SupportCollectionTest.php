@@ -1004,9 +1004,9 @@ class SupportCollectionTest extends TestCase
         $this->assertTrue((new $collection([1]))->containsOneItem());
         $this->assertFalse((new $collection([1, 2]))->containsOneItem());
 
-        $this->assertFalse(collect([1, 2, 2])->containsOneItem(fn ($number): bool => $number === 2));
-        $this->assertTrue(collect(['ant', 'bear', 'cat'])->containsOneItem(fn ($word): bool => strlen($word) === 4));
-        $this->assertFalse(collect(['ant', 'bear', 'cat'])->containsOneItem(fn ($word): bool => strlen($word) > 4));
+        $this->assertFalse((new $collection([1, 2, 2]))->containsOneItem(fn ($number): bool => $number === 2));
+        $this->assertTrue((new $collection(['ant', 'bear', 'cat']))->containsOneItem(fn ($word): bool => strlen($word) === 4));
+        $this->assertFalse((new $collection(['ant', 'bear', 'cat']))->containsOneItem(fn ($word): bool => strlen($word) > 4));
     }
 
     #[DataProvider('collectionClassProvider')]
@@ -1017,10 +1017,10 @@ class SupportCollectionTest extends TestCase
         $this->assertTrue((new $collection([1, 2]))->containsManyItems());
         $this->assertTrue((new $collection([1, 2, 3]))->containsManyItems());
 
-        $this->assertTrue(collect([1, 2, 2])->containsManyItems(fn ($number): bool => $number === 2));
-        $this->assertFalse(collect(['ant', 'bear', 'cat'])->containsManyItems(fn ($word): bool => strlen($word) === 4));
-        $this->assertFalse(collect(['ant', 'bear', 'cat'])->containsManyItems(fn ($word): bool => strlen($word) > 4));
-        $this->assertTrue(collect(['ant', 'bear', 'cat'])->containsManyItems(fn ($word): bool => strlen($word) === 3));
+        $this->assertTrue((new $collection([1, 2, 2]))->containsManyItems(fn ($number): bool => $number === 2));
+        $this->assertFalse((new $collection(['ant', 'bear', 'cat']))->containsManyItems(fn ($word): bool => strlen($word) === 4));
+        $this->assertFalse((new $collection(['ant', 'bear', 'cat']))->containsManyItems(fn ($word): bool => strlen($word) > 4));
+        $this->assertTrue((new $collection(['ant', 'bear', 'cat']))->containsManyItems(fn ($word): bool => strlen($word) === 3));
     }
 
     public function testIterable()
