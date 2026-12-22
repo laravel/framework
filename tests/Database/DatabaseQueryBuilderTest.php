@@ -6859,6 +6859,28 @@ SQL;
         ]), $result);
     }
 
+    public function testCursorPaginateGroupsOrWheres()
+    {
+        $cursor = new Cursor(['id' => 10]);
+        $builder = $this->getMockQueryBuilder();
+        $builder->from('foobar')->where('name', 'foo')->orWhere('email', 'bar')->orderBy('id');
+        $builder->expects('newQuery')->times(2)->resolves(function () use ($builder): Builder {
+            return new Builder($builder->connection, $builder->grammar, $builder->processor);
+        });
+
+        $builder->expects('get')->resolves(function () use ($builder) {
+            $this->assertSame(
+                'select * from "foobar" where ("name" = ? or "email" = ?) and ("id" > ?) order by "id" asc limit 16',
+                $builder->toSql()
+            );
+            $this->assertEquals(['foo', 'bar', 10], $builder->bindings['where']);
+
+            return collect();
+        });
+
+        $builder->cursorPaginate(15, ['*'], 'cursor', $cursor);
+    }
+
     public function testCursorPaginateMultipleOrderColumns()
     {
         $perPage = 16;
