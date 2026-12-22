@@ -23,6 +23,7 @@ class ReadThroughFilesystemAdapter implements FilesystemAdapter
         protected FilesystemOperator $fallback,
         protected bool $throwOnPromotionFailure = false,
         protected bool $copy = true,
+        protected bool $retainVisibility = true,
     ) {
     }
 
@@ -78,7 +79,7 @@ class ReadThroughFilesystemAdapter implements FilesystemAdapter
         }
 
         try {
-            $this->primary->write($path, $contents);
+            $this->primary->write($path, $contents, $this->fallbackVisibilityOptions($path));
         } catch (FilesystemException $exception) {
             $this->handlePromotionFailure($path, $exception);
         }
@@ -120,7 +121,7 @@ class ReadThroughFilesystemAdapter implements FilesystemAdapter
         }
 
         try {
-            $this->primary->writeStream($path, $temporary);
+            $this->primary->writeStream($path, $temporary, $this->fallbackVisibilityOptions($path));
         } catch (FilesystemException $exception) {
             if ($this->throwOnPromotionFailure) {
                 fclose($temporary);
@@ -271,14 +272,38 @@ class ReadThroughFilesystemAdapter implements FilesystemAdapter
      */
     protected function copyFromFallback(string $source, string $destination, Config $config): void
     {
+        $options = $config->toArray();
+
+        if ($config->get(Config::OPTION_RETAIN_VISIBILITY, true) && ! isset($options[Config::OPTION_VISIBILITY])) {
+            $options[Config::OPTION_VISIBILITY] = $this->fallback->visibility($source);
+        }
+
         $stream = $this->fallback->readStream($source);
 
         try {
-            $this->primary->writeStream($destination, $stream, $config->toArray());
+            $this->primary->writeStream($destination, $stream, $options);
         } finally {
             if (is_resource($stream)) {
                 fclose($stream);
             }
+        }
+    }
+
+    /**
+     * Get the write options that preserve the visibility of a file being promoted from the fallback filesystem.
+     *
+     * @return array{visibility?: string}
+     */
+    protected function fallbackVisibilityOptions(string $path): array
+    {
+        if (! $this->retainVisibility) {
+            return [];
+        }
+
+        try {
+            return [Config::OPTION_VISIBILITY => $this->fallback->visibility($path)];
+        } catch (FilesystemException) {
+            return [];
         }
     }
 
