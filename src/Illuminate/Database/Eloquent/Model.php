@@ -1668,8 +1668,10 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
         // table from the database. Not all tables have to be incrementing though.
         $attributes = $this->getAttributesForInsert();
 
+        $refreshed = false;
+
         if ($this->getIncrementing()) {
-            $this->insertAndSetId($query, $attributes);
+            $refreshed = $this->insertAndSetId($query, $attributes) === true;
         }
 
         // If the table isn't incrementing we'll simply insert these attributes as they
@@ -1690,7 +1692,9 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
 
         $this->wasRecentlyCreated = true;
 
-        $this->refreshSavedAttributes();
+        if (! $refreshed) {
+            $this->refreshSavedAttributes();
+        }
 
         $this->fireModelEvent('created', false);
 
@@ -1750,15 +1754,31 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
     /**
      * Insert the given attributes and set the ID on the model.
      *
+     * Returns true when the refreshed attributes were also set from the insert.
+     *
      * @param  \Illuminate\Database\Eloquent\Builder<static>  $query
      * @param  array<string, mixed>  $attributes
-     * @return void
+     * @return bool
      */
     protected function insertAndSetId(Builder $query, $attributes)
     {
-        $id = $query->insertGetId($attributes, $keyName = $this->getKeyName());
+        $keyName = $this->getKeyName();
 
-        $this->setAttribute($keyName, $id);
+        if ($this->refreshes === [] || ! $query->getQuery()->getGrammar()->supportsInsertReturning()) {
+            $this->setAttribute($keyName, $query->insertGetId($attributes, $keyName));
+
+            return false;
+        }
+
+        $result = (array) $query->toBase()->insertReturning($attributes, [$keyName, ...$this->refreshes])->first();
+
+        $id = $result[$keyName];
+
+        $this->setAttribute($keyName, is_numeric($id) ? (int) $id : $id);
+
+        $this->setRawAttributes(array_replace($this->getAttributes(), Arr::except($result, $keyName)));
+
+        return true;
     }
 
     /**
