@@ -38,7 +38,7 @@ class EloquentModelLoadMaxTest extends DatabaseTestCase
         Related2::create(['base_model_id' => 1, 'number' => 13]);
     }
 
-    public function testLoadMaxSingleRelation()
+    public function testLoadMaxSingleRelation(): void
     {
         $model = BaseModel::first();
 
@@ -50,7 +50,7 @@ class EloquentModelLoadMaxTest extends DatabaseTestCase
         $this->assertEquals(11, $model->related1_max_number);
     }
 
-    public function testLoadMaxMultipleRelations()
+    public function testLoadMaxMultipleRelations(): void
     {
         $model = BaseModel::first();
 

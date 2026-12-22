@@ -42,8 +42,6 @@ class ResponseFactory implements FactoryContract
 
     /**
      * Create a new response factory instance.
-     *
-     * @param  \Illuminate\Contracts\View\Factory  $view
      */
     public function __construct(ViewFactory $view, Redirector $redirector)
     {

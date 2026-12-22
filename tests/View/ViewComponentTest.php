@@ -10,7 +10,7 @@ use ReflectionMethod;
 
 class ViewComponentTest extends TestCase
 {
-    public function testDataExposure()
+    public function testDataExposure(): void
     {
         $component = new TestViewComponent;
 
@@ -21,23 +21,23 @@ class ViewComponentTest extends TestCase
         $this->assertSame('taylor', $variables['hello']('taylor'));
     }
 
-    public function testIgnoredMethodsAreNotExposedToViewData()
+    public function testIgnoredMethodsAreNotExposedToViewData(): void
     {
         $component = new class extends Component
         {
             protected $except = ['goodbye'];
 
-            public function render()
+            public function render(): string
             {
                 return 'test';
             }
 
-            public function hello()
+            public function hello(): string
             {
                 return 'hello world';
             }
 
-            public function goodbye()
+            public function goodbye(): string
             {
                 return 'goodbye';
             }
@@ -87,7 +87,7 @@ class ViewComponentTest extends TestCase
         $this->assertSame('class="override" type="submit"', (string) $slot->attributes);
     }
 
-    public function testPublicMethodsWithNoArgsAreConvertedToStringableCallablesInvokedAndNotCached()
+    public function testPublicMethodsWithNoArgsAreConvertedToStringableCallablesInvokedAndNotCached(): void
     {
         $component = new TestSampleViewComponent;
 
@@ -119,7 +119,7 @@ class ViewComponentTest extends TestCase
         $this->assertEquals(2, $component->counter);
     }
 
-    public function testItIgnoresExceptedMethodsAndProperties()
+    public function testItIgnoresExceptedMethodsAndProperties(): void
     {
         $component = new TestExceptedViewComponent;
         $variables = $component->data();
@@ -132,7 +132,7 @@ class ViewComponentTest extends TestCase
         $this->assertArrayNotHasKey('taylor', $variables);
     }
 
-    public function testMethodsOverridePropertyValues()
+    public function testMethodsOverridePropertyValues(): void
     {
         $component = new TestHelloPropertyHelloMethodComponent;
         $variables = $component->data();
@@ -149,7 +149,7 @@ class TestViewComponent extends Component
 {
     public $votes = 10;
 
-    public function render()
+    public function render(): string
     {
         return 'test';
     }
@@ -168,9 +168,9 @@ class TestSampleViewComponent extends Component
 
     protected $protectedCounter = 0;
 
-    private $privateCounter = 0;
+    private int $privateCounter = 0;
 
-    public function render()
+    public function render(): string
     {
         return 'test';
     }
@@ -182,7 +182,7 @@ class TestSampleViewComponent extends Component
         return $string;
     }
 
-    public function noArgs()
+    public function noArgs(): string
     {
         $this->counter++;
 
@@ -194,7 +194,7 @@ class TestSampleViewComponent extends Component
         $this->counter++;
     }
 
-    private function privateHello()
+    private function privateHello(): void
     {
         $this->counter++;
     }
@@ -211,12 +211,12 @@ class TestExceptedViewComponent extends Component
         return $string;
     }
 
-    public function hello2()
+    public function hello2(): string
     {
         return $this->taylor = '';
     }
 
-    public function render()
+    public function render(): string
     {
         return 'test';
     }
@@ -224,7 +224,7 @@ class TestExceptedViewComponent extends Component
 
 class TestHelloPropertyHelloMethodComponent extends Component
 {
-    public function render()
+    public function render(): string
     {
         return 'test';
     }

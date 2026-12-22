@@ -47,52 +47,27 @@ abstract class HasOneOrManyThrough extends Relation
     protected $farParent;
 
     /**
-     * The near key on the relationship.
-     *
-     * @var string
-     */
-    protected $firstKey;
-
-    /**
-     * The far key on the relationship.
-     *
-     * @var string
-     */
-    protected $secondKey;
-
-    /**
-     * The local key on the relationship.
-     *
-     * @var string
-     */
-    protected $localKey;
-
-    /**
-     * The local key on the intermediary model.
-     *
-     * @var string
-     */
-    protected $secondLocalKey;
-
-    /**
      * Create a new has many through relationship instance.
      *
      * @param  \Illuminate\Database\Eloquent\Builder<TRelatedModel>  $query
      * @param  TDeclaringModel  $farParent
      * @param  TIntermediateModel  $throughParent
-     * @param  string  $firstKey
-     * @param  string  $secondKey
-     * @param  string  $localKey
-     * @param  string  $secondLocalKey
+     * @param  string  $firstKey  The near key on the relationship.
+     * @param  string  $secondKey  The far key on the relationship.
+     * @param  string  $localKey  The local key on the relationship.
+     * @param  string  $secondLocalKey  The local key on the intermediary model.
      */
-    public function __construct(Builder $query, Model $farParent, Model $throughParent, $firstKey, $secondKey, $localKey, $secondLocalKey)
-    {
-        $this->localKey = $localKey;
-        $this->firstKey = $firstKey;
-        $this->secondKey = $secondKey;
+    public function __construct(
+        Builder $query,
+        Model $farParent,
+        Model $throughParent,
+        protected $firstKey,
+        protected $secondKey,
+        protected $localKey,
+        protected $secondLocalKey,
+    ) {
         $this->farParent = $farParent;
         $this->throughParent = $throughParent;
-        $this->secondLocalKey = $secondLocalKey;
 
         parent::__construct($query, $throughParent);
     }

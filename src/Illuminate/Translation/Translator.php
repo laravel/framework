@@ -315,7 +315,7 @@ class Translator extends NamespacedItemResolver implements TranslatorContract
      */
     protected function makeReplacements($line, array $replace)
     {
-        if (empty($replace)) {
+        if ($replace === []) {
             return $line;
         }
 

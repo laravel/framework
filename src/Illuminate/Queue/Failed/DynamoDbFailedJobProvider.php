@@ -21,30 +21,17 @@ class DynamoDbFailedJobProvider implements FailedJobProviderInterface
     protected $dynamo;
 
     /**
-     * The application name.
-     *
-     * @var string
-     */
-    protected $applicationName;
-
-    /**
-     * The table name.
-     *
-     * @var string
-     */
-    protected $table;
-
-    /**
      * Create a new DynamoDb failed job provider.
      *
-     * @param  string  $applicationName
-     * @param  string  $table
+     * @param  string  $applicationName  The application name.
+     * @param  string  $table  The table name.
      */
-    public function __construct(DynamoDbClient $dynamo, $applicationName, $table)
-    {
-        $this->table = $table;
+    public function __construct(
+        DynamoDbClient $dynamo,
+        protected $applicationName,
+        protected $table,
+    ) {
         $this->dynamo = $dynamo;
-        $this->applicationName = $applicationName;
     }
 
     /**

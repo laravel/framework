@@ -14,7 +14,7 @@ class ConfigShowCommandTest extends TestCase
         putenv('COLUMNS=64');
     }
 
-    public function testDisplayConfig()
+    public function testDisplayConfig(): void
     {
         config()->set('test', [
             'string' => 'Test',
@@ -44,7 +44,7 @@ class ConfigShowCommandTest extends TestCase
             ->expectsOutput('  class ............................................. stdClass  ');
     }
 
-    public function testDisplayNestedConfigItems()
+    public function testDisplayNestedConfigItems(): void
     {
         config()->set('test', [
             'nested' => [
@@ -58,7 +58,7 @@ class ConfigShowCommandTest extends TestCase
             ->expectsOutput('  foo .................................................... bar  ');
     }
 
-    public function testDisplaySingleValue()
+    public function testDisplaySingleValue(): void
     {
         config()->set('foo', 'bar');
 
@@ -67,7 +67,7 @@ class ConfigShowCommandTest extends TestCase
             ->expectsOutput('  foo .................................................... bar  ');
     }
 
-    public function testDisplayErrorIfConfigDoesNotExist()
+    public function testDisplayErrorIfConfigDoesNotExist(): void
     {
         $this->artisan(ConfigShowCommand::class, ['config' => 'invalid'])
             ->assertFailed();

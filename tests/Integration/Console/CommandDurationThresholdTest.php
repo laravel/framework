@@ -17,7 +17,7 @@ class CommandDurationThresholdTest extends TestCase
     public function testItCanHandleExceedingCommandDuration(): void
     {
         $kernel = $this->app[Kernel::class];
-        $kernel->command('foo', fn () => null);
+        $kernel->command('foo', fn (): null => null);
         $input = new StringInput('foo');
         $called = false;
         $kernel->whenCommandLifecycleIsLongerThan(CarbonInterval::seconds(1), function () use (&$called): void {
@@ -38,7 +38,7 @@ class CommandDurationThresholdTest extends TestCase
     public function testItDoesntCallWhenExactlyThresholdDuration(): void
     {
         $kernel = $this->app[Kernel::class];
-        $kernel->command('foo', fn () => null);
+        $kernel->command('foo', fn (): null => null);
         $input = new StringInput('foo');
         $called = false;
         $kernel->whenCommandLifecycleIsLongerThan(CarbonInterval::seconds(1), function () use (&$called): void {
@@ -59,7 +59,7 @@ class CommandDurationThresholdTest extends TestCase
     public function testItProvidesArgsToHandler(): void
     {
         $kernel = $this->app[Kernel::class];
-        $kernel->command('foo', fn () => null);
+        $kernel->command('foo', fn (): null => null);
         $input = new StringInput('foo');
         $args = null;
         $kernel->whenCommandLifecycleIsLongerThan(CarbonInterval::seconds(0), function () use (&$args): void {
@@ -80,7 +80,7 @@ class CommandDurationThresholdTest extends TestCase
     public function testItCanExceedThresholdWhenSpecifyingDurationAsMilliseconds(): void
     {
         $kernel = $this->app[Kernel::class];
-        $kernel->command('foo', fn () => null);
+        $kernel->command('foo', fn (): null => null);
         $input = new StringInput('foo');
         $called = false;
         $kernel->whenCommandLifecycleIsLongerThan(1000, function () use (&$called): void {
@@ -101,7 +101,7 @@ class CommandDurationThresholdTest extends TestCase
     public function testItCanStayUnderThresholdWhenSpecifyingDurationAsMilliseconds(): void
     {
         $kernel = $this->app[Kernel::class];
-        $kernel->command('foo', fn () => null);
+        $kernel->command('foo', fn (): null => null);
         $input = new StringInput('foo');
         $called = false;
         $kernel->whenCommandLifecycleIsLongerThan(1000, function () use (&$called): void {
@@ -128,7 +128,7 @@ class CommandDurationThresholdTest extends TestCase
             $called = false;
 
             $kernel = $this->app[Kernel::class];
-            $kernel->command('foo', fn () => null);
+            $kernel->command('foo', fn (): null => null);
             $kernel->whenCommandLifecycleIsLongerThan($now->copy()->addSecond()->addMillisecond(), function () use (&$called): void {
                 $called = true;
             });
@@ -149,7 +149,7 @@ class CommandDurationThresholdTest extends TestCase
     {
         Carbon::setTestNow($now = Carbon::now());
         $kernel = $this->app[Kernel::class];
-        $kernel->command('foo', fn () => null);
+        $kernel->command('foo', fn (): null => null);
         $input = new StringInput('foo');
         $called = false;
         $kernel->whenCommandLifecycleIsLongerThan($now->copy()->addSecond()->addMillisecond(), function () use (&$called): void {
@@ -169,7 +169,7 @@ class CommandDurationThresholdTest extends TestCase
     public function testItClearsStartTimeAfterHandlingCommand(): void
     {
         $kernel = $this->app[Kernel::class];
-        $kernel->command('foo', fn () => null);
+        $kernel->command('foo', fn (): null => null);
         $input = new StringInput('foo');
 
         $this->assertNull($kernel->commandStartedAt());
@@ -186,7 +186,7 @@ class CommandDurationThresholdTest extends TestCase
         Config::set('app.timezone', 'UTC');
         $startedAt = null;
         $kernel = $this->app[Kernel::class];
-        $kernel->command('foo', fn () => null);
+        $kernel->command('foo', fn (): null => null);
         $kernel->whenCommandLifecycleIsLongerThan(0, function ($started) use (&$startedAt): void {
             $startedAt = $started;
         });

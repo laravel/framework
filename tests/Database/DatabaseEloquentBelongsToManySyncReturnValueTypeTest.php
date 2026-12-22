@@ -27,10 +27,8 @@ class DatabaseEloquentBelongsToManySyncReturnValueTypeTest extends TestCase
 
     /**
      * Setup the database schema.
-     *
-     * @return void
      */
-    public function createSchema()
+    public function createSchema(): void
     {
         $this->schema()->create('users', function ($table): void {
             $table->increments('id');
@@ -76,7 +74,7 @@ class DatabaseEloquentBelongsToManySyncReturnValueTypeTest extends TestCase
         ]);
     }
 
-    public function testSyncReturnValueType()
+    public function testSyncReturnValueType(): void
     {
         $this->seedData();
 
@@ -94,7 +92,7 @@ class DatabaseEloquentBelongsToManySyncReturnValueTypeTest extends TestCase
         });
     }
 
-    public function testSyncWithPivotDefaultsReturnValueType()
+    public function testSyncWithPivotDefaultsReturnValueType(): void
     {
         $this->seedData();
 

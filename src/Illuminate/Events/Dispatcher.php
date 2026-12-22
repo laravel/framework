@@ -119,7 +119,7 @@ class Dispatcher implements DispatcherContract
      *
      * @var string[]|null
      */
-    protected $eventsToDefer = null;
+    protected $eventsToDefer;
 
     /**
      * Create a new event dispatcher instance.
@@ -629,9 +629,7 @@ class Dispatcher implements DispatcherContract
      */
     protected function createCallbackForListenerRunningAfterCommits($listener, $method)
     {
-        return function () use ($method, $listener): void {
-            $payload = func_get_args();
-
+        return function (...$payload) use ($method, $listener): void {
             $this->resolveTransactionManager()->addCallback(
                 function () use ($listener, $method, $payload): void {
                     $listener->$method(...$payload);

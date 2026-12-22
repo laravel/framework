@@ -19,7 +19,7 @@ class MarkdownParserTest extends TestCase
     }
 
     #[DataProvider('markdownDataProvider')]
-    public function testItCanParseMarkdownString($given, $expected)
+    public function testItCanParseMarkdownString($given, $expected): void
     {
         tap(Markdown::parse($given), function ($html) use ($expected): void {
             $this->assertInstanceOf(HtmlString::class, $html);
@@ -30,7 +30,7 @@ class MarkdownParserTest extends TestCase
     }
 
     #[DataProvider('markdownEncodedDataProvider')]
-    public function testItCanParseMarkdownEncodedString($given, $expected)
+    public function testItCanParseMarkdownEncodedString($given, $expected): void
     {
         tap(Markdown::parse($given, encoded: true), function ($html) use ($expected): void {
             $this->assertInstanceOf(HtmlString::class, $html);
@@ -39,7 +39,7 @@ class MarkdownParserTest extends TestCase
         });
     }
 
-    public static function markdownDataProvider()
+    public static function markdownDataProvider(): \Generator
     {
         yield ['[Laravel](https://laravel.com)', '<p><a href="https://laravel.com">Laravel</a></p>'];
         yield ['\[Laravel](https://laravel.com)', '<p>[Laravel](https://laravel.com)</p>'];
@@ -50,7 +50,7 @@ class MarkdownParserTest extends TestCase
         yield ['Visit <span>https://laravel.com/docs</span> to browse the documentation', '<p>Visit <span>https://laravel.com/docs</span> to browse the documentation</p>'];
     }
 
-    public static function markdownEncodedDataProvider()
+    public static function markdownEncodedDataProvider(): \Generator
     {
         yield [new EncodedHtmlString('[Laravel](https://laravel.com)'), '<p>[Laravel](https://laravel.com)</p>'];
 

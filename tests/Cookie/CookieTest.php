@@ -11,7 +11,7 @@ use Symfony\Component\HttpFoundation\Cookie;
 
 class CookieTest extends TestCase
 {
-    public function testCookiesAreCreatedWithProperOptions()
+    public function testCookiesAreCreatedWithProperOptions(): void
     {
         $cookie = $this->getCreator();
         $cookie->setDefaultPathAndDomain('foo', 'bar');
@@ -33,7 +33,7 @@ class CookieTest extends TestCase
 
         $c3 = $cookie->forget('color');
         $this->assertNull($c3->getValue());
-        $this->assertTrue($c3->getExpiresTime() < time());
+        $this->assertLessThan(time(), $c3->getExpiresTime());
     }
 
     public function testCookiesAreCreatedWithProperOptionsUsingDefaultPathAndDomain(): void
@@ -49,7 +49,7 @@ class CookieTest extends TestCase
         $this->assertTrue($c->isHttpOnly());
     }
 
-    public function testCookiesCanSetSecureOptionUsingDefaultPathAndDomain()
+    public function testCookiesCanSetSecureOptionUsingDefaultPathAndDomain(): void
     {
         $cookie = $this->getCreator();
         $cookie->setDefaultPathAndDomain('/path', '/domain', true, 'lax');
@@ -202,7 +202,7 @@ class CookieTest extends TestCase
         $this->assertFalse($cookieJar->hasQueued('foo', '/wrongPath'));
     }
 
-    public function testExpire()
+    public function testExpire(): void
     {
         $cookieJar = $this->getCreator();
         $this->assertCount(0, $cookieJar->getQueuedCookies());
@@ -214,7 +214,7 @@ class CookieTest extends TestCase
         $this->assertEquals(null, $cookie->getValue());
         $this->assertSame('/path', $cookie->getPath());
         $this->assertSame('/domain', $cookie->getDomain());
-        $this->assertTrue($cookie->getExpiresTime() < time());
+        $this->assertLessThan(time(), $cookie->getExpiresTime());
         $this->assertCount(1, $cookieJar->getQueuedCookies());
     }
 
@@ -260,7 +260,7 @@ class CookieTest extends TestCase
         $this->assertEmpty($this->getQueuedPropertyValue($cookieJar));
     }
 
-    public function testCookieJarIsMacroable()
+    public function testCookieJarIsMacroable(): void
     {
         $cookie = $this->getCreator();
         $cookie->macro('foo', function (): string {
@@ -325,7 +325,7 @@ class CookieTest extends TestCase
         $this->assertEmpty($cookieJar->getQueuedCookies());
     }
 
-    public function getCreator()
+    public function getCreator(): CookieJar
     {
         return new CookieJar;
     }

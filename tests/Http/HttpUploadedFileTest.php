@@ -8,7 +8,7 @@ use Symfony\Component\HttpFoundation\File\UploadedFile as SymfonyUploadedFile;
 
 class HttpUploadedFileTest extends TestCase
 {
-    public function testUploadedFileCanRetrieveContentsFromTextFile()
+    public function testUploadedFileCanRetrieveContentsFromTextFile(): void
     {
         $file = new UploadedFile(
             __DIR__.'/Fixtures/test.txt',
@@ -21,7 +21,7 @@ class HttpUploadedFileTest extends TestCase
         $this->assertSame('This is a story about something that happened long ago when your grandfather was a child.', trim($file->get()));
     }
 
-    public function testUploadedFileInRequestContainsOriginalPathAndName()
+    public function testUploadedFileInRequestContainsOriginalPathAndName(): void
     {
         $symfonyFile = new SymfonyUploadedFile(__FILE__, '');
         $this->assertSame('', $symfonyFile->getClientOriginalName());

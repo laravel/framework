@@ -205,7 +205,7 @@ class Arr
             foreach ($data as $key => $value) {
                 $newKey = $prefix.$key;
 
-                if (is_array($value) && ! empty($value) && $currentDepth < $depth) {
+                if (is_array($value) && $value !== [] && $currentDepth < $depth) {
                     $flatten($value, $newKey.'.', $currentDepth + 1);
                 } else {
                     $results[$newKey] = $value;
@@ -511,7 +511,7 @@ class Arr
      */
     public static function get($array, $key, $default = null)
     {
-        if (! static::accessible($array)) {
+        if (! is_array($array) && ! $array instanceof ArrayAccess) {
             return value($default);
         }
 
@@ -519,7 +519,11 @@ class Arr
             return $array;
         }
 
-        if (static::exists($array, $key)) {
+        if (is_array($array)) {
+            if (array_key_exists(is_float($key) ? (string) $key : $key, $array)) {
+                return $array[$key];
+            }
+        } elseif (static::exists($array, $key)) {
             return $array[$key];
         }
 
@@ -528,7 +532,13 @@ class Arr
         }
 
         foreach (explode('.', $key) as $segment) {
-            if (static::accessible($array) && static::exists($array, $segment)) {
+            if (is_array($array)) {
+                if (! array_key_exists($segment, $array)) {
+                    return value($default);
+                }
+
+                $array = $array[$segment];
+            } elseif ($array instanceof ArrayAccess && static::exists($array, $segment)) {
                 $array = $array[$segment];
             } else {
                 return value($default);
@@ -556,12 +566,22 @@ class Arr
         foreach ($keys as $key) {
             $subKeyArray = $array;
 
-            if (static::exists($array, $key)) {
+            if (is_array($array)) {
+                if (array_key_exists(is_float($key) || is_null($key) ? (string) $key : $key, $array)) {
+                    continue;
+                }
+            } elseif (static::exists($array, $key)) {
                 continue;
             }
 
             foreach (explode('.', $key) as $segment) {
-                if (static::accessible($subKeyArray) && static::exists($subKeyArray, $segment)) {
+                if (is_array($subKeyArray)) {
+                    if (! array_key_exists($segment, $subKeyArray)) {
+                        return false;
+                    }
+
+                    $subKeyArray = $subKeyArray[$segment];
+                } elseif ($subKeyArray instanceof ArrayAccess && static::exists($subKeyArray, $segment)) {
                     $subKeyArray = $subKeyArray[$segment];
                 } else {
                     return false;
@@ -943,7 +963,7 @@ class Arr
      */
     public static function prepend($array, $value, $key = null)
     {
-        if (func_num_args() == 2) {
+        if (func_num_args() === 2) {
             array_unshift($array, $value);
         } else {
             $array = [$key => $value] + $array;
@@ -1095,8 +1115,12 @@ class Arr
     /**
      * Get the first item in the array, but only if exactly one item exists. Otherwise, throw an exception.
      *
-     * @param  array  $array
-     * @param  (callable(mixed, array-key): array)|null  $callback
+     * @template TKey of array-key
+     * @template TValue
+     *
+     * @param  array<TKey, TValue>  $array
+     * @param  (callable(TValue, TKey): bool)|null  $callback
+     * @return TValue
      *
      * @throws \Illuminate\Support\ItemNotFoundException
      * @throws \Illuminate\Support\MultipleItemsFoundException

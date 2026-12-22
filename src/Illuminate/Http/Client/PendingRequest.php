@@ -172,7 +172,7 @@ class PendingRequest
      *
      * @var (callable(\Throwable, static, string|null): bool)|null
      */
-    protected $retryWhenCallback = null;
+    protected $retryWhenCallback;
 
     /**
      * The callbacks that should execute before the request is sent.
@@ -263,7 +263,7 @@ class PendingRequest
      *
      * @var int<1, max>|false|null
      */
-    protected $truncateExceptionsAt = null;
+    protected $truncateExceptionsAt;
 
     /**
      * Create a new HTTP Client instance.
@@ -1591,7 +1591,7 @@ class PendingRequest
     protected function normalizeRequestOptionValue($value)
     {
         return match (true) {
-            is_array($value) => array_map(fn ($item) => $this->normalizeRequestOptionValue($item), $value),
+            is_array($value) => array_map($this->normalizeRequestOptionValue(...), $value),
             $value instanceof Stringable => $value->toString(),
             default => $value,
         };

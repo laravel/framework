@@ -232,7 +232,6 @@ abstract class AbstractRouteCollection implements Countable, IteratorAggregate, 
     /**
      * Add a route to the SymfonyRouteCollection instance.
      *
-     * @param  \Symfony\Component\Routing\RouteCollection  $symfonyRoutes
      * @return \Symfony\Component\Routing\RouteCollection
      *
      * @throws \LogicException

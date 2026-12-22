@@ -28,5 +28,5 @@ assertType('null', when([], 42));
 assertType('42|null', when(random_int(0, 1), 42));
 assertType('42|1337', when(random_int(0, 1), 42, 1337));
 assertType("array{'bar'}|array{'foo'}", when(random_int(0, 1), ['foo'], ['bar']));
-assertType('42|null', when(fn () => random_int(0, 1), 42));
-assertType('42|1337', when(fn () => random_int(0, 1), 42, 1337));
+assertType('42|null', when(fn (): int => random_int(0, 1), 42));
+assertType('42|1337', when(fn (): int => random_int(0, 1), 42, 1337));

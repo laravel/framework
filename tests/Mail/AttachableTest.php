@@ -47,7 +47,7 @@ class AttachableTest extends TestCase
         {
             public $pathArgs;
 
-            public function withPathAttachment()
+            public function withPathAttachment(): void
             {
                 $this->pathArgs = func_get_args();
             }
@@ -64,7 +64,7 @@ class AttachableTest extends TestCase
 
         $attachable->toMailAttachment()->attachWith(
             fn ($path, $attachment) => $notification->withPathAttachment($path, $attachment->as, $attachment->mime, $attachment->size()),
-            fn () => null
+            fn (): null => null
         );
 
         $this->assertSame([
@@ -86,7 +86,7 @@ class AttachableTest extends TestCase
 
             public $dataArgs;
 
-            public function withDataAttachment()
+            public function withDataAttachment(): void
             {
                 $this->dataArgs = func_get_args();
             }
@@ -101,7 +101,7 @@ class AttachableTest extends TestCase
         };
 
         $attachable->toMailAttachment()->attachWith(
-            fn () => null,
+            fn (): null => null,
             fn ($data, $attachment) => $notification->withDataAttachment($data(), $attachment->as, $attachment->mime, $attachment->size()),
         );
 
@@ -117,7 +117,7 @@ class AttachableTest extends TestCase
     {
         $mailable = new class extends Mailable
         {
-            public function build()
+            public function build(): void
             {
                 $this->attach(new class implements Attachable
                 {
@@ -146,7 +146,7 @@ class AttachableTest extends TestCase
     {
         $mailable = new class extends Mailable
         {
-            public function build()
+            public function build(): void
             {
                 $this->attach(new class implements Attachable
                 {

@@ -23,7 +23,7 @@ class EloquentModelStringCastingTest extends DatabaseTestCase
     /**
      * Tests...
      */
-    public function testSavingCastedAttributesToDatabase()
+    public function testSavingCastedAttributesToDatabase(): void
     {
         /** @var \Illuminate\Tests\Integration\Database\StringCasts $model */
         $model = StringCasts::create([
@@ -43,7 +43,7 @@ class EloquentModelStringCastingTest extends DatabaseTestCase
         $this->assertEquals($stdClass, $model->getAttribute('object_attributes'));
     }
 
-    public function testSavingCastedEmptyAttributesToDatabase()
+    public function testSavingCastedEmptyAttributesToDatabase(): void
     {
         /** @var \Illuminate\Tests\Integration\Database\StringCasts $model */
         $model = StringCasts::create([

@@ -6,6 +6,7 @@ use Closure;
 use Fruitcake\Cors\CorsService;
 use Illuminate\Contracts\Container\Container;
 use Illuminate\Http\Request;
+use Illuminate\Support\Str;
 
 use function is_string;
 
@@ -90,7 +91,37 @@ class HandleCors
                 $path = trim($path, '/');
             }
 
-            if ($request->fullUrlIs($path) || $request->is($path)) {
+            if ($this->urlMatchesPattern($request, $path) || $request->is($path)) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    /**
+     * Determine if the request URL matches the given pattern.
+     *
+     * @param  \Illuminate\Http\Request  $request
+     * @param  string  $pattern
+     * @return bool
+     */
+    protected function urlMatchesPattern($request, $pattern)
+    {
+        if (! str_contains($pattern, '?')) {
+            return Str::is($pattern, $request->url());
+        }
+
+        [$url, $query] = array_pad(explode('?', $request->fullUrl(), 2), 2, null);
+
+        if (is_null($query)) {
+            return Str::is($pattern, $url);
+        }
+
+        $parameters = explode('&', $query);
+
+        foreach (array_keys($parameters) as $offset) {
+            if (Str::is($pattern, $url.'?'.implode('&', array_slice($parameters, $offset)))) {
                 return true;
             }
         }

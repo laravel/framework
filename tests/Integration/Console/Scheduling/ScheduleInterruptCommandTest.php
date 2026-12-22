@@ -15,7 +15,7 @@ class ScheduleInterruptCommandTest extends TestCase
         parent::tearDown();
     }
 
-    public function testInterruptsCommandsStartedBeforeIt()
+    public function testInterruptsCommandsStartedBeforeIt(): void
     {
         $schedule = $this->app->make(Schedule::class);
         $startedAt = Carbon::now();
@@ -28,14 +28,14 @@ class ScheduleInterruptCommandTest extends TestCase
         $this->assertFalse($schedule->hasBeenInterruptedSince(Carbon::now()->addSecond()));
     }
 
-    public function testReadsTheTimestampAsStoresSuchAsRedisReturnIt()
+    public function testReadsTheTimestampAsStoresSuchAsRedisReturnIt(): void
     {
         $this->app['cache']->forever('illuminate:schedule:interrupt', (string) Carbon::now()->getTimestampMs());
 
         $this->assertTrue($this->app->make(Schedule::class)->hasBeenInterruptedSince(Carbon::now()->subSecond()));
     }
 
-    public function testDoesNotInterruptWhenInterruptingIsDisabled()
+    public function testDoesNotInterruptWhenInterruptingIsDisabled(): void
     {
         $this->artisan('schedule:interrupt');
 
@@ -44,7 +44,7 @@ class ScheduleInterruptCommandTest extends TestCase
         $this->assertFalse($this->app->make(Schedule::class)->hasBeenInterruptedSince(Carbon::now()->subMinute()));
     }
 
-    public function testFailsWhenInterruptingIsDisabled()
+    public function testFailsWhenInterruptingIsDisabled(): void
     {
         Schedule::$interruptible = false;
 

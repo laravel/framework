@@ -42,7 +42,6 @@ use RuntimeException;
 use Symfony\Component\HttpFoundation\File\File;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
-use function func_get_args;
 use function in_array;
 use function is_null;
 use function sprintf;
@@ -146,7 +145,7 @@ class ValidationValidatorTest extends TestCase
     }
 
     #[DataProvider('nestedSometimesMissingStringProvider')]
-    public function testSometimesValidatesNestedMissingString($data, $attribute, $failedAttribute, $rule, $failedRule)
+    public function testSometimesValidatesNestedMissingString(array $data, string $attribute, string $failedAttribute, string $rule, string $failedRule)
     {
         $v = new Validator($this->getIlluminateArrayTranslator(), $data, [$attribute => 'sometimes|'.$rule]);
 
@@ -166,7 +165,7 @@ class ValidationValidatorTest extends TestCase
     }
 
     #[DataProvider('nestedSometimesMissingStringProvider')]
-    public function testSometimesRejectsInvalidNestedDataFromValidated($data, $attribute, $failedAttribute, $rule, $failedRule)
+    public function testSometimesRejectsInvalidNestedDataFromValidated(array $data, string $attribute, string $failedAttribute, string $rule, string $failedRule)
     {
         $v = new Validator($this->getIlluminateArrayTranslator(), $data, [$attribute => 'sometimes|'.$rule]);
 
@@ -490,7 +489,7 @@ class ValidationValidatorTest extends TestCase
         $trans = $this->getIlluminateArrayTranslator();
         $trans->addLines(['validation.required' => 'foo bar'], 'en');
         $v = new Validator($trans, ['name' => ''], ['name' => 'Required']);
-        $v->addReplacer('required', function ($message, $attribute, $rule, $parameters) {
+        $v->addReplacer('required', function ($message, $attribute, $rule, $parameters): array|string {
             return str_replace('bar', 'taylor', $message);
         });
         $this->assertFalse($v->passes());
@@ -727,6 +726,23 @@ class ValidationValidatorTest extends TestCase
         $this->assertFalse($v->passes());
         $v->messages()->setFormat(':message');
         $this->assertSame('empty is not a valid email', $v->messages()->first('email'));
+    }
+
+    public function testUnlessRulesRespectPlaceholderCase()
+    {
+        $trans = $this->getIlluminateArrayTranslator();
+        $trans->addLines([
+            'validation.missing_unless' => 'Missing unless :Other is :value.',
+            'validation.present_unless' => 'Present unless :other is :VALUE.',
+        ], 'en');
+
+        $v = new Validator($trans, ['status' => 'draft', 'title' => 'Example'], [
+            'title' => 'missing_unless:status,published',
+            'body' => 'present_unless:status,published',
+        ]);
+
+        $this->assertSame('Missing unless Status is published.', $v->errors()->first('title'));
+        $this->assertSame('Present unless status is PUBLISHED.', $v->errors()->first('body'));
     }
 
     public function testCapitalizedDisplayableValuesAreReplaced()
@@ -1000,7 +1016,7 @@ class ValidationValidatorTest extends TestCase
 
             return $value[0] == $other[0];
         });
-        $v->addReplacer('alliteration', function ($message, $attribute, $rule, $parameters, $validator) {
+        $v->addReplacer('alliteration', function ($message, $attribute, $rule, $parameters, $validator): array|string {
             return str_replace(':other', $validator->getDisplayableAttribute($parameters[0]), $message);
         });
         $this->assertFalse($v->passes());
@@ -1017,7 +1033,7 @@ class ValidationValidatorTest extends TestCase
 
             return $value[0] == $other[0];
         });
-        $v->addReplacer('alliteration', function ($message, $attribute, $rule, $parameters, $validator) {
+        $v->addReplacer('alliteration', function ($message, $attribute, $rule, $parameters, $validator): array|string {
             return str_replace(':other', $validator->getDisplayableAttribute($parameters[0]), $message);
         });
         $this->assertFalse($v->passes());
@@ -1304,12 +1320,12 @@ class ValidationValidatorTest extends TestCase
     {
         $rule = new class implements Rule
         {
-            public function passes($attribute, $value)
+            public function passes($attribute, $value): bool
             {
                 return false;
             }
 
-            public function message()
+            public function message(): string
             {
                 return 'this is my message';
             }
@@ -2312,7 +2328,7 @@ class ValidationValidatorTest extends TestCase
     }
 
     #[DataProvider('prohibitedRulesData')]
-    public function testProhibitedRulesAreConsistent($rules, $data, $result)
+    public function testProhibitedRulesAreConsistent(array $rules, array $data, bool $result)
     {
         $trans = $this->getIlluminateArrayTranslator();
 
@@ -4239,10 +4255,9 @@ class ValidationValidatorTest extends TestCase
     /**
      * @param  mixed  $input
      * @param  mixed  $allowed
-     * @param  bool  $passes
      */
     #[DataProvider('multipleOfDataProvider')]
-    public function testValidateMultipleOf($input, $allowed, $passes)
+    public function testValidateMultipleOf($input, $allowed, bool $passes)
     {
         $trans = $this->getIlluminateArrayTranslator();
         $trans->addLines(['validation.multiple_of' => 'The :attribute must be a multiple of :value'], 'en');
@@ -5128,7 +5143,7 @@ class ValidationValidatorTest extends TestCase
         $v = new Validator($trans, [
             'x' => new class
             {
-                public function __toString()
+                public function __toString(): string
                 {
                     return 'aslsdlks';
                 }
@@ -5139,7 +5154,7 @@ class ValidationValidatorTest extends TestCase
         $v = new Validator($trans, [
             'x' => new class
             {
-                public function __toString()
+                public function __toString(): string
                 {
                     return 'foo@gmail.com';
                 }
@@ -5220,10 +5235,17 @@ class ValidationValidatorTest extends TestCase
 
         $v = new Validator($trans, ['x' => 'http://localhost'], ['x' => 'url']);
         $this->assertTrue($v->passes());
+
+        // Protocols are matched literally
+        $v = new Validator($trans, ['x' => 'git+ssh://git@github.com/laravel/framework.git'], ['x' => 'url:https,git+ssh']);
+        $this->assertTrue($v->passes());
+
+        $v = new Validator($trans, ['x' => 'gitssh://github.com/laravel/framework.git'], ['x' => 'url:https,git+ssh']);
+        $this->assertFalse($v->passes());
     }
 
     #[DataProvider('validUrls')]
-    public function testValidateUrlWithValidUrls($validUrl)
+    public function testValidateUrlWithValidUrls(string $validUrl)
     {
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['x' => $validUrl], ['x' => 'Url']);
@@ -5231,7 +5253,7 @@ class ValidationValidatorTest extends TestCase
     }
 
     #[DataProvider('invalidUrls')]
-    public function testValidateUrlWithInvalidUrls($invalidUrl)
+    public function testValidateUrlWithInvalidUrls(string $invalidUrl)
     {
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['x' => $invalidUrl], ['x' => 'Url']);
@@ -5503,7 +5525,7 @@ class ValidationValidatorTest extends TestCase
     }
 
     #[DataProvider('activeUrlDataProvider')]
-    public function testValidateActiveUrl($data, $outcome)
+    public function testValidateActiveUrl(array $data, bool $outcome)
     {
         Validator::fakeDnsLookups();
 
@@ -8816,7 +8838,7 @@ class ValidationValidatorTest extends TestCase
                         return $value === 'taylor';
                     }
 
-                    public function message()
+                    public function message(): string
                     {
                         return ':attribute must be taylor';
                     }
@@ -8839,7 +8861,7 @@ class ValidationValidatorTest extends TestCase
                             return $value === 'taylor';
                         }
 
-                        public function message()
+                        public function message(): string
                         {
                             return ':attribute must be taylor';
                         }
@@ -8894,7 +8916,7 @@ class ValidationValidatorTest extends TestCase
                         return in_array($value, ['AK', 'HI']);
                     }
 
-                    public function message()
+                    public function message(): string
                     {
                         return ':attribute must be AR or TX';
                     }
@@ -8982,7 +9004,7 @@ class ValidationValidatorTest extends TestCase
                     {
                         protected $data;
 
-                        public function setData($data)
+                        public function setData($data): void
                         {
                             $this->data = $data;
                         }
@@ -9012,7 +9034,7 @@ class ValidationValidatorTest extends TestCase
                     {
                         protected $data;
 
-                        public function setData($data)
+                        public function setData($data): void
                         {
                             $this->data = $data;
                         }
@@ -9046,7 +9068,7 @@ class ValidationValidatorTest extends TestCase
                     {
                         protected $validator;
 
-                        public function setValidator($validator)
+                        public function setValidator($validator): void
                         {
                             $this->validator = $validator;
                         }
@@ -9082,7 +9104,7 @@ class ValidationValidatorTest extends TestCase
                     {
                         protected $validator;
 
-                        public function setValidator($validator)
+                        public function setValidator($validator): void
                         {
                             $this->validator = $validator;
                         }
@@ -9119,7 +9141,7 @@ class ValidationValidatorTest extends TestCase
                     {
                         protected $validator;
 
-                        public function setValidator($validator)
+                        public function setValidator($validator): void
                         {
                             $this->validator = $validator;
                         }
@@ -9160,7 +9182,7 @@ class ValidationValidatorTest extends TestCase
                         return $value === ['foo.bar' => 'baz'];
                     }
 
-                    public function message()
+                    public function message(): string
                     {
                         return ':attribute must be baz';
                     }
@@ -9177,12 +9199,12 @@ class ValidationValidatorTest extends TestCase
             [
                 'foo.foo\.bar' => new class implements Rule
                 {
-                    public function passes($attribute, $value)
+                    public function passes($attribute, $value): bool
                     {
                         return false;
                     }
 
-                    public function message()
+                    public function message(): string
                     {
                         return ':attribute must be baz';
                     }
@@ -9205,14 +9227,14 @@ class ValidationValidatorTest extends TestCase
                 {
                     public $called = false;
 
-                    public function passes($attribute, $value)
+                    public function passes($attribute, $value): bool
                     {
                         $this->called = true;
 
                         return true;
                     }
 
-                    public function message()
+                    public function message(): string
                     {
                         return 'message';
                     }
@@ -9318,7 +9340,7 @@ class ValidationValidatorTest extends TestCase
     }
 
     #[DataProvider('validUuidList')]
-    public function testValidateWithValidUuid($uuid)
+    public function testValidateWithValidUuid(string $uuid)
     {
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['foo' => $uuid], ['foo' => 'uuid']);
@@ -9334,7 +9356,7 @@ class ValidationValidatorTest extends TestCase
     }
 
     #[DataProvider('uuidVersionList')]
-    public function testValidateWithUuidWithVersionConstraint($uuid, $rule, $passes)
+    public function testValidateWithUuidWithVersionConstraint(string $uuid, string $rule, bool $passes)
     {
         $trans = $this->getIlluminateArrayTranslator();
         $v = new Validator($trans, ['foo' => $uuid], ['foo' => $rule]);
@@ -9420,6 +9442,10 @@ class ValidationValidatorTest extends TestCase
             ['zf6f8cb0-c57d-11e1-9b21-0800200c9a66', 'uuid:1', false],
             ['zf6f8cb0-c57d-11e1-9b21-0800200c9a66', 'uuid:4', false],
             ['zf6f8cb0-c57d-11e1-9b21-0800200c9a66', 'uuid:42', false],
+            ['{a0a2a2d2-0b87-4a18-83f2-2529882be2de}', 'uuid', false],
+            ['{a0a2a2d2-0b87-4a18-83f2-2529882be2de}', 'uuid:4', false],
+            ['urn:uuid:a0a2a2d2-0b87-4a18-83f2-2529882be2de', 'uuid:4', false],
+            ['a0a2a2d20b874a1883f22529882be2de', 'uuid:4', false],
         ];
     }
 
@@ -9662,7 +9688,7 @@ class ValidationValidatorTest extends TestCase
     }
 
     #[DataProvider('providesPassingExcludeIfData')]
-    public function testExcludeIf($rules, $data, $expectedValidatedData)
+    public function testExcludeIf(array $rules, array $data, array $expectedValidatedData)
     {
         $validator = new Validator(
             $this->getIlluminateArrayTranslator(),
@@ -9775,7 +9801,7 @@ class ValidationValidatorTest extends TestCase
     }
 
     #[DataProvider('providesFailingExcludeIfData')]
-    public function testExcludeIfWhenValidationFails($rules, $data, $expectedMessages)
+    public function testExcludeIfWhenValidationFails(array $rules, array $data, array $expectedMessages)
     {
         $validator = new Validator(
             $this->getIlluminateArrayTranslator(),
@@ -9815,7 +9841,7 @@ class ValidationValidatorTest extends TestCase
     }
 
     #[DataProvider('providesPassingExcludeData')]
-    public function testExclude($rules, $data, $expectedValidatedData)
+    public function testExclude(array $rules, array $data, array $expectedValidatedData)
     {
         $validator = new Validator(
             $this->getIlluminateArrayTranslator(),
@@ -10495,7 +10521,7 @@ class ValidationValidatorTest extends TestCase
     }
 
     #[DataProvider('outsideRangeExponents')]
-    public function testItLimitsLengthOfScientificNotationExponent($value)
+    public function testItLimitsLengthOfScientificNotationExponent(string $value)
     {
         $trans = $this->getIlluminateArrayTranslator();
         $validator = new Validator($trans, ['foo' => $value], ['foo' => 'numeric|min:3']);
@@ -10504,7 +10530,7 @@ class ValidationValidatorTest extends TestCase
     }
 
     #[DataProvider('outsideRangeExponentRules')]
-    public function testItLimitsScientificNotationExponentForMultipleOfAndFieldComparisons($data, $rule)
+    public function testItLimitsScientificNotationExponentForMultipleOfAndFieldComparisons(array $data, string $rule)
     {
         $trans = $this->getIlluminateArrayTranslator();
         $validator = new Validator($trans, $data, ['foo' => ['numeric', $rule]]);
@@ -10536,7 +10562,7 @@ class ValidationValidatorTest extends TestCase
     }
 
     #[DataProvider('withinRangeExponents')]
-    public function testItAllowsScientificNotationWithinRange($value, $rule)
+    public function testItAllowsScientificNotationWithinRange(string $value, string $rule)
     {
         $trans = $this->getIlluminateArrayTranslator();
         $validator = new Validator($trans, ['foo' => $value], ['foo' => ['numeric', $rule]]);
@@ -10563,8 +10589,8 @@ class ValidationValidatorTest extends TestCase
         $scale = $attribute = $value = null;
         $withinRange = true;
 
-        $validator->ensureExponentWithinAllowedRangeUsing(function () use (&$scale, &$attribute, &$value, &$withinRange) {
-            [$scale, $attribute, $value] = func_get_args();
+        $validator->ensureExponentWithinAllowedRangeUsing(function (...$args) use (&$scale, &$attribute, &$value, &$withinRange) {
+            [$scale, $attribute, $value] = $args;
 
             return $withinRange;
         });

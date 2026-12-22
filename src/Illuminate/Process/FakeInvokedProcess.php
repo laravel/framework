@@ -143,7 +143,7 @@ class FakeInvokedProcess implements InvokedProcessContract
             return false;
         }
 
-        $this->remainingRunIterations = $this->remainingRunIterations - 1;
+        $this->remainingRunIterations -= 1;
 
         return true;
     }

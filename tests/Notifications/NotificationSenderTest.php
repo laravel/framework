@@ -270,7 +270,7 @@ class NotificationSenderTest extends TestCase
             {
             }
 
-            public function send($notifiable, $notification)
+            public function send($notifiable, $notification): void
             {
                 $this->events->dispatch(new NotificationFailed($notifiable, $notification, 'push'));
             }
@@ -417,7 +417,7 @@ class DummyQueuedNotificationWithStringVia extends Notification implements Shoul
      * @param  mixed  $notifiable
      * @return array|string
      */
-    public function via($notifiable)
+    public function via($notifiable): string
     {
         return 'mail';
     }
@@ -439,7 +439,7 @@ class DummyQueuedNotificationWithArrayVia extends Notification implements Should
      * @param  mixed  $notifiable
      * @return array|string
      */
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return ['mail', 'database'];
     }
@@ -455,7 +455,7 @@ class DummyNotificationWithEmptyStringVia extends Notification
      * @param  mixed  $notifiable
      * @return array|string
      */
-    public function via($notifiable)
+    public function via($notifiable): string
     {
         return '';
     }
@@ -471,7 +471,7 @@ class DummyNotificationWithDatabaseVia extends Notification
      * @param  mixed  $notifiable
      * @return array|string
      */
-    public function via($notifiable)
+    public function via($notifiable): string
     {
         return 'database';
     }
@@ -487,12 +487,12 @@ class DummyNotificationWithViaConnections extends Notification implements Should
         $this->queue = 'dummy';
     }
 
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return ['mail', 'database'];
     }
 
-    public function viaConnections()
+    public function viaConnections(): array
     {
         return [
             'database' => 'sync',
@@ -510,12 +510,12 @@ class DummyNotificationWithViaQueues extends Notification implements ShouldQueue
         $this->queue = 'dummy';
     }
 
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return ['mail', 'database'];
     }
 
-    public function viaQueues()
+    public function viaQueues(): array
     {
         return [
             'mail' => 'admin_notifications',
@@ -527,12 +527,12 @@ class DummyNotificationWithMiddleware extends Notification implements ShouldQueu
 {
     use Queueable;
 
-    public function via($notifiable)
+    public function via($notifiable): string
     {
         return 'mail';
     }
 
-    public function middleware()
+    public function middleware(): array
     {
         return [
             new TestNotificationMiddleware,
@@ -544,7 +544,7 @@ class DummyMultiChannelNotificationWithConditionalMiddleware extends Notificatio
 {
     use Queueable;
 
-    public function via($notifiable)
+    public function via($notifiable): array
     {
         return [
             'mail',
@@ -589,9 +589,9 @@ class TestDatabaseNotificationMiddleware
 
 class DummyNotificationWithViaMutation extends Notification
 {
-    public $channelData = null;
+    public $channelData;
 
-    public function via($notifiable)
+    public function via($notifiable): string
     {
         $this->channelData = $notifiable->routeConfig ?? 'default';
 

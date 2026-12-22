@@ -32,7 +32,7 @@ class MigrateFreshCommandWithJournalModeWalTest extends DatabaseTestCase
         parent::setUp();
     }
 
-    public function testRunningMigrateFreshCommandWithWalJournalMode()
+    public function testRunningMigrateFreshCommandWithWalJournalMode(): void
     {
         $this->artisan('migrate:fresh', [
             '--realpath' => true,

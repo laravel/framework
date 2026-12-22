@@ -38,7 +38,7 @@ class RouteServiceProviderTest extends TestCase
             })->create();
     }
 
-    public function test_it_can_register_multiple_route_service_providers()
+    public function test_it_can_register_multiple_route_service_providers(): void
     {
         Assert::assertArraySubset([
             RouteServiceProvider::class => true,
@@ -46,14 +46,14 @@ class RouteServiceProviderTest extends TestCase
         ], $this->app->getLoadedProviders());
     }
 
-    public function test_it_can_uses_routes_registered_using_bootstrap_file()
+    public function test_it_can_uses_routes_registered_using_bootstrap_file(): void
     {
         $this->get(route('login'))
             ->assertOk()
             ->assertSee('Login');
     }
 
-    public function test_it_can_uses_routes_registered_using_configuration_file()
+    public function test_it_can_uses_routes_registered_using_configuration_file(): void
     {
         $this->get(route('dashboard'))
             ->assertOk()
@@ -65,10 +65,8 @@ class AppRouteServiceProvider extends RouteServiceProvider
 {
     /**
      * Bootstrap any application services.
-     *
-     * @return void
      */
-    public function boot()
+    public function boot(): void
     {
         $this->routes(function (): void {
             Route::get('dashboard', fn (): string => 'Hello')->name('dashboard');

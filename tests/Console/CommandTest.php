@@ -39,7 +39,7 @@ class CommandTest extends TestCase
     {
         $command = new class extends Command
         {
-            public function handle()
+            public function handle(): void
             {
             }
         };
@@ -74,7 +74,7 @@ class CommandTest extends TestCase
     {
         $command = new class extends Command
         {
-            public function handle()
+            public function handle(): void
             {
             }
 
@@ -132,7 +132,7 @@ class CommandTest extends TestCase
     {
         $command = new class extends Command
         {
-            public function handle()
+            public function handle(): void
             {
             }
 

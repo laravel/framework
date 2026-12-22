@@ -28,7 +28,7 @@ abstract class Broadcaster implements BroadcasterContract
      *
      * @var \Closure|null
      */
-    protected $authenticatedUserCallback = null;
+    protected $authenticatedUserCallback;
 
     /**
      * The registered channel authenticators.

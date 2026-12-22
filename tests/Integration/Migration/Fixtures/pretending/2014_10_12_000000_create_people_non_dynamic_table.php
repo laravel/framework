@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Schema;
 
 class CreatePeopleNonDynamicTable extends Migration
 {
-    public function up()
+    public function up(): void
     {
         Schema::create('people', function (Blueprint $table): void {
             $table->increments('id');

@@ -242,9 +242,9 @@ trait ReplacesAttributes
      */
     protected function replaceMissingUnless($message, $attribute, $rule, $parameters)
     {
-        return strtr($message, [
-            ':other' => $this->getDisplayableAttribute($parameters[0]),
-            ':value' => $this->getDisplayableValue($parameters[0], $parameters[1]),
+        return $this->replaceWhileKeepingCase($message, [
+            'other' => $this->getDisplayableAttribute($parameters[0]),
+            'value' => $this->getDisplayableValue($parameters[0], $parameters[1]),
         ]);
     }
 

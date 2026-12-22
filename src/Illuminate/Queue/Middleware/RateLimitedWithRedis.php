@@ -16,7 +16,7 @@ class RateLimitedWithRedis extends RateLimited
      *
      * @var string|null
      */
-    protected $connectionName = null;
+    protected $connectionName;
 
     /**
      * The timestamp of the end of the current duration by key.

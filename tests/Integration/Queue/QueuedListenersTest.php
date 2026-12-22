@@ -10,7 +10,7 @@ use Queue;
 
 class QueuedListenersTest extends TestCase
 {
-    public function testListenersCanBeQueuedOptionally()
+    public function testListenersCanBeQueuedOptionally(): void
     {
         Queue::fake();
 
@@ -55,7 +55,7 @@ class QueuedListenersTestEvent
 
 class QueuedListenersTestListenerShouldQueue implements ShouldQueue
 {
-    public function shouldQueue()
+    public function shouldQueue(): bool
     {
         return true;
     }
@@ -63,7 +63,7 @@ class QueuedListenersTestListenerShouldQueue implements ShouldQueue
 
 class QueuedListenersTestListenerShouldNotQueue implements ShouldQueue
 {
-    public function shouldQueue()
+    public function shouldQueue(): bool
     {
         return false;
     }

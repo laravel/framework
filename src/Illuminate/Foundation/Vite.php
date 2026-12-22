@@ -73,7 +73,7 @@ class Vite implements Htmlable
      *
      * @var callable|null
      */
-    protected $assetPathResolver = null;
+    protected $assetPathResolver;
 
     /**
      * The script tag attributes resolvers.
@@ -122,7 +122,7 @@ class Vite implements Htmlable
      *
      * @var \Illuminate\Foundation\ViteFonts|null
      */
-    protected $fonts = null;
+    protected $fonts;
 
     /**
      * The name of the font manifest file.
@@ -136,7 +136,7 @@ class Vite implements Htmlable
      *
      * @var null|'waterfall'|'aggressive'
      */
-    protected $prefetchStrategy = null;
+    protected $prefetchStrategy;
 
     /**
      * The number of assets to load concurrently when using the "waterfall" strategy.
@@ -157,7 +157,7 @@ class Vite implements Htmlable
      *
      * @var string|null
      */
-    protected $prefetchRoute = null;
+    protected $prefetchRoute;
 
     /**
      * The name of the route that serves the assets to prefetch.
@@ -171,7 +171,7 @@ class Vite implements Htmlable
      *
      * @var (\Closure(\Illuminate\Http\Request, string[]): (string|string[]))|null
      */
-    protected $prefetchRouteEntrypoints = null;
+    protected $prefetchRouteEntrypoints;
 
     /**
      * Get the preloaded assets.

@@ -10,15 +10,9 @@ use Orchestra\Testbench\TestCase;
 
 class AssertRedirectToSignedRouteTest extends TestCase
 {
-    /**
-     * @var \Illuminate\Contracts\Routing\Registrar
-     */
-    private $router;
+    private Registrar $router;
 
-    /**
-     * @var \Illuminate\Routing\UrlGenerator
-     */
-    private $urlGenerator;
+    private UrlGenerator $urlGenerator;
 
     protected function setUp(): void
     {

@@ -143,6 +143,8 @@ class RateLimiter
      * @param  string  $key
      * @param  \DateTimeInterface|\DateInterval|int  $decaySeconds
      * @return int
+     *
+     * @deprecated Use the `increment()` method instead.
      */
     public function hit($key, $decaySeconds = 60)
     {
@@ -241,6 +243,8 @@ class RateLimiter
      * @param  string  $key
      * @param  int  $maxAttempts
      * @return int
+     *
+     * @deprecated Use the `remaining()` method instead.
      */
     public function retriesLeft($key, $maxAttempts)
     {

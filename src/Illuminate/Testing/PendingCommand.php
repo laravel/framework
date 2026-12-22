@@ -96,7 +96,6 @@ class PendingCommand
     /**
      * Create a new pending console command run.
      *
-     * @param  \PHPUnit\Framework\TestCase  $test
      * @param  string  $command
      * @param  array  $parameters
      */
@@ -588,8 +587,6 @@ class PendingCommand
 
     /**
      * Handle the object's destruction.
-     *
-     * @return void
      */
     public function __destruct()
     {

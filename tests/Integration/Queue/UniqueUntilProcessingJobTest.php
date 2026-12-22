@@ -23,7 +23,7 @@ class UniqueUntilProcessingJobTest extends QueueTestCase
         $this->driver = 'database';
     }
 
-    public function testShouldBeUniqueUntilProcessingReleasesLockWhenJobIsReleasedByAMiddleware()
+    public function testShouldBeUniqueUntilProcessingReleasesLockWhenJobIsReleasedByAMiddleware(): void
     {
         // Job that does not release and gets processed
         UniqueTestJobThatDoesNotRelease::dispatch();
@@ -49,7 +49,7 @@ class UniqueUntilProcessingJobTest extends QueueTestCase
         $this->assertDatabaseCount('jobs', 1);
     }
 
-    public function testShouldBeUniqueUntilProcessingReleasesLockWhenLaterAttemptIsProcessed()
+    public function testShouldBeUniqueUntilProcessingReleasesLockWhenLaterAttemptIsProcessed(): void
     {
         UniqueUntilProcessingJobThatReleasesOnce::dispatch();
 
@@ -80,7 +80,7 @@ class UniqueTestJobThatDoesNotRelease implements ShouldQueue, ShouldBeUniqueUnti
         static::$released = false;
     }
 
-    public function handle()
+    public function handle(): void
     {
         static::$handled = true;
     }
@@ -99,7 +99,7 @@ class UniqueUntilProcessingJobThatReleases extends UniqueTestJobThatDoesNotRelea
         ];
     }
 
-    public function uniqueId()
+    public function uniqueId(): int
     {
         return 100;
     }
@@ -122,7 +122,7 @@ class UniqueUntilProcessingJobThatReleasesOnce extends UniqueTestJobThatDoesNotR
         ];
     }
 
-    public function uniqueId()
+    public function uniqueId(): int
     {
         return 200;
     }

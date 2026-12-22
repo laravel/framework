@@ -39,7 +39,7 @@ class MigrationCreator
      *
      * @var string|null
      */
-    protected $currentMigrationPath = null;
+    protected $currentMigrationPath;
 
     /**
      * Create a new migration creator instance.

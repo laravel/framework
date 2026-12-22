@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 #[RequiresPhpExtension('memcached')]
 class CacheMemcachedLockTest extends TestCase
 {
-    public function testIsLockedReturnsFalseWhenNotFound()
+    public function testIsLockedReturnsFalseWhenNotFound(): void
     {
         $memcached = $this->createStub(Memcached::class);
         $memcached->method('get')->willReturn(false);
@@ -19,7 +19,7 @@ class CacheMemcachedLockTest extends TestCase
         $this->assertFalse($lock->isLocked());
     }
 
-    public function testIsLockedReturnsTrueWhenOwnerIsStored()
+    public function testIsLockedReturnsTrueWhenOwnerIsStored(): void
     {
         $memcached = $this->createStub(Memcached::class);
         $memcached->method('get')->willReturn('owner');
@@ -28,7 +28,7 @@ class CacheMemcachedLockTest extends TestCase
         $this->assertTrue($lock->isLocked());
     }
 
-    public function testIsOwnedByNullWhenNotFound()
+    public function testIsOwnedByNullWhenNotFound(): void
     {
         $memcached = $this->createStub(Memcached::class);
         $memcached->method('get')->willReturn(false);
@@ -37,7 +37,7 @@ class CacheMemcachedLockTest extends TestCase
         $this->assertTrue($lock->isOwnedBy(null));
     }
 
-    public function testReleaseReturnsFalseWhenNotFound()
+    public function testReleaseReturnsFalseWhenNotFound(): void
     {
         $memcached = $this->createMock(Memcached::class);
         $memcached->method('get')->willReturn(false);

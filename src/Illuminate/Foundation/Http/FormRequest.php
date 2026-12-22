@@ -125,6 +125,12 @@ class FormRequest extends Request implements ValidatesWhenResolved
             });
         }
 
+        $validator->after(function ($validator) {
+            foreach ($this->inputFileCollisions() as $key) {
+                $validator->addFailure($key, 'uploaded');
+            }
+        });
+
         $this->setValidator($validator);
 
         return $this->validator;
@@ -167,7 +173,6 @@ class FormRequest extends Request implements ValidatesWhenResolved
     /**
      * Create the default validator instance.
      *
-     * @param  \Illuminate\Contracts\Validation\Factory  $factory
      * @return \Illuminate\Contracts\Validation\Validator
      */
     protected function createDefaultValidator(ValidationFactory $factory)

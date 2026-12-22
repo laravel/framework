@@ -498,7 +498,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         {
             use CreatesApplication;
 
-            public function testExpectsDatabaseQueryCount()
+            public function testExpectsDatabaseQueryCount(): void
             {
                 $this->expectsDatabaseQueryCount(0);
             }
@@ -512,7 +512,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         {
             use CreatesApplication;
 
-            public function testExpectsDatabaseQueryCount()
+            public function testExpectsDatabaseQueryCount(): void
             {
                 $this->expectsDatabaseQueryCount(3);
             }
@@ -532,7 +532,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         {
             use CreatesApplication;
 
-            public function testExpectsDatabaseQueryCount()
+            public function testExpectsDatabaseQueryCount(): void
             {
                 $this->expectsDatabaseQueryCount(3);
 
@@ -559,7 +559,7 @@ class FoundationInteractsWithDatabaseTest extends TestCase
         {
             use CreatesApplication;
 
-            public function testExpectsDatabaseQueryCount()
+            public function testExpectsDatabaseQueryCount(): void
             {
                 $this->expectsDatabaseQueryCount(4);
                 $this->expectsDatabaseQueryCount(1, 'mysql');

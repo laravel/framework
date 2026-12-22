@@ -53,7 +53,7 @@ class EloquentWhereHasTest extends DatabaseTestCase
      * Check that the 'whereRelation' callback function works.
      */
     #[DataProvider('dataProviderWhereRelationCallback')]
-    public function testWhereRelationCallback($callbackEloquent, $callbackQuery)
+    public function testWhereRelationCallback($callbackEloquent, $callbackQuery): void
     {
         $userWhereRelation = User::whereRelation('posts', $callbackEloquent);
         $userWhereHas = User::whereHas('posts', $callbackEloquent);
@@ -72,7 +72,7 @@ class EloquentWhereHasTest extends DatabaseTestCase
      * Check that the 'orWhereRelation' callback function works.
      */
     #[DataProvider('dataProviderWhereRelationCallback')]
-    public function testOrWhereRelationCallback($callbackEloquent, $callbackQuery)
+    public function testOrWhereRelationCallback($callbackEloquent, $callbackQuery): void
     {
         $userOrWhereRelation = User::orWhereRelation('posts', $callbackEloquent);
         $userOrWhereHas = User::orWhereHas('posts', $callbackEloquent);
@@ -91,7 +91,7 @@ class EloquentWhereHasTest extends DatabaseTestCase
      * Check that the 'whereDoesntHaveRelation' callback function works.
      */
     #[DataProvider('dataProviderWhereRelationCallback')]
-    public function testWhereDoesntRelationCallback($callbackEloquent, $callbackQuery)
+    public function testWhereDoesntRelationCallback($callbackEloquent, $callbackQuery): void
     {
         $userWhereDoesntRelation = User::whereDoesntHaveRelation('posts', $callbackEloquent);
         $userWhereHas = User::whereDoesntHave('posts', $callbackEloquent);
@@ -110,7 +110,7 @@ class EloquentWhereHasTest extends DatabaseTestCase
      * Check that the 'orWhereDoesntRelation' callback function works.
      */
     #[DataProvider('dataProviderWhereRelationCallback')]
-    public function testOrWhereDoesntRelationCallback($callbackEloquent, $callbackQuery)
+    public function testOrWhereDoesntRelationCallback($callbackEloquent, $callbackQuery): void
     {
         $userOrWhereDoesntRelation = User::orWhereDoesntHaveRelation('posts', $callbackEloquent);
         $userOrWhereHas = User::orWhereDoesntHave('posts', $callbackEloquent);
@@ -156,42 +156,42 @@ class EloquentWhereHasTest extends DatabaseTestCase
         ];
     }
 
-    public function testWhereRelation()
+    public function testWhereRelation(): void
     {
         $users = User::whereRelation('posts', 'public', true)->get();
 
         $this->assertEquals([1], $users->pluck('id')->all());
     }
 
-    public function testOrWhereRelation()
+    public function testOrWhereRelation(): void
     {
         $users = User::whereRelation('posts', 'public', true)->orWhereRelation('posts', 'public', false)->get();
 
         $this->assertEquals([1, 2], $users->pluck('id')->all());
     }
 
-    public function testNestedWhereRelation()
+    public function testNestedWhereRelation(): void
     {
         $texts = User::whereRelation('posts.texts', 'content', 'test')->get();
 
         $this->assertEquals([1], $texts->pluck('id')->all());
     }
 
-    public function testNestedOrWhereRelation()
+    public function testNestedOrWhereRelation(): void
     {
         $texts = User::whereRelation('posts.texts', 'content', 'test')->orWhereRelation('posts.texts', 'content', 'test2')->get();
 
         $this->assertEquals([1, 2], $texts->pluck('id')->all());
     }
 
-    public function testWhereMorphRelation()
+    public function testWhereMorphRelation(): void
     {
         $comments = Comment::whereMorphRelation('commentable', '*', 'public', true)->get();
 
         $this->assertEquals([1], $comments->pluck('id')->all());
     }
 
-    public function testOrWhereMorphRelation()
+    public function testOrWhereMorphRelation(): void
     {
         $comments = Comment::whereMorphRelation('commentable', '*', 'public', true)
             ->orWhereMorphRelation('commentable', '*', 'public', false)
@@ -200,42 +200,42 @@ class EloquentWhereHasTest extends DatabaseTestCase
         $this->assertEquals([1, 2], $comments->pluck('id')->all());
     }
 
-    public function testWhereDoesntHaveRelation()
+    public function testWhereDoesntHaveRelation(): void
     {
         $users = User::whereDoesntHaveRelation('posts', 'public', true)->get();
 
         $this->assertEquals([2], $users->pluck('id')->all());
     }
 
-    public function testOrWhereDoesntHaveRelation()
+    public function testOrWhereDoesntHaveRelation(): void
     {
         $users = User::whereDoesntHaveRelation('posts', 'public', true)->orWhereDoesntHaveRelation('posts', 'public', false)->get();
 
         $this->assertEquals([1, 2], $users->pluck('id')->all());
     }
 
-    public function testNestedWhereDoesntHaveRelation()
+    public function testNestedWhereDoesntHaveRelation(): void
     {
         $texts = User::whereDoesntHaveRelation('posts.texts', 'content', 'test')->get();
 
         $this->assertEquals([2], $texts->pluck('id')->all());
     }
 
-    public function testNestedOrWhereDoesntHaveRelation()
+    public function testNestedOrWhereDoesntHaveRelation(): void
     {
         $texts = User::whereDoesntHaveRelation('posts.texts', 'content', 'test')->orWhereDoesntHaveRelation('posts.texts', 'content', 'test2')->get();
 
         $this->assertEquals([1, 2], $texts->pluck('id')->all());
     }
 
-    public function testWhereMorphDoesntHaveRelation()
+    public function testWhereMorphDoesntHaveRelation(): void
     {
         $comments = Comment::whereMorphDoesntHaveRelation('commentable', '*', 'public', true)->get();
 
         $this->assertEquals([2], $comments->pluck('id')->all());
     }
 
-    public function testOrWhereMorphDoesntHaveRelation()
+    public function testOrWhereMorphDoesntHaveRelation(): void
     {
         $comments = Comment::whereMorphDoesntHaveRelation('commentable', '*', 'public', true)
             ->orWhereMorphDoesntHaveRelation('commentable', '*', 'public', false)
@@ -244,7 +244,7 @@ class EloquentWhereHasTest extends DatabaseTestCase
         $this->assertEquals([1, 2], $comments->pluck('id')->all());
     }
 
-    public function testWithCount()
+    public function testWithCount(): void
     {
         $users = User::whereHas('posts', function ($query): void {
             $query->where('public', true);

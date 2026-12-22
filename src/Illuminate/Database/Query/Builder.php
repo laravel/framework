@@ -1347,7 +1347,7 @@ class Builder implements BuilderContract
     {
         $type = 'Binary';
 
-        $this->wheres[] = compact('type', 'column', 'value', 'boolean', 'not');
+        $this->wheres[] = ['type' => $type, 'column' => $column, 'value' => $value, 'boolean' => $boolean, 'not' => $not];
 
         $this->addBinding($value);
 
@@ -3199,7 +3199,7 @@ class Builder implements BuilderContract
 
         $values = array_map(enum_value(...), array_values($values));
 
-        if (empty($values)) {
+        if ($values === []) {
             return $this;
         }
 
@@ -4160,10 +4160,12 @@ class Builder implements BuilderContract
     }
 
     /**
-     * Alias for the "avg" method.
+     * Retrieve the average of the values of a given column.
      *
      * @param  \Illuminate\Contracts\Database\Query\Expression|string  $column
      * @return mixed
+     *
+     * @deprecated Use the `avg()` method instead.
      */
     public function average($column)
     {
@@ -4249,7 +4251,7 @@ class Builder implements BuilderContract
         // Since every insert gets treated like a batch insert, we will make sure the
         // bindings are structured in a way that is convenient when building these
         // inserts statements by verifying these elements are actually an array.
-        if (empty($values)) {
+        if ($values === []) {
             return true;
         }
 
@@ -4286,7 +4288,7 @@ class Builder implements BuilderContract
      */
     public function insertOrIgnore(array $values)
     {
-        if (empty($values)) {
+        if ($values === []) {
             return 0;
         }
 
@@ -4309,6 +4311,43 @@ class Builder implements BuilderContract
     }
 
     /**
+     * Insert new records into the database and return the specified columns.
+     *
+     * @param  non-empty-array<non-empty-string>  $returning
+     * @return \Illuminate\Support\Collection
+     */
+    public function insertReturning(array $values, array $returning = ['*'])
+    {
+        if (empty($values)) {
+            return new Collection;
+        }
+
+        if ($returning === []) {
+            throw new InvalidArgumentException('The returning columns must not be empty.');
+        }
+
+        if (! is_array(array_first($values))) {
+            $values = [$values];
+        } else {
+            foreach ($values as $key => $value) {
+                ksort($value);
+
+                $values[$key] = $value;
+            }
+        }
+
+        $this->applyBeforeQueryCallbacks();
+
+        $sql = $this->grammar->compileInsertReturning($this, $values, $returning);
+
+        $this->connection->recordsHaveBeenModified();
+
+        return new Collection(
+            $this->connection->selectFromWriteConnection($sql, $this->cleanBindings(Arr::flatten($values, 1)))
+        );
+    }
+
+    /**
      * Insert new records into the database and returning specified columns with optional ignoring specific conflicts.
      *
      * @param  non-empty-array<non-empty-string>  $returning
@@ -4317,7 +4356,7 @@ class Builder implements BuilderContract
      */
     public function insertOrIgnoreReturning(array $values, array $returning = ['*'], array|string|null $uniqueBy = null)
     {
-        if (empty($values)) {
+        if ($values === []) {
             return new Collection;
         }
 
@@ -4496,7 +4535,7 @@ class Builder implements BuilderContract
             throw new InvalidArgumentException('The unique columns must not be empty.');
         }
 
-        if (empty($values)) {
+        if ($values === []) {
             return 0;
         } elseif ($update === []) {
             return (int) $this->insert($values);

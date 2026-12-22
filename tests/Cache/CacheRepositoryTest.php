@@ -835,7 +835,7 @@ class CacheRepositoryTest extends TestCase
     }
 
     #[DataProvider('typedGetterTypeMismatchProvider')]
-    public function testTypedGettersReportTypeMismatchesForEnumKeys($method, $value, $message)
+    public function testTypedGettersReportTypeMismatchesForEnumKeys(string $method, int|string $value, string $message)
     {
         $this->expectExceptionObject(new InvalidArgumentException($message));
 

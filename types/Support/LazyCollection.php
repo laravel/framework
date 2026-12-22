@@ -141,13 +141,13 @@ assertType('Illuminate\Support\LazyCollection<int, array<int, int|User>>', $coll
 assertType('Illuminate\Support\LazyCollection<int, int>', $collection::make([3, 4])->diff([1, 2]));
 assertType('Illuminate\Support\LazyCollection<int, string>', $collection::make(['string-1'])->diff(['string-2']));
 
-assertType('Illuminate\Support\LazyCollection<int, int>', $collection::make([3, 4])->diffUsing([1, 2], function ($intA, $intB) {
+assertType('Illuminate\Support\LazyCollection<int, int>', $collection::make([3, 4])->diffUsing([1, 2], function ($intA, $intB): int {
     assertType('int', $intA);
     assertType('int', $intB);
 
     return -1;
 }));
-assertType('Illuminate\Support\LazyCollection<int, string>', $collection::make(['string-1'])->diffUsing(['string-2'], function ($stringA, $stringB) {
+assertType('Illuminate\Support\LazyCollection<int, string>', $collection::make(['string-1'])->diffUsing(['string-2'], function ($stringA, $stringB): int {
     assertType('string', $stringA);
     assertType('string', $stringB);
 
@@ -157,13 +157,13 @@ assertType('Illuminate\Support\LazyCollection<int, string>', $collection::make([
 assertType('Illuminate\Support\LazyCollection<int, int>', $collection::make([3, 4])->diffAssoc([1, 2]));
 assertType('Illuminate\Support\LazyCollection<string, string>', $collection::make(['string' => 'string'])->diffAssoc(['string' => 'string']));
 
-assertType('Illuminate\Support\LazyCollection<int, int>', $collection::make([3, 4])->diffAssocUsing([1, 2], function ($intA, $intB) {
+assertType('Illuminate\Support\LazyCollection<int, int>', $collection::make([3, 4])->diffAssocUsing([1, 2], function ($intA, $intB): int {
     assertType('int', $intA);
     assertType('int', $intB);
 
     return -1;
 }));
-assertType('Illuminate\Support\LazyCollection<int, string>', $collection::make(['string-1'])->diffAssocUsing(['string-2'], function ($intA, $intB) {
+assertType('Illuminate\Support\LazyCollection<int, string>', $collection::make(['string-1'])->diffAssocUsing(['string-2'], function ($intA, $intB): int {
     assertType('int', $intA);
     assertType('int', $intB);
 
@@ -173,13 +173,13 @@ assertType('Illuminate\Support\LazyCollection<int, string>', $collection::make([
 assertType('Illuminate\Support\LazyCollection<int, int>', $collection::make([3, 4])->diffKeys([1, 2]));
 assertType('Illuminate\Support\LazyCollection<string, string>', $collection::make(['string' => 'string'])->diffKeys(['string' => 'string']));
 
-assertType('Illuminate\Support\LazyCollection<int, int>', $collection::make([3, 4])->diffKeysUsing([1, 2], function ($intA, $intB) {
+assertType('Illuminate\Support\LazyCollection<int, int>', $collection::make([3, 4])->diffKeysUsing([1, 2], function ($intA, $intB): int {
     assertType('int', $intA);
     assertType('int', $intB);
 
     return -1;
 }));
-assertType('Illuminate\Support\LazyCollection<int, string>', $collection::make(['string-1'])->diffKeysUsing(['string-2'], function ($intA, $intB) {
+assertType('Illuminate\Support\LazyCollection<int, string>', $collection::make(['string-1'])->diffKeysUsing(['string-2'], function ($intA, $intB): int {
     assertType('int', $intA);
     assertType('int', $intB);
 
@@ -206,7 +206,7 @@ assertType('Illuminate\Support\LazyCollection<int, int|string>', $collection::ma
         return true;
     }));
 
-assertType('Illuminate\Support\LazyCollection<int, User>', $collection->each(function ($user) {
+assertType('Illuminate\Support\LazyCollection<int, User>', $collection->each(function ($user): null {
     assertType('User', $user);
 
     return null;
@@ -216,7 +216,7 @@ assertType('Illuminate\Support\LazyCollection<int, User>', $collection->each(fun
 }));
 
 assertType('Illuminate\Support\LazyCollection<int, array{string}>', $collection::make([['string']])
-    ->eachSpread(function ($int, $string) {
+    ->eachSpread(function ($int, $string): null {
         // assertType('int', $int);
         // assertType('int', $string);
 
@@ -782,7 +782,7 @@ assertType('Illuminate\Support\LazyCollection<int, int>', $collection::make([1])
 assertType('Illuminate\Support\LazyCollection<string, string>', $collection::make(['string' => 'string'])->sortKeysDesc(1));
 
 assertType('mixed', $collection::make([1])->sum('string'));
-assertType('int<1, 2>', $collection::make(['string'])->sum(function ($string) {
+assertType('int<1, 2>', $collection::make(['string'])->sum(function ($string): int {
     assertType('string', $string);
 
     return mt_rand(1, 2);
@@ -842,7 +842,7 @@ assertType('Illuminate\Support\LazyCollection<int, User>', $collection->reject(f
     return true;
 }));
 
-assertType('Illuminate\Support\LazyCollection<int, User>', $collection->tapEach(function ($user, $int) {
+assertType('Illuminate\Support\LazyCollection<int, User>', $collection->tapEach(function ($user, $int): null {
     assertType('User', $user);
     assertType('int', $int);
 

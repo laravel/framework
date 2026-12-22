@@ -77,7 +77,7 @@ class QueueWorkerTest extends TestCase
         $this->events->assertDispatchedOnce(JobPopped::class);
         $this->events->assertDispatchedOnce(JobProcessing::class);
         $this->events->assertDispatchedOnce(JobProcessed::class);
-        $this->events->assertDispatched(fn (JobProcessed $event) => is_float($event->duration));
+        $this->events->assertDispatched(fn (JobProcessed $event): bool => is_float($event->duration));
     }
 
     public function testJobPoppingEvent()
@@ -205,7 +205,7 @@ class QueueWorkerTest extends TestCase
     {
         $worker = new class(...$this->workerDependencies()) extends Worker
         {
-            protected function currentMemoryUsage()
+            protected function currentMemoryUsage(): int
             {
                 return 512;
             }
@@ -267,7 +267,7 @@ class QueueWorkerTest extends TestCase
     {
         $e = new RuntimeException;
 
-        $job = new WorkerFakeJob(function () use ($e) {
+        $job = new WorkerFakeJob(function () use ($e): never {
             throw $e;
         });
 
@@ -285,7 +285,7 @@ class QueueWorkerTest extends TestCase
     {
         $e = new RuntimeException;
 
-        $job = new WorkerFakeJob(function () use ($e) {
+        $job = new WorkerFakeJob(function () use ($e): never {
             throw $e;
         });
 
@@ -308,7 +308,7 @@ class QueueWorkerTest extends TestCase
     {
         $e = new RuntimeException;
 
-        $job = new WorkerFakeJob(function () use ($e) {
+        $job = new WorkerFakeJob(function () use ($e): never {
             throw $e;
         });
 
@@ -333,7 +333,7 @@ class QueueWorkerTest extends TestCase
     {
         $e = new RuntimeException;
 
-        $job = new WorkerFakeJob(function () use ($e) {
+        $job = new WorkerFakeJob(function () use ($e): never {
             throw $e;
         });
 
@@ -354,7 +354,7 @@ class QueueWorkerTest extends TestCase
     {
         $e = new RuntimeException;
 
-        $job = new WorkerFakeJob(function () use ($e) {
+        $job = new WorkerFakeJob(function () use ($e): never {
             throw $e;
         });
 
@@ -376,7 +376,7 @@ class QueueWorkerTest extends TestCase
     {
         $e = new RuntimeException;
 
-        $job = new WorkerFakeJob(function ($job) use ($e) {
+        $job = new WorkerFakeJob(function ($job) use ($e): never {
             // In normal use this would be incremented by being popped off the queue
             $job->attempts++;
 
@@ -401,7 +401,7 @@ class QueueWorkerTest extends TestCase
 
         $e = new RuntimeException;
 
-        $job = new WorkerFakeJob(function ($job) use ($e) {
+        $job = new WorkerFakeJob(function ($job) use ($e): never {
             // In normal use this would be incremented by being popped off the queue
             $job->attempts++;
 
@@ -499,7 +499,7 @@ class QueueWorkerTest extends TestCase
         $worker->setCache($cache = new Repository(new ArrayStore));
 
         $released = new WorkerFakeJob(fn ($job) => $job->release());
-        $thrown = new WorkerFakeJob(fn () => throw new RuntimeException);
+        $thrown = new WorkerFakeJob(fn (): never => throw new RuntimeException);
         $released->uuid = $thrown->uuid = 'uuid';
         $released->maxExceptions = $thrown->maxExceptions = 2;
         $released->payload = $thrown->payload = ['countCrashesAsExceptions' => true];
@@ -563,7 +563,7 @@ class QueueWorkerTest extends TestCase
 
     public function testJobBasedFailedDelay()
     {
-        $job = new WorkerFakeJob(function ($job) {
+        $job = new WorkerFakeJob(function ($job): never {
             throw new Exception('Something went wrong.');
         });
 
@@ -672,7 +672,7 @@ class QueueWorkerTest extends TestCase
 
     public function testWorkerCanBeKilledUsingCustomCallback()
     {
-        Worker::killUsing(function ($status) {
+        Worker::killUsing(function ($status): never {
             throw new RuntimeException("Killed with status [{$status}].");
         });
 
@@ -760,7 +760,7 @@ class QueueWorkerTest extends TestCase
         $workerOptions->stopWhenEmpty = true;
 
         $worker = $this->getWorker('default', ['queue' => [
-            $job = new WorkerFakeJob(function () {
+            $job = new WorkerFakeJob(function (): never {
                 throw new RuntimeException('server has gone away');
             }),
         ]]);
@@ -782,7 +782,7 @@ class QueueWorkerTest extends TestCase
         $workerOptions->stopWhenEmpty = true;
 
         $worker = $this->getWorker('default', ['queue' => [
-            $job = new WorkerFakeJob(function () {
+            $job = new WorkerFakeJob(function (): never {
                 throw new RuntimeException('server has gone away');
             }),
         ]]);
@@ -808,7 +808,7 @@ class QueueWorkerTest extends TestCase
     {
         $e = new RuntimeException;
 
-        $job = new WorkerFakeJob(function () use ($e) {
+        $job = new WorkerFakeJob(function () use ($e): never {
             throw $e;
         });
 
@@ -935,14 +935,14 @@ class QueueWorkerTest extends TestCase
     /**
      * Helpers...
      */
-    private function getWorker($connectionName = 'default', $jobs = [], ?callable $isInMaintenanceMode = null)
+    private function getWorker(string $connectionName = 'default', $jobs = [], ?callable $isInMaintenanceMode = null): InsomniacWorker
     {
         return new InsomniacWorker(
             ...$this->workerDependencies($connectionName, $jobs, $isInMaintenanceMode)
         );
     }
 
-    private function workerDependencies($connectionName = 'default', $jobs = [], ?callable $isInMaintenanceMode = null)
+    private function workerDependencies(string $connectionName = 'default', $jobs = [], ?callable $isInMaintenanceMode = null): array
     {
         return [
             new WorkerFakeManager($connectionName, new WorkerFakeConnection($connectionName, $jobs)),
@@ -954,7 +954,7 @@ class QueueWorkerTest extends TestCase
         ];
     }
 
-    private function workerOptions(array $overrides = [])
+    private function workerOptions(array $overrides = []): WorkerOptions
     {
         $options = new WorkerOptions;
 
@@ -965,9 +965,9 @@ class QueueWorkerTest extends TestCase
         return $options;
     }
 
-    private function timeOutJob(InsomniacWorker $worker, $job)
+    private function timeOutJob(InsomniacWorker $worker, WorkerFakeJob $job): void
     {
-        Worker::killUsing(fn () => throw new RuntimeException('Killed.'));
+        Worker::killUsing(fn (): never => throw new RuntimeException('Killed.'));
 
         try {
             $worker->registerTimeoutHandler('default', 'queue', $job, $this->workerOptions(['timeout' => 0]));
@@ -992,7 +992,7 @@ class InsomniacWorker extends Worker
     public $stopOnMemoryExceeded = false;
     public $currentTime;
 
-    public function sleep($seconds)
+    public function sleep($seconds): void
     {
         $this->sleptFor = $seconds;
 
@@ -1011,7 +1011,7 @@ class InsomniacWorker extends Worker
         parent::notifyJobOfSignal($signal);
     }
 
-    public function registerTimeoutHandler($connectionName, $queue, $job, WorkerOptions $options)
+    public function registerTimeoutHandler($connectionName, $queue, $job, WorkerOptions $options): void
     {
         parent::registerTimeoutHandler($connectionName, $queue, $job, $options);
     }
@@ -1049,13 +1049,10 @@ class WorkerFakeManager extends QueueManager
 
 class WorkerFakeConnection
 {
-    public $connectionName;
-    public $jobs = [];
-
-    public function __construct($connectionName, $jobs)
-    {
-        $this->connectionName = $connectionName;
-        $this->jobs = $jobs;
+    public function __construct(
+        public $connectionName,
+        public $jobs,
+    ) {
     }
 
     public function pop($queue)
@@ -1090,27 +1087,27 @@ class BrokenQueueConnection
 
 class ShouldntRetryExceptionHandler implements ExceptionHandler
 {
-    public function report(\Throwable $e)
+    public function report(\Throwable $e): void
     {
         //
     }
 
-    public function shouldReport(\Throwable $e)
+    public function shouldReport(\Throwable $e): bool
     {
         return true;
     }
 
-    public function render($request, \Throwable $e)
+    public function render($request, \Throwable $e): void
     {
         //
     }
 
-    public function renderForConsole($output, \Throwable $e)
+    public function renderForConsole($output, \Throwable $e): void
     {
         //
     }
 
-    public function shouldStopRetries(\Throwable $e)
+    public function shouldStopRetries(\Throwable $e): bool
     {
         return true;
     }
@@ -1137,7 +1134,7 @@ class WorkerFakeJob implements QueueJobContract
     public $queue = '';
     public $rawBody = '';
     public $payload = [];
-    public $resolvedJob = null;
+    public $resolvedJob;
 
     public function __construct($callback = null)
     {
@@ -1151,7 +1148,7 @@ class WorkerFakeJob implements QueueJobContract
         return $this->id;
     }
 
-    public function fire()
+    public function fire(): void
     {
         $this->fired = true;
         $this->callback->__invoke($this);
@@ -1192,7 +1189,7 @@ class WorkerFakeJob implements QueueJobContract
         return $this->retryUntil;
     }
 
-    public function delete()
+    public function delete(): void
     {
         $this->deleted = true;
     }
@@ -1202,7 +1199,7 @@ class WorkerFakeJob implements QueueJobContract
         return $this->deleted;
     }
 
-    public function release($delay = 0)
+    public function release($delay = 0): void
     {
         $this->released = true;
 
@@ -1224,12 +1221,12 @@ class WorkerFakeJob implements QueueJobContract
         return $this->attempts;
     }
 
-    public function markAsFailed()
+    public function markAsFailed(): void
     {
         $this->failed = true;
     }
 
-    public function fail($e = null)
+    public function fail($e = null): void
     {
         $this->markAsFailed();
 
@@ -1243,12 +1240,12 @@ class WorkerFakeJob implements QueueJobContract
         return $this->failed;
     }
 
-    public function getName()
+    public function getName(): string
     {
         return 'WorkerFakeJob';
     }
 
-    public function resolveName()
+    public function resolveName(): string
     {
         return $this->getName();
     }
@@ -1273,7 +1270,7 @@ class WorkerFakeJob implements QueueJobContract
         return time() + 60;
     }
 
-    public function resolveQueuedJobClass()
+    public function resolveQueuedJobClass(): string
     {
         return 'WorkerFakeJob';
     }

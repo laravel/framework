@@ -30,7 +30,7 @@ class DateFacadeTest extends TestCase
         );
     }
 
-    public function testUseClosure()
+    public function testUseClosure(): void
     {
         $start = Carbon::now()->getTimestamp();
         $this->assertInstanceOf(Carbon::class, Date::now());
@@ -43,7 +43,7 @@ class DateFacadeTest extends TestCase
         self::assertBetweenStartAndNow($start, Date::now()->getTimestamp());
     }
 
-    public function testUseClassName()
+    public function testUseClassName(): void
     {
         $start = Carbon::now()->getTimestamp();
         $this->assertInstanceOf(Carbon::class, Date::now());
@@ -54,7 +54,7 @@ class DateFacadeTest extends TestCase
         self::assertBetweenStartAndNow($start, Date::now()->getTimestamp());
     }
 
-    public function testCarbonImmutable()
+    public function testCarbonImmutable(): void
     {
         DateFactory::use(CarbonImmutable::class);
         $this->assertInstanceOf(CarbonImmutable::class, Date::now());
@@ -81,14 +81,14 @@ class DateFacadeTest extends TestCase
         DateFactory::use(Carbon::class);
     }
 
-    public function testUseInvalidHandler()
+    public function testUseInvalidHandler(): void
     {
         $this->expectException(InvalidArgumentException::class);
 
         DateFactory::use(42);
     }
 
-    public function testMacro()
+    public function testMacro(): void
     {
         Date::macro('returnNonDate', function (): string {
             return 'string';

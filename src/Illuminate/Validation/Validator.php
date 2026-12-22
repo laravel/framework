@@ -22,7 +22,6 @@ use stdClass;
 use Symfony\Component\HttpFoundation\File\UploadedFile;
 
 use function array_key_exists;
-use function get_class;
 use function gettype;
 use function in_array;
 use function is_array;
@@ -114,7 +113,7 @@ class Validator implements ValidatorContract
     protected $implicitAttributes = [];
 
     /**
-     * The cached sets of expanded wildcard attributes indexed by type and name.
+     * The first matching wildcard for each expanded attribute, indexed by type and name.
      *
      * @var array|null
      */
@@ -376,9 +375,7 @@ class Validator implements ValidatorContract
         array $messages = [],
         array $attributes = [],
     ) {
-        if (! isset(static::$placeholderHash)) {
-            static::$placeholderHash = Str::random();
-        }
+        static::$placeholderHash ??= Str::random();
 
         $this->initialRules = $rules;
         $this->translator = $translator;
@@ -831,21 +828,17 @@ class Validator implements ValidatorContract
      */
     protected function getPrimaryAttribute($attribute)
     {
-        foreach ($this->implicitAttributes as $unparsed => $parsed) {
-            if (! isset($this->implicitAttributeKeys[$unparsed])) {
-                $this->implicitAttributeKeys[$unparsed] = [];
+        if (is_null($this->implicitAttributeKeys)) {
+            $this->implicitAttributeKeys = [];
 
+            foreach ($this->implicitAttributes as $unparsed => $parsed) {
                 foreach ($parsed as $expanded) {
-                    $this->implicitAttributeKeys[$unparsed][gettype($expanded)][$expanded] = true;
+                    $this->implicitAttributeKeys[gettype($expanded)][$expanded] ??= $unparsed;
                 }
-            }
-
-            if (isset($this->implicitAttributeKeys[$unparsed][gettype($attribute)][$attribute])) {
-                return $unparsed;
             }
         }
 
-        return $attribute;
+        return $this->implicitAttributeKeys[gettype($attribute)][$attribute] ?? $attribute;
     }
 
     /**
@@ -1007,7 +1000,7 @@ class Validator implements ValidatorContract
 
         if (! $rule->passes($attribute, $value)) {
             $ruleClass = $rule instanceof InvokableValidationRule ?
-                get_class($rule->invokable()) :
+                $rule->invokable()::class :
                 $rule::class;
 
             $this->failedRules[$originalAttribute][$ruleClass] = [];

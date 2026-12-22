@@ -22,21 +22,15 @@ class Composer
     protected $files;
 
     /**
-     * The working path to regenerate from.
-     *
-     * @var string|null
-     */
-    protected $workingPath;
-
-    /**
      * Create a new Composer manager instance.
      *
-     * @param  string|null  $workingPath
+     * @param  string|null  $workingPath  The working path to regenerate from.
      */
-    public function __construct(Filesystem $files, $workingPath = null)
-    {
+    public function __construct(
+        Filesystem $files,
+        protected $workingPath = null,
+    ) {
         $this->files = $files;
-        $this->workingPath = $workingPath;
     }
 
     /**

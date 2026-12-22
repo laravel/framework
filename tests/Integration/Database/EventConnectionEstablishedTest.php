@@ -15,7 +15,7 @@ class EventConnectionEstablishedTest extends TestCase
     use DatabaseMigrations;
 
     #[WithMigration]
-    public function testItListenToEstablishedConnectionOnReconnect()
+    public function testItListenToEstablishedConnectionOnReconnect(): void
     {
         Event::fake([ConnectionEstablished::class]);
 

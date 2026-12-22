@@ -363,7 +363,7 @@ class TestMailNotificationWithMailable extends Notification
         return [MailChannel::class];
     }
 
-    public function toMail($notifiable)
+    public function toMail($notifiable): TestNotificationMailable
     {
         return new TestNotificationMailable;
     }
@@ -371,12 +371,12 @@ class TestMailNotificationWithMailable extends Notification
 
 class TestNotificationMailable extends Mailable
 {
-    public function envelope()
+    public function envelope(): Envelope
     {
         return new Envelope(to: ['taylor@laravel.com'], subject: 'Mailable Subject');
     }
 
-    public function content()
+    public function content(): Content
     {
         return new Content(htmlString: 'mailable body');
     }

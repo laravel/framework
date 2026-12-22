@@ -25,7 +25,7 @@ class PostgresBuilder extends Builder
             }
         }
 
-        if (empty($tables)) {
+        if ($tables === []) {
             return;
         }
 
@@ -43,7 +43,7 @@ class PostgresBuilder extends Builder
     {
         $views = array_column($this->getViews($this->getCurrentSchemaListing()), 'schema_qualified_name');
 
-        if (empty($views)) {
+        if ($views === []) {
             return;
         }
 
@@ -72,11 +72,11 @@ class PostgresBuilder extends Builder
             }
         }
 
-        if (! empty($types)) {
+        if ($types !== []) {
             $this->connection->statement($this->grammar->compileDropAllTypes($types));
         }
 
-        if (! empty($domains)) {
+        if ($domains !== []) {
             $this->connection->statement($this->grammar->compileDropAllDomains($domains));
         }
     }

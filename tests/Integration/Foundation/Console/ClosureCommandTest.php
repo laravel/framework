@@ -16,7 +16,7 @@ class ClosureCommandTest extends TestCase
         })->purpose('Display an inspiring quote');
     }
 
-    public function testItCanRunClosureCommand()
+    public function testItCanRunClosureCommand(): void
     {
         $this->artisan('inspire')->expectsOutput('We must ship. - Taylor Otwell');
     }

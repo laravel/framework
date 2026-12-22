@@ -1132,6 +1132,10 @@ trait EnumeratesValues
      */
     protected function getArrayableItems($items)
     {
+        if (is_array($items)) {
+            return $items;
+        }
+
         return is_null($items) || is_scalar($items) || $items instanceof UnitEnum
             ? Arr::wrap($items)
             : Arr::from($items);
@@ -1175,7 +1179,7 @@ trait EnumeratesValues
                 };
             });
 
-            if (count($strings) < 2 && count(array_filter([$retrieved, $value], is_object(...))) == 1) {
+            if (count($strings) < 2 && count(array_filter([$retrieved, $value], is_object(...))) === 1) {
                 return in_array($operator, ['!=', '<>', '!==']);
             }
 

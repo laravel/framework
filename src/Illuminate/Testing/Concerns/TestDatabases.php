@@ -20,11 +20,18 @@ trait TestDatabases
     protected static $schemaIsUpToDate = false;
 
     /**
+     * The test databases known to exist.
+     *
+     * @var array<string, bool>
+     */
+    protected static $existingTestDatabases = [];
+
+    /**
      * The root database name prior to concatenating the token.
      *
      * @var null|string
      */
-    protected static $originalDatabaseName = null;
+    protected static $originalDatabaseName;
 
     /**
      * Boot a test database.
@@ -37,8 +44,10 @@ trait TestDatabases
             $this->whenNotUsingInMemoryDatabase(function ($database): void {
                 if (ParallelTesting::option('recreate_databases')) {
                     Schema::dropDatabaseIfExists(
-                        $this->testDatabase($database)
+                        $testDatabase = $this->testDatabase($database)
                     );
+
+                    unset(static::$existingTestDatabases[$testDatabase]);
                 }
             });
         });
@@ -78,8 +87,10 @@ trait TestDatabases
             $this->whenNotUsingInMemoryDatabase(function ($database): void {
                 if (ParallelTesting::option('drop_databases')) {
                     Schema::dropDatabaseIfExists(
-                        $this->testDatabase($database)
+                        $testDatabase = $this->testDatabase($database)
                     );
+
+                    unset(static::$existingTestDatabases[$testDatabase]);
                 }
             });
         });
@@ -95,6 +106,10 @@ trait TestDatabases
     {
         $testDatabase = $this->testDatabase($database);
 
+        if (isset(static::$existingTestDatabases[$testDatabase])) {
+            return [$testDatabase, false];
+        }
+
         try {
             $this->usingDatabase($testDatabase, function (): void {
                 Schema::hasTable('dummy');
@@ -105,8 +120,12 @@ trait TestDatabases
                 Schema::createDatabase($testDatabase);
             });
 
+            static::$existingTestDatabases[$testDatabase] = true;
+
             return [$testDatabase, true];
         }
+
+        static::$existingTestDatabases[$testDatabase] = true;
 
         return [$testDatabase, false];
     }

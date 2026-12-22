@@ -31,7 +31,7 @@ class EloquentWithCountTest extends DatabaseTestCase
         });
     }
 
-    public function testItBasic()
+    public function testItBasic(): void
     {
         $one = Model1::create();
         $two = $one->twos()->Create();
@@ -48,7 +48,7 @@ class EloquentWithCountTest extends DatabaseTestCase
         ], $results->get()->toArray());
     }
 
-    public function testGlobalScopes()
+    public function testGlobalScopes(): void
     {
         $one = Model1::create();
         $one->fours()->create();
@@ -60,7 +60,7 @@ class EloquentWithCountTest extends DatabaseTestCase
         $this->assertEquals(1, $result->all_fours_count);
     }
 
-    public function testWithExists()
+    public function testWithExists(): void
     {
         Model1::create()->twos()->create();
         Model1::create();
@@ -69,7 +69,7 @@ class EloquentWithCountTest extends DatabaseTestCase
         $this->assertSame([true, false], Model1::orderBy('id')->get()->loadExists('twos')->pluck('twos_exists')->all());
     }
 
-    public function testSortingScopes()
+    public function testSortingScopes(): void
     {
         $one = Model1::create();
         $one->twos()->create();

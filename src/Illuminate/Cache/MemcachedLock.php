@@ -5,25 +5,20 @@ namespace Illuminate\Cache;
 class MemcachedLock extends Lock
 {
     /**
-     * The Memcached instance.
-     *
-     * @var \Memcached
-     */
-    protected $memcached;
-
-    /**
      * Create a new lock instance.
      *
-     * @param  \Memcached  $memcached
+     * @param  \Memcached  $memcached  The Memcached instance.
      * @param  string  $name
      * @param  int  $seconds
      * @param  string|null  $owner
      */
-    public function __construct($memcached, $name, $seconds, $owner = null)
-    {
+    public function __construct(
+        protected $memcached,
+        $name,
+        $seconds,
+        $owner = null,
+    ) {
         parent::__construct($name, $seconds, $owner);
-
-        $this->memcached = $memcached;
     }
 
     /**

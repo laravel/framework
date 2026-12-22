@@ -684,7 +684,7 @@ class BelongsToMany extends Relation
      * Get the first related model record matching the attributes or instantiate it.
      *
      * @param  (\Closure(): array)|array  $values
-     * @return TRelatedModel&object{TAccessor: TPivotModel}
+     * @return TRelatedModel
      */
     public function firstOrNew(array $attributes = [], Closure|array $values = [])
     {
@@ -1475,7 +1475,7 @@ class BelongsToMany extends Relation
      *
      * @param  TRelatedModel  $model
      * @param  bool  $touch
-     * @return TRelatedModel&object{TAccessor: TPivotModel}
+     * @return TRelatedModel
      */
     public function save(Model $model, array $pivotAttributes = [], $touch = true)
     {
@@ -1491,7 +1491,7 @@ class BelongsToMany extends Relation
      *
      * @param  TRelatedModel  $model
      * @param  bool  $touch
-     * @return TRelatedModel&object{TAccessor: TPivotModel}
+     * @return TRelatedModel
      */
     public function saveQuietly(Model $model, array $pivotAttributes = [], $touch = true)
     {
@@ -1538,7 +1538,7 @@ class BelongsToMany extends Relation
      * Create a new instance of the related model.
      *
      * @param  bool  $touch
-     * @return TRelatedModel&object{TAccessor: TPivotModel}
+     * @return TRelatedModel
      */
     public function create(array $attributes = [], array $joining = [], $touch = true)
     {
@@ -1559,7 +1559,7 @@ class BelongsToMany extends Relation
     /**
      * Create an array of new instances of the related models.
      *
-     * @return array<int, TRelatedModel&object{TAccessor: TPivotModel}>
+     * @return array<int, TRelatedModel>
      */
     public function createMany(iterable $records, array $joinings = [])
     {
@@ -1578,7 +1578,7 @@ class BelongsToMany extends Relation
      * Create a new instance of the related model without raising any events and attach it to the parent model.
      *
      * @param  bool  $touch
-     * @return TRelatedModel&object{TAccessor: TPivotModel}
+     * @return TRelatedModel
      */
     public function createQuietly(array $attributes = [], array $joining = [], $touch = true)
     {
@@ -1588,7 +1588,7 @@ class BelongsToMany extends Relation
     /**
      * Create an array of new instances of the related models without raising any events and attach them to the parent model.
      *
-     * @return array<int, TRelatedModel&object{TAccessor: TPivotModel}>
+     * @return array<int, TRelatedModel>
      */
     public function createManyQuietly(iterable $records, array $joinings = [])
     {
@@ -1599,7 +1599,7 @@ class BelongsToMany extends Relation
      * Create a new instance of the related model and attach it to the parent model. Allow mass-assignment.
      *
      * @param  bool  $touch
-     * @return TRelatedModel&object{TAccessor: TPivotModel}
+     * @return TRelatedModel
      */
     public function forceCreate(array $attributes = [], array $joining = [], $touch = true)
     {
@@ -1618,7 +1618,7 @@ class BelongsToMany extends Relation
      * Create a new instance of the related model with mass assignment without raising any events and attach it to the parent model.
      *
      * @param  bool  $touch
-     * @return TRelatedModel&object{TAccessor: TPivotModel}
+     * @return TRelatedModel
      */
     public function forceCreateQuietly(array $attributes = [], array $joining = [], $touch = true)
     {
@@ -1721,7 +1721,7 @@ class BelongsToMany extends Relation
             $updatedAt !== false ? $this->updatedAt() : null,
         ]);
 
-        $this->withTimestamps = ! empty($pivots);
+        $this->withTimestamps = $pivots !== [];
 
         return $this->withTimestamps ? $this->withPivot($pivots) : $this;
     }

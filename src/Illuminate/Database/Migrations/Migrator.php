@@ -109,8 +109,6 @@ class Migrator
 
     /**
      * Create a new migrator instance.
-     *
-     * @param  \Illuminate\Database\ConnectionResolverInterface  $resolver
      */
     public function __construct(
         MigrationRepositoryInterface $repository,

@@ -30,20 +30,16 @@ class FakeSqsJobWithMessageGroup implements ShouldQueue
 
     /**
      * Set the callable that will be used to generate message groups.
-     *
-     * @return void
      */
-    public static function createMessageGroupsUsing(?callable $factory = null)
+    public static function createMessageGroupsUsing(?callable $factory = null): void
     {
         static::$messageGroupFactory = $factory;
     }
 
     /**
      * Indicate that message groups should be created normally and not using a custom factory.
-     *
-     * @return void
      */
-    public static function createMessageGroupsNormally()
+    public static function createMessageGroupsNormally(): void
     {
         static::$messageGroupFactory = null;
     }

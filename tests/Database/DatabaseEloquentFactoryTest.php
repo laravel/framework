@@ -297,7 +297,7 @@ class DatabaseEloquentFactoryTest extends TestCase
 
     public function test_without_after_making_removes_callbacks()
     {
-        $user = FactoryTestUserFactory::new()
+        FactoryTestUserFactory::new()
             ->afterMaking(function ($user): void {
                 $_SERVER['__test.user.making'] = $user;
             })
@@ -309,7 +309,7 @@ class DatabaseEloquentFactoryTest extends TestCase
 
     public function test_without_after_creating_removes_callbacks()
     {
-        $user = FactoryTestUserFactory::new()
+        FactoryTestUserFactory::new()
             ->afterCreating(function ($user): void {
                 $_SERVER['__test.user.creating'] = $user;
             })
@@ -345,7 +345,7 @@ class DatabaseEloquentFactoryTest extends TestCase
 
     public function test_has_many_relationship()
     {
-        $users = FactoryTestUserFactory::times(10)
+        FactoryTestUserFactory::times(10)
             ->has(
                 FactoryTestPostFactory::times(3)
                     ->state(function ($attributes, $user): array {
@@ -372,6 +372,135 @@ class DatabaseEloquentFactoryTest extends TestCase
         $this->assertInstanceOf(Eloquent::class, $_SERVER['__test.post.state-user']);
 
         unset($_SERVER['__test.post.creating-post'], $_SERVER['__test.post.creating-user'], $_SERVER['__test.post.state-user']);
+    }
+
+    public function test_has_many_relationship_with_inverse_sets_the_parent_on_children()
+    {
+        $posts = new Collection;
+
+        $user = FactoryTestUserFactory::new()
+            ->has(FactoryTestPostFactory::times(2)->afterCreating(fn ($post) => $posts->push($post)), 'postsWithInverse')
+            ->create();
+
+        $this->assertCount(2, $posts);
+
+        foreach ($posts as $post) {
+            $this->assertTrue($post->relationLoaded('user'));
+            $this->assertSame($user, $post->user);
+        }
+    }
+
+    public function test_morph_many_relationship_with_inverse_sets_the_parent_on_children()
+    {
+        $comments = new Collection;
+
+        $post = FactoryTestPostFactory::new()
+            ->has(FactoryTestCommentFactory::times(2)->afterCreating(fn ($comment) => $comments->push($comment)), 'commentsWithInverse')
+            ->create();
+
+        $this->assertCount(2, $comments);
+
+        foreach ($comments as $comment) {
+            $this->assertTrue($comment->relationLoaded('commentable'));
+            $this->assertSame($post, $comment->commentable);
+        }
+    }
+
+    public function test_has_many_relationship_without_inverse_does_not_set_the_parent_on_children()
+    {
+        $posts = new Collection;
+
+        FactoryTestUserFactory::new()
+            ->has(FactoryTestPostFactory::new()->afterCreating(fn ($post) => $posts->push($post)), 'posts')
+            ->create();
+
+        $this->assertFalse($posts->sole()->relationLoaded('user'));
+    }
+
+    public function test_has_many_relationship_with_inverse_does_not_set_the_parent_when_the_child_belongs_to_another_model()
+    {
+        $other = FactoryTestUserFactory::new()->create();
+        $posts = new Collection;
+
+        FactoryTestUserFactory::new()
+            ->has(
+                FactoryTestPostFactory::new()
+                    ->afterMaking(fn ($post) => $post->user_id = $other->id)
+                    ->afterCreating(fn ($post) => $posts->push($post)),
+                'postsWithInverse'
+            )
+            ->create();
+
+        $this->assertFalse($posts->sole()->relationLoaded('user'));
+        $this->assertTrue($posts->sole()->user->is($other));
+    }
+
+    public function test_has_many_relationship_with_inverse_sets_the_parent_before_configured_after_making_callbacks()
+    {
+        $factory = new class extends FactoryTestPostFactory
+        {
+            public static $users = [];
+
+            public function configure()
+            {
+                return $this->afterMaking(function ($post): void {
+                    static::$users[] = $post->user;
+                });
+            }
+        };
+
+        DB::connection()->enableQueryLog();
+
+        // The child factory is shared by both parents...
+        $users = FactoryTestUserFactory::times(2)->has($factory::new()->count(2), 'postsWithInverse')->create();
+
+        $this->assertEmpty(array_filter(
+            DB::connection()->getQueryLog(),
+            fn ($query) => str_starts_with($query['query'], 'select'),
+        ));
+
+        $this->assertCount(4, $factory::$users);
+        $this->assertSame($users[0], $factory::$users[0]);
+        $this->assertSame($users[0], $factory::$users[1]);
+        $this->assertSame($users[1], $factory::$users[2]);
+        $this->assertSame($users[1], $factory::$users[3]);
+    }
+
+    public function test_has_many_relationship_with_inverse_keeps_the_parent_associated_by_an_after_making_callback()
+    {
+        $other = FactoryTestUserFactory::new()->create();
+        $posts = new Collection;
+
+        FactoryTestUserFactory::new()
+            ->has(
+                FactoryTestPostFactory::new()
+                    ->afterMaking(fn ($post) => $post->user()->associate($other))
+                    ->afterCreating(fn ($post) => $posts->push($post)),
+                'postsWithInverse'
+            )
+            ->create();
+
+        $this->assertTrue($posts->sole()->relationLoaded('user'));
+        $this->assertSame($other, $posts->sole()->user);
+        $this->assertEquals($other->id, $posts->sole()->user_id);
+    }
+
+    public function test_morph_many_relationship_with_inverse_does_not_set_the_parent_when_the_morph_type_changes()
+    {
+        $comments = new Collection;
+
+        $post = FactoryTestPostFactory::new()
+            ->has(
+                FactoryTestCommentFactory::new()
+                    ->afterMaking(fn ($comment) => $comment->commentable_type = FactoryTestUser::class)
+                    ->afterCreating(fn ($comment) => $comments->push($comment)),
+                'commentsWithInverse'
+            )
+            ->create();
+
+        $this->assertEquals($post->id, $comments->sole()->commentable_id);
+        $this->assertFalse($comments->sole()->relationLoaded('commentable'));
+        $this->assertInstanceOf(FactoryTestUser::class, $comments->sole()->commentable);
     }
 
     public function test_belongs_to_relationship()
@@ -420,7 +549,7 @@ class DatabaseEloquentFactoryTest extends TestCase
 
     public function test_morph_to_relationship()
     {
-        $posts = FactoryTestCommentFactory::times(3)
+        FactoryTestCommentFactory::times(3)
             ->for(FactoryTestPostFactory::new(['title' => 'Test Title']), 'commentable')
             ->create();
 
@@ -434,7 +563,7 @@ class DatabaseEloquentFactoryTest extends TestCase
     public function test_morph_to_relationship_with_existing_model_instance()
     {
         $post = FactoryTestPostFactory::new(['title' => 'Test Title'])->create();
-        $posts = FactoryTestCommentFactory::times(3)
+        FactoryTestCommentFactory::times(3)
             ->for($post, 'commentable')
             ->create();
 
@@ -447,7 +576,7 @@ class DatabaseEloquentFactoryTest extends TestCase
 
     public function test_belongs_to_many_relationship()
     {
-        $users = FactoryTestUserFactory::times(3)
+        FactoryTestUserFactory::times(3)
             ->hasAttached(
                 FactoryTestRoleFactory::times(3)->afterCreating(function ($role, $user): void {
                     $_SERVER['__test.role.creating-role'] = $role;
@@ -641,7 +770,7 @@ class DatabaseEloquentFactoryTest extends TestCase
 
     public function test_sequence_with_has_many_relationship()
     {
-        $users = FactoryTestUserFactory::times(2)
+        FactoryTestUserFactory::times(2)
             ->sequence(
                 ['name' => 'Abigail Otwell'],
                 ['name' => 'Taylor Otwell'],
@@ -886,7 +1015,7 @@ class DatabaseEloquentFactoryTest extends TestCase
         });
 
         $user = FactoryTestUserFactory::new()->create();
-        $post = FactoryTestPostFactory::new()
+        FactoryTestPostFactory::new()
             ->recycle($user)
             ->for(FactoryTestUserFactory::new())
             ->create();
@@ -901,7 +1030,7 @@ class DatabaseEloquentFactoryTest extends TestCase
         });
 
         $post = FactoryTestPostFactory::new()->create();
-        $user = FactoryTestUserFactory::new()
+        FactoryTestUserFactory::new()
             ->recycle($post)
             // The recycled post already belongs to a user, so it shouldn't be recycled here.
             ->has(FactoryTestPostFactory::new(), 'posts')
@@ -918,7 +1047,7 @@ class DatabaseEloquentFactoryTest extends TestCase
 
         $users = FactoryTestUserFactory::new()->count(3)->create();
 
-        $posts = FactoryTestPostFactory::new()
+        FactoryTestPostFactory::new()
             ->recycle($users)
             ->for(FactoryTestUserFactory::new())
             ->has(FactoryTestCommentFactory::new()->count(5), 'comments')
@@ -950,7 +1079,7 @@ class DatabaseEloquentFactoryTest extends TestCase
         $this->assertSame(3, FactoryTestUser::count());
         $this->assertSame(3, FactoryTestPost::count());
 
-        $comments = FactoryTestCommentFactory::new()
+        FactoryTestCommentFactory::new()
             ->recycle($users)
             ->recycle($posts)
             ->recycle([$additionalUser, $additionalPost])
@@ -985,7 +1114,7 @@ class DatabaseEloquentFactoryTest extends TestCase
             return $model.'Factory';
         });
 
-        $posts = FactoryTestPostFactory::new()
+        FactoryTestPostFactory::new()
             ->recycle([])
             ->count(2)
             ->create();
@@ -1222,6 +1351,11 @@ class FactoryTestUser extends Eloquent
         return $this->hasMany(FactoryTestPost::class, 'user_id');
     }
 
+    public function postsWithInverse()
+    {
+        return $this->hasMany(FactoryTestPost::class, 'user_id')->chaperone('user');
+    }
+
     public function postsWithFooBarBazAsTitle()
     {
         return $this->hasMany(FactoryTestPost::class, 'user_id')->withAttributes(['title' => 'foo bar baz']);
@@ -1292,6 +1426,11 @@ class FactoryTestPost extends Eloquent
     public function comments()
     {
         return $this->morphMany(FactoryTestComment::class, 'commentable');
+    }
+
+    public function commentsWithInverse()
+    {
+        return $this->morphMany(FactoryTestComment::class, 'commentable')->chaperone('commentable');
     }
 
     public function commentsWithFooBarBazAsBody()

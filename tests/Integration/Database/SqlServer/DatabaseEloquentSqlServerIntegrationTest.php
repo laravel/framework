@@ -26,7 +26,7 @@ class DatabaseEloquentSqlServerIntegrationTest extends SqlServerTestCase
         Schema::drop('database_eloquent_sql_server_integration_users');
     }
 
-    public function testCreateOrFirst()
+    public function testCreateOrFirst(): void
     {
         $user1 = DatabaseEloquentSqlServerIntegrationUser::createOrFirst(['email' => 'taylorotwell@gmail.com']);
 
@@ -59,7 +59,7 @@ class DatabaseEloquentSqlServerIntegrationTest extends SqlServerTestCase
         $this->assertSame('Nuno Maduro', $user4->name);
     }
 
-    public function testCreateOrFirstWithinTransaction()
+    public function testCreateOrFirstWithinTransaction(): void
     {
         $user1 = DatabaseEloquentSqlServerIntegrationUser::createOrFirst(['email' => 'taylor@laravel.com']);
 

@@ -49,7 +49,7 @@ class QueuedEventsTest extends TestCase
 
         $fakeQueue = new QueueFake(new Container);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -65,7 +65,7 @@ class QueuedEventsTest extends TestCase
 
         $fakeQueue = new QueueFake(new Container);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -81,7 +81,7 @@ class QueuedEventsTest extends TestCase
 
         $fakeQueue = new QueueFake(new Container);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -133,7 +133,7 @@ class QueuedEventsTest extends TestCase
 
         $fakeQueue = new QueueFake(new Container);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -182,7 +182,7 @@ class QueuedEventsTest extends TestCase
 
         Container::setInstance($container);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -207,7 +207,7 @@ class QueuedEventsTest extends TestCase
 
         Container::setInstance($container);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -243,7 +243,7 @@ class QueuedEventsTest extends TestCase
 
         $fakeQueue = new QueueFake(new Container);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -261,7 +261,7 @@ class QueuedEventsTest extends TestCase
 
         $fakeQueue = new QueueFake(new Container);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -282,7 +282,7 @@ class QueuedEventsTest extends TestCase
 
         $fakeQueue = new QueueFake(new Container);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -300,7 +300,7 @@ class QueuedEventsTest extends TestCase
 
         $fakeQueue = new QueueFake(new Container);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -318,7 +318,7 @@ class QueuedEventsTest extends TestCase
 
         $fakeQueue = new QueueFake(new Container);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -336,7 +336,7 @@ class QueuedEventsTest extends TestCase
 
         $fakeQueue = new QueueFake(new Container);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -356,7 +356,7 @@ class QueuedEventsTest extends TestCase
 
         $fakeQueue = new QueueFake(new Container);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -376,7 +376,7 @@ class QueuedEventsTest extends TestCase
 
         $fakeQueue = new QueueFake(new Container);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -397,7 +397,7 @@ class QueuedEventsTest extends TestCase
 
         $fakeQueue = new QueueFake(new Container);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -423,7 +423,7 @@ class QueuedEventsTest extends TestCase
         $lock->expects('get')->returns(true);
         $lock->expects('owner')->returns('unique-lock-owner');
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -452,7 +452,7 @@ class QueuedEventsTest extends TestCase
         $cache->expects('lock')->returns($lock);
         $lock->expects('get')->returns(false);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -468,11 +468,11 @@ class QueuedEventsTest extends TestCase
         $container->instance(Cache::class, new Repository(new ArrayStore));
 
         $d = new Dispatcher($container);
-        $d->setQueueResolver(fn () => new QueueFake($container));
+        $d->setQueueResolver(fn (): QueueFake => new QueueFake($container));
 
         $skipped = 0;
 
-        $d->listen(UniqueJobSkipped::class, function () use (&$skipped) {
+        $d->listen(UniqueJobSkipped::class, function () use (&$skipped): void {
             $skipped++;
         });
 
@@ -500,7 +500,7 @@ class QueuedEventsTest extends TestCase
         $lock->expects('get')->returns(true);
         $lock->expects('owner')->returns('unique-lock-owner');
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -529,7 +529,7 @@ class QueuedEventsTest extends TestCase
         $lock->expects('get')->returns(true);
         $lock->expects('owner')->returns('unique-lock-owner');
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -572,7 +572,7 @@ class QueuedEventsTest extends TestCase
         $lock->expects('get')->returns(true);
         $lock->expects('owner')->returns('unique-lock-owner');
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -605,7 +605,7 @@ class QueuedEventsTest extends TestCase
         $lock->expects('get')->returns(true);
         $lock->expects('owner')->returns('unique-lock-owner');
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -684,7 +684,7 @@ class QueuedEventsTest extends TestCase
 
         $container->instance(Cache::class, $cache);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -776,7 +776,7 @@ class QueuedEventsTest extends TestCase
 
         TestDispatcherDebouncedHandlerWithCustomCache::$cache = ['event-123' => $debounceCache];
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -806,7 +806,7 @@ class QueuedEventsTest extends TestCase
 
         $container->instance(Cache::class, $cache);
 
-        $d->setQueueResolver(function () use ($fakeQueue) {
+        $d->setQueueResolver(function () use ($fakeQueue): QueueFake {
             return $fakeQueue;
         });
 
@@ -821,7 +821,7 @@ class QueuedEventsTest extends TestCase
 
 class TestDispatcherQueuedHandler implements ShouldQueue
 {
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -835,7 +835,7 @@ class TestDispatcherConnectionQueuedHandler implements ShouldQueue
 
     public $queue = 'my_queue';
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -845,12 +845,12 @@ class TestDispatcherGetQueue implements ShouldQueue
 {
     public $queue = 'my_queue';
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
 
-    public function viaQueue()
+    public function viaQueue(): string
     {
         return 'some_other_queue';
     }
@@ -860,12 +860,12 @@ class TestDispatcherGetConnection implements ShouldQueue
 {
     public $connection = 'my_connection';
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
 
-    public function viaConnection()
+    public function viaConnection(): string
     {
         return 'some_other_connection';
     }
@@ -875,12 +875,12 @@ class TestDispatcherGetDelay implements ShouldQueue
 {
     public $delay = 10;
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
 
-    public function withDelay()
+    public function withDelay(): int
     {
         return 20;
     }
@@ -889,7 +889,7 @@ class TestDispatcherGetDelay implements ShouldQueue
 #[CountCrashesAsExceptions]
 class TestDispatcherCountCrashesAsExceptionsAttribute implements ShouldQueue
 {
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -899,7 +899,7 @@ class TestDispatcherCountCrashesAsExceptionsProperty implements ShouldQueue
 {
     public $countCrashesAsExceptions = true;
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -914,12 +914,12 @@ class TestDispatcherOptions implements ShouldQueue
         return Carbon::now()->addHour();
     }
 
-    public function tries()
+    public function tries(): int
     {
         return 5;
     }
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -929,7 +929,7 @@ class TestDispatcherWithMessageGroupProperty implements ShouldQueue
 {
     public $messageGroup = 'group-property';
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -939,12 +939,12 @@ class TestDispatcherWithMessageGroupMethod implements ShouldQueue
 {
     public $messageGroup = 'group-property';
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
 
-    public function messageGroup($event)
+    public function messageGroup($event): string
     {
         return 'group-method';
     }
@@ -952,12 +952,12 @@ class TestDispatcherWithMessageGroupMethod implements ShouldQueue
 
 class TestDispatcherWithDeduplicationIdMethod implements ShouldQueue
 {
-    public function handle()
+    public function handle(): void
     {
         //
     }
 
-    public function deduplicationId($payload, $queue)
+    public function deduplicationId($payload, $queue): string
     {
         return 'deduplication-id-method';
     }
@@ -965,12 +965,12 @@ class TestDispatcherWithDeduplicationIdMethod implements ShouldQueue
 
 class TestDispatcherWithDeduplicatorMethod implements ShouldQueue
 {
-    public function handle()
+    public function handle(): void
     {
         //
     }
 
-    public function deduplicationId($payload, $queue)
+    public function deduplicationId($payload, $queue): string
     {
         return 'deduplication-id-method';
     }
@@ -988,7 +988,7 @@ class TestDispatcherMiddleware implements ShouldQueue
         return [new TestMiddleware($a, $b)];
     }
 
-    public function handle($a, $b)
+    public function handle($a, $b): void
     {
         //
     }
@@ -1002,7 +1002,7 @@ class TestMiddleware
     ) {
     }
 
-    public function handle($job, $next)
+    public function handle($job, $next): void
     {
         $next($job);
     }
@@ -1010,12 +1010,12 @@ class TestMiddleware
 
 class TestDispatcherGetConnectionDynamically implements ShouldQueue
 {
-    public function handle()
+    public function handle(): void
     {
         //
     }
 
-    public function viaConnection($event)
+    public function viaConnection($event): string
     {
         if ($event['shouldUseRedisConnection']) {
             return 'redis';
@@ -1029,12 +1029,12 @@ class TestDispatcherGetQueueDynamically implements ShouldQueue
 {
     public $queue = 'my_queue';
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
 
-    public function viaQueue($event)
+    public function viaQueue($event): string
     {
         if ($event['useHighPriorityQueue']) {
             return 'p0';
@@ -1048,12 +1048,12 @@ class TestDispatcherGetDelayDynamically implements ShouldQueue
 {
     public $delay = 10;
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
 
-    public function withDelay($event)
+    public function withDelay($event): int
     {
         if ($event['useHighDelay']) {
             return 60;
@@ -1078,7 +1078,7 @@ class TestDispatcherViaQueueSupportsEnum implements ShouldQueue
 
 class TestDispatcherQueueRoutes implements ShouldQueue
 {
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -1088,7 +1088,7 @@ class TestDispatcherForwardedQueue implements ShouldQueue
 {
     public $queue = 'reports';
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -1100,7 +1100,7 @@ class TestDispatcherShouldBeUnique implements ShouldQueue, ShouldBeUnique
 
     public $uniqueFor = 60;
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -1110,11 +1110,11 @@ class TestDispatcherShouldBeUniqueUntilProcessing implements ShouldQueue, Should
 {
     use InteractsWithQueue;
 
-    public static $lockReleasedBeforeHandling = null;
-    public static $cache = null;
+    public static $lockReleasedBeforeHandling;
+    public static $cache;
     public static $expectedLockKey = '';
 
-    public function handle()
+    public function handle(): void
     {
         $lock = Double::for(Lock::class);
         $lock->expects('get')->returns(true);
@@ -1126,7 +1126,7 @@ class TestDispatcherShouldBeUniqueUntilProcessing implements ShouldQueue, Should
 
 class TestDispatcherUniqueIdFromMethod implements ShouldQueue, ShouldBeUnique
 {
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -1139,19 +1139,19 @@ class TestDispatcherUniqueIdFromMethod implements ShouldQueue, ShouldBeUnique
 
 class TestDispatcherShouldBeUniqueWithCustomCache implements ShouldQueue, ShouldBeUnique
 {
-    public static $cache = null;
+    public static $cache;
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
 
-    public function uniqueId()
+    public function uniqueId(): string
     {
         return 'unique-listener-id';
     }
 
-    public function uniqueFor()
+    public function uniqueFor(): int
     {
         return 60;
     }
@@ -1170,7 +1170,7 @@ class TestDispatcherDebouncedHandler implements ShouldQueue
         return $event['id'];
     }
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -1181,12 +1181,12 @@ class TestDispatcherDebouncedHandlerWithDelay implements ShouldQueue
 {
     public $debounceId = 'event-123';
 
-    public function withDelay()
+    public function withDelay(): int
     {
         return 20;
     }
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -1200,7 +1200,7 @@ class TestDispatcherDebouncedHandlerWithMaxWait implements ShouldQueue
         return $event['id'];
     }
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -1209,7 +1209,7 @@ class TestDispatcherDebouncedHandlerWithMaxWait implements ShouldQueue
 #[DebounceFor(30)]
 class TestDispatcherDebouncedHandlerWithCustomCache implements ShouldQueue
 {
-    public static $cache = null;
+    public static $cache;
 
     public function debounceId($event)
     {
@@ -1221,7 +1221,7 @@ class TestDispatcherDebouncedHandlerWithCustomCache implements ShouldQueue
         return static::$cache[$event['id']];
     }
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -1235,7 +1235,7 @@ class TestDispatcherDebouncedAndUniqueHandler implements ShouldQueue, ShouldBeUn
         return $event['id'];
     }
 
-    public function handle()
+    public function handle(): void
     {
         //
     }

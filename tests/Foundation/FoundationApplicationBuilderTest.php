@@ -17,7 +17,7 @@ class FoundationApplicationBuilderTest extends TestCase
         unset($_ENV['APP_BASE_PATH'], $_ENV['LARAVEL_STORAGE_PATH'], $_SERVER['LARAVEL_STORAGE_PATH']);
     }
 
-    public function testBaseDirectoryWithArg()
+    public function testBaseDirectoryWithArg(): void
     {
         $_ENV['APP_BASE_PATH'] = __DIR__.'/as-env';
 
@@ -26,7 +26,7 @@ class FoundationApplicationBuilderTest extends TestCase
         $this->assertSame(__DIR__.'/as-arg', $app->basePath());
     }
 
-    public function testBaseDirectoryWithEnv()
+    public function testBaseDirectoryWithEnv(): void
     {
         $_ENV['APP_BASE_PATH'] = __DIR__.'/as-env';
 
@@ -35,14 +35,14 @@ class FoundationApplicationBuilderTest extends TestCase
         $this->assertSame(__DIR__.'/as-env', $app->basePath());
     }
 
-    public function testBaseDirectoryWithComposer()
+    public function testBaseDirectoryWithComposer(): void
     {
         $app = Application::configure()->create();
 
         $this->assertSame(dirname(__DIR__, 2), $app->basePath());
     }
 
-    public function testStoragePathWithGlobalEnvVariable()
+    public function testStoragePathWithGlobalEnvVariable(): void
     {
         $_ENV['LARAVEL_STORAGE_PATH'] = __DIR__.'/env-storage';
 
@@ -51,7 +51,7 @@ class FoundationApplicationBuilderTest extends TestCase
         $this->assertSame(__DIR__.'/env-storage', $app->storagePath());
     }
 
-    public function testStoragePathWithGlobalServerVariable()
+    public function testStoragePathWithGlobalServerVariable(): void
     {
         $_SERVER['LARAVEL_STORAGE_PATH'] = __DIR__.'/server-storage';
 
@@ -60,7 +60,7 @@ class FoundationApplicationBuilderTest extends TestCase
         $this->assertSame(__DIR__.'/server-storage', $app->storagePath());
     }
 
-    public function testStoragePathPrefersEnvVariable()
+    public function testStoragePathPrefersEnvVariable(): void
     {
         $_ENV['LARAVEL_STORAGE_PATH'] = __DIR__.'/env-storage';
         $_SERVER['LARAVEL_STORAGE_PATH'] = __DIR__.'/server-storage';
@@ -70,13 +70,13 @@ class FoundationApplicationBuilderTest extends TestCase
         $this->assertSame(__DIR__.'/env-storage', $app->storagePath());
     }
 
-    public function testStoragePathBasedOnBasePath()
+    public function testStoragePathBasedOnBasePath(): void
     {
         $app = Application::configure()->create();
         $this->assertSame($app->basePath().DIRECTORY_SEPARATOR.'storage', $app->storagePath());
     }
 
-    public function testStoragePathCanBeCustomized()
+    public function testStoragePathCanBeCustomized(): void
     {
         $_ENV['LARAVEL_STORAGE_PATH'] = __DIR__.'/env-storage';
 
@@ -86,7 +86,7 @@ class FoundationApplicationBuilderTest extends TestCase
         $this->assertSame(__DIR__.'/custom-storage', $app->storagePath());
     }
 
-    public function testPrefersJsonResponsesIsFluent()
+    public function testPrefersJsonResponsesIsFluent(): void
     {
         $builder = Application::configure();
 
@@ -94,28 +94,28 @@ class FoundationApplicationBuilderTest extends TestCase
         $this->assertSame($builder, $builder->prefersJsonResponses(false));
     }
 
-    public function testPrefersJsonResponsesRegistersMiddlewareWhenEnabled()
+    public function testPrefersJsonResponsesRegistersMiddlewareWhenEnabled(): void
     {
         $app = Application::configure()->prefersJsonResponses()->create();
 
         $this->assertTrue($this->bootAndResolveKernel($app)->hasMiddleware(PrefersJsonResponses::class));
     }
 
-    public function testPrefersJsonResponsesDefaultsToDisabled()
+    public function testPrefersJsonResponsesDefaultsToDisabled(): void
     {
         $app = Application::configure()->create();
 
         $this->assertFalse($this->bootAndResolveKernel($app)->hasMiddleware(PrefersJsonResponses::class));
     }
 
-    public function testPrefersJsonResponsesIsIdempotentWhenCalledMultipleTimes()
+    public function testPrefersJsonResponsesIsIdempotentWhenCalledMultipleTimes(): void
     {
         $app = Application::configure()->prefersJsonResponses()->prefersJsonResponses()->create();
 
         $this->assertTrue($this->bootAndResolveKernel($app)->hasMiddleware(PrefersJsonResponses::class));
     }
 
-    public function testPrefersJsonResponsesFalseDoesNotRegisterMiddleware()
+    public function testPrefersJsonResponsesFalseDoesNotRegisterMiddleware(): void
     {
         $app = Application::configure()->prefersJsonResponses(false)->create();
 

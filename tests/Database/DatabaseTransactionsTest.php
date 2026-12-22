@@ -173,7 +173,7 @@ class DatabaseTransactionsTest extends TestCase
         ]);
 
         try {
-            $this->connection()->transaction(function () {
+            $this->connection()->transaction(function (): never {
                 $this->connection()->table('users')->where(['name' => 'zain'])->update([
                     'value' => 2,
                 ]);
@@ -259,7 +259,7 @@ class DatabaseTransactionsTest extends TestCase
                     'value' => 2,
                 ]);
 
-                $this->connection()->transaction(function () {
+                $this->connection()->transaction(function (): never {
                     $this->connection()->table('users')->where(['name' => 'zain'])->update([
                         'value' => 2,
                     ]);

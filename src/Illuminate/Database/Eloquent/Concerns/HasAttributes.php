@@ -46,6 +46,7 @@ use ReflectionNamedType;
 use RuntimeException;
 use Stringable;
 use ValueError;
+use WeakMap;
 
 use function array_key_exists;
 use function call_user_func;
@@ -195,6 +196,13 @@ trait HasAttributes
      * @var array
      */
     protected static $setAttributeMutatorCache = [];
+
+    /**
+     * Each model's casts merged with its primary key cast, and what they were built from.
+     *
+     * @var WeakMap<self, array{0: array, 1: string, 2: string, 3: array}>|null
+     */
+    protected static $mergedCastsCache;
 
     /**
      * The cache of the converted cast types.
@@ -529,7 +537,6 @@ trait HasAttributes
      * Either throw a missing attribute exception or return null depending on Eloquent's configuration.
      *
      * @param  string  $key
-     * @return null
      *
      * @throws \Illuminate\Database\Eloquent\MissingAttributeException
      */
@@ -1749,11 +1756,24 @@ trait HasAttributes
      */
     public function getCasts()
     {
-        if ($this->getIncrementing()) {
-            return array_merge([$this->getKeyName() => $this->getKeyType()], $this->casts);
+        if (! $this->getIncrementing()) {
+            return $this->casts;
         }
 
-        return $this->casts;
+        $keyName = $this->getKeyName();
+        $keyType = $this->getKeyType();
+
+        $cached = (static::$mergedCastsCache ??= new WeakMap)[$this] ?? null;
+
+        if ($cached !== null && $cached[0] === $this->casts && $cached[1] === $keyName && $cached[2] === $keyType) {
+            return $cached[3];
+        }
+
+        $casts = array_merge([$keyName => $keyType], $this->casts);
+
+        static::$mergedCastsCache[$this] = [$this->casts, $keyName, $keyType, $casts];
+
+        return $casts;
     }
 
     /**

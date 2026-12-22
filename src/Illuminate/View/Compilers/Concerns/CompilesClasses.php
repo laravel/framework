@@ -14,6 +14,6 @@ trait CompilesClasses
     {
         $expression ??= '([])';
 
-        return "class=\"<?php echo \Illuminate\Support\Arr::toCssClasses{$expression}; ?>\"";
+        return "class=\"<?php echo e(\Illuminate\Support\Arr::toCssClasses{$expression}, false); ?>\"";
     }
 }

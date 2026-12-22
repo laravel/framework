@@ -51,7 +51,7 @@ class CacheManagerTest extends TestCase
 
         $driver = new stdClass;
 
-        $manager->extend(self::class, static fn () => $driver);
+        $manager->extend(self::class, static fn (): stdClass => $driver);
         $this->assertSame($driver, $manager->store(self::class));
     }
 
@@ -196,7 +196,7 @@ class CacheManagerTest extends TestCase
         $this->assertNull($repo2->getEventDispatcher());
 
         $dispatcher = new Event;
-        $app->bind(Dispatcher::class, fn () => $dispatcher);
+        $app->bind(Dispatcher::class, fn (): Event => $dispatcher);
 
         $cacheManager->refreshEventDispatcher();
 

@@ -12,7 +12,7 @@ class RegisteredListener implements ShouldBeDiscovered
         return true;
     }
 
-    public function handle(EventOne $event)
+    public function handle(EventOne $event): void
     {
         //
     }

@@ -73,7 +73,7 @@ class FoundationAuthenticationTest extends TestCase
                 return is_null($this->user);
             }
 
-            public function user()
+            public function user(): ?Authenticatable
             {
                 return $this->user;
             }
@@ -83,7 +83,7 @@ class FoundationAuthenticationTest extends TestCase
                 return $this->user?->getAuthIdentifier();
             }
 
-            public function validate(array $credentials = [])
+            public function validate(array $credentials = []): bool
             {
                 return false;
             }

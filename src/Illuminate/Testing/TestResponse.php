@@ -1618,7 +1618,7 @@ class TestResponse implements ArrayAccess
             }
         }
 
-        if (! empty($expected)) {
+        if ($expected !== []) {
             PHPUnit::withResponse($this)->assertEquals($expected, $actual);
         }
 
@@ -1723,7 +1723,7 @@ class TestResponse implements ArrayAccess
     {
         $keys = (array) $keys;
 
-        if (empty($keys)) {
+        if ($keys === []) {
             return $this->assertSessionHasNoErrors();
         }
 
@@ -1950,7 +1950,7 @@ class TestResponse implements ArrayAccess
     {
         $keys = (array) $keys;
 
-        if (empty($keys)) {
+        if ($keys === []) {
             dump($this->session()->all());
         } else {
             dump($this->session()->only($keys));

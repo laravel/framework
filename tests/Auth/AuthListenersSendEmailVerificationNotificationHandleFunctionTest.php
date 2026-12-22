@@ -9,10 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 class AuthListenersSendEmailVerificationNotificationHandleFunctionTest extends TestCase
 {
-    /**
-     * @return void
-     */
-    public function testWillExecuted()
+    public function testWillExecuted(): void
     {
         $user = $this->unverifiedUser();
 
@@ -23,10 +20,7 @@ class AuthListenersSendEmailVerificationNotificationHandleFunctionTest extends T
         $this->assertTrue($user->notificationSent);
     }
 
-    /**
-     * @return void
-     */
-    public function testUserIsNotInstanceOfMustVerifyEmail()
+    public function testUserIsNotInstanceOfMustVerifyEmail(): void
     {
         // Has the verification methods but doesn't implement MustVerifyEmail.
         $user = new class
@@ -38,7 +32,7 @@ class AuthListenersSendEmailVerificationNotificationHandleFunctionTest extends T
                 return false;
             }
 
-            public function sendEmailVerificationNotification()
+            public function sendEmailVerificationNotification(): void
             {
                 $this->notificationSent = true;
             }
@@ -51,10 +45,7 @@ class AuthListenersSendEmailVerificationNotificationHandleFunctionTest extends T
         $this->assertFalse($user->notificationSent);
     }
 
-    /**
-     * @return void
-     */
-    public function testHasVerifiedEmailAsTrue()
+    public function testHasVerifiedEmailAsTrue(): void
     {
         $user = $this->unverifiedUser();
         $user->verified = true;
@@ -66,7 +57,7 @@ class AuthListenersSendEmailVerificationNotificationHandleFunctionTest extends T
         $this->assertFalse($user->notificationSent);
     }
 
-    protected function unverifiedUser()
+    protected function unverifiedUser(): MustVerifyEmail
     {
         return new class implements MustVerifyEmail
         {
@@ -79,22 +70,22 @@ class AuthListenersSendEmailVerificationNotificationHandleFunctionTest extends T
                 return $this->verified;
             }
 
-            public function markEmailAsVerified()
+            public function markEmailAsVerified(): void
             {
                 $this->verified = true;
             }
 
-            public function markEmailAsUnverified()
+            public function markEmailAsUnverified(): void
             {
                 $this->verified = false;
             }
 
-            public function sendEmailVerificationNotification()
+            public function sendEmailVerificationNotification(): void
             {
                 $this->notificationSent = true;
             }
 
-            public function getEmailForVerification()
+            public function getEmailForVerification(): string
             {
                 return 'test@example.com';
             }

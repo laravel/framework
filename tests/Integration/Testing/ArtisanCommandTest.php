@@ -70,19 +70,19 @@ class ArtisanCommandTest extends TestCase
         });
     }
 
-    public function test_console_command_that_passes()
+    public function test_console_command_that_passes(): void
     {
         $this->artisan('exit', ['code' => 0])->assertOk();
     }
 
-    public function test_console_command_that_fails()
+    public function test_console_command_that_fails(): void
     {
         $this->expectExceptionObject(new AssertionFailedError('Expected status code 0 but received 1.'));
 
         $this->artisan('exit', ['code' => 1])->assertOk();
     }
 
-    public function test_console_command_that_passes_with_output()
+    public function test_console_command_that_passes_with_output(): void
     {
         $this->artisan('survey')
             ->expectsQuestion('What is your name?', 'Taylor Otwell')
@@ -92,7 +92,7 @@ class ArtisanCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
-    public function test_console_command_that_passes_with_repeating_output()
+    public function test_console_command_that_passes_with_repeating_output(): void
     {
         $this->artisan('slim')
             ->expectsQuestion('Who?', 'Taylor')
@@ -105,7 +105,7 @@ class ArtisanCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
-    public function test_console_command_that_fails_from_unexpected_output()
+    public function test_console_command_that_fails_from_unexpected_output(): void
     {
         $this->expectExceptionObject(new AssertionFailedError('Output "Your name is Taylor Otwell and you prefer PHP." was printed.'));
 
@@ -116,7 +116,7 @@ class ArtisanCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
-    public function test_console_command_that_fails_from_unexpected_output_substring()
+    public function test_console_command_that_fails_from_unexpected_output_substring(): void
     {
         $this->expectExceptionObject(new AssertionFailedError('Output "Taylor Otwell" was printed.'));
 
@@ -125,7 +125,7 @@ class ArtisanCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
-    public function test_console_command_that_fails_from_zero_as_unexpected_output()
+    public function test_console_command_that_fails_from_zero_as_unexpected_output(): void
     {
         $this->expectExceptionObject(new AssertionFailedError('Output "0" was printed.'));
 
@@ -134,7 +134,7 @@ class ArtisanCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
-    public function test_console_command_that_fails_from_zero_as_unexpected_output_substring()
+    public function test_console_command_that_fails_from_zero_as_unexpected_output_substring(): void
     {
         $this->expectExceptionObject(new AssertionFailedError('Output "0" was printed.'));
 
@@ -143,7 +143,7 @@ class ArtisanCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
-    public function test_console_command_that_fails_from_missing_output()
+    public function test_console_command_that_fails_from_missing_output(): void
     {
         $this->expectExceptionObject(new AssertionFailedError('Output "Your name is Taylor Otwell and you prefer PHP." was not printed.'));
 
@@ -154,7 +154,7 @@ class ArtisanCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
-    public function test_console_command_that_fails_from_exit_code_mismatch()
+    public function test_console_command_that_fails_from_exit_code_mismatch(): void
     {
         $this->expectExceptionObject(new AssertionFailedError('Expected status code 1 but received 0.'));
 
@@ -164,7 +164,7 @@ class ArtisanCommandTest extends TestCase
             ->assertExitCode(1);
     }
 
-    public function test_console_command_that_fails_from_unordered_output()
+    public function test_console_command_that_fails_from_unordered_output(): void
     {
         $this->expectExceptionObject(new AssertionFailedError('Output "Danger" was printed before "Otwell".'));
 
@@ -178,7 +178,7 @@ class ArtisanCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
-    public function test_console_command_that_fails_from_unexpected_question()
+    public function test_console_command_that_fails_from_unexpected_question(): void
     {
         $this->expectExceptionObject(new AssertionFailedError('Unexpected question "What?" was asked.'));
 
@@ -186,7 +186,7 @@ class ArtisanCommandTest extends TestCase
             ->expectsQuestion('Who?', 'Taylor');
     }
 
-    public function test_console_command_that_fails_from_unasked_question()
+    public function test_console_command_that_fails_from_unasked_question(): void
     {
         $this->expectExceptionObject(new AssertionFailedError('Question "When?" was not asked.'));
 
@@ -197,7 +197,7 @@ class ArtisanCommandTest extends TestCase
             ->expectsQuestion('When?', 'Now');
     }
 
-    public function test_console_command_that_fails_from_unordered_questions()
+    public function test_console_command_that_fails_from_unordered_questions(): void
     {
         $this->expectExceptionObject(new AssertionFailedError('Question "What?" was asked before "Huh?".'));
 
@@ -207,7 +207,7 @@ class ArtisanCommandTest extends TestCase
             ->expectsQuestion('What?', 'Danger');
     }
 
-    public function test_console_command_that_fails_from_unexpected_question_the_command_swallows()
+    public function test_console_command_that_fails_from_unexpected_question_the_command_swallows(): void
     {
         Artisan::command('swallow', function (): void {
             try {
@@ -222,14 +222,14 @@ class ArtisanCommandTest extends TestCase
         $this->artisan('swallow');
     }
 
-    public function test_console_command_that_passes_if_the_output_contains()
+    public function test_console_command_that_passes_if_the_output_contains(): void
     {
         $this->artisan('contains')
             ->expectsOutputToContain('Taylor Otwell')
             ->assertExitCode(0);
     }
 
-    public function test_output_expectations_count_as_assertions()
+    public function test_output_expectations_count_as_assertions(): void
     {
         $this->artisan('contains')
             ->expectsOutput('My name is Taylor Otwell')
@@ -241,7 +241,7 @@ class ArtisanCommandTest extends TestCase
         $this->assertSame(4, $this->numberOfAssertionsPerformed());
     }
 
-    public function test_question_expectations_count_as_assertions()
+    public function test_question_expectations_count_as_assertions(): void
     {
         $this->artisan('slim')
             ->expectsQuestion('Who?', 'Taylor')
@@ -252,14 +252,14 @@ class ArtisanCommandTest extends TestCase
         $this->assertSame(3, $this->numberOfAssertionsPerformed());
     }
 
-    public function test_console_command_that_passes_if_outputs_something()
+    public function test_console_command_that_passes_if_outputs_something(): void
     {
         $this->artisan('contains')
             ->expectsOutput()
             ->assertExitCode(0);
     }
 
-    public function test_console_command_that_passes_if_outputs_is_something_and_is_the_expected_output()
+    public function test_console_command_that_passes_if_outputs_is_something_and_is_the_expected_output(): void
     {
         $this->artisan('contains')
             ->expectsOutput()
@@ -267,7 +267,7 @@ class ArtisanCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
-    public function test_console_command_that_fail_if_doesnt_output_something()
+    public function test_console_command_that_fail_if_doesnt_output_something(): void
     {
         $this->expectExceptionObject(new AssertionFailedError('No output was printed.'));
 
@@ -276,7 +276,7 @@ class ArtisanCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
-    public function test_console_command_that_fail_if_doesnt_output_something_and_is_not_the_expected_output()
+    public function test_console_command_that_fail_if_doesnt_output_something_and_is_not_the_expected_output(): void
     {
         $this->expectExceptionObject(new AssertionFailedError('Output "My name is Taylor Otwell" was not printed.'));
 
@@ -286,14 +286,14 @@ class ArtisanCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
-    public function test_console_command_that_passes_if_does_not_output_anything()
+    public function test_console_command_that_passes_if_does_not_output_anything(): void
     {
         $this->artisan('exit', ['code' => 0])
             ->doesntExpectOutput()
             ->assertExitCode(0);
     }
 
-    public function test_console_command_that_passes_if_does_not_output_anything_and_is_not_the_expected_output()
+    public function test_console_command_that_passes_if_does_not_output_anything_and_is_not_the_expected_output(): void
     {
         $this->artisan('exit', ['code' => 0])
             ->doesntExpectOutput()
@@ -301,7 +301,7 @@ class ArtisanCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
-    public function test_console_command_that_passes_if_expects_output_and_there_is_interactions()
+    public function test_console_command_that_passes_if_expects_output_and_there_is_interactions(): void
     {
         $this->artisan('interactions', ['--no-interaction' => true])
             ->expectsOutput()
@@ -311,7 +311,7 @@ class ArtisanCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
-    public function test_console_command_that_fails_if_doesnt_expect_output_but__there_is_interactions()
+    public function test_console_command_that_fails_if_doesnt_expect_output_but__there_is_interactions(): void
     {
         $this->expectExceptionObject(new AssertionFailedError('Output "+---------------+--------------------+" was printed.'));
 
@@ -323,7 +323,7 @@ class ArtisanCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
-    public function test_console_command_that_fails_if_doesnt_expect_output_but_outputs_something()
+    public function test_console_command_that_fails_if_doesnt_expect_output_but_outputs_something(): void
     {
         $this->expectExceptionObject(new AssertionFailedError('Output "My name is Taylor Otwell" was printed.'));
 
@@ -332,7 +332,7 @@ class ArtisanCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
-    public function test_console_command_that_fails_if_doesnt_expect_output_and_does_expect_output()
+    public function test_console_command_that_fails_if_doesnt_expect_output_and_does_expect_output(): void
     {
         $this->expectExceptionObject(new AssertionFailedError('Output "My name is Taylor Otwell" was printed.'));
 
@@ -342,7 +342,7 @@ class ArtisanCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
-    public function test_console_command_that_fails_if_the_output_does_not_contain()
+    public function test_console_command_that_fails_if_the_output_does_not_contain(): void
     {
         $this->expectExceptionObject(new AssertionFailedError('Output does not contain "Otwell Taylor".'));
 
@@ -351,7 +351,7 @@ class ArtisanCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
-    public function test_console_command_that_passes_if_one_line_contains_several_expected_substrings()
+    public function test_console_command_that_passes_if_one_line_contains_several_expected_substrings(): void
     {
         $this->artisan('contains')
             ->expectsOutput('My name is Taylor Otwell')
@@ -360,7 +360,7 @@ class ArtisanCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
-    public function test_console_command_that_fails_if_expected_output_contains_an_unexpected_substring()
+    public function test_console_command_that_fails_if_expected_output_contains_an_unexpected_substring(): void
     {
         $this->expectExceptionObject(new AssertionFailedError('Output "Otwell" was printed.'));
 
@@ -370,7 +370,7 @@ class ArtisanCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
-    public function test_console_command_that_fails_if_outputs_something_unexpected()
+    public function test_console_command_that_fails_if_outputs_something_unexpected(): void
     {
         $this->expectExceptionObject(new AssertionFailedError('Output "My name is Taylor Otwell" was printed.'));
 
@@ -380,7 +380,7 @@ class ArtisanCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
-    public function test_console_command_that_passes_if_expected_output_repeats_after_later_output()
+    public function test_console_command_that_passes_if_expected_output_repeats_after_later_output(): void
     {
         $this->artisan('slim')
             ->expectsQuestion('Who?', 'Taylor')
@@ -391,7 +391,7 @@ class ArtisanCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
-    public function test_console_command_that_passes_with_expected_table()
+    public function test_console_command_that_passes_with_expected_table(): void
     {
         $this->artisan('interactions', ['--no-interaction' => true])
             ->expectsQuestion('What is your name?', 'Taylor Otwell')
@@ -403,7 +403,7 @@ class ArtisanCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
-    public function test_console_command_that_fails_with_different_table()
+    public function test_console_command_that_fails_with_different_table(): void
     {
         $this->expectExceptionObject(new AssertionFailedError('Output "| Taylor Otwell | taylor@laravel.org |" was not printed.'));
 
@@ -417,7 +417,7 @@ class ArtisanCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
-    public function test_console_command_that_fails_with_different_choices()
+    public function test_console_command_that_fails_with_different_choices(): void
     {
         $this->expectException(AssertionFailedError::class);
         $this->expectExceptionMessage('Question "Which language do you prefer?" has different options.');
@@ -427,7 +427,7 @@ class ArtisanCommandTest extends TestCase
             ->expectsChoice('Which language do you prefer?', 'PHP', ['PHP', 'Ruby', 'Go']);
     }
 
-    public function test_console_command_expectations_do_not_leak_into_nested_commands()
+    public function test_console_command_expectations_do_not_leak_into_nested_commands(): void
     {
         $test = $this;
 
@@ -445,7 +445,7 @@ class ArtisanCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
-    public function test_console_command_output_expectation_does_not_carry_over_to_the_next_command()
+    public function test_console_command_output_expectation_does_not_carry_over_to_the_next_command(): void
     {
         $this->artisan('exit', ['code' => 0])
             ->doesntExpectOutput()
@@ -456,7 +456,7 @@ class ArtisanCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
-    public function test_pending_command_can_be_tapped()
+    public function test_pending_command_can_be_tapped(): void
     {
         $newEngland = [
             'Connecticut',
@@ -477,21 +477,21 @@ class ArtisanCommandTest extends TestCase
             ->assertExitCode(0);
     }
 
-    public function test_console_command_returns_code_with_disabled_mocking()
+    public function test_console_command_returns_code_with_disabled_mocking(): void
     {
         $this->withoutMockingConsoleOutput();
 
         Assert::assertSame(0, $this->artisan('exit', ['code' => 0]));
     }
 
-    public function test_mock_console_command_returns_pending_command_with_disabled_mocking()
+    public function test_mock_console_command_returns_pending_command_with_disabled_mocking(): void
     {
         $this->withoutMockingConsoleOutput();
 
         $this->mockArtisan('exit', ['code' => 0])->assertOk();
     }
 
-    public function test_real_console_command_returns_code_with_enabled_mocking()
+    public function test_real_console_command_returns_code_with_enabled_mocking(): void
     {
         Assert::assertSame(0, $this->realArtisan('exit', ['code' => 0]));
     }

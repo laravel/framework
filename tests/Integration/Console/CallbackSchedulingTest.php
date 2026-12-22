@@ -47,7 +47,7 @@ class CallbackSchedulingTest extends TestCase
 
     public function testExecutionOrder(): void
     {
-        $event = $this->app->make(Schedule::class)
+        $this->app->make(Schedule::class)
             ->call($this->logger('call'))
             ->after($this->logger('after 1'))
             ->before($this->logger('before 1'))
@@ -85,7 +85,7 @@ class CallbackSchedulingTest extends TestCase
         });
 
         // We'll trigger an exception in an "after" hook to test exception handling
-        $event->after(function () {
+        $event->after(function (): never {
             throw new RuntimeException;
         });
 

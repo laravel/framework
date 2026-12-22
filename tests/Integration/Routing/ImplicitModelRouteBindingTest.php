@@ -87,7 +87,7 @@ PHP);
 
         config(['app.key' => str_repeat('a', 32)]);
 
-        Route::post('/user/{user}', function (ImplicitBindingUser $user) {
+        Route::post('/user/{user}', function (ImplicitBindingUser $user): ImplicitBindingUser {
             return $user;
         })->middleware(['web']);
 
@@ -109,7 +109,7 @@ PHP);
 
         config(['app.key' => str_repeat('a', 32)]);
 
-        Route::post('/user/{user}', function (ImplicitBindingUser $user) {
+        Route::post('/user/{user}', function (ImplicitBindingUser $user): ImplicitBindingUser {
             return $user;
         })->middleware(['web']);
 
@@ -126,7 +126,7 @@ PHP);
 
         config(['app.key' => str_repeat('a', 32)]);
 
-        Route::post('/user/{user}', function (ImplicitBindingUser $user) {
+        Route::post('/user/{user}', function (ImplicitBindingUser $user): ImplicitBindingUser {
             return $user;
         })->middleware(['web'])->withTrashed();
 
@@ -341,7 +341,7 @@ class ImplicitBindingTag extends Model
 
     protected $fillable = ['slug', 'post_id'];
 
-    public function getRouteKeyName()
+    public function getRouteKeyName(): string
     {
         return 'slug';
     }
@@ -355,7 +355,7 @@ class ImplicitBindingComment extends Model
 
     protected $fillable = ['slug', 'user_id'];
 
-    public function getRouteKeyName()
+    public function getRouteKeyName(): string
     {
         return 'slug';
     }

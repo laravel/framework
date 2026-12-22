@@ -54,6 +54,14 @@ abstract class TestCase extends BaseTestCase
             $app->booting(fn () => $this->markRoutesCached($app));
         }
 
+        if (isset(CachedState::$cachedEvents, $this->traitsUsedByTest[WithCachedEvents::class])) {
+            $this->markEventsCached();
+        }
+
+        if (isset(CachedState::$cachedCommands, $this->traitsUsedByTest[WithCachedCommands::class])) {
+            $this->markCommandsCached($app);
+        }
+
         $app->make(Kernel::class)->bootstrap();
 
         return $app;

@@ -127,8 +127,6 @@ class Handler implements ExceptionHandlerContract
 
     /**
      * The exception currently being reported.
-     *
-     * @var \Throwable|null
      */
     protected ?Throwable $currentlyReporting = null;
 
@@ -430,7 +428,6 @@ class Handler implements ExceptionHandlerContract
 
     /**
      * Reports error based on report method on exception or to logger.
-     *
      *
      * @throws \Throwable
      */

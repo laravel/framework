@@ -16,7 +16,7 @@ class PrefersJsonDisabledTest extends TestCase
             ->create();
     }
 
-    public function testPlainStringRouteReturnsHtmlUnderWildcardAcceptWhenDisabled()
+    public function testPlainStringRouteReturnsHtmlUnderWildcardAcceptWhenDisabled(): void
     {
         Route::get('plain', fn (): string => 'hello');
 
@@ -26,7 +26,7 @@ class PrefersJsonDisabledTest extends TestCase
             ->assertHeader('Content-Type', 'text/html; charset=UTF-8');
     }
 
-    public function testUnauthenticatedWildcardStillRedirectsWhenDisabled()
+    public function testUnauthenticatedWildcardStillRedirectsWhenDisabled(): void
     {
         Route::get('login', fn (): string => 'login page')->name('login');
 

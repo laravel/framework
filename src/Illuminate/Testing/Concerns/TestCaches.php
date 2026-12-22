@@ -11,7 +11,7 @@ trait TestCaches
      *
      * @var string|null
      */
-    protected static $originalCachePrefix = null;
+    protected static $originalCachePrefix;
 
     /**
      * Boot test cache for parallel testing.

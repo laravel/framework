@@ -32,7 +32,7 @@ class EloquentModelCustomEventsTest extends DatabaseTestCase
         });
     }
 
-    public function testFlushListenersClearsCustomEvents()
+    public function testFlushListenersClearsCustomEvents(): void
     {
         $_SERVER['fired_event'] = false;
 
@@ -43,7 +43,7 @@ class EloquentModelCustomEventsTest extends DatabaseTestCase
         $this->assertFalse($_SERVER['fired_event']);
     }
 
-    public function testCustomEventListenersAreFired()
+    public function testCustomEventListenersAreFired(): void
     {
         $_SERVER['fired_event'] = false;
 
@@ -52,7 +52,7 @@ class EloquentModelCustomEventsTest extends DatabaseTestCase
         $this->assertTrue($_SERVER['fired_event']);
     }
 
-    public function testAddObservableEventFromTrait()
+    public function testAddObservableEventFromTrait(): void
     {
         $model = new EloquentModelStubWithCustomEventFromTrait();
 
@@ -81,14 +81,14 @@ class CustomEvent
 
 trait CustomEventTrait
 {
-    public function completeCustomAction()
+    public function completeCustomAction(): void
     {
         $this->custom_attribute = true;
 
         $this->fireModelEvent('customEvent');
     }
 
-    public function initializeCustomEventTrait()
+    public function initializeCustomEventTrait(): void
     {
         $this->addObservableEvents([
             'customEvent',
@@ -98,7 +98,7 @@ trait CustomEventTrait
 
 class CustomObserver
 {
-    public function customEvent(EloquentModelStubWithCustomEventFromTrait $model)
+    public function customEvent(EloquentModelStubWithCustomEventFromTrait $model): void
     {
         $model->observer_attribute = true;
     }

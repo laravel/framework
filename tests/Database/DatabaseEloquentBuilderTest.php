@@ -173,7 +173,7 @@ class DatabaseEloquentBuilderTest extends TestCase
     }
 
     #[DataProvider('enumIdsProvider')]
-    public function testFindOrFailWithEnumIds($id, $value, $useCollection)
+    public function testFindOrFailWithEnumIds($id, int|string $value, $useCollection)
     {
         $model = new EloquentBuilderTestStub;
         $model->setAttribute($model->getKeyName(), $value);
@@ -189,7 +189,7 @@ class DatabaseEloquentBuilderTest extends TestCase
     }
 
     #[DataProvider('enumIdsProvider')]
-    public function testFindOrFailWithMissingEnumIds($id, $value, $useCollection)
+    public function testFindOrFailWithMissingEnumIds($id, int|string $value, $useCollection)
     {
         $model = new EloquentBuilderTestStub;
         $model->setKeyType('string');
@@ -2799,7 +2799,7 @@ class DatabaseEloquentBuilderTest extends TestCase
         $result = $query->pipe(fn (Builder $query): int => 5);
         $this->assertSame(5, $result);
 
-        $result = $query->pipe(fn (Builder $query) => null);
+        $result = $query->pipe(fn (Builder $query): null => null);
         $this->assertSame($query, $result);
 
         $result = $query->pipe(function (Builder $query): void {
@@ -3012,17 +3012,17 @@ class EloquentBuilderTestHigherOrderWhereScopeStub extends Model
 {
     protected $table = 'table';
 
-    public function scopeOne($query)
+    public function scopeOne($query): void
     {
         $query->where('one', 'foo');
     }
 
-    public function scopeTwo($query)
+    public function scopeTwo($query): void
     {
         $query->where('two', 'bar');
     }
 
-    public function scopeThree($query)
+    public function scopeThree($query): void
     {
         $query->where('three', 'baz');
     }
@@ -3032,7 +3032,7 @@ class EloquentBuilderTestDynamicScopeStub extends Model
 {
     protected $table = 'table';
 
-    public function scopeDynamic($query, $foo = 'foo', $bar = 'bar')
+    public function scopeDynamic($query, $foo = 'foo', $bar = 'bar'): void
     {
         $query->where($foo, $bar);
     }
@@ -3220,7 +3220,7 @@ class EloquentBuilderTestWhereKeyOverrideStub extends Model
 {
     protected $table = 'table';
 
-    public function newEloquentBuilder($query)
+    public function newEloquentBuilder($query): EloquentBuilderTestWhereKeyOverrideBuilder
     {
         return new EloquentBuilderTestWhereKeyOverrideBuilder($query);
     }

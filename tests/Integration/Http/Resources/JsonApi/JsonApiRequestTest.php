@@ -7,7 +7,7 @@ use Illuminate\Http\Resources\JsonApi\JsonApiResource;
 
 class JsonApiRequestTest extends TestCase
 {
-    public function testItCanResolveSparseFields()
+    public function testItCanResolveSparseFields(): void
     {
         $request = JsonApiRequest::create(uri: '/?'.http_build_query([
             'fields' => [
@@ -21,7 +21,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertSame([], $request->sparseFields('posts'));
     }
 
-    public function testItCanResolveEmptySparseFields()
+    public function testItCanResolveEmptySparseFields(): void
     {
         $request = JsonApiRequest::create(uri: '/');
 
@@ -30,7 +30,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertSame([], $request->sparseFields('posts'));
     }
 
-    public function testItCanDetermineIfSparseFieldsetWasProvided()
+    public function testItCanDetermineIfSparseFieldsetWasProvided(): void
     {
         $request = JsonApiRequest::create(uri: '/?'.http_build_query([
             'fields' => [
@@ -42,7 +42,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertFalse($request->hasSparseFieldset('posts'));
     }
 
-    public function testItIgnoresNonStringSparseFields()
+    public function testItIgnoresNonStringSparseFields(): void
     {
         $request = JsonApiRequest::create(uri: '/?'.http_build_query([
             'fields' => [
@@ -54,7 +54,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertTrue($request->hasSparseFieldset('users'));
     }
 
-    public function testItCanResolveSparseIncluded()
+    public function testItCanResolveSparseIncluded(): void
     {
         $request = JsonApiRequest::create(uri: '/?'.http_build_query([
             'include' => 'teams,posts.author,posts.comments,profile.user.profile',
@@ -66,7 +66,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertSame(['user.profile'], $request->sparseIncluded('profile'));
     }
 
-    public function testItCanREsolveSparseIncludedWithMaxRelationshipNesting()
+    public function testItCanREsolveSparseIncludedWithMaxRelationshipNesting(): void
     {
         JsonApiResource::maxRelationshipDepth(2);
 
@@ -80,7 +80,7 @@ class JsonApiRequestTest extends TestCase
         $this->assertSame(['user'], $request->sparseIncluded('profile'));
     }
 
-    public function testItDropsNestedSparseIncludedWithZeroMaxRelationshipNesting()
+    public function testItDropsNestedSparseIncludedWithZeroMaxRelationshipNesting(): void
     {
         JsonApiResource::maxRelationshipDepth(0);
 
@@ -94,14 +94,14 @@ class JsonApiRequestTest extends TestCase
         $this->assertSame([], $request->sparseIncluded('profile'));
     }
 
-    public function testItCanResolveEmptySparseIncluded()
+    public function testItCanResolveEmptySparseIncluded(): void
     {
         $request = JsonApiRequest::create(uri: '/');
 
         $this->assertSame([], $request->sparseIncluded());
     }
 
-    public function testItIgnoresNonStringSparseIncluded()
+    public function testItIgnoresNonStringSparseIncluded(): void
     {
         $request = JsonApiRequest::create(uri: '/?'.http_build_query([
             'include' => ['teams', 'posts'],

@@ -24,7 +24,7 @@ class FilesystemTest extends TestCase
 {
     use VerifiesDoubles;
 
-    private static $tempDir;
+    private static ?string $tempDir = null;
 
     #[BeforeClass]
     public static function setUpTempDir()
@@ -634,7 +634,7 @@ class FilesystemTest extends TestCase
             }
         }
 
-        while (pcntl_waitpid(0, $status) != -1) {
+        while (pcntl_waitpid(0, $status) !== -1) {
             $status = pcntl_wexitstatus($status);
             $result *= $status;
         }
@@ -743,11 +743,7 @@ class FilesystemTest extends TestCase
         $this->assertEquals(filemtime($path), $timestamp);
     }
 
-    /**
-     * @param  string  $file
-     * @return int
-     */
-    private function getFilePermissions($file)
+    private function getFilePermissions(string $file): int
     {
         $filePerms = fileperms($file);
         $filePerms = substr(sprintf('%o', $filePerms), -3);

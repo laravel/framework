@@ -18,7 +18,7 @@ class ShouldDispatchAfterCommitEventTest extends TestCase
         parent::tearDown();
     }
 
-    public function testEventIsDispatchedIfThereIsNoTransaction()
+    public function testEventIsDispatchedIfThereIsNoTransaction(): void
     {
         Event::listen(ShouldDispatchAfterCommitTestEvent::class, ShouldDispatchAfterCommitListener::class);
 
@@ -27,12 +27,12 @@ class ShouldDispatchAfterCommitEventTest extends TestCase
         $this->assertTrue(ShouldDispatchAfterCommitTestEvent::$ran);
     }
 
-    public function testEventIsNotDispatchedIfTransactionFails()
+    public function testEventIsNotDispatchedIfTransactionFails(): void
     {
         Event::listen(ShouldDispatchAfterCommitTestEvent::class, ShouldDispatchAfterCommitListener::class);
 
         try {
-            DB::transaction(function () {
+            DB::transaction(function (): never {
                 Event::dispatch(new ShouldDispatchAfterCommitTestEvent);
 
                 throw new \Exception;
@@ -43,7 +43,7 @@ class ShouldDispatchAfterCommitEventTest extends TestCase
         $this->assertFalse(ShouldDispatchAfterCommitTestEvent::$ran);
     }
 
-    public function testEventIsDispatchedIfTransactionSucceeds()
+    public function testEventIsDispatchedIfTransactionSucceeds(): void
     {
         Event::listen(ShouldDispatchAfterCommitTestEvent::class, ShouldDispatchAfterCommitListener::class);
 
@@ -54,7 +54,7 @@ class ShouldDispatchAfterCommitEventTest extends TestCase
         $this->assertTrue(ShouldDispatchAfterCommitTestEvent::$ran);
     }
 
-    public function testItHandlesNestedTransactions()
+    public function testItHandlesNestedTransactions(): void
     {
         // We are going to dispatch 2 different events in 2 different transactions.
         // The parent transaction will succeed, but the nested transaction is going to fail and be rolled back.
@@ -65,7 +65,7 @@ class ShouldDispatchAfterCommitEventTest extends TestCase
 
         DB::transaction(function (): void {
             try {
-                DB::transaction(function () {
+                DB::transaction(function (): never {
                     // This event should not be dispatched since the transaction is going to fail.
                     Event::dispatch(new ShouldDispatchAfterCommitTestEvent);
                     throw new \Exception;
@@ -81,7 +81,7 @@ class ShouldDispatchAfterCommitEventTest extends TestCase
         $this->assertTrue(AnotherShouldDispatchAfterCommitTestEvent::$ran);
     }
 
-    public function testItOnlyDispatchesNestedTransactionsEventsAfterTheRootTransactionIsCommitted()
+    public function testItOnlyDispatchesNestedTransactionsEventsAfterTheRootTransactionIsCommitted(): void
     {
         Event::listen(ShouldDispatchAfterCommitTestEvent::class, ShouldDispatchAfterCommitListener::class);
         Event::listen(AnotherShouldDispatchAfterCommitTestEvent::class, AnotherShouldDispatchAfterCommitListener::class);
@@ -105,7 +105,7 @@ class ShouldDispatchAfterCommitEventTest extends TestCase
         $this->assertTrue(AnotherShouldDispatchAfterCommitTestEvent::$ran);
     }
 
-    public function testItOnlyDispatchesNestedTransactionsEventsAfterTheRootTransactionIsCommittedDifferentOrder()
+    public function testItOnlyDispatchesNestedTransactionsEventsAfterTheRootTransactionIsCommittedDifferentOrder(): void
     {
         Event::listen(ShouldDispatchAfterCommitTestEvent::class, ShouldDispatchAfterCommitListener::class);
         Event::listen(AnotherShouldDispatchAfterCommitTestEvent::class, AnotherShouldDispatchAfterCommitListener::class);
@@ -130,7 +130,7 @@ class ShouldDispatchAfterCommitEventTest extends TestCase
         $this->assertTrue(AnotherShouldDispatchAfterCommitTestEvent::$ran);
     }
 
-    public function testItDoesNotDispatchAfterCommitEventsImmediatelyIfASiblingTransactionIsCommittedFirst()
+    public function testItDoesNotDispatchAfterCommitEventsImmediatelyIfASiblingTransactionIsCommittedFirst(): void
     {
         Event::listen(ShouldDispatchAfterCommitTestEvent::class, ShouldDispatchAfterCommitListener::class);
 
@@ -146,12 +146,12 @@ class ShouldDispatchAfterCommitEventTest extends TestCase
         $this->assertTrue(ShouldDispatchAfterCommitTestEvent::$ran);
     }
 
-    public function testChildEventsAreNotDispatchedIfParentTransactionFails()
+    public function testChildEventsAreNotDispatchedIfParentTransactionFails(): void
     {
         Event::listen(ShouldDispatchAfterCommitTestEvent::class, ShouldDispatchAfterCommitListener::class);
 
         try {
-            DB::transaction(function () {
+            DB::transaction(function (): never {
                 DB::transaction(function (): void {
                     Event::dispatch(new ShouldDispatchAfterCommitTestEvent);
                 });
@@ -170,7 +170,7 @@ class ShouldDispatchAfterCommitEventTest extends TestCase
         $this->assertFalse(ShouldDispatchAfterCommitTestEvent::$ran);
     }
 
-    public function testItHandlesNestedTransactionsWhereTheSecondOneFails()
+    public function testItHandlesNestedTransactionsWhereTheSecondOneFails(): void
     {
         Event::listen(ShouldDispatchAfterCommitTestEvent::class, ShouldDispatchAfterCommitListener::class);
         Event::listen(AnotherShouldDispatchAfterCommitTestEvent::class, AnotherShouldDispatchAfterCommitListener::class);
@@ -181,7 +181,7 @@ class ShouldDispatchAfterCommitEventTest extends TestCase
             });
 
             try {
-                DB::transaction(function () {
+                DB::transaction(function (): never {
                     // This event should not be dispatched since the transaction is going to fail.
                     Event::dispatch(new AnotherShouldDispatchAfterCommitTestEvent);
                     throw new \Exception;
@@ -194,13 +194,13 @@ class ShouldDispatchAfterCommitEventTest extends TestCase
         $this->assertFalse(AnotherShouldDispatchAfterCommitTestEvent::$ran);
     }
 
-    public function testChildCallbacksShouldNotBeDispatchedIfTheirParentFails()
+    public function testChildCallbacksShouldNotBeDispatchedIfTheirParentFails(): void
     {
         Event::listen(ShouldDispatchAfterCommitTestEvent::class, ShouldDispatchAfterCommitListener::class);
 
         DB::transaction(function (): void {
             try {
-                DB::transaction(function () {
+                DB::transaction(function (): never {
                     DB::transaction(function (): void {
                         Event::dispatch(new ShouldDispatchAfterCommitTestEvent());
                     });
@@ -215,7 +215,7 @@ class ShouldDispatchAfterCommitEventTest extends TestCase
         $this->assertFalse(ShouldDispatchAfterCommitTestEvent::$ran);
     }
 
-    public function testItHandlesFailuresWithTransactionsTwoLevelsHigher()
+    public function testItHandlesFailuresWithTransactionsTwoLevelsHigher(): void
     {
         Event::listen(ShouldDispatchAfterCommitTestEvent::class, ShouldDispatchAfterCommitListener::class);
         Event::listen(AnotherShouldDispatchAfterCommitTestEvent::class, AnotherShouldDispatchAfterCommitListener::class);
@@ -227,7 +227,7 @@ class ShouldDispatchAfterCommitEventTest extends TestCase
             });
 
             try {
-                DB::transaction(function () { // lv 2
+                DB::transaction(function (): never { // lv 2
                     // This event should not be dispatched since the transaction is going to fail.
                     Event::dispatch(new AnotherShouldDispatchAfterCommitTestEvent);
                     throw new \Exception;
@@ -240,13 +240,13 @@ class ShouldDispatchAfterCommitEventTest extends TestCase
         $this->assertFalse(AnotherShouldDispatchAfterCommitTestEvent::$ran);
     }
 
-    public function testCommittedTransactionThatWasDeeplyNestedIsRemovedIfTopLevelFails()
+    public function testCommittedTransactionThatWasDeeplyNestedIsRemovedIfTopLevelFails(): void
     {
         Event::listen(ShouldDispatchAfterCommitTestEvent::class, ShouldDispatchAfterCommitListener::class);
 
         DB::transaction(function (): void {
             try {
-                DB::transaction(function () {
+                DB::transaction(function (): never {
                     DB::transaction(function (): void {
                         DB::transaction(function (): void {
                             DB::transaction(fn () => Event::dispatch(new ShouldDispatchAfterCommitTestEvent()));
@@ -280,7 +280,7 @@ class AnotherShouldDispatchAfterCommitTestEvent implements ShouldDispatchAfterCo
 
 class ShouldDispatchAfterCommitListener
 {
-    public function handle(object $event)
+    public function handle(object $event): void
     {
         $event::$ran = true;
     }
@@ -288,7 +288,7 @@ class ShouldDispatchAfterCommitListener
 
 class AnotherShouldDispatchAfterCommitListener
 {
-    public function handle(object $event)
+    public function handle(object $event): void
     {
         $event::$ran = true;
     }

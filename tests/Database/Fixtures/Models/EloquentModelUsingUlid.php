@@ -18,10 +18,8 @@ class EloquentModelUsingUlid extends Model
 
     /**
      * Get the default foreign key name for the model.
-     *
-     * @return string
      */
-    public function getForeignKey()
+    public function getForeignKey(): string
     {
         return 'model_using_ulid_id';
     }

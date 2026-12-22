@@ -17,9 +17,8 @@ class TestWithoutDatabaseParallelTest extends TestCase
      * Define the test environment.
      *
      * @param  \Illuminate\Foundation\Application  $app
-     * @return void
      */
-    protected function defineEnvironment($app)
+    protected function defineEnvironment($app): void
     {
         // Given an application that does not use database connections at all
         $app['config']->set('database.default', null);
@@ -38,7 +37,7 @@ class TestWithoutDatabaseParallelTest extends TestCase
         });
     }
 
-    public function testRunningParallelTestWithoutDatabaseShouldNotCrashOnDefaultConnection()
+    public function testRunningParallelTestWithoutDatabaseShouldNotCrashOnDefaultConnection(): void
     {
         // We should not create a database connection to check if it's SQLite or not.
         ParallelTesting::callSetUpProcessCallbacks();

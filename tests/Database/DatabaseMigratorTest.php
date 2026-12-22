@@ -119,7 +119,7 @@ class DatabaseMigratorTest extends TestCase
                 //
             }
 
-            public function up()
+            public function up(): void
             {
                 $this->test->assertSame('pgsql::direct', $this->resolver->getDefaultConnection());
             }
@@ -183,7 +183,7 @@ class DatabaseMigratorTestResolver implements ConnectionResolverInterface
         return $this->default;
     }
 
-    public function setDefaultConnection($name)
+    public function setDefaultConnection($name): void
     {
         $this->default = $name;
     }
@@ -206,62 +206,62 @@ class DatabaseMigratorTestRepository implements MigrationRepositoryInterface
 {
     public $source;
 
-    public function getRan()
+    public function getRan(): void
     {
         //
     }
 
-    public function getMigrations($steps)
+    public function getMigrations($steps): void
     {
         //
     }
 
-    public function getMigrationsByBatch($batch)
+    public function getMigrationsByBatch($batch): void
     {
         //
     }
 
-    public function getLast()
+    public function getLast(): void
     {
         //
     }
 
-    public function getMigrationBatches()
+    public function getMigrationBatches(): void
     {
         //
     }
 
-    public function log($file, $batch)
+    public function log($file, $batch): void
     {
         //
     }
 
-    public function delete($migration)
+    public function delete($migration): void
     {
         //
     }
 
-    public function getNextBatchNumber()
+    public function getNextBatchNumber(): void
     {
         //
     }
 
-    public function createRepository()
+    public function createRepository(): void
     {
         //
     }
 
-    public function deleteRepository()
+    public function deleteRepository(): void
     {
         //
     }
 
-    public function repositoryExists()
+    public function repositoryExists(): void
     {
         //
     }
 
-    public function setSource($name)
+    public function setSource($name): void
     {
         $this->source = $name;
     }

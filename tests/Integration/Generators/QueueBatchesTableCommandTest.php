@@ -6,7 +6,7 @@ use Illuminate\Queue\Console\BatchesTableCommand;
 
 class QueueBatchesTableCommandTest extends TestCase
 {
-    public function testCreateMakesMigration()
+    public function testCreateMakesMigration(): void
     {
         $this->artisan(BatchesTableCommand::class)->assertExitCode(0);
 

@@ -210,7 +210,7 @@ class RouteUrlGenerator
         }
 
         // Match positional parameters to the route parameters that didn't have a value in order...
-        if (count($parameters) == count($requiredRouteParametersWithoutDefaultsOrNamedParameters)) {
+        if (count($parameters) === count($requiredRouteParametersWithoutDefaultsOrNamedParameters)) {
             foreach (array_reverse($requiredRouteParametersWithoutDefaultsOrNamedParameters) as $name) {
                 if (count($parameters) === 0) {
                     break;

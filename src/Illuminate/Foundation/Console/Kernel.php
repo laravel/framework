@@ -33,6 +33,8 @@ use Symfony\Component\Finder\Finder;
 use Throwable;
 use WeakMap;
 
+use function array_slice;
+use function count;
 use function define;
 use function defined;
 use function func_get_args;
@@ -112,6 +114,20 @@ class Kernel implements KernelContract
      * @var array
      */
     protected $kernelCommands = [];
+
+    /**
+     * The commands discovered in the command paths, if discovery has run.
+     *
+     * @var array<int, string>|null
+     */
+    protected $discoveredCommands;
+
+    /**
+     * The callback that should be used to resolve the discovered commands instead of scanning the command paths.
+     *
+     * @var (\Closure(): array<int, string>)|null
+     */
+    protected static ?Closure $alwaysUseDiscoveredCommands = null;
 
     /**
      * All of the registered command duration handlers.
@@ -383,7 +399,7 @@ class Kernel implements KernelContract
             return is_dir($path);
         });
 
-        if (empty($paths)) {
+        if ($paths === []) {
             return;
         }
 
@@ -544,8 +560,22 @@ class Kernel implements KernelContract
      */
     protected function discoverCommands()
     {
-        foreach ($this->commandPaths as $path) {
-            $this->load($path);
+        if (static::$alwaysUseDiscoveredCommands !== null) {
+            $this->discoveredCommands = $this->app->call(static::$alwaysUseDiscoveredCommands);
+
+            $this->loadedPaths = array_values(array_unique(array_merge(
+                $this->loadedPaths, array_filter($this->commandPaths, is_dir(...))
+            )));
+
+            array_push($this->kernelCommands, ...$this->discoveredCommands);
+        } else {
+            $count = count($this->kernelCommands);
+
+            foreach ($this->commandPaths as $path) {
+                $this->load($path);
+            }
+
+            $this->discoveredCommands = array_slice($this->kernelCommands, $count);
         }
 
         foreach ($this->commandRoutePaths as $path) {
@@ -645,6 +675,26 @@ class Kernel implements KernelContract
         $this->commandRoutePaths = array_values(array_unique(array_merge($this->commandRoutePaths, $paths)));
 
         return $this;
+    }
+
+    /**
+     * Get the commands discovered in the command paths, or null if discovery has not run.
+     *
+     * @return array<int, string>|null
+     */
+    public function discoveredCommands()
+    {
+        return $this->discoveredCommands;
+    }
+
+    /**
+     * Resolve the discovered commands using the given callback instead of scanning the command paths.
+     *
+     * @param  (\Closure(): array<int, string>)|null  $callback
+     */
+    public static function alwaysUseDiscoveredCommands(?Closure $callback): void
+    {
+        static::$alwaysUseDiscoveredCommands = $callback;
     }
 
     /**

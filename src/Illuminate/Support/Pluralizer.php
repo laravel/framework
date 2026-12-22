@@ -6,7 +6,6 @@ use Doctrine\Inflector\InflectorFactory;
 
 use function count;
 use function in_array;
-use function is_null;
 
 class Pluralizer
 {
@@ -109,9 +108,7 @@ class Pluralizer
      */
     public static function inflector()
     {
-        if (is_null(static::$inflector)) {
-            static::$inflector = InflectorFactory::createForLanguage(static::$language)->build();
-        }
+        static::$inflector ??= InflectorFactory::createForLanguage(static::$language)->build();
 
         return static::$inflector;
     }

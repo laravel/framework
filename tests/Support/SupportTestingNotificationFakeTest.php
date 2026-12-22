@@ -15,24 +15,13 @@ use Illuminate\Tests\Notifications\Fixtures\NotificationStub;
 use PHPUnit\Framework\ExpectationFailedException;
 use PHPUnit\Framework\TestCase;
 
-use function get_class;
-
 class SupportTestingNotificationFakeTest extends TestCase
 {
-    /**
-     * @var \Illuminate\Support\Testing\Fakes\NotificationFake
-     */
-    private $fake;
+    private NotificationFake $fake;
 
-    /**
-     * @var \Illuminate\Tests\Notifications\Fixtures\NotificationStub
-     */
-    private $notification;
+    private NotificationStub $notification;
 
-    /**
-     * @var \Illuminate\Tests\Support\UserStub
-     */
-    private $user;
+    private UserStub $user;
 
     protected function setUp(): void
     {
@@ -41,7 +30,7 @@ class SupportTestingNotificationFakeTest extends TestCase
         $this->user = new UserStub;
     }
 
-    public function testAssertSentTo()
+    public function testAssertSentTo(): void
     {
         try {
             $this->fake->assertSentTo($this->user, NotificationStub::class);
@@ -55,7 +44,7 @@ class SupportTestingNotificationFakeTest extends TestCase
         $this->fake->assertSentTo($this->user, NotificationStub::class);
     }
 
-    public function testAssertSentToClosure()
+    public function testAssertSentToClosure(): void
     {
         $this->fake->send($this->user, new NotificationStub);
 
@@ -64,14 +53,14 @@ class SupportTestingNotificationFakeTest extends TestCase
         });
     }
 
-    public function testAssertSentOnDemand()
+    public function testAssertSentOnDemand(): void
     {
         $this->fake->send(new AnonymousNotifiable, new NotificationStub);
 
         $this->fake->assertSentOnDemand(NotificationStub::class);
     }
 
-    public function testAssertSentOnDemandClosure()
+    public function testAssertSentOnDemandClosure(): void
     {
         $this->fake->send(new AnonymousNotifiable, new NotificationStub);
 
@@ -80,7 +69,7 @@ class SupportTestingNotificationFakeTest extends TestCase
         });
     }
 
-    public function testAssertSentToWithArrayOfProperties()
+    public function testAssertSentToWithArrayOfProperties(): void
     {
         $this->fake->send($this->user, new NotificationWithPropertiesStub('pending'));
 
@@ -88,7 +77,7 @@ class SupportTestingNotificationFakeTest extends TestCase
         $this->fake->assertNotSentTo($this->user, NotificationWithPropertiesStub::class, ['status' => 'complete']);
     }
 
-    public function testAssertNotSentTo()
+    public function testAssertNotSentTo(): void
     {
         $this->fake->assertNotSentTo($this->user, NotificationStub::class);
 
@@ -102,7 +91,7 @@ class SupportTestingNotificationFakeTest extends TestCase
         }
     }
 
-    public function testAssertNotSentToClosure()
+    public function testAssertNotSentToClosure(): void
     {
         $this->fake->send($this->user, new NotificationStub);
 
@@ -116,7 +105,7 @@ class SupportTestingNotificationFakeTest extends TestCase
         }
     }
 
-    public function testAssertNothingSent()
+    public function testAssertNothingSent(): void
     {
         $this->fake->assertNothingSent();
         $this->fake->send($this->user, new NotificationStub);
@@ -125,11 +114,11 @@ class SupportTestingNotificationFakeTest extends TestCase
             $this->fake->assertNothingSent();
             $this->fail();
         } catch (ExpectationFailedException $e) {
-            $this->assertStringContainsString("The following notifications were sent unexpectedly:\n\n- ".get_class(new NotificationStub), $e->getMessage());
+            $this->assertStringContainsString("The following notifications were sent unexpectedly:\n\n- ".(new NotificationStub)::class, $e->getMessage());
         }
     }
 
-    public function testAssertNothingSentTo()
+    public function testAssertNothingSentTo(): void
     {
         $this->fake->assertNothingSentTo($this->user);
         $this->fake->send($this->user, new NotificationStub);
@@ -142,21 +131,21 @@ class SupportTestingNotificationFakeTest extends TestCase
         }
     }
 
-    public function testAssertSentToFailsForEmptyArray()
+    public function testAssertSentToFailsForEmptyArray(): void
     {
         $this->expectException(Exception::class);
 
         $this->fake->assertSentTo([], NotificationStub::class);
     }
 
-    public function testAssertSentToFailsForEmptyCollection()
+    public function testAssertSentToFailsForEmptyCollection(): void
     {
         $this->expectException(Exception::class);
 
         $this->fake->assertSentTo(new Collection, NotificationStub::class);
     }
 
-    public function testResettingNotificationId()
+    public function testResettingNotificationId(): void
     {
         $this->fake->send($this->user, $this->notification);
 
@@ -174,7 +163,7 @@ class SupportTestingNotificationFakeTest extends TestCase
         $this->assertNotSame($id, $this->notification->id);
     }
 
-    public function testAssertSentTimes()
+    public function testAssertSentTimes(): void
     {
         $this->fake->assertSentTimes(NotificationStub::class, 0);
 
@@ -187,7 +176,7 @@ class SupportTestingNotificationFakeTest extends TestCase
         $this->fake->assertSentTimes(NotificationStub::class, 3);
     }
 
-    public function testAssertSentToTimes()
+    public function testAssertSentToTimes(): void
     {
         $this->fake->assertSentToTimes($this->user, NotificationStub::class, 0);
 
@@ -200,7 +189,7 @@ class SupportTestingNotificationFakeTest extends TestCase
         $this->fake->assertSentToTimes($this->user, NotificationStub::class, 3);
     }
 
-    public function testAssertSentOnDemandTimes()
+    public function testAssertSentOnDemandTimes(): void
     {
         $this->fake->assertSentOnDemandTimes(NotificationStub::class, 0);
 
@@ -213,7 +202,7 @@ class SupportTestingNotificationFakeTest extends TestCase
         $this->fake->assertSentOnDemandTimes(NotificationStub::class, 3);
     }
 
-    public function testAssertSentToOnce()
+    public function testAssertSentToOnce(): void
     {
         $this->fake->send($this->user, new NotificationStub);
 
@@ -229,7 +218,7 @@ class SupportTestingNotificationFakeTest extends TestCase
         }
     }
 
-    public function testAssertSentOnDemandOnce()
+    public function testAssertSentOnDemandOnce(): void
     {
         $this->fake->send(new AnonymousNotifiable, new NotificationStub);
 
@@ -245,7 +234,7 @@ class SupportTestingNotificationFakeTest extends TestCase
         }
     }
 
-    public function testAssertSentToWhenNotifiableHasPreferredLocale()
+    public function testAssertSentToWhenNotifiableHasPreferredLocale(): void
     {
         $user = new LocalizedUserStub;
 
@@ -256,7 +245,7 @@ class SupportTestingNotificationFakeTest extends TestCase
         });
     }
 
-    public function testAssertSentToWhenNotifiableHasFalsyShouldSend()
+    public function testAssertSentToWhenNotifiableHasFalsyShouldSend(): void
     {
         $user = new LocalizedUserStub;
 
@@ -265,7 +254,7 @@ class SupportTestingNotificationFakeTest extends TestCase
         $this->fake->assertNotSentTo($user, NotificationWithFalsyShouldSendStub::class);
     }
 
-    public function testAssertSentToWhenNotifiableHasShouldSendWhenViaIsString()
+    public function testAssertSentToWhenNotifiableHasShouldSendWhenViaIsString(): void
     {
         $user = new LocalizedUserStub;
 
@@ -274,7 +263,7 @@ class SupportTestingNotificationFakeTest extends TestCase
         $this->fake->assertSentTo($user, NotificationWithShouldSendAndStringViaStub::class);
     }
 
-    public function testAssertItCanSerializeAndRestoreNotifications()
+    public function testAssertItCanSerializeAndRestoreNotifications(): void
     {
         $this->fake->serializeAndRestore();
         $this->fake->send($this->user, new NotificationWithSerialization('hello'));
@@ -284,7 +273,7 @@ class SupportTestingNotificationFakeTest extends TestCase
         });
     }
 
-    public function testConditionableTraitMethods()
+    public function testConditionableTraitMethods(): void
     {
         $this->assertNull($this->fake->locale);
 
@@ -305,7 +294,7 @@ class NotificationWithFalsyShouldSendStub extends Notification
         return ['mail'];
     }
 
-    public function shouldSend($notifiable, $channel)
+    public function shouldSend($notifiable, $channel): bool
     {
         return false;
     }
@@ -313,12 +302,12 @@ class NotificationWithFalsyShouldSendStub extends Notification
 
 class NotificationWithShouldSendAndStringViaStub extends Notification
 {
-    public function via($notifiable)
+    public function via($notifiable): string
     {
         return 'mail';
     }
 
-    public function shouldSend($notifiable, $channel)
+    public function shouldSend($notifiable, $channel): bool
     {
         return true;
     }
@@ -338,7 +327,7 @@ class UserStub extends User
 
 class LocalizedUserStub extends User implements HasLocalePreference
 {
-    public function preferredLocale()
+    public function preferredLocale(): string
     {
         return 'au';
     }

@@ -19,7 +19,7 @@ use function is_object;
 
 class ValidationImageFileRuleTest extends TestCase
 {
-    public function testDimensions()
+    public function testDimensions(): void
     {
         $this->fails(
             File::image()->dimensions(Rule::dimensions()->width(100)->height(100)),
@@ -33,7 +33,7 @@ class ValidationImageFileRuleTest extends TestCase
         );
     }
 
-    public function testDimensionsWithCustomImageSizeMethod()
+    public function testDimensionsWithCustomImageSizeMethod(): void
     {
         $stream = tmpfile(); // To prevent PHP from deleting the temp file early.
         $path = stream_get_meta_data($stream)['uri'];
@@ -50,7 +50,7 @@ class ValidationImageFileRuleTest extends TestCase
         );
     }
 
-    public function testDimensionWithTheRatioMethod()
+    public function testDimensionWithTheRatioMethod(): void
     {
         $this->fails(
             File::image()->dimensions(Rule::dimensions()->ratio(1)),
@@ -64,7 +64,7 @@ class ValidationImageFileRuleTest extends TestCase
         );
     }
 
-    public function testDimensionWithTheMinRatioMethod()
+    public function testDimensionWithTheMinRatioMethod(): void
     {
         $this->passes(
             File::image()->dimensions(Rule::dimensions()->minRatio(1 / 2)),
@@ -83,7 +83,7 @@ class ValidationImageFileRuleTest extends TestCase
         );
     }
 
-    public function testDimensionWithTheMaxRatioMethod()
+    public function testDimensionWithTheMaxRatioMethod(): void
     {
         $this->passes(
             File::image()->dimensions(Rule::dimensions()->maxRatio(1 / 2)),
@@ -102,7 +102,7 @@ class ValidationImageFileRuleTest extends TestCase
         );
     }
 
-    public function testDimensionWithTheRatioBetweenMethod()
+    public function testDimensionWithTheRatioBetweenMethod(): void
     {
         $this->fails(
             File::image()->dimensions(Rule::dimensions()->ratioBetween(1 / 3, 1 / 2)),
@@ -116,7 +116,7 @@ class ValidationImageFileRuleTest extends TestCase
         );
     }
 
-    public function testDefaultReturnsImageFileInstance()
+    public function testDefaultReturnsImageFileInstance(): void
     {
         $this->assertInstanceOf(ImageFile::class, ImageFile::default());
 
@@ -132,7 +132,7 @@ class ValidationImageFileRuleTest extends TestCase
         );
     }
 
-    public function testDimensionsWithSvg()
+    public function testDimensionsWithSvg(): void
     {
         $svg = new UploadedFile(__DIR__.'/Fixtures/image.svg', 'image.svg', 'image/svg+xml', null, true);
 

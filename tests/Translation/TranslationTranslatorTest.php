@@ -251,10 +251,10 @@ class TranslationTranslatorTest extends TestCase
     {
         $t = $this->getMockBuilder(Translator::class)->onlyMethods(['get', 'hasForLocale'])->setConstructorArgs([$this->getLoader(), 'fr_CA'])->getMock();
         $t->setFallback('en');
-        $t->determineLocalesUsing(function (array $locales) {
+        $t->determineLocalesUsing(function (array $locales): array {
             return array_merge($locales, ['fr']);
         });
-        $t->method('hasForLocale')->willReturnMap([
+        $t->expects($this->atLeast(2))->method('hasForLocale')->willReturnMap([
             ['foo', 'fr_CA', false],
             ['foo', 'fr', true],
         ]);

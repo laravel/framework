@@ -11,7 +11,7 @@ use Orchestra\Testbench\TestCase;
 
 class QueuePauseCommandTest extends TestCase
 {
-    public function testDispatchesEvent()
+    public function testDispatchesEvent(): void
     {
         Event::fake();
 
@@ -20,7 +20,7 @@ class QueuePauseCommandTest extends TestCase
         Event::assertDispatched(QueuePaused::class);
     }
 
-    public function testPauseAllDispatchesEvent()
+    public function testPauseAllDispatchesEvent(): void
     {
         Event::fake();
 
@@ -29,7 +29,7 @@ class QueuePauseCommandTest extends TestCase
         Event::assertDispatched(QueuesPaused::class);
     }
 
-    public function testResumeAllDispatchesEvent()
+    public function testResumeAllDispatchesEvent(): void
     {
         Event::fake();
 
@@ -38,7 +38,7 @@ class QueuePauseCommandTest extends TestCase
         Event::assertDispatched(QueuesResumed::class);
     }
 
-    public function testDisabledError()
+    public function testDisabledError(): void
     {
         Event::fake();
 

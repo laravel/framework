@@ -13,6 +13,7 @@ use Illuminate\Queue\Middleware\FailOnException;
 use InvalidArgumentException;
 use LogicException;
 use Orchestra\Testbench\TestCase;
+use PHPUnit\Framework\AssertionFailedError;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\Attributes\TestWith;
 use Throwable;
@@ -61,7 +62,10 @@ class FailOnExceptionMiddlewareTest extends TestCase
             $instance->call($fakeJob, [
                 'command' => serialize($job),
             ]);
+
             $this->fail('Did not throw exception');
+        } catch (AssertionFailedError $e) {
+            throw $e;
         } catch (Throwable $e) {
             $this->assertInstanceOf($thrown, $e);
         }
@@ -124,8 +128,9 @@ class FailOnExceptionMiddlewareTest extends TestCase
             $instance->call($fakeJob, [
                 'command' => serialize($job),
             ]);
+
             $this->fail('Did not throw exception');
-        } catch (Throwable) {
+        } catch (InvalidArgumentException) {
             //
         }
 

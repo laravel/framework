@@ -19,22 +19,15 @@ class ComponentSlot implements Htmlable, Stringable
     public $attributes;
 
     /**
-     * The slot contents.
-     *
-     * @var string
-     */
-    protected $contents;
-
-    /**
      * Create a new slot instance.
      *
-     * @param  string  $contents
+     * @param  string  $contents  The slot contents.
      * @param  array  $attributes
      */
-    public function __construct($contents = '', $attributes = [])
-    {
-        $this->contents = $contents;
-
+    public function __construct(
+        protected $contents = '',
+        $attributes = [],
+    ) {
         $this->withAttributes($attributes);
     }
 

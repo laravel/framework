@@ -13,12 +13,12 @@ class AboutCommandTest extends TestCase
      * @param  mixed  $expected
      */
     #[DataProvider('cliDataProvider')]
-    public function testItCanFormatForCliInterface($format, $expected)
+    public function testItCanFormatForCliInterface($format, string $expected): void
     {
         $this->assertSame($expected, value($format, false));
     }
 
-    public static function cliDataProvider()
+    public static function cliDataProvider(): \Iterator
     {
         yield [AboutCommand::format(true, console: fn ($value): string => $value === true ? 'YES' : 'NO'), 'YES'];
         yield [AboutCommand::format(false, console: fn ($value): string => $value === true ? 'YES' : 'NO'), 'NO'];
@@ -29,12 +29,12 @@ class AboutCommandTest extends TestCase
      * @param  mixed  $expected
      */
     #[DataProvider('jsonDataProvider')]
-    public function testItCanFormatForJsonInterface($format, $expected)
+    public function testItCanFormatForJsonInterface($format, string $expected): void
     {
         $this->assertSame($expected, value($format, true));
     }
 
-    public static function jsonDataProvider()
+    public static function jsonDataProvider(): \Iterator
     {
         yield [AboutCommand::format(true, json: fn ($value): string => $value === true ? 'YES' : 'NO'), 'YES'];
         yield [AboutCommand::format(false, json: fn ($value): string => $value === true ? 'YES' : 'NO'), 'NO'];

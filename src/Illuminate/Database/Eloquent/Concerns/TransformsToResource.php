@@ -8,11 +8,17 @@ use Illuminate\Support\Str;
 use LogicException;
 use ReflectionClass;
 
+use function array_key_exists;
 use function is_string;
 use function sprintf;
 
 trait TransformsToResource
 {
+    /**
+     * @var array<class-string, class-string<*>|null>
+     */
+    protected static array $resolvedResourceClasses = [];
+
     /**
      * Create a new resource object for the given resource.
      *
@@ -42,6 +48,14 @@ trait TransformsToResource
 
         foreach (static::guessResourceName() as $resourceClass) {
             if (is_string($resourceClass) && class_exists($resourceClass)) {
+                return $resourceClass::make($this);
+            }
+        }
+
+        foreach (class_parents(static::class) as $parentClass) {
+            $resourceClass = $this->resolveResourceFromAttribute($parentClass);
+
+            if ($resourceClass !== null && class_exists($resourceClass)) {
                 return $resourceClass::make($this);
             }
         }
@@ -90,9 +104,13 @@ trait TransformsToResource
             return null;
         }
 
+        if (array_key_exists($class, static::$resolvedResourceClasses)) {
+            return static::$resolvedResourceClasses[$class];
+        }
+
         $attributes = (new ReflectionClass($class))->getAttributes(UseResource::class);
 
-        return $attributes !== []
+        return static::$resolvedResourceClasses[$class] = $attributes !== []
             ? $attributes[0]->newInstance()->class
             : null;
     }

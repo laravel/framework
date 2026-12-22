@@ -12,7 +12,7 @@ use Symfony\Component\Console\Output\OutputInterface;
 
 class TestSeeder extends Seeder
 {
-    public function run()
+    public function run(): void
     {
         //
     }
@@ -20,7 +20,7 @@ class TestSeeder extends Seeder
 
 class TestDepsSeeder extends Seeder
 {
-    public function run(Container $someDependency, $someParam = '')
+    public function run(Container $someDependency, $someParam = ''): void
     {
         //
     }

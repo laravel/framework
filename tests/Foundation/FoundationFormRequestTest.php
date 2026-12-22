@@ -866,7 +866,7 @@ class FoundationTestFormRequestStub extends FormRequest
         return ['name' => 'required'];
     }
 
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
@@ -879,7 +879,7 @@ class FoundationTestFormRequestNestedStub extends FormRequest
         return ['nested.foo' => 'required', 'array.*' => 'integer'];
     }
 
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
@@ -892,7 +892,7 @@ class FoundationTestFormRequestNestedChildStub extends FormRequest
         return ['nested.foo' => 'required'];
     }
 
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
@@ -905,7 +905,7 @@ class FoundationTestFormRequestNestedArrayStub extends FormRequest
         return ['nested.*.bar' => 'required'];
     }
 
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
@@ -920,14 +920,14 @@ class FoundationTestFormRequestTwiceStub extends FormRequest
         return ['name' => 'required'];
     }
 
-    public function withValidator(Validator $validator)
+    public function withValidator(Validator $validator): void
     {
         $validator->after(function ($validator): void {
             self::$count++;
         });
     }
 
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
@@ -935,7 +935,7 @@ class FoundationTestFormRequestTwiceStub extends FormRequest
 
 class FoundationTestFormRequestForbiddenStub extends FormRequest
 {
-    public function authorize()
+    public function authorize(): bool
     {
         return false;
     }
@@ -948,17 +948,17 @@ class FoundationTestFormRequestHooks extends FormRequest
         return ['name' => 'required'];
     }
 
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
 
-    public function prepareForValidation()
+    public function prepareForValidation(): void
     {
         $this->replace(['name' => 'Taylor']);
     }
 
-    public function passedValidation()
+    public function passedValidation(): void
     {
         $this->replace(['name' => 'Adam']);
     }
@@ -993,7 +993,7 @@ class FoundationTestFormRequestWithErrorBagAttribute extends FormRequest
         return ['name' => 'required'];
     }
 
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
@@ -1044,7 +1044,7 @@ class InvokableAfterValidationRule
     {
     }
 
-    public function __invoke($validator)
+    public function __invoke($validator): void
     {
         $validator->errors()->add('invokable', $this->value);
     }
@@ -1057,7 +1057,7 @@ class AfterValidationRule
         //
     }
 
-    public function after($validator)
+    public function after($validator): void
     {
         $validator->errors()->add('after', $this->value);
     }
@@ -1073,7 +1073,7 @@ class InjectedDependency
 
 class FoundationTestFormRequestWithoutRulesMethod extends FormRequest
 {
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
@@ -1105,7 +1105,7 @@ class FoundationTestFormRequestFailOnUnknownFieldsStub extends FormRequest
         return ['name' => 'required'];
     }
 
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
@@ -1119,7 +1119,7 @@ class FoundationTestFormRequestSkipUnknownFieldsFailureStub extends FormRequest
         return ['name' => 'required'];
     }
 
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
@@ -1133,7 +1133,7 @@ class FoundationTestFormRequestFailOnUnknownFieldsWithWildcardStub extends FormR
         return ['items.*.id' => 'required'];
     }
 
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
@@ -1147,7 +1147,7 @@ class FoundationTestFormRequestFailOnUnknownFieldsSingleSegmentWildcardStub exte
         return ['items.*' => 'array'];
     }
 
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
@@ -1161,7 +1161,7 @@ class FoundationTestFormRequestFailOnUnknownFieldsLiteralDotStub extends FormReq
         return ['profile.name' => 'sometimes|integer'];
     }
 
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
@@ -1175,7 +1175,7 @@ class FoundationTestFormRequestFailOnUnknownFieldsEscapedDotStub extends FormReq
         return ['profile\.name' => 'sometimes|string'];
     }
 
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
@@ -1189,7 +1189,7 @@ class FoundationTestFormRequestFailOnUnknownFieldsSometimesWildcardStub extends 
         return ['items.*.id' => 'sometimes|integer'];
     }
 
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
@@ -1203,7 +1203,7 @@ class FoundationTestFormRequestFailOnUnknownFieldsSometimesSingleSegmentWildcard
         return ['items.*' => 'sometimes|integer'];
     }
 
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
@@ -1217,7 +1217,7 @@ class FoundationTestFormRequestFailOnUnknownFieldsNestedStub extends FormRequest
         return ['user.name' => 'required'];
     }
 
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
@@ -1231,12 +1231,12 @@ class FoundationTestFormRequestFailOnUnknownFieldsPrepareForValidationStub exten
         return ['name' => 'required'];
     }
 
-    public function prepareForValidation()
+    public function prepareForValidation(): void
     {
         $this->replace(['name' => $this->input('full_name')]);
     }
 
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
@@ -1255,7 +1255,7 @@ class FoundationTestFormRequestFailOnUnknownFieldsValidationDataOverrideStub ext
         return ['name' => $this->input('name')];
     }
 
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
@@ -1270,7 +1270,7 @@ class FoundationTestFormRequestFailOnUnknownFieldsStopOnFirstFailureStub extends
         return ['name' => 'required'];
     }
 
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
@@ -1283,7 +1283,7 @@ class FoundationTestFormRequestConfirmedFieldStub extends FormRequest
         return ['password' => 'required|confirmed'];
     }
 
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }
@@ -1296,7 +1296,7 @@ class FoundationTestFormRequestUnconfirmedFieldStub extends FormRequest
         return ['password' => 'required'];
     }
 
-    public function authorize()
+    public function authorize(): bool
     {
         return true;
     }

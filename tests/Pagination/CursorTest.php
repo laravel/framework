@@ -8,7 +8,7 @@ use PHPUnit\Framework\TestCase;
 
 class CursorTest extends TestCase
 {
-    public function testCanEncodeAndDecodeSuccessfully()
+    public function testCanEncodeAndDecodeSuccessfully(): void
     {
         $cursor = new Cursor([
             'id' => 422,
@@ -18,31 +18,31 @@ class CursorTest extends TestCase
         $this->assertEquals($cursor, Cursor::fromEncoded($cursor->encode()));
     }
 
-    public function testFromEncodedReturnsNullForNonStringInput()
+    public function testFromEncodedReturnsNullForNonStringInput(): void
     {
         $this->assertNull(Cursor::fromEncoded(null));
         $this->assertNull(Cursor::fromEncoded(123));
     }
 
-    public function testFromEncodedReturnsNullForInvalidJson()
+    public function testFromEncodedReturnsNullForInvalidJson(): void
     {
         $this->assertNull(Cursor::fromEncoded(base64_encode('not-json')));
     }
 
-    public function testFromEncodedReturnsNullWhenDecodedPayloadIsNotAnArray()
+    public function testFromEncodedReturnsNullWhenDecodedPayloadIsNotAnArray(): void
     {
         $this->assertNull(Cursor::fromEncoded(base64_encode(json_encode('scalar'))));
         $this->assertNull(Cursor::fromEncoded(base64_encode(json_encode(null))));
     }
 
-    public function testFromEncodedReturnsNullWhenPointsToNextItemsKeyIsMissing()
+    public function testFromEncodedReturnsNullWhenPointsToNextItemsKeyIsMissing(): void
     {
         $payload = base64_encode(json_encode(['id' => 422]));
 
         $this->assertNull(Cursor::fromEncoded($payload));
     }
 
-    public function testCanGetParams()
+    public function testCanGetParams(): void
     {
         $cursor = new Cursor([
             'id' => 422,
@@ -52,7 +52,7 @@ class CursorTest extends TestCase
         $this->assertEquals([$now, 422], $cursor->parameters(['created_at', 'id']));
     }
 
-    public function testCanGetParam()
+    public function testCanGetParam(): void
     {
         $cursor = new Cursor([
             'id' => 422,

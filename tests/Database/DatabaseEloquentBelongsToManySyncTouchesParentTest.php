@@ -27,10 +27,8 @@ class DatabaseEloquentBelongsToManySyncTouchesParentTest extends TestCase
 
     /**
      * Setup the database schema.
-     *
-     * @return void
      */
-    public function createSchema()
+    public function createSchema(): void
     {
         $this->schema()->create('articles', function ($table): void {
             $table->string('id');
@@ -75,7 +73,7 @@ class DatabaseEloquentBelongsToManySyncTouchesParentTest extends TestCase
         DatabaseEloquentBelongsToManySyncTouchesParentTestTestUser::create(['id' => 3, 'email' => 'anoni-mous@gmail.com']);
     }
 
-    public function testSyncWithDetachedValuesShouldTouch()
+    public function testSyncWithDetachedValuesShouldTouch(): void
     {
         $this->seedData();
 

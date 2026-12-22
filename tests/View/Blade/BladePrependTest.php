@@ -6,7 +6,7 @@ use Illuminate\Support\Str;
 
 class BladePrependTest extends AbstractBladeTestCase
 {
-    public function testPrependIsCompiled()
+    public function testPrependIsCompiled(): void
     {
         $string = '@prepend(\'foo\')
 bar
@@ -18,7 +18,7 @@ bar
         $this->assertEquals($expected, $this->compiler->compileString($string));
     }
 
-    public function testPrependOnceIsCompiled()
+    public function testPrependOnceIsCompiled(): void
     {
         $string = '@prependOnce(\'foo\', \'bar\')
 test
@@ -32,7 +32,7 @@ test
         $this->assertEquals($expected, $this->compiler->compileString($string));
     }
 
-    public function testPrependOnceIsCompiledWhenIdIsMissing()
+    public function testPrependOnceIsCompiledWhenIdIsMissing(): void
     {
         Str::createUuidsUsing(fn (): string => 'e60e8f77-9ac3-4f71-9f8e-a044ef481d7f');
 

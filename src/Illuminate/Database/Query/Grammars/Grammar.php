@@ -74,9 +74,7 @@ class Grammar extends BaseGrammar
         // different syntax. This primarily supports limits on eager loads using
         // Eloquent. We'll also set the columns if they have not been defined.
         if (isset($query->groupLimit)) {
-            if (is_null($query->columns)) {
-                $query->columns = ['*'];
-            }
+            $query->columns ??= ['*'];
 
             return $this->compileGroupLimit($query);
         }
@@ -86,9 +84,7 @@ class Grammar extends BaseGrammar
         // can build the query and concatenate all the pieces together as one.
         $original = $query->columns;
 
-        if (is_null($query->columns)) {
-            $query->columns = ['*'];
-        }
+        $query->columns ??= ['*'];
 
         // To compile the query, we'll spin through each component of the query and
         // see if that component exists. If it does we'll just call the compiler
@@ -1240,7 +1236,7 @@ class Grammar extends BaseGrammar
         // basic routine regardless of an amount of records given to us to insert.
         $table = $this->wrapTable($query->from);
 
-        if (empty($values)) {
+        if ($values === []) {
             return "insert into {$table} default values";
         }
 
@@ -1270,6 +1266,18 @@ class Grammar extends BaseGrammar
     public function compileInsertOrIgnore(Builder $query, array $values)
     {
         throw new RuntimeException('This database engine does not support inserting while ignoring errors.');
+    }
+
+    /**
+     * Compile an insert statement with a returning clause into SQL.
+     *
+     * @return string
+     *
+     * @throws \RuntimeException
+     */
+    public function compileInsertReturning(Builder $query, array $values, array $returning)
+    {
+        throw new RuntimeException('This database engine does not support insert with returning.');
     }
 
     /**
@@ -1305,7 +1313,7 @@ class Grammar extends BaseGrammar
     {
         $table = $this->wrapTable($query->from);
 
-        if (empty($columns) || $columns === ['*']) {
+        if ($columns === [] || $columns === ['*']) {
             return "insert into {$table} $sql";
         }
 
@@ -1511,6 +1519,16 @@ class Grammar extends BaseGrammar
     public function compileThreadCount()
     {
         return null;
+    }
+
+    /**
+     * Determine if the grammar supports insert statements with a returning clause.
+     *
+     * @return bool
+     */
+    public function supportsInsertReturning()
+    {
+        return false;
     }
 
     /**

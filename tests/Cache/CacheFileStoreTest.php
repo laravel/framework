@@ -23,7 +23,7 @@ class CacheFileStoreTest extends TestCase
 {
     use VerifiesDoubles;
 
-    private static $tempDir;
+    private static ?string $tempDir = null;
 
     #[BeforeClass]
     public static function setUpTempDir()
@@ -199,7 +199,7 @@ class CacheFileStoreTest extends TestCase
         $store = $this->getMockBuilder(FileStore::class)->onlyMethods(['expiration'])->setConstructorArgs([$files, __DIR__, 0644])->getMock();
         $hash = sha1('foo');
         $cache_dir = substr($hash, 0, 2).'/'.substr($hash, 2, 2);
-        $files->expects('put')->times(3)->with(__DIR__.'/'.$cache_dir.'/'.$hash, Argument::any(), Argument::any())->resolves(function ($name, $value) {
+        $files->expects('put')->times(3)->with(__DIR__.'/'.$cache_dir.'/'.$hash, Argument::any(), Argument::any())->resolves(function ($name, $value): int {
             return strlen($value);
         });
         $files->allows('exists')->returns(true);
@@ -222,7 +222,7 @@ class CacheFileStoreTest extends TestCase
         $cache_parent_dir = substr($hash, 0, 2);
         $cache_dir = $cache_parent_dir.'/'.substr($hash, 2, 2);
 
-        $files->expects('put')->with(__DIR__.'/'.$cache_dir.'/'.$hash, Argument::any(), Argument::any())->resolves(function ($name, $value) {
+        $files->expects('put')->with(__DIR__.'/'.$cache_dir.'/'.$hash, Argument::any(), Argument::any())->resolves(function ($name, $value): int {
             return strlen($value);
         });
 
@@ -276,7 +276,7 @@ class CacheFileStoreTest extends TestCase
         $files->expects($this->once())->method('get')->with($filePath, true)->willReturn($initialValue);
         $files->expects($this->once())->method('put')->with($filePath, $valueAfterIncrement);
 
-        $result = $store->increment('foo', 3);
+        $store->increment('foo', 3);
     }
 
     public function testIncrementCanAtomicallyJump()

@@ -36,7 +36,7 @@ class MemoizedTaggedCacheTest extends TestCase
         $this->tearDownRedis();
     }
 
-    public function test_it_can_memoize_with_tags_when_retrieving_single_value()
+    public function test_it_can_memoize_with_tags_when_retrieving_single_value(): void
     {
         Cache::tags(['foo', 'bar'])->put('name', 'Tim', 60);
 
@@ -53,7 +53,7 @@ class MemoizedTaggedCacheTest extends TestCase
         $this->assertSame('Tim', $memoized);
     }
 
-    public function test_it_can_memoize_with_tags_when_retrieving_multiple_values()
+    public function test_it_can_memoize_with_tags_when_retrieving_multiple_values(): void
     {
         Cache::tags(['foo', 'bar'])->put('name.0', 'Tim', 60);
         Cache::tags(['foo', 'bar'])->put('name.1', 'Taylor', 60);
@@ -72,7 +72,7 @@ class MemoizedTaggedCacheTest extends TestCase
         $this->assertSame(['name.0' => 'Tim', 'name.1' => 'Taylor'], $memoized);
     }
 
-    public function test_it_can_flush_memoized_values_with_tags()
+    public function test_it_can_flush_memoized_values_with_tags(): void
     {
         Cache::tags(['foo', 'bar'])->put('name.0', 'Tim', 60);
         Cache::tags(['foo', 'bar'])->put('name.1', 'Taylor', 60);
@@ -94,7 +94,7 @@ class MemoizedTaggedCacheTest extends TestCase
         $this->assertSame(['name.0' => null, 'name.1' => null], $memoized);
     }
 
-    public function test_flushing_tags_forgets_values_memoized_by_overlapping_tag_sets()
+    public function test_flushing_tags_forgets_values_memoized_by_overlapping_tag_sets(): void
     {
         Cache::tags(['foo'])->put('name', 'Tim', 60);
         Cache::tags(['foo', 'bar'])->put('name', 'Taylor', 60);
@@ -110,7 +110,7 @@ class MemoizedTaggedCacheTest extends TestCase
         $this->assertNull($fooAndBar->get('name'));
     }
 
-    public function test_it_can_forget_memoized_values_with_tags()
+    public function test_it_can_forget_memoized_values_with_tags(): void
     {
         Cache::tags(['foo', 'bar'])->put('name', 'Tim', 60);
 
@@ -127,7 +127,7 @@ class MemoizedTaggedCacheTest extends TestCase
         $this->assertNull($memoized);
     }
 
-    public function test_it_can_increment_and_decrement_memoized_values_with_tags()
+    public function test_it_can_increment_and_decrement_memoized_values_with_tags(): void
     {
         Cache::tags(['foo', 'bar'])->put('count', 1, 60);
 
@@ -151,7 +151,7 @@ class MemoizedTaggedCacheTest extends TestCase
         $this->assertSame('1', $memoized);
     }
 
-    public function test_put_many_for_tagged_memo_driver()
+    public function test_put_many_for_tagged_memo_driver(): void
     {
         Cache::memo()->tags(['foo', 'bar'])->putMany(['name.0' => 'Tim', 'name.1' => 'Taylor'], 60);
 
@@ -168,7 +168,7 @@ class MemoizedTaggedCacheTest extends TestCase
         $this->assertSame(['name.0' => 'MacDonald', 'name.1' => 'Otwell'], $memoized);
     }
 
-    public function test_put_forgets_memoized_value()
+    public function test_put_forgets_memoized_value(): void
     {
         Cache::tags(['foo'])->put('name', 'Tim', 60);
         Cache::memo()->tags(['foo'])->get('name');
@@ -178,7 +178,7 @@ class MemoizedTaggedCacheTest extends TestCase
         $this->assertSame('Taylor', Cache::memo()->tags(['foo'])->get('name'));
     }
 
-    public function test_put_supports_an_array_of_values()
+    public function test_put_supports_an_array_of_values(): void
     {
         Cache::memo()->tags(['foo'])->put(['first' => 'Tim', 'last' => 'MacDonald'], 60);
 
@@ -188,7 +188,7 @@ class MemoizedTaggedCacheTest extends TestCase
         );
     }
 
-    public function test_tagged_memoized_cache_uses_prefixes()
+    public function test_tagged_memoized_cache_uses_prefixes(): void
     {
         Cache::tags(['foo', 'bar'])->setPrefix('prefix1_');
 
@@ -196,7 +196,7 @@ class MemoizedTaggedCacheTest extends TestCase
         $this->assertSame('prefix1_', Cache::memo()->tags(['foo', 'bar'])->getPrefix());
     }
 
-    public function test_memoized_keys_are_prefixed_with_tags()
+    public function test_memoized_keys_are_prefixed_with_tags(): void
     {
         $redis = Cache::store('redis')->tags(['foo', 'bar']);
 
@@ -214,7 +214,7 @@ class MemoizedTaggedCacheTest extends TestCase
         $this->assertSame('Taylor', $value);
     }
 
-    public function test_error_thrown_when_tags_not_supported()
+    public function test_error_thrown_when_tags_not_supported(): void
     {
         $this->expectException(\BadMethodCallException::class);
         $this->expectExceptionMessage('This cache store does not support tagging.');
@@ -222,12 +222,12 @@ class MemoizedTaggedCacheTest extends TestCase
         Cache::memo('file')->tags(['foo', 'bar'])->put('name', 'Tim', 60);
     }
 
-    public function test_it_forwards_methods_supported_by_the_tagged_cache()
+    public function test_it_forwards_methods_supported_by_the_tagged_cache(): void
     {
         $this->assertTrue(Cache::memo()->tags(['foo'])->flushStale());
     }
 
-    public function test_it_keeps_memoized_values_isolated_between_tag_sets()
+    public function test_it_keeps_memoized_values_isolated_between_tag_sets(): void
     {
         Cache::tags(['foo'])->put('name', 'Foo', 60);
         Cache::tags(['bar'])->put('name', 'Bar', 60);
@@ -236,7 +236,7 @@ class MemoizedTaggedCacheTest extends TestCase
         $this->assertSame('Bar', Cache::memo()->tags(['bar'])->get('name'));
     }
 
-    public function test_scalar_and_array_tag_names_share_the_same_memoized_cache()
+    public function test_scalar_and_array_tag_names_share_the_same_memoized_cache(): void
     {
         Cache::tags(['foo'])->put('name', 'Foo', 60);
 
@@ -247,7 +247,7 @@ class MemoizedTaggedCacheTest extends TestCase
         $this->assertSame('Foo', Cache::memo()->tags(['foo'])->get('name'));
     }
 
-    public function test_it_flushes_tagged_memoized_values_when_the_store_is_flushed()
+    public function test_it_flushes_tagged_memoized_values_when_the_store_is_flushed(): void
     {
         Cache::tags(['foo'])->put('name', 'Foo', 60);
         Cache::memo()->tags(['foo'])->get('name');
@@ -257,7 +257,7 @@ class MemoizedTaggedCacheTest extends TestCase
         $this->assertNull(Cache::memo()->tags(['foo'])->get('name'));
     }
 
-    public function test_it_resolves_defaults_when_retrieving_multiple_tagged_values()
+    public function test_it_resolves_defaults_when_retrieving_multiple_tagged_values(): void
     {
         $this->assertSame(
             ['missing' => 'fallback'],
@@ -270,7 +270,7 @@ class MemoizedTaggedCacheTest extends TestCase
         );
     }
 
-    public function test_it_uses_correct_keys_when_retrieving_multiple_values_with_numeric_keys()
+    public function test_it_uses_correct_keys_when_retrieving_multiple_values_with_numeric_keys(): void
     {
         Cache::tags(['foo'])->put(10, 'Taylor', 60);
         Cache::tags(['foo'])->put(20, 'Tim', 60);
@@ -280,7 +280,7 @@ class MemoizedTaggedCacheTest extends TestCase
         $this->assertSame([10 => 'Taylor', 20 => 'Tim'], Cache::memo()->tags(['foo'])->many([10, 20]));
     }
 
-    public function test_it_uses_correct_keys_when_retrieving_partially_memoized_values_with_numeric_keys()
+    public function test_it_uses_correct_keys_when_retrieving_partially_memoized_values_with_numeric_keys(): void
     {
         Cache::tags(['foo'])->put(10, 'Taylor', 60);
         Cache::tags(['foo'])->put(20, 'Tim', 60);
@@ -290,7 +290,7 @@ class MemoizedTaggedCacheTest extends TestCase
         $this->assertSame([10 => 'Taylor', 20 => 'Tim'], Cache::memo()->tags(['foo'])->many([10, 20]));
     }
 
-    public function test_it_does_not_memoize_default_values()
+    public function test_it_does_not_memoize_default_values(): void
     {
         $cache = Cache::memo()->tags(['foo']);
 
@@ -298,14 +298,14 @@ class MemoizedTaggedCacheTest extends TestCase
         $this->assertSame('second', $cache->get('missing', 'second'));
     }
 
-    public function test_it_supports_enum_keys()
+    public function test_it_supports_enum_keys(): void
     {
         Cache::tags(['foo'])->put(MemoizedTaggedCacheTestKey::Name, 'Tim', 60);
 
         $this->assertSame('Tim', Cache::memo()->tags(['foo'])->get(MemoizedTaggedCacheTestKey::Name));
     }
 
-    public function test_mutations_forget_memoized_values()
+    public function test_mutations_forget_memoized_values(): void
     {
         Cache::tags(['foo'])->put('name', 'Tim', 60);
         Cache::memo()->tags(['foo'])->get('name');
@@ -324,7 +324,7 @@ class MemoizedTaggedCacheTest extends TestCase
         $this->assertSame('Jess', Cache::memo()->tags(['foo'])->get('name'));
     }
 
-    public function test_clear_forgets_all_memoized_values()
+    public function test_clear_forgets_all_memoized_values(): void
     {
         Cache::put('untagged', 'Tim', 60);
         Cache::tags(['foo'])->put('foo', 'Taylor', 60);
@@ -341,7 +341,7 @@ class MemoizedTaggedCacheTest extends TestCase
         $this->assertNull(Cache::memo()->tags(['bar'])->get('bar'));
     }
 
-    public function test_store_flush_clears_existing_tagged_memoized_cache_instances_without_dispatching_tag_flush_events()
+    public function test_store_flush_clears_existing_tagged_memoized_cache_instances_without_dispatching_tag_flush_events(): void
     {
         $events = [];
 
@@ -360,7 +360,7 @@ class MemoizedTaggedCacheTest extends TestCase
         $this->assertSame([], $events);
     }
 
-    public function test_it_dispatches_decorated_driver_events_only()
+    public function test_it_dispatches_decorated_driver_events_only(): void
     {
         $events = [];
 

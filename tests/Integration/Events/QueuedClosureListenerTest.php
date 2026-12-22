@@ -14,7 +14,7 @@ use function is_callable;
 
 class QueuedClosureListenerTest extends TestCase
 {
-    public function testAnonymousQueuedListenerIsQueued()
+    public function testAnonymousQueuedListenerIsQueued(): void
     {
         Bus::fake();
 
@@ -31,7 +31,7 @@ class QueuedClosureListenerTest extends TestCase
         });
     }
 
-    public function testAnonymousQueuedListenerIsQueuedOnMessageGroup()
+    public function testAnonymousQueuedListenerIsQueuedOnMessageGroup(): void
     {
         $messageGroup = 'group-1';
 
@@ -50,7 +50,7 @@ class QueuedClosureListenerTest extends TestCase
         });
     }
 
-    public function testAnonymousQueuedListenerIsQueuedWithDeduplicator()
+    public function testAnonymousQueuedListenerIsQueuedWithDeduplicator(): void
     {
         $deduplicator = fn ($payload, $queue): string => 'deduplicator-1';
 

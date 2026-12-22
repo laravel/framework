@@ -10,12 +10,12 @@ class FakeSignalsRegistry
         'my-signal' => [],
     ];
 
-    public function register($signal, $signalHandler)
+    public function register($signal, $signalHandler): void
     {
         $this->signalHandlers[$signal][] = $signalHandler;
     }
 
-    public function handle($signal)
+    public function handle($signal): void
     {
         $count = count($this->signalHandlers[$signal]);
 

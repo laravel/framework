@@ -10,7 +10,7 @@ use PHPUnit\Framework\TestCase;
 
 class CacheStorageStoreTest extends TestCase
 {
-    public function testValuesCanBeStoredAndRetrieved()
+    public function testValuesCanBeStoredAndRetrieved(): void
     {
         $disk = new ArrayFilesystem;
         $store = new StorageStore($disk, 'cache', 'prefix:');
@@ -20,7 +20,7 @@ class CacheStorageStoreTest extends TestCase
         $this->assertStringStartsWith('cache/', $store->path('foo'));
     }
 
-    public function testExpiredItemsReturnNullAndGetDeleted()
+    public function testExpiredItemsReturnNullAndGetDeleted(): void
     {
         Carbon::setTestNow($now = Carbon::now());
 
@@ -35,7 +35,7 @@ class CacheStorageStoreTest extends TestCase
         $this->assertFalse($disk->exists($store->path('foo')));
     }
 
-    public function testAddDoesNotOverwriteExistingValues()
+    public function testAddDoesNotOverwriteExistingValues(): void
     {
         $store = new StorageStore(new ArrayFilesystem, 'cache');
 
@@ -44,7 +44,7 @@ class CacheStorageStoreTest extends TestCase
         $this->assertSame('bar', $store->get('foo'));
     }
 
-    public function testIncrementAndDecrementRetainExpiration()
+    public function testIncrementAndDecrementRetainExpiration(): void
     {
         Carbon::setTestNow($now = Carbon::now());
 
@@ -59,7 +59,7 @@ class CacheStorageStoreTest extends TestCase
         $this->assertNull($store->get('foo'));
     }
 
-    public function testTouchUpdatesExpiration()
+    public function testTouchUpdatesExpiration(): void
     {
         Carbon::setTestNow($now = Carbon::now());
 
@@ -75,7 +75,7 @@ class CacheStorageStoreTest extends TestCase
         $this->assertSame('bar', $store->get('foo'));
     }
 
-    public function testForgetRemovesFlexibleCreatedKeyOnlyWhenParentIsForgotten()
+    public function testForgetRemovesFlexibleCreatedKeyOnlyWhenParentIsForgotten(): void
     {
         $disk = new ArrayFilesystem;
         $store = new StorageStore($disk, 'cache');
@@ -92,7 +92,7 @@ class CacheStorageStoreTest extends TestCase
         $this->assertFalse($disk->exists($store->path(Repository::FLEXIBLE_CREATED_KEY_PREFIX.'foo')));
     }
 
-    public function testFlushRemovesScopedDirectory()
+    public function testFlushRemovesScopedDirectory(): void
     {
         $disk = new ArrayFilesystem;
         $store = new StorageStore($disk, 'cache');

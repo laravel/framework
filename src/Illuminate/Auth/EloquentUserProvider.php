@@ -37,7 +37,6 @@ class EloquentUserProvider implements UserProvider
     /**
      * Create a new database user provider.
      *
-     * @param  \Illuminate\Contracts\Hashing\Hasher  $hasher
      * @param  string  $model
      */
     public function __construct(HasherContract $hasher, $model)
@@ -118,7 +117,7 @@ class EloquentUserProvider implements UserProvider
             ARRAY_FILTER_USE_KEY
         );
 
-        if (empty($credentials)) {
+        if ($credentials === []) {
             return;
         }
 
@@ -143,7 +142,6 @@ class EloquentUserProvider implements UserProvider
     /**
      * Validate a user against the given credentials.
      *
-     * @param  \Illuminate\Contracts\Auth\Authenticatable  $user
      * @return bool
      */
     public function validateCredentials(UserContract $user, #[\SensitiveParameter] array $credentials)
@@ -220,7 +218,6 @@ class EloquentUserProvider implements UserProvider
     /**
      * Sets the hasher implementation.
      *
-     * @param  \Illuminate\Contracts\Hashing\Hasher  $hasher
      * @return $this
      */
     public function setHasher(HasherContract $hasher)

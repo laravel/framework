@@ -50,7 +50,7 @@ class SendingNotificationsWithLocaleTest extends TestCase
         });
     }
 
-    public function testMailIsSentWithDefaultLocale()
+    public function testMailIsSentWithDefaultLocale(): void
     {
         $user = NotifiableLocalizedUser::forceCreate([
             'email' => 'taylor@laravel.com',
@@ -64,7 +64,7 @@ class SendingNotificationsWithLocaleTest extends TestCase
         );
     }
 
-    public function testMailIsSentWithFacadeSelectedLocale()
+    public function testMailIsSentWithFacadeSelectedLocale(): void
     {
         $user = NotifiableLocalizedUser::forceCreate([
             'email' => 'taylor@laravel.com',
@@ -78,7 +78,7 @@ class SendingNotificationsWithLocaleTest extends TestCase
         );
     }
 
-    public function testMailIsSentWithFacadeSelectedLocaleAfterAnotherNotificationWasSent()
+    public function testMailIsSentWithFacadeSelectedLocaleAfterAnotherNotificationWasSent(): void
     {
         $user = NotifiableLocalizedUser::forceCreate([
             'email' => 'taylor@laravel.com',
@@ -94,7 +94,7 @@ class SendingNotificationsWithLocaleTest extends TestCase
         $this->assertStringContainsString('bonjour', $messages[1]->toString());
     }
 
-    public function testFacadeSelectedLocaleIsNotUsedForLaterNotifications()
+    public function testFacadeSelectedLocaleIsNotUsedForLaterNotifications(): void
     {
         $user = NotifiableLocalizedUser::forceCreate([
             'email' => 'taylor@laravel.com',
@@ -112,7 +112,7 @@ class SendingNotificationsWithLocaleTest extends TestCase
         $this->assertStringNotContainsString('bonjour', $messages[2]->toString());
     }
 
-    public function testMailIsSentWithNotificationSelectedLocale()
+    public function testMailIsSentWithNotificationSelectedLocale(): void
     {
         $users = [
             NotifiableLocalizedUser::forceCreate([
@@ -136,7 +136,7 @@ class SendingNotificationsWithLocaleTest extends TestCase
         );
     }
 
-    public function testMailableIsSentWithSelectedLocale()
+    public function testMailableIsSentWithSelectedLocale(): void
     {
         $user = NotifiableLocalizedUser::forceCreate([
             'email' => 'taylor@laravel.com',
@@ -150,7 +150,7 @@ class SendingNotificationsWithLocaleTest extends TestCase
         );
     }
 
-    public function testMailIsSentWithLocaleUpdatedListenersCalled()
+    public function testMailIsSentWithLocaleUpdatedListenersCalled(): void
     {
         Carbon::setTestNow('2018-07-25');
 
@@ -178,7 +178,7 @@ class SendingNotificationsWithLocaleTest extends TestCase
         $this->assertSame('en', Carbon::getLocale());
     }
 
-    public function testLocaleIsSentWithNotifiablePreferredLocale()
+    public function testLocaleIsSentWithNotifiablePreferredLocale(): void
     {
         $recipient = new NotifiableEmailLocalePreferredUser([
             'email' => 'test@mail.com',
@@ -192,7 +192,7 @@ class SendingNotificationsWithLocaleTest extends TestCase
         );
     }
 
-    public function testLocaleIsSentWithNotifiablePreferredLocaleForMultipleRecipients()
+    public function testLocaleIsSentWithNotifiablePreferredLocaleForMultipleRecipients(): void
     {
         $recipients = [
             new NotifiableEmailLocalePreferredUser([
@@ -223,7 +223,7 @@ class SendingNotificationsWithLocaleTest extends TestCase
         );
     }
 
-    public function testLocaleIsSentWithNotificationSelectedLocaleOverridingNotifiablePreferredLocale()
+    public function testLocaleIsSentWithNotificationSelectedLocaleOverridingNotifiablePreferredLocale(): void
     {
         $recipient = new NotifiableEmailLocalePreferredUser([
             'email' => 'test@mail.com',
@@ -239,7 +239,7 @@ class SendingNotificationsWithLocaleTest extends TestCase
         );
     }
 
-    public function testLocaleIsSentWithFacadeSelectedLocaleOverridingNotifiablePreferredLocale()
+    public function testLocaleIsSentWithFacadeSelectedLocaleOverridingNotifiablePreferredLocale(): void
     {
         $recipient = new NotifiableEmailLocalePreferredUser([
             'email' => 'test@mail.com',

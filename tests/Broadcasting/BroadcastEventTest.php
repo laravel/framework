@@ -232,14 +232,14 @@ class TestBroadcastEvent
     public $firstName = 'Taylor';
     public $lastName = 'Otwell';
     public $collection;
-    private $title = 'Developer';
+    private string $title = 'Developer';
 
     public function __construct()
     {
         $this->collection = collect(['foo' => 'bar']);
     }
 
-    public function broadcastOn()
+    public function broadcastOn(): array
     {
         return ['test-channel'];
     }

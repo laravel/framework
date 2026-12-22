@@ -15,7 +15,7 @@ class PrunableTestModelWithPrunableRecords extends Model
     protected $table = 'prunables';
     protected $connection = 'default';
 
-    public function pruneAll()
+    public function pruneAll(): int
     {
         event(new ModelsPruned(static::class, 10));
         event(new ModelsPruned(static::class, 20));

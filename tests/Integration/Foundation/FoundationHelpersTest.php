@@ -11,18 +11,18 @@ use Orchestra\Testbench\TestCase;
 
 class FoundationHelpersTest extends TestCase
 {
-    public function testRescue()
+    public function testRescue(): void
     {
         $this->assertSame(
             'rescued!',
-            rescue(function () {
+            rescue(function (): never {
                 throw new Exception;
             }, 'rescued!')
         );
 
         $this->assertSame(
             'rescued!',
-            rescue(function () {
+            rescue(function (): never {
                 throw new Exception;
             }, function (): string {
                 return 'rescued!';
@@ -52,7 +52,7 @@ class FoundationHelpersTest extends TestCase
         );
     }
 
-    public function testMixReportsExceptionWhenAssetIsMissingFromManifest()
+    public function testMixReportsExceptionWhenAssetIsMissingFromManifest(): void
     {
         $handler = new FakeHandler;
         $this->app->instance(ExceptionHandler::class, $handler);
@@ -67,7 +67,7 @@ class FoundationHelpersTest extends TestCase
     }
 
     #[WithConfig('app.debug', false)]
-    public function testMixSilentlyFailsWhenAssetIsMissingFromManifestWhenNotInDebugMode()
+    public function testMixSilentlyFailsWhenAssetIsMissingFromManifestWhenNotInDebugMode(): void
     {
         $manifest = $this->makeManifest();
 
@@ -79,7 +79,7 @@ class FoundationHelpersTest extends TestCase
     }
 
     #[WithConfig('app.debug', true)]
-    public function testMixThrowsExceptionWhenAssetIsMissingFromManifestWhenInDebugMode()
+    public function testMixThrowsExceptionWhenAssetIsMissingFromManifestWhenInDebugMode(): void
     {
         $this->expectExceptionObject(new Exception('Unable to locate Mix file: /missing.js.'));
 
@@ -95,7 +95,7 @@ class FoundationHelpersTest extends TestCase
     }
 
     #[WithConfig('app.debug', true)]
-    public function testMixOnlyThrowsAndReportsOneExceptionWhenAssetIsMissingFromManifestWhenInDebugMode()
+    public function testMixOnlyThrowsAndReportsOneExceptionWhenAssetIsMissingFromManifestWhenInDebugMode(): void
     {
         $handler = new FakeHandler;
         $this->app->instance(ExceptionHandler::class, $handler);
@@ -113,7 +113,7 @@ class FoundationHelpersTest extends TestCase
         unlink($manifest);
     }
 
-    public function testFakeReturnsSameInstance()
+    public function testFakeReturnsSameInstance(): void
     {
         $this->assertSame(fake(), fake());
         $this->assertSame(fake(), fake('en_US'));
@@ -121,7 +121,7 @@ class FoundationHelpersTest extends TestCase
         $this->assertNotSame(fake('en_US'), fake('en_AU'));
     }
 
-    public function testFakeUsesLocale()
+    public function testFakeUsesLocale(): void
     {
         mt_srand(12345);
 
@@ -165,12 +165,12 @@ class FakeHandler
 {
     public $reported = [];
 
-    public function report($exception)
+    public function report($exception): void
     {
         $this->reported[] = $exception;
     }
 
-    public function render($exception)
+    public function render($exception): void
     {
         //
     }

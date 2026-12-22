@@ -88,7 +88,6 @@ trait InteractsWithExceptionHandling
              *
              * @param  \Illuminate\Contracts\Debug\ExceptionHandler  $originalHandler
              * @param  list<class-string<\Throwable>>  $except
-             * @return void
              */
             public function __construct(
                         protected $originalHandler,

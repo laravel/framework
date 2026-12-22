@@ -143,6 +143,7 @@ class Builder implements BuilderContract
         'insertgetid',
         'insertorignore',
         'insertorignorereturning',
+        'insertreturning',
         'insertusing',
         'insertorignoreusing',
         'max',
@@ -185,8 +186,6 @@ class Builder implements BuilderContract
 
     /**
      * Create a new Eloquent query builder instance.
-     *
-     * @param  \Illuminate\Database\Query\Builder  $query
      */
     public function __construct(QueryBuilder $query)
     {
@@ -1339,7 +1338,7 @@ class Builder implements BuilderContract
      */
     public function upsert(array $values, $uniqueBy, $update = null)
     {
-        if (empty($values)) {
+        if ($values === []) {
             return 0;
         }
 
@@ -1710,7 +1709,6 @@ class Builder implements BuilderContract
     /**
      * Nest where conditions by slicing them at the given where count.
      *
-     * @param  \Illuminate\Database\Query\Builder  $query
      * @param  int  $originalWhereCount
      * @return void
      */
@@ -1735,7 +1733,6 @@ class Builder implements BuilderContract
     /**
      * Slice where conditions at the given offset and add them to the query as a nested condition.
      *
-     * @param  \Illuminate\Database\Query\Builder  $query
      * @param  array  $whereSlice
      * @return void
      */
@@ -2434,8 +2431,6 @@ class Builder implements BuilderContract
 
     /**
      * Force a clone of the underlying query builder when cloning.
-     *
-     * @return void
      */
     public function __clone()
     {

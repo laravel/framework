@@ -55,7 +55,7 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
      *
      * @var int|null
      */
-    protected $blockFor = null;
+    protected $blockFor;
 
     /**
      * The batch size to use when migrating delayed / expired jobs onto the primary queue.
@@ -80,12 +80,11 @@ class RedisQueue extends Queue implements QueueContract, ClearableQueue
      *
      * @var bool|null
      */
-    protected $isCluster = null;
+    protected $isCluster;
 
     /**
      * Create a new Redis queue instance.
      *
-     * @param  \Illuminate\Contracts\Redis\Factory  $redis
      * @param  string  $default
      * @param  string|null  $connection
      * @param  int  $retryAfter

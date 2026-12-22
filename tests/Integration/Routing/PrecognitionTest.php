@@ -25,7 +25,7 @@ function fail(): never
 
 class PrecognitionTest extends TestCase
 {
-    public function testItDoesntInvokeControllerMethodByDefault()
+    public function testItDoesntInvokeControllerMethodByDefault(): void
     {
         Route::get('test-route', [PrecognitionTestController::class, 'methodThatFails'])
             ->middleware(HandlePrecognitiveRequests::class);
@@ -37,9 +37,8 @@ class PrecognitionTest extends TestCase
         $this->assertTrue($this->app['ClassWasInstantiated']);
     }
 
-    public function testItDoesntInvokeCallableControllerByDefault()
+    public function testItDoesntInvokeCallableControllerByDefault(): void
     {
-        $resolved = false;
         Route::get('test-route', fn (ClassThatBindsOnInstantiation $foo) => fail())
             ->middleware(HandlePrecognitiveRequests::class);
 
@@ -50,7 +49,7 @@ class PrecognitionTest extends TestCase
         $this->assertTrue($this->app['ClassWasInstantiated']);
     }
 
-    public function testItCanCheckPrecognitiveStateOnTheRequest()
+    public function testItCanCheckPrecognitiveStateOnTheRequest(): void
     {
         Route::get('test-route', fn () => fail())
             ->middleware(PrecognitionInvokingController::class);
@@ -64,7 +63,7 @@ class PrecognitionTest extends TestCase
         $this->assertTrue(request()->isPrecognitive());
     }
 
-    public function testItReturnsTheEmptyResponseWhenNotBailing()
+    public function testItReturnsTheEmptyResponseWhenNotBailing(): void
     {
         Route::get('test-route', function (): void {
             precognitive(function (): void {
@@ -82,7 +81,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeader('Vary', 'Precognition');
     }
 
-    public function testItCanBailDuringPrecognitionRequest()
+    public function testItCanBailDuringPrecognitionRequest(): void
     {
         Route::get('test-route', function (): void {
             precognitive(function ($bail): void {
@@ -100,7 +99,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeaderMissing('Precognition-Success');
     }
 
-    public function testItCanExcludeValidationRulesWhenPrecognitiveWithFormRequest()
+    public function testItCanExcludeValidationRulesWhenPrecognitiveWithFormRequest(): void
     {
         Route::post('test-route', fn (PrecognitionTestRequest $request) => fail())
             ->middleware(PrecognitionInvokingController::class);
@@ -121,7 +120,7 @@ class PrecognitionTest extends TestCase
         ]);
     }
 
-    public function testItRunsExcludedRulesWhenNotPrecognitiveForFormRequest()
+    public function testItRunsExcludedRulesWhenNotPrecognitiveForFormRequest(): void
     {
         Route::post('test-route', fn (PrecognitionTestRequest $request) => fail())
             ->middleware(PrecognitionInvokingController::class);
@@ -143,7 +142,7 @@ class PrecognitionTest extends TestCase
         ]);
     }
 
-    public function testClientCanSpecifyInputToValidate()
+    public function testClientCanSpecifyInputToValidate(): void
     {
         Route::post('test-route', fn (PrecognitionTestRequest $request) => fail())
             ->middleware(PrecognitionInvokingController::class);
@@ -169,7 +168,7 @@ class PrecognitionTest extends TestCase
         ]);
     }
 
-    public function testClientCanSpecifyNoInputsToValidate()
+    public function testClientCanSpecifyNoInputsToValidate(): void
     {
         Route::post('test-route', fn (PrecognitionTestRequest $request) => fail())
             ->middleware(PrecognitionInvokingController::class);
@@ -188,10 +187,10 @@ class PrecognitionTest extends TestCase
         $response->assertHeader('Precognition-Success', 'true');
     }
 
-    public function testItAppliesHeadersWhenExceptionThrownInPrecognition()
+    public function testItAppliesHeadersWhenExceptionThrownInPrecognition(): void
     {
         Route::get('test-route', function (): void {
-            precognitive(function () {
+            precognitive(function (): never {
                 throw new ModelNotFoundException();
             });
             fail();
@@ -205,7 +204,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeaderMissing('Precognition-Success');
     }
 
-    public function testItAppliesHeadersWhenFlowControlExceptionIsThrown()
+    public function testItAppliesHeadersWhenFlowControlExceptionIsThrown(): void
     {
         // Check with Authorize middleware first...
         Gate::define('alwaysDeny', fn (): bool => false);
@@ -231,7 +230,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeaderMissing('Precognition-Success');
     }
 
-    public function testItCanReturnValuesFromPrecognitionClosure()
+    public function testItCanReturnValuesFromPrecognitionClosure(): void
     {
         Route::get('test-route', function (): array {
             [$first, $second, $third] = precognitive(function (): array {
@@ -256,7 +255,7 @@ class PrecognitionTest extends TestCase
         ]);
     }
 
-    public function testItCanBailWithResponseDuringNormalRequest()
+    public function testItCanBailWithResponseDuringNormalRequest(): void
     {
         Route::get('test-route', function (): void {
             precognitive(function ($bail): void {
@@ -276,7 +275,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeaderMissing('Precognition-Success');
     }
 
-    public function testArbitraryBailResponseIsParsedToResponse()
+    public function testArbitraryBailResponseIsParsedToResponse(): void
     {
         Route::get('test-route', function (): void {
             precognitive(function ($bail): void {
@@ -298,7 +297,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeaderMissing('Precognition-Success');
     }
 
-    public function testClientCanSpecifyInputsToValidateWhenUsingControllerValidate()
+    public function testClientCanSpecifyInputsToValidateWhenUsingControllerValidate(): void
     {
         Route::post('test-route', [PrecognitionTestController::class, 'methodWherePredictionValidatesViaControllerValidate'])
             ->middleware(PrecognitionInvokingController::class);
@@ -325,7 +324,7 @@ class PrecognitionTest extends TestCase
         ]);
     }
 
-    public function testClientCanSpecifyInputsToValidateWhenUsingControllerValidateWithBag()
+    public function testClientCanSpecifyInputsToValidateWhenUsingControllerValidateWithBag(): void
     {
         Route::post('test-route', [PrecognitionTestController::class, 'methodWherePredictionValidatesViaControllerValidateWithBag'])
             ->middleware(PrecognitionInvokingController::class);
@@ -352,7 +351,7 @@ class PrecognitionTest extends TestCase
         ]);
     }
 
-    public function testClientCanSpecifyInputsToValidateWhenUsingRequestValidate()
+    public function testClientCanSpecifyInputsToValidateWhenUsingRequestValidate(): void
     {
         Route::post('test-route', function (Request $request): void {
             precognitive(function () use ($request): void {
@@ -390,7 +389,7 @@ class PrecognitionTest extends TestCase
         ]);
     }
 
-    public function testClientCanSpecifyInputsToValidateWhenUsingRequestValidateWithBag()
+    public function testClientCanSpecifyInputsToValidateWhenUsingRequestValidateWithBag(): void
     {
         Route::post('test-route', function (Request $request): void {
             precognitive(function () use ($request): void {
@@ -429,7 +428,7 @@ class PrecognitionTest extends TestCase
         ]);
     }
 
-    public function testClientCanSpecifyInputsToValidateWhenUsingControllerValidateWithPassingArrayOfRules()
+    public function testClientCanSpecifyInputsToValidateWhenUsingControllerValidateWithPassingArrayOfRules(): void
     {
         Route::post('test-route', [PrecognitionTestController::class, 'methodWherePredictionValidatesViaControllerValidateWith'])
             ->middleware(PrecognitionInvokingController::class);
@@ -456,7 +455,7 @@ class PrecognitionTest extends TestCase
         ]);
     }
 
-    public function testItCanValidateArrayWithWildcard()
+    public function testItCanValidateArrayWithWildcard(): void
     {
         Route::post('test-route', [PrecognitionTestController::class, 'methodWhereArrayRulesAreValidateViaControllerValidate'])
             ->middleware(PrecognitionInvokingController::class);
@@ -477,7 +476,7 @@ class PrecognitionTest extends TestCase
         ]);
     }
 
-    public function testItCanValidateNestedArrayWithWildcard()
+    public function testItCanValidateNestedArrayWithWildcard(): void
     {
         Route::post('test-route', [PrecognitionTestController::class, 'methodWhereArrayRulesAreValidateViaControllerValidate'])
             ->middleware(PrecognitionInvokingController::class);
@@ -501,7 +500,7 @@ class PrecognitionTest extends TestCase
         ]);
     }
 
-    public function testItCanValidateNestedObjectFieldsWithWildcard()
+    public function testItCanValidateNestedObjectFieldsWithWildcard(): void
     {
         Route::post('test-route', [PrecognitionTestController::class, 'methodWhereProfileIsValidated'])
             ->middleware(PrecognitionInvokingController::class);
@@ -521,7 +520,7 @@ class PrecognitionTest extends TestCase
         ]);
     }
 
-    public function testItDoesNotMatchWildcardAgainstOtherRootKeys()
+    public function testItDoesNotMatchWildcardAgainstOtherRootKeys(): void
     {
         Route::post('test-route', [PrecognitionTestController::class, 'methodWithMultipleRootKeys'])
             ->middleware(PrecognitionInvokingController::class);
@@ -544,7 +543,7 @@ class PrecognitionTest extends TestCase
         ]);
     }
 
-    public function testItDoesNotMatchWildcardAcrossSegments()
+    public function testItDoesNotMatchWildcardAcrossSegments(): void
     {
         Route::post('test-route', [PrecognitionTestController::class, 'methodWhereUsersAreValidated'])
             ->middleware(PrecognitionInvokingController::class);
@@ -562,7 +561,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeader('Precognition-Success', 'true');
     }
 
-    public function testItCanValidateAllNestedFieldsWithDoubleWildcard()
+    public function testItCanValidateAllNestedFieldsWithDoubleWildcard(): void
     {
         Route::post('test-route', [PrecognitionTestController::class, 'methodWhereUsersAreValidated'])
             ->middleware(PrecognitionInvokingController::class);
@@ -583,7 +582,7 @@ class PrecognitionTest extends TestCase
         ]);
     }
 
-    public function testItCanValidateSpecificIndexWithoutWildcard()
+    public function testItCanValidateSpecificIndexWithoutWildcard(): void
     {
         Route::post('test-route', [PrecognitionTestController::class, 'methodWhereUsersAreValidated'])
             ->middleware(PrecognitionInvokingController::class);
@@ -605,7 +604,7 @@ class PrecognitionTest extends TestCase
         ]);
     }
 
-    public function testItAppendsAnAdditionalVaryHeaderInsteadOfReplacingAnyExistingVaryHeaders()
+    public function testItAppendsAnAdditionalVaryHeaderInsteadOfReplacingAnyExistingVaryHeaders(): void
     {
         Route::get('test-route', function (): void {
             precognitive(function ($bail): void {
@@ -621,7 +620,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeaderMissing('Precognition-Success');
     }
 
-    public function testSpacesAreImportantInValidationFilterLogicForJsonRequests()
+    public function testSpacesAreImportantInValidationFilterLogicForJsonRequests(): void
     {
         Route::post('test-route', fn (PrecognitionTestRequest $request) => fail())
             ->middleware(PrecognitionInvokingController::class);
@@ -642,7 +641,7 @@ class PrecognitionTest extends TestCase
         ]);
     }
 
-    public function testVaryHeaderIsAppliedToNonPrecognitionResponses()
+    public function testVaryHeaderIsAppliedToNonPrecognitionResponses(): void
     {
         Route::get('test-route', fn (): string => 'ok')
             ->middleware(PrecognitionInvokingController::class);
@@ -655,7 +654,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeaderMissing('Precognition-Success');
     }
 
-    public function testItStopsExecutionAfterSuccessfulValidationWithValidationFilteringAndFormRequest()
+    public function testItStopsExecutionAfterSuccessfulValidationWithValidationFilteringAndFormRequest(): void
     {
         Route::post('test-route', function (PrecognitionTestRequest $request, ClassThatBindsOnInstantiation $foo): void {
             fail();
@@ -676,7 +675,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeader('Precognition-Success', 'true');
     }
 
-    public function testItStopsExecutionAfterFailedValidationWithNestedValidationFilteringUsingFormRequest()
+    public function testItStopsExecutionAfterFailedValidationWithNestedValidationFilteringUsingFormRequest(): void
     {
         Route::post('test-route', function (NestedPrecognitionTestRequest $request): void {
             fail();
@@ -708,7 +707,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeaderMissing('Precognition-Success');
     }
 
-    public function testItStopsExecutionAfterFailedValidationWithNestedValidationFilteringUsingRequestValidate()
+    public function testItStopsExecutionAfterFailedValidationWithNestedValidationFilteringUsingRequestValidate(): void
     {
         Route::post('test-route', function (Request $request): void {
             $request->validate([
@@ -744,7 +743,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeaderMissing('Precognition-Success');
     }
 
-    public function testItStopsExecutionAfterFailedValidationWithNestedValidationFilteringUsingControllerValidate()
+    public function testItStopsExecutionAfterFailedValidationWithNestedValidationFilteringUsingControllerValidate(): void
     {
         Route::post('test-route', [PrecognitionTestController::class, 'methodWhereNestedRulesAreValidatedViaControllerValidate'])
             ->middleware(PrecognitionInvokingController::class);
@@ -775,7 +774,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeaderMissing('Precognition-Success');
     }
 
-    public function testItStopsExecutionAfterFailedValidationWithNestedValidationFilteringUsingControllerValidateWith()
+    public function testItStopsExecutionAfterFailedValidationWithNestedValidationFilteringUsingControllerValidateWith(): void
     {
         Route::post('test-route', [PrecognitionTestController::class, 'methodWhereNestedRulesAreValidatedViaControllerValidateWith'])
             ->middleware(PrecognitionInvokingController::class);
@@ -806,7 +805,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeaderMissing('Precognition-Success');
     }
 
-    public function testItCanPassValidationForEscapedDotsAfterFilteringWithPrecognition()
+    public function testItCanPassValidationForEscapedDotsAfterFilteringWithPrecognition(): void
     {
         Route::post('test-route', function (PrecognitionRequestWithEscapedDots $request): void {
             fail();
@@ -824,7 +823,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeader('Precognition-Success', 'true');
     }
 
-    public function testItCanFilterRulesWithEscapedDotsUsingFormRequest()
+    public function testItCanFilterRulesWithEscapedDotsUsingFormRequest(): void
     {
         Route::post('test-route', function (PrecognitionRequestWithEscapedDots $request): void {
             fail();
@@ -850,7 +849,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeaderMissing('Precognition-Success');
     }
 
-    public function testItCanFilterRulesWithEscapedDotsWhenUsingRequestValidate()
+    public function testItCanFilterRulesWithEscapedDotsWhenUsingRequestValidate(): void
     {
         Route::post('test-route', function (Request $request): void {
             $request->validate([
@@ -880,7 +879,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeaderMissing('Precognition-Success');
     }
 
-    public function testItCanFilterRulesWithEscapedDotsWhenUsingControllerValidate()
+    public function testItCanFilterRulesWithEscapedDotsWhenUsingControllerValidate(): void
     {
         Route::post('test-route', [PrecognitionTestController::class, 'methodWhereEscapedDotRuleIsValidatedViaControllerValidate'])
             ->middleware(PrecognitionInvokingController::class);
@@ -905,7 +904,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeaderMissing('Precognition-Success');
     }
 
-    public function testItCanFilterRulesWithEscapedDotsWhenUsingControllerValidateWith()
+    public function testItCanFilterRulesWithEscapedDotsWhenUsingControllerValidateWith(): void
     {
         Route::post('test-route', [PrecognitionTestController::class, 'methodWhereEscapedDotRuleIsValidatedViaControllerValidateWith'])
             ->middleware(PrecognitionInvokingController::class);
@@ -929,7 +928,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeader('Precognition', 'true');
     }
 
-    public function testItContinuesExecutionAfterSuccessfulValidationWithoutValidationFilteringAndFormRequest()
+    public function testItContinuesExecutionAfterSuccessfulValidationWithoutValidationFilteringAndFormRequest(): void
     {
         Route::post('test-route', function (PrecognitionTestRequest $request, ClassThatBindsOnInstantiation $foo): void {
             precognitive(function ($bail): void {
@@ -953,7 +952,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeaderMissing('Precognition-Success');
     }
 
-    public function testItStopsExecutionAfterSuccessfulValidationWithValidationFilteringAndControllerValidate()
+    public function testItStopsExecutionAfterSuccessfulValidationWithValidationFilteringAndControllerValidate(): void
     {
         Route::post('test-route', [PrecognitionTestController::class, 'methodWherePredictionReturnsResponseWithControllerValidate'])
             ->middleware(PrecognitionInvokingController::class);
@@ -971,7 +970,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeader('Precognition-Success', 'true');
     }
 
-    public function testItContinuesExecutionAfterSuccessfulValidationWithoutValidationFilteringAndControllerValidate()
+    public function testItContinuesExecutionAfterSuccessfulValidationWithoutValidationFilteringAndControllerValidate(): void
     {
         Route::post('test-route', [PrecognitionTestController::class, 'methodWherePredictionReturnsResponseWithControllerValidate'])
             ->middleware(PrecognitionInvokingController::class);
@@ -988,7 +987,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeaderMissing('Precognition-Success');
     }
 
-    public function testItStopsExecutionAfterSuccessfulValidationWithValidationFilteringAndControllerValidateWithBag()
+    public function testItStopsExecutionAfterSuccessfulValidationWithValidationFilteringAndControllerValidateWithBag(): void
     {
         Route::post('test-route', [PrecognitionTestController::class, 'methodWherePredictionReturnsResponseWithControllerValidateWithBag'])
             ->middleware(PrecognitionInvokingController::class);
@@ -1006,7 +1005,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeader('Precognition-Success', 'true');
     }
 
-    public function testItContinuesExecutionAfterSuccessfulValidationWithoutValidationFilteringAndControllerValidateWithBag()
+    public function testItContinuesExecutionAfterSuccessfulValidationWithoutValidationFilteringAndControllerValidateWithBag(): void
     {
         Route::post('test-route', [PrecognitionTestController::class, 'methodWherePredictionReturnsResponseWithControllerValidateWithBag'])
             ->middleware(PrecognitionInvokingController::class);
@@ -1023,7 +1022,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeaderMissing('Precognition-Success');
     }
 
-    public function testItStopsExecutionAfterSuccessfulValidationWithValidationFilteringAndControllerValidateWith()
+    public function testItStopsExecutionAfterSuccessfulValidationWithValidationFilteringAndControllerValidateWith(): void
     {
         Route::post('test-route', [PrecognitionTestController::class, 'methodWherePredictionReturnsResponseWithControllerValidateWith'])
             ->middleware(PrecognitionInvokingController::class);
@@ -1041,7 +1040,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeader('Precognition-Success', 'true');
     }
 
-    public function testItContinuesExecutionAfterSuccessfulValidationWithoutValidationFilteringAndControllerValidateWithXXXX()
+    public function testItContinuesExecutionAfterSuccessfulValidationWithoutValidationFilteringAndControllerValidateWithXXXX(): void
     {
         Route::post('test-route', [PrecognitionTestController::class, 'methodWherePredictionReturnsResponseWithControllerValidateWith'])
             ->middleware(PrecognitionInvokingController::class);
@@ -1058,7 +1057,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeaderMissing('Precognition-Success');
     }
 
-    public function testItStopsExecutionAfterSuccessfulValidationWithValidationFilteringAndControllerValidateWithPassingValidator()
+    public function testItStopsExecutionAfterSuccessfulValidationWithValidationFilteringAndControllerValidateWithPassingValidator(): void
     {
         Route::post('test-route', [PrecognitionTestController::class, 'methodWherePredictionReturnsResponseWithControllerValidateWithPassingValidator'])
             ->middleware(PrecognitionInvokingController::class);
@@ -1076,7 +1075,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeader('Precognition-Success', 'true');
     }
 
-    public function testItContinuesExecutionAfterSuccessfulValidationWithoutValidationFilteringAndControllerValidateWithPassingValidator()
+    public function testItContinuesExecutionAfterSuccessfulValidationWithoutValidationFilteringAndControllerValidateWithPassingValidator(): void
     {
         Route::post('test-route', [PrecognitionTestController::class, 'methodWherePredictionReturnsResponseWithControllerValidateWithPassingValidator'])
             ->middleware(PrecognitionInvokingController::class);
@@ -1093,7 +1092,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeaderMissing('Precognition-Success');
     }
 
-    public function testItStopsExecutionAfterSuccessfulValidationWithValidationFilteringAndRequestValidate()
+    public function testItStopsExecutionAfterSuccessfulValidationWithValidationFilteringAndRequestValidate(): void
     {
         Route::post('test-route', function (Request $request): void {
             precognitive(function ($bail) use ($request): void {
@@ -1125,7 +1124,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeader('Precognition-Success', 'true');
     }
 
-    public function testItContinuesExecutionAfterSuccessfulValidationWithoutValidationFilteringAndRequestValidate()
+    public function testItContinuesExecutionAfterSuccessfulValidationWithoutValidationFilteringAndRequestValidate(): void
     {
         Route::post('test-route', function (Request $request): void {
             precognitive(function ($bail) use ($request): void {
@@ -1155,7 +1154,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeaderMissing('Precognition-Success');
     }
 
-    public function testItDoesNotSetLastUrl()
+    public function testItDoesNotSetLastUrl(): void
     {
         Route::get('expected-route-1', fn (): string => 'ok')->middleware(StartSession::class);
         Route::get('expected-route-2', fn (): string => 'ok')->middleware(StartSession::class);
@@ -1180,7 +1179,7 @@ class PrecognitionTest extends TestCase
         $this->assertSame('http://localhost/expected-route-2', session()->previousUrl());
     }
 
-    public function testItAppendsVaryHeaderToSymfonyResponse()
+    public function testItAppendsVaryHeaderToSymfonyResponse(): void
     {
         Route::get('test-route', function () {
             return response()->streamDownload(function (): void {
@@ -1194,7 +1193,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeaderMissing('Precognition-Success');
     }
 
-    public function testItAppendsPrecognitionHeaderToSymfonyResponse()
+    public function testItAppendsPrecognitionHeaderToSymfonyResponse(): void
     {
         Route::get('test-route', function (): void {
             //
@@ -1209,7 +1208,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeader('Precognition', 'true');
     }
 
-    public function testItCanNoContentWhileAlsoNotBeingPrecognitive()
+    public function testItCanNoContentWhileAlsoNotBeingPrecognitive(): void
     {
         Route::get('test-route', function (): void {
             //
@@ -1221,7 +1220,7 @@ class PrecognitionTest extends TestCase
         $response->assertHeaderMissing('Precognition-Success', 'true');
     }
 
-    public function testItRestoresOriginalDispatcherBindingsAfterPrecognitiveRequest()
+    public function testItRestoresOriginalDispatcherBindingsAfterPrecognitiveRequest(): void
     {
         Route::get('test-route', fn (): string => 'ok')
             ->middleware(HandlePrecognitiveRequests::class);
@@ -1250,7 +1249,7 @@ class PrecognitionTestController
 {
     use ValidatesRequests;
 
-    public function methodWhereEscapedDotRuleIsValidatedViaControllerValidate(Request $request)
+    public function methodWhereEscapedDotRuleIsValidatedViaControllerValidate(Request $request): void
     {
         precognitive(function () use ($request): void {
             $this->validate($request, [
@@ -1263,7 +1262,7 @@ class PrecognitionTestController
         fail();
     }
 
-    public function methodWhereEscapedDotRuleIsValidatedViaControllerValidateWith()
+    public function methodWhereEscapedDotRuleIsValidatedViaControllerValidateWith(): void
     {
         precognitive(function (): void {
             $this->validateWith([
@@ -1276,7 +1275,7 @@ class PrecognitionTestController
         fail();
     }
 
-    public function methodWhereNestedRulesAreValidatedViaControllerValidate(Request $request)
+    public function methodWhereNestedRulesAreValidatedViaControllerValidate(Request $request): void
     {
         precognitive(function () use ($request): void {
             $this->validate($request, [
@@ -1290,7 +1289,7 @@ class PrecognitionTestController
         fail();
     }
 
-    public function methodWhereArrayRulesAreValidateViaControllerValidate(Request $request)
+    public function methodWhereArrayRulesAreValidateViaControllerValidate(Request $request): void
     {
         precognitive(function () use ($request): void {
             $this->validate($request, [
@@ -1306,7 +1305,7 @@ class PrecognitionTestController
         fail();
     }
 
-    public function methodWhereUsersAreValidated(Request $request)
+    public function methodWhereUsersAreValidated(Request $request): void
     {
         precognitive(function () use ($request): void {
             $this->validate($request, [
@@ -1321,7 +1320,7 @@ class PrecognitionTestController
         fail();
     }
 
-    public function methodWithMultipleRootKeys(Request $request)
+    public function methodWithMultipleRootKeys(Request $request): void
     {
         precognitive(function () use ($request): void {
             $this->validate($request, [
@@ -1337,7 +1336,7 @@ class PrecognitionTestController
         fail();
     }
 
-    public function methodWhereProfileIsValidated(Request $request)
+    public function methodWhereProfileIsValidated(Request $request): void
     {
         precognitive(function () use ($request): void {
             $this->validate($request, [
@@ -1352,7 +1351,7 @@ class PrecognitionTestController
         fail();
     }
 
-    public function methodWhereNestedRulesAreValidatedViaControllerValidateWith(Request $request)
+    public function methodWhereNestedRulesAreValidatedViaControllerValidateWith(Request $request): void
     {
         precognitive(function (): void {
             $this->validateWith([
@@ -1366,7 +1365,7 @@ class PrecognitionTestController
         fail();
     }
 
-    public function methodWherePredictionValidatesViaControllerValidate(Request $request)
+    public function methodWherePredictionValidatesViaControllerValidate(Request $request): void
     {
         precognitive(function () use ($request): void {
             $this->validate($request, [
@@ -1382,7 +1381,7 @@ class PrecognitionTestController
         fail();
     }
 
-    public function methodWherePredictionValidatesViaControllerValidateWithBag(Request $request)
+    public function methodWherePredictionValidatesViaControllerValidateWithBag(Request $request): void
     {
         precognitive(function () use ($request): void {
             $this->validateWithBag('custom-bag', $request, [
@@ -1398,7 +1397,7 @@ class PrecognitionTestController
         fail();
     }
 
-    public function methodWherePredictionValidatesViaControllerValidateWith(Request $request)
+    public function methodWherePredictionValidatesViaControllerValidateWith(Request $request): void
     {
         precognitive(function () use ($request): void {
             $this->validateWith([
@@ -1414,7 +1413,7 @@ class PrecognitionTestController
         fail();
     }
 
-    public function methodWherePredictionReturnsResponseWithControllerValidate(Request $request)
+    public function methodWherePredictionReturnsResponseWithControllerValidate(Request $request): void
     {
         precognitive(function ($bail) use ($request): void {
             $this->validate($request, [
@@ -1431,7 +1430,7 @@ class PrecognitionTestController
         fail();
     }
 
-    public function methodWherePredictionReturnsResponseWithControllerValidateWithBag(Request $request)
+    public function methodWherePredictionReturnsResponseWithControllerValidateWithBag(Request $request): void
     {
         precognitive(function ($bail) use ($request): void {
             $this->validateWithBag('custom-bag', $request, [
@@ -1448,7 +1447,7 @@ class PrecognitionTestController
         fail();
     }
 
-    public function methodWherePredictionReturnsResponseWithControllerValidateWith(Request $request)
+    public function methodWherePredictionReturnsResponseWithControllerValidateWith(Request $request): void
     {
         precognitive(function ($bail): void {
             $this->validateWith([
@@ -1465,7 +1464,7 @@ class PrecognitionTestController
         fail();
     }
 
-    public function methodWherePredictionReturnsResponseWithControllerValidateWithPassingValidator(Request $request)
+    public function methodWherePredictionReturnsResponseWithControllerValidateWithPassingValidator(Request $request): void
     {
         precognitive(function ($bail) use ($request): void {
             $this->validateWith(Validator::make($request->all(), [
@@ -1482,7 +1481,7 @@ class PrecognitionTestController
         fail();
     }
 
-    public function methodThatFails(ClassThatBindsOnInstantiation $foo)
+    public function methodThatFails(ClassThatBindsOnInstantiation $foo): void
     {
         fail();
     }

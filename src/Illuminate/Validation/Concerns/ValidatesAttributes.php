@@ -928,7 +928,7 @@ trait ValidatesAttributes
      * @param  int  $width
      * @param  int  $height
      */
-    private function failsMinRatioCheck($parameters, $width, $height): bool
+    private function failsMinRatioCheck(array $parameters, $width, $height): bool
     {
         if (! isset($parameters['min_ratio'])) {
             return false;
@@ -950,7 +950,7 @@ trait ValidatesAttributes
      * @param  int  $width
      * @param  int  $height
      */
-    private function failsMaxRatioCheck($parameters, $width, $height): bool
+    private function failsMaxRatioCheck(array $parameters, $width, $height): bool
     {
         if (! isset($parameters['max_ratio'])) {
             return false;
@@ -2886,11 +2886,7 @@ trait ValidatesAttributes
     {
         $this->requireParameterCount(1, $parameters, 'exclude_with');
 
-        if (! Arr::has($this->data, $parameters[0])) {
-            return true;
-        }
-
-        return false;
+        return ! Arr::has($this->data, $parameters[0]);
     }
 
     /**
@@ -2905,11 +2901,7 @@ trait ValidatesAttributes
     {
         $this->requireParameterCount(1, $parameters, 'exclude_without');
 
-        if ($this->anyFailingRequired($parameters)) {
-            return false;
-        }
-
-        return true;
+        return ! $this->anyFailingRequired($parameters);
     }
 
     /**
@@ -3376,7 +3368,7 @@ trait ValidatesAttributes
      */
     protected function isSameType($first, $second)
     {
-        return gettype($first) == gettype($second);
+        return gettype($first) === gettype($second);
     }
 
     /**

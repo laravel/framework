@@ -16,7 +16,6 @@ use RuntimeException;
 
 use function array_slice;
 use function count;
-use function get_class;
 use function is_array;
 use function is_string;
 use function sprintf;
@@ -476,7 +475,7 @@ class BusFake implements Fake, QueueingDispatcher
                             return false;
                         }
                     } elseif (is_string($chain[$index])) {
-                        if ($chain[$index] != get_class(unserialize($serializedChainedJob))) {
+                        if ($chain[$index] != unserialize($serializedChainedJob)::class) {
                             return false;
                         }
                     } elseif (serialize($chain[$index]) != $serializedChainedJob) {

@@ -32,7 +32,7 @@ class RedisBroadcaster extends Broadcaster
      *
      * @var string|null
      */
-    protected $connection = null;
+    protected $connection;
 
     /**
      * The Redis key prefix.
@@ -44,7 +44,6 @@ class RedisBroadcaster extends Broadcaster
     /**
      * Create a new broadcaster instance.
      *
-     * @param  \Illuminate\Contracts\Redis\Factory  $redis
      * @param  string|null  $connection
      * @param  string  $prefix
      */
@@ -117,7 +116,7 @@ class RedisBroadcaster extends Broadcaster
      */
     public function broadcast(array $channels, $event, array $payload = [])
     {
-        if (empty($channels)) {
+        if ($channels === []) {
             return;
         }
 

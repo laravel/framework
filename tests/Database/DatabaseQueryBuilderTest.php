@@ -48,6 +48,7 @@ use RuntimeException;
 use stdClass;
 
 use function count;
+use function in_array;
 
 include_once 'Fixtures/Enums/Enums.php';
 
@@ -322,7 +323,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $result = $query->pipe(fn (Builder $query): int => 5);
         $this->assertSame(5, $result);
 
-        $result = $query->pipe(fn (Builder $query) => null);
+        $result = $query->pipe(fn (Builder $query): null => null);
         $this->assertSame($query, $result);
 
         $result = $query->pipe(function (Builder $query): void {
@@ -1942,13 +1943,6 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame('select * from "users" where (to_tsvector(\'greek\', "body")) @@ plainto_tsquery(\'greek\', ?)', $builder->toSql());
         $this->assertEquals(['Hello World'], $builder->getBindings());
 
-        foreach (['esperanto', 'estonian', 'polish'] as $language) {
-            $builder = $this->getPostgresBuilderWithProcessor();
-            $builder->select('*')->from('users')->whereFullText('body', 'Hello World', ['language' => $language]);
-            $this->assertSame('select * from "users" where (to_tsvector(\''.$language.'\', "body")) @@ plainto_tsquery(\''.$language.'\', ?)', $builder->toSql());
-            $this->assertEquals(['Hello World'], $builder->getBindings());
-        }
-
         $builder = $this->getPostgresBuilderWithProcessor();
         $builder->select('*')->from('users')->whereFullText('body', 'Hello World', ['mode' => 'plain']);
         $this->assertSame('select * from "users" where (to_tsvector(\'english\', "body")) @@ plainto_tsquery(\'english\', ?)', $builder->toSql());
@@ -1998,6 +1992,20 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->select('*')->from('users')->whereFullText(['tsv_title', 'tsv_body'], 'Car Plane', ['vector' => true]);
         $this->assertSame('select * from "users" where ("tsv_title" || "tsv_body") @@ plainto_tsquery(\'english\', ?)', $builder->toSql());
         $this->assertEquals(['Car Plane'], $builder->getBindings());
+    }
+
+    public function testWhereFulltextPostgresOnlyUsesLanguagesShippedByTheServer(): void
+    {
+        foreach (['17.6' => [], '18.1' => ['estonian'], '19.0' => ['esperanto', 'estonian', 'polish']] as $version => $shipped) {
+            foreach (['esperanto', 'estonian', 'polish'] as $language) {
+                $builder = $this->getPostgresBuilderWithProcessor();
+                $builder->getConnection()->allows('reconnectIfMissingConnection');
+                $builder->getConnection()->allows('getServerVersion')->returns($version);
+                $builder->select('*')->from('users')->whereFullText('body', 'Hello World', ['language' => $language]);
+                $expected = in_array($language, $shipped) ? $language : 'english';
+                $this->assertSame('select * from "users" where (to_tsvector(\''.$expected.'\', "body")) @@ plainto_tsquery(\''.$expected.'\', ?)', $builder->toSql());
+            }
+        }
     }
 
     public function testWhereAll()
@@ -2906,7 +2914,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $builder->select('*')->from('users')->having(
             new class() implements ConditionExpression
             {
-                public function getValue(\Illuminate\Database\Grammar $grammar)
+                public function getValue(\Illuminate\Database\Grammar $grammar): string
                 {
                     return '1 = 1';
                 }
@@ -3573,7 +3581,7 @@ class DatabaseQueryBuilderTest extends TestCase
     }
 
     #[DataProvider('operatorLikeValuesProvider')]
-    public function testShortFormWhereHelpersTreatSecondArgumentAsValue($value)
+    public function testShortFormWhereHelpersTreatSecondArgumentAsValue(string $value)
     {
         $builder = $this->getBuilder();
         $builder->select('*')->from('users')->whereNot('email', $value);
@@ -4441,7 +4449,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame(123, $results);
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('select')->returns([['exists' => 0]]);
-        $results = $builder->from('users')->doesntExistOr(function () {
+        $results = $builder->from('users')->doesntExistOr(function (): never {
             throw new RuntimeException;
         });
         $this->assertTrue($results);
@@ -4457,7 +4465,7 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->assertSame(123, $results);
         $builder = $this->getBuilder();
         $builder->getConnection()->expects('select')->returns([['exists' => 1]]);
-        $results = $builder->from('users')->existsOr(function () {
+        $results = $builder->from('users')->existsOr(function (): never {
             throw new RuntimeException;
         });
         $this->assertTrue($results);
@@ -4625,6 +4633,74 @@ class DatabaseQueryBuilderTest extends TestCase
         $this->expectExceptionObject(new RuntimeException('does not support'));
         $builder = $this->getSqlServerBuilder();
         $builder->from('users')->insertOrIgnore(['email' => 'foo']);
+    }
+
+    public function testInsertReturningMethod()
+    {
+        $this->expectExceptionObject(new RuntimeException('does not support'));
+        $builder = $this->getBuilder();
+        $this->assertFalse($builder->getGrammar()->supportsInsertReturning());
+        $builder->from('users')->insertReturning(['email' => 'foo']);
+    }
+
+    public function testInsertReturningMethodWithEmptyValues()
+    {
+        $builder = $this->getPostgresBuilder();
+        $result = $builder->from('users')->insertReturning([]);
+        $this->assertInstanceOf(Collection::class, $result);
+        $this->assertTrue($result->isEmpty());
+    }
+
+    public function testInsertReturningWithEmptyReturningColumns()
+    {
+        $this->expectExceptionObject(new InvalidArgumentException('The returning columns must not be empty.'));
+        $builder = $this->getPostgresBuilder();
+        $builder->from('users')->insertReturning(['email' => 'foo'], []);
+    }
+
+    public function testPostgresInsertReturningMethod()
+    {
+        $builder = $this->getPostgresBuilder();
+        $this->assertTrue($builder->getGrammar()->supportsInsertReturning());
+        $builder->getConnection()->expects('recordsHaveBeenModified');
+        $builder->getConnection()->expects('selectFromWriteConnection')->with('insert into "users" ("email") values (?) returning "id", "name"',
+            ['foo'])->returns([['id' => 1, 'name' => 'Foo']]);
+        $result = $builder->from('users')->insertReturning(['email' => 'foo'], ['id', 'name']);
+        $this->assertInstanceOf(Collection::class, $result);
+        $this->assertEquals([['id' => 1, 'name' => 'Foo']], $result->all());
+    }
+
+    public function testPostgresInsertReturningMethodWithMultipleRecords()
+    {
+        $builder = $this->getPostgresBuilder();
+        $builder->getConnection()->expects('recordsHaveBeenModified');
+        $builder->getConnection()->expects('selectFromWriteConnection')->with('insert into "users" ("email", "name") values (?, ?), (?, ?) returning *',
+            ['foo', 'Foo', 'bar', 'Bar'])->returns([['id' => 1, 'email' => 'foo', 'name' => 'Foo'], ['id' => 2, 'email' => 'bar', 'name' => 'Bar']]);
+        $result = $builder->from('users')->insertReturning([
+            ['name' => 'Foo', 'email' => 'foo'],
+            ['email' => 'bar', 'name' => 'Bar'],
+        ]);
+        $this->assertEquals([['id' => 1, 'email' => 'foo', 'name' => 'Foo'], ['id' => 2, 'email' => 'bar', 'name' => 'Bar']], $result->all());
+    }
+
+    public function testSqliteInsertReturningMethod()
+    {
+        $builder = $this->getSQLiteBuilder();
+        $this->assertTrue($builder->getGrammar()->supportsInsertReturning());
+        $builder->getConnection()->expects('recordsHaveBeenModified');
+        $builder->getConnection()->expects('selectFromWriteConnection')->with('insert into "users" ("email") values (?) returning "id"',
+            ['foo'])->returns([['id' => 1]]);
+        $result = $builder->from('users')->insertReturning(['email' => 'foo'], ['id']);
+        $this->assertInstanceOf(Collection::class, $result);
+        $this->assertEquals([['id' => 1]], $result->all());
+    }
+
+    public function testMySqlInsertReturningMethod()
+    {
+        $this->expectExceptionObject(new RuntimeException('does not support'));
+        $builder = $this->getMySqlBuilder();
+        $this->assertFalse($builder->getGrammar()->supportsInsertReturning());
+        $builder->from('users')->insertReturning(['email' => 'foo']);
     }
 
     public function testInsertOrIgnoreReturningMethod()
@@ -6525,7 +6601,6 @@ SQL;
         $builder->orders[] = ['column' => 'foobar', 'direction' => 'asc'];
 
         $chunk1 = collect(['foo1', 'foo2']);
-        $chunk2 = collect(['foo3']);
         $builder->expects('getOffset')->returns(null);
         $builder->expects('getLimit')->returns(null);
         $builder->expects('offset')->with(0)->returns($builder);
@@ -6691,7 +6766,7 @@ SQL;
         $builder->expects('forPage')->with($page, $perPage)->returns($builder);
         $builder->expects('get')->returns($results);
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -6721,7 +6796,7 @@ SQL;
             return 1;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -6751,7 +6826,7 @@ SQL;
             return 1;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -6778,7 +6853,7 @@ SQL;
         $builder->expects('forPage')->with($page, $perPage)->returns($builder);
         $builder->expects('get')->returns($results);
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -6805,7 +6880,7 @@ SQL;
         $builder->expects('forPage')->with($page, $perPage)->returns($builder);
         $builder->expects('get')->returns($results);
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -6839,7 +6914,7 @@ SQL;
             return $results;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -6878,7 +6953,7 @@ SQL;
             return $results;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -6918,7 +6993,7 @@ SQL;
             return $results;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -6953,7 +7028,7 @@ SQL;
             return $cursor;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -6977,11 +7052,11 @@ SQL;
 
         $builder->expects('get')->returns($results);
 
-        CursorPaginator::currentCursorResolver(function () {
+        CursorPaginator::currentCursorResolver(function (): null {
             return null;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -7019,7 +7094,7 @@ SQL;
             return $results;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -7058,7 +7133,7 @@ SQL;
             return $results;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -7099,7 +7174,7 @@ SQL;
             return $cursor;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -7140,7 +7215,7 @@ SQL;
             return $cursor;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -7181,7 +7256,7 @@ SQL;
             return $cursor;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -7224,7 +7299,7 @@ SQL;
             return $results;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -7268,7 +7343,7 @@ SQL;
             return $results;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -7313,7 +7388,7 @@ SQL;
             return $results;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -7359,7 +7434,7 @@ SQL;
             return $results;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -7402,7 +7477,7 @@ SQL;
             return $results;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -7445,7 +7520,7 @@ SQL;
             return $results;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -7488,7 +7563,7 @@ SQL;
             return $results;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -7533,7 +7608,7 @@ SQL;
             return $results;
         });
 
-        Paginator::currentPathResolver(function () use ($path) {
+        Paginator::currentPathResolver(function () use ($path): string {
             return $path;
         });
 
@@ -7552,7 +7627,7 @@ SQL;
         $builder->select('*')->from('orders')->where(
             new class() implements ConditionExpression
             {
-                public function getValue(\Illuminate\Database\Grammar $grammar)
+                public function getValue(\Illuminate\Database\Grammar $grammar): string
                 {
                     return '1 = 1';
                 }
@@ -7996,7 +8071,7 @@ SQL;
     {
         $errorReporting = error_reporting(E_ALL);
 
-        set_error_handler(function ($level, $message, $file = '', $line = 0) {
+        set_error_handler(function ($level, $message, $file = '', $line = 0): never {
             throw new ErrorException($message, 0, $level, $file, $line);
         });
 
@@ -8419,7 +8494,7 @@ class QueryBuilderTestGetStub extends Builder
 {
     protected $getCallback;
 
-    public function onGet(Closure $callback)
+    public function onGet(Closure $callback): void
     {
         $this->getCallback = $callback;
     }

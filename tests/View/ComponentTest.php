@@ -82,7 +82,7 @@ class ComponentTest extends TestCase
 
         $component = new class extends Component
         {
-            public function render()
+            public function render(): RawTemplate
             {
                 return new RawTemplate('alert');
             }
@@ -479,7 +479,7 @@ class TestComponentWithStaticAndIgnoredProperties extends Component
 
     public $visible = 'bar';
 
-    public function render()
+    public function render(): string
     {
         return 'Hello';
     }
@@ -491,7 +491,7 @@ class TestInlineViewComponent extends Component
     {
     }
 
-    public function render()
+    public function render(): string
     {
         return 'Hello {{ $title }}';
     }
@@ -503,7 +503,7 @@ class TestRawTemplateComponent extends Component
     {
     }
 
-    public function render()
+    public function render(): RawTemplate
     {
         return new RawTemplate('Hello {{ $title }}');
     }
@@ -530,7 +530,7 @@ class TestInlineViewComponentWithContainerDependencies extends Component
         $this->dependency = $dependency;
     }
 
-    public function render()
+    public function render(): string
     {
         return '';
     }
@@ -596,7 +596,7 @@ class TestRegularViewNameViewComponent extends Component
     {
     }
 
-    public function render()
+    public function render(): string
     {
         return 'alert';
     }
@@ -608,7 +608,7 @@ class TestHtmlableReturningViewComponent extends Component
     {
     }
 
-    public function render()
+    public function render(): HtmlString
     {
         return new HtmlString("<p>Hello {$this->title}</p>");
     }

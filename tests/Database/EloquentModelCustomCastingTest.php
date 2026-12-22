@@ -37,10 +37,8 @@ class EloquentModelCustomCastingTest extends TestCase
 
     /**
      * Setup the database schema.
-     *
-     * @return void
      */
-    public function createSchema()
+    public function createSchema(): void
     {
         $this->schema()->create('casting_table', function (Blueprint $table): void {
             $table->increments('id');
@@ -81,7 +79,7 @@ class EloquentModelCustomCastingTest extends TestCase
     }
 
     #[RequiresPhpExtension('gmp')]
-    public function testSavingCastedAttributesToDatabase()
+    public function testSavingCastedAttributesToDatabase(): void
     {
         /** @var \Illuminate\Tests\Integration\Database\CustomCasts $model */
         $model = CustomCasts::create([
@@ -118,7 +116,7 @@ class EloquentModelCustomCastingTest extends TestCase
     }
 
     #[RequiresPhpExtension('gmp')]
-    public function testInvalidArgumentExceptionOnInvalidValue()
+    public function testInvalidArgumentExceptionOnInvalidValue(): void
     {
         /** @var \Illuminate\Tests\Integration\Database\CustomCasts $model */
         $model = CustomCasts::create([
@@ -136,7 +134,7 @@ class EloquentModelCustomCastingTest extends TestCase
     }
 
     #[RequiresPhpExtension('gmp')]
-    public function testInvalidArgumentExceptionOnNull()
+    public function testInvalidArgumentExceptionOnNull(): void
     {
         /** @var \Illuminate\Tests\Integration\Database\CustomCasts $model */
         $model = CustomCasts::create([
@@ -154,7 +152,7 @@ class EloquentModelCustomCastingTest extends TestCase
     }
 
     #[RequiresPhpExtension('gmp')]
-    public function testModelsWithCustomCastsCanBeConvertedToArrays()
+    public function testModelsWithCustomCastsCanBeConvertedToArrays(): void
     {
         /** @var \Illuminate\Tests\Integration\Database\CustomCasts $model */
         $model = CustomCasts::create([
@@ -175,7 +173,7 @@ class EloquentModelCustomCastingTest extends TestCase
         ], $model->toArray());
     }
 
-    public function testModelWithCustomCastsWorkWithCustomIncrementDecrement()
+    public function testModelWithCustomCastsWorkWithCustomIncrementDecrement(): void
     {
         $model = new Member();
         $model->amount = new Euro('2');
@@ -188,7 +186,7 @@ class EloquentModelCustomCastingTest extends TestCase
         $this->assertSame('3.00', $model->amount->value);
     }
 
-    public function testModelWithCustomCastsCompareFunction()
+    public function testModelWithCustomCastsCompareFunction(): void
     {
         // Set raw attribute, this is an example of how we would receive JSON string from the database.
         // Note the spaces after the colon.
@@ -207,7 +205,7 @@ class EloquentModelCustomCastingTest extends TestCase
         $this->assertTrue($model->isDirty('document'));
     }
 
-    public function testModelWithCustomCastsUnguardedCanBeMassAssigned()
+    public function testModelWithCustomCastsUnguardedCanBeMassAssigned(): void
     {
         Person::preventSilentlyDiscardingAttributes();
 
@@ -216,7 +214,7 @@ class EloquentModelCustomCastingTest extends TestCase
         $this->assertSame('Anytown, USA', $model->address->lineTwo);
     }
 
-    public function testModelWithCustomCastsCanBeGuardedAgainstMassAssigned()
+    public function testModelWithCustomCastsCanBeGuardedAgainstMassAssigned(): void
     {
         Person::preventSilentlyDiscardingAttributes();
         $this->expectException(MassAssignmentException::class);
@@ -261,7 +259,7 @@ class AddressCast implements CastsAttributes
      * @param  array  $attributes
      * @return \Illuminate\Tests\Integration\Database\AddressModel
      */
-    public function get($model, $key, $value, $attributes)
+    public function get($model, $key, $value, $attributes): AddressModel
     {
         return new AddressModel(
             $attributes['address_line_one'],
@@ -276,7 +274,6 @@ class AddressCast implements CastsAttributes
      * @param  string  $key
      * @param  AddressModel  $value
      * @param  array  $attributes
-     * @return array
      */
     public function set($model, $key, $value, $attributes): array
     {
@@ -409,7 +406,7 @@ class Euro implements Castable
     {
     }
 
-    public static function castUsing(array $arguments)
+    public static function castUsing(array $arguments): string
     {
         return EuroCaster::class;
     }
@@ -417,7 +414,7 @@ class Euro implements Castable
 
 class EuroCaster implements CastsAttributes
 {
-    public function get($model, $key, $value, $attributes)
+    public function get($model, $key, $value, $attributes): Euro
     {
         return new Euro($value);
     }
@@ -470,7 +467,7 @@ class Person extends Model
 
 class StructuredDocumentCaster implements CastsAttributes, ComparesCastableAttributes
 {
-    public function get($model, $key, $value, $attributes)
+    public function get($model, $key, $value, $attributes): mixed
     {
         return json_decode($value);
     }
@@ -496,7 +493,7 @@ class AddressDto
 
 class AsAddress implements CastsAttributes
 {
-    public function get($model, $key, $value, $attributes)
+    public function get($model, $key, $value, $attributes): AddressDto
     {
         return new AddressDto($attributes['address_line_one'], $attributes['address_line_two']);
     }

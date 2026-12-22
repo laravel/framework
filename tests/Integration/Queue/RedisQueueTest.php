@@ -31,10 +31,7 @@ class RedisQueueTest extends TestCase
     use InteractsWithRedis, InteractsWithTime;
     use VerifiesDoubles;
 
-    /**
-     * @var \Illuminate\Queue\RedisQueue
-     */
-    private $queue;
+    private ?RedisQueue $queue = null;
 
     /**
      * @var DoubleInterface
@@ -61,7 +58,7 @@ class RedisQueueTest extends TestCase
      * @param  int  $retryAfter
      * @param  int|null  $blockFor
      */
-    private function setQueue($driver, $default = 'default', $connection = null, $retryAfter = 60, $blockFor = null)
+    private function setQueue($driver, $default = 'default', $connection = null, $retryAfter = 60, $blockFor = null): void
     {
         $this->queue = new RedisQueue($this->redis[$driver], $default, $connection, $retryAfter, $blockFor);
         $this->container = Double::for(Container::class, override: true);
@@ -966,7 +963,7 @@ class RedisQueueIntegrationTestJob
     {
     }
 
-    public function handle()
+    public function handle(): void
     {
         //
     }
@@ -979,7 +976,7 @@ class RedisQueueIntegrationTestDelayedJob
     {
     }
 
-    public function handle()
+    public function handle(): void
     {
         //
     }

@@ -72,7 +72,7 @@ class DatabaseSchemaBuilderTest extends TestCase
         $connection = Double::for(Connection::class);
         $grammar = new class($connection) extends Grammar
         {
-            public function compileColumns($schema, $table)
+            public function compileColumns($schema, $table): string
             {
                 return "columns for {$table}";
             }

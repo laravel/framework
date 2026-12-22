@@ -25,10 +25,8 @@ class DatabaseEloquentBelongsToManyLazyByIdTest extends TestCase
 
     /**
      * Setup the database schema.
-     *
-     * @return void
      */
-    public function createSchema()
+    public function createSchema(): void
     {
         $this->schema()->create('users', function ($table): void {
             $table->increments('id');
@@ -48,7 +46,7 @@ class DatabaseEloquentBelongsToManyLazyByIdTest extends TestCase
         });
     }
 
-    public function testBelongsToLazyById()
+    public function testBelongsToLazyById(): void
     {
         $this->seedData();
 

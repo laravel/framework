@@ -183,7 +183,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
     }
 
     #[DataProvider('guessedParentRelationsDataProvider')]
-    public function testGuessesInverseRelationBasedOnParent($guessedRelation)
+    public function testGuessesInverseRelationBasedOnParent(string $guessedRelation)
     {
         $related = Double::for(Model::class);
         $related->allows('isRelation')->resolves(fn ($relation): bool => $relation === $guessedRelation);
@@ -227,7 +227,7 @@ class DatabaseEloquentInverseRelationTest extends TestCase
     }
 
     #[DataProvider('guessedParentRelationsDataProvider')]
-    public function testSetsGuessedInverseRelationBasedOnParent($guessedRelation)
+    public function testSetsGuessedInverseRelationBasedOnParent(string $guessedRelation)
     {
         $related = Double::for(Model::class);
         $related->allows('isRelation')->resolves(fn ($relation): bool => $relation === $guessedRelation);
@@ -315,7 +315,7 @@ class HasInverseRelationParentStub extends Model
     protected static $unguarded = true;
     protected $primaryKey = 'id';
 
-    public function getForeignKey()
+    public function getForeignKey(): string
     {
         return 'parent_stub_id';
     }
@@ -326,7 +326,7 @@ class HasInverseRelationRelatedStub extends Model
     protected static $unguarded = true;
     protected $primaryKey = 'id';
 
-    public function getForeignKey()
+    public function getForeignKey(): string
     {
         return 'child_stub_id';
     }
@@ -350,18 +350,18 @@ class HasInverseRelationStub extends Relation
         $this->foreignKey ??= (new Stringable(class_basename($parent)))->snake()->finish('_id')->toString();
     }
 
-    public function getForeignKeyName()
+    public function getForeignKeyName(): ?string
     {
         return $this->foreignKey;
     }
 
     // None of these methods will actually be called - they're just needed to fill out `Relation`
-    public function match(array $models, Collection $results, $relation)
+    public function match(array $models, Collection $results, $relation): array
     {
         return $models;
     }
 
-    public function initRelation(array $models, $relation)
+    public function initRelation(array $models, $relation): array
     {
         return $models;
     }
@@ -371,12 +371,12 @@ class HasInverseRelationStub extends Relation
         return $this->query->get();
     }
 
-    public function addConstraints()
+    public function addConstraints(): void
     {
         //
     }
 
-    public function addEagerConstraints(array $models)
+    public function addEagerConstraints(array $models): void
     {
         //
     }

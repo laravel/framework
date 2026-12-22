@@ -39,7 +39,7 @@ class ValidationRulesTest extends TestCase
     }
 
     #[DataProvider('schemaCases')]
-    public function test_a_value_passes_or_fails_the_schema_it_was_declared_with(Closure $properties, array $data, bool $passes)
+    public function test_a_value_passes_or_fails_the_schema_it_was_declared_with(Closure $properties, array $data, bool $passes): void
     {
         $this->assertSame($passes, $this->passes($this->strict($properties), $data));
     }
@@ -97,7 +97,7 @@ class ValidationRulesTest extends TestCase
         ];
     }
 
-    public function test_an_any_of_value_passes_when_any_branch_matches()
+    public function test_an_any_of_value_passes_when_any_branch_matches(): void
     {
         $schema = $this->schema(fn ($s): array => [
             'plan' => $s->anyOf([$s->string()->enum(['Basic', 'Pro']), $s->integer()])->required(),
@@ -109,7 +109,7 @@ class ValidationRulesTest extends TestCase
         $this->assertFalse($this->passes($schema, ['plan' => null]));
     }
 
-    public function test_a_multi_type_union_passes_any_of_its_types()
+    public function test_a_multi_type_union_passes_any_of_its_types(): void
     {
         $schema = $this->schema(fn ($s): array => ['id' => $s->union(['string', 'integer'])->required()]);
 
@@ -118,7 +118,7 @@ class ValidationRulesTest extends TestCase
         $this->assertFalse($this->passes($schema, ['id' => ['a']]));
     }
 
-    public function test_property_names_with_a_dot_are_not_treated_as_nested_paths()
+    public function test_property_names_with_a_dot_are_not_treated_as_nested_paths(): void
     {
         $schema = $this->schema(fn ($s): array => ['v1.0' => $s->integer()->required()]);
 
@@ -126,7 +126,7 @@ class ValidationRulesTest extends TestCase
         $this->assertFalse($this->passes($schema, ['v1.0' => 'x']));
     }
 
-    public function test_unique_items_refuses_equal_object_items()
+    public function test_unique_items_refuses_equal_object_items(): void
     {
         $schema = $this->schema(fn ($s): array => ['rows' => $s->array()->items($s->object(['a' => $s->integer()]))->unique()->required()]);
 
@@ -134,7 +134,7 @@ class ValidationRulesTest extends TestCase
         $this->assertTrue($this->passes($schema, ['rows' => [['a' => 1], ['a' => 2]]]));
     }
 
-    public function test_an_enum_of_objects_compares_values_structurally()
+    public function test_an_enum_of_objects_compares_values_structurally(): void
     {
         $schema = $this->schema(fn ($s): array => ['point' => $s->object()->enum([['x' => 1, 'y' => 2]])->required()]);
 
@@ -142,7 +142,7 @@ class ValidationRulesTest extends TestCase
         $this->assertFalse($this->passes($schema, ['point' => ['x' => 1, 'y' => 3]]));
     }
 
-    public function test_an_any_of_value_must_also_pass_a_sibling_enum()
+    public function test_an_any_of_value_must_also_pass_a_sibling_enum(): void
     {
         $schema = $this->schema(fn ($s): array => [
             'v' => $s->anyOf([$s->string(), $s->integer()])->enum(['allowed', 7])->required(),
@@ -153,7 +153,7 @@ class ValidationRulesTest extends TestCase
         $this->assertFalse($this->passes($schema, ['v' => 'other']));
     }
 
-    public function test_an_any_of_failure_uses_the_any_of_translation()
+    public function test_an_any_of_failure_uses_the_any_of_translation(): void
     {
         $schema = $this->schema(fn ($s): array => ['v' => $s->anyOf([$s->string(), $s->integer()])->required()]);
 
@@ -162,7 +162,7 @@ class ValidationRulesTest extends TestCase
         $this->assertSame(['validation.any_of'], $validator->errors()->get('v'));
     }
 
-    public function test_numeric_property_names_keep_their_own_rules()
+    public function test_numeric_property_names_keep_their_own_rules(): void
     {
         $schema = $this->schema(fn ($s): array => ['1' => $s->string(), '2' => $s->integer()->required()]);
 
@@ -170,7 +170,7 @@ class ValidationRulesTest extends TestCase
         $this->assertTrue($this->passes($schema, [2 => 7]));
     }
 
-    public function test_a_pattern_with_an_escaped_slash_matches_a_literal_slash()
+    public function test_a_pattern_with_an_escaped_slash_matches_a_literal_slash(): void
     {
         $schema = $this->schema(fn ($s): array => ['path' => $s->string()->pattern('^a\/b$')->required()]);
 
@@ -178,7 +178,7 @@ class ValidationRulesTest extends TestCase
         $this->assertFalse($this->passes($schema, ['path' => 'a\/b']));
     }
 
-    public function test_a_pattern_with_an_escaped_backslash_before_a_slash_matches_a_backslash_and_a_slash()
+    public function test_a_pattern_with_an_escaped_backslash_before_a_slash_matches_a_backslash_and_a_slash(): void
     {
         $schema = $this->schema(fn ($s): array => ['path' => $s->string()->pattern('^a\\\\/b$')->required()]);
 
@@ -186,7 +186,7 @@ class ValidationRulesTest extends TestCase
         $this->assertFalse($this->passes($schema, ['path' => 'a/b']));
     }
 
-    public function test_a_pattern_with_an_unescaped_slash_matches_a_literal_slash()
+    public function test_a_pattern_with_an_unescaped_slash_matches_a_literal_slash(): void
     {
         $schema = $this->schema(fn ($s): array => ['path' => $s->string()->pattern('^a/b/c$')->required()]);
 
@@ -194,7 +194,7 @@ class ValidationRulesTest extends TestCase
         $this->assertFalse($this->passes($schema, ['path' => 'a-b-c']));
     }
 
-    public function test_it_accepts_a_type()
+    public function test_it_accepts_a_type(): void
     {
         $schema = JsonSchema::object(fn ($s): array => ['name' => $s->string()->required()]);
 
@@ -202,7 +202,7 @@ class ValidationRulesTest extends TestCase
         $this->assertFalse(Validator::make([], JsonSchema::rules($schema))->passes());
     }
 
-    public function test_it_keys_nested_rules_in_dot_notation()
+    public function test_it_keys_nested_rules_in_dot_notation(): void
     {
         $rules = JsonSchema::rules(JsonSchema::object(fn ($s): array => [
             'address' => $s->object(['city' => $s->string()]),
@@ -212,7 +212,7 @@ class ValidationRulesTest extends TestCase
         $this->assertSame(['address', 'address.city', 'tags', 'tags.*'], array_keys($rules));
     }
 
-    public function test_min_length()
+    public function test_min_length(): void
     {
         $schema = $this->schema(fn ($s): array => ['name' => $s->string()->min(3)->required()]);
 
@@ -220,7 +220,7 @@ class ValidationRulesTest extends TestCase
         $this->assertFalse($this->passes($schema, ['name' => 'ab']));
     }
 
-    public function test_number_minimum()
+    public function test_number_minimum(): void
     {
         $schema = $this->schema(fn ($s): array => ['ratio' => $s->number()->min(0.5)->required()]);
 
@@ -228,7 +228,7 @@ class ValidationRulesTest extends TestCase
         $this->assertFalse($this->passes($schema, ['ratio' => 0.4]));
     }
 
-    public function test_integer_maximum()
+    public function test_integer_maximum(): void
     {
         $schema = $this->schema(fn ($s): array => ['seats' => $s->integer()->max(10)->required()]);
 
@@ -236,7 +236,7 @@ class ValidationRulesTest extends TestCase
         $this->assertFalse($this->passes($schema, ['seats' => 11]));
     }
 
-    public function test_integer_multiple_of()
+    public function test_integer_multiple_of(): void
     {
         $schema = $this->schema(fn ($s): array => ['seats' => $s->integer()->multipleOf(5)->required()]);
 
@@ -244,7 +244,7 @@ class ValidationRulesTest extends TestCase
         $this->assertFalse($this->passes($schema, ['seats' => 12]));
     }
 
-    public function test_number_multiple_of()
+    public function test_number_multiple_of(): void
     {
         $schema = $this->schema(fn ($s): array => ['price' => $s->number()->multipleOf(0.25)->required()]);
 
@@ -252,7 +252,7 @@ class ValidationRulesTest extends TestCase
         $this->assertFalse($this->passes($schema, ['price' => 1.8]));
     }
 
-    public function test_min_items()
+    public function test_min_items(): void
     {
         $schema = $this->schema(fn ($s): array => ['tags' => $s->array()->items($s->string())->min(2)->required()]);
 
@@ -260,14 +260,14 @@ class ValidationRulesTest extends TestCase
         $this->assertFalse($this->passes($schema, ['tags' => ['a']]));
     }
 
-    public function test_unique_items_without_duplicates()
+    public function test_unique_items_without_duplicates(): void
     {
         $schema = $this->schema(fn ($s): array => ['tags' => $s->array()->items($s->string())->unique()->required()]);
 
         $this->assertTrue($this->passes($schema, ['tags' => ['a', 'b']]));
     }
 
-    public function test_unique_items_compares_scalar_items_strictly()
+    public function test_unique_items_compares_scalar_items_strictly(): void
     {
         $schema = $this->schema(fn ($s): array => ['codes' => $s->array()->items($s->string())->unique()->required()]);
 
@@ -276,7 +276,7 @@ class ValidationRulesTest extends TestCase
         $this->assertFalse($this->passes($schema, ['codes' => ['01', '01']]));
     }
 
-    public function test_unique_items_compares_array_items_strictly()
+    public function test_unique_items_compares_array_items_strictly(): void
     {
         $schema = ['type' => 'object', 'properties' => [
             'rows' => ['type' => 'array', 'items' => ['type' => 'object'], 'uniqueItems' => true],
@@ -287,7 +287,7 @@ class ValidationRulesTest extends TestCase
         $this->assertFalse($this->passes($schema, ['rows' => [['a' => 1, 'b' => 2], ['b' => 2, 'a' => 1]]]));
     }
 
-    public function test_an_enum_of_arrays_compares_values_strictly()
+    public function test_an_enum_of_arrays_compares_values_strictly(): void
     {
         $schema = ['type' => 'object', 'properties' => [
             'size' => ['enum' => [[10, 20], ['w' => '1', 'h' => '2']]],
@@ -299,7 +299,7 @@ class ValidationRulesTest extends TestCase
         $this->assertFalse($this->passes($schema, ['size' => ['w' => '01', 'h' => '2.0']]));
     }
 
-    public function test_a_mixed_enum_compares_scalar_values_strictly()
+    public function test_a_mixed_enum_compares_scalar_values_strictly(): void
     {
         $schema = ['type' => 'object', 'properties' => [
             'filter' => ['enum' => [['all'], true, 0, 1]],
@@ -315,7 +315,7 @@ class ValidationRulesTest extends TestCase
         $this->assertFalse($this->passes($schema, ['filter' => false]));
     }
 
-    public function test_exclusive_numeric_bounds()
+    public function test_exclusive_numeric_bounds(): void
     {
         $schema = $this->schema(fn ($s): array => ['price' => $s->number()->required()]);
         $schema['properties']['price']['exclusiveMinimum'] = 0;
@@ -328,7 +328,7 @@ class ValidationRulesTest extends TestCase
         $this->assertFalse($this->passes($schema, ['price' => -5]));
     }
 
-    public function test_integer_enum()
+    public function test_integer_enum(): void
     {
         $schema = $this->schema(fn ($s): array => ['size' => $s->integer()->enum([1, 2, 3])->required()]);
 
@@ -336,7 +336,7 @@ class ValidationRulesTest extends TestCase
         $this->assertFalse($this->passes($schema, ['size' => 4]));
     }
 
-    public function test_uuid_format()
+    public function test_uuid_format(): void
     {
         $schema = $this->schema(fn ($s): array => ['id' => $s->string()->format('uuid')->required()]);
 
@@ -344,7 +344,7 @@ class ValidationRulesTest extends TestCase
         $this->assertFalse($this->passes($schema, ['id' => 'not-a-uuid']));
     }
 
-    public function test_uri_and_url_formats()
+    public function test_uri_and_url_formats(): void
     {
         foreach (['uri', 'url'] as $format) {
             $schema = $this->schema(fn ($s): array => ['link' => $s->string()->format($format)->required()]);
@@ -354,14 +354,14 @@ class ValidationRulesTest extends TestCase
         }
     }
 
-    public function test_email_format_with_a_valid_address()
+    public function test_email_format_with_a_valid_address(): void
     {
         $schema = $this->schema(fn ($s): array => ['email' => $s->string()->format('email')->required()]);
 
         $this->assertTrue($this->passes($schema, ['email' => 'taylor@laravel.com']));
     }
 
-    public function test_date_format()
+    public function test_date_format(): void
     {
         $schema = $this->schema(fn ($s): array => ['on' => $s->string()->format('date')->required()]);
 
@@ -371,14 +371,14 @@ class ValidationRulesTest extends TestCase
         $this->assertFalse($this->passes($schema, ['on' => '2026-11-06T10:30:00Z']));
     }
 
-    public function test_unknown_format_adds_no_rule()
+    public function test_unknown_format_adds_no_rule(): void
     {
         $schema = $this->schema(fn ($s): array => ['host' => $s->string()->format('hostname')->required()]);
 
         $this->assertTrue($this->passes($schema, ['host' => 'not a hostname']));
     }
 
-    public function test_annotations_add_no_rules()
+    public function test_annotations_add_no_rules(): void
     {
         $schema = $this->schema(fn ($s): array => [
             'name' => $s->string()->title('Name')->description('The name.')->default('Taylor'),
@@ -390,7 +390,7 @@ class ValidationRulesTest extends TestCase
         $this->assertFalse($this->passes($schema, ['name' => 5]));
     }
 
-    public function test_required_nullable_rejects_missing_and_empty_string()
+    public function test_required_nullable_rejects_missing_and_empty_string(): void
     {
         $schema = $this->schema(fn ($s): array => ['note' => $s->string()->nullable()->required()]);
 
@@ -399,7 +399,7 @@ class ValidationRulesTest extends TestCase
         $this->assertTrue($this->passes($schema, ['note' => 'text']));
     }
 
-    public function test_optional_nullable_rejects_empty_string()
+    public function test_optional_nullable_rejects_empty_string(): void
     {
         $schema = $this->schema(fn ($s): array => ['note' => $s->string()->nullable()]);
 
@@ -407,14 +407,14 @@ class ValidationRulesTest extends TestCase
         $this->assertTrue($this->passes($schema, []));
     }
 
-    public function test_optional_value_rejects_null()
+    public function test_optional_value_rejects_null(): void
     {
         $schema = $this->schema(fn ($s): array => ['note' => $s->string()]);
 
         $this->assertFalse($this->passes($schema, ['note' => null]));
     }
 
-    public function test_nullable_any_of_accepts_null()
+    public function test_nullable_any_of_accepts_null(): void
     {
         $schema = $this->schema(fn ($s): array => [
             'plan' => $s->anyOf([$s->string(), $s->integer()])->nullable()->required(),
@@ -426,7 +426,7 @@ class ValidationRulesTest extends TestCase
         $this->assertFalse($this->passes($schema, []));
     }
 
-    public function test_any_of_branch_checks_nested_objects()
+    public function test_any_of_branch_checks_nested_objects(): void
     {
         $schema = $this->schema(fn ($s): array => [
             'target' => $s->anyOf([
@@ -439,7 +439,7 @@ class ValidationRulesTest extends TestCase
         $this->assertFalse($this->passes($schema, ['target' => ['email' => 'nope']]));
     }
 
-    public function test_nullable_union_accepts_null()
+    public function test_nullable_union_accepts_null(): void
     {
         $schema = $this->schema(fn ($s): array => ['id' => $s->union(['string', 'integer', 'null'])->required()]);
 
@@ -448,7 +448,7 @@ class ValidationRulesTest extends TestCase
         $this->assertFalse($this->passes($schema, ['id' => ['a']]));
     }
 
-    public function test_union_applies_type_keywords_to_each_branch()
+    public function test_union_applies_type_keywords_to_each_branch(): void
     {
         $schema = $this->schema(fn ($s): array => ['id' => $s->union(['string', 'integer'])->enum(['a', 1])->required()]);
 
@@ -457,7 +457,7 @@ class ValidationRulesTest extends TestCase
         $this->assertFalse($this->passes($schema, ['id' => 'b']));
     }
 
-    public function test_nested_object_allows_unknown_keys_unless_additional_properties_is_false()
+    public function test_nested_object_allows_unknown_keys_unless_additional_properties_is_false(): void
     {
         $open = $this->schema(fn ($s): array => ['address' => $s->object(['city' => $s->string()->required()])->required()]);
         $closed = $this->schema(fn ($s): array => ['address' => $s->object(['city' => $s->string()->required()])->withoutAdditionalProperties()->required()]);
@@ -468,7 +468,7 @@ class ValidationRulesTest extends TestCase
         $this->assertFalse($this->passes($closed, $data));
     }
 
-    public function test_array_items_are_checked_against_nested_object_schemas()
+    public function test_array_items_are_checked_against_nested_object_schemas(): void
     {
         $schema = $this->schema(fn ($s): array => ['people' => $s->array()->items($s->object(['age' => $s->integer()->min(0)->required()]))->required()]);
 
@@ -476,16 +476,16 @@ class ValidationRulesTest extends TestCase
         $this->assertFalse($this->passes($schema, ['people' => [['age' => 1], ['age' => -1]]]));
     }
 
-    public function test_a_schema_within_the_node_limit_builds_rules()
+    public function test_a_schema_within_the_node_limit_builds_rules(): void
     {
-        $schema = $this->schema(fn ($s) => array_fill(0, JsonSchema::MAX_NODES, $s->string()));
+        $schema = $this->schema(fn ($s): array => array_fill(0, JsonSchema::MAX_NODES, $s->string()));
 
         $this->assertCount(JsonSchema::MAX_NODES, JsonSchema::rules($schema));
     }
 
-    public function test_a_schema_beyond_the_node_limit_is_refused()
+    public function test_a_schema_beyond_the_node_limit_is_refused(): void
     {
-        $schema = $this->schema(fn ($s) => array_fill(0, JsonSchema::MAX_NODES + 1, $s->string()));
+        $schema = $this->schema(fn ($s): array => array_fill(0, JsonSchema::MAX_NODES + 1, $s->string()));
 
         $this->expectException(InvalidArgumentException::class);
         $this->expectExceptionMessage('it expands beyond ['.JsonSchema::MAX_NODES.'] fragments');

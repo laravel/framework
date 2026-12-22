@@ -9,18 +9,14 @@ use function count;
 class DatabaseTransactionsManager extends BaseManager
 {
     /**
-     * The names of the connections transacting during tests.
-     */
-    protected array $connectionsTransacting;
-
-    /**
      * Create a new database transaction manager instance.
+     *
+     * @param  array  $connectionsTransacting  The names of the connections transacting during tests.
      */
-    public function __construct(array $connectionsTransacting)
-    {
+    public function __construct(
+        protected array $connectionsTransacting,
+    ) {
         parent::__construct();
-
-        $this->connectionsTransacting = $connectionsTransacting;
     }
 
     /**

@@ -24,7 +24,7 @@ class NotificationMailMessageTest extends TestCase
         }
     }
 
-    public function testTemplate()
+    public function testTemplate(): void
     {
         $message = new MailMessage;
 
@@ -35,7 +35,7 @@ class NotificationMailMessageTest extends TestCase
         $this->assertSame('notifications::foo', $message->markdown);
     }
 
-    public function testHtmlAndPlainView()
+    public function testHtmlAndPlainView(): void
     {
         $message = new MailMessage;
 
@@ -51,7 +51,7 @@ class NotificationMailMessageTest extends TestCase
         $this->assertSame(['foo' => 'bar'], $message->viewData);
     }
 
-    public function testHtmlView()
+    public function testHtmlView(): void
     {
         $message = new MailMessage;
 
@@ -66,7 +66,7 @@ class NotificationMailMessageTest extends TestCase
         $this->assertSame(['foo' => 'bar'], $message->viewData);
     }
 
-    public function testPlainView()
+    public function testPlainView(): void
     {
         $message = new MailMessage;
 
@@ -81,7 +81,7 @@ class NotificationMailMessageTest extends TestCase
         $this->assertSame(['foo' => 'bar'], $message->viewData);
     }
 
-    public function testCcIsSetCorrectly()
+    public function testCcIsSetCorrectly(): void
     {
         $message = new MailMessage;
         $message->cc('test@example.com');
@@ -110,7 +110,7 @@ class NotificationMailMessageTest extends TestCase
         ], $message->cc);
     }
 
-    public function testBccIsSetCorrectly()
+    public function testBccIsSetCorrectly(): void
     {
         $message = new MailMessage;
         $message->bcc('test@example.com');
@@ -139,7 +139,7 @@ class NotificationMailMessageTest extends TestCase
         ], $message->bcc);
     }
 
-    public function testReplyToIsSetCorrectly()
+    public function testReplyToIsSetCorrectly(): void
     {
         $message = new MailMessage;
         $message->replyTo('test@example.com');
@@ -168,7 +168,7 @@ class NotificationMailMessageTest extends TestCase
         ], $message->replyTo);
     }
 
-    public function testMetadataIsSetCorrectly()
+    public function testMetadataIsSetCorrectly(): void
     {
         $message = new MailMessage;
         $message->metadata('origin', 'test-suite');
@@ -180,7 +180,7 @@ class NotificationMailMessageTest extends TestCase
         $this->assertSame(1, $message->metadata['user_id']);
     }
 
-    public function testTagIsSetCorrectly()
+    public function testTagIsSetCorrectly(): void
     {
         $message = new MailMessage;
         $message->tag('test');
@@ -188,7 +188,7 @@ class NotificationMailMessageTest extends TestCase
         $this->assertContains('test', $message->tags);
     }
 
-    public function testCallbackIsSetCorrectly()
+    public function testCallbackIsSetCorrectly(): void
     {
         $callback = function (): void {
             //
@@ -200,7 +200,7 @@ class NotificationMailMessageTest extends TestCase
         $this->assertSame([$callback], $message->callbacks);
     }
 
-    public function testWhenCallback()
+    public function testWhenCallback(): void
     {
         $callback = function (MailMessage $mailMessage, $condition): void {
             $this->assertTrue($condition);
@@ -217,7 +217,7 @@ class NotificationMailMessageTest extends TestCase
         $this->assertSame([], $message->cc);
     }
 
-    public function testWhenCallbackWithReturn()
+    public function testWhenCallbackWithReturn(): void
     {
         $callback = function (MailMessage $mailMessage, $condition) {
             $this->assertTrue($condition);
@@ -236,7 +236,7 @@ class NotificationMailMessageTest extends TestCase
         $this->assertSame([['bcc@example.com', null]], $message->bcc);
     }
 
-    public function testWhenCallbackWithDefault()
+    public function testWhenCallbackWithDefault(): void
     {
         $callback = function (MailMessage $mailMessage, $condition): void {
             $this->assertSame('truthy', $condition);
@@ -259,7 +259,7 @@ class NotificationMailMessageTest extends TestCase
         $this->assertSame([['zero@example.com', null]], $message->cc);
     }
 
-    public function testUnlessCallback()
+    public function testUnlessCallback(): void
     {
         $callback = function (MailMessage $mailMessage, $condition): void {
             $this->assertFalse($condition);
@@ -276,7 +276,7 @@ class NotificationMailMessageTest extends TestCase
         $this->assertSame([], $message->cc);
     }
 
-    public function testUnlessCallbackWithReturn()
+    public function testUnlessCallbackWithReturn(): void
     {
         $callback = function (MailMessage $mailMessage, $condition) {
             $this->assertFalse($condition);
@@ -295,7 +295,7 @@ class NotificationMailMessageTest extends TestCase
         $this->assertSame([['bcc@example.com', null]], $message->bcc);
     }
 
-    public function testUnlessCallbackWithDefault()
+    public function testUnlessCallbackWithDefault(): void
     {
         $callback = function (MailMessage $mailMessage, $condition): void {
             $this->assertEquals(0, $condition);
@@ -318,7 +318,7 @@ class NotificationMailMessageTest extends TestCase
         $this->assertSame([['truthy@example.com', null]], $message->cc);
     }
 
-    public function testItAttachesFilesFromStorage()
+    public function testItAttachesFilesFromStorage(): void
     {
         $this->bootstrapFilesystem();
 
@@ -332,7 +332,7 @@ class NotificationMailMessageTest extends TestCase
         $this->assertSame('pdf content', $message->rawAttachments[0]['data']);
     }
 
-    public function testItAttachesFilesFromStorageDisk()
+    public function testItAttachesFilesFromStorageDisk(): void
     {
         $this->bootstrapFilesystem();
 
@@ -349,7 +349,7 @@ class NotificationMailMessageTest extends TestCase
         $this->assertSame('text/plain', $message->rawAttachments[0]['options']['mime']);
     }
 
-    public function testItAttachesFilesViaAttachableContractFromPath()
+    public function testItAttachesFilesViaAttachableContractFromPath(): void
     {
         $message = new MailMessage;
 
@@ -370,7 +370,7 @@ class NotificationMailMessageTest extends TestCase
         ], $message->attachments[0]);
     }
 
-    public function testItAttachesFilesViaAttachableContractFromData()
+    public function testItAttachesFilesViaAttachableContractFromData(): void
     {
         $mailMessage = new MailMessage();
 
@@ -391,7 +391,7 @@ class NotificationMailMessageTest extends TestCase
         ], $mailMessage->rawAttachments[0]);
     }
 
-    public function testItAttachesManyFiles()
+    public function testItAttachesManyFiles(): void
     {
         $mailMessage = new MailMessage();
         $attachable = new class() implements Attachable

@@ -202,6 +202,15 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
     protected static $traitInitializers = [];
 
     /**
+     * The resolved boot and initialize methods for each model.
+     *
+     * A class's methods cannot change at runtime, so these survive clearing the booted models.
+     *
+     * @var array<class-string<self>, array{boot: list<\ReflectionMethod>, initialize: list<string>}>
+     */
+    protected static $traitMethods = [];
+
+    /**
      * The array of global scopes on the model.
      *
      * @var array
@@ -309,6 +318,8 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
     /**
      * Cache of resolved class attributes.
      *
+     * A class's attributes cannot change at runtime, so these survive clearing the booted models.
+     *
      * @var array<class-string<self>, array<class-string, mixed>>
      */
     protected static array $classAttributes = [];
@@ -407,32 +418,47 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
     {
         $class = static::class;
 
-        $booted = [];
+        $methods = static::$traitMethods[$class] ??= static::resolveTraitMethods();
 
-        static::$traitInitializers[$class] = [];
+        static::$traitInitializers[$class] = $methods['initialize'];
 
-        $uses = class_uses_recursive($class);
+        foreach ($methods['boot'] as $method) {
+            $method->invoke(null);
+        }
+    }
 
-        $conventionalBootMethods = array_map(static fn ($trait): string => 'boot'.class_basename($trait), $uses);
-        $conventionalInitMethods = array_map(static fn ($trait): string => 'initialize'.class_basename($trait), $uses);
+    /**
+     * Resolve the boot and initialize methods of the model's traits.
+     *
+     * @return array{boot: list<\ReflectionMethod>, initialize: list<string>}
+     */
+    protected static function resolveTraitMethods()
+    {
+        $uses = class_uses_recursive(static::class);
 
-        foreach ((new ReflectionClass($class))->getMethods() as $method) {
-            if (! in_array($method->getName(), $booted) &&
+        $conventionalBootMethods = array_flip(array_map(static fn ($trait): string => 'boot'.class_basename($trait), $uses));
+        $conventionalInitMethods = array_flip(array_map(static fn ($trait): string => 'initialize'.class_basename($trait), $uses));
+
+        $boot = [];
+        $initialize = [];
+
+        foreach ((new ReflectionClass(static::class))->getMethods() as $method) {
+            $name = $method->getName();
+
+            if (! isset($boot[$name]) &&
                 $method->isStatic() &&
-                (in_array($method->getName(), $conventionalBootMethods) ||
+                (isset($conventionalBootMethods[$name]) ||
                 $method->getAttributes(Boot::class) !== [])) {
-                $method->invoke(null);
-
-                $booted[] = $method->getName();
+                $boot[$name] = $method;
             }
 
-            if (in_array($method->getName(), $conventionalInitMethods) ||
+            if (isset($conventionalInitMethods[$name]) ||
                 $method->getAttributes(Initialize::class) !== []) {
-                static::$traitInitializers[$class][] = $method->getName();
+                $initialize[$name] = $name;
             }
         }
 
-        static::$traitInitializers[$class] = array_unique(static::$traitInitializers[$class]);
+        return ['boot' => array_values($boot), 'initialize' => array_values($initialize)];
     }
 
     /**
@@ -542,7 +568,6 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
     {
         static::$booted = [];
         static::$bootedCallbacks = [];
-        static::$classAttributes = [];
         static::$globalScopes = [];
     }
 
@@ -1643,8 +1668,10 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
         // table from the database. Not all tables have to be incrementing though.
         $attributes = $this->getAttributesForInsert();
 
+        $refreshed = false;
+
         if ($this->getIncrementing()) {
-            $this->insertAndSetId($query, $attributes);
+            $refreshed = $this->insertAndSetId($query, $attributes) === true;
         }
 
         // If the table isn't incrementing we'll simply insert these attributes as they
@@ -1665,7 +1692,9 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
 
         $this->wasRecentlyCreated = true;
 
-        $this->refreshSavedAttributes();
+        if (! $refreshed) {
+            $this->refreshSavedAttributes();
+        }
 
         $this->fireModelEvent('created', false);
 
@@ -1725,15 +1754,31 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
     /**
      * Insert the given attributes and set the ID on the model.
      *
+     * Returns true when the refreshed attributes were also set from the insert.
+     *
      * @param  \Illuminate\Database\Eloquent\Builder<static>  $query
      * @param  array<string, mixed>  $attributes
-     * @return void
+     * @return bool
      */
     protected function insertAndSetId(Builder $query, $attributes)
     {
-        $id = $query->insertGetId($attributes, $keyName = $this->getKeyName());
+        $keyName = $this->getKeyName();
 
-        $this->setAttribute($keyName, $id);
+        if ($this->refreshes === [] || ! $query->getQuery()->getGrammar()->supportsInsertReturning()) {
+            $this->setAttribute($keyName, $query->insertGetId($attributes, $keyName));
+
+            return false;
+        }
+
+        $result = (array) $query->toBase()->insertReturning($attributes, [$keyName, ...$this->refreshes])->first();
+
+        $id = $result[$keyName];
+
+        $this->setAttribute($keyName, is_numeric($id) ? (int) $id : $id);
+
+        $this->setRawAttributes(array_replace($this->getAttributes(), Arr::except($result, $keyName)));
+
+        return true;
     }
 
     /**
@@ -2028,7 +2073,6 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
     /**
      * Create a new pivot model instance.
      *
-     * @param  \Illuminate\Database\Eloquent\Model  $parent
      * @param  array<string, mixed>  $attributes
      * @param  string  $table
      * @param  bool  $exists
@@ -2330,7 +2374,6 @@ abstract class Model implements Arrayable, ArrayAccess, CanBeEscapedWhenCastToSt
     /**
      * Set the connection resolver instance.
      *
-     * @param  \Illuminate\Database\ConnectionResolverInterface  $resolver
      * @return void
      */
     public static function setConnectionResolver(Resolver $resolver)

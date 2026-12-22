@@ -9,7 +9,7 @@ use PHPUnit\Framework\TestCase;
 
 class PhpRedisClusterConnectionTest extends TestCase
 {
-    public function testItScansStartingFromTheFirstMaster()
+    public function testItScansStartingFromTheFirstMaster(): void
     {
         $client = (new FakeRedisCluster([['127.0.0.1', '6379']]))->willScan(['key']);
 
@@ -18,7 +18,7 @@ class PhpRedisClusterConnectionTest extends TestCase
         $this->assertSame([[0, ['127.0.0.1', '6379'], '*', 10]], $client->scans);
     }
 
-    public function testItScansUsingOptionNode()
+    public function testItScansUsingOptionNode(): void
     {
         $client = (new FakeRedisCluster([]))->willScan(['key']);
 
@@ -28,7 +28,7 @@ class PhpRedisClusterConnectionTest extends TestCase
         $this->assertSame(0, $client->mastersRequested);
     }
 
-    public function testItThrowsExceptionWithoutNodes()
+    public function testItThrowsExceptionWithoutNodes(): void
     {
         $client = new FakeRedisCluster([]);
 
@@ -41,7 +41,7 @@ class PhpRedisClusterConnectionTest extends TestCase
         }
     }
 
-    public function testItReturnsFalseWhenCursorIsZeroAndResultIsEmpty()
+    public function testItReturnsFalseWhenCursorIsZeroAndResultIsEmpty(): void
     {
         $client = (new FakeRedisCluster([['127.0.0.1', '6379']]))->willScan(false);
 
@@ -50,7 +50,7 @@ class PhpRedisClusterConnectionTest extends TestCase
         $this->assertSame([[0, ['127.0.0.1', '6379'], '*', 10]], $client->scans);
     }
 
-    public function testItFlushesAllMasterNodes()
+    public function testItFlushesAllMasterNodes(): void
     {
         $client = new FakeRedisCluster([['127.0.0.1', '6379'], ['127.0.0.2', '6379']]);
 
@@ -62,7 +62,7 @@ class PhpRedisClusterConnectionTest extends TestCase
         ], $client->commands);
     }
 
-    public function testItFlushesAllMasterNodesAsync()
+    public function testItFlushesAllMasterNodesAsync(): void
     {
         $client = new FakeRedisCluster([['127.0.0.1', '6379'], ['127.0.0.2', '6379']]);
 
@@ -74,7 +74,7 @@ class PhpRedisClusterConnectionTest extends TestCase
         ], $client->commands);
     }
 
-    public function testItScansEveryMasterInTurn()
+    public function testItScansEveryMasterInTurn(): void
     {
         $masters = [['127.0.0.1', '6379'], ['127.0.0.2', '6379'], ['127.0.0.3', '6379']];
 
@@ -95,7 +95,7 @@ class PhpRedisClusterConnectionTest extends TestCase
         );
     }
 
-    public function testItResumesAMasterFromTheEncodedCursor()
+    public function testItResumesAMasterFromTheEncodedCursor(): void
     {
         $masters = [['127.0.0.1', '6379']];
 
@@ -111,7 +111,7 @@ class PhpRedisClusterConnectionTest extends TestCase
         $this->assertSame([0, 42], array_column($client->scans, 0));
     }
 
-    public function testItKeepsScanningWhenAMasterReturnsNoKeys()
+    public function testItKeepsScanningWhenAMasterReturnsNoKeys(): void
     {
         $masters = [['127.0.0.1', '6379'], ['127.0.0.2', '6379']];
 
@@ -122,7 +122,7 @@ class PhpRedisClusterConnectionTest extends TestCase
         $this->assertSame([$masters[0], $masters[1]], array_column($client->scans, 1));
     }
 
-    public function testItPreservesLargeStringCursors()
+    public function testItPreservesLargeStringCursors(): void
     {
         $master = ['127.0.0.1', '6379'];
         $largeCursor = '18446744073709551615';
@@ -137,7 +137,7 @@ class PhpRedisClusterConnectionTest extends TestCase
         $this->assertSame([null, $largeCursor], array_column($client->scans, 0));
     }
 
-    public function testItKeepsNodeAffinityWhenMastersAreReordered()
+    public function testItKeepsNodeAffinityWhenMastersAreReordered(): void
     {
         $masters = [['127.0.0.1', '6379'], ['127.0.0.2', '6379']];
 
@@ -152,7 +152,7 @@ class PhpRedisClusterConnectionTest extends TestCase
         $this->assertSame(2, $client->mastersRequested);
     }
 
-    public function testItContinuesWithAnotherMasterWhenTheCurrentMasterDisappears()
+    public function testItContinuesWithAnotherMasterWhenTheCurrentMasterDisappears(): void
     {
         $masters = [['127.0.0.1', '6379'], ['127.0.0.2', '6379']];
 

@@ -22,7 +22,7 @@ class CallQueuedClosure implements ShouldQueue
      *
      * @var string|null
      */
-    public $name = null;
+    public $name;
 
     /**
      * The callbacks that should be executed on failure.

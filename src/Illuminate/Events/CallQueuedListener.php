@@ -266,8 +266,6 @@ class CallQueuedListener implements ShouldQueue
 
     /**
      * Prepare the instance for cloning.
-     *
-     * @return void
      */
     public function __clone()
     {

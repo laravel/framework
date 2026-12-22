@@ -86,11 +86,7 @@ class KeyGenerateCommand extends Command
             return false;
         }
 
-        if (! $this->writeNewEnvironmentFileWith($key)) {
-            return false;
-        }
-
-        return true;
+        return (bool) $this->writeNewEnvironmentFileWith($key);
     }
 
     /**

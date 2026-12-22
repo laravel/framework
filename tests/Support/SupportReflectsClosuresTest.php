@@ -9,9 +9,9 @@ use RuntimeException;
 
 class SupportReflectsClosuresTest extends TestCase
 {
-    public function testReflectsClosures()
+    public function testReflectsClosures(): void
     {
-        $this->assertParameterTypes([ExampleParameter::class], function (ExampleParameter $one) {
+        $this->assertParameterTypes([ExampleParameter::class], function (ExampleParameter $one): never {
             // assert the Closure isn't actually executed
             throw new RuntimeException;
         });
@@ -38,7 +38,7 @@ class SupportReflectsClosuresTest extends TestCase
         });
     }
 
-    public function testItReturnsTheFirstParameterType()
+    public function testItReturnsTheFirstParameterType(): void
     {
         $type = ReflectsClosuresClass::reflectFirst(function (ExampleParameter $a): void {
             //
@@ -47,7 +47,7 @@ class SupportReflectsClosuresTest extends TestCase
         $this->assertInstanceOf($type, new ExampleParameter);
     }
 
-    public function testItThrowsWhenNoParameters()
+    public function testItThrowsWhenNoParameters(): void
     {
         $this->expectException(RuntimeException::class);
 
@@ -56,7 +56,7 @@ class SupportReflectsClosuresTest extends TestCase
         });
     }
 
-    public function testItThrowsWhenNoFirstParameterType()
+    public function testItThrowsWhenNoFirstParameterType(): void
     {
         $this->expectException(RuntimeException::class);
 
@@ -65,7 +65,7 @@ class SupportReflectsClosuresTest extends TestCase
         });
     }
 
-    public function testItWorksWithUnionTypes()
+    public function testItWorksWithUnionTypes(): void
     {
         $types = ReflectsClosuresClass::reflectFirstAll(function (ExampleParameter $a, $b): void {
             //
@@ -85,20 +85,20 @@ class SupportReflectsClosuresTest extends TestCase
         ], $types);
     }
 
-    public function testItWorksWithUnionTypesWithNoTypeHints()
+    public function testItWorksWithUnionTypesWithNoTypeHints(): void
     {
         $this->expectException(RuntimeException::class);
 
-        $types = ReflectsClosuresClass::reflectFirstAll(function ($a, $b): void {
+        ReflectsClosuresClass::reflectFirstAll(function ($a, $b): void {
             //
         });
     }
 
-    public function testItWorksWithUnionTypesWithNoArguments()
+    public function testItWorksWithUnionTypesWithNoArguments(): void
     {
         $this->expectException(RuntimeException::class);
 
-        $types = ReflectsClosuresClass::reflectFirstAll(function (): void {
+        ReflectsClosuresClass::reflectFirstAll(function (): void {
             //
         });
     }
@@ -163,7 +163,7 @@ class SupportReflectsClosuresTest extends TestCase
         );
     }
 
-    private function assertParameterTypes($expected, $closure)
+    private function assertParameterTypes(array $expected, $closure): void
     {
         $types = ReflectsClosuresClass::reflect($closure);
 
@@ -175,7 +175,7 @@ class ReflectsClosuresClass
 {
     use ReflectsClosures;
 
-    public static function reflect($closure)
+    public static function reflect($closure): array
     {
         return array_values((new static)->closureParameterTypes($closure));
     }

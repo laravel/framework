@@ -157,7 +157,7 @@ class DatabaseEloquentRelationshipsTest extends TestCase
                 return $this->through('car')->has('owner');
             }
 
-            public function getTable()
+            public function getTable(): string
             {
                 return 'stringy_mechanics';
             }
@@ -186,7 +186,7 @@ class DatabaseEloquentRelationshipsTest extends TestCase
                 return $this->through('environments')->has('deployments');
             }
 
-            public function getTable()
+            public function getTable(): string
             {
                 return 'stringy_projects';
             }
@@ -218,7 +218,7 @@ class DatabaseEloquentRelationshipsTest extends TestCase
                 return $this->throughCar()->hasOwner();
             }
 
-            public function getTable()
+            public function getTable(): string
             {
                 return 'higher_mechanics';
             }
@@ -247,7 +247,7 @@ class DatabaseEloquentRelationshipsTest extends TestCase
                 return $this->throughEnvironments()->hasDeployments();
             }
 
-            public function getTable()
+            public function getTable(): string
             {
                 return 'higher_projects';
             }
@@ -330,57 +330,57 @@ class Post extends Model
 
 class CustomPost extends Post
 {
-    protected function newBelongsTo(Builder $query, Model $child, $foreignKey, $ownerKey, $relation)
+    protected function newBelongsTo(Builder $query, Model $child, $foreignKey, $ownerKey, $relation): CustomBelongsTo
     {
         return new CustomBelongsTo($query, $child, $foreignKey, $ownerKey, $relation);
     }
 
-    protected function newHasMany(Builder $query, Model $parent, $foreignKey, $localKey)
+    protected function newHasMany(Builder $query, Model $parent, $foreignKey, $localKey): CustomHasMany
     {
         return new CustomHasMany($query, $parent, $foreignKey, $localKey);
     }
 
-    protected function newHasOne(Builder $query, Model $parent, $foreignKey, $localKey)
+    protected function newHasOne(Builder $query, Model $parent, $foreignKey, $localKey): CustomHasOne
     {
         return new CustomHasOne($query, $parent, $foreignKey, $localKey);
     }
 
-    protected function newMorphOne(Builder $query, Model $parent, $type, $id, $localKey)
+    protected function newMorphOne(Builder $query, Model $parent, $type, $id, $localKey): CustomMorphOne
     {
         return new CustomMorphOne($query, $parent, $type, $id, $localKey);
     }
 
-    protected function newMorphMany(Builder $query, Model $parent, $type, $id, $localKey)
+    protected function newMorphMany(Builder $query, Model $parent, $type, $id, $localKey): CustomMorphMany
     {
         return new CustomMorphMany($query, $parent, $type, $id, $localKey);
     }
 
     protected function newBelongsToMany(Builder $query, Model $parent, $table, $foreignPivotKey, $relatedPivotKey,
         $parentKey, $relatedKey, $relationName = null
-    ) {
+    ): CustomBelongsToMany {
         return new CustomBelongsToMany($query, $parent, $table, $foreignPivotKey, $relatedPivotKey, $parentKey, $relatedKey, $relationName);
     }
 
     protected function newHasManyThrough(Builder $query, Model $farParent, Model $throughParent, $firstKey,
         $secondKey, $localKey, $secondLocalKey
-    ) {
+    ): CustomHasManyThrough {
         return new CustomHasManyThrough($query, $farParent, $throughParent, $firstKey, $secondKey, $localKey, $secondLocalKey);
     }
 
     protected function newHasOneThrough(Builder $query, Model $farParent, Model $throughParent, $firstKey,
         $secondKey, $localKey, $secondLocalKey
-    ) {
+    ): CustomHasOneThrough {
         return new CustomHasOneThrough($query, $farParent, $throughParent, $firstKey, $secondKey, $localKey, $secondLocalKey);
     }
 
     protected function newMorphToMany(Builder $query, Model $parent, $name, $table, $foreignPivotKey,
-        $relatedPivotKey, $parentKey, $relatedKey, $relationName = null, $inverse = false)
+        $relatedPivotKey, $parentKey, $relatedKey, $relationName = null, $inverse = false): CustomMorphToMany
     {
         return new CustomMorphToMany($query, $parent, $name, $table, $foreignPivotKey, $relatedPivotKey, $parentKey, $relatedKey,
             $relationName, $inverse);
     }
 
-    protected function newMorphTo(Builder $query, Model $parent, $foreignKey, $ownerKey, $type, $relation)
+    protected function newMorphTo(Builder $query, Model $parent, $foreignKey, $ownerKey, $type, $relation): CustomMorphTo
     {
         return new CustomMorphTo($query, $parent, $foreignKey, $ownerKey, $type, $relation);
     }

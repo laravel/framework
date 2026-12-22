@@ -234,9 +234,9 @@ class NotificationChannelManagerTest extends TestCase
         $manager->extend('test', function () {
             return new class
             {
-                private $count = 0;
+                private int $count = 0;
 
-                public function send($notifiable, Notification $notification)
+                public function send($notifiable, Notification $notification): void
                 {
                     if ($this->count > 1) {
                         throw new \Exception();
@@ -611,7 +611,7 @@ class NotificationChannelManagerTestCancelledNotification extends Notification
         return $this->line('test')->action('Text', 'url');
     }
 
-    public function shouldSend($notifiable, $channel)
+    public function shouldSend($notifiable, $channel): bool
     {
         return false;
     }
@@ -629,7 +629,7 @@ class NotificationChannelManagerTestNotCancelledNotification extends Notificatio
         return $this->line('test')->action('Text', 'url');
     }
 
-    public function shouldSend($notifiable, $channel)
+    public function shouldSend($notifiable, $channel): bool
     {
         return true;
     }
@@ -639,7 +639,7 @@ class NotificationChannelManagerTestQueuedNotification extends Notification impl
 {
     use Queueable;
 
-    public function via()
+    public function via(): array
     {
         return ['test'];
     }
@@ -654,7 +654,7 @@ class NotificationChannelManagerTestQueuedNotificationWithTwoChannels extends No
 {
     use Queueable;
 
-    public function via()
+    public function via(): array
     {
         return ['test', 'test2'];
     }
@@ -669,7 +669,7 @@ class NotificationChannelManagerTestQueuedNotificationWithMessageGroupMethod ext
 {
     use Queueable;
 
-    public function via()
+    public function via(): array
     {
         return ['test', 'test2'];
     }
@@ -679,7 +679,7 @@ class NotificationChannelManagerTestQueuedNotificationWithMessageGroupMethod ext
         return $this->line('test')->action('Text', 'url');
     }
 
-    public function messageGroup()
+    public function messageGroup(): string
     {
         return 'group-1';
     }
@@ -689,7 +689,7 @@ class NotificationChannelManagerTestQueuedNotificationWithMessageGroups extends 
 {
     use Queueable;
 
-    public function via()
+    public function via(): array
     {
         return ['test', 'test2'];
     }
@@ -718,7 +718,7 @@ class NotificationChannelManagerTestQueuedNotificationWithDeduplicators extends 
         'test2' => 'deduplication-id-2',
     ];
 
-    public function via()
+    public function via(): array
     {
         return ['test', 'test2'];
     }
@@ -742,7 +742,7 @@ class NotificationChannelManagerTestQueuedNotificationWithDeduplicationId extend
 {
     use Queueable;
 
-    public function via()
+    public function via(): array
     {
         return ['test', 'test2'];
     }
@@ -752,7 +752,7 @@ class NotificationChannelManagerTestQueuedNotificationWithDeduplicationId extend
         return $this->line('test')->action('Text', 'url');
     }
 
-    public function deduplicationId($payload, $queue)
+    public function deduplicationId($payload, $queue): string
     {
         return 'deduplication-id-1';
     }
@@ -769,7 +769,7 @@ class NotificationChannelManagerWithAfterSendingMethodNotification extends Notif
         return ['test'];
     }
 
-    public function afterSending($notifiable, $channel, $response)
+    public function afterSending($notifiable, $channel, $response): void
     {
         static::$afterSendingNotifiable = $notifiable;
         static::$afterSendingChannel = $channel;
@@ -785,7 +785,7 @@ enum NotificationChannelManagerTestChannelEnum: string
 
 class NotificationChannelManagerTestCustomChannel
 {
-    public function send($notifiable, $notification)
+    public function send($notifiable, $notification): void
     {
         //
     }

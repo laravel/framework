@@ -16,6 +16,7 @@ use Illuminate\Support\Traits\Macroable;
 
 use function in_array;
 use function is_array;
+use function is_int;
 use function is_null;
 
 /**
@@ -366,9 +367,17 @@ abstract class Relation implements BuilderContract
      */
     protected function getKeys(array $models, $key = null)
     {
-        return (new BaseCollection($models))->map(function ($value) use ($key) {
+        $keys = (new BaseCollection($models))->map(function ($value) use ($key) {
             return $key ? $value->getAttribute($key) : $value->getKey();
-        })->values()->unique(null, true)->sort()->all();
+        })->values();
+
+        if (array_all($keys->all(), fn ($key) => is_int($key))) {
+            $keys = new BaseCollection(array_unique($keys->all(), SORT_STRING));
+        } else {
+            $keys = $keys->unique(null, true);
+        }
+
+        return $keys->sort()->all();
     }
 
     /**
@@ -651,8 +660,6 @@ abstract class Relation implements BuilderContract
 
     /**
      * Force a clone of the underlying query builder when cloning.
-     *
-     * @return void
      */
     public function __clone()
     {

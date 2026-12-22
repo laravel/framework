@@ -15,10 +15,8 @@ class Post extends Model
 
     /**
      * Return whether the post is published.
-     *
-     * @return bool
      */
-    public function getIsPublishedAttribute()
+    public function getIsPublishedAttribute(): bool
     {
         return true;
     }

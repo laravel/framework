@@ -301,7 +301,7 @@ class BroadcasterTest extends TestCase
 
     public function testUserAuthenticationWithInvalidUser()
     {
-        $this->broadcaster->resolveAuthenticatedUserUsing(function ($request) {
+        $this->broadcaster->resolveAuthenticatedUserUsing(function ($request): null {
             return null;
         });
 
@@ -316,7 +316,7 @@ class BroadcasterTest extends TestCase
     }
 
     #[DataProvider('channelNameMatchPatternProvider')]
-    public function testChannelNameMatchPattern($channel, $pattern, $shouldMatch)
+    public function testChannelNameMatchPattern(string $channel, string $pattern, bool $shouldMatch)
     {
         $this->assertEquals($shouldMatch, $this->broadcaster->channelNameMatchesPattern($channel, $pattern));
     }
@@ -343,17 +343,17 @@ class BroadcasterTest extends TestCase
 
 class FakeBroadcaster extends Broadcaster
 {
-    public function auth($request)
+    public function auth($request): void
     {
         //
     }
 
-    public function validAuthenticationResponse($request, $result)
+    public function validAuthenticationResponse($request, $result): void
     {
         //
     }
 
-    public function broadcast(array $channels, $event, array $payload = [])
+    public function broadcast(array $channels, $event, array $payload = []): void
     {
         //
     }
@@ -381,7 +381,7 @@ class FakeBroadcaster extends Broadcaster
 
 class BroadcasterTestEloquentModelStub extends Model
 {
-    public function getRouteKeyName()
+    public function getRouteKeyName(): string
     {
         return 'id';
     }
@@ -393,7 +393,7 @@ class BroadcasterTestEloquentModelStub extends Model
         return $this;
     }
 
-    public function first()
+    public function first(): string
     {
         return "model.{$this->value}.instance";
     }
@@ -401,7 +401,7 @@ class BroadcasterTestEloquentModelStub extends Model
 
 class BroadcasterTestEloquentModelNotFoundStub extends Model
 {
-    public function getRouteKeyName()
+    public function getRouteKeyName(): string
     {
         return 'id';
     }
@@ -413,7 +413,7 @@ class BroadcasterTestEloquentModelNotFoundStub extends Model
         return $this;
     }
 
-    public function first()
+    public function first(): void
     {
         //
     }
@@ -421,7 +421,7 @@ class BroadcasterTestEloquentModelNotFoundStub extends Model
 
 class DummyBroadcastingChannel
 {
-    public function join($user, BroadcasterTestEloquentModelStub $model, $nonModel)
+    public function join($user, BroadcasterTestEloquentModelStub $model, $nonModel): void
     {
         //
     }

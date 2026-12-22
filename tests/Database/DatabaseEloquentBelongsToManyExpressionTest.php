@@ -59,7 +59,7 @@ class DatabaseEloquentBelongsToManyExpressionTest extends TestCase
         $post = DatabaseEloquentBelongsToManyExpressionTestTestPost::query()->firstOrFail();
         DatabaseEloquentBelongsToManyExpressionTestTestTag::addGlobalScope(
             'default',
-            static fn () => throw new Exception('Default global scope.')
+            static fn (): never => throw new Exception('Default global scope.')
         );
 
         $this->expectExceptionObject(new Exception('Default global scope.'));
@@ -72,7 +72,7 @@ class DatabaseEloquentBelongsToManyExpressionTest extends TestCase
         $post = DatabaseEloquentBelongsToManyExpressionTestTestPost::query()->firstOrFail();
         DatabaseEloquentBelongsToManyExpressionTestTestTag::addGlobalScope(
             'default',
-            static fn () => throw new Exception('Default global scope.')
+            static fn (): never => throw new Exception('Default global scope.')
         );
 
         $this->assertNotEmpty($post->tags()->withoutGlobalScopes()->get());
@@ -80,10 +80,8 @@ class DatabaseEloquentBelongsToManyExpressionTest extends TestCase
 
     /**
      * Setup the database schema.
-     *
-     * @return void
      */
-    public function createSchema()
+    public function createSchema(): void
     {
         $this->schema()->create('posts', fn (Blueprint $t) => $t->id());
         $this->schema()->create('tags', fn (Blueprint $t) => $t->id());

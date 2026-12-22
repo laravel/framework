@@ -855,7 +855,7 @@ class MailMailableTest extends TestCase
         $this->stubMailer();
         $mailable = new class extends Mailable
         {
-            public function envelope()
+            public function envelope(): Envelope
             {
                 return new Envelope();
             }
@@ -1055,7 +1055,7 @@ class MailMailableTest extends TestCase
 
         $mailable = new class() extends Mailable
         {
-            public function build()
+            public function build(): void
             {
                 //
             }
@@ -1065,7 +1065,7 @@ class MailMailableTest extends TestCase
 
         $mailableWithAttachment = new class() extends Mailable
         {
-            public function build()
+            public function build(): void
             {
                 $this->attach('/path/to/foo.jpg');
             }
@@ -1085,7 +1085,7 @@ class MailMailableTest extends TestCase
 
         $mailable = new class() extends Mailable
         {
-            public function build()
+            public function build(): void
             {
                 //
             }
@@ -1100,7 +1100,7 @@ class MailMailableTest extends TestCase
 
         $mailable = new class() extends Mailable
         {
-            public function build()
+            public function build(): void
             {
                 $this->attach('/path/to/foo.jpg');
             }
@@ -1115,7 +1115,7 @@ class MailMailableTest extends TestCase
 
         $mailable = new class() extends Mailable
         {
-            public function build()
+            public function build(): void
             {
                 //
             }
@@ -1130,7 +1130,7 @@ class MailMailableTest extends TestCase
 
         $mailable = new class() extends Mailable
         {
-            public function build()
+            public function build(): void
             {
                 $this->attachData('data', 'foo.jpg');
             }
@@ -1145,7 +1145,7 @@ class MailMailableTest extends TestCase
 
         $mailable = new class() extends Mailable
         {
-            public function build()
+            public function build(): void
             {
                 //
             }
@@ -1160,7 +1160,7 @@ class MailMailableTest extends TestCase
 
         $mailable = new class() extends Mailable
         {
-            public function build()
+            public function build(): void
             {
                 $this->attachFromStorage('/path/to/foo.jpg');
             }
@@ -1175,7 +1175,7 @@ class MailMailableTest extends TestCase
 
         $mailable = new class() extends Mailable
         {
-            public function build()
+            public function build(): void
             {
                 //
             }
@@ -1190,7 +1190,7 @@ class MailMailableTest extends TestCase
 
         $mailable = new class() extends Mailable
         {
-            public function build()
+            public function build(): void
             {
                 $this->subject('Foo Subject');
             }
@@ -1252,7 +1252,7 @@ class MailMailableTest extends TestCase
 
         $mailable = new class() extends Mailable
         {
-            public function build()
+            public function build(): void
             {
                 $this
                     ->to('hello@laravel.com')
@@ -1295,7 +1295,7 @@ class MailMailableTest extends TestCase
     {
         Container::getInstance()->instance('mailer', new class
         {
-            public function render()
+            public function render(): void
             {
                 //
             }
@@ -1305,7 +1305,7 @@ class MailMailableTest extends TestCase
 
 class MailableHeadersStub extends Mailable
 {
-    public function headers()
+    public function headers(): Headers
     {
         return new Headers('custom-message-id@example.com', [
             'previous-message@example.com',
@@ -1323,10 +1323,8 @@ class WelcomeMailableStub extends Mailable
 
     /**
      * Build the message.
-     *
-     * @return $this
      */
-    public function build()
+    public function build(): void
     {
         $this->with('first_name', 'Taylor')
             ->withLastName('Otwell');

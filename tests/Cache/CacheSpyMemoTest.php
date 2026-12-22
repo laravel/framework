@@ -40,7 +40,7 @@ class CacheSpyMemoTest extends TestCase
         Facade::setFacadeApplication(null);
     }
 
-    public function test_cache_spy_works_with_memoized_cache()
+    public function test_cache_spy_works_with_memoized_cache(): void
     {
         $cache = Cache::spy();
 
@@ -49,9 +49,9 @@ class CacheSpyMemoTest extends TestCase
         $cache->shouldHaveReceived('memo')->once();
     }
 
-    public function test_cache_spy_tracks_remember_on_memoized_cache_as_described_in_issue()
+    public function test_cache_spy_tracks_remember_on_memoized_cache_as_described_in_issue(): void
     {
-        $cache = Cache::spy();
+        Cache::spy();
 
         $memoizedCache = Cache::memo();
         $value = $memoizedCache->remember('key', 60, fn (): string => 'bar');
@@ -61,9 +61,9 @@ class CacheSpyMemoTest extends TestCase
         $memoizedCache->shouldHaveReceived('remember')->once()->with('key', 60, Mockery::type(Closure::class));
     }
 
-    public function test_cache_spy_tracks_remember_calls_on_memoized_cache()
+    public function test_cache_spy_tracks_remember_calls_on_memoized_cache(): void
     {
-        $cache = Cache::spy();
+        Cache::spy();
 
         $memoizedCache = Cache::memo();
         $memoizedCache->remember('key', 60, fn (): string => 'bar');
@@ -71,9 +71,9 @@ class CacheSpyMemoTest extends TestCase
         $memoizedCache->shouldHaveReceived('remember')->once()->with('key', 60, Mockery::type(Closure::class));
     }
 
-    public function test_cache_spy_memo_returns_spied_repository()
+    public function test_cache_spy_memo_returns_spied_repository(): void
     {
-        $cache = Cache::spy();
+        Cache::spy();
 
         $memoizedCache = Cache::memo();
 
