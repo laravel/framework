@@ -308,7 +308,10 @@ class EloquentWhereTest extends DatabaseTestCase
             'address' => 'test-address',
         ]);
 
-        $this->assertSame('TEST-NAME', UserWhereTest::where('name', 'test-name')->soleValue(DB::raw('UPPER(name)')));
+        DB::enableQueryLog();
+
+        $this->assertSame('test-name', UserWhereTest::where('name', 'test-name')->soleValue(DB::raw('name')));
+        $this->assertStringContainsString(' name from ', DB::getQueryLog()[0]['query']);
     }
 
     public function testValueOrFailWithExpression(): void
@@ -319,7 +322,10 @@ class EloquentWhereTest extends DatabaseTestCase
             'address' => 'test-address',
         ]);
 
-        $this->assertSame('TEST-NAME', UserWhereTest::where('name', 'test-name')->valueOrFail(DB::raw('UPPER(name)')));
+        DB::enableQueryLog();
+
+        $this->assertSame('test-name', UserWhereTest::where('name', 'test-name')->valueOrFail(DB::raw('name')));
+        $this->assertStringContainsString(' name from ', DB::getQueryLog()[0]['query']);
     }
 
     public function testChunkMap(): void
