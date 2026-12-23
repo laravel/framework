@@ -88,7 +88,7 @@ class CacheSpyMemoTest extends TestCase
         $memoizedCache->shouldHaveReceived('remember')->once();
     }
 
-    public function test_cache_spy_passes_through_to_the_real_cache_when_using_double()
+    public function test_cache_spy_passes_through_to_the_real_cache_when_using_double(): void
     {
         Facade::useDouble();
 
@@ -103,7 +103,7 @@ class CacheSpyMemoTest extends TestCase
         $cache->received('memo')->times(2);
     }
 
-    public function test_cache_spy_memo_returns_double_when_using_double()
+    public function test_cache_spy_memo_returns_double_when_using_double(): void
     {
         Facade::useDouble();
 
@@ -118,7 +118,7 @@ class CacheSpyMemoTest extends TestCase
         $memoizedCache->received('remember')->times(1)->with('key', 60, Argument::type(Closure::class));
     }
 
-    public function test_cache_should_receive_forwarded_method_throws_when_using_double()
+    public function test_cache_should_receive_forwarded_method_throws_when_using_double(): void
     {
         Facade::useDouble();
 

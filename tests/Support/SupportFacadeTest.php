@@ -177,6 +177,20 @@ class SupportFacadeTest extends TestCase
         FacadeStub::foo2();
     }
 
+    public function testShouldNotReceiveCreatesAStrictDouble(): void
+    {
+        Facade::useDouble();
+        $app = new ApplicationStub;
+        $app->setAttributes(['foo' => new FacadeStubTarget]);
+        FacadeStub::setFacadeApplication($app);
+
+        FacadeStub::shouldNotReceive('foo2');
+
+        $this->expectException(PHPUnitUnexpectedCallException::class);
+
+        FacadeStub::foo();
+    }
+
     public function testSpyReturnsADouble(): void
     {
         Facade::useDouble();
@@ -350,6 +364,21 @@ class SupportFacadeTest extends TestCase
         $this->assertTrue(FacadeStub::allows('ability'));
 
         FacadeStub::shouldHaveReceived('allows')->with('ability');
+    }
+
+    public function testDoubleIsNotReusedAfterSwap(): void
+    {
+        Facade::useDouble();
+        $app = new ApplicationStub;
+        $app->setAttributes(['foo' => new FacadeStubTargetWithReservedNames]);
+        FacadeStub::setFacadeApplication($app);
+
+        FacadeStub::spy();
+        FacadeStub::swap(new FacadeStubTargetWithReservedNames);
+
+        FacadeStub::expects('allows')->returns(true);
+
+        $this->assertTrue(FacadeStub::allows('ability'));
     }
 
     public function testStaticMethodCannotBeDoubled(): void
